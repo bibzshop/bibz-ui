@@ -155,6 +155,29 @@
         }
       ],
       "categories": ["agents"]
+    },
+    {
+      "name": "agent-card",
+      "type": "registry:component",
+      "title": "Agent card",
+      "description": "An AI agent at a glance: face, name, role, model and effort, status, tools and skills, stats and actions; card or row.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/card",
+        "@bibz/status-indicator",
+        "@bibz/agent-avatar",
+        "@bibz/agent-icon",
+        "@bibz/agent-mascot"
+      ],
+      "files": [
+        {
+          "path": "ui/agent-card.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-card.tsx"
+        }
+      ],
+      "categories": ["agents"]
     }
   ]
 }
