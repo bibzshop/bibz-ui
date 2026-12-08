@@ -1,0 +1,29 @@
+import * as React from "react";
+
+import { Stepper } from "@/registry/base/ui/stepper";
+
+export default function StepperDemo() {
+  const [value, setValue] = React.useState(3);
+  return <Stepper label="Parallel sessions" value={value} onValueChange={setValue} min={1} max={8} unit="sessions" />;
+}
+
+export const variants = {
+  "Zero label": () => {
+    const [value, setValue] = React.useState(0);
+    return <Stepper label="Retries" value={value} onValueChange={setValue} min={0} max={5} zeroLabel="Never" />;
+  },
+  Decimals: () => {
+    const [value, setValue] = React.useState(0.5);
+    return <Stepper label="Temperature" value={value} onValueChange={setValue} min={0} max={2} step={0.1} />;
+  },
+};
+
+export const props = [
+  { name: "label", type: "string", description: "Required accessible name." },
+  { name: "value / onValueChange", type: "number / (value: number) => void" },
+  { name: "min / max", type: "number" },
+  { name: "step", type: "number", default: "1" },
+  { name: "unit", type: "string", description: "Shown after the number." },
+  { name: "zeroLabel", type: "string", description: "A word shown instead of 0." },
+  { name: "locale", type: "string", description: "Number formatting; the runtime's by default." },
+];
