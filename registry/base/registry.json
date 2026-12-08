@@ -761,6 +761,27 @@
       "categories": ["base", "overlays"]
     },
     {
+      "name": "media-player",
+      "type": "registry:ui",
+      "title": "Media Player",
+      "description": "Audio and video players on the native elements: play, scrubber, time, volume, speed, captions, fullscreen, picture-in-picture, keyboard; a compact audio row.",
+      "registryDependencies": [
+        "@bibz/dropdown-menu",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/slider",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/media-player.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-player.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menubar",
