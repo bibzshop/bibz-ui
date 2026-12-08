@@ -191,6 +191,33 @@
         }
       ],
       "categories": ["data"]
+    },
+    {
+      "name": "markdown-editor",
+      "type": "registry:ui",
+      "title": "Markdown editor",
+      "description": "A CodeMirror 6 markdown editor with GFM highlighting, folding and a slash-command menu, themed with the tokens.",
+      "dependencies": [
+        "@codemirror/autocomplete@6.20.4",
+        "@codemirror/commands@6.11.2",
+        "@codemirror/lang-markdown@6.5.3",
+        "@codemirror/language@6.13.1",
+        "@codemirror/state@6.7.6",
+        "@codemirror/view@6.44.2"
+      ],
+      "files": [
+        {
+          "path": "ui/markdown-editor/markdown-editor.tsx",
+          "type": "registry:ui",
+          "target": "@ui/markdown-editor/markdown-editor.tsx"
+        },
+        {
+          "path": "ui/markdown-editor/slash-command.ts",
+          "type": "registry:ui",
+          "target": "@ui/markdown-editor/slash-command.ts"
+        }
+      ],
+      "categories": ["data"]
     }
   ]
 }
