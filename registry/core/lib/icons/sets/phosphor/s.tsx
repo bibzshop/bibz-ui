@@ -13,7 +13,6 @@ import { Shapes as PShapes } from "@phosphor-icons/react/dist/csr/Shapes";
 import { Share as PShare } from "@phosphor-icons/react/dist/csr/Share";
 import { Shield as PShield } from "@phosphor-icons/react/dist/csr/Shield";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
-import { ShieldCheck as PShieldCheck } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { ShieldSlash as PShieldSlash } from "@phosphor-icons/react/dist/csr/ShieldSlash";
 import { ShieldPlus as PShieldPlus } from "@phosphor-icons/react/dist/csr/ShieldPlus";
 import { TShirt as PTShirt } from "@phosphor-icons/react/dist/csr/TShirt";
@@ -80,8 +79,6 @@ export const icons: Table = {
   Share: PShare,
   Share2: PShare,
   Shield: PShield,
-  ShieldAlert: PShieldWarning,
-  ShieldCheck: PShieldCheck,
   ShieldExclamationPoint: PShieldWarning,
   ShieldOff: PShieldSlash,
   ShieldPlus: PShieldPlus,

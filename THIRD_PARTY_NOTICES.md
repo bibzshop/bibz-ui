@@ -61,3 +61,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 - **Myne** (same author): `PasswordInput` and the `passwordScore` heuristic in `password-input.tsx` (from `@myne/ui` auth primitives); the tags editor of Myne's Memento app as the model for `tags-input`.
 - **OKLab** — https://bottosson.github.io/posts/oklab/ — Björn Ottosson, the sRGB ↔ OKLab matrices in `color-picker.tsx` (published as public domain / MIT).
 - The rest (file-upload, rating, editable, search-input, color-picker's area and sliders) is written for Bibz UI. Dice UI's API names (MIT) were looked at; no code copied.
+
+## agents family
+
+- Copied from Maestro and Myne, Leo's own code (no licence notice needed).
+- **Simple Icons** — https://github.com/simple-icons/simple-icons — CC0 1.0. The Claude, OpenAI (Codex) and OpenCode paths in `registry/agents/ui/agent-icon.tsx`. The marks remain their owners' trademarks; they only identify the provider.

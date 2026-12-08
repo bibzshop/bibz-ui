@@ -39,7 +39,6 @@ import { Popsicle as PPopsicle } from "@phosphor-icons/react/dist/csr/Popsicle";
 import { Power as PPower } from "@phosphor-icons/react/dist/csr/Power";
 import { Presentation as PPresentation } from "@phosphor-icons/react/dist/csr/Presentation";
 import { Printer as PPrinter } from "@phosphor-icons/react/dist/csr/Printer";
-import { PuzzlePiece as PPuzzlePiece } from "@phosphor-icons/react/dist/csr/PuzzlePiece";
 import { QrCode as PQrCode } from "@phosphor-icons/react/dist/csr/QrCode";
 import { QuestionMark as PQuestionMark } from "@phosphor-icons/react/dist/csr/QuestionMark";
 import { Rabbit as PRabbit } from "@phosphor-icons/react/dist/csr/Rabbit";
@@ -98,7 +97,6 @@ export const icons: Table = {
   Pin: PPushPin,
   PinOff: PPushPinSlash,
   Pizza: PPizza,
-  Plug: PPlug,
   Plug2: PPlug,
   PlugZap: PPlugsConnected,
   PlusCircle: PPlusCircle,
@@ -107,7 +105,6 @@ export const icons: Table = {
   Power: PPower,
   Presentation: PPresentation,
   Printer: PPrinter,
-  Puzzle: PPuzzlePiece,
   QrCode: PQrCode,
   QuestionMark: PQuestionMark,
   Rabbit: PRabbit,

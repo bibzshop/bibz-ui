@@ -63,7 +63,6 @@ import ArrowDownLeft01Icon from "@hugeicons/core-free-icons/ArrowDownLeft01Icon"
 import ArrowDownNarrowWideIcon from "@hugeicons/core-free-icons/ArrowDownNarrowWideIcon";
 import ArrowDownRight01Icon from "@hugeicons/core-free-icons/ArrowDownRight01Icon";
 import ArrowDownToDotIcon from "@hugeicons/core-free-icons/ArrowDownToDotIcon";
-import ArrowDownToLineIcon from "@hugeicons/core-free-icons/ArrowDownToLineIcon";
 import ArrowUpDownIcon from "@hugeicons/core-free-icons/ArrowUpDownIcon";
 import ArrowDownWideNarrowIcon from "@hugeicons/core-free-icons/ArrowDownWideNarrowIcon";
 import ArrowDownZaIcon from "@hugeicons/core-free-icons/ArrowDownZaIcon";
@@ -187,7 +186,6 @@ import BookImageIcon from "@hugeicons/core-free-icons/BookImageIcon";
 import BookKeyIcon from "@hugeicons/core-free-icons/BookKeyIcon";
 import BookLockIcon from "@hugeicons/core-free-icons/BookLockIcon";
 import BookMinusIcon from "@hugeicons/core-free-icons/BookMinusIcon";
-import BookOpen02Icon from "@hugeicons/core-free-icons/BookOpen02Icon";
 import BookOpenCheckIcon from "@hugeicons/core-free-icons/BookOpenCheckIcon";
 import BookOpenTextIcon from "@hugeicons/core-free-icons/BookOpenTextIcon";
 import BookPlusIcon from "@hugeicons/core-free-icons/BookPlusIcon";
@@ -297,7 +295,6 @@ export const icons: Table = {
   ArrowDownNarrowWide: hi(ArrowDownNarrowWideIcon),
   ArrowDownRight: hi(ArrowDownRight01Icon),
   ArrowDownToDot: hi(ArrowDownToDotIcon),
-  ArrowDownToLine: hi(ArrowDownToLineIcon),
   ArrowDownUp: hi(ArrowUpDownIcon),
   ArrowDownWideNarrow: hi(ArrowDownWideNarrowIcon),
   ArrowDownZa: hi(ArrowDownZaIcon),
@@ -422,7 +419,6 @@ export const icons: Table = {
   BookKey: hi(BookKeyIcon),
   BookLock: hi(BookLockIcon),
   BookMinus: hi(BookMinusIcon),
-  BookOpen: hi(BookOpen02Icon),
   BookOpenCheck: hi(BookOpenCheckIcon),
   BookOpenText: hi(BookOpenTextIcon),
   BookPlus: hi(BookPlusIcon),

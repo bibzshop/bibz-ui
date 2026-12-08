@@ -7,7 +7,7 @@ description: Build React UI with Bibz UI, the `@bibz` shadcn registry (also the 
 
 Bibz UI is about 140 React components (React 19, Tailwind 4, Radix, TypeScript strict) served as a shadcn registry named `@bibz`: `shadcn add` copies the source into the project. A theme with four axes (style, colours, icons, fonts) gives them their look. Your job is to **find the component that exists, install it, compose it** — not to write one.
 
-Next to this file: `components.md` (every item, one line each: grep it) and `recipes.md` (eight worked screens: theme root, app shell, settings form, CRUD table, kanban, chat, dashboard, landing).
+Next to this file: `components.md` (every item, one line each: grep it) and `recipes.md` (nine worked screens: theme root, app shell, settings form, CRUD table, kanban, chat, dashboard, landing, agents).
 
 ## Three rules
 
@@ -41,7 +41,7 @@ Already done if `components.json` declares `@bibz` and `src/lib/theme.tsx` exist
    </ThemeProvider>
    ```
 
-By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entries `/core /base /patterns /data /gantt /ai /motion /fx /blocks`), with `@import "@bibzshop/ui/styles.css";` after Tailwind. Same components, same rules; the theme and the icons come from `@bibzshop/ui/core`.
+By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entries `/core /base /patterns /agents /data /gantt /ai /motion /fx /blocks`), with `@import "@bibzshop/ui/styles.css";` after Tailwind. Same components, same rules; the theme and the icons come from `@bibzshop/ui/core`.
 
 ## Find a component
 
@@ -59,6 +59,9 @@ By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entr
 | Notifications, comments | `notification-center`, `comment-thread` |
 | A dashboard | `stat-card` (KPI, delta, sparkline) + `chart` + `number-ticker`; a user-arranged grid of widgets: `dashboard` (`dashboard-analytics`) |
 | A chat or agent UI | `chat` (whole screen, with `UserTurn`, `AgentTurn`, `TurnActions` inside); parts: `conversation` `message` `prompt-input` `activity-thread` `tool` `reasoning` `sources` `model-selector`; a floating launcher: `chat-bubble` |
+| An AI agent's face, card or team list | `agent-mascot` (animated pixel bot) `agent-avatar` `agent-card` `agent-roster`; provider marks: `agent-icon` |
+| Create or edit an agent | `agent-editor` (tabs; `AgentWizard` step by step from templates; pickers usable alone); launch one: `agent-launcher` |
+| MCP servers, skills, plugins; an agent's sessions | `connector-card`; `session-list` (by date, live elapsed time, rename, search) |
 | An app frame | `sidebar` + `view-header`; `breadcrumb` `tabs` `command` (palette) `resizable` |
 | Something over the page | `dialog` `sheet` `drawer` `popover` `dropdown-menu` `alert-dialog` (confirm) `tooltip` `sonner` (toasts); images: `lightbox`; a guided tour: `tour` |
 | Status, empty, loading | `badge` `status-indicator` `alert` (inline) `banner` (page-wide) `empty` `skeleton` `spinner` `progress` |

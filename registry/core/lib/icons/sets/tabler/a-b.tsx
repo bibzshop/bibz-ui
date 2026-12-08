@@ -23,7 +23,6 @@ import IconArrowBigRight from "@tabler/icons-react/icons/IconArrowBigRight";
 import IconArrowBigUp from "@tabler/icons-react/icons/IconArrowBigUp";
 import IconArrowDownLeft from "@tabler/icons-react/icons/IconArrowDownLeft";
 import IconArrowDownRight from "@tabler/icons-react/icons/IconArrowDownRight";
-import IconArrowBarDown from "@tabler/icons-react/icons/IconArrowBarDown";
 import IconCircleArrowLeft from "@tabler/icons-react/icons/IconCircleArrowLeft";
 import IconArrowLeftRight from "@tabler/icons-react/icons/IconArrowLeftRight";
 import IconArrowBarRight from "@tabler/icons-react/icons/IconArrowBarRight";
@@ -112,7 +111,6 @@ export const icons: Table = {
   ArrowBigUp: IconArrowBigUp,
   ArrowDownLeft: IconArrowDownLeft,
   ArrowDownRight: IconArrowDownRight,
-  ArrowDownToLine: IconArrowBarDown,
   ArrowLeftCircle: IconCircleArrowLeft,
   ArrowLeftRight: IconArrowLeftRight,
   ArrowRightFromLine: IconArrowBarRight,
@@ -156,7 +154,6 @@ export const icons: Table = {
   Bomb: IconBomb,
   Bone: IconBone,
   Book: IconBook,
-  BookOpen: IconBook,
   BookmarkCheck: IconBookmarkCheck,
   BookmarkMinus: IconBookmarkMinus,
   BookmarkOff: IconBookmarkOff,

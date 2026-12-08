@@ -4,7 +4,7 @@
  * motion, theme engine and stylesheet) and `registry/themes/registry.json`
  * (fonts, presets), `skills/registry.json` (the skill and the rules a project
  * gives its agents) and the showcase's font loaders (`apps/site/src/font-loaders.ts`).
- * Family registries (base, ai, data, fx, gantt) are written by hand next to
+ * Family registries (base, ai, agents, data, fx, gantt, motion, patterns, blocks) are written by hand next to
  * their sources.
  *
  * Run after adding a skin, a palette, a font or a preset: `pnpm registry:gen`.

@@ -75,7 +75,6 @@ import Pizza01Icon from "@hugeicons/core-free-icons/Pizza01Icon";
 import PlaneIcon from "@hugeicons/core-free-icons/PlaneIcon";
 import PlaneLandingIcon from "@hugeicons/core-free-icons/PlaneLandingIcon";
 import PlaneTakeoffIcon from "@hugeicons/core-free-icons/PlaneTakeoffIcon";
-import PlugIcon from "@hugeicons/core-free-icons/PlugIcon";
 import Plug02Icon from "@hugeicons/core-free-icons/Plug02Icon";
 import PlugZapIcon from "@hugeicons/core-free-icons/PlugZapIcon";
 import AddCircleIcon from "@hugeicons/core-free-icons/AddCircleIcon";
@@ -94,7 +93,6 @@ import PrinterCheckIcon from "@hugeicons/core-free-icons/PrinterCheckIcon";
 import PrinterXIcon from "@hugeicons/core-free-icons/PrinterXIcon";
 import ProjectorIcon from "@hugeicons/core-free-icons/ProjectorIcon";
 import ProportionsIcon from "@hugeicons/core-free-icons/ProportionsIcon";
-import PuzzleIcon from "@hugeicons/core-free-icons/PuzzleIcon";
 import PyramidIcon from "@hugeicons/core-free-icons/PyramidIcon";
 import QrCodeIcon from "@hugeicons/core-free-icons/QrCodeIcon";
 import QuoteIcon from "@hugeicons/core-free-icons/QuoteIcon";
@@ -237,7 +235,6 @@ export const icons: Table = {
   Plane: hi(PlaneIcon),
   PlaneLanding: hi(PlaneLandingIcon),
   PlaneTakeoff: hi(PlaneTakeoffIcon),
-  Plug: hi(PlugIcon),
   Plug2: hi(Plug02Icon),
   PlugZap: hi(PlugZapIcon),
   PlusCircle: hi(AddCircleIcon),
@@ -256,7 +253,6 @@ export const icons: Table = {
   PrinterX: hi(PrinterXIcon),
   Projector: hi(ProjectorIcon),
   Proportions: hi(ProportionsIcon),
-  Puzzle: hi(PuzzleIcon),
   Pyramid: hi(PyramidIcon),
   QrCode: hi(QrCodeIcon),
   Quote: hi(QuoteIcon),

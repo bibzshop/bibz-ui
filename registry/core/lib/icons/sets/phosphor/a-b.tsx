@@ -15,7 +15,6 @@ import { Archive as PArchive } from "@phosphor-icons/react/dist/csr/Archive";
 import { Armchair as PArmchair } from "@phosphor-icons/react/dist/csr/Armchair";
 import { ArrowDownLeft as PArrowDownLeft } from "@phosphor-icons/react/dist/csr/ArrowDownLeft";
 import { ArrowDownRight as PArrowDownRight } from "@phosphor-icons/react/dist/csr/ArrowDownRight";
-import { ArrowLineDown as PArrowLineDown } from "@phosphor-icons/react/dist/csr/ArrowLineDown";
 import { ArrowCircleLeft as PArrowCircleLeft } from "@phosphor-icons/react/dist/csr/ArrowCircleLeft";
 import { ArrowsLeftRight as PArrowsLeftRight } from "@phosphor-icons/react/dist/csr/ArrowsLeftRight";
 import { ArrowLineRight as PArrowLineRight } from "@phosphor-icons/react/dist/csr/ArrowLineRight";
@@ -56,7 +55,6 @@ import { Bomb as PBomb } from "@phosphor-icons/react/dist/csr/Bomb";
 import { Bone as PBone } from "@phosphor-icons/react/dist/csr/Bone";
 import { Book as PBook } from "@phosphor-icons/react/dist/csr/Book";
 import { BookBookmark as PBookBookmark } from "@phosphor-icons/react/dist/csr/BookBookmark";
-import { BookOpen as PBookOpen } from "@phosphor-icons/react/dist/csr/BookOpen";
 import { BookOpenText as PBookOpenText } from "@phosphor-icons/react/dist/csr/BookOpenText";
 import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
 import { BoxingGlove as PBoxingGlove } from "@phosphor-icons/react/dist/csr/BoxingGlove";
@@ -86,7 +84,6 @@ export const icons: Table = {
   Armchair: PArmchair,
   ArrowDownLeft: PArrowDownLeft,
   ArrowDownRight: PArrowDownRight,
-  ArrowDownToLine: PArrowLineDown,
   ArrowLeftCircle: PArrowCircleLeft,
   ArrowLeftRight: PArrowsLeftRight,
   ArrowRightFromLine: PArrowLineRight,
@@ -128,7 +125,6 @@ export const icons: Table = {
   Bone: PBone,
   Book: PBook,
   BookBookmark: PBookBookmark,
-  BookOpen: PBookOpen,
   BookOpenText: PBookOpenText,
   Box: PCube,
   Boxes: PStack,

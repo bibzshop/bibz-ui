@@ -4,7 +4,6 @@ import IconGalaxy from "@tabler/icons-react/icons/IconGalaxy";
 import IconLayoutRows from "@tabler/icons-react/icons/IconLayoutRows";
 import IconDeviceGamepad from "@tabler/icons-react/icons/IconDeviceGamepad";
 import IconDeviceGamepad2 from "@tabler/icons-react/icons/IconDeviceGamepad2";
-import IconGauge from "@tabler/icons-react/icons/IconGauge";
 import IconGavel from "@tabler/icons-react/icons/IconGavel";
 import IconGhost from "@tabler/icons-react/icons/IconGhost";
 import IconGift from "@tabler/icons-react/icons/IconGift";
@@ -123,7 +122,6 @@ export const icons: Table = {
   GalleryVerticalEnd: IconLayoutRows,
   Gamepad: IconDeviceGamepad,
   Gamepad2: IconDeviceGamepad2,
-  Gauge: IconGauge,
   Gavel: IconGavel,
   Ghost: IconGhost,
   Gift: IconGift,

@@ -94,11 +94,16 @@ export const FAMILIES: readonly { id: string; name: string; blurb: string }[] = 
   {
     id: "patterns",
     name: "Patterns",
-    blurb: "Specialised components composed from primitives: poster card, agent card…",
+    blurb: "Specialised components composed from primitives: poster card…",
   },
   { id: "data", name: "Data", blurb: "Tables, grids, kanban, calendar, dashboard, charts, editor." },
   { id: "gantt", name: "Gantt", blurb: "Timelines and schedules." },
   { id: "ai", name: "AI", blurb: "Conversation, message, prompt, tool, reasoning, plan." },
+  {
+    id: "agents",
+    name: "Agents",
+    blurb: "Agent mascot, avatar, card, roster, editor, connectors and sessions.",
+  },
   { id: "motion", name: "Motion", blurb: "Animated text, reveals, counters and scenes, on Anime.js." },
   { id: "fx", name: "Effects", blurb: "Dither, dot matrix, ascii, gradient mesh, liquid glass." },
   { id: "blocks", name: "Templates", blurb: "Ready-made variants: a kanban of issues, a users table, a roadmap…" },
@@ -279,6 +284,7 @@ export const SHELVES: readonly Shelf[] = [
   family(["blocks"], "Templates", "Ready-made variants with realistic data.", "Composed"),
   family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "Specialised"),
   family(["ai"], "AI", "Conversation, message, prompt, tool, reasoning, plan.", "Specialised"),
+  family(["agents"], "Agents", "Agent mascot, avatar, card, roster, editor, connectors and sessions.", "Specialised"),
   family(["motion"], "Motion", "Animated text, reveals, counters and scenes.", "Specialised"),
   family(["fx"], "Effects", "Dither, dot matrix, ascii, gradient mesh, liquid glass.", "Specialised"),
 ];
