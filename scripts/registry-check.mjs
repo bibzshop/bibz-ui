@@ -10,7 +10,8 @@
  *    an item in its `registryDependencies` (`@bibz/<name>`);
  *  - every npm import is in `dependencies` (react and react-dom excepted);
  *  - no icon library is imported outside `core/lib/icons` (the theme swaps it);
- *  - nothing imports `@myne/*`, `@maestro/*`, Better Auth or an app session.
+ *  - nothing imports `@myne/*`, `@maestro/*`, Better Auth or an app session;
+ *  - a base item says what it is for: `categories: ["base", <usage>]`.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -19,6 +20,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const rootReg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
 const errors = [];
+const BASE_USAGES = ["actions", "forms", "overlays", "navigation", "display", "feedback", "layout", "utilities"];
 const items = new Map();
 const fileOwner = new Map();
 
@@ -30,6 +32,9 @@ for (const inc of rootReg.include) {
     if (items.has(item.name)) errors.push(`${where}: duplicate name`);
     if (!item.type) errors.push(`${where}: no type`);
     if (!item.description || item.description.length > 200) errors.push(`${where}: needs a one-line description`);
+    if (inc === "registry/base/registry.json" && !BASE_USAGES.includes(item.categories?.[1])) {
+      errors.push(`${where}: categories must be ["base", one of ${BASE_USAGES.join(" | ")}]`);
+    }
     items.set(item.name, { ...item, dir, inc });
     for (const f of item.files ?? []) {
       const abs = join(dir, f.path);

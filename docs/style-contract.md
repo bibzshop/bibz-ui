@@ -1,0 +1,115 @@
+# The style contract
+
+A **style** is a design language: Flat, Modern, Notion, Glass, Neumorphism, Myne… Picking one changes how every component looks and moves, without touching a component. This page is what a style may do, and how to write a new one.
+
+## How it works
+
+Components are flat and neutral. They never state a colour, a radius or a shadow: they read **roles** (`bg-surface-raised`, `border-line`, `rounded-(--card-radius)`, `shadow-(--card-shadow)`, `duration-base`). The base (`registry/core/styles/roles.css`) gives every role a neutral value. A style is one CSS file, `registry/core/styles/skins/<id>.css`, that gives some roles another value, on the element that carries `data-skin="<id>"` — `<html>`, or any subtree.
+
+Three things a style owns, from the most to the least common:
+
+1. **Values** — the roles. This is 95% of a style, and it is enough for most looks: Glass, Neumorphism, Clay and Bitmap are roles only.
+2. **Recipes** — a few CSS rules on a component's parts, for the rare case where the *structure* of a component changes (underlined tabs instead of a pill, a field that is only a bottom line). Kept short on purpose.
+3. **Defaults for the other axes** — the palette, icon set, fonts and effect loudness the style proposes when it is picked. The user's own choice still wins.
+
+A style never sets the accent colour (`--primary`): that is the **palette**'s job, and the two compose. A style must look right with every palette.
+
+## The file
+
+```css
+/*
+ * @id notion
+ * @name Notion
+ * @description One line: what it looks like and what it is for.
+ * @swatch oklch(1 0 0) oklch(0.93 0.004 80) oklch(0.25 0.006 60)
+ * @kind classic
+ * @palette graphite
+ * @icons lucide regular
+ * @font-body inter
+ * @font-display source-serif
+ * @font-code jetbrains-mono
+ * @texture 0
+ *
+ * The idea, in a paragraph: what the style separates with (tone, lines, depth),
+ * its corners, its type, how it moves. Write it first; the values follow from it.
+ */
+[data-skin="notion"][data-skin] {
+  /* roles, light */
+}
+
+:is(.dark, .dark *)[data-skin="notion"][data-skin] {
+  /* only the roles whose value differs in dark */
+}
+
+@layer bibz-recipes {
+  [data-skin="notion"] [data-slot="tabs-list"] {
+    /* a structural change, on a part */
+  }
+}
+```
+
+Header: `@id` (the file name), `@name`, `@description` (one line), `@swatch` (2 or 3 colours for the picker chip: page, a surface or line, the ink) and `@kind` (`classic`, or `myne` for the looks of Leo's own apps) are required. `@palette`, `@icons <set> [light|regular|bold]`, `@font-body`, `@font-display`, `@font-code` (ids from `registry/core/lib/fonts.ts`) and `@texture` (0–2.2) are the optional defaults.
+
+The selector is written twice on purpose (`[data-skin="x"][data-skin]`): it buys the specificity that beats the base from any import position, and it matches a nested element, so a preview tile can wear a style of its own. The dark rule is `:is(.dark, .dark *)[data-skin="x"][data-skin]`.
+
+## The roles
+
+A root rule may set only these (the lists live in `registry/core/lib/roles.ts`; `pnpm style:check` enforces them), plus private variables named `--<id>-*`.
+
+| Group | Roles | What they are |
+|---|---|---|
+| Surfaces | `--surface-page`, `-sunken`, `-base`, `-raised`, `-overlay`, `-floating` | By elevation: the ground; wells; the rail and flush rows; cards; menus and popovers; dialogs, sheets, toasts |
+| Depth | `--surface-<level>-shadow`, `-sheen`, `-backdrop` | Per elevation: box-shadow (never `none`: use `0 0 0 0 transparent`), background-image, backdrop-filter |
+| Ground | `--page-backdrop`, `--page-backdrop-size`, `--scrim`, `--scrim-backdrop`, `--rail-sheen` | The page's own image; the layer behind a modal; the rail's wash |
+| Text | `--text`, `--text-muted`, `--text-subtle`, `--text-inverse` | Strongest to faintest; the ink on the inverse surface |
+| Lines | `--line-subtle`, `--line`, `--line-strong`, `--line-control` | Rules and borders; `control` is a field's outline |
+| Fills | `--fill-secondary`, `--fill-muted`, `--fill-hover`, `--fill-hover-text`, `--fill-selected`, `--fill-selected-text`, `--fill-thumb`, `--field-fill`, `--control-fill-outline`, `--control-fill-outline-hover`, `--fill-destructive`, `--surface-inverse` | A secondary control, a well, a hovered row and its ink, a selected row, a segmented control's thumb, a field, the outline button, a destructive fill, a tooltip |
+| Shape | `--shape-sm`, `-md`, `-lg`, `-xl`, `-2xl`, `--shape-pill` | The radius scale: `rounded-sm…2xl` map onto it |
+| Controls | `--control-shadow`, `--control-shadow-pressed`, `--control-shadow-quiet`, `--selected-shadow` | A button at rest, pressed; a ghost button; a selected nav row |
+| Type | `--type-body`, `--type-display`, `--type-code`, `--type-tracking`, `--type-tracking-display`, `--type-case-display`, `--type-weight-display` | Faces (always with fallbacks), tracking, the case and weight of titles |
+| Motion | `--motion-duration-instant…slower`, `--motion-ease-standard`, `-enter`, `-exit`, `-emphasized`, `-spring`, `--motion-bounce`, `--motion-distance`, `--motion-scale-enter`, `--motion-press-scale`, `--motion-lift`, `--motion-stagger` | The style's tempo; CSS and the animation libraries both read them |
+| Effects | `--fx-pattern`, `--fx-ink`, `--fx-<slot>`, `--fx-<slot>-gain` | Which engine (`dither`, `ascii`, `gradient`, `solid`, `liquid-glass`, `none`) paints each slot (`page`, `header`, `hero`, `chat-backdrop`, `card-corner`, `empty-state`, `dialog`, `activity`), in which trame (`dot`, `block`, `ascii`, `led`) |
+| Component tokens | `--card-radius`, `--card-shadow`, `--button-radius`, `--button-shadow`, `--field-radius`, `--badge-radius`, `--overlay-radius`, `--nav-radius`… | Where a role is the wrong grain: a pill button on square cards. Each defaults to a role |
+
+Rules for values:
+
+- Reference **roles**, the palette (`var(--primary)`) or your private variables — never a shadcn alias (`var(--background)`, `var(--border)`): the alias points back at a role, and the reference becomes a cycle.
+- Derive rather than repeat: `color-mix(in oklab, var(--text) 8%, transparent)` for a line keeps working in dark and with any palette.
+- Colours in `oklch()`.
+- In dark, restate only what differs.
+
+## Recipes
+
+Use one only when no role can express the change. They go in `@layer bibz-recipes`, are scoped to the style, and target a part by its `data-slot` (every component part has one: `[data-slot="tabs-trigger"]`, `[data-slot="input"]`, `[data-slot="card-header"]`):
+
+```css
+@layer bibz-recipes {
+  [data-skin="notion"] [data-slot="tabs-list"] {
+    background: transparent;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+}
+```
+
+That layer sits after Tailwind's utilities, so a recipe beats a component's own classes — and a `className` passed by a project too, unless it is marked important (`!rounded-full`). That is the price of a recipe; it is why there should be few.
+
+## What a style must hold
+
+- Text on every surface at **4.5:1** (WCAG AA), secondary text included; hint text at 3:1. Light and dark.
+- Every state visible: hover, focus ring, pressed, selected, disabled, invalid.
+- An overlay must read as above the page (a shadow, a ring, or a tone), a field as something to type in.
+- It works with **every palette** and both modes.
+- Reduced motion is not a style's concern: the base clamps the spatial roles.
+
+## Writing one
+
+1. Write the idea (the header paragraph). Pick the closest existing style and read it.
+2. Create `registry/core/styles/skins/<id>.css`. Start from the roles the idea changes.
+3. `pnpm gen` (registers the style: the picker, the index, its registry item `style-<id>`).
+4. `pnpm style:check <id>` — the static rules above.
+5. `pnpm dev`, then `pnpm style:audit <id>` — contrast in light and dark, and full-page screenshots of the style lab (`/lab?skin=<id>`) in `.style-audit/<id>/`. **Read the screenshots**, shelf by shelf: actions, forms, menus and overlays, navigation, display, feedback. Open a dialog, a menu, a select by hand at least once.
+6. Iterate until the whole lab is right, not only the buttons.
+7. Optional: a preset in `registry/themes/presets/<name>.json` that wears the style, then `pnpm gen`.
+
+In Claude Code, `/new-style <a description>` runs these steps.

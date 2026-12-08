@@ -13,7 +13,7 @@
  * `ThemeProvider` keeps it in React state; `themeToCss` and
  * `themeToRegistryItem` export it. Adapted from Myne's `theme/appearance.ts`.
  */
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { type FontChoice, fontFamily } from "./fonts";
 import { type IconSet, type IconSetLoader, type IconStroke, registerIconSets, setIconAppearance } from "./icons";
 import { PALETTES, type PaletteId, SKINS, type SkinId, type StyleDefaults } from "./theme-options";
@@ -246,13 +246,12 @@ export function ThemeProvider({ children, defaultTheme, iconSets, storageKey = S
     return () => media.removeEventListener("change", onChange);
   }, [theme, storageKey]);
 
-  const value = useMemo<ThemeContextValue>(
-    () => ({
-      theme,
-      setTheme: (next) => setThemeState((current) => parseTheme(typeof next === "function" ? next(current) : next)),
-    }),
-    [theme],
+  // Stable across renders, so an effect may depend on it without looping.
+  const setTheme = useCallback<ThemeContextValue["setTheme"]>(
+    (next) => setThemeState((current) => parseTheme(typeof next === "function" ? next(current) : next)),
+    [],
   );
+  const value = useMemo<ThemeContextValue>(() => ({ theme, setTheme }), [theme, setTheme]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

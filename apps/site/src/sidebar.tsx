@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { NavLink } from "react-router";
 import { Search } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
-import { ENTRIES, FAMILIES, isComponent } from "./catalog";
+import { ENTRIES, isComponent, SHELVES } from "./catalog";
 
 /** Case- and accent-insensitive match on name, title and description. */
 export function matches(query: string, text: string): boolean {
@@ -28,12 +28,13 @@ export function Sidebar() {
   const [query, setQuery] = useState("");
   const groups = useMemo(
     () =>
-      FAMILIES.map((f) => ({
-        ...f,
+      SHELVES.map((shelf, i) => ({
+        ...shelf,
+        first: SHELVES[i - 1]?.section !== shelf.section,
         items: ENTRIES.filter(
           (e) =>
-            e.family === f.id &&
             isComponent(e) &&
+            shelf.has(e) &&
             (!query || matches(query, `${e.name} ${e.title ?? ""} ${e.description ?? ""}`)),
         ),
       })).filter((g) => g.items.length > 0),
@@ -44,6 +45,7 @@ export function Sidebar() {
       <SearchField value={query} onChange={setQuery} />
       {groups.map((g) => (
         <div key={g.id}>
+          {g.first && <div className="px-2 pt-2 pb-2 text-sm font-semibold type-display">{g.section}</div>}
           <div className="px-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
             {g.name} <span className="opacity-60">{g.items.length}</span>
           </div>

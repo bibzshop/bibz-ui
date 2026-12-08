@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { Button } from "@/registry/base/ui/button";
 import { ArrowRight, Bot, Boxes, Palette, Sparkles, Table } from "@/registry/core/lib/icons";
-import { useTheme } from "@/registry/core/lib/theme";
+import { useTheme, withStyle } from "@/registry/core/lib/theme";
 import { SKINS } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
 import { Dither } from "@/registry/fx/ui/dither";
@@ -49,7 +49,7 @@ export function HomePage() {
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setTheme((t) => ({ ...t, skin: s.id }))}
+                  onClick={() => setTheme((t) => withStyle(t, s.id))}
                   className={cn(
                     "rounded-pill border border-line px-3 py-1 transition-colors hover:bg-accent",
                     theme.skin === s.id && "border-primary bg-primary text-primary-foreground hover:bg-primary",

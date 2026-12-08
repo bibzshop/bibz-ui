@@ -15,7 +15,7 @@
           "target": "@ui/accordion.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "alert",
@@ -31,7 +31,7 @@
           "target": "@ui/alert.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
     },
     {
       "name": "alert-dialog",
@@ -47,7 +47,7 @@
           "target": "@ui/alert-dialog.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "aspect-ratio",
@@ -62,7 +62,7 @@
           "target": "@ui/aspect-ratio.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "avatar",
@@ -78,7 +78,7 @@
           "target": "@ui/avatar.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "badge",
@@ -94,7 +94,7 @@
           "target": "@ui/badge.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "breadcrumb",
@@ -110,7 +110,7 @@
           "target": "@ui/breadcrumb.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
     },
     {
       "name": "button",
@@ -126,7 +126,7 @@
           "target": "@ui/button.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "button-group",
@@ -142,7 +142,7 @@
           "target": "@ui/button-group.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "calendar",
@@ -158,7 +158,7 @@
           "target": "@ui/calendar.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "card",
@@ -173,7 +173,7 @@
           "target": "@ui/card.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "carousel",
@@ -189,7 +189,7 @@
           "target": "@ui/carousel.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "checkbox",
@@ -205,7 +205,7 @@
           "target": "@ui/checkbox.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "collapsible",
@@ -220,7 +220,7 @@
           "target": "@ui/collapsible.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "command",
@@ -236,7 +236,7 @@
           "target": "@ui/command.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "context-menu",
@@ -252,7 +252,7 @@
           "target": "@ui/context-menu.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "dialog",
@@ -268,7 +268,7 @@
           "target": "@ui/dialog.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "drawer",
@@ -284,7 +284,7 @@
           "target": "@ui/drawer.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "dropdown-menu",
@@ -300,7 +300,7 @@
           "target": "@ui/dropdown-menu.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "duration-field",
@@ -315,7 +315,7 @@
           "target": "@ui/duration-field.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "empty",
@@ -331,7 +331,7 @@
           "target": "@ui/empty.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
     },
     {
       "name": "field",
@@ -347,7 +347,7 @@
           "target": "@ui/field.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "form",
@@ -363,7 +363,7 @@
           "target": "@ui/form.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "hover-card",
@@ -379,7 +379,7 @@
           "target": "@ui/hover-card.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "icon-button",
@@ -394,7 +394,7 @@
           "target": "@ui/icon-button.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "input",
@@ -409,7 +409,7 @@
           "target": "@ui/input.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "input-group",
@@ -425,7 +425,7 @@
           "target": "@ui/input-group.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "input-otp",
@@ -441,7 +441,7 @@
           "target": "@ui/input-otp.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "item",
@@ -457,7 +457,7 @@
           "target": "@ui/item.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "kbd",
@@ -472,7 +472,7 @@
           "target": "@ui/kbd.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "label",
@@ -488,7 +488,7 @@
           "target": "@ui/label.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "menubar",
@@ -504,7 +504,7 @@
           "target": "@ui/menubar.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
     },
     {
       "name": "money-field",
@@ -519,7 +519,7 @@
           "target": "@ui/money-field.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "multi-select",
@@ -535,7 +535,7 @@
           "target": "@ui/multi-select.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "native-select",
@@ -550,7 +550,7 @@
           "target": "@ui/native-select.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "navigation-menu",
@@ -566,7 +566,7 @@
           "target": "@ui/navigation-menu.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
     },
     {
       "name": "number-math",
@@ -580,7 +580,7 @@
           "target": "@lib/number-math.ts"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "utilities"]
     },
     {
       "name": "pagination",
@@ -595,7 +595,7 @@
           "target": "@ui/pagination.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
     },
     {
       "name": "path-field",
@@ -610,7 +610,7 @@
           "target": "@ui/path-field.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "popover",
@@ -626,7 +626,7 @@
           "target": "@ui/popover.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "progress",
@@ -642,7 +642,7 @@
           "target": "@ui/progress.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
     },
     {
       "name": "radio-group",
@@ -658,7 +658,7 @@
           "target": "@ui/radio-group.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "resizable",
@@ -674,7 +674,7 @@
           "target": "@ui/resizable.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "layout"]
     },
     {
       "name": "scroll-area",
@@ -690,7 +690,7 @@
           "target": "@ui/scroll-area.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "layout"]
     },
     {
       "name": "segmented-control",
@@ -705,7 +705,7 @@
           "target": "@ui/segmented-control.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "select",
@@ -721,7 +721,7 @@
           "target": "@ui/select.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "separator",
@@ -737,7 +737,7 @@
           "target": "@ui/separator.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "layout"]
     },
     {
       "name": "sheet",
@@ -753,7 +753,7 @@
           "target": "@ui/sheet.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "sidebar",
@@ -779,7 +779,7 @@
           "target": "@ui/sidebar.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
     },
     {
       "name": "skeleton",
@@ -794,7 +794,7 @@
           "target": "@ui/skeleton.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
     },
     {
       "name": "slider",
@@ -810,7 +810,7 @@
           "target": "@ui/slider.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "sonner",
@@ -826,7 +826,7 @@
           "target": "@ui/sonner.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
     },
     {
       "name": "spinner",
@@ -841,7 +841,7 @@
           "target": "@ui/spinner.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
     },
     {
       "name": "status-indicator",
@@ -857,7 +857,7 @@
           "target": "@ui/status-indicator.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "stepper",
@@ -872,7 +872,7 @@
           "target": "@ui/stepper.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "switch",
@@ -888,7 +888,7 @@
           "target": "@ui/switch.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "table",
@@ -903,7 +903,7 @@
           "target": "@ui/table.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "tabs",
@@ -919,7 +919,7 @@
           "target": "@ui/tabs.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
     },
     {
       "name": "textarea",
@@ -934,7 +934,7 @@
           "target": "@ui/textarea.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "time-field",
@@ -949,7 +949,7 @@
           "target": "@ui/time-field.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "toggle",
@@ -965,7 +965,7 @@
           "target": "@ui/toggle.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "toggle-chip",
@@ -981,7 +981,7 @@
           "target": "@ui/toggle-chip.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "toggle-group",
@@ -997,7 +997,7 @@
           "target": "@ui/toggle-group.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "tooltip",
@@ -1013,7 +1013,7 @@
           "target": "@ui/tooltip.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "use-mobile",
@@ -1027,7 +1027,7 @@
           "target": "@hooks/use-mobile.ts"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "utilities"]
     },
     {
       "name": "view-header",
@@ -1042,7 +1042,7 @@
           "target": "@ui/view-header.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
     },
     {
       "name": "weekday-picker",
@@ -1057,7 +1057,7 @@
           "target": "@ui/weekday-picker.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     }
   ]
 }

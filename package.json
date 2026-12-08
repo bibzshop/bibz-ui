@@ -13,12 +13,14 @@
     "icons": "node scripts/icons/generate.mjs",
     "theme:sync": "node scripts/theme-sync.mjs",
     "registry:gen": "node scripts/registry-gen.mjs",
-    "registry:check": "node scripts/registry-check.mjs",
-    "registry:build": "node scripts/registry-check.mjs && shadcn build --output apps/site/public/r",
+    "registry:check": "node scripts/registry-check.mjs && node scripts/style-check.mjs",
+    "registry:build": "pnpm registry:check && shadcn build --output apps/site/public/r",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @bibz/site typecheck",
-    "test": "vitest run"
+    "test": "vitest run",
+    "style:check": "node scripts/style-check.mjs",
+    "style:audit": "node scripts/style-audit.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",
@@ -73,6 +75,7 @@
     "@types/react-big-calendar": "1.16.3",
     "@types/react-dom": "19.3.0",
     "happy-dom": "21.0.4",
+    "playwright": "1.65.1",
     "shadcn": "4.24.1",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",

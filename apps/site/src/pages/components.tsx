@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { ENTRIES, FAMILIES, isComponent } from "../catalog";
+import { ENTRIES, isComponent, SHELVES } from "../catalog";
 import { matches, SearchField, Sidebar } from "../sidebar";
 
 export function ComponentsPage() {
@@ -20,11 +20,16 @@ export function ComponentsPage() {
         <div className="mt-6 max-w-md">
           <SearchField value={query} onChange={setQuery} />
         </div>
-        {FAMILIES.map((f) => {
-          const items = shown.filter((e) => e.family === f.id);
+        {SHELVES.map((f, i) => {
+          const items = shown.filter(f.has);
           if (items.length === 0) return null;
           return (
-            <section key={f.id} className="mt-10">
+            <section key={f.id} id={f.id} className="mt-10 scroll-mt-20">
+              {SHELVES[i - 1]?.section !== f.section && (
+                <div className="mb-6 border-b border-line pb-2 text-sm font-medium tracking-wide text-muted-foreground uppercase">
+                  {f.section}
+                </div>
+              )}
               <h2 className="text-lg font-semibold type-display">
                 {f.name} <span className="text-sm font-normal text-muted-foreground">{items.length}</span>
               </h2>

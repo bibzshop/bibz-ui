@@ -28,6 +28,7 @@ import {
   themeToCss,
   themeToRegistryItem,
   useTheme,
+  withStyle,
 } from "@/registry/core/lib/theme";
 import { PALETTES, SKINS } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
@@ -290,7 +291,7 @@ export function ThemeBuilderPage() {
                 key={s.id}
                 type="button"
                 title={s.description}
-                onClick={() => set({ skin: s.id })}
+                onClick={() => setTheme((t) => withStyle(t, s.id))}
                 className={cn(
                   "rounded-md border border-line px-3 py-2 text-left text-sm hover:bg-accent",
                   theme.skin === s.id && "border-primary bg-selected text-selected-foreground",

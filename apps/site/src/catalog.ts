@@ -107,5 +107,52 @@ export function loadDemoSource(e: Entry): Promise<string> | undefined {
 
 export const installCommand = (name: string) => `npx shadcn@latest add @bibz/${name}`;
 
-/** Items shown as components (the core libs and fonts live on their own pages). */
-export const isComponent = (e: Entry) => !["core", "themes"].includes(e.family);
+/** Items shown as components (the core libs, fonts and helper libs live elsewhere). */
+export const isComponent = (e: Entry) =>
+  !["core", "themes"].includes(e.family) && !["registry:lib", "registry:hook"].includes(e.type);
+
+/**
+ * How the site shelves the components: primitives by usage (the second entry
+ * of a base item's `categories`), then one shelf per family.
+ */
+export interface Shelf {
+  readonly id: string;
+  readonly name: string;
+  readonly blurb: string;
+  /** The heading the shelf sits under. */
+  readonly section: "Primitives" | "Composed" | "Specialised";
+  readonly has: (e: Entry) => boolean;
+}
+
+const usage = (id: string, name: string, blurb: string): Shelf => ({
+  id,
+  name,
+  blurb,
+  section: "Primitives",
+  has: (e) => e.family === "base" && e.categories?.[1] === id,
+});
+const family = (ids: string[], name: string, blurb: string, section: Shelf["section"]): Shelf => ({
+  id: ids[0] ?? name,
+  name,
+  blurb,
+  section,
+  has: (e) => ids.includes(e.family),
+});
+
+export const SHELVES: readonly Shelf[] = [
+  usage("actions", "Actions", "Buttons and toggles: what the user presses."),
+  usage("forms", "Forms", "Fields, pickers and their labels."),
+  usage("overlays", "Menus & overlays", "Dialogs, sheets, popovers, menus, tooltips."),
+  usage("navigation", "Navigation", "Tabs, sidebar, breadcrumb, pagination."),
+  usage("display", "Display", "Cards, tables, badges, avatars: what shows content."),
+  usage("feedback", "Feedback", "Alerts, toasts, progress, loading and empty states."),
+  usage("layout", "Layout", "Separators, scroll areas, resizable panels."),
+  family(["patterns"], "Patterns", "Specialised components composed from primitives.", "Composed"),
+  family(["blocks"], "Templates", "Ready-made variants with realistic data.", "Composed"),
+  family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "Specialised"),
+  family(["ai"], "AI", "Conversation, message, prompt, tool, reasoning, plan.", "Specialised"),
+  family(["motion"], "Motion", "Animated text, reveals, counters and scenes.", "Specialised"),
+  family(["fx"], "Effects", "Dither, dot matrix, ascii, gradient mesh, liquid glass.", "Specialised"),
+];
+
+export const shelfOf = (e: Entry): Shelf | undefined => SHELVES.find((s) => s.has(e));

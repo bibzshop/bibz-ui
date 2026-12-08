@@ -92,19 +92,19 @@
 
   /* Private: the neutral ground the tonal steps are taken from, and how much
      of the accent each plane carries. Restated for dark below. */
-  --flat-ground: oklch(0.948 0 0);
-  --flat-plane: oklch(1 0 0);
+  --tonal-ground: oklch(0.948 0 0);
+  --tonal-plane: oklch(1 0 0);
 
   /* Surfaces — tonal steps, the whole of the separation. The page is a grey
      pulled 1.5% toward the accent (Material's tinted surface); a card is a pure
      white plane on it; the rail sits a step BELOW the page so it reads as a
      margin, not a panel; overlays are the white plane again plus a ring. */
-  --surface-page: color-mix(in oklab, var(--flat-ground) 98.5%, var(--primary) 1.5%);
+  --surface-page: color-mix(in oklab, var(--tonal-ground) 98.5%, var(--primary) 1.5%);
   --surface-sunken: color-mix(in oklab, var(--surface-page), var(--text) 5%);
   --surface-base: color-mix(in oklab, var(--surface-page), var(--text) 3.5%);
-  --surface-raised: var(--flat-plane);
-  --surface-overlay: var(--flat-plane);
-  --surface-floating: var(--flat-plane);
+  --surface-raised: var(--tonal-plane);
+  --surface-overlay: var(--tonal-plane);
+  --surface-floating: var(--tonal-plane);
 
   /* Depth: none, bar the ring that lets a floating thing detach. An edge, not
      a blur — and the floating ring is a shade firmer than the overlay's. */
@@ -126,15 +126,15 @@
   /* Fills. `secondary` is the accent's tonal container — a secondary button
      and a hovered/selected rail row are tinted, not grey. `muted` is a neutral
      well; `hover` a neutral state layer that works over any plane. */
-  --fill-secondary: color-mix(in oklab, var(--flat-plane) 84%, var(--primary) 16%);
+  --fill-secondary: color-mix(in oklab, var(--tonal-plane) 84%, var(--primary) 16%);
   --fill-muted: color-mix(in oklab, var(--surface-page), var(--text) 8%);
   --fill-hover: color-mix(in oklab, var(--text) 6%, transparent);
   /* MYN-99 primitive roles. Controls are white planes on the tinted ground; a
      selected row is the accent's tonal container, like a secondary control. */
-  --field-fill: var(--flat-plane);
-  --fill-thumb: var(--flat-plane);
-  --control-fill-outline: var(--flat-plane);
-  --control-fill-outline-hover: color-mix(in oklab, var(--flat-plane), var(--text) 6%);
+  --field-fill: var(--tonal-plane);
+  --fill-thumb: var(--tonal-plane);
+  --control-fill-outline: var(--tonal-plane);
+  --control-fill-outline-hover: color-mix(in oklab, var(--tonal-plane), var(--text) 6%);
   --fill-selected: var(--fill-secondary);
 
   /* Control states. At rest a button is its plane, nothing more. Pressed, a
@@ -163,13 +163,13 @@
    mixed in, so a dark card is never a grey slab on a black page but the next
    tone up); the rail sits below the page, the overlay above the card. */
 :is(.dark, .dark *)[data-skin="tonal"][data-skin] {
-  --flat-ground: oklch(0.16 0 0);
-  --flat-plane: color-mix(in oklab, var(--surface-page), white 7%);
+  --tonal-ground: oklch(0.16 0 0);
+  --tonal-plane: color-mix(in oklab, var(--surface-page), white 7%);
 
-  --surface-page: color-mix(in oklab, var(--flat-ground) 97.5%, var(--primary) 2.5%);
+  --surface-page: color-mix(in oklab, var(--tonal-ground) 97.5%, var(--primary) 2.5%);
   --surface-sunken: color-mix(in oklab, var(--surface-page), black 18%);
   --surface-base: color-mix(in oklab, var(--surface-page), black 12%);
-  --surface-raised: var(--flat-plane);
+  --surface-raised: var(--tonal-plane);
   --surface-overlay: color-mix(in oklab, var(--surface-page), white 11%);
   --surface-floating: color-mix(in oklab, var(--surface-page), white 11%);
 
@@ -181,7 +181,7 @@
   --line-strong: color-mix(in oklab, var(--text) 34%, transparent);
   --line-control: color-mix(in oklab, var(--text) 22%, transparent);
 
-  --fill-secondary: color-mix(in oklab, var(--flat-plane) 82%, var(--primary) 18%);
+  --fill-secondary: color-mix(in oklab, var(--tonal-plane) 82%, var(--primary) 18%);
   --fill-muted: color-mix(in oklab, var(--surface-page), white 9%);
   --fill-hover: color-mix(in oklab, var(--text) 10%, transparent);
 
@@ -193,11 +193,11 @@
    an app row is marked in its app's colour and a platform row in the
    palette's. Same values as above. */
 [data-skin="tonal"] .app-accent-scope {
-  --fill-secondary: color-mix(in oklab, var(--flat-plane) 84%, var(--primary) 16%);
+  --fill-secondary: color-mix(in oklab, var(--tonal-plane) 84%, var(--primary) 16%);
   --selected-shadow: inset 3px 0 0 0 var(--primary);
 }
 :is(.dark, .dark *)[data-skin="tonal"] .app-accent-scope {
-  --fill-secondary: color-mix(in oklab, var(--flat-plane) 82%, var(--primary) 18%);
+  --fill-secondary: color-mix(in oklab, var(--tonal-plane) 82%, var(--primary) 18%);
 }
 
 /* Motion — fast and near-linear, with a clear beat on every state change and
