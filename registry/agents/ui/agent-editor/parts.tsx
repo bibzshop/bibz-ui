@@ -98,7 +98,7 @@ function AgentLookPicker({ value, onValueChange, name, labels, className }: Agen
           </Button>
         </div>
       </div>
-      <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-3">
+      <div className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-3 gap-y-2 *:[&_[data-slot=native-select-wrapper]]:w-full">
         {(["color", ...BOT_PART_NAMES] as const).map((part) => {
           const choices: readonly string[] = part === "color" ? ["accent", ...ACCENT_PRESETS] : BOT_PARTS[part];
           return (

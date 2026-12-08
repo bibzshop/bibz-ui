@@ -100,7 +100,7 @@ function AgentAvatar({
     >
       <Avatar
         size={size === "xl" ? "lg" : size}
-        className={cn("bg-muted", size === "xl" && "size-14")}
+        className={cn("bg-muted", size === "xl" && "data-[size=lg]:size-14")}
         role="img"
         aria-label={name}
       >
@@ -110,7 +110,7 @@ function AgentAvatar({
               look={look}
               mood={mood ?? (status ? MOOD_OF_STATUS[status] : "idle")}
               framing="head"
-              size={Math.round(px / 1.3)}
+              size={Math.round(px / 1.45)}
               frozen={moving ? undefined : true}
               seed={seed ?? name.length}
               {...(colors ? { colors } : {})}

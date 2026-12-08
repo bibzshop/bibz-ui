@@ -195,13 +195,14 @@ export class BotController {
   /** Registers in or leaves the loop; draws one still frame when there is no loop. */
   private sync(): void {
     if (this.disposed || !this.props) return;
-    if (!this.inView) {
-      this.unregister();
-      return;
-    }
+    // A still frame costs one draw: paint it even off screen, so it is there when scrolled to.
     if (this.isStatic) {
       this.unregister();
       this.paintStatic();
+      return;
+    }
+    if (!this.inView) {
+      this.unregister();
       return;
     }
     this.register();

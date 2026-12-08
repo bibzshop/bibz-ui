@@ -86,7 +86,7 @@ export default function AgentMascotDemo() {
 
 export const variants = {
   Moods: () => (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div className="flex flex-wrap justify-center gap-x-8 gap-y-5">
       {BOT_MOODS.map((m, i) => (
         <figure key={m} className="flex flex-col items-center gap-2">
           <AgentMascot look={DEFAULT_BOT_LOOK} mood={m} seed={i * 7 + 1} label={MOOD_LABELS[m]} />
@@ -96,7 +96,7 @@ export const variants = {
     </div>
   ),
   Looks: () => (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div className="flex flex-wrap justify-center gap-x-8 gap-y-5">
       {LOOKS.map(({ name, look }, i) => (
         <figure key={name} className="flex flex-col items-center gap-2">
           <AgentMascot look={look} mood="idle" seed={i * 5 + 2} label={name} />
