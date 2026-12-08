@@ -60,16 +60,6 @@ const footer = (
 export default function AuthShellDemo() {
   return (
     <div className="h-full overflow-y-auto">
-      <AuthShell brand={brand} footer={footer}>
-        <Form />
-      </AuthShell>
-    </div>
-  );
-}
-
-export const variants = {
-  "Split, with an aside": () => (
-    <div className="h-full overflow-y-auto">
       <AuthShell
         layout="split"
         brand={brand}
@@ -83,6 +73,16 @@ export const variants = {
           />
         }
       >
+        <Form />
+      </AuthShell>
+    </div>
+  );
+}
+
+export const variants = {
+  Centered: () => (
+    <div className="h-full overflow-y-auto">
+      <AuthShell brand={brand} footer={footer}>
         <Form />
       </AuthShell>
     </div>

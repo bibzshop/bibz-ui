@@ -55,10 +55,10 @@ function AuthShell({ layout = "centered", brand, aside, footer, className, child
       <div
         data-slot="auth-shell"
         data-layout="split"
-        className={cn("@container/auth min-h-full w-full bg-background text-foreground", className)}
+        className={cn("@container/auth flex min-h-full w-full flex-col bg-background text-foreground", className)}
         {...props}
       >
-        <div className="grid min-h-full @3xl/auth:grid-cols-[minmax(0,44fr)_minmax(0,56fr)]">
+        <div className="grid flex-1 @3xl/auth:grid-cols-[minmax(0,44fr)_minmax(0,56fr)]">
           <div
             data-slot="auth-shell-main"
             className="flex min-h-full flex-col px-6 py-8 @sm/auth:px-10 @3xl/auth:border-e @3xl/auth:border-line @6xl/auth:px-16"
