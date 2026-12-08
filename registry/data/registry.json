@@ -216,6 +216,37 @@
       "categories": ["data"]
     },
     {
+      "name": "micro-chart",
+      "type": "registry:ui",
+      "title": "Micro chart",
+      "description": "Dependency-free inline SVG charts for cells, tiles and rows: sparkline, spark bars, meter, progress ring, rings, donut, delta chip, heatmap.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/micro-chart.tsx",
+          "type": "registry:ui",
+          "target": "@ui/micro-chart.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "data-cells",
+      "type": "registry:ui",
+      "title": "Data cells",
+      "description": "Rich table cells on raw values: progress, sparkline, bars, delta, badge, user, avatar stack, rating, money, number, date, relative time, tags, link, image.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/avatar", "@bibz/badge", "@bibz/micro-chart"],
+      "dependencies": ["radix-ui"],
+      "files": [
+        {
+          "path": "ui/data-cells.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-cells.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
       "name": "markdown-editor",
       "type": "registry:ui",
       "title": "Markdown editor",
