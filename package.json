@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "pnpm registry:build && pnpm --filter @bibz/site dev",
     "build": "pnpm registry:build && pnpm --filter @bibz/site build && pnpm --filter @bibzshop/ui build",
-    "gen": "node scripts/theme-sync.mjs && node scripts/icons/generate.mjs && node scripts/registry-gen.mjs",
+    "gen": "node scripts/theme-sync.mjs && node scripts/icons/generate.mjs && node scripts/registry-gen.mjs && biome format --write registry/core registry/themes",
     "icons": "node scripts/icons/generate.mjs",
     "theme:sync": "node scripts/theme-sync.mjs",
     "registry:gen": "node scripts/registry-gen.mjs",

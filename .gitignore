@@ -6,3 +6,4 @@ packages/ui/src/generated
 .DS_Store
 .vite
 coverage
+apps/site/public/llms.txt
