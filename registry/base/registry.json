@@ -544,6 +544,21 @@
       "categories": ["base", "feedback"]
     },
     {
+      "name": "error-boundary",
+      "type": "registry:ui",
+      "title": "Error Boundary",
+      "description": "A React error boundary with a fallback on empty: message, details disclosure, try again, reset keys, and showBoundary for async errors.",
+      "registryDependencies": ["@bibz/button", "@bibz/empty", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/error-boundary.tsx",
+          "type": "registry:ui",
+          "target": "@ui/error-boundary.tsx"
+        }
+      ],
+      "categories": ["base", "feedback"]
+    },
+    {
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
