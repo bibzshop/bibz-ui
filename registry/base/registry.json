@@ -1128,6 +1128,22 @@
       "categories": ["base", "overlays"]
     },
     {
+      "name": "tour",
+      "type": "registry:ui",
+      "title": "Tour",
+      "description": "A guided tour: steps anchored to elements, a spotlight on the target, next, back and skip, progress dots.",
+      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/motion", "@bibz/popover", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/tour.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tour.tsx"
+        }
+      ],
+      "categories": ["base", "overlays"]
+    },
+    {
       "name": "tree",
       "type": "registry:ui",
       "title": "Tree",
