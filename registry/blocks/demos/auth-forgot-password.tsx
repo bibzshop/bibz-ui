@@ -21,11 +21,10 @@ export const variants = {
   "Link expired": () => (
     <div className="h-full overflow-y-auto">
       <AuthForgotPassword
-        step="reset"
-        onReset={async () => {
-          await wait(500);
-          return "This reset link has expired. Ask for a new one from the sign-in page.";
-        }}
+        error="This reset link has expired. Enter your email to get a new one."
+        defaultEmail="camille@halden.io"
+        onRequest={() => wait(700)}
+        onBack={() => {}}
       />
     </div>
   ),
@@ -42,5 +41,6 @@ export const props = [
   { name: "onReset", type: "(password) => void | string | Promise", description: "Then “Password updated”." },
   { name: "onBack", type: "() => void", description: "Back to sign in." },
   { name: "minLength", type: "number", default: "10" },
+  { name: "error", type: "string", description: "Shown from the start, e.g. an expired link." },
   { name: "layout / brand / aside / footer / labels", type: "…", description: "As in `auth-login`." },
 ];

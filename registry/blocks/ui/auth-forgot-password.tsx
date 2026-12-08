@@ -99,6 +99,8 @@ export interface AuthForgotPasswordProps {
   /** Back to sign in; also the button after a successful reset. */
   onBack?: () => void;
   minLength?: number;
+  /** An error to show from the start, e.g. an expired link. */
+  error?: string;
   defaultEmail?: string;
   brand?: React.ReactNode;
   aside?: React.ReactNode;
@@ -124,6 +126,7 @@ export function AuthForgotPassword({
   onReset,
   onBack,
   minLength = 10,
+  error,
   defaultEmail = "",
   brand = BRAND,
   aside,
@@ -137,7 +140,7 @@ export function AuthForgotPassword({
   const [password, setPassword] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
   const [errors, setErrors] = React.useState<{ email?: string; password?: string; confirm?: string }>({});
-  const [formError, setFormError] = React.useState<string | undefined>(undefined);
+  const [formError, setFormError] = React.useState<string | undefined>(error);
   const [pending, setPending] = React.useState(false);
   const [done, setDone] = React.useState(false);
 
