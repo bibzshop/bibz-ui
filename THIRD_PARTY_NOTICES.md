@@ -9,7 +9,7 @@ Bibz UI copies code from the projects below. Each keeps its licence; the full te
 ## shadcn/ui
 
 - https://github.com/shadcn-ui/ui — MIT License, Copyright (c) 2023 shadcn.
-- The base components (via Myne's copies) and the icon name equivalences (from its `IconPlaceholder` sources).
+- The base components (via Myne's copies, or straight from the `new-york-v4` registry for the ones Myne lacks) and the icon name equivalences (from its `IconPlaceholder` sources).
 
 ## Icon sets (dependencies, not copied)
 

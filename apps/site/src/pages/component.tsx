@@ -62,7 +62,6 @@ function Tabs({ tabs, value, onChange }: { tabs: string[]; value: string; onChan
 
 function useAsync<T>(load: (() => Promise<T> | undefined) | undefined, deps: unknown[]): T | undefined {
   const [value, setValue] = useState<T>();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the caller passes the deps.
   useEffect(() => {
     setValue(undefined);
     let live = true;

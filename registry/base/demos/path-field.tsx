@@ -1,0 +1,36 @@
+import * as React from "react";
+
+import { PathField, PathListField } from "@/registry/base/ui/path-field";
+
+const pick = async () => "/Users/leo/Dev/bibz-ui";
+
+export default function PathFieldDemo() {
+  const [path, setPath] = React.useState("~/Dev/project");
+  return (
+    <div className="w-full max-w-md">
+      <PathField label="Project folder" value={path} onValueChange={setPath} onBrowse={pick} />
+    </div>
+  );
+}
+
+export const variants = {
+  List: () => {
+    const [paths, setPaths] = React.useState<string[]>(["~/Dev/myne", "~/Dev/maestro"]);
+    return (
+      <div className="w-full max-w-md">
+        <PathListField label="Watched folders" value={paths} onValueChange={setPaths} placeholder="~/path/to/folder" />
+      </div>
+    );
+  },
+};
+
+export const props = [
+  { name: "label", type: "string", description: "Required accessible name." },
+  { name: "value / onValueChange", type: "string / (value: string) => void", description: "PathListField: string[]." },
+  {
+    name: "onBrowse",
+    type: "() => Promise<string | undefined>",
+    description: "Shows the Browse button; resolves to the picked path.",
+  },
+  { name: "browseLabel", type: "string", default: '"Browse…"' },
+];
