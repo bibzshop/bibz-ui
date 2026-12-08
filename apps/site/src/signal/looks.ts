@@ -36,9 +36,11 @@ export const REGIMES = ["noise", "scanlines", "solid", "terrain"] as const;
 
 /**
  * The field is the site's design, not a decoration, so the theme's Texture
- * dial (0–2.2) cannot switch it off: below this value the dial is ignored,
- * above it the field gets louder with the dial as everything else does.
+ * dial (0–2.2) cannot switch it off, nor dim it: three styles set the dial to
+ * 0 for their own textures, and a 1-bit mark drawn at half strength no longer
+ * reads as a shape. Below 1 ("as designed") the dial is ignored; above 1 the
+ * field gets louder with it, as everything else does.
  */
-export const FIELD_FLOOR = 0.7;
+export const FIELD_FLOOR = 1;
 export const fieldGain = (texture: number) =>
   Math.min(Math.max(Number.isFinite(texture) ? texture : 1, FIELD_FLOOR), 2.2);

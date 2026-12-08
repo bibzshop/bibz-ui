@@ -95,7 +95,7 @@ float sdf(vec3 p) {
     return smin(smin(a, b, 0.32), c, 0.32);
   }
   if (s == 4) return sdBox(p, vec3(0.56));
-  if (s == 6) return sdRound(p, vec3(0.74, 0.5, 0.16), 0.12);
+  if (s == 6) return sdRound(p, vec3(0.7, 0.46, 0.3), 0.14);
   if (s == 7) {
     float a = sdBox(p - vec3(0.0, -0.3, 0.0), vec3(0.7, 0.035, 0.5));
     float b = sdBox(p - vec3(0.07, 0.0, 0.05), vec3(0.7, 0.035, 0.5));
@@ -413,11 +413,11 @@ void main() {
       float f = quant(F.r, 4.0, ci);
       float arm = cell * (0.1 + 0.34 * f);
       vec2 q = abs(local);
-      float w = head ? 1.1 : 0.5;
+      float w = head ? 1.1 : 0.4 + 0.35 * f;
       float d = max(min(q.x, q.y) - w, max(q.x, q.y) - arm);
       a = cover(-d, dpr) * step(0.01, f);
       rgb = head || F.r > 0.96 ? uAccent : uFg;
-      a *= head ? 1.0 : 0.3 + 0.55 * f;
+      a *= head ? 1.0 : 0.42 + 0.58 * f;
     } else if (uMark == 7) {
       // Hatch: pencil strokes at 45 degrees, one to three per cell, each a little off its line.
       float f = quant(F.r, 3.0, ci);
@@ -443,7 +443,9 @@ void main() {
       a *= top ? (head ? 1.0 : 0.85) : 0.07 + 0.2 * f;
     } else if (uMark == 9) {
       // Blocks: 1-bit squares with an ink outline and a hard shadow thrown down and right.
-      float on = head ? 1.0 : step(0.5, quant(F.r, 1.0, ci));
+      // Two steps, ordered: an outlined block, then an inked one.
+      float f = head ? 1.0 : quant(F.r, 2.0, ci);
+      float on = step(0.25, f);
       float half_ = cell * 0.3;
       vec2 q = abs(local + vec2(1.5));
       float box = max(q.x, q.y) - half_;
@@ -452,7 +454,7 @@ void main() {
       float face = cover(-box - 1.6, dpr);
       float edge = cover(-box, dpr);
       float shadow = cover(-sh, dpr);
-      vec3 fill = head || F.r > 0.9 ? uAccent : uBg;
+      vec3 fill = f > 0.75 ? uAccent : uBg;
       rgb = mix(uFg, fill, face);
       a = max(edge, shadow) * on;
     } else if (uMark == 10) {
