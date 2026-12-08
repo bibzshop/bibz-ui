@@ -145,7 +145,7 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - actions: The small buttons under a message (copy, retry, rate), shown on hover or focus.
 - sources: The pages a turn read: a favicon strip, a sources sheet, and the URL helpers behind citations.
 - citations: Links in an answer as numbered citation pills with a preview card; other links ask before opening.
-- model-selector: A dropdown to pick the model a conversation runs on, with context size and a default row.
+- model-selector: A dropdown to pick the model a conversation runs on, with groups, context size, a default row and an optional reasoning effort.
 - activity-thread: What the agent did, as a collapsible thread of steps: live headline, elapsed time, sources, nested runs.
 - chat-bubble: A draggable liquid orb that opens a chat panel, anchored on the side it rests on.
 - chat: A full chat screen: conversation, turns, empty state with starters, and the composer.

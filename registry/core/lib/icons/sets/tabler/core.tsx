@@ -45,6 +45,7 @@ import IconFileText from "@tabler/icons-react/icons/IconFileText";
 import IconFilter from "@tabler/icons-react/icons/IconFilter";
 import IconFolder from "@tabler/icons-react/icons/IconFolder";
 import IconFolderOpen from "@tabler/icons-react/icons/IconFolderOpen";
+import IconGauge from "@tabler/icons-react/icons/IconGauge";
 import IconGitBranch from "@tabler/icons-react/icons/IconGitBranch";
 import IconGitCommit from "@tabler/icons-react/icons/IconGitCommit";
 import IconGlobe from "@tabler/icons-react/icons/IconGlobe";
@@ -160,6 +161,7 @@ export const icons: Table = {
   Filter: IconFilter,
   Folder: IconFolder,
   FolderOpen: IconFolderOpen,
+  Gauge: IconGauge,
   GitBranch: IconGitBranch,
   GitCommitHorizontal: IconGitCommit,
   Globe: IconGlobe,

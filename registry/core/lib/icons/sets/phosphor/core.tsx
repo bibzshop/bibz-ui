@@ -45,6 +45,7 @@ import { FileText as PFileText } from "@phosphor-icons/react/dist/csr/FileText";
 import { Funnel as PFunnel } from "@phosphor-icons/react/dist/csr/Funnel";
 import { Folder as PFolder } from "@phosphor-icons/react/dist/csr/Folder";
 import { FolderOpen as PFolderOpen } from "@phosphor-icons/react/dist/csr/FolderOpen";
+import { Gauge as PGauge } from "@phosphor-icons/react/dist/csr/Gauge";
 import { GitBranch as PGitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
 import { GitCommit as PGitCommit } from "@phosphor-icons/react/dist/csr/GitCommit";
 import { Globe as PGlobe } from "@phosphor-icons/react/dist/csr/Globe";
@@ -161,6 +162,7 @@ export const icons: Table = {
   Filter: PFunnel,
   Folder: PFolder,
   FolderOpen: PFolderOpen,
+  Gauge: PGauge,
   GitBranch: PGitBranch,
   GitCommitHorizontal: PGitCommit,
   Globe: PGlobe,

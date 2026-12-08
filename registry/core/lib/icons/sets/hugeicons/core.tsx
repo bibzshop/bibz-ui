@@ -45,6 +45,7 @@ import FileSearchIcon from "@hugeicons/core-free-icons/FileSearchIcon";
 import FilterIcon from "@hugeicons/core-free-icons/FilterIcon";
 import Folder01Icon from "@hugeicons/core-free-icons/Folder01Icon";
 import FolderOpenIcon from "@hugeicons/core-free-icons/FolderOpenIcon";
+import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon";
 import GitBranchIcon from "@hugeicons/core-free-icons/GitBranchIcon";
 import GitCommitHorizontalIcon from "@hugeicons/core-free-icons/GitCommitHorizontalIcon";
 import Globe02Icon from "@hugeicons/core-free-icons/Globe02Icon";
@@ -87,7 +88,6 @@ import Rows3Icon from "@hugeicons/core-free-icons/Rows3Icon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import SearchXIcon from "@hugeicons/core-free-icons/SearchXIcon";
 import SentIcon from "@hugeicons/core-free-icons/SentIcon";
-import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon";
 import SlashIcon from "@hugeicons/core-free-icons/SlashIcon";
 import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon";
 import SmileIcon from "@hugeicons/core-free-icons/SmileIcon";
@@ -162,6 +162,7 @@ export const icons: Table = {
   Filter: hi(FilterIcon),
   Folder: hi(Folder01Icon),
   FolderOpen: hi(FolderOpenIcon),
+  Gauge: hi(Settings01Icon),
   GitBranch: hi(GitBranchIcon),
   GitCommitHorizontal: hi(GitCommitHorizontalIcon),
   Globe: hi(Globe02Icon),

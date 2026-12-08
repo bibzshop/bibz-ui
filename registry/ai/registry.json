@@ -335,7 +335,7 @@
       "name": "model-selector",
       "type": "registry:ui",
       "title": "Model Selector",
-      "description": "A dropdown to pick the model a conversation runs on, with context size and a default row.",
+      "description": "A dropdown to pick the model a conversation runs on, with groups, context size, a default row and an optional reasoning effort.",
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/badge", "@bibz/button", "@bibz/dropdown-menu"],
       "files": [
         {
