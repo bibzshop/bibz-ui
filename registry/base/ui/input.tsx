@@ -1,4 +1,8 @@
-import * as React from "react";
+/**
+ * Input — a single-line text field.
+ * Props: the native input's.
+ */
+import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
 

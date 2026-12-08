@@ -1,15 +1,16 @@
 "use client";
 
-import * as React from "react";
+/**
+ * Checkbox — a tick box.
+ * Props: Radix Checkbox's (`checked`, `onCheckedChange`, `disabled`).
+ */
+import type * as React from "react";
 import { CheckIcon } from "@/registry/core/lib/icons";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 
 import { cn } from "@/registry/core/lib/utils";
 
-function Checkbox({
-  className,
-  ...props
-}: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
+function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
