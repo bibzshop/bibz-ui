@@ -184,6 +184,72 @@
         }
       ],
       "categories": ["agents"]
+    },
+    {
+      "name": "agent-editor",
+      "type": "registry:component",
+      "title": "Agent editor",
+      "description": "Create or edit an AI agent: a controlled form over a plain draft, in tabs or as a step-by-step wizard from templates.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/agent-card",
+        "@bibz/agent-mascot",
+        "@bibz/model-selector",
+        "@bibz/button",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/textarea",
+        "@bibz/multi-select",
+        "@bibz/native-select",
+        "@bibz/segmented-control",
+        "@bibz/switch",
+        "@bibz/tabs",
+        "@bibz/toggle-chip"
+      ],
+      "files": [
+        {
+          "path": "ui/agent-editor/agent-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-editor/agent-editor.tsx"
+        },
+        {
+          "path": "ui/agent-editor/agent-wizard.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-editor/agent-wizard.tsx"
+        },
+        {
+          "path": "ui/agent-editor/sections.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-editor/sections.tsx"
+        },
+        {
+          "path": "ui/agent-editor/parts.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-editor/parts.tsx"
+        },
+        {
+          "path": "ui/agent-editor/context.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-editor/context.tsx"
+        },
+        {
+          "path": "ui/agent-editor/types.ts",
+          "type": "registry:component",
+          "target": "@components/agent-editor/types.ts"
+        }
+      ],
+      "categories": ["agents"],
+      "meta": {
+        "parts": {
+          "agent-editor": "The tabs layout (AgentEditor) and the item's public API.",
+          "agent-wizard": "The step-by-step layout (AgentWizard) and its step bar.",
+          "sections": "Identity, prompt, model, tools, permissions, team, templates, preview and review sections.",
+          "parts": "Standalone pickers: mascot look, tools allow-list, permission modes, effort; the titled block.",
+          "context": "The shared draft, options, labels and errors (AgentEditorProvider).",
+          "types": "AgentDraft, templates, option types, limits and validateAgentDraft."
+        }
+      }
     }
   ]
 }
