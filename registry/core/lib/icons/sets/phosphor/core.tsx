@@ -9,6 +9,7 @@ import { ArrowLeft as PArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLef
 import { ArrowRight as PArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { ArrowUp as PArrowUp } from "@phosphor-icons/react/dist/csr/ArrowUp";
 import { ArrowUpRight as PArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { At as PAt } from "@phosphor-icons/react/dist/csr/At";
 import { SealCheck as PSealCheck } from "@phosphor-icons/react/dist/csr/SealCheck";
 import { Prohibit as PProhibit } from "@phosphor-icons/react/dist/csr/Prohibit";
 import { Bell as PBell } from "@phosphor-icons/react/dist/csr/Bell";
@@ -74,6 +75,7 @@ import { DotsThree as PDotsThree } from "@phosphor-icons/react/dist/csr/DotsThre
 import { WarningOctagon as PWarningOctagon } from "@phosphor-icons/react/dist/csr/WarningOctagon";
 import { Palette as PPalette } from "@phosphor-icons/react/dist/csr/Palette";
 import { SidebarSimple as PSidebarSimple } from "@phosphor-icons/react/dist/csr/SidebarSimple";
+import { Paperclip as PPaperclip } from "@phosphor-icons/react/dist/csr/Paperclip";
 import { PencilLine as PPencilLine } from "@phosphor-icons/react/dist/csr/PencilLine";
 import { Pencil as PPencil } from "@phosphor-icons/react/dist/csr/Pencil";
 import { Play as PPlay } from "@phosphor-icons/react/dist/csr/Play";
@@ -121,6 +123,7 @@ export const icons: Table = {
   ArrowRight: PArrowRight,
   ArrowUp: PArrowUp,
   ArrowUpRight: PArrowUpRight,
+  AtSign: PAt,
   BadgeCheck: PSealCheck,
   Ban: PProhibit,
   Bell: PBell,
@@ -189,6 +192,7 @@ export const icons: Table = {
   OctagonX: PWarningOctagon,
   Palette: PPalette,
   PanelLeft: PSidebarSimple,
+  Paperclip: PPaperclip,
   PenLine: PPencilLine,
   Pencil: PPencil,
   Play: PPlay,

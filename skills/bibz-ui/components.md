@@ -135,7 +135,7 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - code-block: Highlighted code with light and dark themes, line numbers, a header, copy and a language selector.
 - conversation: A scrolling thread that sticks to the bottom while content streams, with a scroll-down button and an empty state.
 - message: A chat message (user bubble or full-width answer) with streaming markdown, actions and branches.
-- prompt-input: The composer: growing textarea, attachments by picker, paste or drop, tool and action slots, submit and stop.
+- prompt-input: The composer: growing textarea or an editor with @ mentions, / commands and inline chips, attachments by picker, paste or drop, submit and stop.
 - speech-input: A dictation button: browser speech recognition, or recording handed to your transcriber.
 - tool: A tool call as a collapsible card: name, state badge, input and output.
 - reasoning: The model's thinking as one quiet line that shimmers while streaming and opens on the trace.

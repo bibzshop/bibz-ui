@@ -22,7 +22,6 @@ import { ArrowLineRight as PArrowLineRight } from "@phosphor-icons/react/dist/cs
 import { ArrowLineUp as PArrowLineUp } from "@phosphor-icons/react/dist/csr/ArrowLineUp";
 import { ArrowUpLeft as PArrowUpLeft } from "@phosphor-icons/react/dist/csr/ArrowUpLeft";
 import { Asterisk as PAsterisk } from "@phosphor-icons/react/dist/csr/Asterisk";
-import { At as PAt } from "@phosphor-icons/react/dist/csr/At";
 import { Atom as PAtom } from "@phosphor-icons/react/dist/csr/Atom";
 import { Waveform as PWaveform } from "@phosphor-icons/react/dist/csr/Waveform";
 import { Avocado as PAvocado } from "@phosphor-icons/react/dist/csr/Avocado";
@@ -95,7 +94,6 @@ export const icons: Table = {
   ArrowUpLeft: PArrowUpLeft,
   ArrowUpToLine: PArrowLineUp,
   Asterisk: PAsterisk,
-  AtSign: PAt,
   Atom: PAtom,
   AudioLines: PWaveform,
   Avocado: PAvocado,

@@ -9,6 +9,7 @@ import ArrowLeft02Icon from "@hugeicons/core-free-icons/ArrowLeft02Icon";
 import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon";
 import ArrowUp02Icon from "@hugeicons/core-free-icons/ArrowUp02Icon";
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
+import AtSignIcon from "@hugeicons/core-free-icons/AtSignIcon";
 import CheckmarkBadge01Icon from "@hugeicons/core-free-icons/CheckmarkBadge01Icon";
 import BanIcon from "@hugeicons/core-free-icons/BanIcon";
 import Notification01Icon from "@hugeicons/core-free-icons/Notification01Icon";
@@ -72,6 +73,7 @@ import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizonta
 import MultiplicationSignCircleIcon from "@hugeicons/core-free-icons/MultiplicationSignCircleIcon";
 import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon";
 import SidebarLeftIcon from "@hugeicons/core-free-icons/SidebarLeftIcon";
+import AttachmentIcon from "@hugeicons/core-free-icons/AttachmentIcon";
 import PenLineIcon from "@hugeicons/core-free-icons/PenLineIcon";
 import Edit01Icon from "@hugeicons/core-free-icons/Edit01Icon";
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
@@ -86,6 +88,7 @@ import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import SearchXIcon from "@hugeicons/core-free-icons/SearchXIcon";
 import SentIcon from "@hugeicons/core-free-icons/SentIcon";
 import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon";
+import SlashIcon from "@hugeicons/core-free-icons/SlashIcon";
 import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon";
 import SmileIcon from "@hugeicons/core-free-icons/SmileIcon";
 import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon";
@@ -121,6 +124,7 @@ export const icons: Table = {
   ArrowRight: hi(ArrowRight02Icon),
   ArrowUp: hi(ArrowUp02Icon),
   ArrowUpRight: hi(ArrowUpRight01Icon),
+  AtSign: hi(AtSignIcon),
   BadgeCheck: hi(CheckmarkBadge01Icon),
   Ban: hi(BanIcon),
   Bell: hi(Notification01Icon),
@@ -189,6 +193,7 @@ export const icons: Table = {
   OctagonX: hi(MultiplicationSignCircleIcon),
   Palette: hi(PaintBoardIcon),
   PanelLeft: hi(SidebarLeftIcon),
+  Paperclip: hi(AttachmentIcon),
   PenLine: hi(PenLineIcon),
   Pencil: hi(Edit01Icon),
   Play: hi(PlayIcon),
@@ -203,6 +208,7 @@ export const icons: Table = {
   SearchX: hi(SearchXIcon),
   Send: hi(SentIcon),
   Settings: hi(Settings01Icon),
+  Slash: hi(SlashIcon),
   SlidersHorizontal: hi(SlidersHorizontalIcon),
   Smile: hi(SmileIcon),
   Sparkles: hi(SparklesIcon),

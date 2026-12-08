@@ -9,6 +9,7 @@ import IconArrowLeft from "@tabler/icons-react/icons/IconArrowLeft";
 import IconArrowRight from "@tabler/icons-react/icons/IconArrowRight";
 import IconArrowUp from "@tabler/icons-react/icons/IconArrowUp";
 import IconArrowUpRight from "@tabler/icons-react/icons/IconArrowUpRight";
+import IconAt from "@tabler/icons-react/icons/IconAt";
 import IconRosetteDiscountCheck from "@tabler/icons-react/icons/IconRosetteDiscountCheck";
 import IconBan from "@tabler/icons-react/icons/IconBan";
 import IconBell from "@tabler/icons-react/icons/IconBell";
@@ -73,6 +74,7 @@ import IconDots from "@tabler/icons-react/icons/IconDots";
 import IconAlertOctagon from "@tabler/icons-react/icons/IconAlertOctagon";
 import IconPalette from "@tabler/icons-react/icons/IconPalette";
 import IconLayoutSidebar from "@tabler/icons-react/icons/IconLayoutSidebar";
+import IconPaperclip from "@tabler/icons-react/icons/IconPaperclip";
 import IconPencil from "@tabler/icons-react/icons/IconPencil";
 import IconPlayerPlay from "@tabler/icons-react/icons/IconPlayerPlay";
 import IconPlus from "@tabler/icons-react/icons/IconPlus";
@@ -86,6 +88,7 @@ import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import IconSearchOff from "@tabler/icons-react/icons/IconSearchOff";
 import IconSend from "@tabler/icons-react/icons/IconSend";
 import IconSettings from "@tabler/icons-react/icons/IconSettings";
+import IconSlash from "@tabler/icons-react/icons/IconSlash";
 import IconAdjustmentsHorizontal from "@tabler/icons-react/icons/IconAdjustmentsHorizontal";
 import IconMoodSmile from "@tabler/icons-react/icons/IconMoodSmile";
 import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
@@ -120,6 +123,7 @@ export const icons: Table = {
   ArrowRight: IconArrowRight,
   ArrowUp: IconArrowUp,
   ArrowUpRight: IconArrowUpRight,
+  AtSign: IconAt,
   BadgeCheck: IconRosetteDiscountCheck,
   Ban: IconBan,
   Bell: IconBell,
@@ -186,6 +190,7 @@ export const icons: Table = {
   OctagonX: IconAlertOctagon,
   Palette: IconPalette,
   PanelLeft: IconLayoutSidebar,
+  Paperclip: IconPaperclip,
   PenLine: IconPencil,
   Pencil: IconPencil,
   Play: IconPlayerPlay,
@@ -200,6 +205,7 @@ export const icons: Table = {
   SearchX: IconSearchOff,
   Send: IconSend,
   Settings: IconSettings,
+  Slash: IconSlash,
   SlidersHorizontal: IconAdjustmentsHorizontal,
   Smile: IconMoodSmile,
   Sparkles: IconSparkles,

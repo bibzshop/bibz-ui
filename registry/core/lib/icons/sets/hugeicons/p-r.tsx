@@ -33,7 +33,6 @@ import PanelTopOpenIcon from "@hugeicons/core-free-icons/PanelTopOpenIcon";
 import PanelsLeftBottomIcon from "@hugeicons/core-free-icons/PanelsLeftBottomIcon";
 import PanelsRightBottomIcon from "@hugeicons/core-free-icons/PanelsRightBottomIcon";
 import Layout01Icon from "@hugeicons/core-free-icons/Layout01Icon";
-import AttachmentIcon from "@hugeicons/core-free-icons/AttachmentIcon";
 import ParenthesesIcon from "@hugeicons/core-free-icons/ParenthesesIcon";
 import ParkingMeterIcon from "@hugeicons/core-free-icons/ParkingMeterIcon";
 import PartyPopperIcon from "@hugeicons/core-free-icons/PartyPopperIcon";
@@ -197,7 +196,6 @@ export const icons: Table = {
   PanelsLeftBottom: hi(PanelsLeftBottomIcon),
   PanelsRightBottom: hi(PanelsRightBottomIcon),
   PanelsTopLeft: hi(Layout01Icon),
-  Paperclip: hi(AttachmentIcon),
   Parentheses: hi(ParenthesesIcon),
   ParkingMeter: hi(ParkingMeterIcon),
   PartyPopper: hi(PartyPopperIcon),

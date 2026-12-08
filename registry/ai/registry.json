@@ -140,8 +140,8 @@
       "name": "prompt-input",
       "type": "registry:ui",
       "title": "Prompt Input",
-      "description": "The composer: growing textarea, attachments by picker, paste or drop, tool and action slots, submit and stop.",
-      "dependencies": ["nanoid@6.0.2"],
+      "description": "The composer: growing textarea or an editor with @ mentions, / commands and inline chips, attachments by picker, paste or drop, submit and stop.",
+      "dependencies": ["nanoid@6.0.2", "radix-ui"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -149,16 +149,40 @@
         "@bibz/dropdown-menu",
         "@bibz/input-group",
         "@bibz/spinner",
-        "@bibz/tooltip"
+        "@bibz/tooltip",
+        "@bibz/kbd"
       ],
       "files": [
         {
           "path": "ui/prompt-input.tsx",
           "type": "registry:ui",
           "target": "@ui/prompt-input.tsx"
+        },
+        {
+          "path": "ui/prompt-input-editor.tsx",
+          "type": "registry:ui",
+          "target": "@ui/prompt-input-editor.tsx"
+        },
+        {
+          "path": "ui/prompt-input-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/prompt-input-menu.tsx"
+        },
+        {
+          "path": "lib/prompt-mentions.ts",
+          "type": "registry:lib",
+          "target": "@lib/prompt-mentions.ts"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "prompt-input": "The form, textarea, attachments, tools, action menu and submit.",
+          "prompt-input-editor": "An editor with @ mentions, / commands and inline chips, in place of the textarea.",
+          "prompt-input-menu": "The grouped, keyboard-driven listbox of the mention and command menus.",
+          "prompt-mentions": "Trigger detection, fuzzy score and the editor DOM model."
+        }
+      }
     },
     {
       "name": "speech-input",

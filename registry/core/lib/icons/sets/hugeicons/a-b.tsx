@@ -87,7 +87,6 @@ import FoldVerticalIcon from "@hugeicons/core-free-icons/FoldVerticalIcon";
 import FoldHorizontalIcon from "@hugeicons/core-free-icons/FoldHorizontalIcon";
 import ArrowsUpFromLineIcon from "@hugeicons/core-free-icons/ArrowsUpFromLineIcon";
 import AsteriskIcon from "@hugeicons/core-free-icons/AsteriskIcon";
-import AtSignIcon from "@hugeicons/core-free-icons/AtSignIcon";
 import Atom01Icon from "@hugeicons/core-free-icons/Atom01Icon";
 import AudioWave01Icon from "@hugeicons/core-free-icons/AudioWave01Icon";
 import AudioWaveformIcon from "@hugeicons/core-free-icons/AudioWaveformIcon";
@@ -323,7 +322,6 @@ export const icons: Table = {
   ArrowsToAxisDashedVertical: hi(FoldHorizontalIcon),
   ArrowsUpFromLine: hi(ArrowsUpFromLineIcon),
   Asterisk: hi(AsteriskIcon),
-  AtSign: hi(AtSignIcon),
   Atom: hi(Atom01Icon),
   AudioLines: hi(AudioWave01Icon),
   AudioWaveform: hi(AudioWaveformIcon),

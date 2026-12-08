@@ -90,7 +90,6 @@ import MusicNote04Icon from "@hugeicons/core-free-icons/MusicNote04Icon";
 import SkipBackIcon from "@hugeicons/core-free-icons/SkipBackIcon";
 import SkipForwardIcon from "@hugeicons/core-free-icons/SkipForwardIcon";
 import SkullIcon from "@hugeicons/core-free-icons/SkullIcon";
-import SlashIcon from "@hugeicons/core-free-icons/SlashIcon";
 import SliceIcon from "@hugeicons/core-free-icons/SliceIcon";
 import SlidersVerticalIcon from "@hugeicons/core-free-icons/SlidersVerticalIcon";
 import SmartphoneIcon from "@hugeicons/core-free-icons/SmartphoneIcon";
@@ -315,7 +314,6 @@ export const icons: Table = {
   SkipBack: hi(SkipBackIcon),
   SkipForward: hi(SkipForwardIcon),
   Skull: hi(SkullIcon),
-  Slash: hi(SlashIcon),
   Slice: hi(SliceIcon),
   SlidersVertical: hi(SlidersVerticalIcon),
   Smartphone: hi(SmartphoneIcon),

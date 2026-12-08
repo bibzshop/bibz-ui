@@ -9,7 +9,6 @@ import IconLayoutSidebarLeftCollapse from "@tabler/icons-react/icons/IconLayoutS
 import IconLayoutSidebarRight from "@tabler/icons-react/icons/IconLayoutSidebarRight";
 import IconLayout from "@tabler/icons-react/icons/IconLayout";
 import IconPaperBag from "@tabler/icons-react/icons/IconPaperBag";
-import IconPaperclip from "@tabler/icons-react/icons/IconPaperclip";
 import IconParentheses from "@tabler/icons-react/icons/IconParentheses";
 import IconParkingMeter from "@tabler/icons-react/icons/IconParkingMeter";
 import IconConfetti from "@tabler/icons-react/icons/IconConfetti";
@@ -93,7 +92,6 @@ export const icons: Table = {
   PanelRight: IconLayoutSidebarRight,
   PanelsTopLeft: IconLayout,
   PaperBag: IconPaperBag,
-  Paperclip: IconPaperclip,
   Parentheses: IconParentheses,
   ParkingMeter: IconParkingMeter,
   PartyPopper: IconConfetti,
