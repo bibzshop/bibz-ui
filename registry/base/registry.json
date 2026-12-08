@@ -421,6 +421,28 @@
       "categories": ["base", "forms"]
     },
     {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File Upload",
+      "description": "A dropzone and a file list: drag and drop, browse, type and size checks, thumbnails, per-file progress and remove.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/progress",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/file-upload.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-upload.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "form",
       "type": "registry:ui",
       "title": "Form",
