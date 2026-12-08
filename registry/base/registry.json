@@ -856,6 +856,21 @@
       }
     },
     {
+      "name": "pace-bar",
+      "type": "registry:ui",
+      "title": "Pace Bar",
+      "description": "Progress against a target over a period, with a today notch and a verdict (ahead, on track, behind, over), for budgets (limit) or goals.",
+      "registryDependencies": ["@bibz/progress", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/pace-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pace-bar.tsx"
+        }
+      ],
+      "categories": ["base", "feedback"]
+    },
+    {
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
