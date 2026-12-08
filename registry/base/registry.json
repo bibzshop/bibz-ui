@@ -224,6 +224,30 @@
       "categories": ["base", "display"]
     },
     {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "One value from a searchable list: async results, empty and loading states, clear, create.",
+      "dependencies": ["cmdk@1.1.1"],
+      "registryDependencies": [
+        "@bibz/command",
+        "@bibz/icons",
+        "@bibz/multi-select",
+        "@bibz/popover",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/combobox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/combobox.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "command",
       "type": "registry:ui",
       "title": "Command",
@@ -254,6 +278,30 @@
         }
       ],
       "categories": ["base", "overlays"]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "A field that opens the calendar: one date or a range, presets, min and max, Intl formatting.",
+      "dependencies": ["react-day-picker@10.0.2"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/calendar",
+        "@bibz/icons",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/use-mobile",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/date-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/date-picker.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "dialog",
@@ -1018,6 +1066,23 @@
         }
       ],
       "categories": ["base", "overlays"]
+    },
+    {
+      "name": "use-controllable-state",
+      "type": "registry:hook",
+      "title": "useControllableState",
+      "description": "A state that is controlled (value) or uncontrolled (defaultValue), with one onChange; shared by the form primitives.",
+      "files": [
+        {
+          "path": "hooks/use-controllable-state.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-controllable-state.ts"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "use-mobile",
