@@ -5,8 +5,13 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data table",
-      "description": "A profile-driven data grid on TanStack Table: typed cells, inline edit, sort, filters, search, selection, bulk bar, detail sheet, pagination.",
-      "dependencies": ["@tanstack/react-table@8.21.3"],
+      "description": "A profile-driven data grid on TanStack Table: typed cells, inline edit, sort, filters, selection, detail sheet, pagination or virtual rows, column reorder.",
+      "dependencies": [
+        "@tanstack/react-table@8.21.3",
+        "@tanstack/react-virtual@3.14.28",
+        "@dnd-kit/react@0.5.3",
+        "@dnd-kit/helpers@0.5.3"
+      ],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -18,7 +23,8 @@
         "@bibz/dropdown-menu",
         "@bibz/sheet",
         "@bibz/badge",
-        "@bibz/skeleton"
+        "@bibz/skeleton",
+        "@bibz/sortable"
       ],
       "files": [
         {
@@ -140,11 +146,28 @@
       "categories": ["data"]
     },
     {
+      "name": "sortable",
+      "type": "registry:ui",
+      "title": "Sortable",
+      "description": "Drag-and-drop reordering on @dnd-kit/react: lists and grids, a handle, an overlay, keyboard and touch, screen-reader announcements.",
+      "dependencies": ["@dnd-kit/react@0.5.3", "@dnd-kit/helpers@0.5.3", "@dnd-kit/dom@0.5.3", "radix-ui"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/sortable.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sortable.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
       "name": "kanban",
       "type": "registry:ui",
       "title": "Kanban",
-      "description": "A container-responsive kanban board: columns with count, rule, empty state, collapse and drop highlight; cards reached by arrow keys.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "description": "A composable drag-and-drop board on @dnd-kit/react: any card, column reorder, swimlanes, collapse, overlay, keyboard and touch.",
+      "dependencies": ["@dnd-kit/react@0.5.3", "@dnd-kit/helpers@0.5.3", "@dnd-kit/dom@0.5.3", "radix-ui"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/sortable"],
       "files": [
         {
           "path": "ui/kanban.tsx",

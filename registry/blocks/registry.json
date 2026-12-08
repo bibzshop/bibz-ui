@@ -1,4 +1,145 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "items": []
+  "items": [
+    {
+      "name": "kanban-issues",
+      "type": "registry:block",
+      "title": "Kanban issues",
+      "description": "An issue tracker board: workflow columns, cards with key, priority, labels and assignee avatars.",
+      "registryDependencies": ["@bibz/kanban", "@bibz/avatar", "@bibz/badge", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/kanban-issues.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/kanban-issues.tsx"
+        }
+      ],
+      "categories": ["blocks", "kanban"]
+    },
+    {
+      "name": "kanban-crm",
+      "type": "registry:block",
+      "title": "Kanban CRM",
+      "description": "A sales pipeline: deals by stage with amounts, a total per column, a weighted forecast, won deals locked.",
+      "registryDependencies": ["@bibz/kanban", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/kanban-crm.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/kanban-crm.tsx"
+        }
+      ],
+      "categories": ["blocks", "kanban"]
+    },
+    {
+      "name": "kanban-swimlanes",
+      "type": "registry:block",
+      "title": "Kanban swimlanes",
+      "description": "A sprint board with one folding swimlane per epic, column headers on top and progress per epic.",
+      "registryDependencies": ["@bibz/kanban", "@bibz/avatar", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/kanban-swimlanes.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/kanban-swimlanes.tsx"
+        }
+      ],
+      "categories": ["blocks", "kanban"]
+    },
+    {
+      "name": "table-users",
+      "type": "registry:block",
+      "title": "Users table",
+      "description": "Workspace members: avatar and email, role and status filters, inline role edit, bulk suspend, invite and remove.",
+      "registryDependencies": ["@bibz/data-table", "@bibz/avatar", "@bibz/button", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/table-users.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/table-users.tsx"
+        }
+      ],
+      "categories": ["blocks", "data-table"]
+    },
+    {
+      "name": "table-invoices",
+      "type": "registry:block",
+      "title": "Invoices table",
+      "description": "Invoices in server mode with a fake async API: status tabs and filter, amounts, totals by status.",
+      "registryDependencies": ["@bibz/data-table", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/table-invoices.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/table-invoices.tsx"
+        }
+      ],
+      "categories": ["blocks", "data-table"]
+    },
+    {
+      "name": "table-virtual",
+      "type": "registry:block",
+      "title": "Virtual table",
+      "description": "10,000 request logs in one table: virtual rows under a sticky header, search, sort, filter and selection.",
+      "registryDependencies": ["@bibz/data-table"],
+      "files": [
+        {
+          "path": "ui/table-virtual.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/table-virtual.tsx"
+        }
+      ],
+      "categories": ["blocks", "data-table"]
+    },
+    {
+      "name": "gantt-roadmap",
+      "type": "registry:block",
+      "title": "Gantt roadmap",
+      "description": "A product roadmap over four quarters: areas, initiatives with progress, launch milestones, a legend.",
+      "dependencies": ["date-fns@4.4.0"],
+      "registryDependencies": ["@bibz/gantt", "@bibz/gantt-view", "@bibz/gantt-nav", "@bibz/gantt-types"],
+      "files": [
+        {
+          "path": "ui/gantt-roadmap.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/gantt-roadmap.tsx"
+        }
+      ],
+      "categories": ["blocks", "gantt"]
+    },
+    {
+      "name": "calendar-planning",
+      "type": "registry:block",
+      "title": "Calendar planning",
+      "description": "A team's week on the big calendar: colour per person, show or hide people, drag, resize and draw blocks.",
+      "dependencies": ["date-fns@4.4.0"],
+      "registryDependencies": ["@bibz/big-calendar", "@bibz/checkbox"],
+      "files": [
+        {
+          "path": "ui/calendar-planning.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/calendar-planning.tsx"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/big-calendar.css\";` to your main CSS (from the big-calendar item).",
+      "categories": ["blocks", "big-calendar"]
+    },
+    {
+      "name": "dashboard-analytics",
+      "type": "registry:block",
+      "title": "Analytics dashboard",
+      "description": "A web analytics overview on the dashboard grid: stats with trends, traffic, a channel chart, top pages, goals.",
+      "dependencies": ["recharts@3.11.3"],
+      "registryDependencies": ["@bibz/dashboard", "@bibz/chart", "@bibz/button", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/dashboard-analytics.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/dashboard-analytics.tsx"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/dashboard.css\";` to your main CSS (from the dashboard item).",
+      "categories": ["blocks", "dashboard"]
+    }
+  ]
 }

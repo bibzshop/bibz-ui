@@ -8,14 +8,21 @@
  * per change, race-guarded). Edits and deletes are optimistic and roll back
  * when `onUpdate` / `onDelete` throw.
  *
+ * Long lists: `pagination={false}` shows every row, and above 200 rendered rows
+ * (or with `virtualize`) only the rows in view are mounted (TanStack Virtual)
+ * under a sticky header, in a box of `virtualize.height`. `reorderableColumns`
+ * adds a grip to each header that drags the column (dnd-kit, as the kanban).
+ *
  *   <DataTable profile={defineGrid<Row>({ id: "people", columns: {…} })} data={rows} searchable selectable />
  *
  * Layout (widths, visibility, colour column) comes in through `initialState`
  * and goes out through `onStateChange`, for the caller to persist.
  */
+import { DragDropProvider } from "@dnd-kit/react";
 import * as React from "react";
 import { Table } from "@/registry/base/ui/table";
 import { cn } from "@/registry/core/lib/utils";
+import { accessibilityPlugins, reorder } from "@/registry/data/ui/sortable";
 import { type GridOverrides, gridConfig } from "./grid-config";
 import { BulkBar } from "./internal/bulk-bar";
 import { DetailSheet } from "./internal/detail-sheet";
@@ -23,7 +30,7 @@ import { GridEmpty, GridError, GridSkeleton } from "./internal/empty";
 import { useGridEngine } from "./internal/engine";
 import { type ActiveFilter, FilterChips } from "./internal/filter-chip";
 import { GridHeader } from "./internal/header";
-import { GridBody } from "./internal/body";
+import { GridBody, VirtualGridBody, type VirtualOptions } from "./internal/body";
 import { GridPagination } from "./internal/pagination";
 import { GridToolbar } from "./internal/toolbar";
 import { DATA_TABLE_LABELS, type DataTableLabels, DataTableLabelsContext } from "./labels";
@@ -61,10 +68,20 @@ export interface DataTableProps<T> {
   /** Called when the user changes the layout; persist it and pass it back as `initialState`. */
   onStateChange?: (state: DataTableState) => void;
   labels?: Partial<DataTableLabels>;
+  /** False: every row on one page, no pager (client mode). Default true. */
+  pagination?: boolean;
+  /**
+   * Mount only the rows in view. Default: on above 200 rendered rows. `height`
+   * is the scroll box's max height (default "36rem").
+   */
+  virtualize?: boolean | (VirtualOptions & { height?: number | string });
+  /** Drag columns by a grip in their header. The order goes out in `onStateChange`. */
+  reorderableColumns?: boolean;
   className?: string;
 }
 
 const DEFAULT_PAGE_SIZES = [10, 25, 50, 100];
+const VIRTUAL_THRESHOLD = 200;
 
 export function DataTable<T>(props: DataTableProps<T>) {
   const labels = React.useMemo(() => ({ ...DATA_TABLE_LABELS, ...props.labels }), [props.labels]);
@@ -96,6 +113,9 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
     bulkActions,
     onRefresh,
     refreshKey,
+    pagination = true,
+    virtualize,
+    reorderableColumns = false,
     className,
   } = props;
 
@@ -195,6 +215,7 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
     onQueryChange: manual ? setQuery : undefined,
     initialState,
     onLayoutChange: (layout) => onStateChangeRef.current?.({ ...layout, colorColumn: colorColumnRef.current }),
+    paginate: pagination || manual,
   });
 
   const dropPatch = React.useCallback((id: string, field: string) => {
@@ -261,8 +282,8 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
   const handleSetColorColumn = (col: string) => {
     setColorColumn(col);
     colorColumnRef.current = col;
-    const { columnSizing, columnVisibility } = engine.table.getState();
-    onStateChange?.({ widths: columnSizing, visibility: columnVisibility, colorColumn: col });
+    const { columnSizing, columnVisibility, columnOrder } = engine.table.getState();
+    onStateChange?.({ widths: columnSizing, visibility: columnVisibility, order: columnOrder, colorColumn: col });
   };
 
   // "Nothing matches" (a search or filter narrows the rows) reads differently from
@@ -273,7 +294,99 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
     engine.table.resetColumnFilters();
   }, [engine]);
 
+  const columnPlugins = React.useMemo(() => {
+    const name = (id: string | number) => config.columns.find((c) => c.id === id)?.label ?? String(id);
+    return accessibilityPlugins(
+      {
+        dragstart: ({ operation: { source } }) => (source ? `Picked up column ${name(source.id)}.` : undefined),
+        dragend: ({ operation: { source }, canceled }) =>
+          source ? (canceled ? "Cancelled." : `Dropped column ${name(source.id)}.`) : undefined,
+      },
+      "To move a column, focus its grip and press Space or Enter, use the arrow keys, then Space or Enter to drop it.",
+    );
+  }, [config.columns]);
+
   const colSpan = config.columns.length + (selectable ? 1 : 0) + (overrides.rowActions ? 1 : 0);
+
+  // State, not a ref: the body's virtualizer must re-render once the box exists.
+  const [scrollBox, setScrollBox] = React.useState<HTMLDivElement | null>(null);
+  const rendered = engine.table.getRowModel().rows.length;
+  const virtual = virtualize === undefined ? rendered > VIRTUAL_THRESHOLD : virtualize !== false;
+  const virtualOptions = typeof virtualize === "object" ? virtualize : {};
+
+  const bodyProps = {
+    table: engine.table,
+    columns: config.columns,
+    selectable,
+    density: config.density,
+    cellOverrides: overrides.cell,
+    onRowClick: rowClick,
+    onEdit: onUpdate ? handleEdit : undefined,
+    rowColor: config.rowColor,
+    rowActions: overrides.rowActions,
+    colorColumn,
+    config,
+  };
+  const head = (
+    <GridHeader table={engine.table} selectable={selectable} sticky={virtual} reorderable={reorderableColumns} />
+  );
+  const body = loading ? (
+    <tbody>
+      <GridSkeleton cols={colSpan} density={config.density} />
+    </tbody>
+  ) : error ? (
+    <tbody>
+      <GridError
+        colSpan={colSpan}
+        title={labels.errorTitle}
+        message={error}
+        retryLabel={labels.retry}
+        onRetry={query ? () => void doFetch(query) : undefined}
+      />
+    </tbody>
+  ) : rows.length === 0 ? (
+    <tbody>
+      <GridEmpty
+        colSpan={colSpan}
+        message={labels.empty}
+        labels={labels}
+        filtered={filtered}
+        onClearFilters={clearFilters}
+      />
+    </tbody>
+  ) : virtual ? (
+    <VirtualGridBody
+      {...bodyProps}
+      scrollElement={scrollBox}
+      overscan={virtualOptions.overscan}
+      estimateRowHeight={virtualOptions.estimateRowHeight}
+    />
+  ) : (
+    <GridBody {...bodyProps} />
+  );
+  // Virtual: the box scrolls both ways so the header can stick; fixed layout keeps widths still while rows change.
+  const grid = virtual ? (
+    <div
+      ref={setScrollBox}
+      data-slot="table-container"
+      className="relative w-full overflow-auto overscroll-contain"
+      style={{ maxHeight: virtualOptions.height ?? "36rem" }}
+    >
+      <table
+        data-slot="table"
+        className="table-fixed caption-bottom text-sm"
+        style={{ width: engine.table.getTotalSize() + (selectable ? 32 : 0), minWidth: "100%" }}
+      >
+        {head}
+        {body}
+      </table>
+    </div>
+  ) : (
+    <Table>
+      {head}
+      {body}
+    </Table>
+  );
 
   return (
     <div className={cn("flex w-full grow flex-col gap-3", className)}>
@@ -308,51 +421,32 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
       )}
 
       <div className="relative overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-raised surface-card">
-        <Table>
-          <GridHeader table={engine.table} selectable={selectable} />
-          {loading ? (
-            <tbody>
-              <GridSkeleton cols={colSpan} density={config.density} />
-            </tbody>
-          ) : error ? (
-            <tbody>
-              <GridError
-                colSpan={colSpan}
-                title={labels.errorTitle}
-                message={error}
-                retryLabel={labels.retry}
-                onRetry={query ? () => void doFetch(query) : undefined}
-              />
-            </tbody>
-          ) : rows.length === 0 ? (
-            <tbody>
-              <GridEmpty
-                colSpan={colSpan}
-                message={labels.empty}
-                labels={labels}
-                filtered={filtered}
-                onClearFilters={clearFilters}
-              />
-            </tbody>
-          ) : (
-            <GridBody
-              table={engine.table}
-              columns={config.columns}
-              selectable={selectable}
-              density={config.density}
-              cellOverrides={overrides.cell}
-              onRowClick={rowClick}
-              onEdit={onUpdate ? handleEdit : undefined}
-              rowColor={config.rowColor}
-              rowActions={overrides.rowActions}
-              colorColumn={colorColumn}
-              config={config}
-            />
-          )}
-        </Table>
+        {reorderableColumns ? (
+          <DragDropProvider
+            plugins={columnPlugins}
+            onDragEnd={(event) => {
+              const next = reorder(
+                engine.table.getVisibleLeafColumns().map((c) => c.id),
+                event,
+              );
+              if (!next) return;
+              // Hidden columns keep their place after the visible ones.
+              const hidden = engine.table.getAllLeafColumns().filter((c) => !c.getIsVisible());
+              engine.table.setColumnOrder([...next, ...hidden.map((c) => c.id)]);
+            }}
+          >
+            {grid}
+          </DragDropProvider>
+        ) : (
+          grid
+        )}
       </div>
 
-      <GridPagination table={engine.table} total={manual ? total : rows.length} pageSizeOptions={pageSizeOptions} />
+      {pagination || manual ? (
+        <GridPagination table={engine.table} total={manual ? total : rows.length} pageSizeOptions={pageSizeOptions} />
+      ) : (
+        <div className="px-1 text-xs text-muted-foreground tabular-nums">{labels.rows(rendered)}</div>
+      )}
 
       {overrides.rowDetail && (
         <DetailSheet open={!!detailRow} onOpenChange={(o) => !o && setDetailRow(null)} title={labels.details}>

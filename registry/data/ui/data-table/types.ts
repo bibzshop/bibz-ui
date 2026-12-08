@@ -80,6 +80,8 @@ export interface DataTableState {
   readonly visibility: Readonly<Record<string, boolean>>;
   /** The enum column rows are tinted by; "" = the profile's own rule. */
   readonly colorColumn: string;
+  /** Column ids in the user's order (`reorderableColumns`); empty = the profile's. */
+  readonly order?: readonly string[];
 }
 
 /** GridQuery → flat query-string record: search, page, pageSize, sort=<id>.<dir>, filter.<id>=<v>. */
