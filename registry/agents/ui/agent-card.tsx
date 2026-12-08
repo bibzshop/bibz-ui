@@ -193,7 +193,7 @@ function AgentCardDescription({ className, ...props }: React.ComponentProps<"p">
   );
 }
 
-/** The agent's state: a dot and its words (the words hide in a narrow compact row). */
+/** The agent's state: a dot and its words (in a compact row, the words are for screen readers only). */
 function AgentCardStatus({
   status,
   labels,
@@ -205,11 +205,11 @@ function AgentCardStatus({
 }) {
   const { variant } = useAgentCard();
   return (
-    <span data-slot="agent-card-status" className={cn("pointer-events-none relative @container shrink-0", className)}>
+    <span data-slot="agent-card-status" className={cn("pointer-events-none relative shrink-0", className)}>
       <StatusIndicator
         status={status}
         shape="dot"
-        label={variant === "full" ? "always" : "auto"}
+        label={variant === "full" ? "always" : "never"}
         {...(labels ? { labels } : {})}
       />
     </span>

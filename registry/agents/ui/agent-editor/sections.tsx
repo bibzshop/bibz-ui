@@ -27,7 +27,13 @@ import { AGENT_LIMITS, AGENT_TEAM_ROLES, type AgentDraft, type AgentTemplate, ap
 type SectionProps = Omit<React.ComponentProps<"div">, "children">;
 
 function Section({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="agent-editor-section" className={cn("flex min-w-0 flex-col gap-4", className)} {...props} />;
+  return (
+    <div
+      data-slot="agent-editor-section"
+      className={cn("@container/section flex min-w-0 flex-col gap-4", className)}
+      {...props}
+    />
+  );
 }
 
 function AgentEditorIdentity({ className, ...props }: SectionProps) {
@@ -37,7 +43,7 @@ function AgentEditorIdentity({ className, ...props }: SectionProps) {
   return (
     <Section data-section="identity" className={className} {...props}>
       <AgentEditorBlock title={l.sections.identity}>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @md/section:grid-cols-2">
           <Field data-invalid={nameError ? true : undefined}>
             <FieldLabel htmlFor={`${idPrefix}-name`}>{l.name}</FieldLabel>
             <Input
@@ -165,7 +171,7 @@ function AgentEditorTools({ className, ...props }: SectionProps) {
           labels={l}
         />
       </AgentEditorBlock>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 @2xl/section:grid-cols-2">
         <AgentEditorBlock title={l.skills} hint={l.skillsHint}>
           {options.skills?.length ? (
             <MultiSelect
@@ -286,7 +292,7 @@ function AgentEditorTemplates({
       <div
         role="radiogroup"
         aria-label={l.sections.template}
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3"
         onKeyDown={(event) => {
           if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(event.key)) return;
           event.preventDefault();
@@ -390,16 +396,18 @@ function AgentEditorReview({ className, ...props }: SectionProps) {
     [l.team, draft.team ? `${find(options.teams, [draft.team])} · ${l.roles[draft.teamRole]}` : l.noTeam],
   ];
   return (
-    <Section data-section="review" className={cn("lg:flex-row lg:items-start", className)} {...props}>
-      <AgentEditorPreview className="lg:w-80 lg:shrink-0" />
-      <dl className="m-0 grid flex-1 grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-(--card-radius) border border-line p-4 text-sm">
-        {rows.map(([term, detail]) => (
-          <React.Fragment key={term}>
-            <dt className="text-muted-foreground">{term}</dt>
-            <dd className="m-0 min-w-0 break-words">{detail}</dd>
-          </React.Fragment>
-        ))}
-      </dl>
+    <Section data-section="review" className={className} {...props}>
+      <div className="flex flex-col gap-4 @3xl/section:flex-row @3xl/section:items-start">
+        <AgentEditorPreview className="@3xl/section:w-80 @3xl/section:shrink-0" />
+        <dl className="m-0 grid flex-1 grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-(--card-radius) border border-line p-4 text-sm">
+          {rows.map(([term, detail]) => (
+            <React.Fragment key={term}>
+              <dt className="text-muted-foreground">{term}</dt>
+              <dd className="m-0 min-w-0 break-words">{detail}</dd>
+            </React.Fragment>
+          ))}
+        </dl>
+      </div>
     </Section>
   );
 }

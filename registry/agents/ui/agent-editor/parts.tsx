@@ -84,42 +84,44 @@ function AgentLookPicker({ value, onValueChange, name, labels, className }: Agen
   const id = React.useId();
   const set = (part: string, next: string) => onValueChange({ ...look, [part]: next } as BotLook);
   return (
-    <div data-slot="agent-look-picker" className={cn("flex flex-col gap-4 sm:flex-row sm:items-start", className)}>
-      <div className="flex shrink-0 flex-col items-center gap-2">
-        <div className="grid size-36 place-items-center rounded-(--card-radius) border border-line bg-muted">
-          <AgentMascot look={look} mood="idle" size={64} {...(name ? { label: name } : {})} />
+    <div data-slot="agent-look-picker" className={cn("@container/look", className)}>
+      <div className="flex flex-col gap-4 @md/look:flex-row @md/look:items-start">
+        <div className="flex shrink-0 flex-col items-center gap-2">
+          <div className="grid size-36 place-items-center rounded-(--card-radius) border border-line bg-muted">
+            <AgentMascot look={look} mood="idle" size={64} {...(name ? { label: name } : {})} />
+          </div>
+          <div className="flex gap-1">
+            <Button type="button" size="xs" variant="outline" onClick={() => onValueChange(randomBotLook())}>
+              <Dices /> {labels?.randomLook ?? L.randomLook}
+            </Button>
+            <Button type="button" size="xs" variant="ghost" onClick={() => onValueChange(DEFAULT_BOT_LOOK)}>
+              <RotateCcw /> {labels?.classicLook ?? L.classicLook}
+            </Button>
+          </div>
         </div>
-        <div className="flex gap-1">
-          <Button type="button" size="xs" variant="outline" onClick={() => onValueChange(randomBotLook())}>
-            <Dices /> {labels?.randomLook ?? L.randomLook}
-          </Button>
-          <Button type="button" size="xs" variant="ghost" onClick={() => onValueChange(DEFAULT_BOT_LOOK)}>
-            <RotateCcw /> {labels?.classicLook ?? L.classicLook}
-          </Button>
+        <div className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-3 gap-y-2 *:[&_[data-slot=native-select-wrapper]]:w-full">
+          {(["color", ...BOT_PART_NAMES] as const).map((part) => {
+            const choices: readonly string[] = part === "color" ? ["accent", ...ACCENT_PRESETS] : BOT_PARTS[part];
+            return (
+              <label key={part} htmlFor={`${id}-${part}`} className="flex min-w-0 flex-col gap-1 text-xs">
+                <span className="text-muted-foreground">{parts[part]}</span>
+                <NativeSelect
+                  id={`${id}-${part}`}
+                  size="sm"
+                  className="w-full"
+                  value={look[part]}
+                  onChange={(event) => set(part, event.target.value)}
+                >
+                  {choices.map((choice) => (
+                    <NativeSelectOption key={choice} value={choice}>
+                      {titleCase(choice)}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </label>
+            );
+          })}
         </div>
-      </div>
-      <div className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-3 gap-y-2 *:[&_[data-slot=native-select-wrapper]]:w-full">
-        {(["color", ...BOT_PART_NAMES] as const).map((part) => {
-          const choices: readonly string[] = part === "color" ? ["accent", ...ACCENT_PRESETS] : BOT_PARTS[part];
-          return (
-            <label key={part} htmlFor={`${id}-${part}`} className="flex min-w-0 flex-col gap-1 text-xs">
-              <span className="text-muted-foreground">{parts[part]}</span>
-              <NativeSelect
-                id={`${id}-${part}`}
-                size="sm"
-                className="w-full"
-                value={look[part]}
-                onChange={(event) => set(part, event.target.value)}
-              >
-                {choices.map((choice) => (
-                  <NativeSelectOption key={choice} value={choice}>
-                    {titleCase(choice)}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </label>
-          );
-        })}
       </div>
     </div>
   );
@@ -203,7 +205,7 @@ function AgentPermissionPicker({
       aria-label={labels?.permissions ?? L.permissions}
       value={value}
       onValueChange={(next) => onValueChange(next as AgentPermissionMode)}
-      className={cn("grid gap-2 sm:grid-cols-2", className)}
+      className={cn("grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-2", className)}
     >
       {modes.map((mode) => {
         const danger = mode === "bypassPermissions";

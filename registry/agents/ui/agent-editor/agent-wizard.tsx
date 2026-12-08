@@ -135,7 +135,7 @@ function WizardBody({
   const Body = BODY[current];
   const last = index === steps.length - 1;
   return (
-    <div data-slot="agent-wizard" className={cn("flex min-w-0 flex-col gap-5", className)} {...props}>
+    <div data-slot="agent-wizard" className={cn("@container/wizard flex min-w-0 flex-col gap-5", className)} {...props}>
       <AgentWizardSteps
         steps={steps}
         current={current}
@@ -215,7 +215,11 @@ function AgentWizardSteps({
         const state = i < at ? "done" : i === at ? "current" : "upcoming";
         const word = labels?.sections[s] ?? s;
         return (
-          <li key={s} data-state={state} className={cn("flex min-w-0 items-center gap-1", i > 0 && "flex-1")}>
+          <li
+            key={s}
+            data-state={state}
+            className={cn("flex min-w-0 items-center gap-1", state === "current" ? "flex-none" : i > 0 && "flex-1")}
+          >
             {i > 0 ? (
               <span aria-hidden="true" className={cn("h-px min-w-2 flex-1", i <= at ? "bg-primary" : "bg-line")} />
             ) : null}
@@ -242,7 +246,7 @@ function AgentWizardSteps({
               >
                 {state === "done" ? <Check className="size-3.5" /> : i + 1}
               </span>
-              <span className={cn("hidden truncate font-medium md:inline", state === "current" && "inline")}>
+              <span className={cn("hidden truncate font-medium @2xl/wizard:inline", state === "current" && "inline")}>
                 {word}
               </span>
             </button>
