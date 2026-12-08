@@ -326,6 +326,34 @@
         }
       ],
       "categories": ["blocks", "app-shell"]
+    },
+    {
+      "name": "onboarding",
+      "type": "registry:block",
+      "title": "Onboarding",
+      "description": "A multi-step welcome flow: progress, back, next and skip, a choice step with cards, a form step, invites with tags-input, a done summary.",
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/copy-button",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/input-group",
+        "@bibz/kbd",
+        "@bibz/progress",
+        "@bibz/radio-group",
+        "@bibz/select",
+        "@bibz/tags-input",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/onboarding.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/onboarding.tsx"
+        }
+      ],
+      "categories": ["blocks", "onboarding"]
     }
   ]
 }
