@@ -81,6 +81,21 @@
       "categories": ["base", "display"]
     },
     {
+      "name": "avatar-group",
+      "type": "registry:ui",
+      "title": "Avatar Group",
+      "description": "Overlapping avatars with a +N overflow, sizes and a tooltip per person.",
+      "registryDependencies": ["@bibz/avatar", "@bibz/tooltip", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/avatar-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/avatar-group.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
