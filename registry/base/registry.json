@@ -475,6 +475,22 @@
       "categories": ["base", "overlays"]
     },
     {
+      "name": "duel",
+      "type": "registry:ui",
+      "title": "Duel",
+      "description": "An A-versus-B picker: left, right, tie or skip by keyboard (← → ↑ Space), swipe or click; the result goes to onChoose.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/button", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/duel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/duel.tsx"
+        }
+      ],
+      "categories": ["base", "actions"]
+    },
+    {
       "name": "duration-field",
       "type": "registry:ui",
       "title": "Duration Field",
