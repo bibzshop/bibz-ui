@@ -360,6 +360,53 @@
       ],
       "docs": "Add `@import \"./styles/bibz/dashboard.css\";` to your main CSS, after the Bibz stylesheet. Wrap in `DashboardLinkContext.Provider` to route links through your router.",
       "categories": ["data"]
+    },
+    {
+      "name": "notification-center",
+      "type": "registry:ui",
+      "title": "Notification center",
+      "description": "A bell with the unread count opening a panel: all / unread tabs, rows grouped by day, read state, per-row menu, mark all read, empty state.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/avatar",
+        "@bibz/button",
+        "@bibz/dropdown-menu",
+        "@bibz/popover",
+        "@bibz/sheet",
+        "@bibz/tabs"
+      ],
+      "files": [
+        {
+          "path": "ui/notification-center.tsx",
+          "type": "registry:ui",
+          "target": "@ui/notification-center.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "comment-thread",
+      "type": "registry:ui",
+      "title": "Comment thread",
+      "description": "Comments with author and time, one level of replies, an edit / delete menu, optional reactions and a composer; controlled.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/avatar",
+        "@bibz/button",
+        "@bibz/dropdown-menu",
+        "@bibz/input-group",
+        "@bibz/popover"
+      ],
+      "files": [
+        {
+          "path": "ui/comment-thread.tsx",
+          "type": "registry:ui",
+          "target": "@ui/comment-thread.tsx"
+        }
+      ],
+      "categories": ["data"]
     }
   ]
 }

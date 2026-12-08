@@ -128,8 +128,10 @@ function GridRow<T>({
                       e.stopPropagation();
                       row.toggleExpanded();
                     }}
+                    // The label carries the state: `aria-expanded` here would light the whole
+                    // row (the table row styles `has-aria-expanded` as an open menu's row).
                     aria-label={row.getIsExpanded() ? t.collapseRow : t.expandRow}
-                    aria-expanded={row.getIsExpanded()}
+                    data-state={row.getIsExpanded() ? "open" : "closed"}
                     className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
                     <ChevronRight

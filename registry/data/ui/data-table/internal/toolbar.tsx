@@ -83,8 +83,8 @@ export function GridToolbar<T>({
   const activeColorCol = columns.find((c) => c.id === colorColumn);
 
   return (
-    <div data-slot="data-table-toolbar" className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <div data-slot="data-table-toolbar" className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         {start}
         {searchable && <SearchBox value={globalFilter} onChange={setGlobalFilter} placeholder={searchPlaceholder} />}
         {filterCols.map((col) =>
@@ -129,7 +129,7 @@ export function GridToolbar<T>({
           ),
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         {children}
         {setColorColumn && enumCols.length > 0 && (
           <DropdownMenu>

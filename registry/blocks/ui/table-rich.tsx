@@ -132,7 +132,7 @@ const CHANNEL_LABEL: Record<CampaignChannel, string> = {
 const profile = defineGrid<Campaign>({
   id: "campaigns",
   columns: {
-    name: { type: "text", label: "Campaign", sort: true, search: true, hideable: false, width: 250 },
+    name: { type: "text", label: "Campaign", sort: true, search: true, hideable: false, width: 220 },
     status: {
       type: "enum",
       label: "Status",
@@ -153,16 +153,17 @@ const profile = defineGrid<Campaign>({
       hidden: true,
       options: CHANNELS.map((c) => ({ value: c, label: CHANNEL_LABEL[c] })),
     },
-    budgetUsed: { type: "number", label: "Budget used", sort: true, filter: "range", unit: "%", width: 170 },
+    budgetUsed: { type: "number", label: "Budget used", sort: true, filter: "range", unit: "%", width: 150 },
     clicks: { type: "text", label: "Clicks · 14 d", width: 110 },
     ctrChange: { type: "number", label: "CTR 7 d", sort: true, width: 100 },
     revenue: { type: "number", label: "Revenue", sort: true, width: 110 },
     team: { type: "text", label: "Team", width: 110 },
     tags: { type: "text", label: "Tags", filter: "multi", width: 170 },
-    start: { type: "date", label: "Start", sort: true, filter: "range", width: 110 },
+    start: { type: "date", label: "Start", sort: true, filter: "range", hidden: true, width: 110 },
   },
   ops: { update: true, delete: true },
   defaultSort: { id: "revenue", desc: true },
+  rowColor: () => null,
   density: "comfortable",
   pageSize: 10,
 });

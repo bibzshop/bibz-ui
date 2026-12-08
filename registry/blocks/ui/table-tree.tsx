@@ -201,6 +201,7 @@ const profile = defineGrid<BudgetLine>({
     monthly: { type: "text", label: "Jan → Nov", width: 110 },
   },
   density: "compact",
+  rowColor: () => null,
 });
 
 export interface TableTreeProps {
