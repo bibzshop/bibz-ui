@@ -254,6 +254,12 @@ export function ExplodedView({
     const scan = () => {
       raf = 0;
       restore();
+      // A component taller or wider than its box (a full-height layout) is given the room it takes,
+      // so the ground and the tilt are those of what is really drawn.
+      root.style.minWidth = "";
+      root.style.minHeight = "";
+      if (root.scrollHeight > root.offsetHeight + 1) root.style.minHeight = `${root.scrollHeight}px`;
+      if (root.scrollWidth > root.offsetWidth + 1) root.style.minWidth = `${root.scrollWidth}px`;
       // Measure with the scene flat and face on: boxes are then plain rectangles.
       const e = current.current ?? 0;
       paint(0);
@@ -332,9 +338,21 @@ export function ExplodedView({
         byEl.set(el, f);
       }
       for (const host of portals) {
-        for (const el of host.matches("[data-slot]") ? [host] : [...host.querySelectorAll("[data-slot]")]) {
-          if (isBox(el) && shown(el))
-            list.push({ el, name: el.dataset.slot ?? "", level: 0, abs: 0, lifted: false, portal: true });
+        const inside = [host, ...host.querySelectorAll("[data-slot]")].filter(
+          (el): el is HTMLElement | SVGElement => isBox(el) && el.dataset.slot !== undefined && shown(el),
+        );
+        const levels = new Map<Element, number>();
+        for (const el of inside) {
+          let level = 0;
+          for (let n = el.parentElement; n && n !== host.parentElement; n = n.parentElement) {
+            const up = levels.get(n);
+            if (up !== undefined) {
+              level = up + 1;
+              break;
+            }
+          }
+          levels.set(el, level);
+          list.push({ el, name: el.dataset.slot ?? "", level, abs: 0, lifted: false, portal: true });
         }
       }
 
@@ -410,13 +428,13 @@ export function ExplodedView({
         Math.min(
           1,
           (sceneEl.clientWidth - 72) / ((w * 0.85 + h * 0.53) * 1.08),
-          (sceneEl.clientHeight - 48 - stack * 0.8) / ((w * 0.53 + h * 0.85) * 0.64),
+          (sceneEl.clientHeight - 56) / ((w * 0.53 + h * 0.85) * 0.72 + stack * 0.8),
         ),
       );
       t.style.scale = String(s);
       sceneEl.style.setProperty("--x-scale", s.toFixed(4));
       // The layers rise towards the viewer: the ground moves down so the stack stays centred.
-      sceneEl.style.setProperty("--x-rise", `${(stack * 0.38).toFixed(1)}px`);
+      sceneEl.style.setProperty("--x-rise", `${(stack * 0.3 * s).toFixed(1)}px`);
     };
 
     const outline = () => {
@@ -446,10 +464,31 @@ export function ExplodedView({
     };
     outlineRef.current = outline;
 
+    // At most a few scans a second: a component that rewrites itself all the time (a ticker,
+    // a marquee) must not make the view re-measure on every frame.
+    let last = -1e9;
+    let timer = 0;
     const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(scan);
+      if (raf || timer) return;
+      const wait = 220 - (performance.now() - last);
+      const run = () => {
+        timer = 0;
+        raf = requestAnimationFrame(() => {
+          last = performance.now();
+          scan();
+        });
+      };
+      if (wait <= 0) run();
+      else timer = window.setTimeout(run, wait);
     };
-    const mo = new MutationObserver(schedule);
+    const isElement = (n: Node) => n.nodeType === Node.ELEMENT_NODE;
+    const mo = new MutationObserver((records) => {
+      // Text that changes is not a part that changes.
+      const structural = records.some(
+        (r) => r.type === "attributes" || [...r.addedNodes].some(isElement) || [...r.removedNodes].some(isElement),
+      );
+      if (structural) schedule();
+    });
     mo.observe(root, {
       childList: true,
       subtree: true,
@@ -485,6 +524,7 @@ export function ExplodedView({
     scan();
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(timer);
       mo.disconnect();
       ro.disconnect();
       body.disconnect();

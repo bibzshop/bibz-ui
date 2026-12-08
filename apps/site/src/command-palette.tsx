@@ -1,5 +1,4 @@
-/** ⌘K: jump to any component or page. One instance, mounted by the frame. */
-import { useEffect } from "react";
+/** ⌘K: jump to any component or page. One instance, loaded by the frame the first time it is asked for. */
 import { useNavigate } from "react-router";
 import {
   CommandDialog,
@@ -16,17 +15,6 @@ import { palette } from "./stores";
 export function CommandPalette() {
   const open = palette.use();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        palette.set((o) => !o);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   const go = (to: string) => {
     palette.set(false);

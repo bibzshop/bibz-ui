@@ -3,6 +3,7 @@
  * everything, the top bar (logo, readout, sections, search, style, mode) and
  * the command palette. Every page renders inside it.
  */
+import { lazy, Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { Button } from "@/registry/base/ui/button";
 import {
@@ -15,13 +16,36 @@ import { Kbd } from "@/registry/base/ui/kbd";
 import { SidebarProvider, SidebarTrigger } from "@/registry/base/ui/sidebar";
 import { Menu, Search } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
-import { CommandPalette } from "./command-palette";
 import { NAV, regimeOf } from "./nav";
 import { SiteFooter } from "./page";
 import { SignalField, useFieldPage } from "./signal/field";
 import { Readout } from "./signal/readout";
 import { ModeToggle, StyleMenu } from "./signal/style-switch";
 import { palette } from "./stores";
+
+const CommandPalette = lazy(async () => ({ default: (await import("./command-palette")).CommandPalette }));
+
+/** ⌘K anywhere; the palette's code arrives with the first call. */
+function Palette() {
+  const open = palette.use();
+  const [wanted, setWanted] = useState(false);
+  if (open && !wanted) setWanted(true);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        palette.set((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return wanted ? (
+    <Suspense fallback={null}>
+      <CommandPalette />
+    </Suspense>
+  ) : null;
+}
 
 const MARK = [1, 0, 1, 1, 1, 0, 1, 0, 1].map((on, i) => ({ on, id: `m${i}` }));
 
@@ -102,7 +126,7 @@ export function Frame() {
         <Outlet />
         {!inComponents && <SiteFooter />}
       </div>
-      <CommandPalette />
+      <Palette />
       <ScrollRestoration />
     </SidebarProvider>
   );

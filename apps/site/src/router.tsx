@@ -1,8 +1,5 @@
 import { createBrowserRouter } from "react-router";
-import { ComponentsLayout } from "./components-sidebar";
 import { Frame } from "./frame";
-import { ComponentPage } from "./pages/component";
-import { ComponentsPage } from "./pages/components";
 import { DocsPage } from "./pages/docs";
 import { HomePage } from "./pages/home";
 import { NotFound } from "./pages/not-found";
@@ -16,10 +13,10 @@ export const router = createBrowserRouter([
       {
         // The components menu stays mounted while the page beside it changes.
         path: "components",
-        Component: ComponentsLayout,
+        lazy: { Component: async () => (await import("./components-sidebar")).ComponentsLayout },
         children: [
-          { index: true, Component: ComponentsPage },
-          { path: ":name", Component: ComponentPage },
+          { index: true, lazy: { Component: async () => (await import("./pages/components")).ComponentsPage } },
+          { path: ":name", lazy: { Component: async () => (await import("./pages/component")).ComponentPage } },
         ],
       },
       { path: "theme", lazy: { Component: async () => (await import("./pages/theme-builder")).ThemeBuilderPage } },

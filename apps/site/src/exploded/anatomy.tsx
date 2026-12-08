@@ -107,6 +107,7 @@ export function Anatomy({
               : info.single
                 ? `One named part, ${info.single}. Its inner elements are shown instead.`
                 : "No named parts here. The elements it renders are shown instead."}
+          {parts.some((p) => p.portal) && " What it opens in a portal is listed, and outlined where it is."}
         </p>
         <PartsList
           parts={parts}

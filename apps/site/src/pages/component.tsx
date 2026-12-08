@@ -6,6 +6,7 @@ import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import {
   ArrowLeft,
   ArrowRight,
@@ -230,22 +231,21 @@ function Files({ item, demoCode }: { item: Entry; demoCode: string | undefined }
       <p className="text-sm text-muted-foreground">
         What the install command copies into your project{demoCode !== undefined && ", then the demo shown in Preview"}.
       </p>
-      <div className="mt-3 mb-2 flex flex-wrap gap-1">
+      <ToggleGroup
+        type="single"
+        size="sm"
+        spacing={1}
+        value={String(active)}
+        onValueChange={(v) => v && setActive(Number(v))}
+        aria-label="File"
+        className="mt-3 mb-2 flex-wrap"
+      >
         {tabs.map((path, i) => (
-          <button
-            key={path}
-            type="button"
-            aria-pressed={i === active}
-            onClick={() => setActive(i)}
-            className={cn(
-              "rounded-md px-2 py-1 font-mono text-xs text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
-              i === active && "bg-selected text-selected-foreground",
-            )}
-          >
+          <ToggleGroupItem key={path} value={String(i)} className="font-mono text-xs">
             {path.split("/").at(-1)}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
       {code !== undefined ? (
         <CodeBlock code={code} file={file?.path ?? "demo.tsx"} />
       ) : (
