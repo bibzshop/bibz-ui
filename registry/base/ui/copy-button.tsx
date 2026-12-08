@@ -97,7 +97,9 @@ function CopyButton({
       }}
       {...props}
     >
-      {children ?? <Icon key={copied ? "check" : "copy"} className="animate-in duration-fast ease-enter zoom-in-75 fade-in-0" />}
+      {children ?? (
+        <Icon key={copied ? "check" : "copy"} className="animate-in duration-fast ease-enter zoom-in-75 fade-in-0" />
+      )}
       <span className="sr-only" aria-live="polite">
         {copied ? copiedLabel : ""}
       </span>

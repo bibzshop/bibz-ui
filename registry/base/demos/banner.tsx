@@ -1,12 +1,6 @@
 import * as React from "react";
 
-import {
-  Banner,
-  BannerActions,
-  BannerContent,
-  BannerDescription,
-  BannerTitle,
-} from "@/registry/base/ui/banner";
+import { Banner, BannerActions, BannerContent, BannerDescription, BannerTitle } from "@/registry/base/ui/banner";
 import { Button } from "@/registry/base/ui/button";
 import { RotateCcwIcon, SparklesIcon } from "@/registry/core/lib/icons";
 

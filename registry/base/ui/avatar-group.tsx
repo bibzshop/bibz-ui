@@ -49,6 +49,8 @@ function AvatarGroupItem({
 }: Omit<React.ComponentProps<typeof Avatar>, "children"> & AvatarPerson & { tooltip?: boolean }) {
   const avatar = (
     <Avatar
+      // Set here, not left to Avatar: a TooltipTrigger `asChild` would pass its own `data-slot` down.
+      data-slot="avatar"
       role="img"
       aria-label={name}
       tabIndex={tooltip ? 0 : undefined}
@@ -77,6 +79,7 @@ function AvatarGroupOverflow({
 }: React.ComponentProps<typeof AvatarGroupCount> & { count: number; names?: readonly string[] }) {
   const chip = (
     <AvatarGroupCount
+      data-slot="avatar-group-count"
       role="img"
       aria-label={`${count} more`}
       tabIndex={names?.length ? 0 : undefined}

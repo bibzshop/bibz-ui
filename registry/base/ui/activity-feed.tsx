@@ -72,7 +72,11 @@ function ActivityFeed({
     const item = (event: ActivityEvent, index: number) => {
       const time = new Date(event.time);
       return (
-        <ActivityFeedItem key={event.id} className="animate-enter" style={{ "--stagger": index } as React.CSSProperties}>
+        <ActivityFeedItem
+          key={event.id}
+          className="animate-enter"
+          style={{ "--stagger": index } as React.CSSProperties}
+        >
           <ActivityFeedIndicator tone={event.tone}>{event.avatar ?? event.icon}</ActivityFeedIndicator>
           <ActivityFeedContent>
             <ActivityFeedHeader>
@@ -137,7 +141,11 @@ function ActivityFeedGroup({
   );
 }
 
-function ActivityFeedItem({ className, asChild = false, ...props }: React.ComponentProps<"li"> & { asChild?: boolean }) {
+function ActivityFeedItem({
+  className,
+  asChild = false,
+  ...props
+}: React.ComponentProps<"li"> & { asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : "li";
   return (
     <Comp

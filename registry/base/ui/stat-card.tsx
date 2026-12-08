@@ -175,7 +175,13 @@ function StatCardSparkline({
       className={cn("relative h-10 w-full text-chart-1", className)}
       {...props}
     >
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
+      {/* Drawn left to right by a clip, which keeps the stroke's width fixed as the box stretches. */}
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        className="absolute inset-0 size-full overflow-visible transition-[clip-path] duration-slower ease-enter motion-reduced:transition-none"
+        style={{ clipPath: drawn ? "inset(-4px -4px -4px -4px)" : "inset(-4px 100% -4px -4px)" }}
+      >
         {area ? <path d={`${line} L${W} ${H} L0 ${H} Z`} fill="currentColor" opacity={0.12} /> : null}
         <path
           d={line}
@@ -185,10 +191,6 @@ function StatCardSparkline({
           strokeLinecap="round"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
-          pathLength={1}
-          strokeDasharray={1}
-          strokeDashoffset={drawn ? 0 : 1}
-          className="transition-[stroke-dashoffset] duration-slower ease-enter motion-reduced:transition-none"
         />
       </svg>
       <span

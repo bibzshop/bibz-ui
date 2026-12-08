@@ -64,7 +64,11 @@ function DescriptionList({
 }
 
 /** One term and its value(s). A `<div>` inside a `<dl>`, as HTML allows. */
-function DescriptionItem({ className, asChild = false, ...props }: React.ComponentProps<"div"> & { asChild?: boolean }) {
+function DescriptionItem({
+  className,
+  asChild = false,
+  ...props
+}: React.ComponentProps<"div"> & { asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : "div";
   return (
     <Comp

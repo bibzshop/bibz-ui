@@ -169,7 +169,10 @@ function BannerDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="banner-description"
-      className={cn("min-w-0 opacity-80 [[data-variant=soft]_&]:text-muted-foreground [[data-variant=soft]_&]:opacity-100", className)}
+      className={cn(
+        "min-w-0 opacity-80 [[data-variant=soft]_&]:text-muted-foreground [[data-variant=soft]_&]:opacity-100",
+        className,
+      )}
       {...props}
     />
   );
