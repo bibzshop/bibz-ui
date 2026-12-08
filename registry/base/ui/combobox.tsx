@@ -19,7 +19,6 @@
  *   <Combobox label="Framework" options={frameworks} value={value} onValueChange={setValue} />
  */
 import * as React from "react";
-import { Command as CommandPrimitive } from "cmdk";
 
 import { Command, CommandEmpty, CommandItem, CommandList } from "@/registry/base/ui/command";
 import {
@@ -27,6 +26,7 @@ import {
   labelOf,
   type MultiSelectOption,
   MultiSelectItem,
+  SearchFieldInput,
   searchFieldFrameClassName,
 } from "@/registry/base/ui/multi-select";
 import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popover";
@@ -77,6 +77,7 @@ interface ComboboxContextValue extends ComboboxProps {
   selectedLabel: string;
   select(value: string | null, label?: string): void;
   anchor: React.RefObject<HTMLDivElement | null>;
+  list: React.RefObject<HTMLDivElement | null>;
 }
 
 const ComboboxContext = React.createContext<ComboboxContextValue | null>(null);
@@ -100,6 +101,7 @@ function Combobox(props: ComboboxProps) {
   // Labels of values picked from custom items or async results that are no longer in `options`.
   const [picked, setPicked] = React.useState<Record<string, string>>({});
   const anchor = React.useRef<HTMLDivElement>(null);
+  const list = React.useRef<HTMLDivElement>(null);
 
   const setOpen = (next: boolean) => {
     setOpenState(next);
@@ -124,6 +126,17 @@ function Combobox(props: ComboboxProps) {
   const matches = onSearchChange ? [...options] : filterOptions(options, filter);
   const selectedLabel = value === null ? "" : (picked[value] ?? labelOf(options, value));
 
+  // The highlighted option: the chosen one on opening, the first match while typing.
+  const firstMatch = matches.find((option) => !option.disabled)?.value;
+  const signature = `${open}|${typing}|${query}|${matches.map((option) => option.value).join("\u0000")}`;
+  const [highlight, setHighlight] = React.useState({ signature: "", value: "" });
+  let highlighted = highlight.value;
+  if (highlight.signature !== signature) {
+    const chosen = !typing && value !== null && matches.some((option) => option.value === value) ? value : undefined;
+    highlighted = chosen ?? firstMatch ?? (props.onCreate && query.trim() ? `create:${query.trim()}` : "");
+    setHighlight({ signature, value: highlighted });
+  }
+
   const context: ComboboxContextValue = {
     ...props,
     value,
@@ -136,11 +149,18 @@ function Combobox(props: ComboboxProps) {
     selectedLabel,
     select,
     anchor,
+    list,
   };
 
   return (
     <ComboboxContext.Provider value={context}>
-      <Command shouldFilter={false} loop className="h-auto overflow-visible bg-transparent">
+      <Command
+        shouldFilter={false}
+        loop
+        value={highlighted}
+        onValueChange={(next) => setHighlight({ signature, value: next })}
+        className="h-auto overflow-visible bg-transparent"
+      >
         <Popover open={context.open} onOpenChange={setOpen}>
           {children ?? (
             <>
@@ -173,6 +193,7 @@ function ComboboxInput({ className, ...props }: React.ComponentProps<"div">) {
     selectedLabel,
     select,
     anchor,
+    list,
   } = ctx;
   return (
     <PopoverAnchor asChild>
@@ -188,8 +209,10 @@ function ComboboxInput({ className, ...props }: React.ComponentProps<"div">) {
         )}
         {...props}
       >
-        <CommandPrimitive.Input
+        <SearchFieldInput
           id={ctx.id}
+          open={open}
+          listRef={list}
           aria-label={ctx["aria-labelledby"] ? undefined : label}
           aria-labelledby={ctx["aria-labelledby"]}
           aria-describedby={ctx["aria-describedby"]}
@@ -235,7 +258,7 @@ function ComboboxInput({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function ComboboxContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
-  const { matches, value, select, anchor } = useCombobox();
+  const { matches, value, select, anchor, list } = useCombobox();
   return (
     <PopoverContent
       align="start"
@@ -246,7 +269,7 @@ function ComboboxContent({ className, children, ...props }: React.ComponentProps
       }}
       {...props}
     >
-      <CommandList data-slot="combobox-content">
+      <CommandList ref={list} data-slot="combobox-content">
         {children ?? (
           <>
             <ComboboxLoading />

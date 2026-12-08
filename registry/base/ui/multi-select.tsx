@@ -10,7 +10,7 @@
  * `placeholder`, `emptyLabel`, `addLabel(value)`, `removeLabel(label)`.
  */
 import * as React from "react";
-import { Command as CommandPrimitive } from "cmdk";
+import { Command as CommandPrimitive, useCommandState } from "cmdk";
 
 import { Command, CommandEmpty, CommandItem, CommandList } from "@/registry/base/ui/command";
 import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popover";
@@ -94,6 +94,45 @@ function MultiSelectChip({
         <X className="size-3" aria-hidden />
       </button>
     </span>
+  );
+}
+
+/**
+ * A plain input that drives the surrounding cmdk `Command` (arrows, Enter) with
+ * the combobox ARIA. Unlike cmdk's own input it keeps the `id` and labels it is
+ * given, so `<label htmlFor>` and `FormControl` work. Shared with Combobox and TagsInput.
+ */
+function SearchFieldInput({
+  open,
+  listRef,
+  onValueChange,
+  ...props
+}: Omit<React.ComponentProps<"input">, "onChange"> & {
+  open: boolean;
+  listRef: React.RefObject<HTMLElement | null>;
+  onValueChange(value: string): void;
+}) {
+  const highlighted = useCommandState((state) => state.value);
+  const [ids, setIds] = React.useState<{ list?: string; active?: string }>({});
+  React.useEffect(() => {
+    const list = open ? listRef.current : null;
+    const active = list?.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]')?.id;
+    setIds({ list: list?.id, active: highlighted === undefined ? undefined : active });
+  }, [open, highlighted, listRef]);
+  return (
+    <input
+      type="text"
+      role="combobox"
+      aria-expanded={open}
+      aria-autocomplete="list"
+      aria-controls={ids.list}
+      aria-activedescendant={ids.active}
+      autoComplete="off"
+      autoCorrect="off"
+      spellCheck={false}
+      onChange={(event) => onValueChange(event.target.value)}
+      {...props}
+    />
   );
 }
 
@@ -246,4 +285,4 @@ function ComboboxMultiSelect({
   );
 }
 
-export { MultiSelect, MultiSelectChip, MultiSelectItem };
+export { MultiSelect, MultiSelectChip, MultiSelectItem, SearchFieldInput };

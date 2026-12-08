@@ -1048,6 +1048,28 @@
       "categories": ["base", "navigation"]
     },
     {
+      "name": "tags-input",
+      "type": "registry:ui",
+      "title": "Tags Input",
+      "description": "Free-text tags: Enter or comma to add, Backspace to remove, paste a list, suggestions, max and validation.",
+      "dependencies": ["cmdk@1.1.1"],
+      "registryDependencies": [
+        "@bibz/command",
+        "@bibz/multi-select",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/tags-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tags-input.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
