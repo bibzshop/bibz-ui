@@ -702,7 +702,7 @@
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",
-      "description": "A keyboard key (`Kbd`), a row of keys (`KbdGroup`), and a whole shortcut from key names (`KbdShortcut`).",
+      "description": "A keyboard key (`Kbd`), a row of keys (`KbdGroup`), a shortcut from key names (`KbdShortcut`) and a stored chord string (`KeyChord`).",
       "registryDependencies": ["@bibz/utils"],
       "files": [
         {
@@ -1128,6 +1128,27 @@
         }
       ],
       "categories": ["base", "overlays"]
+    },
+    {
+      "name": "shortcut-recorder",
+      "type": "registry:ui",
+      "title": "Shortcut Recorder",
+      "description": "Press keys to record a shortcut: platform-aware keycaps, two-step chords, clear and reset, refusal and conflict messages.",
+      "registryDependencies": [
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/kbd",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/shortcut-recorder.tsx",
+          "type": "registry:ui",
+          "target": "@ui/shortcut-recorder.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "sidebar",
