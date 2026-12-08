@@ -5,7 +5,7 @@
       "**",
       "!**/node_modules",
       "!**/dist",
-      "!apps/site/public/r",
+      "!apps/site/public/r", "!packages/ui/src/generated",
       "!registry/core/lib/icons/icons.tsx",
       "!registry/core/lib/icons/sets",
       "!**/*.css"
