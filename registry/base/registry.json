@@ -581,7 +581,10 @@
           "target": "@lib/number-math.ts"
         }
       ],
-      "categories": ["base", "utilities"]
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "pagination",
@@ -1028,7 +1031,10 @@
           "target": "@hooks/use-mobile.ts"
         }
       ],
-      "categories": ["base", "utilities"]
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "view-header",

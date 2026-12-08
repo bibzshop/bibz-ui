@@ -11,7 +11,11 @@
  *  - every npm import is in `dependencies` (react and react-dom excepted);
  *  - no icon library is imported outside `core/lib/icons` (the theme swaps it);
  *  - nothing imports `@myne/*`, `@maestro/*`, Better Auth or an app session;
- *  - a base item says what it is for: `categories: ["base", <usage>]`.
+ *  - a base item says what it is for: `categories: ["base", <usage>]`;
+ *  - one entry per component (AGENTS.md, "What is an item"): outside core and
+ *    themes, a component item has a demo; a lib or hook is `meta.internal`, and
+ *    an internal lib serves at least two items (one parent: make it a file of it);
+ *    `meta.replaces` (old names merged into an item) names no live item.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -100,6 +104,27 @@ for (const [name, item] of items) {
         errors.push(`${name}: ${f.path} imports ${pkg}, missing from dependencies`);
     }
   }
+}
+
+const INFRA = ["registry/core/registry.json", "registry/themes/registry.json", "skills/registry.json"];
+const users = new Map();
+for (const [name, item] of items)
+  for (const d of item.registryDependencies ?? []) {
+    const dep = d.replace(/^@bibz\//, "");
+    users.set(dep, [...(users.get(dep) ?? []), name]);
+  }
+for (const [name, item] of items) {
+  const internal = item.meta?.internal === true;
+  const libOrHook = ["registry:lib", "registry:hook"].includes(item.type);
+  for (const old of item.meta?.replaces ?? [])
+    if (items.has(old)) errors.push(`${name}: meta.replaces names "${old}", which is still an item`);
+  if (INFRA.includes(item.inc)) continue;
+  if (libOrHook && !internal) errors.push(`${name}: a lib or hook is internal — add "meta": { "internal": true }`);
+  if (internal && !libOrHook) errors.push(`${name}: only a lib or hook is internal; a component is an entry`);
+  if (internal && item.type === "registry:lib" && (users.get(name)?.length ?? 0) < 2)
+    errors.push(`${name}: an internal lib serves one item at most — make its files part of that item`);
+  if (!internal && !existsSync(join(item.dir, "demos", `${name}.tsx`)))
+    errors.push(`${name}: a component needs demos/${name}.tsx (a part of another component is a file of it)`);
 }
 
 if (errors.length) {

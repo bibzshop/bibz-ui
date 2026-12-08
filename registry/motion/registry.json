@@ -15,7 +15,10 @@
           "target": "@lib/anime.ts"
         }
       ],
-      "categories": ["motion"]
+      "categories": ["motion"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "text-reveal",

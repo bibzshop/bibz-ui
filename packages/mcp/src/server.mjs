@@ -52,7 +52,7 @@ function search(query, shelf) {
   const terms = wordsOf(query).map((t) => [stem(t), ALIASES[t] && stem(ALIASES[t])].filter(Boolean));
   const hits = [];
   for (const item of catalog.items) {
-    if (shelf && item.shelf !== shelf) continue;
+    if (shelf ? item.shelf !== shelf : item.internal) continue;
     const name = wordsOf(item.name).map(stem);
     const place = wordsOf(`${item.shelf} ${item.group ?? ""}`).map(stem);
     const body = wordsOf(`${item.title} ${item.description}`).map(stem);
@@ -101,8 +101,12 @@ server.registerTool(
     inputSchema: { name: z.string().describe('The item name, e.g. "kanban" (with or without "@bibz/").') },
   },
   async ({ name }) => {
-    const item = catalog.byName.get(name.replace(/^@bibz\//, "").trim());
-    if (item) return text(describeItem(catalog, item));
+    const wanted = name.replace(/^@bibz\//, "").trim();
+    const item = catalog.resolve(wanted);
+    if (item)
+      return text(
+        `${item.name === wanted ? "" : `"${wanted}" is part of ${item.name} now.\n\n`}${describeItem(catalog, item)}`,
+      );
     const near = search(name)
       .slice(0, 5)
       .map((h) => h.item.name);
