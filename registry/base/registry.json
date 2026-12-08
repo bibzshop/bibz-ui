@@ -367,6 +367,28 @@
       "categories": ["base", "forms"]
     },
     {
+      "name": "editable",
+      "type": "registry:ui",
+      "title": "Editable",
+      "description": "Text that becomes a field in place: Enter or blur to confirm, Escape to cancel.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/editable.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editable.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "empty",
       "type": "registry:ui",
       "title": "Empty",
@@ -723,6 +745,21 @@
           "path": "ui/radio-group.tsx",
           "type": "registry:ui",
           "target": "@ui/radio-group.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "A score in stars or any icon: half steps, read-only, keyboard as a radio group.",
+      "registryDependencies": ["@bibz/icons", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/rating.tsx",
+          "type": "registry:ui",
+          "target": "@ui/rating.tsx"
         }
       ],
       "categories": ["base", "forms"]
