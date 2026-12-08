@@ -7,6 +7,7 @@ import type { Row, Table } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import * as React from "react";
 import { Checkbox } from "@/registry/base/ui/checkbox";
+import { ChevronRight } from "@/registry/core/lib/icons";
 import { TableBody, TableCell, TableRow } from "@/registry/base/ui/table";
 import { cn } from "@/registry/core/lib/utils";
 import { evaluateRowColor, type InternalColumn, type InternalGridConfig } from "../grid-config";
@@ -26,6 +27,8 @@ export interface GridBodyProps<T> {
   columns: InternalColumn[];
   selectable: boolean;
   density: "compact" | "comfortable";
+  /** Tree rows: indent and a chevron in the first column. */
+  tree?: boolean;
   /** Per-column custom renderers, keyed by column id. */
   cellOverrides?: Record<string, (row: T) => React.ReactNode> | undefined;
   onRowClick?: ((row: T) => void) | undefined;
@@ -48,6 +51,7 @@ function GridRow<T>({
   byId,
   selectable,
   density,
+  tree = false,
   cellOverrides,
   onRowClick,
   onEdit,
@@ -67,6 +71,7 @@ function GridRow<T>({
       ref={measure}
       data-index={index}
       data-state={row.getIsSelected() ? "selected" : undefined}
+      data-depth={tree ? row.depth : undefined}
       onClick={onRowClick ? () => onRowClick(row.original) : undefined}
       // A clickable row is reachable by keyboard: Tab to it, Enter opens it.
       tabIndex={onRowClick ? 0 : undefined}
@@ -89,24 +94,56 @@ function GridRow<T>({
       {selectable && (
         <TableCell className="w-8" onClick={(e) => e.stopPropagation()}>
           <Checkbox
-            checked={row.getIsSelected()}
+            checked={row.getIsSelected() || (row.getIsSomeSelected() && "indeterminate")}
             onCheckedChange={(v) => row.toggleSelected(!!v)}
             aria-label={t.selectRow}
           />
         </TableCell>
       )}
-      {row.getVisibleCells().map((cell) => {
+      {row.getVisibleCells().map((cell, i) => {
         const col = byId.get(cell.column.id)!;
+        const content = (
+          <GridCell
+            column={col}
+            row={row.original}
+            value={cell.getValue()}
+            render={cellOverrides?.[col.id]}
+            onEdit={onEdit ? (field, value) => onEdit(row.id, field, value, row.original) : undefined}
+          />
+        );
         return (
           // `row.id` IS getRowId(row.original) — the engine feeds getRowId to useReactTable.
           <TableCell key={cell.id} className={cn(pad, "max-w-md text-sm", col.align && ALIGN[col.align])}>
-            <GridCell
-              column={col}
-              row={row.original}
-              value={cell.getValue()}
-              render={cellOverrides?.[col.id]}
-              onEdit={onEdit ? (field, value) => onEdit(row.id, field, value, row.original) : undefined}
-            />
+            {tree && i === 0 ? (
+              <div
+                data-slot="data-table-tree-cell"
+                className="flex min-w-0 items-center gap-1"
+                style={{ paddingLeft: `${row.depth * 1.25}rem` }}
+              >
+                {row.getCanExpand() ? (
+                  <button
+                    type="button"
+                    data-slot="data-table-row-toggle"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      row.toggleExpanded();
+                    }}
+                    aria-label={row.getIsExpanded() ? t.collapseRow : t.expandRow}
+                    aria-expanded={row.getIsExpanded()}
+                    className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                  >
+                    <ChevronRight
+                      className={cn("size-3.5 transition-transform duration-fast", row.getIsExpanded() && "rotate-90")}
+                    />
+                  </button>
+                ) : (
+                  <span aria-hidden className="size-5 shrink-0" />
+                )}
+                <div className="min-w-0 flex-1">{content}</div>
+              </div>
+            ) : (
+              content
+            )}
           </TableCell>
         );
       })}

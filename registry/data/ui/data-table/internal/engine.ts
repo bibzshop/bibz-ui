@@ -4,17 +4,23 @@ import {
   type ColumnFiltersState,
   type ColumnOrderState,
   type ColumnSizingState,
+  type ExpandedState,
+  type FilterFn,
   type PaginationState,
   type RowSelectionState,
   type SortingState,
   type VisibilityState,
   getCoreRowModel,
+  getExpandedRowModel,
+  getFacetedMinMaxValues,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import type { DataTableState, GridQuery } from "../types";
+import type { DataTableState, GridDensity, GridQuery } from "../types";
 import type { InternalColumn, InternalGridConfig } from "../grid-config";
 
 export interface UseGridEngineOpts<T> {
@@ -27,9 +33,60 @@ export interface UseGridEngineOpts<T> {
   onQueryChange?: ((q: GridQuery) => void) | undefined;
   /** Widths and visibility to start from (the caller's persisted state). */
   initialState?: Partial<DataTableState> | undefined;
-  onLayoutChange?: ((layout: Pick<DataTableState, "widths" | "visibility" | "order">) => void) | undefined;
+  onLayoutChange?: ((layout: Pick<DataTableState, "widths" | "visibility" | "order" | "density">) => void) | undefined;
   /** False: every row on one page (client mode). */
   paginate?: boolean | undefined;
+  /** Tree rows: a row's children. */
+  getSubRows?: ((row: T) => T[] | undefined) | undefined;
+  /** Tree rows open at mount: `true` = all. */
+  defaultExpanded?: ExpandedState | undefined;
+}
+
+/* ── filter functions (the value shapes are GridFilterValue) ───────────── */
+
+const isEmpty = (v: unknown) => v == null || v === "";
+
+/** Multi-select: the cell's value is one of the picked values (an array cell: shares one). */
+export const inSetFilter: FilterFn<unknown> = (row, id, picked: readonly string[]) => {
+  const v = row.getValue(id);
+  return Array.isArray(v) ? v.some((x) => picked.includes(String(x))) : picked.includes(String(v));
+};
+inSetFilter.autoRemove = (v: unknown) => !Array.isArray(v) || v.length === 0;
+
+/** Number range, either side open. */
+export const numberRangeFilter: FilterFn<unknown> = (row, id, [min, max]: readonly [unknown, unknown]) => {
+  const v = Number(row.getValue(id));
+  if (Number.isNaN(v)) return false;
+  return (isEmpty(min) || v >= Number(min)) && (isEmpty(max) || v <= Number(max));
+};
+numberRangeFilter.autoRemove = (v: unknown) => !Array.isArray(v) || (isEmpty(v[0]) && isEmpty(v[1]));
+
+/** Date range on "YYYY-MM-DD" bounds, both days included, either side open. */
+export const dateRangeFilter: FilterFn<unknown> = (row, id, [from, to]: readonly [unknown, unknown]) => {
+  const raw = row.getValue(id);
+  if (isEmpty(raw)) return false;
+  const t = new Date(raw as string | number | Date).getTime();
+  if (Number.isNaN(t)) return false;
+  const lo = isEmpty(from) ? -Infinity : new Date(`${String(from)}T00:00:00`).getTime();
+  const hi = isEmpty(to) ? Infinity : new Date(`${String(to)}T23:59:59.999`).getTime();
+  return t >= lo && t <= hi;
+};
+dateRangeFilter.autoRemove = numberRangeFilter.autoRemove;
+
+function filterFnOf<T>(col: InternalColumn): ColumnDef<T>["filterFn"] {
+  if (col.filter === "multi") return inSetFilter as FilterFn<T>;
+  if (col.filter === "range") return (col.type === "date" ? dateRangeFilter : numberRangeFilter) as FilterFn<T>;
+  return col.type === "enum" && col.filter === true ? "equalsString" : "includesString";
+}
+
+/** A column filter as one query-string value: `a,b` for several, `min..max` for a range. */
+export function encodeFilter(col: InternalColumn | undefined, v: unknown): string {
+  if (Array.isArray(v)) {
+    return col?.filter === "range"
+      ? `${(v[0] as string | number | null) ?? ""}..${(v[1] as string | number | null) ?? ""}`
+      : v.join(",");
+  }
+  return typeof v === "string" || typeof v === "number" || typeof v === "boolean" ? String(v) : "";
 }
 
 /** Build the leaf ColumnDefs (data columns only; select/actions handled in header/body). */
@@ -40,9 +97,9 @@ function buildColumnDefs<T>(columns: InternalColumn[]): ColumnDef<T>[] {
     accessorFn: (row: T) => (row as Record<string, unknown>)[col.id],
     enableSorting: col.sort,
     enableGlobalFilter: col.search,
-    enableColumnFilter: col.filter,
+    enableColumnFilter: !!col.filter,
     enableHiding: col.hideable,
-    filterFn: col.type === "enum" ? "equalsString" : "includesString",
+    filterFn: filterFnOf<T>(col),
     ...(col.width != null ? { size: col.width } : {}),
     meta: { col },
   }));
@@ -60,6 +117,8 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
     initialState,
     onLayoutChange,
     paginate = true,
+    getSubRows,
+    defaultExpanded,
   } = opts;
 
   const [sorting, setSorting] = React.useState<SortingState>(
@@ -78,6 +137,8 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
     pageIndex: 0,
     pageSize: config.pageSize,
   });
+  const [expanded, setExpanded] = React.useState<ExpandedState>(defaultExpanded ?? {});
+  const [density, setDensity] = React.useState<GridDensity>(initialState?.density ?? config.density);
 
   const columnDefs = React.useMemo(() => buildColumnDefs<T>(config.columns), [config.columns]);
 
@@ -94,6 +155,7 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
       columnSizing,
       columnOrder,
       pagination,
+      expanded,
     },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
@@ -103,7 +165,9 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
     onColumnSizingChange: setColumnSizing,
     onColumnOrderChange: setColumnOrder,
     onPaginationChange: setPagination,
+    onExpandedChange: setExpanded,
     enableRowSelection: selectable ?? false,
+    ...(getSubRows ? { getSubRows, getExpandedRowModel: getExpandedRowModel(), filterFromLeafRows: true } : {}),
     manualSorting: manual,
     manualFiltering: manual,
     manualPagination: manual,
@@ -116,6 +180,9 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
       : {
           getSortedRowModel: getSortedRowModel(),
           getFilteredRowModel: getFilteredRowModel(),
+          getFacetedRowModel: getFacetedRowModel(),
+          getFacetedUniqueValues: getFacetedUniqueValues(),
+          getFacetedMinMaxValues: getFacetedMinMaxValues(),
           ...(paginate ? { getPaginationRowModel: getPaginationRowModel() } : {}),
         }),
   });
@@ -129,8 +196,8 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
       mounted.current = true;
       return;
     }
-    onLayoutChangeRef.current?.({ widths: columnSizing, visibility: columnVisibility, order: columnOrder });
-  }, [columnSizing, columnVisibility, columnOrder]);
+    onLayoutChangeRef.current?.({ widths: columnSizing, visibility: columnVisibility, order: columnOrder, density });
+  }, [columnSizing, columnVisibility, columnOrder, density]);
 
   // Server-mode query lift.
   const onQueryChangeRef = React.useRef(onQueryChange);
@@ -143,17 +210,16 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
       filters: Object.fromEntries(
         columnFilters.map((f) => [
           f.id,
-          typeof f.value === "string"
-            ? f.value
-            : typeof f.value === "number" || typeof f.value === "boolean"
-              ? String(f.value)
-              : "",
+          encodeFilter(
+            config.columns.find((c) => c.id === f.id),
+            f.value,
+          ),
         ]),
       ),
       page: pagination.pageIndex,
       pageSize: pagination.pageSize,
     });
-  }, [manual, globalFilter, sorting, columnFilters, pagination]);
+  }, [manual, globalFilter, sorting, columnFilters, pagination, config.columns]);
 
-  return { table, globalFilter, setGlobalFilter };
+  return { table, globalFilter, setGlobalFilter, density, setDensity };
 }

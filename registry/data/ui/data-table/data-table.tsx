@@ -8,6 +8,13 @@
  * per change, race-guarded). Edits and deletes are optimistic and roll back
  * when `onUpdate` / `onDelete` throw.
  *
+ * Filters per column from the profile: `filter: "multi"` (faceted, with
+ * counts), `"range"` (number or date), `"text"`; active ones show as chips with
+ * "Clear all". `views` / `defaultViews` add saved views (filters, sort, search,
+ * columns), `enableDensity` a density switch, `getSubRows` tree rows. Rich
+ * cells (progress, sparkline, avatars…) come from the `data-cells` item through
+ * `overrides.cell`, on the raw value, so sort and filters keep working.
+ *
  * Long lists: `pagination={false}` shows every row, and above 200 rendered rows
  * (or with `virtualize`) only the rows in view are mounted (TanStack Virtual)
  * under a sticky header, in a box of `virtualize.height`. `reorderableColumns`
@@ -28,13 +35,22 @@ import { BulkBar } from "./internal/bulk-bar";
 import { DetailSheet } from "./internal/detail-sheet";
 import { GridEmpty, GridError, GridSkeleton } from "./internal/empty";
 import { useGridEngine } from "./internal/engine";
-import { type ActiveFilter, FilterChips } from "./internal/filter-chip";
 import { GridHeader } from "./internal/header";
 import { GridBody, VirtualGridBody, type VirtualOptions } from "./internal/body";
 import { GridPagination } from "./internal/pagination";
 import { GridToolbar } from "./internal/toolbar";
+import { DataTableFilterChips } from "./filters";
 import { DATA_TABLE_LABELS, type DataTableLabels, DataTableLabelsContext } from "./labels";
-import type { DataTableState, GridProfile, GridQuery, Paginated } from "./types";
+import type {
+  DataTableState,
+  DataTableView,
+  DataTableViewState,
+  GridFilterValue,
+  GridProfile,
+  GridQuery,
+  Paginated,
+} from "./types";
+import { DataTableDensity, DataTableViews } from "./view-options";
 
 export interface DataTableProps<T> {
   profile: GridProfile<T>;
@@ -77,6 +93,25 @@ export interface DataTableProps<T> {
   virtualize?: boolean | (VirtualOptions & { height?: number | string });
   /** Drag columns by a grip in their header. The order goes out in `onStateChange`. */
   reorderableColumns?: boolean;
+  /** A density switch (compact / comfortable) in the toolbar; the choice goes out in `onStateChange`. */
+  enableDensity?: boolean;
+  /**
+   * Tree rows: a row's children. Rows get a chevron and an indent in the first
+   * column, the header an expand-all button; a filter keeps the parents of a
+   * matching child, selecting a parent selects its children.
+   */
+  getSubRows?: (row: T) => T[] | undefined;
+  /** Tree rows open at mount: `true` = all, or `{ [rowId]: true }`. */
+  defaultExpanded?: true | Record<string, boolean>;
+  /** Saved views (controlled). Storage is the app's: persist what `onViewsChange` hands out. */
+  views?: readonly DataTableView[];
+  /** Saved views (uncontrolled start). Either this or `views` shows the views menu. */
+  defaultViews?: readonly DataTableView[];
+  onViewsChange?: (views: DataTableView[]) => void;
+  /** The applied view's id (controlled); `null` = none. */
+  activeView?: string | null;
+  defaultActiveView?: string | null;
+  onActiveViewChange?: (id: string | null) => void;
   className?: string;
 }
 
@@ -116,6 +151,11 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
     pagination = true,
     virtualize,
     reorderableColumns = false,
+    enableDensity = false,
+    getSubRows,
+    defaultExpanded,
+    onViewsChange,
+    onActiveViewChange,
     className,
   } = props;
 
@@ -216,7 +256,10 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
     initialState,
     onLayoutChange: (layout) => onStateChangeRef.current?.({ ...layout, colorColumn: colorColumnRef.current }),
     paginate: pagination || manual,
+    getSubRows,
+    defaultExpanded,
   });
+  const tree = !!getSubRows;
 
   const dropPatch = React.useCallback((id: string, field: string) => {
     setPatch((p) => {
@@ -274,21 +317,88 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
   const rowClick = overrides.rowDetail ? (row: T) => setDetailRow(row) : onRowClick;
 
   const columnFilters = engine.table.getState().columnFilters;
-  const activeFilters: ActiveFilter[] = React.useMemo(
-    () => columnFilters.filter((f) => f.value).map((f) => ({ id: f.id, value: String(f.value) })),
-    [columnFilters],
-  );
 
   const handleSetColorColumn = (col: string) => {
     setColorColumn(col);
     colorColumnRef.current = col;
     const { columnSizing, columnVisibility, columnOrder } = engine.table.getState();
-    onStateChange?.({ widths: columnSizing, visibility: columnVisibility, order: columnOrder, colorColumn: col });
+    onStateChange?.({
+      widths: columnSizing,
+      visibility: columnVisibility,
+      order: columnOrder,
+      colorColumn: col,
+      density: engine.density,
+    });
   };
+
+  // --- saved views: the list and the active id, each controlled or not ---
+  const [innerViews, setInnerViews] = React.useState<readonly DataTableView[]>(props.defaultViews ?? []);
+  const views = props.views ?? innerViews;
+  const withViews = props.views !== undefined || props.defaultViews !== undefined;
+  const setViews = (next: DataTableView[]) => {
+    if (props.views === undefined) setInnerViews(next);
+    onViewsChange?.(next);
+  };
+  const [innerActive, setInnerActive] = React.useState<string | null>(props.defaultActiveView ?? null);
+  const activeView = props.activeView !== undefined ? props.activeView : innerActive;
+  const sorting = engine.table.getState().sorting;
+  const captureView = (): DataTableViewState => {
+    const st = engine.table.getState();
+    return {
+      search: engine.globalFilter,
+      filters: Object.fromEntries(st.columnFilters.map((f) => [f.id, f.value as GridFilterValue])),
+      sort: st.sorting[0] ? { id: st.sorting[0].id, desc: st.sorting[0].desc } : null,
+      visibility: st.columnVisibility,
+      order: st.columnOrder,
+      density: engine.density,
+    };
+  };
+  const applyView = (state: DataTableViewState) => {
+    const { table } = engine;
+    engine.setGlobalFilter(state.search ?? "");
+    table.setColumnFilters(Object.entries(state.filters ?? {}).map(([id, value]) => ({ id, value })));
+    const sort = state.sort !== undefined ? state.sort : config.defaultSort;
+    table.setSorting(sort ? [{ id: sort.id, desc: sort.desc }] : []);
+    if (state.visibility) table.setColumnVisibility({ ...state.visibility });
+    if (state.order) table.setColumnOrder([...state.order]);
+    if (state.density) engine.setDensity(state.density);
+    table.setPageIndex(0);
+  };
+  // A controlled change of the active view applies it, once per id.
+  const applied = React.useRef<string | null | undefined>(undefined);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: applies on a change of the id only
+  React.useEffect(() => {
+    if (applied.current === activeView) return;
+    const first = applied.current === undefined;
+    applied.current = activeView;
+    const view = views.find((v) => v.id === activeView);
+    if (view) applyView(view.state);
+    else if (!first) applyView({});
+  }, [activeView]);
+  const selectView = (id: string | null) => {
+    const view = views.find((v) => v.id === id);
+    applied.current = id;
+    applyView(view?.state ?? {});
+    if (props.activeView === undefined) setInnerActive(id);
+    onActiveViewChange?.(id);
+  };
+  const current = views.find((v) => v.id === activeView);
+  const viewModified =
+    !!current &&
+    JSON.stringify([
+      current.state.search ?? "",
+      current.state.filters ?? {},
+      current.state.sort ?? config.defaultSort ?? null,
+    ]) !==
+      JSON.stringify([
+        engine.globalFilter,
+        Object.fromEntries(columnFilters.map((f) => [f.id, f.value])),
+        sorting[0] ? { id: sorting[0].id, desc: sorting[0].desc } : null,
+      ]);
 
   // "Nothing matches" (a search or filter narrows the rows) reads differently from
   // "there is nothing yet", and offers the way back.
-  const filtered = Boolean(engine.globalFilter) || activeFilters.length > 0;
+  const filtered = Boolean(engine.globalFilter) || columnFilters.length > 0;
   const clearFilters = React.useCallback(() => {
     engine.setGlobalFilter("");
     engine.table.resetColumnFilters();
@@ -318,7 +428,8 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
     table: engine.table,
     columns: config.columns,
     selectable,
-    density: config.density,
+    density: engine.density,
+    tree,
     cellOverrides: overrides.cell,
     onRowClick: rowClick,
     onEdit: onUpdate ? handleEdit : undefined,
@@ -328,11 +439,17 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
     config,
   };
   const head = (
-    <GridHeader table={engine.table} selectable={selectable} sticky={virtual} reorderable={reorderableColumns} />
+    <GridHeader
+      table={engine.table}
+      selectable={selectable}
+      sticky={virtual}
+      reorderable={reorderableColumns}
+      tree={tree}
+    />
   );
   const body = loading ? (
     <tbody>
-      <GridSkeleton cols={colSpan} density={config.density} />
+      <GridSkeleton cols={colSpan} density={engine.density} />
     </tbody>
   ) : error ? (
     <tbody>
@@ -400,14 +517,38 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
         enableColumnVisibility={enableColumnVisibility}
         colorColumn={colorColumn}
         setColorColumn={enableRowColor ? handleSetColorColumn : undefined}
+        start={
+          withViews ? (
+            <DataTableViews
+              views={views}
+              activeId={activeView}
+              modified={viewModified}
+              onSelect={selectView}
+              onSave={(name) => {
+                const id = `view-${Date.now().toString(36)}`;
+                setViews([...views, { id, name, state: captureView() }]);
+                applied.current = id;
+                if (props.activeView === undefined) setInnerActive(id);
+                onActiveViewChange?.(id);
+              }}
+              onUpdate={(id) => setViews(views.map((v) => (v.id === id ? { ...v, state: captureView() } : v)))}
+              onDelete={(id) => {
+                setViews(views.filter((v) => v.id !== id));
+                if (id === activeView) selectView(null);
+              }}
+            />
+          ) : undefined
+        }
+        end={enableDensity ? <DataTableDensity value={engine.density} onValueChange={engine.setDensity} /> : undefined}
       >
         {actions}
       </GridToolbar>
 
-      <FilterChips
-        filters={activeFilters}
+      <DataTableFilterChips
+        table={engine.table}
         columns={config.columns}
-        onClear={(id) => engine.table.getColumn(id)?.setFilterValue(undefined)}
+        search={searchable ? engine.globalFilter : undefined}
+        onClearSearch={() => engine.setGlobalFilter("")}
       />
       {selectable && (
         <BulkBar

@@ -1,12 +1,11 @@
 import * as React from "react";
-import { Palette, Search, SlidersHorizontal } from "@/registry/core/lib/icons";
+import { Palette, Search } from "@/registry/core/lib/icons";
 import type { Table } from "@tanstack/react-table";
 import { Input } from "@/registry/base/ui/input";
 import { Button } from "@/registry/base/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -15,8 +14,10 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
 import { gridColorDot } from "./color";
+import { DataTableFacetFilter, DataTableRangeFilter, DataTableTextFilter } from "../filters";
 import type { InternalColumn } from "../grid-config";
 import { useDataTableLabels } from "../labels";
+import { DataTableColumnPicker } from "../view-options";
 
 /** Debounced global search input. */
 function SearchBox({
@@ -54,6 +55,8 @@ export function GridToolbar<T>({
   enableColumnVisibility,
   colorColumn,
   setColorColumn,
+  start,
+  end,
   children,
 }: {
   table: Table<T>;
@@ -65,6 +68,10 @@ export function GridToolbar<T>({
   enableColumnVisibility: boolean;
   colorColumn?: string;
   setColorColumn?: (col: string) => void;
+  /** Before the search (the saved views). */
+  start?: React.ReactNode;
+  /** After the caller's actions (the density switch). */
+  end?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   // TanStack's `table` is one stable object whose getters read live state: the
@@ -76,31 +83,51 @@ export function GridToolbar<T>({
   const activeColorCol = columns.find((c) => c.id === colorColumn);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
+    <div data-slot="data-table-toolbar" className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex flex-wrap items-center gap-2">
+        {start}
         {searchable && <SearchBox value={globalFilter} onChange={setGlobalFilter} placeholder={searchPlaceholder} />}
-        {filterCols.map((col) => (
-          <Select
-            key={col.id}
-            value={(table.getColumn(col.id)?.getFilterValue() as string) || "__all__"}
-            onValueChange={(v) => table.getColumn(col.id)?.setFilterValue(v === "__all__" ? undefined : v)}
-          >
-            <SelectTrigger size="sm" className="w-40 text-xs">
-              <SelectValue placeholder={col.label} />
-            </SelectTrigger>
-            <SelectContent position="popper">
-              <SelectItem value="__all__">{col.label}</SelectItem>
-              {col.options?.map((o) => (
-                <SelectItem key={o.value} value={o.value}>
-                  <span className="flex items-center gap-2">
-                    {o.color && <span className={`size-1.5 rounded-full ${gridColorDot(o.color)}`} />}
-                    {o.label}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        ))}
+        {filterCols.map((col) =>
+          col.filter === "multi" ? (
+            <DataTableFacetFilter
+              key={col.id}
+              column={table.getColumn(col.id)}
+              title={col.label}
+              options={col.options}
+            />
+          ) : col.filter === "range" ? (
+            <DataTableRangeFilter
+              key={col.id}
+              column={table.getColumn(col.id)}
+              title={col.label}
+              kind={col.type === "date" ? "date" : "number"}
+              unit={col.unit}
+            />
+          ) : col.filter === "text" ? (
+            <DataTableTextFilter key={col.id} column={table.getColumn(col.id)} title={col.label} />
+          ) : (
+            <Select
+              key={col.id}
+              value={(table.getColumn(col.id)?.getFilterValue() as string) || "__all__"}
+              onValueChange={(v) => table.getColumn(col.id)?.setFilterValue(v === "__all__" ? undefined : v)}
+            >
+              <SelectTrigger size="sm" className="w-40 text-xs">
+                <SelectValue placeholder={col.label} />
+              </SelectTrigger>
+              <SelectContent position="popper">
+                <SelectItem value="__all__">{col.label}</SelectItem>
+                {col.options?.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    <span className="flex items-center gap-2">
+                      {o.color && <span className={`size-1.5 rounded-full ${gridColorDot(o.color)}`} />}
+                      {o.label}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ),
+        )}
       </div>
       <div className="flex items-center gap-2">
         {children}
@@ -131,33 +158,9 @@ export function GridToolbar<T>({
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+        {end}
         {enableColumnVisibility && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
-                <SlidersHorizontal className="text-muted-foreground" /> {t.columns}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{t.toggleColumns}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {table
-                .getAllColumns()
-                .filter((c) => c.getCanHide())
-                .map((c) => {
-                  const def = columns.find((x) => x.id === c.id);
-                  return (
-                    <DropdownMenuCheckboxItem
-                      key={c.id}
-                      checked={c.getIsVisible()}
-                      onCheckedChange={(v) => c.toggleVisibility(!!v)}
-                    >
-                      {def?.label ?? c.id}
-                    </DropdownMenuCheckboxItem>
-                  );
-                })}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <DataTableColumnPicker table={table} labelOf={(id) => columns.find((c) => c.id === id)?.label ?? id} />
         )}
       </div>
     </div>

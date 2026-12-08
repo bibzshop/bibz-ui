@@ -3,10 +3,11 @@
  * `reorderable` a grip per column that drags it (the same dnd-kit sortable as
  * the kanban; locked columns stay put). `sticky` pins it over a scrolling body.
  */
+import type * as React from "react";
 import { flexRender, type Header, type Table } from "@tanstack/react-table";
 import { Checkbox } from "@/registry/base/ui/checkbox";
 import { TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "@/registry/core/lib/icons";
+import { ArrowDown, ArrowUp, ChevronsDownUp, ChevronsUpDown } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { SortableHandle, SortableItem } from "@/registry/data/ui/sortable";
 import type { InternalColumn } from "../grid-config";
@@ -16,10 +17,13 @@ function HeadCell<T>({
   header,
   index,
   reorderable,
+  lead,
 }: {
   header: Header<T, unknown>;
   index: number;
   reorderable: boolean;
+  /** Before the label (the tree's expand-all button). */
+  lead?: React.ReactNode;
 }) {
   const col = header.column.columnDef.meta as { col?: InternalColumn } | undefined;
   const sorted = header.column.getIsSorted();
@@ -62,9 +66,10 @@ function HeadCell<T>({
         reorderable && "data-dragging:bg-accent",
       )}
     >
-      {grip ? (
+      {grip || lead ? (
         <span className={cn("inline-flex items-center gap-1", align === "right" && "flex-row-reverse")}>
-          <SortableHandle aria-label={`Move column ${label}`} className="size-5 [&_svg]:size-3.5" />
+          {grip && <SortableHandle aria-label={`Move column ${label}`} className="size-5 [&_svg]:size-3.5" />}
+          {lead}
           {sort}
         </span>
       ) : (
@@ -99,6 +104,7 @@ export function GridHeader<T>({
   selectable,
   sticky = false,
   reorderable = false,
+  tree = false,
 }: {
   table: Table<T>;
   selectable: boolean;
@@ -106,6 +112,8 @@ export function GridHeader<T>({
   sticky?: boolean;
   /** Drag columns by their grip; needs a `DragDropProvider` above. */
   reorderable?: boolean;
+  /** Tree rows: an expand-all button before the first column's label. */
+  tree?: boolean;
 }) {
   // TanStack's `table` is one stable object whose getters read live state: the
   // React Compiler would freeze them on it (« Page 0 of 0 », a dead Next).
@@ -131,7 +139,30 @@ export function GridHeader<T>({
             </TableHead>
           )}
           {hg.headers.map((h, i) => (
-            <HeadCell key={h.id} header={h} index={i} reorderable={reorderable} />
+            <HeadCell
+              key={h.id}
+              header={h}
+              index={i}
+              reorderable={reorderable}
+              lead={
+                tree && i === 0 ? (
+                  <button
+                    type="button"
+                    data-slot="data-table-expand-all"
+                    onClick={() => table.toggleAllRowsExpanded()}
+                    aria-label={table.getIsAllRowsExpanded() ? t.collapseAll : t.expandAll}
+                    title={table.getIsAllRowsExpanded() ? t.collapseAll : t.expandAll}
+                    className="inline-flex size-5 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                  >
+                    {table.getIsAllRowsExpanded() ? (
+                      <ChevronsDownUp className="size-3.5" />
+                    ) : (
+                      <ChevronsUpDown className="size-3.5" />
+                    )}
+                  </button>
+                ) : undefined
+              }
+            />
           ))}
         </TableRow>
       ))}

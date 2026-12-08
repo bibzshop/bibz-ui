@@ -5,7 +5,7 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data table",
-      "description": "A profile-driven data grid on TanStack Table: typed cells, inline edit, sort, filters, selection, detail sheet, pagination or virtual rows, column reorder.",
+      "description": "A profile-driven data grid on TanStack Table: typed cells, inline edit, sort, faceted filters with chips, saved views, density, tree rows, selection with a bulk bar, virtual rows.",
       "dependencies": [
         "@tanstack/react-table@8.21.3",
         "@tanstack/react-virtual@3.14.28",
@@ -24,13 +24,24 @@
         "@bibz/sheet",
         "@bibz/badge",
         "@bibz/skeleton",
-        "@bibz/sortable"
+        "@bibz/sortable",
+        "@bibz/popover"
       ],
       "files": [
         {
           "path": "ui/data-table/data-table.tsx",
           "type": "registry:ui",
           "target": "@ui/data-table/data-table.tsx"
+        },
+        {
+          "path": "ui/data-table/view-options.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/view-options.tsx"
+        },
+        {
+          "path": "ui/data-table/filters.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/filters.tsx"
         },
         {
           "path": "ui/data-table/datatype/boolean.tsx",
@@ -111,11 +122,6 @@
           "path": "ui/data-table/internal/engine.ts",
           "type": "registry:ui",
           "target": "@ui/data-table/internal/engine.ts"
-        },
-        {
-          "path": "ui/data-table/internal/filter-chip.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data-table/internal/filter-chip.tsx"
         },
         {
           "path": "ui/data-table/internal/header.tsx",
