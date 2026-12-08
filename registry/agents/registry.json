@@ -2,6 +2,116 @@
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "items": [
     {
+      "name": "agent-mascot",
+      "type": "registry:component",
+      "title": "Agent mascot",
+      "description": "An animated pixel bot for an AI agent: eight moods, a hundred looks, head or stage framing, theme colours.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/agent-mascot/agent-mascot.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/agent-mascot.tsx"
+        },
+        {
+          "path": "ui/agent-mascot/types.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/types.ts"
+        },
+        {
+          "path": "ui/agent-mascot/constants.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/constants.ts"
+        },
+        {
+          "path": "ui/agent-mascot/color.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/color.ts"
+        },
+        {
+          "path": "ui/agent-mascot/palette.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/palette.ts"
+        },
+        {
+          "path": "ui/agent-mascot/theme.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/theme.ts"
+        },
+        {
+          "path": "ui/agent-mascot/motion.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/motion.ts"
+        },
+        {
+          "path": "ui/agent-mascot/grid.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/grid.ts"
+        },
+        {
+          "path": "ui/agent-mascot/rig.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/rig.ts"
+        },
+        {
+          "path": "ui/agent-mascot/moods.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/moods.ts"
+        },
+        {
+          "path": "ui/agent-mascot/raster.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/raster.ts"
+        },
+        {
+          "path": "ui/agent-mascot/draw.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/draw.ts"
+        },
+        {
+          "path": "ui/agent-mascot/pointer.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/pointer.ts"
+        },
+        {
+          "path": "ui/agent-mascot/scheduler.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/scheduler.ts"
+        },
+        {
+          "path": "ui/agent-mascot/controller.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/controller.ts"
+        },
+        {
+          "path": "ui/agent-mascot/badge.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/badge.ts"
+        }
+      ],
+      "categories": ["agents"],
+      "meta": {
+        "parts": {
+          "agent-mascot": "The AgentMascot canvas component and the item's public API.",
+          "types": "Looks, parts, moods, work modes, colour presets and readBotLook.",
+          "constants": "Grid, sizes, timings, dot thresholds, fallbacks and the mascot's own preset palette.",
+          "color": "Resolves any CSS colour to sRGB (probe element plus a 1×1 canvas), with no dependency.",
+          "palette": "The eight tints read from theme roles, --agent-mascot-* or the colors prop.",
+          "theme": "One shared MutationObserver on <html> that triggers redraws and clears the badge cache.",
+          "motion": "Reads OS reduced motion and data-motion=\"reduced\".",
+          "grid": "Pure dot-grid raster engine (signed distances, Bayer dithering, 3×5 font).",
+          "rig": "The body in dots: heads, eyes, mouths, antennas, ears, hats, face and neck props.",
+          "moods": "Pose and animation of each mood, plus the look's tic.",
+          "raster": "Pure frame rendering: framing, telling instants, still frames, dissolve.",
+          "draw": "Draws a frame as round, square or diamond dots on a 2D canvas.",
+          "pointer": "Shared pointer tracking for the gaze.",
+          "scheduler": "One shared animation loop for every mascot on the page.",
+          "controller": "One canvas: its observers, frame rate and slot in the shared loop.",
+          "badge": "Cached frozen badge renders on off-page canvases."
+        }
+      }
+    },
+    {
       "name": "agent-icon",
       "type": "registry:component",
       "title": "Agent icon",
