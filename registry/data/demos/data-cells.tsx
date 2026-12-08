@@ -88,7 +88,6 @@ export default function DataCellsDemo() {
             <TableHead className="text-right">Revenue</TableHead>
             <TableHead>Team</TableHead>
             <TableHead>Tags</TableHead>
-            <TableHead>Rating</TableHead>
             <TableHead>Updated</TableHead>
           </TableRow>
         </TableHeader>
@@ -118,9 +117,6 @@ export default function DataCellsDemo() {
               </TableCell>
               <TableCell>
                 <TagsCell tags={r.tags} max={2} />
-              </TableCell>
-              <TableCell>
-                <RatingCell value={r.rating} />
               </TableCell>
               <TableCell>
                 <RelativeTimeCell value={r.updated} now={NOW} />

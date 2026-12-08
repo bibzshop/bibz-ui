@@ -100,6 +100,15 @@ function buildColumnDefs<T>(columns: InternalColumn[]): ColumnDef<T>[] {
     enableColumnFilter: !!col.filter,
     enableHiding: col.hideable,
     filterFn: filterFnOf<T>(col),
+    // An array cell (tags) counts once per item in the facets.
+    ...(col.filter === "multi"
+      ? {
+          getUniqueValues: (row: T) => {
+            const v = (row as Record<string, unknown>)[col.id];
+            return Array.isArray(v) ? v : [v];
+          },
+        }
+      : {}),
     ...(col.width != null ? { size: col.width } : {}),
     meta: { col },
   }));

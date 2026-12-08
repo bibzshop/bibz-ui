@@ -62,7 +62,7 @@ export function formatMoney(
     currency,
     ...(compact
       ? { notation: "compact", maximumFractionDigits: 1 }
-      : { maximumFractionDigits: Math.abs(value) >= 1000 ? 0 : 2 }),
+      : { maximumFractionDigits: Math.abs(value) >= 1000 || Number.isInteger(value) ? 0 : 2 }),
   }).format(value);
 }
 
@@ -272,15 +272,21 @@ export interface TagsCellProps extends Omit<React.ComponentProps<"span">, "child
   max?: number;
   /** A tone per tag label, for plain-string tags. */
   tones?: Readonly<Record<string, CellTone>>;
+  /** Let the tags wrap to more lines. Default false: one line, the row keeps its height. */
+  wrap?: boolean;
 }
 
-function TagsCell({ tags, max = 3, tones, className, ...props }: TagsCellProps) {
+function TagsCell({ tags, max = 3, tones, wrap = false, className, ...props }: TagsCellProps) {
   if (!tags || tags.length === 0) return <EmptyCell />;
   const all = tags.map((t) => (typeof t === "string" ? { label: t, tone: tones?.[t] } : t));
   const shown = all.slice(0, max);
   const rest = all.slice(max);
   return (
-    <span data-slot="data-cell-tags" className={cn("flex flex-wrap items-center gap-1", className)} {...props}>
+    <span
+      data-slot="data-cell-tags"
+      className={cn("flex items-center gap-1", wrap ? "flex-wrap" : "flex-nowrap", className)}
+      {...props}
+    >
       {shown.map((t) => (
         <Badge
           key={t.label}
@@ -334,7 +340,9 @@ function UserCell({ name, description, src, size = "sm", className, ...props }: 
     <span data-slot="data-cell-user" className={cn("flex min-w-0 items-center gap-2", className)} {...props}>
       <Avatar size={size}>
         {src && <AvatarImage src={src} alt="" />}
-        <AvatarFallback className="text-[0.65rem]">{initials(name)}</AvatarFallback>
+        <AvatarFallback className="bg-secondary text-[0.65rem] font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-[0.65rem]">
+          {initials(name)}
+        </AvatarFallback>
       </Avatar>
       <span className="flex min-w-0 flex-col leading-tight">
         <span data-slot="data-cell-user-name" className="truncate font-medium">
@@ -364,18 +372,20 @@ function AvatarStackCell({ users, max = 3, className, ...props }: AvatarStackCel
       data-slot="data-cell-avatar-stack"
       role="group"
       aria-label={users.map((u) => u.name).join(", ")}
-      className={cn("-space-x-1.5", className)}
+      className={cn("-space-x-1 *:data-[slot=avatar]:ring-card", className)}
       {...props}
     >
       {users.slice(0, max).map((u) => (
         <Avatar key={u.name} size="sm" title={u.name}>
           {u.src && <AvatarImage src={u.src} alt="" />}
-          <AvatarFallback className="text-[0.6rem]">{initials(u.name)}</AvatarFallback>
+          <AvatarFallback className="bg-secondary text-[0.55rem] font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-[0.55rem]">
+            {initials(u.name)}
+          </AvatarFallback>
         </Avatar>
       ))}
       {rest > 0 && (
         <AvatarGroupCount
-          className="size-6 text-[0.6rem]"
+          className="size-6 text-[0.6rem] ring-card"
           title={users
             .slice(max)
             .map((u) => u.name)

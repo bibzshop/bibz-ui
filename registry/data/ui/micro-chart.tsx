@@ -677,8 +677,8 @@ function Heatmap({
       <div
         role="img"
         aria-label={label ?? (peak ? `Heatmap, peak ${name(peak[0], peak[1])}` : "Heatmap, no activity")}
-        className="grid gap-0.5"
-        style={{ gridTemplateColumns: `auto repeat(${cols}, minmax(0, 1fr))` }}
+        className="grid w-fit max-w-full gap-0.5"
+        style={{ gridTemplateColumns: `auto repeat(${cols}, minmax(0, var(--heatmap-cell, 1rem)))` }}
         onMouseLeave={() => setHover(null)}
       >
         {values.map((row, r) => (
@@ -700,7 +700,7 @@ function Heatmap({
                   title={name(r, c)}
                   onMouseEnter={() => setHover([r, c])}
                   className={cn(
-                    "relative aspect-square min-h-2 overflow-hidden rounded-[2px] bg-muted",
+                    "relative aspect-square overflow-hidden rounded-[2px] bg-muted",
                     on && "ring-1 ring-foreground/60",
                   )}
                 >
