@@ -6,8 +6,13 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "A button with six variants and eight sizes; follows the style's relief and press motion.",
-      "dependencies": ["radix-ui", "class-variance-authority"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": [
+        "radix-ui",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/button.tsx",
@@ -15,14 +20,18 @@
           "target": "@ui/button.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": [
+        "base"
+      ]
     },
     {
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
       "description": "A styled HTML table: header, body, footer, rows, cells and caption.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/table.tsx",
@@ -30,15 +39,22 @@
           "target": "@ui/table.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": [
+        "base"
+      ]
     },
     {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
       "description": "A Radix checkbox with checked and indeterminate states.",
-      "dependencies": ["radix-ui"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons"
+      ],
       "files": [
         {
           "path": "ui/checkbox.tsx",
@@ -46,14 +62,18 @@
           "target": "@ui/checkbox.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": [
+        "base"
+      ]
     },
     {
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
       "description": "A text input on the field ground.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/input.tsx",
@@ -61,15 +81,22 @@
           "target": "@ui/input.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": [
+        "base"
+      ]
     },
     {
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
       "description": "A Radix select: trigger, content, items, groups and separators.",
-      "dependencies": ["radix-ui"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons"
+      ],
       "files": [
         {
           "path": "ui/select.tsx",
@@ -77,15 +104,22 @@
           "target": "@ui/select.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": [
+        "base"
+      ]
     },
     {
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown menu",
       "description": "A Radix dropdown menu with items, checkbox and radio items, labels and submenus.",
-      "dependencies": ["radix-ui"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons"
+      ],
       "files": [
         {
           "path": "ui/dropdown-menu.tsx",
@@ -93,15 +127,22 @@
           "target": "@ui/dropdown-menu.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": [
+        "base"
+      ]
     },
     {
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
       "description": "A panel that slides in from an edge of the screen, on the Radix dialog.",
-      "dependencies": ["radix-ui"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons"
+      ],
       "files": [
         {
           "path": "ui/sheet.tsx",
@@ -109,15 +150,22 @@
           "target": "@ui/sheet.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": [
+        "base"
+      ]
     },
     {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
       "description": "A small label with the style's badge shape, in several variants.",
-      "dependencies": ["radix-ui", "class-variance-authority"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": [
+        "radix-ui",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/badge.tsx",
@@ -125,14 +173,18 @@
           "target": "@ui/badge.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": [
+        "base"
+      ]
     },
     {
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
       "description": "A pulsing placeholder block for content that is loading.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/skeleton.tsx",
@@ -140,7 +192,28 @@
           "target": "@ui/skeleton.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": [
+        "base"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A raised card surface with header, title, description, action, content and footer slots.",
+      "registryDependencies": [
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/card.tsx"
+        }
+      ],
+      "categories": [
+        "base"
+      ]
     }
   ]
 }
