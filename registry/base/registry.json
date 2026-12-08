@@ -333,6 +333,29 @@
       "categories": ["base", "overlays"]
     },
     {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm Dialog",
+      "description": "Imperative and declarative confirmations on alert-dialog: await confirm(), await choose(), typed confirmation, async confirm.",
+      "registryDependencies": [
+        "@bibz/alert-dialog",
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/confirm-dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/confirm-dialog.tsx"
+        }
+      ],
+      "categories": ["base", "overlays"]
+    },
+    {
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context Menu",
