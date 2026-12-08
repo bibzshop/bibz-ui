@@ -260,7 +260,7 @@ function ColorPickerTrigger({
 
 function ColorPickerContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
   return (
-    <PopoverContent align="start" className={cn("w-72 p-3", className)} {...props}>
+    <PopoverContent align="start" collisionPadding={8} className={cn("w-72 p-3", className)} {...props}>
       <ColorPickerPanel>{children}</ColorPickerPanel>
     </PopoverContent>
   );
@@ -378,7 +378,7 @@ function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
         }
       }}
       className={cn(
-        "relative h-3 cursor-pointer touch-none rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "relative h-3 cursor-pointer touch-none rounded-(--badge-radius) outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
       style={{

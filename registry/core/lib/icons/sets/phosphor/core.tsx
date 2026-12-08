@@ -36,6 +36,7 @@ import { DiceFive as PDiceFive } from "@phosphor-icons/react/dist/csr/DiceFive";
 import { Download as PDownload } from "@phosphor-icons/react/dist/csr/Download";
 import { ArrowSquareOut as PArrowSquareOut } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { Eye as PEye } from "@phosphor-icons/react/dist/csr/Eye";
+import { EyeSlash as PEyeSlash } from "@phosphor-icons/react/dist/csr/EyeSlash";
 import { File as PFile } from "@phosphor-icons/react/dist/csr/File";
 import { FileMagnifyingGlass as PFileMagnifyingGlass } from "@phosphor-icons/react/dist/csr/FileMagnifyingGlass";
 import { FileText as PFileText } from "@phosphor-icons/react/dist/csr/FileText";
@@ -92,6 +93,7 @@ import { ThumbsUp as PThumbsUp } from "@phosphor-icons/react/dist/csr/ThumbsUp";
 import { Trash as PTrash } from "@phosphor-icons/react/dist/csr/Trash";
 import { Trophy as PTrophy } from "@phosphor-icons/react/dist/csr/Trophy";
 import { TextUnderline as PTextUnderline } from "@phosphor-icons/react/dist/csr/TextUnderline";
+import { Upload as PUpload } from "@phosphor-icons/react/dist/csr/Upload";
 import { User as PUser } from "@phosphor-icons/react/dist/csr/User";
 import { UserPlus as PUserPlus } from "@phosphor-icons/react/dist/csr/UserPlus";
 import { SpeakerHigh as PSpeakerHigh } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
@@ -126,6 +128,7 @@ export const icons: Table = {
   ChevronUp: PCaretUp,
   ChevronsUpDown: PCaretUpDown,
   Circle: PCircle,
+  CircleAlert: PWarningCircle,
   CircleCheck: PCheckCircle,
   CircleDashed: PCircleDashed,
   CircleDot: PRadioButton,
@@ -138,6 +141,7 @@ export const icons: Table = {
   Download: PDownload,
   ExternalLink: PArrowSquareOut,
   Eye: PEye,
+  EyeOff: PEyeSlash,
   File: PFile,
   FileSearch: PFileMagnifyingGlass,
   FileText: PFileText,
@@ -197,6 +201,7 @@ export const icons: Table = {
   TriangleAlert: PWarning,
   Trophy: PTrophy,
   Underline: PTextUnderline,
+  Upload: PUpload,
   User: PUser,
   UserPlus: PUserPlus,
   Volume2: PSpeakerHigh,

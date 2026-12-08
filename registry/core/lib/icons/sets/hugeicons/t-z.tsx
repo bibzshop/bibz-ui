@@ -105,7 +105,6 @@ import UngroupIcon from "@hugeicons/core-free-icons/UngroupIcon";
 import UniversityIcon from "@hugeicons/core-free-icons/UniversityIcon";
 import Unlink01Icon from "@hugeicons/core-free-icons/Unlink01Icon";
 import UnplugIcon from "@hugeicons/core-free-icons/UnplugIcon";
-import Upload01Icon from "@hugeicons/core-free-icons/Upload01Icon";
 import CloudUploadIcon from "@hugeicons/core-free-icons/CloudUploadIcon";
 import UsbIcon from "@hugeicons/core-free-icons/UsbIcon";
 import UserRoundIcon from "@hugeicons/core-free-icons/UserRoundIcon";
@@ -315,7 +314,6 @@ export const icons: Table = {
   University: hi(UniversityIcon),
   Unlink: hi(Unlink01Icon),
   Unplug: hi(UnplugIcon),
-  Upload: hi(Upload01Icon),
   UploadCloud: hi(CloudUploadIcon),
   Usb: hi(UsbIcon),
   User2: hi(UserRoundIcon),

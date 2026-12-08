@@ -36,6 +36,7 @@ import IconDice from "@tabler/icons-react/icons/IconDice";
 import IconDownload from "@tabler/icons-react/icons/IconDownload";
 import IconExternalLink from "@tabler/icons-react/icons/IconExternalLink";
 import IconEye from "@tabler/icons-react/icons/IconEye";
+import IconEyeOff from "@tabler/icons-react/icons/IconEyeOff";
 import IconFile from "@tabler/icons-react/icons/IconFile";
 import IconFileSearch from "@tabler/icons-react/icons/IconFileSearch";
 import IconFileText from "@tabler/icons-react/icons/IconFileText";
@@ -92,6 +93,7 @@ import IconThumbUp from "@tabler/icons-react/icons/IconThumbUp";
 import IconTrash from "@tabler/icons-react/icons/IconTrash";
 import IconTrophy from "@tabler/icons-react/icons/IconTrophy";
 import IconUnderline from "@tabler/icons-react/icons/IconUnderline";
+import IconUpload from "@tabler/icons-react/icons/IconUpload";
 import IconUser from "@tabler/icons-react/icons/IconUser";
 import IconUserPlus from "@tabler/icons-react/icons/IconUserPlus";
 import IconVolume2 from "@tabler/icons-react/icons/IconVolume2";
@@ -125,6 +127,7 @@ export const icons: Table = {
   ChevronUp: IconChevronUp,
   ChevronsUpDown: IconSelector,
   Circle: IconCircle,
+  CircleAlert: IconAlertCircle,
   CircleCheck: IconCircleCheck,
   CircleDashed: IconCircleDashed,
   CircleDot: IconCircleDot,
@@ -137,6 +140,7 @@ export const icons: Table = {
   Download: IconDownload,
   ExternalLink: IconExternalLink,
   Eye: IconEye,
+  EyeOff: IconEyeOff,
   File: IconFile,
   FileSearch: IconFileSearch,
   FileText: IconFileText,
@@ -195,6 +199,7 @@ export const icons: Table = {
   TriangleAlert: IconAlertTriangle,
   Trophy: IconTrophy,
   Underline: IconUnderline,
+  Upload: IconUpload,
   User: IconUser,
   UserPlus: IconUserPlus,
   Volume2: IconVolume2,

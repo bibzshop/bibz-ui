@@ -47,3 +47,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 - Written for Bibz UI; no third-party source copied. React Bits, Magic UI, Motion Primitives and Animate UI were looked at as a catalogue of ideas only.
 - Dependency, not copied: Anime.js 4 (https://github.com/juliangarnier/anime) — MIT, Copyright (c) 2025 Julian Garnier.
+## base family: form primitives (combobox, date-picker, file-upload, tags-input, color-picker, password-input, search-input, rating, editable)
+
+- **shadcn/ui** — https://github.com/shadcn-ui/ui — MIT, Copyright (c) 2023 shadcn. The combobox (popover + command) and date picker (popover + calendar) patterns of its docs, rebuilt on the Bibz `popover`, `command` and `calendar`.
+- **Myne** (same author): `PasswordInput` and the `passwordScore` heuristic in `password-input.tsx` (from `@myne/ui` auth primitives); the tags editor of Myne's Memento app as the model for `tags-input`.
+- **OKLab** — https://bottosson.github.io/posts/oklab/ — Björn Ottosson, the sRGB ↔ OKLab matrices in `color-picker.tsx` (published as public domain / MIT).
+- The rest (file-upload, rating, editable, search-input, color-picker's area and sliders) is written for Bibz UI. Dice UI's API names (MIT) were looked at; no code copied.

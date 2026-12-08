@@ -25,7 +25,6 @@ import { Equals as PEquals } from "@phosphor-icons/react/dist/csr/Equals";
 import { Eraser as PEraser } from "@phosphor-icons/react/dist/csr/Eraser";
 import { ExclamationMark as PExclamationMark } from "@phosphor-icons/react/dist/csr/ExclamationMark";
 import { EyeClosed as PEyeClosed } from "@phosphor-icons/react/dist/csr/EyeClosed";
-import { EyeSlash as PEyeSlash } from "@phosphor-icons/react/dist/csr/EyeSlash";
 import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
 import { Factory as PFactory } from "@phosphor-icons/react/dist/csr/Factory";
 import { Fan as PFan } from "@phosphor-icons/react/dist/csr/Fan";
@@ -101,7 +100,6 @@ export const icons: Table = {
   Eraser: PEraser,
   ExclamationMark: PExclamationMark,
   EyeClosed: PEyeClosed,
-  EyeOff: PEyeSlash,
   FaceSlightlySmiling: PSmiley,
   Factory: PFactory,
   Fan: PFan,

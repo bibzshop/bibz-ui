@@ -99,7 +99,6 @@ import ChevronsUpIcon from "@hugeicons/core-free-icons/ChevronsUpIcon";
 import ChurchIcon from "@hugeicons/core-free-icons/ChurchIcon";
 import CigaretteIcon from "@hugeicons/core-free-icons/CigaretteIcon";
 import CigaretteOffIcon from "@hugeicons/core-free-icons/CigaretteOffIcon";
-import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import CircleArrowDown01Icon from "@hugeicons/core-free-icons/CircleArrowDown01Icon";
 import CircleArrowOutDownLeftIcon from "@hugeicons/core-free-icons/CircleArrowOutDownLeftIcon";
 import CircleArrowOutDownRightIcon from "@hugeicons/core-free-icons/CircleArrowOutDownRightIcon";
@@ -119,6 +118,7 @@ import CircleDotDashedIcon from "@hugeicons/core-free-icons/CircleDotDashedIcon"
 import CircleEllipsisIcon from "@hugeicons/core-free-icons/CircleEllipsisIcon";
 import CircleEqualIcon from "@hugeicons/core-free-icons/CircleEqualIcon";
 import EuroCircleIcon from "@hugeicons/core-free-icons/EuroCircleIcon";
+import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import CircleFadingArrowUpIcon from "@hugeicons/core-free-icons/CircleFadingArrowUpIcon";
 import CircleFadingPlusIcon from "@hugeicons/core-free-icons/CircleFadingPlusIcon";
 import CircleGaugeIcon from "@hugeicons/core-free-icons/CircleGaugeIcon";
@@ -340,7 +340,6 @@ export const icons: Table = {
   Church: hi(ChurchIcon),
   Cigarette: hi(CigaretteIcon),
   CigaretteOff: hi(CigaretteOffIcon),
-  CircleAlert: hi(AlertCircleIcon),
   CircleArrowDown: hi(CircleArrowDown01Icon),
   CircleArrowDownLeftExit: hi(CircleArrowOutDownLeftIcon),
   CircleArrowDownRightExit: hi(CircleArrowOutDownRightIcon),

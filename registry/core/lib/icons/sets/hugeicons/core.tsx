@@ -37,6 +37,7 @@ import DicesIcon from "@hugeicons/core-free-icons/DicesIcon";
 import Download01Icon from "@hugeicons/core-free-icons/Download01Icon";
 import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon";
 import EyeIcon from "@hugeicons/core-free-icons/EyeIcon";
+import ViewOffIcon from "@hugeicons/core-free-icons/ViewOffIcon";
 import File01Icon from "@hugeicons/core-free-icons/File01Icon";
 import FileSearchIcon from "@hugeicons/core-free-icons/FileSearchIcon";
 import FilterIcon from "@hugeicons/core-free-icons/FilterIcon";
@@ -68,6 +69,7 @@ import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon";
 import SidebarLeftIcon from "@hugeicons/core-free-icons/SidebarLeftIcon";
 import PenLineIcon from "@hugeicons/core-free-icons/PenLineIcon";
 import Edit01Icon from "@hugeicons/core-free-icons/Edit01Icon";
+import PipetteIcon from "@hugeicons/core-free-icons/PipetteIcon";
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
@@ -92,6 +94,7 @@ import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon";
 import TrophyIcon from "@hugeicons/core-free-icons/TrophyIcon";
 import TextUnderlineIcon from "@hugeicons/core-free-icons/TextUnderlineIcon";
+import Upload01Icon from "@hugeicons/core-free-icons/Upload01Icon";
 import UserIcon from "@hugeicons/core-free-icons/UserIcon";
 import UserPlusIcon from "@hugeicons/core-free-icons/UserPlusIcon";
 import VolumeHighIcon from "@hugeicons/core-free-icons/VolumeHighIcon";
@@ -126,6 +129,7 @@ export const icons: Table = {
   ChevronUp: hi(ArrowUp01Icon),
   ChevronsUpDown: hi(UnfoldMoreIcon),
   Circle: hi(CircleIcon),
+  CircleAlert: hi(AlertCircleIcon),
   CircleCheck: hi(CheckmarkCircle01Icon),
   CircleDashed: hi(DashedLineCircleIcon),
   CircleDot: hi(CircleDotIcon),
@@ -138,6 +142,7 @@ export const icons: Table = {
   Download: hi(Download01Icon),
   ExternalLink: hi(LinkSquare02Icon),
   Eye: hi(EyeIcon),
+  EyeOff: hi(ViewOffIcon),
   File: hi(File01Icon),
   FileSearch: hi(FileSearchIcon),
   FileText: hi(File01Icon),
@@ -173,6 +178,7 @@ export const icons: Table = {
   PanelLeft: hi(SidebarLeftIcon),
   PenLine: hi(PenLineIcon),
   Pencil: hi(Edit01Icon),
+  Pipette: hi(PipetteIcon),
   Play: hi(PlayIcon),
   Plus: hi(PlusSignIcon),
   RefreshCw: hi(RefreshIcon),
@@ -197,6 +203,7 @@ export const icons: Table = {
   TriangleAlert: hi(Alert02Icon),
   Trophy: hi(TrophyIcon),
   Underline: hi(TextUnderlineIcon),
+  Upload: hi(Upload01Icon),
   User: hi(UserIcon),
   UserPlus: hi(UserPlusIcon),
   Volume2: hi(VolumeHighIcon),

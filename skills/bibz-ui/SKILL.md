@@ -48,7 +48,9 @@ By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entr
 | I need | Use |
 | --- | --- |
 | A form | `field` (layout) + `input` `select` `checkbox` `switch` `textarea`…; `form` for react-hook-form validation |
-| Typed fields | `money-field` `duration-field` `time-field` `stepper` `multi-select` `weekday-picker` `input-otp` `calendar` (date picker) |
+| Typed fields | `money-field` `duration-field` `time-field` `stepper` `weekday-picker` `input-otp` `rating` `color-picker` `password-input` |
+| Pick from a list, dates, files | `combobox` (one, searchable) `multi-select` (several) `tags-input` (free text) `date-picker` (date or range; `calendar` inline) `file-upload` |
+| Search, edit in place | `search-input` (debounced, shortcut) `editable` (click-to-edit text) |
 | A data table (sort, filter, edit, 10k rows, server mode) | `data-table`; ready-made: `table-users` `table-invoices` `table-virtual`. Static rows: `table` |
 | A kanban, a sortable list | `kanban` (`kanban-issues` `kanban-crm` `kanban-swimlanes`), `sortable` |
 | A calendar of events, a planning | `big-calendar` (`calendar-planning`); a timeline of tasks: `gantt` (`gantt-roadmap`) |

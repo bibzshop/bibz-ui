@@ -124,7 +124,7 @@ function PasswordStrength({
             data-slot="password-strength-segment"
             aria-hidden
             className={cn(
-              "h-1 flex-1 rounded-full transition-colors duration-base",
+              "h-1 flex-1 rounded-(--badge-radius) transition-colors duration-base",
               value && step <= Math.max(score, 1) ? STRENGTH_TONES[score] : "bg-muted",
             )}
           />

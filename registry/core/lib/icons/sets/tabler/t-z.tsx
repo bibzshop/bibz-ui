@@ -44,7 +44,6 @@ import IconArrowBackUp from "@tabler/icons-react/icons/IconArrowBackUp";
 import IconSchool from "@tabler/icons-react/icons/IconSchool";
 import IconUnlink from "@tabler/icons-react/icons/IconUnlink";
 import IconPlugOff from "@tabler/icons-react/icons/IconPlugOff";
-import IconUpload from "@tabler/icons-react/icons/IconUpload";
 import IconCloudUpload from "@tabler/icons-react/icons/IconCloudUpload";
 import IconUsb from "@tabler/icons-react/icons/IconUsb";
 import IconUser from "@tabler/icons-react/icons/IconUser";
@@ -144,7 +143,6 @@ export const icons: Table = {
   University: IconSchool,
   Unlink: IconUnlink,
   Unplug: IconPlugOff,
-  Upload: IconUpload,
   UploadCloud: IconCloudUpload,
   Usb: IconUsb,
   User2: IconUser,

@@ -288,7 +288,7 @@ function FileUploadDropzone({ className, children, ...props }: React.ComponentPr
     >
       {children ?? (
         <>
-          <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+          <span className="flex size-10 items-center justify-center rounded-(--badge-radius) bg-muted text-muted-foreground">
             <Upload className="size-5" aria-hidden />
           </span>
           <span className="font-medium">
