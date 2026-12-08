@@ -4,6 +4,8 @@ import { ArrowRight, Bot, Boxes, Palette, Sparkles, Table } from "@/registry/cor
 import { useTheme } from "@/registry/core/lib/theme";
 import { SKINS } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
+import { Dither } from "@/registry/fx/ui/dither";
+import { DitherLogo } from "@/registry/fx/ui/dither-logo";
 import { ENTRIES, FAMILIES, isComponent } from "../catalog";
 import { PRESETS } from "../presets";
 
@@ -15,12 +17,9 @@ export function HomePage() {
   return (
     <main>
       <section className="relative overflow-hidden border-b border-line">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 trame-dot bg-primary/25 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]"
-          style={{ opacity: `calc(0.35 * var(--texture-gain, 1))` }}
-        />
-        <div className="relative mx-auto max-w-7xl px-4 py-24 sm:py-32">
+        <Dither opacity={0.55} className="[mask-image:linear-gradient(to_bottom,black,transparent)]" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-24 sm:py-32 lg:grid-cols-[1fr_auto]">
+          <div>
           <div className="inline-flex items-center gap-2 rounded-pill border border-line bg-surface-raised/70 px-3 py-1 text-xs text-muted-foreground surface-raised">
             <span className="size-1.5 rounded-full bg-primary" /> shadcn registry{" "}
             <span className="font-mono">@bibz</span>
@@ -60,6 +59,8 @@ export function HomePage() {
               </button>
             ))}
           </div>
+          </div>
+          <DitherLogo text="BIBZ" pitch={14} className="hidden lg:block" />
         </div>
       </section>
 

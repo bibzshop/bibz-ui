@@ -794,7 +794,7 @@
     "remix": "RiFilterLine"
   },
   "Fingerprint": {
-    "hugeicons": "FingerprintIcon",
+    "hugeicons": "FingerPrintIcon",
     "remix": "RiFingerprintLine"
   },
   "Flag": {

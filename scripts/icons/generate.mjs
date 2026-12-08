@@ -16,7 +16,7 @@
  *   registry/core/lib/icons/icons.tsx        the swappable icons (Lucide base)
  *   registry/core/lib/icons/sets/<set>.tsx   each set's replacements
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,6 +25,13 @@ const nm = join(root, "node_modules");
 const mapPath = join(root, "scripts/icons/map.json");
 const outDir = join(root, "registry/core/lib/icons");
 const fill = process.argv.includes("--fill");
+// Exact file names, case-sensitive on every OS (macOS's file system is not).
+const filesIn = (dir, ext) =>
+  new Set(readdirSync(join(nm, dir)).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)));
+const lucideFiles = filesIn("lucide-react/dist/esm/icons", ".mjs");
+const tablerFiles = filesIn("@tabler/icons-react/dist/esm/icons", ".mjs");
+const phosphorFiles = filesIn("@phosphor-icons/react/dist/csr", ".es.js");
+const hugeFiles = filesIn("@hugeicons/core-free-icons/dist/esm", ".js");
 const map = JSON.parse(readFileSync(mapPath, "utf8"));
 
 // Lucide: kebab file, or the alias target read off the package's entry file.
@@ -47,12 +54,12 @@ const kebab = (name) =>
     .toLowerCase();
 function lucideFile(name) {
   const k = kebab(name);
-  if (existsSync(join(nm, `lucide-react/dist/esm/icons/${k}.mjs`))) return k;
+  if (lucideFiles.has(k)) return k;
   return lucideAlias.get(name) ?? lucideAlias.get(`${name}Icon`);
 }
 
-const tablerOk = (n) => existsSync(join(nm, `@tabler/icons-react/dist/esm/icons/${n}.mjs`));
-const phosphorOk = (n) => existsSync(join(nm, `@phosphor-icons/react/dist/csr/${n}.es.js`));
+const tablerOk = (n) => tablerFiles.has(n);
+const phosphorOk = (n) => phosphorFiles.has(n);
 // Hugeicons: a file per icon, plus aliases (`SearchIcon` → `Search01Icon`) read off the entry file.
 const hugeIndex = readFileSync(join(nm, "@hugeicons/core-free-icons/dist/esm/index.js"), "utf8");
 const hugeAlias = new Map();
@@ -62,7 +69,7 @@ for (const m of hugeIndex.matchAll(/export \{([^}]*)\} from '\.\/(\w+)\.js'/g)) 
     if (alias) hugeAlias.set(alias, m[2]);
   }
 }
-const hugeFile = (n) => (existsSync(join(nm, `@hugeicons/core-free-icons/dist/esm/${n}.js`)) ? n : hugeAlias.get(n));
+const hugeFile = (n) => (hugeFiles.has(n) ? n : hugeAlias.get(n));
 const hugeOk = (n) => hugeFile(n) !== undefined;
 const remixNames = new Set(
   [...readFileSync(join(nm, "@remixicon/react/index.d.ts"), "utf8").matchAll(/declare const (Ri\w+)/g)].map(

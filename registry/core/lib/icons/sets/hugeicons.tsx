@@ -135,7 +135,7 @@ import FileCorruptIcon from "@hugeicons/core-free-icons/FileCorruptIcon";
 import Files01Icon from "@hugeicons/core-free-icons/Files01Icon";
 import Film01Icon from "@hugeicons/core-free-icons/Film01Icon";
 import FilterIcon from "@hugeicons/core-free-icons/FilterIcon";
-import FingerprintIcon from "@hugeicons/core-free-icons/FingerprintIcon";
+import FingerPrintIcon from "@hugeicons/core-free-icons/FingerPrintIcon";
 import Flag01Icon from "@hugeicons/core-free-icons/Flag01Icon";
 import FlameIcon from "@hugeicons/core-free-icons/FlameIcon";
 import FlaskConicalIcon from "@hugeicons/core-free-icons/FlaskConicalIcon";
@@ -154,7 +154,7 @@ import FolderTreeIcon from "@hugeicons/core-free-icons/FolderTreeIcon";
 import FoldersIcon from "@hugeicons/core-free-icons/FoldersIcon";
 import Forward01Icon from "@hugeicons/core-free-icons/Forward01Icon";
 import CropIcon from "@hugeicons/core-free-icons/CropIcon";
-import FullscreenIcon from "@hugeicons/core-free-icons/FullscreenIcon";
+import FullScreenIcon from "@hugeicons/core-free-icons/FullScreenIcon";
 import LayoutBottomIcon from "@hugeicons/core-free-icons/LayoutBottomIcon";
 import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon";
 import GitBranchIcon from "@hugeicons/core-free-icons/GitBranchIcon";
@@ -218,7 +218,7 @@ import LocateIcon from "@hugeicons/core-free-icons/LocateIcon";
 import SquareLock02Icon from "@hugeicons/core-free-icons/SquareLock02Icon";
 import LockOpenIcon from "@hugeicons/core-free-icons/LockOpenIcon";
 import LogInIcon from "@hugeicons/core-free-icons/LogInIcon";
-import LogoutIcon from "@hugeicons/core-free-icons/LogoutIcon";
+import Logout01Icon from "@hugeicons/core-free-icons/Logout01Icon";
 import Mail01Icon from "@hugeicons/core-free-icons/Mail01Icon";
 import MailOpenIcon from "@hugeicons/core-free-icons/MailOpenIcon";
 import MailPlusIcon from "@hugeicons/core-free-icons/MailPlusIcon";
@@ -519,7 +519,7 @@ export const icons: SetTable = {
   Files: hi(Files01Icon),
   Film: hi(Film01Icon),
   Filter: hi(FilterIcon),
-  Fingerprint: hi(FingerprintIcon),
+  Fingerprint: hi(FingerPrintIcon),
   Flag: hi(Flag01Icon),
   Flame: hi(FlameIcon),
   FlaskConical: hi(FlaskConicalIcon),
@@ -538,7 +538,7 @@ export const icons: SetTable = {
   Folders: hi(FoldersIcon),
   Forward: hi(Forward01Icon),
   Frame: hi(CropIcon),
-  Fullscreen: hi(FullscreenIcon),
+  Fullscreen: hi(FullScreenIcon),
   GalleryVerticalEnd: hi(LayoutBottomIcon),
   Gauge: hi(Settings01Icon),
   GitBranch: hi(GitBranchIcon),
@@ -607,7 +607,7 @@ export const icons: SetTable = {
   LockKeyhole: hi(SquareLock02Icon),
   LockOpen: hi(LockOpenIcon),
   LogIn: hi(LogInIcon),
-  LogOut: hi(LogoutIcon),
+  LogOut: hi(Logout01Icon),
   Mail: hi(Mail01Icon),
   MailOpen: hi(MailOpenIcon),
   MailPlus: hi(MailPlusIcon),
