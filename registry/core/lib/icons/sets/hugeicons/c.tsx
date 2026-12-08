@@ -149,7 +149,6 @@ import ClapperboardIcon from "@hugeicons/core-free-icons/ClapperboardIcon";
 import ClipboardIcon from "@hugeicons/core-free-icons/ClipboardIcon";
 import ClipboardCheckIcon from "@hugeicons/core-free-icons/ClipboardCheckIcon";
 import ClipboardClockIcon from "@hugeicons/core-free-icons/ClipboardClockIcon";
-import ClipboardCopyIcon from "@hugeicons/core-free-icons/ClipboardCopyIcon";
 import ClipboardListIcon from "@hugeicons/core-free-icons/ClipboardListIcon";
 import ClipboardMinusIcon from "@hugeicons/core-free-icons/ClipboardMinusIcon";
 import ClipboardPenIcon from "@hugeicons/core-free-icons/ClipboardPenIcon";
@@ -391,7 +390,6 @@ export const icons: Table = {
   Clipboard: hi(ClipboardIcon),
   ClipboardCheck: hi(ClipboardCheckIcon),
   ClipboardClock: hi(ClipboardClockIcon),
-  ClipboardCopy: hi(ClipboardCopyIcon),
   ClipboardList: hi(ClipboardListIcon),
   ClipboardMinus: hi(ClipboardMinusIcon),
   ClipboardPaste: hi(ClipboardIcon),
@@ -436,7 +434,6 @@ export const icons: Table = {
   Cloudy: hi(CloudyIcon),
   Clover: hi(CloverIcon),
   Club: hi(ClubIcon),
-  Code: hi(CodeIcon),
   Code2: hi(CodeIcon),
   CodeXml: hi(CodeXmlIcon),
   Coffee: hi(Coffee01Icon),

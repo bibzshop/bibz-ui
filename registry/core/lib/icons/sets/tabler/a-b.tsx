@@ -75,7 +75,6 @@ import IconBowlChopsticks from "@tabler/icons-react/icons/IconBowlChopsticks";
 import IconBowling from "@tabler/icons-react/icons/IconBowling";
 import IconBox from "@tabler/icons-react/icons/IconBox";
 import IconPackages from "@tabler/icons-react/icons/IconPackages";
-import IconBraces from "@tabler/icons-react/icons/IconBraces";
 import IconBrackets from "@tabler/icons-react/icons/IconBrackets";
 import IconBrain from "@tabler/icons-react/icons/IconBrain";
 import IconBrainCircuit from "@tabler/icons-react/icons/IconBrainCircuit";
@@ -164,7 +163,6 @@ export const icons: Table = {
   Bowling: IconBowling,
   Box: IconBox,
   Boxes: IconPackages,
-  Braces: IconBraces,
   Brackets: IconBrackets,
   Brain: IconBrain,
   BrainCircuit: IconBrainCircuit,

@@ -55,7 +55,6 @@ import { TextB as PTextB } from "@phosphor-icons/react/dist/csr/TextB";
 import { Books as PBooks } from "@phosphor-icons/react/dist/csr/Books";
 import { Lifebuoy as PLifebuoy } from "@phosphor-icons/react/dist/csr/Lifebuoy";
 import { Lighthouse as PLighthouse } from "@phosphor-icons/react/dist/csr/Lighthouse";
-import { Link as PLink } from "@phosphor-icons/react/dist/csr/Link";
 import { LinkSimple as PLinkSimple } from "@phosphor-icons/react/dist/csr/LinkSimple";
 import { LinkBreak as PLinkBreak } from "@phosphor-icons/react/dist/csr/LinkBreak";
 import { FunnelSimple as PFunnelSimple } from "@phosphor-icons/react/dist/csr/FunnelSimple";
@@ -65,7 +64,6 @@ import { ListChecks as PListChecks } from "@phosphor-icons/react/dist/csr/ListCh
 import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
 import { Spinner as PSpinner } from "@phosphor-icons/react/dist/csr/Spinner";
 import { GpsFix as PGpsFix } from "@phosphor-icons/react/dist/csr/GpsFix";
-import { Lock as PLock } from "@phosphor-icons/react/dist/csr/Lock";
 import { LockKey as PLockKey } from "@phosphor-icons/react/dist/csr/LockKey";
 import { LockOpen as PLockOpen } from "@phosphor-icons/react/dist/csr/LockOpen";
 import { SignIn as PSignIn } from "@phosphor-icons/react/dist/csr/SignIn";
@@ -136,7 +134,6 @@ export const icons: Table = {
   Library: PBooks,
   LifeBuoy: PLifebuoy,
   Lighthouse: PLighthouse,
-  Link: PLink,
   Link2: PLinkSimple,
   LinkBroken: PLinkBreak,
   LinkHorizontal: PLinkSimple,
@@ -147,7 +144,6 @@ export const icons: Table = {
   ListTree: PTreeStructure,
   Loader: PSpinner,
   Locate: PGpsFix,
-  Lock: PLock,
   LockKeyhole: PLockKey,
   LockOpen: PLockOpen,
   LogIn: PSignIn,

@@ -180,7 +180,6 @@ import SquareSquareIcon from "@hugeicons/core-free-icons/SquareSquareIcon";
 import SquareStackIcon from "@hugeicons/core-free-icons/SquareStackIcon";
 import StarSquareIcon from "@hugeicons/core-free-icons/StarSquareIcon";
 import SquareStopIcon from "@hugeicons/core-free-icons/SquareStopIcon";
-import SquareTerminalIcon from "@hugeicons/core-free-icons/SquareTerminalIcon";
 import TextSquareIcon from "@hugeicons/core-free-icons/TextSquareIcon";
 import UserSquareIcon from "@hugeicons/core-free-icons/UserSquareIcon";
 import SquareUserRoundIcon from "@hugeicons/core-free-icons/SquareUserRoundIcon";
@@ -407,7 +406,6 @@ export const icons: Table = {
   SquareStack: hi(SquareStackIcon),
   SquareStar: hi(StarSquareIcon),
   SquareStop: hi(SquareStopIcon),
-  SquareTerminal: hi(SquareTerminalIcon),
   SquareText: hi(TextSquareIcon),
   SquareUser: hi(UserSquareIcon),
   SquareUserRound: hi(SquareUserRoundIcon),

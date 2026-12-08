@@ -587,6 +587,32 @@
           "ansi": "Basic ANSI SGR parsing."
         }
       }
+    },
+    {
+      "name": "file-tree",
+      "type": "registry:ui",
+      "title": "File Tree",
+      "description": "A file explorer on the tree: file-type icons, git marks, a context menu per row, inline rename and create, and drag to move.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/tree", "@bibz/context-menu"],
+      "files": [
+        {
+          "path": "ui/file-tree/file-tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-tree/file-tree.tsx"
+        },
+        {
+          "path": "ui/file-tree/file-icons.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-tree/file-icons.tsx"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "file-tree": "The explorer, its rows, menu, inline name field and buildFileTree.",
+          "file-icons": "File-type icons and the git status mark."
+        }
+      }
     }
   ]
 }

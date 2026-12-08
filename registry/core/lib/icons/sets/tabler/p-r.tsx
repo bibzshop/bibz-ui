@@ -3,7 +3,6 @@ import type { IconTable as Table } from "../../store";
 import IconPackage from "@tabler/icons-react/icons/IconPackage";
 import IconPackageImport from "@tabler/icons-react/icons/IconPackageImport";
 import IconPackageExport from "@tabler/icons-react/icons/IconPackageExport";
-import IconBrush from "@tabler/icons-react/icons/IconBrush";
 import IconLayoutBottombar from "@tabler/icons-react/icons/IconLayoutBottombar";
 import IconLayoutSidebarLeftCollapse from "@tabler/icons-react/icons/IconLayoutSidebarLeftCollapse";
 import IconLayoutSidebarRight from "@tabler/icons-react/icons/IconLayoutSidebarRight";
@@ -85,7 +84,6 @@ export const icons: Table = {
   Package2: IconPackage,
   PackagePlus: IconPackageImport,
   PackageSearch: IconPackageExport,
-  Paintbrush: IconBrush,
   PanelBottom: IconLayoutBottombar,
   PanelLeftClose: IconLayoutSidebarLeftCollapse,
   PanelRight: IconLayoutSidebarRight,

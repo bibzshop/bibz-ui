@@ -59,7 +59,6 @@ import { BookOpen as PBookOpen } from "@phosphor-icons/react/dist/csr/BookOpen";
 import { BookOpenText as PBookOpenText } from "@phosphor-icons/react/dist/csr/BookOpenText";
 import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
 import { BoxingGlove as PBoxingGlove } from "@phosphor-icons/react/dist/csr/BoxingGlove";
-import { BracketsCurly as PBracketsCurly } from "@phosphor-icons/react/dist/csr/BracketsCurly";
 import { Brain as PBrain } from "@phosphor-icons/react/dist/csr/Brain";
 import { Bridge as PBridge } from "@phosphor-icons/react/dist/csr/Bridge";
 import { Briefcase as PBriefcase } from "@phosphor-icons/react/dist/csr/Briefcase";
@@ -131,7 +130,6 @@ export const icons: Table = {
   Box: PCube,
   Boxes: PStack,
   BoxingGlove: PBoxingGlove,
-  Braces: PBracketsCurly,
   Brain: PBrain,
   Bridge: PBridge,
   Briefcase: PBriefcase,

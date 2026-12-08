@@ -68,7 +68,6 @@ export const icons: Table = {
   PackageSearch: PPackage,
   PaintBucket: PPaintBucket,
   PaintRoller: PPaintRoller,
-  Paintbrush: PPaintBrush,
   PaintbrushVertical: PPaintBrush,
   PanelLeftClose: PSidebarSimple,
   PanelsTopLeft: PLayout,

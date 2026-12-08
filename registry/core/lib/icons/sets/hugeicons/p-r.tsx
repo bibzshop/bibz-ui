@@ -10,7 +10,6 @@ import PackageSearchIcon from "@hugeicons/core-free-icons/PackageSearchIcon";
 import PackageXIcon from "@hugeicons/core-free-icons/PackageXIcon";
 import PaintBucketIcon from "@hugeicons/core-free-icons/PaintBucketIcon";
 import PaintRollerIcon from "@hugeicons/core-free-icons/PaintRollerIcon";
-import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon";
 import PaintbrushVerticalIcon from "@hugeicons/core-free-icons/PaintbrushVerticalIcon";
 import PandaIcon from "@hugeicons/core-free-icons/PandaIcon";
 import PanelBottomIcon from "@hugeicons/core-free-icons/PanelBottomIcon";
@@ -172,7 +171,6 @@ export const icons: Table = {
   PackageX: hi(PackageXIcon),
   PaintBucket: hi(PaintBucketIcon),
   PaintRoller: hi(PaintRollerIcon),
-  Paintbrush: hi(PaintBoardIcon),
   PaintbrushVertical: hi(PaintbrushVerticalIcon),
   Panda: hi(PandaIcon),
   PanelBottom: hi(PanelBottomIcon),

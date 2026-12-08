@@ -100,7 +100,6 @@ import IconUserCircle from "@tabler/icons-react/icons/IconUserCircle";
 import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
 import IconClipboard from "@tabler/icons-react/icons/IconClipboard";
 import IconClipboardCheck from "@tabler/icons-react/icons/IconClipboardCheck";
-import IconClipboardCopy from "@tabler/icons-react/icons/IconClipboardCopy";
 import IconClipboardList from "@tabler/icons-react/icons/IconClipboardList";
 import IconClipboardPlus from "@tabler/icons-react/icons/IconClipboardPlus";
 import IconClipboardX from "@tabler/icons-react/icons/IconClipboardX";
@@ -257,7 +256,6 @@ export const icons: Table = {
   CircleX: IconCircleX,
   Clipboard: IconClipboard,
   ClipboardCheck: IconClipboardCheck,
-  ClipboardCopy: IconClipboardCopy,
   ClipboardList: IconClipboardList,
   ClipboardPaste: IconClipboard,
   ClipboardPlus: IconClipboardPlus,
@@ -278,7 +276,6 @@ export const icons: Table = {
   CloudSnow: IconCloudSnow,
   CloudUpload: IconCloudUpload,
   Clover: IconClover,
-  Code: IconCode,
   Code2: IconCode,
   CodeXml: IconCode,
   Coffee: IconCoffee,

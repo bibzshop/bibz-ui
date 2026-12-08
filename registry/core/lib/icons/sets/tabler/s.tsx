@@ -113,7 +113,6 @@ import IconEdit from "@tabler/icons-react/icons/IconEdit";
 import IconPlayerPlay from "@tabler/icons-react/icons/IconPlayerPlay";
 import IconSquarePlus from "@tabler/icons-react/icons/IconSquarePlus";
 import IconStack2 from "@tabler/icons-react/icons/IconStack2";
-import IconTerminal2 from "@tabler/icons-react/icons/IconTerminal2";
 import IconUserSquare from "@tabler/icons-react/icons/IconUserSquare";
 import IconSquareX from "@tabler/icons-react/icons/IconSquareX";
 import IconStarHalf from "@tabler/icons-react/icons/IconStarHalf";
@@ -250,7 +249,6 @@ export const icons: Table = {
   SquarePlay: IconPlayerPlay,
   SquarePlus: IconSquarePlus,
   SquareStack: IconStack2,
-  SquareTerminal: IconTerminal2,
   SquareUser: IconUserSquare,
   SquareUserRound: IconUserSquare,
   SquareX: IconSquareX,

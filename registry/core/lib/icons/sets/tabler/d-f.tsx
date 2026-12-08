@@ -94,7 +94,6 @@ import IconLayoutKanban from "@tabler/icons-react/icons/IconLayoutKanban";
 import IconFolderKey from "@tabler/icons-react/icons/IconFolderKey";
 import IconFolderLock from "@tabler/icons-react/icons/IconFolderLock";
 import IconFolderMinus from "@tabler/icons-react/icons/IconFolderMinus";
-import IconFolderPlus from "@tabler/icons-react/icons/IconFolderPlus";
 import IconFolderRoot from "@tabler/icons-react/icons/IconFolderRoot";
 import IconFolderSearch from "@tabler/icons-react/icons/IconFolderSearch";
 import IconFolderSymlink from "@tabler/icons-react/icons/IconFolderSymlink";
@@ -181,7 +180,6 @@ export const icons: Table = {
   FileMinusCorner: IconFileMinus,
   FileMusic: IconFileMusic,
   FilePen: IconFilePencil,
-  FilePlus: IconFilePlus,
   FilePlusCorner: IconFilePlus,
   FileSearchCorner: IconFileSearch,
   FileSignal: IconFileSignal,
@@ -219,7 +217,6 @@ export const icons: Table = {
   FolderKey: IconFolderKey,
   FolderLock: IconFolderLock,
   FolderMinus: IconFolderMinus,
-  FolderPlus: IconFolderPlus,
   FolderRoot: IconFolderRoot,
   FolderSearch: IconFolderSearch,
   FolderSearch2: IconFolderSearch,
