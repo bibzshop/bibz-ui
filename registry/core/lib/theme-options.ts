@@ -6,31 +6,39 @@ export interface ThemeOption {
   readonly description: string;
   /** 2-3 CSS colours for a picker chip. */
   readonly swatch: readonly string[];
-  /** Skins only: the palette the style was designed around. */
+}
+
+/** What a style proposes for the other axes when it is picked. */
+export interface StyleDefaults {
   readonly palette?: string;
+  readonly icons?: { readonly set: string; readonly stroke: string };
+  readonly fonts?: { readonly body: string; readonly display: string; readonly code: string };
+  readonly texture?: number;
+}
+
+export interface StyleOption extends ThemeOption {
+  /** `classic` design languages, or `myne`: the looks of Leo's own apps. */
+  readonly kind: string;
+  readonly defaults: StyleDefaults;
 }
 
 export const SKINS = [
   {
-    id: "bitmap",
-    name: "Bitmap",
-    description: "1-bit desktop — black ink on white, 1px rules, pixel type, a hard drop only under what floats.",
-    swatch: ["oklch(1 0 0)", "oklch(0 0 0)", "oklch(0.62 0 0)"],
-    palette: "ink",
-  },
-  {
-    id: "clay",
-    name: "Claymorphism",
-    description:
-      "Soft clay objects on a calm grey table — a lit top, a shaded underside, a drop that lifts them off the ground.",
-    swatch: ["oklch(0.948 0.004 265)", "oklch(0.978 0.003 265)", "oklch(0.88 0.07 285)"],
-  },
-  {
     id: "flat",
     name: "Flat",
     description:
-      "Tonal colour planes, Geist Sans, zero depth — tone does the separating, the accent comes in solid blocks.",
+      "The neutral base: white planes, grey hairlines, a soft corner, no depth. Every other style starts here.",
+    swatch: ["oklch(1 0 0)", "oklch(0.922 0 0)", "oklch(0.205 0 0)"],
+    kind: "classic",
+    defaults: {},
+  },
+  {
+    id: "tonal",
+    name: "Tonal",
+    description: "Material-like tonal planes: tone does the separating, the accent comes in solid blocks, zero depth.",
     swatch: ["oklch(0.948 0.004 58)", "oklch(1 0 0)", "oklch(0.66 0.16 58)"],
+    kind: "classic",
+    defaults: {},
   },
   {
     id: "glass",
@@ -38,31 +46,75 @@ export const SKINS = [
     description:
       "Frosted pro: near-opaque panes on a quiet ground, real blur only where content slides underneath, 1px edges.",
     swatch: ["oklch(0.977 0.002 270)", "oklch(0.30 0.006 270)", "oklch(0.165 0.004 270)"],
-    palette: "ocean",
+    kind: "classic",
+    defaults: {
+      palette: "ocean",
+    },
   },
   {
     id: "neumorph",
     name: "Neumorphism",
     description: "Everything extruded from one continuous surface — dual light and shadow, no borders.",
     swatch: ["oklch(0.92 0.004 250)", "oklch(0.88 0.004 250)", "oklch(0.97 0.002 250)"],
-    palette: "sand",
+    kind: "classic",
+    defaults: {
+      palette: "sand",
+    },
+  },
+  {
+    id: "clay",
+    name: "Claymorphism",
+    description:
+      "Soft clay objects on a calm grey table — a lit top, a shaded underside, a drop that lifts them off the ground.",
+    swatch: ["oklch(0.948 0.004 265)", "oklch(0.978 0.003 265)", "oklch(0.88 0.07 285)"],
+    kind: "classic",
+    defaults: {},
+  },
+  {
+    id: "myne",
+    name: "Myne",
+    description: "Square, monospace, hairlines and a dither on everything: the look of Myne itself.",
+    swatch: ["oklch(0.985 0 0)", "oklch(0.205 0 0)", "oklch(0.666 0.179 58.318)"],
+    kind: "myne",
+    defaults: {
+      palette: "amber",
+    },
+  },
+  {
+    id: "bitmap",
+    name: "Bitmap",
+    description: "1-bit desktop — black ink on white, 1px rules, pixel type, a hard drop only under what floats.",
+    swatch: ["oklch(1 0 0)", "oklch(0 0 0)", "oklch(0.62 0 0)"],
+    kind: "myne",
+    defaults: {
+      palette: "ink",
+    },
   },
   {
     id: "nothing",
     name: "Nothing",
     description: "Nothing OS — black space, dot-matrix display type, large-radius tiles, hairlines and one signal red.",
     swatch: ["oklch(0 0 0)", "oklch(0.97 0 0)", "oklch(0.615 0.225 27)"],
-    palette: "signal",
+    kind: "myne",
+    defaults: {
+      palette: "signal",
+    },
   },
-] as const satisfies readonly ThemeOption[];
+] as const satisfies readonly StyleOption[];
 export type SkinId = (typeof SKINS)[number]["id"];
 
 export const PALETTES = [
   {
     id: "default",
-    name: "Bibz",
-    description: "Warm amber, the default accent.",
-    swatch: ["oklch(0.666 0.179 58.318)"],
+    name: "Neutral",
+    description: "Black on white, white on black: no accent colour.",
+    swatch: ["oklch(0.205 0 0)", "oklch(0.708 0 0)", "oklch(0.922 0 0)"],
+  },
+  {
+    id: "amber",
+    name: "Amber",
+    description: "Warm amber: Myne's own accent.",
+    swatch: ["oklch(0.666 0.179 58.318)", "oklch(0.795 0.184 86.047)", "oklch(0.637 0.237 25.331)"],
   },
   {
     id: "custom",

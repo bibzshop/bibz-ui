@@ -26,53 +26,26 @@
 /* ── effect defaults: the Myne look ──────────────────────────────────────── */
 :root,
 [data-skin] {
-  /* The style's TRAME: how every `dither` slot is drawn — round halftone dots
-     (`dot`), square cells (`block`), a glyph ramp (`ascii`) or a lit LED grid
-     (`led`). One value per style, not per slot, so a style reads as one
-     printing process; the user can force another in Settings → Appearance
-     (`data-pattern` on <html>, which outranks this — see the end of this
-     file). Each slot keeps its own recipe per trame: cell size and opacity
-     budget move together (components/effects/pattern.ts), so a style switches
-     trame without retuning a single slot. */
+  /* The neutral base paints no effect: a style turns the slots it wants on.
+     `--fx-pattern` is the trame (dot, block, ascii, led), `--fx-ink` its colour
+     (`auto` = the accent), and each slot has an engine and a gain. */
   --fx-pattern: dot;
-
-  /* The INK every trame lights in. `auto` = the accent — `--primary`, or the
-     `--app-h` of an app-tinted subtree — which is the Myne look. A monochrome
-     style names a colour (`var(--text)`) so its dither stays ink on ground
-     whatever palette it wears; an explicit `hue` at a call site (a persona)
-     still wins over both. */
   --fx-ink: auto;
-
-  /* Ambient field behind a whole view or a settings stage. */
-  --fx-page: dither;
+  --fx-page: none;
   --fx-page-gain: 1;
-
-  /* A page or section header strip, solid at its right edge. */
-  --fx-header: dither;
+  --fx-header: none;
   --fx-header-gain: 1;
-
-  /* An artwork panel: sign-in art, a film backdrop, an agent's stage. */
-  --fx-hero: dither;
+  --fx-hero: none;
   --fx-hero-gain: 1;
-
-  /* The chat's two-panel field (ChatBackdrop). */
-  --fx-chat-backdrop: dither;
+  --fx-chat-backdrop: none;
   --fx-chat-backdrop-gain: 1;
-
-  /* Texture anchored in the corner of a card, tile or selected row. */
-  --fx-card-corner: dither;
+  --fx-card-corner: none;
   --fx-card-corner-gain: 1;
-
-  /* Behind an empty or no-result state. */
-  --fx-empty-state: dither;
+  --fx-empty-state: none;
   --fx-empty-state-gain: 1;
-
-  /* Inside a modal's header. */
-  --fx-dialog: dither;
+  --fx-dialog: none;
   --fx-dialog-gain: 1;
-
-  /* Work in flight: a reasoning trace, a tool call, a delegation, a drop target. */
-  --fx-activity: dither;
+  --fx-activity: none;
   --fx-activity-gain: 1;
 }
 

@@ -3,7 +3,8 @@
  * The Bibz UI theme: four axes that compose, plus the light/dark mode.
  *
  *   colours  palette (`data-palette`), or `custom` with a hue and a chroma
- *   design   skin (`data-skin`) and the texture loudness (`--texture-gain`)
+ *   design   the style (`data-skin`: a whole design language) and the texture
+ *            loudness (`--texture-gain`)
  *   icons    the icon set and its stroke (lib/icons)
  *   fonts    body, display and code faces (`--type-*`)
  *
@@ -15,7 +16,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { type FontChoice, fontFamily } from "./fonts";
 import { type IconSet, type IconSetLoader, type IconStroke, registerIconSets, setIconAppearance } from "./icons";
-import { PALETTES, type PaletteId, SKINS, type SkinId } from "./theme-options";
+import { PALETTES, type PaletteId, SKINS, type SkinId, type StyleDefaults } from "./theme-options";
 
 export type ThemeMode = "light" | "dark" | "system";
 
@@ -136,6 +137,27 @@ export function applyTheme(element: HTMLElement, theme: Theme): void {
   }
 }
 
+/**
+ * The theme with another style, taking that style's proposals for the other
+ * axes (palette, icons, fonts, texture) — what "pick the Notion style" means.
+ * `keep` lists the axes the user has set on purpose and wants to keep.
+ */
+export function withStyle(
+  theme: Theme,
+  skin: SkinId,
+  keep: readonly ("palette" | "icons" | "fonts" | "texture")[] = [],
+): Theme {
+  const d: StyleDefaults = SKINS.find((s) => s.id === skin)?.defaults ?? {};
+  return parseTheme({
+    ...theme,
+    skin,
+    palette: keep.includes("palette") ? theme.palette : (d.palette ?? "default"),
+    icons: keep.includes("icons") ? theme.icons : { ...DEFAULT_THEME.icons, ...d.icons },
+    fonts: keep.includes("fonts") ? theme.fonts : { ...DEFAULT_THEME.fonts, ...d.fonts },
+    texture: keep.includes("texture") ? theme.texture : (d.texture ?? 1),
+  });
+}
+
 export const slug = (name: string) =>
   name
     .toLowerCase()
@@ -173,7 +195,6 @@ export function themeToRegistryItem(theme: Theme) {
     registryDependencies: [
       "@bibz/theme",
       `@bibz/style-${theme.skin}`,
-      ...(theme.palette === "default" ? [] : [`@bibz/palette-${theme.palette}`]),
       ...(theme.icons.set === "lucide" ? [] : [`@bibz/icons-${theme.icons.set}`]),
       ...[...new Set(fonts)].map((f) => `@bibz/font-${f}`),
     ],

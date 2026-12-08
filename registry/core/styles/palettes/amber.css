@@ -1,0 +1,38 @@
+/*
+ * @id amber
+ * @name Amber
+ * @description Warm amber: Myne's own accent.
+ * @swatch oklch(0.666 0.179 58.318) oklch(0.795 0.184 86.047) oklch(0.637 0.237 25.331)
+ *
+ * ACCENT ONLY, like every palette (see `ocean.css` for the rule and the
+ * selector). This was the library's default accent when it was Myne's theme;
+ * the default is now neutral, and the Myne style proposes this palette.
+ */
+[data-palette="amber"][data-palette] {
+  --primary: oklch(0.6660 0.1790 58.3180);
+  --primary-foreground: oklch(0.9850 0.0010 106.4230);
+  --ring: oklch(0.6660 0.1790 58.3180);
+  --chart-1: oklch(0.6660 0.1790 58.3180);
+  --chart-2: oklch(0.7050 0.2130 47.6040);
+  --chart-3: oklch(0.7950 0.1840 86.0470);
+  --chart-4: oklch(0.6370 0.2370 25.3310);
+  --chart-5: oklch(0.6560 0.2410 354.3080);
+  --sidebar-primary: oklch(0.2046 0 0);
+  --sidebar-primary-foreground: oklch(0.6660 0.1790 58.3180);
+  --sidebar-ring: oklch(0.6660 0.1790 58.3180);
+  --app-h: 58.318;
+}
+
+:is(.dark, .dark *)[data-palette="amber"][data-palette] {
+  --primary: oklch(0.6660 0.1790 58.3180);
+  --primary-foreground: oklch(0.9700 0.0010 106.4240);
+  --ring: oklch(0.4730 0.1370 46.2010);
+  --chart-1: oklch(0.5550 0.1630 48.9980);
+  --chart-2: oklch(0.5530 0.1950 38.4020);
+  --chart-3: oklch(0.5540 0.1350 66.4420);
+  --chart-4: oklch(0.5050 0.2130 27.5180);
+  --chart-5: oklch(0.5250 0.2230 3.9580);
+  --sidebar-primary: oklch(0.5550 0.1630 48.9980);
+  --sidebar-primary-foreground: oklch(0.9700 0.0010 106.4240);
+  --sidebar-ring: oklch(0.4730 0.1370 46.2010);
+}

@@ -3,6 +3,7 @@
  * @name Bitmap
  * @description 1-bit desktop — black ink on white, 1px rules, pixel type, a hard drop only under what floats.
  * @swatch oklch(1 0 0) oklch(0 0 0) oklch(0.62 0 0)
+ * @kind myne
  * @palette ink
  *
  * See `flat.css` for the selector, the role model and what a value may
@@ -29,6 +30,45 @@
  * swapped — white on black — so every value below that reads `--text` or
  * `--surface-page` flips with it and nothing is restated.
  */
+
+/* ── The original Myne base, restated ─────────────────────────────────────────
+   This style was drawn on Myne's defaults. The library's base is now neutral, so
+   the roles the style leaves alone are spelled out here, unchanged. Its own rules
+   follow and win where they overlap (same specificity, later in the file). */
+[data-skin="bitmap"][data-skin] {
+  --surface-sunken-shadow: 0 0 0 0 transparent;
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-shadow: 0 0 0 0 transparent;
+  --surface-raised-sheen: none;
+  --surface-raised-backdrop: none;
+  --surface-overlay-sheen: none;
+  --surface-overlay-backdrop: none;
+  --surface-floating-backdrop: none;
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+  --scrim: oklch(0 0 0 / 0.5);
+  --scrim-backdrop: none;
+  --fill-hover-text: oklch(0.3740 0.0100 67.5580);
+  --control-fill-outline-hover: var(--fill-hover);
+  --fill-destructive: var(--destructive);
+  --surface-inverse: var(--text);
+  --text-inverse: var(--surface-page);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --type-weight-display: 600;
+  --fx-ink: auto;
+  --fx-page-gain: 1;
+  --fx-dialog-gain: 1;
+}
+:is(.dark, .dark *)[data-skin="bitmap"][data-skin] {
+  --fill-hover-text: oklch(0.9700 0.0010 106.4240);
+  --control-fill-outline-hover: color-mix(in oklab, var(--line-control) 50%, transparent);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
+}
+
 [data-skin="bitmap"][data-skin] {
   --surface-page: oklch(1 0 0);
   --surface-sunken: var(--surface-page);

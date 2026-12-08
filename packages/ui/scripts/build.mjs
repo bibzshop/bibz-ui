@@ -69,7 +69,7 @@ for (const family of FAMILIES) {
 cpSync(join(root, "registry/core/styles"), join(pkgDir, "dist/styles"), { recursive: true });
 writeFileSync(
   join(pkgDir, "dist/styles.css"),
-  `@import "./styles/bibz.css";\n/* Let the consuming app's Tailwind see the components' classes. */\n@source "./";\n`,
+  `@import "./styles/bibz.css";\n@import "./styles/skins/index.css";\n/* Let the consuming app's Tailwind see the components' classes. */\n@source "./";\n`,
 );
 
 const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));

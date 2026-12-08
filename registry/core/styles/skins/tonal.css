@@ -1,0 +1,248 @@
+/*
+ * @id tonal
+ * @name Tonal
+ * @description Material-like tonal planes: tone does the separating, the accent comes in solid blocks, zero depth.
+ * @swatch oklch(0.948 0.004 58) oklch(1 0 0) oklch(0.66 0.16 58)
+ * @kind classic
+ *
+ * A style sets ROLES (theme/roles.css) — surface, line, fill, shape, depth,
+ * type — and only the ones it changes: every `[data-skin]` element already
+ * carries the Myne defaults, so anything left out here is the default look,
+ * not whatever <html> happens to be wearing. It does not touch `--primary`;
+ * that is the palette's job, and the two compose.
+ *
+ * `[data-skin="x"][data-skin]` is the same element matched twice, purely to buy
+ * specificity (0,2,0) over the role defaults (0,1,0) from any import position.
+ * The doubled form also matches a *nested* element carrying the attribute,
+ * which is what lets the settings picker render a live preview tile.
+ *
+ * A value may reference any role (`var(--text)`, `var(--surface-page)`) or a
+ * palette token (`var(--primary)`), never a shadcn/component alias — see
+ * `ALIAS_TOKENS` in roles.ts.
+ *
+ * ── The Tonal idea ────────────────────────────────────────────────────────────
+ * Material 3's tonal surfaces, set in a Swiss register. Myne itself is already
+ * flat *with lines* — square, mono, a hairline around everything — so a flat
+ * style that also separated by borders would be the default with corners. This
+ * one separates by TONE instead: a tinted grey ground, white planes laid on it,
+ * a darker rail; lines drop to near-nothing and only a form control keeps a
+ * real outline (it has to read as something you can type into). The accent is
+ * never a wash or a glow — it arrives as a solid block: the primary button,
+ * the selected row's bar, the hero panel; a secondary control is the accent's
+ * tonal container (Material's "tonal button"). Type is Geist Sans, display set
+ * tight. There is no shadow, no gradient, no blur anywhere: an overlay detaches
+ * with a crisp 1px ring, and a pressed control darkens its own plane with a
+ * state layer (an inset fill, not an inset shade) instead of sinking.
+ */
+
+/* ── The original Myne base, restated ─────────────────────────────────────────
+   This style was drawn on Myne's defaults. The library's base is now neutral, so
+   the roles the style leaves alone are spelled out here, unchanged. Its own rules
+   follow and win where they overlap (same specificity, later in the file). */
+[data-skin="tonal"][data-skin] {
+  --surface-sunken-shadow: 0 0 0 0 transparent;
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-shadow: 0 0 0 0 transparent;
+  --surface-raised-sheen: none;
+  --surface-raised-backdrop: none;
+  --surface-overlay-sheen: none;
+  --surface-overlay-backdrop: none;
+  --surface-floating-sheen: none;
+  --surface-floating-backdrop: none;
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+  --scrim: oklch(0 0 0 / 0.5);
+  --scrim-backdrop: none;
+  --text: oklch(0.2050 0 0);
+  --text-muted: oklch(0.2160 0.0060 56.0430);
+  --text-subtle: oklch(0.5560 0.0100 56.2590);
+  --fill-hover-text: oklch(0.3740 0.0100 67.5580);
+  --fill-selected-text: var(--text);
+  --fill-destructive: var(--destructive);
+  --surface-inverse: var(--text);
+  --text-inverse: var(--surface-page);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --type-weight-display: 600;
+  --fx-ink: auto;
+  --fx-page-gain: 1;
+  --fx-dialog-gain: 1;
+}
+:is(.dark, .dark *)[data-skin="tonal"][data-skin] {
+  --text: oklch(0.9700 0 0);
+  --text-muted: oklch(0.7090 0.0100 56.2590);
+  --text-subtle: oklch(0.5530 0.0130 58.0710);
+  --fill-hover-text: oklch(0.9700 0.0010 106.4240);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
+}
+
+[data-skin="tonal"][data-skin] {
+  /* One precise corner rather than a soft family: 6px on controls, 10px on a
+     card, a true capsule only for badges. Sharper than every rounded style,
+     softer than Myne's square. */
+  --shape-sm: 3px;
+  --shape-md: 6px;
+  --shape-lg: 8px;
+  --shape-xl: 10px;
+  --shape-2xl: 14px;
+  --shape-pill: 9999px;
+
+  /* Private: the neutral ground the tonal steps are taken from, and how much
+     of the accent each plane carries. Restated for dark below. */
+  --flat-ground: oklch(0.948 0 0);
+  --flat-plane: oklch(1 0 0);
+
+  /* Surfaces — tonal steps, the whole of the separation. The page is a grey
+     pulled 1.5% toward the accent (Material's tinted surface); a card is a pure
+     white plane on it; the rail sits a step BELOW the page so it reads as a
+     margin, not a panel; overlays are the white plane again plus a ring. */
+  --surface-page: color-mix(in oklab, var(--flat-ground) 98.5%, var(--primary) 1.5%);
+  --surface-sunken: color-mix(in oklab, var(--surface-page), var(--text) 5%);
+  --surface-base: color-mix(in oklab, var(--surface-page), var(--text) 3.5%);
+  --surface-raised: var(--flat-plane);
+  --surface-overlay: var(--flat-plane);
+  --surface-floating: var(--flat-plane);
+
+  /* Depth: none, bar the ring that lets a floating thing detach. An edge, not
+     a blur — and the floating ring is a shade firmer than the overlay's. */
+  --surface-overlay-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 13%, transparent);
+  --surface-floating-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 18%, transparent);
+
+  /* No wash and no falloff: the rail is separated by its tone alone. */
+  --rail-sheen: none;
+  --rail-shadow: 0 0 0 0 transparent;
+
+  /* Lines — demoted. Planes do the separating, so a card's border and a
+     table's rule are barely there; `strong` stays a real rule for the few
+     places that ask for emphasis; `control` is the one line that must read. */
+  --line-subtle: color-mix(in oklab, var(--text) 5%, transparent);
+  --line: color-mix(in oklab, var(--text) 8%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 32%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 24%, transparent);
+
+  /* Fills. `secondary` is the accent's tonal container — a secondary button
+     and a hovered/selected rail row are tinted, not grey. `muted` is a neutral
+     well; `hover` a neutral state layer that works over any plane. */
+  --fill-secondary: color-mix(in oklab, var(--flat-plane) 84%, var(--primary) 16%);
+  --fill-muted: color-mix(in oklab, var(--surface-page), var(--text) 8%);
+  --fill-hover: color-mix(in oklab, var(--text) 6%, transparent);
+  /* MYN-99 primitive roles. Controls are white planes on the tinted ground; a
+     selected row is the accent's tonal container, like a secondary control. */
+  --field-fill: var(--flat-plane);
+  --fill-thumb: var(--flat-plane);
+  --control-fill-outline: var(--flat-plane);
+  --control-fill-outline-hover: color-mix(in oklab, var(--flat-plane), var(--text) 6%);
+  --fill-selected: var(--fill-secondary);
+
+  /* Control states. At rest a button is its plane, nothing more. Pressed, a
+     state layer darkens the plane from inside (a 999px inset spread fills the
+     padding box) — a clear change with no sinking and no lift. A selected nav
+     row gets the accent as a solid 3px bar on its leading edge, over the
+     tonal fill. */
+  --control-shadow: 0 0 0 0 transparent;
+  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--text) 14%, transparent);
+  --selected-shadow: inset 3px 0 0 0 var(--primary);
+
+  --badge-shadow: 0 0 0 0 transparent;
+
+  /* Type — Geist Sans throughout, Geist Mono for code only. Body tracks a hair
+     tight; display goes properly tight, the Swiss poster setting. */
+  --type-body: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  --type-display: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  --type-code: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
+  --type-tracking: -0.006em;
+  --type-tracking-display: -0.035em;
+  --type-case-display: none;
+}
+
+/* Dark: the same ladder, climbing instead of falling. The ground is a near-
+   black with the same accent pull; each plane is a lighter step of it (white
+   mixed in, so a dark card is never a grey slab on a black page but the next
+   tone up); the rail sits below the page, the overlay above the card. */
+:is(.dark, .dark *)[data-skin="tonal"][data-skin] {
+  --flat-ground: oklch(0.16 0 0);
+  --flat-plane: color-mix(in oklab, var(--surface-page), white 7%);
+
+  --surface-page: color-mix(in oklab, var(--flat-ground) 97.5%, var(--primary) 2.5%);
+  --surface-sunken: color-mix(in oklab, var(--surface-page), black 18%);
+  --surface-base: color-mix(in oklab, var(--surface-page), black 12%);
+  --surface-raised: var(--flat-plane);
+  --surface-overlay: color-mix(in oklab, var(--surface-page), white 11%);
+  --surface-floating: color-mix(in oklab, var(--surface-page), white 11%);
+
+  --surface-overlay-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 14%, transparent);
+  --surface-floating-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 20%, transparent);
+
+  --line-subtle: color-mix(in oklab, var(--text) 6%, transparent);
+  --line: color-mix(in oklab, var(--text) 9%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 34%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 22%, transparent);
+
+  --fill-secondary: color-mix(in oklab, var(--flat-plane) 82%, var(--primary) 18%);
+  --fill-muted: color-mix(in oklab, var(--surface-page), white 9%);
+  --fill-hover: color-mix(in oklab, var(--text) 10%, transparent);
+
+  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, black 22%, transparent);
+}
+
+/* A sidebar row carries its own accent (`.app-accent-scope`, theme/globals.css):
+   the bar and the tonal fill are recomputed against the row's `--primary`, so
+   an app row is marked in its app's colour and a platform row in the
+   palette's. Same values as above. */
+[data-skin="tonal"] .app-accent-scope {
+  --fill-secondary: color-mix(in oklab, var(--flat-plane) 84%, var(--primary) 16%);
+  --selected-shadow: inset 3px 0 0 0 var(--primary);
+}
+:is(.dark, .dark *)[data-skin="tonal"] .app-accent-scope {
+  --fill-secondary: color-mix(in oklab, var(--flat-plane) 82%, var(--primary) 18%);
+}
+
+/* Motion — fast and near-linear, with a clear beat on every state change and
+   nothing spatial: no scale, no lift, no spring, a 3px hop at most. A press is
+   carried by the state layer above, so the control does not shrink either. */
+[data-skin="tonal"][data-skin] {
+  --motion-duration-instant: 50ms;
+  --motion-duration-fast: 90ms;
+  --motion-duration-base: 130ms;
+  --motion-duration-slow: 180ms;
+  --motion-duration-slower: 260ms;
+  --motion-ease-standard: cubic-bezier(0.3, 0, 0.5, 1);
+  --motion-ease-enter: cubic-bezier(0.1, 0.3, 0.3, 1);
+  --motion-ease-exit: linear;
+  --motion-ease-emphasized: cubic-bezier(0.3, 0, 0.5, 1);
+  --motion-ease-spring: cubic-bezier(0.1, 0.3, 0.3, 1);
+  --motion-bounce: 0;
+  --motion-distance: 0.1875rem;
+  --motion-scale-enter: 1;
+  --motion-press-scale: 1;
+  --motion-lift: 0px;
+  --motion-stagger: 30ms;
+}
+
+/* Effects — flat prints in crisp square cells (`block`): no halftone
+   softness, no glow, a grid. Where a texture adds STRUCTURE it is on — a
+   header strip's edge, a card's corner, an empty state, the chat's field and
+   work in flight, each a hard-edged checker that fades by density, not by
+   blur. The hero stays an unbroken block of the accent (`solid` under a
+   `full` mask is exactly what the style is about), and a view's ground and a
+   dialog header stay plain. */
+[data-skin="tonal"][data-skin] {
+  --fx-pattern: block;
+  --fx-page: none;
+  --fx-header: dither;
+  --fx-header-gain: 0.6;
+  --fx-hero: solid;
+  --fx-hero-gain: 1;
+  --fx-chat-backdrop: dither;
+  --fx-chat-backdrop-gain: 0.5;
+  --fx-card-corner: dither;
+  --fx-card-corner-gain: 0.55;
+  --fx-empty-state: dither;
+  --fx-empty-state-gain: 0.8;
+  --fx-dialog: none;
+  --fx-activity: dither;
+  --fx-activity-gain: 1;
+}

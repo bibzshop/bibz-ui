@@ -158,6 +158,22 @@
       "categories": ["theme", "preset"]
     },
     {
+      "name": "preset-myne",
+      "type": "registry:item",
+      "title": "Theme: Myne",
+      "description": "myne style, amber palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "presets/myne.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/myne.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/myne.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
       "name": "preset-soft",
       "type": "registry:item",
       "title": "Theme: Soft",

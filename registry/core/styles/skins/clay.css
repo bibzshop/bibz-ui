@@ -3,6 +3,7 @@
  * @name Claymorphism
  * @description Soft clay objects on a calm grey table — a lit top, a shaded underside, a drop that lifts them off the ground.
  * @swatch oklch(0.948 0.004 265) oklch(0.978 0.003 265) oklch(0.88 0.07 285)
+ * @kind classic
  *
  * See `flat.css` for the selector, the role model and what a value may
  * reference.
@@ -29,6 +30,43 @@
  * Every shadow list keeps the same shape — inset, inset, drop, drop — so a
  * control animates between rest and pressed instead of snapping.
  */
+
+/* ── The original Myne base, restated ─────────────────────────────────────────
+   This style was drawn on Myne's defaults. The library's base is now neutral, so
+   the roles the style leaves alone are spelled out here, unchanged. Its own rules
+   follow and win where they overlap (same specificity, later in the file). */
+[data-skin="clay"][data-skin] {
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-sheen: none;
+  --surface-raised-backdrop: none;
+  --surface-overlay-sheen: none;
+  --surface-overlay-backdrop: none;
+  --surface-floating-sheen: none;
+  --surface-floating-backdrop: none;
+  --scrim-backdrop: none;
+  --fill-hover-text: oklch(0.3740 0.0100 67.5580);
+  --fill-selected-text: var(--text);
+  --fill-destructive: var(--destructive);
+  --surface-inverse: var(--text);
+  --text-inverse: var(--surface-page);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --type-case-display: none;
+  --type-weight-display: 600;
+  --fx-ink: auto;
+  --fx-page-gain: 1;
+  --fx-header-gain: 1;
+  --fx-chat-backdrop-gain: 1;
+  --fx-card-corner-gain: 1;
+}
+:is(.dark, .dark *)[data-skin="clay"][data-skin] {
+  --fill-hover-text: oklch(0.9700 0.0010 106.4240);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
+}
+
 [data-skin="clay"][data-skin] {
   /* ── material ── the light and the shade every bevel is cut from. Neutral,
      faintly cool: a warm drop on a neutral table reads as dirt. */

@@ -3,6 +3,7 @@
  * @name Glass
  * @description Frosted pro: near-opaque panes on a quiet ground, real blur only where content slides underneath, 1px edges.
  * @swatch oklch(0.977 0.002 270) oklch(0.30 0.006 270) oklch(0.165 0.004 270)
+ * @kind classic
  * @palette ocean
  *
  * See `flat.css` for the selector, the role model and what a value may
@@ -37,6 +38,37 @@
  *  - Reduced transparency (OS setting) gets solid panes and slightly firmer
  *    lines — see the end of file.
  */
+
+/* ── The original Myne base, restated ─────────────────────────────────────────
+   This style was drawn on Myne's defaults. The library's base is now neutral, so
+   the roles the style leaves alone are spelled out here, unchanged. Its own rules
+   follow and win where they overlap (same specificity, later in the file). */
+[data-skin="glass"][data-skin] {
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-sheen: none;
+  --surface-overlay-sheen: none;
+  --surface-floating-sheen: none;
+  --fill-hover-text: oklch(0.3740 0.0100 67.5580);
+  --fill-selected-text: var(--text);
+  --fill-destructive: var(--destructive);
+  --text-inverse: var(--surface-page);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --type-case-display: none;
+  --type-weight-display: 600;
+  --fx-ink: auto;
+  --fx-page-gain: 1;
+  --fx-card-corner-gain: 1;
+  --fx-dialog-gain: 1;
+}
+:is(.dark, .dark *)[data-skin="glass"][data-skin] {
+  --fill-hover-text: oklch(0.9700 0.0010 106.4240);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
+}
+
 [data-skin="glass"][data-skin] {
   --shape-sm: 0.25rem;
   --shape-md: 0.375rem;

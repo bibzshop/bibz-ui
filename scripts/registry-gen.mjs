@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { FONTS } = await import(join(root, "registry/core/lib/fonts.ts"));
+const { skins } = await import("./theme-sync.mjs");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const v = (name) => `${name}@${pkg.dependencies[name] ?? pkg.devDependencies[name]}`;
 const SCHEMA = "https://ui.shadcn.com/schema/registry.json";
@@ -94,7 +95,7 @@ const core = {
       type: "registry:item",
       title: "Theme",
       description:
-        "The Bibz stylesheet (roles, 6 design styles, 10 palettes, motion) and the theme engine (ThemeProvider, applyTheme, export).",
+        "The neutral base (roles, palettes, motion) and the theme engine (ThemeProvider, applyTheme, export). Add styles with @bibz/style-<id>.",
       dependencies: [v("tw-animate-css")],
       registryDependencies: ["@bibz/utils", "@bibz/icons"],
       files: [
@@ -104,11 +105,31 @@ const core = {
         ...["styles/bibz.css", "styles/roles.css", "styles/roles.motion.css", "styles/roles.effects.css"].map(
           styleFile,
         ),
-        ...ls("registry/core/styles/skins").map((f) => styleFile(`styles/skins/${f}`)),
         ...ls("registry/core/styles/palettes").map((f) => styleFile(`styles/palettes/${f}`)),
       ],
       docs: 'Add `@import "./styles/bibz/bibz.css";` after `@import "tailwindcss";` in your main CSS, then wrap the app in <ThemeProvider>.',
       categories: ["core", "theme"],
+    },
+    // One item per design style, so a project installs only the looks it wears.
+    ...skins.map((style) => ({
+      name: `style-${style.id}`,
+      type: "registry:item",
+      title: `Style: ${style.name}`,
+      description: style.description,
+      registryDependencies: ["@bibz/theme"],
+      files: [styleFile(`styles/skins/${style.id}.css`)],
+      docs: `Add \`@import "./styles/bibz/skins/${style.id}.css";\` after bibz.css, then set \`skin: "${style.id}"\` in your theme.`,
+      categories: ["core", "style", style.kind],
+    })),
+    {
+      name: "styles-all",
+      type: "registry:item",
+      title: "Styles: all of them",
+      description: "Every design style at once, behind one import.",
+      registryDependencies: skins.map((style) => `@bibz/style-${style.id}`),
+      files: [styleFile("styles/skins/index.css")],
+      docs: 'Add `@import "./styles/bibz/skins/index.css";` after bibz.css.',
+      categories: ["core", "style"],
     },
   ],
 };
