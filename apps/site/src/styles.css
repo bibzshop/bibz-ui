@@ -9,11 +9,12 @@
 @source "../../../node_modules/streamdown/dist/*.js";
 
 /* Shiki dual themes: the dark colours ride on CSS variables. */
+/* The block's own surface shows through: only the ink changes. */
 .dark .shiki,
 .dark .shiki span {
   color: var(--shiki-dark) !important;
-  background-color: var(--shiki-dark-bg) !important;
 }
-.shiki {
+.shiki,
+.shiki span {
   background-color: transparent !important;
 }

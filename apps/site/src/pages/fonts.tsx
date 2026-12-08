@@ -3,6 +3,7 @@
  * (its CSS fetched as the card scrolls into view), with buttons that put it on
  * the theme and the line that installs it.
  */
+import { Page, PageHeader, Panel } from "../page";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
@@ -78,35 +79,41 @@ function FontCard({ font, sample }: { font: FontOption; sample: string }) {
 export function FontsPage() {
   const [sample, setSample] = useState("The quick brown fox jumps over the lazy dog 0123456789");
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-2xl font-semibold type-display">Fonts</h1>
-      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-        {FONTS.length} faces, self-hosted through Fontsource. Put one on the theme as the body, headings or code face;
-        in your app, import its package once (<code className="font-mono">import "@fontsource-variable/inter"</code>) or
-        load it when the theme picks it.
-      </p>
-      <Input
-        className="mt-5 max-w-xl"
-        value={sample}
-        onChange={(e) => setSample(e.target.value)}
-        aria-label="Sample text"
-        placeholder="Type a sample…"
+    <Page>
+      <PageHeader
+        title="Fonts"
+        lead={
+          <>
+            {FONTS.length} faces, self-hosted through Fontsource. Put one on the theme as the body, headings or code
+            face; in your app, import its package once (
+            <code className="font-mono">import "@fontsource-variable/inter"</code>) or load it when the theme picks it.
+          </>
+        }
       />
-      {FONT_GENRES.map((genre) => {
-        const fonts = FONTS.filter((f) => f.genre === genre.id);
-        return (
-          <section key={genre.id} className="mt-10">
-            <h2 className="mb-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              {genre.name} · {fonts.length}
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {fonts.map((font) => (
-                <FontCard key={font.id} font={font} sample={sample || font.name} />
-              ))}
-            </div>
-          </section>
-        );
-      })}
-    </div>
+      <Panel>
+        <Input
+          className="max-w-xl"
+          value={sample}
+          onChange={(e) => setSample(e.target.value)}
+          aria-label="Sample text"
+          placeholder="Type a sample…"
+        />
+        {FONT_GENRES.map((genre) => {
+          const fonts = FONTS.filter((f) => f.genre === genre.id);
+          return (
+            <section key={genre.id} className="mt-10">
+              <h2 className="mb-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                {genre.name} · {fonts.length}
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {fonts.map((font) => (
+                  <FontCard key={font.id} font={font} sample={sample || font.name} />
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </Panel>
+    </Page>
   );
 }

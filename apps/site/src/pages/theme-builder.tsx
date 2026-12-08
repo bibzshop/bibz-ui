@@ -3,6 +3,7 @@
  * and motion change live on the whole site; the result exports as CSS, as a
  * theme JSON (registry/themes/presets/) and as a registry item.
  */
+import { Page, Panel } from "../page";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/registry/base/ui/button";
 import { FONT_GENRES, fontsFor } from "@/registry/core/lib/fonts";
@@ -211,10 +212,12 @@ export function ThemeBuilderPage() {
   const { theme, setTheme } = useTheme();
   const set = (patch: Partial<Theme>) => setTheme((t) => ({ ...t, ...patch }));
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[22rem_1fr]">
-      <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto lg:pr-2">
-        <h1 className="text-2xl font-semibold type-display">Theme builder</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Four axes, live on the whole site. Then export.</p>
+    <Page className="lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start">
+      <aside className="bg-background p-6 lg:sticky lg:top-14 lg:max-h-[calc(100svh-4rem)] lg:overflow-y-auto">
+        <h1 className="text-[clamp(2rem,3vw,2.75rem)] leading-[0.95] font-semibold tracking-tight type-display">
+          Theme builder
+        </h1>
+        <p className="mt-3 text-sm text-muted-foreground">Four axes, live on the whole site. Then export.</p>
 
         <Section title="Start from">
           <div className="grid grid-cols-2 gap-2">
@@ -390,7 +393,9 @@ export function ThemeBuilderPage() {
           <Export theme={theme} />
         </Section>
       </aside>
-      <ThemePreview />
-    </div>
+      <Panel className="min-w-0">
+        <ThemePreview />
+      </Panel>
+    </Page>
   );
 }

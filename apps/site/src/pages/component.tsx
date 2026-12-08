@@ -1,109 +1,301 @@
-import { Component, type ComponentType, type ErrorInfo, type ReactNode, useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router";
+import { Badge } from "@/registry/base/ui/badge";
+import { Button } from "@/registry/base/ui/button";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Maximize,
+  Monitor,
+  Moon,
+  RotateCcw,
+  Smartphone,
+  Sun,
+  Tablet,
+} from "@/registry/core/lib/icons";
+import { applyTheme, useTheme, withStyle } from "@/registry/core/lib/theme";
+import { SKINS, type SkinId } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
-import { type DemoModule, type Entry, entry, installCommand, loadDemo, loadDemoSource, loadSource } from "../catalog";
+import {
+  COMPONENTS,
+  type DemoModule,
+  type Entry,
+  entry,
+  installCommand,
+  loadDemo,
+  loadDemoSource,
+  loadSource,
+  PACKAGE_MANAGERS,
+  shelfOf,
+  usedBy,
+} from "../catalog";
 import { CodeBlock, CopyButton } from "../code-block";
-import { Sidebar } from "../sidebar";
+import { DemoBoundary, Preview, useAsync } from "../demo";
+import { Anatomy } from "../exploded/anatomy";
+import { Page, Panel } from "../page";
+import { packageManager } from "../stores";
+import { usageOf } from "../usage";
 import { NotFound } from "./not-found";
 
-class DemoBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
-  override state = { error: null as Error | null };
-  static getDerivedStateFromError(error: Error) {
-    return { error };
-  }
-  override componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(error, info.componentStack);
-  }
-  override render() {
-    if (this.state.error) {
-      return <div className="text-sm text-destructive">This demo failed to render: {this.state.error.message}</div>;
-    }
-    return this.props.children;
-  }
-}
+const TABS = ["preview", "anatomy", "variants", "props", "code", "dependencies"] as const;
+type Tab = (typeof TABS)[number];
 
-export function Preview({ Demo, layout }: { Demo: ComponentType; layout?: DemoModule["layout"] }) {
-  return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-(--card-radius) border border-line bg-surface-page surface-page",
-        layout === "fullscreen" ? "h-[34rem]" : "min-h-56 p-8",
-        layout !== "padded" && layout !== "fullscreen" && "flex items-center justify-center",
-      )}
-    >
-      <DemoBoundary>
-        <Demo />
-      </DemoBoundary>
-    </div>
-  );
-}
+const WIDTHS = { full: undefined, tablet: 768, phone: 375 } as const;
+type Width = keyof typeof WIDTHS;
 
-function Tabs({ tabs, value, onChange }: { tabs: string[]; value: string; onChange: (v: string) => void }) {
-  return (
-    <div className="flex gap-1 border-b border-line" role="tablist">
-      {tabs.map((t) => (
-        <button
-          key={t}
-          type="button"
-          role="tab"
-          aria-selected={value === t}
-          onClick={() => onChange(t)}
-          className={cn(
-            "-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground",
-            value === t && "border-primary text-foreground",
-          )}
-        >
-          {t}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function useAsync<T>(load: (() => Promise<T> | undefined) | undefined, deps: unknown[]): T | undefined {
-  const [value, setValue] = useState<T>();
-  useEffect(() => {
-    setValue(undefined);
-    let live = true;
-    void load?.()?.then((v) => live && setValue(v));
-    return () => {
-      live = false;
-    };
-  }, deps);
-  return value;
-}
-
-function Files({ item }: { item: Entry }) {
-  const files = item.files ?? [];
-  const [active, setActive] = useState(0);
-  const file = files[active];
-  const code = useAsync(() => (file ? loadSource(item, file) : undefined), [item.name, active]);
-  if (!file) return null;
+function Install({ name }: { name: string }) {
+  const pm = packageManager.use();
+  const cmd = installCommand(name, pm);
   return (
     <div>
-      {files.length > 1 && (
-        <div className="mb-2 flex flex-wrap gap-1">
-          {files.map((f, i) => (
-            <button
-              key={f.path}
-              type="button"
-              onClick={() => setActive(i)}
-              className={cn(
-                "rounded-md px-2 py-1 font-mono text-xs text-muted-foreground hover:bg-accent",
-                i === active && "bg-selected text-selected-foreground",
-              )}
-            >
-              {f.path.split("/").at(-1)}
-            </button>
-          ))}
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-mono text-[13px] text-muted-foreground">Install</h2>
+        <SegmentedControl
+          label="Package manager"
+          size="sm"
+          value={pm}
+          onValueChange={packageManager.set}
+          options={PACKAGE_MANAGERS.map((p) => ({ value: p, label: p }))}
+        />
+      </div>
+      <div className="mt-2 flex items-center gap-2 rounded-lg border border-line bg-surface-sunken py-2 pr-2 pl-4 font-mono text-sm">
+        <span aria-hidden className="text-muted-foreground select-none">
+          $
+        </span>
+        <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">{cmd}</code>
+        <CopyButton text={cmd} />
+      </div>
+    </div>
+  );
+}
+
+function Getting({ item, demoCode }: { item: Entry; demoCode: string | undefined }) {
+  const usage = useMemo(() => (demoCode ? usageOf(item, demoCode) : null), [item, demoCode]);
+  const [from, setFrom] = useState<"copy" | "package">("copy");
+  const label = "font-mono text-[13px] text-muted-foreground";
+  return (
+    <Panel className="grid gap-x-8 gap-y-6 xl:grid-cols-[minmax(0,27rem)_minmax(0,1fr)]">
+      <div className="grid content-start gap-6">
+        <Install name={item.name} />
+        {usage && (
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className={label}>Import</h2>
+              <SegmentedControl
+                label="Import from"
+                size="sm"
+                value={from}
+                onValueChange={setFrom}
+                options={[
+                  { value: "copy", label: "your copy" },
+                  { value: "package", label: "@bibzshop/ui" },
+                ]}
+              />
+            </div>
+            <CodeBlock
+              dense
+              className="mt-2"
+              code={from === "copy" ? usage.imports : usage.packageImports}
+              file="usage.tsx"
+            />
+          </div>
+        )}
+      </div>
+      <div className="min-w-0">
+        <h2 className={label}>Usage</h2>
+        <div className="mt-2 flex h-7 items-center text-sm text-muted-foreground">
+          {usage ? "The shortest working example, taken from the demo." : "The demo is the shortest example."}
         </div>
-      )}
+        {usage ? (
+          <CodeBlock dense className="mt-2" code={usage.snippet} file="usage.tsx" />
+        ) : demoCode !== undefined ? (
+          <CodeBlock dense className="mt-2" code={demoCode} file="demo.tsx" />
+        ) : item.hasDemo ? (
+          <div className="mt-2 h-40 animate-pulse rounded-lg bg-muted" />
+        ) : (
+          <p className="mt-2 text-sm text-muted-foreground">No demo yet: see the Code tab for the source.</p>
+        )}
+      </div>
+    </Panel>
+  );
+}
+
+/** The live demo with its own style, mode and width, none of which touch the rest of the site. */
+function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entry }) {
+  const { theme } = useTheme();
+  const scope = useRef<HTMLDivElement>(null);
+  const [skin, setSkin] = useState<SkinId | "site">("site");
+  const [mode, setMode] = useState<"site" | "light" | "dark">("site");
+  const [width, setWidth] = useState<Width>("full");
+  const [run, setRun] = useState(0);
+  const siteDark =
+    theme.mode === "dark" || (theme.mode === "system" && document.documentElement.classList.contains("dark"));
+
+  useLayoutEffect(() => {
+    if (!scope.current) return;
+    const styled = skin === "site" ? theme : withStyle(theme, skin);
+    applyTheme(scope.current, mode === "site" ? styled : { ...styled, mode });
+  }, [theme, skin, mode]);
+
+  const reset = () => {
+    setSkin("site");
+    setMode("site");
+    setWidth("full");
+    setRun((n) => n + 1);
+  };
+
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <Select value={skin} onValueChange={(v) => setSkin(v as SkinId | "site")}>
+          <SelectTrigger size="sm" aria-label="Preview style" className="w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="site">Site style</SelectItem>
+            {SKINS.map((s) => (
+              <SelectItem key={s.id} value={s.id}>
+                {s.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <SegmentedControl
+          label="Preview mode"
+          size="md"
+          iconOnly
+          value={mode}
+          onValueChange={setMode}
+          options={[
+            { value: "site", label: "Same mode as the site", icon: <Monitor /> },
+            {
+              value: "light",
+              label: "Light",
+              icon: <Sun />,
+              // The stylesheet scopes dark inside light, not the reverse.
+              unavailable: siteDark ? "Switch the site to light to preview light" : undefined,
+            },
+            { value: "dark", label: "Dark", icon: <Moon /> },
+          ]}
+        />
+        <SegmentedControl
+          label="Preview width"
+          size="md"
+          iconOnly
+          value={width}
+          onValueChange={setWidth}
+          options={[
+            { value: "full", label: "Full width", icon: <Maximize /> },
+            { value: "tablet", label: "Tablet, 768 px", icon: <Tablet /> },
+            { value: "phone", label: "Phone, 375 px", icon: <Smartphone /> },
+          ]}
+        />
+        <Button variant="ghost" size="sm" onClick={reset} className="ml-auto">
+          <RotateCcw /> Reset
+        </Button>
+      </div>
+      <div
+        ref={scope}
+        className="mx-auto bg-background text-foreground transition-[max-width] duration-slow ease-standard"
+        style={{ maxWidth: WIDTHS[width] ?? "100%" }}
+      >
+        {demo ? (
+          <Preview key={run} Demo={demo.default} layout={demo.layout} />
+        ) : item.hasDemo ? (
+          <div className="h-56 animate-pulse rounded-lg bg-muted" />
+        ) : (
+          <p className="rounded-(--card-radius) border border-line p-8 text-sm text-muted-foreground">
+            No demo yet for this item.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Files({ item, demoCode }: { item: Entry; demoCode: string | undefined }) {
+  const files = item.files ?? [];
+  const tabs = [...files.map((f) => f.path), ...(demoCode !== undefined ? ["demo.tsx"] : [])];
+  const [active, setActive] = useState(0);
+  const file = files[active];
+  const source = useAsync(() => (file ? loadSource(item, file) : undefined), [item.name, active]);
+  const code = file ? source : demoCode;
+  if (tabs.length === 0) return <p className="text-sm text-muted-foreground">This item has no file.</p>;
+  return (
+    <div>
+      <p className="text-sm text-muted-foreground">
+        What the install command copies into your project{demoCode !== undefined && ", then the demo shown in Preview"}.
+      </p>
+      <ToggleGroup
+        type="single"
+        size="sm"
+        spacing={1}
+        value={String(active)}
+        onValueChange={(v) => v && setActive(Number(v))}
+        aria-label="File"
+        className="mt-3 mb-2 flex-wrap"
+      >
+        {tabs.map((path, i) => (
+          <ToggleGroupItem key={path} value={String(i)} className="font-mono text-xs">
+            {path.split("/").at(-1)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
       {code !== undefined ? (
-        <CodeBlock code={code} file={file.path} />
+        <CodeBlock code={code} file={file?.path ?? "demo.tsx"} />
       ) : (
         <div className="h-32 animate-pulse rounded-lg bg-muted" />
       )}
     </div>
+  );
+}
+
+function DepLink({ dep }: { dep: string }) {
+  const local = dep.replace(/^@bibz\//, "");
+  return (
+    <Link
+      to={`/components/${local}`}
+      className="rounded-md border border-line px-2 py-0.5 font-mono text-xs hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      {dep}
+    </Link>
+  );
+}
+
+function DepGroup({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
+  return (
+    <div>
+      <h3 className="font-medium">{title}</h3>
+      <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>
+      <ul className="mt-3 flex flex-wrap gap-1.5">{children}</ul>
+    </div>
+  );
+}
+
+function Neighbour({ item, side }: { item: Entry | undefined; side: "previous" | "next" }) {
+  if (!item) return <div className="hidden sm:block" />;
+  return (
+    <Link
+      to={`/components/${item.name}`}
+      className={cn(
+        "group flex items-center gap-4 bg-background p-6 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        side === "next" && "justify-end text-right",
+      )}
+    >
+      {side === "previous" && <ArrowLeft className="size-5 text-muted-foreground group-hover:text-foreground" />}
+      <span>
+        <span className="block font-mono text-xs text-muted-foreground">
+          {side === "previous" ? "Previous" : "Next"}
+        </span>
+        <span className="text-xl font-semibold type-display">{item.title ?? item.name}</span>
+      </span>
+      {side === "next" && <ArrowRight className="size-5 text-muted-foreground group-hover:text-foreground" />}
+    </Link>
   );
 }
 
@@ -112,134 +304,202 @@ export function ComponentPage() {
   const item = entry(name);
   const demo = useAsync(() => (item ? loadDemo(item) : undefined), [name]);
   const demoCode = useAsync(() => (item ? loadDemoSource(item) : undefined), [name]);
-  const [tab, setTab] = useState("Preview");
-  useEffect(() => setTab("Preview"), [name]);
+  const [params, setParams] = useSearchParams();
+  const asked = params.get("tab") as Tab | null;
+  const tab: Tab = asked && TABS.includes(asked) ? asked : "preview";
   if (!item) return <NotFound />;
-  const cmd = installCommand(item.name);
+
+  const shelf = shelfOf(item);
   const deps = item.registryDependencies ?? [];
+  const npm = item.dependencies ?? [];
+  const dependents = usedBy(item.name);
+  const variants = Object.entries(demo?.variants ?? {});
+  const props = demo?.props ?? [];
+  const files = (item.files?.length ?? 0) + (item.hasDemo ? 1 : 0);
+  const at = COMPONENTS.findIndex((e) => e.name === item.name);
+  const stage =
+    demo?.layout === "fullscreen"
+      ? "h-[34rem] w-[60rem]"
+      : demo?.layout === "padded"
+        ? "w-[44rem] max-w-none"
+        : "w-max max-w-[60rem]";
+
+  const count = (n: number) => <span className="font-mono text-xs text-muted-foreground">{n}</span>;
+
   return (
-    <div className="mx-auto flex max-w-7xl gap-8 px-4">
-      <Sidebar />
-      <main className="min-w-0 flex-1 py-10">
-        <div className="text-sm text-muted-foreground">
-          <Link to="/components" className="hover:text-foreground">
+    <Page>
+      <header className="bg-background p-6 sm:p-10">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 font-mono text-[13px]">
+          <Link to="/components" className="text-muted-foreground hover:text-foreground">
             Components
-          </Link>{" "}
-          / {item.family}
+          </Link>
+          <span className="text-line-strong">/</span>
+          {shelf ? (
+            <>
+              <span className="text-muted-foreground">{shelf.section}</span>
+              <span className="text-line-strong">/</span>
+              <Link to={`/components?shelf=${shelf.id}`} className="text-muted-foreground hover:text-foreground">
+                {shelf.name}
+              </Link>
+            </>
+          ) : (
+            <span className="text-muted-foreground">{item.family}</span>
+          )}
+        </nav>
+        <h1 className="mt-3 text-[clamp(2.2rem,5vw,4.25rem)] leading-[0.95] font-semibold tracking-tight type-display">
+          {item.title ?? item.name}
+        </h1>
+        <p className="mt-4 max-w-[62ch] text-pretty text-muted-foreground">{item.description}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-1.5">
+          <Badge variant="secondary" className="font-mono">
+            @bibz/{item.name}
+          </Badge>
+          {deps.length > 0 && <span className="pl-2 text-sm text-muted-foreground">Built on</span>}
+          {deps.slice(0, 6).map((d) => (
+            <DepLink key={d} dep={d} />
+          ))}
+          {deps.length > 6 && (
+            <Link to="?tab=dependencies" className="text-sm text-muted-foreground underline underline-offset-4">
+              and {deps.length - 6} more
+            </Link>
+          )}
         </div>
-        <h1 className="mt-1 text-3xl font-semibold type-display">{item.title ?? item.name}</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">{item.description}</p>
+      </header>
 
-        <div className="mt-6 flex max-w-2xl items-center gap-2 rounded-md border border-line bg-surface-sunken py-1.5 pr-1.5 pl-3 font-mono text-sm">
-          <span className="text-muted-foreground">$</span>
-          <span className="flex-1 truncate">{cmd}</span>
-          <CopyButton text={cmd} />
-        </div>
+      <Getting key={item.name} item={item} demoCode={demoCode} />
 
-        <section className="mt-8">
-          <Tabs tabs={["Preview", "Code"]} value={tab} onChange={setTab} />
-          <div className="mt-4">
-            {tab === "Preview" ? (
-              demo ? (
-                <Preview Demo={demo.default} layout={demo.layout} />
-              ) : item.hasDemo ? (
-                <div className="h-56 animate-pulse rounded-lg bg-muted" />
-              ) : (
-                <div className="text-sm text-muted-foreground">No demo yet.</div>
-              )
-            ) : demoCode !== undefined ? (
-              <CodeBlock code={demoCode} file="demo.tsx" />
-            ) : null}
+      <Panel>
+        <Tabs
+          value={tab}
+          onValueChange={(v) =>
+            setParams(
+              (p) => {
+                if (v === "preview") p.delete("tab");
+                else p.set("tab", v);
+                return p;
+              },
+              { replace: true, preventScrollReset: true },
+            )
+          }
+        >
+          <div className="-mx-1 overflow-x-auto px-1 pb-2">
+            <TabsList variant="line" className="w-max">
+              <TabsTrigger value="preview">Preview</TabsTrigger>
+              <TabsTrigger value="anatomy" disabled={!item.hasDemo}>
+                Anatomy
+              </TabsTrigger>
+              <TabsTrigger value="variants" disabled={variants.length === 0}>
+                Variants {count(variants.length)}
+              </TabsTrigger>
+              <TabsTrigger value="props" disabled={props.length === 0}>
+                Props {count(props.length)}
+              </TabsTrigger>
+              <TabsTrigger value="code">Code {count(files)}</TabsTrigger>
+              <TabsTrigger value="dependencies">
+                Dependencies {count(deps.length + npm.length + dependents.length)}
+              </TabsTrigger>
+            </TabsList>
           </div>
-        </section>
 
-        {demo?.variants && Object.keys(demo.variants).length > 0 && (
-          <section className="mt-10">
-            <h2 className="text-xl font-semibold type-display">Variants</h2>
-            <div className="mt-4 grid gap-4 xl:grid-cols-2">
-              {Object.entries(demo.variants).map(([label, Variant]) => (
+          <TabsContent value="preview" className="pt-3">
+            <PreviewStage key={item.name} demo={demo} item={item} />
+          </TabsContent>
+
+          <TabsContent value="anatomy" className="pt-3">
+            {demo ? (
+              <Anatomy key={item.name} stageClassName={stage}>
+                <DemoBoundary>
+                  <demo.default />
+                </DemoBoundary>
+              </Anatomy>
+            ) : (
+              <div className="h-[32rem] animate-pulse rounded-lg bg-muted" />
+            )}
+          </TabsContent>
+
+          <TabsContent value="variants" className="pt-3">
+            <div className="grid gap-4 xl:grid-cols-2">
+              {variants.map(([label, Variant]) => (
                 <div key={label}>
                   <div className="mb-2 text-sm font-medium">{label}</div>
-                  <Preview Demo={Variant} layout={demo.layout === "fullscreen" ? "padded" : demo.layout} />
+                  <Preview Demo={Variant} layout={demo?.layout === "fullscreen" ? "padded" : demo?.layout} />
                 </div>
               ))}
             </div>
-          </section>
-        )}
+          </TabsContent>
 
-        {demo?.props && demo.props.length > 0 && (
-          <section className="mt-10">
-            <h2 className="text-xl font-semibold type-display">Props</h2>
-            <div className="mt-4 overflow-x-auto rounded-lg border border-line">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-muted/50 text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2 font-medium">Prop</th>
-                    <th className="px-3 py-2 font-medium">Type</th>
-                    <th className="px-3 py-2 font-medium">Default</th>
-                    <th className="px-3 py-2 font-medium">Description</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {demo.props.map((p) => (
-                    <tr key={p.name} className="border-t border-line align-top">
-                      <td className="px-3 py-2 font-mono text-xs">{p.name}</td>
-                      <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{p.type}</td>
-                      <td className="px-3 py-2 font-mono text-xs">{p.default ?? "—"}</td>
-                      <td className="px-3 py-2">{p.description}</td>
-                    </tr>
+          <TabsContent value="props" className="pt-3">
+            <div className="overflow-x-auto rounded-lg border border-line">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Prop</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Default</TableHead>
+                    <TableHead>Description</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {props.map((p) => (
+                    <TableRow key={p.name} className="align-top">
+                      <TableCell className="font-mono text-xs">{p.name}</TableCell>
+                      <TableCell className="font-mono text-xs whitespace-normal text-muted-foreground">
+                        {p.type}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">{p.default ?? "—"}</TableCell>
+                      <TableCell className="min-w-64 whitespace-normal">{p.description}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
-          </section>
-        )}
+          </TabsContent>
 
-        <section className="mt-10">
-          <h2 className="text-xl font-semibold type-display">Source</h2>
-          <p className="mt-1 text-sm text-muted-foreground">What the install command copies into your project.</p>
-          <div className="mt-4">
-            <Files item={item} />
-          </div>
-        </section>
+          <TabsContent value="code" className="pt-3">
+            <Files key={item.name} item={item} demoCode={demoCode} />
+          </TabsContent>
 
-        {(deps.length > 0 || (item.dependencies?.length ?? 0) > 0) && (
-          <section className="mt-10 grid gap-6 text-sm sm:grid-cols-2">
+          <TabsContent value="dependencies" className="grid gap-8 pt-3 sm:grid-cols-2 xl:grid-cols-3">
+            {deps.length + npm.length + dependents.length === 0 && (
+              <p className="text-sm text-muted-foreground">Nothing: this item stands on its own.</p>
+            )}
             {deps.length > 0 && (
-              <div>
-                <h3 className="font-medium">Registry dependencies</h3>
-                <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {deps.map((d) => {
-                    const local = d.replace(/^@bibz\//, "");
-                    return (
-                      <li key={d}>
-                        <Link
-                          to={`/components/${local}`}
-                          className="rounded-md border border-line px-2 py-0.5 font-mono text-xs hover:bg-accent"
-                        >
-                          {d}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+              <DepGroup title="Registry dependencies" hint="Installed with it by the shadcn CLI.">
+                {deps.map((d) => (
+                  <li key={d}>
+                    <DepLink dep={d} />
+                  </li>
+                ))}
+              </DepGroup>
             )}
-            {(item.dependencies?.length ?? 0) > 0 && (
-              <div>
-                <h3 className="font-medium">npm dependencies</h3>
-                <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {item.dependencies?.map((d) => (
-                    <li key={d} className="rounded-md border border-line px-2 py-0.5 font-mono text-xs">
-                      {d}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            {npm.length > 0 && (
+              <DepGroup title="npm dependencies" hint="Added to your package.json.">
+                {npm.map((d) => (
+                  <li key={d} className="rounded-md border border-line px-2 py-0.5 font-mono text-xs">
+                    {d}
+                  </li>
+                ))}
+              </DepGroup>
             )}
-          </section>
-        )}
-      </main>
-    </div>
+            {dependents.length > 0 && (
+              <DepGroup title="Used by" hint="The items that are built on this one.">
+                {dependents.map((d) => (
+                  <li key={d.name}>
+                    <DepLink dep={`@bibz/${d.name}`} />
+                  </li>
+                ))}
+              </DepGroup>
+            )}
+          </TabsContent>
+        </Tabs>
+      </Panel>
+
+      {at >= 0 && (
+        <nav aria-label="More components" className="grid gap-2 sm:grid-cols-2">
+          <Neighbour item={COMPONENTS[at - 1]} side="previous" />
+          <Neighbour item={COMPONENTS[at + 1]} side="next" />
+        </nav>
+      )}
+    </Page>
   );
 }
