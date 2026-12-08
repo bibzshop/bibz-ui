@@ -156,7 +156,6 @@ import RotateCwSquareIcon from "@hugeicons/core-free-icons/RotateCwSquareIcon";
 import Route01Icon from "@hugeicons/core-free-icons/Route01Icon";
 import RouteOffIcon from "@hugeicons/core-free-icons/RouteOffIcon";
 import RouterIcon from "@hugeicons/core-free-icons/RouterIcon";
-import Rows2Icon from "@hugeicons/core-free-icons/Rows2Icon";
 import RssIcon from "@hugeicons/core-free-icons/RssIcon";
 import RulerIcon from "@hugeicons/core-free-icons/RulerIcon";
 import RulerDimensionLineIcon from "@hugeicons/core-free-icons/RulerDimensionLineIcon";
@@ -321,7 +320,6 @@ export const icons: Table = {
   Route: hi(Route01Icon),
   RouteOff: hi(RouteOffIcon),
   Router: hi(RouterIcon),
-  Rows2: hi(Rows2Icon),
   Rss: hi(RssIcon),
   Ruler: hi(RulerIcon),
   RulerDimensionLine: hi(RulerDimensionLineIcon),

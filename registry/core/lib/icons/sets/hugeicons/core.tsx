@@ -84,6 +84,7 @@ import RepeatIcon from "@hugeicons/core-free-icons/RepeatIcon";
 import RocketIcon from "@hugeicons/core-free-icons/RocketIcon";
 import RotateCcwIcon from "@hugeicons/core-free-icons/RotateCcwIcon";
 import Rotate01Icon from "@hugeicons/core-free-icons/Rotate01Icon";
+import Rows2Icon from "@hugeicons/core-free-icons/Rows2Icon";
 import Rows3Icon from "@hugeicons/core-free-icons/Rows3Icon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import SearchXIcon from "@hugeicons/core-free-icons/SearchXIcon";
@@ -204,6 +205,7 @@ export const icons: Table = {
   Rocket: hi(RocketIcon),
   RotateCcw: hi(RotateCcwIcon),
   RotateCw: hi(Rotate01Icon),
+  Rows2: hi(Rows2Icon),
   Rows3: hi(Rows3Icon),
   Search: hi(Search01Icon),
   SearchX: hi(SearchXIcon),

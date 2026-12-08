@@ -202,6 +202,7 @@ export const icons: Table = {
   Rocket: IconRocket,
   RotateCcw: IconRotateClockwise2,
   RotateCw: IconRotateClockwise,
+  Rows2: IconLayoutRows,
   Rows3: IconLayoutRows,
   Search: IconSearch,
   SearchX: IconSearchOff,

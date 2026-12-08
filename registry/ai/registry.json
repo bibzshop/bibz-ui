@@ -515,6 +515,39 @@
       ],
       "categories": ["ai"],
       "dependencies": ["radix-ui"]
+    },
+    {
+      "name": "diff-viewer",
+      "type": "registry:ui",
+      "title": "Diff Viewer",
+      "description": "A file diff, unified or side by side, highlighted, with line numbers, folded unchanged runs, a file header and a list of changed files.",
+      "dependencies": ["radix-ui", "shiki@4.6.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/highlighter", "@bibz/button"],
+      "files": [
+        {
+          "path": "ui/diff-viewer/diff-viewer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/diff-viewer/diff-viewer.tsx"
+        },
+        {
+          "path": "ui/diff-viewer/diff-file-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/diff-viewer/diff-file-list.tsx"
+        },
+        {
+          "path": "ui/diff-viewer/diff-model.ts",
+          "type": "registry:ui",
+          "target": "@ui/diff-viewer/diff-model.ts"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "diff-viewer": "The viewer and its header, body, mode toggle, stat and status badge.",
+          "diff-file-list": "The changed files as a keyboard listbox.",
+          "diff-model": "Types, the unified-diff parser, the text diff and the row builders."
+        }
+      }
     }
   ]
 }

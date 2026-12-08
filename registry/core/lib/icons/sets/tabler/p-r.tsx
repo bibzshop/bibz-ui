@@ -77,7 +77,6 @@ import IconHistory from "@tabler/icons-react/icons/IconHistory";
 import IconRoute from "@tabler/icons-react/icons/IconRoute";
 import IconRouteOff from "@tabler/icons-react/icons/IconRouteOff";
 import IconRouter from "@tabler/icons-react/icons/IconRouter";
-import IconLayoutRows from "@tabler/icons-react/icons/IconLayoutRows";
 import IconRss from "@tabler/icons-react/icons/IconRss";
 import IconRuler from "@tabler/icons-react/icons/IconRuler";
 
@@ -163,7 +162,6 @@ export const icons: Table = {
   Route: IconRoute,
   RouteOff: IconRouteOff,
   Router: IconRouter,
-  Rows2: IconLayoutRows,
   Rss: IconRss,
   Ruler: IconRuler,
 };

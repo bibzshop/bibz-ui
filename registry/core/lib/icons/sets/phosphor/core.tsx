@@ -204,6 +204,7 @@ export const icons: Table = {
   Rocket: PRocket,
   RotateCcw: PArrowCounterClockwise,
   RotateCw: PArrowClockwise,
+  Rows2: PRows,
   Rows3: PRows,
   Search: PMagnifyingGlass,
   SearchX: PMagnifyingGlass,
