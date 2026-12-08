@@ -423,6 +423,57 @@
           "turn-actions": "Copy, listen and cost details under an answer."
         }
       }
+    },
+    {
+      "name": "approval-card",
+      "type": "registry:ui",
+      "title": "Approval Card",
+      "description": "A guarded decision prompt for a tool call, a plan or a question: arm delay, real-gesture check, tones, shortcuts and a stack.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/kbd",
+        "@bibz/textarea"
+      ],
+      "files": [
+        {
+          "path": "ui/approval-card/approval-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/approval-card/approval-card.tsx"
+        },
+        {
+          "path": "ui/approval-card/approval-variants.tsx",
+          "type": "registry:ui",
+          "target": "@ui/approval-card/approval-variants.tsx"
+        },
+        {
+          "path": "ui/approval-card/approval-stack.tsx",
+          "type": "registry:ui",
+          "target": "@ui/approval-card/approval-stack.tsx"
+        },
+        {
+          "path": "ui/approval-card/gesture.ts",
+          "type": "registry:lib",
+          "target": "@ui/approval-card/gesture.ts"
+        },
+        {
+          "path": "ui/approval-card/reveal.ts",
+          "type": "registry:lib",
+          "target": "@ui/approval-card/reveal.ts"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "approval-card": "The guarded card and its parts: header, eyebrow, arm indicator, title, content, actions, option, hint.",
+          "approval-variants": "Ready-made permission, plan and question cards.",
+          "approval-stack": "Several pending decisions, paged or listed.",
+          "gesture": "What counts as a real gesture.",
+          "reveal": "Shows hidden characters in a command."
+        }
+      }
     }
   ]
 }
