@@ -27,11 +27,7 @@ const outDir = join(root, "registry/core/lib/icons");
 const fill = process.argv.includes("--fill");
 // Exact file names, case-sensitive on every OS (macOS's file system is not).
 const filesIn = (dir, ext) =>
-  new Set(
-    readdirSync(join(nm, dir))
-      .filter((f) => f.endsWith(ext))
-      .map((f) => f.slice(0, -ext.length)),
-  );
+  new Set(readdirSync(join(nm, dir)).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)));
 const lucideFiles = filesIn("lucide-react/dist/esm/icons", ".mjs");
 const tablerFiles = filesIn("@tabler/icons-react/dist/esm/icons", ".mjs");
 const phosphorFiles = filesIn("@phosphor-icons/react/dist/csr", ".es.js");
