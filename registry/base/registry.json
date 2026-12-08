@@ -302,6 +302,22 @@
       "categories": ["base", "actions"]
     },
     {
+      "name": "description-list",
+      "type": "registry:ui",
+      "title": "Description List",
+      "description": "Term and value pairs: horizontal, vertical or grid, with dividers and copyable values.",
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/copy-button", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/description-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/description-list.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
