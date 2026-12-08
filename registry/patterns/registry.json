@@ -8,9 +8,98 @@
       "description": "A card led by a tall image, for a film, a book or an album: media frame, corner slot, hover overlay.",
       "registryDependencies": ["@bibz/utils", "@bibz/card", "@bibz/aspect-ratio"],
       "files": [
-        { "path": "ui/poster-card.tsx", "type": "registry:component", "target": "@components/poster-card.tsx" }
+        {
+          "path": "ui/poster-card.tsx",
+          "type": "registry:component",
+          "target": "@components/poster-card.tsx"
+        }
       ],
       "categories": ["patterns", "card"]
+    },
+    {
+      "name": "auth-shell",
+      "type": "registry:component",
+      "title": "Auth shell",
+      "description": "The frame and parts of a sign-in screen: centred card or split layout with an aside, brand, provider buttons, divider, submit, footer.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/alert",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/card",
+        "@bibz/spinner"
+      ],
+      "files": [
+        {
+          "path": "ui/auth-shell.tsx",
+          "type": "registry:component",
+          "target": "@components/auth-shell.tsx"
+        }
+      ],
+      "categories": ["patterns", "auth"]
+    },
+    {
+      "name": "settings",
+      "type": "registry:component",
+      "title": "Settings kit",
+      "description": "A settings page's parts: a shell with a grouped section nav (rail, or a select when narrow), header, sections of rows, danger zone, save bar.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/select",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state"
+      ],
+      "files": [
+        {
+          "path": "ui/settings.tsx",
+          "type": "registry:component",
+          "target": "@components/settings.tsx"
+        }
+      ],
+      "categories": ["patterns", "settings"]
+    },
+    {
+      "name": "user-menu",
+      "type": "registry:component",
+      "title": "User menu",
+      "description": "The signed-in person's dropdown: who you are, profile, settings, theme (light, dark, system), your items, sign out.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/avatar", "@bibz/dropdown-menu"],
+      "files": [
+        {
+          "path": "ui/user-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/user-menu.tsx"
+        }
+      ],
+      "categories": ["patterns", "navigation"]
+    },
+    {
+      "name": "workspace-switcher",
+      "type": "registry:component",
+      "title": "Workspace switcher",
+      "description": "An organisation or space dropdown for a sidebar header: list with shortcuts, invitations to join, a create dialog.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/dialog",
+        "@bibz/dropdown-menu",
+        "@bibz/input",
+        "@bibz/label",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state"
+      ],
+      "files": [
+        {
+          "path": "ui/workspace-switcher.tsx",
+          "type": "registry:component",
+          "target": "@components/workspace-switcher.tsx"
+        }
+      ],
+      "categories": ["patterns", "navigation"]
     }
   ]
 }

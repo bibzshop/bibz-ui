@@ -48,7 +48,6 @@ import Share02Icon from "@hugeicons/core-free-icons/Share02Icon";
 import SheetIcon from "@hugeicons/core-free-icons/SheetIcon";
 import ShellIcon from "@hugeicons/core-free-icons/ShellIcon";
 import ShelvingUnitIcon from "@hugeicons/core-free-icons/ShelvingUnitIcon";
-import Shield01Icon from "@hugeicons/core-free-icons/Shield01Icon";
 import ShieldBanIcon from "@hugeicons/core-free-icons/ShieldBanIcon";
 import ShieldCogIcon from "@hugeicons/core-free-icons/ShieldCogIcon";
 import ShieldCogCornerIcon from "@hugeicons/core-free-icons/ShieldCogCornerIcon";
@@ -91,7 +90,6 @@ import SkipForwardIcon from "@hugeicons/core-free-icons/SkipForwardIcon";
 import SkullIcon from "@hugeicons/core-free-icons/SkullIcon";
 import SliceIcon from "@hugeicons/core-free-icons/SliceIcon";
 import SlidersVerticalIcon from "@hugeicons/core-free-icons/SlidersVerticalIcon";
-import SmartphoneIcon from "@hugeicons/core-free-icons/SmartphoneIcon";
 import SmartphoneChargingIcon from "@hugeicons/core-free-icons/SmartphoneChargingIcon";
 import SmartphoneNfcIcon from "@hugeicons/core-free-icons/SmartphoneNfcIcon";
 import SnailIcon from "@hugeicons/core-free-icons/SnailIcon";
@@ -205,10 +203,8 @@ import StretchHorizontalIcon from "@hugeicons/core-free-icons/StretchHorizontalI
 import StretchVerticalIcon from "@hugeicons/core-free-icons/StretchVerticalIcon";
 import StrikethroughIcon from "@hugeicons/core-free-icons/StrikethroughIcon";
 import SubscriptIcon from "@hugeicons/core-free-icons/SubscriptIcon";
-import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon";
 import SunDimIcon from "@hugeicons/core-free-icons/SunDimIcon";
 import SunMediumIcon from "@hugeicons/core-free-icons/SunMediumIcon";
-import SunMoonIcon from "@hugeicons/core-free-icons/SunMoonIcon";
 import SunSnowIcon from "@hugeicons/core-free-icons/SunSnowIcon";
 import SunriseIcon from "@hugeicons/core-free-icons/SunriseIcon";
 import SunsetIcon from "@hugeicons/core-free-icons/SunsetIcon";
@@ -268,7 +264,6 @@ export const icons: Table = {
   Sheet: hi(SheetIcon),
   Shell: hi(ShellIcon),
   ShelvingUnit: hi(ShelvingUnitIcon),
-  Shield: hi(Shield01Icon),
   ShieldBan: hi(ShieldBanIcon),
   ShieldCog: hi(ShieldCogIcon),
   ShieldCogCorner: hi(ShieldCogCornerIcon),
@@ -312,7 +307,6 @@ export const icons: Table = {
   Skull: hi(SkullIcon),
   Slice: hi(SliceIcon),
   SlidersVertical: hi(SlidersVerticalIcon),
-  Smartphone: hi(SmartphoneIcon),
   SmartphoneCharging: hi(SmartphoneChargingIcon),
   SmartphoneNfc: hi(SmartphoneNfcIcon),
   Snail: hi(SnailIcon),
@@ -429,10 +423,8 @@ export const icons: Table = {
   StretchVertical: hi(StretchVerticalIcon),
   Strikethrough: hi(StrikethroughIcon),
   Subscript: hi(SubscriptIcon),
-  Sun: hi(Sun03Icon),
   SunDim: hi(SunDimIcon),
   SunMedium: hi(SunMediumIcon),
-  SunMoon: hi(SunMoonIcon),
   SunSnow: hi(SunSnowIcon),
   Sunrise: hi(SunriseIcon),
   Sunset: hi(SunsetIcon),

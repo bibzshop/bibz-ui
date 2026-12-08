@@ -125,7 +125,6 @@ export const icons: Table = {
   FileXCorner: PFileX,
   Files: PFiles,
   Film: PFilmStrip,
-  Fingerprint: PFingerprint,
   FingerprintPattern: PFingerprint,
   FireExtinguisher: PFireExtinguisher,
   Fish: PFish,

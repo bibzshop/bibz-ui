@@ -119,7 +119,6 @@ import BanknoteIcon from "@hugeicons/core-free-icons/BanknoteIcon";
 import BanknoteArrowDownIcon from "@hugeicons/core-free-icons/BanknoteArrowDownIcon";
 import BanknoteArrowUpIcon from "@hugeicons/core-free-icons/BanknoteArrowUpIcon";
 import BanknoteXIcon from "@hugeicons/core-free-icons/BanknoteXIcon";
-import ChartColumnIcon from "@hugeicons/core-free-icons/ChartColumnIcon";
 import BarcodeIcon from "@hugeicons/core-free-icons/BarcodeIcon";
 import BarrelIcon from "@hugeicons/core-free-icons/BarrelIcon";
 import BaseballIcon from "@hugeicons/core-free-icons/BaseballIcon";
@@ -350,7 +349,6 @@ export const icons: Table = {
   BanknoteArrowDown: hi(BanknoteArrowDownIcon),
   BanknoteArrowUp: hi(BanknoteArrowUpIcon),
   BanknoteX: hi(BanknoteXIcon),
-  BarChart3: hi(ChartColumnIcon),
   Barcode: hi(BarcodeIcon),
   Barrel: hi(BarrelIcon),
   Baseball: hi(BaseballIcon),

@@ -11,7 +11,6 @@ import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDr
 import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { Shapes as PShapes } from "@phosphor-icons/react/dist/csr/Shapes";
 import { Share as PShare } from "@phosphor-icons/react/dist/csr/Share";
-import { Shield as PShield } from "@phosphor-icons/react/dist/csr/Shield";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
 import { ShieldSlash as PShieldSlash } from "@phosphor-icons/react/dist/csr/ShieldSlash";
 import { ShieldPlus as PShieldPlus } from "@phosphor-icons/react/dist/csr/ShieldPlus";
@@ -29,7 +28,6 @@ import { SkipBack as PSkipBack } from "@phosphor-icons/react/dist/csr/SkipBack";
 import { SkipForward as PSkipForward } from "@phosphor-icons/react/dist/csr/SkipForward";
 import { Skull as PSkull } from "@phosphor-icons/react/dist/csr/Skull";
 import { Sliders as PSliders } from "@phosphor-icons/react/dist/csr/Sliders";
-import { DeviceMobile as PDeviceMobile } from "@phosphor-icons/react/dist/csr/DeviceMobile";
 import { Snowflake as PSnowflake } from "@phosphor-icons/react/dist/csr/Snowflake";
 import { SolarPanel as PSolarPanel } from "@phosphor-icons/react/dist/csr/SolarPanel";
 import { Spade as PSpade } from "@phosphor-icons/react/dist/csr/Spade";
@@ -56,9 +54,7 @@ import { SteeringWheel as PSteeringWheel } from "@phosphor-icons/react/dist/csr/
 import { Stethoscope as PStethoscope } from "@phosphor-icons/react/dist/csr/Stethoscope";
 import { Sticker as PSticker } from "@phosphor-icons/react/dist/csr/Sticker";
 import { StopCircle as PStopCircle } from "@phosphor-icons/react/dist/csr/StopCircle";
-import { Sun as PSun } from "@phosphor-icons/react/dist/csr/Sun";
 import { SunDim as PSunDim } from "@phosphor-icons/react/dist/csr/SunDim";
-import { CircleHalf as PCircleHalf } from "@phosphor-icons/react/dist/csr/CircleHalf";
 import { Sword as PSword } from "@phosphor-icons/react/dist/csr/Sword";
 import { Syringe as PSyringe } from "@phosphor-icons/react/dist/csr/Syringe";
 
@@ -77,7 +73,6 @@ export const icons: Table = {
   Shapes: PShapes,
   Share: PShare,
   Share2: PShare,
-  Shield: PShield,
   ShieldExclamationPoint: PShieldWarning,
   ShieldOff: PShieldSlash,
   ShieldPlus: PShieldPlus,
@@ -97,7 +92,6 @@ export const icons: Table = {
   SkipForward: PSkipForward,
   Skull: PSkull,
   SlidersVertical: PSliders,
-  Smartphone: PDeviceMobile,
   Snowflake: PSnowflake,
   SolarPanel: PSolarPanel,
   Spade: PSpade,
@@ -127,9 +121,7 @@ export const icons: Table = {
   Stethoscope: PStethoscope,
   Sticker: PSticker,
   StopCircle: PStopCircle,
-  Sun: PSun,
   SunDim: PSunDim,
-  SunMoon: PCircleHalf,
   Sword: PSword,
   Syringe: PSyringe,
 };

@@ -114,7 +114,6 @@ export const icons: Table = {
   FileX: RiFileCloseLine,
   FileXCorner: RiFileCloseLine,
   Film: RiFilmLine,
-  Fingerprint: RiFingerprintLine,
   FingerprintPattern: RiFingerprintLine,
   Flag: RiFlagLine,
   FlagOff: RiFlagOffLine,

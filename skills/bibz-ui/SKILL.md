@@ -7,7 +7,7 @@ description: Build React UI with Bibz UI, the `@bibz` shadcn registry (also the 
 
 Bibz UI is about 140 React components (React 19, Tailwind 4, Radix, TypeScript strict) served as a shadcn registry named `@bibz`: `shadcn add` copies the source into the project. A theme with four axes (style, colours, icons, fonts) gives them their look. Your job is to **find the component that exists, install it, compose it** — not to write one.
 
-Next to this file: `components.md` (every item, one line each: grep it) and `recipes.md` (nine worked screens: theme root, app shell, settings form, CRUD table, kanban, chat, dashboard, landing, agents).
+Next to this file: `components.md` (every item, one line each: grep it) and `recipes.md` (ten worked screens: theme root, app shell, settings form, CRUD table, kanban, chat, dashboard, landing, agents, app with login and settings).
 
 ## Three rules
 
@@ -72,6 +72,10 @@ By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entr
 | Entrances and scroll | `reveal` `stagger` `marquee` `parallax` `scroll-progress` `timeline`; pointer: `magnetic` `tilt` `spotlight` `ripple`; SVG: `draw` `morph` |
 | A background or texture | `mesh-gradient` `ambient-background` `dither` `ascii` `dot-matrix` `liquid-glass` |
 | A media card (film, book, album) | `poster-card` (a pattern over `card`) |
+| A login, sign-up, 2FA code, password reset | `auth-login` `auth-signup` `auth-otp` `auth-forgot-password`; your own auth screen: `auth-shell` (centred or split, provider buttons, submit) |
+| A whole app frame | `app-shell` (sidebar, breadcrumb, ⌘K search, notifications, theme toggle); parts: `workspace-switcher` `user-menu` |
+| A settings page | `settings-page` (profile, appearance, notifications, security, billing); your own: `settings` (section nav, sections, rows, danger zone, save bar) |
+| Onboarding, error pages, pricing | `onboarding` (steps, choice cards, invites) `error-pages` (404, 500, offline, maintenance, 403) `pricing` (plans, yearly switch, comparison, FAQ) |
 
 Not in the table: `grep -i "<word>" components.md` (in this folder). If a `bibz` MCP server is connected, use its `search_components` and `get_component` (props and a usage snippet). With only the shadcn MCP server: `search_items_in_registries` with `registries: ["@bibz"]` and a **one-word** query (it matches names fuzzily; "animated text" finds nothing useful), then `get_add_command_for_items`; never call `get_item_examples_from_registries` with a broad word (it returns the full source of every match: 200 kB for "kanban"), give it an exact item name. If nothing fits, compose primitives; only then write a new component, following the same rules.
 

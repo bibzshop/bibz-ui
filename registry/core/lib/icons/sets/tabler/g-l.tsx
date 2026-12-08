@@ -53,7 +53,6 @@ import IconInfinity from "@tabler/icons-react/icons/IconInfinity";
 import IconJacket from "@tabler/icons-react/icons/IconJacket";
 import IconKayak from "@tabler/icons-react/icons/IconKayak";
 import IconKey from "@tabler/icons-react/icons/IconKey";
-import IconKeyboard from "@tabler/icons-react/icons/IconKeyboard";
 import IconKeyboardOff from "@tabler/icons-react/icons/IconKeyboardOff";
 import IconLambda from "@tabler/icons-react/icons/IconLambda";
 import IconLamp from "@tabler/icons-react/icons/IconLamp";
@@ -97,7 +96,6 @@ import IconLetterX from "@tabler/icons-react/icons/IconLetterX";
 import IconLetterY from "@tabler/icons-react/icons/IconLetterY";
 import IconLetterZ from "@tabler/icons-react/icons/IconLetterZ";
 import IconLibrary from "@tabler/icons-react/icons/IconLibrary";
-import IconLifebuoy from "@tabler/icons-react/icons/IconLifebuoy";
 import IconLineHeight from "@tabler/icons-react/icons/IconLineHeight";
 import IconLink from "@tabler/icons-react/icons/IconLink";
 import IconUnlink from "@tabler/icons-react/icons/IconUnlink";
@@ -110,7 +108,6 @@ import IconListNumbers from "@tabler/icons-react/icons/IconListNumbers";
 import IconListTree from "@tabler/icons-react/icons/IconListTree";
 import IconLoader from "@tabler/icons-react/icons/IconLoader";
 import IconCurrentLocation from "@tabler/icons-react/icons/IconCurrentLocation";
-import IconLock from "@tabler/icons-react/icons/IconLock";
 import IconLockOpen from "@tabler/icons-react/icons/IconLockOpen";
 import IconLogin from "@tabler/icons-react/icons/IconLogin";
 import IconLogs from "@tabler/icons-react/icons/IconLogs";
@@ -173,13 +170,10 @@ export const icons: Table = {
   Jacket: IconJacket,
   Kayak: IconKayak,
   Key: IconKey,
-  KeyRound: IconKey,
-  Keyboard: IconKeyboard,
   KeyboardOff: IconKeyboardOff,
   Lambda: IconLambda,
   Lamp: IconLamp,
   Languages: IconLanguage,
-  Laptop: IconDeviceLaptop,
   LaptopMinimal: IconDeviceLaptop,
   Lasso: IconLasso,
   LayersMinus: IconLayersSubtract,
@@ -220,7 +214,6 @@ export const icons: Table = {
   LetterZ: IconLetterZ,
   Letters: IconLetterS,
   Library: IconLibrary,
-  LifeBuoy: IconLifebuoy,
   LineHeight: IconLineHeight,
   Link2: IconLink,
   LinkBroken: IconUnlink,
@@ -232,11 +225,9 @@ export const icons: Table = {
   ListIndentDecrease: IconIndentDecrease,
   ListIndentIncrease: IconIndentIncrease,
   ListOrdered: IconListNumbers,
-  ListTodo: IconListCheck,
   ListTree: IconListTree,
   Loader: IconLoader,
   Locate: IconCurrentLocation,
-  LockKeyhole: IconLock,
   LockOpen: IconLockOpen,
   LogIn: IconLogin,
   Logs: IconLogs,

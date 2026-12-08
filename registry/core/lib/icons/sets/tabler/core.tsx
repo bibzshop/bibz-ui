@@ -13,6 +13,7 @@ import IconArrowUpRight from "@tabler/icons-react/icons/IconArrowUpRight";
 import IconAt from "@tabler/icons-react/icons/IconAt";
 import IconRosetteDiscountCheck from "@tabler/icons-react/icons/IconRosetteDiscountCheck";
 import IconBan from "@tabler/icons-react/icons/IconBan";
+import IconChartBar from "@tabler/icons-react/icons/IconChartBar";
 import IconBell from "@tabler/icons-react/icons/IconBell";
 import IconBellOff from "@tabler/icons-react/icons/IconBellOff";
 import IconBold from "@tabler/icons-react/icons/IconBold";
@@ -34,6 +35,7 @@ import IconCircle from "@tabler/icons-react/icons/IconCircle";
 import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
 import IconCircleDashed from "@tabler/icons-react/icons/IconCircleDashed";
 import IconCircleDot from "@tabler/icons-react/icons/IconCircleDot";
+import IconHelpCircle from "@tabler/icons-react/icons/IconHelpCircle";
 import IconCirclePlusFilled from "@tabler/icons-react/icons/IconCirclePlusFilled";
 import IconClipboardCopy from "@tabler/icons-react/icons/IconClipboardCopy";
 import IconClock from "@tabler/icons-react/icons/IconClock";
@@ -56,6 +58,7 @@ import IconFilePlus from "@tabler/icons-react/icons/IconFilePlus";
 import IconFileSearch from "@tabler/icons-react/icons/IconFileSearch";
 import IconFileText from "@tabler/icons-react/icons/IconFileText";
 import IconFilter from "@tabler/icons-react/icons/IconFilter";
+import IconFingerprint from "@tabler/icons-react/icons/IconFingerprint";
 import IconFolder from "@tabler/icons-react/icons/IconFolder";
 import IconFolderOpen from "@tabler/icons-react/icons/IconFolderOpen";
 import IconFolderPlus from "@tabler/icons-react/icons/IconFolderPlus";
@@ -72,9 +75,13 @@ import IconInbox from "@tabler/icons-react/icons/IconInbox";
 import IconInfoCircle from "@tabler/icons-react/icons/IconInfoCircle";
 import IconItalic from "@tabler/icons-react/icons/IconItalic";
 import IconLayoutKanban from "@tabler/icons-react/icons/IconLayoutKanban";
+import IconKey from "@tabler/icons-react/icons/IconKey";
+import IconKeyboard from "@tabler/icons-react/icons/IconKeyboard";
+import IconDeviceLaptop from "@tabler/icons-react/icons/IconDeviceLaptop";
 import IconStack2 from "@tabler/icons-react/icons/IconStack2";
 import IconLayoutDashboard from "@tabler/icons-react/icons/IconLayoutDashboard";
 import IconLayoutGrid from "@tabler/icons-react/icons/IconLayoutGrid";
+import IconLifebuoy from "@tabler/icons-react/icons/IconLifebuoy";
 import IconLink from "@tabler/icons-react/icons/IconLink";
 import IconList from "@tabler/icons-react/icons/IconList";
 import IconListCheck from "@tabler/icons-react/icons/IconListCheck";
@@ -82,17 +89,23 @@ import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 import IconLock from "@tabler/icons-react/icons/IconLock";
 import IconLogout from "@tabler/icons-react/icons/IconLogout";
 import IconMail from "@tabler/icons-react/icons/IconMail";
+import IconMailOpened from "@tabler/icons-react/icons/IconMailOpened";
+import IconMailPlus from "@tabler/icons-react/icons/IconMailPlus";
 import IconMaximize from "@tabler/icons-react/icons/IconMaximize";
 import IconMessageQuestion from "@tabler/icons-react/icons/IconMessageQuestion";
 import IconMessage from "@tabler/icons-react/icons/IconMessage";
 import IconMicrophone from "@tabler/icons-react/icons/IconMicrophone";
 import IconMinimize from "@tabler/icons-react/icons/IconMinimize";
 import IconMinus from "@tabler/icons-react/icons/IconMinus";
+import IconDeviceDesktop from "@tabler/icons-react/icons/IconDeviceDesktop";
+import IconMoon from "@tabler/icons-react/icons/IconMoon";
 import IconAlertOctagon from "@tabler/icons-react/icons/IconAlertOctagon";
+import IconOrbit from "@tabler/icons-react/icons/IconOrbit";
 import IconBrush from "@tabler/icons-react/icons/IconBrush";
 import IconPalette from "@tabler/icons-react/icons/IconPalette";
 import IconLayoutSidebar from "@tabler/icons-react/icons/IconLayoutSidebar";
 import IconPaperclip from "@tabler/icons-react/icons/IconPaperclip";
+import IconConfetti from "@tabler/icons-react/icons/IconConfetti";
 import IconPlayerPause from "@tabler/icons-react/icons/IconPlayerPause";
 import IconPencil from "@tabler/icons-react/icons/IconPencil";
 import IconPlayerPlay from "@tabler/icons-react/icons/IconPlayerPlay";
@@ -110,15 +123,19 @@ import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import IconSearchOff from "@tabler/icons-react/icons/IconSearchOff";
 import IconSend from "@tabler/icons-react/icons/IconSend";
 import IconSettings from "@tabler/icons-react/icons/IconSettings";
+import IconShield from "@tabler/icons-react/icons/IconShield";
 import IconShieldExclamation from "@tabler/icons-react/icons/IconShieldExclamation";
 import IconShieldCheck from "@tabler/icons-react/icons/IconShieldCheck";
 import IconSlash from "@tabler/icons-react/icons/IconSlash";
 import IconAdjustmentsHorizontal from "@tabler/icons-react/icons/IconAdjustmentsHorizontal";
+import IconDeviceMobile from "@tabler/icons-react/icons/IconDeviceMobile";
 import IconMoodSmile from "@tabler/icons-react/icons/IconMoodSmile";
 import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
 import IconSquare from "@tabler/icons-react/icons/IconSquare";
 import IconTerminal2 from "@tabler/icons-react/icons/IconTerminal2";
 import IconStar from "@tabler/icons-react/icons/IconStar";
+import IconSun from "@tabler/icons-react/icons/IconSun";
+import IconSunMoon from "@tabler/icons-react/icons/IconSunMoon";
 import IconTerminal from "@tabler/icons-react/icons/IconTerminal";
 import IconThumbDown from "@tabler/icons-react/icons/IconThumbDown";
 import IconThumbUp from "@tabler/icons-react/icons/IconThumbUp";
@@ -132,6 +149,7 @@ import IconUser from "@tabler/icons-react/icons/IconUser";
 import IconUserPlus from "@tabler/icons-react/icons/IconUserPlus";
 import IconUsers from "@tabler/icons-react/icons/IconUsers";
 import IconVolume2 from "@tabler/icons-react/icons/IconVolume2";
+import IconWifiOff from "@tabler/icons-react/icons/IconWifiOff";
 import IconTextWrap from "@tabler/icons-react/icons/IconTextWrap";
 import IconTool from "@tabler/icons-react/icons/IconTool";
 import IconX from "@tabler/icons-react/icons/IconX";
@@ -154,6 +172,7 @@ export const icons: Table = {
   AtSign: IconAt,
   BadgeCheck: IconRosetteDiscountCheck,
   Ban: IconBan,
+  BarChart3: IconChartBar,
   Bell: IconBell,
   BellOff: IconBellOff,
   Bold: IconBold,
@@ -176,6 +195,7 @@ export const icons: Table = {
   CircleCheck: IconCircleCheck,
   CircleDashed: IconCircleDashed,
   CircleDot: IconCircleDot,
+  CircleHelp: IconHelpCircle,
   CirclePlus: IconCirclePlusFilled,
   ClipboardCopy: IconClipboardCopy,
   Clock: IconClock,
@@ -198,6 +218,7 @@ export const icons: Table = {
   FileSearch: IconFileSearch,
   FileText: IconFileText,
   Filter: IconFilter,
+  Fingerprint: IconFingerprint,
   Folder: IconFolder,
   FolderOpen: IconFolderOpen,
   FolderPlus: IconFolderPlus,
@@ -214,29 +235,42 @@ export const icons: Table = {
   Info: IconInfoCircle,
   Italic: IconItalic,
   Kanban: IconLayoutKanban,
+  KeyRound: IconKey,
+  Keyboard: IconKeyboard,
+  Laptop: IconDeviceLaptop,
   Layers: IconStack2,
   LayoutDashboard: IconLayoutDashboard,
   LayoutGrid: IconLayoutGrid,
+  LifeBuoy: IconLifebuoy,
   Link: IconLink,
   List: IconList,
   ListChecks: IconListCheck,
+  ListTodo: IconListCheck,
   Loader2: IconLoader2,
   LoaderCircle: IconLoader2,
   Lock: IconLock,
+  LockKeyhole: IconLock,
   LogOut: IconLogout,
   Mail: IconMail,
+  MailOpen: IconMailOpened,
+  MailPlus: IconMailPlus,
   Maximize2: IconMaximize,
   MessageCircle: IconMessageQuestion,
   MessageSquare: IconMessage,
   Mic: IconMicrophone,
   Minimize2: IconMinimize,
   Minus: IconMinus,
+  Monitor: IconDeviceDesktop,
+  Moon: IconMoon,
   MoreHorizontal: IconDots,
+  OctagonAlert: IconAlertOctagon,
   OctagonX: IconAlertOctagon,
+  Orbit: IconOrbit,
   Paintbrush: IconBrush,
   Palette: IconPalette,
   PanelLeft: IconLayoutSidebar,
   Paperclip: IconPaperclip,
+  PartyPopper: IconConfetti,
   Pause: IconPlayerPause,
   PenLine: IconPencil,
   Pencil: IconPencil,
@@ -256,15 +290,19 @@ export const icons: Table = {
   SearchX: IconSearchOff,
   Send: IconSend,
   Settings: IconSettings,
+  Shield: IconShield,
   ShieldAlert: IconShieldExclamation,
   ShieldCheck: IconShieldCheck,
   Slash: IconSlash,
   SlidersHorizontal: IconAdjustmentsHorizontal,
+  Smartphone: IconDeviceMobile,
   Smile: IconMoodSmile,
   Sparkles: IconSparkles,
   Square: IconSquare,
   SquareTerminal: IconTerminal2,
   Star: IconStar,
+  Sun: IconSun,
+  SunMoon: IconSunMoon,
   Terminal: IconTerminal,
   ThumbsDown: IconThumbDown,
   ThumbsUp: IconThumbUp,
@@ -279,6 +317,7 @@ export const icons: Table = {
   UserPlus: IconUserPlus,
   Users: IconUsers,
   Volume2: IconVolume2,
+  WifiOff: IconWifiOff,
   WrapText: IconTextWrap,
   Wrench: IconTool,
   X: IconX,

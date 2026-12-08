@@ -42,7 +42,6 @@ import { Images as PImages } from "@phosphor-icons/react/dist/csr/Images";
 import { Infinity as PInfinity } from "@phosphor-icons/react/dist/csr/Infinity";
 import { Joystick as PJoystick } from "@phosphor-icons/react/dist/csr/Joystick";
 import { Key as PKey } from "@phosphor-icons/react/dist/csr/Key";
-import { Keyboard as PKeyboard } from "@phosphor-icons/react/dist/csr/Keyboard";
 import { Lamp as PLamp } from "@phosphor-icons/react/dist/csr/Lamp";
 import { Translate as PTranslate } from "@phosphor-icons/react/dist/csr/Translate";
 import { Laptop as PLaptop } from "@phosphor-icons/react/dist/csr/Laptop";
@@ -53,18 +52,15 @@ import { Leaf as PLeaf } from "@phosphor-icons/react/dist/csr/Leaf";
 import { Lectern as PLectern } from "@phosphor-icons/react/dist/csr/Lectern";
 import { TextB as PTextB } from "@phosphor-icons/react/dist/csr/TextB";
 import { Books as PBooks } from "@phosphor-icons/react/dist/csr/Books";
-import { Lifebuoy as PLifebuoy } from "@phosphor-icons/react/dist/csr/Lifebuoy";
 import { Lighthouse as PLighthouse } from "@phosphor-icons/react/dist/csr/Lighthouse";
 import { LinkSimple as PLinkSimple } from "@phosphor-icons/react/dist/csr/LinkSimple";
 import { LinkBreak as PLinkBreak } from "@phosphor-icons/react/dist/csr/LinkBreak";
 import { FunnelSimple as PFunnelSimple } from "@phosphor-icons/react/dist/csr/FunnelSimple";
 import { ListNumbers as PListNumbers } from "@phosphor-icons/react/dist/csr/ListNumbers";
 import { ListPlus as PListPlus } from "@phosphor-icons/react/dist/csr/ListPlus";
-import { ListChecks as PListChecks } from "@phosphor-icons/react/dist/csr/ListChecks";
 import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
 import { Spinner as PSpinner } from "@phosphor-icons/react/dist/csr/Spinner";
 import { GpsFix as PGpsFix } from "@phosphor-icons/react/dist/csr/GpsFix";
-import { LockKey as PLockKey } from "@phosphor-icons/react/dist/csr/LockKey";
 import { LockOpen as PLockOpen } from "@phosphor-icons/react/dist/csr/LockOpen";
 import { SignIn as PSignIn } from "@phosphor-icons/react/dist/csr/SignIn";
 
@@ -116,11 +112,8 @@ export const icons: Table = {
   Infinity: PInfinity,
   Joystick: PJoystick,
   Key: PKey,
-  KeyRound: PKey,
-  Keyboard: PKeyboard,
   Lamp: PLamp,
   Languages: PTranslate,
-  Laptop: PLaptop,
   LaptopMinimal: PLaptop,
   Lasso: PLasso,
   Layout: PLayout,
@@ -131,7 +124,6 @@ export const icons: Table = {
   Lectern: PLectern,
   LetterB: PTextB,
   Library: PBooks,
-  LifeBuoy: PLifebuoy,
   Lighthouse: PLighthouse,
   Link2: PLinkSimple,
   LinkBroken: PLinkBreak,
@@ -139,11 +131,9 @@ export const icons: Table = {
   ListFilter: PFunnelSimple,
   ListOrdered: PListNumbers,
   ListPlus: PListPlus,
-  ListTodo: PListChecks,
   ListTree: PTreeStructure,
   Loader: PSpinner,
   Locate: PGpsFix,
-  LockKeyhole: PLockKey,
   LockOpen: PLockOpen,
   LogIn: PSignIn,
 };

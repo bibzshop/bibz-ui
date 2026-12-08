@@ -66,7 +66,6 @@ import { WebcamSlash as PWebcamSlash } from "@phosphor-icons/react/dist/csr/Webc
 import { WebhooksLogo as PWebhooksLogo } from "@phosphor-icons/react/dist/csr/WebhooksLogo";
 import { WifiHigh as PWifiHigh } from "@phosphor-icons/react/dist/csr/WifiHigh";
 import { WifiLow as PWifiLow } from "@phosphor-icons/react/dist/csr/WifiLow";
-import { WifiSlash as PWifiSlash } from "@phosphor-icons/react/dist/csr/WifiSlash";
 import { Wind as PWind } from "@phosphor-icons/react/dist/csr/Wind";
 import { Wine as PWine } from "@phosphor-icons/react/dist/csr/Wine";
 import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
@@ -149,7 +148,6 @@ export const icons: Table = {
   Webhook: PWebhooksLogo,
   WifiHigh: PWifiHigh,
   WifiLow: PWifiLow,
-  WifiOff: PWifiSlash,
   Wind: PWind,
   Wine: PWine,
   Workflow: PTreeStructure,
