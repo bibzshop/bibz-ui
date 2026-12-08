@@ -25,7 +25,19 @@ export function CopyButton({ text, className }: { text: string; className?: stri
 const langOf = (file: string) => file.split(".").at(-1) ?? "tsx";
 
 /** Highlighted source, Shiki loaded on demand, light and dark themes. */
-export function CodeBlock({ code, file, className }: { code: string; file: string; className?: string }) {
+export function CodeBlock({
+  code,
+  file,
+  className,
+  dense = false,
+}: {
+  code: string;
+  file: string;
+  className?: string;
+  /** A shorter block (usage snippets): scrolls sooner. */
+  dense?: boolean;
+}) {
+  const body = cn("overflow-auto p-4 font-mono text-[13px] leading-relaxed", dense ? "max-h-72" : "max-h-[32rem]");
   const [html, setHtml] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -43,12 +55,12 @@ export function CodeBlock({ code, file, className }: { code: string; file: strin
       <CopyButton text={code} className="absolute top-2 right-2" />
       {html ? (
         <div
-          className="max-h-[32rem] overflow-auto p-4 font-mono text-[13px] leading-relaxed"
+          className={body}
           // biome-ignore lint/security/noDangerouslySetInnerHtml: Shiki output of our own source files.
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (
-        <pre className="max-h-[32rem] overflow-auto p-4 font-mono text-[13px] leading-relaxed">{code}</pre>
+        <pre className={body}>{code}</pre>
       )}
     </div>
   );

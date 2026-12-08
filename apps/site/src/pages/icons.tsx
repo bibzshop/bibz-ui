@@ -3,6 +3,7 @@
  * virtualised; click one to copy its import, compare it across the five sets,
  * and see where a set falls back to Lucide's drawing.
  */
+import { Page, PageHeader, Panel } from "../page";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { type ComponentType, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/registry/base/ui/input";
@@ -145,91 +146,91 @@ export function IconsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-2xl font-semibold type-display">Icons</h1>
-      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-        Every Lucide icon, drawn in the set the theme picks. Click one to copy its import. A dot marks an icon the
-        current set has no drawing for: it keeps Lucide's.
-      </p>
-
-      <div className="sticky top-14 z-30 -mx-4 mt-5 space-y-3 border-b border-line bg-background/90 px-4 py-3 backdrop-blur">
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            className="h-8 w-64"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${Icons.ICON_NAMES.length} icons…`}
-            aria-label="Search icons"
-          />
-          <div className="flex flex-wrap gap-1.5">
-            {ICON_SETS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={theme.icons.set === s}
-                onClick={() => setTheme((t) => ({ ...t, icons: { ...t.icons, set: s } }))}
-                className={cn(
-                  "rounded-pill border border-line px-3 py-1 text-sm hover:bg-accent",
-                  theme.icons.set === s && "border-primary bg-primary text-primary-foreground hover:bg-primary",
-                )}
-              >
-                {LABELS[s]} <span className="opacity-70">{COUNTS[s]}</span>
-              </button>
-            ))}
-          </div>
-          <IconSetHint />
-          <div className="ml-auto flex items-center gap-2 text-sm">
-            <Switch id="compare-sets" checked={compare} onCheckedChange={setCompare} />
-            <label htmlFor="compare-sets">Compare sets</label>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-          <span>{names.length} icons</span>
-          {copied && (
-            <span>
-              · copied <code className="font-mono text-foreground">{importLine(copied)}</code>
-            </span>
-          )}
-        </div>
-        {compare && <Compare name={selected} />}
-      </div>
-
-      <div ref={gridRef} className="relative mt-4" style={{ height: virtualizer.getTotalSize() }}>
-        {items.map((row) => (
-          <div
-            key={row.key}
-            className="absolute inset-x-0 grid"
-            style={{
-              gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-              height: ROW,
-              transform: `translateY(${row.start - virtualizer.options.scrollMargin}px)`,
-            }}
-          >
-            {names.slice(row.index * columns, (row.index + 1) * columns).map((name) => {
-              const Icon = component(name);
-              const own = hasOwn(name);
-              return (
+    <Page>
+      <PageHeader
+        title="Icons"
+        lead="Every Lucide icon, drawn in the set the theme picks. Click one to copy its import. A dot marks an icon the current set has no drawing for: it keeps Lucide's."
+      />
+      <Panel className="pt-0 sm:pt-0">
+        <div className="sticky top-12 z-20 -mx-6 space-y-3 border-b border-line bg-background px-6 py-3 sm:-mx-8 sm:px-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              className="h-8 w-64"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Search ${Icons.ICON_NAMES.length} icons…`}
+              aria-label="Search icons"
+            />
+            <div className="flex flex-wrap gap-1.5">
+              {ICON_SETS.map((s) => (
                 <button
-                  key={name}
+                  key={s}
                   type="button"
-                  title={own === false ? `${name}: no ${LABELS[set]} drawing, Lucide's is shown` : name}
-                  onClick={() => pick(name)}
+                  aria-pressed={theme.icons.set === s}
+                  onClick={() => setTheme((t) => ({ ...t, icons: { ...t.icons, set: s } }))}
                   className={cn(
-                    "relative m-1 flex flex-col items-center justify-center gap-2 rounded-md px-1 text-muted-foreground hover:bg-accent hover:text-foreground",
-                    selected === name && "bg-selected text-selected-foreground",
+                    "rounded-pill border border-line px-3 py-1 text-sm hover:bg-accent",
+                    theme.icons.set === s && "border-primary bg-primary text-primary-foreground hover:bg-primary",
                   )}
                 >
-                  {Icon && <Icon className="size-6" />}
-                  <span className="w-full truncate text-center text-[11px]">{name}</span>
-                  {own === false && (
-                    <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-muted-foreground/60" />
-                  )}
+                  {LABELS[s]} <span className="opacity-70">{COUNTS[s]}</span>
                 </button>
-              );
-            })}
+              ))}
+            </div>
+            <IconSetHint />
+            <div className="ml-auto flex items-center gap-2 text-sm">
+              <Switch id="compare-sets" checked={compare} onCheckedChange={setCompare} />
+              <label htmlFor="compare-sets">Compare sets</label>
+            </div>
           </div>
-        ))}
-      </div>
-    </div>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+            <span>{names.length} icons</span>
+            {copied && (
+              <span>
+                · copied <code className="font-mono text-foreground">{importLine(copied)}</code>
+              </span>
+            )}
+          </div>
+          {compare && <Compare name={selected} />}
+        </div>
+
+        <div ref={gridRef} className="relative mt-4" style={{ height: virtualizer.getTotalSize() }}>
+          {items.map((row) => (
+            <div
+              key={row.key}
+              className="absolute inset-x-0 grid"
+              style={{
+                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                height: ROW,
+                transform: `translateY(${row.start - virtualizer.options.scrollMargin}px)`,
+              }}
+            >
+              {names.slice(row.index * columns, (row.index + 1) * columns).map((name) => {
+                const Icon = component(name);
+                const own = hasOwn(name);
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    title={own === false ? `${name}: no ${LABELS[set]} drawing, Lucide's is shown` : name}
+                    onClick={() => pick(name)}
+                    className={cn(
+                      "relative m-1 flex flex-col items-center justify-center gap-2 rounded-md px-1 text-muted-foreground hover:bg-accent hover:text-foreground",
+                      selected === name && "bg-selected text-selected-foreground",
+                    )}
+                  >
+                    {Icon && <Icon className="size-6" />}
+                    <span className="w-full truncate text-center text-[11px]">{name}</span>
+                    {own === false && (
+                      <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-muted-foreground/60" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </Panel>
+    </Page>
   );
 }

@@ -7,7 +7,8 @@
  *          level (r), the flow angle (g) and the headline share (b).
  *   MARKS  runs once per PIXEL and only draws: it fetches its cell and paints
  *          the mark of the active style (halftone, vector line, frosted pane,
- *          embossed dot, 5×7 glyph, LED dot).
+ *          embossed dot, 5×7 glyph, LED dot, registration tick, pencil hatch,
+ *          tone block, offset block, 1-bit pixel).
  *
  * The expensive work (ray marching, fbm) therefore costs cells, not pixels.
  */
@@ -54,7 +55,7 @@ uniform vec4 uPointer;  // x, y (CSS px), strength 0..1, unused
 uniform vec4 uHead;     // headline box in page px: x, y, w, h
 uniform vec3 uHeadMix;  // assembly 0..1, mask present 0/1, scroll y
 uniform vec4 uSolid;    // centre x, y, radius (CSS px), shape id
-uniform float uGain;    // --texture-gain
+uniform float uGain;    // the theme's texture dial, floored (looks.ts)
 uniform vec4 uCalm[4];  // viewport rects (x0, y0, x1, y1) where the field goes quiet
 uniform sampler2D uMask;
 out vec4 outColor;
@@ -76,6 +77,8 @@ float sdFrame(vec3 p, vec3 b, float e) {
 }
 float sdTorus(vec3 p, vec2 t) { return length(vec2(length(p.xz) - t.x, p.y)) - t.y; }
 float sdOcta(vec3 p, float s) { p = abs(p); return (p.x + p.y + p.z - s) * 0.57735027; }
+float sdRound(vec3 p, vec3 b, float r) { vec3 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r; }
+float sdDisc(vec3 p, float r, float h) { vec2 d = abs(vec2(length(p.xz), p.y)) - vec2(r, h); return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)); }
 float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
 
 float sdf(vec3 p) {
@@ -92,6 +95,21 @@ float sdf(vec3 p) {
     return smin(smin(a, b, 0.32), c, 0.32);
   }
   if (s == 4) return sdBox(p, vec3(0.56));
+  if (s == 6) return sdRound(p, vec3(0.74, 0.5, 0.16), 0.12);
+  if (s == 7) {
+    float a = sdBox(p - vec3(0.0, -0.3, 0.0), vec3(0.7, 0.035, 0.5));
+    float b = sdBox(p - vec3(0.07, 0.0, 0.05), vec3(0.7, 0.035, 0.5));
+    float c = sdBox(p - vec3(-0.05, 0.3, -0.04), vec3(0.7, 0.035, 0.5));
+    return min(a, min(b, c));
+  }
+  if (s == 8) {
+    float a = sdDisc(p - vec3(0.0, -0.36, 0.0), 0.78, 0.14);
+    float b = sdDisc(p, 0.54, 0.2);
+    float c = sdDisc(p - vec3(0.0, 0.38, 0.0), 0.3, 0.16);
+    return min(a, min(b, c));
+  }
+  if (s == 9) return smin(sdRound(p, vec3(0.66, 0.34, 0.46), 0.33), length(p - vec3(0.3, 0.34, 0.0)) - 0.34, 0.3);
+  if (s == 10) return min(sdBox(p, vec3(0.78, 0.26, 0.26)), min(sdBox(p, vec3(0.26, 0.78, 0.26)), sdBox(p, vec3(0.26, 0.26, 0.78))));
   return min(length(p) - 0.46, sdTorus(vec3(p.x, p.y * 1.0, p.z), vec2(0.84, 0.045)));
 }
 
@@ -279,7 +297,7 @@ precision highp int;
 
 uniform vec4 uView;    // width, height (CSS px), cell (CSS px), device pixel ratio
 uniform vec2 uSize;    // field size in cells
-uniform int uMark;     // 0 halftone, 1 vector, 2 glass, 3 emboss, 4 glyphs, 5 led
+uniform int uMark;     // 0 halftone, 1 vector, 2 glass, 3 emboss, 4 glyphs, 5 led, 6 ticks, 7 hatch, 8 tone, 9 blocks, 10 pixels
 uniform vec3 uFg;
 uniform vec3 uAccent;
 uniform vec3 uBg;
@@ -390,6 +408,60 @@ void main() {
         a = float((bits >> (4 - gx)) & 1);
       }
       rgb = head ? uAccent : uFg;
+    } else if (uMark == 6) {
+      // Ticks: a registration cross per cell, its arms growing with the level; hairlines only.
+      float f = quant(F.r, 4.0, ci);
+      float arm = cell * (0.1 + 0.34 * f);
+      vec2 q = abs(local);
+      float w = head ? 1.1 : 0.5;
+      float d = max(min(q.x, q.y) - w, max(q.x, q.y) - arm);
+      a = cover(-d, dpr) * step(0.01, f);
+      rgb = head || F.r > 0.96 ? uAccent : uFg;
+      a *= head ? 1.0 : 0.3 + 0.55 * f;
+    } else if (uMark == 7) {
+      // Hatch: pencil strokes at 45 degrees, one to three per cell, each a little off its line.
+      float f = quant(F.r, 3.0, ci);
+      float n = floor(f * 3.0 + 0.5);
+      float wob = (hash(ci, 11) - 0.5) * cell * 0.16;
+      float u = (local.x + local.y) * 0.70710678 + wob;
+      float v = (local.x - local.y) * 0.70710678;
+      float pitch = cell * 0.3;
+      float k = clamp(floor(u / pitch + (n - 1.0) * 0.5 + 0.5), 0.0, max(n - 1.0, 0.0)) - (n - 1.0) * 0.5;
+      float len = cell * (0.34 + 0.2 * hash(ci, 12));
+      float d = max(abs(u - k * pitch) - (head ? 0.95 : 0.5), abs(v) - len);
+      a = cover(-d, dpr) * step(0.5, n);
+      rgb = head ? uAccent : uFg;
+      a *= head ? 1.0 : 0.34 + 0.3 * f + 0.14 * hash(ci, 13);
+    } else if (uMark == 8) {
+      // Tone: every cell a flat tile, its tone stepping with the level; the top step is the accent.
+      float f = quant(F.r, 3.0, ci);
+      vec2 q = abs(local);
+      float d = max(q.x, q.y) - (cell * 0.5 - 1.0);
+      a = cover(-d, dpr) * step(0.01, f);
+      bool top = head || f > 0.99;
+      rgb = top ? uAccent : uFg;
+      a *= top ? (head ? 1.0 : 0.85) : 0.07 + 0.2 * f;
+    } else if (uMark == 9) {
+      // Blocks: 1-bit squares with an ink outline and a hard shadow thrown down and right.
+      float on = head ? 1.0 : step(0.5, quant(F.r, 1.0, ci));
+      float half_ = cell * 0.3;
+      vec2 q = abs(local + vec2(1.5));
+      float box = max(q.x, q.y) - half_;
+      vec2 qs = abs(local - vec2(1.5));
+      float sh = max(qs.x, qs.y) - half_;
+      float face = cover(-box - 1.6, dpr);
+      float edge = cover(-box, dpr);
+      float shadow = cover(-sh, dpr);
+      vec3 fill = head || F.r > 0.9 ? uAccent : uBg;
+      rgb = mix(uFg, fill, face);
+      a = max(edge, shadow) * on;
+    } else if (uMark == 10) {
+      // Pixels: the level thresholded on an ordered matrix, three fat pixels to the cell.
+      vec2 px = floor(pt / (cell / 3.0));
+      ivec2 pi = ivec2(px);
+      float thr = (BAYER8[(pi.y & 7) * 8 + (pi.x & 7)] + 0.5) / 64.0;
+      a = step(thr, head ? 1.0 : F.r * 0.9) * step(0.02, F.r + (head ? 1.0 : 0.0));
+      rgb = uFg;
     } else {
       // LED: a fixed grid of dots, every one visible, the lit ones bright.
       float f = quant(F.r, 2.0, ci);

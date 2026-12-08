@@ -1,29 +1,27 @@
 /**
- * The Signal field: a fixed full-viewport WebGL2 canvas that the whole page is
- * cut out of. Loaded lazily by the page; returns `null` where WebGL2 or the
- * shaders are unavailable, and the page keeps its CSS fallback.
+ * The Signal field: one fixed full-viewport WebGL2 canvas that the whole site
+ * is cut out of. Loaded lazily by the frame; returns `null` where WebGL2 or
+ * the shaders are unavailable, and the frame keeps its CSS fallback. What it
+ * draws around (headline, calm zones, solid window, scroll sections) comes
+ * from `host.ts`, which the pages fill in.
  *
  * Budget: the field pass runs at cell resolution (~15k fragments); the mark
  * pass is one full-screen triangle at DPR ≤ 1.5 (≤ 3.2 Mpx) doing a fetch and
- * a few ops per pixel. The loop stops when the tab is hidden; with reduced
- * motion it paints one still frame per scroll section, theme or size.
+ * a few ops per pixel. The loop stops when the tab is hidden and runs at half
+ * rate on content pages; with reduced motion it paints one still frame per
+ * scroll section, theme, page or size.
  */
 import { parseCssColor } from "@/registry/fx/lib/dither-kit/colors";
 import { watchTheme } from "@/registry/fx/lib/dither-kit/theme-watch";
 import { prefersReducedMotion, watchReducedMotion } from "@/registry/fx/lib/fx-core/liveness";
-import { lookOf } from "../looks";
+import { fieldGain, lookOf } from "../looks";
+import { fieldHost as host, onFieldChanged, setFieldRegimeIndex } from "./host";
 import { FIELD, MARKS, VERTEX } from "./shaders";
 
-export interface FieldHost {
-  /** The headline box and its lines; the mask is drawn in its font. */
-  readonly headline: () => { el: HTMLElement; lines: readonly string[] } | null;
-  /** Up to four elements over which the field goes quiet (text on the field). */
-  readonly calm: () => readonly HTMLElement[];
-  /** Where the solid sits in regime 2. */
-  readonly solid: () => HTMLElement | null;
-  /** The sections, one per regime, in order. */
-  readonly sections: () => readonly HTMLElement[];
-  readonly onRegime: (index: number) => void;
+export interface FieldEvents {
+  readonly onReady: () => void;
+  /** The GPU context is gone: the frame shows its CSS fallback again. */
+  readonly onLost: () => void;
 }
 
 export interface FieldHandle {
@@ -34,6 +32,8 @@ const MAX_DPR = 1.5;
 const MAX_PIXELS = 3_200_000;
 const ASSEMBLE_MS = 2600;
 const STILL_TIME = 14;
+/** On content pages the field is a backdrop: a little dimmer. */
+const QUIET = 0.8;
 
 type Rgb = [number, number, number];
 
@@ -61,7 +61,7 @@ function program(gl: WebGL2RenderingContext, fragment: string): WebGLProgram | n
 
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
-export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: () => void): FieldHandle | null {
+export function startField(canvas: HTMLCanvasElement, events: FieldEvents): FieldHandle | null {
   let ctx: WebGL2RenderingContext | null = null;
   try {
     ctx = canvas.getContext("webgl2", {
@@ -132,6 +132,9 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
   let regimeTarget = 0;
   let regime = 0;
   let lastRegimeIndex = -1;
+  let dirty = true;
+  let lastHeadline: HTMLElement | null = null;
+  let odd = false;
   const pointer = { x: 0, y: 0, tx: 0, ty: 0, s: 0, ts: 0, moved: -1e9 };
   const t0 = performance.now();
   let assembleStart = -1;
@@ -150,7 +153,8 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
     accent = color("--primary", accent);
     bg = color("--background", bg);
     const g = Number.parseFloat(style.getPropertyValue("--texture-gain"));
-    gain = Number.isFinite(g) ? Math.min(Math.max(g, 0), 2.2) : 1;
+    // Never below the floor: a style that sets its texture to 0 keeps its field.
+    gain = fieldGain(g);
     const next = lookOf(root.dataset.skin);
     if (next !== look) {
       look = next;
@@ -182,15 +186,17 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
   let maskToken = 0;
   async function buildMask() {
     const token = ++maskToken;
-    const h = host.headline();
+    const h = host.headline;
     if (!h) {
       hasMask = false;
+      lastHeadline = null;
       return;
     }
+    const lines = h.lines();
     const cs = getComputedStyle(h.el);
     const font = (size: number) => `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
     try {
-      await document.fonts.load(font(100), h.lines.join(""));
+      await document.fonts.load(font(100), lines.join(""));
     } catch {
       // A font that fails to load leaves its fallback: still a headline.
     }
@@ -205,16 +211,16 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
     const g = c.getContext("2d");
     if (!g) return;
     g.font = font(100);
-    const metrics = h.lines.map((l) => g.measureText(l));
+    const metrics = lines.map((l) => g.measureText(l));
     const lineH = Math.max(...metrics.map((m) => m.actualBoundingBoxAscent + m.actualBoundingBoxDescent));
     const gap = lineH * 0.16;
-    const total = lineH * h.lines.length + gap * (h.lines.length - 1);
+    const total = lineH * lines.length + gap * (lines.length - 1);
     const widest = Math.max(...metrics.map((m) => m.actualBoundingBoxRight + m.actualBoundingBoxLeft));
     const k = Math.min((cw * 0.995) / widest, ch / total);
     g.font = font(100 * k);
     g.fillStyle = "#fff";
     g.textBaseline = "alphabetic";
-    h.lines.forEach((line, i) => {
+    lines.forEach((line, i) => {
       const m = metrics[i];
       if (!m) return;
       const top = i * (lineH + gap) * k;
@@ -224,36 +230,43 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
     head = [rect.left, rect.top + window.scrollY, rect.width, rect.height];
     hasMask = true;
-    if (assembleStart < 0) assembleStart = performance.now();
+    // A headline that was not there a moment ago assembles out of the field again.
+    if (h.el !== lastHeadline) assembleStart = performance.now();
+    lastHeadline = h.el;
     kick();
   }
 
   function layout() {
+    dirty = false;
     calm.fill(0);
-    host
-      .calm()
-      .slice(0, 4)
-      .forEach((el, i) => {
-        const r = el.getBoundingClientRect();
-        calm.set([r.left, r.top, r.right, r.bottom], i * 4);
-      });
-    const s = host.solid()?.getBoundingClientRect();
+    let n = 0;
+    for (const el of host.calm) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > H || r.width === 0) continue;
+      calm.set([r.left, r.top, r.right, r.bottom], n * 4);
+      if (++n === 4) break;
+    }
+    const s = host.solid?.getBoundingClientRect();
     if (s && s.width > 0) solid = [s.left + s.width / 2, s.top + s.height / 2, Math.min(s.width, s.height) * 0.5];
     const mid = H * 0.5;
-    const sections = host.sections();
-    let target = 0;
-    sections.forEach((el, i) => {
-      const r = el.getBoundingClientRect();
-      if (r.top <= mid && r.bottom > mid) {
+    const sections = host.sections;
+    let target = sections[0]?.regime ?? host.regime;
+    sections.forEach((section, i) => {
+      const r = section.el.getBoundingClientRect();
+      if (r.top > mid) return;
+      target = section.regime;
+      const next = sections[i + 1];
+      if (next && r.bottom > mid) {
         const frac = (mid - r.top) / Math.max(r.height, 1);
         const edge = Math.min(1, Math.max(0, (frac - 0.78) / 0.22));
-        target = i + (i < sections.length - 1 ? smooth(edge) : 0);
-      } else if (r.bottom <= mid) target = Math.max(target, Math.min(i + 1, sections.length - 1));
+        target = section.regime + (next.regime - section.regime) * smooth(edge);
+      }
     });
     regimeTarget = target;
   }
 
   function draw(now: number) {
+    if (dirty) layout();
     const time = reduced ? STILL_TIME : (now - t0) / 1000;
     if (reduced) {
       regime = Math.round(regimeTarget);
@@ -277,7 +290,7 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
     const index = Math.round(regime);
     if (index !== lastRegimeIndex) {
       lastRegimeIndex = index;
-      host.onRegime(index);
+      setFieldRegimeIndex(index);
     }
 
     gl.useProgram(fieldProg);
@@ -292,7 +305,7 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
     gl.uniform4f(uf.uHead ?? null, head[0] ?? 0, head[1] ?? 0, head[2] ?? 1, head[3] ?? 1);
     gl.uniform3f(uf.uHeadMix ?? null, ease, hasMask ? 1 : 0, window.scrollY);
     gl.uniform4f(uf.uSolid ?? null, solid[0] ?? 0, solid[1] ?? 0, solid[2] ?? 100, look.solid);
-    gl.uniform1f(uf.uGain ?? null, gain);
+    gl.uniform1f(uf.uGain ?? null, host.quiet ? gain * QUIET : gain);
     gl.uniform4fv(uf.uCalm ?? null, calm);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -313,14 +326,16 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
 
     if (!ready) {
       ready = true;
-      onReady();
+      events.onReady();
     }
   }
 
   function frame(now: number) {
     raf = 0;
     if (dead) return;
-    draw(now);
+    odd = !odd;
+    // A backdrop does not need sixty frames a second.
+    if (!host.quiet || odd || reduced) draw(now);
     if (!reduced && document.visibilityState === "visible") raf = requestAnimationFrame(frame);
   }
 
@@ -330,12 +345,12 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
 
   // ── events ─────────────────────────────────────────────────────────────
   const onScroll = () => {
-    layout();
+    dirty = true;
     kick();
   };
   const onResize = () => {
     resize();
-    layout();
+    dirty = true;
     void buildMask();
     kick();
   };
@@ -352,6 +367,7 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
   const onLost = (e: Event) => {
     e.preventDefault();
     destroy();
+    events.onLost();
   };
 
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -364,7 +380,7 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
     // Let the new attributes cascade before reading the variables.
     requestAnimationFrame(() => {
       readTheme();
-      layout();
+      dirty = true;
       void buildMask();
       kick();
     });
@@ -374,14 +390,25 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
     kick();
   });
   const fontsReady = () => {
-    layout();
+    dirty = true;
     void buildMask();
   };
   void document.fonts.ready.then(fontsReady);
+  // A page arrived, left, or moved what it registers.
+  const stopHost = onFieldChanged(() => {
+    dirty = true;
+    void buildMask();
+    kick();
+  });
+  // Content that loads late moves the registered boxes without a scroll.
+  const sizes = new ResizeObserver(() => {
+    dirty = true;
+    kick();
+  });
+  sizes.observe(document.body);
 
   readTheme();
   resize();
-  layout();
   pointer.x = pointer.tx = W * 0.7;
   pointer.y = pointer.ty = H * 0.5;
   void buildMask();
@@ -399,6 +426,8 @@ export function startField(canvas: HTMLCanvasElement, host: FieldHost, onReady: 
     canvas.removeEventListener("webglcontextlost", onLost);
     stopTheme();
     stopReduced();
+    stopHost();
+    sizes.disconnect();
   }
 
   return { destroy };

@@ -13,7 +13,8 @@ import { type Theme, useTheme, withStyle } from "@/registry/core/lib/theme";
 import { PALETTES, SKINS, type SkinId } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
 import { ENTRIES, type Entry, isComponent, loadDemo, SHELVES } from "../catalog";
-import { Preview } from "./component";
+import { Preview } from "../demo";
+import { Page, PageHeader, Panel } from "../page";
 
 const demos = new Map<string, ComponentType>();
 function demoOf(e: Entry): ComponentType {
@@ -50,15 +51,16 @@ export function LabPage() {
   const only = params.get("shelf");
   const shelves = SHELVES.filter((s) => (only ? s.id === only : s.section === "Primitives"));
   return (
-    <main className="mx-auto max-w-[110rem] px-4 py-8" data-lab>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold type-display">Style lab</h1>
-          <p className="mt-1 text-muted-foreground">
-            Every primitive in <span className="font-medium text-foreground">{theme.skin}</span> ·{" "}
-            {theme.palette} · {theme.mode}. A style is right when this whole page is.
-          </p>
-        </div>
+    <Page width="full" data-lab>
+      <PageHeader
+        title="Style lab"
+        lead={
+          <>
+            Every primitive in <span className="font-medium text-foreground">{theme.skin}</span>, {theme.palette},{" "}
+            {theme.mode}. A style is right when this whole page is.
+          </>
+        }
+      >
         <div className="flex flex-wrap gap-1.5">
           {SKINS.map((s) => (
             <button
@@ -75,12 +77,12 @@ export function LabPage() {
             </button>
           ))}
         </div>
-      </div>
+      </PageHeader>
       {shelves.map((shelf) => {
         const items = ENTRIES.filter((e) => isComponent(e) && e.hasDemo && shelf.has(e));
         if (items.length === 0) return null;
         return (
-          <section key={shelf.id} className="mt-10" data-lab-shelf={shelf.id}>
+          <Panel key={shelf.id} data-lab-shelf={shelf.id}>
             <h2 className="text-xl font-semibold type-display">
               {shelf.name} <span className="text-sm font-normal text-muted-foreground">{items.length}</span>
             </h2>
@@ -102,9 +104,9 @@ export function LabPage() {
                 );
               })}
             </div>
-          </section>
+          </Panel>
         );
       })}
-    </main>
+    </Page>
   );
 }

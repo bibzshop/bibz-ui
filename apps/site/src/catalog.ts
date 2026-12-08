@@ -105,7 +105,17 @@ export function loadDemoSource(e: Entry): Promise<string> | undefined {
   return sources[demoKey(e.family, e.name)]?.();
 }
 
-export const installCommand = (name: string) => `npx shadcn@latest add @bibz/${name}`;
+export const PACKAGE_MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const;
+export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
+
+const RUNNERS: Record<PackageManager, string> = {
+  pnpm: "pnpm dlx shadcn@latest",
+  npm: "npx shadcn@latest",
+  yarn: "yarn dlx shadcn@latest",
+  bun: "bunx --bun shadcn@latest",
+};
+
+export const installCommand = (name: string, pm: PackageManager = "npm") => `${RUNNERS[pm]} add @bibz/${name}`;
 
 /** Items shown as components (the core libs, fonts and helper libs live elsewhere). */
 export const isComponent = (e: Entry) =>
@@ -156,3 +166,28 @@ export const SHELVES: readonly Shelf[] = [
 ];
 
 export const shelfOf = (e: Entry): Shelf | undefined => SHELVES.find((s) => s.has(e));
+
+export const SECTIONS: readonly Shelf["section"][] = ["Primitives", "Composed", "Specialised"];
+
+/** Every component, in the order the site shelves them (shelf, then name). */
+export const COMPONENTS: readonly Entry[] = SHELVES.flatMap((s) => ENTRIES.filter((e) => isComponent(e) && s.has(e)));
+
+export const shelfItems = (shelf: Shelf): readonly Entry[] => COMPONENTS.filter(shelf.has);
+
+/** Where the files of an item land in a project, as an import path (`@ui/x.tsx` → `@/components/ui/x`). */
+export function importPath(target: string | undefined): string | undefined {
+  if (!target) return undefined;
+  const path = target.replace(/\.(tsx?|css|json)$/, "");
+  const roots: Record<string, string> = {
+    "@ui": "@/components/ui",
+    "@components": "@/components",
+    "@lib": "@/lib",
+    "@hooks": "@/hooks",
+  };
+  const root = Object.keys(roots).find((r) => path.startsWith(`${r}/`));
+  return root ? roots[root] + path.slice(root.length) : undefined;
+}
+
+/** The items that list this one in their `registryDependencies`. */
+export const usedBy = (name: string): readonly Entry[] =>
+  ENTRIES.filter((e) => e.registryDependencies?.some((d) => d.replace(/^@bibz\//, "") === name));
