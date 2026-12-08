@@ -1285,6 +1285,39 @@
       "categories": ["base", "forms"]
     },
     {
+      "name": "swipe-actions",
+      "type": "registry:ui",
+      "title": "Swipe Actions",
+      "description": "A list row that reveals actions on a horizontal swipe (touch, mouse, trackpad), two steps to fire, with a menu and keyboard fallback and a live announcement.",
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
+      "registryDependencies": [
+        "@bibz/dropdown-menu",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/swipe-actions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/swipe-actions.tsx"
+        },
+        {
+          "path": "lib/swipe-model.ts",
+          "type": "registry:lib",
+          "target": "@lib/swipe-model.ts"
+        }
+      ],
+      "categories": ["base", "actions"],
+      "meta": {
+        "parts": {
+          "swipe-actions": "The row, its plates, menu and announcer.",
+          "swipe-model": "The pure gesture model: axis, rubber band, two-step rule, release, trackpad inertia."
+        }
+      }
+    },
+    {
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
