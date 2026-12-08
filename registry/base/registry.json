@@ -18,6 +18,22 @@
       "categories": ["base", "display"]
     },
     {
+      "name": "activity-feed",
+      "type": "registry:ui",
+      "title": "Activity Feed",
+      "description": "A vertical feed of events on a rail of dots, icons or avatars, grouped by day, with a compact variant.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/activity-feed.tsx",
+          "type": "registry:ui",
+          "target": "@ui/activity-feed.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
