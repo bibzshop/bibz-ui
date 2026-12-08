@@ -15,7 +15,7 @@
  *   <PasswordStrength value={pw} />
  *   <PasswordRequirements value={pw} />
  */
-import * as React from "react";
+import type * as React from "react";
 
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/registry/base/ui/input-group";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
