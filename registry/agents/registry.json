@@ -1,4 +1,20 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "items": []
+  "items": [
+    {
+      "name": "agent-icon",
+      "type": "registry:component",
+      "title": "Agent icon",
+      "description": "The mark of an agent's provider or harness, tinted by a theme role, from a map the app can extend.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/agent-icon.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-icon.tsx"
+        }
+      ],
+      "categories": ["agents"]
+    }
+  ]
 }

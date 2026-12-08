@@ -47,3 +47,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 - Written for Bibz UI; no third-party source copied. React Bits, Magic UI, Motion Primitives and Animate UI were looked at as a catalogue of ideas only.
 - Dependency, not copied: Anime.js 4 (https://github.com/juliangarnier/anime) — MIT, Copyright (c) 2025 Julian Garnier.
+
+## agents family
+
+- Copied from Maestro and Myne, Leo's own code (no licence notice needed).
+- **Simple Icons** — https://github.com/simple-icons/simple-icons — CC0 1.0. The Claude, OpenAI (Codex) and OpenCode paths in `registry/agents/ui/agent-icon.tsx`. The marks remain their owners' trademarks; they only identify the provider.
