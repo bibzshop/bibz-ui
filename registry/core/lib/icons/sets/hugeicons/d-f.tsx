@@ -2,7 +2,6 @@
 import type { IconTable as Table } from "../../store";
 import { hi } from "./hi";
 import DamIcon from "@hugeicons/core-free-icons/DamIcon";
-import Database01Icon from "@hugeicons/core-free-icons/Database01Icon";
 import DatabaseBackupIcon from "@hugeicons/core-free-icons/DatabaseBackupIcon";
 import DatabaseAddIcon from "@hugeicons/core-free-icons/DatabaseAddIcon";
 import DatabaseSearchIcon from "@hugeicons/core-free-icons/DatabaseSearchIcon";
@@ -60,7 +59,6 @@ import EggOffIcon from "@hugeicons/core-free-icons/EggOffIcon";
 import MusicNote02Icon from "@hugeicons/core-free-icons/MusicNote02Icon";
 import MusicIcon from "@hugeicons/core-free-icons/MusicIcon";
 import EllipseIcon from "@hugeicons/core-free-icons/EllipseIcon";
-import EllipsisIcon from "@hugeicons/core-free-icons/EllipsisIcon";
 import MoreVerticalCircle01Icon from "@hugeicons/core-free-icons/MoreVerticalCircle01Icon";
 import EngineIcon from "@hugeicons/core-free-icons/EngineIcon";
 import EqualIcon from "@hugeicons/core-free-icons/EqualIcon";
@@ -161,7 +159,6 @@ import FlipHorizontalIcon from "@hugeicons/core-free-icons/FlipHorizontalIcon";
 import FlipVerticalIcon from "@hugeicons/core-free-icons/FlipVerticalIcon";
 import FlowerIcon from "@hugeicons/core-free-icons/FlowerIcon";
 import FocusIcon from "@hugeicons/core-free-icons/FocusIcon";
-import Folder01Icon from "@hugeicons/core-free-icons/Folder01Icon";
 import FolderArchiveIcon from "@hugeicons/core-free-icons/FolderArchiveIcon";
 import FolderCheckIcon from "@hugeicons/core-free-icons/FolderCheckIcon";
 import FolderClockIcon from "@hugeicons/core-free-icons/FolderClockIcon";
@@ -205,7 +202,6 @@ import FunnelXIcon from "@hugeicons/core-free-icons/FunnelXIcon";
 
 export const icons: Table = {
   Dam: hi(DamIcon),
-  Database: hi(Database01Icon),
   DatabaseBackup: hi(DatabaseBackupIcon),
   DatabasePlus: hi(DatabaseAddIcon),
   DatabaseSearch: hi(DatabaseSearchIcon),
@@ -263,7 +259,6 @@ export const icons: Table = {
   EighthNote: hi(MusicNote02Icon),
   EighthNotes: hi(MusicIcon),
   Ellipse: hi(EllipseIcon),
-  Ellipsis: hi(EllipsisIcon),
   EllipsisVertical: hi(MoreVerticalCircle01Icon),
   Engine: hi(EngineIcon),
   Equal: hi(EqualIcon),
@@ -371,7 +366,6 @@ export const icons: Table = {
   Flower: hi(FlowerIcon),
   Flower2: hi(FlowerIcon),
   Focus: hi(FocusIcon),
-  Folder: hi(Folder01Icon),
   FolderArchive: hi(FolderArchiveIcon),
   FolderCheck: hi(FolderCheckIcon),
   FolderClock: hi(FolderClockIcon),

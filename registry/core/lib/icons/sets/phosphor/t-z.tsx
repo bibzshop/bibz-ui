@@ -131,7 +131,6 @@ export const icons: Table = {
   UserRoundPlus: PUserPlus,
   UserRoundX: PUserMinus,
   UserSquare: PUserSquare,
-  Users: PUsers,
   UsersRound: PUsers,
   Utensils: PForkKnife,
   Van: PVan,

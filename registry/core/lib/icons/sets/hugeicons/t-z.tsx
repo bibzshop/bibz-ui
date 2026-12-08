@@ -340,7 +340,6 @@ export const icons: Table = {
   UserSquare: hi(UserSquareIcon),
   UserStar: hi(UserStar01Icon),
   UserX: hi(UserXIcon),
-  Users: hi(UserGroupIcon),
   UsersRound: hi(UsersRoundIcon),
   Utensils: hi(UtensilsIcon),
   UtensilsCrossed: hi(UtensilsCrossedIcon),

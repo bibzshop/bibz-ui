@@ -82,7 +82,6 @@ import { Copyleft as PCopyleft } from "@phosphor-icons/react/dist/csr/Copyleft";
 import { ArrowBendDownRight as PArrowBendDownRight } from "@phosphor-icons/react/dist/csr/ArrowBendDownRight";
 import { ArrowBendUpLeft as PArrowBendUpLeft } from "@phosphor-icons/react/dist/csr/ArrowBendUpLeft";
 import { ArrowBendUpRight as PArrowBendUpRight } from "@phosphor-icons/react/dist/csr/ArrowBendUpRight";
-import { Cpu as PCpu } from "@phosphor-icons/react/dist/csr/Cpu";
 import { Crop as PCrop } from "@phosphor-icons/react/dist/csr/Crop";
 import { Cross as PCross } from "@phosphor-icons/react/dist/csr/Cross";
 import { Crosshair as PCrosshair } from "@phosphor-icons/react/dist/csr/Crosshair";
@@ -183,7 +182,6 @@ export const icons: Table = {
   CornerDownRight: PArrowBendDownRight,
   CornerUpLeft: PArrowBendUpLeft,
   CornerUpRight: PArrowBendUpRight,
-  Cpu: PCpu,
   Crop: PCrop,
   Cross: PCross,
   Crosshair: PCrosshair,

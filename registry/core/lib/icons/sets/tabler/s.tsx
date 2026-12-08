@@ -23,9 +23,8 @@ import IconSettings2 from "@tabler/icons-react/icons/IconSettings2";
 import IconShare from "@tabler/icons-react/icons/IconShare";
 import IconShare2 from "@tabler/icons-react/icons/IconShare2";
 import IconShield from "@tabler/icons-react/icons/IconShield";
-import IconShieldExclamation from "@tabler/icons-react/icons/IconShieldExclamation";
-import IconShieldCheck from "@tabler/icons-react/icons/IconShieldCheck";
 import IconShieldCog from "@tabler/icons-react/icons/IconShieldCog";
+import IconShieldExclamation from "@tabler/icons-react/icons/IconShieldExclamation";
 import IconShieldHalf from "@tabler/icons-react/icons/IconShieldHalf";
 import IconShieldLock from "@tabler/icons-react/icons/IconShieldLock";
 import IconShieldMinus from "@tabler/icons-react/icons/IconShieldMinus";
@@ -158,8 +157,6 @@ export const icons: Table = {
   Share: IconShare,
   Share2: IconShare2,
   Shield: IconShield,
-  ShieldAlert: IconShieldExclamation,
-  ShieldCheck: IconShieldCheck,
   ShieldCog: IconShieldCog,
   ShieldExclamationPoint: IconShieldExclamation,
   ShieldHalf: IconShieldHalf,

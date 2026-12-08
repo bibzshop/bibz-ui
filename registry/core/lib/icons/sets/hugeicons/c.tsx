@@ -224,7 +224,6 @@ import CornerRightDownIcon from "@hugeicons/core-free-icons/CornerRightDownIcon"
 import CornerRightUpIcon from "@hugeicons/core-free-icons/CornerRightUpIcon";
 import UndoIcon from "@hugeicons/core-free-icons/UndoIcon";
 import RedoIcon from "@hugeicons/core-free-icons/RedoIcon";
-import CpuIcon from "@hugeicons/core-free-icons/CpuIcon";
 import CreativeCommonsIcon from "@hugeicons/core-free-icons/CreativeCommonsIcon";
 import CreditCardAddIcon from "@hugeicons/core-free-icons/CreditCardAddIcon";
 import CroissantIcon from "@hugeicons/core-free-icons/CroissantIcon";
@@ -472,7 +471,6 @@ export const icons: Table = {
   CornerRightUp: hi(CornerRightUpIcon),
   CornerUpLeft: hi(UndoIcon),
   CornerUpRight: hi(RedoIcon),
-  Cpu: hi(CpuIcon),
   CreativeCommons: hi(CreativeCommonsIcon),
   CreditCardPlus: hi(CreditCardAddIcon),
   Croissant: hi(CroissantIcon),

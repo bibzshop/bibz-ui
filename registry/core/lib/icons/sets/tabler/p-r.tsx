@@ -47,7 +47,6 @@ import IconPointerOff from "@tabler/icons-react/icons/IconPointerOff";
 import IconPower from "@tabler/icons-react/icons/IconPower";
 import IconPresentation from "@tabler/icons-react/icons/IconPresentation";
 import IconPrinter from "@tabler/icons-react/icons/IconPrinter";
-import IconPuzzle from "@tabler/icons-react/icons/IconPuzzle";
 import IconPyramid from "@tabler/icons-react/icons/IconPyramid";
 import IconQrcode from "@tabler/icons-react/icons/IconQrcode";
 import IconQuestionMark from "@tabler/icons-react/icons/IconQuestionMark";
@@ -124,7 +123,6 @@ export const icons: Table = {
   Pizza: IconPizza,
   Plane: IconPlane,
   PlaneOff: IconPlaneOff,
-  Plug: IconPlug,
   Plug2: IconPlug,
   PlugZap: IconPlugConnected,
   PlusCircle: IconCirclePlus,
@@ -134,7 +132,6 @@ export const icons: Table = {
   Power: IconPower,
   Presentation: IconPresentation,
   Printer: IconPrinter,
-  Puzzle: IconPuzzle,
   Pyramid: IconPyramid,
   QrCode: IconQrcode,
   QuestionMark: IconQuestionMark,

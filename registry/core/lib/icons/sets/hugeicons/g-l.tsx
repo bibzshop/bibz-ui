@@ -10,13 +10,11 @@ import LayoutBottomIcon from "@hugeicons/core-free-icons/LayoutBottomIcon";
 import GamepadIcon from "@hugeicons/core-free-icons/GamepadIcon";
 import GameController02Icon from "@hugeicons/core-free-icons/GameController02Icon";
 import GamepadDirectionalIcon from "@hugeicons/core-free-icons/GamepadDirectionalIcon";
-import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon";
 import GavelIcon from "@hugeicons/core-free-icons/GavelIcon";
 import GemIcon from "@hugeicons/core-free-icons/GemIcon";
 import GeorgianLariIcon from "@hugeicons/core-free-icons/GeorgianLariIcon";
 import GhostIcon from "@hugeicons/core-free-icons/GhostIcon";
 import GiftIcon from "@hugeicons/core-free-icons/GiftIcon";
-import GitBranchIcon from "@hugeicons/core-free-icons/GitBranchIcon";
 import GitBranchMinusIcon from "@hugeicons/core-free-icons/GitBranchMinusIcon";
 import GitBranchPlusIcon from "@hugeicons/core-free-icons/GitBranchPlusIcon";
 import GitCommitHorizontalIcon from "@hugeicons/core-free-icons/GitCommitHorizontalIcon";
@@ -218,13 +216,11 @@ export const icons: Table = {
   Gamepad: hi(GamepadIcon),
   Gamepad2: hi(GameController02Icon),
   GamepadDirectional: hi(GamepadDirectionalIcon),
-  Gauge: hi(Settings01Icon),
   Gavel: hi(GavelIcon),
   Gem: hi(GemIcon),
   GeorgianLari: hi(GeorgianLariIcon),
   Ghost: hi(GhostIcon),
   Gift: hi(GiftIcon),
-  GitBranch: hi(GitBranchIcon),
   GitBranchMinus: hi(GitBranchMinusIcon),
   GitBranchPlus: hi(GitBranchPlusIcon),
   GitCommitHorizontal: hi(GitCommitHorizontalIcon),

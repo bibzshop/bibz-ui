@@ -163,7 +163,6 @@ export const icons: Table = {
   UserSquare: IconUserSquare,
   UserStar: IconUserStar,
   UserX: IconUserX,
-  Users: IconUsers,
   UsersRound: IconUsers,
   Variable: IconVariable,
   Vault: IconVault,

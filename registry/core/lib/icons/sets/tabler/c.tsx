@@ -142,7 +142,6 @@ import IconCornerRightDown from "@tabler/icons-react/icons/IconCornerRightDown";
 import IconCornerRightUp from "@tabler/icons-react/icons/IconCornerRightUp";
 import IconCornerUpLeft from "@tabler/icons-react/icons/IconCornerUpLeft";
 import IconCornerUpRight from "@tabler/icons-react/icons/IconCornerUpRight";
-import IconCpu from "@tabler/icons-react/icons/IconCpu";
 import IconCreativeCommons from "@tabler/icons-react/icons/IconCreativeCommons";
 import IconCrop from "@tabler/icons-react/icons/IconCrop";
 import IconCross from "@tabler/icons-react/icons/IconCross";
@@ -304,7 +303,6 @@ export const icons: Table = {
   CornerRightUp: IconCornerRightUp,
   CornerUpLeft: IconCornerUpLeft,
   CornerUpRight: IconCornerUpRight,
-  Cpu: IconCpu,
   CreativeCommons: IconCreativeCommons,
   Crop: IconCrop,
   Cross: IconCross,
