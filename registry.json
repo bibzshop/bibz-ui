@@ -12,6 +12,7 @@
     "registry/gantt/registry.json",
     "registry/motion/registry.json",
     "registry/patterns/registry.json",
-    "registry/blocks/registry.json"
+    "registry/blocks/registry.json",
+    "skills/registry.json"
   ]
 }

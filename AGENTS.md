@@ -5,7 +5,7 @@ Read `docs/foundations.md` first (the library choices, one page). Then this.
 ## Layout
 
 ```
-registry.json              root registry: includes one registry.json per family
+registry.json              root registry: includes one registry.json per family, and skills/registry.json
 registry/
   core/                    theme engine, icon module, motion preset, cn, stylesheet
     lib/icons/             THE icon module (generated icons.tsx + sets/)
@@ -15,10 +15,15 @@ registry/
     ui/<name>.tsx          the component sources (one file per component when possible)
     demos/<name>.tsx       one demo per item, same name as the item
   themes/                  fonts and presets (generated registry.json, presets/*.json)
+skills/                    what a project gives its agents: bibz-ui/ (the skill for USING the library:
+                           SKILL.md by hand, components.md and recipes.md generated), agents-rules.md,
+                           registry.json (generated: the `skill` and `agents-rules` items)
 apps/site/                 the showcase (Vite + React Router), reads the registry directly
 packages/ui/               @bibzshop/ui, built from the registry sources
+packages/mcp/              read-only MCP server; src/catalog.mjs is the one reader of the registry
+                           for the skill, llms.txt and the server
 scripts/                   generators and checks
-tests/                     demo render test, icon test
+tests/                     demo render test, icon test, recipes/ (the skill's worked examples), agent test
 ```
 
 ## Add a component
@@ -39,7 +44,7 @@ tests/                     demo render test, icon test
      "type": "registry:ui",
      "title": "Kanban",
      "description": "One line.",
-     "dependencies": ["@dnd-kit/core"],
+     "dependencies": ["@dnd-kit/react@0.5.3"],
      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button"],
      "files": [{ "path": "ui/kanban.tsx", "type": "registry:ui", "target": "@ui/kanban.tsx" }],
      "categories": ["data"]
@@ -48,7 +53,8 @@ tests/                     demo render test, icon test
 
    Every file needs a `target` (`@ui/…`, `@components/…`, `@lib/…`, `@hooks/…`). New npm packages also go in the root `package.json` `dependencies` and `packages/ui/package.json`, at an exact version old enough for pnpm's minimum release age (never add a `minimumReleaseAgeExclude` entry: take the previous version).
 6. Write `registry/<family>/demos/<name>.tsx`: a default export (the main preview), optionally `export const variants = { Label: () => … }`, `export const props = [{ name, type, default, description }]`, and `export const layout = "center" | "padded" | "fullscreen"`. Demos use fixture data inline, never a network call.
-7. Check: `pnpm registry:check && pnpm typecheck && pnpm test && pnpm lint`. Then look at it: `pnpm dev`, open `http://localhost:5175/components/<name>`.
+7. Run `pnpm gen`: the skill's index (`skills/bibz-ui/components.md`) lists every item, and CI fails when it is stale. If the component answers a common need, add it to the "I need → use" table of `skills/bibz-ui/SKILL.md`.
+8. Check: `pnpm registry:check && pnpm typecheck && pnpm test && pnpm lint`. Then look at it: `pnpm dev`, open `http://localhost:5175/components/<name>`.
 
 ## Composition (the point of the library)
 
@@ -64,4 +70,21 @@ tests/                     demo render test, icon test
 - React 19, Tailwind 4, TypeScript strict, Radix (`radix-ui`). shadcn token names (`bg-background`, `text-muted-foreground`, `border-border`…) and Bibz roles (`bg-surface-raised`, `border-line`, `shadow-(--card-shadow)`, `rounded-(--card-radius)`) — never raw colours, so every style and palette follows.
 - Code and docs in English. Keep files lean: no dead code, no comment that repeats the code.
 - Licences: copy only MIT/Apache/ISC sources and add them to `THIRD_PARTY_NOTICES.md`. React Bits, Animate UI, Aceternity, Skiper UI, lucide-animated: inspiration only, never copied.
-- Generated files (`icons.tsx`, `icons/sets/*`, `theme-options.ts`, `core/registry.json`, `themes/registry.json`): edit the source and run `pnpm gen`.
+- Generated files (`icons.tsx`, `icons/sets/*`, `theme-options.ts`, `core/registry.json`, `themes/registry.json`, `skills/registry.json`, `skills/bibz-ui/components.md`, `skills/bibz-ui/recipes.md`): edit the source and run `pnpm gen`. The registries are written by `scripts/registry-gen.mjs`, the skill's files by `scripts/skill-gen.mjs` (recipes come from `tests/recipes/*.tsx`).
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `pnpm gen` | Regenerates everything generated; CI runs it and fails on a diff. |
+| `pnpm registry:check` | Every item: files, targets, imports against declared dependencies; then every style against the contract. |
+| `pnpm style:check [id]` | One style or all against `docs/style-contract.md` (static). |
+| `pnpm style:audit <id>` | The style in a browser: contrast, one screenshot per shelf (needs `pnpm dev`). |
+| `pnpm registry:build` | The check, then `shadcn build` into `apps/site/public/r`. |
+| `pnpm llms` | `llms.txt` and `llms-full.txt` into `apps/site/public` (also run by the site build). |
+| `pnpm typecheck` / `pnpm test` / `pnpm lint` | TypeScript, Vitest (demos, recipes, icons, skill, MCP), Biome. |
+
+## Styles and agents
+
+- A new design style: `docs/style-contract.md` and the `/new-style` skill (`.claude/skills/new-style/`). Eleven exist: flat, modern, notion, tonal, glass, neumorph, clay, brutalist, myne, bitmap, nothing.
+- `.claude/skills/new-style` is for working ON the library; `skills/bibz-ui` is shipped to projects that USE it. Keep `skills/bibz-ui/SKILL.md` short: an agent pays for every line.

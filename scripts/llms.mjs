@@ -1,29 +1,59 @@
 #!/usr/bin/env node
-/** Writes apps/site/public/llms.txt from the registry: one line per item. */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+/**
+ * Writes the two files an agent can fetch from the site (`apps/site/public/`):
+ *  - `llms.txt`: the setup, the three rules, then every item by shelf, one line each;
+ *  - `llms-full.txt`: the same, plus for each component its header documentation,
+ *    its props table and a usage snippet taken from its demo.
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { describeItem, loadCatalog, RULES, renderIndex, SETUP, tokens } from "../packages/mcp/src/catalog.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const reg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
-const lines = [];
-for (const inc of reg.include) {
-  const family = inc.split("/").at(-2);
-  for (const item of JSON.parse(readFileSync(join(root, inc), "utf8")).items) {
-    lines.push(`- ${item.name} [${family}]: ${item.description ?? ""} — \`npx shadcn add @bibz/${item.name}\``);
-  }
+const COMPONENT_SHELVES = ["Primitives", "Patterns", "Templates", "Data", "AI", "Motion", "Effects"];
+
+const intro = (catalog) => `# Bibz UI
+
+> Leo's React component library, a shadcn registry named \`@bibz\` (React 19, Tailwind 4, Radix, TypeScript strict): ${catalog.items.length} items. \`shadcn add\` copies the source into the project; a theme with four axes (style, colours, icons, fonts) gives the components their look.
+
+## Setup
+
+${SETUP}
+
+## Rules
+
+${RULES}
+
+Item JSON: \`/r/<name>.json\`. Index: \`/r/registry.json\`. Usage of each component: \`/llms-full.txt\`.`;
+
+export function renderLlms(catalog = loadCatalog(root)) {
+  return `${intro(catalog)}\n\n${renderIndex(catalog)}\n`;
 }
-const out = `# Bibz UI
 
-> Leo's React component library: shadcn registry \`@bibz\` (React 19, Tailwind 4, Radix, TypeScript strict). Components import icons only from the icon module (\`@/lib/icons\`, Lucide names); the theme (\`@bibz/theme\`) swaps the icon set, the design style, the palette and the fonts.
+export function renderLlmsFull(catalog = loadCatalog(root)) {
+  const components = catalog.items.filter((i) => COMPONENT_SHELVES.includes(i.shelf));
+  const rest = { ...catalog, shelves: catalog.shelves.filter((s) => !COMPONENT_SHELVES.includes(s)) };
+  return `${intro(catalog)}
 
-Setup: add \`"registries": { "@bibz": "<site>/r/{name}.json" }\` to components.json, then \`npx shadcn add @bibz/theme\` and import \`styles/bibz/bibz.css\` after Tailwind.
-Full item JSON: \`/r/<name>.json\`. Index: \`/r/registry.json\`.
+# Components (${components.length})
 
-## Items (${lines.length})
+${components.map((item) => describeItem(catalog, item, { maxLines: 30, headerLines: 12, compact: true })).join("\n\n")}
 
-${lines.join("\n")}
+# Theme and tooling
+
+${renderIndex(rest)}
 `;
-mkdirSync(join(root, "apps/site/public"), { recursive: true });
-writeFileSync(join(root, "apps/site/public/llms.txt"), out);
-console.log(`llms.txt: ${lines.length} items`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const out = join(root, "apps/site/public");
+  mkdirSync(out, { recursive: true });
+  const files = { "llms.txt": renderLlms(), "llms-full.txt": renderLlmsFull() };
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(out, name), text);
+  console.log(
+    Object.entries(files)
+      .map(([name, text]) => `${name}: ${(text.length / 1024).toFixed(0)} kB, ~${tokens(text)} tokens`)
+      .join("; "),
+  );
+}

@@ -2,16 +2,36 @@
 
 Leo's component library: one set of components for every project.
 
-- **A shadcn registry**, `@bibz`: `npx shadcn add @bibz/<component>` copies the code into your project.
-- **A package**, `@bibzshop/ui`: the same sources by import, one entry per family (`/core`, `/base`, `/ai`, `/data`, `/fx`, `/gantt`).
-- **A showcase site** (`apps/site`): every component with a live preview, variants, install command, code and props, plus a theme builder.
-- **A theme on four axes**: colours (10 palettes, light and dark), design style (flat, glass, neumorph, clay, bitmap…), icon set (Lucide, Tabler, Phosphor, Hugeicons, Remix) and fonts.
+- **A shadcn registry**, `@bibz`: `npx shadcn add @bibz/<component>` copies the code into your project. About 235 items in ten families: `core` (theme engine, icons, 11 design styles), `themes` (54 fonts, 8 presets), `base` (primitives by usage), `patterns`, `data`, `gantt`, `ai`, `motion`, `fx`, `blocks` (templates) — plus `skills` for agents.
+- **A package**, `@bibzshop/ui`: the same sources by import, one entry per family (`/core`, `/base`, `/patterns`, `/data`, `/gantt`, `/ai`, `/motion`, `/fx`, `/blocks`).
+- **A showcase site** (`apps/site`): every component with a live preview, variants, install command, code and props; a theme builder, a style lab, an icon explorer, the fonts.
+- **A theme on four axes**: design style (flat, modern, notion, tonal, glass, neumorph, clay, brutalist, myne, bitmap, nothing), colours (a neutral default, 9 palettes and a custom one, light and dark), icon set (Lucide, Tabler, Phosphor, Hugeicons, Remix) and fonts.
+- **For agents**: a skill (`skills/bibz-ui/`, installed in a project with `npx shadcn add @bibz/skill`), an MCP server (`packages/mcp`), `llms.txt` and `llms-full.txt`.
 
 ```sh
 pnpm install
 pnpm dev            # builds the registry, then the site on http://localhost:5175
 pnpm build          # registry → apps/site/public/r, site → apps/site/dist, package → packages/ui/dist
-pnpm test           # every demo renders; icon sets are consistent
+pnpm test           # every demo and recipe renders; icon sets, skill and llms files match the registry; the MCP server answers
+pnpm gen            # regenerate what is generated (theme options, icons, registries, the skill's index and recipes)
+pnpm registry:check # every item is complete and imports only what it declares; every style follows the contract
+pnpm style:check    # one style or all against docs/style-contract.md
+pnpm style:audit    # a style in the browser: contrast and screenshots (needs pnpm dev)
 ```
 
-Using it from another project: see `apps/site/src/pages/docs.tsx` (the site's Docs page). Adding a component: `AGENTS.md`. Why these libraries: `docs/foundations.md`. Licences of copied code: `THIRD_PARTY_NOTICES.md`. Remix icons are under the Remix Icon License 1.0, not an open-source licence.
+## Using it from another project
+
+Nothing is deployed: production is Leo's call. Two ways work from a checkout today.
+
+1. **A local build.** `pnpm registry:build`, then `python3 -m http.server 4873 --bind 127.0.0.1 --directory apps/site/public/r`, and in the project's `components.json`: `"registries": { "@bibz": "http://127.0.0.1:4873/{name}.json" }`. Then `npx shadcn@latest add @bibz/theme @bibz/style-notion @bibz/kanban -y -o`. Tested end to end (a fresh Vite project installs, builds and renders).
+2. **The GitHub repository as a registry.** `npx shadcn@latest add bibzshop/bibz-ui/<item>` reads the root `registry.json` of the default branch and follows its `include` entries; a private repository needs `gh auth login` or `GH_TOKEN`. **Not tested**: the registry is not on `main` yet. Known limit: items name their dependencies `@bibz/<name>`, so only items without dependencies (`skill`, `agents-rules`) install this way without the `@bibz` entry above.
+
+The full walkthrough is the site's Docs page (`apps/site/src/pages/docs.tsx`).
+
+## Giving it to an agent
+
+- **Skill**: in the project, `npx shadcn@latest add @bibz/skill @bibz/agents-rules -y -o` writes `.claude/skills/bibz-ui/` (SKILL.md, the index of every item, eight recipes) and `.claude/rules/bibz-ui.md`. Sources: `skills/`; `components.md` and `recipes.md` are generated (`pnpm gen`), the recipes from `tests/recipes/*.tsx`, which the tests compile and render.
+- **MCP**: the shadcn server (`npx shadcn@latest mcp`) lists and searches `@bibz` once it is in `components.json`. `packages/mcp` is a small read-only server that answers by need and returns one component's props and usage; it reads this checkout, so it needs no build: `{ "mcpServers": { "bibz": { "command": "node", "args": ["<this repo>/packages/mcp/src/server.mjs"] } } }`.
+- **Text**: `pnpm llms` writes `apps/site/public/llms.txt` (about 5k tokens) and `llms-full.txt` (about 50k tokens: every component with props and a usage snippet).
+
+Adding a component: `AGENTS.md`. Why these libraries: `docs/foundations.md`. Writing a style: `docs/style-contract.md`. Licences of copied code: `THIRD_PARTY_NOTICES.md`. Remix icons are under the Remix Icon License 1.0, not an open-source licence.

@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "pnpm registry:build && pnpm --filter @bibz/site dev",
     "build": "pnpm registry:build && pnpm --filter @bibz/site build && pnpm --filter @bibzshop/ui build",
-    "gen": "node scripts/theme-sync.mjs && node scripts/icons/generate.mjs && node scripts/registry-gen.mjs && biome format --write registry/core registry/themes",
+    "gen": "node scripts/theme-sync.mjs && node scripts/icons/generate.mjs && node scripts/registry-gen.mjs && node scripts/skill-gen.mjs && biome format --write registry/core registry/themes skills/registry.json",
     "icons": "node scripts/icons/generate.mjs",
     "theme:sync": "node scripts/theme-sync.mjs",
     "registry:gen": "node scripts/registry-gen.mjs",
@@ -20,7 +20,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @bibz/site typecheck",
     "test": "vitest run",
     "style:check": "node scripts/style-check.mjs",
-    "style:audit": "node scripts/style-audit.mjs"
+    "style:audit": "node scripts/style-audit.mjs",
+    "skill:gen": "node scripts/skill-gen.mjs",
+    "llms": "node scripts/llms.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",

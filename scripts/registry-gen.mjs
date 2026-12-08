@@ -2,7 +2,8 @@
 /**
  * Writes the generated registries: `registry/core/registry.json` (utils, icons,
  * motion, theme engine and stylesheet) and `registry/themes/registry.json`
- * (fonts, presets), and the showcase's font loaders (`apps/site/src/font-loaders.ts`).
+ * (fonts, presets), `skills/registry.json` (the skill and the rules a project
+ * gives its agents) and the showcase's font loaders (`apps/site/src/font-loaders.ts`).
  * Family registries (base, ai, data, fx, gantt) are written by hand next to
  * their sources.
  *
@@ -177,6 +178,37 @@ const themes = {
   ],
 };
 writeFileSync(join(themesDir, "registry.json"), `${JSON.stringify(themes, null, 2)}\n`);
+// ── agents: the skill for using the library, and the rules to paste in AGENTS.md ──
+const agentFile = (path, target) => ({ path, type: "registry:file", target });
+const skills = {
+  $schema: SCHEMA,
+  items: [
+    {
+      name: "skill",
+      type: "registry:file",
+      title: "Skill: build with Bibz UI",
+      description:
+        "The agent skill for building UI with Bibz UI: setup, the component index, the rules, theming and recipes. Lands in .claude/skills/bibz-ui.",
+      files: ["SKILL.md", "components.md", "recipes.md"].map((f) =>
+        agentFile(`bibz-ui/${f}`, `~/.claude/skills/bibz-ui/${f}`),
+      ),
+      docs: "Claude Code loads .claude/skills/bibz-ui by itself. Other agents: add @bibz/agents-rules and point your AGENTS.md at it.",
+      categories: ["agents"],
+    },
+    {
+      name: "agents-rules",
+      type: "registry:file",
+      title: "Agent rules for Bibz UI",
+      description:
+        "A short block of rules for agents (the three hard rules, where the skill is). Lands in .claude/rules/bibz-ui.md; paste it into AGENTS.md for other agents.",
+      files: [agentFile("agents-rules.md", "~/.claude/rules/bibz-ui.md")],
+      docs: "Claude Code reads .claude/rules/*.md. For other agents, paste the block into AGENTS.md (or CLAUDE.md).",
+      categories: ["agents"],
+    },
+  ],
+};
+writeFileSync(join(root, "skills/registry.json"), `${JSON.stringify(skills, null, 2)}\n`);
+
 // ── the showcase's font loaders: one dynamic import per face, so none loads up front ──
 writeFileSync(
   join(root, "apps/site/src/font-loaders.ts"),
