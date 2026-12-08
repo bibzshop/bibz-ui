@@ -110,7 +110,7 @@ export function ComponentsPage() {
       {groups.map(({ shelf, items }) => (
         <Panel key={shelf.id} id={shelf.id} aria-labelledby={`shelf-${shelf.id}`} className="scroll-mt-40">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h2 id={`shelf-${shelf.id}`} className="text-2xl font-semibold tracking-tight type-display">
+            <h2 id={`shelf-${shelf.id}`} className="text-2xl font-semibold type-display">
               {shelf.name}
             </h2>
             <span className="font-mono text-[13px] text-muted-foreground">

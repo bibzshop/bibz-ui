@@ -18,3 +18,12 @@
 .shiki span {
   background-color: transparent !important;
 }
+
+/* The site sets its labels, readouts and code in the style's code face at
+   11–13px. Faces differ a lot at that size: Bitmap's VT323 has an x-height of
+   0.40em against Geist Mono's 0.53em, so its labels read a quarter smaller
+   than in any other style. Matching every code face to Geist Mono's x-height
+   leaves the Geist Mono styles untouched and brings the small faces up. */
+:where(.font-mono, code, kbd, pre, samp) {
+  font-size-adjust: ex-height 0.53;
+}
