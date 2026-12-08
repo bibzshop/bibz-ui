@@ -236,7 +236,7 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - preset-soft: neumorph style, rose palette, hugeicons icons.
 - preset-studio: modern style, violet palette, lucide icons.
 
-## Agents (2)
+## Agent skills (2)
 
 - skill: The agent skill for building UI with Bibz UI: setup, the component index, the rules, theming and recipes. Lands in .claude/skills/bibz-ui.
 - agents-rules: A short block of rules for agents (the three hard rules, where the skill is). Lands in .claude/rules/bibz-ui.md; paste it into AGENTS.md for other agents.

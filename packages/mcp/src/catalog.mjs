@@ -25,13 +25,14 @@ const SHELVES = [
   "Templates",
   "Data",
   "AI",
+  "Agents",
   "Motion",
   "Effects",
   "Core",
   "Styles",
   "Fonts",
   "Presets",
-  "Agents",
+  "Agent skills",
   "Internal",
 ];
 const USAGES = ["actions", "forms", "overlays", "navigation", "display", "feedback", "layout", "utilities"];
@@ -51,6 +52,8 @@ function shelfOf(family, item) {
       return ["Data", family === "gantt" ? "gantt" : undefined];
     case "ai":
       return ["AI"];
+    case "agents":
+      return ["Agents"];
     case "motion":
       return ["Motion", cats[1]];
     case "fx":
@@ -60,7 +63,7 @@ function shelfOf(family, item) {
     case "core":
       return [cats.includes("style") ? "Styles" : "Core"];
     default:
-      return ["Agents"];
+      return ["Agent skills"];
   }
 }
 

@@ -76,7 +76,7 @@ describe("llms files", () => {
 
   it("give every component a section in llms-full.txt, and no library-internal import path", () => {
     const text: string = llms.renderLlmsFull();
-    const shelves = ["Primitives", "Patterns", "Templates", "Data", "AI", "Motion", "Effects"];
+    const shelves = ["Primitives", "Patterns", "Templates", "Data", "AI", "Agents", "Motion", "Effects"];
     const missing = catalog.items.filter((i) => shelves.includes(i.shelf) && !text.includes(`\n## ${i.name}\n`));
     expect(missing.map((i) => i.name)).toEqual([]);
     expect(

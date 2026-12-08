@@ -41,7 +41,7 @@ Already done if `components.json` declares `@bibz` and `src/lib/theme.tsx` exist
    </ThemeProvider>
    ```
 
-By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entries `/core /base /patterns /data /gantt /ai /motion /fx /blocks`), with `@import "@bibzshop/ui/styles.css";` after Tailwind. Same components, same rules; the theme and the icons come from `@bibzshop/ui/core`.
+By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entries `/core /base /patterns /agents /data /gantt /ai /motion /fx /blocks`), with `@import "@bibzshop/ui/styles.css";` after Tailwind. Same components, same rules; the theme and the icons come from `@bibzshop/ui/core`.
 
 ## Find a component
 
