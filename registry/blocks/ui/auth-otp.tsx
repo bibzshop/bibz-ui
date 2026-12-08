@@ -81,7 +81,7 @@ export const AUTH_OTP_LABELS: AuthOtpLabels = {
 };
 
 /** A callback may return (or resolve to) an error message; anything else means it worked. */
-type Outcome = void | string | undefined | Promise<unknown>;
+type Outcome = unknown;
 
 export interface AuthOtpProps {
   layout?: "centered" | "split";

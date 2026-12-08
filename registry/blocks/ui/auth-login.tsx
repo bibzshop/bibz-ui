@@ -163,7 +163,7 @@ export const AUTH_LOGIN_LABELS: AuthLoginLabels = {
 };
 
 /** A callback may return (or resolve to) an error message; anything else means it worked. */
-type Outcome = void | string | undefined | Promise<unknown>;
+type Outcome = unknown;
 
 export interface AuthLoginProps {
   layout?: "centered" | "split";

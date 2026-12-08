@@ -88,7 +88,7 @@ export const AUTH_FORGOT_PASSWORD_LABELS: AuthForgotPasswordLabels = {
 };
 
 /** A callback may return (or resolve to) an error message; anything else means it worked. */
-type Outcome = void | string | undefined | Promise<unknown>;
+type Outcome = unknown;
 
 export interface AuthForgotPasswordProps {
   layout?: "centered" | "split";

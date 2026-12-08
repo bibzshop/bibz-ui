@@ -292,6 +292,40 @@
         }
       ],
       "categories": ["blocks", "settings"]
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:block",
+      "title": "App shell",
+      "description": "An application frame: sidebar with workspace switcher and user menu, top bar with breadcrumb, ⌘K search, notifications, theme toggle, a home page.",
+      "registryDependencies": [
+        "@bibz/activity-feed",
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/breadcrumb",
+        "@bibz/button",
+        "@bibz/card",
+        "@bibz/checkbox",
+        "@bibz/command",
+        "@bibz/search-input",
+        "@bibz/separator",
+        "@bibz/sidebar",
+        "@bibz/stat-card",
+        "@bibz/tooltip",
+        "@bibz/notification-center",
+        "@bibz/user-menu",
+        "@bibz/workspace-switcher",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/app-shell.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/app-shell.tsx"
+        }
+      ],
+      "categories": ["blocks", "app-shell"]
     }
   ]
 }

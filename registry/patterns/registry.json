@@ -60,6 +60,46 @@
         }
       ],
       "categories": ["patterns", "settings"]
+    },
+    {
+      "name": "user-menu",
+      "type": "registry:component",
+      "title": "User menu",
+      "description": "The signed-in person's dropdown: who you are, profile, settings, theme (light, dark, system), your items, sign out.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/avatar", "@bibz/dropdown-menu"],
+      "files": [
+        {
+          "path": "ui/user-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/user-menu.tsx"
+        }
+      ],
+      "categories": ["patterns", "navigation"]
+    },
+    {
+      "name": "workspace-switcher",
+      "type": "registry:component",
+      "title": "Workspace switcher",
+      "description": "An organisation or space dropdown for a sidebar header: list with shortcuts, invitations to join, a create dialog.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/dialog",
+        "@bibz/dropdown-menu",
+        "@bibz/input",
+        "@bibz/label",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state"
+      ],
+      "files": [
+        {
+          "path": "ui/workspace-switcher.tsx",
+          "type": "registry:component",
+          "target": "@components/workspace-switcher.tsx"
+        }
+      ],
+      "categories": ["patterns", "navigation"]
     }
   ]
 }
