@@ -170,6 +170,128 @@
       ],
       "docs": "Add `@import \"./styles/bibz/dashboard.css\";` to your main CSS (from the dashboard item).",
       "categories": ["blocks", "dashboard"]
+    },
+    {
+      "name": "auth-login",
+      "type": "registry:block",
+      "title": "Login",
+      "description": "A sign-in screen: email and password or magic link, OAuth and passkey buttons, errors, “check your inbox”.",
+      "registryDependencies": [
+        "@bibz/auth-shell",
+        "@bibz/button",
+        "@bibz/checkbox",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/label",
+        "@bibz/password-input",
+        "@bibz/icons"
+      ],
+      "files": [
+        {
+          "path": "ui/auth-login.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/auth-login.tsx"
+        }
+      ],
+      "categories": ["blocks", "auth"]
+    },
+    {
+      "name": "auth-signup",
+      "type": "registry:block",
+      "title": "Sign up",
+      "description": "A sign-up screen: name, email, password with strength and checklist, terms, OAuth and passkey, errors, “confirm your email”.",
+      "registryDependencies": [
+        "@bibz/auth-shell",
+        "@bibz/button",
+        "@bibz/checkbox",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/label",
+        "@bibz/password-input",
+        "@bibz/icons"
+      ],
+      "files": [
+        {
+          "path": "ui/auth-signup.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/auth-signup.tsx"
+        }
+      ],
+      "categories": ["blocks", "auth"]
+    },
+    {
+      "name": "auth-otp",
+      "type": "registry:block",
+      "title": "OTP verification",
+      "description": "The verification step: a 6-digit code in boxes, resend with countdown, backup code, trust this device, wrong-code error.",
+      "registryDependencies": [
+        "@bibz/auth-shell",
+        "@bibz/checkbox",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/input-otp",
+        "@bibz/label",
+        "@bibz/icons"
+      ],
+      "files": [
+        {
+          "path": "ui/auth-otp.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/auth-otp.tsx"
+        }
+      ],
+      "categories": ["blocks", "auth"]
+    },
+    {
+      "name": "auth-forgot-password",
+      "type": "registry:block",
+      "title": "Forgot password",
+      "description": "Ask for a reset link then “check your inbox”, and the link's page: a new password with strength and confirmation.",
+      "registryDependencies": [
+        "@bibz/auth-shell",
+        "@bibz/button",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/password-input",
+        "@bibz/icons"
+      ],
+      "files": [
+        {
+          "path": "ui/auth-forgot-password.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/auth-forgot-password.tsx"
+        }
+      ],
+      "categories": ["blocks", "auth"]
+    },
+    {
+      "name": "settings-page",
+      "type": "registry:block",
+      "title": "Settings page",
+      "description": "Account settings: profile with save bar and danger zone, appearance, notification matrix, security and sessions, billing and invoices.",
+      "registryDependencies": [
+        "@bibz/settings",
+        "@bibz/alert-dialog",
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/combobox",
+        "@bibz/input",
+        "@bibz/progress",
+        "@bibz/segmented-control",
+        "@bibz/select",
+        "@bibz/switch",
+        "@bibz/textarea",
+        "@bibz/icons"
+      ],
+      "files": [
+        {
+          "path": "ui/settings-page.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/settings-page.tsx"
+        }
+      ],
+      "categories": ["blocks", "settings"]
     }
   ]
 }

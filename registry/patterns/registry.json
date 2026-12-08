@@ -8,9 +8,58 @@
       "description": "A card led by a tall image, for a film, a book or an album: media frame, corner slot, hover overlay.",
       "registryDependencies": ["@bibz/utils", "@bibz/card", "@bibz/aspect-ratio"],
       "files": [
-        { "path": "ui/poster-card.tsx", "type": "registry:component", "target": "@components/poster-card.tsx" }
+        {
+          "path": "ui/poster-card.tsx",
+          "type": "registry:component",
+          "target": "@components/poster-card.tsx"
+        }
       ],
       "categories": ["patterns", "card"]
+    },
+    {
+      "name": "auth-shell",
+      "type": "registry:component",
+      "title": "Auth shell",
+      "description": "The frame and parts of a sign-in screen: centred card or split layout with an aside, brand, provider buttons, divider, submit, footer.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/alert",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/card",
+        "@bibz/spinner"
+      ],
+      "files": [
+        {
+          "path": "ui/auth-shell.tsx",
+          "type": "registry:component",
+          "target": "@components/auth-shell.tsx"
+        }
+      ],
+      "categories": ["patterns", "auth"]
+    },
+    {
+      "name": "settings",
+      "type": "registry:component",
+      "title": "Settings kit",
+      "description": "A settings page's parts: a shell with a grouped section nav (rail, or a select when narrow), header, sections of rows, danger zone, save bar.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/select",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state"
+      ],
+      "files": [
+        {
+          "path": "ui/settings.tsx",
+          "type": "registry:component",
+          "target": "@components/settings.tsx"
+        }
+      ],
+      "categories": ["patterns", "settings"]
     }
   ]
 }
