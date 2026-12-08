@@ -3,10 +3,10 @@ import type { IconTable as Table } from "../../store";
 import { hi } from "./hi";
 import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import Archive02Icon from "@hugeicons/core-free-icons/Archive02Icon";
-import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
+import ArrowDown02Icon from "@hugeicons/core-free-icons/ArrowDown02Icon";
+import ArrowLeft02Icon from "@hugeicons/core-free-icons/ArrowLeft02Icon";
 import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon";
-import ArrowUp01Icon from "@hugeicons/core-free-icons/ArrowUp01Icon";
+import ArrowUp02Icon from "@hugeicons/core-free-icons/ArrowUp02Icon";
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import CheckmarkBadge01Icon from "@hugeicons/core-free-icons/CheckmarkBadge01Icon";
 import TextBoldIcon from "@hugeicons/core-free-icons/TextBoldIcon";
@@ -14,7 +14,10 @@ import RoboticIcon from "@hugeicons/core-free-icons/RoboticIcon";
 import Calendar01Icon from "@hugeicons/core-free-icons/Calendar01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import CircleCheckBigIcon from "@hugeicons/core-free-icons/CircleCheckBigIcon";
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
+import ArrowUp01Icon from "@hugeicons/core-free-icons/ArrowUp01Icon";
 import UnfoldMoreIcon from "@hugeicons/core-free-icons/UnfoldMoreIcon";
 import CircleIcon from "@hugeicons/core-free-icons/CircleIcon";
 import CheckmarkCircle01Icon from "@hugeicons/core-free-icons/CheckmarkCircle01Icon";
@@ -83,10 +86,10 @@ export const icons: Table = {
   AlertCircle: hi(AlertCircleIcon),
   AlertTriangle: hi(AlertCircleIcon),
   Archive: hi(Archive02Icon),
-  ArrowDown: hi(ArrowDown01Icon),
-  ArrowLeft: hi(ArrowLeft01Icon),
+  ArrowDown: hi(ArrowDown02Icon),
+  ArrowLeft: hi(ArrowLeft02Icon),
   ArrowRight: hi(ArrowRight02Icon),
-  ArrowUp: hi(ArrowUp01Icon),
+  ArrowUp: hi(ArrowUp02Icon),
   ArrowUpRight: hi(ArrowUpRight01Icon),
   BadgeCheck: hi(CheckmarkBadge01Icon),
   Bold: hi(TextBoldIcon),

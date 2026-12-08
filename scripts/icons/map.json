@@ -54,7 +54,7 @@
   "ArrowDown": {
     "tabler": "IconArrowDown",
     "phosphor": "ArrowDown",
-    "hugeicons": "ArrowDown01Icon",
+    "hugeicons": "ArrowDown02Icon",
     "remix": "RiArrowDownLine"
   },
   "ArrowDownToLine": {
@@ -65,7 +65,7 @@
   "ArrowLeft": {
     "tabler": "IconArrowLeft",
     "phosphor": "ArrowLeft",
-    "hugeicons": "ArrowLeft01Icon",
+    "hugeicons": "ArrowLeft02Icon",
     "remix": "RiArrowLeftLine"
   },
   "ArrowLeftCircle": {
@@ -94,7 +94,7 @@
   "ArrowUp": {
     "tabler": "IconArrowUp",
     "phosphor": "ArrowUp",
-    "hugeicons": "ArrowUp01Icon",
+    "hugeicons": "ArrowUp02Icon",
     "remix": "RiArrowUpLine"
   },
   "ArrowUpFromLine": {

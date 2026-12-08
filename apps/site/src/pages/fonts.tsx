@@ -41,7 +41,9 @@ function FontCard({ font, sample }: { font: FontOption; sample: string }) {
     <article ref={ref} className="flex flex-col gap-3 rounded-(--card-radius) border border-line bg-card p-4">
       <header className="flex items-baseline justify-between gap-2 text-sm">
         <span className="font-medium">{font.name}</span>
-        <span className="font-mono text-xs text-muted-foreground">{font.pkg.replace("@fontsource", "")}</span>
+        <span className="text-xs text-muted-foreground">
+          {font.pkg.startsWith("@fontsource-variable/") ? "variable" : "static"}
+        </span>
       </header>
       <p
         className={cn("min-h-16 text-2xl leading-snug break-words transition-opacity", !ready && "opacity-40")}
