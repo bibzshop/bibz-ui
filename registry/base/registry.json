@@ -97,6 +97,22 @@
       "categories": ["base", "display"]
     },
     {
+      "name": "banner",
+      "type": "registry:ui",
+      "title": "Banner",
+      "description": "A page-level announcement strip: tones, icon, actions, dismissible, sticky.",
+      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.2", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/banner.tsx",
+          "type": "registry:ui",
+          "target": "@ui/banner.tsx"
+        }
+      ],
+      "categories": ["base", "feedback"]
+    },
+    {
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
@@ -254,6 +270,21 @@
         }
       ],
       "categories": ["base", "overlays"]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy Button",
+      "description": "An icon button that copies a value and confirms with a check; ships the useCopy hook.",
+      "registryDependencies": ["@bibz/icon-button", "@bibz/icons", "@bibz/tooltip", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/copy-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/copy-button.tsx"
+        }
+      ],
+      "categories": ["base", "actions"]
     },
     {
       "name": "dialog",

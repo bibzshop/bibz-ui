@@ -1,25 +1,9 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/registry/base/ui/button";
-import { Check, Copy } from "@/registry/core/lib/icons";
+import { CopyButton as LibraryCopyButton } from "@/registry/base/ui/copy-button";
 import { cn } from "@/registry/core/lib/utils";
 
 export function CopyButton({ text, className }: { text: string; className?: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <Button
-      variant="ghost"
-      size="icon-xs"
-      className={className}
-      aria-label="Copy"
-      onClick={() => {
-        void navigator.clipboard?.writeText(text);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1200);
-      }}
-    >
-      {copied ? <Check /> : <Copy />}
-    </Button>
-  );
+  return <LibraryCopyButton value={text} size="xs" className={className} />;
 }
 
 const langOf = (file: string) => file.split(".").at(-1) ?? "tsx";
