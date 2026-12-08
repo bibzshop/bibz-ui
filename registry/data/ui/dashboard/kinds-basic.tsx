@@ -23,7 +23,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { TONE_FILL, TONE_TEXT, formatValue, relativeTime } from "./format";
 import { CountUp, useElementSize, useSvgId } from "./motion-bits";
 import { TrameBar, useTrame, type TramePart } from "./trame";
-import { DeltaChip, Donut, Rings, Sparkline } from "./viz";
+import { DashDeltaChip, DashDonut, DashRings, DashSparkline } from "./viz";
 
 type Served<T> = T;
 
@@ -86,7 +86,7 @@ export function StatWidget({ data }: { readonly data: Served<StatData> }) {
           >
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-xs text-muted-foreground">{item.label}</span>
-              {item.delta !== undefined ? <DeltaChip delta={item.delta} tone={item.tone} /> : null}
+              {item.delta !== undefined ? <DashDeltaChip delta={item.delta} tone={item.tone} /> : null}
             </div>
             <CountUp
               value={item.value}
@@ -99,7 +99,7 @@ export function StatWidget({ data }: { readonly data: Served<StatData> }) {
             />
             {item.hint ? <div className="mt-1.5 truncate text-xs text-subtle-foreground">{item.hint}</div> : null}
             {item.trend && item.trend.length > 1 && roomy ? (
-              <Sparkline
+              <DashSparkline
                 values={item.trend}
                 pattern={pattern}
                 ink={item.tone && item.tone !== "default" ? TONE_TEXT[item.tone] : "text-chart-1"}
@@ -289,7 +289,7 @@ function ProgressRings({ data, pattern }: { readonly data: Served<ProgressData>;
   const side = size.width === 0 || size.width >= 280;
   return (
     <div ref={ref} className={cn("flex min-h-0 flex-1 items-center gap-5", side ? "flex-row" : "flex-col")}>
-      <Rings
+      <DashRings
         pattern={pattern}
         className="w-32 max-w-full shrink-0"
         items={items.map((it) => ({
@@ -303,7 +303,7 @@ function ProgressRings({ data, pattern }: { readonly data: Served<ProgressData>;
           format={(v) => `${Math.round(v)} %`}
           className={cn("type-display text-2xl leading-none tabular-nums", TONE_TEXT[lead.tone ?? "default"])}
         />
-      </Rings>
+      </DashRings>
       <ul className="flex min-w-0 flex-1 flex-col justify-center gap-2 self-stretch">
         {items.slice(0, 3).map((it, i) => (
           <li
@@ -497,12 +497,12 @@ function DonutChart({ data }: { readonly data: Served<ChartData> }) {
   const side = size.width === 0 || size.width >= 260;
   return (
     <div ref={ref} className={cn("flex min-h-0 flex-1 items-center gap-4", side ? "flex-row" : "flex-col")}>
-      <Donut slices={slices} active={active} onActive={setActive} className="w-32 max-w-full shrink-0">
+      <DashDonut slices={slices} active={active} onActive={setActive} className="w-32 max-w-full shrink-0">
         <span className="type-display text-lg leading-none tabular-nums">{fmt(focus ? focus.value : total)}</span>
         <span className="mt-0.5 max-w-[70%] truncate text-[0.65rem] text-muted-foreground">
           {focus ? focus.label : (data.series[0]?.label ?? "Total")}
         </span>
-      </Donut>
+      </DashDonut>
       <ul className="flex min-w-0 flex-1 flex-col justify-center gap-1 self-stretch text-xs">
         {slices.map((s, i) => (
           <li
