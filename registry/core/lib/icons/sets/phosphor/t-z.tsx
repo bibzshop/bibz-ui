@@ -2,8 +2,6 @@
 import type { IconTable as Table } from "../../store";
 import { Table as PTable } from "@phosphor-icons/react/dist/csr/Table";
 import { DeviceTablet as PDeviceTablet } from "@phosphor-icons/react/dist/csr/DeviceTablet";
-import { Tag as PTag } from "@phosphor-icons/react/dist/csr/Tag";
-import { Target as PTarget } from "@phosphor-icons/react/dist/csr/Target";
 import { TennisBall as PTennisBall } from "@phosphor-icons/react/dist/csr/TennisBall";
 import { Tent as PTent } from "@phosphor-icons/react/dist/csr/Tent";
 import { TerminalWindow as PTerminalWindow } from "@phosphor-icons/react/dist/csr/TerminalWindow";
@@ -45,7 +43,6 @@ import { UserMinus as PUserMinus } from "@phosphor-icons/react/dist/csr/UserMinu
 import { UserPlus as PUserPlus } from "@phosphor-icons/react/dist/csr/UserPlus";
 import { UserSquare as PUserSquare } from "@phosphor-icons/react/dist/csr/UserSquare";
 import { Users as PUsers } from "@phosphor-icons/react/dist/csr/Users";
-import { ForkKnife as PForkKnife } from "@phosphor-icons/react/dist/csr/ForkKnife";
 import { Van as PVan } from "@phosphor-icons/react/dist/csr/Van";
 import { Vault as PVault } from "@phosphor-icons/react/dist/csr/Vault";
 import { Vibrate as PVibrate } from "@phosphor-icons/react/dist/csr/Vibrate";
@@ -74,8 +71,6 @@ export const icons: Table = {
   Table: PTable,
   Table2: PTable,
   Tablet: PDeviceTablet,
-  Tag: PTag,
-  Target: PTarget,
   TennisBall: PTennisBall,
   Tent: PTent,
   TerminalSquare: PTerminalWindow,
@@ -123,7 +118,6 @@ export const icons: Table = {
   UserRoundX: PUserMinus,
   UserSquare: PUserSquare,
   UsersRound: PUsers,
-  Utensils: PForkKnife,
   Van: PVan,
   Vault: PVault,
   Vibrate: PVibrate,
@@ -132,7 +126,6 @@ export const icons: Table = {
   Voicemail: PVoicemail,
   Volleyball: PVolleyball,
   VolumeOff: PSpeakerSlash,
-  Wallet: PWallet,
   WalletMinimal: PWallet,
   Wand: PMagicWand,
   Wand2: PMagicWand,

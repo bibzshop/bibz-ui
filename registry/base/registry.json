@@ -333,6 +333,29 @@
       "categories": ["base", "overlays"]
     },
     {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm Dialog",
+      "description": "Imperative and declarative confirmations on alert-dialog: await confirm(), await choose(), typed confirmation, async confirm.",
+      "registryDependencies": [
+        "@bibz/alert-dialog",
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/confirm-dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/confirm-dialog.tsx"
+        }
+      ],
+      "categories": ["base", "overlays"]
+    },
+    {
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context Menu",
@@ -452,6 +475,22 @@
       "categories": ["base", "overlays"]
     },
     {
+      "name": "duel",
+      "type": "registry:ui",
+      "title": "Duel",
+      "description": "An A-versus-B picker: left, right, tie or skip by keyboard (← → ↑ Space), swipe or click; the result goes to onChoose.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/button", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/duel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/duel.tsx"
+        }
+      ],
+      "categories": ["base", "actions"]
+    },
+    {
       "name": "duration-field",
       "type": "registry:ui",
       "title": "Duration Field",
@@ -500,6 +539,21 @@
           "path": "ui/empty.tsx",
           "type": "registry:ui",
           "target": "@ui/empty.tsx"
+        }
+      ],
+      "categories": ["base", "feedback"]
+    },
+    {
+      "name": "error-boundary",
+      "type": "registry:ui",
+      "title": "Error Boundary",
+      "description": "A React error boundary with a fallback on empty: message, details disclosure, try again, reset keys, and showBoundary for async errors.",
+      "registryDependencies": ["@bibz/button", "@bibz/empty", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/error-boundary.tsx",
+          "type": "registry:ui",
+          "target": "@ui/error-boundary.tsx"
         }
       ],
       "categories": ["base", "feedback"]
@@ -590,6 +644,29 @@
       "categories": ["base", "actions"]
     },
     {
+      "name": "icon-picker",
+      "type": "registry:ui",
+      "title": "Icon Picker",
+      "description": "Pick an icon (searchable grid over a curated list) and a colour (swatches); the value is ids, rendered back with IconPickerIcon.",
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/color-picker",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/icon-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/icon-picker.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
@@ -656,7 +733,7 @@
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",
-      "description": "A keyboard key (`Kbd`), a row of keys (`KbdGroup`), and a whole shortcut from key names (`KbdShortcut`).",
+      "description": "A keyboard key (`Kbd`), a row of keys (`KbdGroup`), a shortcut from key names (`KbdShortcut`) and a stored chord string (`KeyChord`).",
       "registryDependencies": ["@bibz/utils"],
       "files": [
         {
@@ -699,6 +776,27 @@
       "categories": ["base", "overlays"]
     },
     {
+      "name": "media-player",
+      "type": "registry:ui",
+      "title": "Media Player",
+      "description": "Audio and video players on the native elements: play, scrubber, time, volume, speed, captions, fullscreen, picture-in-picture, keyboard; a compact audio row.",
+      "registryDependencies": [
+        "@bibz/dropdown-menu",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/slider",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/media-player.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-player.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menubar",
@@ -713,6 +811,22 @@
         }
       ],
       "categories": ["base", "navigation"]
+    },
+    {
+      "name": "mini-calendar",
+      "type": "registry:ui",
+      "title": "Mini Calendar",
+      "description": "A compact month for a sidebar: busy days as dots or counts, selected day, today, week numbers, month navigation.",
+      "dependencies": ["react-day-picker@10.0.2"],
+      "registryDependencies": ["@bibz/calendar", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/mini-calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-calendar.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
     },
     {
       "name": "money-field",
@@ -794,6 +908,21 @@
       }
     },
     {
+      "name": "pace-bar",
+      "type": "registry:ui",
+      "title": "Pace Bar",
+      "description": "Progress against a target over a period, with a today notch and a verdict (ahead, on track, behind, over), for budgets (limit) or goals.",
+      "registryDependencies": ["@bibz/progress", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/pace-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pace-bar.tsx"
+        }
+      ],
+      "categories": ["base", "feedback"]
+    },
+    {
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
@@ -871,6 +1000,22 @@
       "categories": ["base", "feedback"]
     },
     {
+      "name": "qr-code",
+      "type": "registry:ui",
+      "title": "QR Code",
+      "description": "An SVG QR code in the theme's ink: size, error-correction level, quiet zone, centre logo, download as PNG or SVG.",
+      "dependencies": ["radix-ui@1.8.4", "uqr@0.1.3"],
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/qr-code.tsx",
+          "type": "registry:ui",
+          "target": "@ui/qr-code.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
@@ -900,6 +1045,39 @@
         }
       ],
       "categories": ["base", "forms"]
+    },
+    {
+      "name": "recurrence-picker",
+      "type": "registry:ui",
+      "title": "Recurrence Picker",
+      "description": "A preset-first RRULE editor (daily, weekdays, weekly on days, monthly on day N or nth weekday, yearly, custom interval, end never/on date/after N) with the next occurrences.",
+      "registryDependencies": [
+        "@bibz/date-picker",
+        "@bibz/select",
+        "@bibz/stepper",
+        "@bibz/use-controllable-state",
+        "@bibz/utils",
+        "@bibz/weekday-picker"
+      ],
+      "files": [
+        {
+          "path": "ui/recurrence-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/recurrence-picker.tsx"
+        },
+        {
+          "path": "lib/recurrence.ts",
+          "type": "registry:lib",
+          "target": "@lib/recurrence.ts"
+        }
+      ],
+      "categories": ["base", "forms"],
+      "meta": {
+        "parts": {
+          "recurrence-picker": "The picker and its parts.",
+          "recurrence": "The RRULE subset engine: parseRule, formatRule, occurrences, describeRule."
+        }
+      }
     },
     {
       "name": "resizable",
@@ -1017,6 +1195,27 @@
         }
       ],
       "categories": ["base", "overlays"]
+    },
+    {
+      "name": "shortcut-recorder",
+      "type": "registry:ui",
+      "title": "Shortcut Recorder",
+      "description": "Press keys to record a shortcut: platform-aware keycaps, two-step chords, clear and reset, refusal and conflict messages.",
+      "registryDependencies": [
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/kbd",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/shortcut-recorder.tsx",
+          "type": "registry:ui",
+          "target": "@ui/shortcut-recorder.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "sidebar",
@@ -1151,6 +1350,39 @@
         }
       ],
       "categories": ["base", "forms"]
+    },
+    {
+      "name": "swipe-actions",
+      "type": "registry:ui",
+      "title": "Swipe Actions",
+      "description": "A list row that reveals actions on a horizontal swipe (touch, mouse, trackpad), two steps to fire, with a menu and keyboard fallback and a live announcement.",
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
+      "registryDependencies": [
+        "@bibz/dropdown-menu",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/swipe-actions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/swipe-actions.tsx"
+        },
+        {
+          "path": "lib/swipe-model.ts",
+          "type": "registry:lib",
+          "target": "@lib/swipe-model.ts"
+        }
+      ],
+      "categories": ["base", "actions"],
+      "meta": {
+        "parts": {
+          "swipe-actions": "The row, its plates, menu and announcer.",
+          "swipe-model": "The pure gesture model: axis, rubber band, two-step rule, release, trackpad inertia."
+        }
+      }
     },
     {
       "name": "switch",

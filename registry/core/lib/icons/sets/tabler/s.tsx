@@ -34,7 +34,6 @@ import IconShieldX from "@tabler/icons-react/icons/IconShieldX";
 import IconShip from "@tabler/icons-react/icons/IconShip";
 import IconShirt from "@tabler/icons-react/icons/IconShirt";
 import IconShoppingBag from "@tabler/icons-react/icons/IconShoppingBag";
-import IconShoppingCart from "@tabler/icons-react/icons/IconShoppingCart";
 import IconShoppingCartMinus from "@tabler/icons-react/icons/IconShoppingCartMinus";
 import IconShoppingCartPlus from "@tabler/icons-react/icons/IconShoppingCartPlus";
 import IconShovel from "@tabler/icons-react/icons/IconShovel";
@@ -163,7 +162,6 @@ export const icons: Table = {
   Ship: IconShip,
   Shirt: IconShirt,
   ShoppingBag: IconShoppingBag,
-  ShoppingCart: IconShoppingCart,
   ShoppingCartMinus: IconShoppingCartMinus,
   ShoppingCartPlus: IconShoppingCartPlus,
   Shovel: IconShovel,

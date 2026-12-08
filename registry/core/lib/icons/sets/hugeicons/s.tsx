@@ -65,7 +65,6 @@ import ShipWheelIcon from "@hugeicons/core-free-icons/ShipWheelIcon";
 import Shirt01Icon from "@hugeicons/core-free-icons/Shirt01Icon";
 import ShoppingBag01Icon from "@hugeicons/core-free-icons/ShoppingBag01Icon";
 import ShoppingBasket01Icon from "@hugeicons/core-free-icons/ShoppingBasket01Icon";
-import ShoppingCart01Icon from "@hugeicons/core-free-icons/ShoppingCart01Icon";
 import ShoppingCartAdd01Icon from "@hugeicons/core-free-icons/ShoppingCartAdd01Icon";
 import ShovelIcon from "@hugeicons/core-free-icons/ShovelIcon";
 import ShowerHeadIcon from "@hugeicons/core-free-icons/ShowerHeadIcon";
@@ -282,7 +281,6 @@ export const icons: Table = {
   Shirt: hi(Shirt01Icon),
   ShoppingBag: hi(ShoppingBag01Icon),
   ShoppingBasket: hi(ShoppingBasket01Icon),
-  ShoppingCart: hi(ShoppingCart01Icon),
   ShoppingCartPlus: hi(ShoppingCartAdd01Icon),
   Shovel: hi(ShovelIcon),
   ShowerHead: hi(ShowerHeadIcon),

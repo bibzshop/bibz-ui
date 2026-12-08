@@ -11,7 +11,6 @@ import { GitMerge as PGitMerge } from "@phosphor-icons/react/dist/csr/GitMerge";
 import { GitPullRequest as PGitPullRequest } from "@phosphor-icons/react/dist/csr/GitPullRequest";
 import { Eyeglasses as PEyeglasses } from "@phosphor-icons/react/dist/csr/Eyeglasses";
 import { GlobeX as PGlobeX } from "@phosphor-icons/react/dist/csr/GlobeX";
-import { GraduationCap as PGraduationCap } from "@phosphor-icons/react/dist/csr/GraduationCap";
 import { GridNine as PGridNine } from "@phosphor-icons/react/dist/csr/GridNine";
 import { DotsSixVertical as PDotsSixVertical } from "@phosphor-icons/react/dist/csr/DotsSixVertical";
 import { Guitar as PGuitar } from "@phosphor-icons/react/dist/csr/Guitar";
@@ -25,8 +24,6 @@ import { Handbag as PHandbag } from "@phosphor-icons/react/dist/csr/Handbag";
 import { Handshake as PHandshake } from "@phosphor-icons/react/dist/csr/Handshake";
 import { HardDrive as PHardDrive } from "@phosphor-icons/react/dist/csr/HardDrive";
 import { HardHat as PHardHat } from "@phosphor-icons/react/dist/csr/HardHat";
-import { Hash as PHash } from "@phosphor-icons/react/dist/csr/Hash";
-import { Headphones as PHeadphones } from "@phosphor-icons/react/dist/csr/Headphones";
 import { Headset as PHeadset } from "@phosphor-icons/react/dist/csr/Headset";
 import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { Hexagon as PHexagon } from "@phosphor-icons/react/dist/csr/Hexagon";
@@ -34,24 +31,20 @@ import { Highlighter as PHighlighter } from "@phosphor-icons/react/dist/csr/High
 import { ClockCounterClockwise as PClockCounterClockwise } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
 import { Hospital as PHospital } from "@phosphor-icons/react/dist/csr/Hospital";
 import { Hourglass as PHourglass } from "@phosphor-icons/react/dist/csr/Hourglass";
-import { House as PHouse } from "@phosphor-icons/react/dist/csr/House";
 import { IceCream as PIceCream } from "@phosphor-icons/react/dist/csr/IceCream";
 import { ImageBroken as PImageBroken } from "@phosphor-icons/react/dist/csr/ImageBroken";
 import { Image as PImage } from "@phosphor-icons/react/dist/csr/Image";
 import { Images as PImages } from "@phosphor-icons/react/dist/csr/Images";
 import { Infinity as PInfinity } from "@phosphor-icons/react/dist/csr/Infinity";
 import { Joystick as PJoystick } from "@phosphor-icons/react/dist/csr/Joystick";
-import { Key as PKey } from "@phosphor-icons/react/dist/csr/Key";
 import { Lamp as PLamp } from "@phosphor-icons/react/dist/csr/Lamp";
 import { Translate as PTranslate } from "@phosphor-icons/react/dist/csr/Translate";
 import { Laptop as PLaptop } from "@phosphor-icons/react/dist/csr/Laptop";
 import { Lasso as PLasso } from "@phosphor-icons/react/dist/csr/Lasso";
 import { Layout as PLayout } from "@phosphor-icons/react/dist/csr/Layout";
 import { SidebarSimple as PSidebarSimple } from "@phosphor-icons/react/dist/csr/SidebarSimple";
-import { Leaf as PLeaf } from "@phosphor-icons/react/dist/csr/Leaf";
 import { Lectern as PLectern } from "@phosphor-icons/react/dist/csr/Lectern";
 import { TextB as PTextB } from "@phosphor-icons/react/dist/csr/TextB";
-import { Books as PBooks } from "@phosphor-icons/react/dist/csr/Books";
 import { Lighthouse as PLighthouse } from "@phosphor-icons/react/dist/csr/Lighthouse";
 import { LinkSimple as PLinkSimple } from "@phosphor-icons/react/dist/csr/LinkSimple";
 import { LinkBreak as PLinkBreak } from "@phosphor-icons/react/dist/csr/LinkBreak";
@@ -79,7 +72,6 @@ export const icons: Table = {
   GitPullRequestDraft: PGitPullRequest,
   Glasses: PEyeglasses,
   GlobeX: PGlobeX,
-  GraduationCap: PGraduationCap,
   Grid3x3: PGridNine,
   Grip: PDotsSixVertical,
   Guitar: PGuitar,
@@ -94,8 +86,6 @@ export const icons: Table = {
   Handshake: PHandshake,
   HardDrive: PHardDrive,
   HardHat: PHardHat,
-  Hash: PHash,
-  Headphones: PHeadphones,
   Headset: PHeadset,
   HelpCircle: PQuestion,
   Hexagon: PHexagon,
@@ -103,7 +93,6 @@ export const icons: Table = {
   History: PClockCounterClockwise,
   Hospital: PHospital,
   Hourglass: PHourglass,
-  House: PHouse,
   IceCreamBowl: PIceCream,
   IceCreamCone: PIceCream,
   ImageOff: PImageBroken,
@@ -111,7 +100,6 @@ export const icons: Table = {
   Images: PImages,
   Infinity: PInfinity,
   Joystick: PJoystick,
-  Key: PKey,
   Lamp: PLamp,
   Languages: PTranslate,
   LaptopMinimal: PLaptop,
@@ -120,10 +108,8 @@ export const icons: Table = {
   LayoutList: PRows,
   LayoutPanelLeft: PSidebarSimple,
   LayoutPanelTop: PLayout,
-  Leaf: PLeaf,
   Lectern: PLectern,
   LetterB: PTextB,
-  Library: PBooks,
   Lighthouse: PLighthouse,
   Link2: PLinkSimple,
   LinkBroken: PLinkBreak,

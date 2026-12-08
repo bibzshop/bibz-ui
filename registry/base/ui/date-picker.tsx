@@ -303,7 +303,12 @@ function DatePickerTrigger({
 function DatePickerContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
   const { props: root } = useDatePicker();
   return (
-    <PopoverContent align="start" collisionPadding={8} className={cn("w-auto max-w-[calc(100vw-1rem)] p-0", className)} {...props}>
+    <PopoverContent
+      align="start"
+      collisionPadding={8}
+      className={cn("w-auto max-w-[calc(100vw-1rem)] p-0", className)}
+      {...props}
+    >
       <div data-slot="date-picker-content" className="flex flex-col sm:flex-row">
         {children ?? (
           <>

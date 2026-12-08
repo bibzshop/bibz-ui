@@ -29,10 +29,8 @@ import IconPilcrow from "@tabler/icons-react/icons/IconPilcrow";
 import IconPilcrowLeft from "@tabler/icons-react/icons/IconPilcrowLeft";
 import IconPilcrowRight from "@tabler/icons-react/icons/IconPilcrowRight";
 import IconPill from "@tabler/icons-react/icons/IconPill";
-import IconPin from "@tabler/icons-react/icons/IconPin";
 import IconPinnedOff from "@tabler/icons-react/icons/IconPinnedOff";
 import IconPizza from "@tabler/icons-react/icons/IconPizza";
-import IconPlane from "@tabler/icons-react/icons/IconPlane";
 import IconPlaneOff from "@tabler/icons-react/icons/IconPlaneOff";
 import IconPlug from "@tabler/icons-react/icons/IconPlug";
 import IconPlugConnected from "@tabler/icons-react/icons/IconPlugConnected";
@@ -76,7 +74,6 @@ import IconRss from "@tabler/icons-react/icons/IconRss";
 import IconRuler from "@tabler/icons-react/icons/IconRuler";
 
 export const icons: Table = {
-  Package: IconPackage,
   Package2: IconPackage,
   PackagePlus: IconPackageImport,
   PackageSearch: IconPackageExport,
@@ -102,16 +99,13 @@ export const icons: Table = {
   PhoneOutgoing: IconPhoneOutgoing,
   Piano: IconPiano,
   PictureInPicture: IconPictureInPicture,
-  PictureInPicture2: IconPictureInPicture,
   PieChart: IconChartPie,
   Pilcrow: IconPilcrow,
   PilcrowLeft: IconPilcrowLeft,
   PilcrowRight: IconPilcrowRight,
   Pill: IconPill,
-  Pin: IconPin,
   PinOff: IconPinnedOff,
   Pizza: IconPizza,
-  Plane: IconPlane,
   PlaneOff: IconPlaneOff,
   Plug2: IconPlug,
   PlugZap: IconPlugConnected,

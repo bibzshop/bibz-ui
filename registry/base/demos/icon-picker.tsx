@@ -1,0 +1,64 @@
+import * as React from "react";
+
+import {
+  IconPicker,
+  IconPickerColors,
+  IconPickerGrid,
+  IconPickerIcon,
+  IconPickerSearch,
+  type IconPickerValue,
+} from "@/registry/base/ui/icon-picker";
+import { Popover } from "@/registry/base/ui/popover";
+
+export default function IconPickerDemo() {
+  const [value, setValue] = React.useState<IconPickerValue>({ icon: "rocket", color: "oklch(0.66 0.16 250)" });
+  return (
+    <div className="flex items-center gap-3">
+      <IconPicker value={value} onValueChange={setValue} />
+      <span className="flex items-center gap-2 text-sm">
+        <IconPickerIcon icon={value.icon} color={value.color} />
+        Launch plan
+      </span>
+      <code className="hidden text-xs text-muted-foreground sm:block">{JSON.stringify(value)}</code>
+    </div>
+  );
+}
+
+export const variants = {
+  "Inline, no colours": () => {
+    const [value, setValue] = React.useState<IconPickerValue>({ icon: "coffee", color: null });
+    return (
+      <div className="grid w-72 gap-2.5 rounded-(--card-radius) border border-line p-3">
+        <IconPicker value={value} onValueChange={setValue} colors={[]} closeOnPick={false}>
+          <IconPickerSearch />
+          <IconPickerGrid className="max-h-48" />
+        </IconPicker>
+      </div>
+    );
+  },
+  "Colours only": () => (
+    <div className="w-64">
+      <IconPicker defaultValue={{ icon: "star", color: null }}>
+        <Popover>
+          <IconPickerColors />
+        </Popover>
+      </IconPicker>
+    </div>
+  ),
+};
+
+export const props = [
+  { name: "value / defaultValue / onValueChange", type: "{ icon: string | null; color: string | null }" },
+  { name: "icons", type: "{ name, items: { id, icon, keywords? }[] }[]", default: "ICON_PICKER_CATEGORIES" },
+  { name: "colors", type: "string[]", description: "Hex or oklch() swatches; [] hides the row." },
+  { name: "columns", type: "number", default: "7" },
+  {
+    name: "closeOnPick",
+    type: "boolean",
+    default: "true",
+    description: "An icon closes the popover; a colour does not.",
+  },
+  { name: "open / onOpenChange", type: "boolean / (open) => void" },
+  { name: "labels", type: "Partial<IconPickerLabels>" },
+  { name: "<IconPickerIcon icon color />", type: "component", description: "Renders a stored value." },
+];

@@ -63,7 +63,6 @@ import IconBluetoothOff from "@tabler/icons-react/icons/IconBluetoothOff";
 import IconBolt from "@tabler/icons-react/icons/IconBolt";
 import IconBomb from "@tabler/icons-react/icons/IconBomb";
 import IconBone from "@tabler/icons-react/icons/IconBone";
-import IconBook from "@tabler/icons-react/icons/IconBook";
 import IconBookmarkCheck from "@tabler/icons-react/icons/IconBookmarkCheck";
 import IconBookmarkMinus from "@tabler/icons-react/icons/IconBookmarkMinus";
 import IconBookmarkOff from "@tabler/icons-react/icons/IconBookmarkOff";
@@ -71,12 +70,9 @@ import IconBookmarkPlus from "@tabler/icons-react/icons/IconBookmarkPlus";
 import IconBookmarkX from "@tabler/icons-react/icons/IconBookmarkX";
 import IconBowlChopsticks from "@tabler/icons-react/icons/IconBowlChopsticks";
 import IconBowling from "@tabler/icons-react/icons/IconBowling";
-import IconBox from "@tabler/icons-react/icons/IconBox";
 import IconPackages from "@tabler/icons-react/icons/IconPackages";
 import IconBrackets from "@tabler/icons-react/icons/IconBrackets";
-import IconBrain from "@tabler/icons-react/icons/IconBrain";
 import IconBrainCircuit from "@tabler/icons-react/icons/IconBrainCircuit";
-import IconBriefcase from "@tabler/icons-react/icons/IconBriefcase";
 import IconBrush from "@tabler/icons-react/icons/IconBrush";
 import IconBug from "@tabler/icons-react/icons/IconBug";
 import IconBugOff from "@tabler/icons-react/icons/IconBugOff";
@@ -148,7 +144,6 @@ export const icons: Table = {
   Bolt: IconBolt,
   Bomb: IconBomb,
   Bone: IconBone,
-  Book: IconBook,
   BookmarkCheck: IconBookmarkCheck,
   BookmarkMinus: IconBookmarkMinus,
   BookmarkOff: IconBookmarkOff,
@@ -156,12 +151,9 @@ export const icons: Table = {
   BookmarkX: IconBookmarkX,
   BowlChopsticks: IconBowlChopsticks,
   Bowling: IconBowling,
-  Box: IconBox,
   Boxes: IconPackages,
   Brackets: IconBrackets,
-  Brain: IconBrain,
   BrainCircuit: IconBrainCircuit,
-  Briefcase: IconBriefcase,
   Brush: IconBrush,
   Bug: IconBug,
   BugOff: IconBugOff,

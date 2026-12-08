@@ -16,7 +16,6 @@ import { ShieldSlash as PShieldSlash } from "@phosphor-icons/react/dist/csr/Shie
 import { ShieldPlus as PShieldPlus } from "@phosphor-icons/react/dist/csr/ShieldPlus";
 import { TShirt as PTShirt } from "@phosphor-icons/react/dist/csr/TShirt";
 import { Bag as PBag } from "@phosphor-icons/react/dist/csr/Bag";
-import { ShoppingCart as PShoppingCart } from "@phosphor-icons/react/dist/csr/ShoppingCart";
 import { Shovel as PShovel } from "@phosphor-icons/react/dist/csr/Shovel";
 import { Shrimp as PShrimp } from "@phosphor-icons/react/dist/csr/Shrimp";
 import { Shuffle as PShuffle } from "@phosphor-icons/react/dist/csr/Shuffle";
@@ -80,7 +79,6 @@ export const icons: Table = {
   ShieldQuestionMark: PShieldWarning,
   Shirt: PTShirt,
   ShoppingBag: PBag,
-  ShoppingCart: PShoppingCart,
   Shovel: PShovel,
   Shrimp: PShrimp,
   Shuffle: PShuffle,

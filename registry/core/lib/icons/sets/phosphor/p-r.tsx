@@ -24,9 +24,7 @@ import { PhoneOutgoing as PPhoneOutgoing } from "@phosphor-icons/react/dist/csr/
 import { Pi as PPi } from "@phosphor-icons/react/dist/csr/Pi";
 import { PictureInPicture as PPictureInPicture } from "@phosphor-icons/react/dist/csr/PictureInPicture";
 import { ChartPie as PChartPie } from "@phosphor-icons/react/dist/csr/ChartPie";
-import { PiggyBank as PPiggyBank } from "@phosphor-icons/react/dist/csr/PiggyBank";
 import { Pill as PPill } from "@phosphor-icons/react/dist/csr/Pill";
-import { PushPin as PPushPin } from "@phosphor-icons/react/dist/csr/PushPin";
 import { PushPinSlash as PPushPinSlash } from "@phosphor-icons/react/dist/csr/PushPinSlash";
 import { Pizza as PPizza } from "@phosphor-icons/react/dist/csr/Pizza";
 import { Plug as PPlug } from "@phosphor-icons/react/dist/csr/Plug";
@@ -58,7 +56,6 @@ import { Rss as PRss } from "@phosphor-icons/react/dist/csr/Rss";
 import { Ruler as PRuler } from "@phosphor-icons/react/dist/csr/Ruler";
 
 export const icons: Table = {
-  Package: PPackage,
   Package2: PPackage,
   PackagePlus: PPackage,
   PackageSearch: PPackage,
@@ -85,11 +82,8 @@ export const icons: Table = {
   PhoneOutgoing: PPhoneOutgoing,
   Pi: PPi,
   PictureInPicture: PPictureInPicture,
-  PictureInPicture2: PPictureInPicture,
   PieChart: PChartPie,
-  PiggyBank: PPiggyBank,
   Pill: PPill,
-  Pin: PPushPin,
   PinOff: PPushPinSlash,
   Pizza: PPizza,
   Plug2: PPlug,

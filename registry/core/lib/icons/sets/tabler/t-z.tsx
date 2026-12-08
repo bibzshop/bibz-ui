@@ -2,11 +2,9 @@
 import type { IconTable as Table } from "../../store";
 import IconTable from "@tabler/icons-react/icons/IconTable";
 import IconDeviceTablet from "@tabler/icons-react/icons/IconDeviceTablet";
-import IconTag from "@tabler/icons-react/icons/IconTag";
 import IconTagPlus from "@tabler/icons-react/icons/IconTagPlus";
 import IconTagX from "@tabler/icons-react/icons/IconTagX";
 import IconTags from "@tabler/icons-react/icons/IconTags";
-import IconTarget from "@tabler/icons-react/icons/IconTarget";
 import IconTelescope from "@tabler/icons-react/icons/IconTelescope";
 import IconTent from "@tabler/icons-react/icons/IconTent";
 import IconTerminal2 from "@tabler/icons-react/icons/IconTerminal2";
@@ -95,11 +93,9 @@ export const icons: Table = {
   Table: IconTable,
   Table2: IconTable,
   Tablet: IconDeviceTablet,
-  Tag: IconTag,
   TagPlus: IconTagPlus,
   TagX: IconTagX,
   Tags: IconTags,
-  Target: IconTarget,
   Telescope: IconTelescope,
   Tent: IconTent,
   TerminalSquare: IconTerminal2,
@@ -164,7 +160,6 @@ export const icons: Table = {
   VirusOff: IconVirusOff,
   Volume: IconVolume,
   VolumeOff: IconVolume,
-  Wallet: IconWallet,
   WalletMinimal: IconWallet,
   Wallpaper: IconWallpaper,
   Wand: IconWand,

@@ -11,10 +11,7 @@ import { CalendarMinus as PCalendarMinus } from "@phosphor-icons/react/dist/csr/
 import { CalendarSlash as PCalendarSlash } from "@phosphor-icons/react/dist/csr/CalendarSlash";
 import { CalendarPlus as PCalendarPlus } from "@phosphor-icons/react/dist/csr/CalendarPlus";
 import { CalendarX as PCalendarX } from "@phosphor-icons/react/dist/csr/CalendarX";
-import { Camera as PCamera } from "@phosphor-icons/react/dist/csr/Camera";
 import { CameraSlash as PCameraSlash } from "@phosphor-icons/react/dist/csr/CameraSlash";
-import { TextT as PTextT } from "@phosphor-icons/react/dist/csr/TextT";
-import { Car as PCar } from "@phosphor-icons/react/dist/csr/Car";
 import { CarBattery as PCarBattery } from "@phosphor-icons/react/dist/csr/CarBattery";
 import { FlipHorizontal as PFlipHorizontal } from "@phosphor-icons/react/dist/csr/FlipHorizontal";
 import { FlipVertical as PFlipVertical } from "@phosphor-icons/react/dist/csr/FlipVertical";
@@ -24,7 +21,6 @@ import { Screencast as PScreencast } from "@phosphor-icons/react/dist/csr/Screen
 import { Cat as PCat } from "@phosphor-icons/react/dist/csr/Cat";
 import { Certificate as PCertificate } from "@phosphor-icons/react/dist/csr/Certificate";
 import { ChartBar as PChartBar } from "@phosphor-icons/react/dist/csr/ChartBar";
-import { ChartLine as PChartLine } from "@phosphor-icons/react/dist/csr/ChartLine";
 import { ChartPie as PChartPie } from "@phosphor-icons/react/dist/csr/ChartPie";
 import { ChartScatter as PChartScatter } from "@phosphor-icons/react/dist/csr/ChartScatter";
 import { CheckCircle as PCheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
@@ -51,7 +47,6 @@ import { StopCircle as PStopCircle } from "@phosphor-icons/react/dist/csr/StopCi
 import { UserCircle as PUserCircle } from "@phosphor-icons/react/dist/csr/UserCircle";
 import { XCircle as PXCircle } from "@phosphor-icons/react/dist/csr/XCircle";
 import { Clipboard as PClipboard } from "@phosphor-icons/react/dist/csr/Clipboard";
-import { ClipboardText as PClipboardText } from "@phosphor-icons/react/dist/csr/ClipboardText";
 import { Clock as PClock } from "@phosphor-icons/react/dist/csr/Clock";
 import { ClockCountdown as PClockCountdown } from "@phosphor-icons/react/dist/csr/ClockCountdown";
 import { Cloud as PCloud } from "@phosphor-icons/react/dist/csr/Cloud";
@@ -67,12 +62,10 @@ import { CloudArrowUp as PCloudArrowUp } from "@phosphor-icons/react/dist/csr/Cl
 import { Clover as PClover } from "@phosphor-icons/react/dist/csr/Clover";
 import { Club as PClub } from "@phosphor-icons/react/dist/csr/Club";
 import { Code as PCode } from "@phosphor-icons/react/dist/csr/Code";
-import { Coffee as PCoffee } from "@phosphor-icons/react/dist/csr/Coffee";
 import { Gear as PGear } from "@phosphor-icons/react/dist/csr/Gear";
 import { Coins as PCoins } from "@phosphor-icons/react/dist/csr/Coins";
 import { Columns as PColumns } from "@phosphor-icons/react/dist/csr/Columns";
 import { Command as PCommand } from "@phosphor-icons/react/dist/csr/Command";
-import { Compass as PCompass } from "@phosphor-icons/react/dist/csr/Compass";
 import { Cube as PCube } from "@phosphor-icons/react/dist/csr/Cube";
 import { Cookie as PCookie } from "@phosphor-icons/react/dist/csr/Cookie";
 import { CookingPot as PCookingPot } from "@phosphor-icons/react/dist/csr/CookingPot";
@@ -99,10 +92,7 @@ export const icons: Table = {
   CalendarPlus: PCalendarPlus,
   CalendarX: PCalendarX,
   CalendarX2: PCalendarX,
-  Camera: PCamera,
   CameraOff: PCameraSlash,
-  Captions: PTextT,
-  Car: PCar,
   CarBattery: PCarBattery,
   CaretsToAxisDashedHorizontal: PFlipHorizontal,
   CaretsToAxisDashedVertical: PFlipVertical,
@@ -112,7 +102,6 @@ export const icons: Table = {
   Cat: PCat,
   Certificate: PCertificate,
   ChartBar: PChartBar,
-  ChartLine: PChartLine,
   ChartNoAxesColumn: PChartBar,
   ChartPie: PChartPie,
   ChartScatter: PChartScatter,
@@ -142,7 +131,6 @@ export const icons: Table = {
   CircleUserRound: PUserCircle,
   CircleX: PXCircle,
   Clipboard: PClipboard,
-  ClipboardList: PClipboardText,
   ClipboardPaste: PClipboard,
   Clock2: PClock,
   ClockAlert: PClockCountdown,
@@ -161,12 +149,10 @@ export const icons: Table = {
   Club: PClub,
   Code2: PCode,
   CodeXml: PCode,
-  Coffee: PCoffee,
   Cog: PGear,
   Coins: PCoins,
   Columns3: PColumns,
   Command: PCommand,
-  Compass: PCompass,
   Container: PCube,
   Cookie: PCookie,
   CookingPot: PCookingPot,

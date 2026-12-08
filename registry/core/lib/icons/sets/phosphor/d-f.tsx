@@ -27,7 +27,6 @@ import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
 import { Factory as PFactory } from "@phosphor-icons/react/dist/csr/Factory";
 import { Fan as PFan } from "@phosphor-icons/react/dist/csr/Fan";
 import { FastForward as PFastForward } from "@phosphor-icons/react/dist/csr/FastForward";
-import { Feather as PFeather } from "@phosphor-icons/react/dist/csr/Feather";
 import { FileZip as PFileZip } from "@phosphor-icons/react/dist/csr/FileZip";
 import { ChartBar as PChartBar } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { FileCode as PFileCode } from "@phosphor-icons/react/dist/csr/FileCode";
@@ -41,15 +40,10 @@ import { FilePlus as PFilePlus } from "@phosphor-icons/react/dist/csr/FilePlus";
 import { FileVideo as PFileVideo } from "@phosphor-icons/react/dist/csr/FileVideo";
 import { FileMagnifyingGlass as PFileMagnifyingGlass } from "@phosphor-icons/react/dist/csr/FileMagnifyingGlass";
 import { FileArrowUp as PFileArrowUp } from "@phosphor-icons/react/dist/csr/FileArrowUp";
-import { Files as PFiles } from "@phosphor-icons/react/dist/csr/Files";
-import { FilmStrip as PFilmStrip } from "@phosphor-icons/react/dist/csr/FilmStrip";
 import { Fingerprint as PFingerprint } from "@phosphor-icons/react/dist/csr/Fingerprint";
 import { FireExtinguisher as PFireExtinguisher } from "@phosphor-icons/react/dist/csr/FireExtinguisher";
 import { Fish as PFish } from "@phosphor-icons/react/dist/csr/Fish";
-import { Flag as PFlag } from "@phosphor-icons/react/dist/csr/Flag";
-import { Flame as PFlame } from "@phosphor-icons/react/dist/csr/Flame";
 import { Flashlight as PFlashlight } from "@phosphor-icons/react/dist/csr/Flashlight";
-import { Flask as PFlask } from "@phosphor-icons/react/dist/csr/Flask";
 import { ArrowsHorizontal as PArrowsHorizontal } from "@phosphor-icons/react/dist/csr/ArrowsHorizontal";
 import { ArrowsVertical as PArrowsVertical } from "@phosphor-icons/react/dist/csr/ArrowsVertical";
 import { Flower as PFlower } from "@phosphor-icons/react/dist/csr/Flower";
@@ -99,7 +93,6 @@ export const icons: Table = {
   Factory: PFactory,
   Fan: PFan,
   FastForward: PFastForward,
-  Feather: PFeather,
   FileArchive: PFileZip,
   FileBarChart: PChartBar,
   FileBraces: PFileCode,
@@ -123,15 +116,10 @@ export const icons: Table = {
   FileWarning: PFileX,
   FileX: PFileX,
   FileXCorner: PFileX,
-  Files: PFiles,
-  Film: PFilmStrip,
   FingerprintPattern: PFingerprint,
   FireExtinguisher: PFireExtinguisher,
   Fish: PFish,
-  Flag: PFlag,
-  Flame: PFlame,
   Flashlight: PFlashlight,
-  FlaskConical: PFlask,
   FlipHorizontal: PArrowsHorizontal,
   FlipVertical: PArrowsVertical,
   Flower: PFlower,
