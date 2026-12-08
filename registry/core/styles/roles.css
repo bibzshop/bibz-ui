@@ -134,6 +134,9 @@
   --type-body: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --type-display: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --type-code: var(--font-geist-mono, "Geist Mono"), ui-monospace, "SF Mono", Menlo, monospace;
+  /* `font-size-adjust` for the code face: `none`, or `ex-height 0.53` to bring a
+     small face (VT323) up to Geist Mono's x-height. */
+  --type-code-adjust: none;
   --type-tracking: 0em;
   --type-tracking-display: -0.015em;
   --type-case-display: none;

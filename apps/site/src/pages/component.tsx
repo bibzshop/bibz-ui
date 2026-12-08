@@ -28,6 +28,7 @@ import {
   installCommand,
   loadDemo,
   loadDemoSource,
+  loadParts,
   loadSource,
   PACKAGE_MANAGERS,
   shelfOf,
@@ -41,7 +42,7 @@ import { packageManager } from "../stores";
 import { usageOf } from "../usage";
 import { NotFound } from "./not-found";
 
-const TABS = ["preview", "anatomy", "variants", "props", "code", "dependencies"] as const;
+const TABS = ["preview", "anatomy", "parts", "variants", "props", "code", "dependencies"] as const;
 type Tab = (typeof TABS)[number];
 
 const WIDTHS = { full: undefined, tablet: 768, phone: 375 } as const;
@@ -329,6 +330,59 @@ function Files({ item, demoCode }: { item: Entry; demoCode: string | undefined }
   );
 }
 
+/** What the item is made of: each file, where it lands, and the names it exports. */
+function Parts({ item }: { item: Entry }) {
+  const loaded = useAsync(() => loadParts(item), [item.name]);
+  const parts = loaded ?? item.parts.map((p) => ({ ...p, exports: [], summary: p.description }));
+  if (parts.length === 0) return <p className="text-sm text-muted-foreground">This item has no file.</p>;
+  return (
+    <div>
+      <p className="text-sm text-muted-foreground">
+        One install brings {parts.length === 1 ? "this file" : `these ${parts.length} files`}. Everything below is
+        imported from the item itself.
+      </p>
+      <ul className="mt-4 grid gap-3 lg:grid-cols-2">
+        {parts.map((part) => {
+          const values = part.exports.filter((x) => x.kind !== "type");
+          const types = part.exports.length - values.length;
+          return (
+            <li key={part.path} className="min-w-0 rounded-lg border border-line p-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <h3 className="font-mono text-sm font-medium">{part.name}</h3>
+                <span className="font-mono text-xs text-muted-foreground">{part.kind}</span>
+              </div>
+              {part.summary && <p className="mt-1 text-sm text-pretty text-muted-foreground">{part.summary}</p>}
+              {part.importPath && (
+                <code className="mt-2 block truncate font-mono text-xs text-muted-foreground">{part.importPath}</code>
+              )}
+              {values.length > 0 && (
+                <ul className="mt-3 flex flex-wrap gap-1.5">
+                  {values.map((x) => (
+                    <li
+                      key={x.name}
+                      className={cn(
+                        "rounded-md border border-line px-2 py-0.5 font-mono text-xs",
+                        x.kind === "component" ? "text-foreground" : "text-muted-foreground",
+                      )}
+                    >
+                      {x.kind === "component" ? `<${x.name}>` : x.name}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {types > 0 && (
+                <p className="mt-2 font-mono text-xs text-muted-foreground">
+                  + {types} type{types > 1 ? "s" : ""}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function DepLink({ dep }: { dep: string }) {
   const local = dep.replace(/^@bibz\//, "");
   return (
@@ -453,6 +507,7 @@ export function ComponentPage() {
               <TabsTrigger value="anatomy" disabled={!item.hasDemo}>
                 Anatomy
               </TabsTrigger>
+              <TabsTrigger value="parts">Parts {count(item.parts.length)}</TabsTrigger>
               <TabsTrigger value="variants" disabled={variants.length === 0}>
                 Variants {count(variants.length)}
               </TabsTrigger>
@@ -480,6 +535,10 @@ export function ComponentPage() {
             ) : (
               <div className="h-[32rem] animate-pulse rounded-lg bg-muted" />
             )}
+          </TabsContent>
+
+          <TabsContent value="parts" className={TAB_BODY}>
+            <Parts key={item.name} item={item} />
           </TabsContent>
 
           <TabsContent value="variants" className={TAB_BODY}>

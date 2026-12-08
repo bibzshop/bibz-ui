@@ -167,6 +167,8 @@
   --type-body: var(--font-pixelify, "Pixelify Sans"), ui-monospace, monospace;
   --type-display: var(--font-silkscreen, "Silkscreen"), var(--font-pixelify, "Pixelify Sans"), ui-monospace, monospace;
   --type-code: var(--font-vt323, "VT323"), ui-monospace, monospace;
+  /* VT323's lowercase is 0.40em tall: without this, labels and code read a size too small. */
+  --type-code-adjust: ex-height 0.53;
   --type-tracking: 0.01em;
   --type-tracking-display: 0.08em;
   --type-case-display: uppercase;

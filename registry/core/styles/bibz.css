@@ -641,6 +641,13 @@
   text-transform: var(--type-case-display);
 }
 
+/* Code type. Faces differ a lot at label sizes: VT323 has an x-height of 0.40em
+   against Geist Mono's 0.53em, so the same 12px reads a quarter smaller. A style
+   with a small code face evens it out with `--type-code-adjust`. */
+:where(.font-mono, code, kbd, pre, samp) {
+  font-size-adjust: var(--type-code-adjust);
+}
+
 /* Trame fills — dither as a material for DATA (a dashboard progress bar), in the
    style's trame (`components/dashboard/trame.tsx` picks one of these). A mask, so
    the fill keeps its role colour (`bg-success`, `app-accent-bar`…) and only the ink

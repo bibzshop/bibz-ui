@@ -125,6 +125,7 @@ export const THEME_ROLES = [
   "--type-body",
   "--type-display",
   "--type-code",
+  "--type-code-adjust",
   "--type-tracking",
   "--type-tracking-display",
   "--type-case-display",
