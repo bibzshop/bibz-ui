@@ -48,6 +48,10 @@ A style never sets the accent colour (`--primary`): that is the **palette**'s jo
 }
 ```
 
+The role defaults live in three files: `roles.css` (look), `roles.motion.css` (tempo), `roles.effects.css` (textures).
+
+`@font-*` and `--type-*` are two different things. `--type-body|display|code` in the rule is the style's OWN stack: what shows when the theme's font is "the style's own" (always write it, with fallbacks). `@font-*` in the header only names the font the builder proposes when the style is picked; it must be an id of `lib/fonts.ts` whose roles include that slot.
+
 Header: `@id` (the file name), `@name`, `@description` (one line), `@swatch` (2 or 3 colours for the picker chip: page, a surface or line, the ink) and `@kind` (`classic`, or `myne` for the looks of Leo's own apps) are required. `@palette`, `@icons <set> [light|regular|bold]`, `@font-body`, `@font-display`, `@font-code` (ids from `registry/core/lib/fonts.ts`) and `@texture` (0–2.2) are the optional defaults.
 
 The selector is written twice on purpose (`[data-skin="x"][data-skin]`): it buys the specificity that beats the base from any import position, and it matches a nested element, so a preview tile can wear a style of its own. The dark rule is `:is(.dark, .dark *)[data-skin="x"][data-skin]`.
@@ -94,6 +98,17 @@ Use one only when no role can express the change. They go in `@layer bibz-recipe
 
 That layer sits after Tailwind's utilities, so a recipe beats a component's own classes — and a `className` passed by a project too, unless it is marked important (`!rounded-full`). That is the price of a recipe; it is why there should be few.
 
+## Known limits
+
+Found by the first styles written against this contract; each needs a change in the components, so each is a decision for the library:
+
+- **Line width**: no role. Components draw 1px borders; a 2px outline is faked with a ring in a shadow.
+- **Focus ring**: its width and strength are written in the components (`ring-[3px] ring-ring/50`).
+- **A press that moves** (not scales), and a **hover shadow on controls**.
+- **Density**: control heights and paddings are fixed.
+- **Tab thumb shadow**, **card border colour**, **menu item corners**, **a font weight for selected rows**: no token.
+- **A component's default variant** (underlined tabs): only a recipe can change it.
+
 ## What a style must hold
 
 - Text on every surface at **4.5:1** (WCAG AA), secondary text included; hint text at 3:1. Light and dark.
@@ -108,7 +123,7 @@ That layer sits after Tailwind's utilities, so a recipe beats a component's own 
 2. Create `registry/core/styles/skins/<id>.css`. Start from the roles the idea changes.
 3. `pnpm gen` (registers the style: the picker, the index, its registry item `style-<id>`).
 4. `pnpm style:check <id>` — the static rules above.
-5. `pnpm dev`, then `pnpm style:audit <id>` — contrast in light and dark, and full-page screenshots of the style lab (`/lab?skin=<id>`) in `.style-audit/<id>/`. **Read the screenshots**, shelf by shelf: actions, forms, menus and overlays, navigation, display, feedback. Open a dialog, a menu, a select by hand at least once.
+5. `pnpm dev`, then `pnpm style:audit <id>` (add `--palette ocean` to try another accent) — contrast in light and dark, and one screenshot per shelf of the style lab (`/lab?skin=<id>`) in `.style-audit/<id>/`: `light-actions.png`, `dark-forms.png`… **Read them all**: actions, forms, menus and overlays, navigation, display, feedback, layout. Open a dialog, a menu, a select by hand at least once.
 6. Iterate until the whole lab is right, not only the buttons.
 7. Optional: a preset in `registry/themes/presets/<name>.json` that wears the style, then `pnpm gen`.
 

@@ -7,8 +7,8 @@
  *   pnpm dev                          (in another terminal: the site on :5175)
  *   node scripts/style-audit.mjs notion [--url http://localhost:5175] [--palette ocean]
  *
- * Output: `.style-audit/<id>/<mode>.png` (whole lab) and `<mode>-top.png`
- * (first screen), a contrast table, and a non-zero exit if a text pair is
+ * Output: `.style-audit/<id>/<mode>[-<palette>]-<shelf>.png` (one image per
+ * shelf of the lab), a contrast table, and a non-zero exit if a text pair is
  * under WCAG AA. Needs a Chromium: `pnpm exec playwright install chromium`,
  * or point `PW_CHROMIUM` at an executable.
  */
@@ -20,7 +20,11 @@ import { chromium } from "playwright";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const id = args.find((a) => !a.startsWith("--"));
-const opt = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
+const opt = (name, fallback) => {
+  const inline = args.find((a) => a.startsWith(`--${name}=`));
+  if (inline) return inline.slice(name.length + 3);
+  return args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback;
+};
 const url = opt("url", "http://localhost:5175");
 const palette = opt("palette", "");
 if (!id) {
@@ -84,8 +88,21 @@ for (const mode of ["light", "dark"]) {
     );
     process.exit(1);
   }
-  await page.screenshot({ path: join(out, `${mode}-top.png`) });
-  await page.screenshot({ path: join(out, `${mode}.png`), fullPage: true });
+  // One image per shelf (a whole lab is too tall to read), with the sticky header unpinned so
+  // it is not stitched into the middle of a full-page capture.
+  const tag = palette ? `${mode}-${palette}` : mode;
+  const shelves = await page.evaluate(() =>
+    [...document.querySelectorAll("[data-lab-shelf]")].map((el) => el.dataset.labShelf),
+  );
+  for (const shelf of shelves) {
+    await page.goto(`${target}&shelf=${shelf}`, { waitUntil: "networkidle" });
+    await page.addStyleTag({ content: "header { position: static !important; }" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: join(out, `${tag}-${shelf}.png`), fullPage: true });
+  }
+  await page.goto(target, { waitUntil: "networkidle" });
+  await page.waitForTimeout(300);
 
   const results = await page.evaluate(
     ([pairs, soft, accent]) => {
@@ -128,7 +145,7 @@ for (const mode of ["light", "dark"]) {
     [PAIRS, SOFT, ACCENT],
   );
 
-  console.log(`\n${id} · ${mode}  (${target})`);
+  console.log(`\n${id} · ${mode} · palette ${palette || "the style's own"}  (${target})`);
   for (const r of results.text) {
     const ok = r.ratio >= r.min;
     if (!ok) failed++;
@@ -160,7 +177,9 @@ for (const mode of ["light", "dark"]) {
   await context.close();
 }
 await browser.close();
-console.log(`\nScreenshots: ${out}/{light,dark}.png — read them: this script cannot judge taste.`);
+console.log(
+  `\nScreenshots: ${out}/<mode>[-<palette>]-<shelf>.png, one per shelf — read them: this script cannot judge taste.`,
+);
 if (failed) {
   console.error(`style-audit: ${failed} problem(s)`);
   process.exit(1);

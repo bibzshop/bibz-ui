@@ -264,6 +264,38 @@
       "categories": ["core", "style", "classic"]
     },
     {
+      "name": "style-modern",
+      "type": "registry:item",
+      "title": "Style: Modern",
+      "description": "The product-tool look: 1px hairlines, small exact corners, a near-black dark mode with lifted panels, tight shadows only on what floats.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/modern.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/modern.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/modern.css\";` after bibz.css, then set `skin: \"modern\"` in your theme.",
+      "categories": ["core", "style", "classic"]
+    },
+    {
+      "name": "style-notion",
+      "type": "registry:item",
+      "title": "Style: Notion",
+      "description": "A page, not an app: warm paper, soft ink, vanishing hairlines, quiet controls and serif titles — writing in a notebook.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/notion.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/notion.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/notion.css\";` after bibz.css, then set `skin: \"notion\"` in your theme.",
+      "categories": ["core", "style", "classic"]
+    },
+    {
       "name": "style-tonal",
       "type": "registry:item",
       "title": "Style: Tonal",
@@ -328,6 +360,22 @@
       "categories": ["core", "style", "classic"]
     },
     {
+      "name": "style-brutalist",
+      "type": "registry:item",
+      "title": "Style: Brutalist",
+      "description": "Neo-brutalism — thick ink outlines, hard offset shadows, flat accent fills, capital grotesque titles.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/brutalist.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/brutalist.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/brutalist.css\";` after bibz.css, then set `skin: \"brutalist\"` in your theme.",
+      "categories": ["core", "style", "classic"]
+    },
+    {
       "name": "style-myne",
       "type": "registry:item",
       "title": "Style: Myne",
@@ -382,10 +430,13 @@
       "description": "Every design style at once, behind one import.",
       "registryDependencies": [
         "@bibz/style-flat",
+        "@bibz/style-modern",
+        "@bibz/style-notion",
         "@bibz/style-tonal",
         "@bibz/style-glass",
         "@bibz/style-neumorph",
         "@bibz/style-clay",
+        "@bibz/style-brutalist",
         "@bibz/style-myne",
         "@bibz/style-bitmap",
         "@bibz/style-nothing"

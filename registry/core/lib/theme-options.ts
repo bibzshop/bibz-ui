@@ -33,6 +33,43 @@ export const SKINS = [
     defaults: {},
   },
   {
+    id: "modern",
+    name: "Modern",
+    description:
+      "The product-tool look: 1px hairlines, small exact corners, a near-black dark mode with lifted panels, tight shadows only on what floats.",
+    swatch: ["oklch(0.145 0.006 264)", "oklch(0.205 0.007 264)", "oklch(0.965 0.003 264)"],
+    kind: "classic",
+    defaults: {
+      palette: "ink",
+      icons: {
+        set: "lucide",
+        stroke: "regular",
+      },
+      fonts: {
+        body: "inter",
+        display: "inter",
+        code: "geist-mono",
+      },
+      texture: 0,
+    },
+  },
+  {
+    id: "notion",
+    name: "Notion",
+    description:
+      "A page, not an app: warm paper, soft ink, vanishing hairlines, quiet controls and serif titles — writing in a notebook.",
+    swatch: ["oklch(0.993 0.003 85)", "oklch(0.972 0.004 85)", "oklch(0.29 0.008 70)"],
+    kind: "classic",
+    defaults: {
+      palette: "ink",
+      icons: {
+        set: "lucide",
+        stroke: "regular",
+      },
+      texture: 0,
+    },
+  },
+  {
     id: "tonal",
     name: "Tonal",
     description: "Material-like tonal planes: tone does the separating, the accent comes in solid blocks, zero depth.",
@@ -69,6 +106,26 @@ export const SKINS = [
     swatch: ["oklch(0.948 0.004 265)", "oklch(0.978 0.003 265)", "oklch(0.88 0.07 285)"],
     kind: "classic",
     defaults: {},
+  },
+  {
+    id: "brutalist",
+    name: "Brutalist",
+    description:
+      "Neo-brutalism — thick ink outlines, hard offset shadows, flat accent fills, capital grotesque titles.",
+    swatch: ["oklch(0.965 0.016 95)", "oklch(1 0 0)", "oklch(0.16 0 0)"],
+    kind: "classic",
+    defaults: {
+      icons: {
+        set: "tabler",
+        stroke: "bold",
+      },
+      fonts: {
+        body: "style",
+        display: "space-grotesk",
+        code: "jetbrains-mono",
+      },
+      texture: 0,
+    },
   },
   {
     id: "myne",
