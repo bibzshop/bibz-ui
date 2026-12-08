@@ -128,13 +128,16 @@ function loadPart(set: IconSet, part: string): Promise<void> {
 }
 
 /**
- * Load a set without showing it (its core, or every chunk with `all`), e.g. to
- * draw a comparison. Resolves to the set's replacements loaded so far.
+ * Load a set without showing it, e.g. to draw a comparison: its core, plus the
+ * chunks holding `names` (or every chunk with `"all"`). Resolves to the set's
+ * replacements loaded so far.
  */
-export async function loadIconSet(set: IconSet, all = false): Promise<IconTable> {
-  if (set === "lucide") return {};
-  const parts = ["core", ...(all ? Object.keys(sources.get(set)?.chunks ?? {}) : [])];
-  await Promise.all(parts.map((part) => loadPart(set, part)));
+export async function loadIconSet(set: IconSet, names: readonly string[] | "all" = []): Promise<IconTable> {
+  const source = sources.get(set);
+  if (set === "lucide" || !source) return {};
+  const chunks = names === "all" ? Object.keys(source.chunks ?? {}) : names.map((n) => chunkOf(source, n));
+  const parts = new Set(["core", ...chunks.filter((c): c is string => c !== undefined)]);
+  await Promise.all([...parts].map((part) => loadPart(set, part)));
   return tables.get(set) ?? {};
 }
 

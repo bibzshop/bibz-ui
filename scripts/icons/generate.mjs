@@ -48,7 +48,10 @@ const filesIn = (dir, ext) =>
 const exportsOf = (source, fileRe) => {
   const byFile = new Map();
   for (const m of source.matchAll(new RegExp(`export \\{([^}]*)\\} from '${fileRe}'`, "g"))) {
-    const names = m[1].split(",").map((p) => p.trim().split(/\s+as\s+/)[1]).filter(Boolean);
+    const names = m[1]
+      .split(",")
+      .map((p) => p.trim().split(/\s+as\s+/)[1])
+      .filter(Boolean);
     byFile.set(m[2], [...(byFile.get(m[2]) ?? []), ...names]);
   }
   return byFile;
@@ -117,7 +120,12 @@ const BRANDS = new Set(
     " ",
   ),
 );
-const brand = { tabler: (b) => `IconBrand${b}`, phosphor: (b) => `${b}Logo`, hugeicons: (b) => `${b}Icon`, remix: (b) => `Ri${b}Line` };
+const brand = {
+  tabler: (b) => `IconBrand${b}`,
+  phosphor: (b) => `${b}Logo`,
+  hugeicons: (b) => `${b}Icon`,
+  remix: (b) => `Ri${b}Line`,
+};
 
 // Token synonyms, tried after the names themselves. Every result is still
 // checked against the set, so a synonym only helps where the set uses that word.
@@ -194,14 +202,19 @@ function variants(name, set) {
 // friends, and any whose drawing lacks a modifier the Lucide name has (BugOff → Bug01).
 const HUGE_ALIAS_DENY = new Set(["Delete", "Bolt", "Network", "ScanText", "Square", "Heart", "Piano", "Screw"]);
 const MODIFIERS = new Set(
-  "Off Plus Minus X Check Circle Square Star Heart Lock Search Question Exclamation Dashed Up Down Left Right".split(" "),
+  "Off Plus Minus X Check Circle Square Star Heart Lock Search Question Exclamation Dashed Up Down Left Right".split(
+    " ",
+  ),
 );
 const HUGE_WORDS = { Add: "Plus", Remove: "Minus", Cancel: "X", Tick: "Check", Alert: "Exclamation", Help: "Question" };
 function hugeAliasOf(name) {
   const file = hugeAlias.get(name) ?? hugeAlias.get(`${name}Icon`);
   if (HUGE_ALIAS_DENY.has(name) || !file) return undefined;
   const words = new Set(tokens(file).map((w) => HUGE_WORDS[w] ?? w));
-  const numbers = (n) => tokens(n).filter((w) => /^[0-9]+$/.test(w)).map(Number);
+  const numbers = (n) =>
+    tokens(n)
+      .filter((w) => /^[0-9]+$/.test(w))
+      .map(Number);
   const sameNumbers = numbers(name).every((x) => numbers(file).includes(x));
   const ok = sameNumbers && tokens(name).every((w) => !MODIFIERS.has(w) || words.has(w));
 

@@ -54,8 +54,9 @@ describe("icon sets", () => {
   }, 60_000);
 });
 
+const Drawn = () => null;
+
 describe("icon store", () => {
-  const Drawn = () => null;
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();

@@ -32,6 +32,6 @@ export {
   useIconAppearance,
   useIconSetStatus,
 } from "./store";
-export { drawIcon, type IconComponent, type IconProps, strokeWidthOf, swappable } from "./swappable";
+export { drawIcon, type IconComponent, type IconProps, lucideIcon, strokeWidthOf, swappable } from "./swappable";
 /** Lucide's own type names, so copied shadcn code keeps compiling. */
 export type { LucideIcon, LucideProps } from "lucide-react";

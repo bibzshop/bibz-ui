@@ -23,6 +23,8 @@ function ModeToggle() {
 const nav = [
   { to: "/components", label: "Components" },
   { to: "/theme", label: "Theme builder" },
+  { to: "/icons", label: "Icons" },
+  { to: "/fonts", label: "Fonts" },
   { to: "/docs", label: "Docs" },
 ];
 

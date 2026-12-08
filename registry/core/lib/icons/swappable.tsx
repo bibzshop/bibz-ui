@@ -62,7 +62,15 @@ export function drawIcon(
   }
 }
 
+const lucideBases = new Map<string, LucideIcon>();
+
+/** Lucide's own drawing for a name, whatever the set on screen (for comparisons). */
+export function lucideIcon(name: string): LucideIcon | undefined {
+  return lucideBases.get(name);
+}
+
 export function swappable(name: string, Base: LucideIcon): IconComponent {
+  lucideBases.set(name, Base);
   function SwappableIcon(props: LucideProps) {
     const appearance = useIconAppearance();
     const Replacement: ElementType | undefined = appearance.icons?.[name];
