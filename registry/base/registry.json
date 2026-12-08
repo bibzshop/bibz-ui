@@ -925,6 +925,39 @@
       "categories": ["base", "forms"]
     },
     {
+      "name": "recurrence-picker",
+      "type": "registry:ui",
+      "title": "Recurrence Picker",
+      "description": "A preset-first RRULE editor (daily, weekdays, weekly on days, monthly on day N or nth weekday, yearly, custom interval, end never/on date/after N) with the next occurrences.",
+      "registryDependencies": [
+        "@bibz/date-picker",
+        "@bibz/select",
+        "@bibz/stepper",
+        "@bibz/use-controllable-state",
+        "@bibz/utils",
+        "@bibz/weekday-picker"
+      ],
+      "files": [
+        {
+          "path": "ui/recurrence-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/recurrence-picker.tsx"
+        },
+        {
+          "path": "lib/recurrence.ts",
+          "type": "registry:lib",
+          "target": "@lib/recurrence.ts"
+        }
+      ],
+      "categories": ["base", "forms"],
+      "meta": {
+        "parts": {
+          "recurrence-picker": "The picker and its parts.",
+          "recurrence": "The RRULE subset engine: parseRule, formatRule, occurrences, describeRule."
+        }
+      }
+    },
+    {
       "name": "resizable",
       "type": "registry:ui",
       "title": "Resizable",
