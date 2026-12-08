@@ -22,3 +22,9 @@ Bibz UI copies code from the projects below. Each keeps its licence; the full te
 - https://github.com/vercel/ai-elements — Apache License 2.0, Copyright Vercel, Inc. Full text: http://www.apache.org/licenses/LICENSE-2.0
 - The structure and API of `registry/ai/ui/` (conversation, message, prompt-input, tool, code-block, shimmer, reasoning, plan, task, suggestion, actions, loader), via Myne's and Maestro's adaptations. Notice kept in `registry/ai/NOTICE`.
 - Dependencies of the AI family (not copied): Streamdown (Apache-2.0, Vercel), Shiki (MIT), use-stick-to-bottom (MIT, StackBlitz), nanoid (MIT).
+## data family
+
+- **shadcn/ui chart** — https://github.com/shadcn-ui/ui — MIT, Copyright (c) 2023 shadcn. `registry/data/ui/chart.tsx` (via Myne's copy).
+- **shadcn-ui-big-calendar** — https://github.com/list-jonas/shadcn-ui-big-calendar — MIT. The themed react-big-calendar stylesheet in `registry/data/ui/big-calendar/big-calendar.css` (via Myne's copy).
+- **react-big-calendar** — https://github.com/jquense/react-big-calendar — MIT, Copyright (c) 2015 Jason Quense. Its base stylesheet (inside the themed one above) and the drag-and-drop addon stylesheet, appended to `big-calendar.css`.
+- Dependencies, not copied: TanStack Table (MIT), react-big-calendar (MIT), date-fns (MIT), Recharts (MIT), react-grid-layout (MIT), CodeMirror 6 (MIT).

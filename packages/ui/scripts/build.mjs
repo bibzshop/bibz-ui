@@ -80,5 +80,7 @@ if (missing.length) {
 }
 
 execFileSync(join(root, "node_modules/.bin/tsc"), ["-p", join(pkgDir, "tsconfig.build.json")], { stdio: "inherit" });
+// tsc emits JS only: ship the items' own CSS next to it.
+cpSync(out, join(pkgDir, "dist"), { recursive: true, filter: (p) => !/\.tsx?$/.test(p) });
 console.log(`@bibzshop/ui: ${entries.join(", ")} → dist/`);
 if (!existsSync(join(pkgDir, "dist/core/index.js"))) process.exit(1);
