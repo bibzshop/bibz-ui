@@ -5,6 +5,7 @@ import Activity01Icon from "@hugeicons/core-free-icons/Activity01Icon";
 import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import Archive02Icon from "@hugeicons/core-free-icons/Archive02Icon";
 import ArrowDown02Icon from "@hugeicons/core-free-icons/ArrowDown02Icon";
+import ArrowDownToLineIcon from "@hugeicons/core-free-icons/ArrowDownToLineIcon";
 import ArrowLeft02Icon from "@hugeicons/core-free-icons/ArrowLeft02Icon";
 import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon";
 import ArrowUp02Icon from "@hugeicons/core-free-icons/ArrowUp02Icon";
@@ -108,6 +109,7 @@ import UserIcon from "@hugeicons/core-free-icons/UserIcon";
 import UserPlusIcon from "@hugeicons/core-free-icons/UserPlusIcon";
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon";
 import VolumeHighIcon from "@hugeicons/core-free-icons/VolumeHighIcon";
+import TextWrapIcon from "@hugeicons/core-free-icons/TextWrapIcon";
 import Wrench01Icon from "@hugeicons/core-free-icons/Wrench01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import CircleXIcon from "@hugeicons/core-free-icons/CircleXIcon";
@@ -121,6 +123,7 @@ export const icons: Table = {
   AlertTriangle: hi(AlertCircleIcon),
   Archive: hi(Archive02Icon),
   ArrowDown: hi(ArrowDown02Icon),
+  ArrowDownToLine: hi(ArrowDownToLineIcon),
   ArrowLeft: hi(ArrowLeft02Icon),
   ArrowRight: hi(ArrowRight02Icon),
   ArrowUp: hi(ArrowUp02Icon),
@@ -230,6 +233,7 @@ export const icons: Table = {
   UserPlus: hi(UserPlusIcon),
   Users: hi(UserGroupIcon),
   Volume2: hi(VolumeHighIcon),
+  WrapText: hi(TextWrapIcon),
   Wrench: hi(Wrench01Icon),
   X: hi(Cancel01Icon),
   XCircle: hi(CircleXIcon),

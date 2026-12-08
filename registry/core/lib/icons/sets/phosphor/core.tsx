@@ -5,6 +5,7 @@ import { WarningCircle as PWarningCircle } from "@phosphor-icons/react/dist/csr/
 import { Warning as PWarning } from "@phosphor-icons/react/dist/csr/Warning";
 import { Archive as PArchive } from "@phosphor-icons/react/dist/csr/Archive";
 import { ArrowDown as PArrowDown } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { ArrowLineDown as PArrowLineDown } from "@phosphor-icons/react/dist/csr/ArrowLineDown";
 import { ArrowLeft as PArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ArrowRight as PArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { ArrowUp as PArrowUp } from "@phosphor-icons/react/dist/csr/ArrowUp";
@@ -107,6 +108,7 @@ import { User as PUser } from "@phosphor-icons/react/dist/csr/User";
 import { UserPlus as PUserPlus } from "@phosphor-icons/react/dist/csr/UserPlus";
 import { Users as PUsers } from "@phosphor-icons/react/dist/csr/Users";
 import { SpeakerHigh as PSpeakerHigh } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
+import { ArrowUDownLeft as PArrowUDownLeft } from "@phosphor-icons/react/dist/csr/ArrowUDownLeft";
 import { Wrench as PWrench } from "@phosphor-icons/react/dist/csr/Wrench";
 import { X as PX } from "@phosphor-icons/react/dist/csr/X";
 import { XCircle as PXCircle } from "@phosphor-icons/react/dist/csr/XCircle";
@@ -120,6 +122,7 @@ export const icons: Table = {
   AlertTriangle: PWarning,
   Archive: PArchive,
   ArrowDown: PArrowDown,
+  ArrowDownToLine: PArrowLineDown,
   ArrowLeft: PArrowLeft,
   ArrowRight: PArrowRight,
   ArrowUp: PArrowUp,
@@ -228,6 +231,7 @@ export const icons: Table = {
   UserPlus: PUserPlus,
   Users: PUsers,
   Volume2: PSpeakerHigh,
+  WrapText: PArrowUDownLeft,
   Wrench: PWrench,
   X: PX,
   XCircle: PXCircle,

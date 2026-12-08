@@ -89,5 +89,4 @@ export const icons: Table = {
   Weight: RiWeightLine,
   Wifi: RiWifiLine,
   WifiOff: RiWifiOffLine,
-  WrapText: RiTextWrap,
 };

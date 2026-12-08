@@ -548,6 +548,45 @@
           "diff-model": "Types, the unified-diff parser, the text diff and the row builders."
         }
       }
+    },
+    {
+      "name": "log-view",
+      "type": "registry:ui",
+      "title": "Log View",
+      "description": "Terminal-like output without a terminal: ANSI colours in theme roles, virtualised lines, follow with jump to bottom, search, copy, wrap and a status bar.",
+      "dependencies": ["@tanstack/react-virtual@3.14.28", "radix-ui"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button", "@bibz/copy-button"],
+      "files": [
+        {
+          "path": "ui/log-view/log-view.tsx",
+          "type": "registry:ui",
+          "target": "@ui/log-view/log-view.tsx"
+        },
+        {
+          "path": "ui/log-view/log-view-search.tsx",
+          "type": "registry:ui",
+          "target": "@ui/log-view/log-view-search.tsx"
+        },
+        {
+          "path": "ui/log-view/log-view-status.tsx",
+          "type": "registry:ui",
+          "target": "@ui/log-view/log-view-status.tsx"
+        },
+        {
+          "path": "ui/log-view/ansi.ts",
+          "type": "registry:ui",
+          "target": "@ui/log-view/ansi.ts"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "log-view": "The panel, its content, toolbar, wrap toggle, copy and jump buttons.",
+          "log-view-search": "Search with highlighted matches.",
+          "log-view-status": "The status bar: state, path, elapsed clock.",
+          "ansi": "Basic ANSI SGR parsing."
+        }
+      }
     }
   ]
 }

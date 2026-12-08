@@ -5,6 +5,7 @@ import IconAlertCircle from "@tabler/icons-react/icons/IconAlertCircle";
 import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
 import IconArchive from "@tabler/icons-react/icons/IconArchive";
 import IconArrowDown from "@tabler/icons-react/icons/IconArrowDown";
+import IconArrowBarDown from "@tabler/icons-react/icons/IconArrowBarDown";
 import IconArrowLeft from "@tabler/icons-react/icons/IconArrowLeft";
 import IconArrowRight from "@tabler/icons-react/icons/IconArrowRight";
 import IconArrowUp from "@tabler/icons-react/icons/IconArrowUp";
@@ -107,6 +108,7 @@ import IconUser from "@tabler/icons-react/icons/IconUser";
 import IconUserPlus from "@tabler/icons-react/icons/IconUserPlus";
 import IconUsers from "@tabler/icons-react/icons/IconUsers";
 import IconVolume2 from "@tabler/icons-react/icons/IconVolume2";
+import IconTextWrap from "@tabler/icons-react/icons/IconTextWrap";
 import IconTool from "@tabler/icons-react/icons/IconTool";
 import IconX from "@tabler/icons-react/icons/IconX";
 import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
@@ -120,6 +122,7 @@ export const icons: Table = {
   AlertTriangle: IconAlertTriangle,
   Archive: IconArchive,
   ArrowDown: IconArrowDown,
+  ArrowDownToLine: IconArrowBarDown,
   ArrowLeft: IconArrowLeft,
   ArrowRight: IconArrowRight,
   ArrowUp: IconArrowUp,
@@ -227,6 +230,7 @@ export const icons: Table = {
   UserPlus: IconUserPlus,
   Users: IconUsers,
   Volume2: IconVolume2,
+  WrapText: IconTextWrap,
   Wrench: IconTool,
   X: IconX,
   XCircle: IconCircleX,

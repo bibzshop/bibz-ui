@@ -63,7 +63,6 @@ import ArrowDownLeft01Icon from "@hugeicons/core-free-icons/ArrowDownLeft01Icon"
 import ArrowDownNarrowWideIcon from "@hugeicons/core-free-icons/ArrowDownNarrowWideIcon";
 import ArrowDownRight01Icon from "@hugeicons/core-free-icons/ArrowDownRight01Icon";
 import ArrowDownToDotIcon from "@hugeicons/core-free-icons/ArrowDownToDotIcon";
-import ArrowDownToLineIcon from "@hugeicons/core-free-icons/ArrowDownToLineIcon";
 import ArrowUpDownIcon from "@hugeicons/core-free-icons/ArrowUpDownIcon";
 import ArrowDownWideNarrowIcon from "@hugeicons/core-free-icons/ArrowDownWideNarrowIcon";
 import ArrowDownZaIcon from "@hugeicons/core-free-icons/ArrowDownZaIcon";
@@ -297,7 +296,6 @@ export const icons: Table = {
   ArrowDownNarrowWide: hi(ArrowDownNarrowWideIcon),
   ArrowDownRight: hi(ArrowDownRight01Icon),
   ArrowDownToDot: hi(ArrowDownToDotIcon),
-  ArrowDownToLine: hi(ArrowDownToLineIcon),
   ArrowDownUp: hi(ArrowUpDownIcon),
   ArrowDownWideNarrow: hi(ArrowDownWideNarrowIcon),
   ArrowDownZa: hi(ArrowDownZaIcon),

@@ -15,7 +15,6 @@ import { Archive as PArchive } from "@phosphor-icons/react/dist/csr/Archive";
 import { Armchair as PArmchair } from "@phosphor-icons/react/dist/csr/Armchair";
 import { ArrowDownLeft as PArrowDownLeft } from "@phosphor-icons/react/dist/csr/ArrowDownLeft";
 import { ArrowDownRight as PArrowDownRight } from "@phosphor-icons/react/dist/csr/ArrowDownRight";
-import { ArrowLineDown as PArrowLineDown } from "@phosphor-icons/react/dist/csr/ArrowLineDown";
 import { ArrowCircleLeft as PArrowCircleLeft } from "@phosphor-icons/react/dist/csr/ArrowCircleLeft";
 import { ArrowsLeftRight as PArrowsLeftRight } from "@phosphor-icons/react/dist/csr/ArrowsLeftRight";
 import { ArrowLineRight as PArrowLineRight } from "@phosphor-icons/react/dist/csr/ArrowLineRight";
@@ -86,7 +85,6 @@ export const icons: Table = {
   Armchair: PArmchair,
   ArrowDownLeft: PArrowDownLeft,
   ArrowDownRight: PArrowDownRight,
-  ArrowDownToLine: PArrowLineDown,
   ArrowLeftCircle: PArrowCircleLeft,
   ArrowLeftRight: PArrowsLeftRight,
   ArrowRightFromLine: PArrowLineRight,

@@ -184,7 +184,6 @@ export const icons: Table = {
   WifiOff: IconWifiOff,
   Wind: IconWind,
   Workflow: IconHierarchy,
-  WrapText: IconTextWrap,
   ZapOff: IconBoltOff,
   ZodiacAquarius: IconZodiacAquarius,
   ZodiacAries: IconZodiacAries,
