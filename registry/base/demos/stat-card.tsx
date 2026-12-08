@@ -18,7 +18,7 @@ export const layout = "padded";
 
 export default function StatCardDemo() {
   return (
-    <div className="grid w-full max-w-3xl gap-4 sm:grid-cols-3">
+    <div className="grid w-full max-w-3xl grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4">
       <StatCard>
         <StatCardHeader>
           <StatCardLabel>Active users</StatCardLabel>

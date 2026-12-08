@@ -121,7 +121,7 @@ function StatCardHelper({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="stat-card-helper"
-      className={cn("flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground", className)}
+      className={cn("flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground", className)}
       {...props}
     />
   );
