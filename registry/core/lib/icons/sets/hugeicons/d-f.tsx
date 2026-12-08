@@ -72,7 +72,6 @@ import EvChargerIcon from "@hugeicons/core-free-icons/EvChargerIcon";
 import ExclamationMarkIcon from "@hugeicons/core-free-icons/ExclamationMarkIcon";
 import ExpandIcon from "@hugeicons/core-free-icons/ExpandIcon";
 import EyeClosedIcon from "@hugeicons/core-free-icons/EyeClosedIcon";
-import ViewOffIcon from "@hugeicons/core-free-icons/ViewOffIcon";
 import AngryIcon from "@hugeicons/core-free-icons/AngryIcon";
 import AnnoyedIcon from "@hugeicons/core-free-icons/AnnoyedIcon";
 import LaughIcon from "@hugeicons/core-free-icons/LaughIcon";
@@ -273,7 +272,6 @@ export const icons: Table = {
   ExclamationMark: hi(ExclamationMarkIcon),
   Expand: hi(ExpandIcon),
   EyeClosed: hi(EyeClosedIcon),
-  EyeOff: hi(ViewOffIcon),
   FaceAngry: hi(AngryIcon),
   FaceExpressionless: hi(AnnoyedIcon),
   FaceGrinning: hi(LaughIcon),

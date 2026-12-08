@@ -54,3 +54,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 - `stat-card`: the sparkline and the delta chip are adapted from Myne's dashboard (`viz.tsx`), Leo's own.
 - `avatar-group`: built on shadcn/ui's `AvatarGroup` and `AvatarGroupCount` (MIT, see above), already in `avatar`.
 - `tree`, `activity-feed`, `banner`, `description-list`, `lightbox`, `tour`: written for Bibz UI (no equivalent in Myne, Maestro or shadcn/ui); no third-party source copied.
+
+## base family: form primitives (combobox, date-picker, file-upload, tags-input, color-picker, password-input, search-input, rating, editable)
+
+- **shadcn/ui** — https://github.com/shadcn-ui/ui — MIT, Copyright (c) 2023 shadcn. The combobox (popover + command) and date picker (popover + calendar) patterns of its docs, rebuilt on the Bibz `popover`, `command` and `calendar`.
+- **Myne** (same author): `PasswordInput` and the `passwordScore` heuristic in `password-input.tsx` (from `@myne/ui` auth primitives); the tags editor of Myne's Memento app as the model for `tags-input`.
+- **OKLab** — https://bottosson.github.io/posts/oklab/ — Björn Ottosson, the sRGB ↔ OKLab matrices in `color-picker.tsx` (published as public domain / MIT).
+- The rest (file-upload, rating, editable, search-input, color-picker's area and sliders) is written for Bibz UI. Dice UI's API names (MIT) were looked at; no code copied.

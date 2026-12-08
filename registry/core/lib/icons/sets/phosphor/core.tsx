@@ -37,6 +37,7 @@ import { DiceFive as PDiceFive } from "@phosphor-icons/react/dist/csr/DiceFive";
 import { Download as PDownload } from "@phosphor-icons/react/dist/csr/Download";
 import { ArrowSquareOut as PArrowSquareOut } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { Eye as PEye } from "@phosphor-icons/react/dist/csr/Eye";
+import { EyeSlash as PEyeSlash } from "@phosphor-icons/react/dist/csr/EyeSlash";
 import { File as PFile } from "@phosphor-icons/react/dist/csr/File";
 import { FileCode as PFileCode } from "@phosphor-icons/react/dist/csr/FileCode";
 import { FileMagnifyingGlass as PFileMagnifyingGlass } from "@phosphor-icons/react/dist/csr/FileMagnifyingGlass";
@@ -100,6 +101,7 @@ import { TrendDown as PTrendDown } from "@phosphor-icons/react/dist/csr/TrendDow
 import { TrendUp as PTrendUp } from "@phosphor-icons/react/dist/csr/TrendUp";
 import { Trophy as PTrophy } from "@phosphor-icons/react/dist/csr/Trophy";
 import { TextUnderline as PTextUnderline } from "@phosphor-icons/react/dist/csr/TextUnderline";
+import { Upload as PUpload } from "@phosphor-icons/react/dist/csr/Upload";
 import { User as PUser } from "@phosphor-icons/react/dist/csr/User";
 import { UserPlus as PUserPlus } from "@phosphor-icons/react/dist/csr/UserPlus";
 import { Users as PUsers } from "@phosphor-icons/react/dist/csr/Users";
@@ -151,6 +153,7 @@ export const icons: Table = {
   Download: PDownload,
   ExternalLink: PArrowSquareOut,
   Eye: PEye,
+  EyeOff: PEyeSlash,
   File: PFile,
   FileCode: PFileCode,
   FileSearch: PFileMagnifyingGlass,
@@ -217,6 +220,7 @@ export const icons: Table = {
   TriangleAlert: PWarning,
   Trophy: PTrophy,
   Underline: PTextUnderline,
+  Upload: PUpload,
   User: PUser,
   UserPlus: PUserPlus,
   Users: PUsers,

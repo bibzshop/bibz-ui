@@ -44,7 +44,6 @@ import IconEqualNot from "@tabler/icons-react/icons/IconEqualNot";
 import IconEraser from "@tabler/icons-react/icons/IconEraser";
 import IconExclamationMark from "@tabler/icons-react/icons/IconExclamationMark";
 import IconEyeClosed from "@tabler/icons-react/icons/IconEyeClosed";
-import IconEyeOff from "@tabler/icons-react/icons/IconEyeOff";
 import IconMoodSmile from "@tabler/icons-react/icons/IconMoodSmile";
 import IconFeather from "@tabler/icons-react/icons/IconFeather";
 import IconFence from "@tabler/icons-react/icons/IconFence";
@@ -158,7 +157,6 @@ export const icons: Table = {
   Eraser: IconEraser,
   ExclamationMark: IconExclamationMark,
   EyeClosed: IconEyeClosed,
-  EyeOff: IconEyeOff,
   FaceSlightlySmiling: IconMoodSmile,
   Feather: IconFeather,
   Fence: IconFence,

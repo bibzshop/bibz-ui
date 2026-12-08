@@ -37,7 +37,6 @@ import { Umbrella as PUmbrella } from "@phosphor-icons/react/dist/csr/Umbrella";
 import { ArrowUUpLeft as PArrowUUpLeft } from "@phosphor-icons/react/dist/csr/ArrowUUpLeft";
 import { LinkBreak as PLinkBreak } from "@phosphor-icons/react/dist/csr/LinkBreak";
 import { Plugs as PPlugs } from "@phosphor-icons/react/dist/csr/Plugs";
-import { Upload as PUpload } from "@phosphor-icons/react/dist/csr/Upload";
 import { CloudArrowUp as PCloudArrowUp } from "@phosphor-icons/react/dist/csr/CloudArrowUp";
 import { Usb as PUsb } from "@phosphor-icons/react/dist/csr/Usb";
 import { User as PUser } from "@phosphor-icons/react/dist/csr/User";
@@ -113,7 +112,6 @@ export const icons: Table = {
   Undo2: PArrowUUpLeft,
   Unlink: PLinkBreak,
   Unplug: PPlugs,
-  Upload: PUpload,
   UploadCloud: PCloudArrowUp,
   Usb: PUsb,
   User2: PUser,

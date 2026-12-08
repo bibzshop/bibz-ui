@@ -72,7 +72,6 @@ import PillIcon from "@hugeicons/core-free-icons/PillIcon";
 import PillBottleIcon from "@hugeicons/core-free-icons/PillBottleIcon";
 import PinIcon from "@hugeicons/core-free-icons/PinIcon";
 import PinOffIcon from "@hugeicons/core-free-icons/PinOffIcon";
-import PipetteIcon from "@hugeicons/core-free-icons/PipetteIcon";
 import Pizza01Icon from "@hugeicons/core-free-icons/Pizza01Icon";
 import PlaneIcon from "@hugeicons/core-free-icons/PlaneIcon";
 import PlaneLandingIcon from "@hugeicons/core-free-icons/PlaneLandingIcon";
@@ -238,7 +237,6 @@ export const icons: Table = {
   PillBottle: hi(PillBottleIcon),
   Pin: hi(PinIcon),
   PinOff: hi(PinOffIcon),
-  Pipette: hi(PipetteIcon),
   Pizza: hi(Pizza01Icon),
   Plane: hi(PlaneIcon),
   PlaneLanding: hi(PlaneLandingIcon),

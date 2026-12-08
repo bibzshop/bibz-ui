@@ -37,6 +37,7 @@ import IconDice from "@tabler/icons-react/icons/IconDice";
 import IconDownload from "@tabler/icons-react/icons/IconDownload";
 import IconExternalLink from "@tabler/icons-react/icons/IconExternalLink";
 import IconEye from "@tabler/icons-react/icons/IconEye";
+import IconEyeOff from "@tabler/icons-react/icons/IconEyeOff";
 import IconFile from "@tabler/icons-react/icons/IconFile";
 import IconFileCode from "@tabler/icons-react/icons/IconFileCode";
 import IconFileSearch from "@tabler/icons-react/icons/IconFileSearch";
@@ -99,6 +100,7 @@ import IconTrendingDown from "@tabler/icons-react/icons/IconTrendingDown";
 import IconTrendingUp from "@tabler/icons-react/icons/IconTrendingUp";
 import IconTrophy from "@tabler/icons-react/icons/IconTrophy";
 import IconUnderline from "@tabler/icons-react/icons/IconUnderline";
+import IconUpload from "@tabler/icons-react/icons/IconUpload";
 import IconUser from "@tabler/icons-react/icons/IconUser";
 import IconUserPlus from "@tabler/icons-react/icons/IconUserPlus";
 import IconUsers from "@tabler/icons-react/icons/IconUsers";
@@ -149,6 +151,7 @@ export const icons: Table = {
   Download: IconDownload,
   ExternalLink: IconExternalLink,
   Eye: IconEye,
+  EyeOff: IconEyeOff,
   File: IconFile,
   FileCode: IconFileCode,
   FileSearch: IconFileSearch,
@@ -214,6 +217,7 @@ export const icons: Table = {
   TriangleAlert: IconAlertTriangle,
   Trophy: IconTrophy,
   Underline: IconUnderline,
+  Upload: IconUpload,
   User: IconUser,
   UserPlus: IconUserPlus,
   Users: IconUsers,

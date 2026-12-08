@@ -38,6 +38,7 @@ import DicesIcon from "@hugeicons/core-free-icons/DicesIcon";
 import Download01Icon from "@hugeicons/core-free-icons/Download01Icon";
 import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon";
 import EyeIcon from "@hugeicons/core-free-icons/EyeIcon";
+import ViewOffIcon from "@hugeicons/core-free-icons/ViewOffIcon";
 import File01Icon from "@hugeicons/core-free-icons/File01Icon";
 import CodeIcon from "@hugeicons/core-free-icons/CodeIcon";
 import FileSearchIcon from "@hugeicons/core-free-icons/FileSearchIcon";
@@ -74,6 +75,7 @@ import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon";
 import SidebarLeftIcon from "@hugeicons/core-free-icons/SidebarLeftIcon";
 import PenLineIcon from "@hugeicons/core-free-icons/PenLineIcon";
 import Edit01Icon from "@hugeicons/core-free-icons/Edit01Icon";
+import PipetteIcon from "@hugeicons/core-free-icons/PipetteIcon";
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
@@ -100,6 +102,7 @@ import ChartUpIcon from "@hugeicons/core-free-icons/ChartUpIcon";
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon";
 import TrophyIcon from "@hugeicons/core-free-icons/TrophyIcon";
 import TextUnderlineIcon from "@hugeicons/core-free-icons/TextUnderlineIcon";
+import Upload01Icon from "@hugeicons/core-free-icons/Upload01Icon";
 import UserIcon from "@hugeicons/core-free-icons/UserIcon";
 import UserPlusIcon from "@hugeicons/core-free-icons/UserPlusIcon";
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon";
@@ -151,6 +154,7 @@ export const icons: Table = {
   Download: hi(Download01Icon),
   ExternalLink: hi(LinkSquare02Icon),
   Eye: hi(EyeIcon),
+  EyeOff: hi(ViewOffIcon),
   File: hi(File01Icon),
   FileCode: hi(CodeIcon),
   FileSearch: hi(FileSearchIcon),
@@ -191,6 +195,7 @@ export const icons: Table = {
   PanelLeft: hi(SidebarLeftIcon),
   PenLine: hi(PenLineIcon),
   Pencil: hi(Edit01Icon),
+  Pipette: hi(PipetteIcon),
   Play: hi(PlayIcon),
   Plus: hi(PlusSignIcon),
   RefreshCw: hi(RefreshIcon),
@@ -217,6 +222,7 @@ export const icons: Table = {
   TriangleAlert: hi(Alert02Icon),
   Trophy: hi(TrophyIcon),
   Underline: hi(TextUnderlineIcon),
+  Upload: hi(Upload01Icon),
   User: hi(UserIcon),
   UserPlus: hi(UserPlusIcon),
   Users: hi(UserGroupIcon),

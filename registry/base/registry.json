@@ -271,6 +271,52 @@
       "categories": ["base", "display"]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A colour in a popover: saturation area, hue slider, swatches, hex or OKLCH field, EyeDropper; hex in and out.",
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/color-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/color-picker.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "One value from a searchable list: async results, empty and loading states, clear, create.",
+      "dependencies": ["cmdk@1.1.1"],
+      "registryDependencies": [
+        "@bibz/command",
+        "@bibz/icons",
+        "@bibz/multi-select",
+        "@bibz/popover",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/combobox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/combobox.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "command",
       "type": "registry:ui",
       "title": "Command",
@@ -316,6 +362,30 @@
         }
       ],
       "categories": ["base", "actions"]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "A field that opens the calendar: one date or a range, presets, min and max, Intl formatting.",
+      "dependencies": ["react-day-picker@10.0.2"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/calendar",
+        "@bibz/icons",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/use-mobile",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/date-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/date-picker.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "description-list",
@@ -397,6 +467,28 @@
       "categories": ["base", "forms"]
     },
     {
+      "name": "editable",
+      "type": "registry:ui",
+      "title": "Editable",
+      "description": "Text that becomes a field in place: Enter or blur to confirm, Escape to cancel.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/editable.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editable.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "empty",
       "type": "registry:ui",
       "title": "Empty",
@@ -424,6 +516,28 @@
           "path": "ui/field.tsx",
           "type": "registry:ui",
           "target": "@ui/field.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File Upload",
+      "description": "A dropzone and a file list: drag and drop, browse, type and size checks, thumbnails, per-file progress and remove.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/progress",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/file-upload.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-upload.tsx"
         }
       ],
       "categories": ["base", "forms"]
@@ -695,6 +809,21 @@
       "categories": ["base", "navigation"]
     },
     {
+      "name": "password-input",
+      "type": "registry:ui",
+      "title": "Password Input",
+      "description": "A password field with a show/hide toggle, an optional strength meter and requirement checklist.",
+      "registryDependencies": ["@bibz/icons", "@bibz/input-group", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/password-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/password-input.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "path-field",
       "type": "registry:ui",
       "title": "Path Field",
@@ -758,6 +887,21 @@
       "categories": ["base", "forms"]
     },
     {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "A score in stars or any icon: half steps, read-only, keyboard as a radio group.",
+      "registryDependencies": ["@bibz/icons", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/rating.tsx",
+          "type": "registry:ui",
+          "target": "@ui/rating.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "resizable",
       "type": "registry:ui",
       "title": "Resizable",
@@ -788,6 +932,28 @@
         }
       ],
       "categories": ["base", "layout"]
+    },
+    {
+      "name": "search-input",
+      "type": "registry:ui",
+      "title": "Search Input",
+      "description": "A search field with an icon, a clear button, a shortcut hint, a loading state and a debounced onSearch.",
+      "registryDependencies": [
+        "@bibz/icons",
+        "@bibz/input-group",
+        "@bibz/kbd",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/search-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/search-input.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "segmented-control",
@@ -1034,6 +1200,28 @@
       "categories": ["base", "navigation"]
     },
     {
+      "name": "tags-input",
+      "type": "registry:ui",
+      "title": "Tags Input",
+      "description": "Free-text tags: Enter or comma to add, Backspace to remove, paste a list, suggestions, max and validation.",
+      "dependencies": ["cmdk@1.1.1"],
+      "registryDependencies": [
+        "@bibz/command",
+        "@bibz/multi-select",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/tags-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tags-input.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
@@ -1157,6 +1345,23 @@
         }
       ],
       "categories": ["base", "display"]
+    },
+    {
+      "name": "use-controllable-state",
+      "type": "registry:hook",
+      "title": "useControllableState",
+      "description": "A state that is controlled (value) or uncontrolled (defaultValue), with one onChange; shared by the form primitives.",
+      "files": [
+        {
+          "path": "hooks/use-controllable-state.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-controllable-state.ts"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "use-mobile",
