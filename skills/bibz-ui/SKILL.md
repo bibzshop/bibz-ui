@@ -53,11 +53,12 @@ By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entr
 | A kanban, a sortable list | `kanban` (`kanban-issues` `kanban-crm` `kanban-swimlanes`), `sortable` |
 | A calendar of events, a planning | `big-calendar` (`calendar-planning`); a timeline of tasks: `gantt` (`gantt-roadmap`) |
 | A chart | `chart` (Recharts) |
-| A dashboard | `card` + `chart` + `number-ticker`; a user-arranged grid of widgets: `dashboard` (`dashboard-analytics`) |
+| A dashboard | `stat-card` (KPI, delta, sparkline) + `chart` + `number-ticker`; a user-arranged grid of widgets: `dashboard` (`dashboard-analytics`) |
 | A chat or agent UI | `chat` (whole screen, with `UserTurn`, `AgentTurn`, `TurnActions` inside); parts: `conversation` `message` `prompt-input` `activity-thread` `tool` `reasoning` `sources` `model-selector`; a floating launcher: `chat-bubble` |
 | An app frame | `sidebar` + `view-header`; `breadcrumb` `tabs` `command` (palette) `resizable` |
-| Something over the page | `dialog` `sheet` `drawer` `popover` `dropdown-menu` `alert-dialog` (confirm) `tooltip` `sonner` (toasts) |
-| Status, empty, loading | `badge` `status-indicator` `alert` `empty` `skeleton` `spinner` `progress` |
+| Something over the page | `dialog` `sheet` `drawer` `popover` `dropdown-menu` `alert-dialog` (confirm) `tooltip` `sonner` (toasts); images: `lightbox`; a guided tour: `tour` |
+| Status, empty, loading | `badge` `status-indicator` `alert` (inline) `banner` (page-wide) `empty` `skeleton` `spinner` `progress` |
+| Details, history, hierarchy | `description-list` (term/value) `activity-feed` (events by day) `tree` (files, nested items) `avatar-group` (people); copy a value: `copy-button` |
 | A markdown or code editor | `markdown-editor`; show code: `code-block` |
 | Animated text or numbers | `text-reveal` `text-scramble` `text-typewriter` `text-shimmer` `text-rotate` `number-ticker` |
 | Entrances and scroll | `reveal` `stagger` `marquee` `parallax` `scroll-progress` `timeline`; pointer: `magnetic` `tilt` `spotlight` `ripple`; SVG: `draw` `morph` |

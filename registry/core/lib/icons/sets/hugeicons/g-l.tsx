@@ -16,10 +16,8 @@ import GemIcon from "@hugeicons/core-free-icons/GemIcon";
 import GeorgianLariIcon from "@hugeicons/core-free-icons/GeorgianLariIcon";
 import GhostIcon from "@hugeicons/core-free-icons/GhostIcon";
 import GiftIcon from "@hugeicons/core-free-icons/GiftIcon";
-import GitBranchIcon from "@hugeicons/core-free-icons/GitBranchIcon";
 import GitBranchMinusIcon from "@hugeicons/core-free-icons/GitBranchMinusIcon";
 import GitBranchPlusIcon from "@hugeicons/core-free-icons/GitBranchPlusIcon";
-import GitCommitHorizontalIcon from "@hugeicons/core-free-icons/GitCommitHorizontalIcon";
 import GitCommitVerticalIcon from "@hugeicons/core-free-icons/GitCommitVerticalIcon";
 import GitCompareIcon from "@hugeicons/core-free-icons/GitCompareIcon";
 import GitCompareArrowsIcon from "@hugeicons/core-free-icons/GitCompareArrowsIcon";
@@ -195,7 +193,6 @@ import ListTreeIcon from "@hugeicons/core-free-icons/ListTreeIcon";
 import ListVideoIcon from "@hugeicons/core-free-icons/ListVideoIcon";
 import ListXIcon from "@hugeicons/core-free-icons/ListXIcon";
 import Loading03Icon from "@hugeicons/core-free-icons/Loading03Icon";
-import LoaderCircleIcon from "@hugeicons/core-free-icons/LoaderCircleIcon";
 import LoaderPinwheelIcon from "@hugeicons/core-free-icons/LoaderPinwheelIcon";
 import LocateIcon from "@hugeicons/core-free-icons/LocateIcon";
 import LocateFixedIcon from "@hugeicons/core-free-icons/LocateFixedIcon";
@@ -224,10 +221,8 @@ export const icons: Table = {
   GeorgianLari: hi(GeorgianLariIcon),
   Ghost: hi(GhostIcon),
   Gift: hi(GiftIcon),
-  GitBranch: hi(GitBranchIcon),
   GitBranchMinus: hi(GitBranchMinusIcon),
   GitBranchPlus: hi(GitBranchPlusIcon),
-  GitCommitHorizontal: hi(GitCommitHorizontalIcon),
   GitCommitVertical: hi(GitCommitVerticalIcon),
   GitCompare: hi(GitCompareIcon),
   GitCompareArrows: hi(GitCompareArrowsIcon),
@@ -404,7 +399,6 @@ export const icons: Table = {
   ListVideo: hi(ListVideoIcon),
   ListX: hi(ListXIcon),
   Loader: hi(Loading03Icon),
-  LoaderCircle: hi(LoaderCircleIcon),
   LoaderPinwheel: hi(LoaderPinwheelIcon),
   Locate: hi(LocateIcon),
   LocateFixed: hi(LocateFixedIcon),

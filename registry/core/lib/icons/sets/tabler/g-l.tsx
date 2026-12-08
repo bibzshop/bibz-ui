@@ -9,7 +9,6 @@ import IconGavel from "@tabler/icons-react/icons/IconGavel";
 import IconGhost from "@tabler/icons-react/icons/IconGhost";
 import IconGift from "@tabler/icons-react/icons/IconGift";
 import IconGitBranch from "@tabler/icons-react/icons/IconGitBranch";
-import IconGitCommit from "@tabler/icons-react/icons/IconGitCommit";
 import IconGitCompare from "@tabler/icons-react/icons/IconGitCompare";
 import IconGitFork from "@tabler/icons-react/icons/IconGitFork";
 import IconGitMerge from "@tabler/icons-react/icons/IconGitMerge";
@@ -111,7 +110,6 @@ import IconIndentIncrease from "@tabler/icons-react/icons/IconIndentIncrease";
 import IconListNumbers from "@tabler/icons-react/icons/IconListNumbers";
 import IconListTree from "@tabler/icons-react/icons/IconListTree";
 import IconLoader from "@tabler/icons-react/icons/IconLoader";
-import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 import IconCurrentLocation from "@tabler/icons-react/icons/IconCurrentLocation";
 import IconLock from "@tabler/icons-react/icons/IconLock";
 import IconLockOpen from "@tabler/icons-react/icons/IconLockOpen";
@@ -129,9 +127,7 @@ export const icons: Table = {
   Gavel: IconGavel,
   Ghost: IconGhost,
   Gift: IconGift,
-  GitBranch: IconGitBranch,
   GitBranchPlus: IconGitBranch,
-  GitCommitHorizontal: IconGitCommit,
   GitCompare: IconGitCompare,
   GitCompareArrows: IconGitCompare,
   GitFork: IconGitFork,
@@ -243,7 +239,6 @@ export const icons: Table = {
   ListTodo: IconListCheck,
   ListTree: IconListTree,
   Loader: IconLoader,
-  LoaderCircle: IconLoader2,
   Locate: IconCurrentLocation,
   Lock: IconLock,
   LockKeyhole: IconLock,

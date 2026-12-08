@@ -78,7 +78,14 @@
       "title": "Code Block",
       "description": "Highlighted code with light and dark themes, line numbers, a header, copy and a language selector.",
       "dependencies": ["shiki@4.6.1"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/highlighter", "@bibz/button", "@bibz/select"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/highlighter",
+        "@bibz/button",
+        "@bibz/copy-button",
+        "@bibz/select"
+      ],
       "files": [
         {
           "path": "ui/code-block.tsx",

@@ -18,6 +18,22 @@
       "categories": ["base", "display"]
     },
     {
+      "name": "activity-feed",
+      "type": "registry:ui",
+      "title": "Activity Feed",
+      "description": "A vertical feed of events on a rail of dots, icons or avatars, grouped by day, with a compact variant.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/activity-feed.tsx",
+          "type": "registry:ui",
+          "target": "@ui/activity-feed.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
@@ -81,6 +97,21 @@
       "categories": ["base", "display"]
     },
     {
+      "name": "avatar-group",
+      "type": "registry:ui",
+      "title": "Avatar Group",
+      "description": "Overlapping avatars with a +N overflow, sizes and a tooltip per person.",
+      "registryDependencies": ["@bibz/avatar", "@bibz/tooltip", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/avatar-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/avatar-group.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
@@ -95,6 +126,22 @@
         }
       ],
       "categories": ["base", "display"]
+    },
+    {
+      "name": "banner",
+      "type": "registry:ui",
+      "title": "Banner",
+      "description": "A page-level announcement strip: tones, icon, actions, dismissible, sticky.",
+      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.2", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/banner.tsx",
+          "type": "registry:ui",
+          "target": "@ui/banner.tsx"
+        }
+      ],
+      "categories": ["base", "feedback"]
     },
     {
       "name": "breadcrumb",
@@ -254,6 +301,37 @@
         }
       ],
       "categories": ["base", "overlays"]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy Button",
+      "description": "An icon button that copies a value and confirms with a check; ships the useCopy hook.",
+      "registryDependencies": ["@bibz/icon-button", "@bibz/icons", "@bibz/tooltip", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/copy-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/copy-button.tsx"
+        }
+      ],
+      "categories": ["base", "actions"]
+    },
+    {
+      "name": "description-list",
+      "type": "registry:ui",
+      "title": "Description List",
+      "description": "Term and value pairs: horizontal, vertical or grid, with dividers and copyable values.",
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/copy-button", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/description-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/description-list.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
     },
     {
       "name": "dialog",
@@ -490,6 +568,21 @@
         }
       ],
       "categories": ["base", "forms"]
+    },
+    {
+      "name": "lightbox",
+      "type": "registry:ui",
+      "title": "Lightbox",
+      "description": "An image viewer on a dialog: previous and next, keyboard, swipe, zoom, caption, thumbnails; a Gallery grid opens it.",
+      "registryDependencies": ["@bibz/dialog", "@bibz/icon-button", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/lightbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/lightbox.tsx"
+        }
+      ],
+      "categories": ["base", "overlays"]
     },
     {
       "name": "menubar",
@@ -848,6 +941,21 @@
       "categories": ["base", "feedback"]
     },
     {
+      "name": "stat-card",
+      "type": "registry:ui",
+      "title": "Stat Card",
+      "description": "A KPI card: label, value, delta with trend and tone, helper text, icon, sparkline or chart.",
+      "registryDependencies": ["@bibz/card", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/stat-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/stat-card.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "status-indicator",
       "type": "registry:ui",
       "title": "Status Indicator",
@@ -1018,6 +1126,37 @@
         }
       ],
       "categories": ["base", "overlays"]
+    },
+    {
+      "name": "tour",
+      "type": "registry:ui",
+      "title": "Tour",
+      "description": "A guided tour: steps anchored to elements, a spotlight on the target, next, back and skip, progress dots.",
+      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/motion", "@bibz/popover", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/tour.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tour.tsx"
+        }
+      ],
+      "categories": ["base", "overlays"]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "A tree view with expand and collapse, single or multiple selection, checkboxes, lazy children and full keyboard support.",
+      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tree.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
     },
     {
       "name": "use-mobile",

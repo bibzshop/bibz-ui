@@ -38,10 +38,10 @@ import { CaretDoubleUp as PCaretDoubleUp } from "@phosphor-icons/react/dist/csr/
 import { Church as PChurch } from "@phosphor-icons/react/dist/csr/Church";
 import { Cigarette as PCigarette } from "@phosphor-icons/react/dist/csr/Cigarette";
 import { CigaretteSlash as PCigaretteSlash } from "@phosphor-icons/react/dist/csr/CigaretteSlash";
-import { WarningCircle as PWarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { ArrowCircleLeft as PArrowCircleLeft } from "@phosphor-icons/react/dist/csr/ArrowCircleLeft";
 import { CurrencyCircleDollar as PCurrencyCircleDollar } from "@phosphor-icons/react/dist/csr/CurrencyCircleDollar";
 import { DotsThreeCircle as PDotsThreeCircle } from "@phosphor-icons/react/dist/csr/DotsThreeCircle";
+import { WarningCircle as PWarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { Copyright as PCopyright } from "@phosphor-icons/react/dist/csr/Copyright";
 import { MinusCircle as PMinusCircle } from "@phosphor-icons/react/dist/csr/MinusCircle";
@@ -130,7 +130,6 @@ export const icons: Table = {
   Church: PChurch,
   Cigarette: PCigarette,
   CigaretteOff: PCigaretteSlash,
-  CircleAlert: PWarningCircle,
   CircleArrowLeft: PArrowCircleLeft,
   CircleCheckBig: PCheckCircle,
   CircleDollarSign: PCurrencyCircleDollar,

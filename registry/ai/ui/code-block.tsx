@@ -8,11 +8,12 @@
  * `CodeBlockCopyButton`).
  */
 import type { ComponentProps, HTMLAttributes } from "react";
-import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ThemedToken } from "shiki";
 
 import { highlightCached } from "@/registry/ai/lib/highlighter";
 import { Button } from "@/registry/base/ui/button";
+import { useCopy } from "@/registry/base/ui/copy-button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { CheckIcon, CopyIcon } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
@@ -307,42 +308,15 @@ export const CodeBlockCopyButton = ({
   className,
   ...props
 }: CodeBlockCopyButtonProps) => {
-  const [isCopied, setIsCopied] = useState(false);
-  const timeoutRef = useRef<number>(0);
   const { code } = useContext(CodeBlockContext);
-
-  const copyToClipboard = useCallback(async () => {
-    if (typeof window === "undefined" || !navigator?.clipboard?.writeText) {
-      onError?.(new Error("Clipboard API not available"));
-      return;
-    }
-
-    try {
-      if (!isCopied) {
-        await navigator.clipboard.writeText(code);
-        setIsCopied(true);
-        onCopy?.();
-        timeoutRef.current = window.setTimeout(() => setIsCopied(false), timeout);
-      }
-    } catch (error) {
-      onError?.(error as Error);
-    }
-  }, [code, onCopy, onError, timeout, isCopied]);
-
-  useEffect(
-    () => () => {
-      window.clearTimeout(timeoutRef.current);
-    },
-    [],
-  );
-
-  const Icon = isCopied ? CheckIcon : CopyIcon;
+  const { copied, copy } = useCopy({ timeout, onCopy: onCopy && (() => onCopy()), onError });
+  const Icon = copied ? CheckIcon : CopyIcon;
 
   return (
     <Button
       className={cn("shrink-0", className)}
       onClick={() => {
-        void copyToClipboard();
+        if (!copied) void copy(code);
       }}
       size="icon"
       variant="ghost"

@@ -84,8 +84,8 @@ import IconFlipHorizontal from "@tabler/icons-react/icons/IconFlipHorizontal";
 import IconFlipVertical from "@tabler/icons-react/icons/IconFlipVertical";
 import IconFlower from "@tabler/icons-react/icons/IconFlower";
 import IconFocus2 from "@tabler/icons-react/icons/IconFocus2";
-import IconFolder from "@tabler/icons-react/icons/IconFolder";
 import IconFolderCheck from "@tabler/icons-react/icons/IconFolderCheck";
+import IconFolder from "@tabler/icons-react/icons/IconFolder";
 import IconFolderCode from "@tabler/icons-react/icons/IconFolderCode";
 import IconFolderCog from "@tabler/icons-react/icons/IconFolderCog";
 import IconFolderDown from "@tabler/icons-react/icons/IconFolderDown";
@@ -169,7 +169,6 @@ export const icons: Table = {
   FileChartColumnIncreasing: IconReportAnalytics,
   FileCheck: IconFileCheck,
   FileCheckCorner: IconFileCheck,
-  FileCode: IconFileCode,
   FileCode2: IconFileCode2,
   FileCodeCorner: IconFileCode2,
   FileDatabase: IconFileDatabase,
@@ -209,7 +208,6 @@ export const icons: Table = {
   Flower: IconFlower,
   Flower2: IconFlower,
   Focus: IconFocus2,
-  Folder: IconFolder,
   FolderCheck: IconFolderCheck,
   FolderClosed: IconFolder,
   FolderCode: IconFolderCode,
