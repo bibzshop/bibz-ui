@@ -1,0 +1,12 @@
+{
+  "name": "Poster",
+  "palette": "violet",
+  "hue": 290,
+  "chroma": 1,
+  "skin": "brutalist",
+  "texture": 0,
+  "icons": { "set": "tabler", "stroke": "bold", "duotone": false },
+  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "mode": "light",
+  "motion": "full"
+}
