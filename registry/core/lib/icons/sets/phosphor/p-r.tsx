@@ -80,7 +80,6 @@ export const icons: Table = {
   Pause: PPause,
   PawPrint: PPawPrint,
   Pen: PPen,
-  PenLine: PPencilLine,
   PencilLine: PPencilLine,
   PencilOff: PPencilSlash,
   PencilRuler: PPencilRuler,

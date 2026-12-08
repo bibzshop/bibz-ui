@@ -99,7 +99,6 @@ export const icons: Table = {
   PartyPopper: IconConfetti,
   Pause: IconPlayerPause,
   Pen: IconEdit,
-  PenLine: IconPencil,
   PencilLine: IconPencil,
   PencilOff: IconPencilOff,
   PencilRuler: IconPencilRuler,

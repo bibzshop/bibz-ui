@@ -123,7 +123,6 @@ import IconCode from "@tabler/icons-react/icons/IconCode";
 import IconCoffee from "@tabler/icons-react/icons/IconCoffee";
 import IconSettings from "@tabler/icons-react/icons/IconSettings";
 import IconCoins from "@tabler/icons-react/icons/IconCoins";
-import IconColumns2 from "@tabler/icons-react/icons/IconColumns2";
 import IconColumns3 from "@tabler/icons-react/icons/IconColumns3";
 import IconCommand from "@tabler/icons-react/icons/IconCommand";
 import IconCompass from "@tabler/icons-react/icons/IconCompass";
@@ -286,7 +285,6 @@ export const icons: Table = {
   Coffee: IconCoffee,
   Cog: IconSettings,
   Coins: IconCoins,
-  Columns2: IconColumns2,
   Columns3: IconColumns3,
   Command: IconCommand,
   Compass: IconCompass,

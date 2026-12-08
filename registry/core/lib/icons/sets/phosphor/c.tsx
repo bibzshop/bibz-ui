@@ -173,7 +173,6 @@ export const icons: Table = {
   Coffee: PCoffee,
   Cog: PGear,
   Coins: PCoins,
-  Columns2: PColumns,
   Columns3: PColumns,
   Command: PCommand,
   Compass: PCompass,

@@ -28,6 +28,7 @@ import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
 import IconCircleDashed from "@tabler/icons-react/icons/IconCircleDashed";
 import IconCircleDot from "@tabler/icons-react/icons/IconCircleDot";
 import IconClock from "@tabler/icons-react/icons/IconClock";
+import IconColumns2 from "@tabler/icons-react/icons/IconColumns2";
 import IconCopy from "@tabler/icons-react/icons/IconCopy";
 import IconCornerDownLeft from "@tabler/icons-react/icons/IconCornerDownLeft";
 import IconCreditCard from "@tabler/icons-react/icons/IconCreditCard";
@@ -128,6 +129,7 @@ export const icons: Table = {
   CircleDashed: IconCircleDashed,
   CircleDot: IconCircleDot,
   Clock: IconClock,
+  Columns2: IconColumns2,
   Copy: IconCopy,
   CornerDownLeft: IconCornerDownLeft,
   CreditCard: IconCreditCard,
@@ -167,6 +169,7 @@ export const icons: Table = {
   OctagonX: IconAlertOctagon,
   Palette: IconPalette,
   PanelLeft: IconLayoutSidebar,
+  PenLine: IconPencil,
   Pencil: IconPencil,
   Play: IconPlayerPlay,
   Plus: IconPlus,
