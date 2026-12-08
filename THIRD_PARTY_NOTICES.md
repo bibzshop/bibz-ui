@@ -28,3 +28,17 @@ Bibz UI copies code from the projects below. Each keeps its licence; the full te
 - **shadcn-ui-big-calendar** — https://github.com/list-jonas/shadcn-ui-big-calendar — MIT. The themed react-big-calendar stylesheet in `registry/data/ui/big-calendar/big-calendar.css` (via Myne's copy).
 - **react-big-calendar** — https://github.com/jquense/react-big-calendar — MIT, Copyright (c) 2015 Jason Quense. Its base stylesheet (inside the themed one above) and the drag-and-drop addon stylesheet, appended to `big-calendar.css`.
 - Dependencies, not copied: TanStack Table (MIT), react-big-calendar (MIT), date-fns (MIT), Recharts (MIT), react-grid-layout (MIT), CodeMirror 6 (MIT).
+## ReUI (gantt family)
+
+- https://github.com/keenthemes/reui (registry https://reui.io/r/radix-nova/gantt.json) — MIT License, Copyright (c) 2025 Keenthemes Inc.
+- Copied: the Gantt (`gantt`, `gantt-view`, `gantt-nav`, `gantt-bar`, `gantt-dnd`, `gantt-lib`, `gantt-recurrence`, `gantt-i18n`, `gantt-types`) in `registry/gantt/ui/gantt/`, fetched on 2026-12-08. Changed: imports (Bibz base primitives, icon module, `cn`), bar colour presets on the Bibz `--cat-*` slots, non-null assertions for `noUncheckedIndexedAccess`.
+
+MIT License
+
+Copyright (c) 2025 Keenthemes Inc
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

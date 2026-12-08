@@ -1,4 +1,333 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "items": []
+  "items": [
+    {
+      "name": "fx-core",
+      "type": "registry:lib",
+      "title": "Effects core",
+      "description": "What every effect shares: slot resolution, trames, masks, the Texture-dial layer, liveness and reduced motion.",
+      "registryDependencies": ["@bibz/utils", "@bibz/motion"],
+      "files": [
+        {
+          "path": "lib/fx-core/types.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/types.ts"
+        },
+        {
+          "path": "lib/fx-core/resolve.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/resolve.ts"
+        },
+        {
+          "path": "lib/fx-core/pattern.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/pattern.ts"
+        },
+        {
+          "path": "lib/fx-core/shapes.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/shapes.ts"
+        },
+        {
+          "path": "lib/fx-core/slots.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/slots.ts"
+        },
+        {
+          "path": "lib/fx-core/liveness.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/liveness.ts"
+        },
+        {
+          "path": "lib/fx-core/color.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/color.ts"
+        },
+        {
+          "path": "lib/fx-core/layer.tsx",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/layer.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "effect",
+      "type": "registry:ui",
+      "title": "Effect",
+      "description": "One decorated place (hero, card corner, activity\u2026) painted by whichever engine the style assigns to its slot.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/motion",
+        "@bibz/fx-core",
+        "@bibz/dither",
+        "@bibz/ascii",
+        "@bibz/mesh-gradient",
+        "@bibz/liquid-glass"
+      ],
+      "files": [
+        {
+          "path": "ui/effect/effect.tsx",
+          "type": "registry:ui",
+          "target": "@ui/effect/effect.tsx"
+        },
+        {
+          "path": "ui/effect/engines/dither.tsx",
+          "type": "registry:ui",
+          "target": "@ui/effect/engines/dither.tsx"
+        },
+        {
+          "path": "ui/effect/engines/ascii.tsx",
+          "type": "registry:ui",
+          "target": "@ui/effect/engines/ascii.tsx"
+        },
+        {
+          "path": "ui/effect/engines/gradient.tsx",
+          "type": "registry:ui",
+          "target": "@ui/effect/engines/gradient.tsx"
+        },
+        {
+          "path": "ui/effect/engines/solid.tsx",
+          "type": "registry:ui",
+          "target": "@ui/effect/engines/solid.tsx"
+        },
+        {
+          "path": "ui/effect/engines/liquid-glass.tsx",
+          "type": "registry:ui",
+          "target": "@ui/effect/engines/liquid-glass.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "dither",
+      "type": "registry:ui",
+      "title": "Dither",
+      "description": "Bayer ordered dithering of an artwork or a drifting field in the palette: halftone dots, squares or a lit LED panel.",
+      "registryDependencies": ["@bibz/utils", "@bibz/fx-core"],
+      "files": [
+        {
+          "path": "ui/dither.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dither.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "ascii",
+      "type": "registry:ui",
+      "title": "Ascii",
+      "description": "A text-mode field: glyphs from a ramp picked by a drifting field or an artwork's luminance, in the accent.",
+      "registryDependencies": ["@bibz/fx-core"],
+      "files": [
+        {
+          "path": "ui/ascii.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ascii.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "mesh-gradient",
+      "type": "registry:ui",
+      "title": "Mesh gradient",
+      "description": "A slowly drifting mesh of five soft pools from the live palette, or from one hue. CSS only.",
+      "registryDependencies": ["@bibz/fx-core"],
+      "files": [
+        {
+          "path": "ui/mesh-gradient.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mesh-gradient.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "liquid-glass",
+      "type": "registry:ui",
+      "title": "Liquid glass",
+      "description": "A pane that refracts what is behind it through a curved rim (SVG displacement); frosted glass elsewhere.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/liquid-glass.tsx",
+          "type": "registry:ui",
+          "target": "@ui/liquid-glass.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "dot-matrix",
+      "type": "registry:ui",
+      "title": "Dot matrix",
+      "description": "Figures and charts on a dot grid: digits, a bar gauge, columns, a calendar heatmap and its legend.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/dot-matrix.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dot-matrix.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "dither-kit",
+      "type": "registry:lib",
+      "title": "Dither kit",
+      "description": "The GPU dither's shared core: Bayer matrices, noise, theme colours, tokens, the 5\u00d77 font and static painters.",
+      "registryDependencies": ["@bibz/fx-core"],
+      "files": [
+        {
+          "path": "lib/dither-kit/core.ts",
+          "type": "registry:lib",
+          "target": "@lib/dither-kit/core.ts"
+        },
+        {
+          "path": "lib/dither-kit/colors.ts",
+          "type": "registry:lib",
+          "target": "@lib/dither-kit/colors.ts"
+        },
+        {
+          "path": "lib/dither-kit/tokens.ts",
+          "type": "registry:lib",
+          "target": "@lib/dither-kit/tokens.ts"
+        },
+        {
+          "path": "lib/dither-kit/font.ts",
+          "type": "registry:lib",
+          "target": "@lib/dither-kit/font.ts"
+        },
+        {
+          "path": "lib/dither-kit/static.ts",
+          "type": "registry:lib",
+          "target": "@lib/dither-kit/static.ts"
+        },
+        {
+          "path": "lib/dither-kit/theme-watch.ts",
+          "type": "registry:lib",
+          "target": "@lib/dither-kit/theme-watch.ts"
+        },
+        {
+          "path": "lib/dither-kit/use-paint.ts",
+          "type": "registry:lib",
+          "target": "@lib/dither-kit/use-paint.ts"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "dither-field",
+      "type": "registry:ui",
+      "title": "Dither field",
+      "description": "A procedural dither on the GPU (WebGL2, canvas 2D fallback): noise, embers, scan or ambient, in dots, squares, crosses or ascii.",
+      "registryDependencies": ["@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "ui/dither-field/dither-field.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dither-field/dither-field.tsx"
+        },
+        {
+          "path": "ui/dither-field/backend.ts",
+          "type": "registry:ui",
+          "target": "@ui/dither-field/backend.ts"
+        },
+        {
+          "path": "ui/dither-field/backend-webgl.ts",
+          "type": "registry:ui",
+          "target": "@ui/dither-field/backend-webgl.ts"
+        },
+        {
+          "path": "ui/dither-field/backend-canvas2d.ts",
+          "type": "registry:ui",
+          "target": "@ui/dither-field/backend-canvas2d.ts"
+        },
+        {
+          "path": "ui/dither-field/shader.ts",
+          "type": "registry:ui",
+          "target": "@ui/dither-field/shader.ts"
+        },
+        {
+          "path": "ui/dither-field/fields.ts",
+          "type": "registry:ui",
+          "target": "@ui/dither-field/fields.ts"
+        },
+        {
+          "path": "ui/dither-field/loop.ts",
+          "type": "registry:ui",
+          "target": "@ui/dither-field/loop.ts"
+        },
+        {
+          "path": "ui/dither-field/cadence.ts",
+          "type": "registry:ui",
+          "target": "@ui/dither-field/cadence.ts"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "ambient-background",
+      "type": "registry:ui",
+      "title": "Ambient background",
+      "description": "Dithered embers rising from a view's edges, empty behind the content, quickening with work and pulsing with attention.",
+      "registryDependencies": ["@bibz/dither-kit", "@bibz/dither-field"],
+      "files": [
+        {
+          "path": "ui/ambient-background.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ambient-background.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "dither-gauge",
+      "type": "registry:ui",
+      "title": "Dither gauge",
+      "description": "A meter drawn as a strip of dithered dots, with a hot leading edge that glides to the new value.",
+      "registryDependencies": ["@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "ui/dither-gauge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dither-gauge.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "dither-logo",
+      "type": "registry:ui",
+      "title": "Dither logo",
+      "description": "A wordmark in a 5\u00d77 dot-matrix font, in the accent, with a dithered fade from top to bottom.",
+      "registryDependencies": ["@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "ui/dither-logo.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dither-logo.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "dither-empty-state",
+      "type": "registry:ui",
+      "title": "Dither empty state",
+      "description": "An empty state: a small dithered motif in the accent, a title, a description and actions.",
+      "registryDependencies": ["@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "ui/dither-empty-state.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dither-empty-state.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    }
+  ]
 }

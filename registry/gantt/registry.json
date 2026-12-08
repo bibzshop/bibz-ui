@@ -1,4 +1,188 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "items": []
+  "items": [
+    {
+      "name": "gantt",
+      "type": "registry:ui",
+      "title": "Gantt",
+      "description": "Headless-first gantt root: a resource timeline store with day-to-year scales, selection and an external CRUD contract.",
+      "dependencies": ["date-fns@4.4.0", "radix-ui"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/gantt-types",
+        "@bibz/gantt-lib",
+        "@bibz/gantt-i18n",
+        "@bibz/gantt-recurrence",
+        "@bibz/gantt-bar",
+        "@bibz/gantt-dnd"
+      ],
+      "files": [
+        {
+          "path": "ui/gantt/gantt.tsx",
+          "type": "registry:ui",
+          "target": "@ui/gantt/gantt.tsx"
+        }
+      ],
+      "categories": ["gantt"]
+    },
+    {
+      "name": "gantt-view",
+      "type": "registry:ui",
+      "title": "Gantt view",
+      "description": "The gantt's rendered timeline: resource tree, scale header, bars, today line, drag, resize and reorder.",
+      "dependencies": ["date-fns@4.4.0", "radix-ui"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/checkbox",
+        "@bibz/context-menu",
+        "@bibz/scroll-area",
+        "@bibz/tooltip",
+        "@bibz/gantt",
+        "@bibz/gantt-bar",
+        "@bibz/gantt-dnd",
+        "@bibz/gantt-lib",
+        "@bibz/gantt-types"
+      ],
+      "files": [
+        {
+          "path": "ui/gantt/gantt-view.tsx",
+          "type": "registry:ui",
+          "target": "@ui/gantt/gantt-view.tsx"
+        }
+      ],
+      "categories": ["gantt"]
+    },
+    {
+      "name": "gantt-nav",
+      "type": "registry:ui",
+      "title": "Gantt nav",
+      "description": "Toolbar parts for the gantt: previous, today, next, the date picker and the scale switch.",
+      "dependencies": ["date-fns@4.4.0", "radix-ui"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/calendar",
+        "@bibz/dropdown-menu",
+        "@bibz/popover",
+        "@bibz/tooltip",
+        "@bibz/gantt",
+        "@bibz/gantt-lib",
+        "@bibz/gantt-types"
+      ],
+      "files": [
+        {
+          "path": "ui/gantt/gantt-nav.tsx",
+          "type": "registry:ui",
+          "target": "@ui/gantt/gantt-nav.tsx"
+        }
+      ],
+      "categories": ["gantt"]
+    },
+    {
+      "name": "gantt-bar",
+      "type": "registry:ui",
+      "title": "Gantt bar",
+      "description": "The gantt's interactive bar: position, selection, drag and resize handles, progress, milestone and colour presets.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/context-menu",
+        "@bibz/tooltip",
+        "@bibz/gantt",
+        "@bibz/gantt-dnd",
+        "@bibz/gantt-lib",
+        "@bibz/gantt-types"
+      ],
+      "files": [
+        {
+          "path": "ui/gantt/gantt-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/gantt/gantt-bar.tsx"
+        }
+      ],
+      "categories": ["gantt"]
+    },
+    {
+      "name": "gantt-dnd",
+      "type": "registry:ui",
+      "title": "Gantt drag and drop",
+      "description": "Pointer and keyboard gestures for the gantt: move, resize and create bars, snapped to the scale.",
+      "dependencies": ["date-fns@4.4.0"],
+      "registryDependencies": ["@bibz/gantt", "@bibz/gantt-lib", "@bibz/gantt-types"],
+      "files": [
+        {
+          "path": "ui/gantt/gantt-dnd.tsx",
+          "type": "registry:ui",
+          "target": "@ui/gantt/gantt-dnd.tsx"
+        }
+      ],
+      "categories": ["gantt"]
+    },
+    {
+      "name": "gantt-lib",
+      "type": "registry:ui",
+      "title": "Gantt lib",
+      "description": "Pure calendar maths for the gantt: view ranges, zoned day keys, segmentation, overlap and lane packing.",
+      "dependencies": ["date-fns@4.4.0", "@date-fns/tz@1.5.0"],
+      "registryDependencies": ["@bibz/gantt-recurrence", "@bibz/gantt-types"],
+      "files": [
+        {
+          "path": "ui/gantt/gantt-lib.tsx",
+          "type": "registry:ui",
+          "target": "@ui/gantt/gantt-lib.tsx"
+        }
+      ],
+      "categories": ["gantt"]
+    },
+    {
+      "name": "gantt-recurrence",
+      "type": "registry:ui",
+      "title": "Gantt recurrence",
+      "description": "RRULE expansion for recurring gantt events, time-zone aware.",
+      "dependencies": ["date-fns@4.4.0", "@date-fns/tz@1.5.0"],
+      "registryDependencies": ["@bibz/gantt-types"],
+      "files": [
+        {
+          "path": "ui/gantt/gantt-recurrence.tsx",
+          "type": "registry:ui",
+          "target": "@ui/gantt/gantt-recurrence.tsx"
+        }
+      ],
+      "categories": ["gantt"]
+    },
+    {
+      "name": "gantt-i18n",
+      "type": "registry:ui",
+      "title": "Gantt i18n",
+      "description": "Labels and date formats of the gantt, with overrides per locale.",
+      "dependencies": ["date-fns@4.4.0"],
+      "registryDependencies": ["@bibz/gantt-types"],
+      "files": [
+        {
+          "path": "ui/gantt/gantt-i18n.tsx",
+          "type": "registry:ui",
+          "target": "@ui/gantt/gantt-i18n.tsx"
+        }
+      ],
+      "categories": ["gantt"]
+    },
+    {
+      "name": "gantt-types",
+      "type": "registry:ui",
+      "title": "Gantt types",
+      "description": "The gantt's public TypeScript contract: events, occurrences, segments, state and callbacks.",
+      "files": [
+        {
+          "path": "ui/gantt/gantt-types.tsx",
+          "type": "registry:ui",
+          "target": "@ui/gantt/gantt-types.tsx"
+        }
+      ],
+      "categories": ["gantt"]
+    }
+  ]
 }
