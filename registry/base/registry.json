@@ -738,6 +738,22 @@
       "categories": ["base", "navigation"]
     },
     {
+      "name": "mini-calendar",
+      "type": "registry:ui",
+      "title": "Mini Calendar",
+      "description": "A compact month for a sidebar: busy days as dots or counts, selected day, today, week numbers, month navigation.",
+      "dependencies": ["react-day-picker@10.0.2"],
+      "registryDependencies": ["@bibz/calendar", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/mini-calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-calendar.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "money-field",
       "type": "registry:ui",
       "title": "Money Field",
