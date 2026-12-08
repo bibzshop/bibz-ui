@@ -7,6 +7,9 @@ import {
 } from "@/registry/core/lib/roles";
 import { EFFECT_SLOT_SPECS } from "./slots";
 
+/** Replaced by the bundler; typed here so the file compiles without Node types. */
+declare const process: { env: { NODE_ENV?: string } };
+
 /** The one method of `CSSStyleDeclaration` resolution needs — easy to fake. */
 export interface StyleSource {
   getPropertyValue(property: string): string;
