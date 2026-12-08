@@ -910,6 +910,21 @@
       "categories": ["base", "feedback"]
     },
     {
+      "name": "stat-card",
+      "type": "registry:ui",
+      "title": "Stat Card",
+      "description": "A KPI card: label, value, delta with trend and tone, helper text, icon, sparkline or chart.",
+      "registryDependencies": ["@bibz/card", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/stat-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/stat-card.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "status-indicator",
       "type": "registry:ui",
       "title": "Status Indicator",
