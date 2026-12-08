@@ -140,6 +140,21 @@
         }
       ],
       "categories": ["agents"]
+    },
+    {
+      "name": "agent-avatar",
+      "type": "registry:component",
+      "title": "Agent avatar",
+      "description": "An agent's face: its mascot's head (frozen, moving on hover) or a picture or initials, with a status dot.",
+      "registryDependencies": ["@bibz/utils", "@bibz/agent-mascot", "@bibz/avatar", "@bibz/status-indicator"],
+      "files": [
+        {
+          "path": "ui/agent-avatar.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-avatar.tsx"
+        }
+      ],
+      "categories": ["agents"]
     }
   ]
 }
