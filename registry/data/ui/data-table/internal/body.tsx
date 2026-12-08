@@ -1,13 +1,19 @@
+/**
+ * The table body: every row of the page, or (virtual) only the rows in view
+ * plus an overscan, between two spacer rows that keep the scroll height —
+ * the native table layout and the sticky header stay as they are.
+ */
+import type { Row, Table } from "@tanstack/react-table";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import * as React from "react";
-import type { Table } from "@tanstack/react-table";
-import { cn } from "@/registry/core/lib/utils";
-import { TableBody, TableCell, TableRow } from "@/registry/base/ui/table";
 import { Checkbox } from "@/registry/base/ui/checkbox";
-import { GridCell } from "./cell";
-import { gridColorClasses } from "./color";
+import { TableBody, TableCell, TableRow } from "@/registry/base/ui/table";
+import { cn } from "@/registry/core/lib/utils";
+import { evaluateRowColor, type InternalColumn, type InternalGridConfig } from "../grid-config";
 import { useDataTableLabels } from "../labels";
 import type { GridColor } from "../types";
-import { evaluateRowColor, type InternalColumn, type InternalGridConfig } from "../grid-config";
+import { GridCell } from "./cell";
+import { gridColorClasses } from "./color";
 
 const ALIGN = {
   left: "text-left",
@@ -15,19 +21,7 @@ const ALIGN = {
   right: "text-right",
 } as const;
 
-export function GridBody<T>({
-  table,
-  columns,
-  selectable,
-  density,
-  cellOverrides,
-  onRowClick,
-  onEdit,
-  rowColor,
-  rowActions,
-  colorColumn = "",
-  config,
-}: {
+export interface GridBodyProps<T> {
   table: Table<T>;
   columns: InternalColumn[];
   selectable: boolean;
@@ -40,72 +34,159 @@ export function GridBody<T>({
   rowActions?: ((row: T) => React.ReactNode) | null | undefined;
   colorColumn?: string;
   config?: InternalGridConfig<T>;
-}) {
+}
+
+type RowProps<T> = Omit<GridBodyProps<T>, "table" | "columns"> & {
+  row: Row<T>;
+  byId: Map<string, InternalColumn>;
+  index?: number;
+  measure?: ((el: Element | null) => void) | undefined;
+};
+
+function GridRow<T>({
+  row,
+  byId,
+  selectable,
+  density,
+  cellOverrides,
+  onRowClick,
+  onEdit,
+  rowColor,
+  rowActions,
+  colorColumn = "",
+  config,
+  index,
+  measure,
+}: RowProps<T>) {
+  "use no memo";
+  const t = useDataTableLabels();
+  const tint = config ? evaluateRowColor(row.original, colorColumn, config) : (rowColor?.(row.original) ?? null);
+  const pad = density === "comfortable" ? "py-2.5" : "py-1.5";
+  return (
+    <TableRow
+      ref={measure}
+      data-index={index}
+      data-state={row.getIsSelected() ? "selected" : undefined}
+      onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+      // A clickable row is reachable by keyboard: Tab to it, Enter opens it.
+      tabIndex={onRowClick ? 0 : undefined}
+      onKeyDown={
+        onRowClick
+          ? (e) => {
+              if (e.key === "Enter" && e.target === e.currentTarget) {
+                e.preventDefault();
+                onRowClick(row.original);
+              }
+            }
+          : undefined
+      }
+      className={cn(
+        onRowClick &&
+          "cursor-pointer outline-none focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
+        tint && gridColorClasses(tint).row,
+      )}
+    >
+      {selectable && (
+        <TableCell className="w-8" onClick={(e) => e.stopPropagation()}>
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(v) => row.toggleSelected(!!v)}
+            aria-label={t.selectRow}
+          />
+        </TableCell>
+      )}
+      {row.getVisibleCells().map((cell) => {
+        const col = byId.get(cell.column.id)!;
+        return (
+          // `row.id` IS getRowId(row.original) — the engine feeds getRowId to useReactTable.
+          <TableCell key={cell.id} className={cn(pad, "max-w-md text-sm", col.align && ALIGN[col.align])}>
+            <GridCell
+              column={col}
+              row={row.original}
+              value={cell.getValue()}
+              render={cellOverrides?.[col.id]}
+              onEdit={onEdit ? (field, value) => onEdit(row.id, field, value, row.original) : undefined}
+            />
+          </TableCell>
+        );
+      })}
+      {rowActions && (
+        <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+          {rowActions(row.original)}
+        </TableCell>
+      )}
+    </TableRow>
+  );
+}
+
+export function GridBody<T>({ table, columns, ...rest }: GridBodyProps<T>) {
   // TanStack's `table` is one stable object whose getters read live state: the
   // React Compiler would freeze them on it (« Page 0 of 0 », a dead Next).
   "use no memo";
-  const t = useDataTableLabels();
   const byId = React.useMemo(() => new Map(columns.map((c) => [c.id, c])), [columns]);
-  const pad = density === "comfortable" ? "py-2.5" : "py-1.5";
   return (
     <TableBody>
-      {table.getRowModel().rows.map((row) => {
-        const tint = config ? evaluateRowColor(row.original, colorColumn, config) : (rowColor?.(row.original) ?? null);
-        return (
-          <TableRow
+      {table.getRowModel().rows.map((row) => (
+        <GridRow key={row.id} row={row} byId={byId} {...rest} />
+      ))}
+    </TableBody>
+  );
+}
+
+export interface VirtualOptions {
+  /** Rows rendered beyond the visible ones, each way. Default 10. */
+  overscan?: number;
+  /** First guess of a row's height in px; rows are measured once rendered. */
+  estimateRowHeight?: number;
+}
+
+export function VirtualGridBody<T>({
+  table,
+  columns,
+  scrollElement,
+  overscan = 10,
+  estimateRowHeight,
+  ...rest
+}: GridBodyProps<T> & VirtualOptions & { scrollElement: HTMLDivElement | null }) {
+  "use no memo";
+  const byId = React.useMemo(() => new Map(columns.map((c) => [c.id, c])), [columns]);
+  const rows = table.getRowModel().rows;
+  const virtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => scrollElement,
+    estimateSize: () => estimateRowHeight ?? (rest.density === "comfortable" ? 44 : 36),
+    getItemKey: (i) => rows[i]?.id ?? i,
+    overscan,
+  });
+  const items = virtualizer.getVirtualItems();
+  const top = items[0]?.start ?? 0;
+  const bottom = Math.max(0, virtualizer.getTotalSize() - (items.at(-1)?.end ?? 0));
+  const span = table.getVisibleLeafColumns().length + (rest.selectable ? 1 : 0) + (rest.rowActions ? 1 : 0);
+  return (
+    <TableBody>
+      {top > 0 && (
+        <tr aria-hidden style={{ height: top }}>
+          <td colSpan={span} className="p-0" />
+        </tr>
+      )}
+      {items.map((item) => {
+        const row = rows[item.index];
+        return row ? (
+          <GridRow
             key={row.id}
-            data-state={row.getIsSelected() ? "selected" : undefined}
-            onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-            // A clickable row is reachable by keyboard: Tab to it, Enter opens it.
-            tabIndex={onRowClick ? 0 : undefined}
-            onKeyDown={
-              onRowClick
-                ? (e) => {
-                    if (e.key === "Enter" && e.target === e.currentTarget) {
-                      e.preventDefault();
-                      onRowClick(row.original);
-                    }
-                  }
-                : undefined
-            }
-            className={cn(
-              onRowClick &&
-                "cursor-pointer outline-none focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
-              tint && gridColorClasses(tint).row,
-            )}
-          >
-            {selectable && (
-              <TableCell className="w-8" onClick={(e) => e.stopPropagation()}>
-                <Checkbox
-                  checked={row.getIsSelected()}
-                  onCheckedChange={(v) => row.toggleSelected(!!v)}
-                  aria-label={t.selectRow}
-                />
-              </TableCell>
-            )}
-            {row.getVisibleCells().map((cell) => {
-              const col = byId.get(cell.column.id)!;
-              return (
-                // `row.id` IS getRowId(row.original) — the engine feeds getRowId to useReactTable.
-                <TableCell key={cell.id} className={cn(pad, "max-w-md text-sm", col.align && ALIGN[col.align])}>
-                  <GridCell
-                    column={col}
-                    row={row.original}
-                    value={cell.getValue()}
-                    render={cellOverrides?.[col.id]}
-                    onEdit={onEdit ? (field, value) => onEdit(row.id, field, value, row.original) : undefined}
-                  />
-                </TableCell>
-              );
-            })}
-            {rowActions && (
-              <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                {rowActions(row.original)}
-              </TableCell>
-            )}
-          </TableRow>
-        );
+            row={row}
+            byId={byId}
+            index={item.index}
+            measure={virtualizer.measureElement}
+            {...rest}
+          />
+        ) : null;
       })}
+      {bottom > 0 && (
+        <tr aria-hidden style={{ height: bottom }}>
+          <td colSpan={span} className="p-0" />
+        </tr>
+      )}
     </TableBody>
   );
 }

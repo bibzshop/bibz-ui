@@ -1,0 +1,182 @@
+"use client";
+/**
+ * Kanban swimlanes — a sprint board with one lane per epic: column headers
+ * on top, each epic folding, its progress beside its name. Stories move
+ * between columns inside their epic; set `crossLanes` to let them change epic.
+ * The fixtures at the top are the only data; pass yours through `stories`/`epics`.
+ *
+ *   <KanbanSwimlanes stories={byStatus} epics={epics} />
+ */
+import * as React from "react";
+import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
+import { Circle, CircleCheck, CircleDot } from "@/registry/core/lib/icons";
+import { cn } from "@/registry/core/lib/utils";
+import {
+  Kanban,
+  KanbanBoard,
+  KanbanCard,
+  KanbanColumn,
+  KanbanColumnContent,
+  KanbanColumnHeader,
+  KanbanLane,
+  KanbanLaneHeaders,
+  KanbanOverlay,
+  type KanbanValue,
+} from "@/registry/data/ui/kanban";
+
+// ── Data ────────────────────────────────────────────────────────────────────
+
+export interface Epic {
+  id: string;
+  title: string;
+}
+
+export interface Story {
+  id: string;
+  title: string;
+  epic: string;
+  assignee: string;
+  points: number;
+}
+
+const EPICS: Epic[] = [
+  { id: "checkout", title: "One-page checkout" },
+  { id: "search", title: "Search v2" },
+  { id: "mobile", title: "Mobile offline mode" },
+];
+
+const STORIES: KanbanValue<Story> = {
+  todo: [
+    { id: "s1", title: "Address autocomplete", epic: "checkout", assignee: "Mei Lin", points: 3 },
+    { id: "s2", title: "Typo-tolerant matching", epic: "search", assignee: "Sam Okafor", points: 5 },
+    { id: "s3", title: "Conflict resolution on sync", epic: "mobile", assignee: "Tom Becker", points: 8 },
+    { id: "s4", title: "Saved payment methods", epic: "checkout", assignee: "Ana Ruiz", points: 5 },
+  ],
+  doing: [
+    { id: "s5", title: "Apple Pay and Google Pay", epic: "checkout", assignee: "Ana Ruiz", points: 5 },
+    { id: "s6", title: "Facets in the sidebar", epic: "search", assignee: "Lea Martin", points: 3 },
+  ],
+  done: [
+    { id: "s7", title: "Order summary panel", epic: "checkout", assignee: "Mei Lin", points: 2 },
+    { id: "s8", title: "Local database schema", epic: "mobile", assignee: "Tom Becker", points: 3 },
+  ],
+};
+
+// ── Presentation ────────────────────────────────────────────────────────────
+
+const COLUMNS: Record<string, { title: string; icon: React.ReactNode; line: string }> = {
+  todo: { title: "To do", icon: <Circle className="text-info" />, line: "border-info" },
+  doing: { title: "In progress", icon: <CircleDot className="text-warning" />, line: "border-warning" },
+  done: { title: "Done", icon: <CircleCheck className="text-success" />, line: "border-success" },
+};
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((p) => p[0])
+    .join("");
+
+function StoryTile({ story }: { story: Story }) {
+  return (
+    <div className="flex items-start gap-2">
+      <p className="m-0 min-w-0 flex-1 font-medium leading-snug">{story.title}</p>
+      <span className="flex shrink-0 items-center gap-1.5">
+        <span className="rounded-sm bg-muted px-1 font-mono text-[11px] text-muted-foreground">{story.points}</span>
+        <Avatar className="size-6" title={story.assignee}>
+          <AvatarFallback className="text-[10px]">{initials(story.assignee)}</AvatarFallback>
+        </Avatar>
+      </span>
+    </div>
+  );
+}
+
+export interface KanbanSwimlanesProps {
+  stories?: KanbanValue<Story>;
+  epics?: Epic[];
+  /** Let a story be dropped into another epic. */
+  crossLanes?: boolean;
+  className?: string;
+}
+
+export function KanbanSwimlanes({
+  stories = STORIES,
+  epics = EPICS,
+  crossLanes = false,
+  className,
+}: KanbanSwimlanesProps) {
+  const [value, setValue] = React.useState(stories);
+  const [folded, setFolded] = React.useState<Set<string>>(new Set());
+  const columns = Object.keys(value);
+  const title = (c: string) => COLUMNS[c]?.title ?? c;
+  const progress = (epic: string) => {
+    const all = Object.values(value)
+      .flat()
+      .filter((s) => s.epic === epic);
+    const done = (value.done ?? []).filter((s) => s.epic === epic);
+    return `${done.length}/${all.length} done`;
+  };
+  return (
+    <Kanban
+      value={value}
+      onValueChange={setValue}
+      lanes={epics.map((e) => e.id)}
+      getLane={(s) => s.epic}
+      setLane={crossLanes ? (s, epic) => ({ ...s, epic }) : undefined}
+      getItemLabel={(s) => s.title}
+      getColumnLabel={title}
+    >
+      <KanbanBoard label="Sprint by epic" className={cn("gap-4", className)}>
+        <KanbanLaneHeaders>
+          {columns.map((c) => (
+            <KanbanColumnHeader
+              key={c}
+              column={c}
+              title={title(c)}
+              icon={COLUMNS[c]?.icon}
+              lineClassName={COLUMNS[c]?.line}
+              className="rounded-(--card-radius) border border-line bg-surface-sunken/60"
+            />
+          ))}
+        </KanbanLaneHeaders>
+        {epics.map((epic) => (
+          <KanbanLane
+            key={epic.id}
+            id={epic.id}
+            title={epic.title}
+            meta={progress(epic.id)}
+            collapsed={folded.has(epic.id)}
+            onCollapsedChange={(fold) =>
+              setFolded((s) => {
+                const next = new Set(s);
+                if (fold) next.add(epic.id);
+                else next.delete(epic.id);
+                return next;
+              })
+            }
+          >
+            {columns.map((c) => (
+              <KanbanColumn key={c} id={c} label={title(c)}>
+                <KanbanColumnContent empty="—">
+                  {(value[c] ?? [])
+                    .filter((s) => s.epic === epic.id)
+                    .map((story) => (
+                      <KanbanCard key={story.id} id={story.id}>
+                        <StoryTile story={story} />
+                      </KanbanCard>
+                    ))}
+                </KanbanColumnContent>
+              </KanbanColumn>
+            ))}
+          </KanbanLane>
+        ))}
+      </KanbanBoard>
+      <KanbanOverlay<Story>>
+        {(story) => (
+          <div className="rounded-(--card-radius) border border-line bg-card p-3 text-sm text-card-foreground">
+            <StoryTile story={story} />
+          </div>
+        )}
+      </KanbanOverlay>
+    </Kanban>
+  );
+}

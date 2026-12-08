@@ -187,6 +187,9 @@ importers:
       '@date-fns/tz':
         specifier: 1.5.0
         version: 1.5.0
+      '@dnd-kit/dom':
+        specifier: 0.5.3
+        version: 0.5.3
       '@dnd-kit/helpers':
         specifier: 0.5.3
         version: 0.5.3
@@ -441,6 +444,9 @@ importers:
       '@date-fns/tz':
         specifier: 1.5.0
         version: 1.5.0
+      '@dnd-kit/dom':
+        specifier: 0.5.3
+        version: 0.5.3
       '@dnd-kit/helpers':
         specifier: 0.5.3
         version: 0.5.3

@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   type ColumnDef,
   type ColumnFiltersState,
+  type ColumnOrderState,
   type ColumnSizingState,
   type PaginationState,
   type RowSelectionState,
@@ -26,7 +27,9 @@ export interface UseGridEngineOpts<T> {
   onQueryChange?: ((q: GridQuery) => void) | undefined;
   /** Widths and visibility to start from (the caller's persisted state). */
   initialState?: Partial<DataTableState> | undefined;
-  onLayoutChange?: ((layout: Pick<DataTableState, "widths" | "visibility">) => void) | undefined;
+  onLayoutChange?: ((layout: Pick<DataTableState, "widths" | "visibility" | "order">) => void) | undefined;
+  /** False: every row on one page (client mode). */
+  paginate?: boolean | undefined;
 }
 
 /** Build the leaf ColumnDefs (data columns only; select/actions handled in header/body). */
@@ -46,7 +49,18 @@ function buildColumnDefs<T>(columns: InternalColumn[]): ColumnDef<T>[] {
 }
 
 export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
-  const { config, data, getRowId, manual, rowCount, selectable, onQueryChange, initialState, onLayoutChange } = opts;
+  const {
+    config,
+    data,
+    getRowId,
+    manual,
+    rowCount,
+    selectable,
+    onQueryChange,
+    initialState,
+    onLayoutChange,
+    paginate = true,
+  } = opts;
 
   const [sorting, setSorting] = React.useState<SortingState>(
     config.defaultSort ? [{ id: config.defaultSort.id, desc: config.defaultSort.desc }] : [],
@@ -59,6 +73,7 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
     ...initialState?.visibility,
   }));
   const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>(() => ({ ...initialState?.widths }));
+  const [columnOrder, setColumnOrder] = React.useState<ColumnOrderState>(() => [...(initialState?.order ?? [])]);
   const [pagination, setPagination] = React.useState<PaginationState>({
     pageIndex: 0,
     pageSize: config.pageSize,
@@ -77,6 +92,7 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
       rowSelection,
       columnVisibility,
       columnSizing,
+      columnOrder,
       pagination,
     },
     onSortingChange: setSorting,
@@ -85,6 +101,7 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
     onRowSelectionChange: setRowSelection,
     onColumnVisibilityChange: setColumnVisibility,
     onColumnSizingChange: setColumnSizing,
+    onColumnOrderChange: setColumnOrder,
     onPaginationChange: setPagination,
     enableRowSelection: selectable ?? false,
     manualSorting: manual,
@@ -99,7 +116,7 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
       : {
           getSortedRowModel: getSortedRowModel(),
           getFilteredRowModel: getFilteredRowModel(),
-          getPaginationRowModel: getPaginationRowModel(),
+          ...(paginate ? { getPaginationRowModel: getPaginationRowModel() } : {}),
         }),
   });
 
@@ -112,8 +129,8 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
       mounted.current = true;
       return;
     }
-    onLayoutChangeRef.current?.({ widths: columnSizing, visibility: columnVisibility });
-  }, [columnSizing, columnVisibility]);
+    onLayoutChangeRef.current?.({ widths: columnSizing, visibility: columnVisibility, order: columnOrder });
+  }, [columnSizing, columnVisibility, columnOrder]);
 
   // Server-mode query lift.
   const onQueryChangeRef = React.useRef(onQueryChange);

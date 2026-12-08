@@ -158,7 +158,26 @@ async function fetchServices(q: GridQuery, { signal }: { signal: AbortSignal }):
   return { rows: rows.slice(q.page * q.pageSize, (q.page + 1) * q.pageSize), total: rows.length };
 }
 
+// 10,000 services, derived from the 24 above: enough to feel the virtual body.
+const MANY: Service[] = Array.from({ length: 10_000 }, (_, i) => {
+  const base = SERVICES[i % SERVICES.length]!;
+  return { ...base, id: `svc-${i + 1}`, name: `${base.name}-${String(i + 1).padStart(5, "0")}`, cpu: (i * 37) % 97 };
+});
+
 export const variants = {
+  "10,000 rows (virtual)": () => (
+    <DataTable
+      profile={profile}
+      data={MANY}
+      pagination={false}
+      virtualize={{ height: "28rem" }}
+      searchable
+      selectable
+      onUpdate={async () => {}}
+      overrides={{ rowDetail: (row) => <pre className="text-xs">{JSON.stringify(row, null, 2)}</pre> }}
+    />
+  ),
+  "Reorderable columns": () => <DataTable profile={profile} data={SERVICES} reorderableColumns />,
   "Server mode": () => <DataTable profile={profile} fetcher={fetchServices} searchable />,
   "Detail sheet": () => (
     <DataTable
@@ -240,4 +259,12 @@ export const props = [
     description: "Layout changes, for the caller to persist.",
   },
   { name: "labels", type: "Partial<DataTableLabels>", description: "Every string, English by default." },
+  { name: "pagination", type: "boolean", default: "true", description: "False: every row, no pager (client mode)." },
+  {
+    name: "virtualize",
+    type: "boolean | { height?, overscan?, estimateRowHeight? }",
+    default: "auto (> 200 rows)",
+    description: "Mount only the rows in view, under a sticky header.",
+  },
+  { name: "reorderableColumns", type: "boolean", default: "false", description: "Drag columns by a grip." },
 ];
