@@ -13,7 +13,7 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "paths": { "@/registry/*": ["./registry/*"] }
   },
   "include": ["registry", "scripts", "tests"]

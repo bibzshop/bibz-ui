@@ -32,6 +32,8 @@ for (const family of FAMILIES) {
   const inc = rootReg.include.find((i) => i === `registry/${family}/registry.json`);
   if (!inc) continue;
   const reg = JSON.parse(readFileSync(join(root, inc), "utf8"));
+  if (reg.items.length === 0) continue;
+  mkdirSync(join(out, family), { recursive: true });
   const exportsOf = [];
   for (const item of reg.items) {
     for (const d of item.dependencies ?? [])
