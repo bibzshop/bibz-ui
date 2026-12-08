@@ -79,7 +79,9 @@ for (const mode of ["light", "dark"]) {
   await page.waitForTimeout(600);
   const worn = await page.evaluate(() => document.documentElement.getAttribute("data-skin"));
   if (worn !== id) {
-    console.error(`The lab is wearing "${worn}", not "${id}": is the style imported (pnpm gen) and known to the theme?`);
+    console.error(
+      `The lab is wearing "${worn}", not "${id}": is the style imported (pnpm gen) and known to the theme?`,
+    );
     process.exit(1);
   }
   await page.screenshot({ path: join(out, `${mode}-top.png`) });
@@ -106,7 +108,10 @@ for (const mode of ["light", "dark"]) {
         return { rgb: [r, g, b], opaque: a === 255 };
       };
       const lum = ([r, g, b]) => {
-        const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        const f = (v) => {
+          const c = v / 255;
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        };
         return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
       };
       const page = paint("--surface-page").rgb;
@@ -127,19 +132,30 @@ for (const mode of ["light", "dark"]) {
   for (const r of results.text) {
     const ok = r.ratio >= r.min;
     if (!ok) failed++;
-    console.log(`  ${ok ? "✓" : "✗"} ${r.ratio.toFixed(2).padStart(5)}:1  (min ${r.min})  ${r.label}  [${r.fg} on ${r.bg}]`);
+    console.log(
+      `  ${ok ? "✓" : "✗"} ${r.ratio.toFixed(2).padStart(5)}:1  (min ${r.min})  ${r.label}  [${r.fg} on ${r.bg}]`,
+    );
   }
   for (const r of results.accent) {
     const ok = r.ratio >= r.min;
     if (!ok) accentIssues++;
-    console.log(`  ${ok ? "✓" : "!"} ${r.ratio.toFixed(2).padStart(5)}:1  (min ${r.min})  ${r.label}  — the palette's doing${ok ? "" : ": fix the palette, not the style"}`);
+    console.log(
+      `  ${ok ? "✓" : "!"} ${r.ratio.toFixed(2).padStart(5)}:1  (min ${r.min})  ${r.label}  — the palette's doing${ok ? "" : ": fix the palette, not the style"}`,
+    );
   }
   for (const r of results.soft) {
-    console.log(`  ${r.ratio >= r.min ? "✓" : "·"} ${r.ratio.toFixed(2).padStart(5)}:1  (aim ${r.min})  ${r.label}  — not text, informative`);
+    console.log(
+      `  ${r.ratio >= r.min ? "✓" : "·"} ${r.ratio.toFixed(2).padStart(5)}:1  (aim ${r.min})  ${r.label}  — not text, informative`,
+    );
   }
   if (errors.length) {
     failed++;
-    console.log(`  ✗ ${errors.length} console error(s):\n${[...new Set(errors)].slice(0, 5).map((e) => `      ${e.slice(0, 200)}`).join("\n")}`);
+    console.log(
+      `  ✗ ${errors.length} console error(s):\n${[...new Set(errors)]
+        .slice(0, 5)
+        .map((e) => `      ${e.slice(0, 200)}`)
+        .join("\n")}`,
+    );
   }
   await context.close();
 }
@@ -149,4 +165,6 @@ if (failed) {
   console.error(`style-audit: ${failed} problem(s)`);
   process.exit(1);
 }
-console.log(`style-audit: contrast OK${accentIssues ? ` (${accentIssues} accent pair(s) under AA: a palette issue)` : ""}`);
+console.log(
+  `style-audit: contrast OK${accentIssues ? ` (${accentIssues} accent pair(s) under AA: a palette issue)` : ""}`,
+);

@@ -29,7 +29,19 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const styles = join(root, "registry/core/styles");
 /** Picker order; a style not listed here goes after, alphabetically. */
-const ORDER = ["flat", "modern", "notion", "tonal", "glass", "neumorph", "clay", "brutalist", "myne", "bitmap", "nothing"];
+const ORDER = [
+  "flat",
+  "modern",
+  "notion",
+  "tonal",
+  "glass",
+  "neumorph",
+  "clay",
+  "brutalist",
+  "myne",
+  "bitmap",
+  "nothing",
+];
 
 export function readHeader(src) {
   const head = src.match(/^\/\*([\s\S]*?)\*\//)?.[1] ?? "";

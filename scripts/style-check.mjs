@@ -54,7 +54,7 @@ function parse(css) {
       } else if (c === "}") {
         i++;
         return out;
-      } else if (c === ";" ) {
+      } else if (c === ";") {
         i++;
         start = i;
       } else i++;
