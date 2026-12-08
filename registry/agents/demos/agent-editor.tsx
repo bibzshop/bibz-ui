@@ -15,9 +15,9 @@ import { type BotLook, DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-masco
 
 const OPTIONS: AgentEditorOptions = {
   models: [
-    { id: "opus-4.5", name: "Opus 4.5", description: "Deepest reasoning", contextTokens: 200_000 },
-    { id: "sonnet-4.5", name: "Sonnet 4.5", description: "Fast and capable", contextTokens: 1_000_000 },
-    { id: "haiku-4.5", name: "Haiku 4.5", description: "Quick tasks", contextTokens: 200_000 },
+    { id: "opus-5.5", name: "Opus 5.5", description: "Deepest reasoning", contextTokens: 200_000 },
+    { id: "sonnet-5.5", name: "Sonnet 5.5", description: "Fast and capable", contextTokens: 1_000_000 },
+    { id: "haiku-5.5", name: "Haiku 5.5", description: "Quick tasks", contextTokens: 200_000 },
   ],
   tools: [
     { value: "Read", label: "Read", group: "Files" },
@@ -72,7 +72,7 @@ const OPTIONS: AgentEditorOptions = {
         tools: ["Read", "Grep", "Glob", "Edit", "Write", "Bash"],
         skills: ["tdd"],
         permissionMode: "acceptEdits",
-        model: "opus-4.5",
+        model: "opus-5.5",
       },
     },
     {
@@ -80,7 +80,7 @@ const OPTIONS: AgentEditorOptions = {
       name: "Docs writer",
       description: "Keeps the README and the changelog true.",
       look: { ...DEFAULT_BOT_LOOK, head: "round", ears: "cat", face: "glasses", color: "flamingo" },
-      draft: { tools: ["Read", "Edit"], skills: ["release-notes"], effort: "low", model: "sonnet-4.5" },
+      draft: { tools: ["Read", "Edit"], skills: ["release-notes"], effort: "low", model: "sonnet-5.5" },
     },
   ],
 };
@@ -90,7 +90,7 @@ const REVIEWER: AgentDraft = {
   name: "Reviewer",
   description: "Reads every diff before it merges.",
   look: { ...DEFAULT_BOT_LOOK, head: "tv", eyes: "visor", hat: "crown", color: "cobalt" },
-  model: "opus-4.5",
+  model: "opus-5.5",
   effort: "high",
   systemPrompt: "You review every change before it merges.\nPoint at bugs and risks; never rewrite the code yourself.",
   tools: ["Read", "Grep", "Glob"],

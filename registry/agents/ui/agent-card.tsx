@@ -17,7 +17,7 @@
  *       </AgentCardHeading>
  *       <AgentCardStatus status="working" />
  *     </AgentCardHeader>
- *     <AgentCardModel model="Opus 4.5" effort="high" icon={<AgentIcon agent="claude" size="xs" />} />
+ *     <AgentCardModel model="Opus 5.5" effort="high" icon={<AgentIcon agent="claude" size="xs" />} />
  *     <AgentCardChips items={["Read", "Grep", "Bash"]} />
  *   </AgentCard>
  *
@@ -216,7 +216,7 @@ function AgentCardStatus({
   );
 }
 
-/** Model and effort, as one quiet line: "⚙ Opus 4.5 · ◔ high". */
+/** Model and effort, as one quiet line: "⚙ Opus 5.5 · ◔ high". */
 function AgentCardModel({
   model,
   effort,

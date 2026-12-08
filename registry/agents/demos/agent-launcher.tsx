@@ -17,7 +17,7 @@ const AGENTS: LaunchableAgent[] = [
     name: "Builder",
     description: "Implements a ticket end to end, tests first.",
     look: DEFAULT_BOT_LOOK,
-    model: "opus-4.5",
+    model: "opus-5.5",
     permissionMode: "acceptEdits",
   },
   {
@@ -43,8 +43,8 @@ const PROJECTS = [
 ];
 
 const MODELS = [
-  { id: "opus-4.5", name: "Opus 4.5" },
-  { id: "sonnet-4.5", name: "Sonnet 4.5" },
+  { id: "opus-5.5", name: "Opus 5.5" },
+  { id: "sonnet-5.5", name: "Sonnet 5.5" },
 ];
 
 export const layout = "padded";

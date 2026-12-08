@@ -38,7 +38,7 @@ const AGENTS: AgentSummary[] = [
     description: "Implements a ticket end to end, tests included.",
     look: DEFAULT_BOT_LOOK,
     provider: "claude",
-    model: "opus-4.5",
+    model: "opus-5.5",
     effort: "high",
     status: "working",
     tools: ["Read", "Edit", "Bash", "Grep"],
@@ -62,7 +62,7 @@ const AGENTS: AgentSummary[] = [
     description: "Keeps the README and the changelog true.",
     look: { ...DEFAULT_BOT_LOOK, head: "round", ears: "cat", face: "glasses", color: "flamingo" },
     provider: "opencode",
-    model: "sonnet-4.5",
+    model: "sonnet-5.5",
     effort: "low",
     status: "idle",
     tools: ["Read", "Edit"],
@@ -144,7 +144,7 @@ export const variants = {
         </AgentCardHeading>
         <AgentCardStatus status="working" />
       </AgentCardHeader>
-      <AgentCardModel model="opus-4.5" effort="high" icon={<AgentIcon agent="claude" size="xs" />} />
+      <AgentCardModel model="opus-5.5" effort="high" icon={<AgentIcon agent="claude" size="xs" />} />
       <AgentCardChips items={["Read", "Edit", "Bash", "Grep", "Glob", "WebFetch", "Task", "TodoWrite"]} max={5} />
       <AgentCardStats>
         <AgentCardStat label="Sessions" value="42" />
