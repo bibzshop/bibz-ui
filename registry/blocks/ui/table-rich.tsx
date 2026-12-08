@@ -235,7 +235,7 @@ export function TableRich({
           ctrChange: (c) => <DeltaCell value={c.ctrChange} format={(n) => `${n.toFixed(1)} pt`} />,
           revenue: (c) => <MoneyCell value={c.revenue} />,
           team: (c) => <AvatarStackCell users={c.team.map((name) => ({ name }))} />,
-          tags: (c) => <TagsCell tags={c.tags} max={2} />,
+          tags: (c) => <TagsCell tags={c.tags} max={1} />,
           start: (c) => <DateCell value={c.start} />,
         },
       }}

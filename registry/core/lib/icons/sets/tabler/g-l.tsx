@@ -13,8 +13,8 @@ import IconGitCommit from "@tabler/icons-react/icons/IconGitCommit";
 import IconGitCompare from "@tabler/icons-react/icons/IconGitCompare";
 import IconGitFork from "@tabler/icons-react/icons/IconGitFork";
 import IconGitMerge from "@tabler/icons-react/icons/IconGitMerge";
-import IconGitPullRequest from "@tabler/icons-react/icons/IconGitPullRequest";
 import IconGitPullRequestClosed from "@tabler/icons-react/icons/IconGitPullRequestClosed";
+import IconGitPullRequest from "@tabler/icons-react/icons/IconGitPullRequest";
 import IconGitPullRequestDraft from "@tabler/icons-react/icons/IconGitPullRequestDraft";
 import IconEyeglass from "@tabler/icons-react/icons/IconEyeglass";
 import IconGlobeOff from "@tabler/icons-react/icons/IconGlobeOff";
@@ -136,7 +136,6 @@ export const icons: Table = {
   GitCompareArrows: IconGitCompare,
   GitFork: IconGitFork,
   GitMerge: IconGitMerge,
-  GitPullRequest: IconGitPullRequest,
   GitPullRequestClosed: IconGitPullRequestClosed,
   GitPullRequestCreate: IconGitPullRequest,
   GitPullRequestDraft: IconGitPullRequestDraft,

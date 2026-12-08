@@ -86,7 +86,6 @@ export const icons: Table = {
   GitCompareArrows: PGitDiff,
   GitFork: PGitFork,
   GitMerge: PGitMerge,
-  GitPullRequest: PGitPullRequest,
   GitPullRequestClosed: PGitPullRequest,
   GitPullRequestCreate: PGitPullRequest,
   GitPullRequestDraft: PGitPullRequest,

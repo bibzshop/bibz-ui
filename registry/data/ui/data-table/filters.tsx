@@ -178,7 +178,7 @@ const fmtDay = (iso: string) => {
 /** "10 – 50", "≥ 10", "≤ 50" (dates as "Dec 1"). */
 export function formatRange([lo, hi]: Range, kind: "number" | "date" = "number", unit?: string): string {
   const f = (v: number | string) =>
-    kind === "date" ? fmtDay(String(v)) : `${Number(v).toLocaleString()}${unit ? ` ${unit}` : ""}`;
+    kind === "date" ? fmtDay(String(v)) : `${Number(v).toLocaleString()}${unit ? (unit === "%" ? unit : ` ${unit}`) : ""}`;
   if (isSet(lo) && isSet(hi)) return `${f(lo!)} – ${f(hi!)}`;
   if (isSet(lo)) return `≥ ${f(lo!)}`;
   if (isSet(hi)) return `≤ ${f(hi!)}`;

@@ -84,7 +84,7 @@ export function GridToolbar<T>({
 
   return (
     <div data-slot="data-table-toolbar" className="flex flex-wrap items-start justify-between gap-2">
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+      <div className="flex min-w-[min(100%,20rem)] flex-1 flex-wrap items-center gap-2">
         {start}
         {searchable && <SearchBox value={globalFilter} onChange={setGlobalFilter} placeholder={searchPlaceholder} />}
         {filterCols.map((col) =>

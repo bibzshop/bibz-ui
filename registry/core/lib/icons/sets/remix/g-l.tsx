@@ -63,7 +63,6 @@ export const icons: Table = {
   GitCommitHorizontal: RiGitCommitLine,
   GitFork: RiGitForkLine,
   GitMerge: RiGitMergeLine,
-  GitPullRequest: RiGitPullRequestLine,
   GitPullRequestClosed: RiGitPullRequestLine,
   GitPullRequestCreate: RiGitPullRequestLine,
   GitPullRequestDraft: RiGitPullRequestLine,

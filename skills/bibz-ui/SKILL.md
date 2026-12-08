@@ -49,10 +49,12 @@ By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entr
 | --- | --- |
 | A form | `field` (layout) + `input` `select` `checkbox` `switch` `textarea`…; `form` for react-hook-form validation |
 | Typed fields | `money-field` `duration-field` `time-field` `stepper` `multi-select` `weekday-picker` `input-otp` `calendar` (date picker) |
-| A data table (sort, filter, edit, 10k rows, server mode) | `data-table`; ready-made: `table-users` `table-invoices` `table-virtual`. Static rows: `table` |
+| A data table (sort, filter, edit, 10k rows, server mode, saved views, tree rows) | `data-table`; ready-made: `table-users` `table-invoices` `table-virtual` `table-rich` `table-tree`. Static rows: `table` |
+| Rich cells: progress, sparkline, delta, avatars, money, dates, tags | `data-cells` (on the raw value); inline charts: `micro-chart` |
 | A kanban, a sortable list | `kanban` (`kanban-issues` `kanban-crm` `kanban-swimlanes`), `sortable` |
 | A calendar of events, a planning | `big-calendar` (`calendar-planning`); a timeline of tasks: `gantt` (`gantt-roadmap`) |
-| A chart | `chart` (Recharts) |
+| A chart | `chart` (Recharts); tiny inline ones (sparkline, ring, donut, heatmap): `micro-chart` |
+| Notifications, comments | `notification-center`, `comment-thread` |
 | A dashboard | `card` + `chart` + `number-ticker`; a user-arranged grid of widgets: `dashboard` (`dashboard-analytics`) |
 | A chat or agent UI | `chat` (whole screen, with `UserTurn`, `AgentTurn`, `TurnActions` inside); parts: `conversation` `message` `prompt-input` `activity-thread` `tool` `reasoning` `sources` `model-selector`; a floating launcher: `chat-bubble` |
 | An app frame | `sidebar` + `view-header`; `breadcrumb` `tabs` `command` (palette) `resizable` |

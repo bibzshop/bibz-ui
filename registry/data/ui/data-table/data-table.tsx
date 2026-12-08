@@ -584,7 +584,12 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
       </div>
 
       {pagination || manual ? (
-        <GridPagination table={engine.table} total={manual ? total : rows.length} pageSizeOptions={pageSizeOptions} />
+        <GridPagination
+          table={engine.table}
+          // Client mode counts what the search and filters leave.
+          total={manual ? total : engine.table.getFilteredRowModel().rows.length}
+          pageSizeOptions={pageSizeOptions}
+        />
       ) : (
         <div className="px-1 text-xs text-muted-foreground tabular-nums">{labels.rows(rendered)}</div>
       )}

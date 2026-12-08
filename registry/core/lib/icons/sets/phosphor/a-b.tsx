@@ -43,7 +43,6 @@ import { BatteryMedium as PBatteryMedium } from "@phosphor-icons/react/dist/csr/
 import { BatteryPlus as PBatteryPlus } from "@phosphor-icons/react/dist/csr/BatteryPlus";
 import { BeachBall as PBeachBall } from "@phosphor-icons/react/dist/csr/BeachBall";
 import { Bed as PBed } from "@phosphor-icons/react/dist/csr/Bed";
-import { BellSlash as PBellSlash } from "@phosphor-icons/react/dist/csr/BellSlash";
 import { BellRinging as PBellRinging } from "@phosphor-icons/react/dist/csr/BellRinging";
 import { Binary as PBinary } from "@phosphor-icons/react/dist/csr/Binary";
 import { Binoculars as PBinoculars } from "@phosphor-icons/react/dist/csr/Binoculars";
@@ -117,7 +116,6 @@ export const icons: Table = {
   BatteryPlus: PBatteryPlus,
   BeachBall: PBeachBall,
   Bed: PBed,
-  BellOff: PBellSlash,
   BellRing: PBellRinging,
   Binary: PBinary,
   Binoculars: PBinoculars,

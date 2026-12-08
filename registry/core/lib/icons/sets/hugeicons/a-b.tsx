@@ -149,7 +149,6 @@ import BeerOffIcon from "@hugeicons/core-free-icons/BeerOffIcon";
 import BellDotIcon from "@hugeicons/core-free-icons/BellDotIcon";
 import BellElectricIcon from "@hugeicons/core-free-icons/BellElectricIcon";
 import BellMinusIcon from "@hugeicons/core-free-icons/BellMinusIcon";
-import BellOffIcon from "@hugeicons/core-free-icons/BellOffIcon";
 import BellPlusIcon from "@hugeicons/core-free-icons/BellPlusIcon";
 import BellRingIcon from "@hugeicons/core-free-icons/BellRingIcon";
 import BetweenHorizontalEndIcon from "@hugeicons/core-free-icons/BetweenHorizontalEndIcon";
@@ -386,7 +385,6 @@ export const icons: Table = {
   BellDot: hi(BellDotIcon),
   BellElectric: hi(BellElectricIcon),
   BellMinus: hi(BellMinusIcon),
-  BellOff: hi(BellOffIcon),
   BellPlus: hi(BellPlusIcon),
   BellRing: hi(BellRingIcon),
   BetweenHorizontalEnd: hi(BetweenHorizontalEndIcon),

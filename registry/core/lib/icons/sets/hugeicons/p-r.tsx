@@ -37,7 +37,6 @@ import AttachmentIcon from "@hugeicons/core-free-icons/AttachmentIcon";
 import ParenthesesIcon from "@hugeicons/core-free-icons/ParenthesesIcon";
 import ParkingMeterIcon from "@hugeicons/core-free-icons/ParkingMeterIcon";
 import PartyPopperIcon from "@hugeicons/core-free-icons/PartyPopperIcon";
-import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
 import PawPrintIcon from "@hugeicons/core-free-icons/PawPrintIcon";
 import PcCaseIcon from "@hugeicons/core-free-icons/PcCaseIcon";
 import Pen01Icon from "@hugeicons/core-free-icons/Pen01Icon";
@@ -142,7 +141,6 @@ import RepeatIcon from "@hugeicons/core-free-icons/RepeatIcon";
 import RepeatOffIcon from "@hugeicons/core-free-icons/RepeatOffIcon";
 import ReplaceIcon from "@hugeicons/core-free-icons/ReplaceIcon";
 import ReplaceAllIcon from "@hugeicons/core-free-icons/ReplaceAllIcon";
-import ReplyIcon from "@hugeicons/core-free-icons/ReplyIcon";
 import ReplyAllIcon from "@hugeicons/core-free-icons/ReplyAllIcon";
 import RewindIcon from "@hugeicons/core-free-icons/RewindIcon";
 import RibbonIcon from "@hugeicons/core-free-icons/RibbonIcon";
@@ -157,7 +155,6 @@ import RotateCwSquareIcon from "@hugeicons/core-free-icons/RotateCwSquareIcon";
 import Route01Icon from "@hugeicons/core-free-icons/Route01Icon";
 import RouteOffIcon from "@hugeicons/core-free-icons/RouteOffIcon";
 import RouterIcon from "@hugeicons/core-free-icons/RouterIcon";
-import Rows2Icon from "@hugeicons/core-free-icons/Rows2Icon";
 import RssIcon from "@hugeicons/core-free-icons/RssIcon";
 import RulerIcon from "@hugeicons/core-free-icons/RulerIcon";
 import RulerDimensionLineIcon from "@hugeicons/core-free-icons/RulerDimensionLineIcon";
@@ -201,7 +198,6 @@ export const icons: Table = {
   Parentheses: hi(ParenthesesIcon),
   ParkingMeter: hi(ParkingMeterIcon),
   PartyPopper: hi(PartyPopperIcon),
-  Pause: hi(PauseIcon),
   PawPrint: hi(PawPrintIcon),
   PcCase: hi(PcCaseIcon),
   Pen: hi(Pen01Icon),
@@ -308,7 +304,6 @@ export const icons: Table = {
   RepeatOff: hi(RepeatOffIcon),
   Replace: hi(ReplaceIcon),
   ReplaceAll: hi(ReplaceAllIcon),
-  Reply: hi(ReplyIcon),
   ReplyAll: hi(ReplyAllIcon),
   Rewind: hi(RewindIcon),
   Ribbon: hi(RibbonIcon),
@@ -323,7 +318,6 @@ export const icons: Table = {
   Route: hi(Route01Icon),
   RouteOff: hi(RouteOffIcon),
   Router: hi(RouterIcon),
-  Rows2: hi(Rows2Icon),
   Rss: hi(RssIcon),
   Ruler: hi(RulerIcon),
   RulerDimensionLine: hi(RulerDimensionLineIcon),

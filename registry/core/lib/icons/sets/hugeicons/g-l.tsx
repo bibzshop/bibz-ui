@@ -27,7 +27,6 @@ import GitForkIcon from "@hugeicons/core-free-icons/GitForkIcon";
 import GitGraphIcon from "@hugeicons/core-free-icons/GitGraphIcon";
 import GitMergeIcon from "@hugeicons/core-free-icons/GitMergeIcon";
 import GitMergeConflictIcon from "@hugeicons/core-free-icons/GitMergeConflictIcon";
-import GitPullRequestIcon from "@hugeicons/core-free-icons/GitPullRequestIcon";
 import GitPullRequestArrowIcon from "@hugeicons/core-free-icons/GitPullRequestArrowIcon";
 import GitPullRequestClosedIcon from "@hugeicons/core-free-icons/GitPullRequestClosedIcon";
 import GitPullRequestCreateIcon from "@hugeicons/core-free-icons/GitPullRequestCreateIcon";
@@ -235,7 +234,6 @@ export const icons: Table = {
   GitGraph: hi(GitGraphIcon),
   GitMerge: hi(GitMergeIcon),
   GitMergeConflict: hi(GitMergeConflictIcon),
-  GitPullRequest: hi(GitPullRequestIcon),
   GitPullRequestArrow: hi(GitPullRequestArrowIcon),
   GitPullRequestClosed: hi(GitPullRequestClosedIcon),
   GitPullRequestCreate: hi(GitPullRequestCreateIcon),
