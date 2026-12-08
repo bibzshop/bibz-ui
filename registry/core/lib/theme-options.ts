@@ -66,6 +66,11 @@ export const SKINS = [
         set: "lucide",
         stroke: "regular",
       },
+      fonts: {
+        body: "style",
+        display: "source-serif-4",
+        code: "style",
+      },
       texture: 0,
     },
   },
