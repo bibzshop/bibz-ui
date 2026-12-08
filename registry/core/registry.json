@@ -50,14 +50,59 @@
       "name": "icons-tabler",
       "type": "registry:lib",
       "title": "Icons: Tabler",
-      "description": "The Tabler set for the swappable icon module, loaded on demand.",
+      "description": "The Tabler set for the swappable icon module: a core chunk loaded on switch, the rest on first use.",
       "dependencies": ["@tabler/icons-react@3.56.0"],
       "registryDependencies": ["@bibz/icons"],
       "files": [
         {
-          "path": "lib/icons/sets/tabler.tsx",
+          "path": "lib/icons/sets/tabler/a-b.tsx",
           "type": "registry:lib",
-          "target": "@lib/icons/sets/tabler.tsx"
+          "target": "@lib/icons/sets/tabler/a-b.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/c.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/c.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/core.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/core.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/d-f.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/d-f.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/g-l.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/g-l.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/index.ts"
+        },
+        {
+          "path": "lib/icons/sets/tabler/m-o.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/m-o.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/p-r.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/p-r.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/s.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/s.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/t-z.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/t-z.tsx"
         }
       ],
       "categories": ["core", "icons"]
@@ -66,14 +111,59 @@
       "name": "icons-phosphor",
       "type": "registry:lib",
       "title": "Icons: Phosphor",
-      "description": "The Phosphor set for the swappable icon module, loaded on demand.",
+      "description": "The Phosphor set for the swappable icon module: a core chunk loaded on switch, the rest on first use.",
       "dependencies": ["@phosphor-icons/react@2.1.10"],
       "registryDependencies": ["@bibz/icons"],
       "files": [
         {
-          "path": "lib/icons/sets/phosphor.tsx",
+          "path": "lib/icons/sets/phosphor/a-b.tsx",
           "type": "registry:lib",
-          "target": "@lib/icons/sets/phosphor.tsx"
+          "target": "@lib/icons/sets/phosphor/a-b.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/c.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/c.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/core.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/core.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/d-f.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/d-f.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/g-l.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/g-l.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/index.ts"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/m-o.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/m-o.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/p-r.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/p-r.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/s.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/s.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/t-z.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/t-z.tsx"
         }
       ],
       "categories": ["core", "icons"]
@@ -82,14 +172,64 @@
       "name": "icons-hugeicons",
       "type": "registry:lib",
       "title": "Icons: Hugeicons",
-      "description": "The Hugeicons set for the swappable icon module, loaded on demand.",
+      "description": "The Hugeicons set for the swappable icon module: a core chunk loaded on switch, the rest on first use.",
       "dependencies": ["@hugeicons/react@1.1.10", "@hugeicons/core-free-icons@4.4.0"],
       "registryDependencies": ["@bibz/icons"],
       "files": [
         {
-          "path": "lib/icons/sets/hugeicons.tsx",
+          "path": "lib/icons/sets/hugeicons/a-b.tsx",
           "type": "registry:lib",
-          "target": "@lib/icons/sets/hugeicons.tsx"
+          "target": "@lib/icons/sets/hugeicons/a-b.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/c.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/c.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/core.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/core.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/d-f.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/d-f.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/g-l.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/g-l.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/hi.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/hi.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/index.ts"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/m-o.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/m-o.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/p-r.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/p-r.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/s.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/s.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/t-z.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/t-z.tsx"
         }
       ],
       "categories": ["core", "icons"]
@@ -98,14 +238,64 @@
       "name": "icons-remix",
       "type": "registry:lib",
       "title": "Icons: Remix (Remix Icon License 1.0)",
-      "description": "The Remix (Remix Icon License 1.0) set for the swappable icon module, loaded on demand.",
-      "dependencies": ["@remixicon/react@4.9.0"],
+      "description": "The Remix (Remix Icon License 1.0) set for the swappable icon module: a core chunk loaded on switch, the rest on first use.",
+      "dependencies": [],
       "registryDependencies": ["@bibz/icons"],
       "files": [
         {
-          "path": "lib/icons/sets/remix.tsx",
+          "path": "lib/icons/sets/remix/a-b.tsx",
           "type": "registry:lib",
-          "target": "@lib/icons/sets/remix.tsx"
+          "target": "@lib/icons/sets/remix/a-b.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/c.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/c.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/core.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/core.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/d-f.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/d-f.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/g-l.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/g-l.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/index.ts"
+        },
+        {
+          "path": "lib/icons/sets/remix/m-o.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/m-o.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/p-r.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/p-r.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/ri.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/ri.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/s.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/s.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/t-z.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/t-z.tsx"
         }
       ],
       "categories": ["core", "icons"]

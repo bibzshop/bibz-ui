@@ -34,10 +34,12 @@ const iconSet = (set, deps, title) => ({
   name: `icons-${set}`,
   type: "registry:lib",
   title: `Icons: ${title}`,
-  description: `The ${title} set for the swappable icon module, loaded on demand.`,
+  description: `The ${title} set for the swappable icon module: a core chunk loaded on switch, the rest on first use.`,
   dependencies: deps.map(v),
   registryDependencies: ["@bibz/icons"],
-  files: [lib(`lib/icons/sets/${set}.tsx`)],
+  files: readdirSync(join(coreDir, "lib/icons/sets", set))
+    .sort()
+    .map((f) => lib(`lib/icons/sets/${set}/${f}`)),
   categories: ["core", "icons"],
 });
 
@@ -65,7 +67,7 @@ const core = {
     iconSet("tabler", ["@tabler/icons-react"], "Tabler"),
     iconSet("phosphor", ["@phosphor-icons/react"], "Phosphor"),
     iconSet("hugeicons", ["@hugeicons/react", "@hugeicons/core-free-icons"], "Hugeicons"),
-    iconSet("remix", ["@remixicon/react"], "Remix (Remix Icon License 1.0)"),
+    iconSet("remix", [], "Remix (Remix Icon License 1.0)"),
     {
       name: "icons-all",
       type: "registry:lib",

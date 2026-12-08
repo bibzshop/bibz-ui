@@ -644,6 +644,12 @@
     "hugeicons": "Database01Icon",
     "remix": "RiDatabase2Line"
   },
+  "Delete": {
+    "tabler": "IconBackspace",
+    "phosphor": "Backspace",
+    "hugeicons": null,
+    "remix": "RiDeleteBackLine"
+  },
   "Dices": {
     "tabler": "IconDice",
     "phosphor": "DiceFive",
@@ -1037,7 +1043,7 @@
   "Heart": {
     "tabler": "IconHeart",
     "phosphor": "Heart",
-    "hugeicons": "Notification02Icon",
+    "hugeicons": "FavouriteIcon",
     "remix": "RiHeartLine"
   },
   "HelpCircle": {
