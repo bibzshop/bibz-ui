@@ -342,7 +342,6 @@ function Line({ line, query, active }: { line: ParsedLine; query: string; active
   if (line.plain === "") return "​";
   return line.segments.map((segment, index) => (
     <span
-      // biome-ignore lint/suspicious/noArrayIndexKey: the segments of one line, fixed order
       key={index}
       className={cn(
         segment.fg && FG[segment.fg],

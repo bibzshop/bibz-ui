@@ -85,7 +85,6 @@ function DiffFileList({
         const { added, deleted } = countLines(file.hunks);
         const isSelected = file.path === selected;
         return (
-          // biome-ignore lint/a11y/useKeyWithClickEvents: the list handles the keys
           <div
             key={file.path}
             role="option"

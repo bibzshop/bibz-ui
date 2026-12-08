@@ -94,7 +94,6 @@ const isBold = (s: number | undefined) => s !== undefined && (s & 2) !== 0;
 function Tokens({ tokens }: { tokens: ThemedToken[] }) {
   return tokens.map((token, index) => (
     <span
-      // biome-ignore lint/suspicious/noArrayIndexKey: the tokens of one line, fixed order
       key={index}
       className="dark:!text-[var(--shiki-dark)]"
       style={{
@@ -325,7 +324,6 @@ function DiffStat({
         <span aria-hidden className="flex gap-px">
           {Array.from({ length: 5 }, (_, i) => (
             <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: five fixed cells
               key={i}
               className={cn(
                 "size-2 rounded-[1px]",
@@ -569,10 +567,8 @@ function DiffViewerBody({ className, ...props }: React.ComponentProps<"div">) {
           row.kind === "fold" ? (
             <Fold key={row.id} row={row} onOpen={open} />
           ) : mode === "split" ? (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the rows of a diff, fixed order, no identity
             <SplitRowView key={index} row={row as SplitRow} digits={digits} lookup={lookup} />
           ) : (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the rows of a diff, fixed order, no identity
             <UnifiedRowView key={index} row={row as UnifiedRow} digits={digits} lookup={lookup} />
           ),
         )}

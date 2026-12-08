@@ -14,7 +14,7 @@ import { Button } from "@/registry/base/ui/button";
 import { ChevronDownIcon, ChevronUpIcon, SearchIcon, XIcon } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 
-function LogViewSearch({ className, ...props }: React.ComponentProps<"search">) {
+function LogViewSearch({ className, ...props }: React.ComponentProps<"div">) {
   const { query, setQuery, matches, activeMatch, setActiveMatch, labels, scrollRef } = useLogView();
   const input = useRef<HTMLInputElement>(null);
   const noMatch = query !== "" && matches.length === 0;
@@ -51,7 +51,8 @@ function LogViewSearch({ className, ...props }: React.ComponentProps<"search">) 
   }, []);
 
   return (
-    <search
+    <div
+      role="search"
       data-slot="log-view-search"
       className={cn("mr-auto flex min-w-0 flex-1 items-center gap-1", className)}
       {...props}
@@ -122,7 +123,7 @@ function LogViewSearch({ className, ...props }: React.ComponentProps<"search">) 
           </Button>
         </>
       ) : null}
-    </search>
+    </div>
   );
 }
 

@@ -54,3 +54,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 - `stat-card`: the sparkline and the delta chip are adapted from Myne's dashboard (`viz.tsx`), Leo's own.
 - `avatar-group`: built on shadcn/ui's `AvatarGroup` and `AvatarGroupCount` (MIT, see above), already in `avatar`.
 - `tree`, `activity-feed`, `banner`, `description-list`, `lightbox`, `tour`: written for Bibz UI (no equivalent in Myne, Maestro or shadcn/ui); no third-party source copied.
+
+## ai family: agent runtime additions (approval-card, context-gauge, diff-viewer, log-view, file-tree; prompt-input mentions, model-selector effort)
+
+- Copied from Maestro, Leo's own: the decision card and its gesture guard, the decision stack and the permission, plan and question cards (`approval-card`); the prompt editor, mention chips, trigger, match score and composer menus (`prompt-input-editor`, `prompt-input-menu`, `prompt-mentions`); the model menu's effort section (`model-selector`); the diff view, file row and diff model (`diff-viewer`); the terminal search and status bar (`log-view`); the file icons and file menu (`file-tree`).
+- `context-gauge`: the stacked segments and legend come from Myne's usage context bar, Leo's own.
+- Written for Bibz UI, no third-party source copied: the unified-diff parser and text diff, the ANSI parser, `buildFileTree`.
+
