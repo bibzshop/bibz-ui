@@ -31,7 +31,7 @@ Bibz UI copies code from the projects below. Each keeps its licence; the full te
 ## ReUI (gantt family)
 
 - https://github.com/keenthemes/reui (registry https://reui.io/r/radix-nova/gantt.json) — MIT License, Copyright (c) 2025 Keenthemes Inc.
-- Copied: the Gantt (the `gantt` item: `gantt`, `gantt-view`, `gantt-nav`, `gantt-bar`, `gantt-dnd`, `gantt-lib`, `gantt-recurrence`, `gantt-i18n`, `gantt-types` files) in `registry/gantt/ui/gantt/`, fetched on 2026-12-08. Changed: imports (Bibz base primitives, icon module, `cn`), bar colour presets on the Bibz `--cat-*` slots, non-null assertions for `noUncheckedIndexedAccess`.
+- Copied: the Gantt (the `gantt` item: `gantt`, `gantt-view`, `gantt-nav`, `gantt-bar`, `gantt-dnd`, `gantt-lib`, `gantt-recurrence`, `gantt-i18n`, `gantt-types` files) in `registry/gantt/ui/gantt/`, fetched on 2026-12-08. Changed: imports (Bibz base primitives, icon module, `cn`), bar colour presets on the Bibz `--cat-*` slots, non-null assertions for `noUncheckedIndexedAccess`, an unused type removed for `noUnusedLocals`.
 
 MIT License
 
