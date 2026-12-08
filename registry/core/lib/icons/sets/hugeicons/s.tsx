@@ -48,7 +48,6 @@ import Share02Icon from "@hugeicons/core-free-icons/Share02Icon";
 import SheetIcon from "@hugeicons/core-free-icons/SheetIcon";
 import ShellIcon from "@hugeicons/core-free-icons/ShellIcon";
 import ShelvingUnitIcon from "@hugeicons/core-free-icons/ShelvingUnitIcon";
-import Shield01Icon from "@hugeicons/core-free-icons/Shield01Icon";
 import ShieldBanIcon from "@hugeicons/core-free-icons/ShieldBanIcon";
 import ShieldCogIcon from "@hugeicons/core-free-icons/ShieldCogIcon";
 import ShieldCogCornerIcon from "@hugeicons/core-free-icons/ShieldCogCornerIcon";
@@ -66,7 +65,6 @@ import ShipWheelIcon from "@hugeicons/core-free-icons/ShipWheelIcon";
 import Shirt01Icon from "@hugeicons/core-free-icons/Shirt01Icon";
 import ShoppingBag01Icon from "@hugeicons/core-free-icons/ShoppingBag01Icon";
 import ShoppingBasket01Icon from "@hugeicons/core-free-icons/ShoppingBasket01Icon";
-import ShoppingCart01Icon from "@hugeicons/core-free-icons/ShoppingCart01Icon";
 import ShoppingCartAdd01Icon from "@hugeicons/core-free-icons/ShoppingCartAdd01Icon";
 import ShovelIcon from "@hugeicons/core-free-icons/ShovelIcon";
 import ShowerHeadIcon from "@hugeicons/core-free-icons/ShowerHeadIcon";
@@ -207,7 +205,6 @@ import StretchHorizontalIcon from "@hugeicons/core-free-icons/StretchHorizontalI
 import StretchVerticalIcon from "@hugeicons/core-free-icons/StretchVerticalIcon";
 import StrikethroughIcon from "@hugeicons/core-free-icons/StrikethroughIcon";
 import SubscriptIcon from "@hugeicons/core-free-icons/SubscriptIcon";
-import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon";
 import SunDimIcon from "@hugeicons/core-free-icons/SunDimIcon";
 import SunMediumIcon from "@hugeicons/core-free-icons/SunMediumIcon";
 import SunMoonIcon from "@hugeicons/core-free-icons/SunMoonIcon";
@@ -270,7 +267,6 @@ export const icons: Table = {
   Sheet: hi(SheetIcon),
   Shell: hi(ShellIcon),
   ShelvingUnit: hi(ShelvingUnitIcon),
-  Shield: hi(Shield01Icon),
   ShieldBan: hi(ShieldBanIcon),
   ShieldCog: hi(ShieldCogIcon),
   ShieldCogCorner: hi(ShieldCogCornerIcon),
@@ -289,7 +285,6 @@ export const icons: Table = {
   Shirt: hi(Shirt01Icon),
   ShoppingBag: hi(ShoppingBag01Icon),
   ShoppingBasket: hi(ShoppingBasket01Icon),
-  ShoppingCart: hi(ShoppingCart01Icon),
   ShoppingCartPlus: hi(ShoppingCartAdd01Icon),
   Shovel: hi(ShovelIcon),
   ShowerHead: hi(ShowerHeadIcon),
@@ -433,7 +428,6 @@ export const icons: Table = {
   StretchVertical: hi(StretchVerticalIcon),
   Strikethrough: hi(StrikethroughIcon),
   Subscript: hi(SubscriptIcon),
-  Sun: hi(Sun03Icon),
   SunDim: hi(SunDimIcon),
   SunMedium: hi(SunMediumIcon),
   SunMoon: hi(SunMoonIcon),

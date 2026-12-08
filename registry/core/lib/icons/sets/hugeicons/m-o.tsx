@@ -13,9 +13,7 @@ import MailSend01Icon from "@hugeicons/core-free-icons/MailSend01Icon";
 import MailXIcon from "@hugeicons/core-free-icons/MailXIcon";
 import MailboxIcon from "@hugeicons/core-free-icons/MailboxIcon";
 import MailsIcon from "@hugeicons/core-free-icons/MailsIcon";
-import MapsIcon from "@hugeicons/core-free-icons/MapsIcon";
 import MapMinusIcon from "@hugeicons/core-free-icons/MapMinusIcon";
-import MapPinIcon from "@hugeicons/core-free-icons/MapPinIcon";
 import MapPinCheckIcon from "@hugeicons/core-free-icons/MapPinCheckIcon";
 import MapPinCheckInsideIcon from "@hugeicons/core-free-icons/MapPinCheckInsideIcon";
 import MapPinHouseIcon from "@hugeicons/core-free-icons/MapPinHouseIcon";
@@ -32,7 +30,6 @@ import MapPinnedIcon from "@hugeicons/core-free-icons/MapPinnedIcon";
 import MapPlusIcon from "@hugeicons/core-free-icons/MapPlusIcon";
 import MarsIcon from "@hugeicons/core-free-icons/MarsIcon";
 import MarsStrokeIcon from "@hugeicons/core-free-icons/MarsStrokeIcon";
-import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import Medal01Icon from "@hugeicons/core-free-icons/Medal01Icon";
 import Megaphone01Icon from "@hugeicons/core-free-icons/Megaphone01Icon";
 import MegaphoneOffIcon from "@hugeicons/core-free-icons/MegaphoneOffIcon";
@@ -78,7 +75,6 @@ import MicrowaveIcon from "@hugeicons/core-free-icons/MicrowaveIcon";
 import MilestoneIcon from "@hugeicons/core-free-icons/MilestoneIcon";
 import MilkIcon from "@hugeicons/core-free-icons/MilkIcon";
 import MilkOffIcon from "@hugeicons/core-free-icons/MilkOffIcon";
-import MinusSignIcon from "@hugeicons/core-free-icons/MinusSignIcon";
 import CircleMinusIcon from "@hugeicons/core-free-icons/CircleMinusIcon";
 import MirrorRectangularIcon from "@hugeicons/core-free-icons/MirrorRectangularIcon";
 import MirrorRoundIcon from "@hugeicons/core-free-icons/MirrorRoundIcon";
@@ -96,12 +92,10 @@ import MonitorSpeakerIcon from "@hugeicons/core-free-icons/MonitorSpeakerIcon";
 import MonitorStopIcon from "@hugeicons/core-free-icons/MonitorStopIcon";
 import MonitorUpIcon from "@hugeicons/core-free-icons/MonitorUpIcon";
 import MonitorXIcon from "@hugeicons/core-free-icons/MonitorXIcon";
-import MoonIcon from "@hugeicons/core-free-icons/MoonIcon";
 import MoonStarIcon from "@hugeicons/core-free-icons/MoonStarIcon";
 import MoreVerticalCircle01Icon from "@hugeicons/core-free-icons/MoreVerticalCircle01Icon";
 import Mosque01Icon from "@hugeicons/core-free-icons/Mosque01Icon";
 import Motorbike01Icon from "@hugeicons/core-free-icons/Motorbike01Icon";
-import MountainIcon from "@hugeicons/core-free-icons/MountainIcon";
 import MountainSnowIcon from "@hugeicons/core-free-icons/MountainSnowIcon";
 import Mouse01Icon from "@hugeicons/core-free-icons/Mouse01Icon";
 import MouseLeftIcon from "@hugeicons/core-free-icons/MouseLeftIcon";
@@ -124,17 +118,13 @@ import MoveUpIcon from "@hugeicons/core-free-icons/MoveUpIcon";
 import MoveUpLeftIcon from "@hugeicons/core-free-icons/MoveUpLeftIcon";
 import MoveUpRightIcon from "@hugeicons/core-free-icons/MoveUpRightIcon";
 import MoveVerticalIcon from "@hugeicons/core-free-icons/MoveVerticalIcon";
-import MusicIcon from "@hugeicons/core-free-icons/MusicIcon";
 import NavigationIcon from "@hugeicons/core-free-icons/NavigationIcon";
 import NavigationOffIcon from "@hugeicons/core-free-icons/NavigationOffIcon";
 import Navigation02Icon from "@hugeicons/core-free-icons/Navigation02Icon";
 import Navigation2OffIcon from "@hugeicons/core-free-icons/Navigation2OffIcon";
 import NetworkIcon from "@hugeicons/core-free-icons/NetworkIcon";
-import NewspaperIcon from "@hugeicons/core-free-icons/NewspaperIcon";
 import NfcIcon from "@hugeicons/core-free-icons/NfcIcon";
 import NonBinaryIcon from "@hugeicons/core-free-icons/NonBinaryIcon";
-import NotebookIcon from "@hugeicons/core-free-icons/NotebookIcon";
-import NotebookPenIcon from "@hugeicons/core-free-icons/NotebookPenIcon";
 import NotebookTabsIcon from "@hugeicons/core-free-icons/NotebookTabsIcon";
 import NotebookTextIcon from "@hugeicons/core-free-icons/NotebookTextIcon";
 import NotepadTextIcon from "@hugeicons/core-free-icons/NotepadTextIcon";
@@ -163,9 +153,7 @@ export const icons: Table = {
   MailX: hi(MailXIcon),
   Mailbox: hi(MailboxIcon),
   Mails: hi(MailsIcon),
-  Map: hi(MapsIcon),
   MapMinus: hi(MapMinusIcon),
-  MapPin: hi(MapPinIcon),
   MapPinCheck: hi(MapPinCheckIcon),
   MapPinCheckInside: hi(MapPinCheckInsideIcon),
   MapPinHouse: hi(MapPinHouseIcon),
@@ -182,7 +170,6 @@ export const icons: Table = {
   MapPlus: hi(MapPlusIcon),
   Mars: hi(MarsIcon),
   MarsStroke: hi(MarsStrokeIcon),
-  Maximize: hi(PlusSignIcon),
   Medal: hi(Medal01Icon),
   Megaphone: hi(Megaphone01Icon),
   MegaphoneOff: hi(MegaphoneOffIcon),
@@ -228,7 +215,6 @@ export const icons: Table = {
   Milestone: hi(MilestoneIcon),
   Milk: hi(MilkIcon),
   MilkOff: hi(MilkOffIcon),
-  Minimize: hi(MinusSignIcon),
   MinusCircle: hi(CircleMinusIcon),
   MirrorRectangular: hi(MirrorRectangularIcon),
   MirrorRound: hi(MirrorRoundIcon),
@@ -246,12 +232,10 @@ export const icons: Table = {
   MonitorStop: hi(MonitorStopIcon),
   MonitorUp: hi(MonitorUpIcon),
   MonitorX: hi(MonitorXIcon),
-  Moon: hi(MoonIcon),
   MoonStar: hi(MoonStarIcon),
   MoreVertical: hi(MoreVerticalCircle01Icon),
   Mosque: hi(Mosque01Icon),
   Motorbike: hi(Motorbike01Icon),
-  Mountain: hi(MountainIcon),
   MountainSnow: hi(MountainSnowIcon),
   Mouse: hi(Mouse01Icon),
   MouseLeft: hi(MouseLeftIcon),
@@ -274,17 +258,13 @@ export const icons: Table = {
   MoveUpLeft: hi(MoveUpLeftIcon),
   MoveUpRight: hi(MoveUpRightIcon),
   MoveVertical: hi(MoveVerticalIcon),
-  Music: hi(MusicIcon),
   Navigation: hi(NavigationIcon),
   NavigationOff: hi(NavigationOffIcon),
   NavigationVertical: hi(Navigation02Icon),
   NavigationVerticalOff: hi(Navigation2OffIcon),
   Network: hi(NetworkIcon),
-  Newspaper: hi(NewspaperIcon),
   Nfc: hi(NfcIcon),
   NonBinary: hi(NonBinaryIcon),
-  Notebook: hi(NotebookIcon),
-  NotebookPen: hi(NotebookPenIcon),
   NotebookTabs: hi(NotebookTabsIcon),
   NotebookText: hi(NotebookTextIcon),
   NotepadText: hi(NotepadTextIcon),

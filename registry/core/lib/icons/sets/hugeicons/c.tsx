@@ -24,7 +24,6 @@ import CalendarSearchIcon from "@hugeicons/core-free-icons/CalendarSearchIcon";
 import CalendarSyncIcon from "@hugeicons/core-free-icons/CalendarSyncIcon";
 import CalendarXIcon from "@hugeicons/core-free-icons/CalendarXIcon";
 import CalendarsIcon from "@hugeicons/core-free-icons/CalendarsIcon";
-import Camera01Icon from "@hugeicons/core-free-icons/Camera01Icon";
 import CameraOff01Icon from "@hugeicons/core-free-icons/CameraOff01Icon";
 import CandyIcon from "@hugeicons/core-free-icons/CandyIcon";
 import CandyCaneIcon from "@hugeicons/core-free-icons/CandyCaneIcon";
@@ -32,9 +31,6 @@ import CandyOffIcon from "@hugeicons/core-free-icons/CandyOffIcon";
 import CannabisIcon from "@hugeicons/core-free-icons/CannabisIcon";
 import CannabisOffIcon from "@hugeicons/core-free-icons/CannabisOffIcon";
 import CapIcon from "@hugeicons/core-free-icons/CapIcon";
-import TextCheckIcon from "@hugeicons/core-free-icons/TextCheckIcon";
-import CaptionsOffIcon from "@hugeicons/core-free-icons/CaptionsOffIcon";
-import Car01Icon from "@hugeicons/core-free-icons/Car01Icon";
 import CarFrontIcon from "@hugeicons/core-free-icons/CarFrontIcon";
 import CarTaxiFrontIcon from "@hugeicons/core-free-icons/CarTaxiFrontIcon";
 import CaravanIcon from "@hugeicons/core-free-icons/CaravanIcon";
@@ -59,7 +55,6 @@ import ChartBarDecreasingIcon from "@hugeicons/core-free-icons/ChartBarDecreasin
 import ChartBarIncreasingIcon from "@hugeicons/core-free-icons/ChartBarIncreasingIcon";
 import ChartBarStackedIcon from "@hugeicons/core-free-icons/ChartBarStackedIcon";
 import ChartCandlestickIcon from "@hugeicons/core-free-icons/ChartCandlestickIcon";
-import ChartColumnIcon from "@hugeicons/core-free-icons/ChartColumnIcon";
 import ChartColumnBigIcon from "@hugeicons/core-free-icons/ChartColumnBigIcon";
 import ChartColumnDecreasingIcon from "@hugeicons/core-free-icons/ChartColumnDecreasingIcon";
 import ChartColumnIncreasingIcon from "@hugeicons/core-free-icons/ChartColumnIncreasingIcon";
@@ -120,7 +115,6 @@ import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import CircleFadingArrowUpIcon from "@hugeicons/core-free-icons/CircleFadingArrowUpIcon";
 import CircleFadingPlusIcon from "@hugeicons/core-free-icons/CircleFadingPlusIcon";
 import CircleGaugeIcon from "@hugeicons/core-free-icons/CircleGaugeIcon";
-import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon";
 import CopyrightIcon from "@hugeicons/core-free-icons/CopyrightIcon";
 import CircleParkingIcon from "@hugeicons/core-free-icons/CircleParkingIcon";
 import CircleParkingOffIcon from "@hugeicons/core-free-icons/CircleParkingOffIcon";
@@ -132,6 +126,7 @@ import CirclePileIcon from "@hugeicons/core-free-icons/CirclePileIcon";
 import PlayCircleIcon from "@hugeicons/core-free-icons/PlayCircleIcon";
 import CirclePoundSterlingIcon from "@hugeicons/core-free-icons/CirclePoundSterlingIcon";
 import CirclePowerIcon from "@hugeicons/core-free-icons/CirclePowerIcon";
+import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon";
 import CircleSlashIcon from "@hugeicons/core-free-icons/CircleSlashIcon";
 import CircleSlash2Icon from "@hugeicons/core-free-icons/CircleSlash2Icon";
 import CircleSmallIcon from "@hugeicons/core-free-icons/CircleSmallIcon";
@@ -142,12 +137,10 @@ import UserCircle02Icon from "@hugeicons/core-free-icons/UserCircle02Icon";
 import CircleXIcon from "@hugeicons/core-free-icons/CircleXIcon";
 import CircuitBoardIcon from "@hugeicons/core-free-icons/CircuitBoardIcon";
 import CitrusIcon from "@hugeicons/core-free-icons/CitrusIcon";
-import ClapperboardIcon from "@hugeicons/core-free-icons/ClapperboardIcon";
 import ClipboardIcon from "@hugeicons/core-free-icons/ClipboardIcon";
 import ClipboardCheckIcon from "@hugeicons/core-free-icons/ClipboardCheckIcon";
 import ClipboardClockIcon from "@hugeicons/core-free-icons/ClipboardClockIcon";
 import ClipboardCopyIcon from "@hugeicons/core-free-icons/ClipboardCopyIcon";
-import ClipboardListIcon from "@hugeicons/core-free-icons/ClipboardListIcon";
 import ClipboardMinusIcon from "@hugeicons/core-free-icons/ClipboardMinusIcon";
 import ClipboardPenIcon from "@hugeicons/core-free-icons/ClipboardPenIcon";
 import ClipboardPenLineIcon from "@hugeicons/core-free-icons/ClipboardPenLineIcon";
@@ -189,14 +182,12 @@ import CloverIcon from "@hugeicons/core-free-icons/CloverIcon";
 import ClubIcon from "@hugeicons/core-free-icons/ClubIcon";
 import CodeIcon from "@hugeicons/core-free-icons/CodeIcon";
 import CodeXmlIcon from "@hugeicons/core-free-icons/CodeXmlIcon";
-import Coffee01Icon from "@hugeicons/core-free-icons/Coffee01Icon";
 import CogIcon from "@hugeicons/core-free-icons/CogIcon";
 import Coins01Icon from "@hugeicons/core-free-icons/Coins01Icon";
 import LeftToRightListBulletIcon from "@hugeicons/core-free-icons/LeftToRightListBulletIcon";
 import Columns3CogIcon from "@hugeicons/core-free-icons/Columns3CogIcon";
 import CombineIcon from "@hugeicons/core-free-icons/CombineIcon";
 import CommandIcon from "@hugeicons/core-free-icons/CommandIcon";
-import CompassIcon from "@hugeicons/core-free-icons/CompassIcon";
 import ComponentIcon from "@hugeicons/core-free-icons/ComponentIcon";
 import ComputerIcon from "@hugeicons/core-free-icons/ComputerIcon";
 import ConciergeBellIcon from "@hugeicons/core-free-icons/ConciergeBellIcon";
@@ -259,7 +250,6 @@ export const icons: Table = {
   CalendarX: hi(CalendarXIcon),
   CalendarX2: hi(CalendarXIcon),
   Calendars: hi(CalendarsIcon),
-  Camera: hi(Camera01Icon),
   CameraOff: hi(CameraOff01Icon),
   Candy: hi(CandyIcon),
   CandyCane: hi(CandyCaneIcon),
@@ -267,9 +257,6 @@ export const icons: Table = {
   Cannabis: hi(CannabisIcon),
   CannabisOff: hi(CannabisOffIcon),
   Cap: hi(CapIcon),
-  Captions: hi(TextCheckIcon),
-  CaptionsOff: hi(CaptionsOffIcon),
-  Car: hi(Car01Icon),
   CarFront: hi(CarFrontIcon),
   CarTaxiFront: hi(CarTaxiFrontIcon),
   Caravan: hi(CaravanIcon),
@@ -294,13 +281,11 @@ export const icons: Table = {
   ChartBarIncreasing: hi(ChartBarIncreasingIcon),
   ChartBarStacked: hi(ChartBarStackedIcon),
   ChartCandlestick: hi(ChartCandlestickIcon),
-  ChartColumn: hi(ChartColumnIcon),
   ChartColumnBig: hi(ChartColumnBigIcon),
   ChartColumnDecreasing: hi(ChartColumnDecreasingIcon),
   ChartColumnIncreasing: hi(ChartColumnIncreasingIcon),
   ChartColumnStacked: hi(ChartColumnStackedIcon),
   ChartGantt: hi(ChartGanttIcon),
-  ChartLine: hi(Chart03Icon),
   ChartNetwork: hi(ChartNetworkIcon),
   ChartNoAxesColumn: hi(ChartNoAxesColumnIcon),
   ChartNoAxesColumnDecreasing: hi(ChartNoAxesColumnDecreasingIcon),
@@ -357,7 +342,6 @@ export const icons: Table = {
   CircleFadingArrowUp: hi(CircleFadingArrowUpIcon),
   CircleFadingPlus: hi(CircleFadingPlusIcon),
   CircleGauge: hi(CircleGaugeIcon),
-  CircleHelp: hi(HelpCircleIcon),
   CircleLetterC: hi(CopyrightIcon),
   CircleLetterP: hi(CircleParkingIcon),
   CircleLetterPOff: hi(CircleParkingOffIcon),
@@ -380,12 +364,10 @@ export const icons: Table = {
   CircleX: hi(CircleXIcon),
   CircuitBoard: hi(CircuitBoardIcon),
   Citrus: hi(CitrusIcon),
-  Clapperboard: hi(ClapperboardIcon),
   Clipboard: hi(ClipboardIcon),
   ClipboardCheck: hi(ClipboardCheckIcon),
   ClipboardClock: hi(ClipboardClockIcon),
   ClipboardCopy: hi(ClipboardCopyIcon),
-  ClipboardList: hi(ClipboardListIcon),
   ClipboardMinus: hi(ClipboardMinusIcon),
   ClipboardPaste: hi(ClipboardIcon),
   ClipboardPen: hi(ClipboardPenIcon),
@@ -429,17 +411,14 @@ export const icons: Table = {
   Cloudy: hi(CloudyIcon),
   Clover: hi(CloverIcon),
   Club: hi(ClubIcon),
-  Code: hi(CodeIcon),
   Code2: hi(CodeIcon),
   CodeXml: hi(CodeXmlIcon),
-  Coffee: hi(Coffee01Icon),
   Cog: hi(CogIcon),
   Coins: hi(Coins01Icon),
   Columns3: hi(LeftToRightListBulletIcon),
   Columns3Cog: hi(Columns3CogIcon),
   Combine: hi(CombineIcon),
   Command: hi(CommandIcon),
-  Compass: hi(CompassIcon),
   Component: hi(ComponentIcon),
   Computer: hi(ComputerIcon),
   ConciergeBell: hi(ConciergeBellIcon),

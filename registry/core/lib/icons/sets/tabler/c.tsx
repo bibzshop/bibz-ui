@@ -12,13 +12,10 @@ import IconCalendarOff from "@tabler/icons-react/icons/IconCalendarOff";
 import IconCalendarPlus from "@tabler/icons-react/icons/IconCalendarPlus";
 import IconCalendarSearch from "@tabler/icons-react/icons/IconCalendarSearch";
 import IconCalendarX from "@tabler/icons-react/icons/IconCalendarX";
-import IconCamera from "@tabler/icons-react/icons/IconCamera";
 import IconCameraOff from "@tabler/icons-react/icons/IconCameraOff";
 import IconCandy from "@tabler/icons-react/icons/IconCandy";
 import IconCandyOff from "@tabler/icons-react/icons/IconCandyOff";
 import IconCannabis from "@tabler/icons-react/icons/IconCannabis";
-import IconTextCaption from "@tabler/icons-react/icons/IconTextCaption";
-import IconCar from "@tabler/icons-react/icons/IconCar";
 import IconCaravan from "@tabler/icons-react/icons/IconCaravan";
 import IconFlipHorizontal from "@tabler/icons-react/icons/IconFlipHorizontal";
 import IconFlipVertical from "@tabler/icons-react/icons/IconFlipVertical";
@@ -28,9 +25,7 @@ import IconCat from "@tabler/icons-react/icons/IconCat";
 import IconCertificate from "@tabler/icons-react/icons/IconCertificate";
 import IconChartArea from "@tabler/icons-react/icons/IconChartArea";
 import IconChartBar from "@tabler/icons-react/icons/IconChartBar";
-import IconChartColumn from "@tabler/icons-react/icons/IconChartColumn";
 import IconChartGantt from "@tabler/icons-react/icons/IconChartGantt";
-import IconChartLine from "@tabler/icons-react/icons/IconChartLine";
 import IconChartPie from "@tabler/icons-react/icons/IconChartPie";
 import IconChartRadar from "@tabler/icons-react/icons/IconChartRadar";
 import IconChartScatter from "@tabler/icons-react/icons/IconChartScatter";
@@ -62,7 +57,6 @@ import IconCircleChevronsUp from "@tabler/icons-react/icons/IconCircleChevronsUp
 import IconCircleDashedCheck from "@tabler/icons-react/icons/IconCircleDashedCheck";
 import IconCurrencyDollar from "@tabler/icons-react/icons/IconCurrencyDollar";
 import IconAlertCircle from "@tabler/icons-react/icons/IconAlertCircle";
-import IconHelpCircle from "@tabler/icons-react/icons/IconHelpCircle";
 import IconCircleLetterA from "@tabler/icons-react/icons/IconCircleLetterA";
 import IconCircleLetterB from "@tabler/icons-react/icons/IconCircleLetterB";
 import IconCircleLetterC from "@tabler/icons-react/icons/IconCircleLetterC";
@@ -93,13 +87,13 @@ import IconCircleMinus from "@tabler/icons-react/icons/IconCircleMinus";
 import IconCircleOff from "@tabler/icons-react/icons/IconCircleOff";
 import IconCirclePause from "@tabler/icons-react/icons/IconCirclePause";
 import IconCirclePlay from "@tabler/icons-react/icons/IconCirclePlay";
+import IconHelpCircle from "@tabler/icons-react/icons/IconHelpCircle";
 import IconCircleStop from "@tabler/icons-react/icons/IconCircleStop";
 import IconUserCircle from "@tabler/icons-react/icons/IconUserCircle";
 import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
 import IconClipboard from "@tabler/icons-react/icons/IconClipboard";
 import IconClipboardCheck from "@tabler/icons-react/icons/IconClipboardCheck";
 import IconClipboardCopy from "@tabler/icons-react/icons/IconClipboardCopy";
-import IconClipboardList from "@tabler/icons-react/icons/IconClipboardList";
 import IconClipboardPlus from "@tabler/icons-react/icons/IconClipboardPlus";
 import IconClipboardX from "@tabler/icons-react/icons/IconClipboardX";
 import IconClock12 from "@tabler/icons-react/icons/IconClock12";
@@ -118,12 +112,10 @@ import IconCloudSnow from "@tabler/icons-react/icons/IconCloudSnow";
 import IconCloudUpload from "@tabler/icons-react/icons/IconCloudUpload";
 import IconClover from "@tabler/icons-react/icons/IconClover";
 import IconCode from "@tabler/icons-react/icons/IconCode";
-import IconCoffee from "@tabler/icons-react/icons/IconCoffee";
 import IconSettings from "@tabler/icons-react/icons/IconSettings";
 import IconCoins from "@tabler/icons-react/icons/IconCoins";
 import IconColumns3 from "@tabler/icons-react/icons/IconColumns3";
 import IconCommand from "@tabler/icons-react/icons/IconCommand";
-import IconCompass from "@tabler/icons-react/icons/IconCompass";
 import IconCone from "@tabler/icons-react/icons/IconCone";
 import IconBox from "@tabler/icons-react/icons/IconBox";
 import IconContrast from "@tabler/icons-react/icons/IconContrast";
@@ -162,13 +154,10 @@ export const icons: Table = {
   CalendarSearch: IconCalendarSearch,
   CalendarX: IconCalendarX,
   CalendarX2: IconCalendarX,
-  Camera: IconCamera,
   CameraOff: IconCameraOff,
   Candy: IconCandy,
   CandyOff: IconCandyOff,
   Cannabis: IconCannabis,
-  Captions: IconTextCaption,
-  Car: IconCar,
   Caravan: IconCaravan,
   CaretsToAxisDashedHorizontal: IconFlipHorizontal,
   CaretsToAxisDashedVertical: IconFlipVertical,
@@ -178,9 +167,7 @@ export const icons: Table = {
   Certificate: IconCertificate,
   ChartArea: IconChartArea,
   ChartBar: IconChartBar,
-  ChartColumn: IconChartColumn,
   ChartGantt: IconChartGantt,
-  ChartLine: IconChartLine,
   ChartNoAxesColumn: IconChartBar,
   ChartPie: IconChartPie,
   ChartRadar: IconChartRadar,
@@ -213,7 +200,6 @@ export const icons: Table = {
   CircleDashedCheck: IconCircleDashedCheck,
   CircleDollarSign: IconCurrencyDollar,
   CircleExclamationPoint: IconAlertCircle,
-  CircleHelp: IconHelpCircle,
   CircleLetterA: IconCircleLetterA,
   CircleLetterB: IconCircleLetterB,
   CircleLetterC: IconCircleLetterC,
@@ -253,7 +239,6 @@ export const icons: Table = {
   Clipboard: IconClipboard,
   ClipboardCheck: IconClipboardCheck,
   ClipboardCopy: IconClipboardCopy,
-  ClipboardList: IconClipboardList,
   ClipboardPaste: IconClipboard,
   ClipboardPlus: IconClipboardPlus,
   ClipboardX: IconClipboardX,
@@ -273,15 +258,12 @@ export const icons: Table = {
   CloudSnow: IconCloudSnow,
   CloudUpload: IconCloudUpload,
   Clover: IconClover,
-  Code: IconCode,
   Code2: IconCode,
   CodeXml: IconCode,
-  Coffee: IconCoffee,
   Cog: IconSettings,
   Coins: IconCoins,
   Columns3: IconColumns3,
   Command: IconCommand,
-  Compass: IconCompass,
   Cone: IconCone,
   Container: IconBox,
   Contrast: IconContrast,

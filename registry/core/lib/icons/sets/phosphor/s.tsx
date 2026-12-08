@@ -11,13 +11,11 @@ import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDr
 import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { Shapes as PShapes } from "@phosphor-icons/react/dist/csr/Shapes";
 import { Share as PShare } from "@phosphor-icons/react/dist/csr/Share";
-import { Shield as PShield } from "@phosphor-icons/react/dist/csr/Shield";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
 import { ShieldSlash as PShieldSlash } from "@phosphor-icons/react/dist/csr/ShieldSlash";
 import { ShieldPlus as PShieldPlus } from "@phosphor-icons/react/dist/csr/ShieldPlus";
 import { TShirt as PTShirt } from "@phosphor-icons/react/dist/csr/TShirt";
 import { Bag as PBag } from "@phosphor-icons/react/dist/csr/Bag";
-import { ShoppingCart as PShoppingCart } from "@phosphor-icons/react/dist/csr/ShoppingCart";
 import { Shovel as PShovel } from "@phosphor-icons/react/dist/csr/Shovel";
 import { Shrimp as PShrimp } from "@phosphor-icons/react/dist/csr/Shrimp";
 import { Shuffle as PShuffle } from "@phosphor-icons/react/dist/csr/Shuffle";
@@ -57,7 +55,6 @@ import { SteeringWheel as PSteeringWheel } from "@phosphor-icons/react/dist/csr/
 import { Stethoscope as PStethoscope } from "@phosphor-icons/react/dist/csr/Stethoscope";
 import { Sticker as PSticker } from "@phosphor-icons/react/dist/csr/Sticker";
 import { StopCircle as PStopCircle } from "@phosphor-icons/react/dist/csr/StopCircle";
-import { Sun as PSun } from "@phosphor-icons/react/dist/csr/Sun";
 import { SunDim as PSunDim } from "@phosphor-icons/react/dist/csr/SunDim";
 import { CircleHalf as PCircleHalf } from "@phosphor-icons/react/dist/csr/CircleHalf";
 import { Sword as PSword } from "@phosphor-icons/react/dist/csr/Sword";
@@ -78,7 +75,6 @@ export const icons: Table = {
   Shapes: PShapes,
   Share: PShare,
   Share2: PShare,
-  Shield: PShield,
   ShieldExclamationPoint: PShieldWarning,
   ShieldOff: PShieldSlash,
   ShieldPlus: PShieldPlus,
@@ -86,7 +82,6 @@ export const icons: Table = {
   ShieldQuestionMark: PShieldWarning,
   Shirt: PTShirt,
   ShoppingBag: PBag,
-  ShoppingCart: PShoppingCart,
   Shovel: PShovel,
   Shrimp: PShrimp,
   Shuffle: PShuffle,
@@ -129,7 +124,6 @@ export const icons: Table = {
   Stethoscope: PStethoscope,
   Sticker: PSticker,
   StopCircle: PStopCircle,
-  Sun: PSun,
   SunDim: PSunDim,
   SunMoon: PCircleHalf,
   Sword: PSword,

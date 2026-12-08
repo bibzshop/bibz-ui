@@ -25,7 +25,6 @@ import IconDrone from "@tabler/icons-react/icons/IconDrone";
 import IconDroplet from "@tabler/icons-react/icons/IconDroplet";
 import IconDropletOff from "@tabler/icons-react/icons/IconDropletOff";
 import IconDroplets from "@tabler/icons-react/icons/IconDroplets";
-import IconDumbbell from "@tabler/icons-react/icons/IconDumbbell";
 import IconEar from "@tabler/icons-react/icons/IconEar";
 import IconEarOff from "@tabler/icons-react/icons/IconEarOff";
 import IconGlobe from "@tabler/icons-react/icons/IconGlobe";
@@ -43,7 +42,6 @@ import IconEraser from "@tabler/icons-react/icons/IconEraser";
 import IconExclamationMark from "@tabler/icons-react/icons/IconExclamationMark";
 import IconEyeClosed from "@tabler/icons-react/icons/IconEyeClosed";
 import IconMoodSmile from "@tabler/icons-react/icons/IconMoodSmile";
-import IconFeather from "@tabler/icons-react/icons/IconFeather";
 import IconFence from "@tabler/icons-react/icons/IconFence";
 import IconFileZip from "@tabler/icons-react/icons/IconFileZip";
 import IconReportAnalytics from "@tabler/icons-react/icons/IconReportAnalytics";
@@ -67,16 +65,11 @@ import IconFileStack from "@tabler/icons-react/icons/IconFileStack";
 import IconFileSymlink from "@tabler/icons-react/icons/IconFileSymlink";
 import IconFileUpload from "@tabler/icons-react/icons/IconFileUpload";
 import IconFileX from "@tabler/icons-react/icons/IconFileX";
-import IconFiles from "@tabler/icons-react/icons/IconFiles";
-import IconMovie from "@tabler/icons-react/icons/IconMovie";
 import IconFingerprint from "@tabler/icons-react/icons/IconFingerprint";
 import IconFireExtinguisher from "@tabler/icons-react/icons/IconFireExtinguisher";
 import IconFish from "@tabler/icons-react/icons/IconFish";
 import IconFishOff from "@tabler/icons-react/icons/IconFishOff";
-import IconFlag from "@tabler/icons-react/icons/IconFlag";
 import IconFlagOff from "@tabler/icons-react/icons/IconFlagOff";
-import IconFlame from "@tabler/icons-react/icons/IconFlame";
-import IconFlask from "@tabler/icons-react/icons/IconFlask";
 import IconFlipHorizontal from "@tabler/icons-react/icons/IconFlipHorizontal";
 import IconFlipVertical from "@tabler/icons-react/icons/IconFlipVertical";
 import IconFlower from "@tabler/icons-react/icons/IconFlower";
@@ -134,7 +127,6 @@ export const icons: Table = {
   Droplet: IconDroplet,
   DropletOff: IconDropletOff,
   Droplets: IconDroplets,
-  Dumbbell: IconDumbbell,
   Ear: IconEar,
   EarOff: IconEarOff,
   Earth: IconGlobe,
@@ -154,7 +146,6 @@ export const icons: Table = {
   ExclamationMark: IconExclamationMark,
   EyeClosed: IconEyeClosed,
   FaceSlightlySmiling: IconMoodSmile,
-  Feather: IconFeather,
   Fence: IconFence,
   FileArchive: IconFileZip,
   FileBarChart: IconReportAnalytics,
@@ -186,17 +177,12 @@ export const icons: Table = {
   FileWarning: IconFileAlert,
   FileX: IconFileX,
   FileXCorner: IconFileX,
-  Files: IconFiles,
-  Film: IconMovie,
   Fingerprint: IconFingerprint,
   FingerprintPattern: IconFingerprint,
   FireExtinguisher: IconFireExtinguisher,
   Fish: IconFish,
   FishOff: IconFishOff,
-  Flag: IconFlag,
   FlagOff: IconFlagOff,
-  Flame: IconFlame,
-  FlaskConical: IconFlask,
   FlipHorizontal: IconFlipHorizontal,
   FlipVertical: IconFlipVertical,
   Flower: IconFlower,

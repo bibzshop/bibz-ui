@@ -48,8 +48,8 @@ By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entr
 | I need | Use |
 | --- | --- |
 | A form | `field` (layout) + `input` `select` `checkbox` `switch` `textarea`…; `form` for react-hook-form validation |
-| Typed fields | `money-field` `duration-field` `time-field` `stepper` `weekday-picker` `input-otp` `rating` `color-picker` `password-input` |
-| Pick from a list, dates, files | `combobox` (one, searchable) `multi-select` (several) `tags-input` (free text) `date-picker` (date or range; `calendar` inline) `file-upload` |
+| Typed fields | `money-field` `duration-field` `time-field` `stepper` `weekday-picker` `input-otp` `rating` `color-picker` `password-input`; a chord: `shortcut-recorder` (display: `KeyChord` in `kbd`); an icon id and colour: `icon-picker` |
+| Pick from a list, dates, files | `combobox` (one, searchable) `multi-select` (several) `tags-input` (free text) `date-picker` (date or range; `calendar` inline; `mini-calendar` with busy days) `recurrence-picker` (RRULE) `file-upload` |
 | Search, edit in place | `search-input` (debounced, shortcut) `editable` (click-to-edit text) |
 | A data table (sort, filter, edit, 10k rows, server mode, saved views, tree rows) | `data-table`; ready-made: `table-users` `table-invoices` `table-virtual` `table-rich` `table-tree`. Static rows: `table` |
 | Rich cells: progress, sparkline, delta, avatars, money, dates, tags | `data-cells` (on the raw value); inline charts: `micro-chart` |
@@ -63,8 +63,10 @@ By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entr
 | Create or edit an agent | `agent-editor` (tabs; `AgentWizard` step by step from templates; pickers usable alone); launch one: `agent-launcher` |
 | MCP servers, skills, plugins; an agent's sessions | `connector-card`; `session-list` (by date, live elapsed time, rename, search) |
 | An app frame | `sidebar` + `view-header`; `breadcrumb` `tabs` `command` (palette) `resizable` |
-| Something over the page | `dialog` `sheet` `drawer` `popover` `dropdown-menu` `alert-dialog` (confirm) `tooltip` `sonner` (toasts); images: `lightbox`; a guided tour: `tour` |
-| Status, empty, loading | `badge` `status-indicator` `alert` (inline) `banner` (page-wide) `empty` `skeleton` `spinner` `progress` |
+| Something over the page | `dialog` `sheet` `drawer` `popover` `dropdown-menu` `alert-dialog` `confirm-dialog` (`await confirm()`, `await choose()`) `tooltip` `sonner` (toasts); images: `lightbox`; a guided tour: `tour` |
+| Status, empty, loading | `badge` `status-indicator` `alert` (inline) `banner` (page-wide) `empty` `skeleton` `spinner` `progress`; against a target and a date: `pace-bar`; a crash in one part: `error-boundary` |
+| Row gestures, A-or-B choice | `swipe-actions` (swipe a list row to reveal actions) `duel` (left, right, tie, skip) |
+| Media, codes | `media-player` (`VideoPlayer`, `AudioPlayer`) `qr-code` |
 | Details, history, hierarchy | `description-list` (term/value) `activity-feed` (events by day) `tree` (files, nested items) `avatar-group` (people); copy a value: `copy-button` |
 | A markdown or code editor | `markdown-editor`; show code: `code-block` |
 | Animated text or numbers | `text-reveal` `text-scramble` `text-typewriter` `text-shimmer` `text-rotate` `number-ticker` |

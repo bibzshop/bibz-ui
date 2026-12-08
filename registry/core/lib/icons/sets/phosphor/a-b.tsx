@@ -53,15 +53,12 @@ import { BluetoothSlash as PBluetoothSlash } from "@phosphor-icons/react/dist/cs
 import { Nut as PNut } from "@phosphor-icons/react/dist/csr/Nut";
 import { Bomb as PBomb } from "@phosphor-icons/react/dist/csr/Bomb";
 import { Bone as PBone } from "@phosphor-icons/react/dist/csr/Bone";
-import { Book as PBook } from "@phosphor-icons/react/dist/csr/Book";
 import { BookBookmark as PBookBookmark } from "@phosphor-icons/react/dist/csr/BookBookmark";
 import { BookOpenText as PBookOpenText } from "@phosphor-icons/react/dist/csr/BookOpenText";
 import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
 import { BoxingGlove as PBoxingGlove } from "@phosphor-icons/react/dist/csr/BoxingGlove";
 import { BracketsCurly as PBracketsCurly } from "@phosphor-icons/react/dist/csr/BracketsCurly";
-import { Brain as PBrain } from "@phosphor-icons/react/dist/csr/Brain";
 import { Bridge as PBridge } from "@phosphor-icons/react/dist/csr/Bridge";
-import { Briefcase as PBriefcase } from "@phosphor-icons/react/dist/csr/Briefcase";
 import { Broom as PBroom } from "@phosphor-icons/react/dist/csr/Broom";
 import { Bug as PBug } from "@phosphor-icons/react/dist/csr/Bug";
 import { Building as PBuilding } from "@phosphor-icons/react/dist/csr/Building";
@@ -123,16 +120,12 @@ export const icons: Table = {
   Bolt: PNut,
   Bomb: PBomb,
   Bone: PBone,
-  Book: PBook,
   BookBookmark: PBookBookmark,
   BookOpenText: PBookOpenText,
-  Box: PCube,
   Boxes: PStack,
   BoxingGlove: PBoxingGlove,
   Braces: PBracketsCurly,
-  Brain: PBrain,
   Bridge: PBridge,
-  Briefcase: PBriefcase,
   Broom: PBroom,
   Bug: PBug,
   Building: PBuilding,

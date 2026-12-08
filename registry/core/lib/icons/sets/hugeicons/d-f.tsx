@@ -45,7 +45,6 @@ import DropletOffIcon from "@hugeicons/core-free-icons/DropletOffIcon";
 import DropletsIcon from "@hugeicons/core-free-icons/DropletsIcon";
 import DrumIcon from "@hugeicons/core-free-icons/DrumIcon";
 import DrumstickIcon from "@hugeicons/core-free-icons/DrumstickIcon";
-import Dumbbell01Icon from "@hugeicons/core-free-icons/Dumbbell01Icon";
 import EarIcon from "@hugeicons/core-free-icons/EarIcon";
 import EarOffIcon from "@hugeicons/core-free-icons/EarOffIcon";
 import EarthIcon from "@hugeicons/core-free-icons/EarthIcon";
@@ -80,7 +79,6 @@ import SmilePlusIcon from "@hugeicons/core-free-icons/SmilePlusIcon";
 import FactoryIcon from "@hugeicons/core-free-icons/FactoryIcon";
 import Fan01Icon from "@hugeicons/core-free-icons/Fan01Icon";
 import FastForwardIcon from "@hugeicons/core-free-icons/FastForwardIcon";
-import FeatherIcon from "@hugeicons/core-free-icons/FeatherIcon";
 import FenceIcon from "@hugeicons/core-free-icons/FenceIcon";
 import FerrisWheelIcon from "@hugeicons/core-free-icons/FerrisWheelIcon";
 import File01Icon from "@hugeicons/core-free-icons/File01Icon";
@@ -133,8 +131,6 @@ import FileVideoCameraIcon from "@hugeicons/core-free-icons/FileVideoCameraIcon"
 import FileVolumeIcon from "@hugeicons/core-free-icons/FileVolumeIcon";
 import FileXIcon from "@hugeicons/core-free-icons/FileXIcon";
 import FileXCornerIcon from "@hugeicons/core-free-icons/FileXCornerIcon";
-import Files01Icon from "@hugeicons/core-free-icons/Files01Icon";
-import Film01Icon from "@hugeicons/core-free-icons/Film01Icon";
 import FingerPrintIcon from "@hugeicons/core-free-icons/FingerPrintIcon";
 import FireExtinguisherIcon from "@hugeicons/core-free-icons/FireExtinguisherIcon";
 import FishIcon from "@hugeicons/core-free-icons/FishIcon";
@@ -142,15 +138,12 @@ import FishOffIcon from "@hugeicons/core-free-icons/FishOffIcon";
 import FishSymbolIcon from "@hugeicons/core-free-icons/FishSymbolIcon";
 import FishingHookIcon from "@hugeicons/core-free-icons/FishingHookIcon";
 import FishingRodIcon from "@hugeicons/core-free-icons/FishingRodIcon";
-import Flag01Icon from "@hugeicons/core-free-icons/Flag01Icon";
 import FlagOffIcon from "@hugeicons/core-free-icons/FlagOffIcon";
 import FlagTriangleLeftIcon from "@hugeicons/core-free-icons/FlagTriangleLeftIcon";
 import FlagTriangleRightIcon from "@hugeicons/core-free-icons/FlagTriangleRightIcon";
-import FlameIcon from "@hugeicons/core-free-icons/FlameIcon";
 import FlameKindlingIcon from "@hugeicons/core-free-icons/FlameKindlingIcon";
 import FlashlightIcon from "@hugeicons/core-free-icons/FlashlightIcon";
 import FlashlightOffIcon from "@hugeicons/core-free-icons/FlashlightOffIcon";
-import FlaskConicalIcon from "@hugeicons/core-free-icons/FlaskConicalIcon";
 import FlaskConicalOffIcon from "@hugeicons/core-free-icons/FlaskConicalOffIcon";
 import FlaskRoundIcon from "@hugeicons/core-free-icons/FlaskRoundIcon";
 import FlipHorizontalIcon from "@hugeicons/core-free-icons/FlipHorizontalIcon";
@@ -243,7 +236,6 @@ export const icons: Table = {
   Droplets: hi(DropletsIcon),
   Drum: hi(DrumIcon),
   Drumstick: hi(DrumstickIcon),
-  Dumbbell: hi(Dumbbell01Icon),
   Ear: hi(EarIcon),
   EarOff: hi(EarOffIcon),
   Earth: hi(EarthIcon),
@@ -278,7 +270,6 @@ export const icons: Table = {
   Factory: hi(FactoryIcon),
   Fan: hi(Fan01Icon),
   FastForward: hi(FastForwardIcon),
-  Feather: hi(FeatherIcon),
   Fence: hi(FenceIcon),
   FerrisWheel: hi(FerrisWheelIcon),
   FileArchive: hi(File01Icon),
@@ -336,8 +327,6 @@ export const icons: Table = {
   FileWarning: hi(FileCorruptIcon),
   FileX: hi(FileXIcon),
   FileXCorner: hi(FileXCornerIcon),
-  Files: hi(Files01Icon),
-  Film: hi(Film01Icon),
   Fingerprint: hi(FingerPrintIcon),
   FingerprintPattern: hi(FingerPrintIcon),
   FireExtinguisher: hi(FireExtinguisherIcon),
@@ -346,15 +335,12 @@ export const icons: Table = {
   FishSymbol: hi(FishSymbolIcon),
   FishingHook: hi(FishingHookIcon),
   FishingRod: hi(FishingRodIcon),
-  Flag: hi(Flag01Icon),
   FlagOff: hi(FlagOffIcon),
   FlagTriangleLeft: hi(FlagTriangleLeftIcon),
   FlagTriangleRight: hi(FlagTriangleRightIcon),
-  Flame: hi(FlameIcon),
   FlameKindling: hi(FlameKindlingIcon),
   Flashlight: hi(FlashlightIcon),
   FlashlightOff: hi(FlashlightOffIcon),
-  FlaskConical: hi(FlaskConicalIcon),
   FlaskConicalOff: hi(FlaskConicalOffIcon),
   FlaskRound: hi(FlaskRoundIcon),
   FlipHorizontal: hi(FlipHorizontalIcon),

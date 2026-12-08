@@ -3,7 +3,6 @@ import type { IconTable as Table } from "../../store";
 import IconGalaxy from "@tabler/icons-react/icons/IconGalaxy";
 import IconLayoutRows from "@tabler/icons-react/icons/IconLayoutRows";
 import IconDeviceGamepad from "@tabler/icons-react/icons/IconDeviceGamepad";
-import IconDeviceGamepad2 from "@tabler/icons-react/icons/IconDeviceGamepad2";
 import IconGavel from "@tabler/icons-react/icons/IconGavel";
 import IconGhost from "@tabler/icons-react/icons/IconGhost";
 import IconGift from "@tabler/icons-react/icons/IconGift";
@@ -17,7 +16,6 @@ import IconGitPullRequestDraft from "@tabler/icons-react/icons/IconGitPullReques
 import IconEyeglass from "@tabler/icons-react/icons/IconEyeglass";
 import IconGlobeOff from "@tabler/icons-react/icons/IconGlobeOff";
 import IconGpu from "@tabler/icons-react/icons/IconGpu";
-import IconSchool from "@tabler/icons-react/icons/IconSchool";
 import IconGrape from "@tabler/icons-react/icons/IconGrape";
 import IconGrid3x3 from "@tabler/icons-react/icons/IconGrid3x3";
 import IconGripHorizontal from "@tabler/icons-react/icons/IconGripHorizontal";
@@ -26,9 +24,7 @@ import IconHammer from "@tabler/icons-react/icons/IconHammer";
 import IconHandStop from "@tabler/icons-react/icons/IconHandStop";
 import IconHandGrab from "@tabler/icons-react/icons/IconHandGrab";
 import IconServer from "@tabler/icons-react/icons/IconServer";
-import IconHash from "@tabler/icons-react/icons/IconHash";
 import IconHaze from "@tabler/icons-react/icons/IconHaze";
-import IconHeadphones from "@tabler/icons-react/icons/IconHeadphones";
 import IconHeadset from "@tabler/icons-react/icons/IconHeadset";
 import IconHeartHandshake from "@tabler/icons-react/icons/IconHeartHandshake";
 import IconHeartMinus from "@tabler/icons-react/icons/IconHeartMinus";
@@ -41,7 +37,6 @@ import IconHexagon from "@tabler/icons-react/icons/IconHexagon";
 import IconHistory from "@tabler/icons-react/icons/IconHistory";
 import IconHospital from "@tabler/icons-react/icons/IconHospital";
 import IconHourglass from "@tabler/icons-react/icons/IconHourglass";
-import IconHome from "@tabler/icons-react/icons/IconHome";
 import IconHomeCog from "@tabler/icons-react/icons/IconHomeCog";
 import IconHomeHeart from "@tabler/icons-react/icons/IconHomeHeart";
 import IconHomePlus from "@tabler/icons-react/icons/IconHomePlus";
@@ -66,7 +61,6 @@ import IconLayoutGridAdd from "@tabler/icons-react/icons/IconLayoutGridAdd";
 import IconLayoutList from "@tabler/icons-react/icons/IconLayoutList";
 import IconLayoutSidebar from "@tabler/icons-react/icons/IconLayoutSidebar";
 import IconLayoutNavbar from "@tabler/icons-react/icons/IconLayoutNavbar";
-import IconLeaf from "@tabler/icons-react/icons/IconLeaf";
 import IconLensConcave from "@tabler/icons-react/icons/IconLensConcave";
 import IconLensConvex from "@tabler/icons-react/icons/IconLensConvex";
 import IconLetterA from "@tabler/icons-react/icons/IconLetterA";
@@ -96,7 +90,6 @@ import IconLetterW from "@tabler/icons-react/icons/IconLetterW";
 import IconLetterX from "@tabler/icons-react/icons/IconLetterX";
 import IconLetterY from "@tabler/icons-react/icons/IconLetterY";
 import IconLetterZ from "@tabler/icons-react/icons/IconLetterZ";
-import IconLibrary from "@tabler/icons-react/icons/IconLibrary";
 import IconLifebuoy from "@tabler/icons-react/icons/IconLifebuoy";
 import IconLineHeight from "@tabler/icons-react/icons/IconLineHeight";
 import IconLink from "@tabler/icons-react/icons/IconLink";
@@ -121,7 +114,6 @@ export const icons: Table = {
   Galaxy: IconGalaxy,
   GalleryVerticalEnd: IconLayoutRows,
   Gamepad: IconDeviceGamepad,
-  Gamepad2: IconDeviceGamepad2,
   Gavel: IconGavel,
   Ghost: IconGhost,
   Gift: IconGift,
@@ -136,7 +128,6 @@ export const icons: Table = {
   Glasses: IconEyeglass,
   GlobeOff: IconGlobeOff,
   Gpu: IconGpu,
-  GraduationCap: IconSchool,
   Grape: IconGrape,
   Grid3x3: IconGrid3x3,
   Grip: IconGripHorizontal,
@@ -146,9 +137,7 @@ export const icons: Table = {
   Hand: IconHandStop,
   HandGrab: IconHandGrab,
   HardDrive: IconServer,
-  Hash: IconHash,
   Haze: IconHaze,
-  Headphones: IconHeadphones,
   Headset: IconHeadset,
   HeartHandshake: IconHeartHandshake,
   HeartMinus: IconHeartMinus,
@@ -161,7 +150,6 @@ export const icons: Table = {
   History: IconHistory,
   Hospital: IconHospital,
   Hourglass: IconHourglass,
-  House: IconHome,
   HouseCog: IconHomeCog,
   HouseHeart: IconHomeHeart,
   HousePlus: IconHomePlus,
@@ -172,7 +160,6 @@ export const icons: Table = {
   Infinity: IconInfinity,
   Jacket: IconJacket,
   Kayak: IconKayak,
-  Key: IconKey,
   KeyRound: IconKey,
   Keyboard: IconKeyboard,
   KeyboardOff: IconKeyboardOff,
@@ -188,7 +175,6 @@ export const icons: Table = {
   LayoutList: IconLayoutList,
   LayoutPanelLeft: IconLayoutSidebar,
   LayoutPanelTop: IconLayoutNavbar,
-  Leaf: IconLeaf,
   LensConcave: IconLensConcave,
   LensConvex: IconLensConvex,
   LetterA: IconLetterA,
@@ -219,10 +205,8 @@ export const icons: Table = {
   LetterY: IconLetterY,
   LetterZ: IconLetterZ,
   Letters: IconLetterS,
-  Library: IconLibrary,
   LifeBuoy: IconLifebuoy,
   LineHeight: IconLineHeight,
-  Link: IconLink,
   Link2: IconLink,
   LinkBroken: IconUnlink,
   LinkHorizontal: IconLink,
@@ -233,11 +217,9 @@ export const icons: Table = {
   ListIndentDecrease: IconIndentDecrease,
   ListIndentIncrease: IconIndentIncrease,
   ListOrdered: IconListNumbers,
-  ListTodo: IconListCheck,
   ListTree: IconListTree,
   Loader: IconLoader,
   Locate: IconCurrentLocation,
-  Lock: IconLock,
   LockKeyhole: IconLock,
   LockOpen: IconLockOpen,
   LogIn: IconLogin,

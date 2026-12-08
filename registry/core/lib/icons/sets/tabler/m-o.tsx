@@ -9,9 +9,7 @@ import IconMailQuestion from "@tabler/icons-react/icons/IconMailQuestion";
 import IconMailSearch from "@tabler/icons-react/icons/IconMailSearch";
 import IconMailX from "@tabler/icons-react/icons/IconMailX";
 import IconMailbox from "@tabler/icons-react/icons/IconMailbox";
-import IconMap from "@tabler/icons-react/icons/IconMap";
 import IconMapMinus from "@tabler/icons-react/icons/IconMapMinus";
-import IconMapPin from "@tabler/icons-react/icons/IconMapPin";
 import IconMapPinCheck from "@tabler/icons-react/icons/IconMapPinCheck";
 import IconMapPinMinus from "@tabler/icons-react/icons/IconMapPinMinus";
 import IconMapPinOff from "@tabler/icons-react/icons/IconMapPinOff";
@@ -21,7 +19,6 @@ import IconMapPinX from "@tabler/icons-react/icons/IconMapPinX";
 import IconMapPinned from "@tabler/icons-react/icons/IconMapPinned";
 import IconMapPlus from "@tabler/icons-react/icons/IconMapPlus";
 import IconMars from "@tabler/icons-react/icons/IconMars";
-import IconMaximize from "@tabler/icons-react/icons/IconMaximize";
 import IconMedal from "@tabler/icons-react/icons/IconMedal";
 import IconMenu from "@tabler/icons-react/icons/IconMenu";
 import IconGitMerge from "@tabler/icons-react/icons/IconGitMerge";
@@ -45,7 +42,6 @@ import IconMicroscope from "@tabler/icons-react/icons/IconMicroscope";
 import IconMicrowave from "@tabler/icons-react/icons/IconMicrowave";
 import IconMilk from "@tabler/icons-react/icons/IconMilk";
 import IconMilkOff from "@tabler/icons-react/icons/IconMilkOff";
-import IconMinimize from "@tabler/icons-react/icons/IconMinimize";
 import IconCircleMinus from "@tabler/icons-react/icons/IconCircleMinus";
 import IconDeviceDesktop from "@tabler/icons-react/icons/IconDeviceDesktop";
 import IconDeviceDesktopCheck from "@tabler/icons-react/icons/IconDeviceDesktopCheck";
@@ -56,21 +52,17 @@ import IconDeviceDesktopPause from "@tabler/icons-react/icons/IconDeviceDesktopP
 import IconDevices from "@tabler/icons-react/icons/IconDevices";
 import IconDeviceDesktopUp from "@tabler/icons-react/icons/IconDeviceDesktopUp";
 import IconDeviceDesktopX from "@tabler/icons-react/icons/IconDeviceDesktopX";
-import IconMoon from "@tabler/icons-react/icons/IconMoon";
 import IconMoonStars from "@tabler/icons-react/icons/IconMoonStars";
 import IconMoped from "@tabler/icons-react/icons/IconMoped";
 import IconDotsVertical from "@tabler/icons-react/icons/IconDotsVertical";
 import IconMosque from "@tabler/icons-react/icons/IconMosque";
 import IconMotorbike from "@tabler/icons-react/icons/IconMotorbike";
-import IconMountain from "@tabler/icons-react/icons/IconMountain";
 import IconMouse from "@tabler/icons-react/icons/IconMouse";
 import IconMouseOff from "@tabler/icons-react/icons/IconMouseOff";
-import IconMusic from "@tabler/icons-react/icons/IconMusic";
 import IconNavigation from "@tabler/icons-react/icons/IconNavigation";
 import IconNavigationOff from "@tabler/icons-react/icons/IconNavigationOff";
 import IconNetwork from "@tabler/icons-react/icons/IconNetwork";
 import IconNfc from "@tabler/icons-react/icons/IconNfc";
-import IconNotebook from "@tabler/icons-react/icons/IconNotebook";
 import IconNumbers from "@tabler/icons-react/icons/IconNumbers";
 import IconNut from "@tabler/icons-react/icons/IconNut";
 import IconOctagon from "@tabler/icons-react/icons/IconOctagon";
@@ -91,9 +83,7 @@ export const icons: Table = {
   MailSearch: IconMailSearch,
   MailX: IconMailX,
   Mailbox: IconMailbox,
-  Map: IconMap,
   MapMinus: IconMapMinus,
-  MapPin: IconMapPin,
   MapPinCheck: IconMapPinCheck,
   MapPinMinus: IconMapPinMinus,
   MapPinOff: IconMapPinOff,
@@ -103,7 +93,6 @@ export const icons: Table = {
   MapPinned: IconMapPinned,
   MapPlus: IconMapPlus,
   Mars: IconMars,
-  Maximize: IconMaximize,
   Medal: IconMedal,
   Menu: IconMenu,
   Merge: IconGitMerge,
@@ -127,7 +116,6 @@ export const icons: Table = {
   Microwave: IconMicrowave,
   Milk: IconMilk,
   MilkOff: IconMilkOff,
-  Minimize: IconMinimize,
   MinusCircle: IconCircleMinus,
   Monitor: IconDeviceDesktop,
   MonitorCheck: IconDeviceDesktopCheck,
@@ -138,22 +126,18 @@ export const icons: Table = {
   MonitorSmartphone: IconDevices,
   MonitorUp: IconDeviceDesktopUp,
   MonitorX: IconDeviceDesktopX,
-  Moon: IconMoon,
   MoonStar: IconMoonStars,
   Moped: IconMoped,
   MoreVertical: IconDotsVertical,
   Mosque: IconMosque,
   Motorbike: IconMotorbike,
-  Mountain: IconMountain,
   Mouse: IconMouse,
   MouseOff: IconMouseOff,
-  Music: IconMusic,
   Navigation: IconNavigation,
   NavigationOff: IconNavigationOff,
   NavigationVertical: IconNavigation,
   Network: IconNetwork,
   Nfc: IconNfc,
-  Notebook: IconNotebook,
   Numbers: IconNumbers,
   Nut: IconNut,
   Octagon: IconOctagon,

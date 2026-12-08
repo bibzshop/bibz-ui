@@ -171,7 +171,6 @@ import BluetoothSearchingIcon from "@hugeicons/core-free-icons/BluetoothSearchin
 import BoltIcon from "@hugeicons/core-free-icons/BoltIcon";
 import BombIcon from "@hugeicons/core-free-icons/BombIcon";
 import Bone01Icon from "@hugeicons/core-free-icons/Bone01Icon";
-import Book01Icon from "@hugeicons/core-free-icons/Book01Icon";
 import BookAIcon from "@hugeicons/core-free-icons/BookAIcon";
 import AudioBook01Icon from "@hugeicons/core-free-icons/AudioBook01Icon";
 import BookBookmark01Icon from "@hugeicons/core-free-icons/BookBookmark01Icon";
@@ -204,19 +203,16 @@ import BotMessageSquareIcon from "@hugeicons/core-free-icons/BotMessageSquareIco
 import BotOffIcon from "@hugeicons/core-free-icons/BotOffIcon";
 import BowArrowIcon from "@hugeicons/core-free-icons/BowArrowIcon";
 import BowlingIcon from "@hugeicons/core-free-icons/BowlingIcon";
-import BoxIcon from "@hugeicons/core-free-icons/BoxIcon";
 import BoxesIcon from "@hugeicons/core-free-icons/BoxesIcon";
 import BoxingGloveIcon from "@hugeicons/core-free-icons/BoxingGloveIcon";
 import BracesIcon from "@hugeicons/core-free-icons/BracesIcon";
 import BracketsIcon from "@hugeicons/core-free-icons/BracketsIcon";
-import AiBrain01Icon from "@hugeicons/core-free-icons/AiBrain01Icon";
 import BrainCircuitIcon from "@hugeicons/core-free-icons/BrainCircuitIcon";
 import BrainCogIcon from "@hugeicons/core-free-icons/BrainCogIcon";
 import BrickWallIcon from "@hugeicons/core-free-icons/BrickWallIcon";
 import BrickWallFireIcon from "@hugeicons/core-free-icons/BrickWallFireIcon";
 import BrickWallShieldIcon from "@hugeicons/core-free-icons/BrickWallShieldIcon";
 import BridgeIcon from "@hugeicons/core-free-icons/BridgeIcon";
-import Briefcase01Icon from "@hugeicons/core-free-icons/Briefcase01Icon";
 import BriefcaseBusinessIcon from "@hugeicons/core-free-icons/BriefcaseBusinessIcon";
 import BriefcaseConveyorBeltIcon from "@hugeicons/core-free-icons/BriefcaseConveyorBeltIcon";
 import BriefcaseMedicalIcon from "@hugeicons/core-free-icons/BriefcaseMedicalIcon";
@@ -404,7 +400,6 @@ export const icons: Table = {
   Bolt: hi(BoltIcon),
   Bomb: hi(BombIcon),
   Bone: hi(Bone01Icon),
-  Book: hi(Book01Icon),
   BookA: hi(BookAIcon),
   BookAudio: hi(AudioBook01Icon),
   BookBookmark: hi(BookBookmark01Icon),
@@ -437,19 +432,16 @@ export const icons: Table = {
   BotOff: hi(BotOffIcon),
   BowArrow: hi(BowArrowIcon),
   Bowling: hi(BowlingIcon),
-  Box: hi(BoxIcon),
   Boxes: hi(BoxesIcon),
   BoxingGlove: hi(BoxingGloveIcon),
   Braces: hi(BracesIcon),
   Brackets: hi(BracketsIcon),
-  Brain: hi(AiBrain01Icon),
   BrainCircuit: hi(BrainCircuitIcon),
   BrainCog: hi(BrainCogIcon),
   BrickWall: hi(BrickWallIcon),
   BrickWallFire: hi(BrickWallFireIcon),
   BrickWallShield: hi(BrickWallShieldIcon),
   Bridge: hi(BridgeIcon),
-  Briefcase: hi(Briefcase01Icon),
   BriefcaseBusiness: hi(BriefcaseBusinessIcon),
   BriefcaseConveyorBelt: hi(BriefcaseConveyorBeltIcon),
   BriefcaseMedical: hi(BriefcaseMedicalIcon),

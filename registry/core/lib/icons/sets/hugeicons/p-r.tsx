@@ -41,7 +41,6 @@ import PawPrintIcon from "@hugeicons/core-free-icons/PawPrintIcon";
 import PcCaseIcon from "@hugeicons/core-free-icons/PcCaseIcon";
 import Pen01Icon from "@hugeicons/core-free-icons/Pen01Icon";
 import PenOffIcon from "@hugeicons/core-free-icons/PenOffIcon";
-import PenTool01Icon from "@hugeicons/core-free-icons/PenTool01Icon";
 import PencilLineIcon from "@hugeicons/core-free-icons/PencilLineIcon";
 import PencilOffIcon from "@hugeicons/core-free-icons/PencilOffIcon";
 import PencilRulerIcon from "@hugeicons/core-free-icons/PencilRulerIcon";
@@ -63,16 +62,13 @@ import PiIcon from "@hugeicons/core-free-icons/PiIcon";
 import PickaxeIcon from "@hugeicons/core-free-icons/PickaxeIcon";
 import PictureInPictureIcon from "@hugeicons/core-free-icons/PictureInPictureIcon";
 import PieChartIcon from "@hugeicons/core-free-icons/PieChartIcon";
-import PiggyBankIcon from "@hugeicons/core-free-icons/PiggyBankIcon";
 import PilcrowIcon from "@hugeicons/core-free-icons/PilcrowIcon";
 import PilcrowLeftIcon from "@hugeicons/core-free-icons/PilcrowLeftIcon";
 import PilcrowRightIcon from "@hugeicons/core-free-icons/PilcrowRightIcon";
 import PillIcon from "@hugeicons/core-free-icons/PillIcon";
 import PillBottleIcon from "@hugeicons/core-free-icons/PillBottleIcon";
-import PinIcon from "@hugeicons/core-free-icons/PinIcon";
 import PinOffIcon from "@hugeicons/core-free-icons/PinOffIcon";
 import Pizza01Icon from "@hugeicons/core-free-icons/Pizza01Icon";
-import PlaneIcon from "@hugeicons/core-free-icons/PlaneIcon";
 import PlaneLandingIcon from "@hugeicons/core-free-icons/PlaneLandingIcon";
 import PlaneTakeoffIcon from "@hugeicons/core-free-icons/PlaneTakeoffIcon";
 import Plug02Icon from "@hugeicons/core-free-icons/Plug02Icon";
@@ -158,7 +154,6 @@ import RulerDimensionLineIcon from "@hugeicons/core-free-icons/RulerDimensionLin
 import RussianRubleIcon from "@hugeicons/core-free-icons/RussianRubleIcon";
 
 export const icons: Table = {
-  Package: hi(PackageIcon),
   Package2: hi(PackageIcon),
   PackageCheck: hi(PackageCheckIcon),
   PackageMinus: hi(PackageMinusIcon),
@@ -199,7 +194,6 @@ export const icons: Table = {
   PcCase: hi(PcCaseIcon),
   Pen: hi(Pen01Icon),
   PenOff: hi(PenOffIcon),
-  PenTool: hi(PenTool01Icon),
   PencilLine: hi(PencilLineIcon),
   PencilOff: hi(PencilOffIcon),
   PencilRuler: hi(PencilRulerIcon),
@@ -221,18 +215,14 @@ export const icons: Table = {
   Pi: hi(PiIcon),
   Pickaxe: hi(PickaxeIcon),
   PictureInPicture: hi(PictureInPictureIcon),
-  PictureInPicture2: hi(PictureInPictureIcon),
   PieChart: hi(PieChartIcon),
-  PiggyBank: hi(PiggyBankIcon),
   Pilcrow: hi(PilcrowIcon),
   PilcrowLeft: hi(PilcrowLeftIcon),
   PilcrowRight: hi(PilcrowRightIcon),
   Pill: hi(PillIcon),
   PillBottle: hi(PillBottleIcon),
-  Pin: hi(PinIcon),
   PinOff: hi(PinOffIcon),
   Pizza: hi(Pizza01Icon),
-  Plane: hi(PlaneIcon),
   PlaneLanding: hi(PlaneLandingIcon),
   PlaneTakeoff: hi(PlaneTakeoffIcon),
   Plug2: hi(Plug02Icon),

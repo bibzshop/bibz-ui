@@ -11,7 +11,6 @@ import TableRowsSplitIcon from "@hugeicons/core-free-icons/TableRowsSplitIcon";
 import Tablet01Icon from "@hugeicons/core-free-icons/Tablet01Icon";
 import TabletSmartphoneIcon from "@hugeicons/core-free-icons/TabletSmartphoneIcon";
 import TabletsIcon from "@hugeicons/core-free-icons/TabletsIcon";
-import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import TagsIcon from "@hugeicons/core-free-icons/TagsIcon";
 import Tally1Icon from "@hugeicons/core-free-icons/Tally1Icon";
 import Tally2Icon from "@hugeicons/core-free-icons/Tally2Icon";
@@ -19,7 +18,6 @@ import Tally3Icon from "@hugeicons/core-free-icons/Tally3Icon";
 import Tally4Icon from "@hugeicons/core-free-icons/Tally4Icon";
 import Tally5Icon from "@hugeicons/core-free-icons/Tally5Icon";
 import TangentIcon from "@hugeicons/core-free-icons/TangentIcon";
-import Target02Icon from "@hugeicons/core-free-icons/Target02Icon";
 import Telescope01Icon from "@hugeicons/core-free-icons/Telescope01Icon";
 import TennisBallIcon from "@hugeicons/core-free-icons/TennisBallIcon";
 import TentIcon from "@hugeicons/core-free-icons/TentIcon";
@@ -127,7 +125,6 @@ import UserSquareIcon from "@hugeicons/core-free-icons/UserSquareIcon";
 import UserStar01Icon from "@hugeicons/core-free-icons/UserStar01Icon";
 import UserXIcon from "@hugeicons/core-free-icons/UserXIcon";
 import UsersRoundIcon from "@hugeicons/core-free-icons/UsersRoundIcon";
-import UtensilsIcon from "@hugeicons/core-free-icons/UtensilsIcon";
 import UtensilsCrossedIcon from "@hugeicons/core-free-icons/UtensilsCrossedIcon";
 import UtilityPoleIcon from "@hugeicons/core-free-icons/UtilityPoleIcon";
 import VanIcon from "@hugeicons/core-free-icons/VanIcon";
@@ -148,9 +145,7 @@ import VoicemailIcon from "@hugeicons/core-free-icons/VoicemailIcon";
 import VolleyballIcon from "@hugeicons/core-free-icons/VolleyballIcon";
 import VolumeIcon from "@hugeicons/core-free-icons/VolumeIcon";
 import VolumeOffIcon from "@hugeicons/core-free-icons/VolumeOffIcon";
-import VolumeXIcon from "@hugeicons/core-free-icons/VolumeXIcon";
 import VoteIcon from "@hugeicons/core-free-icons/VoteIcon";
-import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
 import WalletCardsIcon from "@hugeicons/core-free-icons/WalletCardsIcon";
 import WalletMinimalIcon from "@hugeicons/core-free-icons/WalletMinimalIcon";
 import WallpaperIcon from "@hugeicons/core-free-icons/WallpaperIcon";
@@ -215,7 +210,6 @@ export const icons: Table = {
   Tablet: hi(Tablet01Icon),
   TabletSmartphone: hi(TabletSmartphoneIcon),
   Tablets: hi(TabletsIcon),
-  Tag: hi(Tag01Icon),
   Tags: hi(TagsIcon),
   Tally1: hi(Tally1Icon),
   Tally2: hi(Tally2Icon),
@@ -223,7 +217,6 @@ export const icons: Table = {
   Tally4: hi(Tally4Icon),
   Tally5: hi(Tally5Icon),
   Tangent: hi(TangentIcon),
-  Target: hi(Target02Icon),
   Telescope: hi(Telescope01Icon),
   TennisBall: hi(TennisBallIcon),
   Tent: hi(TentIcon),
@@ -333,7 +326,6 @@ export const icons: Table = {
   UserStar: hi(UserStar01Icon),
   UserX: hi(UserXIcon),
   UsersRound: hi(UsersRoundIcon),
-  Utensils: hi(UtensilsIcon),
   UtensilsCrossed: hi(UtensilsCrossedIcon),
   UtilityPole: hi(UtilityPoleIcon),
   Van: hi(VanIcon),
@@ -354,9 +346,7 @@ export const icons: Table = {
   Volleyball: hi(VolleyballIcon),
   Volume: hi(VolumeIcon),
   VolumeOff: hi(VolumeOffIcon),
-  VolumeX: hi(VolumeXIcon),
   Vote: hi(VoteIcon),
-  Wallet: hi(Wallet01Icon),
   WalletCards: hi(WalletCardsIcon),
   WalletMinimal: hi(WalletMinimalIcon),
   Wallpaper: hi(WallpaperIcon),

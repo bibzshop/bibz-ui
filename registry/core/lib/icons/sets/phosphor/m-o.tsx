@@ -3,11 +3,8 @@ import type { IconTable as Table } from "../../store";
 import { Magnet as PMagnet } from "@phosphor-icons/react/dist/csr/Magnet";
 import { EnvelopeOpen as PEnvelopeOpen } from "@phosphor-icons/react/dist/csr/EnvelopeOpen";
 import { Mailbox as PMailbox } from "@phosphor-icons/react/dist/csr/Mailbox";
-import { MapTrifold as PMapTrifold } from "@phosphor-icons/react/dist/csr/MapTrifold";
-import { MapPin as PMapPin } from "@phosphor-icons/react/dist/csr/MapPin";
 import { MapPinPlus as PMapPinPlus } from "@phosphor-icons/react/dist/csr/MapPinPlus";
 import { Martini as PMartini } from "@phosphor-icons/react/dist/csr/Martini";
-import { ArrowsOut as PArrowsOut } from "@phosphor-icons/react/dist/csr/ArrowsOut";
 import { Medal as PMedal } from "@phosphor-icons/react/dist/csr/Medal";
 import { Megaphone as PMegaphone } from "@phosphor-icons/react/dist/csr/Megaphone";
 import { List as PList } from "@phosphor-icons/react/dist/csr/List";
@@ -20,20 +17,16 @@ import { Chats as PChats } from "@phosphor-icons/react/dist/csr/Chats";
 import { Metronome as PMetronome } from "@phosphor-icons/react/dist/csr/Metronome";
 import { Microphone as PMicrophone } from "@phosphor-icons/react/dist/csr/Microphone";
 import { Microscope as PMicroscope } from "@phosphor-icons/react/dist/csr/Microscope";
-import { ArrowsIn as PArrowsIn } from "@phosphor-icons/react/dist/csr/ArrowsIn";
 import { MinusCircle as PMinusCircle } from "@phosphor-icons/react/dist/csr/MinusCircle";
 import { Monitor as PMonitor } from "@phosphor-icons/react/dist/csr/Monitor";
 import { MonitorPlay as PMonitorPlay } from "@phosphor-icons/react/dist/csr/MonitorPlay";
 import { Devices as PDevices } from "@phosphor-icons/react/dist/csr/Devices";
-import { Moon as PMoon } from "@phosphor-icons/react/dist/csr/Moon";
 import { MoonStars as PMoonStars } from "@phosphor-icons/react/dist/csr/MoonStars";
 import { Moped as PMoped } from "@phosphor-icons/react/dist/csr/Moped";
 import { DotsThreeVertical as PDotsThreeVertical } from "@phosphor-icons/react/dist/csr/DotsThreeVertical";
 import { Mosque as PMosque } from "@phosphor-icons/react/dist/csr/Mosque";
 import { Mouse as PMouse } from "@phosphor-icons/react/dist/csr/Mouse";
 import { Network as PNetwork } from "@phosphor-icons/react/dist/csr/Network";
-import { Newspaper as PNewspaper } from "@phosphor-icons/react/dist/csr/Newspaper";
-import { Notebook as PNotebook } from "@phosphor-icons/react/dist/csr/Notebook";
 import { Nut as PNut } from "@phosphor-icons/react/dist/csr/Nut";
 import { Octagon as POctagon } from "@phosphor-icons/react/dist/csr/Octagon";
 import { WarningOctagon as PWarningOctagon } from "@phosphor-icons/react/dist/csr/WarningOctagon";
@@ -43,11 +36,8 @@ export const icons: Table = {
   Magnet: PMagnet,
   MailOpen: PEnvelopeOpen,
   Mailbox: PMailbox,
-  Map: PMapTrifold,
-  MapPin: PMapPin,
   MapPinPlus: PMapPinPlus,
   Martini: PMartini,
-  Maximize: PArrowsOut,
   Medal: PMedal,
   Megaphone: PMegaphone,
   Menu: PList,
@@ -63,20 +53,16 @@ export const icons: Table = {
   Metronome: PMetronome,
   MicVocal: PMicrophone,
   Microscope: PMicroscope,
-  Minimize: PArrowsIn,
   MinusCircle: PMinusCircle,
   Monitor: PMonitor,
   MonitorPlay: PMonitorPlay,
   MonitorSmartphone: PDevices,
-  Moon: PMoon,
   MoonStar: PMoonStars,
   Moped: PMoped,
   MoreVertical: PDotsThreeVertical,
   Mosque: PMosque,
   Mouse: PMouse,
   Network: PNetwork,
-  Newspaper: PNewspaper,
-  Notebook: PNotebook,
   Nut: PNut,
   Octagon: POctagon,
   OctagonAlert: PWarningOctagon,

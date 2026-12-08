@@ -66,3 +66,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 - Copied from Maestro and Myne, Leo's own code (no licence notice needed).
 - **Simple Icons** — https://github.com/simple-icons/simple-icons — CC0 1.0. The Claude, OpenAI (Codex) and OpenCode paths in `registry/agents/ui/agent-icon.tsx`. The marks remain their owners' trademarks; they only identify the provider.
+## base family: v6 extras
+
+- From Leo's own Myne and Maestro (same author, no third-party code): `confirm-dialog`, `recurrence-picker`, `mini-calendar`, `icon-picker`, `qr-code`, `pace-bar`, `duel` (Myne); `shortcut-recorder`, `KeyChord` in `kbd`, `swipe-actions`, `error-boundary` (Maestro). `media-player` is new.
+- Dependency, not copied: **uqr** 0.1.3 — https://github.com/unjs/uqr — MIT, Copyright (c) Pooya Parsa and unjs contributors. Computes the QR module matrix for `qr-code`.
