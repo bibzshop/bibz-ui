@@ -8,7 +8,265 @@
       "description": "A button with six variants and eight sizes; follows the style's relief and press motion.",
       "dependencies": ["radix-ui", "class-variance-authority"],
       "registryDependencies": ["@bibz/utils"],
-      "files": [{ "path": "ui/button.tsx", "type": "registry:ui", "target": "@ui/button.tsx" }],
+      "files": [
+        {
+          "path": "ui/button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/button.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small status label with six variants.",
+      "dependencies": ["radix-ui", "class-variance-authority"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/badge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/badge.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button Group",
+      "description": "Buttons joined into one control, with text and separator slots.",
+      "dependencies": ["radix-ui", "class-variance-authority"],
+      "registryDependencies": ["@bibz/utils", "@bibz/separator"],
+      "files": [
+        {
+          "path": "ui/button-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/button-group.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A panel that opens and closes, on Radix.",
+      "dependencies": ["radix-ui"],
+      "files": [
+        {
+          "path": "ui/collapsible.tsx",
+          "type": "registry:ui",
+          "target": "@ui/collapsible.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A modal window over the page, on Radix.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button"],
+      "files": [
+        {
+          "path": "ui/dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dialog.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "A menu of actions opened from a trigger, on Radix.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/dropdown-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dropdown-menu.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "empty",
+      "type": "registry:ui",
+      "title": "Empty",
+      "description": "An empty state: media, title, description and actions.",
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/empty.tsx",
+          "type": "registry:ui",
+          "target": "@ui/empty.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "A preview card shown on hover, on Radix.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/hover-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/hover-card.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input Group",
+      "description": "An input or textarea with addons, buttons and text around it.",
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@bibz/utils", "@bibz/button", "@bibz/input", "@bibz/textarea"],
+      "files": [
+        {
+          "path": "ui/input-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/input-group.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A text field.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/input.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A multi-line text field.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/textarea.tsx",
+          "type": "registry:ui",
+          "target": "@ui/textarea.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Floating content anchored to a trigger, on Radix.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/popover.tsx",
+          "type": "registry:ui",
+          "target": "@ui/popover.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "A list of options to pick one from, on Radix.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/select.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A horizontal or vertical rule.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/separator.tsx",
+          "type": "registry:ui",
+          "target": "@ui/separator.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A panel sliding in from an edge of the screen, on Radix.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/sheet.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sheet.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A spinning loading indicator.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/spinner.tsx",
+          "type": "registry:ui",
+          "target": "@ui/spinner.tsx"
+        }
+      ],
+      "categories": ["base"]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short label shown on hover or focus, on Radix.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/tooltip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tooltip.tsx"
+        }
+      ],
       "categories": ["base"]
     }
   ]
