@@ -344,7 +344,6 @@ function DatePickerPresets({
             type="button"
             variant="ghost"
             size="sm"
-            data-slot="date-picker-preset"
             aria-pressed={serialize(resolved) === current}
             className="shrink-0 justify-start font-normal aria-pressed:bg-accent aria-pressed:text-accent-foreground"
             onClick={() => {

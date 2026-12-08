@@ -650,6 +650,21 @@
       "categories": ["base", "navigation"]
     },
     {
+      "name": "password-input",
+      "type": "registry:ui",
+      "title": "Password Input",
+      "description": "A password field with a show/hide toggle, an optional strength meter and requirement checklist.",
+      "registryDependencies": ["@bibz/icons", "@bibz/input-group", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/password-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/password-input.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "path-field",
       "type": "registry:ui",
       "title": "Path Field",
@@ -743,6 +758,28 @@
         }
       ],
       "categories": ["base", "layout"]
+    },
+    {
+      "name": "search-input",
+      "type": "registry:ui",
+      "title": "Search Input",
+      "description": "A search field with an icon, a clear button, a shortcut hint, a loading state and a debounced onSearch.",
+      "registryDependencies": [
+        "@bibz/icons",
+        "@bibz/input-group",
+        "@bibz/kbd",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/search-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/search-input.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "segmented-control",
