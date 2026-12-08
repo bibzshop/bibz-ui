@@ -1,0 +1,225 @@
+/*
+ * @id notion
+ * @name Notion
+ * @description A page, not an app: warm paper, soft ink, vanishing hairlines, quiet controls and serif titles — writing in a notebook.
+ * @swatch oklch(0.993 0.003 85) oklch(0.972 0.004 85) oklch(0.29 0.008 70)
+ * @kind classic
+ * @palette ink
+ * @icons lucide regular
+ * @texture 0
+ *
+ * ── The Notion idea ───────────────────────────────────────────────────────────
+ * The document tool's register. The ground is warm paper, never a cold white,
+ * and the ink is a soft brown-black rather than pure black; every grey is taken
+ * from that ink, so the whole page stays warm. Content comes first: nothing in
+ * the flow has depth, a card is the page again with a hairline so light it
+ * almost vanishes, and the rail is a half-step of warm grey. Controls are quiet
+ * until touched — a ghost row or button shows a warm grey fill on hover, and a
+ * press deepens that fill rather than sinking or shrinking. A field is barely
+ * outlined: a faint warm well with a soft edge. The one place with depth is
+ * what floats: menus and popovers sit on a soft, wide, low shadow with a ring
+ * of ink at 5%, dialogs on a deeper one. Corners are small (3–4px on controls,
+ * 6px on cards and menus); a badge is a small square-cornered tag, not a pill.
+ * Tabs are underlined, not a pill track (a recipe: the only one). Titles are
+ * heavy and tight in a book serif; body is the system sans. The tempo is calm
+ * and fast — short fades, a few pixels of travel, no bounce, no scale. Dark is
+ * a warm charcoal, not black, with the ink at about 80% white.
+ */
+[data-skin="notion"][data-skin] {
+  /* Private: the ink every grey, line and shadow is mixed from. */
+  --notion-ink: oklch(0.29 0.008 70);
+  --notion-shade: oklch(0.2 0.006 70);
+
+  /* Surfaces — paper. The page and every plane on it are the same warm white;
+     the rail and wells are a half-step of warm grey. */
+  --surface-page: oklch(0.993 0.003 85);
+  --surface-sunken: oklch(0.966 0.005 85);
+  --surface-base: oklch(0.972 0.004 85);
+  --surface-raised: var(--surface-page);
+  --surface-overlay: oklch(0.998 0.002 85);
+  --surface-floating: oklch(0.998 0.002 85);
+
+  /* Depth: none in the flow. What floats sits on a soft, wide, low shadow and
+     a 5% ring of ink — the menu shadow of a document tool. */
+  --surface-overlay-shadow:
+    0 0 0 1px color-mix(in oklab, var(--notion-shade) 6%, transparent),
+    0 3px 6px color-mix(in oklab, var(--notion-shade) 8%, transparent),
+    0 9px 24px color-mix(in oklab, var(--notion-shade) 16%, transparent);
+  --surface-floating-shadow:
+    0 0 0 1px color-mix(in oklab, var(--notion-shade) 6%, transparent),
+    0 5px 10px color-mix(in oklab, var(--notion-shade) 9%, transparent),
+    0 15px 40px color-mix(in oklab, var(--notion-shade) 18%, transparent);
+  --scrim: oklch(0.2 0.006 70 / 0.45);
+  --rail-sheen: none;
+  --rail-shadow: 0 0 0 0 transparent;
+
+  /* Text — soft ink, never pure black. */
+  --text: var(--notion-ink);
+  --text-muted: oklch(0.49 0.008 70);
+  --text-subtle: oklch(0.6 0.007 70);
+
+  /* Lines — hairlines so light they almost vanish; a field keeps a soft edge
+     it needs to read as something to type in. */
+  --line-subtle: color-mix(in oklab, var(--notion-ink) 6%, transparent);
+  --line: color-mix(in oklab, var(--notion-ink) 9%, transparent);
+  --line-strong: color-mix(in oklab, var(--notion-ink) 24%, transparent);
+  --line-control: color-mix(in oklab, var(--notion-ink) 22%, transparent);
+
+  /* Fills — warm greys mixed from the ink. Hover is the quiet reveal; a
+     selected row is a step deeper; a field is a faint warm well. */
+  --fill-secondary: color-mix(in oklab, var(--surface-page), var(--notion-ink) 7%);
+  --fill-muted: color-mix(in oklab, var(--surface-page), var(--notion-ink) 5%);
+  --fill-hover: color-mix(in oklab, var(--notion-ink) 7%, transparent);
+  --fill-hover-text: var(--notion-ink);
+  --fill-selected: color-mix(in oklab, var(--surface-page), var(--notion-ink) 12%);
+  --fill-selected-text: var(--notion-ink);
+  --fill-thumb: var(--surface-overlay);
+  --field-fill: color-mix(in oklab, var(--surface-page), var(--notion-ink) 3.5%);
+  --control-fill-outline: var(--surface-page);
+  --control-fill-outline-hover: color-mix(in oklab, var(--surface-page), var(--notion-ink) 6%);
+
+  --surface-inverse: oklch(0.24 0.006 70);
+  --text-inverse: oklch(0.97 0.003 85);
+
+  /* Shape — small corners, a notebook's, not an app's. */
+  --shape-sm: 3px;
+  --shape-md: 4px;
+  --shape-lg: 6px;
+  --shape-xl: 8px;
+  --shape-2xl: 10px;
+  --shape-pill: 9999px;
+  --card-radius: 6px;
+  --overlay-radius: 6px;
+  --button-radius: 4px;
+  --field-radius: 4px;
+  --badge-radius: 3px;
+  --nav-radius: 4px;
+  --rail-radius: 0px;
+
+  /* Control states — quiet. No relief at rest; a press deepens the fill from
+     inside; a selected nav row is the hover fill deepened by a state layer. */
+  --control-shadow: 0 0 0 0 transparent;
+  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--notion-shade) 12%, transparent);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --selected-shadow: inset 0 0 0 999px color-mix(in oklab, var(--notion-ink) 6%, transparent);
+  --badge-shadow: 0 0 0 0 transparent;
+  --field-shadow: 0 0 0 0 transparent;
+
+  /* Type — the system sans for the text, a book serif for titles, set heavy
+     and tight. (Wanted: Source Serif 4 or Newsreader; the stack falls back
+     to the platform's book faces.) */
+  --type-body:
+    ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+  --type-display:
+    "Source Serif 4 Variable", "Source Serif 4", "Newsreader", "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, ui-serif, serif;
+  --type-code: "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+  --type-tracking: 0em;
+  --type-tracking-display: -0.02em;
+  --type-case-display: none;
+  --type-weight-display: 700;
+}
+
+/* Dark — a warm charcoal, not black; the planes climb a step at a time and
+   the ink is about 80% white, warm. */
+:is(.dark, .dark *)[data-skin="notion"][data-skin] {
+  --notion-ink: oklch(0.9 0.004 85);
+  --notion-shade: oklch(0.08 0.004 70);
+
+  --surface-page: oklch(0.225 0.004 70);
+  --surface-sunken: oklch(0.2 0.004 70);
+  --surface-base: oklch(0.245 0.004 70);
+  --surface-raised: var(--surface-page);
+  --surface-overlay: oklch(0.27 0.005 70);
+  --surface-floating: oklch(0.265 0.005 70);
+
+  --surface-overlay-shadow:
+    0 0 0 1px oklch(0.9 0.004 85 / 0.09),
+    0 3px 6px color-mix(in oklab, var(--notion-shade) 25%, transparent),
+    0 9px 24px color-mix(in oklab, var(--notion-shade) 40%, transparent);
+  --surface-floating-shadow:
+    0 0 0 1px oklch(0.9 0.004 85 / 0.1),
+    0 5px 10px color-mix(in oklab, var(--notion-shade) 28%, transparent),
+    0 15px 40px color-mix(in oklab, var(--notion-shade) 45%, transparent);
+  --scrim: oklch(0.1 0.004 70 / 0.6);
+
+  --text-muted: oklch(0.71 0.006 80);
+  --text-subtle: oklch(0.58 0.006 75);
+
+  --line-subtle: color-mix(in oklab, var(--notion-ink) 6%, transparent);
+  --line: color-mix(in oklab, var(--notion-ink) 9%, transparent);
+  --line-strong: color-mix(in oklab, var(--notion-ink) 26%, transparent);
+  --line-control: color-mix(in oklab, var(--notion-ink) 22%, transparent);
+
+  --fill-secondary: color-mix(in oklab, var(--surface-page), var(--notion-ink) 9%);
+  --fill-muted: color-mix(in oklab, var(--surface-page), var(--notion-ink) 6%);
+  --fill-hover: color-mix(in oklab, var(--notion-ink) 12%, transparent);
+  --fill-selected: color-mix(in oklab, var(--surface-page), var(--notion-ink) 15%);
+  --fill-thumb: var(--surface-overlay);
+  --field-fill: color-mix(in oklab, var(--surface-page), var(--notion-ink) 5%);
+  --control-fill-outline: var(--surface-page);
+  --control-fill-outline-hover: color-mix(in oklab, var(--surface-page), var(--notion-ink) 8%);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 70%, var(--surface-page));
+
+  --surface-inverse: oklch(0.32 0.005 70);
+  --text-inverse: oklch(0.93 0.004 85);
+
+  --control-shadow-pressed: inset 0 0 0 999px oklch(1 0 0 / 0.06);
+}
+
+/* Motion — calm and fast: short fades, a few pixels of travel, no bounce,
+   no scale, no lift. */
+[data-skin="notion"][data-skin] {
+  --motion-duration-instant: 60ms;
+  --motion-duration-fast: 100ms;
+  --motion-duration-base: 140ms;
+  --motion-duration-slow: 200ms;
+  --motion-duration-slower: 280ms;
+  --motion-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-spring: cubic-bezier(0.2, 0, 0, 1);
+  --motion-bounce: 0;
+  --motion-distance: 0.25rem;
+  --motion-scale-enter: 1;
+  --motion-press-scale: 1;
+  --motion-lift: 0px;
+  --motion-stagger: 20ms;
+}
+
+/* Recipes — the one structural change: the default tabs are an underline on
+   a hairline, like a document's views, not a pill track. */
+@layer bibz-recipes {
+  [data-skin="notion"] [data-slot="tabs-list"][data-variant="default"] {
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    gap: 0.25rem;
+    box-shadow: inset 0 -1px 0 0 var(--line);
+  }
+  [data-skin="notion"] [data-slot="tabs-list"][data-variant="default"][data-orientation="vertical"] {
+    box-shadow: inset -1px 0 0 0 var(--line);
+  }
+  [data-skin="notion"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
+    height: 100%;
+    border-color: transparent;
+    border-radius: var(--shape-md) var(--shape-md) 0 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-skin="notion"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"]:hover {
+    background: var(--fill-hover);
+  }
+  [data-skin="notion"] [data-slot="tabs-list"][data-variant="default"][data-orientation="horizontal"] [data-slot="tabs-trigger"]::after {
+    bottom: 0;
+  }
+  [data-skin="notion"] [data-slot="tabs-list"][data-variant="default"][data-orientation="vertical"] [data-slot="tabs-trigger"] {
+    border-radius: var(--shape-md) 0 0 var(--shape-md);
+  }
+  [data-skin="notion"] [data-slot="tabs-list"][data-variant="default"][data-orientation="vertical"] [data-slot="tabs-trigger"]::after {
+    right: 0;
+  }
+  [data-skin="notion"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][data-state="active"]::after {
+    opacity: 1;
+  }
+}
