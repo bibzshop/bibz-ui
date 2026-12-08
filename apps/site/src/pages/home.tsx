@@ -20,45 +20,45 @@ export function HomePage() {
         <Dither opacity={0.55} className="[mask-image:linear-gradient(to_bottom,black,transparent)]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-24 sm:py-32 lg:grid-cols-[1fr_auto]">
           <div>
-          <div className="inline-flex items-center gap-2 rounded-pill border border-line bg-surface-raised/70 px-3 py-1 text-xs text-muted-foreground surface-raised">
-            <span className="size-1.5 rounded-full bg-primary" /> shadcn registry{" "}
-            <span className="font-mono">@bibz</span>
-          </div>
-          <h1 className="mt-6 max-w-3xl text-5xl font-semibold tracking-tight type-display sm:text-6xl">
-            One component library, every project.
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
-            {components.length} components on shadcn and Radix, with a theme on four axes: colours, design style, icon
-            set and fonts. Install them by copy with the shadcn CLI, or import them from <code>@bibzshop/ui</code>.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" asChild>
-              <Link to="/components">
-                Browse components <ArrowRight />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link to="/theme">
-                <Palette /> Build a theme
-              </Link>
-            </Button>
-          </div>
-          <div className="mt-10 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Try a style:</span>
-            {SKINS.filter((s) => s.id !== "nothing").map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setTheme((t) => ({ ...t, skin: s.id }))}
-                className={cn(
-                  "rounded-pill border border-line px-3 py-1 transition-colors hover:bg-accent",
-                  theme.skin === s.id && "border-primary bg-primary text-primary-foreground hover:bg-primary",
-                )}
-              >
-                {s.name}
-              </button>
-            ))}
-          </div>
+            <div className="inline-flex items-center gap-2 rounded-pill border border-line bg-surface-raised/70 px-3 py-1 text-xs text-muted-foreground surface-raised">
+              <span className="size-1.5 rounded-full bg-primary" /> shadcn registry{" "}
+              <span className="font-mono">@bibz</span>
+            </div>
+            <h1 className="mt-6 max-w-3xl text-5xl font-semibold tracking-tight type-display sm:text-6xl">
+              One component library, every project.
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
+              {components.length} components on shadcn and Radix, with a theme on four axes: colours, design style, icon
+              set and fonts. Install them by copy with the shadcn CLI, or import them from <code>@bibzshop/ui</code>.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button size="lg" asChild>
+                <Link to="/components">
+                  Browse components <ArrowRight />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <Link to="/theme">
+                  <Palette /> Build a theme
+                </Link>
+              </Button>
+            </div>
+            <div className="mt-10 flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Try a style:</span>
+              {SKINS.filter((s) => s.id !== "nothing").map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setTheme((t) => ({ ...t, skin: s.id }))}
+                  className={cn(
+                    "rounded-pill border border-line px-3 py-1 transition-colors hover:bg-accent",
+                    theme.skin === s.id && "border-primary bg-primary text-primary-foreground hover:bg-primary",
+                  )}
+                >
+                  {s.name}
+                </button>
+              ))}
+            </div>
           </div>
           <DitherLogo text="BIBZ" pitch={14} className="hidden lg:block" />
         </div>

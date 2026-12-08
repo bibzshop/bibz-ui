@@ -6,7 +6,24 @@ import { DocsPage } from "./pages/docs";
 import { HomePage } from "./pages/home";
 import { NotFound } from "./pages/not-found";
 
+// The three proposals for the showcase's art direction render full-screen, outside the layout.
+const direction = (id: "a" | "b" | "c") => ({
+  path: `/directions/${id}`,
+  lazy: {
+    Component: async () =>
+      (id === "a"
+        ? await import("./directions/a")
+        : id === "b"
+          ? await import("./directions/b")
+          : await import("./directions/c")
+      ).default,
+  },
+});
+
 export const router = createBrowserRouter([
+  direction("a"),
+  direction("b"),
+  direction("c"),
   {
     path: "/",
     Component: Layout,
@@ -16,6 +33,7 @@ export const router = createBrowserRouter([
       { path: "components/:name", Component: ComponentPage },
       { path: "theme", lazy: { Component: async () => (await import("./pages/theme-builder")).ThemeBuilderPage } },
       { path: "docs", Component: DocsPage },
+      { path: "directions", lazy: { Component: async () => (await import("./directions")).DirectionsIndex } },
       { path: "*", Component: NotFound },
     ],
   },

@@ -47,11 +47,18 @@ export interface Entry extends RegistryItem {
 
 /** Display order and blurbs of the families. */
 export const FAMILIES: readonly { id: string; name: string; blurb: string }[] = [
-  { id: "base", name: "Base", blurb: "The shadcn primitives, on Radix, following the theme." },
-  { id: "ai", name: "AI", blurb: "Conversation, message, prompt, tool, reasoning, plan." },
+  { id: "base", name: "Primitives", blurb: "Buttons, cards, menus, fields: the bricks everything else is built from." },
+  {
+    id: "patterns",
+    name: "Patterns",
+    blurb: "Specialised components composed from primitives: poster card, agent card…",
+  },
   { id: "data", name: "Data", blurb: "Tables, grids, kanban, calendar, dashboard, charts, editor." },
-  { id: "fx", name: "Effects", blurb: "Dither, dot matrix, ascii, gradient mesh, liquid glass." },
   { id: "gantt", name: "Gantt", blurb: "Timelines and schedules." },
+  { id: "ai", name: "AI", blurb: "Conversation, message, prompt, tool, reasoning, plan." },
+  { id: "motion", name: "Motion", blurb: "Animated text, reveals, counters and scenes, on Anime.js." },
+  { id: "fx", name: "Effects", blurb: "Dither, dot matrix, ascii, gradient mesh, liquid glass." },
+  { id: "blocks", name: "Templates", blurb: "Ready-made variants: a kanban of issues, a users table, a roadmap…" },
   { id: "core", name: "Core", blurb: "The theme engine, the icon module, the motion preset." },
   { id: "themes", name: "Themes", blurb: "Fonts and ready-made theme presets." },
 ];

@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const pkgDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(pkgDir, "../..");
 const out = join(pkgDir, "src/generated");
-const FAMILIES = ["core", "base", "ai", "data", "fx", "gantt"];
+const FAMILIES = ["core", "base", "ai", "data", "fx", "gantt", "motion", "patterns", "blocks"];
 const rootReg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
 
 rmSync(out, { recursive: true, force: true });

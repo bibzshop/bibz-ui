@@ -10,7 +10,7 @@ registry/
   core/                    theme engine, icon module, motion preset, cn, stylesheet
     lib/icons/             THE icon module (generated icons.tsx + sets/)
     styles/                bibz.css, roles*.css, skins/, palettes/
-  base/ ai/ data/ fx/ gantt/
+  base/ patterns/ data/ gantt/ ai/ motion/ fx/ blocks/
     registry.json          this family's items (hand-written)
     ui/<name>.tsx          the component sources (one file per component when possible)
     demos/<name>.tsx       one demo per item, same name as the item
@@ -28,7 +28,7 @@ tests/                     demo render test, icon test
 3. **Imports:**
    - other library files: `@/registry/<family>/…` (e.g. `@/registry/base/ui/button`, `@/registry/core/lib/utils`). The shadcn CLI rewrites these on install.
    - icons: **only** `@/registry/core/lib/icons` (Lucide names: `ChevronDown` or `ChevronDownIcon`). Never `lucide-react` or another icon package. Missing icon → add it to `scripts/icons/map.json` with its Tabler, Phosphor, Hugeicons and Remix names, run `pnpm icons`.
-   - motion: `motion/react` (Motion is the only animation library), with timings from `@/registry/core/lib/motion` (`useMotionPreset`). CSS first for micro-interactions (`animate-enter`, `press`, `lift`, `duration-base`).
+   - motion: CSS first for micro-interactions (`animate-enter`, `press`, `lift`, `duration-base`); `motion/react` for a component's life (open, close, layout, gestures), with timings from `@/registry/core/lib/motion` (`useMotionPreset`); `animejs` for choreography (text, stagger, SVG, scroll) in the `motion` family. Nothing else.
    - never `@myne/*`, `@maestro/*`, Better Auth, an API client, a session, a router: anything app-specific comes in through props.
 4. Start the file with a short header: what it is for, its main props.
 5. Add the item to `registry/<family>/registry.json`:
@@ -46,9 +46,18 @@ tests/                     demo render test, icon test
    }
    ```
 
-   Every file needs a `target` (`@ui/…`, `@components/…`, `@lib/…`, `@hooks/…`). New npm packages also go in the root `package.json` `dependencies` and `packages/ui/package.json`, at an exact version.
+   Every file needs a `target` (`@ui/…`, `@components/…`, `@lib/…`, `@hooks/…`). New npm packages also go in the root `package.json` `dependencies` and `packages/ui/package.json`, at an exact version old enough for pnpm's minimum release age (never add a `minimumReleaseAgeExclude` entry: take the previous version).
 6. Write `registry/<family>/demos/<name>.tsx`: a default export (the main preview), optionally `export const variants = { Label: () => … }`, `export const props = [{ name, type, default, description }]`, and `export const layout = "center" | "padded" | "fullscreen"`. Demos use fixture data inline, never a network call.
 7. Check: `pnpm registry:check && pnpm typecheck && pnpm test && pnpm lint`. Then look at it: `pnpm dev`, open `http://localhost:5175/components/<name>`.
+
+## Composition (the point of the library)
+
+- Build components from small named parts, as shadcn does: each part accepts `className`, spreads its props, sets `data-slot="<component>-<part>"`, and takes `asChild` (Radix `Slot`) where it may be another element.
+- Never hard-code a child a user may want to replace. A kanban column renders the card it is given; a card renders any header, media, action. Offer a default (`<KanbanCard>`), not an obligation.
+- A specialised version of a primitive (a poster card, an agent card) is a **pattern**: `registry/patterns/ui/<name>.tsx`, composed from the primitives, depending on them with `registryDependencies`. Do not add a one-off variant prop to the primitive for it.
+- A ready-made example with data (a kanban of issues, a users table) is a **template**: `registry/blocks/`, type `registry:block`.
+- Base items carry a usage category in `categories`: `["base", "actions" | "forms" | "overlays" | "navigation" | "display" | "feedback" | "layout"]`.
+- No style identity in a component: flat, neutral, tokens only. The identity comes from the active style.
 
 ## Rules
 

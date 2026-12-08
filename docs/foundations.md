@@ -56,3 +56,27 @@ Copy only from MIT / Apache-2.0 / ISC sources and record them in `THIRD_PARTY_NO
 
 - `registry.json` includes one registry per family; item names are short, lowercase, hyphenated. Every file has a `target`. Themes, fonts and presets are items too.
 - The site (Vite + React Router, static) is generated from the registry and the demo files: a page per item with preview, variants, install command, code and props; a theme builder; `llms.txt`.
+
+## v2 — decided with Leo on 2026-12-08 (supersedes the above where they differ)
+
+**A flat base, styles as full design languages.** The components' default look is flat and neutral; it carries no identity. A _style_ brings the identity: its values (surfaces, shapes, depth, type, motion), its recipes for the few components whose structure changes (underlined vs pill tabs, filled vs outlined fields), and its defaults for the other axes (palette, icon set, fonts, effects). "Myne" (mono, ASCII, dither) is one style among ten: flat, modern, notion, glass, neumorph, clay, brutalist, and Myne's own (myne, bitmap, nothing). A new style is one file plus its metadata, written against `docs/style-contract.md` and checked by `pnpm style:check` — it must be producible by an agent from a one-line brief ("a Notion-like style").
+
+**Composition first, like shadcn.** Every component is made of small named parts (`Card`, `CardHeader`, `CardTitle`…) that accept `className`, spread their props, expose `data-slot`, and take `asChild` where a part may be another element. A bigger component never hard-codes its children: a kanban column renders whatever card it is given, a card renders any header, action or media. A _pattern_ is a specialised component composed from primitives (a poster card for a film, an agent card): it lives in `registry/patterns/`, depends on the primitives through `registryDependencies`, and adds only what is specific.
+
+**Families and categories.**
+
+- `base` — Primitives, each tagged with one usage category: `actions`, `forms`, `overlays`, `navigation`, `display`, `feedback`, `layout`.
+- `patterns` — specialised compositions.
+- `data` (with `gantt`) — data-heavy components.
+- `ai`, `fx`, `motion` — AI, effects, animated components.
+- `blocks` — templates: a ready-made variant of a component with realistic data (`kanban-issues`, `table-users`, `gantt-roadmap`), type `registry:block`.
+
+**Data libraries.** Tables: TanStack Table, with TanStack Virtual for long lists. Drag and drop: `@dnd-kit/react` (the toolkit's current API; the legacy `@dnd-kit/core` has had no release since 2024), one library for kanban, sortable lists, column and row reordering. Charts: Recharts. Dashboard: react-grid-layout. Editor: CodeMirror.
+
+**Animation.** Motion (`motion/react`) for a component's life: open, close, layout, gestures — things tied to React's render. **Anime.js** (`animejs` 4.5.0; v5 came out a week before this decision with breaking changes, to adopt once it settles) for choreography: animated text, staggered reveals, SVG drawing, counters, scroll scenes — the `motion` family and the showcase. Both read the style's motion roles and obey reduced motion.
+
+**3D.** three.js / React Three Fiber only in `apps/site`, never in the library.
+
+**Icons and fonts.** Every Lucide name, with generated equivalents in the other four sets; an icon explorer on the site. About fifty fonts sorted by genre (sans, serif, mono, display, pixel).
+
+**Dependencies.** Exact versions, old enough to pass pnpm's minimum release age: never add a `minimumReleaseAgeExclude` entry to make a too-recent version install — pick the previous version.

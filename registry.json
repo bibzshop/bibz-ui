@@ -9,6 +9,9 @@
     "registry/ai/registry.json",
     "registry/data/registry.json",
     "registry/fx/registry.json",
-    "registry/gantt/registry.json"
+    "registry/gantt/registry.json",
+    "registry/motion/registry.json",
+    "registry/patterns/registry.json",
+    "registry/blocks/registry.json"
   ]
 }
