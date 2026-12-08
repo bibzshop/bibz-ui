@@ -114,7 +114,6 @@ import FileOutputIcon from "@hugeicons/core-free-icons/FileOutputIcon";
 import FilePenIcon from "@hugeicons/core-free-icons/FilePenIcon";
 import FilePenLineIcon from "@hugeicons/core-free-icons/FilePenLineIcon";
 import FilePlayIcon from "@hugeicons/core-free-icons/FilePlayIcon";
-import FilePlusIcon from "@hugeicons/core-free-icons/FilePlusIcon";
 import FilePlusCornerIcon from "@hugeicons/core-free-icons/FilePlusCornerIcon";
 import FileQuestionMarkIcon from "@hugeicons/core-free-icons/FileQuestionMarkIcon";
 import FileScanIcon from "@hugeicons/core-free-icons/FileScanIcon";
@@ -176,7 +175,6 @@ import FolderMinusIcon from "@hugeicons/core-free-icons/FolderMinusIcon";
 import FolderOpenDotIcon from "@hugeicons/core-free-icons/FolderOpenDotIcon";
 import FolderOutputIcon from "@hugeicons/core-free-icons/FolderOutputIcon";
 import FolderPenIcon from "@hugeicons/core-free-icons/FolderPenIcon";
-import FolderAddIcon from "@hugeicons/core-free-icons/FolderAddIcon";
 import FolderRootIcon from "@hugeicons/core-free-icons/FolderRootIcon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import FolderSearch2Icon from "@hugeicons/core-free-icons/FolderSearch2Icon";
@@ -316,7 +314,6 @@ export const icons: Table = {
   FilePen: hi(FilePenIcon),
   FilePenLine: hi(FilePenLineIcon),
   FilePlay: hi(FilePlayIcon),
-  FilePlus: hi(FilePlusIcon),
   FilePlusCorner: hi(FilePlusCornerIcon),
   FileQuestionMark: hi(FileQuestionMarkIcon),
   FileScan: hi(FileScanIcon),
@@ -381,7 +378,6 @@ export const icons: Table = {
   FolderOpenDot: hi(FolderOpenDotIcon),
   FolderOutput: hi(FolderOutputIcon),
   FolderPen: hi(FolderPenIcon),
-  FolderPlus: hi(FolderAddIcon),
   FolderRoot: hi(FolderRootIcon),
   FolderSearch: hi(Search01Icon),
   FolderSearch2: hi(FolderSearch2Icon),

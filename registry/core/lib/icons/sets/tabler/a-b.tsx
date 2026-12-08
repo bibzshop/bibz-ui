@@ -30,7 +30,6 @@ import IconArrowBarUp from "@tabler/icons-react/icons/IconArrowBarUp";
 import IconArrowUpLeft from "@tabler/icons-react/icons/IconArrowUpLeft";
 import IconArrowBarToUp from "@tabler/icons-react/icons/IconArrowBarToUp";
 import IconAsterisk from "@tabler/icons-react/icons/IconAsterisk";
-import IconAt from "@tabler/icons-react/icons/IconAt";
 import IconAtom from "@tabler/icons-react/icons/IconAtom";
 import IconWaveSine from "@tabler/icons-react/icons/IconWaveSine";
 import IconAvocado from "@tabler/icons-react/icons/IconAvocado";
@@ -75,7 +74,6 @@ import IconBowlChopsticks from "@tabler/icons-react/icons/IconBowlChopsticks";
 import IconBowling from "@tabler/icons-react/icons/IconBowling";
 import IconBox from "@tabler/icons-react/icons/IconBox";
 import IconPackages from "@tabler/icons-react/icons/IconPackages";
-import IconBraces from "@tabler/icons-react/icons/IconBraces";
 import IconBrackets from "@tabler/icons-react/icons/IconBrackets";
 import IconBrain from "@tabler/icons-react/icons/IconBrain";
 import IconBrainCircuit from "@tabler/icons-react/icons/IconBrainCircuit";
@@ -118,7 +116,6 @@ export const icons: Table = {
   ArrowUpLeft: IconArrowUpLeft,
   ArrowUpToLine: IconArrowBarToUp,
   Asterisk: IconAsterisk,
-  AtSign: IconAt,
   Atom: IconAtom,
   AudioLines: IconWaveSine,
   Avocado: IconAvocado,
@@ -163,7 +160,6 @@ export const icons: Table = {
   Bowling: IconBowling,
   Box: IconBox,
   Boxes: IconPackages,
-  Braces: IconBraces,
   Brackets: IconBrackets,
   Brain: IconBrain,
   BrainCircuit: IconBrainCircuit,

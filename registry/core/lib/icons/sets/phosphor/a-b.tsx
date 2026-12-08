@@ -21,7 +21,6 @@ import { ArrowLineRight as PArrowLineRight } from "@phosphor-icons/react/dist/cs
 import { ArrowLineUp as PArrowLineUp } from "@phosphor-icons/react/dist/csr/ArrowLineUp";
 import { ArrowUpLeft as PArrowUpLeft } from "@phosphor-icons/react/dist/csr/ArrowUpLeft";
 import { Asterisk as PAsterisk } from "@phosphor-icons/react/dist/csr/Asterisk";
-import { At as PAt } from "@phosphor-icons/react/dist/csr/At";
 import { Atom as PAtom } from "@phosphor-icons/react/dist/csr/Atom";
 import { Waveform as PWaveform } from "@phosphor-icons/react/dist/csr/Waveform";
 import { Avocado as PAvocado } from "@phosphor-icons/react/dist/csr/Avocado";
@@ -58,7 +57,6 @@ import { BookBookmark as PBookBookmark } from "@phosphor-icons/react/dist/csr/Bo
 import { BookOpenText as PBookOpenText } from "@phosphor-icons/react/dist/csr/BookOpenText";
 import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
 import { BoxingGlove as PBoxingGlove } from "@phosphor-icons/react/dist/csr/BoxingGlove";
-import { BracketsCurly as PBracketsCurly } from "@phosphor-icons/react/dist/csr/BracketsCurly";
 import { Brain as PBrain } from "@phosphor-icons/react/dist/csr/Brain";
 import { Bridge as PBridge } from "@phosphor-icons/react/dist/csr/Bridge";
 import { Briefcase as PBriefcase } from "@phosphor-icons/react/dist/csr/Briefcase";
@@ -91,7 +89,6 @@ export const icons: Table = {
   ArrowUpLeft: PArrowUpLeft,
   ArrowUpToLine: PArrowLineUp,
   Asterisk: PAsterisk,
-  AtSign: PAt,
   Atom: PAtom,
   AudioLines: PWaveform,
   Avocado: PAvocado,
@@ -129,7 +126,6 @@ export const icons: Table = {
   Box: PCube,
   Boxes: PStack,
   BoxingGlove: PBoxingGlove,
-  Braces: PBracketsCurly,
   Brain: PBrain,
   Bridge: PBridge,
   Briefcase: PBriefcase,

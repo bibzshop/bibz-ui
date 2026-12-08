@@ -57,7 +57,6 @@ import { Crosshair as PCrosshair } from "@phosphor-icons/react/dist/csr/Crosshai
 import { Folder as PFolder } from "@phosphor-icons/react/dist/csr/Folder";
 import { FolderLock as PFolderLock } from "@phosphor-icons/react/dist/csr/FolderLock";
 import { FolderMinus as PFolderMinus } from "@phosphor-icons/react/dist/csr/FolderMinus";
-import { FolderPlus as PFolderPlus } from "@phosphor-icons/react/dist/csr/FolderPlus";
 import { MagnifyingGlass as PMagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { FolderUser as PFolderUser } from "@phosphor-icons/react/dist/csr/FolderUser";
 import { Folders as PFolders } from "@phosphor-icons/react/dist/csr/Folders";
@@ -117,7 +116,6 @@ export const icons: Table = {
   FileMinusCorner: PFileMinus,
   FilePen: PFilePlus,
   FilePlay: PFileVideo,
-  FilePlus: PFilePlus,
   FilePlusCorner: PFilePlus,
   FileSearchCorner: PFileMagnifyingGlass,
   FileUp: PFileArrowUp,
@@ -143,7 +141,6 @@ export const icons: Table = {
   FolderClosed: PFolder,
   FolderLock: PFolderLock,
   FolderMinus: PFolderMinus,
-  FolderPlus: PFolderPlus,
   FolderSearch: PMagnifyingGlass,
   FolderUser: PFolderUser,
   Folders: PFolders,

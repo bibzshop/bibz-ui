@@ -394,7 +394,6 @@ export const icons: Table = {
   WindArrowDown: hi(WindArrowDownIcon),
   Workflow: hi(WorkflowIcon),
   Worm: hi(WormIcon),
-  WrapText: hi(TextWrapIcon),
   XLineTop: hi(XLineTopIcon),
   ZapOff: hi(ZapOffIcon),
   ZodiacAquarius: hi(ZodiacAquariusIcon),

@@ -89,7 +89,6 @@ import MusicNote04Icon from "@hugeicons/core-free-icons/MusicNote04Icon";
 import SkipBackIcon from "@hugeicons/core-free-icons/SkipBackIcon";
 import SkipForwardIcon from "@hugeicons/core-free-icons/SkipForwardIcon";
 import SkullIcon from "@hugeicons/core-free-icons/SkullIcon";
-import SlashIcon from "@hugeicons/core-free-icons/SlashIcon";
 import SliceIcon from "@hugeicons/core-free-icons/SliceIcon";
 import SlidersVerticalIcon from "@hugeicons/core-free-icons/SlidersVerticalIcon";
 import SmartphoneIcon from "@hugeicons/core-free-icons/SmartphoneIcon";
@@ -180,7 +179,6 @@ import SquareSquareIcon from "@hugeicons/core-free-icons/SquareSquareIcon";
 import SquareStackIcon from "@hugeicons/core-free-icons/SquareStackIcon";
 import StarSquareIcon from "@hugeicons/core-free-icons/StarSquareIcon";
 import SquareStopIcon from "@hugeicons/core-free-icons/SquareStopIcon";
-import SquareTerminalIcon from "@hugeicons/core-free-icons/SquareTerminalIcon";
 import TextSquareIcon from "@hugeicons/core-free-icons/TextSquareIcon";
 import UserSquareIcon from "@hugeicons/core-free-icons/UserSquareIcon";
 import SquareUserRoundIcon from "@hugeicons/core-free-icons/SquareUserRoundIcon";
@@ -312,7 +310,6 @@ export const icons: Table = {
   SkipBack: hi(SkipBackIcon),
   SkipForward: hi(SkipForwardIcon),
   Skull: hi(SkullIcon),
-  Slash: hi(SlashIcon),
   Slice: hi(SliceIcon),
   SlidersVertical: hi(SlidersVerticalIcon),
   Smartphone: hi(SmartphoneIcon),
@@ -406,7 +403,6 @@ export const icons: Table = {
   SquareStack: hi(SquareStackIcon),
   SquareStar: hi(StarSquareIcon),
   SquareStop: hi(SquareStopIcon),
-  SquareTerminal: hi(SquareTerminalIcon),
   SquareText: hi(TextSquareIcon),
   SquareUser: hi(UserSquareIcon),
   SquareUserRound: hi(SquareUserRoundIcon),

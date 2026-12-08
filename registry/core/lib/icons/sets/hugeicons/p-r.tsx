@@ -10,7 +10,6 @@ import PackageSearchIcon from "@hugeicons/core-free-icons/PackageSearchIcon";
 import PackageXIcon from "@hugeicons/core-free-icons/PackageXIcon";
 import PaintBucketIcon from "@hugeicons/core-free-icons/PaintBucketIcon";
 import PaintRollerIcon from "@hugeicons/core-free-icons/PaintRollerIcon";
-import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon";
 import PaintbrushVerticalIcon from "@hugeicons/core-free-icons/PaintbrushVerticalIcon";
 import PandaIcon from "@hugeicons/core-free-icons/PandaIcon";
 import PanelBottomIcon from "@hugeicons/core-free-icons/PanelBottomIcon";
@@ -33,7 +32,6 @@ import PanelTopOpenIcon from "@hugeicons/core-free-icons/PanelTopOpenIcon";
 import PanelsLeftBottomIcon from "@hugeicons/core-free-icons/PanelsLeftBottomIcon";
 import PanelsRightBottomIcon from "@hugeicons/core-free-icons/PanelsRightBottomIcon";
 import Layout01Icon from "@hugeicons/core-free-icons/Layout01Icon";
-import AttachmentIcon from "@hugeicons/core-free-icons/AttachmentIcon";
 import ParenthesesIcon from "@hugeicons/core-free-icons/ParenthesesIcon";
 import ParkingMeterIcon from "@hugeicons/core-free-icons/ParkingMeterIcon";
 import PartyPopperIcon from "@hugeicons/core-free-icons/PartyPopperIcon";
@@ -168,7 +166,6 @@ export const icons: Table = {
   PackageX: hi(PackageXIcon),
   PaintBucket: hi(PaintBucketIcon),
   PaintRoller: hi(PaintRollerIcon),
-  Paintbrush: hi(PaintBoardIcon),
   PaintbrushVertical: hi(PaintbrushVerticalIcon),
   Panda: hi(PandaIcon),
   PanelBottom: hi(PanelBottomIcon),
@@ -191,7 +188,6 @@ export const icons: Table = {
   PanelsLeftBottom: hi(PanelsLeftBottomIcon),
   PanelsRightBottom: hi(PanelsRightBottomIcon),
   PanelsTopLeft: hi(Layout01Icon),
-  Paperclip: hi(AttachmentIcon),
   Parentheses: hi(ParenthesesIcon),
   ParkingMeter: hi(ParkingMeterIcon),
   PartyPopper: hi(PartyPopperIcon),

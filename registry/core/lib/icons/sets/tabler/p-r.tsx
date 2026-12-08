@@ -3,13 +3,11 @@ import type { IconTable as Table } from "../../store";
 import IconPackage from "@tabler/icons-react/icons/IconPackage";
 import IconPackageImport from "@tabler/icons-react/icons/IconPackageImport";
 import IconPackageExport from "@tabler/icons-react/icons/IconPackageExport";
-import IconBrush from "@tabler/icons-react/icons/IconBrush";
 import IconLayoutBottombar from "@tabler/icons-react/icons/IconLayoutBottombar";
 import IconLayoutSidebarLeftCollapse from "@tabler/icons-react/icons/IconLayoutSidebarLeftCollapse";
 import IconLayoutSidebarRight from "@tabler/icons-react/icons/IconLayoutSidebarRight";
 import IconLayout from "@tabler/icons-react/icons/IconLayout";
 import IconPaperBag from "@tabler/icons-react/icons/IconPaperBag";
-import IconPaperclip from "@tabler/icons-react/icons/IconPaperclip";
 import IconParentheses from "@tabler/icons-react/icons/IconParentheses";
 import IconParkingMeter from "@tabler/icons-react/icons/IconParkingMeter";
 import IconConfetti from "@tabler/icons-react/icons/IconConfetti";
@@ -83,13 +81,11 @@ export const icons: Table = {
   Package2: IconPackage,
   PackagePlus: IconPackageImport,
   PackageSearch: IconPackageExport,
-  Paintbrush: IconBrush,
   PanelBottom: IconLayoutBottombar,
   PanelLeftClose: IconLayoutSidebarLeftCollapse,
   PanelRight: IconLayoutSidebarRight,
   PanelsTopLeft: IconLayout,
   PaperBag: IconPaperBag,
-  Paperclip: IconPaperclip,
   Parentheses: IconParentheses,
   ParkingMeter: IconParkingMeter,
   PartyPopper: IconConfetti,

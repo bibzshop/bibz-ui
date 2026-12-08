@@ -66,3 +66,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 - Copied from Maestro and Myne, Leo's own code (no licence notice needed).
 - **Simple Icons** — https://github.com/simple-icons/simple-icons — CC0 1.0. The Claude, OpenAI (Codex) and OpenCode paths in `registry/agents/ui/agent-icon.tsx`. The marks remain their owners' trademarks; they only identify the provider.
+
+## ai family: agent runtime additions (approval-card, context-gauge, diff-viewer, log-view, file-tree; prompt-input mentions, model-selector effort)
+
+- Copied from Maestro, Leo's own: the decision card and its gesture guard, the decision stack and the permission, plan and question cards (`approval-card`); the prompt editor, mention chips, trigger, match score and composer menus (`prompt-input-editor`, `prompt-input-menu`, `prompt-mentions`); the model menu's effort section (`model-selector`); the diff view, file row and diff model (`diff-viewer`); the terminal search and status bar (`log-view`); the file icons and file menu (`file-tree`).
+- `context-gauge`: the stacked segments and legend come from Myne's usage context bar, Leo's own.
+- Written for Bibz UI, no third-party source copied: the unified-diff parser and text diff, the ANSI parser, `buildFileTree`.
+

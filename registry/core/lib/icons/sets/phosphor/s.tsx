@@ -47,7 +47,6 @@ import { NotePencil as PNotePencil } from "@phosphor-icons/react/dist/csr/NotePe
 import { PlayCircle as PPlayCircle } from "@phosphor-icons/react/dist/csr/PlayCircle";
 import { PlusSquare as PPlusSquare } from "@phosphor-icons/react/dist/csr/PlusSquare";
 import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
-import { TerminalWindow as PTerminalWindow } from "@phosphor-icons/react/dist/csr/TerminalWindow";
 import { UserSquare as PUserSquare } from "@phosphor-icons/react/dist/csr/UserSquare";
 import { XSquare as PXSquare } from "@phosphor-icons/react/dist/csr/XSquare";
 import { Stamp as PStamp } from "@phosphor-icons/react/dist/csr/Stamp";
@@ -118,7 +117,6 @@ export const icons: Table = {
   SquarePlay: PPlayCircle,
   SquarePlus: PPlusSquare,
   SquareStack: PStack,
-  SquareTerminal: PTerminalWindow,
   SquareUser: PUserSquare,
   SquareUserRound: PUserSquare,
   SquareX: PXSquare,

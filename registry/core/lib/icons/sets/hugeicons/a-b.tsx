@@ -86,7 +86,6 @@ import FoldVerticalIcon from "@hugeicons/core-free-icons/FoldVerticalIcon";
 import FoldHorizontalIcon from "@hugeicons/core-free-icons/FoldHorizontalIcon";
 import ArrowsUpFromLineIcon from "@hugeicons/core-free-icons/ArrowsUpFromLineIcon";
 import AsteriskIcon from "@hugeicons/core-free-icons/AsteriskIcon";
-import AtSignIcon from "@hugeicons/core-free-icons/AtSignIcon";
 import Atom01Icon from "@hugeicons/core-free-icons/Atom01Icon";
 import AudioWave01Icon from "@hugeicons/core-free-icons/AudioWave01Icon";
 import AudioWaveformIcon from "@hugeicons/core-free-icons/AudioWaveformIcon";
@@ -207,7 +206,6 @@ import BowlingIcon from "@hugeicons/core-free-icons/BowlingIcon";
 import BoxIcon from "@hugeicons/core-free-icons/BoxIcon";
 import BoxesIcon from "@hugeicons/core-free-icons/BoxesIcon";
 import BoxingGloveIcon from "@hugeicons/core-free-icons/BoxingGloveIcon";
-import BracesIcon from "@hugeicons/core-free-icons/BracesIcon";
 import BracketsIcon from "@hugeicons/core-free-icons/BracketsIcon";
 import AiBrain01Icon from "@hugeicons/core-free-icons/AiBrain01Icon";
 import BrainCircuitIcon from "@hugeicons/core-free-icons/BrainCircuitIcon";
@@ -319,7 +317,6 @@ export const icons: Table = {
   ArrowsToAxisDashedVertical: hi(FoldHorizontalIcon),
   ArrowsUpFromLine: hi(ArrowsUpFromLineIcon),
   Asterisk: hi(AsteriskIcon),
-  AtSign: hi(AtSignIcon),
   Atom: hi(Atom01Icon),
   AudioLines: hi(AudioWave01Icon),
   AudioWaveform: hi(AudioWaveformIcon),
@@ -440,7 +437,6 @@ export const icons: Table = {
   Box: hi(BoxIcon),
   Boxes: hi(BoxesIcon),
   BoxingGlove: hi(BoxingGloveIcon),
-  Braces: hi(BracesIcon),
   Brackets: hi(BracketsIcon),
   Brain: hi(AiBrain01Icon),
   BrainCircuit: hi(BrainCircuitIcon),

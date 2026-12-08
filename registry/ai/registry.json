@@ -140,8 +140,8 @@
       "name": "prompt-input",
       "type": "registry:ui",
       "title": "Prompt Input",
-      "description": "The composer: growing textarea, attachments by picker, paste or drop, tool and action slots, submit and stop.",
-      "dependencies": ["nanoid@6.0.2"],
+      "description": "The composer: growing textarea or an editor with @ mentions, / commands and inline chips, attachments by picker, paste or drop, submit and stop.",
+      "dependencies": ["nanoid@6.0.2", "radix-ui"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -149,16 +149,40 @@
         "@bibz/dropdown-menu",
         "@bibz/input-group",
         "@bibz/spinner",
-        "@bibz/tooltip"
+        "@bibz/tooltip",
+        "@bibz/kbd"
       ],
       "files": [
         {
           "path": "ui/prompt-input.tsx",
           "type": "registry:ui",
           "target": "@ui/prompt-input.tsx"
+        },
+        {
+          "path": "ui/prompt-input-editor.tsx",
+          "type": "registry:ui",
+          "target": "@ui/prompt-input-editor.tsx"
+        },
+        {
+          "path": "ui/prompt-input-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/prompt-input-menu.tsx"
+        },
+        {
+          "path": "lib/prompt-mentions.ts",
+          "type": "registry:lib",
+          "target": "@lib/prompt-mentions.ts"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "prompt-input": "The form, textarea, attachments, tools, action menu and submit.",
+          "prompt-input-editor": "An editor with @ mentions, / commands and inline chips, in place of the textarea.",
+          "prompt-input-menu": "The grouped, keyboard-driven listbox of the mention and command menus.",
+          "prompt-mentions": "Trigger detection, fuzzy score and the editor DOM model."
+        }
+      }
     },
     {
       "name": "speech-input",
@@ -311,7 +335,7 @@
       "name": "model-selector",
       "type": "registry:ui",
       "title": "Model Selector",
-      "description": "A dropdown to pick the model a conversation runs on, with context size and a default row.",
+      "description": "A dropdown to pick the model a conversation runs on, with groups, context size, a default row and an optional reasoning effort.",
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/badge", "@bibz/button", "@bibz/dropdown-menu"],
       "files": [
         {
@@ -421,6 +445,172 @@
           "user-turn": "The user's message in its bubble, with a copy action.",
           "agent-turn": "One agent turn: activity threads, the answer with citations, sources, actions and follow-ups.",
           "turn-actions": "Copy, listen and cost details under an answer."
+        }
+      }
+    },
+    {
+      "name": "approval-card",
+      "type": "registry:ui",
+      "title": "Approval Card",
+      "description": "A guarded decision prompt for a tool call, a plan or a question: arm delay, real-gesture check, tones, shortcuts and a stack.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/kbd",
+        "@bibz/textarea"
+      ],
+      "files": [
+        {
+          "path": "ui/approval-card/approval-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/approval-card/approval-card.tsx"
+        },
+        {
+          "path": "ui/approval-card/approval-variants.tsx",
+          "type": "registry:ui",
+          "target": "@ui/approval-card/approval-variants.tsx"
+        },
+        {
+          "path": "ui/approval-card/approval-stack.tsx",
+          "type": "registry:ui",
+          "target": "@ui/approval-card/approval-stack.tsx"
+        },
+        {
+          "path": "ui/approval-card/gesture.ts",
+          "type": "registry:lib",
+          "target": "@ui/approval-card/gesture.ts"
+        },
+        {
+          "path": "ui/approval-card/reveal.ts",
+          "type": "registry:lib",
+          "target": "@ui/approval-card/reveal.ts"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "approval-card": "The guarded card and its parts: header, eyebrow, arm indicator, title, content, actions, option, hint.",
+          "approval-variants": "Ready-made permission, plan and question cards.",
+          "approval-stack": "Several pending decisions, paged or listed.",
+          "gesture": "What counts as a real gesture.",
+          "reveal": "Shows hidden characters in a command."
+        }
+      },
+      "dependencies": ["radix-ui"]
+    },
+    {
+      "name": "context-gauge",
+      "type": "registry:ui",
+      "title": "Context Gauge",
+      "description": "Context-window usage as a bar or ring with threshold tones, a 12k / 200k readout, segments by kind, and a token and cost meter.",
+      "registryDependencies": ["@bibz/utils", "@bibz/dither-gauge"],
+      "files": [
+        {
+          "path": "ui/context-gauge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/context-gauge.tsx"
+        }
+      ],
+      "categories": ["ai"],
+      "dependencies": ["radix-ui"]
+    },
+    {
+      "name": "diff-viewer",
+      "type": "registry:ui",
+      "title": "Diff Viewer",
+      "description": "A file diff, unified or side by side, highlighted, with line numbers, folded unchanged runs, a file header and a list of changed files.",
+      "dependencies": ["radix-ui", "shiki@4.6.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/highlighter", "@bibz/button"],
+      "files": [
+        {
+          "path": "ui/diff-viewer/diff-viewer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/diff-viewer/diff-viewer.tsx"
+        },
+        {
+          "path": "ui/diff-viewer/diff-file-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/diff-viewer/diff-file-list.tsx"
+        },
+        {
+          "path": "ui/diff-viewer/diff-model.ts",
+          "type": "registry:ui",
+          "target": "@ui/diff-viewer/diff-model.ts"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "diff-viewer": "The viewer and its header, body, mode toggle, stat and status badge.",
+          "diff-file-list": "The changed files as a keyboard listbox.",
+          "diff-model": "Types, the unified-diff parser, the text diff and the row builders."
+        }
+      }
+    },
+    {
+      "name": "log-view",
+      "type": "registry:ui",
+      "title": "Log View",
+      "description": "Terminal-like output without a terminal: ANSI colours in theme roles, virtualised lines, follow with jump to bottom, search, copy, wrap and a status bar.",
+      "dependencies": ["@tanstack/react-virtual@3.14.28", "radix-ui"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button", "@bibz/copy-button"],
+      "files": [
+        {
+          "path": "ui/log-view/log-view.tsx",
+          "type": "registry:ui",
+          "target": "@ui/log-view/log-view.tsx"
+        },
+        {
+          "path": "ui/log-view/log-view-search.tsx",
+          "type": "registry:ui",
+          "target": "@ui/log-view/log-view-search.tsx"
+        },
+        {
+          "path": "ui/log-view/log-view-status.tsx",
+          "type": "registry:ui",
+          "target": "@ui/log-view/log-view-status.tsx"
+        },
+        {
+          "path": "ui/log-view/ansi.ts",
+          "type": "registry:ui",
+          "target": "@ui/log-view/ansi.ts"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "log-view": "The panel, its content, toolbar, wrap toggle, copy and jump buttons.",
+          "log-view-search": "Search with highlighted matches.",
+          "log-view-status": "The status bar: state, path, elapsed clock.",
+          "ansi": "Basic ANSI SGR parsing."
+        }
+      }
+    },
+    {
+      "name": "file-tree",
+      "type": "registry:ui",
+      "title": "File Tree",
+      "description": "A file explorer on the tree: file-type icons, git marks, a context menu per row, inline rename and create, and drag to move.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/tree", "@bibz/context-menu"],
+      "files": [
+        {
+          "path": "ui/file-tree/file-tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-tree/file-tree.tsx"
+        },
+        {
+          "path": "ui/file-tree/file-icons.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-tree/file-icons.tsx"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "file-tree": "The explorer, its rows, menu, inline name field and buildFileTree.",
+          "file-icons": "File-type icons and the git status mark."
         }
       }
     }

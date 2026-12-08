@@ -168,7 +168,6 @@ import LighthouseIcon from "@hugeicons/core-free-icons/LighthouseIcon";
 import LineDotRightHorizontalIcon from "@hugeicons/core-free-icons/LineDotRightHorizontalIcon";
 import LineSquiggleIcon from "@hugeicons/core-free-icons/LineSquiggleIcon";
 import LineStyleIcon from "@hugeicons/core-free-icons/LineStyleIcon";
-import LinkIcon from "@hugeicons/core-free-icons/LinkIcon";
 import Link02Icon from "@hugeicons/core-free-icons/Link02Icon";
 import Unlink01Icon from "@hugeicons/core-free-icons/Unlink01Icon";
 import Unlink02Icon from "@hugeicons/core-free-icons/Unlink02Icon";
@@ -371,7 +370,6 @@ export const icons: Table = {
   LineDotRightHorizontal: hi(LineDotRightHorizontalIcon),
   LineSquiggle: hi(LineSquiggleIcon),
   LineStyle: hi(LineStyleIcon),
-  Link: hi(LinkIcon),
   Link2: hi(Link02Icon),
   LinkBroken: hi(Unlink01Icon),
   LinkHorizontal: hi(Link02Icon),
@@ -399,7 +397,6 @@ export const icons: Table = {
   Locate: hi(LocateIcon),
   LocateFixed: hi(LocateFixedIcon),
   LocateOff: hi(LocateOffIcon),
-  Lock: hi(SquareLock02Icon),
   LockKeyhole: hi(SquareLock02Icon),
   LockKeyholeOpen: hi(LockKeyholeOpenIcon),
   LockOpen: hi(LockOpenIcon),

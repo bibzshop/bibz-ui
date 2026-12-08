@@ -153,5 +153,4 @@ export const icons: Table = {
   Wind: PWind,
   Wine: PWine,
   Workflow: PTreeStructure,
-  WrapText: PArrowUDownLeft,
 };
