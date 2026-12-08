@@ -1,0 +1,243 @@
+/*
+ * @id modern
+ * @name Modern
+ * @description The product-tool look: 1px hairlines, small exact corners, a near-black dark mode with lifted panels, tight shadows only on what floats.
+ * @swatch oklch(0.145 0.006 264) oklch(0.205 0.007 264) oklch(0.965 0.003 264)
+ * @kind classic
+ * @palette ink
+ * @icons lucide regular
+ * @font-body inter
+ * @font-display inter
+ * @font-code geist-mono
+ * @texture 0
+ *
+ * The contemporary product tool — the school of Linear, Vercel and Raycast,
+ * evoked with values, not copied. Engineered, dense, fast.
+ *
+ *  - Structure is drawn with 1px hairlines, not with tone or depth: cards,
+ *    the rail, a field, a table are each a precise outline on a cool,
+ *    near-neutral ground (hue 264, chroma ≤ 0.012). The accent is the
+ *    palette's and is spent sparingly: the primary button, the focus ring.
+ *  - Corners are small and exact: 4 / 6 / 8 px, cards at 8 px, badges at a
+ *    small rectangle — never a soft blob, never a capsule on a label.
+ *  - Depth is a budget spent only on what floats. Nothing in the flow casts a
+ *    shadow (a card gets at most a 1px contact line in light); menus and
+ *    dialogs get layered, TIGHT shadows (a contact shadow, a mid shadow and a
+ *    soft ambient one) plus a 1px ring, never a glow. No blur, no
+ *    translucency: this is not Glass — panes are opaque and crisp.
+ *  - Dark is the hero mode: a near-black page (L 0.145, faintly blue), panels
+ *    lifted a few lightness points per elevation, and every raised dark pane
+ *    lit by a 1px highlight on its top edge, the one cue that makes a dark
+ *    panel read as machined rather than grey.
+ *  - A filled button carries a faint top highlight and a 1px contact shadow;
+ *    pressed, it sinks into a shallow inset. The focus ring is crisp: a solid
+ *    1px accent edge with a faint 3px halo (a recipe: no role sets it).
+ *  - Inter for everything that reads, display tracked tight (−0.025em), body a
+ *    hair tight; Geist Mono for code.
+ *  - Tempo: quick and confident. Short durations, an out-curve that leaves
+ *    fast, and a spring with a slight overshoot (≈3%) on entrances; small
+ *    travel (6px), a firm press (97%).
+ */
+
+[data-skin="modern"][data-skin] {
+  /* Ground and ink: cool near-neutral. */
+  --surface-page: oklch(0.9840 0.0025 264);
+  --surface-sunken: oklch(0.9650 0.0030 264);
+  --surface-base: oklch(0.9740 0.0030 264);
+  --surface-raised: oklch(1 0 0);
+  --surface-overlay: oklch(1 0 0);
+  --surface-floating: oklch(1 0 0);
+
+  --text: oklch(0.1850 0.0080 264);
+  --text-muted: oklch(0.4750 0.0120 264);
+  --text-subtle: oklch(0.5900 0.0110 264);
+
+  /* Hairlines carry the structure, so they are a real step, not a whisper. */
+  --line-subtle: oklch(0.9400 0.0030 264);
+  --line: oklch(0.9050 0.0040 264);
+  --line-strong: oklch(0.8100 0.0060 264);
+  --line-control: oklch(0.8500 0.0060 264);
+
+  --fill-secondary: oklch(0.9550 0.0040 264);
+  --fill-muted: oklch(0.9450 0.0040 264);
+  --fill-hover: color-mix(in oklab, var(--text) 5%, transparent);
+  --fill-hover-text: var(--text);
+  --fill-selected: color-mix(in oklab, var(--text) 7%, transparent);
+  --fill-selected-text: var(--text);
+  --fill-thumb: oklch(1 0 0);
+  --field-fill: oklch(1 0 0);
+  --control-fill-outline: oklch(1 0 0);
+  --control-fill-outline-hover: oklch(0.9700 0.0030 264);
+  --fill-destructive: var(--destructive);
+
+  --surface-inverse: oklch(0.2100 0.0080 264);
+  --text-inverse: oklch(0.9750 0.0020 264);
+
+  /* Small, exact corners. */
+  --shape-sm: 4px;
+  --shape-md: 6px;
+  --shape-lg: 8px;
+  --shape-xl: 8px;
+  --shape-2xl: 12px;
+  --shape-pill: 9999px;
+  --badge-radius: 4px;
+  --nav-radius: 6px;
+
+  /* Depth: nothing in the flow; layered, tight, on what floats. */
+  --surface-sunken-shadow: 0 0 0 0 transparent;
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-shadow: 0 1px 0 0 color-mix(in oklab, var(--text) 3%, transparent);
+  --surface-raised-sheen: none;
+  --surface-raised-backdrop: none;
+  --surface-overlay-shadow:
+    0 0 0 1px color-mix(in oklab, var(--text) 4%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--text) 6%, transparent),
+    0 4px 8px -2px color-mix(in oklab, var(--text) 7%, transparent),
+    0 12px 24px -8px color-mix(in oklab, var(--text) 10%, transparent);
+  --surface-overlay-sheen: none;
+  --surface-overlay-backdrop: none;
+  --surface-floating-shadow:
+    0 0 0 1px color-mix(in oklab, var(--text) 5%, transparent),
+    0 2px 4px 0 color-mix(in oklab, var(--text) 5%, transparent),
+    0 12px 24px -6px color-mix(in oklab, var(--text) 10%, transparent),
+    0 32px 64px -16px color-mix(in oklab, var(--text) 18%, transparent);
+  --surface-floating-sheen: none;
+  --surface-floating-backdrop: none;
+
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+  --scrim: oklch(0.1850 0.0080 264 / 0.32);
+  --scrim-backdrop: none;
+  --rail-sheen: none;
+
+  /* Controls: a filled button is machined — a top highlight and a 1px contact
+     shadow; pressed, a shallow inset. A selected row is a fill and a hairline. */
+  --control-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 14%, transparent),
+    0 1px 2px -1px color-mix(in oklab, var(--text) 18%, transparent),
+    0 0 0 0.5px color-mix(in oklab, var(--text) 6%, transparent);
+  --control-shadow-pressed: inset 0 1px 2px 0 color-mix(in oklab, black 18%, transparent);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --selected-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 6%, transparent);
+
+  --field-shadow: 0 1px 1px 0 color-mix(in oklab, var(--text) 4%, transparent);
+  --badge-shadow: 0 0 0 0 transparent;
+  --rail-shadow: 0 0 0 0 transparent;
+
+  /* Type. */
+  --type-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --type-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --type-code: "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --type-tracking: -0.006em;
+  --type-tracking-display: -0.025em;
+  --type-case-display: none;
+  --type-weight-display: 600;
+}
+
+/* Dark, the hero mode: near-black, panels lifted per elevation, a 1px light on
+   the top edge of every raised pane. */
+:is(.dark, .dark *)[data-skin="modern"][data-skin] {
+  --surface-page: oklch(0.1450 0.0060 264);
+  --surface-sunken: oklch(0.1250 0.0050 264);
+  --surface-base: oklch(0.1600 0.0060 264);
+  --surface-raised: oklch(0.1800 0.0070 264);
+  --surface-overlay: oklch(0.2050 0.0070 264);
+  --surface-floating: oklch(0.1950 0.0070 264);
+
+  --text: oklch(0.9650 0.0030 264);
+  --text-muted: oklch(0.7200 0.0100 264);
+  --text-subtle: oklch(0.6000 0.0110 264);
+
+  --line-subtle: color-mix(in oklab, var(--text) 6%, transparent);
+  --line: color-mix(in oklab, var(--text) 9.5%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 18%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 15%, transparent);
+
+  --fill-secondary: oklch(0.2450 0.0080 264);
+  --fill-muted: oklch(0.2300 0.0075 264);
+  --fill-hover: color-mix(in oklab, var(--text) 7%, transparent);
+  --fill-selected: color-mix(in oklab, var(--text) 10%, transparent);
+  --fill-thumb: oklch(0.2650 0.0080 264);
+  --field-fill: color-mix(in oklab, white 3%, transparent);
+  --control-fill-outline: color-mix(in oklab, white 3%, transparent);
+  --control-fill-outline-hover: color-mix(in oklab, white 7%, transparent);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 70%, black);
+
+  --surface-inverse: oklch(0.9300 0.0040 264);
+  --text-inverse: oklch(0.1650 0.0060 264);
+
+  --surface-raised-shadow: inset 0 1px 0 0 color-mix(in oklab, white 6%, transparent);
+  --surface-overlay-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 8%, transparent),
+    0 0 0 1px color-mix(in oklab, black 50%, transparent),
+    0 2px 4px 0 color-mix(in oklab, black 30%, transparent),
+    0 12px 24px -6px color-mix(in oklab, black 50%, transparent);
+  --surface-floating-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 9%, transparent),
+    0 0 0 1px color-mix(in oklab, black 55%, transparent),
+    0 4px 8px 0 color-mix(in oklab, black 30%, transparent),
+    0 24px 48px -12px color-mix(in oklab, black 65%, transparent);
+  --scrim: oklch(0.0800 0.0040 264 / 0.62);
+
+  --control-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 12%, transparent),
+    0 1px 2px 0 color-mix(in oklab, black 40%, transparent);
+  --control-shadow-pressed: inset 0 1px 2px 0 color-mix(in oklab, black 45%, transparent);
+  --selected-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 4%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, white 5%, transparent);
+  --field-shadow: 0 0 0 0 transparent;
+}
+
+/* Motion: quick and confident, a slight spring (≈3%) on entrances. */
+[data-skin="modern"][data-skin] {
+  --motion-duration-instant: 70ms;
+  --motion-duration-fast: 110ms;
+  --motion-duration-base: 150ms;
+  --motion-duration-slow: 210ms;
+  --motion-duration-slower: 300ms;
+  --motion-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-ease-enter: linear(0, 0.09, 0.27, 0.47, 0.64, 0.78, 0.88, 0.95, 0.995, 1.02, 1.03, 1.028, 1.02, 1.012, 1.005, 1.001, 1);
+  --motion-ease-exit: cubic-bezier(0.5, 0, 0.75, 0);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-spring: linear(0, 0.09, 0.27, 0.47, 0.64, 0.78, 0.88, 0.95, 0.995, 1.02, 1.03, 1.028, 1.02, 1.012, 1.005, 1.001, 1);
+  --motion-bounce: 0.22;
+  --motion-distance: 6px;
+  --motion-scale-enter: 0.97;
+  --motion-press-scale: 0.97;
+  --motion-lift: 1px;
+  --motion-stagger: 25ms;
+}
+
+/* Effects: an engineered tool paints nothing behind its content. The accent
+   shows only as a quiet gradient on an artwork panel and a flat wash on work
+   in flight. */
+[data-skin="modern"][data-skin] {
+  --fx-pattern: dot;
+  --fx-ink: auto;
+  --fx-page: none;
+  --fx-header: none;
+  --fx-hero: gradient;
+  --fx-hero-gain: 0.6;
+  --fx-chat-backdrop: none;
+  --fx-card-corner: none;
+  --fx-empty-state: none;
+  --fx-dialog: none;
+  --fx-activity: solid;
+  --fx-activity-gain: 0.4;
+}
+
+@layer bibz-recipes {
+  /* A crisp focus ring: a solid 1px accent edge and a faint halo, instead of
+     the base's soft 3px wash. No role sets the ring's width or weight, and the
+     components hard-code `ring-[3px] ring-ring/50`, so this restates Tailwind's
+     ring shadow on the parts that draw one. */
+  [data-skin="modern"] [data-slot][class*="focus-visible:ring-[3px]"]:focus-visible {
+    --tw-ring-shadow:
+      0 0 0 1px var(--ring), 0 0 0 3px color-mix(in oklab, var(--ring) 22%, transparent);
+  }
+}
