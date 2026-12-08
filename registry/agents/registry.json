@@ -250,6 +250,27 @@
           "types": "AgentDraft, templates, option types, limits and validateAgentDraft."
         }
       }
+    },
+    {
+      "name": "agent-roster",
+      "type": "registry:component",
+      "title": "Agent roster",
+      "description": "A team list: agents grouped by team, collapsible with counts and the most urgent state, one agent selected.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/agent-card",
+        "@bibz/collapsible",
+        "@bibz/status-indicator"
+      ],
+      "files": [
+        {
+          "path": "ui/agent-roster.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-roster.tsx"
+        }
+      ],
+      "categories": ["agents"]
     }
   ]
 }
