@@ -570,6 +570,21 @@
       "categories": ["base", "forms"]
     },
     {
+      "name": "lightbox",
+      "type": "registry:ui",
+      "title": "Lightbox",
+      "description": "An image viewer on a dialog: previous and next, keyboard, swipe, zoom, caption, thumbnails; a Gallery grid opens it.",
+      "registryDependencies": ["@bibz/dialog", "@bibz/icon-button", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/lightbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/lightbox.tsx"
+        }
+      ],
+      "categories": ["base", "overlays"]
+    },
+    {
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menubar",
