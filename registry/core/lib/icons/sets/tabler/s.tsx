@@ -22,7 +22,6 @@ import IconServerOff from "@tabler/icons-react/icons/IconServerOff";
 import IconSettings2 from "@tabler/icons-react/icons/IconSettings2";
 import IconShare from "@tabler/icons-react/icons/IconShare";
 import IconShare2 from "@tabler/icons-react/icons/IconShare2";
-import IconShield from "@tabler/icons-react/icons/IconShield";
 import IconShieldCog from "@tabler/icons-react/icons/IconShieldCog";
 import IconShieldExclamation from "@tabler/icons-react/icons/IconShieldExclamation";
 import IconShieldHalf from "@tabler/icons-react/icons/IconShieldHalf";
@@ -46,7 +45,6 @@ import IconPlayerSkipForward from "@tabler/icons-react/icons/IconPlayerSkipForwa
 import IconSkull from "@tabler/icons-react/icons/IconSkull";
 import IconSlash from "@tabler/icons-react/icons/IconSlash";
 import IconSlice from "@tabler/icons-react/icons/IconSlice";
-import IconDeviceMobile from "@tabler/icons-react/icons/IconDeviceMobile";
 import IconDeviceMobileCharging from "@tabler/icons-react/icons/IconDeviceMobileCharging";
 import IconSnail from "@tabler/icons-react/icons/IconSnail";
 import IconSnowflake from "@tabler/icons-react/icons/IconSnowflake";
@@ -124,8 +122,6 @@ import IconSticker from "@tabler/icons-react/icons/IconSticker";
 import IconPlayerStop from "@tabler/icons-react/icons/IconPlayerStop";
 import IconStrikethrough from "@tabler/icons-react/icons/IconStrikethrough";
 import IconSubscript from "@tabler/icons-react/icons/IconSubscript";
-import IconSun from "@tabler/icons-react/icons/IconSun";
-import IconSunMoon from "@tabler/icons-react/icons/IconSunMoon";
 import IconSunrise from "@tabler/icons-react/icons/IconSunrise";
 import IconSunset from "@tabler/icons-react/icons/IconSunset";
 import IconSuperscript from "@tabler/icons-react/icons/IconSuperscript";
@@ -156,7 +152,6 @@ export const icons: Table = {
   Settings2: IconSettings2,
   Share: IconShare,
   Share2: IconShare2,
-  Shield: IconShield,
   ShieldCog: IconShieldCog,
   ShieldExclamationPoint: IconShieldExclamation,
   ShieldHalf: IconShieldHalf,
@@ -181,7 +176,6 @@ export const icons: Table = {
   Skull: IconSkull,
   Slash: IconSlash,
   Slice: IconSlice,
-  Smartphone: IconDeviceMobile,
   SmartphoneCharging: IconDeviceMobileCharging,
   Snail: IconSnail,
   Snowflake: IconSnowflake,
@@ -261,8 +255,6 @@ export const icons: Table = {
   StopCircle: IconPlayerStop,
   Strikethrough: IconStrikethrough,
   Subscript: IconSubscript,
-  Sun: IconSun,
-  SunMoon: IconSunMoon,
   Sunrise: IconSunrise,
   Sunset: IconSunset,
   Superscript: IconSuperscript,

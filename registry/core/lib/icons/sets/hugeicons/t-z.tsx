@@ -179,7 +179,6 @@ import WifiCogIcon from "@hugeicons/core-free-icons/WifiCogIcon";
 import WifiHighIcon from "@hugeicons/core-free-icons/WifiHighIcon";
 import WifiLockIcon from "@hugeicons/core-free-icons/WifiLockIcon";
 import WifiLowIcon from "@hugeicons/core-free-icons/WifiLowIcon";
-import WifiOff01Icon from "@hugeicons/core-free-icons/WifiOff01Icon";
 import WifiPenIcon from "@hugeicons/core-free-icons/WifiPenIcon";
 import WifiSyncIcon from "@hugeicons/core-free-icons/WifiSyncIcon";
 import WifiZeroIcon from "@hugeicons/core-free-icons/WifiZeroIcon";
@@ -386,7 +385,6 @@ export const icons: Table = {
   WifiHigh: hi(WifiHighIcon),
   WifiLock: hi(WifiLockIcon),
   WifiLow: hi(WifiLowIcon),
-  WifiOff: hi(WifiOff01Icon),
   WifiPen: hi(WifiPenIcon),
   WifiSync: hi(WifiSyncIcon),
   WifiZero: hi(WifiZeroIcon),

@@ -29,7 +29,6 @@ import { Axe as PAxe } from "@phosphor-icons/react/dist/csr/Axe";
 import { Baby as PBaby } from "@phosphor-icons/react/dist/csr/Baby";
 import { Backpack as PBackpack } from "@phosphor-icons/react/dist/csr/Backpack";
 import { Balloon as PBalloon } from "@phosphor-icons/react/dist/csr/Balloon";
-import { ChartBar as PChartBar } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { Barcode as PBarcode } from "@phosphor-icons/react/dist/csr/Barcode";
 import { Baseball as PBaseball } from "@phosphor-icons/react/dist/csr/Baseball";
 import { Basketball as PBasketball } from "@phosphor-icons/react/dist/csr/Basketball";
@@ -99,7 +98,6 @@ export const icons: Table = {
   Baby: PBaby,
   Backpack: PBackpack,
   Balloon: PBalloon,
-  BarChart3: PChartBar,
   Barcode: PBarcode,
   Baseball: PBaseball,
   Basketball: PBasketball,

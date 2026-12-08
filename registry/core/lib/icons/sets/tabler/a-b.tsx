@@ -41,7 +41,6 @@ import IconBadge from "@tabler/icons-react/icons/IconBadge";
 import IconBalloon from "@tabler/icons-react/icons/IconBalloon";
 import IconBanana from "@tabler/icons-react/icons/IconBanana";
 import IconBandage from "@tabler/icons-react/icons/IconBandage";
-import IconChartBar from "@tabler/icons-react/icons/IconChartBar";
 import IconBarcode from "@tabler/icons-react/icons/IconBarcode";
 import IconBarrel from "@tabler/icons-react/icons/IconBarrel";
 import IconBaseline from "@tabler/icons-react/icons/IconBaseline";
@@ -129,7 +128,6 @@ export const icons: Table = {
   Balloon: IconBalloon,
   Banana: IconBanana,
   Bandage: IconBandage,
-  BarChart3: IconChartBar,
   Barcode: IconBarcode,
   Barrel: IconBarrel,
   Baseline: IconBaseline,

@@ -126,9 +126,7 @@ import JapaneseYenIcon from "@hugeicons/core-free-icons/JapaneseYenIcon";
 import Joystick01Icon from "@hugeicons/core-free-icons/Joystick01Icon";
 import KayakIcon from "@hugeicons/core-free-icons/KayakIcon";
 import Key01Icon from "@hugeicons/core-free-icons/Key01Icon";
-import KeyRoundIcon from "@hugeicons/core-free-icons/KeyRoundIcon";
 import KeySquareIcon from "@hugeicons/core-free-icons/KeySquareIcon";
-import KeyboardIcon from "@hugeicons/core-free-icons/KeyboardIcon";
 import KeyboardOffIcon from "@hugeicons/core-free-icons/KeyboardOffIcon";
 import LampIcon from "@hugeicons/core-free-icons/LampIcon";
 import LampCeilingIcon from "@hugeicons/core-free-icons/LampCeilingIcon";
@@ -139,7 +137,6 @@ import LampWallUpIcon from "@hugeicons/core-free-icons/LampWallUpIcon";
 import LandPlotIcon from "@hugeicons/core-free-icons/LandPlotIcon";
 import LandmarkIcon from "@hugeicons/core-free-icons/LandmarkIcon";
 import LanguageCircleIcon from "@hugeicons/core-free-icons/LanguageCircleIcon";
-import LaptopIcon from "@hugeicons/core-free-icons/LaptopIcon";
 import LaptopMinimalIcon from "@hugeicons/core-free-icons/LaptopMinimalIcon";
 import LaptopMinimalCheckIcon from "@hugeicons/core-free-icons/LaptopMinimalCheckIcon";
 import LassoIcon from "@hugeicons/core-free-icons/LassoIcon";
@@ -161,7 +158,6 @@ import HeadingIcon from "@hugeicons/core-free-icons/HeadingIcon";
 import LetterSpacingIcon from "@hugeicons/core-free-icons/LetterSpacingIcon";
 import LibraryIcon from "@hugeicons/core-free-icons/LibraryIcon";
 import LibraryBigIcon from "@hugeicons/core-free-icons/LibraryBigIcon";
-import ChartRingIcon from "@hugeicons/core-free-icons/ChartRingIcon";
 import LigatureIcon from "@hugeicons/core-free-icons/LigatureIcon";
 import LightbulbOffIcon from "@hugeicons/core-free-icons/LightbulbOffIcon";
 import LighthouseIcon from "@hugeicons/core-free-icons/LighthouseIcon";
@@ -186,7 +182,6 @@ import ListOrderedIcon from "@hugeicons/core-free-icons/ListOrderedIcon";
 import ListPlusIcon from "@hugeicons/core-free-icons/ListPlusIcon";
 import ListRestartIcon from "@hugeicons/core-free-icons/ListRestartIcon";
 import ListStartIcon from "@hugeicons/core-free-icons/ListStartIcon";
-import ListTodoIcon from "@hugeicons/core-free-icons/ListTodoIcon";
 import ListTreeIcon from "@hugeicons/core-free-icons/ListTreeIcon";
 import ListVideoIcon from "@hugeicons/core-free-icons/ListVideoIcon";
 import ListXIcon from "@hugeicons/core-free-icons/ListXIcon";
@@ -329,9 +324,7 @@ export const icons: Table = {
   Joystick: hi(Joystick01Icon),
   Kayak: hi(KayakIcon),
   Key: hi(Key01Icon),
-  KeyRound: hi(KeyRoundIcon),
   KeySquare: hi(KeySquareIcon),
-  Keyboard: hi(KeyboardIcon),
   KeyboardOff: hi(KeyboardOffIcon),
   Lamp: hi(LampIcon),
   LampCeiling: hi(LampCeilingIcon),
@@ -342,7 +335,6 @@ export const icons: Table = {
   LandPlot: hi(LandPlotIcon),
   Landmark: hi(LandmarkIcon),
   Languages: hi(LanguageCircleIcon),
-  Laptop: hi(LaptopIcon),
   LaptopMinimal: hi(LaptopMinimalIcon),
   LaptopMinimalCheck: hi(LaptopMinimalCheckIcon),
   Lasso: hi(LassoIcon),
@@ -364,7 +356,6 @@ export const icons: Table = {
   LetterSpacing: hi(LetterSpacingIcon),
   Library: hi(LibraryIcon),
   LibraryBig: hi(LibraryBigIcon),
-  LifeBuoy: hi(ChartRingIcon),
   Ligature: hi(LigatureIcon),
   LightbulbOff: hi(LightbulbOffIcon),
   Lighthouse: hi(LighthouseIcon),
@@ -390,7 +381,6 @@ export const icons: Table = {
   ListPlus: hi(ListPlusIcon),
   ListRestart: hi(ListRestartIcon),
   ListStart: hi(ListStartIcon),
-  ListTodo: hi(ListTodoIcon),
   ListTree: hi(ListTreeIcon),
   ListVideo: hi(ListVideoIcon),
   ListX: hi(ListXIcon),
@@ -400,7 +390,6 @@ export const icons: Table = {
   LocateFixed: hi(LocateFixedIcon),
   LocateOff: hi(LocateOffIcon),
   Lock: hi(SquareLock02Icon),
-  LockKeyhole: hi(SquareLock02Icon),
   LockKeyholeOpen: hi(LockKeyholeOpenIcon),
   LockOpen: hi(LockOpenIcon),
   LogIn: hi(LogInIcon),

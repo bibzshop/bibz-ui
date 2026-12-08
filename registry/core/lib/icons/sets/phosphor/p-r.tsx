@@ -8,7 +8,6 @@ import { SidebarSimple as PSidebarSimple } from "@phosphor-icons/react/dist/csr/
 import { Layout as PLayout } from "@phosphor-icons/react/dist/csr/Layout";
 import { Paperclip as PPaperclip } from "@phosphor-icons/react/dist/csr/Paperclip";
 import { Park as PPark } from "@phosphor-icons/react/dist/csr/Park";
-import { Confetti as PConfetti } from "@phosphor-icons/react/dist/csr/Confetti";
 import { PawPrint as PPawPrint } from "@phosphor-icons/react/dist/csr/PawPrint";
 import { Pen as PPen } from "@phosphor-icons/react/dist/csr/Pen";
 import { PencilLine as PPencilLine } from "@phosphor-icons/react/dist/csr/PencilLine";
@@ -72,7 +71,6 @@ export const icons: Table = {
   PanelsTopLeft: PLayout,
   Paperclip: PPaperclip,
   Park: PPark,
-  PartyPopper: PConfetti,
   PawPrint: PPawPrint,
   Pen: PPen,
   PencilLine: PPencilLine,

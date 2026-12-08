@@ -3,8 +3,6 @@ import type { IconTable as Table } from "../../store";
 import IconMagnet from "@tabler/icons-react/icons/IconMagnet";
 import IconMailCheck from "@tabler/icons-react/icons/IconMailCheck";
 import IconMailMinus from "@tabler/icons-react/icons/IconMailMinus";
-import IconMailOpened from "@tabler/icons-react/icons/IconMailOpened";
-import IconMailPlus from "@tabler/icons-react/icons/IconMailPlus";
 import IconMailQuestion from "@tabler/icons-react/icons/IconMailQuestion";
 import IconMailSearch from "@tabler/icons-react/icons/IconMailSearch";
 import IconMailX from "@tabler/icons-react/icons/IconMailX";
@@ -47,7 +45,6 @@ import IconMilk from "@tabler/icons-react/icons/IconMilk";
 import IconMilkOff from "@tabler/icons-react/icons/IconMilkOff";
 import IconMinimize from "@tabler/icons-react/icons/IconMinimize";
 import IconCircleMinus from "@tabler/icons-react/icons/IconCircleMinus";
-import IconDeviceDesktop from "@tabler/icons-react/icons/IconDeviceDesktop";
 import IconDeviceDesktopCheck from "@tabler/icons-react/icons/IconDeviceDesktopCheck";
 import IconDeviceDesktopCog from "@tabler/icons-react/icons/IconDeviceDesktopCog";
 import IconDeviceDesktopDown from "@tabler/icons-react/icons/IconDeviceDesktopDown";
@@ -56,7 +53,6 @@ import IconDeviceDesktopPause from "@tabler/icons-react/icons/IconDeviceDesktopP
 import IconDevices from "@tabler/icons-react/icons/IconDevices";
 import IconDeviceDesktopUp from "@tabler/icons-react/icons/IconDeviceDesktopUp";
 import IconDeviceDesktopX from "@tabler/icons-react/icons/IconDeviceDesktopX";
-import IconMoon from "@tabler/icons-react/icons/IconMoon";
 import IconMoonStars from "@tabler/icons-react/icons/IconMoonStars";
 import IconMoped from "@tabler/icons-react/icons/IconMoped";
 import IconDotsVertical from "@tabler/icons-react/icons/IconDotsVertical";
@@ -79,14 +75,11 @@ import IconOctagonMinus from "@tabler/icons-react/icons/IconOctagonMinus";
 import IconOmega from "@tabler/icons-react/icons/IconOmega";
 import IconOpacity from "@tabler/icons-react/icons/IconOpacity";
 import IconOption from "@tabler/icons-react/icons/IconOption";
-import IconOrbit from "@tabler/icons-react/icons/IconOrbit";
 
 export const icons: Table = {
   Magnet: IconMagnet,
   MailCheck: IconMailCheck,
   MailMinus: IconMailMinus,
-  MailOpen: IconMailOpened,
-  MailPlus: IconMailPlus,
   MailQuestionMark: IconMailQuestion,
   MailSearch: IconMailSearch,
   MailX: IconMailX,
@@ -129,7 +122,6 @@ export const icons: Table = {
   MilkOff: IconMilkOff,
   Minimize: IconMinimize,
   MinusCircle: IconCircleMinus,
-  Monitor: IconDeviceDesktop,
   MonitorCheck: IconDeviceDesktopCheck,
   MonitorCog: IconDeviceDesktopCog,
   MonitorDown: IconDeviceDesktopDown,
@@ -138,7 +130,6 @@ export const icons: Table = {
   MonitorSmartphone: IconDevices,
   MonitorUp: IconDeviceDesktopUp,
   MonitorX: IconDeviceDesktopX,
-  Moon: IconMoon,
   MoonStar: IconMoonStars,
   Moped: IconMoped,
   MoreVertical: IconDotsVertical,
@@ -157,11 +148,9 @@ export const icons: Table = {
   Numbers: IconNumbers,
   Nut: IconNut,
   Octagon: IconOctagon,
-  OctagonAlert: IconAlertOctagon,
   OctagonExclamationPoint: IconAlertOctagon,
   OctagonMinus: IconOctagonMinus,
   Omega: IconOmega,
   Opacity: IconOpacity,
   Option: IconOption,
-  Orbit: IconOrbit,
 };

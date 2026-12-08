@@ -12,6 +12,7 @@ import { ArrowUp as PArrowUp } from "@phosphor-icons/react/dist/csr/ArrowUp";
 import { ArrowUpRight as PArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { SealCheck as PSealCheck } from "@phosphor-icons/react/dist/csr/SealCheck";
 import { Prohibit as PProhibit } from "@phosphor-icons/react/dist/csr/Prohibit";
+import { ChartBar as PChartBar } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { Bell as PBell } from "@phosphor-icons/react/dist/csr/Bell";
 import { BellSlash as PBellSlash } from "@phosphor-icons/react/dist/csr/BellSlash";
 import { TextB as PTextB } from "@phosphor-icons/react/dist/csr/TextB";
@@ -32,8 +33,10 @@ import { CaretUpDown as PCaretUpDown } from "@phosphor-icons/react/dist/csr/Care
 import { Circle as PCircle } from "@phosphor-icons/react/dist/csr/Circle";
 import { CircleDashed as PCircleDashed } from "@phosphor-icons/react/dist/csr/CircleDashed";
 import { RadioButton as PRadioButton } from "@phosphor-icons/react/dist/csr/RadioButton";
+import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { PlusCircle as PPlusCircle } from "@phosphor-icons/react/dist/csr/PlusCircle";
 import { Clock as PClock } from "@phosphor-icons/react/dist/csr/Clock";
+import { Code as PCode } from "@phosphor-icons/react/dist/csr/Code";
 import { Columns as PColumns } from "@phosphor-icons/react/dist/csr/Columns";
 import { Copy as PCopy } from "@phosphor-icons/react/dist/csr/Copy";
 import { ArrowBendDownLeft as PArrowBendDownLeft } from "@phosphor-icons/react/dist/csr/ArrowBendDownLeft";
@@ -51,6 +54,7 @@ import { FileCode as PFileCode } from "@phosphor-icons/react/dist/csr/FileCode";
 import { FileMagnifyingGlass as PFileMagnifyingGlass } from "@phosphor-icons/react/dist/csr/FileMagnifyingGlass";
 import { FileText as PFileText } from "@phosphor-icons/react/dist/csr/FileText";
 import { Funnel as PFunnel } from "@phosphor-icons/react/dist/csr/Funnel";
+import { Fingerprint as PFingerprint } from "@phosphor-icons/react/dist/csr/Fingerprint";
 import { Folder as PFolder } from "@phosphor-icons/react/dist/csr/Folder";
 import { FolderOpen as PFolderOpen } from "@phosphor-icons/react/dist/csr/FolderOpen";
 import { Gauge as PGauge } from "@phosphor-icons/react/dist/csr/Gauge";
@@ -66,24 +70,33 @@ import { Tray as PTray } from "@phosphor-icons/react/dist/csr/Tray";
 import { Info as PInfo } from "@phosphor-icons/react/dist/csr/Info";
 import { TextItalic as PTextItalic } from "@phosphor-icons/react/dist/csr/TextItalic";
 import { Kanban as PKanban } from "@phosphor-icons/react/dist/csr/Kanban";
+import { Key as PKey } from "@phosphor-icons/react/dist/csr/Key";
+import { Keyboard as PKeyboard } from "@phosphor-icons/react/dist/csr/Keyboard";
+import { Laptop as PLaptop } from "@phosphor-icons/react/dist/csr/Laptop";
 import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
 import { SquaresFour as PSquaresFour } from "@phosphor-icons/react/dist/csr/SquaresFour";
+import { Lifebuoy as PLifebuoy } from "@phosphor-icons/react/dist/csr/Lifebuoy";
 import { Lightbulb as PLightbulb } from "@phosphor-icons/react/dist/csr/Lightbulb";
 import { List as PList } from "@phosphor-icons/react/dist/csr/List";
 import { ListChecks as PListChecks } from "@phosphor-icons/react/dist/csr/ListChecks";
 import { SpinnerGap as PSpinnerGap } from "@phosphor-icons/react/dist/csr/SpinnerGap";
 import { CircleNotch as PCircleNotch } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { LockKey as PLockKey } from "@phosphor-icons/react/dist/csr/LockKey";
 import { SignOut as PSignOut } from "@phosphor-icons/react/dist/csr/SignOut";
 import { Envelope as PEnvelope } from "@phosphor-icons/react/dist/csr/Envelope";
+import { EnvelopeOpen as PEnvelopeOpen } from "@phosphor-icons/react/dist/csr/EnvelopeOpen";
 import { ArrowsOutSimple as PArrowsOutSimple } from "@phosphor-icons/react/dist/csr/ArrowsOutSimple";
 import { ChatCircle as PChatCircle } from "@phosphor-icons/react/dist/csr/ChatCircle";
 import { Chat as PChat } from "@phosphor-icons/react/dist/csr/Chat";
 import { Microphone as PMicrophone } from "@phosphor-icons/react/dist/csr/Microphone";
 import { ArrowsInSimple as PArrowsInSimple } from "@phosphor-icons/react/dist/csr/ArrowsInSimple";
 import { Minus as PMinus } from "@phosphor-icons/react/dist/csr/Minus";
+import { Monitor as PMonitor } from "@phosphor-icons/react/dist/csr/Monitor";
+import { Moon as PMoon } from "@phosphor-icons/react/dist/csr/Moon";
 import { WarningOctagon as PWarningOctagon } from "@phosphor-icons/react/dist/csr/WarningOctagon";
 import { Palette as PPalette } from "@phosphor-icons/react/dist/csr/Palette";
 import { SidebarSimple as PSidebarSimple } from "@phosphor-icons/react/dist/csr/SidebarSimple";
+import { Confetti as PConfetti } from "@phosphor-icons/react/dist/csr/Confetti";
 import { Pause as PPause } from "@phosphor-icons/react/dist/csr/Pause";
 import { PencilLine as PPencilLine } from "@phosphor-icons/react/dist/csr/PencilLine";
 import { Pencil as PPencil } from "@phosphor-icons/react/dist/csr/Pencil";
@@ -101,13 +114,17 @@ import { Rows as PRows } from "@phosphor-icons/react/dist/csr/Rows";
 import { MagnifyingGlass as PMagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { PaperPlaneRight as PPaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
 import { Gear as PGear } from "@phosphor-icons/react/dist/csr/Gear";
+import { Shield as PShield } from "@phosphor-icons/react/dist/csr/Shield";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
 import { ShieldCheck as PShieldCheck } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
+import { DeviceMobile as PDeviceMobile } from "@phosphor-icons/react/dist/csr/DeviceMobile";
 import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
 import { Sparkle as PSparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { Square as PSquare } from "@phosphor-icons/react/dist/csr/Square";
 import { Star as PStar } from "@phosphor-icons/react/dist/csr/Star";
+import { Sun as PSun } from "@phosphor-icons/react/dist/csr/Sun";
+import { CircleHalf as PCircleHalf } from "@phosphor-icons/react/dist/csr/CircleHalf";
 import { Terminal as PTerminal } from "@phosphor-icons/react/dist/csr/Terminal";
 import { ThumbsDown as PThumbsDown } from "@phosphor-icons/react/dist/csr/ThumbsDown";
 import { ThumbsUp as PThumbsUp } from "@phosphor-icons/react/dist/csr/ThumbsUp";
@@ -121,6 +138,7 @@ import { User as PUser } from "@phosphor-icons/react/dist/csr/User";
 import { UserPlus as PUserPlus } from "@phosphor-icons/react/dist/csr/UserPlus";
 import { Users as PUsers } from "@phosphor-icons/react/dist/csr/Users";
 import { SpeakerHigh as PSpeakerHigh } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
+import { WifiSlash as PWifiSlash } from "@phosphor-icons/react/dist/csr/WifiSlash";
 import { Wrench as PWrench } from "@phosphor-icons/react/dist/csr/Wrench";
 import { X as PX } from "@phosphor-icons/react/dist/csr/X";
 import { XCircle as PXCircle } from "@phosphor-icons/react/dist/csr/XCircle";
@@ -141,6 +159,7 @@ export const icons: Table = {
   ArrowUpRight: PArrowUpRight,
   BadgeCheck: PSealCheck,
   Ban: PProhibit,
+  BarChart3: PChartBar,
   Bell: PBell,
   BellOff: PBellSlash,
   Bold: PTextB,
@@ -163,8 +182,10 @@ export const icons: Table = {
   CircleCheck: PCheckCircle,
   CircleDashed: PCircleDashed,
   CircleDot: PRadioButton,
+  CircleHelp: PQuestion,
   CirclePlus: PPlusCircle,
   Clock: PClock,
+  Code: PCode,
   Columns2: PColumns,
   Copy: PCopy,
   CornerDownLeft: PArrowBendDownLeft,
@@ -182,6 +203,7 @@ export const icons: Table = {
   FileSearch: PFileMagnifyingGlass,
   FileText: PFileText,
   Filter: PFunnel,
+  Fingerprint: PFingerprint,
   Folder: PFolder,
   FolderOpen: PFolderOpen,
   Gauge: PGauge,
@@ -197,26 +219,37 @@ export const icons: Table = {
   Info: PInfo,
   Italic: PTextItalic,
   Kanban: PKanban,
+  KeyRound: PKey,
+  Keyboard: PKeyboard,
+  Laptop: PLaptop,
   Layers: PStack,
   LayoutDashboard: PSquaresFour,
   LayoutGrid: PSquaresFour,
+  LifeBuoy: PLifebuoy,
   Lightbulb: PLightbulb,
   List: PList,
   ListChecks: PListChecks,
+  ListTodo: PListChecks,
   Loader2: PSpinnerGap,
   LoaderCircle: PCircleNotch,
+  LockKeyhole: PLockKey,
   LogOut: PSignOut,
   Mail: PEnvelope,
+  MailOpen: PEnvelopeOpen,
   Maximize2: PArrowsOutSimple,
   MessageCircle: PChatCircle,
   MessageSquare: PChat,
   Mic: PMicrophone,
   Minimize2: PArrowsInSimple,
   Minus: PMinus,
+  Monitor: PMonitor,
+  Moon: PMoon,
   MoreHorizontal: PDotsThree,
+  OctagonAlert: PWarningOctagon,
   OctagonX: PWarningOctagon,
   Palette: PPalette,
   PanelLeft: PSidebarSimple,
+  PartyPopper: PConfetti,
   Pause: PPause,
   PenLine: PPencilLine,
   Pencil: PPencil,
@@ -236,13 +269,17 @@ export const icons: Table = {
   SearchX: PMagnifyingGlass,
   Send: PPaperPlaneRight,
   Settings: PGear,
+  Shield: PShield,
   ShieldAlert: PShieldWarning,
   ShieldCheck: PShieldCheck,
   SlidersHorizontal: PSlidersHorizontal,
+  Smartphone: PDeviceMobile,
   Smile: PSmiley,
   Sparkles: PSparkle,
   Square: PSquare,
   Star: PStar,
+  Sun: PSun,
+  SunMoon: PCircleHalf,
   Terminal: PTerminal,
   ThumbsDown: PThumbsDown,
   ThumbsUp: PThumbsUp,
@@ -257,6 +294,7 @@ export const icons: Table = {
   UserPlus: PUserPlus,
   Users: PUsers,
   Volume2: PSpeakerHigh,
+  WifiOff: PWifiSlash,
   Wrench: PWrench,
   X: PX,
   XCircle: PXCircle,

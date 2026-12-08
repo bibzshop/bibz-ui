@@ -120,7 +120,6 @@ import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import CircleFadingArrowUpIcon from "@hugeicons/core-free-icons/CircleFadingArrowUpIcon";
 import CircleFadingPlusIcon from "@hugeicons/core-free-icons/CircleFadingPlusIcon";
 import CircleGaugeIcon from "@hugeicons/core-free-icons/CircleGaugeIcon";
-import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon";
 import CopyrightIcon from "@hugeicons/core-free-icons/CopyrightIcon";
 import CircleParkingIcon from "@hugeicons/core-free-icons/CircleParkingIcon";
 import CircleParkingOffIcon from "@hugeicons/core-free-icons/CircleParkingOffIcon";
@@ -132,6 +131,7 @@ import CirclePileIcon from "@hugeicons/core-free-icons/CirclePileIcon";
 import PlayCircleIcon from "@hugeicons/core-free-icons/PlayCircleIcon";
 import CirclePoundSterlingIcon from "@hugeicons/core-free-icons/CirclePoundSterlingIcon";
 import CirclePowerIcon from "@hugeicons/core-free-icons/CirclePowerIcon";
+import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon";
 import CircleSlashIcon from "@hugeicons/core-free-icons/CircleSlashIcon";
 import CircleSlash2Icon from "@hugeicons/core-free-icons/CircleSlash2Icon";
 import CircleSmallIcon from "@hugeicons/core-free-icons/CircleSmallIcon";
@@ -357,7 +357,6 @@ export const icons: Table = {
   CircleFadingArrowUp: hi(CircleFadingArrowUpIcon),
   CircleFadingPlus: hi(CircleFadingPlusIcon),
   CircleGauge: hi(CircleGaugeIcon),
-  CircleHelp: hi(HelpCircleIcon),
   CircleLetterC: hi(CopyrightIcon),
   CircleLetterP: hi(CircleParkingIcon),
   CircleLetterPOff: hi(CircleParkingOffIcon),
@@ -429,7 +428,6 @@ export const icons: Table = {
   Cloudy: hi(CloudyIcon),
   Clover: hi(CloverIcon),
   Club: hi(ClubIcon),
-  Code: hi(CodeIcon),
   Code2: hi(CodeIcon),
   CodeXml: hi(CodeXmlIcon),
   Coffee: hi(Coffee01Icon),

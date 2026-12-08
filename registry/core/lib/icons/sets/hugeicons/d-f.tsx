@@ -338,7 +338,6 @@ export const icons: Table = {
   FileXCorner: hi(FileXCornerIcon),
   Files: hi(Files01Icon),
   Film: hi(Film01Icon),
-  Fingerprint: hi(FingerPrintIcon),
   FingerprintPattern: hi(FingerPrintIcon),
   FireExtinguisher: hi(FireExtinguisherIcon),
   Fish: hi(FishIcon),

@@ -41,11 +41,11 @@ import { ArrowCircleLeft as PArrowCircleLeft } from "@phosphor-icons/react/dist/
 import { CurrencyCircleDollar as PCurrencyCircleDollar } from "@phosphor-icons/react/dist/csr/CurrencyCircleDollar";
 import { DotsThreeCircle as PDotsThreeCircle } from "@phosphor-icons/react/dist/csr/DotsThreeCircle";
 import { WarningCircle as PWarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
-import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { Copyright as PCopyright } from "@phosphor-icons/react/dist/csr/Copyright";
 import { MinusCircle as PMinusCircle } from "@phosphor-icons/react/dist/csr/MinusCircle";
 import { PauseCircle as PPauseCircle } from "@phosphor-icons/react/dist/csr/PauseCircle";
 import { PlayCircle as PPlayCircle } from "@phosphor-icons/react/dist/csr/PlayCircle";
+import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { ProhibitInset as PProhibitInset } from "@phosphor-icons/react/dist/csr/ProhibitInset";
 import { StopCircle as PStopCircle } from "@phosphor-icons/react/dist/csr/StopCircle";
 import { UserCircle as PUserCircle } from "@phosphor-icons/react/dist/csr/UserCircle";
@@ -131,7 +131,6 @@ export const icons: Table = {
   CircleDollarSign: PCurrencyCircleDollar,
   CircleEllipsis: PDotsThreeCircle,
   CircleExclamationPoint: PWarningCircle,
-  CircleHelp: PQuestion,
   CircleLetterC: PCopyright,
   CircleMinus: PMinusCircle,
   CirclePause: PPauseCircle,
@@ -161,7 +160,6 @@ export const icons: Table = {
   CloudUpload: PCloudArrowUp,
   Clover: PClover,
   Club: PClub,
-  Code: PCode,
   Code2: PCode,
   CodeXml: PCode,
   Coffee: PCoffee,

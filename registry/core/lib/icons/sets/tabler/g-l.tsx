@@ -53,7 +53,6 @@ import IconInfinity from "@tabler/icons-react/icons/IconInfinity";
 import IconJacket from "@tabler/icons-react/icons/IconJacket";
 import IconKayak from "@tabler/icons-react/icons/IconKayak";
 import IconKey from "@tabler/icons-react/icons/IconKey";
-import IconKeyboard from "@tabler/icons-react/icons/IconKeyboard";
 import IconKeyboardOff from "@tabler/icons-react/icons/IconKeyboardOff";
 import IconLambda from "@tabler/icons-react/icons/IconLambda";
 import IconLamp from "@tabler/icons-react/icons/IconLamp";
@@ -97,7 +96,6 @@ import IconLetterX from "@tabler/icons-react/icons/IconLetterX";
 import IconLetterY from "@tabler/icons-react/icons/IconLetterY";
 import IconLetterZ from "@tabler/icons-react/icons/IconLetterZ";
 import IconLibrary from "@tabler/icons-react/icons/IconLibrary";
-import IconLifebuoy from "@tabler/icons-react/icons/IconLifebuoy";
 import IconLineHeight from "@tabler/icons-react/icons/IconLineHeight";
 import IconLink from "@tabler/icons-react/icons/IconLink";
 import IconUnlink from "@tabler/icons-react/icons/IconUnlink";
@@ -173,13 +171,10 @@ export const icons: Table = {
   Jacket: IconJacket,
   Kayak: IconKayak,
   Key: IconKey,
-  KeyRound: IconKey,
-  Keyboard: IconKeyboard,
   KeyboardOff: IconKeyboardOff,
   Lambda: IconLambda,
   Lamp: IconLamp,
   Languages: IconLanguage,
-  Laptop: IconDeviceLaptop,
   LaptopMinimal: IconDeviceLaptop,
   Lasso: IconLasso,
   LayersMinus: IconLayersSubtract,
@@ -220,7 +215,6 @@ export const icons: Table = {
   LetterZ: IconLetterZ,
   Letters: IconLetterS,
   Library: IconLibrary,
-  LifeBuoy: IconLifebuoy,
   LineHeight: IconLineHeight,
   Link: IconLink,
   Link2: IconLink,
@@ -233,12 +227,10 @@ export const icons: Table = {
   ListIndentDecrease: IconIndentDecrease,
   ListIndentIncrease: IconIndentIncrease,
   ListOrdered: IconListNumbers,
-  ListTodo: IconListCheck,
   ListTree: IconListTree,
   Loader: IconLoader,
   Locate: IconCurrentLocation,
   Lock: IconLock,
-  LockKeyhole: IconLock,
   LockOpen: IconLockOpen,
   LogIn: IconLogin,
   Logs: IconLogs,

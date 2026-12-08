@@ -5,8 +5,6 @@ import MagnetIcon from "@hugeicons/core-free-icons/MagnetIcon";
 import MailCheckIcon from "@hugeicons/core-free-icons/MailCheckIcon";
 import MailWarningIcon from "@hugeicons/core-free-icons/MailWarningIcon";
 import MailMinus01Icon from "@hugeicons/core-free-icons/MailMinus01Icon";
-import MailOpenIcon from "@hugeicons/core-free-icons/MailOpenIcon";
-import MailPlusIcon from "@hugeicons/core-free-icons/MailPlusIcon";
 import MailQuestionMarkIcon from "@hugeicons/core-free-icons/MailQuestionMarkIcon";
 import MailSearch01Icon from "@hugeicons/core-free-icons/MailSearch01Icon";
 import MailSend01Icon from "@hugeicons/core-free-icons/MailSend01Icon";
@@ -82,7 +80,6 @@ import MinusSignIcon from "@hugeicons/core-free-icons/MinusSignIcon";
 import CircleMinusIcon from "@hugeicons/core-free-icons/CircleMinusIcon";
 import MirrorRectangularIcon from "@hugeicons/core-free-icons/MirrorRectangularIcon";
 import MirrorRoundIcon from "@hugeicons/core-free-icons/MirrorRoundIcon";
-import ComputerIcon from "@hugeicons/core-free-icons/ComputerIcon";
 import MonitorCheckIcon from "@hugeicons/core-free-icons/MonitorCheckIcon";
 import MonitorCloudIcon from "@hugeicons/core-free-icons/MonitorCloudIcon";
 import MonitorCogIcon from "@hugeicons/core-free-icons/MonitorCogIcon";
@@ -96,7 +93,6 @@ import MonitorSpeakerIcon from "@hugeicons/core-free-icons/MonitorSpeakerIcon";
 import MonitorStopIcon from "@hugeicons/core-free-icons/MonitorStopIcon";
 import MonitorUpIcon from "@hugeicons/core-free-icons/MonitorUpIcon";
 import MonitorXIcon from "@hugeicons/core-free-icons/MonitorXIcon";
-import MoonIcon from "@hugeicons/core-free-icons/MoonIcon";
 import MoonStarIcon from "@hugeicons/core-free-icons/MoonStarIcon";
 import MoreVerticalCircle01Icon from "@hugeicons/core-free-icons/MoreVerticalCircle01Icon";
 import Mosque01Icon from "@hugeicons/core-free-icons/Mosque01Icon";
@@ -134,7 +130,6 @@ import NewspaperIcon from "@hugeicons/core-free-icons/NewspaperIcon";
 import NfcIcon from "@hugeicons/core-free-icons/NfcIcon";
 import NonBinaryIcon from "@hugeicons/core-free-icons/NonBinaryIcon";
 import NotebookIcon from "@hugeicons/core-free-icons/NotebookIcon";
-import NotebookPenIcon from "@hugeicons/core-free-icons/NotebookPenIcon";
 import NotebookTabsIcon from "@hugeicons/core-free-icons/NotebookTabsIcon";
 import NotebookTextIcon from "@hugeicons/core-free-icons/NotebookTextIcon";
 import NotepadTextIcon from "@hugeicons/core-free-icons/NotepadTextIcon";
@@ -147,7 +142,6 @@ import OctagonMinusIcon from "@hugeicons/core-free-icons/OctagonMinusIcon";
 import OctagonPauseIcon from "@hugeicons/core-free-icons/OctagonPauseIcon";
 import OmegaIcon from "@hugeicons/core-free-icons/OmegaIcon";
 import OptionIcon from "@hugeicons/core-free-icons/OptionIcon";
-import Orbit01Icon from "@hugeicons/core-free-icons/Orbit01Icon";
 import OrigamiIcon from "@hugeicons/core-free-icons/OrigamiIcon";
 
 export const icons: Table = {
@@ -155,8 +149,6 @@ export const icons: Table = {
   MailCheck: hi(MailCheckIcon),
   MailExclamationPoint: hi(MailWarningIcon),
   MailMinus: hi(MailMinus01Icon),
-  MailOpen: hi(MailOpenIcon),
-  MailPlus: hi(MailPlusIcon),
   MailQuestionMark: hi(MailQuestionMarkIcon),
   MailSearch: hi(MailSearch01Icon),
   MailSend: hi(MailSend01Icon),
@@ -232,7 +224,6 @@ export const icons: Table = {
   MinusCircle: hi(CircleMinusIcon),
   MirrorRectangular: hi(MirrorRectangularIcon),
   MirrorRound: hi(MirrorRoundIcon),
-  Monitor: hi(ComputerIcon),
   MonitorCheck: hi(MonitorCheckIcon),
   MonitorCloud: hi(MonitorCloudIcon),
   MonitorCog: hi(MonitorCogIcon),
@@ -246,7 +237,6 @@ export const icons: Table = {
   MonitorStop: hi(MonitorStopIcon),
   MonitorUp: hi(MonitorUpIcon),
   MonitorX: hi(MonitorXIcon),
-  Moon: hi(MoonIcon),
   MoonStar: hi(MoonStarIcon),
   MoreVertical: hi(MoreVerticalCircle01Icon),
   Mosque: hi(Mosque01Icon),
@@ -284,7 +274,6 @@ export const icons: Table = {
   Nfc: hi(NfcIcon),
   NonBinary: hi(NonBinaryIcon),
   Notebook: hi(NotebookIcon),
-  NotebookPen: hi(NotebookPenIcon),
   NotebookTabs: hi(NotebookTabsIcon),
   NotebookText: hi(NotebookTextIcon),
   NotepadText: hi(NotepadTextIcon),
@@ -292,12 +281,10 @@ export const icons: Table = {
   Nut: hi(NutIcon),
   NutOff: hi(NutOffIcon),
   Octagon: hi(OctagonIcon),
-  OctagonAlert: hi(OctagonAlertIcon),
   OctagonExclamationPoint: hi(OctagonAlertIcon),
   OctagonMinus: hi(OctagonMinusIcon),
   OctagonPause: hi(OctagonPauseIcon),
   Omega: hi(OmegaIcon),
   Option: hi(OptionIcon),
-  Orbit: hi(Orbit01Icon),
   Origami: hi(OrigamiIcon),
 };
