@@ -134,6 +134,9 @@ describe("the MCP server", () => {
       expect(kanban).toContain("| Kanban.onCardMove |");
       expect(kanban.length).toBeLessThan(8000);
       expect((await call("get_component", { name: "nope" })).isError).toBe(true);
+      // A former item name resolves to the item that absorbed it; internal libs stay out of search.
+      expect((await call("get_component", { name: "gantt-view" })).content[0]!.text).toMatch(/^"gantt-view" is part/);
+      expect((await call("search_components", { query: "anime" })).content[0]!.text).not.toMatch(/^- anime /m);
 
       expect((await call("list_styles")).content[0]!.text).toContain("- notion (@bibz/style-notion)");
       expect((await call("get_theme_setup")).content[0]!.text).toContain("ThemeProvider");
