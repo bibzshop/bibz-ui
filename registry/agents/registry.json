@@ -307,6 +307,30 @@
           "elapsed-text": "ElapsedText, a live time-since leaf with its own clock, useTicker and formatElapsed."
         }
       }
+    },
+    {
+      "name": "agent-launcher",
+      "type": "registry:component",
+      "title": "Agent launcher",
+      "description": "The launch dialog: a strip of agents, the chosen one big, model, mode and project chips, the task, launch.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/agent-avatar",
+        "@bibz/agent-card",
+        "@bibz/agent-mascot",
+        "@bibz/button",
+        "@bibz/dialog",
+        "@bibz/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "ui/agent-launcher.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-launcher.tsx"
+        }
+      ],
+      "categories": ["agents"]
     }
   ]
 }
