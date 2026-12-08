@@ -354,6 +354,54 @@
         }
       ],
       "categories": ["blocks", "onboarding"]
+    },
+    {
+      "name": "error-pages",
+      "type": "registry:block",
+      "title": "Error pages",
+      "description": "404 with search, 500 with an error id, offline, maintenance and no access, on empty, with a dither variant.",
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/copy-button",
+        "@bibz/empty",
+        "@bibz/search-input",
+        "@bibz/dither-empty-state",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/error-pages.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/error-pages.tsx"
+        }
+      ],
+      "categories": ["blocks", "feedback"]
+    },
+    {
+      "name": "pricing",
+      "type": "registry:block",
+      "title": "Pricing",
+      "description": "A pricing page: monthly / yearly switch, plans with one highlighted and their features, a comparison table, an FAQ accordion.",
+      "registryDependencies": [
+        "@bibz/accordion",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/card",
+        "@bibz/segmented-control",
+        "@bibz/table",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/pricing.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/pricing.tsx"
+        }
+      ],
+      "categories": ["blocks", "marketing"]
     }
   ]
 }
