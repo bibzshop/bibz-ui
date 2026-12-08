@@ -224,6 +224,28 @@
       "categories": ["base", "display"]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A colour in a popover: saturation area, hue slider, swatches, hex or OKLCH field, EyeDropper; hex in and out.",
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/color-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/color-picker.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
