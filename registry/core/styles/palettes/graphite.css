@@ -1,0 +1,56 @@
+/*
+ * @id graphite
+ * @name Graphite
+ * @description Near-neutral grey.
+ * @swatch oklch(0.55 0.0288 250.0) oklch(0.70 0.0252 250.0) oklch(0.62 0.0252 218.0)
+ *
+ * ACCENT ONLY — the primary colour and the handful of things derived from it.
+ *
+ * A palette deliberately does NOT touch `--background`, `--card`, `--border`,
+ * `--muted`, `--secondary`, `--accent` or any radius/shadow: those belong to the
+ * skin, and a palette that redefined them would flatten whatever skin is active
+ * back into a plain colour swap. Style owns the base; colour tints it.
+ *
+ * See `../skins/flat.css` for why the selector repeats the attribute
+ * (specificity, not source order) and why the dark rule is `:is(.dark, .dark *)`:
+ * it has to match the `<html>` element itself AND a nested preview tile.
+ *
+ * One hue (250deg); the chart ramp fans out from it so series stay related.
+ */
+[data-palette="graphite"][data-palette] {
+  --primary: oklch(0.5500 0.0288 250.0);
+  --primary-foreground: oklch(0.9850 0.0009 250.0);
+  --ring: oklch(0.5500 0.0288 250.0);
+
+  --chart-1: oklch(0.5800 0.0270 250.0);
+  --chart-2: oklch(0.6600 0.0252 282.0);
+  --chart-3: oklch(0.7200 0.0234 218.0);
+  --chart-4: oklch(0.5000 0.0279 314.0);
+  --chart-5: oklch(0.7800 0.0216 186.0);
+
+  --sidebar-primary: oklch(0.5500 0.0288 250.0);
+  --sidebar-primary-foreground: oklch(0.9850 0.0009 250.0);
+  --sidebar-ring: oklch(0.5500 0.0288 250.0);
+
+  /* The per-app accent classes read this hue. Without it every app tints back
+     to the default amber and the palette stops at the chrome. */
+  --app-h: 250.0;
+}
+
+/* Dark needs its own step, not an opacity trick: the same primary that reads as
+   saturated on white goes muddy on a dark ground. */
+:is(.dark, .dark *)[data-palette="graphite"][data-palette] {
+  --primary: oklch(0.7000 0.0252 250.0);
+  --primary-foreground: oklch(0.1800 0.0036 250.0);
+  --ring: oklch(0.6000 0.0234 250.0);
+
+  --chart-1: oklch(0.6800 0.0252 250.0);
+  --chart-2: oklch(0.7400 0.0234 282.0);
+  --chart-3: oklch(0.6200 0.0243 218.0);
+  --chart-4: oklch(0.5600 0.0270 314.0);
+  --chart-5: oklch(0.8000 0.0207 186.0);
+
+  --sidebar-primary: oklch(0.7000 0.0252 250.0);
+  --sidebar-primary-foreground: oklch(0.1800 0.0036 250.0);
+  --sidebar-ring: oklch(0.6000 0.0234 250.0);
+}

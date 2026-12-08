@@ -1,0 +1,12 @@
+{
+  "name": "Bibz",
+  "palette": "default",
+  "hue": 58,
+  "chroma": 1,
+  "skin": "flat",
+  "texture": 1,
+  "icons": { "set": "lucide", "stroke": "regular", "duotone": false },
+  "fonts": { "body": "geist", "display": "geist", "code": "geist-mono" },
+  "mode": "system",
+  "motion": "full"
+}

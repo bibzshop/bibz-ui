@@ -1,0 +1,290 @@
+/*
+ * @id glass
+ * @name Glass
+ * @description Frosted pro: near-opaque panes on a quiet ground, real blur only where content slides underneath, 1px edges.
+ * @swatch oklch(0.977 0.002 270) oklch(0.30 0.006 270) oklch(0.165 0.004 270)
+ * @palette ocean
+ *
+ * See `flat.css` for the selector, the role model and what a value may
+ * reference. This style exercises every elevation role, so a role that cannot
+ * express glass is a role that is wrong.
+ *
+ * The brief is "frosted pro" — the Linear / Raycast school, not the
+ * glassmorphism poster. What that means, rule by rule:
+ *
+ *  - Nothing painted behind the app. `--page-backdrop` is `none`: glass reads
+ *    through edges, depth and the blur of REAL content moving underneath a
+ *    pane (a menu over a list, the rail over a scrolled page), never through
+ *    colour pools put there to have something to refract.
+ *  - Blur is a budget, spent where something actually passes under the pane:
+ *    overlay (menus, popovers, selects) 24px, floating (dialogs, sheets,
+ *    toasts, the palette) 32px, the rail 20px. Cards are NOT frosted — they
+ *    sit in the flow with nothing beneath them but the page, so they are
+ *    near-opaque panes with a hairline and no backdrop filter at all.
+ *  - Opacity rises with elevation: raised 94–96%, overlay 85–88%, floating
+ *    90–92%. Enough translucency to show that something moved under a menu,
+ *    never enough for the thing under it to fight the text on it.
+ *  - The edge is the design. Every pane has its 1px hairline (`--line` on the
+ *    component's `border`); in dark a 1px lit top rim sits just inside it —
+ *    the one cue that says "pane of glass" rather than "grey box". Shadows are
+ *    tight and layered (a contact shadow + a soft ambient one), not glows.
+ *  - Neutral, slightly cool ground (hue 270, chroma ≈ 0): the palette carries
+ *    the colour, the style carries none. No grain, no sheen gradients in
+ *    light; in dark a faint top light on overlays only.
+ *  - Text ramp is three real steps (Myne's own `muted` is nearly `text`):
+ *    every step clears WCAG AA (4.5:1) on page, card, menu and dialog in both
+ *    modes, at the panes' worst-case opacity over a mid-grey backdrop.
+ *  - Reduced transparency (OS setting) gets solid panes and slightly firmer
+ *    lines — see the end of file.
+ */
+[data-skin="glass"][data-skin] {
+  --shape-sm: 0.25rem;
+  --shape-md: 0.375rem;
+  --shape-lg: 0.625rem;
+  --shape-xl: 0.75rem;
+  --shape-2xl: 1rem;
+  --shape-pill: 9999px;
+
+  /* Geist for everything that reads, Geist Mono for code; tight display
+     tracking and a hair of negative tracking on body, the way Geist is drawn
+     to be set at UI sizes. Faces come from next/font (`--font-geist-*`);
+     the fallback keeps the stack valid where the variable is not defined. */
+  --type-body: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --type-display: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --type-code: var(--font-geist-mono, "Geist Mono"), ui-monospace, "SF Mono", Menlo, monospace;
+  --type-tracking: -0.006em;
+  --type-tracking-display: -0.024em;
+
+  /* Ground and ink. */
+  --surface-page: oklch(0.9770 0.0020 270);
+  --text: oklch(0.2200 0.0060 270);
+  --text-muted: oklch(0.4600 0.0100 270);
+  --text-subtle: oklch(0.5350 0.0100 270);
+
+  /* Surfaces by elevation. Base (the rail, flush rows) is a step darker than
+     the page, the way a sidebar sits in a Linear window; raised is a white
+     sheet; overlay and floating are white glass. */
+  --surface-sunken: color-mix(in oklab, var(--text) 3%, transparent);
+  --surface-base: color-mix(in oklab, color-mix(in oklab, var(--text) 3%, var(--surface-page)) 82%, transparent);
+  --surface-raised: color-mix(in oklab, white 94%, transparent);
+  --surface-overlay: color-mix(in oklab, white 85%, transparent);
+  --surface-floating: color-mix(in oklab, white 90%, transparent);
+
+  --fill-secondary: color-mix(in oklab, var(--text) 5%, transparent);
+  --fill-muted: color-mix(in oklab, var(--text) 4%, transparent);
+  --fill-hover: color-mix(in oklab, var(--text) 5%, transparent);
+  /* MYN-99 primitive roles. Every control ground is a pane, not a paint: a
+     field and an outline button let the page show through, the active tab is
+     a near-opaque chip, the scrim is lighter (the blur already detaches the
+     dialog), and the tooltip is a dark pane the overlay frost reads through. */
+  --scrim: color-mix(in oklab, black 26%, transparent);
+  --field-fill: color-mix(in oklab, white 55%, transparent);
+  --control-fill-outline: color-mix(in oklab, white 60%, transparent);
+  --control-fill-outline-hover: color-mix(in oklab, white 82%, transparent);
+  --fill-thumb: color-mix(in oklab, white 88%, transparent);
+  --fill-selected: color-mix(in oklab, var(--text) 8%, transparent);
+  --surface-inverse: color-mix(in oklab, var(--text) 80%, transparent);
+
+  --line-subtle: color-mix(in oklab, var(--text) 6%, transparent);
+  --line: color-mix(in oklab, var(--text) 10%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 18%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 14%, transparent);
+
+  /* A field is a whisper of a well, not a trench. */
+  --surface-sunken-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--text) 5%, transparent);
+
+  /* Contact shadow + ambient shadow, both tight: a card lifts a millimetre, a
+     menu a few, a dialog clearly — and none of them glows. */
+  --surface-raised-shadow:
+    0 1px 1px 0 color-mix(in oklab, var(--text) 4%, transparent),
+    0 2px 6px -2px color-mix(in oklab, var(--text) 6%, transparent);
+  --surface-raised-backdrop: none;
+
+  --surface-overlay-shadow:
+    0 2px 6px -2px color-mix(in oklab, var(--text) 10%, transparent),
+    0 16px 32px -12px color-mix(in oklab, var(--text) 18%, transparent);
+  --surface-overlay-backdrop: blur(24px) saturate(160%);
+
+  --surface-floating-shadow:
+    0 8px 24px -8px color-mix(in oklab, var(--text) 14%, transparent),
+    0 32px 64px -24px color-mix(in oklab, var(--text) 28%, transparent);
+  --surface-floating-backdrop: blur(32px) saturate(170%);
+
+  /* A modal softens the page under it a touch; the dialog itself does the
+     heavy blur. */
+  --scrim-backdrop: blur(3px);
+
+  /* Controls are flat, Linear-style: weight comes from the fill and the
+     hairline, never from a halo. `--button-shadow` lands on EVERY variant
+     (ghost and link included), so any depth here would draw a box around a
+     ghost button; pressed gets a shallow inset, which only shows on a press. */
+  --control-shadow: 0 0 0 0 transparent;
+  --control-shadow-pressed: inset 0 1px 2px 0 color-mix(in oklab, var(--text) 14%, transparent);
+  /* The selected row is a fill (from the component) with a hairline. */
+  --selected-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 6%, transparent);
+
+  --badge-shadow: 0 0 0 0 transparent;
+
+  /* The rail is flush with the window: no drop, a 1px right edge, and a
+     frost for the content that scrolls beneath it on narrow screens. */
+  --rail-shadow: 0 0 0 0 transparent;
+  --rail-backdrop: blur(20px) saturate(160%);
+  --rail-sheen: linear-gradient(
+    90deg,
+    transparent calc(100% - 1px),
+    color-mix(in oklab, var(--text) 9%, transparent) 100%
+  );
+
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+}
+
+/* Dark: Linear's near-black, not pure black — panes need room to be lighter
+   than the ground. Each level is the page lifted toward white, a few percent
+   per step; each pane carries a 1px lit rim just inside its hairline. */
+:is(.dark, .dark *)[data-skin="glass"][data-skin] {
+  --surface-page: oklch(0.1650 0.0040 270);
+  --text: oklch(0.9550 0.0030 270);
+  --text-muted: oklch(0.7300 0.0080 270);
+  --text-subtle: oklch(0.6400 0.0100 270);
+
+  --surface-sunken: color-mix(in oklab, black 18%, transparent);
+  --surface-base: color-mix(in oklab, color-mix(in oklab, black 22%, var(--surface-page)) 80%, transparent);
+  --surface-raised: color-mix(in oklab, color-mix(in oklab, white 4%, var(--surface-page)) 96%, transparent);
+  --surface-overlay: color-mix(in oklab, color-mix(in oklab, white 8%, var(--surface-page)) 88%, transparent);
+  --surface-floating: color-mix(in oklab, color-mix(in oklab, white 10%, var(--surface-page)) 92%, transparent);
+
+  --fill-secondary: color-mix(in oklab, var(--text) 7%, transparent);
+  --fill-muted: color-mix(in oklab, var(--text) 5%, transparent);
+  --fill-hover: color-mix(in oklab, var(--text) 7%, transparent);
+  --scrim: color-mix(in oklab, black 45%, transparent);
+  --field-fill: color-mix(in oklab, white 5%, transparent);
+  --control-fill-outline: color-mix(in oklab, white 5%, transparent);
+  --control-fill-outline-hover: color-mix(in oklab, white 10%, transparent);
+  --fill-thumb: color-mix(in oklab, white 12%, transparent);
+  --fill-selected: color-mix(in oklab, var(--text) 10%, transparent);
+  --surface-inverse: color-mix(in oklab, var(--text) 86%, transparent);
+
+  --line-subtle: color-mix(in oklab, var(--text) 6%, transparent);
+  --line: color-mix(in oklab, var(--text) 9%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 16%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 11%, transparent);
+
+  --surface-sunken-shadow: inset 0 1px 2px 0 color-mix(in oklab, black 30%, transparent);
+  --surface-raised-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 5%, transparent),
+    0 1px 2px 0 color-mix(in oklab, black 35%, transparent);
+  --surface-overlay-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 8%, transparent),
+    0 2px 6px -2px color-mix(in oklab, black 40%, transparent),
+    0 16px 32px -12px color-mix(in oklab, black 55%, transparent);
+  --surface-overlay-sheen: linear-gradient(
+    180deg,
+    color-mix(in oklab, white 3%, transparent) 0%,
+    transparent 40%
+  );
+  --surface-floating-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 9%, transparent),
+    0 8px 24px -8px color-mix(in oklab, black 50%, transparent),
+    0 32px 64px -24px color-mix(in oklab, black 70%, transparent);
+  --surface-floating-sheen: linear-gradient(
+    180deg,
+    color-mix(in oklab, white 3%, transparent) 0%,
+    transparent 40%
+  );
+
+  --control-shadow-pressed: inset 0 1px 2px 0 color-mix(in oklab, black 45%, transparent);
+  --selected-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 4%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, white 5%, transparent);
+
+  --rail-sheen: linear-gradient(
+    90deg,
+    transparent calc(100% - 1px),
+    color-mix(in oklab, var(--text) 8%, transparent) 100%
+  );
+}
+
+/* Reduced transparency (macOS/iOS/Windows accessibility setting; Chromium
+   exposes it, Safari does not yet — MYN-100 adds an in-app switch for that).
+   Same shapes, same depth, solid panes: nothing behind a pane may move under
+   the text on it. With the frost gone the edge carries the separation alone,
+   so the lines firm up a step. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-skin="glass"][data-skin] {
+    --surface-sunken: color-mix(in oklab, var(--text) 3%, var(--surface-page));
+    --surface-base: color-mix(in oklab, var(--text) 3%, var(--surface-page));
+    --surface-raised: white;
+    --surface-overlay: white;
+    --surface-floating: white;
+    --line: color-mix(in oklab, var(--text) 13%, transparent);
+    --line-strong: color-mix(in oklab, var(--text) 22%, transparent);
+  }
+  :is(.dark, .dark *)[data-skin="glass"][data-skin] {
+    --surface-sunken: color-mix(in oklab, black 18%, var(--surface-page));
+    --surface-base: color-mix(in oklab, black 22%, var(--surface-page));
+    --surface-raised: color-mix(in oklab, white 4%, var(--surface-page));
+    --surface-overlay: color-mix(in oklab, white 8%, var(--surface-page));
+    --surface-floating: color-mix(in oklab, white 10%, var(--surface-page));
+    --line: color-mix(in oklab, var(--text) 12%, transparent);
+    --line-strong: color-mix(in oklab, var(--text) 20%, transparent);
+  }
+  [data-skin="glass"][data-skin],
+  :is(.dark, .dark *)[data-skin="glass"][data-skin] {
+    --surface-raised-backdrop: none;
+    --surface-overlay-backdrop: none;
+    --surface-floating-backdrop: none;
+    --rail-backdrop: none;
+    --scrim-backdrop: none;
+    --page-backdrop: none;
+    --surface-inverse: var(--text);
+  }
+}
+
+/* Motion — Linear's feel: quick and exact. Short durations, an out-curve that
+   is fast off the line and settles without a long tail, a spring that only
+   just overshoots (≈1%), and small travel — things arrive from 4px away,
+   scale from 97%, and a hovered card rises a single pixel. */
+[data-skin="glass"][data-skin] {
+  --motion-duration-instant: 80ms;
+  --motion-duration-fast: 120ms;
+  --motion-duration-base: 160ms;
+  --motion-duration-slow: 220ms;
+  --motion-duration-slower: 320ms;
+  --motion-ease-standard: cubic-bezier(0.3, 0, 0.2, 1);
+  --motion-ease-enter: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-ease-spring: linear(0, 0.048, 0.16, 0.298, 0.439, 0.57, 0.682, 0.774, 0.847, 0.902, 0.942, 0.97, 0.989, 1, 1.007, 1.01, 1.011, 1.011, 1.009, 1.008, 1.006, 1.005, 1.004, 1.003, 1);
+  --motion-bounce: 0.18;
+  --motion-distance: 0.25rem;
+  --motion-scale-enter: 0.97;
+  --motion-press-scale: 0.98;
+  --motion-lift: 1px;
+  --motion-stagger: 30ms;
+}
+
+/* Effects (theme/roles.effects.css). The dither comes back as something
+   SEEN THROUGH the panes: round halftone dots (`dot`), at modest gain, only
+   on the large open places where a frosted surface has room to show what is
+   behind it — an artwork panel (`hero`), the chat's field, a header strip,
+   an empty state. The small, dense places (a view's ground, a card corner, a
+   dialog header) stay bare panes: a texture there would sit ON the glass,
+   not behind it. `activity` keeps a flat accent wash — work in flight reads
+   as "live" without adding grain under running text. */
+[data-skin="glass"][data-skin] {
+  --fx-pattern: dot;
+  --fx-page: none;
+  --fx-card-corner: none;
+  --fx-dialog: none;
+  --fx-header: dither;
+  --fx-header-gain: 0.5;
+  --fx-chat-backdrop: dither;
+  --fx-chat-backdrop-gain: 0.55;
+  --fx-empty-state: dither;
+  --fx-empty-state-gain: 0.8;
+  --fx-hero: dither;
+  --fx-hero-gain: 0.6;
+  --fx-activity: solid;
+  --fx-activity-gain: 0.5;
+}

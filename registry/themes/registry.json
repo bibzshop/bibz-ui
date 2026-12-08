@@ -1,0 +1,183 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "font-inter",
+      "type": "registry:item",
+      "title": "Font: Inter",
+      "description": "Inter (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/inter"],
+      "docs": "Import \"@fontsource-variable/inter\" once (e.g. in main.tsx), then pick \"inter\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-geist",
+      "type": "registry:item",
+      "title": "Font: Geist",
+      "description": "Geist (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/geist"],
+      "docs": "Import \"@fontsource-variable/geist\" once (e.g. in main.tsx), then pick \"geist\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-manrope",
+      "type": "registry:item",
+      "title": "Font: Manrope",
+      "description": "Manrope (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/manrope"],
+      "docs": "Import \"@fontsource-variable/manrope\" once (e.g. in main.tsx), then pick \"manrope\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-dm-sans",
+      "type": "registry:item",
+      "title": "Font: DM Sans",
+      "description": "DM Sans (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/dm-sans"],
+      "docs": "Import \"@fontsource-variable/dm-sans\" once (e.g. in main.tsx), then pick \"dm-sans\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-ibm-plex-sans",
+      "type": "registry:item",
+      "title": "Font: IBM Plex Sans",
+      "description": "IBM Plex Sans (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/ibm-plex-sans"],
+      "docs": "Import \"@fontsource-variable/ibm-plex-sans\" once (e.g. in main.tsx), then pick \"ibm-plex-sans\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-figtree",
+      "type": "registry:item",
+      "title": "Font: Figtree",
+      "description": "Figtree (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/figtree"],
+      "docs": "Import \"@fontsource-variable/figtree\" once (e.g. in main.tsx), then pick \"figtree\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-onest",
+      "type": "registry:item",
+      "title": "Font: Onest",
+      "description": "Onest (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/onest"],
+      "docs": "Import \"@fontsource-variable/onest\" once (e.g. in main.tsx), then pick \"onest\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-space-grotesk",
+      "type": "registry:item",
+      "title": "Font: Space Grotesk",
+      "description": "Space Grotesk (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/space-grotesk"],
+      "docs": "Import \"@fontsource-variable/space-grotesk\" once (e.g. in main.tsx), then pick \"space-grotesk\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-geist-mono",
+      "type": "registry:item",
+      "title": "Font: Geist Mono",
+      "description": "Geist Mono (code, body), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/geist-mono"],
+      "docs": "Import \"@fontsource-variable/geist-mono\" once (e.g. in main.tsx), then pick \"geist-mono\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-jetbrains-mono",
+      "type": "registry:item",
+      "title": "Font: JetBrains Mono",
+      "description": "JetBrains Mono (code), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/jetbrains-mono"],
+      "docs": "Import \"@fontsource-variable/jetbrains-mono\" once (e.g. in main.tsx), then pick \"jetbrains-mono\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-fira-code",
+      "type": "registry:item",
+      "title": "Font: Fira Code",
+      "description": "Fira Code (code), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/fira-code"],
+      "docs": "Import \"@fontsource-variable/fira-code\" once (e.g. in main.tsx), then pick \"fira-code\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-ibm-plex-mono",
+      "type": "registry:item",
+      "title": "Font: IBM Plex Mono",
+      "description": "IBM Plex Mono (code), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/ibm-plex-mono"],
+      "docs": "Import \"@fontsource/ibm-plex-mono\" once (e.g. in main.tsx), then pick \"ibm-plex-mono\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "preset-arcade",
+      "type": "registry:item",
+      "title": "Theme: Arcade",
+      "description": "bitmap style, signal palette, tabler icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/icons-tabler"],
+      "files": [
+        {
+          "path": "presets/arcade.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/arcade.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/arcade.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-bibz",
+      "type": "registry:item",
+      "title": "Theme: Bibz",
+      "description": "flat style, default palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/font-geist", "@bibz/font-geist-mono"],
+      "files": [
+        {
+          "path": "presets/bibz.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/bibz.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/bibz.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-frost",
+      "type": "registry:item",
+      "title": "Theme: Frost",
+      "description": "glass style, ocean palette, phosphor icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/icons-phosphor", "@bibz/font-inter", "@bibz/font-jetbrains-mono"],
+      "files": [
+        {
+          "path": "presets/frost.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/frost.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/frost.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-soft",
+      "type": "registry:item",
+      "title": "Theme: Soft",
+      "description": "neumorph style, rose palette, hugeicons icons.",
+      "registryDependencies": [
+        "@bibz/theme",
+        "@bibz/icons-hugeicons",
+        "@bibz/font-manrope",
+        "@bibz/font-space-grotesk",
+        "@bibz/font-fira-code"
+      ],
+      "files": [
+        {
+          "path": "presets/soft.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/soft.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/soft.json).",
+      "categories": ["theme", "preset"]
+    }
+  ]
+}

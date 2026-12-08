@@ -1,0 +1,158 @@
+#!/usr/bin/env node
+/**
+ * Writes the generated registries: `registry/core/registry.json` (utils, icons,
+ * motion, theme engine and stylesheet) and `registry/themes/registry.json`
+ * (fonts, presets). Family registries (base, ai, data, fx, gantt) are written
+ * by hand next to their sources.
+ *
+ * Run after adding a skin, a palette, a font or a preset: `pnpm registry:gen`.
+ */
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const { FONTS } = await import(join(root, "registry/core/lib/fonts.ts"));
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+const v = (name) => `${name}@${pkg.dependencies[name] ?? pkg.devDependencies[name]}`;
+const SCHEMA = "https://ui.shadcn.com/schema/registry.json";
+
+const ls = (dir) =>
+  readdirSync(join(root, dir))
+    .filter((f) => f.endsWith(".css"))
+    .sort();
+
+// ── core ─────────────────────────────────────────────────────────────────
+const coreDir = join(root, "registry/core");
+const lib = (path, target) => ({ path, type: "registry:lib", target: `@lib/${target ?? path.replace(/^lib\//, "")}` });
+const styleFile = (path) => ({
+  path,
+  type: "registry:file",
+  target: `~/src/styles/bibz/${path.replace(/^styles\//, "")}`,
+});
+const iconSet = (set, deps, title) => ({
+  name: `icons-${set}`,
+  type: "registry:lib",
+  title: `Icons: ${title}`,
+  description: `The ${title} set for the swappable icon module, loaded on demand.`,
+  dependencies: deps.map(v),
+  registryDependencies: ["@bibz/icons"],
+  files: [lib(`lib/icons/sets/${set}.tsx`)],
+  categories: ["core", "icons"],
+});
+
+const core = {
+  $schema: SCHEMA,
+  items: [
+    {
+      name: "utils",
+      type: "registry:lib",
+      title: "cn",
+      description: "clsx + tailwind-merge class combiner, as in shadcn.",
+      dependencies: [v("clsx"), v("tailwind-merge")],
+      files: [lib("lib/utils.ts")],
+      categories: ["core"],
+    },
+    {
+      name: "icons",
+      type: "registry:lib",
+      title: "Icons",
+      description: "One icon module: Lucide names, the theme swaps the set (Tabler, Phosphor, Hugeicons, Remix).",
+      dependencies: [v("lucide-react")],
+      files: ["index.ts", "store.ts", "swappable.tsx", "icons.tsx"].map((f) => lib(`lib/icons/${f}`)),
+      categories: ["core", "icons"],
+    },
+    iconSet("tabler", ["@tabler/icons-react"], "Tabler"),
+    iconSet("phosphor", ["@phosphor-icons/react"], "Phosphor"),
+    iconSet("hugeicons", ["@hugeicons/react", "@hugeicons/core-free-icons"], "Hugeicons"),
+    iconSet("remix", ["@remixicon/react"], "Remix (Remix Icon License 1.0)"),
+    {
+      name: "icons-all",
+      type: "registry:lib",
+      title: "Icons: every set",
+      description: "Loaders for the four non-Lucide sets, for `registerIconSets(allIconSets)`.",
+      registryDependencies: [
+        "@bibz/icons-tabler",
+        "@bibz/icons-phosphor",
+        "@bibz/icons-hugeicons",
+        "@bibz/icons-remix",
+      ],
+      files: [lib("lib/icons/icon-sets.ts")],
+      categories: ["core", "icons"],
+    },
+    {
+      name: "motion",
+      type: "registry:lib",
+      title: "Motion preset",
+      description: "The style's motion roles (durations, easings, distances) read live for the motion library.",
+      dependencies: [v("motion")],
+      files: [lib("lib/roles.ts"), lib("lib/motion.ts")],
+      categories: ["core", "motion"],
+    },
+    {
+      name: "theme",
+      type: "registry:item",
+      title: "Theme",
+      description:
+        "The Bibz stylesheet (roles, 6 design styles, 10 palettes, motion) and the theme engine (ThemeProvider, applyTheme, export).",
+      dependencies: [v("tw-animate-css")],
+      registryDependencies: ["@bibz/utils", "@bibz/icons"],
+      files: [
+        lib("lib/theme.tsx"),
+        lib("lib/theme-options.ts"),
+        lib("lib/fonts.ts"),
+        ...["styles/bibz.css", "styles/roles.css", "styles/roles.motion.css", "styles/roles.effects.css"].map(
+          styleFile,
+        ),
+        ...ls("registry/core/styles/skins").map((f) => styleFile(`styles/skins/${f}`)),
+        ...ls("registry/core/styles/palettes").map((f) => styleFile(`styles/palettes/${f}`)),
+      ],
+      docs: 'Add `@import "./styles/bibz/bibz.css";` after `@import "tailwindcss";` in your main CSS, then wrap the app in <ThemeProvider>.',
+      categories: ["core", "theme"],
+    },
+  ],
+};
+writeFileSync(join(coreDir, "registry.json"), `${JSON.stringify(core, null, 2)}\n`);
+
+// ── themes: fonts and presets ─────────────────────────────────────────────
+const themesDir = join(root, "registry/themes");
+const presets = readdirSync(join(themesDir, "presets"))
+  .filter((f) => f.endsWith(".json"))
+  .sort();
+const themes = {
+  $schema: SCHEMA,
+  items: [
+    ...FONTS.map((f) => ({
+      name: `font-${f.id}`,
+      type: "registry:item",
+      title: `Font: ${f.name}`,
+      description: `${f.name} (${f.roles.join(", ")}), self-hosted through Fontsource.`,
+      dependencies: [f.pkg],
+      docs: `Import "${f.pkg}" once (e.g. in main.tsx), then pick "${f.id}" on the font axis of your theme.`,
+      categories: ["theme", "font"],
+    })),
+    ...presets.map((file) => {
+      const theme = JSON.parse(readFileSync(join(themesDir, "presets", file), "utf8"));
+      const id = file.replace(/\.json$/, "");
+      const fonts = [...new Set(Object.values(theme.fonts).filter((x) => x !== "style"))];
+      return {
+        name: `preset-${id}`,
+        type: "registry:item",
+        title: `Theme: ${theme.name}`,
+        description: `${theme.skin} style, ${theme.palette} palette, ${theme.icons.set} icons.`,
+        registryDependencies: [
+          "@bibz/theme",
+          ...(theme.icons.set === "lucide" ? [] : [`@bibz/icons-${theme.icons.set}`]),
+          ...fonts.map((f) => `@bibz/font-${f}`),
+        ],
+        files: [{ path: `presets/${file}`, type: "registry:file", target: `~/src/styles/bibz/presets/${file}` }],
+        docs: `Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/${file}).`,
+        categories: ["theme", "preset"],
+      };
+    }),
+  ],
+};
+writeFileSync(join(themesDir, "registry.json"), `${JSON.stringify(themes, null, 2)}\n`);
+console.log(
+  `registry-gen: core ${core.items.length} items, themes ${themes.items.length} items (${relative(root, themesDir)})`,
+);

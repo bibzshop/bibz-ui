@@ -1,0 +1,35 @@
+# Bibz UI
+
+> Leo's React component library: shadcn registry `@bibz` (React 19, Tailwind 4, Radix, TypeScript strict). Components import icons only from the icon module (`@/lib/icons`, Lucide names); the theme (`@bibz/theme`) swaps the icon set, the design style, the palette and the fonts.
+
+Setup: add `"registries": { "@bibz": "<site>/r/{name}.json" }` to components.json, then `npx shadcn add @bibz/theme` and import `styles/bibz/bibz.css` after Tailwind.
+Full item JSON: `/r/<name>.json`. Index: `/r/registry.json`.
+
+## Items (26)
+
+- utils [core]: clsx + tailwind-merge class combiner, as in shadcn. — `npx shadcn add @bibz/utils`
+- icons [core]: One icon module: Lucide names, the theme swaps the set (Tabler, Phosphor, Hugeicons, Remix). — `npx shadcn add @bibz/icons`
+- icons-tabler [core]: The Tabler set for the swappable icon module, loaded on demand. — `npx shadcn add @bibz/icons-tabler`
+- icons-phosphor [core]: The Phosphor set for the swappable icon module, loaded on demand. — `npx shadcn add @bibz/icons-phosphor`
+- icons-hugeicons [core]: The Hugeicons set for the swappable icon module, loaded on demand. — `npx shadcn add @bibz/icons-hugeicons`
+- icons-remix [core]: The Remix (Remix Icon License 1.0) set for the swappable icon module, loaded on demand. — `npx shadcn add @bibz/icons-remix`
+- icons-all [core]: Loaders for the four non-Lucide sets, for `registerIconSets(allIconSets)`. — `npx shadcn add @bibz/icons-all`
+- motion [core]: The style's motion roles (durations, easings, distances) read live for the motion library. — `npx shadcn add @bibz/motion`
+- theme [core]: The Bibz stylesheet (roles, 6 design styles, 10 palettes, motion) and the theme engine (ThemeProvider, applyTheme, export). — `npx shadcn add @bibz/theme`
+- font-inter [themes]: Inter (body, display), self-hosted through Fontsource. — `npx shadcn add @bibz/font-inter`
+- font-geist [themes]: Geist (body, display), self-hosted through Fontsource. — `npx shadcn add @bibz/font-geist`
+- font-manrope [themes]: Manrope (body, display), self-hosted through Fontsource. — `npx shadcn add @bibz/font-manrope`
+- font-dm-sans [themes]: DM Sans (body, display), self-hosted through Fontsource. — `npx shadcn add @bibz/font-dm-sans`
+- font-ibm-plex-sans [themes]: IBM Plex Sans (body, display), self-hosted through Fontsource. — `npx shadcn add @bibz/font-ibm-plex-sans`
+- font-figtree [themes]: Figtree (body, display), self-hosted through Fontsource. — `npx shadcn add @bibz/font-figtree`
+- font-onest [themes]: Onest (body, display), self-hosted through Fontsource. — `npx shadcn add @bibz/font-onest`
+- font-space-grotesk [themes]: Space Grotesk (display), self-hosted through Fontsource. — `npx shadcn add @bibz/font-space-grotesk`
+- font-geist-mono [themes]: Geist Mono (code, body), self-hosted through Fontsource. — `npx shadcn add @bibz/font-geist-mono`
+- font-jetbrains-mono [themes]: JetBrains Mono (code), self-hosted through Fontsource. — `npx shadcn add @bibz/font-jetbrains-mono`
+- font-fira-code [themes]: Fira Code (code), self-hosted through Fontsource. — `npx shadcn add @bibz/font-fira-code`
+- font-ibm-plex-mono [themes]: IBM Plex Mono (code), self-hosted through Fontsource. — `npx shadcn add @bibz/font-ibm-plex-mono`
+- preset-arcade [themes]: bitmap style, signal palette, tabler icons. — `npx shadcn add @bibz/preset-arcade`
+- preset-bibz [themes]: flat style, default palette, lucide icons. — `npx shadcn add @bibz/preset-bibz`
+- preset-frost [themes]: glass style, ocean palette, phosphor icons. — `npx shadcn add @bibz/preset-frost`
+- preset-soft [themes]: neumorph style, rose palette, hugeicons icons. — `npx shadcn add @bibz/preset-soft`
+- button [base]: A button with six variants and eight sizes; follows the style's relief and press motion. — `npx shadcn add @bibz/button`

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A button with six variants and eight sizes; follows the style's relief and press motion.",
+      "dependencies": ["radix-ui", "class-variance-authority"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [{ "path": "ui/button.tsx", "type": "registry:ui", "target": "@ui/button.tsx" }],
+      "categories": ["base"]
+    }
+  ]
+}

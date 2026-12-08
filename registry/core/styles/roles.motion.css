@@ -1,0 +1,61 @@
+/*
+ * Motion roles — how a style moves, as roles.css says how it looks.
+ *
+ * Same contract as `roles.css` (read its header first): the defaults ride on
+ * `:root` AND every `[data-skin]` element, so a Settings preview tile moves
+ * like its own style rather than like <html>; a style overrides only the
+ * roles it changes, at (0,2,0). The list is mirrored in `MOTION_ROLES`
+ * (theme/roles.ts) and checked by `appearance.spec.ts`.
+ *
+ * Three consumers read these and nothing else, which is the point of the file:
+ *
+ *   1. Tailwind (`@theme inline` in globals.css) — `duration-base`,
+ *      `ease-enter`, `animate-enter|exit|rise`, `press`, `lift`, and the
+ *      default duration/easing behind every bare `transition-*`.
+ *   2. Keyframes, which read the roles at animation time on the animated
+ *      element — so a tile in Settings animates in its own style.
+ *   3. `theme/motion.ts`, which parses the live values off <html> for the
+ *      `motion` library. Easings must therefore stay in a form it can parse:
+ *      a keyword, `cubic-bezier()`, `steps()` or `linear()`.
+ *
+ * No dark block: motion does not change with the light. Reduced motion is
+ * not a role either — it is a policy in globals.css that clamps the spatial
+ * roles (distance, scale, lift, stagger) to nothing, for every style at once.
+ */
+
+/* ── role defaults: the Myne feel ─────────────────────────────────────────── */
+:root,
+[data-skin] {
+  /* Durations, shortest to longest. `fast` is a hover or a colour change,
+     `base` a control or a small panel, `slow` a message or a section swap,
+     `slower` a whole surface arriving (auth, hero, a grid rising). */
+  --motion-duration-instant: 100ms;
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 200ms;
+  --motion-duration-slow: 300ms;
+  --motion-duration-slower: 450ms;
+
+  /* Easings. `standard` moves something already on screen; `enter` lands a
+     thing (fast out of the gate, long settle — the expo-out curve Myne has
+     always used); `exit` leaves (gathers speed, never lingers); `emphasized`
+     is for large travel such as a sheet; `spring` is a sampled spring step
+     response for CSS — the JS side builds a real spring from `--motion-bounce`,
+     which describes the same curve. */
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-spring: linear(0, 0.067, 0.213, 0.38, 0.537, 0.671, 0.777, 0.856, 0.913, 0.952, 0.977, 0.992, 1, 1.005, 1.006, 1.006, 1.005, 1.004, 1.003, 1.002, 1);
+  /* 0 = critically damped, 1 = never settles. Read by `motion.ts` springs. */
+  --motion-bounce: 0.15;
+
+  /* Space. `distance` is how far an entering thing travels (it rises, so it
+     starts this far below); `scale-enter` is where a popping thing starts;
+     `press-scale` is a pressed control; `lift` is how far a hovered card
+     rises. `stagger` is the gap between siblings arriving one after another. */
+  --motion-distance: 0.5rem;
+  --motion-scale-enter: 0.96;
+  --motion-press-scale: 0.98;
+  --motion-lift: 2px;
+  --motion-stagger: 50ms;
+}

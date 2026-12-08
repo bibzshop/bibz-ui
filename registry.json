@@ -1,0 +1,6 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "bibz",
+  "homepage": "https://github.com/bibzshop/bibz-ui",
+  "include": ["registry/core/registry.json", "registry/themes/registry.json", "registry/base/registry.json"]
+}

@@ -1,0 +1,204 @@
+/*
+ * @id bitmap
+ * @name Bitmap
+ * @description 1-bit desktop — black ink on white, 1px rules, pixel type, a hard drop only under what floats.
+ * @swatch oklch(1 0 0) oklch(0 0 0) oklch(0.62 0 0)
+ * @palette ink
+ *
+ * See `flat.css` for the selector, the role model and what a value may
+ * reference.
+ *
+ * One reference, held to: the classic Macintosh desktop, System 1–7. A 1-bit
+ * screen has two inks, so this style is built from what that screen could
+ * actually draw — a white page, black type, black 1px rules, square corners —
+ * and gets its character from restraint rather than texture. Nothing on the
+ * page itself is patterned or shaded; a card is a white rectangle with a
+ * black line round it, like a window with its title bar folded away.
+ *
+ * Depth exists only where the Mac had it: a menu or popover casts a hard 2px
+ * block of ink to its lower right, and the top of the stack (`floating`) is
+ * the modal-dialog frame — the black rule, a white gutter, a second rule —
+ * with a striped title bar. Everything else is flush.
+ *
+ * The greys are the one concession to legibility: muted and subtle text, the
+ * faint row rule and the control fills are flat neutral greys standing in for
+ * the 50% checker a 1-bit screen would have used. They carry no hue, so the
+ * style stays monochrome and leaves colour to the palette accent.
+ *
+ * Dark mode is the Mac's "inverse video": the same drawing with the two inks
+ * swapped — white on black — so every value below that reads `--text` or
+ * `--surface-page` flips with it and nothing is restated.
+ */
+[data-skin="bitmap"][data-skin] {
+  --surface-page: oklch(1 0 0);
+  --surface-sunken: var(--surface-page);
+  --surface-base: var(--surface-page);
+  --surface-raised: var(--surface-page);
+  --surface-overlay: var(--surface-page);
+  --surface-floating: var(--surface-page);
+
+  --text: oklch(0 0 0);
+  --text-muted: oklch(0.34 0 0);
+  --text-subtle: oklch(0.52 0 0);
+
+  /* Every structural line is solid ink. `subtle` is the only grey rule — the
+     row dividers and hairlines that would otherwise turn a list into a grid. */
+  --line-subtle: oklch(0.82 0 0);
+  --line: var(--text);
+  --line-strong: var(--text);
+  --line-control: var(--text);
+
+  --fill-secondary: oklch(0.92 0 0);
+  --fill-muted: oklch(0.92 0 0);
+  --fill-hover: oklch(0.88 0 0);
+  /* MYN-99 primitive roles. A 1-bit screen selects by INVERSE VIDEO: the
+     selected row is solid ink with the page colour as its text. Every control
+     ground is the page itself — there is no grey to fill a field with. */
+  --fill-selected: var(--text);
+  --fill-selected-text: var(--surface-page);
+  --field-fill: var(--surface-page);
+  --fill-thumb: var(--surface-page);
+  --control-fill-outline: var(--surface-page);
+
+  --shape-sm: 0px;
+  --shape-md: 0px;
+  --shape-lg: 0px;
+  --shape-xl: 0px;
+  --shape-2xl: 0px;
+  --shape-pill: 0px;
+
+  /* Menus and popovers: the 2px offset the Mac drew under a pulled-down menu. */
+  --surface-overlay-shadow: 2px 2px 0 0 var(--text);
+
+  /* The top of the stack is the modal frame: inside the 1px border, a 2px
+     white gutter and a second 1px rule, then the same hard drop. */
+  --surface-floating-shadow:
+    inset 0 0 0 2px var(--surface-floating),
+    inset 0 0 0 3px var(--text),
+    2px 2px 0 0 var(--text);
+
+  /* A window's title bar: six 1px stripes across the top, stopped 4px short of
+     each side. The first layer repaints the side gutters in the surface
+     colour, so the stripes read as a bar inside the frame, not a fill. */
+  --surface-floating-sheen:
+    linear-gradient(
+      90deg,
+      var(--surface-floating) 0 6px,
+      transparent 6px calc(100% - 6px),
+      var(--surface-floating) calc(100% - 6px)
+    ),
+    linear-gradient(
+      180deg,
+      transparent 0 5px,
+      var(--text) 5px 6px,
+      transparent 6px 7px,
+      var(--text) 7px 8px,
+      transparent 8px 9px,
+      var(--text) 9px 10px,
+      transparent 10px 11px,
+      var(--text) 11px 12px,
+      transparent 12px 13px,
+      var(--text) 13px 14px,
+      transparent 14px 15px,
+      var(--text) 15px 16px,
+      transparent 16px
+    );
+
+  /* Controls are drawn, not lifted: a button at rest is its outline, a pressed
+     one doubles the rule inward — the frame thickening is the key going down.
+     A selected row gets the 1px frame of a selected icon's label. */
+  --control-shadow: 0 0 0 0 transparent;
+  --control-shadow-pressed: inset 0 0 0 1px var(--text);
+  --selected-shadow: inset 0 0 0 1px var(--text);
+
+  --badge-shadow: 0 0 0 0 transparent;
+
+  /* The rail ends on one hard rule, like the edge of a window. */
+  --rail-sheen: linear-gradient(
+    90deg,
+    transparent calc(100% - 1px),
+    var(--text) calc(100% - 1px)
+  );
+
+  /* Type. Pixelify Sans is the Chicago stand-in: a real bitmap sans that holds
+     up at 13–14px, so body copy stays readable. Silkscreen — a 5px capital
+     face — is for display labels only, set in capitals and tracked out the
+     way the Mac set its menu headers. VT323 is the terminal face for code. */
+  --type-body: var(--font-pixelify, "Pixelify Sans"), ui-monospace, monospace;
+  --type-display: var(--font-silkscreen, "Silkscreen"), var(--font-pixelify, "Pixelify Sans"), ui-monospace, monospace;
+  --type-code: var(--font-vt323, "VT323"), ui-monospace, monospace;
+  --type-tracking: 0.01em;
+  --type-tracking-display: 0.08em;
+  --type-case-display: uppercase;
+}
+
+/* Inverse video: the two inks swap and every role that reads them follows. */
+:is(.dark, .dark *)[data-skin="bitmap"][data-skin] {
+  --surface-page: oklch(0 0 0);
+  --text: oklch(1 0 0);
+  --text-muted: oklch(0.78 0 0);
+  --text-subtle: oklch(0.6 0 0);
+
+  --line-subtle: oklch(0.34 0 0);
+  /* Not full ink: in dark mode the fields and outline buttons fill themselves
+     with 30% of this line (`dark:bg-input/30`), so a white rule would turn
+     every field into a grey slab. A mid grey keeps the rule visible and the
+     well nearly black. */
+  --line-control: oklch(0.58 0 0);
+
+  --fill-secondary: oklch(0.2 0 0);
+  --fill-muted: oklch(0.2 0 0);
+  --fill-hover: oklch(0.26 0 0);
+}
+
+/* Effects (theme/roles.effects.css). The dither is the one native 1-bit
+   texture, so it is everywhere the Mac put a pattern, in square Bayer cells
+   (`block`) — the trame of a screen with no anti-aliasing: an artwork panel,
+   the chat's field, work in flight, a header strip's right edge (the nearest
+   thing to a striped title bar) and a card's corner (the desktop's 50% grey
+   showing through). A view's ground and a dialog header stay bare; the frame
+   is the decoration there. An empty state prints in GLYPHS instead (the
+   `ascii` engine): a text-mode "nothing here" is what a system with no
+   pictures to show would draw. */
+[data-skin="bitmap"][data-skin] {
+  --fx-pattern: block;
+  --fx-page: none;
+  --fx-header: dither;
+  --fx-header-gain: 0.8;
+  --fx-hero: dither;
+  --fx-hero-gain: 1;
+  --fx-chat-backdrop: dither;
+  --fx-chat-backdrop-gain: 0.8;
+  --fx-card-corner: dither;
+  --fx-card-corner-gain: 0.7;
+  --fx-empty-state: ascii;
+  --fx-empty-state-gain: 1;
+  --fx-dialog: none;
+  --fx-activity: dither;
+  --fx-activity-gain: 1;
+}
+
+/* Motion — old system UI did not animate, it redrew. A hover or a colour
+   change flips on the first frame (`jump-start`), a menu leaves the same way,
+   and only an arrival is stepped: three frames, like the outline rectangles
+   of a window zooming open. Nothing travels, nothing scales (a 1-bit edge
+   cannot resample) and nothing lifts — a press is the doubled rule in
+   `--control-shadow-pressed`, so the control itself stays put. */
+[data-skin="bitmap"][data-skin] {
+  --motion-duration-instant: 40ms;
+  --motion-duration-fast: 60ms;
+  --motion-duration-base: 100ms;
+  --motion-duration-slow: 140ms;
+  --motion-duration-slower: 200ms;
+  --motion-ease-standard: steps(1, jump-start);
+  --motion-ease-enter: steps(3, end);
+  --motion-ease-exit: steps(1, jump-start);
+  --motion-ease-emphasized: steps(4, end);
+  --motion-ease-spring: steps(3, end);
+  --motion-bounce: 0;
+  --motion-distance: 0px;
+  --motion-scale-enter: 1;
+  --motion-press-scale: 1;
+  --motion-lift: 0px;
+  --motion-stagger: 30ms;
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Soft",
+  "palette": "rose",
+  "hue": 0,
+  "chroma": 1,
+  "skin": "neumorph",
+  "texture": 0,
+  "icons": { "set": "hugeicons", "stroke": "regular", "duotone": false },
+  "fonts": { "body": "manrope", "display": "space-grotesk", "code": "fira-code" },
+  "mode": "light",
+  "motion": "full"
+}

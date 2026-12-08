@@ -1,0 +1,239 @@
+/*
+ * @id neumorph
+ * @name Neumorphism
+ * @description Everything extruded from one continuous surface — dual light and shadow, no borders.
+ * @swatch oklch(0.92 0.004 250) oklch(0.88 0.004 250) oklch(0.97 0.002 250)
+ * @palette sand
+ *
+ * See `flat.css` for the selector, the role model and what a value may
+ * reference.
+ *
+ * ONE material, ONE light. Cards, fields and primary controls are the slab
+ * itself pushed out or pressed in, so every surface collapses onto
+ * `--surface-page` and the depth comes from a single pair of shadows per
+ * element: a highlight thrown up-left and a shade thrown down-right, by the
+ * same light at the same angle everywhere. One shadow alone is a drop shadow;
+ * the pair is the whole illusion.
+ *
+ * The four ways neumorphism usually fails, and what this file does instead:
+ *
+ *   1. Mush — fat 20px blurs that melt every edge. Here the pairs are shallow
+ *      (offset ≈ blur/2, 2–6px at rest) and the two colours are tuned to the
+ *      slab (`--neumorph-hi` / `--neumorph-lo`), not black and white at an
+ *      opacity, so an edge stays an edge.
+ *   2. Everything extruded. Only raised surfaces (cards, panels), overlays and
+ *      controls carry relief. Rows, nav items, table lines and inner content
+ *      stay flush (`--surface-base-shadow` is transparent, which also makes
+ *      `shadow-xs` flat), and a badge is DEBOSSED, a label stamped into the
+ *      slab rather than one more bump on it.
+ *   3. No contrast. The slab is a mid-light grey — far enough off white for
+ *      the highlight to read, light enough that text sits at AA and above —
+ *      and the lines that a control's boundary depends on are kept (field
+ *      outlines, the checkbox) instead of being thrown away for purity.
+ *   4. No state language. Rest = extruded, pressed = the same pair inset,
+ *      selected = inset AND tinted with the accent, hovered = a shallow well
+ *      tone; focus stays the palette's ring. The accent is spent on state and
+ *      on the primary action, nowhere else.
+ */
+[data-skin="neumorph"][data-skin] {
+  /* The light. `hi` is the slab lit from top-left (near white, a touch of the
+     slab's own hue so it does not glare); `lo` is the slab in its own shade —
+     a darker, slightly bluer grey, never neutral black, which is what makes a
+     neumorph shadow read as relief rather than as dirt. */
+  --neumorph-slab: oklch(0.905 0.009 255);
+  --neumorph-hi: oklch(0.995 0.003 255);
+  --neumorph-lo: oklch(0.6 0.032 258 / 0.5);
+  --neumorph-lo-soft: oklch(0.6 0.032 258 / 0.34);
+  /* The well — a pressed-in area's ground, one step below the slab. */
+  --neumorph-well: oklch(0.875 0.011 255);
+
+  --shape-sm: 0.5rem;
+  --shape-md: 0.75rem;
+  --shape-lg: 0.875rem;
+  --shape-xl: 1.125rem;
+  --shape-2xl: 1.5rem;
+  --shape-pill: 9999px;
+
+  --surface-page: var(--neumorph-slab);
+  --surface-sunken: var(--neumorph-slab);
+  --surface-base: var(--neumorph-slab);
+  --surface-raised: var(--neumorph-slab);
+  /* A thing nearer the light catches a little more of it: overlays sit a hair
+     above the slab in lightness as well as in shadow. */
+  --surface-overlay: oklch(0.92 0.008 255);
+  --surface-floating: oklch(0.925 0.008 255);
+
+  /* Slate ink, not neutral black: it belongs to the same cool family. On the
+     slab: text ≈ 11:1, muted ≈ 6:1, subtle ≈ 4.6:1. */
+  --text: oklch(0.255 0.02 258);
+  --text-muted: oklch(0.42 0.02 258);
+  --text-subtle: oklch(0.475 0.018 258);
+
+  /* A secondary control is the slab itself, extruded; a muted area (tab rail,
+     selected table row, slider track) and a hovered row are the well. */
+  --fill-secondary: var(--neumorph-slab);
+  --fill-muted: var(--neumorph-well);
+  --fill-hover: var(--neumorph-well);
+  /* MYN-99 primitive roles. Everything is the slab: a field, the active tab and
+     an outline button are the slab itself (their relief is the shadow pair), a
+     selected row is the slab tinted with the accent, as the selected state is
+     everywhere in this style. */
+  --field-fill: var(--neumorph-slab);
+  --fill-thumb: var(--neumorph-slab);
+  --control-fill-outline: var(--neumorph-slab);
+  --control-fill-outline-hover: var(--neumorph-well);
+  --fill-selected: color-mix(in oklab, var(--neumorph-slab) 86%, var(--primary) 14%);
+
+  /* Lines are etched, not drawn: a hairline of the highlight colour reads as
+     the lit edge of a groove (table rules, menu separators, a card rim). The
+     control outline is the exception — a field's boundary has to survive on
+     its own (WCAG 1.4.11), so it is a real, darker line under the inset. */
+  --line-subtle: oklch(1 0 0 / 0.3);
+  --line: oklch(1 0 0 / 0.42);
+  --line-strong: oklch(0.55 0.025 258 / 0.45);
+  --line-control: oklch(0.58 0.025 258 / 0.45);
+
+  /* Raised (cards, panels, alerts): the reference pair, 5px / 12px. */
+  --surface-raised-shadow:
+    5px 5px 12px var(--neumorph-lo),
+    -5px -5px 12px var(--neumorph-hi);
+  /* Overlays genuinely float over other content, so they get more distance —
+     still the same angle, still two shadows. */
+  --surface-overlay-shadow:
+    7px 7px 18px var(--neumorph-lo),
+    -5px -5px 14px var(--neumorph-hi);
+  --surface-floating-shadow:
+    10px 10px 26px var(--neumorph-lo),
+    -6px -6px 18px var(--neumorph-hi);
+  /* Fields are permanently pressed in: the pair inset, shade on top-left. */
+  --surface-sunken-shadow:
+    inset 2px 2px 5px var(--neumorph-lo),
+    inset -2px -2px 5px var(--neumorph-hi);
+
+  /* Controls: shallower than a card — a button is a key, not a slab. */
+  --control-shadow:
+    3px 3px 7px var(--neumorph-lo),
+    -3px -3px 7px var(--neumorph-hi);
+  /* Pressed: the same pair turned inward. With the deeper press scale below,
+     the key visibly goes down into the slab. */
+  --control-shadow-pressed:
+    inset 2px 2px 5px var(--neumorph-lo),
+    inset -2px -2px 5px var(--neumorph-hi);
+  /* Selected: pressed in AND marked — an accent wash laid inside the well, so
+     the current row reads at a glance, not only to someone who knows the
+     physics. (A huge inset spread fills the element under its content.) */
+  --selected-shadow:
+    inset 2px 2px 5px var(--neumorph-lo),
+    inset -2px -2px 5px var(--neumorph-hi),
+    inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 12%, transparent);
+
+  /* Badges are labels, not keys: debossed, 1px. */
+  --badge-shadow:
+    inset 1px 1px 2px var(--neumorph-lo-soft),
+    inset -1px -1px 2px var(--neumorph-hi);
+
+  /* The rail is the slab, flat and unwashed; the content is what is raised. */
+  --rail-shadow: 0 0 0 0 transparent;
+  --rail-sheen: none;
+
+  /* Soft UI wants a clean sans; mono stays for code only. */
+  --type-body: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  --type-display: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  --type-code: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
+  --type-tracking: -0.005em;
+  --type-tracking-display: -0.02em;
+}
+
+/* Dark: a deep slate slab with the SAME light — highlight up-left (the slab
+   lit, not white), shade down-right (near black, same hue). The slab sits well
+   above black so the shade has somewhere to fall. */
+:is(.dark, .dark *)[data-skin="neumorph"][data-skin] {
+  --neumorph-slab: oklch(0.285 0.018 258);
+  --neumorph-hi: oklch(0.47 0.024 258 / 0.75);
+  --neumorph-lo: oklch(0.13 0.02 260 / 0.85);
+  --neumorph-lo-soft: oklch(0.13 0.02 260 / 0.6);
+  --neumorph-well: oklch(0.255 0.018 258);
+
+  --surface-overlay: oklch(0.305 0.018 258);
+  --surface-floating: oklch(0.315 0.018 258);
+
+  /* On the slab: text ≈ 12:1, muted ≈ 6.5:1, subtle ≈ 4.6:1. */
+  --text: oklch(0.95 0.006 255);
+  --text-muted: oklch(0.8 0.012 255);
+  --text-subtle: oklch(0.72 0.014 255);
+
+  --line-subtle: oklch(0.42 0.02 258 / 0.28);
+  --line: oklch(0.44 0.02 258 / 0.38);
+  --line-strong: oklch(0.6 0.02 258 / 0.5);
+  --line-control: oklch(0.55 0.02 258 / 0.6);
+
+  --selected-shadow:
+    inset 2px 2px 5px var(--neumorph-lo),
+    inset -2px -2px 5px var(--neumorph-hi),
+    inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 16%, transparent);
+}
+
+/* A sidebar row carries its own accent (`.app-accent-scope`, theme/globals.css):
+   the selected wash is recomputed against the row's `--primary`. Same values
+   as above. */
+[data-skin="neumorph"] .app-accent-scope {
+  --selected-shadow:
+    inset 2px 2px 5px var(--neumorph-lo),
+    inset -2px -2px 5px var(--neumorph-hi),
+    inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 12%, transparent);
+}
+:is(.dark, .dark *)[data-skin="neumorph"] .app-accent-scope {
+  --selected-shadow:
+    inset 2px 2px 5px var(--neumorph-lo),
+    inset -2px -2px 5px var(--neumorph-hi),
+    inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 16%, transparent);
+}
+
+/* Motion — one material, so nothing lifts off it (`lift` 0: a card that rose
+   would become a separate object) and nothing travels far. Everything is
+   about the press: a control sinks deep (0.95) on a quick beat as its shadow
+   flips inward, then settles back with a soft, critically-damped ease — no
+   bounce, a rubbery key would be clay. */
+[data-skin="neumorph"][data-skin] {
+  --motion-duration-instant: 90ms;
+  --motion-duration-fast: 160ms;
+  --motion-duration-base: 220ms;
+  --motion-duration-slow: 320ms;
+  --motion-duration-slower: 440ms;
+  --motion-ease-standard: cubic-bezier(0.3, 0, 0.2, 1);
+  --motion-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 0.9, 0.6);
+  --motion-ease-emphasized: cubic-bezier(0.25, 0.1, 0.1, 1);
+  --motion-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-bounce: 0;
+  --motion-distance: 0.25rem;
+  --motion-scale-enter: 0.985;
+  --motion-press-scale: 0.95;
+  --motion-lift: 0px;
+  --motion-stagger: 40ms;
+}
+
+/* Effects — the slab is pressed, not printed, so its dither is the softest
+   trame there is: round dots (`dot`) at low gain, like a texture moulded into
+   the material rather than inked on it. It shows where the surface has room
+   — a header strip, a hero panel, the chat's field, a card corner, an empty
+   state — always below Myne's own level, so the shadows stay what you read.
+   A view's ground and a dialog header stay smooth. Activity keeps its faint
+   moving dither: work in flight must visibly move. */
+[data-skin="neumorph"][data-skin] {
+  --fx-pattern: dot;
+  --fx-page: none;
+  --fx-dialog: none;
+  --fx-chat-backdrop: dither;
+  --fx-chat-backdrop-gain: 0.45;
+  --fx-card-corner: dither;
+  --fx-card-corner-gain: 0.5;
+  --fx-empty-state: dither;
+  --fx-empty-state-gain: 0.6;
+  --fx-header: dither;
+  --fx-header-gain: 0.5;
+  --fx-hero: dither;
+  --fx-hero-gain: 0.55;
+  --fx-activity: dither;
+  --fx-activity-gain: 0.5;
+}
