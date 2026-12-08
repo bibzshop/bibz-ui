@@ -497,7 +497,24 @@
           "gesture": "What counts as a real gesture.",
           "reveal": "Shows hidden characters in a command."
         }
-      }
+      },
+      "dependencies": ["radix-ui"]
+    },
+    {
+      "name": "context-gauge",
+      "type": "registry:ui",
+      "title": "Context Gauge",
+      "description": "Context-window usage as a bar or ring with threshold tones, a 12k / 200k readout, segments by kind, and a token and cost meter.",
+      "registryDependencies": ["@bibz/utils", "@bibz/dither-gauge"],
+      "files": [
+        {
+          "path": "ui/context-gauge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/context-gauge.tsx"
+        }
+      ],
+      "categories": ["ai"],
+      "dependencies": ["radix-ui"]
     }
   ]
 }
