@@ -3,7 +3,7 @@
  * virtualised; click one to copy its import, compare it across the five sets,
  * and see where a set falls back to Lucide's drawing.
  */
-import { Page, PageHeader, Panel } from "../page";
+
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { type ComponentType, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/registry/base/ui/input";
@@ -23,6 +23,7 @@ import * as Icons from "@/registry/core/lib/icons/icons";
 import { useTheme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
 import { IconSetHint } from "../icon-set-hint";
+import { Page, PageHeader, Panel } from "../page";
 
 const LABELS: Record<IconSet, string> = {
   lucide: "Lucide",

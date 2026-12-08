@@ -37,24 +37,43 @@ export function useAsync<T>(load: (() => Promise<T> | undefined) | undefined, de
   return value;
 }
 
+/** A faint dot grid under a staged demo: the component reads as an object set on a table. */
+const STAGE_DOTS = {
+  backgroundImage:
+    "radial-gradient(circle at center, color-mix(in oklab, var(--foreground) 16%, transparent) 0 1px, transparent 1.5px)",
+  backgroundSize: "16px 16px",
+  maskImage: "radial-gradient(ellipse 75% 70% at 50% 50%, black 30%, transparent 100%)",
+} as const;
+
 export function Preview({
   Demo,
   layout,
+  stage = false,
   className,
 }: {
   Demo: ComponentType;
   layout?: DemoModule["layout"];
+  /** The hero of a component page: a taller frame, more air, a dot grid behind the demo. */
+  stage?: boolean;
   className?: string;
 }) {
+  const full = layout === "fullscreen";
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-(--card-radius) border border-line bg-surface-page surface-page",
-        layout === "fullscreen" ? "h-[34rem]" : "min-h-56 p-8",
-        layout !== "padded" && layout !== "fullscreen" && "flex items-center justify-center",
+        "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page surface-page",
+        full
+          ? stage
+            ? "h-[clamp(28rem,72svh,46rem)]"
+            : "h-[34rem]"
+          : stage
+            ? "min-h-[clamp(20rem,52svh,36rem)] p-4 sm:p-12"
+            : "min-h-56 p-8",
+        layout !== "padded" && !full && "flex items-center justify-center",
         className,
       )}
     >
+      {stage && !full && <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={STAGE_DOTS} />}
       <DemoBoundary>
         <Demo />
       </DemoBoundary>

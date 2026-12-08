@@ -1,7 +1,7 @@
 /**
- * The site frame, in the Signal language: the one field canvas behind
- * everything, the top bar (logo, readout, sections, search, style, mode) and
- * the command palette. Every page renders inside it.
+ * The site frame, in the Signal language: the top bar (logo, the field's readout on
+ * the home page, sections, search, style, mode), the command palette and, on the home page
+ * only, the field canvas. Every other page sits on a plain, still ground.
  */
 import { lazy, Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
@@ -16,7 +16,7 @@ import { Kbd } from "@/registry/base/ui/kbd";
 import { SidebarProvider, SidebarTrigger } from "@/registry/base/ui/sidebar";
 import { Menu, Search } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
-import { NAV, regimeOf } from "./nav";
+import { NAV } from "./nav";
 import { SiteFooter } from "./page";
 import { SignalField, useFieldPage } from "./signal/field";
 import { Readout } from "./signal/readout";
@@ -49,7 +49,7 @@ function Palette() {
 
 const MARK = [1, 0, 1, 1, 1, 0, 1, 0, 1].map((on, i) => ({ on, id: `m${i}` }));
 
-function TopBar({ inComponents }: { inComponents: boolean }) {
+function TopBar({ inComponents, home }: { inComponents: boolean; home: boolean }) {
   return (
     <header className="fixed inset-x-0 top-0 z-30 border-b border-line bg-background">
       <div className="flex h-12 items-center gap-2 px-2 font-mono text-[13px] sm:gap-3 sm:px-6 lg:px-8">
@@ -62,7 +62,7 @@ function TopBar({ inComponents }: { inComponents: boolean }) {
           </span>
           bibz/ui
         </NavLink>
-        <Readout className="hidden xl:block" />
+        {home && <Readout className="hidden xl:block" />}
         <nav aria-label="Main" className="ml-auto hidden items-center self-stretch md:flex">
           {NAV.map((n) => (
             <NavLink
@@ -112,16 +112,26 @@ function TopBar({ inComponents }: { inComponents: boolean }) {
   );
 }
 
+/** The animated field is the home page's alone: it mounts there and is torn down on leaving. */
+function HomeField() {
+  useFieldPage(0, false);
+  return <SignalField />;
+}
+
 export function Frame() {
   const { pathname } = useLocation();
   const home = pathname === "/";
   const inComponents = pathname.startsWith("/components");
-  // The home page drives the field itself, one regime per section; elsewhere it is a backdrop.
-  useFieldPage(home ? 0 : regimeOf(pathname), !home);
   return (
-    <SidebarProvider className="relative flex-col overflow-x-clip bg-background text-foreground">
-      <SignalField />
-      <TopBar inComponents={inComponents} />
+    <SidebarProvider
+      className={cn(
+        "relative flex-col overflow-x-clip text-foreground",
+        // Off the home page the panels sit on the sunken ground, framed by their own lines.
+        home ? "bg-background" : "bg-surface-sunken",
+      )}
+    >
+      {home && <HomeField />}
+      <TopBar inComponents={inComponents} home={home} />
       <div className="relative z-10 flex min-h-svh w-full flex-col pt-12">
         <Outlet />
         {!inComponents && <SiteFooter />}

@@ -3,7 +3,7 @@
  * (its CSS fetched as the card scrolls into view), with buttons that put it on
  * the theme and the line that installs it.
  */
-import { Page, PageHeader, Panel } from "../page";
+
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
@@ -12,6 +12,7 @@ import { useTheme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
 import { CopyButton } from "../code-block";
 import { loadFont } from "../fonts";
+import { Page, PageHeader, Panel } from "../page";
 
 const ROLES: readonly { role: FontRole; label: string }[] = [
   { role: "body", label: "Body" },

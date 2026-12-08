@@ -1,6 +1,5 @@
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
@@ -37,7 +36,7 @@ import {
 import { CodeBlock, CopyButton } from "../code-block";
 import { DemoBoundary, Preview, useAsync } from "../demo";
 import { Anatomy } from "../exploded/anatomy";
-import { Page, Panel } from "../page";
+import { PANEL, Page, Panel } from "../page";
 import { packageManager } from "../stores";
 import { usageOf } from "../usage";
 import { NotFound } from "./not-found";
@@ -52,9 +51,9 @@ function Install({ name }: { name: string }) {
   const pm = packageManager.use();
   const cmd = installCommand(name, pm);
   return (
-    <div>
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-mono text-[13px] text-muted-foreground">Install</h2>
+    <div className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h2 className={LABEL}>Install</h2>
         <SegmentedControl
           label="Package manager"
           size="sm"
@@ -74,42 +73,59 @@ function Install({ name }: { name: string }) {
   );
 }
 
+const LABEL = "font-mono text-[13px] text-muted-foreground";
+const TAB_BODY = "p-4 sm:p-6";
+
+/** The install line in one click, beside the title: the long form waits below the stage. */
+function QuickInstall({ name }: { name: string }) {
+  const pm = packageManager.use();
+  return (
+    <div className="flex max-w-full items-center gap-1 rounded-md border border-line bg-surface-sunken py-0.5 pr-0.5 pl-2.5 font-mono text-xs">
+      <span className="truncate">@bibz/{name}</span>
+      <CopyButton text={installCommand(name, pm)} />
+    </div>
+  );
+}
+
+/**
+ * Install, import and usage, one column so the three blocks share a width;
+ * every block is `min-w-0` and scrolls its own long lines.
+ */
 function Getting({ item, demoCode }: { item: Entry; demoCode: string | undefined }) {
   const usage = useMemo(() => (demoCode ? usageOf(item, demoCode) : null), [item, demoCode]);
   const [from, setFrom] = useState<"copy" | "package">("copy");
-  const label = "font-mono text-[13px] text-muted-foreground";
   return (
-    <Panel className="grid gap-x-8 gap-y-6 xl:grid-cols-[minmax(0,27rem)_minmax(0,1fr)]">
-      <div className="grid content-start gap-6">
-        <Install name={item.name} />
-        {usage && (
-          <div>
-            <div className="flex items-center justify-between gap-3">
-              <h2 className={label}>Import</h2>
-              <SegmentedControl
-                label="Import from"
-                size="sm"
-                value={from}
-                onValueChange={setFrom}
-                options={[
-                  { value: "copy", label: "your copy" },
-                  { value: "package", label: "@bibzshop/ui" },
-                ]}
-              />
-            </div>
-            <CodeBlock
-              dense
-              className="mt-2"
-              code={from === "copy" ? usage.imports : usage.packageImports}
-              file="usage.tsx"
+    <div className="grid min-w-0 grid-cols-1 content-start gap-6">
+      <Install name={item.name} />
+      {usage && (
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <h2 className={LABEL}>Import</h2>
+            <SegmentedControl
+              label="Import from"
+              size="sm"
+              value={from}
+              onValueChange={setFrom}
+              options={[
+                { value: "copy", label: "your copy" },
+                { value: "package", label: "@bibzshop/ui" },
+              ]}
             />
           </div>
-        )}
-      </div>
+          <CodeBlock
+            dense
+            className="mt-2"
+            code={from === "copy" ? usage.imports : usage.packageImports}
+            file="usage.tsx"
+          />
+        </div>
+      )}
       <div className="min-w-0">
-        <h2 className={label}>Usage</h2>
-        <div className="mt-2 flex h-7 items-center text-sm text-muted-foreground">
-          {usage ? "The shortest working example, taken from the demo." : "The demo is the shortest example."}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 className={LABEL}>Usage</h2>
+          <span className="text-sm text-muted-foreground">
+            {usage ? "The shortest working example, taken from the demo." : "The demo is the shortest example."}
+          </span>
         </div>
         {usage ? (
           <CodeBlock dense className="mt-2" code={usage.snippet} file="usage.tsx" />
@@ -121,7 +137,65 @@ function Getting({ item, demoCode }: { item: Entry; demoCode: string | undefined
           <p className="mt-2 text-sm text-muted-foreground">No demo yet: see the Code tab for the source.</p>
         )}
       </div>
-    </Panel>
+    </div>
+  );
+}
+
+/** What the item stands on and what stands on it, beside the install column. */
+function Relations({ item }: { item: Entry }) {
+  const deps = item.registryDependencies ?? [];
+  const npm = item.dependencies ?? [];
+  const dependents = usedBy(item.name);
+  return (
+    <aside className="grid min-w-0 content-start gap-6 text-sm">
+      <div>
+        <h2 className={LABEL}>Registry item</h2>
+        <p className="mt-2 font-mono text-sm">@bibz/{item.name}</p>
+      </div>
+      {deps.length > 0 && (
+        <div>
+          <h2 className={LABEL}>Built on</h2>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {deps.map((d) => (
+              <li key={d}>
+                <DepLink dep={d} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {npm.length > 0 && (
+        <div>
+          <h2 className={LABEL}>npm</h2>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {npm.map((d) => (
+              <li key={d} className="rounded-md border border-line px-2 py-0.5 font-mono text-xs">
+                {d}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {dependents.length > 0 && (
+        <div>
+          <h2 className={LABEL}>Used by</h2>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {dependents.slice(0, 8).map((d) => (
+              <li key={d.name}>
+                <DepLink dep={`@bibz/${d.name}`} />
+              </li>
+            ))}
+            {dependents.length > 8 && (
+              <li>
+                <Link to="?tab=dependencies" className="text-muted-foreground underline underline-offset-4">
+                  and {dependents.length - 8} more
+                </Link>
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+    </aside>
   );
 }
 
@@ -205,9 +279,9 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
         style={{ maxWidth: WIDTHS[width] ?? "100%" }}
       >
         {demo ? (
-          <Preview key={run} Demo={demo.default} layout={demo.layout} />
+          <Preview key={run} Demo={demo.default} layout={demo.layout} stage />
         ) : item.hasDemo ? (
-          <div className="h-56 animate-pulse rounded-lg bg-muted" />
+          <div className="h-[clamp(20rem,52svh,36rem)] animate-pulse rounded-(--card-radius) bg-muted" />
         ) : (
           <p className="rounded-(--card-radius) border border-line p-8 text-sm text-muted-foreground">
             No demo yet for this item.
@@ -283,7 +357,8 @@ function Neighbour({ item, side }: { item: Entry | undefined; side: "previous" |
     <Link
       to={`/components/${item.name}`}
       className={cn(
-        "group flex items-center gap-4 bg-background p-6 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        PANEL,
+        "group flex items-center gap-4 p-6 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
         side === "next" && "justify-end text-right",
       )}
     >
@@ -328,47 +403,36 @@ export function ComponentPage() {
 
   return (
     <Page>
-      <header className="bg-background p-6 sm:p-10">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 font-mono text-[13px]">
-          <Link to="/components" className="text-muted-foreground hover:text-foreground">
-            Components
-          </Link>
-          <span className="text-line-strong">/</span>
-          {shelf ? (
-            <>
-              <span className="text-muted-foreground">{shelf.section}</span>
-              <span className="text-line-strong">/</span>
-              <Link to={`/components?shelf=${shelf.id}`} className="text-muted-foreground hover:text-foreground">
-                {shelf.name}
+      <section aria-labelledby="component-title" className={PANEL}>
+        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 px-4 pt-4 sm:px-6 sm:pt-5">
+          <div className="min-w-0">
+            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 font-mono text-xs">
+              <Link to="/components" className="text-muted-foreground hover:text-foreground">
+                Components
               </Link>
-            </>
-          ) : (
-            <span className="text-muted-foreground">{item.family}</span>
-          )}
-        </nav>
-        <h1 className="mt-3 text-[clamp(2.2rem,5vw,4.25rem)] leading-[0.95] font-semibold tracking-tight type-display">
-          {item.title ?? item.name}
-        </h1>
-        <p className="mt-4 max-w-[62ch] text-pretty text-muted-foreground">{item.description}</p>
-        <div className="mt-5 flex flex-wrap items-center gap-1.5">
-          <Badge variant="secondary" className="font-mono">
-            @bibz/{item.name}
-          </Badge>
-          {deps.length > 0 && <span className="pl-2 text-sm text-muted-foreground">Built on</span>}
-          {deps.slice(0, 6).map((d) => (
-            <DepLink key={d} dep={d} />
-          ))}
-          {deps.length > 6 && (
-            <Link to="?tab=dependencies" className="text-sm text-muted-foreground underline underline-offset-4">
-              and {deps.length - 6} more
-            </Link>
-          )}
-        </div>
-      </header>
-
-      <Getting key={item.name} item={item} demoCode={demoCode} />
-
-      <Panel>
+              <span className="text-line-strong">/</span>
+              {shelf ? (
+                <>
+                  <span className="text-muted-foreground">{shelf.section}</span>
+                  <span className="text-line-strong">/</span>
+                  <Link to={`/components?shelf=${shelf.id}`} className="text-muted-foreground hover:text-foreground">
+                    {shelf.name}
+                  </Link>
+                </>
+              ) : (
+                <span className="text-muted-foreground">{item.family}</span>
+              )}
+            </nav>
+            <h1
+              id="component-title"
+              className="mt-1.5 text-[clamp(1.6rem,3vw,2.25rem)] leading-tight font-semibold type-display"
+            >
+              {item.title ?? item.name}
+            </h1>
+            <p className="mt-1 max-w-[72ch] text-sm text-pretty text-muted-foreground">{item.description}</p>
+          </div>
+          <QuickInstall name={item.name} />
+        </header>
         <Tabs
           value={tab}
           onValueChange={(v) =>
@@ -381,8 +445,9 @@ export function ComponentPage() {
               { replace: true, preventScrollReset: true },
             )
           }
+          className="mt-3 gap-0"
         >
-          <div className="-mx-1 overflow-x-auto px-1 pb-2">
+          <div className="overflow-x-auto border-b border-line px-2 sm:px-4">
             <TabsList variant="line" className="w-max">
               <TabsTrigger value="preview">Preview</TabsTrigger>
               <TabsTrigger value="anatomy" disabled={!item.hasDemo}>
@@ -401,11 +466,11 @@ export function ComponentPage() {
             </TabsList>
           </div>
 
-          <TabsContent value="preview" className="pt-3">
+          <TabsContent value="preview" className="p-2 sm:p-4">
             <PreviewStage key={item.name} demo={demo} item={item} />
           </TabsContent>
 
-          <TabsContent value="anatomy" className="pt-3">
+          <TabsContent value="anatomy" className={TAB_BODY}>
             {demo ? (
               <Anatomy key={item.name} stageClassName={stage}>
                 <DemoBoundary>
@@ -417,7 +482,7 @@ export function ComponentPage() {
             )}
           </TabsContent>
 
-          <TabsContent value="variants" className="pt-3">
+          <TabsContent value="variants" className={TAB_BODY}>
             <div className="grid gap-4 xl:grid-cols-2">
               {variants.map(([label, Variant]) => (
                 <div key={label}>
@@ -428,7 +493,7 @@ export function ComponentPage() {
             </div>
           </TabsContent>
 
-          <TabsContent value="props" className="pt-3">
+          <TabsContent value="props" className={TAB_BODY}>
             <div className="overflow-x-auto rounded-lg border border-line">
               <Table>
                 <TableHeader>
@@ -455,11 +520,11 @@ export function ComponentPage() {
             </div>
           </TabsContent>
 
-          <TabsContent value="code" className="pt-3">
+          <TabsContent value="code" className={TAB_BODY}>
             <Files key={item.name} item={item} demoCode={demoCode} />
           </TabsContent>
 
-          <TabsContent value="dependencies" className="grid gap-8 pt-3 sm:grid-cols-2 xl:grid-cols-3">
+          <TabsContent value="dependencies" className={cn(TAB_BODY, "grid gap-8 sm:grid-cols-2 xl:grid-cols-3")}>
             {deps.length + npm.length + dependents.length === 0 && (
               <p className="text-sm text-muted-foreground">Nothing: this item stands on its own.</p>
             )}
@@ -492,6 +557,11 @@ export function ComponentPage() {
             )}
           </TabsContent>
         </Tabs>
+      </section>
+
+      <Panel className="grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <Getting key={item.name} item={item} demoCode={demoCode} />
+        <Relations item={item} />
       </Panel>
 
       {at >= 0 && (

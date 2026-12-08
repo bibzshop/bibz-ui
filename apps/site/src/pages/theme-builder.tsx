@@ -3,7 +3,7 @@
  * and motion change live on the whole site; the result exports as CSS, as a
  * theme JSON (registry/themes/presets/) and as a registry item.
  */
-import { Page, Panel } from "../page";
+
 import { type ReactNode, useState } from "react";
 import { Button } from "@/registry/base/ui/button";
 import { FONT_GENRES, fontsFor } from "@/registry/core/lib/fonts";
@@ -35,6 +35,7 @@ import { PALETTES, SKINS } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
 import { CodeBlock } from "../code-block";
 import { IconSetHint } from "../icon-set-hint";
+import { Page, Panel } from "../page";
 import { PRESETS } from "../presets";
 import { ThemePreview } from "../theme-preview";
 
@@ -213,10 +214,8 @@ export function ThemeBuilderPage() {
   const set = (patch: Partial<Theme>) => setTheme((t) => ({ ...t, ...patch }));
   return (
     <Page className="lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start">
-      <aside className="bg-background p-6 lg:sticky lg:top-14 lg:max-h-[calc(100svh-4rem)] lg:overflow-y-auto">
-        <h1 className="text-[clamp(2rem,3vw,2.75rem)] leading-[0.95] font-semibold tracking-tight type-display">
-          Theme builder
-        </h1>
+      <aside className="border border-line bg-background p-6 lg:sticky lg:top-14 lg:max-h-[calc(100svh-4rem)] lg:overflow-y-auto">
+        <h1 className="text-[clamp(2rem,3vw,2.75rem)] leading-[0.95] font-semibold type-display">Theme builder</h1>
         <p className="mt-3 text-sm text-muted-foreground">Four axes, live on the whole site. Then export.</p>
 
         <Section title="Start from">

@@ -51,7 +51,7 @@ export function CodeBlock({
     };
   }, [code, file]);
   return (
-    <div className={cn("relative rounded-lg border border-line bg-surface-sunken", className)}>
+    <div className={cn("relative min-w-0 max-w-full rounded-lg border border-line bg-surface-sunken", className)}>
       <CopyButton text={code} className="absolute top-2 right-2" />
       {html ? (
         <div
