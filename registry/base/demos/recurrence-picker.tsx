@@ -10,7 +10,7 @@ export default function RecurrencePickerDemo() {
   return (
     <div className="grid w-full max-w-md gap-3">
       <RecurrencePicker start={START} value={rule} onValueChange={setRule} showTime />
-      <code className="text-xs text-muted-foreground">{rule}</code>
+      <code className="text-xs break-all text-muted-foreground">{rule}</code>
     </div>
   );
 }

@@ -19,7 +19,7 @@ export default function IconPickerDemo() {
         <IconPickerIcon icon={value.icon} color={value.color} />
         Launch plan
       </span>
-      <code className="text-xs text-muted-foreground">{JSON.stringify(value)}</code>
+      <code className="hidden text-xs text-muted-foreground sm:block">{JSON.stringify(value)}</code>
     </div>
   );
 }
