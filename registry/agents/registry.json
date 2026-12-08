@@ -69,6 +69,11 @@
           "target": "@components/agent-mascot/draw.ts"
         },
         {
+          "path": "ui/agent-mascot/random.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/random.ts"
+        },
+        {
           "path": "ui/agent-mascot/pointer.ts",
           "type": "registry:component",
           "target": "@components/agent-mascot/pointer.ts"
@@ -107,7 +112,8 @@
           "pointer": "Shared pointer tracking for the gaze.",
           "scheduler": "One shared animation loop for every mascot on the page.",
           "controller": "One canvas: its observers, frame rate and slot in the shared loop.",
-          "badge": "Cached frozen badge renders on off-page canvases."
+          "badge": "Cached frozen badge renders on off-page canvases.",
+          "random": "The designer's dice: a random look with the original weights, and a seeded generator."
         }
       }
     },
