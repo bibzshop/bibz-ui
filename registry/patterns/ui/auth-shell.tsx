@@ -206,6 +206,13 @@ function AuthProviders({ columns = 1, className, ...props }: React.ComponentProp
   );
 }
 
+/** A sign-in provider as the templates list them. */
+export interface AuthProviderOption {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+}
+
 export interface AuthProviderButtonProps extends React.ComponentProps<typeof Button> {
   /** The provider's mark, from your own assets (brand marks are not part of the library). */
   icon?: React.ReactNode;

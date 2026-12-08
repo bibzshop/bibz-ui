@@ -35,6 +35,7 @@ import {
   AuthFooter,
   AuthHeader,
   AuthLink,
+  type AuthProviderOption,
   AuthProviderButton,
   AuthProviders,
   AuthShell,
@@ -45,12 +46,6 @@ import {
 } from "@/registry/patterns/ui/auth-shell";
 
 // ── Data ────────────────────────────────────────────────────────────────────
-
-export interface AuthProviderOption {
-  id: string;
-  label: string;
-  icon?: React.ReactNode;
-}
 
 /** A neutral monogram standing in for a provider's mark: put the real logo from your own assets. */
 function Monogram({ letter }: { letter: string }) {
