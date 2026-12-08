@@ -13,7 +13,6 @@ import IconPaperclip from "@tabler/icons-react/icons/IconPaperclip";
 import IconParentheses from "@tabler/icons-react/icons/IconParentheses";
 import IconParkingMeter from "@tabler/icons-react/icons/IconParkingMeter";
 import IconConfetti from "@tabler/icons-react/icons/IconConfetti";
-import IconPlayerPause from "@tabler/icons-react/icons/IconPlayerPause";
 import IconEdit from "@tabler/icons-react/icons/IconEdit";
 import IconPencil from "@tabler/icons-react/icons/IconPencil";
 import IconPencilOff from "@tabler/icons-react/icons/IconPencilOff";
@@ -68,7 +67,6 @@ import IconRegex from "@tabler/icons-react/icons/IconRegex";
 import IconRepeat from "@tabler/icons-react/icons/IconRepeat";
 import IconRepeatOff from "@tabler/icons-react/icons/IconRepeatOff";
 import IconReplace from "@tabler/icons-react/icons/IconReplace";
-import IconArrowBackUp from "@tabler/icons-react/icons/IconArrowBackUp";
 import IconArrowBackUpDouble from "@tabler/icons-react/icons/IconArrowBackUpDouble";
 import IconRoad from "@tabler/icons-react/icons/IconRoad";
 import IconRockingChair from "@tabler/icons-react/icons/IconRockingChair";
@@ -78,7 +76,6 @@ import IconHistory from "@tabler/icons-react/icons/IconHistory";
 import IconRoute from "@tabler/icons-react/icons/IconRoute";
 import IconRouteOff from "@tabler/icons-react/icons/IconRouteOff";
 import IconRouter from "@tabler/icons-react/icons/IconRouter";
-import IconLayoutRows from "@tabler/icons-react/icons/IconLayoutRows";
 import IconRss from "@tabler/icons-react/icons/IconRss";
 import IconRuler from "@tabler/icons-react/icons/IconRuler";
 
@@ -97,7 +94,6 @@ export const icons: Table = {
   Parentheses: IconParentheses,
   ParkingMeter: IconParkingMeter,
   PartyPopper: IconConfetti,
-  Pause: IconPlayerPause,
   Pen: IconEdit,
   PencilLine: IconPencil,
   PencilOff: IconPencilOff,
@@ -155,7 +151,6 @@ export const icons: Table = {
   Repeat2: IconRepeat,
   RepeatOff: IconRepeatOff,
   Replace: IconReplace,
-  Reply: IconArrowBackUp,
   ReplyAll: IconArrowBackUpDouble,
   Road: IconRoad,
   RockingChair: IconRockingChair,
@@ -165,7 +160,6 @@ export const icons: Table = {
   Route: IconRoute,
   RouteOff: IconRouteOff,
   Router: IconRouter,
-  Rows2: IconLayoutRows,
   Rss: IconRss,
   Ruler: IconRuler,
 };

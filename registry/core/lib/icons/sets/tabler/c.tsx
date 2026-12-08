@@ -34,7 +34,6 @@ import IconChartLine from "@tabler/icons-react/icons/IconChartLine";
 import IconChartPie from "@tabler/icons-react/icons/IconChartPie";
 import IconChartRadar from "@tabler/icons-react/icons/IconChartRadar";
 import IconChartScatter from "@tabler/icons-react/icons/IconChartScatter";
-import IconChecks from "@tabler/icons-react/icons/IconChecks";
 import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
 import IconCheese from "@tabler/icons-react/icons/IconCheese";
 import IconChefHat from "@tabler/icons-react/icons/IconChefHat";
@@ -94,7 +93,6 @@ import IconCircleMinus from "@tabler/icons-react/icons/IconCircleMinus";
 import IconCircleOff from "@tabler/icons-react/icons/IconCircleOff";
 import IconCirclePause from "@tabler/icons-react/icons/IconCirclePause";
 import IconCirclePlay from "@tabler/icons-react/icons/IconCirclePlay";
-import IconCirclePlusFilled from "@tabler/icons-react/icons/IconCirclePlusFilled";
 import IconCircleStop from "@tabler/icons-react/icons/IconCircleStop";
 import IconUserCircle from "@tabler/icons-react/icons/IconUserCircle";
 import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
@@ -188,7 +186,6 @@ export const icons: Table = {
   ChartPie: IconChartPie,
   ChartRadar: IconChartRadar,
   ChartScatter: IconChartScatter,
-  CheckCheck: IconChecks,
   CheckCircle2: IconCircleCheck,
   Cheese: IconCheese,
   ChefHat: IconChefHat,
@@ -248,7 +245,6 @@ export const icons: Table = {
   CircleOff: IconCircleOff,
   CirclePause: IconCirclePause,
   CirclePlay: IconCirclePlay,
-  CirclePlus: IconCirclePlusFilled,
   CircleQuestionMark: IconHelpCircle,
   CircleSlash: IconCircleOff,
   CircleStop: IconCircleStop,

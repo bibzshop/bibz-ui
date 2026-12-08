@@ -59,7 +59,6 @@ export const icons: Table = {
   GitBranchPlus: RiGitBranchLine,
   GitFork: RiGitForkLine,
   GitMerge: RiGitMergeLine,
-  GitPullRequest: RiGitPullRequestLine,
   GitPullRequestClosed: RiGitPullRequestLine,
   GitPullRequestCreate: RiGitPullRequestLine,
   GitPullRequestDraft: RiGitPullRequestLine,

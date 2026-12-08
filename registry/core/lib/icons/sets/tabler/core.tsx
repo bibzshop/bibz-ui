@@ -12,6 +12,7 @@ import IconArrowUpRight from "@tabler/icons-react/icons/IconArrowUpRight";
 import IconRosetteDiscountCheck from "@tabler/icons-react/icons/IconRosetteDiscountCheck";
 import IconBan from "@tabler/icons-react/icons/IconBan";
 import IconBell from "@tabler/icons-react/icons/IconBell";
+import IconBellOff from "@tabler/icons-react/icons/IconBellOff";
 import IconBold from "@tabler/icons-react/icons/IconBold";
 import IconBookmark from "@tabler/icons-react/icons/IconBookmark";
 import IconRobot from "@tabler/icons-react/icons/IconRobot";
@@ -19,6 +20,7 @@ import IconBuildingBank from "@tabler/icons-react/icons/IconBuildingBank";
 import IconCalendar from "@tabler/icons-react/icons/IconCalendar";
 import IconCalendarClock from "@tabler/icons-react/icons/IconCalendarClock";
 import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconChecks from "@tabler/icons-react/icons/IconChecks";
 import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
 import IconChevronLeft from "@tabler/icons-react/icons/IconChevronLeft";
 import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
@@ -28,6 +30,7 @@ import IconCircle from "@tabler/icons-react/icons/IconCircle";
 import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
 import IconCircleDashed from "@tabler/icons-react/icons/IconCircleDashed";
 import IconCircleDot from "@tabler/icons-react/icons/IconCircleDot";
+import IconCirclePlusFilled from "@tabler/icons-react/icons/IconCirclePlusFilled";
 import IconClock from "@tabler/icons-react/icons/IconClock";
 import IconColumns2 from "@tabler/icons-react/icons/IconColumns2";
 import IconCopy from "@tabler/icons-react/icons/IconCopy";
@@ -47,6 +50,7 @@ import IconFolder from "@tabler/icons-react/icons/IconFolder";
 import IconFolderOpen from "@tabler/icons-react/icons/IconFolderOpen";
 import IconGitBranch from "@tabler/icons-react/icons/IconGitBranch";
 import IconGitCommit from "@tabler/icons-react/icons/IconGitCommit";
+import IconGitPullRequest from "@tabler/icons-react/icons/IconGitPullRequest";
 import IconGlobe from "@tabler/icons-react/icons/IconGlobe";
 import IconGripVertical from "@tabler/icons-react/icons/IconGripVertical";
 import IconHeart from "@tabler/icons-react/icons/IconHeart";
@@ -74,11 +78,13 @@ import IconDots from "@tabler/icons-react/icons/IconDots";
 import IconAlertOctagon from "@tabler/icons-react/icons/IconAlertOctagon";
 import IconPalette from "@tabler/icons-react/icons/IconPalette";
 import IconLayoutSidebar from "@tabler/icons-react/icons/IconLayoutSidebar";
+import IconPlayerPause from "@tabler/icons-react/icons/IconPlayerPause";
 import IconPencil from "@tabler/icons-react/icons/IconPencil";
 import IconPlayerPlay from "@tabler/icons-react/icons/IconPlayerPlay";
 import IconPlus from "@tabler/icons-react/icons/IconPlus";
 import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
 import IconRepeat from "@tabler/icons-react/icons/IconRepeat";
+import IconArrowBackUp from "@tabler/icons-react/icons/IconArrowBackUp";
 import IconRocket from "@tabler/icons-react/icons/IconRocket";
 import IconRotateClockwise2 from "@tabler/icons-react/icons/IconRotateClockwise2";
 import IconRotateClockwise from "@tabler/icons-react/icons/IconRotateClockwise";
@@ -125,6 +131,7 @@ export const icons: Table = {
   BadgeCheck: IconRosetteDiscountCheck,
   Ban: IconBan,
   Bell: IconBell,
+  BellOff: IconBellOff,
   Bold: IconBold,
   Bookmark: IconBookmark,
   Bot: IconRobot,
@@ -132,6 +139,7 @@ export const icons: Table = {
   Calendar: IconCalendar,
   CalendarClock: IconCalendarClock,
   Check: IconCheck,
+  CheckCheck: IconChecks,
   ChevronDown: IconChevronDown,
   ChevronLeft: IconChevronLeft,
   ChevronRight: IconChevronRight,
@@ -142,6 +150,7 @@ export const icons: Table = {
   CircleCheck: IconCircleCheck,
   CircleDashed: IconCircleDashed,
   CircleDot: IconCircleDot,
+  CirclePlus: IconCirclePlusFilled,
   Clock: IconClock,
   Columns2: IconColumns2,
   Copy: IconCopy,
@@ -161,6 +170,7 @@ export const icons: Table = {
   FolderOpen: IconFolderOpen,
   GitBranch: IconGitBranch,
   GitCommitHorizontal: IconGitCommit,
+  GitPullRequest: IconGitPullRequest,
   Globe: IconGlobe,
   GripVertical: IconGripVertical,
   Heart: IconHeart,
@@ -189,15 +199,18 @@ export const icons: Table = {
   OctagonX: IconAlertOctagon,
   Palette: IconPalette,
   PanelLeft: IconLayoutSidebar,
+  Pause: IconPlayerPause,
   PenLine: IconPencil,
   Pencil: IconPencil,
   Play: IconPlayerPlay,
   Plus: IconPlus,
   RefreshCw: IconRefresh,
   Repeat: IconRepeat,
+  Reply: IconArrowBackUp,
   Rocket: IconRocket,
   RotateCcw: IconRotateClockwise2,
   RotateCw: IconRotateClockwise,
+  Rows2: IconLayoutRows,
   Rows3: IconLayoutRows,
   Search: IconSearch,
   SearchX: IconSearchOff,

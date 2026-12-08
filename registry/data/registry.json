@@ -5,7 +5,7 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data table",
-      "description": "A profile-driven data grid on TanStack Table: typed cells, inline edit, sort, filters, selection, detail sheet, pagination or virtual rows, column reorder.",
+      "description": "A profile-driven data grid on TanStack Table: typed cells, inline edit, sort, faceted filters with chips, saved views, density, tree rows, selection with a bulk bar, virtual rows.",
       "dependencies": [
         "@tanstack/react-table@8.21.3",
         "@tanstack/react-virtual@3.14.28",
@@ -24,13 +24,24 @@
         "@bibz/sheet",
         "@bibz/badge",
         "@bibz/skeleton",
-        "@bibz/sortable"
+        "@bibz/sortable",
+        "@bibz/popover"
       ],
       "files": [
         {
           "path": "ui/data-table/data-table.tsx",
           "type": "registry:ui",
           "target": "@ui/data-table/data-table.tsx"
+        },
+        {
+          "path": "ui/data-table/view-options.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/view-options.tsx"
+        },
+        {
+          "path": "ui/data-table/filters.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/filters.tsx"
         },
         {
           "path": "ui/data-table/datatype/boolean.tsx",
@@ -111,11 +122,6 @@
           "path": "ui/data-table/internal/engine.ts",
           "type": "registry:ui",
           "target": "@ui/data-table/internal/engine.ts"
-        },
-        {
-          "path": "ui/data-table/internal/filter-chip.tsx",
-          "type": "registry:ui",
-          "target": "@ui/data-table/internal/filter-chip.tsx"
         },
         {
           "path": "ui/data-table/internal/header.tsx",
@@ -211,6 +217,37 @@
           "path": "ui/chart.tsx",
           "type": "registry:ui",
           "target": "@ui/chart.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "micro-chart",
+      "type": "registry:ui",
+      "title": "Micro chart",
+      "description": "Dependency-free inline SVG charts for cells, tiles and rows: sparkline, spark bars, meter, progress ring, rings, donut, delta chip, heatmap.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/micro-chart.tsx",
+          "type": "registry:ui",
+          "target": "@ui/micro-chart.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "data-cells",
+      "type": "registry:ui",
+      "title": "Data cells",
+      "description": "Rich table cells on raw values: progress, sparkline, bars, delta, badge, user, avatar stack, rating, money, number, date, relative time, tags, link, image.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/avatar", "@bibz/badge", "@bibz/micro-chart"],
+      "dependencies": ["radix-ui"],
+      "files": [
+        {
+          "path": "ui/data-cells.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-cells.tsx"
         }
       ],
       "categories": ["data"]
@@ -322,6 +359,53 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/dashboard.css\";` to your main CSS, after the Bibz stylesheet. Wrap in `DashboardLinkContext.Provider` to route links through your router.",
+      "categories": ["data"]
+    },
+    {
+      "name": "notification-center",
+      "type": "registry:ui",
+      "title": "Notification center",
+      "description": "A bell with the unread count opening a panel: all / unread tabs, rows grouped by day, read state, per-row menu, mark all read, empty state.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/avatar",
+        "@bibz/button",
+        "@bibz/dropdown-menu",
+        "@bibz/popover",
+        "@bibz/sheet",
+        "@bibz/tabs"
+      ],
+      "files": [
+        {
+          "path": "ui/notification-center.tsx",
+          "type": "registry:ui",
+          "target": "@ui/notification-center.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "comment-thread",
+      "type": "registry:ui",
+      "title": "Comment thread",
+      "description": "Comments with author and time, one level of replies, an edit / delete menu, optional reactions and a composer; controlled.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/avatar",
+        "@bibz/button",
+        "@bibz/dropdown-menu",
+        "@bibz/input-group",
+        "@bibz/popover"
+      ],
+      "files": [
+        {
+          "path": "ui/comment-thread.tsx",
+          "type": "registry:ui",
+          "target": "@ui/comment-thread.tsx"
+        }
+      ],
       "categories": ["data"]
     }
   ]

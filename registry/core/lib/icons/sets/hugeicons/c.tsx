@@ -74,7 +74,6 @@ import ChartNoAxesGanttIcon from "@hugeicons/core-free-icons/ChartNoAxesGanttIco
 import ChartRadarIcon from "@hugeicons/core-free-icons/ChartRadarIcon";
 import ChartScatterIcon from "@hugeicons/core-free-icons/ChartScatterIcon";
 import ChartSplineIcon from "@hugeicons/core-free-icons/ChartSplineIcon";
-import CheckCheckIcon from "@hugeicons/core-free-icons/CheckCheckIcon";
 import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon";
 import CheckLineIcon from "@hugeicons/core-free-icons/CheckLineIcon";
 import CheeseIcon from "@hugeicons/core-free-icons/CheeseIcon";
@@ -89,7 +88,6 @@ import ChessRookIcon from "@hugeicons/core-free-icons/ChessRookIcon";
 import ChevronFirstIcon from "@hugeicons/core-free-icons/ChevronFirstIcon";
 import ChevronLastIcon from "@hugeicons/core-free-icons/ChevronLastIcon";
 import ChevronsDownIcon from "@hugeicons/core-free-icons/ChevronsDownIcon";
-import ChevronsDownUpIcon from "@hugeicons/core-free-icons/ChevronsDownUpIcon";
 import ArrowLeftDoubleIcon from "@hugeicons/core-free-icons/ArrowLeftDoubleIcon";
 import ChevronsLeftRightIcon from "@hugeicons/core-free-icons/ChevronsLeftRightIcon";
 import ChevronsLeftRightEllipsisIcon from "@hugeicons/core-free-icons/ChevronsLeftRightEllipsisIcon";
@@ -132,7 +130,6 @@ import PauseCircleIcon from "@hugeicons/core-free-icons/PauseCircleIcon";
 import PercentCircleIcon from "@hugeicons/core-free-icons/PercentCircleIcon";
 import CirclePileIcon from "@hugeicons/core-free-icons/CirclePileIcon";
 import PlayCircleIcon from "@hugeicons/core-free-icons/PlayCircleIcon";
-import PlusSignCircleIcon from "@hugeicons/core-free-icons/PlusSignCircleIcon";
 import CirclePoundSterlingIcon from "@hugeicons/core-free-icons/CirclePoundSterlingIcon";
 import CirclePowerIcon from "@hugeicons/core-free-icons/CirclePowerIcon";
 import CircleSlashIcon from "@hugeicons/core-free-icons/CircleSlashIcon";
@@ -315,7 +312,6 @@ export const icons: Table = {
   ChartRadar: hi(ChartRadarIcon),
   ChartScatter: hi(ChartScatterIcon),
   ChartSpline: hi(ChartSplineIcon),
-  CheckCheck: hi(CheckCheckIcon),
   CheckCircle2: hi(CheckmarkCircle02Icon),
   CheckLine: hi(CheckLineIcon),
   Cheese: hi(CheeseIcon),
@@ -330,7 +326,6 @@ export const icons: Table = {
   ChevronFirst: hi(ChevronFirstIcon),
   ChevronLast: hi(ChevronLastIcon),
   ChevronsDown: hi(ChevronsDownIcon),
-  ChevronsDownUp: hi(ChevronsDownUpIcon),
   ChevronsLeft: hi(ArrowLeftDoubleIcon),
   ChevronsLeftRight: hi(ChevronsLeftRightIcon),
   ChevronsLeftRightEllipsis: hi(ChevronsLeftRightEllipsisIcon),
@@ -373,7 +368,6 @@ export const icons: Table = {
   CirclePercent: hi(PercentCircleIcon),
   CirclePile: hi(CirclePileIcon),
   CirclePlay: hi(PlayCircleIcon),
-  CirclePlus: hi(PlusSignCircleIcon),
   CirclePoundSterling: hi(CirclePoundSterlingIcon),
   CirclePower: hi(CirclePowerIcon),
   CircleQuestionMark: hi(HelpCircleIcon),

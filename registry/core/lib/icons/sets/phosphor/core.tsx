@@ -12,6 +12,7 @@ import { ArrowUpRight as PArrowUpRight } from "@phosphor-icons/react/dist/csr/Ar
 import { SealCheck as PSealCheck } from "@phosphor-icons/react/dist/csr/SealCheck";
 import { Prohibit as PProhibit } from "@phosphor-icons/react/dist/csr/Prohibit";
 import { Bell as PBell } from "@phosphor-icons/react/dist/csr/Bell";
+import { BellSlash as PBellSlash } from "@phosphor-icons/react/dist/csr/BellSlash";
 import { TextB as PTextB } from "@phosphor-icons/react/dist/csr/TextB";
 import { Bookmark as PBookmark } from "@phosphor-icons/react/dist/csr/Bookmark";
 import { Robot as PRobot } from "@phosphor-icons/react/dist/csr/Robot";
@@ -19,6 +20,7 @@ import { Bank as PBank } from "@phosphor-icons/react/dist/csr/Bank";
 import { Calendar as PCalendar } from "@phosphor-icons/react/dist/csr/Calendar";
 import { CalendarDots as PCalendarDots } from "@phosphor-icons/react/dist/csr/CalendarDots";
 import { Check as PCheck } from "@phosphor-icons/react/dist/csr/Check";
+import { Checks as PChecks } from "@phosphor-icons/react/dist/csr/Checks";
 import { CheckCircle as PCheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { CaretDown as PCaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { CaretLeft as PCaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
@@ -28,6 +30,7 @@ import { CaretUpDown as PCaretUpDown } from "@phosphor-icons/react/dist/csr/Care
 import { Circle as PCircle } from "@phosphor-icons/react/dist/csr/Circle";
 import { CircleDashed as PCircleDashed } from "@phosphor-icons/react/dist/csr/CircleDashed";
 import { RadioButton as PRadioButton } from "@phosphor-icons/react/dist/csr/RadioButton";
+import { PlusCircle as PPlusCircle } from "@phosphor-icons/react/dist/csr/PlusCircle";
 import { Clock as PClock } from "@phosphor-icons/react/dist/csr/Clock";
 import { Columns as PColumns } from "@phosphor-icons/react/dist/csr/Columns";
 import { Copy as PCopy } from "@phosphor-icons/react/dist/csr/Copy";
@@ -47,6 +50,7 @@ import { Folder as PFolder } from "@phosphor-icons/react/dist/csr/Folder";
 import { FolderOpen as PFolderOpen } from "@phosphor-icons/react/dist/csr/FolderOpen";
 import { GitBranch as PGitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
 import { GitCommit as PGitCommit } from "@phosphor-icons/react/dist/csr/GitCommit";
+import { GitPullRequest as PGitPullRequest } from "@phosphor-icons/react/dist/csr/GitPullRequest";
 import { Globe as PGlobe } from "@phosphor-icons/react/dist/csr/Globe";
 import { DotsSixVertical as PDotsSixVertical } from "@phosphor-icons/react/dist/csr/DotsSixVertical";
 import { Heart as PHeart } from "@phosphor-icons/react/dist/csr/Heart";
@@ -75,12 +79,14 @@ import { DotsThree as PDotsThree } from "@phosphor-icons/react/dist/csr/DotsThre
 import { WarningOctagon as PWarningOctagon } from "@phosphor-icons/react/dist/csr/WarningOctagon";
 import { Palette as PPalette } from "@phosphor-icons/react/dist/csr/Palette";
 import { SidebarSimple as PSidebarSimple } from "@phosphor-icons/react/dist/csr/SidebarSimple";
+import { Pause as PPause } from "@phosphor-icons/react/dist/csr/Pause";
 import { PencilLine as PPencilLine } from "@phosphor-icons/react/dist/csr/PencilLine";
 import { Pencil as PPencil } from "@phosphor-icons/react/dist/csr/Pencil";
 import { Play as PPlay } from "@phosphor-icons/react/dist/csr/Play";
 import { Plus as PPlus } from "@phosphor-icons/react/dist/csr/Plus";
 import { ArrowsClockwise as PArrowsClockwise } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
 import { Repeat as PRepeat } from "@phosphor-icons/react/dist/csr/Repeat";
+import { ArrowBendUpLeft as PArrowBendUpLeft } from "@phosphor-icons/react/dist/csr/ArrowBendUpLeft";
 import { Rocket as PRocket } from "@phosphor-icons/react/dist/csr/Rocket";
 import { ArrowCounterClockwise as PArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
 import { ArrowClockwise as PArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
@@ -126,6 +132,7 @@ export const icons: Table = {
   BadgeCheck: PSealCheck,
   Ban: PProhibit,
   Bell: PBell,
+  BellOff: PBellSlash,
   Bold: PTextB,
   Bookmark: PBookmark,
   Bot: PRobot,
@@ -133,6 +140,7 @@ export const icons: Table = {
   Calendar: PCalendar,
   CalendarClock: PCalendarDots,
   Check: PCheck,
+  CheckCheck: PChecks,
   CheckCircle: PCheckCircle,
   ChevronDown: PCaretDown,
   ChevronLeft: PCaretLeft,
@@ -144,6 +152,7 @@ export const icons: Table = {
   CircleCheck: PCheckCircle,
   CircleDashed: PCircleDashed,
   CircleDot: PRadioButton,
+  CirclePlus: PPlusCircle,
   Clock: PClock,
   Columns2: PColumns,
   Copy: PCopy,
@@ -163,6 +172,7 @@ export const icons: Table = {
   FolderOpen: PFolderOpen,
   GitBranch: PGitBranch,
   GitCommitHorizontal: PGitCommit,
+  GitPullRequest: PGitPullRequest,
   Globe: PGlobe,
   GripVertical: PDotsSixVertical,
   Heart: PHeart,
@@ -192,15 +202,18 @@ export const icons: Table = {
   OctagonX: PWarningOctagon,
   Palette: PPalette,
   PanelLeft: PSidebarSimple,
+  Pause: PPause,
   PenLine: PPencilLine,
   Pencil: PPencil,
   Play: PPlay,
   Plus: PPlus,
   RefreshCw: PArrowsClockwise,
   Repeat: PRepeat,
+  Reply: PArrowBendUpLeft,
   Rocket: PRocket,
   RotateCcw: PArrowCounterClockwise,
   RotateCw: PArrowClockwise,
+  Rows2: PRows,
   Rows3: PRows,
   Search: PMagnifyingGlass,
   SearchX: PMagnifyingGlass,

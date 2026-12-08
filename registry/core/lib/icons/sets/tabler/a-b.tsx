@@ -54,7 +54,6 @@ import IconBeer from "@tabler/icons-react/icons/IconBeer";
 import IconBeerOff from "@tabler/icons-react/icons/IconBeerOff";
 import IconBellCheck from "@tabler/icons-react/icons/IconBellCheck";
 import IconBellMinus from "@tabler/icons-react/icons/IconBellMinus";
-import IconBellOff from "@tabler/icons-react/icons/IconBellOff";
 import IconBellPlus from "@tabler/icons-react/icons/IconBellPlus";
 import IconBinary from "@tabler/icons-react/icons/IconBinary";
 import IconBinoculars from "@tabler/icons-react/icons/IconBinoculars";
@@ -144,7 +143,6 @@ export const icons: Table = {
   BeerOff: IconBeerOff,
   BellCheck: IconBellCheck,
   BellMinus: IconBellMinus,
-  BellOff: IconBellOff,
   BellPlus: IconBellPlus,
   Binary: IconBinary,
   Binoculars: IconBinoculars,

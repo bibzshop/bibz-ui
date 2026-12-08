@@ -27,7 +27,6 @@ import { ChartBar as PChartBar } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { ChartLine as PChartLine } from "@phosphor-icons/react/dist/csr/ChartLine";
 import { ChartPie as PChartPie } from "@phosphor-icons/react/dist/csr/ChartPie";
 import { ChartScatter as PChartScatter } from "@phosphor-icons/react/dist/csr/ChartScatter";
-import { Checks as PChecks } from "@phosphor-icons/react/dist/csr/Checks";
 import { CheckCircle as PCheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { Cheese as PCheese } from "@phosphor-icons/react/dist/csr/Cheese";
 import { ChefHat as PChefHat } from "@phosphor-icons/react/dist/csr/ChefHat";
@@ -47,7 +46,6 @@ import { Copyright as PCopyright } from "@phosphor-icons/react/dist/csr/Copyrigh
 import { MinusCircle as PMinusCircle } from "@phosphor-icons/react/dist/csr/MinusCircle";
 import { PauseCircle as PPauseCircle } from "@phosphor-icons/react/dist/csr/PauseCircle";
 import { PlayCircle as PPlayCircle } from "@phosphor-icons/react/dist/csr/PlayCircle";
-import { PlusCircle as PPlusCircle } from "@phosphor-icons/react/dist/csr/PlusCircle";
 import { ProhibitInset as PProhibitInset } from "@phosphor-icons/react/dist/csr/ProhibitInset";
 import { StopCircle as PStopCircle } from "@phosphor-icons/react/dist/csr/StopCircle";
 import { UserCircle as PUserCircle } from "@phosphor-icons/react/dist/csr/UserCircle";
@@ -119,7 +117,6 @@ export const icons: Table = {
   ChartNoAxesColumn: PChartBar,
   ChartPie: PChartPie,
   ChartScatter: PChartScatter,
-  CheckCheck: PChecks,
   CheckCircle2: PCheckCircle,
   Cheese: PCheese,
   ChefHat: PChefHat,
@@ -140,7 +137,6 @@ export const icons: Table = {
   CircleMinus: PMinusCircle,
   CirclePause: PPauseCircle,
   CirclePlay: PPlayCircle,
-  CirclePlus: PPlusCircle,
   CircleQuestionMark: PQuestion,
   CircleSlash: PProhibitInset,
   CircleStop: PStopCircle,

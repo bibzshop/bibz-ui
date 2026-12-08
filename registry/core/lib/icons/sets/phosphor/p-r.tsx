@@ -9,7 +9,6 @@ import { Layout as PLayout } from "@phosphor-icons/react/dist/csr/Layout";
 import { Paperclip as PPaperclip } from "@phosphor-icons/react/dist/csr/Paperclip";
 import { Park as PPark } from "@phosphor-icons/react/dist/csr/Park";
 import { Confetti as PConfetti } from "@phosphor-icons/react/dist/csr/Confetti";
-import { Pause as PPause } from "@phosphor-icons/react/dist/csr/Pause";
 import { PawPrint as PPawPrint } from "@phosphor-icons/react/dist/csr/PawPrint";
 import { Pen as PPen } from "@phosphor-icons/react/dist/csr/Pen";
 import { PencilLine as PPencilLine } from "@phosphor-icons/react/dist/csr/PencilLine";
@@ -54,12 +53,10 @@ import { Recycle as PRecycle } from "@phosphor-icons/react/dist/csr/Recycle";
 import { ArrowClockwise as PArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
 import { ArrowsCounterClockwise as PArrowsCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowsCounterClockwise";
 import { Repeat as PRepeat } from "@phosphor-icons/react/dist/csr/Repeat";
-import { ArrowBendUpLeft as PArrowBendUpLeft } from "@phosphor-icons/react/dist/csr/ArrowBendUpLeft";
 import { ArrowBendDoubleUpLeft as PArrowBendDoubleUpLeft } from "@phosphor-icons/react/dist/csr/ArrowBendDoubleUpLeft";
 import { Rewind as PRewind } from "@phosphor-icons/react/dist/csr/Rewind";
 import { ClockCounterClockwise as PClockCounterClockwise } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
 import { Path as PPath } from "@phosphor-icons/react/dist/csr/Path";
-import { Rows as PRows } from "@phosphor-icons/react/dist/csr/Rows";
 import { Rss as PRss } from "@phosphor-icons/react/dist/csr/Rss";
 import { Ruler as PRuler } from "@phosphor-icons/react/dist/csr/Ruler";
 
@@ -77,7 +74,6 @@ export const icons: Table = {
   Paperclip: PPaperclip,
   Park: PPark,
   PartyPopper: PConfetti,
-  Pause: PPause,
   PawPrint: PPawPrint,
   Pen: PPen,
   PencilLine: PPencilLine,
@@ -125,12 +121,10 @@ export const icons: Table = {
   RefreshCcw: PArrowClockwise,
   RefreshCcwDot: PArrowsCounterClockwise,
   Repeat2: PRepeat,
-  Reply: PArrowBendUpLeft,
   ReplyAll: PArrowBendDoubleUpLeft,
   Rewind: PRewind,
   RotateCcwClock: PClockCounterClockwise,
   Route: PPath,
-  Rows2: PRows,
   Rss: PRss,
   Ruler: PRuler,
 };

@@ -92,6 +92,36 @@
       "categories": ["blocks", "data-table"]
     },
     {
+      "name": "table-rich",
+      "type": "registry:block",
+      "title": "Rich table",
+      "description": "Marketing campaigns with rich cells (progress, sparkline, delta, avatars, tags, money), faceted filters, saved views and a bulk bar.",
+      "registryDependencies": ["@bibz/data-table", "@bibz/data-cells", "@bibz/button", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/table-rich.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/table-rich.tsx"
+        }
+      ],
+      "categories": ["blocks", "data-table"]
+    },
+    {
+      "name": "table-tree",
+      "type": "registry:block",
+      "title": "Tree table",
+      "description": "A yearly budget as nested rows (department, team, line) with totals, variance, burn bars and monthly sparklines.",
+      "registryDependencies": ["@bibz/data-table", "@bibz/data-cells", "@bibz/button", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/table-tree.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/table-tree.tsx"
+        }
+      ],
+      "categories": ["blocks", "data-table"]
+    },
+    {
       "name": "gantt-roadmap",
       "type": "registry:block",
       "title": "Gantt roadmap",
