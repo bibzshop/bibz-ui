@@ -97,7 +97,7 @@
       "title": "Gantt roadmap",
       "description": "A product roadmap over four quarters: areas, initiatives with progress, launch milestones, a legend.",
       "dependencies": ["date-fns@4.4.0"],
-      "registryDependencies": ["@bibz/gantt", "@bibz/gantt-view", "@bibz/gantt-nav", "@bibz/gantt-types"],
+      "registryDependencies": ["@bibz/gantt"],
       "files": [
         {
           "path": "ui/gantt-roadmap.tsx",

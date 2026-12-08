@@ -21,6 +21,17 @@ export interface RegistryItem {
   readonly files?: readonly RegistryFile[];
   readonly categories?: readonly string[];
   readonly docs?: string;
+  readonly meta?: RegistryMeta;
+}
+
+/** Bibz's own keys in a registry item's `meta`. */
+export interface RegistryMeta {
+  /** A shared lib or hook other items depend on: installable, never listed as a component. */
+  readonly internal?: boolean;
+  /** Former item names now merged into this one (`gantt-view` → `gantt`). */
+  readonly replaces?: readonly string[];
+  /** One line per part, keyed by file name without extension (`gantt-view`). */
+  readonly parts?: Readonly<Record<string, string>>;
 }
 
 /** A documented prop, as a demo file exports it in `props`. */
@@ -43,6 +54,38 @@ export interface DemoModule {
 export interface Entry extends RegistryItem {
   readonly family: string;
   readonly hasDemo: boolean;
+  /** `meta.internal`: a shared lib or hook, kept out of browsing, the palette and the counts. */
+  readonly internal: boolean;
+  /** `meta.replaces`: former item names that now resolve to this entry. */
+  readonly replaces: readonly string[];
+  /** What the item is made of: one part per file, in registry order. */
+  readonly parts: readonly Part[];
+}
+
+/** One file of an item, as the component page lists it under "what's inside". */
+export interface Part {
+  /** File name without extension: `gantt-view`. */
+  readonly name: string;
+  /** Path in the family folder (`ui/gantt/gantt-view.tsx`): pass the file to `loadSource`. */
+  readonly path: string;
+  readonly file: RegistryFile;
+  /** Where it lands in a project: `@/components/ui/gantt/gantt-view`. */
+  readonly importPath?: string;
+  readonly kind: "component" | "lib" | "hook" | "style" | "other";
+  /** One line, from `meta.parts` when the item declares it. */
+  readonly description?: string;
+}
+
+/** A name a part exports, read from its source by `loadParts`. */
+export interface PartExport {
+  readonly name: string;
+  readonly kind: "component" | "hook" | "type" | "value";
+}
+
+export interface LoadedPart extends Part {
+  readonly exports: readonly PartExport[];
+  /** `description`, or else the first sentence of the file's header comment. */
+  readonly summary?: string;
 }
 
 /** Display order and blurbs of the families. */
@@ -76,17 +119,92 @@ const sources = import.meta.glob<string>("../../../registry/**/*.{ts,tsx,css,jso
 const familyOf = (path: string) => path.split("/").at(-2) ?? "";
 const demoKey = (family: string, name: string) => `../../../registry/${family}/demos/${name}.tsx`;
 
+const stem = (path: string) => (path.split("/").at(-1) ?? path).replace(/\.[^.]+$/, "");
+
+function partKind(file: RegistryFile): Part["kind"] {
+  if (/\.css$/.test(file.path)) return "style";
+  if (file.type === "registry:hook" || /^use-/.test(stem(file.path))) return "hook";
+  if (file.type === "registry:lib" || file.target?.startsWith("@lib/")) return "lib";
+  if (/\.tsx$/.test(file.path)) return "component";
+  return "other";
+}
+
+const partsOf = (item: RegistryItem): Part[] =>
+  (item.files ?? []).map((file) => ({
+    name: stem(file.path),
+    path: file.path,
+    file,
+    importPath: importPath(file.target),
+    kind: partKind(file),
+    description: item.meta?.parts?.[stem(file.path)],
+  }));
+
 export const ENTRIES: readonly Entry[] = Object.entries(registries)
   .flatMap(([path, reg]) =>
     reg.items.map((item) => {
       const family = familyOf(path);
-      return { ...item, family, hasDemo: demoKey(family, item.name) in demos };
+      return {
+        ...item,
+        family,
+        hasDemo: demoKey(family, item.name) in demos,
+        internal: item.meta?.internal === true,
+        replaces: item.meta?.replaces ?? [],
+        parts: partsOf(item),
+      };
     }),
   )
   .sort((a, b) => a.name.localeCompare(b.name));
 
+/** An entry by name, or by a former name it replaces (`/components/gantt-view` shows `gantt`). */
 export function entry(name: string): Entry | undefined {
-  return ENTRIES.find((e) => e.name === name);
+  return ENTRIES.find((e) => e.name === name) ?? ENTRIES.find((e) => e.replaces.includes(name));
+}
+
+/** The shared libs and hooks (`meta.internal`): installable, listed apart from the components. */
+export const INTERNALS: readonly Entry[] = ENTRIES.filter((e) => e.internal);
+
+/** The names a source file exports, sorted components, hooks, values, then types. */
+export function exportsOf(src: string): PartExport[] {
+  const found = new Map<string, boolean>();
+  const declared =
+    /^export\s+(?:default\s+)?(?:declare\s+)?(?:async\s+)?(function\*?|const|let|class|interface|type|enum)\s+([A-Za-z_$][\w$]*)/gm;
+  for (const m of src.matchAll(declared)) if (m[2]) found.set(m[2], m[1] === "interface" || m[1] === "type");
+  for (const m of src.matchAll(/^export\s+(type\s+)?\{([^}]*)\}/gm))
+    for (const raw of (m[2] ?? "").split(",")) {
+      const isType = Boolean(m[1]) || /^\s*type\s/.test(raw);
+      const name = raw
+        .replace(/^\s*type\s+/, "")
+        .split(/\s+as\s+/)
+        .at(-1)
+        ?.trim();
+      if (name && name !== "default") found.set(name, isType);
+    }
+  const kindOf = (name: string, isType: boolean): PartExport["kind"] =>
+    isType ? "type" : /^use[A-Z]/.test(name) ? "hook" : /^[A-Z][a-z]/.test(name) ? "component" : "value";
+  const order = ["component", "hook", "value", "type"];
+  return [...found]
+    .map(([name, isType]) => ({ name, kind: kindOf(name, isType) }))
+    .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.name.localeCompare(b.name));
+}
+
+const headerSummary = (src: string) => {
+  const doc = /\/\*\*([\s\S]*?)\*\//.exec(src.slice(0, 6000))?.[1];
+  const text = doc
+    ?.split("\n")
+    .map((l) => l.replace(/^\s*\* ?/, "").trim())
+    .join(" ")
+    .trim();
+  return text ? (/^(.*?[.:])(\s|$)/.exec(text)?.[1] ?? text) : undefined;
+};
+
+/** The parts of an entry with what each exports (reads the sources, lazily). */
+export async function loadParts(e: Entry): Promise<readonly LoadedPart[]> {
+  return Promise.all(
+    e.parts.map(async (part) => {
+      const src = part.kind === "style" ? "" : ((await loadSource(e, part.file)) ?? "");
+      return { ...part, exports: exportsOf(src), summary: part.description ?? headerSummary(src) };
+    }),
+  );
 }
 
 export function entriesOf(family: string): readonly Entry[] {
@@ -119,7 +237,7 @@ export const installCommand = (name: string, pm: PackageManager = "npm") => `${R
 
 /** Items shown as components (the core libs, fonts and helper libs live elsewhere). */
 export const isComponent = (e: Entry) =>
-  !["core", "themes"].includes(e.family) && !["registry:lib", "registry:hook"].includes(e.type);
+  !e.internal && !["core", "themes"].includes(e.family) && !["registry:lib", "registry:hook"].includes(e.type);
 
 /**
  * How the site shelves the components: primitives by usage (the second entry

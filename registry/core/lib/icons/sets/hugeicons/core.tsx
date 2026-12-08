@@ -29,6 +29,7 @@ import CheckmarkCircle01Icon from "@hugeicons/core-free-icons/CheckmarkCircle01I
 import DashedLineCircleIcon from "@hugeicons/core-free-icons/DashedLineCircleIcon";
 import CircleDotIcon from "@hugeicons/core-free-icons/CircleDotIcon";
 import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
+import Layout2ColumnIcon from "@hugeicons/core-free-icons/Layout2ColumnIcon";
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import CornerDownLeftIcon from "@hugeicons/core-free-icons/CornerDownLeftIcon";
 import CreditCardIcon from "@hugeicons/core-free-icons/CreditCardIcon";
@@ -65,6 +66,7 @@ import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizonta
 import MultiplicationSignCircleIcon from "@hugeicons/core-free-icons/MultiplicationSignCircleIcon";
 import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon";
 import SidebarLeftIcon from "@hugeicons/core-free-icons/SidebarLeftIcon";
+import PenLineIcon from "@hugeicons/core-free-icons/PenLineIcon";
 import Edit01Icon from "@hugeicons/core-free-icons/Edit01Icon";
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
@@ -128,6 +130,7 @@ export const icons: Table = {
   CircleDashed: hi(DashedLineCircleIcon),
   CircleDot: hi(CircleDotIcon),
   Clock: hi(Clock01Icon),
+  Columns2: hi(Layout2ColumnIcon),
   Copy: hi(Copy01Icon),
   CornerDownLeft: hi(CornerDownLeftIcon),
   CreditCard: hi(CreditCardIcon),
@@ -168,6 +171,7 @@ export const icons: Table = {
   OctagonX: hi(MultiplicationSignCircleIcon),
   Palette: hi(PaintBoardIcon),
   PanelLeft: hi(SidebarLeftIcon),
+  PenLine: hi(PenLineIcon),
   Pencil: hi(Edit01Icon),
   Play: hi(PlayIcon),
   Plus: hi(PlusSignIcon),

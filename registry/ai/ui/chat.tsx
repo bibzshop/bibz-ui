@@ -9,6 +9,10 @@
  * Props: `turns`, `status`, `onSubmit({ text, files })`, `onStop`, `suggestions`,
  * `starters`, `models`/`selectedModelId`/`onSelectModel`, `agentName`, `avatar`,
  * `faviconUrl`, `onSpeak`, `attachments`, `speech`, `placeholder`, `header`, `emptyState`.
+ *
+ * Its own parts ship with it and work alone: `UserTurn` (`user-turn`), `AgentTurn`
+ * (`agent-turn`: activity threads, prose, sources, follow-ups) and `TurnActions`
+ * (`turn-actions`: copy, listen, cost).
  */
 import * as React from "react";
 

@@ -219,14 +219,15 @@
       "name": "markdown-editor",
       "type": "registry:ui",
       "title": "Markdown editor",
-      "description": "A CodeMirror 6 markdown editor with GFM highlighting, folding and a slash-command menu, themed with the tokens.",
+      "description": "A CodeMirror 6 markdown editor with GFM highlighting, a slash-command menu and a write / preview / split switch.",
       "dependencies": [
         "@codemirror/autocomplete@6.20.4",
         "@codemirror/commands@6.11.2",
         "@codemirror/lang-markdown@6.5.3",
         "@codemirror/language@6.13.1",
         "@codemirror/state@6.7.6",
-        "@codemirror/view@6.44.2"
+        "@codemirror/view@6.44.2",
+        "streamdown@2.8.0"
       ],
       "files": [
         {
@@ -240,7 +241,9 @@
           "target": "@ui/markdown-editor/slash-command.ts"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/segmented-control", "@bibz/highlighter"],
+      "docs": "The preview is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
     },
     {
       "name": "dashboard",

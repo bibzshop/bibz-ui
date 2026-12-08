@@ -2,7 +2,7 @@
 
 Leo's component library: one set of components for every project.
 
-- **A shadcn registry**, `@bibz`: `npx shadcn add @bibz/<component>` copies the code into your project. About 235 items in ten families: `core` (theme engine, icons, 11 design styles), `themes` (54 fonts, 8 presets), `base` (primitives by usage), `patterns`, `data`, `gantt`, `ai`, `motion`, `fx`, `blocks` (templates) — plus `skills` for agents.
+- **A shadcn registry**, `@bibz`: `npx shadcn add @bibz/<component>` copies the code into your project. About 225 items (some 130 components; shared libs and hooks are internal items) in ten families: `core` (theme engine, icons, 11 design styles), `themes` (54 fonts, 8 presets), `base` (primitives by usage), `patterns`, `data`, `gantt`, `ai`, `motion`, `fx`, `blocks` (templates) — plus `skills` for agents.
 - **A package**, `@bibzshop/ui`: the same sources by import, one entry per family (`/core`, `/base`, `/patterns`, `/data`, `/gantt`, `/ai`, `/motion`, `/fx`, `/blocks`).
 - **A showcase site** (`apps/site`): every component with a live preview, variants, install command, code and props; a theme builder, a style lab, an icon explorer, the fonts.
 - **A theme on four axes**: design style (flat, modern, notion, tonal, glass, neumorph, clay, brutalist, myne, bitmap, nothing), colours (a neutral default, 9 palettes and a custom one, light and dark), icon set (Lucide, Tabler, Phosphor, Hugeicons, Remix) and fonts.

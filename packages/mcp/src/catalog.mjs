@@ -32,11 +32,13 @@ const SHELVES = [
   "Fonts",
   "Presets",
   "Agents",
+  "Internal",
 ];
 const USAGES = ["actions", "forms", "overlays", "navigation", "display", "feedback", "layout", "utilities"];
 
 function shelfOf(family, item) {
   const cats = item.categories ?? [];
+  if (item.meta?.internal) return ["Internal"];
   switch (family) {
     case "base":
       return ["Primitives", cats[1] ?? "utilities"];
@@ -110,6 +112,10 @@ export function loadCatalog(root) {
         registryDependencies: raw.registryDependencies ?? [],
         files,
         docs: raw.docs,
+        /** A shared lib or hook other items depend on: installable, never listed as a component. */
+        internal: raw.meta?.internal === true,
+        /** Former item names now merged into this one (their files are files of this item). */
+        replaces: raw.meta?.replaces ?? [],
         demo: existsSync(join(dir, "demos", `${raw.name}.tsx`))
           ? relative(root, join(dir, "demos", `${raw.name}.tsx`))
           : undefined,
@@ -155,7 +161,10 @@ export function loadCatalog(root) {
     return { header, props, snippet };
   };
 
-  return { root, items, shelves: SHELVES, rewriteImports, usageOf, byName: new Map(items.map((i) => [i.name, i])) };
+  const byName = new Map(items.map((i) => [i.name, i]));
+  /** An item by name, or by a former name it replaces (`gantt-view` → `gantt`). */
+  const resolve = (name) => byName.get(name) ?? items.find((i) => i.replaces.includes(name));
+  return { root, items, shelves: SHELVES, rewriteImports, usageOf, byName, resolve };
 }
 
 /** Styles, palettes and presets, from the generated theme options and the preset files. */
@@ -179,6 +188,7 @@ export function describeItem(catalog, item, options) {
       out.push(`Files: ${targets.slice(0, 4).join(", ")}${targets.length > 4 ? `, … (${targets.length})` : ""}`);
     if (item.registryDependencies.length) out.push(`Brings: ${item.registryDependencies.join(", ")}`);
     if (item.docs) out.push(`After install: ${item.docs}`);
+    if (item.replaces.length) out.push(`Includes (former items, now files of this one): ${item.replaces.join(", ")}`);
   }
   if (header) out.push("", header);
   if (props.length) {
@@ -203,6 +213,15 @@ export function renderIndex(catalog) {
       out.push("", "`font-<id>`: self-hosted through Fontsource, loaded when the theme picks it.", "");
       const genres = Map.groupBy(items, (i) => /, (\w+) \(/.exec(i.description)?.[1] ?? "other");
       for (const [genre, list] of genres) out.push(`- ${genre}: ${list.map((i) => i.name).join(", ")}`);
+      continue;
+    }
+    if (shelf === "Internal") {
+      out.push(
+        "",
+        "Shared libs and hooks, not components: the items above that need them bring them on install.",
+        "",
+        ...items.map((i) => `- ${i.name}: ${i.description}`),
+      );
       continue;
     }
     let group;

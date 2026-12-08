@@ -54,7 +54,7 @@ By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entr
 | A calendar of events, a planning | `big-calendar` (`calendar-planning`); a timeline of tasks: `gantt` (`gantt-roadmap`) |
 | A chart | `chart` (Recharts) |
 | A dashboard | `card` + `chart` + `number-ticker`; a user-arranged grid of widgets: `dashboard` (`dashboard-analytics`) |
-| A chat or agent UI | `chat` (whole screen); parts: `conversation` `message` `prompt-input` `tool` `reasoning` `sources` `model-selector` |
+| A chat or agent UI | `chat` (whole screen, with `UserTurn`, `AgentTurn`, `TurnActions` inside); parts: `conversation` `message` `prompt-input` `activity-thread` `tool` `reasoning` `sources` `model-selector`; a floating launcher: `chat-bubble` |
 | An app frame | `sidebar` + `view-header`; `breadcrumb` `tabs` `command` (palette) `resizable` |
 | Something over the page | `dialog` `sheet` `drawer` `popover` `dropdown-menu` `alert-dialog` (confirm) `tooltip` `sonner` (toasts) |
 | Status, empty, loading | `badge` `status-indicator` `alert` `empty` `skeleton` `spinner` `progress` |

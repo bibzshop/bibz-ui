@@ -28,6 +28,7 @@ import { Circle as PCircle } from "@phosphor-icons/react/dist/csr/Circle";
 import { CircleDashed as PCircleDashed } from "@phosphor-icons/react/dist/csr/CircleDashed";
 import { RadioButton as PRadioButton } from "@phosphor-icons/react/dist/csr/RadioButton";
 import { Clock as PClock } from "@phosphor-icons/react/dist/csr/Clock";
+import { Columns as PColumns } from "@phosphor-icons/react/dist/csr/Columns";
 import { Copy as PCopy } from "@phosphor-icons/react/dist/csr/Copy";
 import { ArrowBendDownLeft as PArrowBendDownLeft } from "@phosphor-icons/react/dist/csr/ArrowBendDownLeft";
 import { CreditCard as PCreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
@@ -67,6 +68,7 @@ import { DotsThree as PDotsThree } from "@phosphor-icons/react/dist/csr/DotsThre
 import { WarningOctagon as PWarningOctagon } from "@phosphor-icons/react/dist/csr/WarningOctagon";
 import { Palette as PPalette } from "@phosphor-icons/react/dist/csr/Palette";
 import { SidebarSimple as PSidebarSimple } from "@phosphor-icons/react/dist/csr/SidebarSimple";
+import { PencilLine as PPencilLine } from "@phosphor-icons/react/dist/csr/PencilLine";
 import { Pencil as PPencil } from "@phosphor-icons/react/dist/csr/Pencil";
 import { Play as PPlay } from "@phosphor-icons/react/dist/csr/Play";
 import { Plus as PPlus } from "@phosphor-icons/react/dist/csr/Plus";
@@ -128,6 +130,7 @@ export const icons: Table = {
   CircleDashed: PCircleDashed,
   CircleDot: PRadioButton,
   Clock: PClock,
+  Columns2: PColumns,
   Copy: PCopy,
   CornerDownLeft: PArrowBendDownLeft,
   CreditCard: PCreditCard,
@@ -168,6 +171,7 @@ export const icons: Table = {
   OctagonX: PWarningOctagon,
   Palette: PPalette,
   PanelLeft: PSidebarSimple,
+  PenLine: PPencilLine,
   Pencil: PPencil,
   Play: PPlay,
   Plus: PPlus,

@@ -13,7 +13,10 @@
           "target": "@lib/ai-types.ts"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "highlighter",
@@ -33,7 +36,10 @@
           "target": "@lib/streamdown-code.ts"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "shimmer",
@@ -340,64 +346,6 @@
       "categories": ["ai"]
     },
     {
-      "name": "turn-actions",
-      "type": "registry:ui",
-      "title": "Turn Actions",
-      "description": "Copy, listen and cost details under an answer.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/activity-thread", "@bibz/message", "@bibz/popover"],
-      "files": [
-        {
-          "path": "ui/turn-actions.tsx",
-          "type": "registry:ui",
-          "target": "@ui/turn-actions.tsx"
-        }
-      ],
-      "categories": ["ai"]
-    },
-    {
-      "name": "user-turn",
-      "type": "registry:ui",
-      "title": "User Turn",
-      "description": "The user's message in its bubble, with a copy action.",
-      "dependencies": ["streamdown@2.8.0"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/message"],
-      "files": [
-        {
-          "path": "ui/user-turn.tsx",
-          "type": "registry:ui",
-          "target": "@ui/user-turn.tsx"
-        }
-      ],
-      "categories": ["ai"],
-      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
-    },
-    {
-      "name": "agent-turn",
-      "type": "registry:ui",
-      "title": "Agent Turn",
-      "description": "One agent turn: activity threads, the answer with citations, sources, actions and follow-ups.",
-      "dependencies": ["streamdown@2.8.0"],
-      "registryDependencies": [
-        "@bibz/utils",
-        "@bibz/icons",
-        "@bibz/motion",
-        "@bibz/sources",
-        "@bibz/activity-thread",
-        "@bibz/citations",
-        "@bibz/message",
-        "@bibz/turn-actions"
-      ],
-      "files": [
-        {
-          "path": "ui/agent-turn.tsx",
-          "type": "registry:ui",
-          "target": "@ui/agent-turn.tsx"
-        }
-      ],
-      "categories": ["ai"],
-      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
-    },
-    {
       "name": "chat-bubble",
       "type": "registry:ui",
       "title": "Chat Bubble",
@@ -422,24 +370,52 @@
         "@bibz/utils",
         "@bibz/icons",
         "@bibz/ai-types",
-        "@bibz/agent-turn",
         "@bibz/conversation",
         "@bibz/model-selector",
         "@bibz/prompt-input",
         "@bibz/sources",
         "@bibz/speech-input",
         "@bibz/suggestion",
-        "@bibz/user-turn"
+        "@bibz/activity-thread",
+        "@bibz/message",
+        "@bibz/popover",
+        "@bibz/motion",
+        "@bibz/citations"
       ],
       "files": [
         {
           "path": "ui/chat.tsx",
           "type": "registry:ui",
           "target": "@ui/chat.tsx"
+        },
+        {
+          "path": "ui/turn-actions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/turn-actions.tsx"
+        },
+        {
+          "path": "ui/agent-turn.tsx",
+          "type": "registry:ui",
+          "target": "@ui/agent-turn.tsx"
+        },
+        {
+          "path": "ui/user-turn.tsx",
+          "type": "registry:ui",
+          "target": "@ui/user-turn.tsx"
         }
       ],
       "categories": ["ai"],
-      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
+      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS.",
+      "dependencies": ["streamdown@2.8.0"],
+      "meta": {
+        "replaces": ["user-turn", "agent-turn", "turn-actions"],
+        "parts": {
+          "chat": "A full chat screen: conversation, turns, empty state with starters, and the composer.",
+          "user-turn": "The user's message in its bubble, with a copy action.",
+          "agent-turn": "One agent turn: activity threads, the answer with citations, sources, actions and follow-ups.",
+          "turn-actions": "Copy, listen and cost details under an answer."
+        }
+      }
     }
   ]
 }

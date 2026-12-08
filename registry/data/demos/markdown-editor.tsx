@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { CompletionSource } from "@codemirror/autocomplete";
-import { MarkdownEditor } from "@/registry/data/ui/markdown-editor/markdown-editor";
+import { MarkdownEditor, type MarkdownEditorMode } from "@/registry/data/ui/markdown-editor/markdown-editor";
 import { MARKDOWN_SLASH_COMMANDS, type SlashCommand } from "@/registry/data/ui/markdown-editor/slash-command";
 
 export const layout = "padded";
@@ -31,6 +31,7 @@ export default function MarkdownEditorDemo() {
         initialValue={NOTE}
         onChange={setText}
         placeholder="Write something…"
+        defaultMode="split"
         className="h-96 overflow-hidden rounded-(--card-radius) border border-line bg-card"
       />
       <p className="text-xs text-muted-foreground tabular-nums">{text.split(/\s+/).filter(Boolean).length} words</p>
@@ -56,13 +57,30 @@ const COMMANDS: readonly SlashCommand[] = [
   },
 ];
 
+function ControlledMode() {
+  const [mode, setMode] = React.useState<MarkdownEditorMode>("preview");
+  return (
+    <MarkdownEditor
+      initialValue={NOTE}
+      onChange={() => {}}
+      mode={mode}
+      onModeChange={setMode}
+      modes={["write", "preview"]}
+      toolbar={<span className="px-1 text-xs text-muted-foreground">release-4.2.md · {mode}</span>}
+      className="h-80 overflow-hidden rounded-(--card-radius) border border-line bg-card"
+    />
+  );
+}
+
 export const variants = {
-  "Custom commands and tags": () => (
+  "Write / preview, controlled": ControlledMode,
+  "Custom commands and tags, no switch": () => (
     <MarkdownEditor
       initialValue={"Type `/meeting` or `#` for a tag.\n\n"}
       onChange={() => {}}
       slashCommands={COMMANDS}
       completionSources={SOURCES}
+      showModeSwitch={false}
       className="h-56 overflow-hidden rounded-(--card-radius) border border-line bg-card"
     />
   ),
@@ -76,6 +94,22 @@ export const props = [
   },
   { name: "onChange", type: "(value: string) => void" },
   { name: "onBlur", type: "() => void" },
+  {
+    name: "mode / defaultMode",
+    type: '"write" | "preview" | "split"',
+    default: '"write"',
+    description: "Source, formatted text, or both side by side. Controlled or uncontrolled.",
+  },
+  { name: "onModeChange", type: "(mode) => void" },
+  {
+    name: "modes",
+    type: "readonly MarkdownEditorMode[]",
+    default: "all three",
+    description: "What the switch offers.",
+  },
+  { name: "showModeSwitch", type: "boolean", default: "true", description: "Hide the switch and its toolbar row." },
+  { name: "toolbar", type: "ReactNode", description: "Your controls at the start of the toolbar row." },
+  { name: "labels", type: "Partial<{ mode; write; preview; split }>", description: "Translate the switch." },
   { name: "placeholder", type: "string" },
   {
     name: "slashCommands",

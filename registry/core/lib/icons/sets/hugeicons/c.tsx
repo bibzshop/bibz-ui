@@ -195,7 +195,6 @@ import CodeXmlIcon from "@hugeicons/core-free-icons/CodeXmlIcon";
 import Coffee01Icon from "@hugeicons/core-free-icons/Coffee01Icon";
 import CogIcon from "@hugeicons/core-free-icons/CogIcon";
 import Coins01Icon from "@hugeicons/core-free-icons/Coins01Icon";
-import Layout2ColumnIcon from "@hugeicons/core-free-icons/Layout2ColumnIcon";
 import LeftToRightListBulletIcon from "@hugeicons/core-free-icons/LeftToRightListBulletIcon";
 import Columns3CogIcon from "@hugeicons/core-free-icons/Columns3CogIcon";
 import CombineIcon from "@hugeicons/core-free-icons/CombineIcon";
@@ -444,7 +443,6 @@ export const icons: Table = {
   Coffee: hi(Coffee01Icon),
   Cog: hi(CogIcon),
   Coins: hi(Coins01Icon),
-  Columns2: hi(Layout2ColumnIcon),
   Columns3: hi(LeftToRightListBulletIcon),
   Columns3Cog: hi(Columns3CogIcon),
   Combine: hi(CombineIcon),

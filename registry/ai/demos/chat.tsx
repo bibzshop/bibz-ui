@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { ChatStatus } from "@/registry/ai/lib/ai-types";
+import { AgentTurn } from "@/registry/ai/ui/agent-turn";
 import { Chat, type ChatTurn } from "@/registry/ai/ui/chat";
 import type { ModelOption } from "@/registry/ai/ui/model-selector";
+import { TurnActions } from "@/registry/ai/ui/turn-actions";
+import { UserTurn } from "@/registry/ai/ui/user-turn";
 import { Globe, Search } from "@/registry/core/lib/icons";
 
 const sources = [
@@ -146,6 +149,48 @@ export const variants = {
       </div>
     );
   },
+  // The parts the chat is made of, usable on their own.
+  "User turn": () => (
+    <div className="flex w-full max-w-2xl flex-col p-6">
+      <UserTurn text="Find me a **direct** flight from Paris to Lisbon on Friday evening, under €80." />
+    </div>
+  ),
+  "Agent turn": () => (
+    <div className="w-full max-w-2xl p-6">
+      <AgentTurn
+        agentName="Travel agent"
+        isLast
+        suggestions={["Book the TAP flight", "Any trains instead?"]}
+        onPickSuggestion={() => {}}
+        turn={{
+          key: "t1",
+          running: false,
+          sources,
+          answer: "TAP TP441 leaves at 18:05 and costs **€59**.",
+          segments: [
+            {
+              kind: "activity",
+              key: "a",
+              steps: [
+                { key: "s", status: "done", icon: Search, verb: "Searched", label: '"Paris Lisbon Friday"', sources },
+              ],
+            },
+            { kind: "text", key: "t", text: "TAP TP441 leaves at 18:05 and costs **€59**." },
+          ],
+        }}
+      />
+    </div>
+  ),
+  "Turn actions": () => (
+    <div className="space-y-2 p-6 text-sm">
+      <p>Friday's cheapest direct flight is TAP at 18:05, €59.</p>
+      <TurnActions
+        pinned
+        answer="Friday's cheapest direct flight is TAP at 18:05, €59."
+        meta={{ usage: { tokensIn: 4210, tokensOut: 312 }, durationMs: 14_000 }}
+      />
+    </div>
+  ),
 };
 
 export const layout = "fullscreen";

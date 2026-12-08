@@ -56,6 +56,14 @@ tests/                     demo render test, icon test, recipes/ (the skill's wo
 7. Run `pnpm gen`: the skill's index (`skills/bibz-ui/components.md`) lists every item, and CI fails when it is stale. If the component answers a common need, add it to the "I need → use" table of `skills/bibz-ui/SKILL.md`.
 8. Check: `pnpm registry:check && pnpm typecheck && pnpm test && pnpm lint`. Then look at it: `pnpm dev`, open `http://localhost:5175/components/<name>`.
 
+## What is an item
+
+A catalogue entry is something a person would look for and install by name (like `sidebar`: many exports, one item).
+
+- What only serves one parent (its sub-parts, types, i18n, helpers) is a **file of the parent item**, not an item: the Gantt is one `gantt` item with nine files in `ui/gantt/`. Keep each file's `target` so relative imports resolve after install; describe the parts in `meta.parts` (`{ "<file stem>": "one line" }`) and keep former item names in `meta.replaces`.
+- What several items share (a lib like `fx-core`, `anime`, `ai-types`; a hook like `use-mobile`) stays its own `registry:lib`/`registry:hook` item, so `registryDependencies` keep working, with `"meta": { "internal": true }`: installable, but out of the site's browsing, the palette, the counts and the MCP search, and listed under "Internal" in `llms.txt` and the skill's index.
+- `pnpm registry:check` enforces it: outside core and themes, every non-internal item has a demo, every lib or hook is internal, and an internal lib serves two items or more.
+
 ## Composition (the point of the library)
 
 - Build components from small named parts, as shadcn does: each part accepts `className`, spreads its props, sets `data-slot="<component>-<part>"`, and takes `asChild` (Radix `Slot`) where it may be another element.

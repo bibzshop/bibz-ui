@@ -49,13 +49,16 @@
           "target": "@lib/fx-core/layer.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "effect",
       "type": "registry:ui",
       "title": "Effect",
-      "description": "One decorated place (hero, card corner, activity\u2026) painted by whichever engine the style assigns to its slot.",
+      "description": "One decorated place (hero, card corner, activity…) painted by whichever engine the style assigns to its slot.",
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/motion",
@@ -178,7 +181,7 @@
       "name": "dither-kit",
       "type": "registry:lib",
       "title": "Dither kit",
-      "description": "The GPU dither's shared core: Bayer matrices, noise, theme colours, tokens, the 5\u00d77 font and static painters.",
+      "description": "The GPU dither's shared core: Bayer matrices, noise, theme colours, tokens, the 5×7 font and static painters.",
       "registryDependencies": ["@bibz/fx-core"],
       "files": [
         {
@@ -217,7 +220,10 @@
           "target": "@lib/dither-kit/use-paint.ts"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "dither-field",
@@ -303,7 +309,7 @@
       "name": "dither-logo",
       "type": "registry:ui",
       "title": "Dither logo",
-      "description": "A wordmark in a 5\u00d77 dot-matrix font, in the accent, with a dithered fade from top to bottom.",
+      "description": "A wordmark in a 5×7 dot-matrix font, in the accent, with a dithered fade from top to bottom.",
       "registryDependencies": ["@bibz/dither-kit"],
       "files": [
         {
