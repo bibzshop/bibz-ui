@@ -613,6 +613,29 @@
       "categories": ["base", "actions"]
     },
     {
+      "name": "icon-picker",
+      "type": "registry:ui",
+      "title": "Icon Picker",
+      "description": "Pick an icon (searchable grid over a curated list) and a colour (swatches); the value is ids, rendered back with IconPickerIcon.",
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/color-picker",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/icon-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/icon-picker.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
