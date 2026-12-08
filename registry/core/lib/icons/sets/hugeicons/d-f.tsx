@@ -98,7 +98,6 @@ import FileChartPieIcon from "@hugeicons/core-free-icons/FileChartPieIcon";
 import FileCheckIcon from "@hugeicons/core-free-icons/FileCheckIcon";
 import FileCheckCornerIcon from "@hugeicons/core-free-icons/FileCheckCornerIcon";
 import FileClockIcon from "@hugeicons/core-free-icons/FileClockIcon";
-import CodeIcon from "@hugeicons/core-free-icons/CodeIcon";
 import FileCogIcon from "@hugeicons/core-free-icons/FileCogIcon";
 import FileDatabaseIcon from "@hugeicons/core-free-icons/FileDatabaseIcon";
 import FileDiffIcon from "@hugeicons/core-free-icons/FileDiffIcon";
@@ -161,7 +160,6 @@ import FlipHorizontalIcon from "@hugeicons/core-free-icons/FlipHorizontalIcon";
 import FlipVerticalIcon from "@hugeicons/core-free-icons/FlipVerticalIcon";
 import FlowerIcon from "@hugeicons/core-free-icons/FlowerIcon";
 import FocusIcon from "@hugeicons/core-free-icons/FocusIcon";
-import Folder01Icon from "@hugeicons/core-free-icons/Folder01Icon";
 import FolderArchiveIcon from "@hugeicons/core-free-icons/FolderArchiveIcon";
 import FolderCheckIcon from "@hugeicons/core-free-icons/FolderCheckIcon";
 import FolderClockIcon from "@hugeicons/core-free-icons/FolderClockIcon";
@@ -302,7 +300,6 @@ export const icons: Table = {
   FileCheck: hi(FileCheckIcon),
   FileCheckCorner: hi(FileCheckCornerIcon),
   FileClock: hi(FileClockIcon),
-  FileCode: hi(CodeIcon),
   FileCode2: hi(FileCodeIcon),
   FileCodeCorner: hi(FileCodeIcon),
   FileCog: hi(FileCogIcon),
@@ -371,7 +368,6 @@ export const icons: Table = {
   Flower: hi(FlowerIcon),
   Flower2: hi(FlowerIcon),
   Focus: hi(FocusIcon),
-  Folder: hi(Folder01Icon),
   FolderArchive: hi(FolderArchiveIcon),
   FolderCheck: hi(FolderCheckIcon),
   FolderClock: hi(FolderClockIcon),

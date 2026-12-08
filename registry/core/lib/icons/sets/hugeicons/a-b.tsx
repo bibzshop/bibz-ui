@@ -4,7 +4,6 @@ import { hi } from "./hi";
 import AArrowDownIcon from "@hugeicons/core-free-icons/AArrowDownIcon";
 import AArrowUpIcon from "@hugeicons/core-free-icons/AArrowUpIcon";
 import ALargeSmallIcon from "@hugeicons/core-free-icons/ALargeSmallIcon";
-import Activity01Icon from "@hugeicons/core-free-icons/Activity01Icon";
 import AirVentIcon from "@hugeicons/core-free-icons/AirVentIcon";
 import AirplayIcon from "@hugeicons/core-free-icons/AirplayIcon";
 import AlarmClockIcon from "@hugeicons/core-free-icons/AlarmClockIcon";
@@ -240,7 +239,6 @@ export const icons: Table = {
   AArrowDown: hi(AArrowDownIcon),
   AArrowUp: hi(AArrowUpIcon),
   ALargeSmall: hi(ALargeSmallIcon),
-  Activity: hi(Activity01Icon),
   AirVent: hi(AirVentIcon),
   Airplay: hi(AirplayIcon),
   AlarmClock: hi(AlarmClockIcon),

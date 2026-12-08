@@ -48,7 +48,6 @@ import IconChevronsDown from "@tabler/icons-react/icons/IconChevronsDown";
 import IconChevronsLeft from "@tabler/icons-react/icons/IconChevronsLeft";
 import IconChevronsRight from "@tabler/icons-react/icons/IconChevronsRight";
 import IconChevronsUp from "@tabler/icons-react/icons/IconChevronsUp";
-import IconAlertCircle from "@tabler/icons-react/icons/IconAlertCircle";
 import IconCircleArrowDown from "@tabler/icons-react/icons/IconCircleArrowDown";
 import IconCircleArrowLeft from "@tabler/icons-react/icons/IconCircleArrowLeft";
 import IconCircleArrowRight from "@tabler/icons-react/icons/IconCircleArrowRight";
@@ -63,6 +62,7 @@ import IconCircleChevronsRight from "@tabler/icons-react/icons/IconCircleChevron
 import IconCircleChevronsUp from "@tabler/icons-react/icons/IconCircleChevronsUp";
 import IconCircleDashedCheck from "@tabler/icons-react/icons/IconCircleDashedCheck";
 import IconCurrencyDollar from "@tabler/icons-react/icons/IconCurrencyDollar";
+import IconAlertCircle from "@tabler/icons-react/icons/IconAlertCircle";
 import IconHelpCircle from "@tabler/icons-react/icons/IconHelpCircle";
 import IconCircleLetterA from "@tabler/icons-react/icons/IconCircleLetterA";
 import IconCircleLetterB from "@tabler/icons-react/icons/IconCircleLetterB";
@@ -202,7 +202,6 @@ export const icons: Table = {
   ChevronsLeft: IconChevronsLeft,
   ChevronsRight: IconChevronsRight,
   ChevronsUp: IconChevronsUp,
-  CircleAlert: IconAlertCircle,
   CircleArrowDown: IconCircleArrowDown,
   CircleArrowLeft: IconCircleArrowLeft,
   CircleArrowRight: IconCircleArrowRight,

@@ -79,8 +79,6 @@ import TreeDeciduousIcon from "@hugeicons/core-free-icons/TreeDeciduousIcon";
 import TreePalmIcon from "@hugeicons/core-free-icons/TreePalmIcon";
 import PineTreeIcon from "@hugeicons/core-free-icons/PineTreeIcon";
 import TreesIcon from "@hugeicons/core-free-icons/TreesIcon";
-import ChartDownIcon from "@hugeicons/core-free-icons/ChartDownIcon";
-import ChartUpIcon from "@hugeicons/core-free-icons/ChartUpIcon";
 import TrendingUpDownIcon from "@hugeicons/core-free-icons/TrendingUpDownIcon";
 import TriangleIcon from "@hugeicons/core-free-icons/TriangleIcon";
 import TriangleDashedIcon from "@hugeicons/core-free-icons/TriangleDashedIcon";
@@ -205,8 +203,6 @@ import ZodiacSagittariusIcon from "@hugeicons/core-free-icons/ZodiacSagittariusI
 import ZodiacScorpioIcon from "@hugeicons/core-free-icons/ZodiacScorpioIcon";
 import ZodiacTaurusIcon from "@hugeicons/core-free-icons/ZodiacTaurusIcon";
 import ZodiacVirgoIcon from "@hugeicons/core-free-icons/ZodiacVirgoIcon";
-import ZoomInAreaIcon from "@hugeicons/core-free-icons/ZoomInAreaIcon";
-import ZoomOutAreaIcon from "@hugeicons/core-free-icons/ZoomOutAreaIcon";
 
 export const icons: Table = {
   Table: hi(TableIcon),
@@ -289,8 +285,6 @@ export const icons: Table = {
   TreePalm: hi(TreePalmIcon),
   TreePine: hi(PineTreeIcon),
   Trees: hi(TreesIcon),
-  TrendingDown: hi(ChartDownIcon),
-  TrendingUp: hi(ChartUpIcon),
   TrendingUpDown: hi(TrendingUpDownIcon),
   Triangle: hi(TriangleIcon),
   TriangleDashed: hi(TriangleDashedIcon),
@@ -340,7 +334,6 @@ export const icons: Table = {
   UserSquare: hi(UserSquareIcon),
   UserStar: hi(UserStar01Icon),
   UserX: hi(UserXIcon),
-  Users: hi(UserGroupIcon),
   UsersRound: hi(UsersRoundIcon),
   Utensils: hi(UtensilsIcon),
   UtensilsCrossed: hi(UtensilsCrossedIcon),
@@ -419,6 +412,4 @@ export const icons: Table = {
   ZodiacScorpio: hi(ZodiacScorpioIcon),
   ZodiacTaurus: hi(ZodiacTaurusIcon),
   ZodiacVirgo: hi(ZodiacVirgoIcon),
-  ZoomIn: hi(ZoomInAreaIcon),
-  ZoomOut: hi(ZoomOutAreaIcon),
 };

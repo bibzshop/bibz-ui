@@ -30,8 +30,6 @@ import IconTrain from "@tabler/icons-react/icons/IconTrain";
 import IconTrash from "@tabler/icons-react/icons/IconTrash";
 import IconTrashOff from "@tabler/icons-react/icons/IconTrashOff";
 import IconTrees from "@tabler/icons-react/icons/IconTrees";
-import IconTrendingDown from "@tabler/icons-react/icons/IconTrendingDown";
-import IconTrendingUp from "@tabler/icons-react/icons/IconTrendingUp";
 import IconTrendingUpDown from "@tabler/icons-react/icons/IconTrendingUpDown";
 import IconTriangle from "@tabler/icons-react/icons/IconTriangle";
 import IconTriangleDashed from "@tabler/icons-react/icons/IconTriangleDashed";
@@ -94,8 +92,6 @@ import IconZodiacSagittarius from "@tabler/icons-react/icons/IconZodiacSagittari
 import IconZodiacScorpio from "@tabler/icons-react/icons/IconZodiacScorpio";
 import IconZodiacTaurus from "@tabler/icons-react/icons/IconZodiacTaurus";
 import IconZodiacVirgo from "@tabler/icons-react/icons/IconZodiacVirgo";
-import IconZoomIn from "@tabler/icons-react/icons/IconZoomIn";
-import IconZoomOut from "@tabler/icons-react/icons/IconZoomOut";
 
 export const icons: Table = {
   Table: IconTable,
@@ -129,8 +125,6 @@ export const icons: Table = {
   Trash: IconTrash,
   TrashOff: IconTrashOff,
   Trees: IconTrees,
-  TrendingDown: IconTrendingDown,
-  TrendingUp: IconTrendingUp,
   TrendingUpDown: IconTrendingUpDown,
   Triangle: IconTriangle,
   TriangleDashed: IconTriangleDashed,
@@ -163,7 +157,6 @@ export const icons: Table = {
   UserSquare: IconUserSquare,
   UserStar: IconUserStar,
   UserX: IconUserX,
-  Users: IconUsers,
   UsersRound: IconUsers,
   Variable: IconVariable,
   Vault: IconVault,
@@ -205,6 +198,4 @@ export const icons: Table = {
   ZodiacScorpio: IconZodiacScorpio,
   ZodiacTaurus: IconZodiacTaurus,
   ZodiacVirgo: IconZodiacVirgo,
-  ZoomIn: IconZoomIn,
-  ZoomOut: IconZoomOut,
 };

@@ -47,3 +47,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 - Written for Bibz UI; no third-party source copied. React Bits, Magic UI, Motion Primitives and Animate UI were looked at as a catalogue of ideas only.
 - Dependency, not copied: Anime.js 4 (https://github.com/juliangarnier/anime) — MIT, Copyright (c) 2025 Julian Garnier.
+
+## base family: display and feedback additions (tree, activity-feed, banner, avatar-group, stat-card, description-list, copy-button, lightbox, tour)
+
+- `copy-button`: `useCopy` keeps the clipboard logic of Vercel AI Elements' `CodeBlockCopyButton` (Apache-2.0, see above), as `registry/ai/ui/code-block.tsx` had it; that button now uses the hook.
+- `stat-card`: the sparkline and the delta chip are adapted from Myne's dashboard (`viz.tsx`), Leo's own.
+- `avatar-group`: built on shadcn/ui's `AvatarGroup` and `AvatarGroupCount` (MIT, see above), already in `avatar`.
+- `tree`, `activity-feed`, `banner`, `description-list`, `lightbox`, `tour`: written for Bibz UI (no equivalent in Myne, Maestro or shadcn/ui); no third-party source copied.

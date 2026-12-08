@@ -162,7 +162,7 @@ function BannerContent({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function BannerTitle({ className, ...props }: React.ComponentProps<"p">) {
-  return <p data-slot="banner-title" className={cn("font-medium", className)} {...props} />;
+  return <p data-slot="banner-title" className={cn("font-medium sm:max-w-1/2 sm:shrink-0", className)} {...props} />;
 }
 
 function BannerDescription({ className, ...props }: React.ComponentProps<"p">) {

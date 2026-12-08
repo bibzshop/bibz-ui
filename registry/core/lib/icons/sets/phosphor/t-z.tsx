@@ -28,8 +28,6 @@ import { TrafficCone as PTrafficCone } from "@phosphor-icons/react/dist/csr/Traf
 import { Train as PTrain } from "@phosphor-icons/react/dist/csr/Train";
 import { Trash as PTrash } from "@phosphor-icons/react/dist/csr/Trash";
 import { TreePalm as PTreePalm } from "@phosphor-icons/react/dist/csr/TreePalm";
-import { TrendDown as PTrendDown } from "@phosphor-icons/react/dist/csr/TrendDown";
-import { TrendUp as PTrendUp } from "@phosphor-icons/react/dist/csr/TrendUp";
 import { Triangle as PTriangle } from "@phosphor-icons/react/dist/csr/Triangle";
 import { TriangleDashed as PTriangleDashed } from "@phosphor-icons/react/dist/csr/TriangleDashed";
 import { Warning as PWarning } from "@phosphor-icons/react/dist/csr/Warning";
@@ -73,8 +71,6 @@ import { WifiSlash as PWifiSlash } from "@phosphor-icons/react/dist/csr/WifiSlas
 import { Wind as PWind } from "@phosphor-icons/react/dist/csr/Wind";
 import { Wine as PWine } from "@phosphor-icons/react/dist/csr/Wine";
 import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
-import { MagnifyingGlassMinus as PMagnifyingGlassMinus } from "@phosphor-icons/react/dist/csr/MagnifyingGlassMinus";
-import { MagnifyingGlassPlus as PMagnifyingGlassPlus } from "@phosphor-icons/react/dist/csr/MagnifyingGlassPlus";
 
 export const icons: Table = {
   Table: PTable,
@@ -107,8 +103,6 @@ export const icons: Table = {
   TramFront: PTrain,
   Trash: PTrash,
   TreePalm: PTreePalm,
-  TrendingDown: PTrendDown,
-  TrendingUp: PTrendUp,
   Triangle: PTriangle,
   TriangleDashed: PTriangleDashed,
   TriangleExclamationPoint: PWarning,
@@ -131,7 +125,6 @@ export const icons: Table = {
   UserRoundPlus: PUserPlus,
   UserRoundX: PUserMinus,
   UserSquare: PUserSquare,
-  Users: PUsers,
   UsersRound: PUsers,
   Utensils: PForkKnife,
   Van: PVan,
@@ -163,6 +156,4 @@ export const icons: Table = {
   Wine: PWine,
   Workflow: PTreeStructure,
   WrapText: PArrowUDownLeft,
-  ZoomIn: PMagnifyingGlassMinus,
-  ZoomOut: PMagnifyingGlassPlus,
 };

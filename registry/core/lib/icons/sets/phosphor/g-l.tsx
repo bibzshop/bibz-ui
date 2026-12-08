@@ -6,7 +6,6 @@ import { Gavel as PGavel } from "@phosphor-icons/react/dist/csr/Gavel";
 import { Ghost as PGhost } from "@phosphor-icons/react/dist/csr/Ghost";
 import { Gift as PGift } from "@phosphor-icons/react/dist/csr/Gift";
 import { GitBranch as PGitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
-import { GitCommit as PGitCommit } from "@phosphor-icons/react/dist/csr/GitCommit";
 import { GitDiff as PGitDiff } from "@phosphor-icons/react/dist/csr/GitDiff";
 import { GitFork as PGitFork } from "@phosphor-icons/react/dist/csr/GitFork";
 import { GitMerge as PGitMerge } from "@phosphor-icons/react/dist/csr/GitMerge";
@@ -66,7 +65,6 @@ import { ListPlus as PListPlus } from "@phosphor-icons/react/dist/csr/ListPlus";
 import { ListChecks as PListChecks } from "@phosphor-icons/react/dist/csr/ListChecks";
 import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
 import { Spinner as PSpinner } from "@phosphor-icons/react/dist/csr/Spinner";
-import { CircleNotch as PCircleNotch } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { GpsFix as PGpsFix } from "@phosphor-icons/react/dist/csr/GpsFix";
 import { Lock as PLock } from "@phosphor-icons/react/dist/csr/Lock";
 import { LockKey as PLockKey } from "@phosphor-icons/react/dist/csr/LockKey";
@@ -79,9 +77,7 @@ export const icons: Table = {
   Gavel: PGavel,
   Ghost: PGhost,
   Gift: PGift,
-  GitBranch: PGitBranch,
   GitBranchPlus: PGitBranch,
-  GitCommitHorizontal: PGitCommit,
   GitCompare: PGitDiff,
   GitCompareArrows: PGitDiff,
   GitFork: PGitFork,
@@ -152,7 +148,6 @@ export const icons: Table = {
   ListTodo: PListChecks,
   ListTree: PTreeStructure,
   Loader: PSpinner,
-  LoaderCircle: PCircleNotch,
   Locate: PGpsFix,
   Lock: PLock,
   LockKeyhole: PLockKey,
