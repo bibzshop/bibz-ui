@@ -271,6 +271,42 @@
         }
       ],
       "categories": ["agents"]
+    },
+    {
+      "name": "session-list",
+      "type": "registry:component",
+      "title": "Session list",
+      "description": "An agent's sessions grouped by date: avatar and state, live elapsed time, unread and needs-you marks, rename, delete, search.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/agent-avatar",
+        "@bibz/agent-mascot",
+        "@bibz/dropdown-menu",
+        "@bibz/icon-button",
+        "@bibz/input",
+        "@bibz/input-group",
+        "@bibz/status-indicator"
+      ],
+      "files": [
+        {
+          "path": "ui/session-list/session-list.tsx",
+          "type": "registry:component",
+          "target": "@components/session-list/session-list.tsx"
+        },
+        {
+          "path": "ui/session-list/elapsed-text.tsx",
+          "type": "registry:component",
+          "target": "@components/session-list/elapsed-text.tsx"
+        }
+      ],
+      "categories": ["agents"],
+      "meta": {
+        "parts": {
+          "session-list": "The list, its groups, rows, search and empty state; date grouping and relative ages.",
+          "elapsed-text": "ElapsedText, a live time-since leaf with its own clock, useTicker and formatElapsed."
+        }
+      }
     }
   ]
 }
