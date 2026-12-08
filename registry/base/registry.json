@@ -164,7 +164,8 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A raised panel.",
+      "description": "A raised panel made of parts: header, title, description, action, content, footer.",
+      "dependencies": ["radix-ui@1.8.4"],
       "registryDependencies": ["@bibz/utils"],
       "files": [
         {

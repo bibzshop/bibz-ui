@@ -1,4 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "items": []
+  "items": [
+    {
+      "name": "poster-card",
+      "type": "registry:component",
+      "title": "Poster card",
+      "description": "A card led by a tall image, for a film, a book or an album: media frame, corner slot, hover overlay.",
+      "registryDependencies": ["@bibz/utils", "@bibz/card", "@bibz/aspect-ratio"],
+      "files": [
+        { "path": "ui/poster-card.tsx", "type": "registry:component", "target": "@components/poster-card.tsx" }
+      ],
+      "categories": ["patterns", "card"]
+    }
+  ]
 }
