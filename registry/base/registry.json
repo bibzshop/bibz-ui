@@ -1113,6 +1113,21 @@
       "categories": ["base", "overlays"]
     },
     {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "A tree view with expand and collapse, single or multiple selection, checkboxes, lazy children and full keyboard support.",
+      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tree.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
       "name": "use-mobile",
       "type": "registry:hook",
       "title": "useIsMobile",
