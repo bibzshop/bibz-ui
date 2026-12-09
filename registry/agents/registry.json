@@ -175,8 +175,14 @@
       "name": "agent-avatar",
       "type": "registry:component",
       "title": "Agent avatar",
-      "description": "An agent's face: its mascot's head (frozen, moving on hover) or a picture or initials, with a status dot.",
-      "registryDependencies": ["@bibz/utils", "@bibz/agent-mascot", "@bibz/avatar", "@bibz/status-indicator"],
+      "description": "An agent's face: its mascot's head on a disc tinted by its colour, woken on hover, with an animated state ring (working, waiting, error, done).",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/motion",
+        "@bibz/agent-mascot",
+        "@bibz/avatar",
+        "@bibz/status-indicator"
+      ],
       "files": [
         {
           "path": "ui/agent-avatar.tsx",
@@ -184,21 +190,24 @@
           "target": "@components/agent-avatar.tsx"
         }
       ],
-      "categories": ["agents"]
+      "categories": ["agents"],
+      "dependencies": ["motion@15.0.2"]
     },
     {
       "name": "agent-card",
       "type": "registry:component",
       "title": "Agent card",
-      "description": "An AI agent at a glance: face, name, role, model and effort, status, tools and skills, stats and actions; card or row.",
+      "description": "An AI agent at a glance: face with a state ring, name and role, a live activity strip, description, tool chips, harness and model; default, compact row or feature stage.",
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
+        "@bibz/motion",
         "@bibz/card",
         "@bibz/status-indicator",
         "@bibz/agent-avatar",
         "@bibz/agent-icon",
-        "@bibz/agent-mascot"
+        "@bibz/agent-mascot",
+        "@bibz/action-loader"
       ],
       "files": [
         {
@@ -207,13 +216,14 @@
           "target": "@components/agent-card.tsx"
         }
       ],
-      "categories": ["agents"]
+      "categories": ["agents"],
+      "dependencies": ["motion@15.0.2"]
     },
     {
       "name": "agent-editor",
       "type": "registry:component",
       "title": "Agent editor",
-      "description": "Create or edit an AI agent: a controlled form over a plain draft, in tabs or as a step-by-step wizard from templates.",
+      "description": "Create or edit an AI agent as a character sheet: sections with their state, the mascot on a stage that plays every mood, the parts inventory, and every asset in view; or step by step in a wizard.",
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -229,7 +239,11 @@
         "@bibz/segmented-control",
         "@bibz/switch",
         "@bibz/tabs",
-        "@bibz/toggle-chip"
+        "@bibz/toggle-chip",
+        "@bibz/motion",
+        "@bibz/agent-avatar",
+        "@bibz/agent-icon",
+        "@bibz/action-loader"
       ],
       "files": [
         {
@@ -266,14 +280,15 @@
       "categories": ["agents"],
       "meta": {
         "parts": {
-          "agent-editor": "The tabs layout (AgentEditor) and the item's public API.",
+          "agent-editor": "The character-sheet layout (AgentEditor): navigation, stage and section, inventory; the item's public API.",
           "agent-wizard": "The step-by-step layout (AgentWizard) and its step bar.",
-          "sections": "Identity, prompt, model, tools, permissions, team, templates, preview and review sections.",
-          "parts": "Standalone pickers: mascot look, tools allow-list, permission modes, effort; the titled block.",
+          "sections": "Identity, appearance, brain (prompt and model), tools, permissions, team, templates, inventory, preview and review.",
+          "parts": "Standalone pieces: the stage, parts inventory, paint styles, colour swatches, tools allow-list, permission modes, effort; the titled block.",
           "context": "The shared draft, options, labels and errors (AgentEditorProvider).",
           "types": "AgentDraft, templates, option types, limits and validateAgentDraft."
         }
-      }
+      },
+      "dependencies": ["motion@15.0.2"]
     },
     {
       "name": "agent-roster",

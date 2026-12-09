@@ -1,13 +1,16 @@
 /**
- * The editor's sections, one per tab or wizard step, each reading the shared
- * draft from `AgentEditorProvider`: Identity, Prompt, Model, Tools,
- * Permissions, Team, Template and Review (an `AgentCard` preview). Adapted
+ * The editor's sections, one per nav entry or wizard step, each reading the
+ * shared draft from `AgentEditorProvider`: Identity, Appearance, Brain (Prompt
+ * and Model), Tools, Permissions, Team, Template and Review (an `AgentCard`
+ * preview); and the Inventory, every asset of the agent at a glance. Adapted
  * from Maestro (`features/agents/agent-tabs.tsx`), Leo's own code: the app's
  * harness layers, RPC and i18n are gone; option lists come through props.
  */
 import * as React from "react";
 
-import { AgentCardSummary, type AgentSummary } from "@/registry/agents/ui/agent-card";
+import { agentColorOf } from "@/registry/agents/ui/agent-avatar";
+import { AgentCardSummary, AgentCardTools, type AgentSummary } from "@/registry/agents/ui/agent-card";
+import { AgentIcon, agentIconDefinition } from "@/registry/agents/ui/agent-icon";
 import { AgentMascot, DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-mascot/agent-mascot";
 import { ModelSelector } from "@/registry/ai/ui/model-selector";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/registry/base/ui/field";
@@ -17,12 +20,28 @@ import { NativeSelect, NativeSelectOption } from "@/registry/base/ui/native-sele
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Switch } from "@/registry/base/ui/switch";
 import { Textarea } from "@/registry/base/ui/textarea";
-import { Check } from "@/registry/core/lib/icons";
+import { ArrowUpRight, Check, ShieldAlert } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 
 import { useAgentEditor } from "./context";
-import { AgentEditorBlock, AgentEffortPicker, AgentLookPicker, AgentPermissionPicker, AgentToolsPicker } from "./parts";
-import { AGENT_LIMITS, AGENT_TEAM_ROLES, type AgentDraft, type AgentTemplate, applyAgentTemplate } from "./types";
+import {
+  AgentColorSwatches,
+  AgentEditorBlock,
+  AgentEffortPicker,
+  AgentLookPicker,
+  AgentPermissionPicker,
+  AgentRenderPicker,
+  AgentToolsPicker,
+} from "./parts";
+import {
+  AGENT_LIMITS,
+  AGENT_TEAM_ROLES,
+  type AgentDraft,
+  type AgentEditorSection,
+  approximateTokens,
+  type AgentTemplate,
+  applyAgentTemplate,
+} from "./types";
 
 type SectionProps = Omit<React.ComponentProps<"div">, "children">;
 
@@ -80,11 +99,30 @@ function AgentEditorIdentity({ className, ...props }: SectionProps) {
           />
         </Field>
       </AgentEditorBlock>
+    </Section>
+  );
+}
+
+/** The look: its paint style, then the parts inventory with Random. */
+function AgentEditorAppearance({ className, ...props }: SectionProps) {
+  const { draft, patch, labels: l } = useAgentEditor();
+  const look = draft.look ?? DEFAULT_BOT_LOOK;
+  return (
+    <Section data-section="appearance" className={className} {...props}>
+      <AgentEditorBlock title={l.renderStyle} hint={l.renderStyleHint}>
+        <AgentRenderPicker
+          value={draft.render}
+          onValueChange={(render) => patch({ render, look })}
+          look={look}
+          labels={{ ...l.renders, renderStyle: l.renderStyle }}
+        />
+      </AgentEditorBlock>
       <AgentEditorBlock title={l.look} hint={l.lookHint}>
         <AgentLookPicker
           value={draft.look}
-          onValueChange={(look) => patch({ look })}
+          onValueChange={(next) => patch({ look: next })}
           name={draft.name || l.namePlaceholder}
+          {...(draft.render ? { render: draft.render } : {})}
           labels={l}
         />
       </AgentEditorBlock>
@@ -123,38 +161,90 @@ function AgentEditorPrompt({ className, ...props }: SectionProps) {
   );
 }
 
+/** A labelled row inside a block: the label and its hint on the left, the control on the right. */
+function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="grid min-w-0 gap-2 border-t border-line-subtle pt-4 first:border-t-0 first:pt-0 @xl/section:grid-cols-[11rem_minmax(0,1fr)] @xl/section:gap-6">
+      <div className="flex flex-col gap-0.5">
+        <span className="text-sm font-medium">{label}</span>
+        {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
+      </div>
+      <div className="flex min-w-0 items-start">{children}</div>
+    </div>
+  );
+}
+
 function AgentEditorModel({ className, ...props }: SectionProps) {
   const { draft, patch, options, labels: l } = useAgentEditor();
   return (
     <Section data-section="model" className={className} {...props}>
-      <AgentEditorBlock title={l.model} hint={l.modelHint}>
-        {options.models && options.models.length > 0 ? (
-          <ModelSelector
-            models={options.models}
-            selectedModelId={draft.model || undefined}
-            onSelectModel={(model) => patch({ model: model ?? "" })}
-            defaultOption={{ label: l.defaultModel }}
-            labels={{ trigger: l.model }}
+      <AgentEditorBlock title={l.sections.model}>
+        {options.harnesses?.length ? (
+          <Row label={l.harness} hint={l.harnessHint}>
+            <div role="radiogroup" aria-label={l.harness} className="flex flex-wrap gap-1.5">
+              {[{ value: "", label: l.noHarness }, ...options.harnesses].map((h) => {
+                const on = (draft.harness ?? "") === h.value;
+                return (
+                  <button
+                    key={h.value || "none"}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => patch({ harness: h.value })}
+                    className={cn(
+                      "inline-flex h-8 items-center gap-2 rounded-(--field-radius) border border-line px-3 text-sm outline-none",
+                      "transition-colors duration-fast hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                      on && "border-primary bg-primary/8",
+                    )}
+                  >
+                    {h.value ? <AgentIcon agent={h.value} size="sm" /> : null}
+                    {h.label}
+                  </button>
+                );
+              })}
+            </div>
+          </Row>
+        ) : null}
+        <Row label={l.model} hint={l.modelHint}>
+          {options.models && options.models.length > 0 ? (
+            <ModelSelector
+              models={options.models}
+              selectedModelId={draft.model || undefined}
+              onSelectModel={(model) => patch({ model: model ?? "" })}
+              defaultOption={{ label: l.defaultModel }}
+              labels={{ trigger: l.model }}
+              className="w-fit"
+            />
+          ) : (
+            <Input
+              aria-label={l.model}
+              value={draft.model}
+              placeholder={l.defaultModel}
+              className="max-w-xs font-mono"
+              onChange={(event) => patch({ model: event.target.value })}
+            />
+          )}
+        </Row>
+        <Row label={l.effort} hint={l.effortHint}>
+          <AgentEffortPicker
+            value={draft.effort}
+            onValueChange={(effort) => patch({ effort })}
+            {...(options.efforts ? { efforts: options.efforts } : {})}
+            labels={{ ...l.efforts, effort: l.effort }}
             className="w-fit"
           />
-        ) : (
-          <Input
-            aria-label={l.model}
-            value={draft.model}
-            placeholder={l.defaultModel}
-            className="max-w-xs font-mono"
-            onChange={(event) => patch({ model: event.target.value })}
-          />
-        )}
+        </Row>
       </AgentEditorBlock>
-      <AgentEditorBlock title={l.effort} hint={l.effortHint}>
-        <AgentEffortPicker
-          value={draft.effort}
-          onValueChange={(effort) => patch({ effort })}
-          {...(options.efforts ? { efforts: options.efforts } : {})}
-          labels={{ ...l.efforts, effort: l.effort }}
-        />
-      </AgentEditorBlock>
+    </Section>
+  );
+}
+
+/** The brain: harness, model and effort, then the system prompt. */
+function AgentEditorBrain({ className, ...props }: SectionProps) {
+  return (
+    <Section data-section="brain" className={className} {...props}>
+      <AgentEditorModel />
+      <AgentEditorPrompt />
     </Section>
   );
 }
@@ -357,12 +447,15 @@ export function summaryOfDraft(draft: AgentDraft, modelName?: string, placeholde
     name: draft.name.trim() || placeholder,
     ...(draft.description ? { description: draft.description } : {}),
     look: draft.look ?? DEFAULT_BOT_LOOK,
+    ...(draft.render ? { render: draft.render } : {}),
+    ...(draft.harness ? { provider: draft.harness } : {}),
     ...(draft.avatarSrc ? { avatarSrc: draft.avatarSrc } : {}),
     ...(draft.model || modelName ? { model: modelName ?? draft.model } : {}),
     effort: draft.effort,
     status: "idle",
     tools: draft.tools,
     skills: draft.skills,
+    connectors: draft.mcpServers,
     disabled: !draft.enabled,
   };
 }
@@ -412,8 +505,185 @@ function AgentEditorReview({ className, ...props }: SectionProps) {
   );
 }
 
+/** One asset of the inventory: a kicker, a body, and a click that opens its section. */
+function InventoryItem({
+  label,
+  onOpen,
+  action,
+  className,
+  children,
+}: {
+  label: React.ReactNode;
+  onOpen?: () => void;
+  /** Controls beside the kicker (they stay clickable on their own). */
+  action?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      data-slot="agent-editor-inventory-item"
+      className={cn(
+        "group/asset relative flex min-w-0 flex-col gap-2 rounded-(--field-radius) border border-line-subtle bg-card px-3 py-2.5",
+        "transition-[border-color,background-color,translate] duration-base ease-enter",
+        onOpen && "has-[[data-asset-open]:hover]:-translate-y-px has-[[data-asset-open]:hover]:border-line",
+        className,
+      )}
+    >
+      {onOpen ? (
+        <button
+          type="button"
+          data-asset-open=""
+          onClick={onOpen}
+          className="absolute inset-0 z-0 cursor-pointer rounded-[inherit] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <span className="sr-only">{label}</span>
+        </button>
+      ) : null}
+      <div className="pointer-events-none relative flex items-center gap-2">
+        <span className="font-mono text-[0.625rem] font-medium tracking-[0.08em] text-muted-foreground uppercase">
+          {label}
+        </span>
+        {action ? <div className="pointer-events-auto relative z-10 ms-auto">{action}</div> : null}
+        {onOpen && !action ? (
+          <ArrowUpRight
+            aria-hidden="true"
+            className="ms-auto size-3.5 -translate-x-0.5 text-muted-foreground opacity-0 transition-[opacity,translate] duration-base group-has-[[data-asset-open]:hover]/asset:translate-x-0 group-has-[[data-asset-open]:hover]/asset:opacity-100"
+          />
+        ) : null}
+      </div>
+      <div className="pointer-events-none relative min-w-0 text-sm">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * The inventory: every asset of the agent at a glance, always in view — palette, paint style,
+ * tools and connectors, the prompt's first lines and its size, model and harness, rights, team.
+ * Each asset opens its section through `onNavigate`.
+ */
+function AgentEditorInventory({
+  onNavigate,
+  className,
+  ...props
+}: SectionProps & { onNavigate?: (section: AgentEditorSection) => void }) {
+  const { draft, patch, options, labels: l } = useAgentEditor();
+  const look = draft.look ?? DEFAULT_BOT_LOOK;
+  const go = (section: AgentEditorSection) => (onNavigate ? () => onNavigate(section) : undefined);
+  const model = options.models?.find((m) => m.id === draft.model)?.name ?? (draft.model || l.defaultModel);
+  const harness = draft.harness ? agentIconDefinition(draft.harness).label : undefined;
+  const assets = [
+    ...draft.tools.map((name) => ({ name, kind: "tool" as const })),
+    ...draft.mcpServers.map((name) => ({
+      name,
+      kind: "connector" as const,
+      label: options.mcpServers?.find((o) => o.value === name)?.label ?? name,
+    })),
+    ...draft.skills.map((name) => ({ name, kind: "skill" as const })),
+  ];
+  const danger = draft.permissionMode === "bypassPermissions";
+  const team = options.teams?.find((t) => t.value === draft.team)?.label;
+  const parent = options.parents?.find((t) => t.value === draft.inherits)?.label;
+  return (
+    <aside
+      data-slot="agent-editor-inventory"
+      aria-label={l.inventory}
+      className={cn("flex min-w-0 flex-col gap-2", className)}
+      style={{ "--agent-color": agentColorOf(look) } as React.CSSProperties}
+      {...props}
+    >
+      <InventoryItem
+        label={l.palette}
+        onOpen={go("appearance")}
+        action={<span className="text-xs text-muted-foreground capitalize">{look.color}</span>}
+      >
+        <AgentColorSwatches
+          value={look.color}
+          onValueChange={(color) => patch({ look: { ...look, color } })}
+          label={l.palette}
+          size="sm"
+          className="pointer-events-auto relative z-10 w-fit"
+        />
+      </InventoryItem>
+      <InventoryItem label={l.renderStyle} onOpen={go("appearance")}>
+        <div className="flex items-center gap-2.5">
+          <span
+            className="grid size-9 shrink-0 place-items-center rounded-[calc(var(--field-radius)-0.125rem)] border border-line-subtle"
+            style={{ background: "color-mix(in oklab, var(--agent-color) 12%, var(--muted))" }}
+          >
+            <AgentMascot
+              look={look}
+              mood="idle"
+              framing="head"
+              size={22}
+              frozen
+              {...(draft.render ? { render: draft.render } : {})}
+            />
+          </span>
+          <span className="font-medium">{l.renders[draft.render ?? "dots"]}</span>
+        </div>
+      </InventoryItem>
+      <InventoryItem label={l.tools} onOpen={go("tools")}>
+        {assets.length > 0 ? (
+          <AgentCardTools items={assets} max={7} className="flex-wrap" />
+        ) : (
+          <span className="text-muted-foreground">{l.noToolsYet}</span>
+        )}
+      </InventoryItem>
+      <InventoryItem label={l.systemPrompt} onOpen={go("brain")}>
+        {draft.systemPrompt.trim() ? (
+          <>
+            <p className="m-0 line-clamp-3 font-mono text-xs leading-relaxed whitespace-pre-line text-muted-foreground">
+              {draft.systemPrompt}
+            </p>
+            <span className="mt-1.5 block font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+              {l.tokens(approximateTokens(draft.systemPrompt))}
+            </span>
+          </>
+        ) : (
+          <span className="text-muted-foreground">{l.promptEmpty}</span>
+        )}
+      </InventoryItem>
+      <InventoryItem label={`${l.model} · ${l.harness}`} onOpen={go("brain")}>
+        <div className="flex min-w-0 items-center gap-2">
+          {draft.harness ? <AgentIcon agent={draft.harness} size="sm" /> : null}
+          <span className="truncate font-mono text-xs">{model}</span>
+          <span className="ms-auto shrink-0 rounded-full border border-line px-1.5 py-px text-[0.625rem] text-muted-foreground">
+            {l.efforts[draft.effort]}
+          </span>
+        </div>
+        {harness ? <span className="mt-1 block text-xs text-muted-foreground">{harness}</span> : null}
+      </InventoryItem>
+      <InventoryItem label={l.permissions} onOpen={go("permissions")}>
+        <div className={cn("flex items-start gap-2", danger && "text-destructive")}>
+          {danger ? <ShieldAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" /> : null}
+          <div className="flex min-w-0 flex-col">
+            <span className="font-medium">{l.modes[draft.permissionMode].title}</span>
+            <span className={cn("text-xs", danger ? "opacity-80" : "text-muted-foreground")}>
+              {l.modes[draft.permissionMode].detail}
+            </span>
+          </div>
+        </div>
+      </InventoryItem>
+      <InventoryItem label={l.team} onOpen={go("team")}>
+        <span className={cn(!team && "text-muted-foreground")}>
+          {team ? `${team} · ${l.roles[draft.teamRole]}` : l.noTeam}
+        </span>
+        {parent ? (
+          <span className="mt-0.5 block text-xs text-muted-foreground">
+            {l.inherits} {parent}
+          </span>
+        ) : null}
+      </InventoryItem>
+    </aside>
+  );
+}
+
 export {
   AgentEditorIdentity,
+  AgentEditorAppearance,
+  AgentEditorBrain,
+  AgentEditorInventory,
   AgentEditorPrompt,
   AgentEditorModel,
   AgentEditorTools,

@@ -64,7 +64,13 @@
       "description": "An animated glyph for what an agent is doing (think, tool, write, search, success, error), six designs, with a shimmering label.",
       "dependencies": ["motion@15.0.2"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/shimmer", "@bibz/dither-kit"],
-      "files": [{ "path": "ui/action-loader.tsx", "type": "registry:ui", "target": "@ui/action-loader.tsx" }],
+      "files": [
+        {
+          "path": "ui/action-loader.tsx",
+          "type": "registry:ui",
+          "target": "@ui/action-loader.tsx"
+        }
+      ],
       "categories": ["ai"]
     },
     {

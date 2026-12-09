@@ -72,6 +72,7 @@ import EyeIcon from "@hugeicons/core-free-icons/EyeIcon";
 import ViewOffIcon from "@hugeicons/core-free-icons/ViewOffIcon";
 import FeatherIcon from "@hugeicons/core-free-icons/FeatherIcon";
 import File01Icon from "@hugeicons/core-free-icons/File01Icon";
+import FilePenIcon from "@hugeicons/core-free-icons/FilePenIcon";
 import FilePlusIcon from "@hugeicons/core-free-icons/FilePlusIcon";
 import FileSearchIcon from "@hugeicons/core-free-icons/FileSearchIcon";
 import FileSpreadsheetIcon from "@hugeicons/core-free-icons/FileSpreadsheetIcon";
@@ -85,6 +86,7 @@ import FlaskConicalIcon from "@hugeicons/core-free-icons/FlaskConicalIcon";
 import Folder01Icon from "@hugeicons/core-free-icons/Folder01Icon";
 import FolderOpenIcon from "@hugeicons/core-free-icons/FolderOpenIcon";
 import FolderAddIcon from "@hugeicons/core-free-icons/FolderAddIcon";
+import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import GameController02Icon from "@hugeicons/core-free-icons/GameController02Icon";
 import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon";
 import GemIcon from "@hugeicons/core-free-icons/GemIcon";
@@ -100,6 +102,7 @@ import HeadphonesIcon from "@hugeicons/core-free-icons/HeadphonesIcon";
 import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon";
 import Home01Icon from "@hugeicons/core-free-icons/Home01Icon";
 import House01Icon from "@hugeicons/core-free-icons/House01Icon";
+import IdCardIcon from "@hugeicons/core-free-icons/IdCardIcon";
 import Image01Icon from "@hugeicons/core-free-icons/Image01Icon";
 import TextItalicIcon from "@hugeicons/core-free-icons/TextItalicIcon";
 import KanbanIcon from "@hugeicons/core-free-icons/KanbanIcon";
@@ -174,7 +177,7 @@ import RotateCcwIcon from "@hugeicons/core-free-icons/RotateCcwIcon";
 import Rotate01Icon from "@hugeicons/core-free-icons/Rotate01Icon";
 import Rows2Icon from "@hugeicons/core-free-icons/Rows2Icon";
 import Rows3Icon from "@hugeicons/core-free-icons/Rows3Icon";
-import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
+import ScanSearchIcon from "@hugeicons/core-free-icons/ScanSearchIcon";
 import SearchXIcon from "@hugeicons/core-free-icons/SearchXIcon";
 import SentIcon from "@hugeicons/core-free-icons/SentIcon";
 import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon";
@@ -301,6 +304,7 @@ export const icons: Table = {
   Feather: hi(FeatherIcon),
   File: hi(File01Icon),
   FileCode: hi(CodeIcon),
+  FilePen: hi(FilePenIcon),
   FilePlus: hi(FilePlusIcon),
   FileSearch: hi(FileSearchIcon),
   FileSpreadsheet: hi(FileSpreadsheetIcon),
@@ -315,6 +319,7 @@ export const icons: Table = {
   Folder: hi(Folder01Icon),
   FolderOpen: hi(FolderOpenIcon),
   FolderPlus: hi(FolderAddIcon),
+  FolderSearch: hi(Search01Icon),
   Gamepad2: hi(GameController02Icon),
   Gauge: hi(Settings01Icon),
   Gem: hi(GemIcon),
@@ -330,6 +335,7 @@ export const icons: Table = {
   Heart: hi(FavouriteIcon),
   Home: hi(Home01Icon),
   House: hi(House01Icon),
+  IdCard: hi(IdCardIcon),
   Image: hi(Image01Icon),
   Inbox: hi(Archive02Icon),
   Info: hi(AlertCircleIcon),
@@ -411,6 +417,7 @@ export const icons: Table = {
   RotateCw: hi(Rotate01Icon),
   Rows2: hi(Rows2Icon),
   Rows3: hi(Rows3Icon),
+  ScanSearch: hi(ScanSearchIcon),
   Search: hi(Search01Icon),
   SearchX: hi(SearchXIcon),
   Send: hi(SentIcon),

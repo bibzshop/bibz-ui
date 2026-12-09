@@ -223,9 +223,9 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - agent-mascot: An animated pixel bot for an AI agent: eight moods, a hundred looks, six render styles, head or stage framing, theme colours.
 - agent-icon: The mark of an agent's provider or harness, tinted by a theme role, from a map the app can extend.
 - connector-card: The tile or row of an MCP server, skill or plugin: logo slot, name, status, toggle and action.
-- agent-avatar: An agent's face: its mascot's head (frozen, moving on hover) or a picture or initials, with a status dot.
-- agent-card: An AI agent at a glance: face, name, role, model and effort, status, tools and skills, stats and actions; card or row.
-- agent-editor: Create or edit an AI agent: a controlled form over a plain draft, in tabs or as a step-by-step wizard from templates.
+- agent-avatar: An agent's face: its mascot's head on a disc tinted by its colour, woken on hover, with an animated state ring (working, waiting, error, done).
+- agent-card: An AI agent at a glance: face with a state ring, name and role, a live activity strip, description, tool chips, harness and model; default, compact row or feature stage.
+- agent-editor: Create or edit an AI agent as a character sheet: sections with their state, the mascot on a stage that plays every mood, the parts inventory, and every asset in view; or step by step in a wizard.
 - agent-roster: A team list: agents grouped by team, collapsible with counts and the most urgent state, one agent selected.
 - session-list: An agent's sessions grouped by date: avatar and state, live elapsed time, unread and needs-you marks, rename, delete, search.
 - agent-launcher: The launch dialog: a strip of agents, the chosen one big, model, mode and project chips, the task, launch.

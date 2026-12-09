@@ -131,7 +131,6 @@ export const icons: Table = {
   Scale: IconScale,
   Scan: IconScan,
   ScanEye: IconScanEye,
-  ScanSearch: IconScan,
   School: IconSchool,
   Scissors: IconScissors,
   Scooter: IconScooter,
