@@ -182,6 +182,7 @@ import { Stamp as PStamp } from "@phosphor-icons/react/dist/csr/Stamp";
 import { Star as PStar } from "@phosphor-icons/react/dist/csr/Star";
 import { Sun as PSun } from "@phosphor-icons/react/dist/csr/Sun";
 import { CircleHalf as PCircleHalf } from "@phosphor-icons/react/dist/csr/CircleHalf";
+import { Table as PTable } from "@phosphor-icons/react/dist/csr/Table";
 import { Tag as PTag } from "@phosphor-icons/react/dist/csr/Tag";
 import { Target as PTarget } from "@phosphor-icons/react/dist/csr/Target";
 import { Terminal as PTerminal } from "@phosphor-icons/react/dist/csr/Terminal";
@@ -204,6 +205,7 @@ import { SpeakerHigh as PSpeakerHigh } from "@phosphor-icons/react/dist/csr/Spea
 import { Wallet as PWallet } from "@phosphor-icons/react/dist/csr/Wallet";
 import { WebhooksLogo as PWebhooksLogo } from "@phosphor-icons/react/dist/csr/WebhooksLogo";
 import { WifiSlash as PWifiSlash } from "@phosphor-icons/react/dist/csr/WifiSlash";
+import { Wind as PWind } from "@phosphor-icons/react/dist/csr/Wind";
 import { ArrowUDownLeft as PArrowUDownLeft } from "@phosphor-icons/react/dist/csr/ArrowUDownLeft";
 import { Wrench as PWrench } from "@phosphor-icons/react/dist/csr/Wrench";
 import { X as PX } from "@phosphor-icons/react/dist/csr/X";
@@ -270,6 +272,7 @@ export const icons: Table = {
   Code2: PCode,
   Coffee: PCoffee,
   Columns2: PColumns,
+  Columns3: PColumns,
   Compass: PCompass,
   Copy: PCopy,
   CornerDownLeft: PArrowBendDownLeft,
@@ -414,6 +417,7 @@ export const icons: Table = {
   Star: PStar,
   Sun: PSun,
   SunMoon: PCircleHalf,
+  Table2: PTable,
   Tag: PTag,
   Target: PTarget,
   Terminal: PTerminal,
@@ -437,6 +441,7 @@ export const icons: Table = {
   Wallet: PWallet,
   Webhook: PWebhooksLogo,
   WifiOff: PWifiSlash,
+  Wind: PWind,
   WrapText: PArrowUDownLeft,
   Wrench: PWrench,
   X: PX,

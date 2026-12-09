@@ -101,7 +101,16 @@ const BOTANICAL_ART =
   <circle cx="222" cy="134" r="46" fill="hsl(44 96% 86%)" opacity="0.85"/>
 </svg>`);
 
-const REVEAL_STYLES: readonly ImageRevealStyle[] = ["auto", "reeded", "mist", "dither", "film", "curtain", "dissolve"];
+const REVEAL_STYLES: readonly ImageRevealStyle[] = [
+  "auto",
+  "reeded",
+  "mist",
+  "dither",
+  "film",
+  "curtain",
+  "dissolve",
+  "sand",
+];
 const EFFECTS: readonly EffectProp[] = ["inherit", "none", "glass", "dither", "afterglow", "grainient", "dot"];
 
 export default function ImageRevealDemo() {
@@ -249,6 +258,17 @@ export const variants = {
       />
     </div>
   ),
+  Sand: () => (
+    <div className="w-full max-w-md">
+      <ImageReveal
+        src={PAVILION_ART}
+        alt="Lakeside pavilion reforming from drifting sand grains"
+        reveal="sand"
+        aspectRatio="16 / 10"
+        caption={<span>Sand Away · Grain Reform</span>}
+      />
+    </div>
+  ),
 };
 
 export const props = [
@@ -256,7 +276,7 @@ export const props = [
   { name: "alt", type: "string", description: "Accessible alternative text for the image." },
   {
     name: "reveal",
-    type: '"auto" | "reeded" | "mist" | "dither" | "film" | "curtain" | "dissolve"',
+    type: '"auto" | "reeded" | "mist" | "dither" | "film" | "curtain" | "dissolve" | "sand"',
     default: '"auto"',
     description: "Reveal choreography. 'auto' picks the choreography matching the active theme effect.",
   },

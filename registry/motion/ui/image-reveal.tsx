@@ -25,8 +25,9 @@ import {
   useActiveEffect,
 } from "@/registry/core/lib/utils";
 import { DitherImage } from "@/registry/fx/ui/dither-image";
+import { SandAway } from "@/registry/motion/ui/sand-away";
 
-export type ImageRevealStyle = "auto" | "reeded" | "mist" | "dither" | "film" | "curtain" | "dissolve";
+export type ImageRevealStyle = "auto" | "reeded" | "mist" | "dither" | "film" | "curtain" | "dissolve" | "sand";
 export type ResolvedImageRevealStyle = Exclude<ImageRevealStyle, "auto">;
 export type ImageRevealTrigger = "mount" | "view" | "hover" | "manual";
 
@@ -121,6 +122,7 @@ export function ImageReveal({
   const frameRef = React.useRef<HTMLDivElement | null>(null);
   const [internalRevealed, setInternalRevealed] = React.useState<boolean>(trigger === "mount");
   const [ditherSettled, setDitherSettled] = React.useState<boolean>(false);
+  const [sandPrimed, setSandPrimed] = React.useState<boolean>(false);
 
   // Sync uncontrolled reveal state when trigger changes.
   React.useEffect(() => {
@@ -175,6 +177,25 @@ export function ImageReveal({
     const timer = setTimeout(() => setDitherSettled(true), stepMs);
     return () => clearTimeout(timer);
   }, [styleKind, isRevealed, baseDuration, m.reduced]);
+
+  // Prime the sand choreography from dissolved → reformed on mount/reveal.
+  React.useEffect(() => {
+    if (styleKind !== "sand") {
+      setSandPrimed(false);
+      return;
+    }
+    if (!isRevealed) {
+      setSandPrimed(false);
+      return;
+    }
+    if (m.reduced) {
+      setSandPrimed(true);
+      return;
+    }
+    setSandPrimed(false);
+    const id = requestAnimationFrame(() => setSandPrimed(true));
+    return () => cancelAnimationFrame(id);
+  }, [styleKind, isRevealed, m.reduced]);
 
   const handlePointerEnter: React.PointerEventHandler<HTMLElement> = (event) => {
     onPointerEnter?.(event);
@@ -267,6 +288,12 @@ export function ImageReveal({
           animate: { opacity: isRevealed && ditherSettled ? 1 : 0 },
           transition: { duration: baseDuration * 0.55, ease: m.ease.standard },
         };
+      case "sand":
+        return {
+          initial: { opacity: 1 },
+          animate: { opacity: 1 },
+          transition: { duration: 0 },
+        };
     }
   }, [styleKind, isRevealed, ditherSettled, baseDuration, m.reduced, m.ease]);
 
@@ -301,15 +328,27 @@ export function ImageReveal({
           )}
         >
           {/* Base revealed image (or fine DitherImage when resolved effect is dither) */}
-          <motion.div
-            data-slot="image-reveal-media"
-            initial={mediaMotion.initial}
-            animate={mediaMotion.animate}
-            transition={mediaMotion.transition}
-            className="absolute inset-0 size-full"
-          >
-            {renderFinalMedia()}
-          </motion.div>
+          {styleKind === "sand" ? (
+            <SandAway
+              dissolved={!(isRevealed && sandPrimed)}
+              direction="right"
+              duration={baseDuration}
+              grainSize={3}
+              className="absolute inset-0 size-full"
+            >
+              <div className="size-full">{renderFinalMedia()}</div>
+            </SandAway>
+          ) : (
+            <motion.div
+              data-slot="image-reveal-media"
+              initial={mediaMotion.initial}
+              animate={mediaMotion.animate}
+              transition={mediaMotion.transition}
+              className="absolute inset-0 size-full"
+            >
+              {renderFinalMedia()}
+            </motion.div>
+          )}
 
           {/* Choreography 1: Reeded glass vertical ribs sliding & clearing */}
           {styleKind === "reeded" && !m.reduced ? (

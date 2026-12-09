@@ -749,6 +749,56 @@
         }
       ],
       "categories": ["blocks", "product"]
+    },
+    {
+      "name": "views-roadmap",
+      "type": "registry:block",
+      "title": "Roadmap views",
+      "description": "Notion-style project database combining DataTable, Kanban, Gantt and BigCalendar behind one DataView tab switcher with shared filters and live synced state.",
+      "dependencies": ["date-fns@4.4.0"],
+      "registryDependencies": [
+        "@bibz/big-calendar",
+        "@bibz/button",
+        "@bibz/data-table",
+        "@bibz/data-view",
+        "@bibz/gantt",
+        "@bibz/icons",
+        "@bibz/kanban"
+      ],
+      "files": [
+        {
+          "path": "ui/views-roadmap.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/views-roadmap.tsx"
+        }
+      ],
+      "categories": ["blocks", "data"]
+    },
+    {
+      "name": "views-catalog",
+      "type": "registry:block",
+      "title": "Catalog views",
+      "description": "Notion-style media explorer aggregating Constellation ↔ Sphere, Bento, Accordion Gallery, Flex Carousel, Masonry and DataTable with SandAway archiving.",
+      "registryDependencies": [
+        "@bibz/accordion-gallery",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/constellation-grid",
+        "@bibz/data-table",
+        "@bibz/data-view",
+        "@bibz/flex-carousel",
+        "@bibz/icons",
+        "@bibz/media-grid",
+        "@bibz/sand-away"
+      ],
+      "files": [
+        {
+          "path": "ui/views-catalog.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/views-catalog.tsx"
+        }
+      ],
+      "categories": ["blocks", "data"]
     }
   ]
 }

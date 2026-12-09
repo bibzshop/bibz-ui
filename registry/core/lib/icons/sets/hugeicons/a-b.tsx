@@ -297,7 +297,6 @@ export const icons: Table = {
   ArrowRightFromLine: hi(ArrowRightFromLineIcon),
   ArrowRightToLine: hi(ArrowRightToLineIcon),
   ArrowUpAz: hi(ArrowUpAzIcon),
-  ArrowUpDown: hi(ArrowUpDownIcon),
   ArrowUpFromDot: hi(ArrowUpFromDotIcon),
   ArrowUpFromLine: hi(ArrowUpFromLineIcon),
   ArrowUpLeft: hi(ArrowUpLeft01Icon),

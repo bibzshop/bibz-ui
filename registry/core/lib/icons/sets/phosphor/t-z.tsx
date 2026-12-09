@@ -61,13 +61,11 @@ import { Webcam as PWebcam } from "@phosphor-icons/react/dist/csr/Webcam";
 import { WebcamSlash as PWebcamSlash } from "@phosphor-icons/react/dist/csr/WebcamSlash";
 import { WifiHigh as PWifiHigh } from "@phosphor-icons/react/dist/csr/WifiHigh";
 import { WifiLow as PWifiLow } from "@phosphor-icons/react/dist/csr/WifiLow";
-import { Wind as PWind } from "@phosphor-icons/react/dist/csr/Wind";
 import { Wine as PWine } from "@phosphor-icons/react/dist/csr/Wine";
 import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
 
 export const icons: Table = {
   Table: PTable,
-  Table2: PTable,
   Tablet: PDeviceTablet,
   TennisBall: PTennisBall,
   Tent: PTent,
@@ -135,7 +133,6 @@ export const icons: Table = {
   WebcamOff: PWebcamSlash,
   WifiHigh: PWifiHigh,
   WifiLow: PWifiLow,
-  Wind: PWind,
   Wine: PWine,
   Workflow: PTreeStructure,
 };

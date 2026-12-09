@@ -32,6 +32,7 @@ import IconCamera from "@tabler/icons-react/icons/IconCamera";
 import IconTextCaption from "@tabler/icons-react/icons/IconTextCaption";
 import IconCar from "@tabler/icons-react/icons/IconCar";
 import IconChartColumn from "@tabler/icons-react/icons/IconChartColumn";
+import IconChartGantt from "@tabler/icons-react/icons/IconChartGantt";
 import IconChartLine from "@tabler/icons-react/icons/IconChartLine";
 import IconCheck from "@tabler/icons-react/icons/IconCheck";
 import IconChecks from "@tabler/icons-react/icons/IconChecks";
@@ -53,6 +54,7 @@ import IconClock from "@tabler/icons-react/icons/IconClock";
 import IconCode from "@tabler/icons-react/icons/IconCode";
 import IconCoffee from "@tabler/icons-react/icons/IconCoffee";
 import IconColumns2 from "@tabler/icons-react/icons/IconColumns2";
+import IconColumns3 from "@tabler/icons-react/icons/IconColumns3";
 import IconCompass from "@tabler/icons-react/icons/IconCompass";
 import IconCopy from "@tabler/icons-react/icons/IconCopy";
 import IconCornerDownLeft from "@tabler/icons-react/icons/IconCornerDownLeft";
@@ -192,6 +194,7 @@ import IconStar from "@tabler/icons-react/icons/IconStar";
 import IconSun from "@tabler/icons-react/icons/IconSun";
 import IconSunMoon from "@tabler/icons-react/icons/IconSunMoon";
 import IconSwords from "@tabler/icons-react/icons/IconSwords";
+import IconTable from "@tabler/icons-react/icons/IconTable";
 import IconTag from "@tabler/icons-react/icons/IconTag";
 import IconTarget from "@tabler/icons-react/icons/IconTarget";
 import IconTelescope from "@tabler/icons-react/icons/IconTelescope";
@@ -214,6 +217,7 @@ import IconVolume2 from "@tabler/icons-react/icons/IconVolume2";
 import IconWallet from "@tabler/icons-react/icons/IconWallet";
 import IconWebhook from "@tabler/icons-react/icons/IconWebhook";
 import IconWifiOff from "@tabler/icons-react/icons/IconWifiOff";
+import IconWind from "@tabler/icons-react/icons/IconWind";
 import IconTextWrap from "@tabler/icons-react/icons/IconTextWrap";
 import IconTool from "@tabler/icons-react/icons/IconTool";
 import IconX from "@tabler/icons-react/icons/IconX";
@@ -256,6 +260,7 @@ export const icons: Table = {
   Captions: IconTextCaption,
   Car: IconCar,
   ChartColumn: IconChartColumn,
+  ChartGantt: IconChartGantt,
   ChartLine: IconChartLine,
   Check: IconCheck,
   CheckCheck: IconChecks,
@@ -280,6 +285,7 @@ export const icons: Table = {
   Code2: IconCode,
   Coffee: IconCoffee,
   Columns2: IconColumns2,
+  Columns3: IconColumns3,
   Compass: IconCompass,
   Copy: IconCopy,
   CornerDownLeft: IconCornerDownLeft,
@@ -431,6 +437,7 @@ export const icons: Table = {
   Sun: IconSun,
   SunMoon: IconSunMoon,
   Swords: IconSwords,
+  Table2: IconTable,
   Tag: IconTag,
   Target: IconTarget,
   Telescope: IconTelescope,
@@ -454,6 +461,7 @@ export const icons: Table = {
   Wallet: IconWallet,
   Webhook: IconWebhook,
   WifiOff: IconWifiOff,
+  Wind: IconWind,
   WrapText: IconTextWrap,
   Wrench: IconTool,
   X: IconX,
