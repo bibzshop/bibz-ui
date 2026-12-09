@@ -115,7 +115,7 @@ export const variants = {
   Sheet: () => <InSheet />,
   "Grouped by kind": () => <PanelOnPage groupBy={(n) => (n.actor ? "From people" : "From the system")} />,
   Empty: () => (
-    <div className="w-96 overflow-hidden rounded-(--card-radius) border border-line bg-popover shadow-raised">
+    <div className="w-full max-w-96 overflow-hidden rounded-(--card-radius) border border-line bg-popover shadow-raised">
       <NotificationPanel notifications={[]} now={NOW} />
     </div>
   ),

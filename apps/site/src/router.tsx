@@ -6,6 +6,10 @@ import { NotFound } from "./pages/not-found";
 
 export const router = createBrowserRouter([
   {
+    path: "/preview/:name",
+    lazy: { Component: async () => (await import("./pages/preview")).PreviewPage },
+  },
+  {
     path: "/",
     Component: Frame,
     children: [

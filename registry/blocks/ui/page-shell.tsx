@@ -402,9 +402,9 @@ export function PageShell({
         </PageHeaderMeta>
 
         {tabs.length > 0 && (
-          <PageHeaderTabs>
+          <PageHeaderTabs className="max-w-full overflow-x-auto">
             <Tabs value={currentTab} onValueChange={setTab}>
-              <TabsList variant="line">
+              <TabsList variant="line" className="w-max">
                 {tabs.map((tab) => (
                   <TabsTrigger key={tab.id} value={tab.id} className="gap-1.5">
                     <span>{tab.label}</span>
@@ -588,7 +588,7 @@ export function PageShell({
                       key={item.id}
                       className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-accent/40"
                     >
-                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <div className="flex min-w-48 flex-1 flex-col gap-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <StatusMark
                             status={item.status}

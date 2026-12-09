@@ -43,8 +43,8 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn(PANEL, "p-6 sm:p-10", className)}>
-      <h1 className="max-w-[18ch] text-[clamp(2.2rem,5vw,4.25rem)] leading-[0.95] font-semibold text-balance type-display">
+    <header className={cn(PANEL, "p-5 sm:p-10", className)}>
+      <h1 className="max-w-[18ch] text-[clamp(2rem,5vw,4.25rem)] leading-[0.95] font-semibold text-balance type-display">
         {title}
       </h1>
       {lead && <p className="mt-4 max-w-[62ch] text-pretty text-muted-foreground">{lead}</p>}
@@ -54,7 +54,7 @@ export function PageHeader({
 }
 
 export function Panel({ className, ...props }: ComponentProps<"section">) {
-  return <section className={cn(PANEL, "p-6 sm:p-8", className)} {...props} />;
+  return <section className={cn(PANEL, "p-4 sm:p-8", className)} {...props} />;
 }
 
 export function SiteFooter({ className }: { className?: string }) {

@@ -32,7 +32,7 @@ export default function SortableDemo() {
       </SortableList>
       <SortableOverlay>
         {(id) => (
-          <div className="w-80 rounded-(--card-radius) border border-line bg-card px-3 py-2 text-sm font-medium shadow-overlay">
+          <div className="w-72 max-w-[calc(100vw-2rem)] rounded-(--card-radius) border border-line bg-card px-3 py-2 text-sm font-medium shadow-overlay">
             {steps.find((s) => s.id === id)?.name}
           </div>
         )}

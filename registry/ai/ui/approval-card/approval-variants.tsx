@@ -154,8 +154,10 @@ function PermissionApproval({
         {notes && notes.length > 0 ? (
           <ul className="m-0 flex list-none flex-wrap gap-1 p-0">
             {notes.map((note) => (
-              <li key={note}>
-                <Badge variant="outline">{note}</Badge>
+              <li key={note} className="max-w-full">
+                <Badge variant="outline" className="h-auto max-w-full whitespace-normal py-0.5 text-left">
+                  {note}
+                </Badge>
               </li>
             ))}
           </ul>

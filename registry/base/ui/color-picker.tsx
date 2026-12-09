@@ -260,7 +260,12 @@ function ColorPickerTrigger({
 
 function ColorPickerContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
   return (
-    <PopoverContent align="start" collisionPadding={8} className={cn("w-72 p-3", className)} {...props}>
+    <PopoverContent
+      align="start"
+      collisionPadding={8}
+      className={cn("w-72 max-w-[calc(100vw-1rem)] p-3", className)}
+      {...props}
+    >
       <ColorPickerPanel>{children}</ColorPickerPanel>
     </PopoverContent>
   );

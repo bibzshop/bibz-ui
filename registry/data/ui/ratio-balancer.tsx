@@ -430,7 +430,7 @@ function RatioBalancer({
               data-dragging={isDragging ? "true" : undefined}
               style={{ left: `${pct}%`, height: trackHeight + 8 }}
               className={cn(
-                "group absolute top-1/2 z-10 flex w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "group absolute top-1/2 z-10 flex w-8 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 canDrag ? "cursor-col-resize" : "cursor-not-allowed opacity-40",
               )}
               onPointerDown={(e) => handlePointerDown(e, dividerIndex)}
@@ -465,7 +465,7 @@ function RatioBalancer({
               key={seg.id}
               data-slot="ratio-balancer-item"
               data-locked={seg.locked ? "true" : undefined}
-              className="flex items-center justify-between gap-3 rounded-(--radius) border border-line/70 bg-surface-base px-3 py-2 text-xs"
+              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-(--radius) border border-line/70 bg-surface-base px-3 py-2 text-xs"
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <span

@@ -85,7 +85,7 @@ function Compare({ name }: { name: string }) {
   }, [name]);
   const Lucide = lucideIcon(name);
   return (
-    <div className="grid grid-cols-5 gap-2 rounded-(--card-radius) border border-line bg-card p-3">
+    <div className="grid grid-cols-3 gap-2 rounded-(--card-radius) border border-line bg-card p-3 sm:grid-cols-5">
       {ICON_SETS.map((set) => {
         const Drawn = tables[set]?.[name];
         const look = { set, stroke: theme.icons.stroke, duotone: theme.icons.duotone };
@@ -153,10 +153,10 @@ export function IconsPage() {
         lead="Every Lucide icon, drawn in the set the theme picks. Click one to copy its import. A dot marks an icon the current set has no drawing for: it keeps Lucide's."
       />
       <Panel className="pt-0 sm:pt-0">
-        <div className="sticky top-12 z-20 -mx-6 space-y-3 border-b border-line bg-background px-6 py-3 sm:-mx-8 sm:px-8">
+        <div className="z-20 -mx-4 space-y-3 border-b border-line bg-background px-4 py-3 sm:-mx-8 sm:px-8 md:sticky md:top-12">
           <div className="flex flex-wrap items-center gap-2">
             <Input
-              className="h-8 w-64"
+              className="h-8 w-full sm:w-64"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`Search ${Icons.ICON_NAMES.length} icons…`}
@@ -184,7 +184,7 @@ export function IconsPage() {
               <label htmlFor="compare-sets">Compare sets</label>
             </div>
           </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
             <span>{names.length} icons</span>
             {copied && (
               <span>

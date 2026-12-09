@@ -58,25 +58,37 @@ export function Preview({
   className?: string;
 }) {
   const full = layout === "fullscreen";
+  const padded = layout === "padded";
   return (
     <div
+      data-slot="preview"
       className={cn(
         "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page surface-page",
-        full
-          ? stage
-            ? "h-[clamp(28rem,72svh,46rem)]"
-            : "h-[34rem]"
-          : stage
-            ? "min-h-[clamp(20rem,52svh,36rem)] p-4 sm:p-12"
-            : "min-h-56 p-8",
-        layout !== "padded" && !full && "flex items-center justify-center",
+        full && (stage ? "h-[clamp(26rem,72svh,46rem)]" : "h-[34rem]"),
         className,
       )}
     >
       {stage && !full && <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={STAGE_DOTS} />}
-      <DemoBoundary>
-        <Demo />
-      </DemoBoundary>
+      <div
+        data-slot="preview-scroll"
+        className={cn(
+          "relative w-full overflow-auto",
+          full ? "h-full" : stage ? "min-h-[clamp(20rem,52svh,36rem)] p-4 sm:p-10" : "min-h-56 p-4 sm:p-8",
+          !full && !padded && "flex",
+        )}
+      >
+        {full || padded ? (
+          <DemoBoundary>
+            <Demo />
+          </DemoBoundary>
+        ) : (
+          <div className="m-auto flex min-w-full justify-center">
+            <DemoBoundary>
+              <Demo />
+            </DemoBoundary>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

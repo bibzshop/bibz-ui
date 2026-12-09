@@ -2,7 +2,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tab
 
 export default function TabsDemo() {
   return (
-    <Tabs defaultValue="account" className="w-80">
+    <Tabs defaultValue="account" className="w-full max-w-80">
       <TabsList>
         <TabsTrigger value="account">Account</TabsTrigger>
         <TabsTrigger value="password">Password</TabsTrigger>

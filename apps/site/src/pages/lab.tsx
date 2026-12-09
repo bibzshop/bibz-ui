@@ -58,12 +58,10 @@ import { Preview, useAsync } from "../demo";
 import { IconSetHint } from "../icon-set-hint";
 import { Page, PageHeader, Panel } from "../page";
 import { packageManager } from "../stores";
+import { type ViewportWidth, ViewportFrame } from "../viewport-frame";
 
 type LabView = "examples" | "primitives";
 type TramePattern = "dot" | "block" | "led" | "ascii";
-
-const WIDTHS = { full: undefined, tablet: 768, phone: 375 } as const;
-type Width = keyof typeof WIDTHS;
 
 const BACKDROP_OPTIONS: readonly { readonly value: EffectSurfaceKind; readonly label: string }[] = [
   { value: "none", label: "Off" },
@@ -488,7 +486,7 @@ function AppExamplesView() {
   const [backdrop, setBackdrop] = useState<EffectSurfaceKind>("none");
   const [backdropIntensity, setBackdropIntensity] = useState(0.75);
   const [trame, setTrame] = useState<TramePattern>("dot");
-  const [width, setWidth] = useState<Width>("full");
+  const [width, setWidth] = useState<ViewportWidth>("full");
 
   const activeGroup = useMemo(() => EXAMPLE_GROUPS.find((g) => g.id === groupId) ?? EXAMPLE_GROUPS[0]!, [groupId]);
   const activeItem = useMemo(
@@ -524,7 +522,7 @@ function AppExamplesView() {
 
   return (
     <>
-      <Panel className="sticky top-12 z-20 flex flex-col gap-3 border-b border-line py-3 sm:py-3">
+      <Panel className="z-20 flex flex-col gap-3 border-b border-line py-3 sm:py-3 md:sticky md:top-12">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <div className="flex items-center gap-1.5">
             <span className="font-mono text-xs text-muted-foreground">Style</span>
@@ -750,98 +748,108 @@ function AppExamplesView() {
           </span>
         </div>
 
-        <div
-          className="mx-auto w-full transition-[max-width] duration-slow ease-standard"
-          style={{ maxWidth: WIDTHS[width] ?? "100%" }}
-        >
-          {activeEntry?.hasDemo ? (
-            demo ? (
-              backdrop === "none" ? (
-                <Preview key={activeEntry.name} Demo={demo.default} layout={demo.layout} stage />
-              ) : isCanvasBackdrop ? (
-                <div
-                  className={cn(
-                    "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page",
-                    demo.layout === "fullscreen" && "p-3 sm:p-5",
-                  )}
-                >
+        {activeEntry?.hasDemo ? (
+          <ViewportFrame
+            name={activeEntry.name}
+            width={width}
+            theme={theme}
+            backdrop={backdrop}
+            backdropIntensity={backdropIntensity}
+            trame={trame}
+          >
+            <div className="mx-auto w-full">
+              {demo ? (
+                backdrop === "none" ? (
+                  <Preview key={activeEntry.name} Demo={demo.default} layout={demo.layout} stage />
+                ) : isCanvasBackdrop ? (
+                  <div
+                    className={cn(
+                      "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page",
+                      demo.layout === "fullscreen" && "p-3 sm:p-5",
+                    )}
+                  >
+                    <EffectSurface
+                      aria-hidden="true"
+                      effect={backdrop}
+                      gain={theme.texture}
+                      opacity={backdropIntensity}
+                      active
+                      interactive={false}
+                      data-pattern={showTrame ? trame : undefined}
+                      className="pointer-events-none absolute inset-0"
+                    />
+                    <Preview
+                      key={activeEntry.name}
+                      Demo={demo.default}
+                      layout={demo.layout}
+                      stage
+                      className={
+                        demo.layout === "fullscreen"
+                          ? "relative z-10 border-line"
+                          : "relative z-10 border-0 bg-transparent"
+                      }
+                    />
+                  </div>
+                ) : (
                   <EffectSurface
-                    aria-hidden="true"
                     effect={backdrop}
                     gain={theme.texture}
                     opacity={backdropIntensity}
                     active
-                    interactive={false}
-                    data-pattern={showTrame ? trame : undefined}
-                    className="pointer-events-none absolute inset-0"
-                  />
-                  <Preview
-                    key={activeEntry.name}
-                    Demo={demo.default}
-                    layout={demo.layout}
-                    stage
-                    className={
-                      demo.layout === "fullscreen"
-                        ? "relative z-10 border-line"
-                        : "relative z-10 border-0 bg-transparent"
-                    }
-                  />
-                </div>
+                    className={cn(
+                      "rounded-(--card-radius) border border-line bg-surface-page",
+                      demo.layout === "fullscreen" && "p-3 sm:p-5",
+                    )}
+                  >
+                    <Preview
+                      key={activeEntry.name}
+                      Demo={demo.default}
+                      layout={demo.layout}
+                      stage
+                      className={demo.layout === "fullscreen" ? "border-line" : "border-0 bg-transparent"}
+                    />
+                  </EffectSurface>
+                )
               ) : (
+                <div className="h-[clamp(24rem,62svh,42rem)] animate-pulse rounded-(--card-radius) bg-muted" />
+              )}
+            </div>
+          </ViewportFrame>
+        ) : (
+          <div className="mx-auto w-full">
+            {backdrop === "none" ? (
+              <div className="overflow-hidden rounded-(--card-radius) border border-line bg-surface-page">
+                <ExampleFallback item={activeItem} />
+              </div>
+            ) : isCanvasBackdrop ? (
+              <div className="relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page">
                 <EffectSurface
+                  aria-hidden="true"
                   effect={backdrop}
                   gain={theme.texture}
                   opacity={backdropIntensity}
                   active
-                  className={cn(
-                    "rounded-(--card-radius) border border-line bg-surface-page",
-                    demo.layout === "fullscreen" && "p-3 sm:p-5",
-                  )}
-                >
-                  <Preview
-                    key={activeEntry.name}
-                    Demo={demo.default}
-                    layout={demo.layout}
-                    stage
-                    className={demo.layout === "fullscreen" ? "border-line" : "border-0 bg-transparent"}
-                  />
-                </EffectSurface>
-              )
+                  interactive={false}
+                  data-pattern={showTrame ? trame : undefined}
+                  className="pointer-events-none absolute inset-0"
+                />
+                <div className="relative z-10">
+                  <ExampleFallback item={activeItem} />
+                </div>
+              </div>
             ) : (
-              <div className="h-[clamp(24rem,62svh,42rem)] animate-pulse rounded-(--card-radius) bg-muted" />
-            )
-          ) : backdrop === "none" ? (
-            <div className="overflow-hidden rounded-(--card-radius) border border-line bg-surface-page">
-              <ExampleFallback item={activeItem} />
-            </div>
-          ) : isCanvasBackdrop ? (
-            <div className="relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page">
               <EffectSurface
-                aria-hidden="true"
                 effect={backdrop}
                 gain={theme.texture}
                 opacity={backdropIntensity}
                 active
-                interactive={false}
-                data-pattern={showTrame ? trame : undefined}
-                className="pointer-events-none absolute inset-0"
-              />
-              <div className="relative z-10">
+                className="rounded-(--card-radius) border border-line bg-surface-page"
+              >
                 <ExampleFallback item={activeItem} />
-              </div>
-            </div>
-          ) : (
-            <EffectSurface
-              effect={backdrop}
-              gain={theme.texture}
-              opacity={backdropIntensity}
-              active
-              className="rounded-(--card-radius) border border-line bg-surface-page"
-            >
-              <ExampleFallback item={activeItem} />
-            </EffectSurface>
-          )}
-        </div>
+              </EffectSurface>
+            )}
+          </div>
+        )}
 
         <DirectImplementBar
           item={activeItem}

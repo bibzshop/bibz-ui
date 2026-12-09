@@ -44,6 +44,7 @@ import {
   SortableOverlay,
   accessibilityPlugins,
   reorder,
+  sortableSensors,
   useSortableTransition,
 } from "@/registry/data/ui/sortable";
 
@@ -244,8 +245,11 @@ export function Kanban<T extends KanbanItem>(props: KanbanProps<T>) {
     itemById: (id) => byId.get(id),
   };
 
+  const sensors = React.useMemo(() => sortableSensors(), []);
+
   return (
     <DragDropProvider
+      sensors={sensors}
       plugins={plugins}
       onDragStart={() => {
         snapshot.current = latest.current;
@@ -668,8 +672,9 @@ function ColumnGrip({ handleRef, label }: { handleRef: (element: Element | null)
     <button
       type="button"
       ref={handleRef}
+      data-dnd-handle=""
       aria-label={`Move column ${label}`}
-      className="mt-2.5 mr-2 grid size-7 shrink-0 cursor-grab touch-none place-items-center rounded-md text-subtle-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing"
+      className="mt-2 mr-1.5 grid size-8 shrink-0 cursor-grab touch-none place-items-center rounded-md text-subtle-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing"
     >
       <svg aria-hidden viewBox="0 0 16 16" className="size-3.5 fill-current">
         {[3, 8, 13].flatMap((y) => [5, 11].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.3" />))}
@@ -742,7 +747,7 @@ export function KanbanCard({ id, asChild, className, ...rest }: KanbanCardProps)
       tabIndex={0}
       {...rest}
       className={cn(
-        "cursor-grab touch-manipulation transition-[box-shadow,opacity] duration-fast active:cursor-grabbing data-dragging:opacity-40",
+        "cursor-grab touch-manipulation select-none transition-[box-shadow,opacity] duration-fast active:cursor-grabbing data-dragging:opacity-40",
         !asChild &&
           "rounded-(--card-radius) border border-line bg-card p-3 text-sm text-card-foreground shadow-(--card-shadow)",
         className,

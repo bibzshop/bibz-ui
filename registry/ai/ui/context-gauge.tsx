@@ -325,9 +325,11 @@ function ContextGaugeRing({ size = 48, thickness = 4, className, children, ...pr
           )}
         />
       </svg>
-      <span className={cn("relative font-medium text-xs tabular-nums", TONE_TEXT[tone])}>
-        {children ?? (ratio === undefined ? "—" : `${Math.round(ratio * 100)}%`)}
-      </span>
+      {children !== undefined || size >= 32 ? (
+        <span className={cn("relative font-medium text-xs tabular-nums", TONE_TEXT[tone])}>
+          {children ?? (ratio === undefined ? "—" : `${Math.round(ratio * 100)}%`)}
+        </span>
+      ) : null}
     </div>
   );
 }

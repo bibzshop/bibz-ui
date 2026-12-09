@@ -223,9 +223,10 @@ function DotBand({
         aria-valuemin={0}
         aria-valuemax={item.max}
         aria-valuenow={item.value}
-        className="grid w-fit"
+        className="grid w-full"
         style={{
-          gridTemplateColumns: `repeat(${columns}, ${dot}px)`,
+          maxWidth: columns * dot + (columns - 1) * gap,
+          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
           gap: `${gap}px`,
         }}
       >
@@ -257,10 +258,10 @@ function DotBand({
                     : preset.transition.fast
                 }
                 onPointerEnter={() => onHover({ item, col, columns, percent })}
-                className="block rounded-full"
+                className="block aspect-square w-full rounded-full"
                 style={{
-                  width: dot,
-                  height: dot,
+                  maxWidth: dot,
+                  maxHeight: dot,
                   backgroundColor: lit ? toneColor : "var(--foreground)",
                   boxShadow:
                     lit && (isFrontier || isColHovered)

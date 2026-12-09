@@ -142,7 +142,7 @@ export const layout = "center";
 
 export const variants = {
   "Glass card": () => (
-    <div className="relative w-80 overflow-hidden rounded-(--card-radius) border border-line bg-muted/40 p-4">
+    <div className="relative w-full max-w-80 overflow-hidden rounded-(--card-radius) border border-line bg-muted/40 p-4">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-8 -right-8 size-32 rounded-full bg-primary/30 blur-xl"
@@ -165,7 +165,7 @@ export const variants = {
       effect="dither"
       interactive
       shape="corner"
-      className="w-80 rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)"
+      className="w-full max-w-80 rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)"
     >
       <div className="space-y-3 p-4">
         <DitherImage src={STUDIO_ARTWORK} alt="Auto-dithered horizon preview" aspectRatio="16/10" className="w-full" />
@@ -181,7 +181,7 @@ export const variants = {
       effect="afterglow"
       active
       tone="success"
-      className="w-80 rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)"
+      className="w-full max-w-80 rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)"
     >
       <div className="flex items-center gap-3 p-5">
         <Sparkles className="size-5 text-success" />

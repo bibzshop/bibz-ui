@@ -3,7 +3,7 @@ import { Tilt } from "@/registry/motion/ui/tilt";
 
 export default function TiltDemo() {
   return (
-    <Tilt className="w-72 rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)">
+    <Tilt className="w-full max-w-72 rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)">
       <div className="aspect-[4/3] rounded-t-[inherit] bg-gradient-to-br from-primary/70 to-primary/10" />
       <div className="space-y-2 p-5">
         <Badge variant="secondary">New</Badge>

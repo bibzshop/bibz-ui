@@ -23,6 +23,8 @@ import {
   type Draggable,
   type DragOverEvent,
   type DragStartEvent,
+  PointerActivationConstraints,
+  PointerSensor,
 } from "@dnd-kit/dom";
 import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
@@ -50,6 +52,30 @@ export interface SortableAnnouncements {
   dragstart: (event: DragStartEvent) => string | undefined;
   dragover?: (event: DragOverEvent) => string | undefined;
   dragend: (event: DragEndEvent) => string | undefined;
+}
+
+/** Touch-aware PointerSensor: immediate drag on grip handles, brief long-press on full items so page scrolling still works. */
+export function sortableSensors() {
+  // biome-ignore lint/suspicious/noExplicitAny: dnd-kit's sensor list is typed per manager
+  return (defaults: any[]) => [
+    ...defaults.filter((sensor) => sensor !== PointerSensor),
+    PointerSensor.configure({
+      activationConstraints(event, source) {
+        const { pointerType, target } = event;
+        const onHandle =
+          target instanceof Element &&
+          (target.closest('[data-slot="sortable-handle"], [data-slot="kanban-card-handle"], [data-dnd-handle]') !==
+            null ||
+            (source.handle !== undefined && source.handle !== source.element && source.handle.contains(target)));
+        if (pointerType === "touch") {
+          return onHandle
+            ? [new PointerActivationConstraints.Distance({ value: 4 })]
+            : [new PointerActivationConstraints.Delay({ value: 180, tolerance: 8 })];
+        }
+        return onHandle ? undefined : [new PointerActivationConstraints.Distance({ value: 5 })];
+      },
+    }),
+  ];
 }
 
 /** dnd-kit's accessibility plugin with our announcements and instructions, for `DragDropProvider plugins`. */
@@ -123,7 +149,7 @@ export function SortableItem({
         data-dropping={isDropping || undefined}
         {...rest}
         ref={mergeRefs(sortable.ref, ref)}
-        className={cn("outline-none focus-visible:ring-2 focus-visible:ring-ring/50", className)}
+        className={cn("select-none outline-none focus-visible:ring-2 focus-visible:ring-ring/50", className)}
       />
     </ItemContext.Provider>
   );
@@ -229,8 +255,10 @@ export function Sortable<T extends { id: SortableId }>({
       instructions,
     );
   }, [getItemLabel, instructions]);
+  const sensors = React.useMemo(() => sortableSensors(), []);
   return (
     <DragDropProvider
+      sensors={sensors}
       plugins={plugins}
       onDragEnd={(event) => {
         const next = reorder(latest.current, event);

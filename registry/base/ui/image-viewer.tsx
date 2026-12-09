@@ -315,6 +315,7 @@ function ViewerStage({
       style={isFullscreen ? undefined : { aspectRatio }}
       className={cn(
         "group relative isolate w-full select-none overflow-hidden bg-surface-sunken outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        (zoom > 1 || loupeEnabled) && "touch-none",
         isFullscreen
           ? "h-[68dvh] min-h-80 rounded-(--radius-lg) border border-line"
           : "rounded-[calc(var(--card-radius)-1px)]",
@@ -437,7 +438,7 @@ function ViewerStage({
         <div
           role="group"
           aria-label="Media render mode"
-          className="fx-glass pointer-events-auto inline-flex items-center gap-0.5 rounded-pill border border-line p-0.5"
+          className="fx-glass pointer-events-auto inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-pill border border-line p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <span className="inline-flex items-center px-1.5 text-primary" aria-hidden="true">
             <Sparkles className="size-3" />

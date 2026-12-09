@@ -102,7 +102,7 @@ export function ComponentsPage() {
           </>
         }
       />
-      <Panel className="sticky top-12 z-20 flex flex-col gap-3 border-b border-line py-3 sm:py-3">
+      <Panel className="z-20 flex flex-col gap-3 border-b border-line py-3 sm:py-3 md:sticky md:top-12">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative w-full max-w-sm">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

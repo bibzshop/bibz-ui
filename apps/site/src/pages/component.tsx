@@ -47,13 +47,11 @@ import { Anatomy } from "../exploded/anatomy";
 import { PANEL, Page, Panel } from "../page";
 import { packageManager } from "../stores";
 import { usageOf } from "../usage";
+import { type ViewportWidth, ViewportFrame } from "../viewport-frame";
 import { NotFound } from "./not-found";
 
 const TABS = ["preview", "anatomy", "parts", "variants", "props", "code", "dependencies"] as const;
 type Tab = (typeof TABS)[number];
-
-const WIDTHS = { full: undefined, tablet: 768, phone: 375 } as const;
-type Width = keyof typeof WIDTHS;
 
 /** Minimal neutral surface sheen used only when `glass` is explicitly selected so translucency reads subtly. */
 const GLASS_STAGE_SURFACE = {
@@ -220,7 +218,7 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
   const [skin, setSkin] = useState<SkinId | "site">("site");
   const [mode, setMode] = useState<"site" | "light" | "dark">("site");
   const [effect, setEffect] = useState<ThemeEffect | "site">("site");
-  const [width, setWidth] = useState<Width>("full");
+  const [width, setWidth] = useState<ViewportWidth>("full");
   const [run, setRun] = useState(0);
   const siteDark =
     theme.mode === "dark" || (theme.mode === "system" && document.documentElement.classList.contains("dark"));
@@ -253,7 +251,7 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <Select value={skin} onValueChange={(v) => setSkin(v as SkinId | "site")}>
-          <SelectTrigger size="sm" aria-label="Preview style" className="w-44">
+          <SelectTrigger size="sm" aria-label="Preview style" className="w-36 sm:w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -296,7 +294,7 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
           ]}
         />
         <Select value={effect} onValueChange={(v) => setEffect(v as ThemeEffect | "site")}>
-          <SelectTrigger size="sm" aria-label="Preview effect" className="w-40">
+          <SelectTrigger size="sm" aria-label="Preview effect" className="w-36 sm:w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -312,41 +310,39 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
           <RotateCcw /> Reset
         </Button>
       </div>
-      <div
-        ref={scope}
-        className="mx-auto bg-background text-foreground transition-[max-width] duration-slow ease-standard"
-        style={{ maxWidth: WIDTHS[width] ?? "100%" }}
-      >
-        {demo ? (
-          hasGlassBackdrop ? (
-            <div
-              className={cn(
-                "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken/70",
-                demo.layout === "fullscreen" && "p-3 sm:p-4",
-              )}
-            >
-              <div aria-hidden className="pointer-events-none absolute inset-0" style={GLASS_STAGE_SURFACE} />
-              <Preview
-                key={run}
-                Demo={demo.default}
-                layout={demo.layout}
-                stage
-                className={
-                  demo.layout === "fullscreen" ? "relative z-10 border-line" : "relative z-10 border-0 bg-transparent"
-                }
-              />
-            </div>
+      <ViewportFrame name={item.name} width={width} theme={scopedTheme} run={run} glassBackdrop={hasGlassBackdrop}>
+        <div ref={scope} className="mx-auto bg-background text-foreground">
+          {demo ? (
+            hasGlassBackdrop ? (
+              <div
+                className={cn(
+                  "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken/70",
+                  demo.layout === "fullscreen" && "p-3 sm:p-4",
+                )}
+              >
+                <div aria-hidden className="pointer-events-none absolute inset-0" style={GLASS_STAGE_SURFACE} />
+                <Preview
+                  key={run}
+                  Demo={demo.default}
+                  layout={demo.layout}
+                  stage
+                  className={
+                    demo.layout === "fullscreen" ? "relative z-10 border-line" : "relative z-10 border-0 bg-transparent"
+                  }
+                />
+              </div>
+            ) : (
+              <Preview key={run} Demo={demo.default} layout={demo.layout} stage />
+            )
+          ) : item.hasDemo ? (
+            <div className="h-[clamp(20rem,52svh,36rem)] animate-pulse rounded-(--card-radius) bg-muted" />
           ) : (
-            <Preview key={run} Demo={demo.default} layout={demo.layout} stage />
-          )
-        ) : item.hasDemo ? (
-          <div className="h-[clamp(20rem,52svh,36rem)] animate-pulse rounded-(--card-radius) bg-muted" />
-        ) : (
-          <p className="rounded-(--card-radius) border border-line p-8 text-sm text-muted-foreground">
-            No demo yet for this item.
-          </p>
-        )}
-      </div>
+            <p className="rounded-(--card-radius) border border-line p-8 text-sm text-muted-foreground">
+              No demo yet for this item.
+            </p>
+          )}
+        </div>
+      </ViewportFrame>
     </div>
   );
 }
@@ -470,7 +466,7 @@ function Neighbour({ item, side }: { item: Entry | undefined; side: "previous" |
       to={`/components/${item.name}`}
       className={cn(
         PANEL,
-        "group flex items-center gap-4 p-6 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        "group flex items-center gap-3 p-4 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:gap-4 sm:p-6",
         side === "next" && "justify-end text-right",
       )}
     >
@@ -602,7 +598,7 @@ export function ComponentPage() {
           <TabsContent value="variants" className={TAB_BODY}>
             <div className="grid gap-4 xl:grid-cols-2">
               {variants.map(([label, Variant]) => (
-                <div key={label}>
+                <div key={label} className="min-w-0">
                   <div className="mb-2 text-sm font-medium">{label}</div>
                   <Preview Demo={Variant} layout={demo?.layout === "fullscreen" ? "padded" : demo?.layout} />
                 </div>

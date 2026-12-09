@@ -295,7 +295,7 @@ const VARIANT_OPTIONS = [
 const EFFECT_OPTIONS: readonly { readonly value: EffectProp; readonly label: string }[] = [
   { value: "inherit", label: "Auto" },
   { value: "none", label: "Clean" },
-  { value: "dither", label: "Dither image" },
+  { value: "dither", label: "Dither" },
   { value: "glass", label: "Glass" },
   { value: "afterglow", label: "Afterglow" },
 ];
@@ -310,8 +310,8 @@ export default function DuelDemo() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
       {/* Interactive showcase toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-(--card-radius) border border-line bg-card px-3.5 py-2.5">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-(--card-radius) border border-line bg-card p-2.5 sm:px-3.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <SegmentedControl
             label="Duel layout"
             size="sm"
@@ -328,8 +328,8 @@ export default function DuelDemo() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
             <Sparkles className="size-3 text-primary" />
             Effect
           </span>
