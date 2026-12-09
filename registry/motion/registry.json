@@ -388,12 +388,27 @@
       "categories": ["motion", "reveal"]
     },
     {
+      "name": "sand-away",
+      "type": "registry:ui",
+      "title": "Sand away",
+      "description": "Bidirectional Canvas2D sand-grain dissolve and reform transition for images (pixel-sampled) and arbitrary DOM cards.",
+      "registryDependencies": ["@bibz/utils", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/sand-away.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sand-away.tsx"
+        }
+      ],
+      "categories": ["motion", "reveal"]
+    },
+    {
       "name": "image-reveal",
       "type": "registry:ui",
       "title": "Image reveal",
-      "description": "Choreographed image entrances (reeded glass, mist, Bayer dither, film develop, curtain wipe, mosaic dissolve) adapting to the active theme effect.",
+      "description": "Choreographed image entrances (reeded glass, mist, Bayer dither, film develop, curtain wipe, mosaic dissolve, sand) adapting to the active theme effect.",
       "dependencies": ["motion@15.0.2"],
-      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/dither-image"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/dither-image", "@bibz/sand-away"],
       "files": [
         {
           "path": "ui/image-reveal.tsx",

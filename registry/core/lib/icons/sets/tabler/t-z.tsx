@@ -70,7 +70,6 @@ import IconWeight from "@tabler/icons-react/icons/IconWeight";
 import IconWheat from "@tabler/icons-react/icons/IconWheat";
 import IconWheatOff from "@tabler/icons-react/icons/IconWheatOff";
 import IconWifi from "@tabler/icons-react/icons/IconWifi";
-import IconWind from "@tabler/icons-react/icons/IconWind";
 import IconHierarchy from "@tabler/icons-react/icons/IconHierarchy";
 import IconBoltOff from "@tabler/icons-react/icons/IconBoltOff";
 import IconZodiacAquarius from "@tabler/icons-react/icons/IconZodiacAquarius";
@@ -88,7 +87,6 @@ import IconZodiacVirgo from "@tabler/icons-react/icons/IconZodiacVirgo";
 
 export const icons: Table = {
   Table: IconTable,
-  Table2: IconTable,
   Tablet: IconDeviceTablet,
   TagPlus: IconTagPlus,
   TagX: IconTagX,
@@ -165,7 +163,6 @@ export const icons: Table = {
   Wheat: IconWheat,
   WheatOff: IconWheatOff,
   Wifi: IconWifi,
-  Wind: IconWind,
   Workflow: IconHierarchy,
   ZapOff: IconBoltOff,
   ZodiacAquarius: IconZodiacAquarius,

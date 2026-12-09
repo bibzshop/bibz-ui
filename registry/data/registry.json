@@ -513,6 +513,138 @@
         }
       ],
       "categories": ["data"]
+    },
+    {
+      "name": "spatial-atlas",
+      "type": "registry:lib",
+      "title": "Spatial atlas",
+      "description": "Canvas2D texture atlas packer shared by WebGL2 spatial views (constellation-grid and flex-carousel).",
+      "files": [
+        {
+          "path": "lib/spatial-atlas.ts",
+          "type": "registry:lib",
+          "target": "@lib/spatial-atlas.ts"
+        }
+      ],
+      "categories": ["data"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "accordion-gallery",
+      "type": "registry:ui",
+      "title": "Accordion gallery",
+      "description": "Expanding horizontal or vertical gallery panels with internal image parallax, collapsed 3D tilt, optional grayscale focus, selection and keyboard navigation.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/accordion-gallery.tsx",
+          "type": "registry:ui",
+          "target": "@ui/accordion-gallery.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "media-grid",
+      "type": "registry:ui",
+      "title": "Media grid",
+      "description": "Four editorial data layouts over one item shape: asymmetric Bento, variable-ratio Masonry, uniform Cards and compact List, with selection and SandAway removal.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/sand-away"],
+      "files": [
+        {
+          "path": "ui/media-grid.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-grid.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "constellation-grid",
+      "type": "registry:ui",
+      "title": "Constellation grid",
+      "description": "Zero-dependency WebGL2 spatial explorer with continuous morphing between a liquid-lens Constellation sheet and a 3D Fibonacci Sphere, velocity stretch and filter dimming.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/spatial-atlas"],
+      "files": [
+        {
+          "path": "ui/constellation-grid/constellation-grid.tsx",
+          "type": "registry:ui",
+          "target": "@ui/constellation-grid/constellation-grid.tsx"
+        },
+        {
+          "path": "ui/constellation-grid/math.ts",
+          "type": "registry:ui",
+          "target": "@ui/constellation-grid/math.ts"
+        },
+        {
+          "path": "ui/constellation-grid/webgl.ts",
+          "type": "registry:ui",
+          "target": "@ui/constellation-grid/webgl.ts"
+        }
+      ],
+      "categories": ["data"],
+      "meta": {
+        "parts": {
+          "constellation-grid": "Interactive spatial stage, morph pill, random spin and preview HUD",
+          "math": "Pure lens bulge, brick grid and Fibonacci sphere projection math",
+          "webgl": "Zero-dependency WebGL2 instanced quad-bending shader renderer"
+        }
+      }
+    },
+    {
+      "name": "flex-carousel",
+      "type": "registry:ui",
+      "title": "Flex carousel",
+      "description": "Infinite horizontal card ribbon with WebGL2 liquid-glass edge bending, chromatic dispersion, velocity stretch and click-to-expand focus parting.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/spatial-atlas"],
+      "files": [
+        {
+          "path": "ui/flex-carousel/flex-carousel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flex-carousel/flex-carousel.tsx"
+        },
+        {
+          "path": "ui/flex-carousel/webgl.ts",
+          "type": "registry:ui",
+          "target": "@ui/flex-carousel/webgl.ts"
+        }
+      ],
+      "categories": ["data"],
+      "meta": {
+        "parts": {
+          "flex-carousel": "Infinite ribbon interaction, wheel/drag inertia, autoplay and controls",
+          "webgl": "Zero-dependency WebGL2 liquid-glass edge curvature and dispersion shader"
+        }
+      }
+    },
+    {
+      "name": "data-view",
+      "type": "registry:ui",
+      "title": "Data view",
+      "description": "Notion-style multi-view data orchestrator aggregating any views behind shared tabs, search, faceted filters with chips, sorting, selection, pagination and detail sheet.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/input",
+        "@bibz/popover",
+        "@bibz/select",
+        "@bibz/sheet"
+      ],
+      "files": [
+        {
+          "path": "ui/data-view.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-view.tsx"
+        }
+      ],
+      "categories": ["data"]
     }
   ]
 }

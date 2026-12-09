@@ -25,7 +25,6 @@ import IconCat from "@tabler/icons-react/icons/IconCat";
 import IconCertificate from "@tabler/icons-react/icons/IconCertificate";
 import IconChartArea from "@tabler/icons-react/icons/IconChartArea";
 import IconChartBar from "@tabler/icons-react/icons/IconChartBar";
-import IconChartGantt from "@tabler/icons-react/icons/IconChartGantt";
 import IconChartPie from "@tabler/icons-react/icons/IconChartPie";
 import IconChartRadar from "@tabler/icons-react/icons/IconChartRadar";
 import IconChartScatter from "@tabler/icons-react/icons/IconChartScatter";
@@ -112,7 +111,6 @@ import IconClover from "@tabler/icons-react/icons/IconClover";
 import IconCode from "@tabler/icons-react/icons/IconCode";
 import IconSettings from "@tabler/icons-react/icons/IconSettings";
 import IconCoins from "@tabler/icons-react/icons/IconCoins";
-import IconColumns3 from "@tabler/icons-react/icons/IconColumns3";
 import IconCommand from "@tabler/icons-react/icons/IconCommand";
 import IconCone from "@tabler/icons-react/icons/IconCone";
 import IconBox from "@tabler/icons-react/icons/IconBox";
@@ -163,7 +161,6 @@ export const icons: Table = {
   Certificate: IconCertificate,
   ChartArea: IconChartArea,
   ChartBar: IconChartBar,
-  ChartGantt: IconChartGantt,
   ChartNoAxesColumn: IconChartBar,
   ChartPie: IconChartPie,
   ChartRadar: IconChartRadar,
@@ -255,7 +252,6 @@ export const icons: Table = {
   CodeXml: IconCode,
   Cog: IconSettings,
   Coins: IconCoins,
-  Columns3: IconColumns3,
   Command: IconCommand,
   Cone: IconCone,
   Container: IconBox,
