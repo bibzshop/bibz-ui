@@ -36,8 +36,8 @@ import { FileAudio as PFileAudio } from "@phosphor-icons/react/dist/csr/FileAudi
 import { FileImage as PFileImage } from "@phosphor-icons/react/dist/csr/FileImage";
 import { FileLock as PFileLock } from "@phosphor-icons/react/dist/csr/FileLock";
 import { FileMinus as PFileMinus } from "@phosphor-icons/react/dist/csr/FileMinus";
-import { FilePlus as PFilePlus } from "@phosphor-icons/react/dist/csr/FilePlus";
 import { FileVideo as PFileVideo } from "@phosphor-icons/react/dist/csr/FileVideo";
+import { FilePlus as PFilePlus } from "@phosphor-icons/react/dist/csr/FilePlus";
 import { FileMagnifyingGlass as PFileMagnifyingGlass } from "@phosphor-icons/react/dist/csr/FileMagnifyingGlass";
 import { FileArrowUp as PFileArrowUp } from "@phosphor-icons/react/dist/csr/FileArrowUp";
 import { Fingerprint as PFingerprint } from "@phosphor-icons/react/dist/csr/Fingerprint";
@@ -51,7 +51,6 @@ import { Crosshair as PCrosshair } from "@phosphor-icons/react/dist/csr/Crosshai
 import { Folder as PFolder } from "@phosphor-icons/react/dist/csr/Folder";
 import { FolderLock as PFolderLock } from "@phosphor-icons/react/dist/csr/FolderLock";
 import { FolderMinus as PFolderMinus } from "@phosphor-icons/react/dist/csr/FolderMinus";
-import { MagnifyingGlass as PMagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { FolderUser as PFolderUser } from "@phosphor-icons/react/dist/csr/FolderUser";
 import { Folders as PFolders } from "@phosphor-icons/react/dist/csr/Folders";
 import { Football as PFootball } from "@phosphor-icons/react/dist/csr/Football";
@@ -107,7 +106,6 @@ export const icons: Table = {
   FileLock: PFileLock,
   FileMinus: PFileMinus,
   FileMinusCorner: PFileMinus,
-  FilePen: PFilePlus,
   FilePlay: PFileVideo,
   FilePlusCorner: PFilePlus,
   FileSearchCorner: PFileMagnifyingGlass,
@@ -128,7 +126,6 @@ export const icons: Table = {
   FolderClosed: PFolder,
   FolderLock: PFolderLock,
   FolderMinus: PFolderMinus,
-  FolderSearch: PMagnifyingGlass,
   FolderUser: PFolderUser,
   Folders: PFolders,
   Football: PFootball,

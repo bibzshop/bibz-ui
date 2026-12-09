@@ -58,7 +58,6 @@ export const icons: Table = {
   Sailboat: PSailboat,
   Save: PFloppyDisk,
   Scan: PScan,
-  ScanSearch: PScan,
   Scissors: PScissors,
   Scooter: PScooter,
   Screwdriver: PScrewdriver,

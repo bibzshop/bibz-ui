@@ -99,7 +99,6 @@ import HousePlusIcon from "@hugeicons/core-free-icons/HousePlusIcon";
 import HouseWifiIcon from "@hugeicons/core-free-icons/HouseWifiIcon";
 import IceCreamBowlIcon from "@hugeicons/core-free-icons/IceCreamBowlIcon";
 import IceCreamConeIcon from "@hugeicons/core-free-icons/IceCreamConeIcon";
-import IdCardIcon from "@hugeicons/core-free-icons/IdCardIcon";
 import IdCardLanyardIcon from "@hugeicons/core-free-icons/IdCardLanyardIcon";
 import ImageDownIcon from "@hugeicons/core-free-icons/ImageDownIcon";
 import ImageMinusIcon from "@hugeicons/core-free-icons/ImageMinusIcon";
@@ -284,7 +283,6 @@ export const icons: Table = {
   HouseWifi: hi(HouseWifiIcon),
   IceCreamBowl: hi(IceCreamBowlIcon),
   IceCreamCone: hi(IceCreamConeIcon),
-  IdCard: hi(IdCardIcon),
   IdCardLanyard: hi(IdCardLanyardIcon),
   ImageDown: hi(ImageDownIcon),
   ImageMinus: hi(ImageMinusIcon),
