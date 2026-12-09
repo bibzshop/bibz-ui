@@ -105,6 +105,7 @@ export default function GanttDemo() {
         defaultEvents={events}
         resources={RESOURCES}
         defaultScale="quarter"
+        defaultZoom={0.5}
         treePanel={{ width: 200 }}
         className="h-[560px] w-full"
       >
@@ -125,6 +126,7 @@ function QuarterDither() {
         defaultEvents={events}
         resources={RESOURCES}
         defaultScale="quarter"
+        defaultZoom={0.5}
         treePanel={{ width: 160 }}
         mode="dither"
         className="h-[560px] w-full"
