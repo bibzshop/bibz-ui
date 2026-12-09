@@ -10,7 +10,6 @@ import IconPaperBag from "@tabler/icons-react/icons/IconPaperBag";
 import IconParentheses from "@tabler/icons-react/icons/IconParentheses";
 import IconParkingMeter from "@tabler/icons-react/icons/IconParkingMeter";
 import IconEdit from "@tabler/icons-react/icons/IconEdit";
-import IconPencil from "@tabler/icons-react/icons/IconPencil";
 import IconPencilOff from "@tabler/icons-react/icons/IconPencilOff";
 import IconPencilRuler from "@tabler/icons-react/icons/IconPencilRuler";
 import IconPentagon from "@tabler/icons-react/icons/IconPentagon";
@@ -82,7 +81,6 @@ export const icons: Table = {
   Parentheses: IconParentheses,
   ParkingMeter: IconParkingMeter,
   Pen: IconEdit,
-  PencilLine: IconPencil,
   PencilOff: IconPencilOff,
   PencilRuler: IconPencilRuler,
   Pentagon: IconPentagon,

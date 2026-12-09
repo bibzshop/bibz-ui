@@ -26,7 +26,6 @@ export const icons: Table = {
   MapPinPlus: RiMapPinAddLine,
   Megaphone: RiMegaphoneLine,
   Menu: RiMenuLine,
-  MessageCircleQuestion: RiQuestionLine,
   MessageCircleQuestionMark: RiQuestionLine,
   MicOff: RiMicOffLine,
   MicVocal: RiMic2Line,

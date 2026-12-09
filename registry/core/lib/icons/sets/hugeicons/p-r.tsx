@@ -36,7 +36,6 @@ import PawPrintIcon from "@hugeicons/core-free-icons/PawPrintIcon";
 import PcCaseIcon from "@hugeicons/core-free-icons/PcCaseIcon";
 import Pen01Icon from "@hugeicons/core-free-icons/Pen01Icon";
 import PenOffIcon from "@hugeicons/core-free-icons/PenOffIcon";
-import PencilLineIcon from "@hugeicons/core-free-icons/PencilLineIcon";
 import PencilOffIcon from "@hugeicons/core-free-icons/PencilOffIcon";
 import PencilRulerIcon from "@hugeicons/core-free-icons/PencilRulerIcon";
 import PentagonIcon from "@hugeicons/core-free-icons/PentagonIcon";
@@ -183,7 +182,6 @@ export const icons: Table = {
   PcCase: hi(PcCaseIcon),
   Pen: hi(Pen01Icon),
   PenOff: hi(PenOffIcon),
-  PencilLine: hi(PencilLineIcon),
   PencilOff: hi(PencilOffIcon),
   PencilRuler: hi(PencilRulerIcon),
   Pentagon: hi(PentagonIcon),

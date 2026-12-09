@@ -282,6 +282,7 @@ export const icons: Table = {
   Maximize: RiAddLine,
   Medal: RiMedalLine,
   MessageCircle: RiChat1Line,
+  MessageCircleQuestion: RiQuestionLine,
   MessageSquare: RiChat1Line,
   Mic: RiMicLine,
   Minimize: RiSubtractLine,

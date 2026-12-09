@@ -129,6 +129,7 @@ import IconMapPin from "@tabler/icons-react/icons/IconMapPin";
 import IconMaximize from "@tabler/icons-react/icons/IconMaximize";
 import IconMedal from "@tabler/icons-react/icons/IconMedal";
 import IconMessageQuestion from "@tabler/icons-react/icons/IconMessageQuestion";
+import IconMessageCircleQuestion from "@tabler/icons-react/icons/IconMessageCircleQuestion";
 import IconMessage from "@tabler/icons-react/icons/IconMessage";
 import IconMicrophone from "@tabler/icons-react/icons/IconMicrophone";
 import IconMinimize from "@tabler/icons-react/icons/IconMinimize";
@@ -355,6 +356,7 @@ export const icons: Table = {
   Maximize2: IconMaximize,
   Medal: IconMedal,
   MessageCircle: IconMessageQuestion,
+  MessageCircleQuestion: IconMessageCircleQuestion,
   MessageSquare: IconMessage,
   Mic: IconMicrophone,
   Minimize: IconMinimize,
@@ -381,6 +383,7 @@ export const icons: Table = {
   Pause: IconPlayerPause,
   PenLine: IconPencil,
   Pencil: IconPencil,
+  PencilLine: IconPencil,
   PictureInPicture2: IconPictureInPicture,
   Pin: IconPin,
   Plane: IconPlane,
