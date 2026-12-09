@@ -16,7 +16,6 @@ import GiftIcon from "@hugeicons/core-free-icons/GiftIcon";
 import GitBranchMinusIcon from "@hugeicons/core-free-icons/GitBranchMinusIcon";
 import GitBranchPlusIcon from "@hugeicons/core-free-icons/GitBranchPlusIcon";
 import GitCommitVerticalIcon from "@hugeicons/core-free-icons/GitCommitVerticalIcon";
-import GitCompareIcon from "@hugeicons/core-free-icons/GitCompareIcon";
 import GitCompareArrowsIcon from "@hugeicons/core-free-icons/GitCompareArrowsIcon";
 import GitForkIcon from "@hugeicons/core-free-icons/GitForkIcon";
 import GitGraphIcon from "@hugeicons/core-free-icons/GitGraphIcon";
@@ -181,7 +180,6 @@ import LocateIcon from "@hugeicons/core-free-icons/LocateIcon";
 import LocateFixedIcon from "@hugeicons/core-free-icons/LocateFixedIcon";
 import LocateOffIcon from "@hugeicons/core-free-icons/LocateOffIcon";
 import LockKeyholeOpenIcon from "@hugeicons/core-free-icons/LockKeyholeOpenIcon";
-import LockOpenIcon from "@hugeicons/core-free-icons/LockOpenIcon";
 import LogInIcon from "@hugeicons/core-free-icons/LogInIcon";
 import LogsIcon from "@hugeicons/core-free-icons/LogsIcon";
 import LollipopIcon from "@hugeicons/core-free-icons/LollipopIcon";
@@ -203,7 +201,6 @@ export const icons: Table = {
   GitBranchMinus: hi(GitBranchMinusIcon),
   GitBranchPlus: hi(GitBranchPlusIcon),
   GitCommitVertical: hi(GitCommitVerticalIcon),
-  GitCompare: hi(GitCompareIcon),
   GitCompareArrows: hi(GitCompareArrowsIcon),
   GitFork: hi(GitForkIcon),
   GitGraph: hi(GitGraphIcon),
@@ -369,7 +366,6 @@ export const icons: Table = {
   LocateFixed: hi(LocateFixedIcon),
   LocateOff: hi(LocateOffIcon),
   LockKeyholeOpen: hi(LockKeyholeOpenIcon),
-  LockOpen: hi(LockOpenIcon),
   LogIn: hi(LogInIcon),
   Logs: hi(LogsIcon),
   Lollipop: hi(LollipopIcon),

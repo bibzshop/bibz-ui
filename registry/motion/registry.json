@@ -323,6 +323,54 @@
         }
       ],
       "categories": ["motion", "reveal"]
+    },
+    {
+      "name": "animated-icons",
+      "type": "registry:ui",
+      "title": "Animated icons",
+      "description": "36 animated SVG icons with tailored micro-animations, named exports, and a unified AnimatedGlyph component.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/animated-icons.tsx",
+          "type": "registry:ui",
+          "target": "@ui/animated-icons.tsx"
+        }
+      ],
+      "categories": ["motion", "svg"]
+    },
+    {
+      "name": "stamp",
+      "type": "registry:ui",
+      "title": "Stamp",
+      "description": "An animated physical rubber stamp and audit seal with spring slam-down entrance, preset tones, and StampFrame overlay.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/stamp.tsx",
+          "type": "registry:ui",
+          "target": "@ui/stamp.tsx"
+        }
+      ],
+      "categories": ["motion", "reveal"]
+    },
+    {
+      "name": "refine-frame",
+      "type": "registry:ui",
+      "title": "Refine frame",
+      "description": "A progressive visual generation frame transitioning media smoothly through queued, generating, refining, complete, and failed stages.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/refine-frame.tsx",
+          "type": "registry:ui",
+          "target": "@ui/refine-frame.tsx"
+        }
+      ],
+      "categories": ["motion", "reveal"]
     }
   ]
 }

@@ -20,6 +20,7 @@ import {
 import { applyTheme, useTheme, withStyle } from "@/registry/core/lib/theme";
 import { SKINS, type SkinId } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
+import { EffectSurface, type EffectSurfaceKind } from "@/registry/fx/ui/effect-surface";
 import {
   COMPONENTS,
   type DemoModule,
@@ -47,6 +48,16 @@ type Tab = (typeof TABS)[number];
 
 const WIDTHS = { full: undefined, tablet: 768, phone: 375 } as const;
 type Width = keyof typeof WIDTHS;
+
+const EFFECT_OPTIONS: readonly { readonly value: EffectSurfaceKind; readonly label: string }[] = [
+  { value: "none", label: "No effect" },
+  { value: "dither", label: "Dither" },
+  { value: "grainient", label: "Grainient" },
+  { value: "afterglow", label: "Afterglow" },
+  { value: "mesh-gradient", label: "Mesh gradient" },
+  { value: "liquid-glass", label: "Liquid glass" },
+  { value: "ascii", label: "ASCII" },
+];
 
 function Install({ name }: { name: string }) {
   const pm = packageManager.use();
@@ -200,12 +211,13 @@ function Relations({ item }: { item: Entry }) {
   );
 }
 
-/** The live demo with its own style, mode and width, none of which touch the rest of the site. */
+/** The live demo with its own style, mode, effect and width, none of which touch the rest of the site. */
 function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entry }) {
   const { theme } = useTheme();
   const scope = useRef<HTMLDivElement>(null);
   const [skin, setSkin] = useState<SkinId | "site">("site");
   const [mode, setMode] = useState<"site" | "light" | "dark">("site");
+  const [effect, setEffect] = useState<EffectSurfaceKind>("none");
   const [width, setWidth] = useState<Width>("full");
   const [run, setRun] = useState(0);
   const siteDark =
@@ -220,6 +232,7 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
   const reset = () => {
     setSkin("site");
     setMode("site");
+    setEffect("none");
     setWidth("full");
     setRun((n) => n + 1);
   };
@@ -270,6 +283,18 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
             { value: "phone", label: "Phone, 375 px", icon: <Smartphone /> },
           ]}
         />
+        <Select value={effect} onValueChange={(v) => setEffect(v as EffectSurfaceKind)}>
+          <SelectTrigger size="sm" aria-label="Preview effect" className="w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {EFFECT_OPTIONS.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Button variant="ghost" size="sm" onClick={reset} className="ml-auto">
           <RotateCcw /> Reset
         </Button>
@@ -280,7 +305,26 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
         style={{ maxWidth: WIDTHS[width] ?? "100%" }}
       >
         {demo ? (
-          <Preview key={run} Demo={demo.default} layout={demo.layout} stage />
+          effect === "none" ? (
+            <Preview key={run} Demo={demo.default} layout={demo.layout} stage />
+          ) : (
+            <EffectSurface
+              effect={effect}
+              active
+              className={cn(
+                "rounded-(--card-radius) border border-line bg-surface-page",
+                demo.layout === "fullscreen" && "p-3 sm:p-4",
+              )}
+            >
+              <Preview
+                key={run}
+                Demo={demo.default}
+                layout={demo.layout}
+                stage
+                className={demo.layout === "fullscreen" ? "border-line" : "border-0 bg-transparent"}
+              />
+            </EffectSurface>
+          )
         ) : item.hasDemo ? (
           <div className="h-[clamp(20rem,52svh,36rem)] animate-pulse rounded-(--card-radius) bg-muted" />
         ) : (

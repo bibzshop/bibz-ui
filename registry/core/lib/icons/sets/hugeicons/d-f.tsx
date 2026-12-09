@@ -118,7 +118,6 @@ import FileScanIcon from "@hugeicons/core-free-icons/FileScanIcon";
 import FileSearchCornerIcon from "@hugeicons/core-free-icons/FileSearchCornerIcon";
 import FileSignalIcon from "@hugeicons/core-free-icons/FileSignalIcon";
 import FileSlidersIcon from "@hugeicons/core-free-icons/FileSlidersIcon";
-import FileSpreadsheetIcon from "@hugeicons/core-free-icons/FileSpreadsheetIcon";
 import FileStackIcon from "@hugeicons/core-free-icons/FileStackIcon";
 import FileSymlinkIcon from "@hugeicons/core-free-icons/FileSymlinkIcon";
 import FileTerminalIcon from "@hugeicons/core-free-icons/FileTerminalIcon";
@@ -311,7 +310,6 @@ export const icons: Table = {
   FileSearchCorner: hi(FileSearchCornerIcon),
   FileSignal: hi(FileSignalIcon),
   FileSliders: hi(FileSlidersIcon),
-  FileSpreadsheet: hi(FileSpreadsheetIcon),
   FileStack: hi(FileStackIcon),
   FileSymlink: hi(FileSymlinkIcon),
   FileTerminal: hi(FileTerminalIcon),

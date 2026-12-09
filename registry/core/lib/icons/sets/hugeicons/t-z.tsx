@@ -104,12 +104,10 @@ import UnplugIcon from "@hugeicons/core-free-icons/UnplugIcon";
 import CloudUploadIcon from "@hugeicons/core-free-icons/CloudUploadIcon";
 import UsbIcon from "@hugeicons/core-free-icons/UsbIcon";
 import UserRoundIcon from "@hugeicons/core-free-icons/UserRoundIcon";
-import UserCheck01Icon from "@hugeicons/core-free-icons/UserCheck01Icon";
 import UserCogIcon from "@hugeicons/core-free-icons/UserCogIcon";
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon";
 import UserKeyIcon from "@hugeicons/core-free-icons/UserKeyIcon";
 import UserLock01Icon from "@hugeicons/core-free-icons/UserLock01Icon";
-import UserMinus01Icon from "@hugeicons/core-free-icons/UserMinus01Icon";
 import UserPenIcon from "@hugeicons/core-free-icons/UserPenIcon";
 import UserRoundCheckIcon from "@hugeicons/core-free-icons/UserRoundCheckIcon";
 import UserRoundCogIcon from "@hugeicons/core-free-icons/UserRoundCogIcon";
@@ -161,7 +159,6 @@ import WavesArrowUpIcon from "@hugeicons/core-free-icons/WavesArrowUpIcon";
 import WavesLadderIcon from "@hugeicons/core-free-icons/WavesLadderIcon";
 import WaypointsIcon from "@hugeicons/core-free-icons/WaypointsIcon";
 import WebcamIcon from "@hugeicons/core-free-icons/WebcamIcon";
-import WebhookIcon from "@hugeicons/core-free-icons/WebhookIcon";
 import WebhookOffIcon from "@hugeicons/core-free-icons/WebhookOffIcon";
 import WeightIcon from "@hugeicons/core-free-icons/WeightIcon";
 import WeightTildeIcon from "@hugeicons/core-free-icons/WeightTildeIcon";
@@ -303,12 +300,10 @@ export const icons: Table = {
   UploadCloud: hi(CloudUploadIcon),
   Usb: hi(UsbIcon),
   User2: hi(UserRoundIcon),
-  UserCheck: hi(UserCheck01Icon),
   UserCog: hi(UserCogIcon),
   UserGroup: hi(UserGroupIcon),
   UserKey: hi(UserKeyIcon),
   UserLock: hi(UserLock01Icon),
-  UserMinus: hi(UserMinus01Icon),
   UserPen: hi(UserPenIcon),
   UserRound: hi(UserRoundIcon),
   UserRoundCheck: hi(UserRoundCheckIcon),
@@ -362,7 +357,6 @@ export const icons: Table = {
   WavesLadder: hi(WavesLadderIcon),
   Waypoints: hi(WaypointsIcon),
   Webcam: hi(WebcamIcon),
-  Webhook: hi(WebhookIcon),
   WebhookOff: hi(WebhookOffIcon),
   Weight: hi(WeightIcon),
   WeightTilde: hi(WeightTildeIcon),

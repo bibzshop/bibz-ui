@@ -60,7 +60,6 @@ import IconFilePencil from "@tabler/icons-react/icons/IconFilePencil";
 import IconFilePlus from "@tabler/icons-react/icons/IconFilePlus";
 import IconFileSearch from "@tabler/icons-react/icons/IconFileSearch";
 import IconFileSignal from "@tabler/icons-react/icons/IconFileSignal";
-import IconFileSpreadsheet from "@tabler/icons-react/icons/IconFileSpreadsheet";
 import IconFileStack from "@tabler/icons-react/icons/IconFileStack";
 import IconFileSymlink from "@tabler/icons-react/icons/IconFileSymlink";
 import IconFileUpload from "@tabler/icons-react/icons/IconFileUpload";
@@ -168,7 +167,6 @@ export const icons: Table = {
   FilePlusCorner: IconFilePlus,
   FileSearchCorner: IconFileSearch,
   FileSignal: IconFileSignal,
-  FileSpreadsheet: IconFileSpreadsheet,
   FileStack: IconFileStack,
   FileSymlink: IconFileSymlink,
   FileUp: IconFileUpload,

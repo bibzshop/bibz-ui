@@ -221,6 +221,10 @@ export interface DitherCanvasProps {
    * the running canvas in place rather than rebuilding it.
    */
   readonly hue?: number | undefined;
+  /** Subtle pointer-driven Bayer wave ripple across the field. Default `false`. */
+  readonly interactive?: boolean | undefined;
+  /** Radius in CSS pixels of the interactive pointer ripple. Default `120`. */
+  readonly waveRadius?: number | undefined;
   /** Called once, after the first frame is on the canvas. */
   readonly onPaint?: (() => void) | undefined;
   readonly className?: string | undefined;
@@ -247,6 +251,8 @@ export function DitherCanvas({
   mode = "block",
   wave = 0.25,
   hue,
+  interactive = false,
+  waveRadius = 120,
   onPaint,
   className,
 }: DitherCanvasProps) {
@@ -289,6 +295,12 @@ export function DitherCanvas({
     let ch = 0;
     let lum = new Float32Array(0);
     let out: ImageData | null = null;
+    let pointerCellX = -9999;
+    let pointerCellY = -9999;
+    let pointerEnergy = 0;
+    let pointerInside = false;
+    const radiusPx = Math.max(24, waveRadius);
+    const radiusCells = radiusPx / Math.max(1, cellSize);
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -357,17 +369,31 @@ export function DitherCanvas({
       // Global wash: pushes the whole frame up and down through the ramp so the
       // banding boundaries travel. This is what makes a still image feel alive.
       const bias = Math.sin(t * 0.00011) * 0.045;
+      const useRipple = interactive && pointerEnergy > 0.005;
+      const rSqLimit = radiusCells * radiusCells;
+      const decayLen = radiusPx * 0.58;
 
       for (let y = 0; y < ch; y += 1) {
         const row = (y & 7) << 3;
         const vy = y / ch;
+        const dyCell = y - pointerCellY;
+        const dyCellSq = dyCell * dyCell;
         for (let x = 0; x < cw; x += 1) {
           const i = y * cw + x;
           const sweep = Math.sin((x / cw) * 2.2 + vy * 1.1 - t * 0.00018) * 0.045;
+          let ripple = 0;
+          if (useRipple && dyCellSq < rSqLimit) {
+            const dxCell = x - pointerCellX;
+            const dCellSq = dxCell * dxCell + dyCellSq;
+            if (dCellSq < rSqLimit) {
+              const distPx = Math.sqrt(dCellSq) * cellSize;
+              ripple = Math.sin(distPx * 0.14 - t * 0.011) * Math.exp(-distPx / decayLen) * pointerEnergy * 0.36;
+            }
+          }
           // Contrast curve first: the artwork's midtones are where the dither
           // texture lives, so widening them before thresholding is what decides
           // how much crosshatch you actually see.
-          const base = (lum[i]! - 0.5) * 1.22 + 0.5 + bias + sweep;
+          const base = (lum[i]! - 0.5) * 1.22 + 0.5 + bias + sweep + ripple;
           const threshold = (BAYER_8[row + (x & 7)]! / 64 - 0.5) * strength;
           const level = Math.max(0, Math.min(top, Math.round((base + threshold / top) * top)));
           const c = level << 2;
@@ -377,6 +403,11 @@ export function DitherCanvas({
           data[p + 2] = ramp[c + 2]!;
           data[p + 3] = ramp[c + 3]!;
         }
+      }
+
+      if (useRipple) {
+        pointerEnergy *= pointerInside ? 0.9 : 0.82;
+        if (pointerEnergy < 0.005) pointerEnergy = 0;
       }
 
       bctx.putImageData(out, 0, 0);
@@ -414,11 +445,14 @@ export function DitherCanvas({
       else start();
     });
 
-    const ro = new ResizeObserver(() => {
-      resize();
-      render(last === -Infinity ? 0 : last);
-    });
-    ro.observe(canvas);
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => {
+        resize();
+        render(last === -Infinity ? 0 : last);
+      });
+      ro.observe(canvas);
+    }
 
     // `ThemeProvider` flips a class on <html>, Appearance flips `data-palette`
     // (and the custom hue rides in `style`); re-read the ramp when any does.
@@ -433,16 +467,42 @@ export function DitherCanvas({
       attributeFilter: ["class", "style", "data-theme", "data-palette", "data-skin"],
     });
 
-    const io = new IntersectionObserver((entries) => {
-      visible = entries.some((e) => e.isIntersecting);
-    });
-    io.observe(canvas);
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((entries) => {
+        visible = entries.some((e) => e.isIntersecting);
+      });
+      io.observe(canvas);
+    }
 
     const onVisibility = () => {
       if (document.hidden) stop();
       else start();
     };
     document.addEventListener("visibilitychange", onVisibility);
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!visible || reduced) return;
+      const rect = canvas.getBoundingClientRect();
+      const inside =
+        e.clientX >= rect.left - radiusPx &&
+        e.clientX <= rect.right + radiusPx &&
+        e.clientY >= rect.top - radiusPx &&
+        e.clientY <= rect.bottom + radiusPx;
+      pointerInside = inside;
+      if (!inside) return;
+      pointerCellX = (e.clientX - rect.left) / Math.max(1, cellSize);
+      pointerCellY = (e.clientY - rect.top) / Math.max(1, cellSize);
+      pointerEnergy = 1;
+    };
+    const onPointerReset = () => {
+      pointerInside = false;
+    };
+    if (interactive) {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      document.addEventListener("pointerleave", onPointerReset);
+      window.addEventListener("blur", onPointerReset);
+    }
 
     if (src) {
       const img = new Image();
@@ -462,12 +522,17 @@ export function DitherCanvas({
       retintRef.current = null;
       stop();
       unwatchMotion();
-      ro.disconnect();
+      ro?.disconnect();
       themeObserver.disconnect();
-      io.disconnect();
+      io?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
+      if (interactive) {
+        window.removeEventListener("pointermove", onPointerMove);
+        document.removeEventListener("pointerleave", onPointerReset);
+        window.removeEventListener("blur", onPointerReset);
+      }
     };
-  }, [src, cellSize, strength, levels, fps, mode, wave]);
+  }, [src, cellSize, strength, levels, fps, mode, wave, interactive, waveRadius]);
 
   /**
    * Dots are a mask, not a draw call.

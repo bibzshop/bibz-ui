@@ -82,6 +82,7 @@ import { FolderPlus as PFolderPlus } from "@phosphor-icons/react/dist/csr/Folder
 import { Gauge as PGauge } from "@phosphor-icons/react/dist/csr/Gauge";
 import { GitBranch as PGitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
 import { GitCommit as PGitCommit } from "@phosphor-icons/react/dist/csr/GitCommit";
+import { GitDiff as PGitDiff } from "@phosphor-icons/react/dist/csr/GitDiff";
 import { GitPullRequest as PGitPullRequest } from "@phosphor-icons/react/dist/csr/GitPullRequest";
 import { Globe as PGlobe } from "@phosphor-icons/react/dist/csr/Globe";
 import { GraduationCap as PGraduationCap } from "@phosphor-icons/react/dist/csr/GraduationCap";
@@ -111,6 +112,7 @@ import { SpinnerGap as PSpinnerGap } from "@phosphor-icons/react/dist/csr/Spinne
 import { CircleNotch as PCircleNotch } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { Lock as PLock } from "@phosphor-icons/react/dist/csr/Lock";
 import { LockKey as PLockKey } from "@phosphor-icons/react/dist/csr/LockKey";
+import { LockOpen as PLockOpen } from "@phosphor-icons/react/dist/csr/LockOpen";
 import { SignOut as PSignOut } from "@phosphor-icons/react/dist/csr/SignOut";
 import { Envelope as PEnvelope } from "@phosphor-icons/react/dist/csr/Envelope";
 import { EnvelopeOpen as PEnvelopeOpen } from "@phosphor-icons/react/dist/csr/EnvelopeOpen";
@@ -124,8 +126,10 @@ import { Microphone as PMicrophone } from "@phosphor-icons/react/dist/csr/Microp
 import { ArrowsIn as PArrowsIn } from "@phosphor-icons/react/dist/csr/ArrowsIn";
 import { ArrowsInSimple as PArrowsInSimple } from "@phosphor-icons/react/dist/csr/ArrowsInSimple";
 import { Minus as PMinus } from "@phosphor-icons/react/dist/csr/Minus";
+import { MinusCircle as PMinusCircle } from "@phosphor-icons/react/dist/csr/MinusCircle";
 import { Monitor as PMonitor } from "@phosphor-icons/react/dist/csr/Monitor";
 import { Moon as PMoon } from "@phosphor-icons/react/dist/csr/Moon";
+import { Network as PNetwork } from "@phosphor-icons/react/dist/csr/Network";
 import { Newspaper as PNewspaper } from "@phosphor-icons/react/dist/csr/Newspaper";
 import { Notebook as PNotebook } from "@phosphor-icons/react/dist/csr/Notebook";
 import { WarningOctagon as PWarningOctagon } from "@phosphor-icons/react/dist/csr/WarningOctagon";
@@ -154,6 +158,7 @@ import { ArrowClockwise as PArrowClockwise } from "@phosphor-icons/react/dist/cs
 import { Rows as PRows } from "@phosphor-icons/react/dist/csr/Rows";
 import { MagnifyingGlass as PMagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { PaperPlaneRight as PPaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
+import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDrives";
 import { Gear as PGear } from "@phosphor-icons/react/dist/csr/Gear";
 import { Shield as PShield } from "@phosphor-icons/react/dist/csr/Shield";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
@@ -164,7 +169,9 @@ import { DeviceMobile as PDeviceMobile } from "@phosphor-icons/react/dist/csr/De
 import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
 import { Sparkle as PSparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { Square as PSquare } from "@phosphor-icons/react/dist/csr/Square";
+import { NotePencil as PNotePencil } from "@phosphor-icons/react/dist/csr/NotePencil";
 import { TerminalWindow as PTerminalWindow } from "@phosphor-icons/react/dist/csr/TerminalWindow";
+import { Stamp as PStamp } from "@phosphor-icons/react/dist/csr/Stamp";
 import { Star as PStar } from "@phosphor-icons/react/dist/csr/Star";
 import { Sun as PSun } from "@phosphor-icons/react/dist/csr/Sun";
 import { CircleHalf as PCircleHalf } from "@phosphor-icons/react/dist/csr/CircleHalf";
@@ -180,11 +187,14 @@ import { Trophy as PTrophy } from "@phosphor-icons/react/dist/csr/Trophy";
 import { TextUnderline as PTextUnderline } from "@phosphor-icons/react/dist/csr/TextUnderline";
 import { Upload as PUpload } from "@phosphor-icons/react/dist/csr/Upload";
 import { User as PUser } from "@phosphor-icons/react/dist/csr/User";
+import { UserCheck as PUserCheck } from "@phosphor-icons/react/dist/csr/UserCheck";
+import { UserMinus as PUserMinus } from "@phosphor-icons/react/dist/csr/UserMinus";
 import { UserPlus as PUserPlus } from "@phosphor-icons/react/dist/csr/UserPlus";
 import { Users as PUsers } from "@phosphor-icons/react/dist/csr/Users";
 import { ForkKnife as PForkKnife } from "@phosphor-icons/react/dist/csr/ForkKnife";
 import { SpeakerHigh as PSpeakerHigh } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
 import { Wallet as PWallet } from "@phosphor-icons/react/dist/csr/Wallet";
+import { WebhooksLogo as PWebhooksLogo } from "@phosphor-icons/react/dist/csr/WebhooksLogo";
 import { WifiSlash as PWifiSlash } from "@phosphor-icons/react/dist/csr/WifiSlash";
 import { ArrowUDownLeft as PArrowUDownLeft } from "@phosphor-icons/react/dist/csr/ArrowUDownLeft";
 import { Wrench as PWrench } from "@phosphor-icons/react/dist/csr/Wrench";
@@ -230,6 +240,7 @@ export const icons: Table = {
   Check: PCheck,
   CheckCheck: PChecks,
   CheckCircle: PCheckCircle,
+  CheckCircle2: PCheckCircle,
   ChevronDown: PCaretDown,
   ChevronLeft: PCaretLeft,
   ChevronRight: PCaretRight,
@@ -244,6 +255,7 @@ export const icons: Table = {
   CirclePlus: PPlusCircle,
   ClipboardCopy: PClipboard,
   ClipboardList: PClipboardText,
+  ClipboardPaste: PClipboard,
   Clock: PClock,
   Code: PCode,
   Coffee: PCoffee,
@@ -279,6 +291,7 @@ export const icons: Table = {
   Gauge: PGauge,
   GitBranch: PGitBranch,
   GitCommitHorizontal: PGitCommit,
+  GitCompare: PGitDiff,
   GitPullRequest: PGitPullRequest,
   Globe: PGlobe,
   GraduationCap: PGraduationCap,
@@ -312,6 +325,7 @@ export const icons: Table = {
   LoaderCircle: PCircleNotch,
   Lock: PLock,
   LockKeyhole: PLockKey,
+  LockOpen: PLockOpen,
   LogOut: PSignOut,
   Mail: PEnvelope,
   MailOpen: PEnvelopeOpen,
@@ -325,9 +339,11 @@ export const icons: Table = {
   Minimize: PArrowsIn,
   Minimize2: PArrowsInSimple,
   Minus: PMinus,
+  MinusCircle: PMinusCircle,
   Monitor: PMonitor,
   Moon: PMoon,
   MoreHorizontal: PDotsThree,
+  Network: PNetwork,
   Newspaper: PNewspaper,
   Notebook: PNotebook,
   OctagonAlert: PWarningOctagon,
@@ -336,6 +352,7 @@ export const icons: Table = {
   Paintbrush: PPaintBrush,
   Palette: PPalette,
   PanelLeft: PSidebarSimple,
+  PanelLeftClose: PSidebarSimple,
   Paperclip: PPaperclip,
   PartyPopper: PConfetti,
   Pause: PPause,
@@ -359,6 +376,7 @@ export const icons: Table = {
   Search: PMagnifyingGlass,
   SearchX: PMagnifyingGlass,
   Send: PPaperPlaneRight,
+  Server: PHardDrives,
   Settings: PGear,
   Shield: PShield,
   ShieldAlert: PShieldWarning,
@@ -369,7 +387,9 @@ export const icons: Table = {
   Smile: PSmiley,
   Sparkles: PSparkle,
   Square: PSquare,
+  SquarePen: PNotePencil,
   SquareTerminal: PTerminalWindow,
+  Stamp: PStamp,
   Star: PStar,
   Sun: PSun,
   SunMoon: PCircleHalf,
@@ -386,11 +406,14 @@ export const icons: Table = {
   Underline: PTextUnderline,
   Upload: PUpload,
   User: PUser,
+  UserCheck: PUserCheck,
+  UserMinus: PUserMinus,
   UserPlus: PUserPlus,
   Users: PUsers,
   Utensils: PForkKnife,
   Volume2: PSpeakerHigh,
   Wallet: PWallet,
+  Webhook: PWebhooksLogo,
   WifiOff: PWifiSlash,
   WrapText: PArrowUDownLeft,
   Wrench: PWrench,

@@ -104,6 +104,12 @@ export const props = [
   { name: "onComplete", type: "() => void", description: "Done on the last step." },
   { name: "onSkip", type: "(step) => void", description: "Skip, close or Escape." },
   { name: "spotlight", type: "boolean", default: "true", description: "Dim the page around the target." },
+  {
+    name: "showLine",
+    type: "boolean",
+    default: "true",
+    description: "Animated dashed SVG connector line from the target edge to the card.",
+  },
   { name: "padding", type: "number", default: "6", description: "Space around the target, px." },
   { name: "labels", type: "{ next, back, done, skip, close }", description: "The words, English by default." },
 ];

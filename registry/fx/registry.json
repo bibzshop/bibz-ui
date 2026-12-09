@@ -334,6 +334,93 @@
         }
       ],
       "categories": ["fx"]
+    },
+    {
+      "name": "grainient",
+      "type": "registry:ui",
+      "title": "Grainient",
+      "description": "Flowing domain-warped mesh gradient with procedural film grain on WebGL2, with Canvas 2D and CSS fallbacks.",
+      "registryDependencies": ["@bibz/utils", "@bibz/fx-core", "@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "ui/grainient.tsx",
+          "type": "registry:ui",
+          "target": "@ui/grainient.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "dither-veil",
+      "type": "registry:ui",
+      "title": "Dither veil",
+      "description": "An 8×8 Bayer optical privacy shield over sensitive content with click or hold reveal, copy-while-veiled and auto-lock.",
+      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/fx-core", "@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "ui/dither-veil.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dither-veil.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "afterglow",
+      "type": "registry:ui",
+      "title": "Afterglow",
+      "description": "Composable luminous trailing aura, sweeping light-ribbon and fading completion halo for any surface or control.",
+      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/afterglow.tsx",
+          "type": "registry:ui",
+          "target": "@ui/afterglow.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "dot-meter",
+      "type": "registry:ui",
+      "title": "Dot meter",
+      "description": "Animated dot-matrix quota and multi-goal meter where dots pour in with staggered spring timing and hover readouts.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/dot-meter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dot-meter.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "effect-surface",
+      "type": "registry:ui",
+      "title": "Effect surface",
+      "description": "Universal wrapper that applies any named Bibz FX layer (dither, grainient, afterglow, mesh, glass, ascii) in one line.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/fx-core",
+        "@bibz/dither",
+        "@bibz/grainient",
+        "@bibz/afterglow",
+        "@bibz/mesh-gradient",
+        "@bibz/liquid-glass",
+        "@bibz/ascii"
+      ],
+      "files": [
+        {
+          "path": "ui/effect-surface.tsx",
+          "type": "registry:ui",
+          "target": "@ui/effect-surface.tsx"
+        }
+      ],
+      "categories": ["fx"]
     }
   ]
 }

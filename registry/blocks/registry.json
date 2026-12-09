@@ -402,6 +402,328 @@
         }
       ],
       "categories": ["blocks", "marketing"]
+    },
+    {
+      "name": "chatbot",
+      "type": "registry:block",
+      "title": "Chatbot",
+      "description": "Drop-in AI chatbot workspace with session sidebar, model selector, context gauge, message scroller, tools, approvals, sources, code and voice dictation.",
+      "registryDependencies": [
+        "@bibz/actions",
+        "@bibz/ai-types",
+        "@bibz/approval-card",
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/citations",
+        "@bibz/code-block",
+        "@bibz/context-gauge",
+        "@bibz/effect-surface",
+        "@bibz/icons",
+        "@bibz/message",
+        "@bibz/message-scroller",
+        "@bibz/model-selector",
+        "@bibz/plan",
+        "@bibz/popover",
+        "@bibz/prompt-input",
+        "@bibz/reasoning",
+        "@bibz/search-input",
+        "@bibz/separator",
+        "@bibz/sources",
+        "@bibz/status-mark",
+        "@bibz/suggestion",
+        "@bibz/tool",
+        "@bibz/utils",
+        "@bibz/voice-pill"
+      ],
+      "files": [
+        {
+          "path": "ui/chatbot.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/chatbot.tsx"
+        }
+      ],
+      "categories": ["blocks", "ai"]
+    },
+    {
+      "name": "page-shell",
+      "type": "registry:block",
+      "title": "Page shell",
+      "description": "Reusable page layout with PageHeader, optional EffectSurface banner, search and filter toolbar, responsive main and aside rail, and empty state.",
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/breadcrumb",
+        "@bibz/button",
+        "@bibz/card",
+        "@bibz/effect-surface",
+        "@bibz/empty",
+        "@bibz/icons",
+        "@bibz/page-header",
+        "@bibz/search-input",
+        "@bibz/segmented-control",
+        "@bibz/select",
+        "@bibz/separator",
+        "@bibz/status-mark",
+        "@bibz/tabs",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/page-shell.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/page-shell.tsx"
+        }
+      ],
+      "categories": ["blocks", "app-shell"]
+    },
+    {
+      "name": "dashboard-shell",
+      "type": "registry:block",
+      "title": "Dashboard shell",
+      "description": "Analytics dashboard shell with collapsible sidebar, period picker, live Default/Dot/Dither chart mode switch, KPI tickers, Recharts, Sankey flow and uptime bars.",
+      "dependencies": ["recharts@3.11.3"],
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/card",
+        "@bibz/chart",
+        "@bibz/icons",
+        "@bibz/number-ticker",
+        "@bibz/sankey-chart",
+        "@bibz/segmented-control",
+        "@bibz/select",
+        "@bibz/separator",
+        "@bibz/sidebar",
+        "@bibz/stat-card",
+        "@bibz/status-bars",
+        "@bibz/tabs",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/dashboard-shell.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/dashboard-shell.tsx"
+        }
+      ],
+      "categories": ["blocks", "dashboard"]
+    },
+    {
+      "name": "changelog-timeline",
+      "type": "registry:block",
+      "title": "Changelog timeline",
+      "description": "Versioned release notes timeline with sticky version scrubber, category filter pills, release highlights, expandable technical notes and motion transitions.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/collapsible",
+        "@bibz/empty",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/search-input",
+        "@bibz/separator",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/changelog-timeline.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/changelog-timeline.tsx"
+        }
+      ],
+      "categories": ["blocks", "product"]
+    },
+    {
+      "name": "team-members",
+      "type": "registry:block",
+      "title": "Team members",
+      "description": "Workspace team roster with DotMeter seat allocation, members and invites tabs, role filter, inline role switcher, validated invite form and resend/revoke actions.",
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/card",
+        "@bibz/dot-meter",
+        "@bibz/dropdown-menu",
+        "@bibz/empty",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/search-input",
+        "@bibz/select",
+        "@bibz/tabs",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/team-members.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/team-members.tsx"
+        }
+      ],
+      "categories": ["blocks", "ops"]
+    },
+    {
+      "name": "env-editor",
+      "type": "registry:block",
+      "title": "Env editor",
+      "description": "Scoped .env and secrets manager: Production/Preview/Development filters, DitherVeil secret masking, key validation, bulk .env paste and export.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/copy-button",
+        "@bibz/dialog",
+        "@bibz/dither-veil",
+        "@bibz/input",
+        "@bibz/textarea",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/env-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/env-editor.tsx"
+        }
+      ],
+      "categories": ["blocks", "ops"]
+    },
+    {
+      "name": "api-keys",
+      "type": "registry:block",
+      "title": "API keys",
+      "description": "API credentials manager: scoped key minting with reveal-once DitherVeil banner and CopyButton, status filters, last-used readouts and two-step revoke.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/checkbox",
+        "@bibz/copy-button",
+        "@bibz/dialog",
+        "@bibz/dither-veil",
+        "@bibz/input",
+        "@bibz/select",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/api-keys.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/api-keys.tsx"
+        }
+      ],
+      "categories": ["blocks", "ops"]
+    },
+    {
+      "name": "ip-allowlist",
+      "type": "registry:block",
+      "title": "IP allowlist",
+      "description": "IPv4 and IPv6 CIDR firewall manager: live subnet host-count parser, wildcard exposure warning gate, bulk paste, current-IP shortcut and rule toggles.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/checkbox",
+        "@bibz/copy-button",
+        "@bibz/dialog",
+        "@bibz/input",
+        "@bibz/switch",
+        "@bibz/textarea",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/ip-allowlist.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/ip-allowlist.tsx"
+        }
+      ],
+      "categories": ["blocks", "ops"]
+    },
+    {
+      "name": "job-queue",
+      "type": "registry:block",
+      "title": "Job queue",
+      "description": "Background worker queue monitor grouped by attention priority with live StatusMark glyphs, retry/approve/cancel actions and JsonInspector drawers.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/input",
+        "@bibz/json-inspector",
+        "@bibz/select",
+        "@bibz/status-mark",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/job-queue.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/job-queue.tsx"
+        }
+      ],
+      "categories": ["blocks", "ops"]
+    },
+    {
+      "name": "csv-import",
+      "type": "registry:block",
+      "title": "CSV import",
+      "description": "4-step RFC-4180 CSV importer: drop or paste with sample loader, auto column matching, validation preview with skip toggle and Stamp summary.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/progress",
+        "@bibz/select",
+        "@bibz/stamp",
+        "@bibz/switch",
+        "@bibz/textarea",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/csv-import.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/csv-import.tsx"
+        }
+      ],
+      "categories": ["blocks", "data"]
+    },
+    {
+      "name": "integrations",
+      "type": "registry:block",
+      "title": "Integrations",
+      "description": "Third-party integrations hub: category tabs, search, live StatusCapsule health, connect switches and inline config drawer with DitherVeil secrets.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/dither-veil",
+        "@bibz/input",
+        "@bibz/status-capsule",
+        "@bibz/switch",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/integrations.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/integrations.tsx"
+        }
+      ],
+      "categories": ["blocks", "ops"]
     }
   ]
 }

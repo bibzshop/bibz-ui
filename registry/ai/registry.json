@@ -613,6 +613,62 @@
           "file-icons": "File-type icons and the git status mark."
         }
       }
+    },
+    {
+      "name": "voice-pill",
+      "type": "registry:ui",
+      "title": "Voice Pill",
+      "description": "A microphone trigger that expands into a recording capsule with live equalizer bars, an elapsed timer, a partial transcript chip, and cancel/send controls.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/button", "@bibz/spinner"],
+      "files": [
+        {
+          "path": "ui/voice-pill.tsx",
+          "type": "registry:ui",
+          "target": "@ui/voice-pill.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "Message Scroller",
+      "description": "An agentic conversation scroller with turn anchoring, smart stream tracking, jitter-free history prepend, a hairline jump rail and a jump-to-latest pill.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/button", "@bibz/spinner"],
+      "files": [
+        {
+          "path": "ui/message-scroller.tsx",
+          "type": "registry:ui",
+          "target": "@ui/message-scroller.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "log-stream",
+      "type": "registry:ui",
+      "title": "Log Stream",
+      "description": "A structured log stream viewer with a latency tick-tape strip, level filters, search, live pause buffering, and expandable inline JSON metadata drawers.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/copy-button",
+        "@bibz/input"
+      ],
+      "files": [
+        {
+          "path": "ui/log-stream.tsx",
+          "type": "registry:ui",
+          "target": "@ui/log-stream.tsx"
+        }
+      ],
+      "categories": ["ai"]
     }
   ]
 }

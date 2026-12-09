@@ -209,7 +209,7 @@
       "name": "chart",
       "type": "registry:ui",
       "title": "Chart",
-      "description": "shadcn's chart kit on Recharts 3: a themed container, tooltip and legend; series colours from the chart tokens.",
+      "description": "shadcn's chart kit on Recharts 3 with default, dot-matrix and Bayer dither modes, pattern defs, DotBarShape, DotArea, tooltip and legend.",
       "dependencies": ["recharts@3.11.3"],
       "registryDependencies": ["@bibz/utils"],
       "files": [
@@ -404,6 +404,81 @@
           "path": "ui/comment-thread.tsx",
           "type": "registry:ui",
           "target": "@ui/comment-thread.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "sankey-chart",
+      "type": "registry:ui",
+      "title": "Sankey chart",
+      "description": "Interactive pure-SVG Sankey flow diagram with topological layout, upstream/downstream path tracing, animated glints, dot mode, keyboard navigation and gliding readout.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/sankey-chart.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sankey-chart.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "activity-heatmap",
+      "type": "registry:ui",
+      "title": "Activity heatmap",
+      "description": "Interactive contribution calendar with quartile intensity levels, square or dot mode, gliding readout tooltip, arrow-key navigation, streaks and locale-aware labels.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/activity-heatmap.tsx",
+          "type": "registry:ui",
+          "target": "@ui/activity-heatmap.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "status-bars",
+      "type": "registry:ui",
+      "title": "Status bars",
+      "description": "Multi-day service uptime monitor with vertical status hairlines, gliding daily telemetry card, aggregate SLA readout, expandable incident logs and grouped service stacks.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/status-bars.tsx",
+          "type": "registry:ui",
+          "target": "@ui/status-bars.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "ratio-balancer",
+      "type": "registry:ui",
+      "title": "Ratio balancer",
+      "description": "Constrained multi-segment allocation track summing to a fixed total with draggable dividers, keyboard fine stepping, per-segment locks, numeric inputs and dot mode.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/ratio-balancer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ratio-balancer.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "json-inspector",
+      "type": "registry:ui",
+      "title": "JSON inspector",
+      "description": "Collapsible tree viewer for payloads and configs with theme-coded types, live key/value search, JSONPath and value copy, expand/collapse controls and structural diff mode.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/json-inspector.tsx",
+          "type": "registry:ui",
+          "target": "@ui/json-inspector.tsx"
         }
       ],
       "categories": ["data"]

@@ -2,27 +2,62 @@
 
 /**
  * InputOTP — a one-time code split into boxes (input-otp).
- * Props: `maxLength`, `value`, `onChange`, `pattern`. Parts: InputOTP, InputOTPGroup, InputOTPSlot (`index`), InputOTPSeparator.
+ * Props: `maxLength`, `value`, `onChange`, `pattern`, `animated` (default true),
+ * `status` (`default` | `success` | `error`).
+ * Parts: InputOTP, InputOTPGroup, InputOTPSlot (`index`), InputOTPSeparator.
  */
-import * as React from "react";
-import { cn } from "@/registry/core/lib/utils";
 import { OTPInput, OTPInputContext } from "input-otp";
+import { AnimatePresence, motion } from "motion/react";
+import * as React from "react";
+
 import { MinusIcon } from "@/registry/core/lib/icons";
+import { useMotionPreset } from "@/registry/core/lib/motion";
+import { cn } from "@/registry/core/lib/utils";
+
+export type InputOTPStatus = "default" | "success" | "error";
+
+interface InputOTPVisualContextValue {
+  animated: boolean;
+  status: InputOTPStatus;
+}
+
+const InputOTPVisualContext = React.createContext<InputOTPVisualContextValue>({
+  animated: true,
+  status: "default",
+});
 
 function InputOTP({
   className,
   containerClassName,
+  animated = true,
+  status = "default",
   ...props
 }: React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string;
+  /** Spring character pop, error shake, and success highlight. */
+  animated?: boolean;
+  status?: InputOTPStatus;
 }) {
+  const m = useMotionPreset();
+  const visual = React.useMemo(() => ({ animated, status }), [animated, status]);
+  const shouldShake = animated && !m.reduced && status === "error";
+
   return (
-    <OTPInput
-      data-slot="input-otp"
-      containerClassName={cn("flex items-center gap-2 has-disabled:opacity-50", containerClassName)}
-      className={cn("disabled:cursor-not-allowed", className)}
-      {...props}
-    />
+    <InputOTPVisualContext.Provider value={visual}>
+      <motion.div
+        data-slot="input-otp-frame"
+        data-status={status}
+        animate={shouldShake ? { x: [0, -6, 6, -4, 4, -2, 2, 0] } : { x: 0 }}
+        transition={shouldShake ? { duration: Math.max(0.32, m.duration.slow), ease: "easeOut" } : { duration: 0 }}
+      >
+        <OTPInput
+          data-slot="input-otp"
+          containerClassName={cn("flex items-center gap-2 has-disabled:opacity-50", containerClassName)}
+          className={cn("disabled:cursor-not-allowed", className)}
+          {...props}
+        />
+      </motion.div>
+    </InputOTPVisualContext.Provider>
   );
 }
 
@@ -38,19 +73,49 @@ function InputOTPSlot({
   index: number;
 }) {
   const inputOTPContext = React.useContext(OTPInputContext);
+  const { animated, status } = React.useContext(InputOTPVisualContext);
+  const m = useMotionPreset();
   const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {};
+  const motionEnabled = animated && !m.reduced;
 
   return (
     <div
       data-slot="input-otp-slot"
       data-active={isActive}
+      data-status={status}
+      data-filled={Boolean(char) || undefined}
       className={cn(
         "relative flex h-9 w-9 items-center justify-center border-y border-r border-input bg-field text-sm shadow-(--field-shadow) transition-all outline-none first:rounded-l-(--field-radius) first:border-l last:rounded-r-(--field-radius) aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[3px] data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:data-[active=true]:aria-invalid:ring-destructive/40",
+        "data-[status=error]:border-destructive data-[status=error]:data-[active=true]:border-destructive data-[status=error]:data-[active=true]:ring-destructive/20 dark:data-[status=error]:data-[active=true]:ring-destructive/40",
+        "data-[status=success]:border-success data-[status=success]:bg-success/5 data-[status=success]:data-[active=true]:border-success data-[status=success]:data-[active=true]:ring-success/25",
         className,
       )}
       {...props}
     >
-      {char}
+      {motionEnabled ? (
+        <AnimatePresence mode="popLayout" initial={false}>
+          {char ? (
+            <motion.span
+              key={char}
+              initial={{ opacity: 0, scale: 0.65, y: 4 }}
+              animate={
+                status === "success" ? { opacity: 1, scale: [1, 1.12, 1], y: 0 } : { opacity: 1, scale: 1, y: 0 }
+              }
+              exit={{ opacity: 0, scale: 0.7, y: -3 }}
+              transition={
+                status === "success"
+                  ? { duration: m.duration.slow, delay: index * 0.035, ease: m.ease.enter }
+                  : m.spring.snappy
+              }
+              className="inline-block tabular-nums"
+            >
+              {char}
+            </motion.span>
+          ) : null}
+        </AnimatePresence>
+      ) : (
+        char
+      )}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />
@@ -68,4 +133,4 @@ function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
   );
 }
 
-export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator };
+export { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot };

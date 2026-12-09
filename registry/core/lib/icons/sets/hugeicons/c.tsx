@@ -69,7 +69,6 @@ import ChartNoAxesGanttIcon from "@hugeicons/core-free-icons/ChartNoAxesGanttIco
 import ChartRadarIcon from "@hugeicons/core-free-icons/ChartRadarIcon";
 import ChartScatterIcon from "@hugeicons/core-free-icons/ChartScatterIcon";
 import ChartSplineIcon from "@hugeicons/core-free-icons/ChartSplineIcon";
-import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon";
 import CheckLineIcon from "@hugeicons/core-free-icons/CheckLineIcon";
 import CheeseIcon from "@hugeicons/core-free-icons/CheeseIcon";
 import ChefHatIcon from "@hugeicons/core-free-icons/ChefHatIcon";
@@ -295,7 +294,6 @@ export const icons: Table = {
   ChartRadar: hi(ChartRadarIcon),
   ChartScatter: hi(ChartScatterIcon),
   ChartSpline: hi(ChartSplineIcon),
-  CheckCircle2: hi(CheckmarkCircle02Icon),
   CheckLine: hi(CheckLineIcon),
   Cheese: hi(CheeseIcon),
   ChefHat: hi(ChefHatIcon),
@@ -367,7 +365,6 @@ export const icons: Table = {
   ClipboardCheck: hi(ClipboardCheckIcon),
   ClipboardClock: hi(ClipboardClockIcon),
   ClipboardMinus: hi(ClipboardMinusIcon),
-  ClipboardPaste: hi(ClipboardIcon),
   ClipboardPen: hi(ClipboardPenIcon),
   ClipboardPenLine: hi(ClipboardPenLineIcon),
   ClipboardPlus: hi(ClipboardPlusIcon),

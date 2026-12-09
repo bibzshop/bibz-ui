@@ -106,7 +106,11 @@ export const FAMILIES: readonly { id: string; name: string; blurb: string }[] = 
   },
   { id: "motion", name: "Motion", blurb: "Animated text, reveals, counters and scenes, on Anime.js." },
   { id: "fx", name: "Effects", blurb: "Dither, dot matrix, ascii, gradient mesh, liquid glass." },
-  { id: "blocks", name: "Templates", blurb: "Ready-made variants: a kanban of issues, a users table, a roadmap…" },
+  {
+    id: "blocks",
+    name: "Blocks",
+    blurb: "Ready-made app shells, auth, AI chatbot, ops/admin, data & product blocks.",
+  },
   { id: "core", name: "Core", blurb: "The theme engine, the icon module, the motion preset." },
   { id: "themes", name: "Themes", blurb: "Fonts and ready-made theme presets." },
 ];
@@ -240,6 +244,9 @@ const RUNNERS: Record<PackageManager, string> = {
 
 export const installCommand = (name: string, pm: PackageManager = "npm") => `${RUNNERS[pm]} add @bibz/${name}`;
 
+export const installManyCommand = (names: readonly string[], pm: PackageManager = "npm", flags?: string) =>
+  `${RUNNERS[pm]} add ${names.map((n) => `@bibz/${n}`).join(" ")}${flags ? ` ${flags}` : ""}`;
+
 /** Items shown as components (the core libs, fonts and helper libs live elsewhere). */
 export const isComponent = (e: Entry) =>
   !e.internal && !["core", "themes"].includes(e.family) && !["registry:lib", "registry:hook"].includes(e.type);
@@ -253,7 +260,7 @@ export interface Shelf {
   readonly name: string;
   readonly blurb: string;
   /** The heading the shelf sits under. */
-  readonly section: "Primitives" | "Composed" | "Specialised";
+  readonly section: "Primitives" | "Effects & Motion" | "AI & Data" | "Composed";
   readonly has: (e: Entry) => boolean;
 }
 
@@ -280,18 +287,67 @@ export const SHELVES: readonly Shelf[] = [
   usage("display", "Display", "Cards, tables, badges, avatars: what shows content."),
   usage("feedback", "Feedback", "Alerts, toasts, progress, loading and empty states."),
   usage("layout", "Layout", "Separators, scroll areas, resizable panels."),
+  family(["fx"], "Effects", "Dither, dot matrix, ascii, gradient mesh, liquid glass.", "Effects & Motion"),
+  family(["motion"], "Motion", "Animated text, reveals, counters and scenes.", "Effects & Motion"),
+  family(["ai"], "AI", "Conversation, message, prompt, tool, reasoning, plan.", "AI & Data"),
+  family(["agents"], "Agents", "Agent mascot, avatar, card, roster, editor, connectors and sessions.", "AI & Data"),
+  family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "AI & Data"),
   family(["patterns"], "Patterns", "Specialised components composed from primitives.", "Composed"),
-  family(["blocks"], "Templates", "Ready-made variants with realistic data.", "Composed"),
-  family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "Specialised"),
-  family(["ai"], "AI", "Conversation, message, prompt, tool, reasoning, plan.", "Specialised"),
-  family(["agents"], "Agents", "Agent mascot, avatar, card, roster, editor, connectors and sessions.", "Specialised"),
-  family(["motion"], "Motion", "Animated text, reveals, counters and scenes.", "Specialised"),
-  family(["fx"], "Effects", "Dither, dot matrix, ascii, gradient mesh, liquid glass.", "Specialised"),
+  family(
+    ["blocks"],
+    "Blocks",
+    "Ready-made app shells, auth, AI chatbot, ops/admin, data & product blocks.",
+    "Composed",
+  ),
 ];
 
 export const shelfOf = (e: Entry): Shelf | undefined => SHELVES.find((s) => s.has(e));
 
-export const SECTIONS: readonly Shelf["section"][] = ["Primitives", "Composed", "Specialised"];
+export const SECTIONS: readonly Shelf["section"][] = ["Primitives", "Effects & Motion", "AI & Data", "Composed"];
+
+/** Block sub-categories for filtering the `blocks` shelf by `categories[1]`. */
+export interface BlockCategory {
+  readonly id: "all" | "shells" | "ai" | "auth" | "data" | "ops" | "product";
+  readonly label: string;
+  readonly slugs: readonly string[];
+}
+
+export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
+  { id: "all", label: "All", slugs: [] },
+  {
+    id: "shells",
+    label: "App & Shells",
+    slugs: ["app-shell", "shells", "shell", "app", "dashboard", "page-shell", "layout"],
+  },
+  { id: "ai", label: "AI", slugs: ["ai", "chat", "chatbot", "agents"] },
+  { id: "auth", label: "Auth", slugs: ["auth", "authentication"] },
+  {
+    id: "data",
+    label: "Data",
+    slugs: ["data", "data-table", "kanban", "gantt", "big-calendar", "analytics", "viz", "charts"],
+  },
+  {
+    id: "ops",
+    label: "Ops & Admin",
+    slugs: ["ops", "admin", "ops-admin", "devtools", "security", "integrations", "settings", "infra"],
+  },
+  {
+    id: "product",
+    label: "Product",
+    slugs: ["product", "marketing", "onboarding", "feedback", "billing", "team", "changelog", "pricing"],
+  },
+];
+
+export type BlockCategoryId = BlockCategory["id"];
+
+export function matchesBlockCategory(categoryId: BlockCategoryId, item: Entry): boolean {
+  if (categoryId === "all") return true;
+  const sub = item.categories?.[1]?.toLowerCase();
+  if (!sub) return false;
+  if (sub === categoryId) return true;
+  const group = BLOCK_CATEGORIES.find((c) => c.id === categoryId);
+  return group ? group.slugs.includes(sub) : false;
+}
 
 /** Every component, in the order the site shelves them (shelf, then name). */
 export const COMPONENTS: readonly Entry[] = SHELVES.flatMap((s) => ENTRIES.filter((e) => isComponent(e) && s.has(e)));

@@ -100,7 +100,6 @@ import IconListNumbers from "@tabler/icons-react/icons/IconListNumbers";
 import IconListTree from "@tabler/icons-react/icons/IconListTree";
 import IconLoader from "@tabler/icons-react/icons/IconLoader";
 import IconCurrentLocation from "@tabler/icons-react/icons/IconCurrentLocation";
-import IconLockOpen from "@tabler/icons-react/icons/IconLockOpen";
 import IconLogin from "@tabler/icons-react/icons/IconLogin";
 import IconLogs from "@tabler/icons-react/icons/IconLogs";
 import IconLollipop from "@tabler/icons-react/icons/IconLollipop";
@@ -114,7 +113,6 @@ export const icons: Table = {
   Ghost: IconGhost,
   Gift: IconGift,
   GitBranchPlus: IconGitBranch,
-  GitCompare: IconGitCompare,
   GitCompareArrows: IconGitCompare,
   GitFork: IconGitFork,
   GitMerge: IconGitMerge,
@@ -212,7 +210,6 @@ export const icons: Table = {
   ListTree: IconListTree,
   Loader: IconLoader,
   Locate: IconCurrentLocation,
-  LockOpen: IconLockOpen,
   LogIn: IconLogin,
   Logs: IconLogs,
   Lollipop: IconLollipop,

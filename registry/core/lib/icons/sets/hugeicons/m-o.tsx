@@ -73,7 +73,6 @@ import MicrowaveIcon from "@hugeicons/core-free-icons/MicrowaveIcon";
 import MilestoneIcon from "@hugeicons/core-free-icons/MilestoneIcon";
 import MilkIcon from "@hugeicons/core-free-icons/MilkIcon";
 import MilkOffIcon from "@hugeicons/core-free-icons/MilkOffIcon";
-import CircleMinusIcon from "@hugeicons/core-free-icons/CircleMinusIcon";
 import MirrorRectangularIcon from "@hugeicons/core-free-icons/MirrorRectangularIcon";
 import MirrorRoundIcon from "@hugeicons/core-free-icons/MirrorRoundIcon";
 import MonitorCheckIcon from "@hugeicons/core-free-icons/MonitorCheckIcon";
@@ -119,7 +118,6 @@ import NavigationIcon from "@hugeicons/core-free-icons/NavigationIcon";
 import NavigationOffIcon from "@hugeicons/core-free-icons/NavigationOffIcon";
 import Navigation02Icon from "@hugeicons/core-free-icons/Navigation02Icon";
 import Navigation2OffIcon from "@hugeicons/core-free-icons/Navigation2OffIcon";
-import NetworkIcon from "@hugeicons/core-free-icons/NetworkIcon";
 import NfcIcon from "@hugeicons/core-free-icons/NfcIcon";
 import NonBinaryIcon from "@hugeicons/core-free-icons/NonBinaryIcon";
 import NotebookTabsIcon from "@hugeicons/core-free-icons/NotebookTabsIcon";
@@ -209,7 +207,6 @@ export const icons: Table = {
   Milestone: hi(MilestoneIcon),
   Milk: hi(MilkIcon),
   MilkOff: hi(MilkOffIcon),
-  MinusCircle: hi(CircleMinusIcon),
   MirrorRectangular: hi(MirrorRectangularIcon),
   MirrorRound: hi(MirrorRoundIcon),
   MonitorCheck: hi(MonitorCheckIcon),
@@ -255,7 +252,6 @@ export const icons: Table = {
   NavigationOff: hi(NavigationOffIcon),
   NavigationVertical: hi(Navigation02Icon),
   NavigationVerticalOff: hi(Navigation2OffIcon),
-  Network: hi(NetworkIcon),
   Nfc: hi(NfcIcon),
   NonBinary: hi(NonBinaryIcon),
   NotebookTabs: hi(NotebookTabsIcon),

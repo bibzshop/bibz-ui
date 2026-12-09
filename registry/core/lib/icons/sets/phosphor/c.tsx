@@ -23,7 +23,6 @@ import { Certificate as PCertificate } from "@phosphor-icons/react/dist/csr/Cert
 import { ChartBar as PChartBar } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { ChartPie as PChartPie } from "@phosphor-icons/react/dist/csr/ChartPie";
 import { ChartScatter as PChartScatter } from "@phosphor-icons/react/dist/csr/ChartScatter";
-import { CheckCircle as PCheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { Cheese as PCheese } from "@phosphor-icons/react/dist/csr/Cheese";
 import { ChefHat as PChefHat } from "@phosphor-icons/react/dist/csr/ChefHat";
 import { CaretDoubleDown as PCaretDoubleDown } from "@phosphor-icons/react/dist/csr/CaretDoubleDown";
@@ -34,6 +33,7 @@ import { Church as PChurch } from "@phosphor-icons/react/dist/csr/Church";
 import { Cigarette as PCigarette } from "@phosphor-icons/react/dist/csr/Cigarette";
 import { CigaretteSlash as PCigaretteSlash } from "@phosphor-icons/react/dist/csr/CigaretteSlash";
 import { ArrowCircleLeft as PArrowCircleLeft } from "@phosphor-icons/react/dist/csr/ArrowCircleLeft";
+import { CheckCircle as PCheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { CurrencyCircleDollar as PCurrencyCircleDollar } from "@phosphor-icons/react/dist/csr/CurrencyCircleDollar";
 import { DotsThreeCircle as PDotsThreeCircle } from "@phosphor-icons/react/dist/csr/DotsThreeCircle";
 import { WarningCircle as PWarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
@@ -105,7 +105,6 @@ export const icons: Table = {
   ChartNoAxesColumn: PChartBar,
   ChartPie: PChartPie,
   ChartScatter: PChartScatter,
-  CheckCircle2: PCheckCircle,
   Cheese: PCheese,
   ChefHat: PChefHat,
   ChevronsDown: PCaretDoubleDown,
@@ -131,7 +130,6 @@ export const icons: Table = {
   CircleUserRound: PUserCircle,
   CircleX: PXCircle,
   Clipboard: PClipboard,
-  ClipboardPaste: PClipboard,
   Clock2: PClock,
   ClockAlert: PClockCountdown,
   ClockExclamationPoint: PClockCountdown,
