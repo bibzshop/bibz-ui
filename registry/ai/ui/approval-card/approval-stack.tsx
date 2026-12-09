@@ -11,14 +11,20 @@
  *
  * Props: `items`, `getKey`, `renderItem`, `layout` ("paged" | "list"), `activeKey` / `defaultActiveKey`
  * / `onActiveKeyChange`, `goneMessage` (shown when the visible item leaves; `null` for none), `goneMs`,
- * `labels`. Alt+[ and Alt+] (or the buttons) move between decisions.
+ * `labels`. Alt+[ and Alt+] (or the buttons, or the dots) move between decisions; the card slides
+ * in from the side it comes from.
  */
+import { motion } from "motion/react";
 import type * as React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/registry/base/ui/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/registry/core/lib/icons";
+import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
+
+/** Past this many decisions the dots give way to the count alone. */
+const MAX_DOTS = 8;
 
 export interface ApprovalStackLabels {
   region: string;
@@ -68,6 +74,8 @@ function ApprovalStack<T>({
   ...props
 }: ApprovalStackProps<T>) {
   const labels = { ...defaultLabels, ...labelsProp };
+  const m = useMotionPreset();
+  const [direction, setDirection] = useState(1);
   const [innerKey, setInnerKey] = useState(defaultActiveKey);
   const shownKey = activeKey ?? innerKey;
   const [index, setIndex] = useState(0);
@@ -104,6 +112,7 @@ function ApprovalStack<T>({
   }, [gone, goneMs]);
 
   const go = (position: number) => {
+    setDirection(position >= safeIndex ? 1 : -1);
     setIndex(position);
     select(keys[position]);
   };
@@ -112,7 +121,7 @@ function ApprovalStack<T>({
     <div
       role="status"
       data-slot="approval-stack-gone"
-      className="rounded-(--card-radius) border border-line bg-muted px-4 py-3 text-muted-foreground text-sm"
+      className="flex items-center gap-2 rounded-(--card-radius) border border-line border-dashed px-3.5 py-2.5 text-muted-foreground text-sm motion-safe:animate-in motion-safe:fade-in-0"
     >
       {goneMessage ?? labels.gone}
     </div>
@@ -149,11 +158,15 @@ function ApprovalStack<T>({
       ) : (
         <>
           {items.length > 1 ? (
-            <div data-slot="approval-stack-pager" className="flex items-center gap-2 text-muted-foreground text-sm">
+            <div
+              data-slot="approval-stack-pager"
+              className="flex min-w-0 items-center gap-2 text-muted-foreground text-xs"
+            >
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="icon-xs"
+                className="pointer-coarse:size-11"
                 aria-label={labels.previous}
                 aria-keyshortcuts="Alt+["
                 disabled={safeIndex === 0}
@@ -161,13 +174,34 @@ function ApprovalStack<T>({
               >
                 <ChevronLeftIcon />
               </Button>
+              {items.length <= MAX_DOTS ? (
+                <span aria-hidden className="flex items-center gap-1">
+                  {keys.map((key, i) => (
+                    <button
+                      key={key}
+                      type="button"
+                      tabIndex={-1}
+                      onClick={() => go(i)}
+                      className="grid h-4 place-items-center pointer-coarse:h-11"
+                    >
+                      <span
+                        className={cn(
+                          "block h-1.5 rounded-full transition-[width,background-color] duration-base",
+                          i === safeIndex ? "w-4 bg-foreground/70" : "w-1.5 bg-line-strong hover:bg-muted-foreground",
+                        )}
+                      />
+                    </button>
+                  ))}
+                </span>
+              ) : null}
               <span data-slot="approval-stack-position" aria-live="polite" className="tabular-nums">
                 {labels.position(safeIndex + 1, items.length)}
               </span>
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="icon-xs"
+                className="pointer-coarse:size-11"
                 aria-label={labels.next}
                 aria-keyshortcuts="Alt+]"
                 disabled={safeIndex === items.length - 1}
@@ -177,9 +211,16 @@ function ApprovalStack<T>({
               </Button>
             </div>
           ) : null}
-          <div key={currentKey} data-slot="approval-stack-item">
+          <motion.div
+            key={currentKey}
+            data-slot="approval-stack-item"
+            className="min-w-0"
+            initial={m.reduced ? false : { opacity: 0, x: direction * 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={m.transition.enter}
+          >
             {renderItem(current, safeIndex)}
-          </div>
+          </motion.div>
         </>
       )}
     </section>
