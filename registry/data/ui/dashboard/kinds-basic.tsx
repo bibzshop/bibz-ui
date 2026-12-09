@@ -13,15 +13,28 @@ import * as React from "react";
 import { DashboardLink as Link } from "./link";
 import { ChevronRightIcon } from "@/registry/core/lib/icons";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis } from "recharts";
-import type { ChartData, ListData, ProgressData, ProgressItem, StatData } from "./types";
+import type { ChartData, ListData, ProgressData, ProgressItem, StatData, StatItem } from "./types";
 
 import { cn } from "@/registry/core/lib/utils";
-import { useMotionPreset } from "@/registry/core/lib/motion";
 import type { EffectPattern } from "@/registry/core/lib/roles";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/registry/data/ui/chart";
+import {
+  ChartContainer,
+  ChartPatternDefs,
+  ChartTooltip,
+  ChartTooltipContent,
+  DotBarShape,
+  chartActiveDot,
+  chartFill,
+  chartWash,
+  useChartMode,
+  useChartMotion,
+  type ChartConfig,
+} from "@/registry/data/ui/chart";
+import { ChartCursor } from "@/registry/data/ui/chart-parts";
+import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
-import { TONE_FILL, TONE_TEXT, formatValue, relativeTime } from "./format";
-import { CountUp, useElementSize, useSvgId } from "./motion-bits";
+import { LOCALE, TONE_FILL, TONE_TEXT, formatValue, numberFormatOf, relativeTime } from "./format";
+import { CountUp, useElementSize } from "./motion-bits";
 import { TrameBar, useTrame, type TramePart } from "./trame";
 import { DashDeltaChip, DashDonut, DashRings, DashSparkline } from "./viz";
 
@@ -62,6 +75,25 @@ function MaybeLink({
 
 const stagger = (i: number) => ({ "--stagger": i }) as React.CSSProperties;
 
+/** A widget figure that rolls like an odometer (NumberRoll); durations count up instead. */
+function Figure({
+  value,
+  format,
+  currency,
+  className,
+}: {
+  readonly value: number;
+  readonly format?: StatItem["format"];
+  readonly currency?: string | undefined;
+  readonly className?: string | undefined;
+}) {
+  const options = numberFormatOf(value, format, currency);
+  if (!options) {
+    return <CountUp value={value} format={(v) => formatValue(v, format, currency)} className={className} />;
+  }
+  return <NumberRoll value={value} format={options} locale={LOCALE} from={0} className={className} />;
+}
+
 /* ── stat ──────────────────────────────────────────────────────────────── */
 
 export function StatWidget({ data }: { readonly data: Served<StatData> }) {
@@ -72,7 +104,7 @@ export function StatWidget({ data }: { readonly data: Served<StatData> }) {
   const roomy = size.height === 0 || size.height >= (one ? 112 : 168);
   const wide = size.width === 0 || size.width >= 260;
   return (
-    <div ref={trameRef} className="flex min-h-0 flex-1 flex-col">
+    <div ref={trameRef} className="@container/tile flex min-h-0 flex-1 flex-col">
       <div
         ref={sizeRef}
         className={cn("grid min-h-0 flex-1 gap-x-5 gap-y-4", one || !wide ? "grid-cols-1" : "grid-cols-2")}
@@ -88,12 +120,13 @@ export function StatWidget({ data }: { readonly data: Served<StatData> }) {
               <span className="truncate text-xs text-muted-foreground">{item.label}</span>
               {item.delta !== undefined ? <DashDeltaChip delta={item.delta} tone={item.tone} /> : null}
             </div>
-            <CountUp
+            <Figure
               value={item.value}
-              format={(v) => formatValue(v, item.format, item.currency)}
+              format={item.format}
+              currency={item.currency}
               className={cn(
-                "type-display block truncate leading-none tabular-nums",
-                one ? "mt-2 text-5xl" : "mt-1 text-3xl",
+                "type-display block truncate leading-none font-medium tracking-[-0.03em]",
+                one ? "mt-2 text-4xl @xs/tile:text-5xl" : "mt-1 text-2xl @xs/tile:text-3xl",
                 TONE_TEXT[item.tone ?? "default"],
               )}
             />
@@ -231,10 +264,11 @@ export function ProgressWidget({ data }: { readonly data: Served<ProgressData> }
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-sm">{item.label}</span>
                   <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    <CountUp
+                    <Figure
                       value={item.value}
-                      format={(v) => formatValue(v, item.format, item.currency)}
-                      className={cn("type-display text-lg", TONE_TEXT[tone])}
+                      format={item.format}
+                      currency={item.currency}
+                      className={cn("type-display text-lg font-medium tracking-[-0.02em]", TONE_TEXT[tone])}
                     />{" "}
                     / {formatValue(item.max, item.format, item.currency)}
                   </span>
@@ -298,10 +332,14 @@ function ProgressRings({ data, pattern }: { readonly data: Served<ProgressData>;
           tone: it.tone,
         }))}
       >
-        <CountUp
+        <NumberRoll
           value={leadPct}
-          format={(v) => `${Math.round(v)} %`}
-          className={cn("type-display text-2xl leading-none tabular-nums", TONE_TEXT[lead.tone ?? "default"])}
+          suffix=" %"
+          from={0}
+          className={cn(
+            "type-display text-2xl leading-none font-medium tracking-[-0.03em]",
+            TONE_TEXT[lead.tone ?? "default"],
+          )}
         />
       </DashRings>
       <ul className="flex min-w-0 flex-1 flex-col justify-center gap-2 self-stretch">
@@ -340,41 +378,15 @@ function ProgressRings({ data, pattern }: { readonly data: Served<ProgressData>;
 const seriesColor = (i: number, palette: ChartData["palette"]): string =>
   palette === "categorical" ? `var(--cat-${(i % 8) + 1})` : `var(--chart-${(i % 5) + 1})`;
 
-/** The dither cell an area is filled with, in the active trame (ASCII falls back to dots). */
-function TramePattern({
-  id,
-  color,
-  pattern,
-}: {
-  readonly id: string;
-  readonly color: string;
-  readonly pattern: EffectPattern;
-}) {
-  if (pattern === "block") {
-    return (
-      <pattern id={id} width={4} height={4} patternUnits="userSpaceOnUse">
-        <rect width={3} height={3} fill={color} />
-      </pattern>
-    );
-  }
-  const [pitch, r] = pattern === "led" ? [5.5, 1.5] : [4, 1.15];
-  return (
-    <pattern id={id} width={pitch} height={pitch} patternUnits="userSpaceOnUse">
-      <circle cx={pitch / 2} cy={pitch / 2} r={r} fill={color} />
-    </pattern>
-  );
-}
-
 export function ChartWidget({ data }: { readonly data: Served<ChartData> }) {
   if (data.type === "donut") return <DonutChart data={data} />;
   return <CartesianChart data={data} />;
 }
 
 function CartesianChart({ data }: { readonly data: Served<ChartData> }) {
-  const preset = useMotionPreset();
-  const [trameRef, pattern] = useTrame<HTMLDivElement>();
+  const motion = useChartMotion();
+  const mode = useChartMode();
   const [sizeRef, size] = useElementSize<HTMLDivElement>();
-  const fillId = useSvgId("dash-area");
 
   const config: ChartConfig = Object.fromEntries(
     data.series.map((s, i) => [`s${i}`, { label: s.label, color: seriesColor(i, data.palette) }]),
@@ -386,75 +398,77 @@ function CartesianChart({ data }: { readonly data: Served<ChartData> }) {
   const fmt = (v: unknown) => (typeof v === "number" ? formatValue(v, data.format, data.currency) : String(v));
   // A narrow or short tile keeps the shape and drops the words.
   const axis = size.width === 0 || (size.width >= 220 && size.height >= 110);
-  const anim = {
-    isAnimationActive: !preset.reduced,
-    animationDuration: Math.round(preset.duration.slower * 3000),
-    animationEasing: "ease-out" as const,
-  };
   const margin = { left: 4, right: 4, top: 8, bottom: axis ? 0 : 4 };
+  const grid = <CartesianGrid vertical={false} />;
+  const xAxis = axis ? (
+    <XAxis dataKey="x" tickLine={false} axisLine={false} tickMargin={6} minTickGap={10} interval="preserveStartEnd" />
+  ) : null;
+  const tooltip = <ChartTooltip cursor={<ChartCursor />} content={<ChartTooltipContent formatter={(v) => fmt(v)} />} />;
 
   return (
-    <div ref={trameRef} className="flex min-h-0 flex-1 flex-col gap-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div ref={sizeRef} className="min-h-32 flex-1">
-        <ChartContainer config={config} className="aspect-auto size-full">
+        <ChartContainer
+          config={config}
+          mode={mode}
+          reveal={data.type === "bar" ? "rise" : "wipe"}
+          className="aspect-auto size-full"
+        >
           {data.type === "line" ? (
             <LineChart data={rows} margin={margin}>
-              <CartesianGrid vertical={false} strokeDasharray="2 4" />
-              {axis ? <XAxis dataKey="x" tickLine={false} axisLine={false} tickMargin={6} minTickGap={8} /> : null}
-              <ChartTooltip content={<ChartTooltipContent formatter={(v) => fmt(v)} />} />
+              {grid}
+              {xAxis}
+              {tooltip}
               {data.series.map((_, i) => (
                 <Line
                   key={i}
                   dataKey={`s${i}`}
                   type="monotone"
                   stroke={`var(--color-s${i})`}
-                  strokeWidth={2.25}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeDasharray={mode === "dot" ? "0.1 4" : undefined}
                   dot={false}
-                  activeDot={{ r: 4, strokeWidth: 0 }}
-                  {...anim}
+                  activeDot={chartActiveDot}
+                  {...motion}
                 />
               ))}
             </LineChart>
           ) : data.type === "area" ? (
             <AreaChart data={rows} margin={margin}>
-              <defs>
-                {data.series.map((_, i) => (
-                  <TramePattern key={i} id={`${fillId}-${i}`} color={`var(--color-s${i})`} pattern={pattern} />
-                ))}
-              </defs>
-              <CartesianGrid vertical={false} strokeDasharray="2 4" />
-              {axis ? <XAxis dataKey="x" tickLine={false} axisLine={false} tickMargin={6} minTickGap={8} /> : null}
-              <ChartTooltip content={<ChartTooltipContent formatter={(v) => fmt(v)} />} />
+              <ChartPatternDefs />
+              {grid}
+              {xAxis}
+              {tooltip}
               {data.series.map((_, i) => (
                 <Area
                   key={i}
                   dataKey={`s${i}`}
                   type="monotone"
                   stroke={`var(--color-s${i})`}
-                  strokeWidth={2.25}
-                  fill={`url(#${fillId}-${i})`}
-                  fillOpacity={0.9}
-                  activeDot={{ r: 4, strokeWidth: 0 }}
-                  {...anim}
+                  strokeWidth={2}
+                  fill={chartWash(`s${i}`, mode)}
+                  fillOpacity={mode === "default" ? 1 : 0.85}
+                  activeDot={chartActiveDot}
+                  {...motion}
                 />
               ))}
             </AreaChart>
           ) : (
-            <BarChart data={rows} margin={margin} barCategoryGap="18%">
-              <CartesianGrid vertical={false} strokeDasharray="2 4" />
-              {axis ? <XAxis dataKey="x" tickLine={false} axisLine={false} tickMargin={6} minTickGap={8} /> : null}
-              <ChartTooltip
-                cursor={{ className: "fill-accent" }}
-                content={<ChartTooltipContent formatter={(v) => fmt(v)} />}
-              />
+            <BarChart data={rows} margin={margin} barCategoryGap="22%">
+              <ChartPatternDefs />
+              {grid}
+              {xAxis}
+              {tooltip}
               {data.series.map((_, i) => (
                 <Bar
                   key={i}
                   dataKey={`s${i}`}
-                  fill={`var(--color-s${i})`}
-                  radius={3}
-                  {...anim}
-                  animationBegin={Math.round(preset.stagger * 2000 * i)}
+                  fill={mode === "dither" ? chartFill(`s${i}`, "dither") : `var(--color-s${i})`}
+                  radius={[4, 4, 1, 1]}
+                  background={mode === "dot" ? { fill: "transparent" } : undefined}
+                  shape={mode === "dot" ? <DotBarShape dotSize={3.5} dotGap={2} ghostOpacity={0.08} /> : undefined}
+                  {...motion}
                 />
               ))}
             </BarChart>
@@ -492,13 +506,17 @@ function DonutChart({ data }: { readonly data: Served<ChartData> }) {
     color: `var(--cat-${(i % 8) + 1})`,
   }));
   const total = slices.reduce((s, x) => s + Math.max(0, x.value), 0);
-  const fmt = (v: number) => formatValue(v, data.format, data.currency);
   const focus = active !== null ? slices[active] : undefined;
   const side = size.width === 0 || size.width >= 260;
   return (
     <div ref={ref} className={cn("flex min-h-0 flex-1 items-center gap-4", side ? "flex-row" : "flex-col")}>
       <DashDonut slices={slices} active={active} onActive={setActive} className="w-32 max-w-full shrink-0">
-        <span className="type-display text-lg leading-none tabular-nums">{fmt(focus ? focus.value : total)}</span>
+        <Figure
+          value={focus ? focus.value : total}
+          format={data.format}
+          currency={data.currency}
+          className="type-display text-lg leading-none font-medium tracking-[-0.03em]"
+        />
         <span className="mt-0.5 max-w-[70%] truncate text-[0.65rem] text-muted-foreground">
           {focus ? focus.label : (data.series[0]?.label ?? "Total")}
         </span>
