@@ -13,7 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { MicIcon, SquareIcon } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, useActiveEffect } from "@/registry/core/lib/utils";
 
 /** A realtime transcription session over the recording stream. */
 export interface LiveDictation {
@@ -391,27 +391,30 @@ export const SpeechInput = ({
     (mode === "media-recorder" && !onAudioRecorded) ||
     isProcessing;
 
+  const fx = useActiveEffect();
+  const trame = fx === "dot" ? "trame-dot" : fx === "dither" ? "dither-mask-50" : "";
+
   return (
-    <div className="relative inline-flex items-center justify-center">
-      {/* Animated pulse rings */}
-      {isListening &&
-        [0, 1, 2].map((index) => (
-          <div
-            className="absolute inset-0 animate-ping rounded-full border-2 border-destructive/30"
-            key={index}
-            style={{
-              animationDelay: `${index * 0.3}s`,
-              animationDuration: "2s",
-            }}
-          />
-        ))}
+    <div data-slot="speech-input" className="relative inline-flex shrink-0 items-center justify-center">
+      {/* A soft ring breathes while it listens (a trame under `dot` and `dither`). */}
+      {isListening ? (
+        <span
+          aria-hidden
+          className={cn(
+            "absolute -inset-1 animate-ping rounded-full bg-destructive/25 [animation-duration:1.8s] motion-reduced:hidden",
+            trame && cn(trame, "bg-destructive/60"),
+          )}
+        />
+      ) : null}
 
       {/* Main record button */}
       <Button
         className={cn(
-          "relative z-10 rounded-full transition-all duration-slow",
+          "relative z-10 rounded-full transition-[background-color,color,scale] duration-base ease-standard active:scale-95",
+          // `icon-sm` is the composer's size: the toolbar's 32px, 40px under a coarse pointer.
+          props.size === "icon-sm" && "size-8 pointer-coarse:size-10",
           isListening
-            ? "bg-destructive text-destructive-foreground hover:bg-destructive/80 hover:text-destructive-foreground"
+            ? "bg-destructive text-destructive-foreground hover:bg-destructive/85 hover:text-destructive-foreground"
             : // Idle used to be a filled primary circle, which read as the
               // composer's main action and out-shouted the send button sitting
               // beside it. Toned down here rather than via a caller `className`,
@@ -428,7 +431,7 @@ export const SpeechInput = ({
         {...props}
       >
         {isProcessing && <Spinner />}
-        {!isProcessing && isListening && <SquareIcon className="size-4" />}
+        {!isProcessing && isListening && <SquareIcon className="size-3 fill-current" />}
         {!(isProcessing || isListening) && <MicIcon className="size-4" />}
       </Button>
     </div>
