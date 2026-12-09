@@ -259,7 +259,7 @@
       "type": "registry:ui",
       "title": "Data cells",
       "description": "Rich table cells on raw values: progress, sparkline, bars, delta, badge, user, avatar stack, rating, money, number, date, relative time, tags, link, image.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/avatar", "@bibz/badge", "@bibz/micro-chart"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/avatar", "@bibz/badge", "@bibz/micro-chart", "@bibz/effect-fill", "@bibz/number-roll"],
       "dependencies": ["radix-ui"],
       "files": [
         {
