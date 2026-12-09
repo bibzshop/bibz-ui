@@ -41,7 +41,6 @@ const RiWifiLine = ri("M0.689453 6.99659C3.78027 4.49704 7.71526 3 11.9999 3C16.
 
 export const icons: Table = {
   Table: RiTableLine,
-  Table2: RiTableLine,
   Tablet: RiTabletLine,
   Tent: RiTentLine,
   TerminalSquare: RiTerminalBoxLine,

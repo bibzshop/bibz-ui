@@ -64,7 +64,6 @@ import { Club as PClub } from "@phosphor-icons/react/dist/csr/Club";
 import { Code as PCode } from "@phosphor-icons/react/dist/csr/Code";
 import { Gear as PGear } from "@phosphor-icons/react/dist/csr/Gear";
 import { Coins as PCoins } from "@phosphor-icons/react/dist/csr/Coins";
-import { Columns as PColumns } from "@phosphor-icons/react/dist/csr/Columns";
 import { Command as PCommand } from "@phosphor-icons/react/dist/csr/Command";
 import { Cube as PCube } from "@phosphor-icons/react/dist/csr/Cube";
 import { Cookie as PCookie } from "@phosphor-icons/react/dist/csr/Cookie";
@@ -147,7 +146,6 @@ export const icons: Table = {
   CodeXml: PCode,
   Cog: PGear,
   Coins: PCoins,
-  Columns3: PColumns,
   Command: PCommand,
   Container: PCube,
   Cookie: PCookie,

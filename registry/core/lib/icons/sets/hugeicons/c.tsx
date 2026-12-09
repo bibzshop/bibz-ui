@@ -59,7 +59,6 @@ import ChartColumnBigIcon from "@hugeicons/core-free-icons/ChartColumnBigIcon";
 import ChartColumnDecreasingIcon from "@hugeicons/core-free-icons/ChartColumnDecreasingIcon";
 import ChartColumnIncreasingIcon from "@hugeicons/core-free-icons/ChartColumnIncreasingIcon";
 import ChartColumnStackedIcon from "@hugeicons/core-free-icons/ChartColumnStackedIcon";
-import ChartGanttIcon from "@hugeicons/core-free-icons/ChartGanttIcon";
 import ChartNetworkIcon from "@hugeicons/core-free-icons/ChartNetworkIcon";
 import ChartNoAxesColumnIcon from "@hugeicons/core-free-icons/ChartNoAxesColumnIcon";
 import ChartNoAxesColumnDecreasingIcon from "@hugeicons/core-free-icons/ChartNoAxesColumnDecreasingIcon";
@@ -182,7 +181,6 @@ import CodeIcon from "@hugeicons/core-free-icons/CodeIcon";
 import CodeXmlIcon from "@hugeicons/core-free-icons/CodeXmlIcon";
 import CogIcon from "@hugeicons/core-free-icons/CogIcon";
 import Coins01Icon from "@hugeicons/core-free-icons/Coins01Icon";
-import LeftToRightListBulletIcon from "@hugeicons/core-free-icons/LeftToRightListBulletIcon";
 import Columns3CogIcon from "@hugeicons/core-free-icons/Columns3CogIcon";
 import CombineIcon from "@hugeicons/core-free-icons/CombineIcon";
 import CommandIcon from "@hugeicons/core-free-icons/CommandIcon";
@@ -281,7 +279,6 @@ export const icons: Table = {
   ChartColumnDecreasing: hi(ChartColumnDecreasingIcon),
   ChartColumnIncreasing: hi(ChartColumnIncreasingIcon),
   ChartColumnStacked: hi(ChartColumnStackedIcon),
-  ChartGantt: hi(ChartGanttIcon),
   ChartNetwork: hi(ChartNetworkIcon),
   ChartNoAxesColumn: hi(ChartNoAxesColumnIcon),
   ChartNoAxesColumnDecreasing: hi(ChartNoAxesColumnDecreasingIcon),
@@ -408,7 +405,6 @@ export const icons: Table = {
   CodeXml: hi(CodeXmlIcon),
   Cog: hi(CogIcon),
   Coins: hi(Coins01Icon),
-  Columns3: hi(LeftToRightListBulletIcon),
   Columns3Cog: hi(Columns3CogIcon),
   Combine: hi(CombineIcon),
   Command: hi(CommandIcon),

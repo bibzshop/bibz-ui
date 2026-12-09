@@ -9,6 +9,7 @@ import ArrowDownToLineIcon from "@hugeicons/core-free-icons/ArrowDownToLineIcon"
 import ArrowLeft02Icon from "@hugeicons/core-free-icons/ArrowLeft02Icon";
 import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon";
 import ArrowUp02Icon from "@hugeicons/core-free-icons/ArrowUp02Icon";
+import ArrowUpDownIcon from "@hugeicons/core-free-icons/ArrowUpDownIcon";
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import AtSignIcon from "@hugeicons/core-free-icons/AtSignIcon";
 import CheckmarkBadge01Icon from "@hugeicons/core-free-icons/CheckmarkBadge01Icon";
@@ -32,6 +33,7 @@ import Camera01Icon from "@hugeicons/core-free-icons/Camera01Icon";
 import TextCheckIcon from "@hugeicons/core-free-icons/TextCheckIcon";
 import CaptionsOffIcon from "@hugeicons/core-free-icons/CaptionsOffIcon";
 import Car01Icon from "@hugeicons/core-free-icons/Car01Icon";
+import ChartGanttIcon from "@hugeicons/core-free-icons/ChartGanttIcon";
 import Chart03Icon from "@hugeicons/core-free-icons/Chart03Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import CheckCheckIcon from "@hugeicons/core-free-icons/CheckCheckIcon";
@@ -57,6 +59,7 @@ import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import CodeIcon from "@hugeicons/core-free-icons/CodeIcon";
 import Coffee01Icon from "@hugeicons/core-free-icons/Coffee01Icon";
 import Layout2ColumnIcon from "@hugeicons/core-free-icons/Layout2ColumnIcon";
+import LeftToRightListBulletIcon from "@hugeicons/core-free-icons/LeftToRightListBulletIcon";
 import CompassIcon from "@hugeicons/core-free-icons/CompassIcon";
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import CornerDownLeftIcon from "@hugeicons/core-free-icons/CornerDownLeftIcon";
@@ -90,6 +93,7 @@ import Folder01Icon from "@hugeicons/core-free-icons/Folder01Icon";
 import FolderOpenIcon from "@hugeicons/core-free-icons/FolderOpenIcon";
 import FolderAddIcon from "@hugeicons/core-free-icons/FolderAddIcon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
+import GalleryHorizontalIcon from "@hugeicons/core-free-icons/GalleryHorizontalIcon";
 import GameController02Icon from "@hugeicons/core-free-icons/GameController02Icon";
 import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon";
 import GemIcon from "@hugeicons/core-free-icons/GemIcon";
@@ -205,6 +209,7 @@ import StarIcon from "@hugeicons/core-free-icons/StarIcon";
 import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon";
 import SunMoonIcon from "@hugeicons/core-free-icons/SunMoonIcon";
 import SwordsIcon from "@hugeicons/core-free-icons/SwordsIcon";
+import TableIcon from "@hugeicons/core-free-icons/TableIcon";
 import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import Target02Icon from "@hugeicons/core-free-icons/Target02Icon";
 import CommandIcon from "@hugeicons/core-free-icons/CommandIcon";
@@ -228,6 +233,7 @@ import VolumeXIcon from "@hugeicons/core-free-icons/VolumeXIcon";
 import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
 import WebhookIcon from "@hugeicons/core-free-icons/WebhookIcon";
 import WifiOff01Icon from "@hugeicons/core-free-icons/WifiOff01Icon";
+import WindIcon from "@hugeicons/core-free-icons/WindIcon";
 import TextWrapIcon from "@hugeicons/core-free-icons/TextWrapIcon";
 import Wrench01Icon from "@hugeicons/core-free-icons/Wrench01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
@@ -246,6 +252,7 @@ export const icons: Table = {
   ArrowLeft: hi(ArrowLeft02Icon),
   ArrowRight: hi(ArrowRight02Icon),
   ArrowUp: hi(ArrowUp02Icon),
+  ArrowUpDown: hi(ArrowUpDownIcon),
   ArrowUpRight: hi(ArrowUpRight01Icon),
   AtSign: hi(AtSignIcon),
   BadgeCheck: hi(CheckmarkBadge01Icon),
@@ -270,6 +277,7 @@ export const icons: Table = {
   CaptionsOff: hi(CaptionsOffIcon),
   Car: hi(Car01Icon),
   ChartColumn: hi(ChartColumnIcon),
+  ChartGantt: hi(ChartGanttIcon),
   ChartLine: hi(Chart03Icon),
   Check: hi(Tick02Icon),
   CheckCheck: hi(CheckCheckIcon),
@@ -296,6 +304,7 @@ export const icons: Table = {
   Code: hi(CodeIcon),
   Coffee: hi(Coffee01Icon),
   Columns2: hi(Layout2ColumnIcon),
+  Columns3: hi(LeftToRightListBulletIcon),
   Compass: hi(CompassIcon),
   Copy: hi(Copy01Icon),
   CornerDownLeft: hi(CornerDownLeftIcon),
@@ -331,6 +340,7 @@ export const icons: Table = {
   FolderOpen: hi(FolderOpenIcon),
   FolderPlus: hi(FolderAddIcon),
   FolderSearch: hi(Search01Icon),
+  GalleryHorizontal: hi(GalleryHorizontalIcon),
   Gamepad2: hi(GameController02Icon),
   Gauge: hi(Settings01Icon),
   Gem: hi(GemIcon),
@@ -455,6 +465,7 @@ export const icons: Table = {
   Sun: hi(Sun03Icon),
   SunMoon: hi(SunMoonIcon),
   Swords: hi(SwordsIcon),
+  Table2: hi(TableIcon),
   Tag: hi(Tag01Icon),
   Target: hi(Target02Icon),
   Terminal: hi(CommandIcon),
@@ -478,6 +489,7 @@ export const icons: Table = {
   Wallet: hi(Wallet01Icon),
   Webhook: hi(WebhookIcon),
   WifiOff: hi(WifiOff01Icon),
+  Wind: hi(WindIcon),
   WrapText: hi(TextWrapIcon),
   Wrench: hi(Wrench01Icon),
   X: hi(Cancel01Icon),

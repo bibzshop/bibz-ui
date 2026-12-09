@@ -174,7 +174,6 @@ import WifiLowIcon from "@hugeicons/core-free-icons/WifiLowIcon";
 import WifiPenIcon from "@hugeicons/core-free-icons/WifiPenIcon";
 import WifiSyncIcon from "@hugeicons/core-free-icons/WifiSyncIcon";
 import WifiZeroIcon from "@hugeicons/core-free-icons/WifiZeroIcon";
-import WindIcon from "@hugeicons/core-free-icons/WindIcon";
 import WindArrowDownIcon from "@hugeicons/core-free-icons/WindArrowDownIcon";
 import WorkflowIcon from "@hugeicons/core-free-icons/WorkflowIcon";
 import WormIcon from "@hugeicons/core-free-icons/WormIcon";
@@ -196,7 +195,6 @@ import ZodiacVirgoIcon from "@hugeicons/core-free-icons/ZodiacVirgoIcon";
 
 export const icons: Table = {
   Table: hi(TableIcon),
-  Table2: hi(TableIcon),
   TableCellsMerge: hi(TableCellsMergeIcon),
   TableCellsSplit: hi(TableCellsSplitIcon),
   TableColumnsSplit: hi(TableColumnsSplitIcon),
@@ -372,7 +370,6 @@ export const icons: Table = {
   WifiPen: hi(WifiPenIcon),
   WifiSync: hi(WifiSyncIcon),
   WifiZero: hi(WifiZeroIcon),
-  Wind: hi(WindIcon),
   WindArrowDown: hi(WindArrowDownIcon),
   Workflow: hi(WorkflowIcon),
   Worm: hi(WormIcon),

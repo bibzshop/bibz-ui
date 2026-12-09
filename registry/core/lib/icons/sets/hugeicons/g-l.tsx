@@ -2,7 +2,6 @@
 import type { IconTable as Table } from "../../store";
 import { hi } from "./hi";
 import GalaxyIcon from "@hugeicons/core-free-icons/GalaxyIcon";
-import GalleryHorizontalIcon from "@hugeicons/core-free-icons/GalleryHorizontalIcon";
 import GalleryHorizontalEndIcon from "@hugeicons/core-free-icons/GalleryHorizontalEndIcon";
 import GalleryThumbnailsIcon from "@hugeicons/core-free-icons/GalleryThumbnailsIcon";
 import GalleryVerticalIcon from "@hugeicons/core-free-icons/GalleryVerticalIcon";
@@ -186,7 +185,6 @@ import Luggage01Icon from "@hugeicons/core-free-icons/Luggage01Icon";
 
 export const icons: Table = {
   Galaxy: hi(GalaxyIcon),
-  GalleryHorizontal: hi(GalleryHorizontalIcon),
   GalleryHorizontalEnd: hi(GalleryHorizontalEndIcon),
   GalleryThumbnails: hi(GalleryThumbnailsIcon),
   GalleryVertical: hi(GalleryVerticalIcon),
