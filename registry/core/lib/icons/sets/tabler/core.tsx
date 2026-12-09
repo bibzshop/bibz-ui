@@ -282,6 +282,7 @@ export const icons: Table = {
   ClipboardPaste: IconClipboard,
   Clock: IconClock,
   Code: IconCode,
+  Code2: IconCode,
   Coffee: IconCoffee,
   Columns2: IconColumns2,
   Columns3: IconColumns3,

@@ -78,3 +78,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 - From Leo's own Myne and Maestro (same author, no third-party code): `confirm-dialog`, `recurrence-picker`, `mini-calendar`, `icon-picker`, `qr-code`, `pace-bar`, `duel` (Myne); `shortcut-recorder`, `KeyChord` in `kbd`, `swipe-actions`, `error-boundary` (Maestro). `media-player` is new.
 - Dependency, not copied: **uqr** 0.1.3 — https://github.com/unjs/uqr — MIT, Copyright (c) Pooya Parsa and unjs contributors. Computes the QR module matrix for `qr-code`.
+
+## React Flow (flow family)
+
+- **@xyflow/react** — https://github.com/xyflow/xyflow (https://reactflow.dev) — MIT License, Copyright (c) 2019–2025 webkid GmbH.
+- Dependency (not copied directly; its structural `base.css` is imported via `@import "@xyflow/react/dist/base.css" layer(components);` in `registry/flow/ui/flow/flow.css`). Component structure (`FlowNode`, `FlowHandle`, `FlowLabeledHandle`, `FlowEdge`, `FlowZoomSlider`, `FlowPlaceholderNode`, `FlowAnnotationNode`, `FlowGroupNode`, `FlowDataNode`) inspired by React Flow UI (MIT) and rebuilt on the Bibz theme roles and Motion presets.
