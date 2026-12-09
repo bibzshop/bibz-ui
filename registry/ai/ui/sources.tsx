@@ -2,8 +2,11 @@
 
 /**
  * Sources — the pages a turn read: `SourcesStrip` (overlapping favicons and
- * "N sources", a button), `SourcesSheet` (every source with title, domain and
- * passage, in a side sheet), `SourceFaces`, `SourceIcon`.
+ * "N sources", a button), `SourceCards` (a row of numbered cards — favicon, domain,
+ * title — that scrolls sideways on a phone, ending on a "+N" card that opens the
+ * sheet), `SourcesSheet` (every source with title, domain and passage, in a side
+ * sheet), `SourceFaces`, `SourceIcon`. Favicons pop in one after the other as
+ * sources arrive.
  *
  * Favicons come from `faviconUrl(domain)` — point it at your own proxy so the
  * browser never tells a third party which sites a conversation read. Without it,
@@ -26,10 +29,12 @@ export function SourceIcon({
   url,
   faviconUrl,
   className,
+  style,
 }: {
   readonly url: string;
   readonly faviconUrl?: FaviconUrl;
   readonly className?: string | undefined;
+  readonly style?: React.CSSProperties | undefined;
 }) {
   const domain = domainOf(url);
   const [failed, setFailed] = React.useState(false);
@@ -47,10 +52,15 @@ export function SourceIcon({
         loading="lazy"
         onError={() => setFailed(true)}
         className={cn(box, "bg-muted object-cover")}
+        style={style}
       />
     );
   return (
-    <span aria-hidden className={cn(box, "bg-primary/15 font-semibold text-[9px] text-primary uppercase leading-none")}>
+    <span
+      aria-hidden
+      className={cn(box, "bg-primary/15 font-semibold text-[9px] text-primary uppercase leading-none")}
+      style={style}
+    >
       {domain.charAt(0)}
     </span>
   );
@@ -70,11 +80,21 @@ export function SourceFaces({
   return (
     <span className={cn("inline-flex items-center", className)}>
       <span className="flex -space-x-1">
-        {sources.slice(0, SHOWN).map((s) => (
-          <SourceIcon key={s.url} url={s.url} faviconUrl={faviconUrl} />
+        {sources.slice(0, SHOWN).map((s, i) => (
+          <SourceIcon
+            key={s.url}
+            url={s.url}
+            faviconUrl={faviconUrl}
+            className="animate-pop-in"
+            style={{ "--stagger": i } as React.CSSProperties}
+          />
         ))}
       </span>
-      {rest > 0 ? <span className="ml-1 text-[10px] text-muted-foreground tabular-nums">+{rest}</span> : null}
+      {rest > 0 ? (
+        <span key={rest} className="ml-1 animate-enter text-[10px] text-muted-foreground tabular-nums">
+          +{rest}
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -112,6 +132,71 @@ export function SourcesStrip({
       <SourceFaces sources={sources} faviconUrl={faviconUrl} />
       <span>{text}</span>
     </button>
+  );
+}
+
+/** How many cards the row shows before the "+N" card. */
+const CARDS = 4;
+
+/**
+ * The sources as a row of numbered cards, the way a search answer opens: each a
+ * real link to its page; past `max`, a last card with the remaining faces opens
+ * the sheet (`onOpen`). Cards arrive one after the other; on a narrow screen the
+ * row scrolls sideways and snaps to each card.
+ */
+export function SourceCards({
+  sources,
+  faviconUrl,
+  onOpen,
+  max = CARDS,
+  moreLabel = (n: number) => `+${n} more`,
+  className,
+}: {
+  readonly sources: readonly Source[];
+  readonly faviconUrl?: FaviconUrl;
+  /** Open every source (your sheet); absent, no "+N" card. */
+  readonly onOpen?: (() => void) | undefined;
+  readonly max?: number | undefined;
+  readonly moreLabel?: ((n: number) => string) | undefined;
+  readonly className?: string | undefined;
+}) {
+  if (sources.length === 0) return null;
+  const shown = onOpen && sources.length > max ? sources.slice(0, max - 1) : sources.slice(0, max);
+  const rest = sources.slice(shown.length);
+  const card =
+    "flex h-[4.75rem] w-40 shrink-0 snap-start flex-col justify-between gap-1 rounded-(--card-radius) bg-surface-raised p-2.5 text-left shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow,translate] duration-fast hover:-translate-y-px hover:bg-accent hover:shadow-[0_0_0_1px_var(--color-line-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @lg/sources:w-auto @lg/sources:min-w-0 @lg/sources:flex-1";
+  return (
+    <div data-slot="source-cards" className={cn("not-prose @container/sources w-full min-w-0", className)}>
+      <ol className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-1 py-1 [scrollbar-width:none] @max-lg/sources:[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]">
+        {shown.map((s, i) => (
+          <li
+            key={s.url}
+            className="flex animate-enter @lg/sources:min-w-0 @lg/sources:flex-1"
+            style={{ "--stagger": i } as React.CSSProperties}
+          >
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className={card} title={s.title ?? s.url}>
+              <span className="line-clamp-2 text-foreground text-xs leading-snug">{s.title ?? domainOf(s.url)}</span>
+              <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+                <SourceIcon url={s.url} faviconUrl={faviconUrl} className="size-3.5 ring-0" />
+                <span className="truncate">{domainOf(s.url)}</span>
+                <span className="ml-auto shrink-0 tabular-nums">{i + 1}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+        {onOpen && rest.length > 0 ? (
+          <li
+            className="flex animate-enter @lg/sources:min-w-0 @lg/sources:flex-1"
+            style={{ "--stagger": shown.length } as React.CSSProperties}
+          >
+            <button type="button" onClick={onOpen} className={card}>
+              <SourceFaces sources={rest} faviconUrl={faviconUrl} />
+              <span className="text-[11px] text-muted-foreground">{moreLabel(rest.length)}</span>
+            </button>
+          </li>
+        ) : null}
+      </ol>
+    </div>
   );
 }
 
