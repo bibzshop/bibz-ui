@@ -461,7 +461,7 @@
       "type": "registry:ui",
       "title": "Status bars",
       "description": "Multi-day service uptime monitor with vertical status hairlines, gliding daily telemetry card, aggregate SLA readout, expandable incident logs and grouped service stacks.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/effect-fill", "@bibz/number-roll"],
       "files": [
         {
           "path": "ui/status-bars.tsx",
