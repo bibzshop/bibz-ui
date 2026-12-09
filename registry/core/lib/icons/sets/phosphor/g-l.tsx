@@ -54,7 +54,6 @@ import { ListPlus as PListPlus } from "@phosphor-icons/react/dist/csr/ListPlus";
 import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
 import { Spinner as PSpinner } from "@phosphor-icons/react/dist/csr/Spinner";
 import { GpsFix as PGpsFix } from "@phosphor-icons/react/dist/csr/GpsFix";
-import { LockOpen as PLockOpen } from "@phosphor-icons/react/dist/csr/LockOpen";
 import { SignIn as PSignIn } from "@phosphor-icons/react/dist/csr/SignIn";
 
 export const icons: Table = {
@@ -63,7 +62,6 @@ export const icons: Table = {
   Ghost: PGhost,
   Gift: PGift,
   GitBranchPlus: PGitBranch,
-  GitCompare: PGitDiff,
   GitCompareArrows: PGitDiff,
   GitFork: PGitFork,
   GitMerge: PGitMerge,
@@ -120,6 +118,5 @@ export const icons: Table = {
   ListTree: PTreeStructure,
   Loader: PSpinner,
   Locate: PGpsFix,
-  LockOpen: PLockOpen,
   LogIn: PSignIn,
 };

@@ -1,11 +1,34 @@
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, XAxis, YAxis } from "recharts";
+import * as React from "react";
+import {
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  PolarAngleAxis,
+  PolarGrid,
+  Radar,
+  RadarChart,
+  RadialBar,
+  RadialBarChart,
+  XAxis,
+  YAxis,
+} from "recharts";
 import {
   type ChartConfig,
+  type ChartMode,
   ChartContainer,
   ChartLegend,
   ChartLegendContent,
+  ChartPatternDefs,
   ChartTooltip,
   ChartTooltipContent,
+  DotArea,
+  DotBarShape,
+  chartFill,
 } from "@/registry/data/ui/chart";
 
 export const layout = "padded";
@@ -26,26 +49,59 @@ const visitors = {
   mobile: { label: "Mobile", color: "var(--chart-4)" },
 } satisfies ChartConfig;
 
+const MODES: readonly { value: ChartMode; label: string }[] = [
+  { value: "default", label: "Default" },
+  { value: "dot", label: "Dot" },
+  { value: "dither", label: "Dither" },
+];
+
 export default function ChartDemo() {
+  const [mode, setMode] = React.useState<ChartMode>("default");
+
   return (
-    <ChartContainer config={visitors} className="aspect-auto h-72 w-full">
-      <AreaChart data={MONTHS} margin={{ left: 12, right: 12 }}>
-        <defs>
-          {(["desktop", "mobile"] as const).map((k) => (
-            <linearGradient key={k} id={`fill-${k}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={`var(--color-${k})`} stopOpacity={0.6} />
-              <stop offset="95%" stopColor={`var(--color-${k})`} stopOpacity={0.05} />
-            </linearGradient>
-          ))}
-        </defs>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
-        <Area dataKey="mobile" type="natural" fill="url(#fill-mobile)" stroke="var(--color-mobile)" stackId="a" />
-        <Area dataKey="desktop" type="natural" fill="url(#fill-desktop)" stroke="var(--color-desktop)" stackId="a" />
-        <ChartLegend content={<ChartLegendContent />} />
-      </AreaChart>
-    </ChartContainer>
+    <div className="flex w-full flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col">
+          <span className="text-sm font-medium text-foreground">Traffic overview</span>
+          <span className="text-xs text-muted-foreground">Switch mode to transform fills and grid treatment</span>
+        </div>
+        <div
+          role="group"
+          aria-label="Chart render mode"
+          className="inline-flex h-8 items-center gap-0.5 rounded-(--button-radius) border border-line bg-muted p-0.5"
+        >
+          {MODES.map((m) => {
+            const active = mode === m.value;
+            return (
+              <button
+                key={m.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setMode(m.value)}
+                className={
+                  active
+                    ? "h-full rounded-xs bg-surface-raised px-2.5 text-xs font-medium text-foreground shadow-xs"
+                    : "h-full rounded-xs px-2.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                }
+              >
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <ChartContainer config={visitors} mode={mode} className="aspect-auto h-72 w-full">
+        <AreaChart data={MONTHS} margin={{ left: 12, right: 12 }}>
+          <ChartPatternDefs />
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+          <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+          <DotArea dataKey="mobile" type="natural" stackId="a" />
+          <DotArea dataKey="desktop" type="natural" stackId="a" />
+          <ChartLegend content={<ChartLegendContent />} />
+        </AreaChart>
+      </ChartContainer>
+    </div>
   );
 }
 
@@ -66,15 +122,56 @@ const browsers = {
   other: { label: "Other", color: "var(--chart-5)" },
 } satisfies ChartConfig;
 
+const TELEMETRY = [
+  { metric: "Latency", current: 86, baseline: 68 },
+  { metric: "Throughput", current: 92, baseline: 74 },
+  { metric: "Cache", current: 78, baseline: 82 },
+  { metric: "Uptime", current: 98, baseline: 94 },
+  { metric: "Security", current: 88, baseline: 79 },
+  { metric: "Efficiency", current: 81, baseline: 70 },
+];
+
+const telemetryConfig = {
+  current: { label: "Current", color: "var(--chart-1)" },
+  baseline: { label: "Baseline", color: "var(--chart-2)" },
+} satisfies ChartConfig;
+
+const GAUGE_DATA = [{ name: "quota", value: 78, fill: "var(--color-quota)" }];
+const gaugeConfig = {
+  quota: { label: "Capacity", color: "var(--chart-1)" },
+} satisfies ChartConfig;
+
 export const variants = {
   Bar: () => (
-    <ChartContainer config={visitors} className="aspect-auto h-64 w-full">
+    <ChartContainer config={visitors} mode="dither" className="aspect-auto h-64 w-full">
       <BarChart data={MONTHS}>
+        <ChartPatternDefs />
         <CartesianGrid vertical={false} />
         <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
         <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dashed" />} />
-        <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
-        <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
+        <Bar dataKey="desktop" fill={chartFill("desktop", "dither")} stroke="var(--color-desktop)" radius={4} />
+        <Bar dataKey="mobile" fill={chartFill("mobile", "dither")} stroke="var(--color-mobile)" radius={4} />
+      </BarChart>
+    </ChartContainer>
+  ),
+  DotMatrixBars: () => (
+    <ChartContainer config={visitors} mode="dot" className="aspect-auto h-64 w-full">
+      <BarChart data={MONTHS} barGap={6}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+        <Bar
+          dataKey="desktop"
+          fill="var(--color-desktop)"
+          background={{ fill: "transparent" }}
+          shape={<DotBarShape dotSize={4} dotGap={2.5} />}
+        />
+        <Bar
+          dataKey="mobile"
+          fill="var(--color-mobile)"
+          background={{ fill: "transparent" }}
+          shape={<DotBarShape dotSize={4} dotGap={2.5} />}
+        />
       </BarChart>
     </ChartContainer>
   ),
@@ -99,6 +196,45 @@ export const variants = {
       </PieChart>
     </ChartContainer>
   ),
+  Radar: () => (
+    <ChartContainer config={telemetryConfig} mode="dot" className="mx-auto aspect-square h-72">
+      <RadarChart data={TELEMETRY}>
+        <ChartPatternDefs />
+        <PolarGrid />
+        <PolarAngleAxis dataKey="metric" />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+        <Radar
+          dataKey="baseline"
+          fill={chartFill("baseline", "dot")}
+          stroke="var(--color-baseline)"
+          fillOpacity={0.7}
+        />
+        <Radar dataKey="current" fill={chartFill("current", "dot")} stroke="var(--color-current)" fillOpacity={0.9} />
+        <ChartLegend content={<ChartLegendContent />} />
+      </RadarChart>
+    </ChartContainer>
+  ),
+  RadialGauge: () => (
+    <div className="relative mx-auto flex h-64 w-64 items-center justify-center">
+      <ChartContainer config={gaugeConfig} mode="dot" className="aspect-square h-64 w-64">
+        <RadialBarChart data={GAUGE_DATA} startAngle={210} endAngle={-30} innerRadius={74} outerRadius={106}>
+          <ChartPatternDefs />
+          <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+          <RadialBar
+            dataKey="value"
+            background
+            cornerRadius={8}
+            fill={chartFill("quota", "dot")}
+            stroke="var(--color-quota)"
+          />
+        </RadialBarChart>
+      </ChartContainer>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+        <span className="font-mono text-3xl font-semibold tracking-tight text-foreground tabular-nums">78%</span>
+        <span className="text-xs text-muted-foreground">Cluster capacity</span>
+      </div>
+    </div>
+  ),
 };
 
 export const props = [
@@ -108,8 +244,33 @@ export const props = [
     description:
       "Series by key: `label`, `icon`, and `color` (or `theme: { light, dark }`) exposed as `--color-<key>`.",
   },
-  { name: "children", type: "Recharts chart", description: "An AreaChart, BarChart, LineChart, PieChart…" },
+  {
+    name: "mode",
+    type: '"default" | "dot" | "dither"',
+    default: '"default"',
+    description: "Visual render mode exposed via `useChart()` and `data-chart-mode`.",
+  },
+  {
+    name: "ChartPatternDefs",
+    type: "component",
+    description: "Renders SVG `<defs>` patterns (`chart-dot-<key>`, `chart-dither-<key>`) for each config series.",
+  },
+  {
+    name: "chartFill",
+    type: "(key: string, mode?: ChartMode) => string",
+    description: "Returns the SVG pattern or CSS variable fill for a series under the active mode.",
+  },
+  {
+    name: "DotBarShape",
+    type: "component",
+    description: "Custom Recharts `<Bar shape={<DotBarShape />} />` drawing discrete lit and ghost dot matrices.",
+  },
+  {
+    name: "DotArea",
+    type: "component",
+    description:
+      "Mode-aware Recharts `<Area />` companion switching between solid, dot-matrix, and Bayer dither fills.",
+  },
   { name: "ChartTooltipContent.indicator", type: '"dot" | "line" | "dashed"', default: '"dot"' },
-  { name: "ChartTooltipContent.hideLabel", type: "boolean", default: "false" },
   { name: "ChartLegendContent.nameKey", type: "string", description: "Payload key that names each entry." },
 ];

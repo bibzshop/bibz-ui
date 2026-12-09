@@ -7,7 +7,6 @@ import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { Scooter as PScooter } from "@phosphor-icons/react/dist/csr/Scooter";
 import { Screwdriver as PScrewdriver } from "@phosphor-icons/react/dist/csr/Screwdriver";
 import { Scroll as PScroll } from "@phosphor-icons/react/dist/csr/Scroll";
-import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDrives";
 import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { Shapes as PShapes } from "@phosphor-icons/react/dist/csr/Shapes";
 import { Share as PShare } from "@phosphor-icons/react/dist/csr/Share";
@@ -40,13 +39,11 @@ import { SquareSplitHorizontal as PSquareSplitHorizontal } from "@phosphor-icons
 import { ChartBarHorizontal as PChartBarHorizontal } from "@phosphor-icons/react/dist/csr/ChartBarHorizontal";
 import { CheckSquare as PCheckSquare } from "@phosphor-icons/react/dist/csr/CheckSquare";
 import { MinusSquare as PMinusSquare } from "@phosphor-icons/react/dist/csr/MinusSquare";
-import { NotePencil as PNotePencil } from "@phosphor-icons/react/dist/csr/NotePencil";
 import { PlayCircle as PPlayCircle } from "@phosphor-icons/react/dist/csr/PlayCircle";
 import { PlusSquare as PPlusSquare } from "@phosphor-icons/react/dist/csr/PlusSquare";
 import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
 import { UserSquare as PUserSquare } from "@phosphor-icons/react/dist/csr/UserSquare";
 import { XSquare as PXSquare } from "@phosphor-icons/react/dist/csr/XSquare";
-import { Stamp as PStamp } from "@phosphor-icons/react/dist/csr/Stamp";
 import { StarHalf as PStarHalf } from "@phosphor-icons/react/dist/csr/StarHalf";
 import { Star as PStar } from "@phosphor-icons/react/dist/csr/Star";
 import { SteeringWheel as PSteeringWheel } from "@phosphor-icons/react/dist/csr/SteeringWheel";
@@ -67,7 +64,6 @@ export const icons: Table = {
   Screwdriver: PScrewdriver,
   Scroll: PScroll,
   ScrollText: PScroll,
-  Server: PHardDrives,
   Settings2: PSlidersHorizontal,
   Shapes: PShapes,
   Share: PShare,
@@ -105,14 +101,12 @@ export const icons: Table = {
   SquareCheck: PCheckSquare,
   SquareCheckBig: PCheckSquare,
   SquareMinus: PMinusSquare,
-  SquarePen: PNotePencil,
   SquarePlay: PPlayCircle,
   SquarePlus: PPlusSquare,
   SquareStack: PStack,
   SquareUser: PUserSquare,
   SquareUserRound: PUserSquare,
   SquareX: PXSquare,
-  Stamp: PStamp,
   StarHalf: PStarHalf,
   StarOff: PStar,
   SteeringWheel: PSteeringWheel,

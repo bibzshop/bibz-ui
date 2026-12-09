@@ -16,7 +16,6 @@ import { Chats as PChats } from "@phosphor-icons/react/dist/csr/Chats";
 import { Metronome as PMetronome } from "@phosphor-icons/react/dist/csr/Metronome";
 import { Microphone as PMicrophone } from "@phosphor-icons/react/dist/csr/Microphone";
 import { Microscope as PMicroscope } from "@phosphor-icons/react/dist/csr/Microscope";
-import { MinusCircle as PMinusCircle } from "@phosphor-icons/react/dist/csr/MinusCircle";
 import { MonitorPlay as PMonitorPlay } from "@phosphor-icons/react/dist/csr/MonitorPlay";
 import { Devices as PDevices } from "@phosphor-icons/react/dist/csr/Devices";
 import { MoonStars as PMoonStars } from "@phosphor-icons/react/dist/csr/MoonStars";
@@ -24,7 +23,6 @@ import { Moped as PMoped } from "@phosphor-icons/react/dist/csr/Moped";
 import { DotsThreeVertical as PDotsThreeVertical } from "@phosphor-icons/react/dist/csr/DotsThreeVertical";
 import { Mosque as PMosque } from "@phosphor-icons/react/dist/csr/Mosque";
 import { Mouse as PMouse } from "@phosphor-icons/react/dist/csr/Mouse";
-import { Network as PNetwork } from "@phosphor-icons/react/dist/csr/Network";
 import { Nut as PNut } from "@phosphor-icons/react/dist/csr/Nut";
 import { Octagon as POctagon } from "@phosphor-icons/react/dist/csr/Octagon";
 import { WarningOctagon as PWarningOctagon } from "@phosphor-icons/react/dist/csr/WarningOctagon";
@@ -50,7 +48,6 @@ export const icons: Table = {
   Metronome: PMetronome,
   MicVocal: PMicrophone,
   Microscope: PMicroscope,
-  MinusCircle: PMinusCircle,
   MonitorPlay: PMonitorPlay,
   MonitorSmartphone: PDevices,
   MoonStar: PMoonStars,
@@ -58,7 +55,6 @@ export const icons: Table = {
   MoreVertical: PDotsThreeVertical,
   Mosque: PMosque,
   Mouse: PMouse,
-  Network: PNetwork,
   Nut: PNut,
   Octagon: POctagon,
   OctagonExclamationPoint: PWarningOctagon,

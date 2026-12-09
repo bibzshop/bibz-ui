@@ -190,20 +190,42 @@ function PaceBarHeader({ className, children, ...props }: React.ComponentProps<"
 function PaceBarTrack({ className, ...props }: React.ComponentProps<"div">) {
   const { percent, elapsed, kind, verdict, size, labels } = usePaceBar();
   const verdictLabel = labels.verdicts[kind][verdict];
+  const clamped = Math.min(100, Math.max(0, percent));
+  const pulse = verdict === "over" || verdict === "ahead";
+  const trackRing =
+    verdict === "over" && kind === "limit"
+      ? "ring-1 ring-destructive/30"
+      : pulse
+        ? "ring-1 ring-success/30"
+        : undefined;
+
   return (
     <div data-slot="pace-bar-track" className={cn("relative", className)} {...props}>
       <Progress
-        value={Math.min(100, Math.max(0, percent))}
+        value={clamped}
         getValueLabel={() => `${labels.used(Math.round(percent), kind)}, ${verdictLabel}`}
-        className={cn("bg-muted", size === "sm" ? "h-1.5" : "h-2.5")}
-        indicatorClassName={cn("duration-slower ease-enter motion-reduce:transition-none", FILL[kind][verdict])}
+        className={cn("bg-muted", size === "sm" ? "h-1.5" : "h-2.5", trackRing)}
+        indicatorClassName={cn(
+          "transition-[width,transform,background-color] duration-slow ease-enter motion-reduced:transition-none",
+          FILL[kind][verdict],
+        )}
       />
+      {pulse && clamped > 0 ? (
+        <span
+          aria-hidden
+          data-slot="pace-bar-pulse"
+          className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden rounded-full transition-[width] duration-slow ease-enter motion-reduced:transition-none"
+          style={{ width: `${clamped}%` }}
+        >
+          <span className="block size-full animate-pulse bg-background/20 motion-reduced:animate-none" />
+        </span>
+      ) : null}
       {elapsed > 0 && elapsed < 100 ? (
         <span
           data-slot="pace-bar-notch"
           title={labels.today}
           aria-hidden
-          className="absolute -inset-y-0.5 w-0.5 rounded-full bg-foreground ring-2 ring-background"
+          className="absolute -inset-y-0.5 w-0.5 rounded-full bg-foreground ring-2 ring-background transition-[left] duration-slow ease-enter motion-reduced:transition-none"
           style={{ left: `calc(${elapsed}% - 1px)` }}
         />
       ) : null}

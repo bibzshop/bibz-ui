@@ -1,3 +1,5 @@
+import * as React from "react";
+
 import { QrCode, QrCodeDownload } from "@/registry/base/ui/qr-code";
 import { Sparkles } from "@/registry/core/lib/icons";
 
@@ -9,7 +11,26 @@ export default function QrCodeDemo() {
   );
 }
 
+function LiveQrVariant() {
+  const [tick, setTick] = React.useState(1);
+  const token = `bibz-session-${String(tick).padStart(4, "0")}`;
+
+  return (
+    <QrCode
+      value={`https://bibz.dev/pair/${token}`}
+      label="Live pairing QR code"
+      live
+      scanLine
+      refreshInterval={15}
+      onRefresh={() => setTick((n) => n + 1)}
+    >
+      <figcaption className="font-mono text-xs text-muted-foreground">{token}</figcaption>
+    </QrCode>
+  );
+}
+
 export const variants = {
+  Live: LiveQrVariant,
   "With a logo": () => (
     <QrCode
       value="https://bibz.dev"
@@ -47,5 +68,23 @@ export const props = [
   { name: "label", type: "string", default: "the value", description: "Accessible name." },
   { name: "logo", type: "ReactNode", description: "Centred; the modules under it are cleared." },
   { name: "logoSize", type: "number", default: "0.22", description: "Fraction of the code." },
+  {
+    name: "live",
+    type: "boolean",
+    default: "false",
+    description: "Adds viewfinder corner brackets and defaults scanLine to true.",
+  },
+  {
+    name: "refreshInterval",
+    type: "number",
+    description: "Auto-refresh period in seconds; shows countdown progress and calls onRefresh.",
+  },
+  { name: "onRefresh", type: "() => void", description: "Called whenever refreshInterval elapses." },
+  {
+    name: "scanLine",
+    type: "boolean",
+    default: "false (true when live)",
+    description: "Subtle animated scan sweep across the frame.",
+  },
   { name: "<QrCodeDownload format filename />", type: '"png" | "svg"', default: '"png"' },
 ];

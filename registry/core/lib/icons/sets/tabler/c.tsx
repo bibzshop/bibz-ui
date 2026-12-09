@@ -29,7 +29,6 @@ import IconChartGantt from "@tabler/icons-react/icons/IconChartGantt";
 import IconChartPie from "@tabler/icons-react/icons/IconChartPie";
 import IconChartRadar from "@tabler/icons-react/icons/IconChartRadar";
 import IconChartScatter from "@tabler/icons-react/icons/IconChartScatter";
-import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
 import IconCheese from "@tabler/icons-react/icons/IconCheese";
 import IconChefHat from "@tabler/icons-react/icons/IconChefHat";
 import IconCherry from "@tabler/icons-react/icons/IconCherry";
@@ -171,7 +170,6 @@ export const icons: Table = {
   ChartPie: IconChartPie,
   ChartRadar: IconChartRadar,
   ChartScatter: IconChartScatter,
-  CheckCircle2: IconCircleCheck,
   Cheese: IconCheese,
   ChefHat: IconChefHat,
   Cherry: IconCherry,
@@ -237,7 +235,6 @@ export const icons: Table = {
   CircleX: IconCircleX,
   Clipboard: IconClipboard,
   ClipboardCheck: IconClipboardCheck,
-  ClipboardPaste: IconClipboard,
   ClipboardPlus: IconClipboardPlus,
   ClipboardX: IconClipboardX,
   Clock12: IconClock12,

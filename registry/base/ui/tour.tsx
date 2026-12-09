@@ -2,16 +2,19 @@
 
 /**
  * Tour — a guided tour: each step points at an element (a ref, a CSS selector or a function),
- * dims the page around it and shows a card beside it, positioned by `popover`.
+ * dims the page around it and shows a card beside it, positioned by `popover`, connected by
+ * an optional animated dashed SVG leader line.
  * Props: `steps` (`{ target?, title, content?, side?, align? }[]`; no target or a missing one
  * centres the card), `open` / `defaultOpen` / `onOpenChange`, `step` / `defaultStep` /
- * `onStepChange`, `onComplete`, `onSkip`, `spotlight` (dim around the target), `padding`
- * (around the target, px), `labels`, `className` (the card).
+ * `onStepChange`, `onComplete`, `onSkip`, `spotlight` (dim around the target), `showLine`
+ * (animated dashed SVG connector from target edge to card, default true when a target exists),
+ * `padding` (around the target, px), `labels`, `className` (the card).
  * Keyboard: Escape skips, ← and → move between steps; focus goes to the card at each step and
  * back to where it was when the tour ends. Scrolling to a target follows reduced motion.
- * Parts: Tour, TourSpotlight (the dimmed cut-out, usable alone), useTour (step, count, next, back,
- * skip: for custom step content).
+ * Parts: Tour, TourSpotlight (the dimmed cut-out, usable alone), TourLine (the dashed SVG
+ * connector, usable alone), useTour (step, count, next, back, skip: for custom step content).
  */
+import { motion } from "motion/react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import * as React from "react";
 import { createPortal } from "react-dom";
@@ -102,7 +105,7 @@ function TourSpotlight({
       {rect ? (
         <div
           className={cn(
-            "absolute rounded-(--field-radius) shadow-[0_0_0_100vmax_var(--color-scrim)] transition-[top,left,width,height] duration-slow ease-emphasized motion-reduced:transition-none",
+            "absolute rounded-(--field-radius) ring-1 ring-primary/40 shadow-[0_0_0_100vmax_var(--color-scrim)] transition-[top,left,width,height,opacity] duration-slow ease-emphasized will-change-[top,left,width,height] motion-reduced:transition-none",
             className,
           )}
           style={{
@@ -113,9 +116,107 @@ function TourSpotlight({
           }}
         />
       ) : (
-        <div className={cn("absolute inset-0 bg-scrim", className)} />
+        <div className={cn("absolute inset-0 bg-scrim transition-opacity duration-base ease-standard", className)} />
       )}
     </div>,
+    document.body,
+  );
+}
+
+/** Animated dashed SVG connector with an endpoint dot between the target's nearest edge and the tour card. */
+function TourLine({
+  targetRect,
+  cardRect,
+  padding = 6,
+  stepKey,
+}: {
+  targetRect: DOMRect | null;
+  cardRect: DOMRect | null;
+  padding?: number;
+  stepKey?: string | number;
+}) {
+  const m = useMotionPreset();
+  if (typeof document === "undefined" || !targetRect || !cardRect) return null;
+  if (targetRect.width <= 0 || targetRect.height <= 0 || cardRect.width <= 0 || cardRect.height <= 0) return null;
+
+  const tLeft = targetRect.left - padding;
+  const tRight = targetRect.right + padding;
+  const tTop = targetRect.top - padding;
+  const tBottom = targetRect.bottom + padding;
+  const tx = (tLeft + tRight) / 2;
+  const ty = (tTop + tBottom) / 2;
+
+  const cx = (cardRect.left + cardRect.right) / 2;
+  const cy = (cardRect.top + cardRect.bottom) / 2;
+
+  const dx = cx - tx;
+  const dy = cy - ty;
+
+  let x1: number;
+  let y1: number;
+  let x2: number;
+  let y2: number;
+  let d: string;
+
+  if (Math.abs(dx) > Math.abs(dy)) {
+    const right = dx >= 0;
+    x1 = right ? tRight : tLeft;
+    y1 = Math.min(Math.max(cy, tTop + 6), tBottom - 6);
+    x2 = right ? cardRect.left : cardRect.right;
+    y2 = Math.min(Math.max(ty, cardRect.top + 12), cardRect.bottom - 12);
+    const mx = (x1 + x2) / 2;
+    d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+  } else {
+    const below = dy >= 0;
+    x1 = Math.min(Math.max(cx, tLeft + 6), tRight - 6);
+    y1 = below ? tBottom : tTop;
+    x2 = Math.min(Math.max(tx, cardRect.left + 12), cardRect.right - 12);
+    y2 = below ? cardRect.top : cardRect.bottom;
+    const my = (y1 + y2) / 2;
+    d = `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`;
+  }
+
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return null;
+
+  return createPortal(
+    <svg
+      data-slot="tour-line"
+      aria-hidden
+      className="pointer-events-none fixed inset-0 z-50 size-full overflow-visible text-primary"
+    >
+      <motion.path
+        key={`path-${stepKey ?? ""}`}
+        d={d}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeDasharray="4 4"
+        strokeLinecap="round"
+        initial={m.reduced ? { opacity: 1 } : { pathLength: 0, opacity: 0.4 }}
+        animate={{ pathLength: 1, opacity: 0.9 }}
+        transition={m.reduced ? { duration: 0 } : m.transition.base}
+      />
+      <motion.circle
+        key={`halo-${stepKey ?? ""}`}
+        cx={x1}
+        cy={y1}
+        r={5}
+        fill="currentColor"
+        initial={m.reduced ? { opacity: 0.2 } : { scale: 0.4, opacity: 0 }}
+        animate={{ scale: 1, opacity: 0.2 }}
+        transition={m.reduced ? { duration: 0 } : m.spring.snappy}
+      />
+      <motion.circle
+        key={`dot-${stepKey ?? ""}`}
+        cx={x1}
+        cy={y1}
+        r={2.5}
+        fill="currentColor"
+        initial={m.reduced ? { opacity: 1 } : { scale: 0.4, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={m.reduced ? { duration: 0 } : m.spring.snappy}
+      />
+    </svg>,
     document.body,
   );
 }
@@ -146,6 +247,8 @@ export interface TourProps {
   /** "Skip", the close button or Escape. */
   onSkip?: (step: number) => void;
   spotlight?: boolean;
+  /** Dashed SVG connector line from the target's nearest edge to the tour card. */
+  showLine?: boolean;
   /** Space around the target, px. */
   padding?: number;
   labels?: Partial<Record<"next" | "back" | "done" | "skip" | "close", string>>;
@@ -164,6 +267,7 @@ function Tour({
   onComplete,
   onSkip,
   spotlight = true,
+  showLine = true,
   padding = 6,
   labels,
   className,
@@ -188,7 +292,14 @@ function Tour({
   }, [target, reduced]);
 
   // Focus: the card at each step, then back to where it was when the tour closes.
-  const card = React.useRef<HTMLDivElement>(null);
+  const card = React.useRef<HTMLDivElement | null>(null);
+  const [cardEl, setCardEl] = React.useState<HTMLDivElement | null>(null);
+  const setCardRef = React.useCallback((node: HTMLDivElement | null) => {
+    card.current = node;
+    setCardEl(node);
+  }, []);
+  const cardRect = useRect(open && target ? cardEl : null);
+
   const returnTo = React.useRef<HTMLElement | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: refocus the card on every step.
   React.useEffect(() => {
@@ -243,17 +354,18 @@ function Tour({
   return (
     <TourContext.Provider value={ctx}>
       {spotlight ? <TourSpotlight rect={target ? rect : null} padding={padding} /> : null}
+      {showLine && target ? <TourLine targetRect={rect} cardRect={cardRect} padding={padding} stepKey={index} /> : null}
       <PopoverPrimitive.Root open>
         <PopoverPrimitive.Anchor virtualRef={anchor} />
         <PopoverContent
-          ref={card}
+          ref={setCardRef}
           data-slot="tour"
           tabIndex={-1}
           aria-labelledby={titleId}
           aria-describedby={current.content ? bodyId : undefined}
           side={target ? (current.side ?? "bottom") : "bottom"}
           align={target ? (current.align ?? "center") : "center"}
-          sideOffset={target ? padding + 8 : 0}
+          sideOffset={target ? padding + 14 : 0}
           collisionPadding={12}
           className={cn("flex w-80 max-w-[calc(100vw-1.5rem)] flex-col gap-3 focus-visible:outline-none", className)}
           onOpenAutoFocus={(event) => event.preventDefault()}
@@ -321,4 +433,4 @@ function Tour({
   );
 }
 
-export { Tour, TourSpotlight, useTour };
+export { Tour, TourLine, TourSpotlight, useTour };

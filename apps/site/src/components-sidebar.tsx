@@ -1,8 +1,9 @@
 /**
- * The components menu, built on the library's own Sidebar: the three headings,
- * their shelves as collapsible groups (the height animates, the items come in
- * one after the other), a filter at the top. On a phone it is the Sidebar's
- * sheet, opened from the top bar.
+ * The components menu, built on the library's own Sidebar: the four section
+ * headings (Primitives, Effects & Motion, AI & Data, Composed), their shelves
+ * as collapsible groups (the height animates, the items come in one after the
+ * other), and a filter at the top. On a phone it is the Sidebar's sheet, opened
+ * from the top bar.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useParams } from "react-router";
@@ -39,7 +40,8 @@ export function matches(query: string, text: string): boolean {
 }
 
 export const matchesEntry = (query: string, e: Entry) =>
-  !query.trim() || matches(query, `${e.name} ${e.title ?? ""} ${e.description ?? ""}`);
+  !query.trim() ||
+  matches(query, `${e.name} ${e.title ?? ""} ${e.description ?? ""} ${(e.categories ?? []).join(" ")}`);
 
 function ShelfGroup({
   shelf,

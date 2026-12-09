@@ -60,7 +60,6 @@ import { Waves as PWaves } from "@phosphor-icons/react/dist/csr/Waves";
 import { FlowArrow as PFlowArrow } from "@phosphor-icons/react/dist/csr/FlowArrow";
 import { Webcam as PWebcam } from "@phosphor-icons/react/dist/csr/Webcam";
 import { WebcamSlash as PWebcamSlash } from "@phosphor-icons/react/dist/csr/WebcamSlash";
-import { WebhooksLogo as PWebhooksLogo } from "@phosphor-icons/react/dist/csr/WebhooksLogo";
 import { WifiHigh as PWifiHigh } from "@phosphor-icons/react/dist/csr/WifiHigh";
 import { WifiLow as PWifiLow } from "@phosphor-icons/react/dist/csr/WifiLow";
 import { Wind as PWind } from "@phosphor-icons/react/dist/csr/Wind";
@@ -109,8 +108,6 @@ export const icons: Table = {
   UploadCloud: PCloudArrowUp,
   Usb: PUsb,
   User2: PUser,
-  UserCheck: PUserCheck,
-  UserMinus: PUserMinus,
   UserRound: PUser,
   UserRoundCheck: PUserCheck,
   UserRoundMinus: PUserMinus,
@@ -138,7 +135,6 @@ export const icons: Table = {
   Waypoints: PFlowArrow,
   Webcam: PWebcam,
   WebcamOff: PWebcamSlash,
-  Webhook: PWebhooksLogo,
   WifiHigh: PWifiHigh,
   WifiLow: PWifiLow,
   Wind: PWind,

@@ -43,9 +43,9 @@ import IconPlugOff from "@tabler/icons-react/icons/IconPlugOff";
 import IconCloudUpload from "@tabler/icons-react/icons/IconCloudUpload";
 import IconUsb from "@tabler/icons-react/icons/IconUsb";
 import IconUser from "@tabler/icons-react/icons/IconUser";
-import IconUserCheck from "@tabler/icons-react/icons/IconUserCheck";
 import IconUserCog from "@tabler/icons-react/icons/IconUserCog";
 import IconUserKey from "@tabler/icons-react/icons/IconUserKey";
+import IconUserCheck from "@tabler/icons-react/icons/IconUserCheck";
 import IconUserMinus from "@tabler/icons-react/icons/IconUserMinus";
 import IconUserPlus from "@tabler/icons-react/icons/IconUserPlus";
 import IconUserX from "@tabler/icons-react/icons/IconUserX";
@@ -67,7 +67,6 @@ import IconWallpaper from "@tabler/icons-react/icons/IconWallpaper";
 import IconWand from "@tabler/icons-react/icons/IconWand";
 import IconDeviceWatch from "@tabler/icons-react/icons/IconDeviceWatch";
 import IconRoute from "@tabler/icons-react/icons/IconRoute";
-import IconWebhook from "@tabler/icons-react/icons/IconWebhook";
 import IconWebhookOff from "@tabler/icons-react/icons/IconWebhookOff";
 import IconWeight from "@tabler/icons-react/icons/IconWeight";
 import IconWheat from "@tabler/icons-react/icons/IconWheat";
@@ -135,10 +134,8 @@ export const icons: Table = {
   UploadCloud: IconCloudUpload,
   Usb: IconUsb,
   User2: IconUser,
-  UserCheck: IconUserCheck,
   UserCog: IconUserCog,
   UserKey: IconUserKey,
-  UserMinus: IconUserMinus,
   UserRound: IconUser,
   UserRoundCheck: IconUserCheck,
   UserRoundCog: IconUserCog,
@@ -167,7 +164,6 @@ export const icons: Table = {
   WandSparkles: IconWand,
   Watch: IconDeviceWatch,
   Waypoints: IconRoute,
-  Webhook: IconWebhook,
   WebhookOff: IconWebhookOff,
   Weight: IconWeight,
   Wheat: IconWheat,

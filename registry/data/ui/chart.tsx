@@ -1,12 +1,16 @@
 "use client";
 /**
- * Chart — shadcn's chart kit on Recharts 3: `ChartContainer` (sizes the chart
- * and maps a `ChartConfig` of series to `--color-<key>` variables, per theme),
- * `ChartTooltip` / `ChartTooltipContent` and `ChartLegend` / `ChartLegendContent`.
- * Draw with Recharts' own `AreaChart`, `BarChart`, `LineChart`, `PieChart`…
+ * Chart — shadcn's chart kit on Recharts 3: `ChartContainer` (sizes the chart,
+ * maps a `ChartConfig` of series to `--color-<key>` variables per theme, and
+ * supports `mode="default" | "dot" | "dither"`), `ChartPatternDefs`,
+ * `chartFill`, `DotBarShape`, `DotArea`, `ChartTooltip` / `ChartTooltipContent`
+ * and `ChartLegend` / `ChartLegendContent`.
  *
- *   <ChartContainer config={{ visits: { label: "Visits", color: "var(--chart-1)" } }}>
- *     <BarChart data={rows}><Bar dataKey="visits" fill="var(--color-visits)" /></BarChart>
+ *   <ChartContainer config={config} mode="dot">
+ *     <AreaChart data={rows}>
+ *       <ChartPatternDefs />
+ *       <DotArea dataKey="visits" />
+ *     </AreaChart>
  *   </ChartContainer>
  */
 
@@ -22,6 +26,8 @@ const THEMES = { light: "", dark: ".dark" } as const;
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const;
 type TooltipNameType = number | string;
 
+export type ChartMode = "default" | "dot" | "dither";
+
 export type ChartConfig = Record<
   string,
   {
@@ -32,6 +38,7 @@ export type ChartConfig = Record<
 
 type ChartContextProps = {
   config: ChartConfig;
+  mode: ChartMode;
 };
 
 const ChartContext = React.createContext<ChartContextProps | null>(null);
@@ -46,15 +53,47 @@ function useChart() {
   return context;
 }
 
+/**
+ * Returns the SVG fill string for a series key under the given chart mode:
+ * - `"dot"` -> `url(#chart-dot-<key>)`
+ * - `"dither"` -> `url(#chart-dither-<key>)`
+ * - `"default"` -> `var(--color-<key>)`
+ */
+function chartFill(key: string, mode: ChartMode = "default"): string {
+  if (mode === "dot") return `url(#chart-dot-${key})`;
+  if (mode === "dither") return `url(#chart-dither-${key})`;
+  return `var(--color-${key})`;
+}
+
+/**
+ * Resolves a series indicator color when the Recharts item carries an SVG
+ * pattern reference (`url(#chart-dot-<key>)`) so CSS swatches still paint solid.
+ */
+function resolveIndicatorColor(rawColor: string | undefined, key: string, config: ChartConfig): string | undefined {
+  if (rawColor && !rawColor.startsWith("url(")) {
+    return rawColor;
+  }
+  if (key in config) {
+    return `var(--color-${key})`;
+  }
+  const patternMatch = rawColor ? /^url\(#chart-(?:dot|dither)-([^)]+)\)$/.exec(rawColor) : null;
+  if (patternMatch?.[1]) {
+    return `var(--color-${patternMatch[1]})`;
+  }
+  return rawColor;
+}
+
 function ChartContainer({
   id,
   className,
   children,
   config,
+  mode = "default",
   initialDimension = INITIAL_DIMENSION,
   ...props
 }: React.ComponentProps<"div"> & {
   config: ChartConfig;
+  mode?: ChartMode;
   children: React.ComponentProps<typeof RechartsPrimitive.ResponsiveContainer>["children"];
   initialDimension?: {
     width: number;
@@ -65,12 +104,17 @@ function ChartContainer({
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`;
 
   return (
-    <ChartContext.Provider value={{ config }}>
+    <ChartContext.Provider value={{ config, mode }}>
       <div
         data-slot="chart"
         data-chart={chartId}
+        data-chart-mode={mode}
         className={cn(
           "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden", // style-debt-ok: selectors match recharts' own default stroke attributes, not a colour we paint
+          mode === "dot" &&
+            "[&_.recharts-cartesian-grid_line]:[stroke-dasharray:1_4] [&_.recharts-polar-grid_line]:[stroke-dasharray:1_3] [&_.recharts-polar-grid_path]:[stroke-dasharray:1_3] [&_.recharts-line-curve]:[stroke-linecap:round]",
+          mode === "dither" &&
+            "[&_.recharts-cartesian-grid_line]:[stroke-dasharray:2_2] [&_.recharts-bar-rectangle_path]:[shape-rendering:crispEdges] [&_.recharts-sector]:[shape-rendering:crispEdges]",
           className,
         )}
         {...props}
@@ -113,6 +157,252 @@ ${colorConfig
     />
   );
 };
+
+export interface ChartPatternDefsProps {
+  /** Override the config from `ChartContainer`. */
+  config?: ChartConfig;
+  /** Dot radius in SVG user units for `dot` mode. Default 1.5. */
+  dotRadius?: number;
+  /** Spacing between dot centers in SVG user units. Default 6. */
+  dotSpacing?: number;
+  /** Ordered Bayer tile size (4x4 grid scaled by pixelSize). Default 1.5. */
+  ditherPixel?: number;
+  /** Subtle tint behind pattern dots/dither so filled regions hold crisp silhouettes. Default 0.08. */
+  washOpacity?: number;
+}
+
+/**
+ * Renders SVG `<defs>` patterns (`chart-dot-<key>` and `chart-dither-<key>`)
+ * for every series in `ChartConfig`, painted strictly with `var(--color-<key>)`.
+ */
+function ChartPatternDefs({
+  config: configProp,
+  dotRadius = 1.5,
+  dotSpacing = 6,
+  ditherPixel = 1.5,
+  washOpacity = 0.08,
+}: ChartPatternDefsProps) {
+  const ctx = React.useContext(ChartContext);
+  const config = configProp ?? ctx?.config;
+
+  if (!config) {
+    return null;
+  }
+
+  const keys = Object.keys(config);
+  if (!keys.length) {
+    return null;
+  }
+
+  const bayerTile = ditherPixel * 4;
+  // 4x4 ordered Bayer screen coordinates: [col, row, opacity]
+  const bayerCells: ReadonlyArray<readonly [number, number, number]> = [
+    [0, 0, 0.95],
+    [2, 0, 0.5],
+    [1, 1, 0.78],
+    [3, 1, 0.22],
+    [0, 2, 0.5],
+    [2, 2, 0.95],
+    [1, 3, 0.22],
+    [3, 3, 0.78],
+  ];
+
+  return (
+    <defs>
+      {keys.map((key) => {
+        const seriesColor = `var(--color-${key})`;
+        return (
+          <React.Fragment key={key}>
+            <pattern id={`chart-dot-${key}`} width={dotSpacing} height={dotSpacing} patternUnits="userSpaceOnUse">
+              {washOpacity > 0 && (
+                <rect width={dotSpacing} height={dotSpacing} fill={seriesColor} fillOpacity={washOpacity} />
+              )}
+              <circle cx={dotSpacing / 2} cy={dotSpacing / 2} r={dotRadius} fill={seriesColor} />
+            </pattern>
+            <pattern id={`chart-dither-${key}`} width={bayerTile} height={bayerTile} patternUnits="userSpaceOnUse">
+              {washOpacity > 0 && (
+                <rect width={bayerTile} height={bayerTile} fill={seriesColor} fillOpacity={washOpacity * 0.75} />
+              )}
+              {bayerCells.map(([cx, cy, opacity], i) => (
+                <rect
+                  key={i}
+                  x={cx * ditherPixel}
+                  y={cy * ditherPixel}
+                  width={ditherPixel}
+                  height={ditherPixel}
+                  fill={seriesColor}
+                  fillOpacity={opacity}
+                  shapeRendering="crispEdges"
+                />
+              ))}
+            </pattern>
+          </React.Fragment>
+        );
+      })}
+    </defs>
+  );
+}
+
+export interface DotBarShapeProps {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  fill?: string;
+  stroke?: string;
+  dataKey?: unknown;
+  background?: {
+    x?: number;
+    y?: number;
+    width?: number;
+    height?: number;
+  };
+  /** Solid dot color override. Falls back to `fill` / `var(--color-<dataKey>)`. */
+  color?: string;
+  /** Dot diameter in px. Default 4. */
+  dotSize?: number;
+  /** Gap between adjacent dots in px. Default 2.5. */
+  dotGap?: number;
+  /** Render unlit ghost dots across the remaining column height. Default true. */
+  showGhost?: boolean;
+  /** Opacity of unlit ghost dots. Default 0.16. */
+  ghostOpacity?: number;
+  /** Dot cell geometry. Defaults to `"square"` when chart mode is `"dither"`, else `"circle"`. */
+  shape?: "circle" | "square";
+}
+
+/**
+ * Custom Recharts `<Bar shape={<DotBarShape />} />` renderer that draws each
+ * bar as a stacked matrix of discrete dots with unlit ghost dots behind it.
+ */
+function DotBarShape({
+  x = 0,
+  y = 0,
+  width = 0,
+  height = 0,
+  fill,
+  stroke,
+  dataKey,
+  background,
+  color,
+  dotSize = 4,
+  dotGap = 2.5,
+  showGhost = true,
+  ghostOpacity = 0.16,
+  shape,
+}: DotBarShapeProps) {
+  const ctx = React.useContext(ChartContext);
+  const resolvedShape = shape ?? (ctx?.mode === "dither" ? "square" : "circle");
+
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0) {
+    return null;
+  }
+
+  const barBottom = height >= 0 ? y + height : y;
+  const barTop = height >= 0 ? y : y + height;
+  const absHeight = Math.abs(height);
+
+  const bgTop =
+    showGhost && background && typeof background.y === "number" && Number.isFinite(background.y)
+      ? Math.min(background.y, barTop)
+      : barTop;
+  const bgBottom =
+    showGhost &&
+    background &&
+    typeof background.y === "number" &&
+    typeof background.height === "number" &&
+    Number.isFinite(background.y + background.height)
+      ? Math.max(background.y + background.height, barBottom)
+      : barBottom;
+
+  const pitch = dotSize + dotGap;
+  const cols = Math.max(1, Math.floor((width + dotGap) / pitch));
+  const gridWidth = cols * dotSize + (cols - 1) * dotGap;
+  const startX = x + (width - gridWidth) / 2;
+
+  const totalSpan = Math.max(0, bgBottom - bgTop);
+  const rows = Math.max(0, Math.floor((totalSpan + dotGap) / pitch));
+
+  if (rows === 0) {
+    return null;
+  }
+
+  const keyStr = typeof dataKey === "string" || typeof dataKey === "number" ? String(dataKey) : "";
+  const litFill = color ?? resolveIndicatorColor(fill, keyStr, ctx?.config ?? {}) ?? stroke ?? "var(--primary)";
+  const radius = dotSize / 2;
+
+  const dots: React.ReactNode[] = [];
+  for (let row = 0; row < rows; row++) {
+    const cy = bgBottom - row * pitch - radius;
+    const isLit = absHeight > 0 && cy >= barTop - 0.5 && cy <= barBottom + 0.5;
+    if (!isLit && !showGhost) continue;
+
+    for (let col = 0; col < cols; col++) {
+      const cx = startX + col * pitch + radius;
+      const key = `${row}-${col}`;
+      if (resolvedShape === "square") {
+        dots.push(
+          <rect
+            key={key}
+            x={cx - radius}
+            y={cy - radius}
+            width={dotSize}
+            height={dotSize}
+            rx={0.5}
+            fill={isLit ? litFill : "var(--muted-foreground)"}
+            fillOpacity={isLit ? 1 : ghostOpacity}
+          />,
+        );
+      } else {
+        dots.push(
+          <circle
+            key={key}
+            cx={cx}
+            cy={cy}
+            r={radius}
+            fill={isLit ? litFill : "var(--muted-foreground)"}
+            fillOpacity={isLit ? 1 : ghostOpacity}
+          />,
+        );
+      }
+    }
+  }
+
+  return <g data-slot="chart-dot-bar">{dots}</g>;
+}
+
+export type DotAreaProps = React.ComponentPropsWithoutRef<typeof RechartsPrimitive.Area> & {
+  /** Override the `mode` from `ChartContainer`. */
+  mode?: ChartMode;
+};
+
+/**
+ * Mode-aware Recharts `<Area />` companion: automatically switches fill between
+ * solid/tinted (`default`), dot-matrix (`dot`), and Bayer dither (`dither`).
+ */
+function DotArea({ mode: modeProp, dataKey, fill, stroke, fillOpacity, dot, activeDot, ...props }: DotAreaProps) {
+  const ctx = React.useContext(ChartContext);
+  const mode = modeProp ?? ctx?.mode ?? "default";
+  const keyStr = typeof dataKey === "string" || typeof dataKey === "number" ? String(dataKey) : "";
+  const seriesStroke = stroke ?? (keyStr ? `var(--color-${keyStr})` : undefined);
+  const seriesFill = fill ?? (keyStr ? chartFill(keyStr, mode) : undefined);
+  const resolvedOpacity = fillOpacity ?? (mode === "default" ? 0.2 : mode === "dot" ? 0.95 : 0.9);
+  const resolvedDot =
+    dot !== undefined ? dot : mode === "dot" && seriesStroke ? { r: 2.5, fill: seriesStroke, strokeWidth: 0 } : false;
+  const resolvedActiveDot = activeDot !== undefined ? activeDot : { r: 4 };
+
+  return (
+    <RechartsPrimitive.Area
+      dataKey={dataKey}
+      fill={seriesFill}
+      stroke={seriesStroke}
+      fillOpacity={resolvedOpacity}
+      dot={resolvedDot}
+      activeDot={resolvedActiveDot}
+      {...props}
+    />
+  );
+}
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
 
@@ -190,7 +480,7 @@ function ChartTooltipContent({
             const itemConfig = getPayloadConfigFromPayload(config, item, key);
             const rawPayload = item.payload as Record<string, unknown> | null | undefined;
             const payloadFill = rawPayload && typeof rawPayload.fill === "string" ? rawPayload.fill : undefined;
-            const indicatorColor: string | undefined = color ?? payloadFill ?? item.color;
+            const indicatorColor = resolveIndicatorColor(color ?? payloadFill ?? item.color, key, config);
 
             return (
               <div
@@ -277,6 +567,7 @@ function ChartLegendContent({
             typeof item.dataKey === "string" || typeof item.dataKey === "number" ? String(item.dataKey) : undefined;
           const key = `${nameKey ?? itemDataKey ?? "value"}`;
           const itemConfig = getPayloadConfigFromPayload(config, item, key);
+          const swatchColor = resolveIndicatorColor(item.color, key, config);
 
           return (
             <div
@@ -289,7 +580,7 @@ function ChartLegendContent({
                 <div
                   className="h-2 w-2 shrink-0 rounded-xs"
                   style={{
-                    backgroundColor: item.color,
+                    backgroundColor: swatchColor,
                   }}
                 />
               )}
@@ -327,4 +618,16 @@ function getPayloadConfigFromPayload(config: ChartConfig, payload: unknown, key:
   return configLabelKey in config ? config[configLabelKey] : config[key];
 }
 
-export { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent, ChartStyle };
+export {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartPatternDefs,
+  ChartStyle,
+  ChartTooltip,
+  ChartTooltipContent,
+  DotArea,
+  DotBarShape,
+  chartFill,
+  useChart,
+};

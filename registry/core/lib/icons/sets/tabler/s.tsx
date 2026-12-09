@@ -16,7 +16,6 @@ import IconNotes from "@tabler/icons-react/icons/IconNotes";
 import IconSection from "@tabler/icons-react/icons/IconSection";
 import IconSeparatorHorizontal from "@tabler/icons-react/icons/IconSeparatorHorizontal";
 import IconSeparatorVertical from "@tabler/icons-react/icons/IconSeparatorVertical";
-import IconServer from "@tabler/icons-react/icons/IconServer";
 import IconServerCog from "@tabler/icons-react/icons/IconServerCog";
 import IconServerOff from "@tabler/icons-react/icons/IconServerOff";
 import IconSettings2 from "@tabler/icons-react/icons/IconSettings2";
@@ -105,7 +104,6 @@ import IconSquareLetterY from "@tabler/icons-react/icons/IconSquareLetterY";
 import IconSquareLetterZ from "@tabler/icons-react/icons/IconSquareLetterZ";
 import IconSquareMinus from "@tabler/icons-react/icons/IconSquareMinus";
 import IconSquareOff from "@tabler/icons-react/icons/IconSquareOff";
-import IconEdit from "@tabler/icons-react/icons/IconEdit";
 import IconPlayerPlay from "@tabler/icons-react/icons/IconPlayerPlay";
 import IconSquarePlus from "@tabler/icons-react/icons/IconSquarePlus";
 import IconStack2 from "@tabler/icons-react/icons/IconStack2";
@@ -143,7 +141,6 @@ export const icons: Table = {
   Section: IconSection,
   SeparatorHorizontal: IconSeparatorHorizontal,
   SeparatorVertical: IconSeparatorVertical,
-  Server: IconServer,
   ServerCog: IconServerCog,
   ServerOff: IconServerOff,
   Settings2: IconSettings2,
@@ -234,7 +231,6 @@ export const icons: Table = {
   SquareLetterZ: IconSquareLetterZ,
   SquareMinus: IconSquareMinus,
   SquareOff: IconSquareOff,
-  SquarePen: IconEdit,
   SquarePlay: IconPlayerPlay,
   SquarePlus: IconSquarePlus,
   SquareStack: IconStack2,

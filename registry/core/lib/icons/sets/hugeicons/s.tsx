@@ -37,7 +37,6 @@ import SendHorizontalIcon from "@hugeicons/core-free-icons/SendHorizontalIcon";
 import SendToBackIcon from "@hugeicons/core-free-icons/SendToBackIcon";
 import SeparatorHorizontalIcon from "@hugeicons/core-free-icons/SeparatorHorizontalIcon";
 import SeparatorVerticalIcon from "@hugeicons/core-free-icons/SeparatorVerticalIcon";
-import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon";
 import ServerCogIcon from "@hugeicons/core-free-icons/ServerCogIcon";
 import ServerCrashIcon from "@hugeicons/core-free-icons/ServerCrashIcon";
 import ServerOffIcon from "@hugeicons/core-free-icons/ServerOffIcon";
@@ -161,7 +160,6 @@ import SquareMinusIcon from "@hugeicons/core-free-icons/SquareMinusIcon";
 import SquareMousePointerIcon from "@hugeicons/core-free-icons/SquareMousePointerIcon";
 import SquareSlashIcon from "@hugeicons/core-free-icons/SquareSlashIcon";
 import SquarePauseIcon from "@hugeicons/core-free-icons/SquarePauseIcon";
-import SquarePenIcon from "@hugeicons/core-free-icons/SquarePenIcon";
 import PercentSquareIcon from "@hugeicons/core-free-icons/PercentSquareIcon";
 import PiSquareIcon from "@hugeicons/core-free-icons/PiSquareIcon";
 import SquarePilcrowIcon from "@hugeicons/core-free-icons/SquarePilcrowIcon";
@@ -187,7 +185,6 @@ import SquaresUniteIcon from "@hugeicons/core-free-icons/SquaresUniteIcon";
 import SquircleIcon from "@hugeicons/core-free-icons/SquircleIcon";
 import SquircleDashedIcon from "@hugeicons/core-free-icons/SquircleDashedIcon";
 import SquirrelIcon from "@hugeicons/core-free-icons/SquirrelIcon";
-import StampIcon from "@hugeicons/core-free-icons/StampIcon";
 import StarHalfIcon from "@hugeicons/core-free-icons/StarHalfIcon";
 import StarOffIcon from "@hugeicons/core-free-icons/StarOffIcon";
 import StepBackIcon from "@hugeicons/core-free-icons/StepBackIcon";
@@ -252,7 +249,6 @@ export const icons: Table = {
   SendToBack: hi(SendToBackIcon),
   SeparatorHorizontal: hi(SeparatorHorizontalIcon),
   SeparatorVertical: hi(SeparatorVerticalIcon),
-  Server: hi(ServerStack01Icon),
   ServerCog: hi(ServerCogIcon),
   ServerCrash: hi(ServerCrashIcon),
   ServerOff: hi(ServerOffIcon),
@@ -379,7 +375,6 @@ export const icons: Table = {
   SquareMousePointer: hi(SquareMousePointerIcon),
   SquareOff: hi(SquareSlashIcon),
   SquarePause: hi(SquarePauseIcon),
-  SquarePen: hi(SquarePenIcon),
   SquarePercent: hi(PercentSquareIcon),
   SquarePi: hi(PiSquareIcon),
   SquarePilcrow: hi(SquarePilcrowIcon),
@@ -406,7 +401,6 @@ export const icons: Table = {
   Squircle: hi(SquircleIcon),
   SquircleDashed: hi(SquircleDashedIcon),
   Squirrel: hi(SquirrelIcon),
-  Stamp: hi(StampIcon),
   StarHalf: hi(StarHalfIcon),
   StarOff: hi(StarOffIcon),
   StepBack: hi(StepBackIcon),

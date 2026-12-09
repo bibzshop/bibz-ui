@@ -4,7 +4,6 @@ import { Package as PPackage } from "@phosphor-icons/react/dist/csr/Package";
 import { PaintBucket as PPaintBucket } from "@phosphor-icons/react/dist/csr/PaintBucket";
 import { PaintRoller as PPaintRoller } from "@phosphor-icons/react/dist/csr/PaintRoller";
 import { PaintBrush as PPaintBrush } from "@phosphor-icons/react/dist/csr/PaintBrush";
-import { SidebarSimple as PSidebarSimple } from "@phosphor-icons/react/dist/csr/SidebarSimple";
 import { Layout as PLayout } from "@phosphor-icons/react/dist/csr/Layout";
 import { Park as PPark } from "@phosphor-icons/react/dist/csr/Park";
 import { PawPrint as PPawPrint } from "@phosphor-icons/react/dist/csr/PawPrint";
@@ -62,7 +61,6 @@ export const icons: Table = {
   PaintBucket: PPaintBucket,
   PaintRoller: PPaintRoller,
   PaintbrushVertical: PPaintBrush,
-  PanelLeftClose: PSidebarSimple,
   PanelsTopLeft: PLayout,
   Park: PPark,
   PawPrint: PPawPrint,
