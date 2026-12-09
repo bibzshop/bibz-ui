@@ -205,7 +205,7 @@ export const layout = "padded";
 export default function AgentCardDemo() {
   const [selected, setSelected] = React.useState("builder");
   return (
-    <AgentCardGroup className="grid w-full gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <AgentCardGroup className="grid w-full grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-4">
       {AGENTS.map((agent) => (
         <LiveCard key={agent.id} agent={agent} selected={selected === agent.id} onSelect={(a) => setSelected(a.id)} />
       ))}
@@ -232,7 +232,7 @@ function CompactList() {
 
 function Features() {
   return (
-    <AgentCardGroup className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <AgentCardGroup className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
       {AGENTS.slice(0, 3).map((agent) => (
         <LiveCard key={agent.id} agent={agent} variant="feature" />
       ))}

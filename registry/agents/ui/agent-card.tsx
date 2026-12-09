@@ -499,7 +499,7 @@ function AgentCardStage({
     <div
       data-slot="agent-card-stage"
       className={cn(
-        "pointer-events-none relative grid h-40 place-items-center overflow-hidden rounded-[calc(var(--card-radius)-0.25rem)]",
+        "pointer-events-none relative grid h-44 place-items-center overflow-hidden rounded-[calc(var(--card-radius)-0.25rem)]",
         className,
       )}
       style={{
@@ -526,8 +526,7 @@ function AgentCardStage({
           look={look}
           mood={status ? MOOD_OF_STATUS[status] : "idle"}
           framing="stage"
-          size={58}
-          background
+          size={72}
           seed={seed}
           className={cn("relative transition-transform duration-slower ease-enter", hovered && "scale-[1.04]")}
           {...(render ? { render } : {})}
@@ -813,7 +812,7 @@ function AgentCardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="agent-card-footer"
       className={cn(
-        "relative flex min-w-0 items-center justify-between gap-3 border-t border-line-subtle pt-3",
+        "relative flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line-subtle pt-3",
         variant === "feature" && "mx-1",
         className,
       )}

@@ -522,7 +522,7 @@ function AgentStage({
                   />
                 ) : null}
                 <Icon className="relative size-3.5 shrink-0" />
-                <span className={cn("relative hidden @lg/stage:inline", on && "inline")}>{moods[m]}</span>
+                <span className="relative hidden @lg/stage:inline">{moods[m]}</span>
               </button>
             );
           })}
