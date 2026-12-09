@@ -31,6 +31,7 @@ import { BOT_SIZES } from "./constants";
 import { BotController } from "./controller";
 import type { BotColors } from "./palette";
 import type { BotFraming } from "./raster";
+import type { BotRender } from "./render-style";
 import type { BotLook, BotMood, BotWorkMode } from "./types";
 
 export {
@@ -61,6 +62,7 @@ export {
   renderBotFrame,
   renderFrozenBot,
 } from "./raster";
+export { BOT_RENDERS, type BotRender, DEFAULT_BOT_RENDER } from "./render-style";
 export { BotScheduler, botScheduler } from "./scheduler";
 export {
   ACCENT_PRESETS,
@@ -99,6 +101,8 @@ export interface AgentMascotProps
   background?: boolean;
   /** CSS colours (`var(--chart-2)`, `currentColor`, `#0af`…) that win over the theme. */
   colors?: Partial<BotColors>;
+  /** How the grid is painted: `dots` (default), `dither`, `pixel`, `morph`, `lowpoly`, `crt`. */
+  render?: BotRender;
 }
 
 export function AgentMascot({
@@ -112,6 +116,7 @@ export function AgentMascot({
   seed = 0,
   background = false,
   colors,
+  render: _render,
   className,
   ref: forwardedRef,
   ...props
