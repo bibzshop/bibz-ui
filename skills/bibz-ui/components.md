@@ -179,7 +179,7 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - sortable: Drag-and-drop reordering on @dnd-kit/react: lists and grids, a handle, an overlay, keyboard and touch, screen-reader announcements.
 - kanban: A composable drag-and-drop board on @dnd-kit/react: any card, column reorder, swimlanes, collapse, overlay, keyboard and touch.
 - big-calendar: An event calendar (month, week, day, agenda) on react-big-calendar with drag and drop, themed with the tokens.
-- chart: shadcn's chart kit on Recharts 3 with default, dot-matrix and Bayer dither modes, pattern defs, DotBarShape, DotArea, tooltip and legend.
+- chart: shadcn's chart kit on Recharts 3 (default, dot, dither modes) with hairline parts: card, rolling readout, delta chip, pill switch, key, gliding cursor, reveal.
 - micro-chart: Dependency-free inline SVG charts for cells, tiles and rows: sparkline, spark bars, meter, progress ring, rings, donut, delta chip, heatmap.
 - data-cells: Rich table cells on raw values: progress, sparkline, bars, delta, badge, user, avatar stack, rating, money, number, date, relative time, tags, link, image.
 - markdown-editor: A CodeMirror 6 markdown editor with GFM highlighting, a slash-command menu and a write / preview / split switch.
