@@ -82,6 +82,7 @@ import { Flask as PFlask } from "@phosphor-icons/react/dist/csr/Flask";
 import { Folder as PFolder } from "@phosphor-icons/react/dist/csr/Folder";
 import { FolderOpen as PFolderOpen } from "@phosphor-icons/react/dist/csr/FolderOpen";
 import { FolderPlus as PFolderPlus } from "@phosphor-icons/react/dist/csr/FolderPlus";
+import { MagnifyingGlass as PMagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { Gauge as PGauge } from "@phosphor-icons/react/dist/csr/Gauge";
 import { GitBranch as PGitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
 import { GitCommit as PGitCommit } from "@phosphor-icons/react/dist/csr/GitCommit";
@@ -160,7 +161,7 @@ import { Rocket as PRocket } from "@phosphor-icons/react/dist/csr/Rocket";
 import { ArrowCounterClockwise as PArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
 import { ArrowClockwise as PArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
 import { Rows as PRows } from "@phosphor-icons/react/dist/csr/Rows";
-import { MagnifyingGlass as PMagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
 import { PaperPlaneRight as PPaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
 import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDrives";
 import { Gear as PGear } from "@phosphor-icons/react/dist/csr/Gear";
@@ -282,6 +283,7 @@ export const icons: Table = {
   Feather: PFeather,
   File: PFile,
   FileCode: PFileCode,
+  FilePen: PFilePlus,
   FilePlus: PFilePlus,
   FileSearch: PFileMagnifyingGlass,
   FileText: PFileText,
@@ -295,6 +297,7 @@ export const icons: Table = {
   Folder: PFolder,
   FolderOpen: PFolderOpen,
   FolderPlus: PFolderPlus,
+  FolderSearch: PMagnifyingGlass,
   Gauge: PGauge,
   GitBranch: PGitBranch,
   GitCommitHorizontal: PGitCommit,
@@ -381,6 +384,7 @@ export const icons: Table = {
   RotateCw: PArrowClockwise,
   Rows2: PRows,
   Rows3: PRows,
+  ScanSearch: PScan,
   Search: PMagnifyingGlass,
   SearchX: PMagnifyingGlass,
   Send: PPaperPlaneRight,

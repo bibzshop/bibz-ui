@@ -12,6 +12,8 @@ import {
   type AgentEffort,
   type AgentOption,
   type AgentPermissionMode,
+  type AgentSectionState,
+  type AgentStageMood,
   type AgentTeamRole,
   type AgentTemplate,
   type AgentToolOption,
@@ -20,7 +22,7 @@ import {
   EMPTY_AGENT_DRAFT,
   validateAgentDraft,
 } from "./types";
-import type { BotPartName } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import type { BotPartName, BotRender } from "@/registry/agents/ui/agent-mascot/agent-mascot";
 
 /** The lists the form picks from; each is optional, a section without its list says so. */
 export interface AgentEditorOptions {
@@ -32,6 +34,8 @@ export interface AgentEditorOptions {
   teams?: readonly AgentOption[];
   parents?: readonly AgentOption[];
   templates?: readonly AgentTemplate[];
+  /** The harnesses that can run it (`value`: an `AgentIcon` kind). */
+  harnesses?: readonly AgentOption[];
   permissionModes?: readonly AgentPermissionMode[];
 }
 
@@ -39,6 +43,8 @@ export interface AgentEditorLabels {
   sections: {
     template: string;
     identity: string;
+    appearance: string;
+    brain: string;
     prompt: string;
     model: string;
     tools: string;
@@ -52,6 +58,27 @@ export interface AgentEditorLabels {
   descriptionPlaceholder: string;
   look: string;
   lookHint: string;
+  /** The stage's mood buttons. */
+  stage: string;
+  moods: Record<AgentStageMood, string>;
+  /** What the loader under the mascot says for each mood. */
+  moodActivity: Record<AgentStageMood, string>;
+  renderStyle: string;
+  renderStyleHint: string;
+  renders: Record<BotRender, string>;
+  parts: string;
+  palette: string;
+  harness: string;
+  harnessHint: string;
+  noHarness: string;
+  /** The right column: every asset of the agent at a glance. */
+  inventory: string;
+  /** Accessible name of the sections' navigation. */
+  navigation: string;
+  promptEmpty: string;
+  tokens: (count: number) => string;
+  sectionState: Record<AgentSectionState, string>;
+  noToolsYet: string;
   randomLook: string;
   classicLook: string;
   lookParts: Record<BotPartName | "color", string>;
@@ -106,6 +133,8 @@ export const DEFAULT_AGENT_EDITOR_LABELS: AgentEditorLabels = {
   sections: {
     template: "Template",
     identity: "Identity",
+    appearance: "Appearance",
+    brain: "Brain",
     prompt: "Prompt",
     model: "Model",
     tools: "Tools",
@@ -119,6 +148,39 @@ export const DEFAULT_AGENT_EDITOR_LABELS: AgentEditorLabels = {
   descriptionPlaceholder: "What this agent is for, in one line",
   look: "Mascot",
   lookHint: "Its face in lists and cards.",
+  stage: "Play a mood",
+  moods: {
+    idle: "Idle",
+    thinking: "Think",
+    typing: "Type",
+    attention: "Attention",
+    celebrating: "Celebrate",
+    error: "Error",
+    sleeping: "Sleep",
+  },
+  moodActivity: {
+    idle: "Ready when you are",
+    thinking: "Thinking it through",
+    typing: "Writing the patch",
+    attention: "Waiting for your approval",
+    celebrating: "All checks passed",
+    error: "The tests failed",
+    sleeping: "Asleep until called",
+  },
+  renderStyle: "Paint style",
+  renderStyleHint: "How the mascot is drawn.",
+  renders: { dots: "Dots", dither: "Dither", pixel: "Pixel", morph: "Morph", lowpoly: "Low poly", crt: "CRT" },
+  parts: "Parts",
+  palette: "Palette",
+  harness: "Harness",
+  harnessHint: "The tool that runs it.",
+  noHarness: "Any",
+  inventory: "Loadout",
+  navigation: "Sections",
+  promptEmpty: "No system prompt yet.",
+  tokens: (count) => `~${count.toLocaleString("en")} tokens`,
+  sectionState: { done: "Complete", todo: "To do", error: "Needs a fix", optional: "Optional" },
+  noToolsYet: "No tools yet",
   randomLook: "Random",
   classicLook: "Classic",
   lookParts: {
@@ -189,8 +251,24 @@ export const DEFAULT_AGENT_EDITOR_LABELS: AgentEditorLabels = {
 
 /** Labels as a caller may give them: any subset, nested records merged. */
 export type AgentEditorLabelsInput = Partial<
-  Omit<AgentEditorLabels, "sections" | "lookParts" | "efforts" | "modes" | "roles" | "validation">
+  Omit<
+    AgentEditorLabels,
+    | "sections"
+    | "lookParts"
+    | "efforts"
+    | "modes"
+    | "roles"
+    | "validation"
+    | "moods"
+    | "moodActivity"
+    | "renders"
+    | "sectionState"
+  >
 > & {
+  moods?: Partial<AgentEditorLabels["moods"]>;
+  moodActivity?: Partial<AgentEditorLabels["moodActivity"]>;
+  renders?: Partial<AgentEditorLabels["renders"]>;
+  sectionState?: Partial<AgentEditorLabels["sectionState"]>;
   sections?: Partial<AgentEditorLabels["sections"]>;
   lookParts?: Partial<AgentEditorLabels["lookParts"]>;
   efforts?: Partial<AgentEditorLabels["efforts"]>;
@@ -211,6 +289,10 @@ export function mergeAgentEditorLabels(input?: AgentEditorLabelsInput): AgentEdi
     modes: { ...d.modes, ...input.modes },
     roles: { ...d.roles, ...input.roles },
     validation: { ...d.validation, ...input.validation },
+    moods: { ...d.moods, ...input.moods },
+    moodActivity: { ...d.moodActivity, ...input.moodActivity },
+    renders: { ...d.renders, ...input.renders },
+    sectionState: { ...d.sectionState, ...input.sectionState },
   };
 }
 

@@ -71,6 +71,7 @@ import IconEyeOff from "@tabler/icons-react/icons/IconEyeOff";
 import IconFeather from "@tabler/icons-react/icons/IconFeather";
 import IconFile from "@tabler/icons-react/icons/IconFile";
 import IconFileCode from "@tabler/icons-react/icons/IconFileCode";
+import IconFilePencil from "@tabler/icons-react/icons/IconFilePencil";
 import IconFilePlus from "@tabler/icons-react/icons/IconFilePlus";
 import IconFileSearch from "@tabler/icons-react/icons/IconFileSearch";
 import IconFileSpreadsheet from "@tabler/icons-react/icons/IconFileSpreadsheet";
@@ -85,6 +86,7 @@ import IconFlask from "@tabler/icons-react/icons/IconFlask";
 import IconFolder from "@tabler/icons-react/icons/IconFolder";
 import IconFolderOpen from "@tabler/icons-react/icons/IconFolderOpen";
 import IconFolderPlus from "@tabler/icons-react/icons/IconFolderPlus";
+import IconFolderSearch from "@tabler/icons-react/icons/IconFolderSearch";
 import IconDeviceGamepad2 from "@tabler/icons-react/icons/IconDeviceGamepad2";
 import IconGauge from "@tabler/icons-react/icons/IconGauge";
 import IconGitBranch from "@tabler/icons-react/icons/IconGitBranch";
@@ -164,6 +166,7 @@ import IconRocket from "@tabler/icons-react/icons/IconRocket";
 import IconRotateClockwise2 from "@tabler/icons-react/icons/IconRotateClockwise2";
 import IconRotateClockwise from "@tabler/icons-react/icons/IconRotateClockwise";
 import IconLayoutRows from "@tabler/icons-react/icons/IconLayoutRows";
+import IconScan from "@tabler/icons-react/icons/IconScan";
 import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import IconSearchOff from "@tabler/icons-react/icons/IconSearchOff";
 import IconSend from "@tabler/icons-react/icons/IconSend";
@@ -288,6 +291,7 @@ export const icons: Table = {
   Feather: IconFeather,
   File: IconFile,
   FileCode: IconFileCode,
+  FilePen: IconFilePencil,
   FilePlus: IconFilePlus,
   FileSearch: IconFileSearch,
   FileSpreadsheet: IconFileSpreadsheet,
@@ -302,6 +306,7 @@ export const icons: Table = {
   Folder: IconFolder,
   FolderOpen: IconFolderOpen,
   FolderPlus: IconFolderPlus,
+  FolderSearch: IconFolderSearch,
   Gamepad2: IconDeviceGamepad2,
   Gauge: IconGauge,
   GitBranch: IconGitBranch,
@@ -392,6 +397,7 @@ export const icons: Table = {
   RotateCw: IconRotateClockwise,
   Rows2: IconLayoutRows,
   Rows3: IconLayoutRows,
+  ScanSearch: IconScan,
   Search: IconSearch,
   SearchX: IconSearchOff,
   Send: IconSend,
