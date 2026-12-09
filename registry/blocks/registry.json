@@ -724,6 +724,31 @@
         }
       ],
       "categories": ["blocks", "ops"]
+    },
+    {
+      "name": "duel",
+      "type": "registry:block",
+      "title": "Duel",
+      "description": "Tinder-style swipe comparison block with versus and 3-card stack physics, slanted drag stamps, ELO podium summary, and glass/dither/afterglow effects.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/dither-image",
+        "@bibz/icons",
+        "@bibz/kbd",
+        "@bibz/motion",
+        "@bibz/progress",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/duel.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/duel.tsx"
+        }
+      ],
+      "categories": ["blocks", "product"]
     }
   ]
 }

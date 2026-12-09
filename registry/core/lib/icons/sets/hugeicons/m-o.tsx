@@ -28,7 +28,6 @@ import MapPinnedIcon from "@hugeicons/core-free-icons/MapPinnedIcon";
 import MapPlusIcon from "@hugeicons/core-free-icons/MapPlusIcon";
 import MarsIcon from "@hugeicons/core-free-icons/MarsIcon";
 import MarsStrokeIcon from "@hugeicons/core-free-icons/MarsStrokeIcon";
-import Medal01Icon from "@hugeicons/core-free-icons/Medal01Icon";
 import Megaphone01Icon from "@hugeicons/core-free-icons/Megaphone01Icon";
 import MegaphoneOffIcon from "@hugeicons/core-free-icons/MegaphoneOffIcon";
 import MemoryStickIcon from "@hugeicons/core-free-icons/MemoryStickIcon";
@@ -107,13 +106,11 @@ import Move02Icon from "@hugeicons/core-free-icons/Move02Icon";
 import MoveDownIcon from "@hugeicons/core-free-icons/MoveDownIcon";
 import MoveDownLeftIcon from "@hugeicons/core-free-icons/MoveDownLeftIcon";
 import MoveDownRightIcon from "@hugeicons/core-free-icons/MoveDownRightIcon";
-import MoveHorizontalIcon from "@hugeicons/core-free-icons/MoveHorizontalIcon";
 import MoveLeftIcon from "@hugeicons/core-free-icons/MoveLeftIcon";
 import MoveRightIcon from "@hugeicons/core-free-icons/MoveRightIcon";
 import MoveUpIcon from "@hugeicons/core-free-icons/MoveUpIcon";
 import MoveUpLeftIcon from "@hugeicons/core-free-icons/MoveUpLeftIcon";
 import MoveUpRightIcon from "@hugeicons/core-free-icons/MoveUpRightIcon";
-import MoveVerticalIcon from "@hugeicons/core-free-icons/MoveVerticalIcon";
 import NavigationIcon from "@hugeicons/core-free-icons/NavigationIcon";
 import NavigationOffIcon from "@hugeicons/core-free-icons/NavigationOffIcon";
 import Navigation02Icon from "@hugeicons/core-free-icons/Navigation02Icon";
@@ -162,7 +159,6 @@ export const icons: Table = {
   MapPlus: hi(MapPlusIcon),
   Mars: hi(MarsIcon),
   MarsStroke: hi(MarsStrokeIcon),
-  Medal: hi(Medal01Icon),
   Megaphone: hi(Megaphone01Icon),
   MegaphoneOff: hi(MegaphoneOffIcon),
   MemoryStick: hi(MemoryStickIcon),
@@ -241,13 +237,11 @@ export const icons: Table = {
   MoveDown: hi(MoveDownIcon),
   MoveDownLeft: hi(MoveDownLeftIcon),
   MoveDownRight: hi(MoveDownRightIcon),
-  MoveHorizontal: hi(MoveHorizontalIcon),
   MoveLeft: hi(MoveLeftIcon),
   MoveRight: hi(MoveRightIcon),
   MoveUp: hi(MoveUpIcon),
   MoveUpLeft: hi(MoveUpLeftIcon),
   MoveUpRight: hi(MoveUpRightIcon),
-  MoveVertical: hi(MoveVerticalIcon),
   Navigation: hi(NavigationIcon),
   NavigationOff: hi(NavigationOffIcon),
   NavigationVertical: hi(Navigation02Icon),

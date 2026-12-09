@@ -70,3 +70,231 @@
 [data-pattern="led"] {
   --fx-pattern-user: led;
 }
+
+/* ── component material effects (`effect="glass" | "dither" | …`) ────────── */
+/* Reusable material modifiers applied directly to components (Button, Card,
+   Input, TagsInput, DatePicker, TimeField, Duel, ImageViewer…). Built strictly
+   from theme tokens so every palette, skin and dark mode stays coherent. */
+@keyframes bibz-fx-shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+@keyframes bibz-fx-grainient-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.fx-glass {
+  position: relative;
+  background-color: color-mix(in oklab, var(--surface-raised) 56%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border-color: color-mix(in oklab, var(--foreground) 16%, transparent) !important;
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 18%, transparent),
+    inset 0 -1px 0 0 color-mix(in oklab, var(--background) 28%, transparent),
+    0 10px 30px -14px color-mix(in oklab, var(--foreground) 22%, transparent);
+  transition:
+    background-color var(--motion-duration-fast, 150ms) var(--motion-ease-standard, ease),
+    border-color var(--motion-duration-fast, 150ms) var(--motion-ease-standard, ease),
+    box-shadow var(--motion-duration-base, 200ms) var(--motion-ease-standard, ease),
+    transform var(--motion-duration-fast, 150ms) var(--motion-ease-standard, ease);
+}
+
+.fx-glass:hover,
+.fx-glass:focus-within {
+  background-color: color-mix(in oklab, var(--surface-raised) 70%, transparent) !important;
+  border-color: color-mix(in oklab, var(--primary) 36%, var(--foreground) 16%) !important;
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 26%, transparent),
+    0 14px 36px -14px color-mix(in oklab, var(--primary) 26%, transparent);
+}
+
+.fx-dither {
+  position: relative;
+  background-image:
+    radial-gradient(color-mix(in oklab, var(--primary) 28%, transparent) 1px, transparent 1px),
+    radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1px);
+  background-size: 6px 6px, 6px 6px;
+  background-position: 0 0, 3px 3px;
+  border-color: color-mix(in oklab, var(--primary) 42%, var(--line)) !important;
+}
+
+.fx-dither:hover,
+.fx-dither:focus-within {
+  border-color: color-mix(in oklab, var(--primary) 72%, var(--line)) !important;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 24%, transparent);
+}
+
+/* Automatic halftone contrast pass for plain <img> tags inside any dither component */
+[data-fx-effect="dither"] img:not([data-dither-raw="true"]),
+[data-effect="dither"] [data-fx-aware] img:not([data-dither-raw="true"]) {
+  filter: contrast(1.22) saturate(0.75);
+}
+
+/* ── global Theme Effect axis (`<html data-effect="...">`) ──────────────── */
+/* Components marked with `data-fx-aware` automatically adopt the active global
+   effect style unless they override it with an explicit `data-fx-effect`. */
+[data-effect="glass"] [data-fx-aware]:not([data-fx-effect]) {
+  background-color: color-mix(in oklab, var(--surface-raised) 56%, transparent);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border-color: color-mix(in oklab, var(--foreground) 16%, transparent);
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 18%, transparent),
+    0 10px 30px -14px color-mix(in oklab, var(--foreground) 20%, transparent);
+}
+
+[data-effect="dither"] [data-fx-aware]:not([data-fx-effect]) {
+  background-image:
+    radial-gradient(color-mix(in oklab, var(--primary) 24%, transparent) 1px, transparent 1px),
+    radial-gradient(color-mix(in oklab, var(--foreground) 12%, transparent) 1px, transparent 1px);
+  background-size: 6px 6px, 6px 6px;
+  background-position: 0 0, 3px 3px;
+  border-color: color-mix(in oklab, var(--primary) 38%, var(--line));
+}
+
+[data-effect="afterglow"] [data-fx-aware]:not([data-fx-effect]) {
+  border-color: color-mix(in oklab, var(--primary) 32%, var(--line));
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--primary) 12%, transparent),
+    0 8px 24px -12px color-mix(in oklab, var(--primary) 38%, transparent);
+}
+
+[data-effect="afterglow"] [data-fx-aware]:not([data-fx-effect]):hover,
+[data-effect="afterglow"] [data-fx-aware]:not([data-fx-effect]):focus-within {
+  border-color: color-mix(in oklab, var(--primary) 72%, var(--line));
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--primary) 22%, transparent),
+    0 0 26px -4px color-mix(in oklab, var(--primary) 48%, transparent);
+}
+
+[data-effect="grainient"] [data-fx-aware]:not([data-fx-effect]) {
+  background-image:
+    radial-gradient(circle at 14% 18%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 54%),
+    radial-gradient(circle at 86% 24%, color-mix(in oklab, var(--chart-2) 18%, transparent), transparent 56%),
+    radial-gradient(circle at 52% 90%, color-mix(in oklab, var(--chart-3) 16%, transparent), transparent 58%);
+  background-size: 170% 170%;
+  animation: bibz-fx-grainient-drift 10s ease-in-out infinite;
+}
+
+[data-effect="shimmer"] [data-fx-aware]:not([data-fx-effect]) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+[data-effect="shimmer"] [data-fx-aware]:not([data-fx-effect])::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--foreground) 15%, transparent) 50%,
+    transparent
+  );
+  transform: translateX(-140%) skewX(-20deg);
+}
+
+[data-effect="shimmer"] [data-fx-aware]:not([data-fx-effect]):hover::after {
+  animation: bibz-fx-shimmer-sweep 0.85s var(--motion-ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) 1;
+}
+
+[data-effect="dot"] [data-fx-aware]:not([data-fx-effect]) {
+  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.fx-afterglow {
+  position: relative;
+  border-color: color-mix(in oklab, var(--primary) 34%, var(--line)) !important;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--primary) 14%, transparent),
+    0 8px 26px -12px color-mix(in oklab, var(--primary) 42%, transparent);
+  transition:
+    border-color var(--motion-duration-base, 200ms) var(--motion-ease-standard, ease),
+    box-shadow var(--motion-duration-slow, 300ms) var(--motion-ease-enter, ease),
+    transform var(--motion-duration-fast, 150ms) var(--motion-ease-standard, ease);
+}
+
+.fx-afterglow:hover,
+.fx-afterglow:focus-within {
+  border-color: color-mix(in oklab, var(--primary) 75%, var(--line)) !important;
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--primary) 24%, transparent),
+    0 0 28px -4px color-mix(in oklab, var(--primary) 52%, transparent),
+    inset 0 1px 0 0 color-mix(in oklab, var(--primary) 26%, transparent);
+}
+
+.fx-grainient {
+  position: relative;
+  background-image:
+    radial-gradient(circle at 14% 18%, color-mix(in oklab, var(--primary) 26%, transparent), transparent 54%),
+    radial-gradient(circle at 86% 24%, color-mix(in oklab, var(--chart-2) 22%, transparent), transparent 56%),
+    radial-gradient(circle at 52% 90%, color-mix(in oklab, var(--chart-3) 20%, transparent), transparent 58%);
+  background-size: 170% 170%;
+  animation: bibz-fx-grainient-drift 10s ease-in-out infinite;
+  border-color: color-mix(in oklab, var(--primary) 32%, var(--line)) !important;
+}
+
+.fx-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fx-shimmer::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--foreground) 16%, transparent) 50%,
+    transparent
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  transition: opacity var(--motion-duration-fast, 150ms) ease;
+}
+
+.fx-shimmer:hover::after,
+.fx-shimmer:focus-visible::after {
+  animation: bibz-fx-shimmer-sweep 0.85s var(--motion-ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) 1;
+}
+
+.fx-dot {
+  position: relative;
+  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 15%, transparent) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-grainient,
+  .fx-shimmer:hover::after,
+  .fx-shimmer:focus-visible::after {
+    animation: none;
+  }
+}
+
+[data-motion="reduced"] .fx-grainient,
+[data-motion="reduced"] .fx-shimmer:hover::after,
+[data-motion="reduced"] .fx-shimmer:focus-visible::after {
+  animation: none;
+}

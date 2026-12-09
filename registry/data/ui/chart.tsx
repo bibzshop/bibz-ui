@@ -18,7 +18,7 @@ import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 import type { TooltipValueType } from "recharts";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, useActiveEffect } from "@/registry/core/lib/utils";
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" } as const;
@@ -88,7 +88,7 @@ function ChartContainer({
   className,
   children,
   config,
-  mode = "default",
+  mode: modeProp,
   initialDimension = INITIAL_DIMENSION,
   ...props
 }: React.ComponentProps<"div"> & {
@@ -102,6 +102,9 @@ function ChartContainer({
 }) {
   const uniqueId = React.useId();
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`;
+  const activeEffect = useActiveEffect();
+  const mode: ChartMode =
+    modeProp ?? (activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default");
 
   return (
     <ChartContext.Provider value={{ config, mode }}>

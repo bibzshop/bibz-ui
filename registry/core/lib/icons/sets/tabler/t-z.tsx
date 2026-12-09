@@ -36,7 +36,6 @@ import IconTruck from "@tabler/icons-react/icons/IconTruck";
 import IconDeviceTv from "@tabler/icons-react/icons/IconDeviceTv";
 import IconUmbrella from "@tabler/icons-react/icons/IconUmbrella";
 import IconUmbrellaOff from "@tabler/icons-react/icons/IconUmbrellaOff";
-import IconArrowBackUp from "@tabler/icons-react/icons/IconArrowBackUp";
 import IconSchool from "@tabler/icons-react/icons/IconSchool";
 import IconUnlink from "@tabler/icons-react/icons/IconUnlink";
 import IconPlugOff from "@tabler/icons-react/icons/IconPlugOff";
@@ -127,7 +126,6 @@ export const icons: Table = {
   TvMinimal: IconDeviceTv,
   Umbrella: IconUmbrella,
   UmbrellaOff: IconUmbrellaOff,
-  Undo2: IconArrowBackUp,
   University: IconSchool,
   Unlink: IconUnlink,
   Unplug: IconPlugOff,
@@ -160,7 +158,6 @@ export const icons: Table = {
   WalletMinimal: IconWallet,
   Wallpaper: IconWallpaper,
   Wand: IconWand,
-  Wand2: IconWand,
   WandSparkles: IconWand,
   Watch: IconDeviceWatch,
   Waypoints: IconRoute,

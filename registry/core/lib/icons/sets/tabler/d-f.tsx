@@ -36,7 +36,6 @@ import IconMusic from "@tabler/icons-react/icons/IconMusic";
 import IconElevator from "@tabler/icons-react/icons/IconElevator";
 import IconDotsVertical from "@tabler/icons-react/icons/IconDotsVertical";
 import IconEngine from "@tabler/icons-react/icons/IconEngine";
-import IconEqual from "@tabler/icons-react/icons/IconEqual";
 import IconEqualNot from "@tabler/icons-react/icons/IconEqualNot";
 import IconEraser from "@tabler/icons-react/icons/IconEraser";
 import IconExclamationMark from "@tabler/icons-react/icons/IconExclamationMark";
@@ -138,7 +137,6 @@ export const icons: Table = {
   Elevator: IconElevator,
   EllipsisVertical: IconDotsVertical,
   Engine: IconEngine,
-  Equal: IconEqual,
   EqualNot: IconEqualNot,
   Eraser: IconEraser,
   ExclamationMark: IconExclamationMark,

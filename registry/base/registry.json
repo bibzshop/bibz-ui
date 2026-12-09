@@ -179,7 +179,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "A button with six variants and eight sizes; follows the style's relief and press motion.",
+      "description": "A button with eight variants, eight sizes, loading state, micro-animations and component material effects.",
       "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
       "registryDependencies": ["@bibz/utils"],
       "files": [
@@ -260,8 +260,8 @@
       "type": "registry:ui",
       "title": "Checkbox",
       "description": "A tick box.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/motion", "@bibz/utils"],
       "files": [
         {
           "path": "ui/checkbox.tsx",
@@ -407,11 +407,12 @@
       "type": "registry:ui",
       "title": "Date Picker",
       "description": "A field that opens the calendar: one date or a range, presets, min and max, Intl formatting.",
-      "dependencies": ["react-day-picker@10.0.2"],
+      "dependencies": ["motion@15.0.2", "react-day-picker@10.0.2"],
       "registryDependencies": [
         "@bibz/button",
         "@bibz/calendar",
         "@bibz/icons",
+        "@bibz/motion",
         "@bibz/popover",
         "@bibz/use-controllable-state",
         "@bibz/use-mobile",
@@ -489,22 +490,6 @@
         }
       ],
       "categories": ["base", "overlays"]
-    },
-    {
-      "name": "duel",
-      "type": "registry:ui",
-      "title": "Duel",
-      "description": "An A-versus-B picker: left, right, tie or skip by keyboard (← → ↑ Space), swipe or click; the result goes to onChoose.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/button", "@bibz/utils"],
-      "files": [
-        {
-          "path": "ui/duel.tsx",
-          "type": "registry:ui",
-          "target": "@ui/duel.tsx"
-        }
-      ],
-      "categories": ["base", "actions"]
     },
     {
       "name": "duration-field",
@@ -1500,9 +1485,11 @@
       "type": "registry:ui",
       "title": "Tags Input",
       "description": "Free-text tags: Enter or comma to add, Backspace to remove, paste a list, suggestions, max and validation.",
-      "dependencies": ["cmdk@1.1.1"],
+      "dependencies": ["cmdk@1.1.1", "motion@15.0.2"],
       "registryDependencies": [
         "@bibz/command",
+        "@bibz/icons",
+        "@bibz/motion",
         "@bibz/multi-select",
         "@bibz/popover",
         "@bibz/use-controllable-state",
@@ -1537,7 +1524,7 @@
       "type": "registry:ui",
       "title": "Time Field",
       "description": "An `HH:MM` you can type, over two dials you can spin.",
-      "registryDependencies": ["@bibz/input", "@bibz/popover", "@bibz/utils"],
+      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/popover", "@bibz/utils"],
       "files": [
         {
           "path": "ui/time-field.tsx",
@@ -1545,7 +1532,8 @@
           "target": "@ui/time-field.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms"],
+      "dependencies": ["motion@15.0.2"]
     },
     {
       "name": "toggle",
@@ -1705,6 +1693,116 @@
         }
       ],
       "categories": ["base", "forms"]
+    },
+    {
+      "name": "choice-cards",
+      "type": "registry:ui",
+      "title": "Choice Cards",
+      "description": "Animated single or multi-select cards with icons, badges, trailing meta, spring border highlights, arrow navigation, and effects.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/choice-cards.tsx",
+          "type": "registry:ui",
+          "target": "@ui/choice-cards.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "date-time-picker",
+      "type": "registry:ui",
+      "title": "Date Time Picker",
+      "description": "Unified calendar, steppable and scrollable time selector, relative presets, timezone badge, and material surface effects.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/calendar",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/date-time-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/date-time-picker.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "number-scrubber",
+      "type": "registry:ui",
+      "title": "Number Scrubber",
+      "description": "Horizontal drag-to-scrub numeric input with Shift/Alt precision, direct typing, bounded progress fill, units, and effects.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/number-math",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/number-scrubber.tsx",
+          "type": "registry:ui",
+          "target": "@ui/number-scrubber.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "image-compare",
+      "type": "registry:ui",
+      "title": "Image compare",
+      "description": "Before/after split image comparison slider with horizontal or vertical orientation, keyboard support, ducking glass badges, and built-in Bayer dither compare mode.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/dither-image"],
+      "files": [
+        {
+          "path": "ui/image-compare.tsx",
+          "type": "registry:ui",
+          "target": "@ui/image-compare.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
+      "name": "image-select",
+      "type": "registry:ui",
+      "title": "Image select",
+      "description": "Visual image picker and media card selector supporting single or multi-select, keyboard grid navigation, spring selection rings, and effect-aware styling.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/dither-image"],
+      "files": [
+        {
+          "path": "ui/image-select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/image-select.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "image-viewer",
+      "type": "registry:ui",
+      "title": "Image viewer",
+      "description": "Interactive precision media inspector with zoom/pan, cursor magnifying loupe, gallery filmstrip, frosted glass HUD media toggles, and fullscreen dialog.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/dialog", "@bibz/dither-image"],
+      "files": [
+        {
+          "path": "ui/image-viewer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/image-viewer.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
     }
   ]
 }

@@ -12,8 +12,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
-import { ChevronDown, Moon, Sun } from "@/registry/core/lib/icons";
-import { useTheme, withStyle } from "@/registry/core/lib/theme";
+import { ChevronDown, Moon, Sparkles, Sun } from "@/registry/core/lib/icons";
+import { EFFECT_STYLES, resolveThemeEffect, type ThemeEffect, useTheme, withStyle } from "@/registry/core/lib/theme";
 import { SKINS, type SkinId } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
 import { lookOf } from "./looks";
@@ -60,6 +60,41 @@ export function StyleMenu() {
             <DropdownMenuRadioItem key={s.id} value={s.id}>
               <span className="flex-1">{s.name}</span>
               <span className="font-mono text-xs text-muted-foreground">{lookOf(s.id).marks}</span>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** The effect-style switcher of the top bar (5th theme axis: transforms surfaces, media, reveals & charts). */
+export function EffectMenu() {
+  const { theme, setTheme } = useTheme();
+  const resolved = resolveThemeEffect(theme);
+  const label = theme.effect === "auto" ? (resolved === "none" ? "auto" : `auto·${resolved}`) : theme.effect;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" className="font-mono text-[13px]" aria-label="Effect style">
+          <Sparkles className="size-3.5 text-primary" />
+          <span className="hidden text-muted-foreground xl:inline">fx</span>
+          {label}
+          <ChevronDown />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-72">
+        <DropdownMenuLabel>Effect style (global)</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={theme.effect}
+          onValueChange={(v) => setTheme((t) => ({ ...t, effect: v as ThemeEffect }))}
+        >
+          {EFFECT_STYLES.map((fx) => (
+            <DropdownMenuRadioItem key={fx.id} value={fx.id} className="items-start">
+              <div className="flex flex-col">
+                <span className="font-medium">{fx.name}</span>
+                <span className="text-xs text-muted-foreground">{fx.description}</span>
+              </div>
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

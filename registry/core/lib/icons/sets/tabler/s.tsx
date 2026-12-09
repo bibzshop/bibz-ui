@@ -39,7 +39,6 @@ import IconShovel from "@tabler/icons-react/icons/IconShovel";
 import IconShredder from "@tabler/icons-react/icons/IconShredder";
 import IconArrowsShuffle from "@tabler/icons-react/icons/IconArrowsShuffle";
 import IconSignature from "@tabler/icons-react/icons/IconSignature";
-import IconPlayerSkipForward from "@tabler/icons-react/icons/IconPlayerSkipForward";
 import IconSkull from "@tabler/icons-react/icons/IconSkull";
 import IconSlice from "@tabler/icons-react/icons/IconSlice";
 import IconDeviceMobileCharging from "@tabler/icons-react/icons/IconDeviceMobileCharging";
@@ -121,7 +120,6 @@ import IconSunrise from "@tabler/icons-react/icons/IconSunrise";
 import IconSunset from "@tabler/icons-react/icons/IconSunset";
 import IconSuperscript from "@tabler/icons-react/icons/IconSuperscript";
 import IconSword from "@tabler/icons-react/icons/IconSword";
-import IconSwords from "@tabler/icons-react/icons/IconSwords";
 
 export const icons: Table = {
   Sailboat: IconSailboat,
@@ -165,7 +163,6 @@ export const icons: Table = {
   Shredder: IconShredder,
   Shuffle: IconArrowsShuffle,
   Signature: IconSignature,
-  SkipForward: IconPlayerSkipForward,
   Skull: IconSkull,
   Slice: IconSlice,
   SmartphoneCharging: IconDeviceMobileCharging,
@@ -249,5 +246,4 @@ export const icons: Table = {
   Sunset: IconSunset,
   Superscript: IconSuperscript,
   Sword: IconSword,
-  Swords: IconSwords,
 };

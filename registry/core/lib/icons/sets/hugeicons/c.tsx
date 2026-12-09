@@ -215,8 +215,6 @@ import CreditCardAddIcon from "@hugeicons/core-free-icons/CreditCardAddIcon";
 import CroissantIcon from "@hugeicons/core-free-icons/CroissantIcon";
 import CropIcon from "@hugeicons/core-free-icons/CropIcon";
 import CrossIcon from "@hugeicons/core-free-icons/CrossIcon";
-import CrosshairIcon from "@hugeicons/core-free-icons/CrosshairIcon";
-import CrownIcon from "@hugeicons/core-free-icons/CrownIcon";
 import CuboidIcon from "@hugeicons/core-free-icons/CuboidIcon";
 import CupSodaIcon from "@hugeicons/core-free-icons/CupSodaIcon";
 import Cupcake01Icon from "@hugeicons/core-free-icons/Cupcake01Icon";
@@ -443,8 +441,6 @@ export const icons: Table = {
   Croissant: hi(CroissantIcon),
   Crop: hi(CropIcon),
   Cross: hi(CrossIcon),
-  Crosshair: hi(CrosshairIcon),
-  Crown: hi(CrownIcon),
   Cuboid: hi(CuboidIcon),
   CupSoda: hi(CupSodaIcon),
   Cupcake: hi(Cupcake01Icon),
