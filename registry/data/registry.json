@@ -2,6 +2,24 @@
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "items": [
     {
+      "name": "effect-fill",
+      "type": "registry:lib",
+      "title": "Effect fill",
+      "description": "Paints HTML bars, cells and swatches as flat, dot-matrix or dither fills, following the active effect like the chart does.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "lib/effect-fill.ts",
+          "type": "registry:lib",
+          "target": "@lib/effect-fill.ts"
+        }
+      ],
+      "categories": ["data"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data table",
@@ -413,7 +431,7 @@
       "type": "registry:ui",
       "title": "Sankey chart",
       "description": "Interactive pure-SVG Sankey flow diagram with topological layout, upstream/downstream path tracing, animated glints, dot mode, keyboard navigation and gliding readout.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/number-roll"],
       "files": [
         {
           "path": "ui/sankey-chart.tsx",
@@ -428,7 +446,7 @@
       "type": "registry:ui",
       "title": "Activity heatmap",
       "description": "Interactive contribution calendar with quartile intensity levels, square or dot mode, gliding readout tooltip, arrow-key navigation, streaks and locale-aware labels.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/effect-fill", "@bibz/number-roll"],
       "files": [
         {
           "path": "ui/activity-heatmap.tsx",
