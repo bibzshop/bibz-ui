@@ -15,15 +15,17 @@
  * Texts are English; pass `locale` for numbers and dates, `labels` where a cell writes words.
  */
 import { Slot } from "radix-ui";
-import type * as React from "react";
+import * as React from "react";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from "@/registry/base/ui/avatar";
 import { Badge } from "@/registry/base/ui/badge";
 import { Check, ExternalLink, Minus, Star } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, useActiveEffect } from "@/registry/core/lib/utils";
+import { effectFill, type FillMode, resolveFillMode } from "@/registry/data/lib/effect-fill";
+import { NumberRoll } from "@/registry/motion/ui/number-roll";
 import {
   DeltaChip,
   type DeltaChipProps,
-  Meter,
+  MICRO_TONE,
   type MeterThresholds,
   type MicroTone,
   ProgressRing,
@@ -122,6 +124,60 @@ export const cellToneClasses = (tone: CellTone) => TONE_BADGE[tone];
 
 /* ── progress ──────────────────────────────────────────────────────────── */
 
+/** The progress bar: grows in on mount, flat, dot or dither fill (`mode`). */
+function CellMeter({
+  value,
+  max,
+  tone,
+  thresholds,
+  mode,
+  className,
+}: {
+  value: number;
+  max: number;
+  tone: MicroTone;
+  thresholds: MeterThresholds | undefined;
+  mode: FillMode;
+  className?: string;
+}) {
+  const [grown, setGrown] = React.useState(false);
+  React.useEffect(() => {
+    const id = requestAnimationFrame(() => setGrown(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const ratio = Math.min(1, Math.max(0, value / (max || 1)));
+  const ink = thresholdTone(value, thresholds, tone);
+  return (
+    <span
+      role="meter"
+      aria-valuenow={value}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      data-slot="data-cell-meter"
+      data-tone={ink}
+      className={cn(
+        "relative block h-1.5 w-full overflow-hidden rounded-full",
+        mode !== "default" && "h-2",
+        MICRO_TONE[ink] || "text-primary",
+        className,
+      )}
+    >
+      <span aria-hidden className="absolute inset-0 bg-current opacity-15" />
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-y-0 left-0 rounded-full transition-[width] duration-slow ease-enter motion-reduced:transition-none",
+          mode === "default" && "bg-current",
+        )}
+        style={{
+          width: grown ? `${ratio * 100}%` : "0%",
+          ...(mode === "default" ? null : effectFill("currentColor", mode)),
+        }}
+      />
+    </span>
+  );
+}
+
 export interface ProgressCellProps extends Omit<React.ComponentProps<"span">, "children"> {
   value: number | null | undefined;
   max?: number;
@@ -132,6 +188,10 @@ export interface ProgressCellProps extends Omit<React.ComponentProps<"span">, "c
   showValue?: boolean | ((value: number, max: number) => React.ReactNode);
   /** "below" puts the figure under the bar, for wider columns. */
   layout?: "inline" | "below";
+  /** Bar fill: flat, dot matrix or dither. Follows the active effect when omitted. */
+  mode?: FillMode;
+  /** Roll the percentage as an odometer when it changes. Default false (a table can hold many cells). */
+  roll?: boolean;
 }
 
 function ProgressCell({
@@ -141,17 +201,23 @@ function ProgressCell({
   thresholds,
   showValue = true,
   layout = "inline",
+  mode: modeProp,
+  roll = false,
   className,
   ...props
 }: ProgressCellProps) {
+  const mode = resolveFillMode(modeProp, useActiveEffect());
   if (isBlank(value)) return <EmptyCell />;
   const v = value as number;
+  const percent = Math.round((v / (max || 1)) * 100);
   const text =
-    showValue === false
-      ? null
-      : typeof showValue === "function"
-        ? showValue(v, max)
-        : `${Math.round((v / (max || 1)) * 100)}%`;
+    showValue === false ? null : typeof showValue === "function" ? (
+      showValue(v, max)
+    ) : roll ? (
+      <NumberRoll value={percent} suffix="%" duration={500} />
+    ) : (
+      `${percent}%`
+    );
   return (
     <span
       data-slot="data-cell-progress"
@@ -162,7 +228,7 @@ function ProgressCell({
       )}
       {...props}
     >
-      <Meter value={v} max={max} tone={tone} thresholds={thresholds} className="flex-1" />
+      <CellMeter value={v} max={max} tone={tone} thresholds={thresholds} mode={mode} className="flex-1" />
       {text != null && (
         <span
           data-slot="data-cell-progress-value"

@@ -76,7 +76,7 @@ const ROWS = [
 
 export default function DataCellsDemo() {
   return (
-    <div className="w-full rounded-(--card-radius) border border-line bg-card surface-card">
+    <div className="w-full overflow-hidden rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]">
       <Table>
         <TableHeader>
           <TableRow>
@@ -143,6 +143,19 @@ function Gallery({ items }: { items: [string, React.ReactNode][] }) {
 }
 
 export const variants = {
+  "Progress fills": () => (
+    <Gallery
+      items={[
+        ["default", <ProgressCell key="a" value={72} mode="default" roll />],
+        ["dot", <ProgressCell key="b" value={72} mode="dot" roll />],
+        ["dither", <ProgressCell key="c" value={72} mode="dither" roll />],
+        [
+          "dither, over threshold",
+          <ProgressCell key="d" value={93} mode="dither" thresholds={{ warning: 75, danger: 90 }} />,
+        ],
+      ]}
+    />
+  ),
   "Every cell": () => (
     <Gallery
       items={[
@@ -194,6 +207,11 @@ export const variants = {
 };
 
 export const props = [
+  {
+    name: "mode / roll (ProgressCell)",
+    type: '"default" | "dot" | "dither" / boolean',
+    description: "Bar fill (follows the active effect when omitted) and an odometer percentage.",
+  },
   {
     name: "value",
     type: "number | string | Date | null",

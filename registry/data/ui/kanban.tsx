@@ -356,7 +356,9 @@ export function KanbanBoard({ label, fill = false, className, onKeyDown, childre
           }}
           className={cn(
             "flex min-w-0 flex-1 gap-3",
-            lanes ? "flex-col overflow-x-auto" : "flex-col @2xl/kanban:flex-row @2xl/kanban:overflow-x-auto",
+            lanes
+              ? "flex-col overflow-x-auto"
+              : "snap-x snap-mandatory flex-row overflow-x-auto overscroll-x-contain pb-1 @2xl/kanban:snap-none",
             fill && "min-h-0 overflow-y-auto",
             fill && !lanes && "@2xl/kanban:overflow-y-hidden",
             className,
@@ -559,14 +561,14 @@ function ColumnShell({
         {...rest}
         ref={ref}
         className={cn(
-          "flex min-w-0 flex-col rounded-(--card-radius) border border-line bg-surface-sunken/60 transition-[background-color,border-color,opacity] duration-fast",
+          "flex min-w-0 flex-col rounded-(--card-radius) bg-surface-sunken/60 shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,border-color,opacity] duration-fast",
           closed
-            ? "shrink-0 @2xl/kanban:w-12 @2xl/kanban:items-center"
+            ? "w-14 shrink-0 snap-start @2xl/kanban:w-12 @2xl/kanban:items-center"
             : narrow
-              ? "shrink-0 @2xl/kanban:w-60"
-              : "@2xl/kanban:min-w-36 @2xl/kanban:flex-1 @2xl/kanban:basis-0",
+              ? "w-[78%] shrink-0 snap-start @2xl/kanban:w-60"
+              : "w-[78%] shrink-0 snap-start @2xl/kanban:w-auto @2xl/kanban:min-w-36 @2xl/kanban:flex-1 @2xl/kanban:basis-0",
           fill && "@2xl/kanban:min-h-0",
-          over && "border-primary/50 bg-primary/5",
+          over && "bg-primary/5 shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-primary)_50%,transparent)]",
           dragging && "opacity-60",
           className,
         )}

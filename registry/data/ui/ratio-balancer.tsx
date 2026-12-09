@@ -3,14 +3,18 @@
  * RatioBalancer — constrained multi-segment allocation track summing to 100%
  * (or a custom `total`). Supports pointer-draggable dividers, keyboard arrow
  * nudging (with Shift for fine steps), per-segment locking so redistribution
- * flows only among unlocked segments, inline numeric inputs, and `mode="dot"`.
+ * flows only among unlocked segments, inline numeric inputs, rolling figures (NumberRoll), and `mode="default" | "dot" | "dither"`
+ * following the active effect. The track grows open on first view.
  *
  *   <RatioBalancer segments={segments} onChange={setSegments} />
  */
 
 import * as React from "react";
 import { GripVertical, Lock, LockOpen } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { useMotionPreset } from "@/registry/core/lib/motion";
+import { cn, useActiveEffect } from "@/registry/core/lib/utils";
+import { effectFill, type FillMode, resolveFillMode } from "@/registry/data/lib/effect-fill";
+import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 export type RatioTone =
   | "chart-1"
@@ -69,8 +73,8 @@ export interface RatioBalancerProps extends Omit<React.ComponentProps<"div">, "c
   precision?: number;
   /** Unit suffix displayed next to values (e.g. `"%"`, `"h"`, `"GB"`). Default `"%"`. */
   unit?: string;
-  /** Track fill style: solid (`"default"`) or dot-matrix pattern (`"dot"`). */
-  mode?: "default" | "dot";
+  /** Track fill: solid, dot matrix or dither. Follows the active effect when omitted. */
+  mode?: FillMode;
   /** Show inline numeric inputs in the legend. Default true. */
   showInputs?: boolean;
   /** Allow toggling per-segment lock buttons. Default true. */
@@ -240,7 +244,7 @@ function RatioBalancer({
   coarseStep,
   precision = 0,
   unit = "%",
-  mode = "default",
+  mode: modeProp,
   showInputs = true,
   allowLock = true,
   trackHeight = 36,
@@ -253,6 +257,37 @@ function RatioBalancer({
   );
   const segments = controlledSegments ?? internalSegments;
   const resolvedCoarseStep = coarseStep ?? Math.max(step * 5, step);
+
+  const mode = resolveFillMode(modeProp, useActiveEffect());
+  const { reduced } = useMotionPreset();
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const [revealed, setRevealed] = React.useState(false);
+  const [settled, setSettled] = React.useState(false);
+
+  React.useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      setRevealed(true);
+      setSettled(true);
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setRevealed(true);
+        timer = setTimeout(() => setSettled(true), 1100);
+        observer.disconnect();
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (timer) clearTimeout(timer);
+    };
+  }, [reduced]);
 
   const trackRef = React.useRef<HTMLDivElement>(null);
   const [draggingDivider, setDraggingDivider] = React.useState<number | null>(null);
@@ -330,6 +365,15 @@ function RatioBalancer({
     commit(next);
   };
 
+  const figure = (value: number, duration: number) => (
+    <NumberRoll
+      value={value}
+      format={{ minimumFractionDigits: precision, maximumFractionDigits: precision }}
+      suffix={unit}
+      duration={duration}
+    />
+  );
+
   const sum = segments.reduce((acc, s) => acc + s.value, 0);
   const lockedCount = segments.filter((s) => s.locked).length;
 
@@ -343,12 +387,13 @@ function RatioBalancer({
 
   return (
     <div
+      ref={rootRef}
       role="region"
       aria-label={label}
       data-slot="ratio-balancer"
       data-mode={mode}
       className={cn(
-        "flex w-full flex-col gap-4 rounded-(--card-radius) border border-line bg-card p-4 text-card-foreground surface-card",
+        "@container flex w-full flex-col gap-4 rounded-(--card-radius) bg-surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
         className,
       )}
       {...props}
@@ -358,24 +403,16 @@ function RatioBalancer({
         <div
           ref={trackRef}
           data-slot="ratio-balancer-track"
-          className="relative flex w-full overflow-hidden rounded-(--radius) border border-line bg-surface-sunken"
+          className="relative flex w-full overflow-hidden rounded-(--radius) bg-surface-sunken shadow-[0_0_0_1px_var(--color-line)]"
           style={{ height: trackHeight }}
         >
           {segments.map((seg, i) => {
             const color = toneVar(seg.tone ?? DEFAULT_TONES[i % DEFAULT_TONES.length]!);
             const pct = total > 0 ? Math.max(0, (seg.value / total) * 100) : 0;
-            const segmentStyle: React.CSSProperties =
-              mode === "dot"
-                ? {
-                    width: `${pct}%`,
-                    backgroundColor: `color-mix(in oklab, ${color} 14%, transparent)`,
-                    backgroundImage: `radial-gradient(circle, ${color} 1.45px, transparent 1.45px)`,
-                    backgroundSize: "6px 6px",
-                  }
-                : {
-                    width: `${pct}%`,
-                    backgroundColor: color,
-                  };
+            const segmentStyle: React.CSSProperties = {
+              ...effectFill(color, mode),
+              width: revealed ? `${pct}%` : "0%",
+            };
 
             return (
               <div
@@ -384,20 +421,24 @@ function RatioBalancer({
                 data-locked={seg.locked ? "true" : undefined}
                 style={segmentStyle}
                 className={cn(
-                  "relative flex h-full min-w-0 items-center justify-center overflow-hidden transition-[opacity] duration-150 motion-reduced:transition-none",
-                  i > 0 && "border-l border-card/80",
+                  "relative flex h-full min-w-0 items-center justify-center overflow-hidden transition-[width,opacity] motion-reduced:transition-none",
+                  !settled
+                    ? "duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    : draggingDivider !== null
+                      ? "duration-0"
+                      : "duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)]",
+                  i > 0 && "border-l border-surface-raised",
                   seg.locked && "opacity-75",
                 )}
               >
                 {pct >= 12 && (
                   <span
                     className={cn(
-                      "pointer-events-none truncate rounded-xs px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums",
-                      mode === "dot" ? "bg-card/85 text-foreground" : "bg-card/85 text-foreground backdrop-blur-[2px]",
+                      "pointer-events-none truncate rounded-xs bg-surface-raised/90 px-1.5 py-0.5 text-[11px] font-medium text-foreground tabular-nums",
+                      mode === "default" && "backdrop-blur-[2px]",
                     )}
                   >
-                    {seg.value.toFixed(precision)}
-                    {unit}
+                    {figure(seg.value, 250)}
                   </span>
                 )}
               </div>
@@ -465,21 +506,13 @@ function RatioBalancer({
               key={seg.id}
               data-slot="ratio-balancer-item"
               data-locked={seg.locked ? "true" : undefined}
-              className="flex items-center justify-between gap-3 rounded-(--radius) border border-line/70 bg-surface-base px-3 py-2 text-xs"
+              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-(--radius) bg-surface-base px-3 py-2 text-xs shadow-[0_0_0_1px_var(--color-line-subtle)]"
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="size-3 shrink-0 rounded-xs border border-line/60"
-                  style={
-                    mode === "dot"
-                      ? {
-                          backgroundColor: `color-mix(in oklab, ${color} 18%, transparent)`,
-                          backgroundImage: `radial-gradient(circle, ${color} 1px, transparent 1px)`,
-                          backgroundSize: "4px 4px",
-                        }
-                      : { backgroundColor: color }
-                  }
+                  className="size-3 shrink-0 rounded-xs shadow-[0_0_0_1px_var(--color-line)]"
+                  style={effectFill(color, mode)}
                 />
                 <span className="truncate font-medium text-foreground">{seg.label}</span>
                 {seg.locked && <span className="text-[10px] text-muted-foreground">Locked</span>}
@@ -506,15 +539,14 @@ function RatioBalancer({
                     <span className="w-5 text-left font-mono text-[11px] text-muted-foreground">{unit}</span>
                   </label>
                 ) : (
-                  <span className="w-16 text-right font-mono font-medium text-foreground tabular-nums">
-                    {seg.value.toFixed(precision)}
-                    {unit}
+                  <span className="w-16 text-right font-medium text-foreground tabular-nums">
+                    {figure(seg.value, 400)}
                   </span>
                 )}
 
                 {unit !== "%" && (
-                  <span className="w-11 text-right font-mono text-[11px] text-muted-foreground tabular-nums">
-                    {sharePct.toFixed(0)}%
+                  <span className="w-11 text-right text-[11px] text-muted-foreground tabular-nums">
+                    <NumberRoll value={sharePct} format={{ maximumFractionDigits: 0 }} suffix="%" duration={400} />
                   </span>
                 )}
 
@@ -539,10 +571,10 @@ function RatioBalancer({
       </div>
 
       {/* Footer invariant readout */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-2 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle pt-3 text-[11px] text-muted-foreground">
         <span>Drag dividers or press ← / → (Shift for fine step)</span>
-        <span className="font-mono font-medium text-foreground tabular-nums">
-          Total: {sum.toFixed(precision)} / {total.toFixed(precision)}
+        <span className="font-medium text-foreground tabular-nums">
+          Total: {figure(sum, 300)} / {total.toFixed(precision)}
           {unit}
         </span>
       </div>
