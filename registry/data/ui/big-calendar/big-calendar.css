@@ -917,3 +917,382 @@ button.rbc-input::-moz-focus-inner {
   cursor: ew-resize;
 }
 
+
+/* ── Bibz hairline layer ─────────────────────────────────────────────────────
+ * The data family's language on top of the rules above, scoped to the
+ * `BigCalendar` wrapper (`.bibz-big-calendar`): hairline grids, 11px
+ * tabular axes, events tinted in their series colour (`--event-series`, set
+ * per event by the component), today marked with the chart's active-dot pill,
+ * dot / dither fills (`data-mode`) and a compact month under 560px.
+ */
+.bibz-big-calendar {
+  --bc-line: var(--line-subtle, var(--border));
+  --bc-line-strong: var(--line, var(--border));
+  --bc-surface: var(--surface-raised, var(--background));
+  --bc-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --bc-launch: cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+.bibz-big-calendar .rbc-calendar {
+  background-color: transparent;
+  font-size: 0.75rem;
+}
+
+/* grid: hairlines, no doubled rules, no heavy header bands */
+.bibz-big-calendar .rbc-header {
+  padding: 0.5rem 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--muted-foreground) 85%, transparent);
+  border-bottom: 1px solid var(--bc-line-strong);
+  border-right: 1px solid var(--bc-line);
+}
+.bibz-big-calendar .rbc-header:last-child,
+.bibz-big-calendar .rbc-time-header-content > .rbc-row > .rbc-header:last-child {
+  border-right: none;
+}
+.bibz-big-calendar .rbc-month-row + .rbc-month-row,
+.bibz-big-calendar .rbc-time-header > .rbc-row:first-child,
+.bibz-big-calendar .rbc-time-header > .rbc-row.rbc-row-resource,
+.bibz-big-calendar .rbc-agenda-view table.rbc-agenda-table tbody > tr + tr {
+  border-color: var(--bc-line);
+}
+.bibz-big-calendar .rbc-day-bg {
+  background-color: transparent;
+  border-right: 1px solid var(--bc-line);
+}
+.bibz-big-calendar .rbc-time-header,
+.bibz-big-calendar .rbc-time-gutter {
+  background-color: transparent;
+}
+.bibz-big-calendar .rbc-time-header {
+  border-bottom: 0;
+}
+.bibz-big-calendar .rbc-time-header-content,
+.bibz-big-calendar .rbc-time-content > * + * > * {
+  border-left: 1px solid var(--bc-line);
+}
+.bibz-big-calendar .rbc-time-content {
+  border-top: 1px solid var(--bc-line-strong);
+}
+.bibz-big-calendar .rbc-timeslot-group {
+  border-bottom: 1px solid var(--bc-line);
+}
+.bibz-big-calendar .rbc-day-slot .rbc-time-slot {
+  border-top: 0;
+}
+.bibz-big-calendar .rbc-time-gutter .rbc-label,
+.bibz-big-calendar .rbc-time-header-gutter {
+  font-size: 0.65625rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
+  padding: 0 0.5rem;
+}
+.bibz-big-calendar .rbc-off-range {
+  color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+}
+.bibz-big-calendar .rbc-off-range-bg {
+  background: color-mix(in oklab, var(--foreground) 2%, transparent);
+}
+.bibz-big-calendar .rbc-date-cell {
+  padding: 0.375rem 0.5rem 0.125rem;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+}
+.bibz-big-calendar .rbc-date-cell button,
+.bibz-big-calendar .rbc-header button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* today: a whisper of tint, and the date in the chart's active-dot pill */
+.bibz-big-calendar .rbc-today {
+  background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
+}
+.bibz-big-calendar .rbc-date-cell.rbc-now {
+  font-weight: 600;
+}
+.bibz-big-calendar .rbc-date-cell.rbc-now > button,
+.bibz-big-calendar .rbc-time-header .rbc-header.rbc-today > button > span {
+  display: inline-flex;
+  min-width: 1.375rem;
+  height: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+}
+.bibz-big-calendar .rbc-time-header .rbc-header.rbc-today {
+  color: var(--foreground);
+}
+.bibz-big-calendar .rbc-current-time-indicator {
+  height: 1px;
+  border-top: 0 !important;
+  background: color-mix(in oklab, var(--primary) 85%, transparent) !important;
+  overflow: visible;
+}
+.bibz-big-calendar .rbc-current-time-indicator::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -3.5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 2px var(--bc-surface);
+}
+
+/* events: a light tint in the series colour inside a 1px ring, a 2px accent
+   on the leading edge, the time muted under the title */
+.bibz-big-calendar .rbc-event {
+  --event-series: var(--chart-1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0.1875rem 0.4375rem 0.1875rem 0.5rem;
+  border: 0;
+  border-radius: 0.3125rem;
+  background-color: color-mix(in oklab, var(--event-series) 12%, var(--bc-surface));
+  color: var(--foreground);
+  box-shadow:
+    inset 2px 0 0 var(--event-series),
+    inset 0 0 0 1px color-mix(in oklab, var(--event-series) 26%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 220ms var(--bc-launch);
+}
+.bibz-big-calendar .rbc-event:hover {
+  background-color: color-mix(in oklab, var(--event-series) 18%, var(--bc-surface));
+  box-shadow:
+    inset 2px 0 0 var(--event-series),
+    inset 0 0 0 1px color-mix(in oklab, var(--event-series) 50%, transparent);
+}
+.bibz-big-calendar .rbc-event.rbc-selected,
+.bibz-big-calendar .rbc-event:focus-visible {
+  background-color: color-mix(in oklab, var(--event-series) 20%, var(--bc-surface));
+  color: var(--foreground);
+  box-shadow:
+    inset 2px 0 0 var(--event-series),
+    inset 0 0 0 1px var(--event-series),
+    0 0 0 3px color-mix(in oklab, var(--event-series) 20%, transparent);
+}
+.bibz-big-calendar .rbc-event:active {
+  transform: scale(0.98);
+}
+.bibz-big-calendar .rbc-day-slot .rbc-event {
+  flex-flow: column nowrap;
+  border: 0;
+  padding: 0.25rem 0.375rem 0.25rem 0.5rem;
+  min-height: 1.25rem;
+}
+.bibz-big-calendar .rbc-day-slot .rbc-event-label {
+  display: block;
+  order: 2;
+  margin-top: 0.125rem;
+  font-size: 0.625rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+.bibz-big-calendar .rbc-day-slot .rbc-addons-dnd-resizable {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.bibz-big-calendar .rbc-day-slot .rbc-event-content {
+  line-height: 1.25;
+  flex: none;
+  height: auto;
+}
+.bibz-big-calendar .rbc-event-overlaps {
+  box-shadow:
+    inset 2px 0 0 var(--event-series),
+    inset 0 0 0 1px color-mix(in oklab, var(--event-series) 26%, transparent),
+    0 0 0 1px var(--bc-surface);
+}
+.bibz-big-calendar .rbc-slot-selection {
+  background-color: color-mix(in oklab, var(--primary) 10%, transparent);
+  color: var(--foreground);
+  border: 1px dashed color-mix(in oklab, var(--primary) 50%, transparent);
+  border-radius: 0.3125rem;
+  font-size: 0.6875rem;
+}
+.bibz-big-calendar .rbc-selected-cell {
+  background-color: color-mix(in oklab, var(--primary) 6%, transparent);
+}
+
+/* dot / dither: the series colour screened into a dot matrix or a 2px
+   ordered pattern behind the text, the HTML twins of the chart patterns */
+.bibz-big-calendar[data-mode="dot"] .rbc-event::before,
+.bibz-big-calendar[data-mode="dither"] .rbc-event::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--event-series);
+  opacity: 0.28;
+  pointer-events: none;
+}
+.bibz-big-calendar[data-mode="dot"] .rbc-event::before {
+  mask-image: radial-gradient(circle, currentColor 0.9px, transparent 1.25px);
+  mask-size: 4px 4px;
+}
+.bibz-big-calendar[data-mode="dither"] .rbc-event::before {
+  mask-image: conic-gradient(currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0);
+  mask-size: 4px 4px;
+}
+
+/* "+3 more": a quiet pill that fills on hover */
+.bibz-big-calendar .rbc-show-more {
+  display: inline-flex;
+  align-items: center;
+  margin: 1px 0 0 2px;
+  padding: 0 0.375rem;
+  height: 1.125rem;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  color: var(--muted-foreground);
+  font-size: 0.65625rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.bibz-big-calendar .rbc-show-more:hover {
+  background: var(--foreground);
+  color: var(--background);
+}
+.bibz-big-calendar .rbc-overlay {
+  border: 0;
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--bc-surface);
+  box-shadow:
+    0 0 0 1px var(--bc-line-strong),
+    0 12px 28px -12px color-mix(in oklab, var(--foreground) 22%, transparent);
+  animation: bibz-bc-pop 220ms var(--bc-ease);
+}
+.bibz-big-calendar .rbc-overlay-header {
+  border-bottom: 1px solid var(--bc-line);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+@keyframes bibz-bc-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+/* agenda: a list, not a table - date, time in tabular muted, a series dot */
+.bibz-big-calendar .rbc-agenda-view table.rbc-agenda-table {
+  border: 0;
+  font-size: 0.75rem;
+}
+.bibz-big-calendar .rbc-agenda-view table.rbc-agenda-table thead > tr > th {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: color-mix(in oklab, var(--muted-foreground) 85%, transparent);
+  border-bottom: 1px solid var(--bc-line-strong);
+  border-right: 0;
+}
+.bibz-big-calendar .rbc-agenda-view table.rbc-agenda-table tbody > tr > td {
+  padding: 0.5625rem 0.75rem;
+  vertical-align: middle;
+  border-left: 0;
+}
+.bibz-big-calendar .rbc-agenda-view table.rbc-agenda-table tbody > tr {
+  background: transparent !important;
+  color: var(--foreground) !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease;
+}
+.bibz-big-calendar .rbc-agenda-view table.rbc-agenda-table tbody > tr:hover {
+  background: color-mix(in oklab, var(--foreground) 3%, transparent) !important;
+}
+.bibz-big-calendar .rbc-agenda-date-cell {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bibz-big-calendar .rbc-agenda-time-cell {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.bibz-big-calendar .rbc-agenda-event-cell {
+  position: relative;
+  padding-left: 1.5rem !important;
+  font-weight: 500;
+}
+.bibz-big-calendar .rbc-agenda-event-cell::before {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-top: -0.21875rem;
+  border-radius: 999px;
+  background: var(--event-series, var(--chart-1));
+}
+
+/* compact (data-compact, set under `compactWidth`): tighter gutters; a month
+   folds its events into series dots so the grid still reads at 390px */
+.bibz-big-calendar[data-compact] .rbc-header {
+  padding: 0.375rem 0.125rem;
+  font-size: 0.625rem;
+}
+.bibz-big-calendar[data-compact] .rbc-time-gutter .rbc-label {
+  padding: 0 0.25rem;
+  font-size: 0.59375rem;
+}
+.bibz-big-calendar[data-compact] .rbc-month-view .rbc-date-cell {
+  padding: 0.25rem 0.25rem 0;
+  text-align: center;
+}
+.bibz-big-calendar[data-compact] .rbc-month-view .rbc-row-segment {
+  padding: 0 0 1px;
+  display: flex;
+  justify-content: center;
+}
+.bibz-big-calendar[data-compact] .rbc-month-view .rbc-event {
+  width: 0.375rem;
+  height: 0.375rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 0;
+  background: var(--event-series);
+  box-shadow: none;
+}
+.bibz-big-calendar[data-compact] .rbc-month-view .rbc-event::before {
+  display: none;
+}
+.bibz-big-calendar[data-compact] .rbc-month-view .rbc-show-more {
+  margin: 0 auto;
+  height: 0.875rem;
+  font-size: 0.5625rem;
+  padding: 0 0.25rem;
+}
+.bibz-big-calendar[data-compact] .rbc-agenda-view table.rbc-agenda-table tbody > tr > td {
+  padding: 0.5rem 0.5rem;
+}
+.bibz-big-calendar[data-compact] .rbc-agenda-event-cell {
+  padding-left: 1.25rem !important;
+}
+.bibz-big-calendar[data-compact] .rbc-agenda-event-cell::before {
+  left: 0.5rem;
+}

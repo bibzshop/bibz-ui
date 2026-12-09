@@ -6,7 +6,7 @@
       "type": "registry:ui",
       "title": "Gantt",
       "description": "Resource timeline with day-to-year scales: the root store, the rendered view, the toolbar, bars, drag and drop, recurrence and i18n.",
-      "dependencies": ["@date-fns/tz@1.5.0", "date-fns@4.4.0", "radix-ui"],
+      "dependencies": ["@date-fns/tz@1.5.0", "date-fns@4.4.0", "radix-ui", "motion"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -17,7 +17,9 @@
         "@bibz/tooltip",
         "@bibz/calendar",
         "@bibz/dropdown-menu",
-        "@bibz/popover"
+        "@bibz/popover",
+        "@bibz/motion",
+        "@bibz/number-roll"
       ],
       "files": [
         {
@@ -81,8 +83,8 @@
         "parts": {
           "gantt": "Headless-first gantt root: a resource timeline store with day-to-year scales, selection and an external CRUD contract.",
           "gantt-view": "The gantt's rendered timeline: resource tree, scale header, bars, today line, drag, resize and reorder.",
-          "gantt-nav": "Toolbar parts for the gantt: previous, today, next, the date picker and the scale switch.",
-          "gantt-bar": "The gantt's interactive bar: position, selection, drag and resize handles, progress, milestone and colour presets.",
+          "gantt-nav": "Toolbar parts for the gantt: the reading header, the scale pill, the task-list toggle, previous, today, next and the date picker.",
+          "gantt-bar": "The gantt's interactive bar: selection, drag and resize handles, progress, milestone, dot and dither fills, colour presets and the hover store the readout reads.",
           "gantt-dnd": "Pointer and keyboard gestures for the gantt: move, resize and create bars, snapped to the scale.",
           "gantt-lib": "Pure calendar maths for the gantt: view ranges, zoned day keys, segmentation, overlap and lane packing.",
           "gantt-recurrence": "RRULE expansion for recurring gantt events, time-zone aware.",
