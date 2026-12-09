@@ -476,7 +476,7 @@
       "type": "registry:ui",
       "title": "Ratio balancer",
       "description": "Constrained multi-segment allocation track summing to a fixed total with draggable dividers, keyboard fine stepping, per-segment locks, numeric inputs and dot mode.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/effect-fill", "@bibz/number-roll"],
       "files": [
         {
           "path": "ui/ratio-balancer.tsx",
