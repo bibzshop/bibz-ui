@@ -332,10 +332,8 @@ function ActivityHeatmap({
       const c = inRangeDays[i]!;
       if (c.count > 0) {
         currentStreak += 1;
-      } else if (i === inRangeDays.length - 1) {
-        // Allow today to still be in progress without breaking yesterday's streak.
-        continue;
-      } else {
+      } else if (i !== inRangeDays.length - 1) {
+        // Today may still be in progress: only an earlier empty day ends the streak.
         break;
       }
     }
@@ -378,7 +376,7 @@ function ActivityHeatmap({
       nextIdx += deltaDays > 0 ? 1 : -1;
     }
     const target = model.flatCells[nextIdx];
-    if (!target || !target.inRange) return;
+    if (!target?.inRange) return;
     setFocusedIso(target.iso);
     cellRefs.current.get(target.iso)?.focus();
   };

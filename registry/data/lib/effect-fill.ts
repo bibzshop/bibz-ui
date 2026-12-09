@@ -8,7 +8,7 @@
  */
 import type * as React from "react";
 
-import { type ComponentEffect } from "@/registry/core/lib/utils";
+import type { ComponentEffect } from "@/registry/core/lib/utils";
 
 export type FillMode = "default" | "dot" | "dither";
 

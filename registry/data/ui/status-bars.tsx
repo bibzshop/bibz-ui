@@ -327,7 +327,6 @@ function StatusBars({
 
   const resolvedStatus: ServiceStatus = currentStatus ?? days[days.length - 1]?.status ?? "no-data";
   const resolvedSla = sla ?? computeSla(days);
-  const statusMeta = STATUS_META[resolvedStatus];
 
   const allIncidents = React.useMemo(() => {
     const list: StatusIncident[] = [];

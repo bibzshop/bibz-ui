@@ -430,7 +430,7 @@
       "name": "sankey-chart",
       "type": "registry:ui",
       "title": "Sankey chart",
-      "description": "Interactive pure-SVG Sankey flow diagram with topological layout, upstream/downstream path tracing, animated glints, dot mode, keyboard navigation and gliding readout.",
+      "description": "Pure-SVG Sankey flow diagram with upstream/downstream tracing, flat, dot or dither fills, a rolling readout header and keyboard navigation.",
       "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/number-roll"],
       "files": [
         {
@@ -445,7 +445,7 @@
       "name": "activity-heatmap",
       "type": "registry:ui",
       "title": "Activity heatmap",
-      "description": "Interactive contribution calendar with quartile intensity levels, square or dot mode, gliding readout tooltip, arrow-key navigation, streaks and locale-aware labels.",
+      "description": "Contribution calendar that fills its card: 1fr cells, weeks that fit the width, wave reveal, a header that reads the hovered day, flat, dot or dither levels, arrow-key navigation, streaks.",
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/effect-fill", "@bibz/number-roll"],
       "files": [
         {
@@ -460,7 +460,7 @@
       "name": "status-bars",
       "type": "registry:ui",
       "title": "Status bars",
-      "description": "Multi-day service uptime monitor with vertical status hairlines, gliding daily telemetry card, aggregate SLA readout, expandable incident logs and grouped service stacks.",
+      "description": "Service uptime monitor: daily status hairlines that rise on view, a header that reads the hovered day, flat, dot or dither bars, incident log and grouped stacks.",
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/effect-fill", "@bibz/number-roll"],
       "files": [
         {
@@ -475,7 +475,7 @@
       "name": "ratio-balancer",
       "type": "registry:ui",
       "title": "Ratio balancer",
-      "description": "Constrained multi-segment allocation track summing to a fixed total with draggable dividers, keyboard fine stepping, per-segment locks, numeric inputs and dot mode.",
+      "description": "Constrained multi-segment allocation track with draggable dividers, locks, numeric inputs, rolling figures and flat, dot or dither fills.",
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/effect-fill", "@bibz/number-roll"],
       "files": [
         {

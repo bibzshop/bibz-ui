@@ -186,10 +186,10 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - dashboard: A draggable, resizable widget grid (react-grid-layout) with seven data-driven tile kinds: stat, list, progress, chart, heatmap, timeline, spotlight.
 - notification-center: A bell with the unread count opening a panel: all / unread tabs, rows grouped by day, read state, per-row menu, mark all read, empty state.
 - comment-thread: Comments with author and time, one level of replies, an edit / delete menu, optional reactions and a composer; controlled.
-- sankey-chart: Interactive pure-SVG Sankey flow diagram with topological layout, upstream/downstream path tracing, animated glints, dot mode, keyboard navigation and gliding readout.
-- activity-heatmap: Interactive contribution calendar with quartile intensity levels, square or dot mode, gliding readout tooltip, arrow-key navigation, streaks and locale-aware labels.
-- status-bars: Multi-day service uptime monitor with vertical status hairlines, gliding daily telemetry card, aggregate SLA readout, expandable incident logs and grouped service stacks.
-- ratio-balancer: Constrained multi-segment allocation track summing to a fixed total with draggable dividers, keyboard fine stepping, per-segment locks, numeric inputs and dot mode.
+- sankey-chart: Pure-SVG Sankey flow diagram with upstream/downstream tracing, flat, dot or dither fills, a rolling readout header and keyboard navigation.
+- activity-heatmap: Contribution calendar that fills its card: 1fr cells, weeks that fit the width, wave reveal, a header that reads the hovered day, flat, dot or dither levels, arrow-key navigation, streaks.
+- status-bars: Service uptime monitor: daily status hairlines that rise on view, a header that reads the hovered day, flat, dot or dither bars, incident log and grouped stacks.
+- ratio-balancer: Constrained multi-segment allocation track with draggable dividers, locks, numeric inputs, rolling figures and flat, dot or dither fills.
 - json-inspector: Collapsible tree viewer for payloads and configs with theme-coded types, live key/value search, JSONPath and value copy, expand/collapse controls and structural diff mode.
 - gantt: Resource timeline with day-to-year scales: the root store, the rendered view, the toolbar, bars, drag and drop, recurrence and i18n.
 

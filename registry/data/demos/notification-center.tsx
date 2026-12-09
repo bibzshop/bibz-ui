@@ -81,7 +81,7 @@ function useInbox(initial: Notification[]) {
 export default function NotificationCenterDemo() {
   const inbox = useInbox(ITEMS);
   return (
-    <div className="flex items-center gap-2 rounded-(--card-radius) border border-line bg-card px-4 py-2 shadow-raised surface-card">
+    <div className="flex items-center gap-2 rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)] px-4 py-2 shadow-raised">
       <span className="mr-6 text-sm font-medium">Northwind</span>
       <NotificationCenter
         {...inbox}

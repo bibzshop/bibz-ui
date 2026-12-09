@@ -544,7 +544,7 @@ function SankeyChart({
 
   const focusNodeAt = (colIdx: number, rowIdx: number) => {
     const col = layout.columns[colIdx];
-    if (!col || !col.length) return;
+    if (!col?.length) return;
     const clamped = Math.max(0, Math.min(col.length - 1, rowIdx));
     const target = col[clamped];
     if (!target) return;
