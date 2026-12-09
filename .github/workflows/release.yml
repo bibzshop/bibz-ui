@@ -1,9 +1,6 @@
 # A push to `release` is a release: the showcase and the @bibz registry go to
 # Cloudflare (apps/site/wrangler.jsonc), and @bibzshop/ui goes to GitHub Packages
 # when the version of packages/ui/package.json is not published yet.
-#
-# The domain is attached in Cloudflare, not here: until it is, the site is on
-# `workers.dev`.
 name: release
 
 on:

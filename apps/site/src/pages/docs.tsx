@@ -44,7 +44,7 @@ export function DocsPage() {
           </p>
           <CodeBlock
             file="components.json"
-            code={`{\n  "registries": {\n    "@bibz": "https://bibz-ui.bibz-lab.workers.dev/r/{name}.json"\n  }\n}`}
+            code={`{\n  "registries": {\n    "@bibz": "https://ui.bibz-lab.fr/r/{name}.json"\n  }\n}`}
           />
           <p>
             To try unreleased work, serve a checkout instead: <C>pnpm dev</C> in <C>bibzshop/bibz-ui</C> gives{" "}

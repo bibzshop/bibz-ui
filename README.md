@@ -21,7 +21,7 @@ pnpm style:audit    # a style in the browser: contrast and screenshots (needs pn
 
 ## Using it from another project
 
-**Releasing.** A push to the `release` branch runs `.github/workflows/release.yml`: the site and the registry (`/r/{name}.json`) are deployed as a static Cloudflare Worker (`apps/site/wrangler.jsonc`, on `workers.dev` until a domain is attached in Cloudflare), and `@bibzshop/ui` is published to GitHub Packages and tagged `v<version>` when the version of `packages/ui/package.json` is not published yet. It needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The site is https://bibz-ui.bibz-lab.workers.dev and the registry entry is `"@bibz": "https://bibz-ui.bibz-lab.workers.dev/r/{name}.json"`.
+**Releasing.** A push to the `release` branch runs `.github/workflows/release.yml`: the site and the registry (`/r/{name}.json`) are deployed as a static Cloudflare Worker (`apps/site/wrangler.jsonc`, on the custom domain `ui.bibz-lab.fr`), and `@bibzshop/ui` is published to GitHub Packages and tagged `v<version>` when the version of `packages/ui/package.json` is not published yet. It needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The site is https://ui.bibz-lab.fr and the registry entry is `"@bibz": "https://ui.bibz-lab.fr/r/{name}.json"`.
 
 Two ways also work from a checkout.
 

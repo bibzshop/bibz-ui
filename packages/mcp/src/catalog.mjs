@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 export const SETUP = `1. shadcn on Radix: \`npx shadcn@latest init -b radix\` (React 19, Tailwind 4, the \`@/\` alias on \`src/\`).
-2. Declare the registry in \`components.json\`: \`"registries": { "@bibz": "https://bibz-ui.bibz-lab.workers.dev/r/{name}.json" }\`.
+2. Declare the registry in \`components.json\`: \`"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }\`.
 3. \`npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o\` (styles: see below; \`-o\` because \`-y\` alone stops on an existing file).
 4. Main CSS, in this order, and nothing else from shadcn's init (delete its \`@theme inline\`, \`:root\` and \`.dark\` blocks: Bibz owns the tokens):
    \`@import "tailwindcss"; @import "tw-animate-css"; @import "./styles/bibz/bibz.css"; @import "./styles/bibz/skins/<id>.css";\`

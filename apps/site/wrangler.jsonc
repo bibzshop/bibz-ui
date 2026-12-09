@@ -1,13 +1,13 @@
 {
   // The showcase and the @bibz registry (/r/*.json) as a static Worker on Cloudflare.
-  // No route and no custom domain: it is served on workers.dev until one is attached
-  // in Cloudflare.
   "$schema": "https://unpkg.com/wrangler@4.170.0/config-schema.json",
   "name": "bibz-ui",
   // Runs only when no file matches (the default routing): see its comment.
   "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true,
+  "workers_dev": false,
+  // Cloudflare creates the DNS record and the certificate for a custom domain.
+  "routes": [{ "pattern": "ui.bibz-lab.fr", "custom_domain": true }],
   "preview_urls": false,
   "assets": {
     "directory": "./dist",

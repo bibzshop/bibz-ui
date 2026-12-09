@@ -21,7 +21,7 @@ Next to this file: `components.md` (every item, one line each: grep it) and `rec
 Already done if `components.json` declares `@bibz` and `src/lib/theme.tsx` exists. Otherwise:
 
 1. `npx shadcn@latest init -b radix` (Bibz is built on Radix; needs the `@/` alias on `src/`).
-2. In `components.json`: `"registries": { "@bibz": "https://bibz-ui.bibz-lab.workers.dev/r/{name}.json" }`.
+2. In `components.json`: `"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }`.
 3. `npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o < /dev/null` — styles: flat, modern, notion, tonal, glass, neumorph, clay, brutalist, myne, bitmap, nothing (`@bibz/styles-all` for all). `-o` is required: `-y` alone stops at "file already exists".
 4. Main CSS: keep exactly these lines and delete what `shadcn init` wrote (`@import "shadcn/tailwind.css"`, the `@theme inline`, `:root`, `.dark` and `@layer base` blocks). Bibz defines every token; shadcn's copies would override the theme.
 
