@@ -566,7 +566,7 @@ function JsonInspector({
       data-slot="json-inspector"
       data-diff-mode={diffMode ? "true" : undefined}
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground surface-card",
+        "flex w-full flex-col overflow-hidden @container rounded-(--card-radius) bg-surface-raised text-card-foreground shadow-[0_0_0_1px_var(--color-line)]",
         className,
       )}
       {...props}

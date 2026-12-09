@@ -85,6 +85,21 @@
       "categories": ["motion", "text"]
     },
     {
+      "name": "number-roll",
+      "type": "registry:ui",
+      "title": "Number roll",
+      "description": "An odometer for figures: each digit rolls the way the number moved, places slide open and fold away.",
+      "registryDependencies": ["@bibz/utils", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/number-roll.tsx",
+          "type": "registry:ui",
+          "target": "@ui/number-roll.tsx"
+        }
+      ],
+      "categories": ["motion", "text"]
+    },
+    {
       "name": "number-ticker",
       "type": "registry:ui",
       "title": "Number ticker",
