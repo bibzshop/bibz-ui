@@ -3,9 +3,11 @@ import { useState } from "react";
 import {
   AgentMascot,
   BOT_MOODS,
+  BOT_RENDERS,
   BOT_SIZES,
   type BotLook,
   type BotMood,
+  type BotRender,
   type BotWorkMode,
   DEFAULT_BOT_LOOK,
   DEFAULT_MENTOR_LOOK,
@@ -25,6 +27,17 @@ const MOOD_LABELS: Record<BotMood, string> = {
   eating: "Eating",
   error: "Error",
 };
+
+const RENDER_LABELS: Record<BotRender, string> = {
+  dots: "Dots",
+  dither: "Dither",
+  pixel: "Pixel",
+  morph: "Morph",
+  lowpoly: "Low poly",
+  crt: "CRT",
+};
+
+const GALLERY_MOODS: BotMood[] = ["idle", "working", "celebrating", "error"];
 
 const LOOKS: { name: string; look: BotLook }[] = [
   { name: "Default", look: DEFAULT_BOT_LOOK },
@@ -51,9 +64,24 @@ export const layout = "padded";
 export default function AgentMascotDemo() {
   const [mood, setMood] = useState<BotMood>("working");
   const [work, setWork] = useState<BotWorkMode>("thinking");
+  const [render, setRender] = useState<BotRender>("dots");
   return (
     <div className="flex flex-col items-center gap-6">
-      <AgentMascot look={DEFAULT_BOT_LOOK} mood={mood} work={work} size={BOT_SIZES.large} label={`Agent, ${mood}`} />
+      <AgentMascot
+        look={DEFAULT_BOT_LOOK}
+        mood={mood}
+        work={work}
+        render={render}
+        size={BOT_SIZES.large}
+        label={`Agent, ${mood}, ${RENDER_LABELS[render]} style`}
+      />
+      <SegmentedControl
+        label="Render style"
+        size="sm"
+        value={render}
+        onValueChange={setRender}
+        options={BOT_RENDERS.map((r) => ({ value: r, label: RENDER_LABELS[r] }))}
+      />
       <ToggleGroup
         type="single"
         variant="outline"
@@ -85,6 +113,50 @@ export default function AgentMascotDemo() {
 }
 
 export const variants = {
+  "Render styles": () => (
+    <div className="grid grid-cols-[auto_repeat(4,minmax(0,1fr))] items-center gap-x-6 gap-y-4">
+      <span />
+      {GALLERY_MOODS.map((m) => (
+        <span key={m} className="text-center text-muted-foreground text-xs">
+          {MOOD_LABELS[m]}
+        </span>
+      ))}
+      {BOT_RENDERS.map((r, row) => (
+        <div key={r} className="contents">
+          <span className="font-medium text-muted-foreground text-xs">{RENDER_LABELS[r]}</span>
+          {GALLERY_MOODS.map((m, col) => (
+            <div key={m} className="flex justify-center">
+              <AgentMascot
+                look={LOOKS[row % LOOKS.length]!.look}
+                mood={m}
+                render={r}
+                seed={row * 7 + col * 3 + 1}
+                label={`${RENDER_LABELS[r]}, ${MOOD_LABELS[m]}`}
+              />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+  "Render styles, avatars": () => (
+    <div className="flex flex-wrap items-end justify-center gap-6">
+      {BOT_RENDERS.map((r, i) => (
+        <figure key={r} className="flex flex-col items-center gap-2">
+          <AgentMascot
+            look={DEFAULT_MENTOR_LOOK}
+            mood="idle"
+            framing="head"
+            render={r}
+            size={BOT_SIZES.large}
+            seed={i + 1}
+            label={`Mentor, ${RENDER_LABELS[r]}`}
+          />
+          <figcaption className="text-muted-foreground text-xs">{RENDER_LABELS[r]}</figcaption>
+        </figure>
+      ))}
+    </div>
+  ),
   Moods: () => (
     <div className="flex flex-wrap justify-center gap-x-8 gap-y-5">
       {BOT_MOODS.map((m, i) => (
@@ -217,6 +289,13 @@ export const props = [
     default: "—",
     description:
       "CSS colours (accent, hot, ink, faint, amber, red, water, leaf) that win over the theme and `--agent-mascot-*`.",
+  },
+  {
+    name: "render",
+    type: '"dots" | "dither" | "pixel" | "morph" | "lowpoly" | "crt"',
+    default: '"dots"',
+    description:
+      "How the grid is painted: dot matrix, 1-bit trame, 8-bit sprite, liquid blob, faceted gem or phosphor tube. Every mood and part works in each; reduced motion gives a still frame.",
   },
   {
     name: "className",
