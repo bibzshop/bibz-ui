@@ -8,8 +8,10 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type ReactNode,
@@ -25,7 +27,7 @@ import {
 import type { GanttOccurrence, GanttSegment } from "@/registry/gantt/ui/gantt/gantt-types";
 import { Slot } from "radix-ui";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, useActiveEffect } from "@/registry/core/lib/utils";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/registry/base/ui/context-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
 import { CheckIcon, RepeatIcon } from "@/registry/core/lib/icons";
@@ -46,6 +48,97 @@ const GANTT_COLORS: Array<{ name: string; value: string }> = [
   { name: "Violet", value: "var(--cat-7)" },
   { name: "Red", value: "var(--cat-8)" },
 ];
+
+type GanttMode = "default" | "dot" | "dither";
+
+/** The bar fill treatment: the view's `mode`, else the theme's live effect. */
+function useGanttMode(): GanttMode {
+  const viewConfig = useGanttViewConfig();
+  const effect = useActiveEffect();
+  return viewConfig.mode ?? (effect === "dot" ? "dot" : effect === "dither" ? "dither" : "default");
+}
+
+/**
+ * Classes for a fill layer painted in `--gantt-event-color`: dot and dither
+ * mask the colour into a dot matrix or a 2px ordered screen, the HTML twins
+ * of the chart's `chart-dot-*` / `chart-dither-*` patterns.
+ */
+function ganttFillClass(mode: GanttMode): string {
+  if (mode === "dot") return "[mask-image:radial-gradient(circle,currentColor_0.9px,transparent_1.25px)] [mask-size:4px_4px]";
+  if (mode === "dither")
+    return "[mask-image:conic-gradient(currentColor_25%,transparent_0_50%,currentColor_0_75%,transparent_0)] [mask-size:4px_4px]";
+  return "";
+}
+
+/* ── view-local UI state shared by the nav and the view ──────────────────
+   What the pointer is reading (the header readout follows it), whether the
+   task list is open, and which bars already played their entrance. Kept per
+   gantt instance in a tiny external store, so a hover re-renders the readout
+   only - never the grid. */
+
+interface GanttUiState {
+  /** The occurrence under the pointer or keyboard focus. */
+  hovered: GanttOccurrence | null;
+  /** The user's choice for the task list; null = automatic. */
+  treeOpen: boolean | null;
+  /** The automatic answer, written by the view: open unless the gantt is narrow. */
+  autoTreeOpen: boolean;
+  /** Mounted readouts; bars drop their tooltip while one reads them. */
+  readouts: number;
+}
+
+interface GanttUiStore {
+  get: () => GanttUiState;
+  set: (patch: Partial<GanttUiState>) => void;
+  subscribe: (listener: () => void) => () => void;
+  /** Bars that already grew in, per scale: a remount after a drop stays put. */
+  revealed: Set<string>;
+}
+
+const uiStores = new WeakMap<object, GanttUiStore>();
+
+function createUiStore(): GanttUiStore {
+  let state: GanttUiState = { hovered: null, treeOpen: null, autoTreeOpen: true, readouts: 0 };
+  const listeners = new Set<() => void>();
+  return {
+    get: () => state,
+    set: (patch) => {
+      state = { ...state, ...patch };
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    revealed: new Set(),
+  };
+}
+
+/** The UI store of the surrounding gantt. */
+function useGanttUiStore(): GanttUiStore {
+  const instance = useGantt();
+  let store = uiStores.get(instance);
+  if (!store) {
+    store = createUiStore();
+    uiStores.set(instance, store);
+  }
+  return store;
+}
+
+/** One slice of the gantt's UI state; return primitives or stable references. */
+function useGanttUi<T>(select: (state: GanttUiState) => T): T {
+  const store = useGanttUiStore();
+  return useSyncExternalStore(
+    store.subscribe,
+    () => select(store.get()),
+    () => select(store.get()),
+  );
+}
+
+/** The occurrence the pointer (or keyboard focus) is on, for custom readouts. */
+function useGanttHovered<TData = unknown>(): GanttOccurrence<TData> | null {
+  return useGanttUi((state) => state.hovered) as GanttOccurrence<TData> | null;
+}
 
 interface GanttBarContextValue<TData = unknown> {
   occurrence: GanttOccurrence<TData>;
@@ -101,9 +194,29 @@ function GanttBar<TData = unknown>({
   const instance = useGantt<TData>();
   const viewConfig = useGanttViewConfig<TData>();
   const gestures = useGanttGestures<TData>();
+  const ui = useGanttUiStore();
+  const mode = useGanttMode();
+  // a mounted readout reads the hovered bar in the header: no second,
+  // floating copy of the same facts
+  const readoutOn = useGanttUi((state) => state.readouts > 0);
   const { settings } = instance;
   const occurrence = segment.occurrence;
   const event = occurrence.event;
+  const hover = (on: boolean) => {
+    const current = ui.get().hovered;
+    if (on) {
+      if (current?.key !== occurrence.key) ui.set({ hovered: occurrence as GanttOccurrence });
+    } else if (current?.key === occurrence.key) ui.set({ hovered: null });
+  };
+  // a bar that unmounts under the pointer (a drop, a scale switch) never
+  // fires pointerleave: release the readout here
+  const occurrenceKey = occurrence.key;
+  useEffect(
+    () => () => {
+      if (ui.get().hovered?.key === occurrenceKey) ui.set({ hovered: null });
+    },
+    [ui, occurrenceKey],
+  );
 
   const isSelected = useGanttSelector<TData, boolean>((state) => state.selection.eventKeys.includes(occurrence.key), {
     calendar: instance,
@@ -282,38 +395,60 @@ function GanttBar<TData = unknown>({
         e.stopPropagation();
         settings.onEventDoubleClick?.(occurrence, e);
       }}
+      data-mode={mode}
+      {...props}
+      onPointerEnter={(e: React.PointerEvent<HTMLButtonElement>) => {
+        hover(true);
+        props.onPointerEnter?.(e);
+      }}
+      onPointerLeave={(e: React.PointerEvent<HTMLButtonElement>) => {
+        hover(false);
+        props.onPointerLeave?.(e);
+      }}
+      onFocus={(e: React.FocusEvent<HTMLButtonElement>) => {
+        hover(true);
+        props.onFocus?.(e);
+      }}
+      onBlur={(e: React.FocusEvent<HTMLButtonElement>) => {
+        hover(false);
+        props.onBlur?.(e);
+      }}
       className={cn(
-        "group/gantt-bar-group text-foreground @container relative flex w-full min-w-0 cursor-pointer touch-none items-center gap-1.5 overflow-hidden rounded-sm px-1.5 py-0.5 text-start leading-normal select-none",
+        "group/gantt-bar-group text-foreground @container relative flex w-full min-w-0 cursor-pointer touch-none items-center gap-1.5 overflow-hidden rounded-[0.3125rem] px-1.5 text-start text-[0.6875rem] leading-none font-medium tracking-[-0.005em] select-none",
+        "transition-[background-color,box-shadow] duration-150",
         "focus-visible:ring-ring/50 outline-none focus-visible:ring-2",
-        // the unfilled remainder has to be legible on its own - at /12 a bar
-        // with a progress fill read as a floating segment with no basement
-        "bg-(--gantt-event-color)/20 hover:bg-(--gantt-event-color)/30",
+        // hairline body: a light tint inside a 1px ring of the series colour,
+        // the bar's twin of a chart's area under its stroke
+        "bg-(--gantt-event-color)/10 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--gantt-event-color)_30%,transparent)]",
+        "hover:bg-(--gantt-event-color)/16 hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--gantt-event-color)_55%,transparent)]",
         // move: hide the original (the smooth cursor clone represents it)
         "data-[drag-kind=move]:opacity-0",
         // resize: keep the original event exactly, just fade it to a soft
         // placeholder behind the dashed preview - no dramatic restyle
         "data-[drag-kind=resize-end]:opacity-40 data-[drag-kind=resize-start]:opacity-40",
-        "data-selected:bg-(--gantt-event-color)/30",
+        "data-selected:bg-(--gantt-event-color)/18 data-selected:shadow-[inset_0_0_0_1px_var(--gantt-event-color),0_0_0_3px_color-mix(in_oklab,var(--gantt-event-color)_18%,transparent)]",
         /* the diamond is the milestone's body, so the shell sheds its own
            tinted fill and centers the glyph on the instant */
-        milestone && "justify-center bg-transparent px-0 hover:bg-transparent data-selected:bg-transparent",
+        milestone &&
+          "justify-center overflow-visible bg-transparent px-0 shadow-none hover:bg-transparent hover:shadow-none data-selected:bg-transparent data-selected:shadow-none",
         segment.continuesBefore && "rounded-s-none",
         segment.continuesAfter && "rounded-e-none",
         viewConfig.classNames?.event,
         className,
       )}
-      {...props}
     >
       {milestone && !consumerOwnsContent && (
         // the filled diamond IS the milestone's body - chrome, so a custom
         // renderEvent still starts from a blank canvas (data-milestone
-        // keeps the fact readable there)
+        // keeps the fact readable there). The surface ring lifts it off the
+        // grid like a chart's active dot.
         <span
           aria-hidden
           data-slot="gantt-bar-milestone"
           className={cn(
-            "size-2.5 shrink-0 rotate-45 rounded-[2px] border border-(--gantt-event-color) bg-(--gantt-event-color)/80",
-            isSelected && "ring-ring/50 ring-2",
+            "size-[0.6875rem] shrink-0 rotate-45 rounded-[2.5px] bg-(--gantt-event-color) shadow-[0_0_0_2px_var(--gantt-surface,var(--color-background))] transition-transform duration-200 ease-[cubic-bezier(0.34,1.36,0.64,1)] group-hover/gantt-bar-group:scale-125",
+            isSelected &&
+              "shadow-[0_0_0_2px_var(--gantt-surface,var(--color-background)),0_0_0_3.5px_var(--gantt-event-color)]",
           )}
         />
       )}
@@ -321,14 +456,24 @@ function GanttBar<TData = unknown>({
         // Chrome, not content: it is an absolutely-positioned layer BEHIND
         // whatever the bar renders, so a consumer bar (renderEvent) keeps its
         // completion fill instead of silently losing it. The inline done-mark
-        // below stays gated, because that one really is content.
+        // below stays gated, because that one really is content. A stronger
+        // tint (or the dot/dither screen) over a 2px rule along the base.
         <span
           aria-hidden
           data-slot="gantt-bar-progress"
-          className="pointer-events-none absolute inset-y-0 start-0 border-e border-(--gantt-event-color)/65 bg-(--gantt-event-color)/40 data-full:border-e-0"
           data-full={progress === 100 || undefined}
+          className="pointer-events-none absolute inset-y-0 start-0"
           style={{ width: `${progress}%` }}
-        />
+        >
+          <span
+            className={cn(
+              "absolute inset-0",
+              mode === "default" ? "bg-(--gantt-event-color)/22" : "bg-(--gantt-event-color)/70",
+              ganttFillClass(mode),
+            )}
+          />
+          <span className="absolute inset-x-0 bottom-0 h-0.5 bg-(--gantt-event-color)" />
+        </span>
       )}
       {progress === 100 && !consumerOwnsContent && !milestone && (
         // done mark: completion chrome like the fill itself, so it shows
@@ -363,9 +508,9 @@ function GanttBar<TData = unknown>({
 
   const barTree = (
     <TooltipProvider delayDuration={500} skipDelayDuration={300}>
-      <Tooltip open={tipOpen && !anyInteracting} onOpenChange={(next: boolean) => setTipOpen(next)}>
+      <Tooltip open={tipOpen && !anyInteracting && !readoutOn} onOpenChange={(next: boolean) => setTipOpen(next)}>
         {trigger}
-        {tipOpen && !anyInteracting && (
+        {tipOpen && !anyInteracting && !readoutOn && (
           <TooltipContent side="top" className="pointer-events-none">
             <div className="font-medium">{event.title}</div>
             <div className="opacity-80">{timeLabel}</div>
@@ -392,5 +537,14 @@ function GanttBar<TData = unknown>({
   );
 }
 
-export { GANTT_COLORS, GanttBar, useGanttBarContext };
-export type { GanttBarContextValue, GanttBarProps };
+export {
+  GANTT_COLORS,
+  GanttBar,
+  ganttFillClass,
+  useGanttBarContext,
+  useGanttHovered,
+  useGanttMode,
+  useGanttUi,
+  useGanttUiStore,
+};
+export type { GanttBarContextValue, GanttBarProps, GanttMode, GanttUiState, GanttUiStore };

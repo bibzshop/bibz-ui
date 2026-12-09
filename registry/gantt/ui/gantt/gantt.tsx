@@ -1318,6 +1318,12 @@ interface GanttViewConfig<TData = unknown> {
    * beside the bar, "auto" moves it outside only when the bar is too short.
    */
   barLabel: "inside" | "outside" | "auto";
+  /**
+   * Bar fill treatment, like `ChartContainer`'s: "default" (tint), "dot"
+   * (dot matrix) or "dither" (ordered screen). Unset follows the theme's
+   * live effect (`useActiveEffect()`).
+   */
+  mode?: "default" | "dot" | "dither";
   /** Edge chips that scroll to bars outside the visible timeline. Default true. */
   offscreenIndicators: boolean;
   /**
@@ -1508,6 +1514,7 @@ const VIEW_CONFIG_KEYS: Array<keyof GanttViewConfig> = [
   "metrics",
   "timelineLines",
   "barLabel",
+  "mode",
   "offscreenIndicators",
   "infiniteScroll",
   "zoomRange",
@@ -1687,7 +1694,12 @@ function Gantt<TData = unknown>({
           // text size, so one class here (or on the consumer's className)
           // rescales the whole component - e.g. className="text-sm" for a
           // roomier grid
-          className={cn("text-foreground flex min-h-0 min-w-0 flex-col text-xs", className)}
+          // --gantt-surface paints the sticky header, rails and controls: the
+          // card the gantt sits on, overridable when it sits on another plane
+          className={cn(
+            "text-foreground @container/gantt flex min-h-0 min-w-0 flex-col text-xs [--gantt-surface:var(--color-surface-raised)]",
+            className,
+          )}
           {...rest}
         >
           {/* Slottable keeps the announcer sibling legal when asChild slots
