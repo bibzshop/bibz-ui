@@ -1,0 +1,12 @@
+{
+  "name": "Arcade",
+  "palette": "signal",
+  "hue": 140,
+  "chroma": 1,
+  "skin": "bitmap",
+  "texture": 2.2,
+  "icons": { "set": "tabler", "stroke": "bold", "duotone": false },
+  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "mode": "dark",
+  "motion": "full"
+}

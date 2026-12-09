@@ -1,0 +1,47 @@
+/*
+ * @id ink
+ * @name Ink
+ * @description Monochrome — the accent is the ink itself; one blue for focus and selection.
+ * @swatch oklch(0.13 0 0) oklch(0.55 0.19 258) oklch(0.62 0 0)
+ *
+ * ACCENT ONLY — see `graphite.css` for why a palette never touches a surface,
+ * a line, a radius or a shadow, and `../skins/flat.css` for the selector.
+ *
+ * For the 1-bit styles (Bitmap's default): a primary action is drawn in the
+ * same ink as the text — black on white, white on black in dark — so the
+ * screen stays two-colour. Colour is RESERVED for what must never be missed:
+ * the focus ring (the classic Mac's highlight blue), the first chart series and
+ * the per-app tint. `--primary` reads `--text` / `--surface-page`, so it flips
+ * with the style's own inks instead of restating them per mode.
+ */
+[data-palette="ink"][data-palette] {
+  --primary: var(--text);
+  --primary-foreground: var(--surface-page);
+  --ring: oklch(0.5500 0.1900 258.0);
+
+  --chart-1: oklch(0.5500 0.1900 258.0);
+  --chart-2: oklch(0.2600 0 0);
+  --chart-3: oklch(0.4600 0 0);
+  --chart-4: oklch(0.6400 0 0);
+  --chart-5: oklch(0.8000 0 0);
+
+  --sidebar-primary: var(--text);
+  --sidebar-primary-foreground: var(--surface-page);
+  --sidebar-ring: oklch(0.5500 0.1900 258.0);
+
+  --app-h: 258.0;
+}
+
+/* Dark: the ring a step brighter so it still reads on black; the ladder
+   reverses so series 2 stays the strongest grey. */
+:is(.dark, .dark *)[data-palette="ink"][data-palette] {
+  --ring: oklch(0.6800 0.1600 258.0);
+
+  --chart-1: oklch(0.6800 0.1600 258.0);
+  --chart-2: oklch(0.9300 0 0);
+  --chart-3: oklch(0.7400 0 0);
+  --chart-4: oklch(0.5400 0 0);
+  --chart-5: oklch(0.3800 0 0);
+
+  --sidebar-ring: oklch(0.6800 0.1600 258.0);
+}

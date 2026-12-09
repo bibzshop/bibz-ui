@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"],
+    "paths": { "@/registry/*": ["../../registry/*"], "@site/*": ["./src/*"] }
+  },
+  "include": ["src", "vite.config.ts", "../../registry"]
+}

@@ -1,0 +1,9 @@
+node_modules
+dist
+apps/site/public/r
+packages/ui/src/generated
+*.tsbuildinfo
+.DS_Store
+.vite
+coverage
+apps/site/public/llms.txt

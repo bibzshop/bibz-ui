@@ -1,0 +1,243 @@
+import * as React from "react";
+import { Button } from "@/registry/base/ui/button";
+import { DataTable } from "@/registry/data/ui/data-table/data-table";
+import { defineGrid, type GridQuery, type Paginated } from "@/registry/data/ui/data-table/types";
+import { Archive, Plus } from "@/registry/core/lib/icons";
+
+export const layout = "padded";
+
+interface Service {
+  id: string;
+  name: string;
+  owner: string;
+  status: "healthy" | "degraded" | "down" | "paused";
+  region: "eu-west" | "us-east" | "ap-south";
+  cpu: number;
+  cost: number;
+  deployedAt: string;
+  autoscale: boolean;
+}
+
+const NAMES = [
+  "billing-api",
+  "auth-gateway",
+  "search-indexer",
+  "media-transcoder",
+  "notifications",
+  "ledger-sync",
+  "web-frontend",
+  "reports-worker",
+  "inventory",
+  "pricing-engine",
+  "feature-flags",
+  "audit-log",
+  "email-relay",
+  "geo-lookup",
+  "cart-service",
+  "recommendations",
+  "image-resizer",
+  "webhooks",
+  "metrics-collector",
+  "session-store",
+  "export-jobs",
+  "chat-backend",
+  "pdf-renderer",
+  "scheduler",
+];
+const OWNERS = ["Ana Ruiz", "Tom Becker", "Mei Lin", "Sam Okafor", "Lea Martin"];
+const STATUSES: Service["status"][] = ["healthy", "healthy", "healthy", "degraded", "down", "paused"];
+const REGIONS: Service["region"][] = ["eu-west", "us-east", "ap-south"];
+
+const SERVICES: Service[] = NAMES.map((name, i) => ({
+  id: `svc-${i + 1}`,
+  name,
+  owner: OWNERS[i % OWNERS.length] ?? "",
+  status: STATUSES[(i * 7) % STATUSES.length] ?? "healthy",
+  region: REGIONS[(i * 5) % REGIONS.length] ?? "eu-west",
+  cpu: (i * 37) % 97,
+  cost: 120 + ((i * 173) % 900) + (i % 4) * 0.25,
+  deployedAt: new Date(Date.UTC(2026, 10, 1 + ((i * 3) % 30), 9 + (i % 8))).toISOString(),
+  autoscale: i % 3 !== 0,
+}));
+
+const profile = defineGrid<Service>({
+  id: "services",
+  columns: {
+    name: { type: "text", label: "Service", sort: true, search: true, edit: true, hideable: false },
+    owner: { type: "text", label: "Owner", sort: true, search: true },
+    status: {
+      type: "enum",
+      label: "Status",
+      sort: true,
+      filter: true,
+      edit: true,
+      options: [
+        { value: "healthy", label: "Healthy", color: "green" },
+        { value: "degraded", label: "Degraded", color: "amber" },
+        { value: "down", label: "Down", color: "red" },
+        { value: "paused", label: "Paused", color: "grey" },
+      ],
+    },
+    region: {
+      type: "enum",
+      label: "Region",
+      filter: true,
+      options: [
+        { value: "eu-west", label: "EU West", color: "blue" },
+        { value: "us-east", label: "US East", color: "violet" },
+        { value: "ap-south", label: "AP South", color: "sky" },
+      ],
+    },
+    cpu: { type: "number", label: "CPU", sort: true, unit: "%", width: 90 },
+    cost: { type: "number", label: "Monthly cost", sort: true, precision: 2, unit: "EUR", edit: true },
+    deployedAt: { type: "date", label: "Deployed", sort: true },
+    autoscale: { type: "boolean", label: "Autoscale", edit: true, align: "center" },
+  },
+  ops: { update: true, delete: true },
+  defaultSort: { id: "name", desc: false },
+  pageSize: 10,
+});
+
+const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(t);
+      reject(new DOMException("aborted", "AbortError"));
+    });
+  });
+
+export default function DataTableDemo() {
+  const [rows, setRows] = React.useState(SERVICES);
+  return (
+    <DataTable
+      profile={profile}
+      data={rows}
+      searchable
+      selectable
+      enableColumnVisibility
+      actions={
+        <Button size="sm">
+          <Plus /> New service
+        </Button>
+      }
+      onUpdate={async (id, field, value) => {
+        await wait(300);
+        setRows((all) => all.map((r) => (r.id === id ? { ...r, [field]: value } : r)));
+      }}
+      onDelete={async (ids) => {
+        await wait(300);
+        setRows((all) => all.filter((r) => !ids.includes(r.id)));
+      }}
+      bulkActions={(ids, clear) => (
+        <Button variant="outline" size="sm" onClick={clear}>
+          <Archive /> Archive {ids.length}
+        </Button>
+      )}
+    />
+  );
+}
+
+/** A server that sorts, filters and pages the fixtures after a short delay. */
+async function fetchServices(q: GridQuery, { signal }: { signal: AbortSignal }): Promise<Paginated<Service>> {
+  await wait(400, signal);
+  const term = q.search.toLowerCase();
+  let rows = SERVICES.filter(
+    (r) =>
+      (!term || r.name.includes(term) || r.owner.toLowerCase().includes(term)) &&
+      Object.entries(q.filters).every(([k, v]) => !v || String(r[k as keyof Service]) === v),
+  );
+  if (q.sort) {
+    const { id, desc } = q.sort;
+    rows = [...rows].sort((a, b) => {
+      const x = a[id as keyof Service];
+      const y = b[id as keyof Service];
+      return (x < y ? -1 : x > y ? 1 : 0) * (desc ? -1 : 1);
+    });
+  }
+  return { rows: rows.slice(q.page * q.pageSize, (q.page + 1) * q.pageSize), total: rows.length };
+}
+
+export const variants = {
+  "Server mode": () => <DataTable profile={profile} fetcher={fetchServices} searchable />,
+  "Detail sheet": () => (
+    <DataTable
+      profile={{ ...profile, density: "comfortable" }}
+      data={SERVICES.slice(0, 6)}
+      overrides={{
+        rowDetail: (row) => (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt className="text-muted-foreground">Service</dt>
+            <dd className="font-medium">{row.name}</dd>
+            <dt className="text-muted-foreground">Owner</dt>
+            <dd>{row.owner}</dd>
+            <dt className="text-muted-foreground">Region</dt>
+            <dd>{row.region}</dd>
+            <dt className="text-muted-foreground">CPU</dt>
+            <dd className="tabular-nums">{row.cpu}%</dd>
+          </dl>
+        ),
+      }}
+    />
+  ),
+  "Persisted layout": () => {
+    const [saved, setSaved] = React.useState("");
+    return (
+      <div className="flex flex-col gap-3">
+        <DataTable
+          profile={profile}
+          data={SERVICES}
+          enableColumnVisibility
+          initialState={{ visibility: { owner: false }, colorColumn: "region" }}
+          onStateChange={(s) => setSaved(JSON.stringify(s))}
+        />
+        <code className="text-xs text-muted-foreground">{saved || "Resize, hide a column or color the rows…"}</code>
+      </div>
+    );
+  },
+  Empty: () => <DataTable profile={profile} data={[]} searchable labels={{ empty: "No services yet." }} />,
+};
+
+export const props = [
+  {
+    name: "profile",
+    type: "GridProfile<T>",
+    description: "Columns (type, label, sort, filter, search, edit…), page size, density, default sort, row tint.",
+  },
+  { name: "data", type: "T[]", description: "Client mode: every row; the table sorts, filters and pages." },
+  {
+    name: "fetcher",
+    type: "(q: GridQuery, { signal }) => Promise<Paginated<T>>",
+    description: "Server mode: one call per query change; superseded calls are aborted.",
+  },
+  {
+    name: "onUpdate",
+    type: "(id, field, value, row) => Promise<void>",
+    description: "Inline edit; optimistic, rolled back if it throws.",
+  },
+  {
+    name: "onDelete",
+    type: "(ids) => Promise<void>",
+    description: "Bulk delete from the selection bar (needs `profile.ops.delete`).",
+  },
+  {
+    name: "overrides",
+    type: "{ cell?, rowDetail?, rowActions? }",
+    description: "Custom cell renderers, a detail sheet, per-row actions.",
+  },
+  { name: "selectable", type: "boolean", default: "false" },
+  { name: "searchable", type: "boolean", default: "false" },
+  { name: "enableColumnVisibility", type: "boolean", default: "false" },
+  { name: "enableRowColor", type: "boolean", default: "true", description: 'The "Color rows by" menu.' },
+  {
+    name: "initialState",
+    type: "Partial<DataTableState>",
+    description: "Widths, visibility and colour column to start from.",
+  },
+  {
+    name: "onStateChange",
+    type: "(state: DataTableState) => void",
+    description: "Layout changes, for the caller to persist.",
+  },
+  { name: "labels", type: "Partial<DataTableLabels>", description: "Every string, English by default." },
+];

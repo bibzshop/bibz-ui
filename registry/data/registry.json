@@ -1,0 +1,302 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data table",
+      "description": "A profile-driven data grid on TanStack Table: typed cells, inline edit, sort, filters, search, selection, bulk bar, detail sheet, pagination.",
+      "dependencies": ["@tanstack/react-table@8.21.3"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/table",
+        "@bibz/checkbox",
+        "@bibz/input",
+        "@bibz/select",
+        "@bibz/dropdown-menu",
+        "@bibz/sheet",
+        "@bibz/badge",
+        "@bibz/skeleton"
+      ],
+      "files": [
+        {
+          "path": "ui/data-table/data-table.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/data-table.tsx"
+        },
+        {
+          "path": "ui/data-table/datatype/boolean.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/datatype/boolean.tsx"
+        },
+        {
+          "path": "ui/data-table/datatype/date.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/datatype/date.tsx"
+        },
+        {
+          "path": "ui/data-table/datatype/enum.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/datatype/enum.tsx"
+        },
+        {
+          "path": "ui/data-table/datatype/graph.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/datatype/graph.tsx"
+        },
+        {
+          "path": "ui/data-table/datatype/image.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/datatype/image.tsx"
+        },
+        {
+          "path": "ui/data-table/datatype/number.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/datatype/number.tsx"
+        },
+        {
+          "path": "ui/data-table/datatype/shared.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/datatype/shared.tsx"
+        },
+        {
+          "path": "ui/data-table/datatype/text.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/datatype/text.tsx"
+        },
+        {
+          "path": "ui/data-table/grid-config.ts",
+          "type": "registry:ui",
+          "target": "@ui/data-table/grid-config.ts"
+        },
+        {
+          "path": "ui/data-table/internal/body.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/body.tsx"
+        },
+        {
+          "path": "ui/data-table/internal/bulk-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/bulk-bar.tsx"
+        },
+        {
+          "path": "ui/data-table/internal/cell.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/cell.tsx"
+        },
+        {
+          "path": "ui/data-table/internal/color.ts",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/color.ts"
+        },
+        {
+          "path": "ui/data-table/internal/detail-sheet.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/detail-sheet.tsx"
+        },
+        {
+          "path": "ui/data-table/internal/empty.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/empty.tsx"
+        },
+        {
+          "path": "ui/data-table/internal/engine.ts",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/engine.ts"
+        },
+        {
+          "path": "ui/data-table/internal/filter-chip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/filter-chip.tsx"
+        },
+        {
+          "path": "ui/data-table/internal/header.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/header.tsx"
+        },
+        {
+          "path": "ui/data-table/internal/pagination.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/pagination.tsx"
+        },
+        {
+          "path": "ui/data-table/internal/toolbar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/toolbar.tsx"
+        },
+        {
+          "path": "ui/data-table/labels.ts",
+          "type": "registry:ui",
+          "target": "@ui/data-table/labels.ts"
+        },
+        {
+          "path": "ui/data-table/types.ts",
+          "type": "registry:ui",
+          "target": "@ui/data-table/types.ts"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "kanban",
+      "type": "registry:ui",
+      "title": "Kanban",
+      "description": "A container-responsive kanban board: columns with count, rule, empty state, collapse and drop highlight; cards reached by arrow keys.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/kanban.tsx",
+          "type": "registry:ui",
+          "target": "@ui/kanban.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "big-calendar",
+      "type": "registry:ui",
+      "title": "Big calendar",
+      "description": "An event calendar (month, week, day, agenda) on react-big-calendar with drag and drop, themed with the tokens.",
+      "dependencies": ["react-big-calendar@1.20.0", "date-fns@4.4.0"],
+      "devDependencies": ["@types/react-big-calendar@1.16.3"],
+      "files": [
+        {
+          "path": "ui/big-calendar/big-calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/big-calendar/big-calendar.tsx"
+        },
+        {
+          "path": "ui/big-calendar/big-calendar.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/big-calendar.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/big-calendar.css\";` to your main CSS, after the Bibz stylesheet.",
+      "categories": ["data"]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "shadcn's chart kit on Recharts 3: a themed container, tooltip and legend; series colours from the chart tokens.",
+      "dependencies": ["recharts@3.11.3"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/chart.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chart.tsx"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "markdown-editor",
+      "type": "registry:ui",
+      "title": "Markdown editor",
+      "description": "A CodeMirror 6 markdown editor with GFM highlighting, folding and a slash-command menu, themed with the tokens.",
+      "dependencies": [
+        "@codemirror/autocomplete@6.20.4",
+        "@codemirror/commands@6.11.2",
+        "@codemirror/lang-markdown@6.5.3",
+        "@codemirror/language@6.13.1",
+        "@codemirror/state@6.7.6",
+        "@codemirror/view@6.44.2"
+      ],
+      "files": [
+        {
+          "path": "ui/markdown-editor/markdown-editor.tsx",
+          "type": "registry:ui",
+          "target": "@ui/markdown-editor/markdown-editor.tsx"
+        },
+        {
+          "path": "ui/markdown-editor/slash-command.ts",
+          "type": "registry:ui",
+          "target": "@ui/markdown-editor/slash-command.ts"
+        }
+      ],
+      "categories": ["data"]
+    },
+    {
+      "name": "dashboard",
+      "type": "registry:ui",
+      "title": "Dashboard",
+      "description": "A draggable, resizable widget grid (react-grid-layout) with seven data-driven tile kinds: stat, list, progress, chart, heatmap, timeline, spotlight.",
+      "dependencies": ["react-grid-layout@2.4.0", "motion"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/button",
+        "@bibz/card",
+        "@bibz/chart"
+      ],
+      "files": [
+        {
+          "path": "ui/dashboard/dashboard-grid.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/dashboard-grid.tsx"
+        },
+        {
+          "path": "ui/dashboard/widget-tile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/widget-tile.tsx"
+        },
+        {
+          "path": "ui/dashboard/kinds-basic.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/kinds-basic.tsx"
+        },
+        {
+          "path": "ui/dashboard/kinds-rich.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/kinds-rich.tsx"
+        },
+        {
+          "path": "ui/dashboard/viz.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/viz.tsx"
+        },
+        {
+          "path": "ui/dashboard/trame.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/trame.tsx"
+        },
+        {
+          "path": "ui/dashboard/motion-bits.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/motion-bits.tsx"
+        },
+        {
+          "path": "ui/dashboard/format.ts",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/format.ts"
+        },
+        {
+          "path": "ui/dashboard/layout.ts",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/layout.ts"
+        },
+        {
+          "path": "ui/dashboard/link.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/link.tsx"
+        },
+        {
+          "path": "ui/dashboard/types.ts",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/types.ts"
+        },
+        {
+          "path": "ui/dashboard/dashboard.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/dashboard.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/dashboard.css\";` to your main CSS, after the Bibz stylesheet. Wrap in `DashboardLinkContext.Provider` to route links through your router.",
+      "categories": ["data"]
+    }
+  ]
+}

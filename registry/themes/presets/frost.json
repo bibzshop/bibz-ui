@@ -1,0 +1,12 @@
+{
+  "name": "Frost",
+  "palette": "ocean",
+  "hue": 235,
+  "chroma": 1,
+  "skin": "glass",
+  "texture": 0.55,
+  "icons": { "set": "phosphor", "stroke": "regular", "duotone": false },
+  "fonts": { "body": "inter", "display": "inter", "code": "jetbrains-mono" },
+  "mode": "dark",
+  "motion": "full"
+}

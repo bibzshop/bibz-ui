@@ -1,0 +1,282 @@
+/*
+ * Semantic roles — the contract between a style and every component.
+ *
+ * Three layers, top to bottom:
+ *
+ *   1. ROLES (this file, first two blocks): what a surface IS — page, sunken,
+ *      base, raised, overlay, floating — plus text, lines, fills, shape, control
+ *      states and type. A style (theme/skins/*.css) overrides roles and nothing
+ *      else, bar the handful of component tokens listed in `theme/roles.ts`.
+ *   2. ALIASES (third block): the shadcn tokens (`--card`, `--border`,
+ *      `--radius`…) and the per-component tokens (`--card-shadow`,
+ *      `--nav-radius`…) re-expressed as roles, so every component already
+ *      written against them follows the style without being touched.
+ *   3. TAILWIND (`@theme inline` in globals.css): `rounded-sm…2xl`, the raw
+ *      `shadow-*` scale and the semantic utilities (`bg-surface-raised`,
+ *      `shadow-overlay`, `rounded-pill`, `text-subtle-foreground`…) read roles,
+ *      so even a hard-coded `rounded-xl shadow-sm` follows the style.
+ *
+ * Why the defaults are declared on `[data-skin]` as well as `:root`: a custom
+ * property's `var()` is substituted on the element where it is DECLARED. Declaring
+ * the defaults and the aliases on every element that carries `data-skin` — <html>,
+ * and each live preview tile in Settings → Appearance — means every one of them
+ * resolves its own complete set, from its own style. A style therefore only
+ * states what it changes, may reference any role freely, and can never leave a
+ * tile half-inheriting the style <html> is wearing.
+ *
+ * Specificity: the defaults are (0,1,0); a style is `[data-skin="x"][data-skin]`
+ * (0,2,0) and its dark variant (0,3,0), so a style wins from any import position.
+ * The dark defaults use `:where()` to stay at (0,1,0): they must beat the light
+ * defaults (by source order) but never a style.
+ *
+ * The role list is mirrored in `theme/roles.ts`; `appearance.spec.ts` checks
+ * that the two agree and that no style declares anything outside it.
+ */
+
+/* ── role defaults: the Myne look (light) ─────────────────────────────────── */
+:root,
+[data-skin] {
+  /* Surfaces, by elevation. `page` is the ground; `sunken` is pressed into it
+     (fields, wells); `base` is flush with it (rail, list rows, nav items);
+     `raised` sits on it (cards, panels); `overlay` floats over content
+     (popovers, menus, selects); `floating` is the top of the stack (dialogs,
+     sheets, toasts). */
+  --surface-page: oklch(0.9850 0 0);
+  --surface-sunken: oklch(0.9850 0 0);
+  --surface-base: oklch(0.9850 0.0010 106.4230);
+  --surface-raised: oklch(0.9700 0 0);
+  --surface-overlay: oklch(0.9700 0 0);
+  /* Myne's dialogs and sheets are the page colour lifted by a hairline and the
+     scrim, not a card-grey pane: `floating` repeats `page` so moving them onto
+     the floating level (MYN-99) changed no pixel of the default look. */
+  --surface-floating: oklch(0.9850 0 0);
+
+  /* Per elevation: shadow (box-shadow, spliced into Tailwind's composed
+     shadow — so never `none`, which `--tw-shadow` rejects), sheen
+     (background-image: a lit edge, a tint wash) and backdrop (backdrop-filter,
+     `none` unless the style is translucent). Myne itself has no depth at all. */
+  --surface-sunken-shadow: 0 0 0 0 transparent;
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-shadow: 0 0 0 0 transparent;
+  --surface-raised-sheen: none;
+  --surface-raised-backdrop: none;
+  --surface-overlay-shadow: 0 0 0 0 transparent;
+  --surface-overlay-sheen: none;
+  --surface-overlay-backdrop: none;
+  --surface-floating-shadow: 0 0 0 0 transparent;
+  --surface-floating-sheen: none;
+  --surface-floating-backdrop: none;
+
+  /* The ground under the whole content area (`surface-page` utility). A
+     translucent style paints light pools here so its glass has something to
+     refract; Bitmap paints graph paper. Size is separate because a dot grid
+     tiles and a mesh does not. */
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+  /* The dimmed layer *behind* a modal, not the modal itself: its colour
+     (`bg-scrim`) and its backdrop-filter (`surface-scrim`). */
+  --scrim: oklch(0 0 0 / 0.5);
+  --scrim-backdrop: none;
+
+  /* The sidebar rail's own ground. A borderless edge needs *something* to
+     separate the rail from the page, so the surface does it: a soft vertical
+     wash plus a one-sided falloff at the right edge, which reads as depth
+     instead of a rule. `--app-h` is safe here: it is set per row by
+     `appAccentStyle()`, never on the rail, so this takes the root hue. */
+  --rail-sheen:
+    linear-gradient(
+      180deg,
+      oklch(0.56 0.16 var(--app-h, 58.318) / 0.06) 0%,
+      transparent 42%
+    ),
+    linear-gradient(90deg, transparent 86%, oklch(0 0 0 / 0.07) 100%);
+
+  /* Text, strongest to faintest. */
+  --text: oklch(0.2050 0 0);
+  --text-muted: oklch(0.2160 0.0060 56.0430);
+  --text-subtle: oklch(0.5560 0.0100 56.2590);
+
+  /* Lines. `control` is the outline of a form control, which is not always the
+     strongest line — on a dark page it is the faintest. */
+  --line-subtle: oklch(0.9230 0.0030 56.3660);
+  --line: oklch(0.8690 0.0050 56.3660);
+  --line-strong: oklch(0.7090 0.0100 56.2590);
+  --line-control: oklch(0.7090 0.0100 56.2590);
+
+  /* Fills: a secondary control's ground, a muted well, a hovered row. */
+  --fill-secondary: oklch(0.9850 0.0010 106.4230);
+  --fill-muted: oklch(0.9230 0.0030 48.7170);
+  --fill-hover: oklch(0.9850 0.0010 106.4230);
+  /* The ink on a hovered/highlighted row (`hover:text-accent-foreground`). A
+     style that inverts its highlight (Bitmap's menus) pairs it with a dark
+     `--fill-hover`. */
+  --fill-hover-text: oklch(0.3740 0.0100 67.5580);
+  /* A selected row — a table row, a list item the user picked
+     (`bg-selected text-selected-foreground`). */
+  --fill-selected: var(--fill-muted);
+  --fill-selected-text: var(--text);
+  /* The moving piece of a segmented control: the active tab in a tab list. */
+  --fill-thumb: var(--surface-page);
+  /* The ground of a text field, a select trigger, an input group (`bg-field`).
+     Myne's fields are see-through in light and faintly filled in dark. */
+  --field-fill: transparent;
+  /* The outline button's ground, at rest and hovered. */
+  --control-fill-outline: var(--surface-page);
+  --control-fill-outline-hover: var(--fill-hover);
+  /* A destructive control's fill; its ink stays `--destructive-foreground`. */
+  --fill-destructive: var(--destructive);
+
+  /* The inverse surface: a tooltip, a toast that must read over anything.
+     A translucent style makes it a pane (so `surface-overlay` frosts it). */
+  --surface-inverse: var(--text);
+  --text-inverse: var(--surface-page);
+
+  /* Shape. A scale rather than a name per component: `rounded-sm…2xl` map onto
+     it one-to-one, and the aliases below pick a step per component (controls
+     `md`, overlays `lg`, cards `xl`). `pill` is the capsule a style may square
+     off — distinct from `rounded-full`, which stays a true circle for avatars
+     and dots. Myne is square: everything is 0 except a 4px card corner. */
+  --shape-sm: 0px;
+  --shape-md: 0px;
+  --shape-lg: 0px;
+  --shape-xl: 4px;
+  --shape-2xl: 1rem;
+  --shape-pill: 0px;
+
+  /* Control states — the depth a style gives a button at rest, pressed, and a
+     selected navigation row. */
+  --control-shadow: 0 0 0 0 transparent;
+  --control-shadow-pressed: 0 0 0 0 transparent;
+  /* A quiet control (ghost, link): no fill, so no relief either — a style that
+     wants one to press in sets it. */
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --selected-shadow: 0 0 0 0 transparent;
+
+  /* Type. */
+  /* Faces come from next/font in each app (`apps/<app>/src/app/fonts.ts`) as
+     `--font-geist-mono`, `--font-geist-sans`, `--font-pixelify`,
+     `--font-silkscreen`, `--font-vt323`. Always reference one with a fallback
+     (`var(--font-x, "X")`): an undefined `var()` without one invalidates the
+     whole font stack, and the text drops to the UA serif. */
+  --type-body: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
+  --type-display: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
+  --type-code: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
+  --type-tracking: 0em;
+  --type-tracking-display: 0em;
+  --type-case-display: none;
+  /* A title's weight (`font-heading`, next to `type-display`). A display face
+     cut in one heavy weight (Nothing's Doto) wants it at that weight. */
+  --type-weight-display: 600;
+}
+
+/* ── role defaults: the Myne look (dark) ──────────────────────────────────── */
+.dark,
+:where(.dark, .dark *)[data-skin] {
+  --surface-page: oklch(0.1450 0 0);
+  --surface-sunken: oklch(0.1450 0 0);
+  --surface-base: oklch(0.2050 0 0);
+  --surface-raised: oklch(0.2050 0 0);
+  --surface-overlay: oklch(0.2050 0 0);
+  --surface-floating: oklch(0.1450 0 0);
+
+  /* Re-stepped for the dark surface: a brighter accent bloom and a much heavier
+     right-edge falloff, because a dark rail against a dark page needs more
+     separation than a light one does. */
+  --rail-sheen:
+    linear-gradient(
+      180deg,
+      oklch(0.78 0.15 var(--app-h, 58.318) / 0.07) 0%,
+      transparent 42%
+    ),
+    linear-gradient(90deg, transparent 84%, oklch(0 0 0 / 0.34) 100%);
+
+  --text: oklch(0.9700 0 0);
+  --text-muted: oklch(0.7090 0.0100 56.2590);
+  --text-subtle: oklch(0.5530 0.0130 58.0710);
+
+  --line-subtle: oklch(0.2680 0.0070 34.2980);
+  --line: oklch(0.3740 0.0100 67.5580);
+  --line-strong: oklch(0.4900 0.0120 62.0000);
+  --line-control: oklch(0.2680 0.0070 34.2980);
+
+  --fill-secondary: oklch(0.2680 0.0070 34.2980);
+  --fill-muted: oklch(0.2160 0.0060 56.0430);
+  --fill-hover: oklch(0.3740 0.0100 67.5580);
+  --fill-hover-text: oklch(0.9700 0.0010 106.4240);
+  --fill-thumb: color-mix(in oklab, var(--line-control) 30%, transparent);
+  --field-fill: color-mix(in oklab, var(--line-control) 30%, transparent);
+  --control-fill-outline: color-mix(in oklab, var(--line-control) 30%, transparent);
+  --control-fill-outline-hover: color-mix(in oklab, var(--line-control) 50%, transparent);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
+}
+
+/* ── aliases: shadcn + component tokens, expressed as roles ───────────────── */
+:root,
+[data-skin] {
+  --background: var(--surface-page);
+  --foreground: var(--text);
+  --card: var(--surface-raised);
+  --card-foreground: var(--text);
+  --popover: var(--surface-overlay);
+  --popover-foreground: var(--text);
+  --secondary: var(--fill-secondary);
+  --muted: var(--fill-muted);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--fill-hover);
+  --accent-foreground: var(--fill-hover-text);
+  --border: var(--line);
+  --input: var(--line-control);
+  --sidebar: var(--surface-base);
+  --sidebar-accent: var(--fill-secondary);
+  --sidebar-border: var(--line);
+
+  --font-sans: var(--type-body);
+  --font-serif: var(--type-display);
+  --font-mono: var(--type-code);
+  --tracking-normal: var(--type-tracking);
+
+  --radius: var(--shape-lg);
+
+  /* The raw shadow scale, for components not yet on a role: the small steps
+     are flush, the middle ones raised, the large ones float. */
+  --shadow-2xs: var(--surface-base-shadow);
+  --shadow-xs: var(--surface-base-shadow);
+  --shadow-sm: var(--surface-raised-shadow);
+  --shadow: var(--surface-raised-shadow);
+  --shadow-md: var(--surface-overlay-shadow);
+  --shadow-lg: var(--surface-floating-shadow);
+  --shadow-xl: var(--surface-floating-shadow);
+  --shadow-2xl: var(--surface-floating-shadow);
+
+  --card-radius: var(--shape-xl);
+  --card-shadow: var(--surface-raised-shadow);
+  --card-sheen: var(--surface-raised-sheen);
+  --card-backdrop: var(--surface-raised-backdrop);
+
+  --overlay-radius: var(--shape-lg);
+  --overlay-shadow: var(--surface-overlay-shadow);
+  --overlay-sheen: var(--surface-overlay-sheen);
+  --overlay-backdrop: var(--surface-overlay-backdrop);
+
+  --button-radius: var(--shape-md);
+  --button-shadow: var(--control-shadow);
+  --button-shadow-active: var(--control-shadow-pressed);
+
+  --field-radius: var(--shape-md);
+  --field-shadow: var(--surface-sunken-shadow);
+
+  --badge-radius: var(--shape-pill);
+  --badge-shadow: var(--surface-base-shadow);
+
+  --rail-radius: var(--shape-lg);
+  --rail-shadow: var(--surface-raised-shadow);
+  --rail-backdrop: var(--surface-raised-backdrop);
+
+  --nav-radius: var(--shape-md);
+  --nav-shadow: var(--surface-base-shadow);
+  --nav-shadow-active: var(--selected-shadow);
+}

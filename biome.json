@@ -1,0 +1,30 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!apps/site/public/r", "!packages/ui/src/generated",
+      "!registry/core/lib/icons/icons.tsx",
+      "!registry/core/lib/icons/sets",
+      "!**/*.css"
+    ]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 120 },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "a11y": {
+        "useSemanticElements": "off",
+        "noSvgWithoutTitle": "off",
+        "useKeyWithClickEvents": "off",
+        "noStaticElementInteractions": "off"
+      },
+      "suspicious": { "noArrayIndexKey": "off", "noExplicitAny": "warn" },
+      "style": { "noNonNullAssertion": "off" },
+      "complexity": { "noImportantStyles": "off" }
+    }
+  }
+}

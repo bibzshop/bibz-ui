@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../../../registry/core/styles/bibz.css";
+
+/* The registry lives outside the site: scan it so its classes are generated. */
+@source "../../../registry";
+/* Streamdown (ai/message) styles its markdown with Tailwind classes. */
+@source "../../../node_modules/streamdown/dist/*.js";
+
+/* Shiki dual themes: the dark colours ride on CSS variables. */
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+.shiki {
+  background-color: transparent !important;
+}

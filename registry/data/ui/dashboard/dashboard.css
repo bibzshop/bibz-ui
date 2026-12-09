@@ -1,0 +1,176 @@
+/*
+ * The dashboard grid (react-grid-layout v2), restyled on the roles — the library's own
+ * stylesheet is not imported: it paints a red placeholder and black handles, and moves on
+ * fixed 200ms timings no style can retune.
+ *
+ * When not editing nothing here is visible: tiles sit still, no handle shows.
+ * While editing (`.dash-editing` on the grid): every tile shows its handles, a picked-up
+ * tile tilts and floats (`.dash-tile` inside the dragged item — the item itself is moved
+ * by `transform`, so the tilt lives one level down), the drop spot is a dashed sunken
+ * well in the style's shape.
+ */
+
+.react-grid-layout {
+  position: relative;
+  transition: height var(--motion-duration-base) var(--motion-ease-standard);
+}
+
+.react-grid-item {
+  transition-property: transform, width, height;
+  transition-duration: var(--motion-duration-slow);
+  transition-timing-function: var(--motion-ease-spring);
+}
+.react-grid-item img {
+  pointer-events: none;
+  user-select: none;
+}
+.react-grid-item.resizing,
+.react-grid-item.react-draggable-dragging {
+  transition: none;
+  z-index: 3;
+}
+.react-grid-item.react-draggable-dragging {
+  will-change: transform;
+  cursor: grabbing;
+}
+.react-grid-item.resizing {
+  will-change: width, height;
+}
+.react-grid-item.dropping {
+  visibility: hidden;
+}
+
+/* The drop spot: a sunken, dashed well in the style's card shape. */
+.react-grid-item.react-grid-placeholder {
+  z-index: 2;
+  user-select: none;
+  border-radius: var(--card-radius, var(--shape-xl));
+  background: var(--surface-sunken);
+  box-shadow: var(--surface-sunken-shadow);
+  outline: 2px dashed var(--line-strong);
+  outline-offset: -2px;
+  transition-duration: var(--motion-duration-fast);
+}
+.react-grid-item.react-grid-placeholder.placeholder-resizing {
+  transition: none;
+}
+
+/* Picked up: the tile tilts a hair, grows a touch and floats above the rest. */
+.dash-tile {
+  height: 100%;
+  transition-property: transform, box-shadow, opacity;
+  transition-duration: var(--motion-duration-base);
+  transition-timing-function: var(--motion-ease-spring);
+}
+.react-draggable-dragging > .dash-tile {
+  transform: rotate(-1.2deg) scale(1.03);
+  box-shadow: var(--surface-floating-shadow);
+}
+.resizing > .dash-tile {
+  opacity: 0.92;
+}
+.dash-editing > .react-grid-item {
+  cursor: grab;
+}
+.dash-editing.dash-grip-only > .react-grid-item {
+  cursor: default;
+}
+.dash-grip {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Resize handles — only rendered while editing. A corner bracket (se) and two edge
+   pills (e, s), in the line colour, brighter under the pointer. */
+.react-grid-item > .react-resizable-handle {
+  position: absolute;
+  z-index: 4;
+  opacity: 0.55;
+  touch-action: none;
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.react-grid-item:hover > .react-resizable-handle,
+.react-grid-item.resizing > .react-resizable-handle {
+  opacity: 1;
+}
+.react-grid-item > .react-resizable-handle::after {
+  content: "";
+  position: absolute;
+}
+.react-grid-item > .react-resizable-handle-se {
+  right: 0.25rem;
+  bottom: 0.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  cursor: se-resize;
+}
+.react-grid-item > .react-resizable-handle-se::after {
+  right: 0.125rem;
+  bottom: 0.125rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-right: 2px solid var(--foreground);
+  border-bottom: 2px solid var(--foreground);
+  border-bottom-right-radius: var(--shape-sm);
+}
+.react-grid-item > .react-resizable-handle-e {
+  top: 50%;
+  right: 0;
+  width: 0.75rem;
+  height: 2.5rem;
+  translate: 0 -50%;
+  cursor: ew-resize;
+}
+.react-grid-item > .react-resizable-handle-e::after {
+  inset: 0.375rem auto 0.375rem 0.375rem;
+  width: 3px;
+  border-radius: var(--shape-pill);
+  background: var(--line-strong);
+}
+.react-grid-item > .react-resizable-handle-s {
+  bottom: 0;
+  left: 50%;
+  width: 2.5rem;
+  height: 0.75rem;
+  translate: -50% 0;
+  cursor: ns-resize;
+}
+.react-grid-item > .react-resizable-handle-s::after {
+  inset: 0.375rem 0.375rem auto 0.375rem;
+  height: 3px;
+  border-radius: var(--shape-pill);
+  background: var(--line-strong);
+}
+.react-resizable-hide > .react-resizable-handle {
+  display: none;
+}
+
+/* Reduced motion: things land where they go, no tilt, no spring. */
+@media (prefers-reduced-motion: reduce) {
+  .react-grid-layout,
+  .react-grid-item,
+  .dash-tile {
+    transition: none;
+  }
+  .react-draggable-dragging > .dash-tile {
+    transform: none;
+  }
+}
+[data-motion="reduced"] .react-grid-layout,
+[data-motion="reduced"] .react-grid-item,
+[data-motion="reduced"] .dash-tile {
+  transition: none;
+}
+[data-motion="reduced"] .react-draggable-dragging > .dash-tile {
+  transform: none;
+}
+
+/* Live markers (today's heatmap cell, the timeline's now) stop pulsing under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .dash-live {
+    animation: none !important;
+  }
+}
+[data-motion="reduced"] .dash-live {
+  animation: none !important;
+}

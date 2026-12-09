@@ -1,0 +1,445 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "ai-types",
+      "type": "registry:lib",
+      "title": "AI types",
+      "description": "The message, tool and file shapes the AI components share, AI SDK-compatible without depending on it.",
+      "files": [
+        {
+          "path": "lib/ai-types.ts",
+          "type": "registry:lib",
+          "target": "@lib/ai-types.ts"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "highlighter",
+      "type": "registry:lib",
+      "title": "Code highlighter",
+      "description": "A fine-grained Shiki bundle with a token cache, plus the Streamdown code plugin built on it.",
+      "dependencies": ["shiki@4.6.1", "streamdown@2.8.0"],
+      "files": [
+        {
+          "path": "lib/highlighter.ts",
+          "type": "registry:lib",
+          "target": "@lib/highlighter.ts"
+        },
+        {
+          "path": "lib/streamdown-code.ts",
+          "type": "registry:lib",
+          "target": "@lib/streamdown-code.ts"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "shimmer",
+      "type": "registry:ui",
+      "title": "Shimmer",
+      "description": "A label with a highlight sweeping across it, for work in progress.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/shimmer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/shimmer.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "loader",
+      "type": "registry:ui",
+      "title": "Loader",
+      "description": "Three dots pulsing in turn, and a pinging running dot.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/loader.tsx",
+          "type": "registry:ui",
+          "target": "@ui/loader.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code Block",
+      "description": "Highlighted code with light and dark themes, line numbers, a header, copy and a language selector.",
+      "dependencies": ["shiki@4.6.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/highlighter", "@bibz/button", "@bibz/select"],
+      "files": [
+        {
+          "path": "ui/code-block.tsx",
+          "type": "registry:ui",
+          "target": "@ui/code-block.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "conversation",
+      "type": "registry:ui",
+      "title": "Conversation",
+      "description": "A scrolling thread that sticks to the bottom while content streams, with a scroll-down button and an empty state.",
+      "dependencies": ["use-stick-to-bottom@1.1.6"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/ai-types", "@bibz/button", "@bibz/empty"],
+      "files": [
+        {
+          "path": "ui/conversation.tsx",
+          "type": "registry:ui",
+          "target": "@ui/conversation.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "message",
+      "type": "registry:ui",
+      "title": "Message",
+      "description": "A chat message (user bubble or full-width answer) with streaming markdown, actions and branches.",
+      "dependencies": ["streamdown@2.8.0"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/ai-types",
+        "@bibz/highlighter",
+        "@bibz/button",
+        "@bibz/button-group",
+        "@bibz/tooltip"
+      ],
+      "files": [
+        {
+          "path": "ui/message.tsx",
+          "type": "registry:ui",
+          "target": "@ui/message.tsx"
+        }
+      ],
+      "categories": ["ai"],
+      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
+    },
+    {
+      "name": "prompt-input",
+      "type": "registry:ui",
+      "title": "Prompt Input",
+      "description": "The composer: growing textarea, attachments by picker, paste or drop, tool and action slots, submit and stop.",
+      "dependencies": ["nanoid@6.0.2"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/ai-types",
+        "@bibz/dropdown-menu",
+        "@bibz/input-group",
+        "@bibz/spinner",
+        "@bibz/tooltip"
+      ],
+      "files": [
+        {
+          "path": "ui/prompt-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/prompt-input.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "speech-input",
+      "type": "registry:ui",
+      "title": "Speech Input",
+      "description": "A dictation button: browser speech recognition, or recording handed to your transcriber.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button", "@bibz/spinner"],
+      "files": [
+        {
+          "path": "ui/speech-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/speech-input.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "tool",
+      "type": "registry:ui",
+      "title": "Tool",
+      "description": "A tool call as a collapsible card: name, state badge, input and output.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/ai-types",
+        "@bibz/code-block",
+        "@bibz/badge",
+        "@bibz/collapsible"
+      ],
+      "files": [
+        {
+          "path": "ui/tool.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tool.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "reasoning",
+      "type": "registry:ui",
+      "title": "Reasoning",
+      "description": "The model's thinking as one quiet line that shimmers while streaming and opens on the trace.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/shimmer", "@bibz/collapsible"],
+      "files": [
+        {
+          "path": "ui/reasoning.tsx",
+          "type": "registry:ui",
+          "target": "@ui/reasoning.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "plan",
+      "type": "registry:ui",
+      "title": "Plan",
+      "description": "A proposed plan as a collapsible card with title, description and an action slot.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/collapsible"],
+      "files": [
+        {
+          "path": "ui/plan.tsx",
+          "type": "registry:ui",
+          "target": "@ui/plan.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "task",
+      "type": "registry:ui",
+      "title": "Task",
+      "description": "A delegated task as a collapsible card: icon, title, state and what it did.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/collapsible"],
+      "files": [
+        {
+          "path": "ui/task.tsx",
+          "type": "registry:ui",
+          "target": "@ui/task.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "suggestion",
+      "type": "registry:ui",
+      "title": "Suggestion",
+      "description": "Follow-up prompts as a list of buttons.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/suggestion.tsx",
+          "type": "registry:ui",
+          "target": "@ui/suggestion.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "actions",
+      "type": "registry:ui",
+      "title": "Actions",
+      "description": "The small buttons under a message (copy, retry, rate), shown on hover or focus.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/actions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/actions.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "sources",
+      "type": "registry:ui",
+      "title": "Sources",
+      "description": "The pages a turn read: a favicon strip, a sources sheet, and the URL helpers behind citations.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/sheet"],
+      "files": [
+        {
+          "path": "lib/source-utils.ts",
+          "type": "registry:lib",
+          "target": "@lib/source-utils.ts"
+        },
+        {
+          "path": "ui/sources.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sources.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "citations",
+      "type": "registry:ui",
+      "title": "Citations",
+      "description": "Links in an answer as numbered citation pills with a preview card; other links ask before opening.",
+      "registryDependencies": ["@bibz/utils", "@bibz/sources", "@bibz/button", "@bibz/dialog", "@bibz/hover-card"],
+      "files": [
+        {
+          "path": "ui/citations.tsx",
+          "type": "registry:ui",
+          "target": "@ui/citations.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "model-selector",
+      "type": "registry:ui",
+      "title": "Model Selector",
+      "description": "A dropdown to pick the model a conversation runs on, with context size and a default row.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/badge", "@bibz/button", "@bibz/dropdown-menu"],
+      "files": [
+        {
+          "path": "ui/model-selector.tsx",
+          "type": "registry:ui",
+          "target": "@ui/model-selector.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "activity-thread",
+      "type": "registry:ui",
+      "title": "Activity Thread",
+      "description": "What the agent did, as a collapsible thread of steps: live headline, elapsed time, sources, nested runs.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/sources",
+        "@bibz/message",
+        "@bibz/shimmer",
+        "@bibz/tool",
+        "@bibz/collapsible"
+      ],
+      "files": [
+        {
+          "path": "lib/reasoning-headline.ts",
+          "type": "registry:lib",
+          "target": "@lib/reasoning-headline.ts"
+        },
+        {
+          "path": "ui/activity-thread.tsx",
+          "type": "registry:ui",
+          "target": "@ui/activity-thread.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "turn-actions",
+      "type": "registry:ui",
+      "title": "Turn Actions",
+      "description": "Copy, listen and cost details under an answer.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/activity-thread", "@bibz/message", "@bibz/popover"],
+      "files": [
+        {
+          "path": "ui/turn-actions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/turn-actions.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "user-turn",
+      "type": "registry:ui",
+      "title": "User Turn",
+      "description": "The user's message in its bubble, with a copy action.",
+      "dependencies": ["streamdown@2.8.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/message"],
+      "files": [
+        {
+          "path": "ui/user-turn.tsx",
+          "type": "registry:ui",
+          "target": "@ui/user-turn.tsx"
+        }
+      ],
+      "categories": ["ai"],
+      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
+    },
+    {
+      "name": "agent-turn",
+      "type": "registry:ui",
+      "title": "Agent Turn",
+      "description": "One agent turn: activity threads, the answer with citations, sources, actions and follow-ups.",
+      "dependencies": ["streamdown@2.8.0"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/sources",
+        "@bibz/activity-thread",
+        "@bibz/citations",
+        "@bibz/message",
+        "@bibz/turn-actions"
+      ],
+      "files": [
+        {
+          "path": "ui/agent-turn.tsx",
+          "type": "registry:ui",
+          "target": "@ui/agent-turn.tsx"
+        }
+      ],
+      "categories": ["ai"],
+      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
+    },
+    {
+      "name": "chat-bubble",
+      "type": "registry:ui",
+      "title": "Chat Bubble",
+      "description": "A draggable liquid orb that opens a chat panel, anchored on the side it rests on.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/button"],
+      "files": [
+        {
+          "path": "ui/chat-bubble.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chat-bubble.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "chat",
+      "type": "registry:block",
+      "title": "Chat",
+      "description": "A full chat screen: conversation, turns, empty state with starters, and the composer.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/ai-types",
+        "@bibz/agent-turn",
+        "@bibz/conversation",
+        "@bibz/model-selector",
+        "@bibz/prompt-input",
+        "@bibz/sources",
+        "@bibz/speech-input",
+        "@bibz/suggestion",
+        "@bibz/user-turn"
+      ],
+      "files": [
+        {
+          "path": "ui/chat.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chat.tsx"
+        }
+      ],
+      "categories": ["ai"],
+      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
+    }
+  ]
+}

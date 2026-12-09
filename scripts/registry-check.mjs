@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+/**
+ * Checks every registry before `shadcn build`, so a broken item fails here
+ * with a readable message instead of in someone's project.
+ *
+ * For each item of each included registry.json:
+ *  - unique name, a type, a one-line description, at least one file;
+ *  - every file exists, and every non-file item states its `target`;
+ *  - every `@/registry/<family>/…` import points to a file of this item or of
+ *    an item in its `registryDependencies` (`@bibz/<name>`);
+ *  - every npm import is in `dependencies` (react and react-dom excepted);
+ *  - no icon library is imported outside `core/lib/icons` (the theme swaps it);
+ *  - nothing imports `@myne/*`, `@maestro/*`, Better Auth or an app session.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const rootReg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
+const errors = [];
+const items = new Map();
+const fileOwner = new Map();
+
+for (const inc of rootReg.include) {
+  const dir = dirname(join(root, inc));
+  const reg = JSON.parse(readFileSync(join(root, inc), "utf8"));
+  for (const item of reg.items) {
+    const where = `${inc} › ${item.name}`;
+    if (items.has(item.name)) errors.push(`${where}: duplicate name`);
+    if (!item.type) errors.push(`${where}: no type`);
+    if (!item.description || item.description.length > 200) errors.push(`${where}: needs a one-line description`);
+    items.set(item.name, { ...item, dir, inc });
+    for (const f of item.files ?? []) {
+      const abs = join(dir, f.path);
+      if (!existsSync(abs)) errors.push(`${where}: missing file ${f.path}`);
+      if (!f.target) errors.push(`${where}: ${f.path} has no target (use @ui/, @components/, @lib/, @hooks/ or ~/)`);
+      fileOwner.set(relative(join(root, "registry"), abs).replace(/\.(tsx?|css)$/, ""), item.name);
+    }
+  }
+}
+
+const ICON_LIBS = /^(lucide-react|@tabler\/icons-react|@phosphor-icons\/react|@hugeicons\/|@remixicon\/react)/;
+const FORBIDDEN = /^(@myne\/|@maestro\/|better-auth|@better-auth\/)/;
+const BUILTIN = new Set(["react", "react-dom"]);
+const pkgName = (spec) => (spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
+const depName = (d) => (d.startsWith("@") ? `@${d.slice(1).split("@")[0]}` : d.split("@")[0]);
+
+for (const [name, item] of items) {
+  const deps = new Set((item.dependencies ?? []).map(depName));
+  const regDeps = new Set((item.registryDependencies ?? []).map((d) => d.replace(/^@bibz\//, "")));
+  // Registry deps are transitive for npm packages: a dep's packages are installed too.
+  const reachable = new Set([name]);
+  const queue = [...regDeps];
+  while (queue.length) {
+    const n = queue.shift();
+    if (reachable.has(n)) continue;
+    reachable.add(n);
+    for (const d of items.get(n)?.registryDependencies ?? []) queue.push(d.replace(/^@bibz\//, ""));
+    for (const d of items.get(n)?.dependencies ?? []) deps.add(depName(d));
+  }
+  for (const d of regDeps)
+    if (!items.has(d) && !d.startsWith("@")) errors.push(`${name}: unknown registry dependency ${d}`);
+  for (const f of item.files ?? []) {
+    const abs = join(item.dir, f.path);
+    if (!existsSync(abs) || !/\.(tsx?|mjs)$/.test(f.path)) continue;
+    const src = readFileSync(abs, "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "");
+    const isIconModule = relative(root, abs).startsWith("registry/core/lib/icons/");
+    for (const m of src.matchAll(
+      /(?:import|export)\s[^'"]*?from\s+["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g,
+    )) {
+      const spec = m[1] ?? m[2];
+      if (spec.startsWith(".")) continue;
+      if (spec.startsWith("@/registry/")) {
+        const owner =
+          fileOwner.get(spec.replace("@/registry/", "")) ?? fileOwner.get(`${spec.replace("@/registry/", "")}/index`);
+        if (!owner) errors.push(`${name}: ${f.path} imports ${spec}, which no item ships`);
+        else if (!reachable.has(owner))
+          errors.push(
+            `${name}: ${f.path} imports ${spec} (item "${owner}") — add "@bibz/${owner}" to registryDependencies`,
+          );
+        continue;
+      }
+      if (spec.startsWith("@/")) {
+        errors.push(`${name}: ${f.path} imports ${spec} — use @/registry/<family>/… paths`);
+        continue;
+      }
+      if (FORBIDDEN.test(spec)) errors.push(`${name}: ${f.path} imports ${spec} — app code stays out of the library`);
+      if (ICON_LIBS.test(spec) && !isIconModule)
+        errors.push(`${name}: ${f.path} imports ${spec} — import icons from @/registry/core/lib/icons`);
+      const pkg = pkgName(spec);
+      if (!BUILTIN.has(pkg) && !deps.has(pkg))
+        errors.push(`${name}: ${f.path} imports ${pkg}, missing from dependencies`);
+    }
+  }
+}
+
+if (errors.length) {
+  console.error(`registry-check: ${errors.length} problem(s)\n${errors.map((e) => `  - ${e}`).join("\n")}`);
+  process.exit(1);
+}
+console.log(`registry-check: ${items.size} items OK`);

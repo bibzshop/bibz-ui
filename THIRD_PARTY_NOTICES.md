@@ -1,0 +1,44 @@
+# Third-party notices
+
+Bibz UI copies code from the projects below. Each keeps its licence; the full text of each licence is reproduced here or linked.
+
+## Leo's own projects
+
+- **Myne** (`@myne/ui`) and **Maestro** (`@maestro/ui`): the theme (roles, styles, palettes, motion), the components and the icon module come from them. Same author.
+
+## shadcn/ui
+
+- https://github.com/shadcn-ui/ui — MIT License, Copyright (c) 2023 shadcn.
+- The base components (via Myne's copies, or straight from the `new-york-v4` registry for the ones Myne lacks) and the icon name equivalences (from its `IconPlaceholder` sources).
+
+## Icon sets (dependencies, not copied)
+
+- Lucide — ISC. Tabler Icons — MIT. Phosphor Icons — MIT. Hugeicons free — MIT. Remix Icon — Remix Icon License 1.0 (https://github.com/Remix-Design/RemixIcon/blob/master/License): usable inside a larger work whose primary value is not the icons.
+
+<!-- Families append their sources below: project, URL, licence, copyright line, what was copied. -->
+
+## Vercel AI Elements (AI family)
+
+- https://github.com/vercel/ai-elements — Apache License 2.0, Copyright Vercel, Inc. Full text: http://www.apache.org/licenses/LICENSE-2.0
+- The structure and API of `registry/ai/ui/` (conversation, message, prompt-input, tool, code-block, shimmer, reasoning, plan, task, suggestion, actions, loader), via Myne's and Maestro's adaptations. Notice kept in `registry/ai/NOTICE`.
+- Dependencies of the AI family (not copied): Streamdown (Apache-2.0, Vercel), Shiki (MIT), use-stick-to-bottom (MIT, StackBlitz), nanoid (MIT).
+## data family
+
+- **shadcn/ui chart** — https://github.com/shadcn-ui/ui — MIT, Copyright (c) 2023 shadcn. `registry/data/ui/chart.tsx` (via Myne's copy).
+- **shadcn-ui-big-calendar** — https://github.com/list-jonas/shadcn-ui-big-calendar — MIT. The themed react-big-calendar stylesheet in `registry/data/ui/big-calendar/big-calendar.css` (via Myne's copy).
+- **react-big-calendar** — https://github.com/jquense/react-big-calendar — MIT, Copyright (c) 2015 Jason Quense. Its base stylesheet (inside the themed one above) and the drag-and-drop addon stylesheet, appended to `big-calendar.css`.
+- Dependencies, not copied: TanStack Table (MIT), react-big-calendar (MIT), date-fns (MIT), Recharts (MIT), react-grid-layout (MIT), CodeMirror 6 (MIT).
+## ReUI (gantt family)
+
+- https://github.com/keenthemes/reui (registry https://reui.io/r/radix-nova/gantt.json) — MIT License, Copyright (c) 2025 Keenthemes Inc.
+- Copied: the Gantt (`gantt`, `gantt-view`, `gantt-nav`, `gantt-bar`, `gantt-dnd`, `gantt-lib`, `gantt-recurrence`, `gantt-i18n`, `gantt-types`) in `registry/gantt/ui/gantt/`, fetched on 2026-12-08. Changed: imports (Bibz base primitives, icon module, `cn`), bar colour presets on the Bibz `--cat-*` slots, non-null assertions for `noUncheckedIndexedAccess`.
+
+MIT License
+
+Copyright (c) 2025 Keenthemes Inc
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

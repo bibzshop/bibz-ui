@@ -1,0 +1,266 @@
+/*
+ * @id clay
+ * @name Claymorphism
+ * @description Soft clay objects on a calm grey table — a lit top, a shaded underside, a drop that lifts them off the ground.
+ * @swatch oklch(0.948 0.004 265) oklch(0.978 0.003 265) oklch(0.88 0.07 285)
+ *
+ * See `flat.css` for the selector, the role model and what a value may
+ * reference.
+ *
+ * Claymorphism as Malewicz drew it: a clean, light, NEUTRAL table, and on it a
+ * few chunky objects modelled in soft clay. Four rules carry it.
+ *
+ *   1. The ground is neutral and flat — no tint, no wash, no blob. Colour lives
+ *      in the OBJECTS: the primary button in the accent, secondary controls,
+ *      secondary badges and the selected row in a lavender pastel taken from
+ *      `--cat-7` (a second hue, so the screen reads as a box of toys, not a
+ *      monochrome wash), status in its own colours.
+ *   2. Volume comes from light, not from corners. Every object wears the same
+ *      four-slot recipe: an inner highlight from the top-left, an inner shade
+ *      toward the bottom-right, a broad soft drop offset DOWNWARD (the object
+ *      floats), and a tight contact shadow. Radii stay moderate — a card is a
+ *      soft rounded rectangle, a button a rounded block, only badges are pills.
+ *   3. Restraint: only cards, overlays and controls are clay. The rail and the
+ *      header are flat on the table; rows inside a card are flat; a field is a
+ *      well pressed into the clay; a selected row is pressed in, not raised.
+ *   4. Ink is a crisp neutral near-black, never tinted, so text holds AA on
+ *      every surface and every palette.
+ *
+ * Every shadow list keeps the same shape — inset, inset, drop, drop — so a
+ * control animates between rest and pressed instead of snapping.
+ */
+[data-skin="clay"][data-skin] {
+  /* ── material ── the light and the shade every bevel is cut from. Neutral,
+     faintly cool: a warm drop on a neutral table reads as dirt. */
+  --clay-lit: oklch(1 0 0);
+  --clay-shade: oklch(0.42 0.03 268);
+  --clay-ink: oklch(0.3 0.025 268);
+  /* The second hue the objects borrow from: a lavender pastel. */
+  --clay-tint: oklch(from var(--cat-7) 0.88 0.07 h);
+
+  --shape-sm: 6px;
+  --shape-md: 10px;
+  --shape-lg: 14px;
+  --shape-xl: 18px;
+  --shape-2xl: 24px;
+  --shape-pill: 9999px;
+
+  /* The table is a calm mid-light grey so a near-white object on it has an
+     edge without a line; objects step up toward white as they rise. */
+  --surface-page: oklch(0.948 0.004 265);
+  --surface-sunken: oklch(0.935 0.005 265);
+  --surface-base: oklch(0.948 0.004 265);
+  --surface-raised: oklch(0.978 0.003 265);
+  --surface-overlay: oklch(0.992 0.002 265);
+  --surface-floating: oklch(0.995 0.002 265);
+
+  --fill-secondary: var(--clay-tint);
+  --fill-muted: oklch(0.925 0.006 265);
+  --fill-hover: oklch(0.955 0.006 265);
+  /* MYN-99 primitive roles. A field is a well pressed into the clay; the
+     active tab and an outline button are small clay objects; a selected row
+     takes the lavender tint; the scrim is the clay's own shade, not black. */
+  --field-fill: var(--surface-sunken);
+  --fill-thumb: var(--surface-raised);
+  --control-fill-outline: var(--surface-raised);
+  --control-fill-outline-hover: var(--fill-hover);
+  --fill-selected: var(--clay-tint);
+  --scrim: color-mix(in oklab, var(--clay-shade) 40%, transparent);
+
+  --text: oklch(0.22 0.012 268);
+  --text-muted: oklch(0.4 0.012 268);
+  --text-subtle: oklch(0.5 0.012 268);
+
+  /* Lines are nearly gone — the bevel is the edge — but a row divider inside a
+     card keeps a hairline, and a control keeps a lip so a checkbox shows. */
+  --line-subtle: oklch(0.22 0.012 268 / 0.06);
+  --line: oklch(0.22 0.012 268 / 0.05);
+  --line-strong: oklch(0.22 0.012 268 / 0.16);
+  --line-control: oklch(0.22 0.012 268 / 0.12);
+
+  /* ── raised: a card ── light top-left, shade bottom-right, then a broad drop
+     offset straight down and a contact shadow. */
+  --surface-raised-shadow:
+    inset 5px 7px 12px -4px color-mix(in oklab, var(--clay-lit) 100%, transparent),
+    inset -6px -9px 16px -6px color-mix(in oklab, var(--clay-shade) 30%, transparent),
+    0 18px 30px -14px color-mix(in oklab, var(--clay-shade) 40%, transparent),
+    0 2px 4px -1px color-mix(in oklab, var(--clay-shade) 10%, transparent);
+  --surface-overlay-shadow:
+    inset 3px 4px 8px -2px color-mix(in oklab, var(--clay-lit) 95%, transparent),
+    inset -4px -6px 12px -4px color-mix(in oklab, var(--clay-shade) 12%, transparent),
+    0 24px 40px -16px color-mix(in oklab, var(--clay-shade) 42%, transparent),
+    0 4px 8px -2px color-mix(in oklab, var(--clay-shade) 12%, transparent);
+  --surface-floating-shadow:
+    inset 3px 4px 8px -2px color-mix(in oklab, var(--clay-lit) 95%, transparent),
+    inset -4px -6px 12px -4px color-mix(in oklab, var(--clay-shade) 12%, transparent),
+    0 32px 56px -20px color-mix(in oklab, var(--clay-shade) 48%, transparent),
+    0 6px 12px -4px color-mix(in oklab, var(--clay-shade) 14%, transparent);
+
+  /* ── sunken: a field ── the inverse: the rim shades the top-left of the
+     well, the floor catches light at the bottom-right. */
+  --surface-sunken-shadow:
+    inset 2px 3px 6px -1px color-mix(in oklab, var(--clay-shade) 22%, transparent),
+    inset -2px -2px 4px -1px color-mix(in oklab, var(--clay-lit) 90%, transparent),
+    0 1px 0 0 color-mix(in oklab, var(--clay-lit) 80%, transparent),
+    0 0 0 0 transparent;
+
+  /* ── controls ── the card recipe scaled to a 32px block: a brighter lit edge
+     (on a coloured fill white reads as the swell), a deeper underside, a short
+     drop. It rides every Button variant, so it stays modest enough that a
+     ghost icon button reads as a soft key, not a smudge. */
+  --control-shadow:
+    inset 2px 2px 4px -1px color-mix(in oklab, var(--clay-lit) 55%, transparent),
+    inset -2px -3px 5px -1px color-mix(in oklab, var(--clay-ink) 20%, transparent),
+    0 6px 10px -5px color-mix(in oklab, var(--clay-shade) 40%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--clay-shade) 12%, transparent);
+  /* Pressed = squished into the table: the bevel inverts and the drop
+     collapses to contact. */
+  --control-shadow-pressed:
+    inset 2px 3px 6px 0 color-mix(in oklab, var(--clay-ink) 34%, transparent),
+    inset -1px -2px 3px -1px color-mix(in oklab, var(--clay-lit) 40%, transparent),
+    0 1px 2px -1px color-mix(in oklab, var(--clay-shade) 20%, transparent),
+    0 0 0 0 transparent;
+  /* Selected row = a pastel pressed in. */
+  --selected-shadow:
+    inset 2px 3px 5px -1px color-mix(in oklab, var(--clay-ink) 16%, transparent),
+    inset -2px -2px 4px -1px color-mix(in oklab, var(--clay-lit) 70%, transparent),
+    0 1px 0 0 color-mix(in oklab, var(--clay-lit) 70%, transparent),
+    0 0 0 0 transparent;
+
+  /* A badge is a small bead: lit top, shaded underside, a hint of drop. */
+  --badge-shadow:
+    inset 1px 1px 2px 0 color-mix(in oklab, var(--clay-lit) 60%, transparent),
+    inset -1px -2px 3px -1px color-mix(in oklab, var(--clay-ink) 18%, transparent),
+    0 2px 4px -2px color-mix(in oklab, var(--clay-shade) 30%, transparent),
+    0 0 0 0 transparent;
+
+  /* The rail is the table itself — flat, no slab, no sheen. */
+  --rail-shadow: 0 0 0 0 transparent;
+  --rail-sheen: none;
+
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+
+  /* Body in Geist Sans — crisp at 12px; display in Nunito, the round
+     terminals that make a heading feel modelled. */
+  --type-body: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  --type-display: var(--font-nunito, "Nunito"), var(--font-geist-sans, "Geist"), ui-sans-serif, sans-serif;
+  --type-code: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
+  --type-tracking: 0em;
+  --type-tracking-display: -0.005em;
+}
+
+/* Dark clay: the same toys under a lamp on a deep neutral table. Objects are a
+   step lighter than the ground; the lit edge drops to a faint white (a full
+   white rim on a dark lump reads as glass), the drop goes near-black. */
+:is(.dark, .dark *)[data-skin="clay"][data-skin] {
+  --clay-lit: oklch(1 0 0 / 0.5);
+  --clay-shade: oklch(0.08 0.01 268);
+  --clay-ink: oklch(0.06 0.01 268);
+  --clay-tint: oklch(from var(--cat-7) 0.4 0.065 h);
+
+  --surface-page: oklch(0.2 0.006 268);
+  --surface-sunken: oklch(0.175 0.006 268);
+  --surface-base: oklch(0.2 0.006 268);
+  --surface-raised: oklch(0.26 0.008 268);
+  --surface-overlay: oklch(0.285 0.008 268);
+  --surface-floating: oklch(0.3 0.008 268);
+
+  --fill-muted: oklch(0.32 0.008 268);
+  --fill-hover: oklch(0.31 0.01 268);
+
+  --text: oklch(0.96 0.004 268);
+  --text-muted: oklch(0.8 0.008 268);
+  --text-subtle: oklch(0.7 0.01 268);
+
+  --line-subtle: oklch(1 0 0 / 0.06);
+  --line: oklch(1 0 0 / 0.05);
+  --line-strong: oklch(1 0 0 / 0.16);
+  --line-control: oklch(1 0 0 / 0.1);
+
+  --surface-raised-shadow:
+    inset 5px 7px 12px -4px color-mix(in oklab, var(--clay-lit) 40%, transparent),
+    inset -6px -9px 16px -6px color-mix(in oklab, var(--clay-shade) 65%, transparent),
+    0 16px 28px -12px color-mix(in oklab, var(--clay-shade) 75%, transparent),
+    0 2px 4px -1px color-mix(in oklab, var(--clay-shade) 40%, transparent);
+  --surface-overlay-shadow:
+    inset 3px 4px 8px -2px color-mix(in oklab, var(--clay-lit) 30%, transparent),
+    inset -4px -6px 12px -4px color-mix(in oklab, var(--clay-shade) 50%, transparent),
+    0 24px 40px -14px color-mix(in oklab, var(--clay-shade) 80%, transparent),
+    0 4px 8px -2px color-mix(in oklab, var(--clay-shade) 45%, transparent);
+  --surface-floating-shadow:
+    inset 3px 4px 8px -2px color-mix(in oklab, var(--clay-lit) 30%, transparent),
+    inset -4px -6px 12px -4px color-mix(in oklab, var(--clay-shade) 50%, transparent),
+    0 32px 56px -18px color-mix(in oklab, var(--clay-shade) 85%, transparent),
+    0 6px 12px -4px color-mix(in oklab, var(--clay-shade) 50%, transparent);
+  --surface-sunken-shadow:
+    inset 2px 3px 6px -1px color-mix(in oklab, var(--clay-shade) 60%, transparent),
+    inset -2px -2px 4px -1px color-mix(in oklab, var(--clay-lit) 10%, transparent),
+    0 1px 0 0 color-mix(in oklab, var(--clay-lit) 12%, transparent),
+    0 0 0 0 transparent;
+
+  --control-shadow:
+    inset 2px 2px 4px -1px color-mix(in oklab, var(--clay-lit) 40%, transparent),
+    inset -2px -3px 5px -1px color-mix(in oklab, var(--clay-ink) 40%, transparent),
+    0 6px 10px -4px color-mix(in oklab, var(--clay-shade) 75%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--clay-shade) 40%, transparent);
+  --control-shadow-pressed:
+    inset 2px 3px 5px -1px color-mix(in oklab, var(--clay-ink) 55%, transparent),
+    inset -1px -2px 3px -1px color-mix(in oklab, var(--clay-lit) 14%, transparent),
+    0 1px 2px -1px color-mix(in oklab, var(--clay-shade) 50%, transparent),
+    0 0 0 0 transparent;
+  --selected-shadow:
+    inset 2px 3px 5px -1px color-mix(in oklab, var(--clay-ink) 45%, transparent),
+    inset -2px -2px 4px -1px color-mix(in oklab, var(--clay-lit) 14%, transparent),
+    0 1px 0 0 color-mix(in oklab, var(--clay-lit) 8%, transparent),
+    0 0 0 0 transparent;
+  --badge-shadow:
+    inset 1px 1px 2px 0 color-mix(in oklab, var(--clay-lit) 35%, transparent),
+    inset -1px -2px 3px -1px color-mix(in oklab, var(--clay-ink) 40%, transparent),
+    0 2px 4px -2px color-mix(in oklab, var(--clay-shade) 60%, transparent),
+    0 0 0 0 transparent;
+}
+
+/* Motion — a toy, not a jelly. A press squishes (a clear scale-down on the
+   pressed bevel), things pop in from slightly small with one small overshoot
+   and settle at once. Short durations; exits leave plainly, no wind-up.
+   Samples are a damped spring, ζ 0.72 (enter, ~4% overshoot) and ζ 0.55
+   (spring, ~12%), matching `--motion-bounce` for the JS side. */
+[data-skin="clay"][data-skin] {
+  --motion-duration-instant: 90ms;
+  --motion-duration-fast: 140ms;
+  --motion-duration-base: 200ms;
+  --motion-duration-slow: 280ms;
+  --motion-duration-slower: 380ms;
+  --motion-ease-standard: cubic-bezier(0.25, 0.9, 0.35, 1.06);
+  --motion-ease-enter: linear(0, 0.059, 0.194, 0.359, 0.524, 0.672, 0.793, 0.886, 0.952, 0.996, 1.022, 1.035, 1.038, 1.036, 1.031, 1.025, 1.019, 1.013, 1.008, 1.005, 1.002, 1, 0.999, 0.999, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 0.9, 0.5);
+  --motion-ease-emphasized: cubic-bezier(0.2, 1, 0.3, 1.04);
+  --motion-ease-spring: linear(0, 0.061, 0.208, 0.396, 0.589, 0.763, 0.906, 1.011, 1.079, 1.116, 1.126, 1.119, 1.101, 1.077, 1.053, 1.031, 1.012, 0.999, 0.99, 0.985, 0.984, 0.985, 0.987, 0.99, 1);
+  --motion-bounce: 0.3;
+  --motion-distance: 0.5rem;
+  --motion-scale-enter: 0.94;
+  --motion-press-scale: 0.95;
+  --motion-lift: 3px;
+  --motion-stagger: 35ms;
+}
+
+/* Effects (theme/roles.effects.css). Clay prints with a soft round dot — the
+   halftone of a toy box — and only where a picture belongs: the hero panel,
+   an empty state, a dialog's header, and work in flight. Never behind the
+   page, the header or the chat: the table stays plain. */
+[data-skin="clay"][data-skin] {
+  --fx-pattern: dot;
+  --fx-page: none;
+  --fx-header: none;
+  --fx-hero: dither;
+  --fx-hero-gain: 0.75;
+  --fx-chat-backdrop: none;
+  --fx-card-corner: none;
+  --fx-empty-state: dither;
+  --fx-empty-state-gain: 0.55;
+  --fx-dialog: dither;
+  --fx-dialog-gain: 0.5;
+  --fx-activity: dither;
+  --fx-activity-gain: 0.7;
+}

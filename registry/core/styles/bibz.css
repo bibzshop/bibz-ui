@@ -1,0 +1,894 @@
+/*
+ * Bibz UI — the theme stylesheet.
+ *
+ * Import it AFTER Tailwind in your app's CSS:
+ *
+ *   @import "tailwindcss";
+ *   @import "tw-animate-css";
+ *   @import "./bibz/bibz.css";
+ *
+ * Copied from Myne's `@myne/ui` theme (globals.css, roles*.css, skins/,
+ * palettes/), minus what belongs to the Myne app (shell, brand, per-app
+ * accents, dashboard grid). Four axes compose, each an attribute on <html>
+ * (or on any element, for a scoped preview):
+ *
+ *   data-skin     design style: flat, glass, neumorph, clay, bitmap, nothing
+ *   data-palette  colours: default + 8 palettes + custom (--custom-h / --custom-c)
+ *   .dark         light / dark, orthogonal to both
+ *   fonts         --type-body / --type-display / --type-code, set inline
+ *
+ * The icon axis lives in JS (lib/icons). The shadcn names (--background,
+ * --primary, --radius…) are kept as aliases of the roles, so a stock shadcn
+ * component works untouched.
+ */
+@import "./roles.css";
+@import "./roles.motion.css";
+@import "./roles.effects.css";
+/* theme-sync:start */
+@import "./skins/bitmap.css";
+@import "./skins/clay.css";
+@import "./skins/flat.css";
+@import "./skins/glass.css";
+@import "./skins/neumorph.css";
+@import "./skins/nothing.css";
+@import "./palettes/custom.css";
+@import "./palettes/forest.css";
+@import "./palettes/graphite.css";
+@import "./palettes/ink.css";
+@import "./palettes/ocean.css";
+@import "./palettes/rose.css";
+@import "./palettes/sand.css";
+@import "./palettes/signal.css";
+@import "./palettes/violet.css";
+/* theme-sync:end */
+
+@custom-variant dark (&:is(.dark *));
+
+/* Reduced motion, from either source: the OS preference, or `data-motion=
+   "reduced"` on an ancestor (<html>, or a preview tile) — the in-app switch.
+   `motion-reduced:` in a className, `@variant motion-reduced` in CSS. Tailwind's
+   own `motion-reduce:` sees only the OS preference. */
+@custom-variant motion-reduced {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where([data-motion="reduced"], [data-motion="reduced"] *) {
+    @slot;
+  }
+}
+
+:root {
+  /* The design styles name their faces through these (roles.css). Fontsource
+     variable packages register "X Variable"; the plain name is the fallback. */
+  --font-geist-sans: "Geist Variable", "Geist";
+  --font-geist-mono: "Geist Mono Variable", "Geist Mono";
+  --font-nunito: "Nunito Variable", "Nunito";
+
+  /* Skin-owned values (surfaces, text, lines, fills, shape, depth, type) are
+     semantic roles in `roles.css`; the shadcn names (`--background`, `--card`,
+     `--border`, `--radius`, `--shadow-*`…) are aliases of them declared there.
+     What stays here is what no style owns: the accent (a palette's job), the
+     data colours, and status. */
+  --primary: oklch(0.6660 0.1790 58.3180);
+  --primary-foreground: oklch(0.9850 0.0010 106.4230);
+  --secondary-foreground: oklch(0.2680 0.0070 34.2980);
+  --destructive: oklch(0.5770 0.2450 27.3250);
+  --destructive-foreground: oklch(0.9850 0.0010 106.4230);
+  /* Status. Hues kept clear of the amber accent (58): a warning has to read as
+     a warning, not as a brand-coloured button. */
+  --success: oklch(0.5600 0.1400 152);
+  --success-foreground: oklch(0.9850 0.0100 152);
+  --warning: oklch(0.7600 0.1550 86);
+  --warning-foreground: oklch(0.2600 0.0500 86);
+  /* Warning as TEXT on a light ground: the fill above is a light yellow (made
+     for dark ink on it), which as ink on white stays under 2:1. This step
+     clears 4.5:1 on the page and on a card. `text-warning-ink`. */
+  --warning-ink: oklch(0.5300 0.1200 75);
+  --info: oklch(0.5700 0.1400 248);
+  --info-foreground: oklch(0.9850 0.0100 248);
+  --ring: oklch(0.6660 0.1790 58.3180);
+  --chart-1: oklch(0.6660 0.1790 58.3180);
+  --chart-2: oklch(0.7050 0.2130 47.6040);
+  --chart-3: oklch(0.7950 0.1840 86.0470);
+  --chart-4: oklch(0.6370 0.2370 25.3310);
+  --chart-5: oklch(0.6560 0.2410 354.3080);
+
+  /* ── categorical series ───────────────────────────────────────────────────
+     `--chart-1…5` above are five warm analogous steps (hues 25–86). They read
+     as one family, which is what a sequential accent wants and exactly what a
+     *categorical* scale must not be: five series in that ramp are five shades
+     of orange. So identity gets its own eight slots.
+
+     Fixed order, assigned per entity and never cycled — a 9th series folds into
+     `--cat-other`, it does not get a generated hue (which would be
+     indistinguishable from an existing slot under CVD).
+
+     Both columns are *selected*, not an automatic flip: the dark steps are the
+     same eight hues re-stepped for the dark surface. Validated against this
+     theme's own card colours (light #f5f5f5 / dark #171717) — worst adjacent
+     CVD ΔE 9.1 light / 8.4 dark (≥8), worst adjacent normal-vision ΔE 19.6 /
+     19.3 (≥15). On the light surface four slots land under 3:1, which obliges
+     the *relief rule*: every surface using them ships visible direct labels or
+     a table view. Re-run `dataviz/scripts/validate_palette.js` before editing
+     any value here. */
+  --cat-1: #2a78d6; /* blue    */
+  --cat-2: #eb6834; /* orange  */
+  --cat-3: #1baf7a; /* aqua    */
+  --cat-4: #eda100; /* yellow  */
+  --cat-5: #e87ba4; /* magenta */
+  --cat-6: #008300; /* green   */
+  --cat-7: #4a3aa7; /* violet  */
+  --cat-8: #e34948; /* red     */
+  /* The tail bucket. Deliberately neutral: "Autres" is not a category, so it
+     must not compete with one for identity. */
+  --cat-other: oklch(0.7090 0.0100 56.2590);
+  --sidebar-foreground: oklch(0.2680 0.0070 34.2980);
+  --sidebar-primary: oklch(0.2046 0 0);
+  --sidebar-primary-foreground: oklch(0.6660 0.1790 58.3180);
+  --sidebar-accent-foreground: oklch(0.2680 0.0070 34.2980);
+  --sidebar-ring: oklch(0.6660 0.1790 58.3180);
+  --spacing: 0.25rem;
+
+  /* The user's effect intensity (Settings → Appearance → Effects), written
+     inline on <html> by `applyAppearance` when it is not 1. Two names for one setting: `--texture-gain` is the
+     generic one every `<Effect slot>` multiplies in (whatever engine paints
+     the slot); `--dither-gain` is what the pre-slot layers read — the rail's
+     dot strips — and stays until they are all on `<Effect>`. Both
+     are written side by side rather than one aliasing the other, so a tile
+     that overrides one inline does not silently drag the other along. */
+  --texture-gain: 1;
+  --dither-gain: 1;
+}
+
+/* ── palette preview reset ───────────────────────────────────────────────
+   Settings → Appearance draws each palette as a live tile scoped with
+   `data-palette`. The default accent has no CSS of its own (it IS :root), so a
+   "Myne" tile would otherwise inherit whatever palette <html> is wearing. This
+   restates the :root accent — only ever on a tile: `applyAppearance` never
+   writes `default` onto <html>. Keep in step with :root / .dark.
+
+   Skins need no such block any more: their defaults are declared on every
+   `[data-skin]` element by `roles.css`. */
+[data-palette="default"][data-palette] {
+  --primary: oklch(0.6660 0.1790 58.3180);
+  --primary-foreground: oklch(0.9850 0.0010 106.4230);
+  --ring: oklch(0.6660 0.1790 58.3180);
+  --chart-1: oklch(0.6660 0.1790 58.3180);
+  --chart-2: oklch(0.7050 0.2130 47.6040);
+  --chart-3: oklch(0.7950 0.1840 86.0470);
+  --chart-4: oklch(0.6370 0.2370 25.3310);
+  --chart-5: oklch(0.6560 0.2410 354.3080);
+  --sidebar-primary: oklch(0.2046 0 0);
+  --sidebar-primary-foreground: oklch(0.6660 0.1790 58.3180);
+  --sidebar-ring: oklch(0.6660 0.1790 58.3180);
+  --app-h: 58.318;
+}
+:is(.dark, .dark *)[data-palette="default"][data-palette] {
+  --primary-foreground: oklch(0.9700 0.0010 106.4240);
+  --ring: oklch(0.4730 0.1370 46.2010);
+  --chart-1: oklch(0.5550 0.1630 48.9980);
+  --chart-2: oklch(0.5530 0.1950 38.4020);
+  --chart-3: oklch(0.5540 0.1350 66.4420);
+  --chart-4: oklch(0.5050 0.2130 27.5180);
+  --chart-5: oklch(0.5250 0.2230 3.9580);
+  --sidebar-primary: oklch(0.5550 0.1630 48.9980);
+  --sidebar-primary-foreground: oklch(0.9700 0.0010 106.4240);
+  --sidebar-ring: oklch(0.4730 0.1370 46.2010);
+}
+
+.dark {
+  --primary: oklch(0.6660 0.1790 58.3180);
+  --primary-foreground: oklch(0.9700 0.0010 106.4240);
+  --secondary-foreground: oklch(0.9700 0.0010 106.4240);
+  /* Lifted from L 0.505 (MYN-99): as ink ("Delete" in a menu, a destructive
+     alert) it has to clear 4.5:1 on the dark surfaces; the button keeps its
+     dimmer fill through `--fill-destructive`. */
+  --destructive: oklch(0.6600 0.2100 25.0000);
+  --destructive-foreground: oklch(0.9700 0.0010 106.4240);
+  --success: oklch(0.7200 0.1500 152);
+  --success-foreground: oklch(0.2000 0.0400 152);
+  --warning: oklch(0.8200 0.1450 86);
+  --warning-foreground: oklch(0.2400 0.0500 86);
+  --warning-ink: oklch(0.8200 0.1450 86);
+  --info: oklch(0.7200 0.1300 248);
+  --info-foreground: oklch(0.2000 0.0400 248);
+  --ring: oklch(0.4730 0.1370 46.2010);
+  --chart-1: oklch(0.5550 0.1630 48.9980);
+  --chart-2: oklch(0.5530 0.1950 38.4020);
+  --chart-3: oklch(0.5540 0.1350 66.4420);
+  --chart-4: oklch(0.5050 0.2130 27.5180);
+  --chart-5: oklch(0.5250 0.2230 3.9580);
+
+  /* Same eight hues, re-stepped for the dark surface — see the light block. */
+  --cat-1: #3987e5;
+  --cat-2: #d95926;
+  --cat-3: #199e70;
+  --cat-4: #c98500;
+  --cat-5: #d55181;
+  --cat-6: #008300;
+  --cat-7: #9085e9;
+  --cat-8: #e66767;
+  --cat-other: oklch(0.5530 0.0130 58.0710);
+  --sidebar-foreground: oklch(0.9700 0.0010 106.4240);
+  --sidebar-primary: oklch(0.5550 0.1630 48.9980);
+  --sidebar-primary-foreground: oklch(0.9700 0.0010 106.4240);
+  --sidebar-accent-foreground: oklch(0.9700 0.0010 106.4240);
+  --sidebar-ring: oklch(0.4730 0.1370 46.2010);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Status — `bg-success/10 text-success`, never `text-emerald-600`. */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-ink: var(--warning-ink);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  /* Roles with no shadcn name: `bg-surface-raised`, `border-line-strong`,
+     `text-subtle-foreground`. */
+  --color-surface-page: var(--surface-page);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-base: var(--surface-base);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-floating: var(--surface-floating);
+  --color-line-subtle: var(--line-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-subtle-foreground: var(--text-subtle);
+  /* MYN-99: the scrim, a field's ground, the outline button's ground, a
+     selected row, a tab thumb, a destructive fill and the inverse surface. */
+  --color-scrim: var(--scrim);
+  --color-field: var(--field-fill);
+  --color-control-outline: var(--control-fill-outline);
+  --color-control-outline-hover: var(--control-fill-outline-hover);
+  --color-selected: var(--fill-selected);
+  --color-selected-foreground: var(--fill-selected-text);
+  --color-thumb: var(--fill-thumb);
+  --color-destructive-fill: var(--fill-destructive);
+  --color-inverse: var(--surface-inverse);
+  --color-inverse-foreground: var(--text-inverse);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+  --font-display: var(--type-display);
+  --tracking-display: var(--type-tracking-display);
+  /* `font-heading` — a title's weight, by style. */
+  --font-weight-heading: var(--type-weight-display);
+
+  /* The radius scale IS the style's shape scale, so a hard-coded
+     `rounded-xl` follows the active style like `rounded-(--card-radius)` does.
+     `rounded-full` is left alone (a circle is a circle); `rounded-pill` is the
+     capsule a style may square off. */
+  --radius-xs: var(--shape-sm);
+  --radius-sm: var(--shape-sm);
+  --radius-md: var(--shape-md);
+  --radius-lg: var(--shape-lg);
+  --radius-xl: var(--shape-xl);
+  --radius-2xl: var(--shape-2xl);
+  --radius-pill: var(--shape-pill);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+
+  /* Elevation and control depth by role: `shadow-raised`, `shadow-control`… */
+  --shadow-sunken: var(--surface-sunken-shadow);
+  --shadow-base: var(--surface-base-shadow);
+  --shadow-raised: var(--surface-raised-shadow);
+  --shadow-overlay: var(--surface-overlay-shadow);
+  --shadow-floating: var(--surface-floating-shadow);
+  --shadow-control: var(--control-shadow);
+  --shadow-control-pressed: var(--control-shadow-pressed);
+  --shadow-control-quiet: var(--control-shadow-quiet);
+  --shadow-selected: var(--selected-shadow);
+
+  /* ── motion, by role (theme/roles.motion.css) ─────────────────────────
+     `duration-base`, `ease-enter`… exist alongside Tailwind's numeric ones;
+     prefer them in new code so the active style sets the tempo. The default
+     duration/easing is what a bare `transition-colors` uses, so even classes
+     written without a duration follow the style (Myne's values are Tailwind's
+     own 150ms / standard curve, so nothing written before moves differently). */
+  --transition-duration-instant: var(--motion-duration-instant);
+  --transition-duration-fast: var(--motion-duration-fast);
+  --transition-duration-base: var(--motion-duration-base);
+  --transition-duration-slow: var(--motion-duration-slow);
+  --transition-duration-slower: var(--motion-duration-slower);
+  --default-transition-duration: var(--motion-duration-fast);
+  --default-transition-timing-function: var(--motion-ease-standard);
+  --ease-standard: var(--motion-ease-standard);
+  --ease-enter: var(--motion-ease-enter);
+  --ease-exit: var(--motion-ease-exit);
+  --ease-emphasized: var(--motion-ease-emphasized);
+  --ease-spring: var(--motion-ease-spring);
+
+  /* Generic entrance / exit. `animate-enter` rises `--motion-distance` while
+     growing from `--motion-scale-enter`; set `--stagger: <index>` inline on
+     siblings and each waits `index × --motion-stagger`. `animate-exit` is the
+     mirror, shorter, and stays gone (`forwards`) so a Radix `data-[state=
+     closed]` panel does not flash back before it unmounts. They animate
+     `transform`, which Tailwind v4 leaves alone (its `translate-*`/`scale-*`
+     write the individual properties), so they compose with a
+     `-translate-x-1/2` already on the element. `backwards` on the entrance for
+     the reason spelled out at `rise`. Named `motion-*` because tw-animate-css
+     already owns `@keyframes enter`/`exit` (behind `animate-in`/`out`). */
+  --animate-enter: motion-enter var(--motion-duration-base)
+    var(--motion-ease-enter) calc(var(--motion-stagger) * var(--stagger, 0))
+    backwards;
+  --animate-exit: motion-exit var(--motion-duration-fast)
+    var(--motion-ease-exit) forwards;
+
+  @keyframes motion-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-distance))
+        scale(var(--motion-scale-enter));
+    }
+  }
+  @keyframes motion-exit {
+    to {
+      opacity: 0;
+      transform: translateY(calc(var(--motion-distance) * 0.5))
+        scale(var(--motion-scale-enter));
+    }
+  }
+
+  --animate-accordion-down: accordion-down var(--motion-duration-base)
+    var(--motion-ease-standard);
+  --animate-accordion-up: accordion-up var(--motion-duration-base)
+    var(--motion-ease-standard);
+
+  /* Liquid-blob set — the floating chat bubble (LiquidBubble). Three layers
+     animate independently so the orb reads as a body of liquid rather than a
+     spinning sprite: the silhouette morphs, an inner sheen rotates under it,
+     and the outer glow breathes on a third, deliberately co-prime period. */
+  --animate-blob-morph: blob-morph 12s ease-in-out infinite;
+  --animate-blob-sheen: blob-sheen 7s linear infinite;
+  --animate-blob-glow: blob-glow 5s ease-in-out infinite;
+  --animate-blob-float: blob-float 6s ease-in-out infinite;
+
+  @keyframes accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height); }
+  }
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height); }
+    to { height: 0; }
+  }
+  /* Same pair for a Radix *Collapsible*, which publishes its height under its
+     own name — the accordion keyframes read an unset variable there and snap. */
+  --animate-collapsible-down: collapsible-down var(--motion-duration-base)
+    var(--motion-ease-enter);
+  --animate-collapsible-up: collapsible-up var(--motion-duration-fast)
+    var(--motion-ease-exit);
+  @keyframes collapsible-down {
+    from { height: 0; opacity: 0; }
+    to { height: var(--radix-collapsible-content-height); opacity: 1; }
+  }
+  @keyframes collapsible-up {
+    from { height: var(--radix-collapsible-content-height); opacity: 1; }
+    to { height: 0; opacity: 0; }
+  }
+  /* The veil's reaction while the agent is working. Slow and shallow — it has
+     to be noticeable in the periphery without pulling the eye off the answer. */
+  --animate-dither-breathe: dither-breathe 3.6s ease-in-out infinite;
+
+  @keyframes dither-breathe {
+    0%, 100% { opacity: var(--veil-lo, 0.05); }
+    50%      { opacity: var(--veil-hi, 0.1); }
+  }
+
+  /* Entrance for a grid or a column of panels; the per-item stagger is an
+     inline `animation-delay` on each child.
+
+     `backwards`, not `both`. Backwards is what holds the element at its `from`
+     state during the delay — without it a staggered row paints fully opaque and
+     then blinks out to start its own animation. What `both` would add is
+     *forwards*: pinning `opacity: 1` as an animation-filled value, which
+     outranks any later class on the element. That silently breaks the common
+     follow-up — dimming a panel while it refetches — because an `opacity-60`
+     utility loses to the finished animation. Ending unfilled costs nothing
+     here: the `to` state is already the element's natural one. */
+  --animate-rise: rise var(--motion-duration-slower) var(--motion-ease-enter)
+    backwards;
+
+  /* Dashboard widgets (MYN-133) — data that arrives with a little life. Every
+     timing is a multiple of a motion role, so a style's tempo carries here too;
+     all of them are switched off by the reduced-motion policy below (the final
+     state is the element's natural one, `backwards` fill only).
+     shimmer  a highlight sweeping a skeleton or a filling bar, looped
+     sweep    the same highlight, once — a bar that just landed
+     glow     a soft halo breathing behind a live marker (the timeline's "now")
+     pop-in   a persona or a badge popping in on the spring curve
+     cell-in  a heatmap day growing in; `--wave` (a float) staggers the diagonal
+     burst    a celebration dot flying out to (`--bx`, `--by`) and fading */
+  --animate-shimmer: shimmer calc(var(--motion-duration-slower) * 3)
+    var(--motion-ease-standard) infinite;
+  --animate-sweep: shimmer calc(var(--motion-duration-slower) * 2)
+    var(--motion-ease-enter) var(--motion-duration-base) 1 backwards;
+  --animate-glow: glow calc(var(--motion-duration-slower) * 4) ease-in-out
+    infinite;
+  --animate-pop-in: pop-in var(--motion-duration-slower)
+    var(--motion-ease-spring) calc(var(--motion-stagger) * var(--stagger, 0))
+    backwards;
+  --animate-cell-in: cell-in var(--motion-duration-slow)
+    var(--motion-ease-enter) calc(var(--motion-stagger) * var(--wave, 0))
+    backwards;
+  --animate-burst: burst calc(var(--motion-duration-slower) * 2)
+    var(--motion-ease-enter) forwards;
+
+  @keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(100%); }
+  }
+  @keyframes glow {
+    0%, 100% { opacity: 0.25; transform: scale(1); }
+    50%      { opacity: 0.6;  transform: scale(1.8); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(var(--motion-distance)) scale(0.4); }
+  }
+  @keyframes cell-in {
+    from { opacity: 0; transform: scale(0.2); }
+  }
+  @keyframes burst {
+    from { opacity: 1; transform: translate(0, 0) scale(1); }
+    to   { opacity: 0; transform: translate(var(--bx, 0), var(--by, 0)) scale(0.4); }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(var(--motion-distance)); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes blob-morph {
+    0%,  100% { border-radius: 58% 42% 44% 56% / 52% 48% 52% 48%; }
+    25%       { border-radius: 44% 56% 62% 38% / 58% 42% 58% 42%; }
+    50%       { border-radius: 62% 38% 40% 60% / 42% 62% 38% 58%; }
+    75%       { border-radius: 40% 60% 56% 44% / 61% 39% 60% 40%; }
+  }
+  @keyframes blob-sheen {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes blob-glow {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50%      { opacity: 0.75; transform: scale(1.14); }
+  }
+  @keyframes blob-float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+  }
+}
+
+/* ── reduced motion: the one policy ──────────────────────────────────────
+   Every Myne animation answers to this block and to nothing else, so there is
+   one place to read what "reduced" means — and it applies to the OS setting
+   and to `data-motion="reduced"` alike (the `motion-reduced` variant above).
+   Two halves:
+
+   1. Travel goes, change stays. The spatial roles are clamped to nothing, so
+      `animate-enter|exit|rise`, `press`, `lift` and every `motion.ts` preset
+      still fade — which tells the eye something changed — but nothing slides,
+      grows or bounces. `!important` because a style sets these roles at
+      (0,2,0) and must not be able to opt back in; `[data-skin]` so a preview
+      tile is clamped too.
+   2. Decoration that loops, or slides for its own sake, is switched off
+      outright: the liquid bubble (drag still works), the veil's breathing,
+      the caret, the rail's crawling dither, the sidebar's sub-row slide.
+
+   Effect intensity is NOT motion: at 0 it silences the dither (an effect)
+   and leaves timing alone. Someone who wants a calmer screen without losing
+   transitions turns effects off; someone who needs stillness gets this. */
+:root,
+[data-skin] {
+  @variant motion-reduced {
+    --motion-distance: 0px !important;
+    --motion-scale-enter: 1 !important;
+    --motion-press-scale: 1 !important;
+    --motion-lift: 0px !important;
+    --motion-stagger: 0ms !important;
+    --motion-bounce: 0 !important;
+  }
+}
+.animate-blob-morph,
+.animate-blob-sheen,
+.animate-blob-glow,
+.animate-blob-float,
+.animate-dither-breathe,
+.caret-blink,
+.page-loader,
+.page-loader-lit,
+.page-loader-hub,
+.nav-dither-live,
+.nav-sub-in,
+.myne-mark-orbit,
+.scene-rise,
+.animate-shimmer,
+.animate-sweep,
+.animate-glow,
+.animate-pop-in,
+.animate-cell-in,
+.animate-burst,
+.dash-live {
+  @variant motion-reduced {
+    animation: none !important;
+  }
+}
+/* The boot splash is a performance, not feedback: skipped, not slowed. */
+.boot {
+  @variant motion-reduced {
+    display: none;
+  }
+}
+
+/* ── interaction motion ───────────────────────────────────────────────────
+   `press`: a control that gives under the pointer — scale only, so it stacks
+   with the `--control-shadow-pressed` swap a button already does.
+   `lift`: a card that rises toward the pointer and takes the raised shadow.
+   The shadow is re-composed the way Tailwind composes `shadow-*` + `ring-*`,
+   so a focus ring survives the hover. Both are `@utility` so a className can
+   still override them. */
+@utility press {
+  transition-property: scale, box-shadow, background-color, border-color, color;
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-ease-standard);
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    scale: var(--motion-press-scale);
+  }
+}
+
+@utility lift {
+  transition-property: transform, box-shadow;
+  transition-duration: var(--motion-duration-base);
+  transition-timing-function: var(--motion-ease-enter);
+  &:hover {
+    transform: translateY(calc(var(--motion-lift) * -1));
+    --tw-shadow: var(--surface-raised-shadow);
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow);
+  }
+}
+
+/* ── skin surface utilities ───────────────────────────────────────────────
+   The non-composable half of the component tokens.
+
+   Radius and shadow go on the component as `rounded-(--card-radius)` /
+   `shadow-(--card-shadow)` instead of being set here, because Tailwind composes
+   `shadow-*` and `ring-*` into a single `box-shadow`: a raw `box-shadow`
+   declaration would win outright and take the focus ring with it. Whereas
+   `background-image` and `backdrop-filter` have no such composition, so a
+   utility is the cleanest place for them — and it keeps the -webkit- prefix in
+   one spot rather than in every component that wants a frosted panel.
+
+   Declared with `@utility` so they land in Tailwind's utilities layer and stay
+   overridable by a className prop, which a plain class would not be. */
+@utility surface-card {
+  background-image: var(--card-sheen);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  backdrop-filter: var(--card-backdrop);
+}
+
+/* The same half, by elevation role — for new code; `surface-card` and
+   `surface-overlay` are the raised and overlay levels under their old names.
+   Pair with `bg-surface-<level>` and `shadow-<level>`. */
+@utility surface-sunken {
+  background-image: var(--surface-sunken-sheen);
+  -webkit-backdrop-filter: var(--surface-sunken-backdrop);
+  backdrop-filter: var(--surface-sunken-backdrop);
+}
+
+@utility surface-base {
+  background-image: var(--surface-base-sheen);
+  -webkit-backdrop-filter: var(--surface-base-backdrop);
+  backdrop-filter: var(--surface-base-backdrop);
+}
+
+@utility surface-raised {
+  background-image: var(--surface-raised-sheen);
+  -webkit-backdrop-filter: var(--surface-raised-backdrop);
+  backdrop-filter: var(--surface-raised-backdrop);
+}
+
+@utility surface-floating {
+  background-image: var(--surface-floating-sheen);
+  -webkit-backdrop-filter: var(--surface-floating-backdrop);
+  backdrop-filter: var(--surface-floating-backdrop);
+}
+
+/* Display type — headings, hero titles, section labels. A style picks the face,
+   the tracking and the case (Bitmap shouts in capitals, glass does not). */
+@utility type-display {
+  font-family: var(--type-display);
+  letter-spacing: var(--type-tracking-display);
+  text-transform: var(--type-case-display);
+}
+
+/* Trame fills — dither as a material for DATA (a dashboard progress bar), in the
+   style's trame (`components/dashboard/trame.tsx` picks one of these). A mask, so
+   the fill keeps its role colour (`bg-success`, `app-accent-bar`…) and only the ink
+   pattern changes: round halftone dots, square cells, a lit LED pitch. `ascii` is
+   drawn as glyphs by the component, not here. Alpha masks: `black` = keep. */
+@utility trame-dot {
+  mask-image: radial-gradient(circle, black 0 46%, transparent 52%);
+  mask-size: 5px 5px;
+}
+@utility trame-block {
+  mask-image:
+    linear-gradient(to right, black 0 75%, transparent 75%),
+    linear-gradient(to bottom, black 0 75%, transparent 75%);
+  mask-size: 4px 4px;
+  mask-composite: intersect;
+}
+@utility trame-led {
+  mask-image: radial-gradient(circle, black 0 36%, transparent 44%);
+  mask-size: 6px 6px;
+}
+
+@utility surface-overlay {
+  /* Overlay level: reads the alias, which reads `--surface-overlay-*`. */
+  background-image: var(--overlay-sheen);
+  -webkit-backdrop-filter: var(--overlay-backdrop);
+  backdrop-filter: var(--overlay-backdrop);
+}
+
+/* The sidebar rail. Its sheen rides on `.sidebar-surface` (see below), so this
+   carries only the backdrop a translucent skin needs. */
+@utility surface-rail {
+  -webkit-backdrop-filter: var(--rail-backdrop);
+  backdrop-filter: var(--rail-backdrop);
+}
+
+/* The page ground — see `--page-backdrop`. On `SidebarInset`, which does not
+   scroll itself, so the light pools stay put while the content moves over them. */
+@utility surface-page {
+  background-image: var(--page-backdrop);
+  background-size: var(--page-backdrop-size);
+}
+
+/* The dimmed layer behind a modal. */
+@utility surface-scrim {
+  -webkit-backdrop-filter: var(--scrim-backdrop);
+  backdrop-filter: var(--scrim-backdrop);
+}
+
+
+.sidebar-surface {
+  background-image: var(--rail-sheen);
+}
+
+/* The shell header: the rail's colour, opaque. In a translucent skin the rail is
+   `--sidebar` over the base `--background` it blurs; the header sits on the page
+   ground instead, so it paints that same stack itself — the sidebar's colour,
+   nothing showing through. No `--rail-sheen`: its right-edge falloff is sized
+   for a tall rail and would darken the end of a full-width bar. */
+.header-rail {
+  background-color: var(--background);
+  background-image: linear-gradient(var(--sidebar), var(--sidebar));
+}
+
+/* Flat 1-bit masks: an element's own background shows through a fixed Bayer
+   coverage (50% checker / 25% sparse). For printing an icon or a flash in the
+   house dither instead of as a solid fill. */
+.dither-mask-50,
+.dither-mask-25 {
+  -webkit-mask-size: 4px 4px;
+  mask-size: 4px 4px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+.dither-mask-50 {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3C/svg%3E");
+}
+.dither-mask-25 {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='2' height='2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='2' height='2'/%3E%3C/svg%3E");
+}
+
+/* Effect engines that are pure CSS (components/effects/engines). The mesh is
+   painted on a layer larger than its slot and drifted slowly, so the pools
+   move without the gradient itself being recomputed; the engine pauses it
+   (`animation-play-state`) while offscreen or the tab is hidden. */
+.fx-gradient-mesh {
+  position: absolute;
+  inset: -25%;
+  animation: fx-gradient-drift 48s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes fx-gradient-drift {
+  0% { transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(3%, 2%, 0) rotate(8deg) scale(1.06); }
+  100% { transform: translate3d(-2%, 4%, 0) rotate(-6deg) scale(1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-gradient-mesh {
+    animation: none;
+  }
+}
+
+/* Streamdown's word fade-in — the chat's growing answer (`animated` on the
+   streaming text segment, components/chat/agent-turn.tsx). The rules of
+   `streamdown/styles.css` for the one animation used, restated rather than
+   imported so reduced motion (OS or the in-app switch) can turn it off: the words
+   then simply appear. */
+@keyframes sd-fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sd-markerIn {
+  from { color: transparent; }
+}
+[data-sd-animate] {
+  animation: var(--sd-animation, sd-fadeIn) var(--sd-duration, 150ms)
+    var(--sd-easing, ease) var(--sd-delay, 0ms) both;
+  @variant motion-reduced {
+    animation: none;
+  }
+}
+[data-sd-animate-marker]::marker {
+  animation: sd-markerIn var(--sd-marker-duration, 150ms)
+    var(--sd-marker-easing, ease) var(--sd-marker-delay, 0ms) both;
+  @variant motion-reduced {
+    animation: none;
+  }
+}
+
+/* A blinking block caret, for the mono status lines in Settings. */
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret-blink {
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+
+/* The dithered edge on sidebar rows. `--nav-dither` is a Bayer dot strip
+   (components/shell/nav-dither.ts) used as a MASK, so the element's own
+   background — the row's app accent via `.app-accent-bar` — shows through the
+   dots. One 48×24 tile, repeated down the row. */
+.nav-dither {
+  /* Rides the effect intensity: 0.8 as designed, so "loud" has headroom up to
+     solid (`min`) and "quiet" fades it out — the same dial as every <Effect>. */
+  filter: opacity(
+    min(1, calc(0.8 * var(--texture-gain, var(--dither-gain, 1))))
+  );
+  -webkit-mask-image: var(--nav-dither);
+  mask-image: var(--nav-dither);
+  -webkit-mask-size: 48px 24px;
+  mask-size: 48px 24px;
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: repeat-y;
+  -webkit-mask-position: right 0;
+  mask-position: right 0;
+}
+/* The active row's strip crawls up one dot row at a time (8 rows = one tile),
+   so the motion reads as pixels stepping, not a texture sliding. */
+.nav-dither-live {
+  animation: nav-dither-crawl 3.2s steps(8) infinite;
+}
+@keyframes nav-dither-crawl {
+  to {
+    -webkit-mask-position: right -24px;
+    mask-position: right -24px;
+  }
+}
+
+/* Sub-rows unfold one after the other. The accordion animates only the
+   container's height, which on its own reads as a block being shoved into
+   place; the per-row slide is what makes it read as a list opening. Delay is
+   set inline per row by `SubRows`. */
+@keyframes nav-sub-in {
+  from {
+    opacity: 0;
+    transform: translateX(-0.375rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.nav-sub-in {
+  animation: nav-sub-in 0.18s ease-out both;
+}
+
+/* A hairline that fades out at both ends, used at the sidebar's header and
+   footer edges. A full-width rule would put back exactly the boxed look the
+   surface wash replaced when the borders came off. */
+.sidebar-divider {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--sidebar-foreground) 12%, transparent) 18%,
+    color-mix(in oklab, var(--sidebar-foreground) 12%, transparent) 82%,
+    transparent
+  );
+}
+
+/* The rail's own scrollbar — there when the list overflows and it is being
+   used, gone otherwise. A platform scrollbar is wider than the gap between a
+   row and the sidebar's edge, so it would crop the rows rather than sit beside
+   them. */
+.rail-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.rail-scroll:hover {
+  scrollbar-color: color-mix(in oklab, var(--sidebar-foreground) 16%, transparent)
+    transparent;
+}
+.rail-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.rail-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.rail-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: transparent;
+  transition: background-color 0.2s ease;
+}
+.rail-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--sidebar-foreground) 16%, transparent);
+}
+
+.no-scrollbar {
+  overflow: auto;           /* or scroll / auto-y / auto-x */
+  scrollbar-width: none;    /* Firefox & modern Chromium */
+  -ms-overflow-style: none; /* IE / legacy Edge */
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;            /* Chrome, Safari, older Edge, Opera */
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

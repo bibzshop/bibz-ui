@@ -1,0 +1,16 @@
+Bibz UI — AI family
+
+Several components here (actions, code-block, conversation, loader, message, plan,
+prompt-input, reasoning, shimmer, suggestion, task, tool) follow the structure and API of
+AI Elements (https://github.com/vercel/ai-elements), Copyright Vercel, Inc., licensed under
+the Apache License 2.0 (http://www.apache.org/licenses/LICENSE-2.0). They came through
+Leo's Myne and Maestro projects and were adapted for Bibz UI: theme tokens, Radix
+primitives, texts passed as props, no dependency on the `ai` SDK.
+
+The original notice, from Maestro:
+
+Les composants de ce dossier reprennent le découpage et l'API de AI Elements
+(https://github.com/vercel/ai-elements, Copyright Vercel, Inc., licence Apache-2.0,
+http://www.apache.org/licenses/LICENSE-2.0). Ils sont réécrits pour Maestro : jetons de design,
+Base UI, textes passés en propriétés, aucune dépendance au SDK `ai`. Le suivi du bas de la
+conversation vient de `use-stick-to-bottom` (StackBlitz, MIT), la coloration de Shiki (MIT).

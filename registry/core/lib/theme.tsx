@@ -1,0 +1,242 @@
+"use client";
+/**
+ * The Bibz UI theme: four axes that compose, plus the light/dark mode.
+ *
+ *   colours  palette (`data-palette`), or `custom` with a hue and a chroma
+ *   design   skin (`data-skin`) and the texture loudness (`--texture-gain`)
+ *   icons    the icon set and its stroke (lib/icons)
+ *   fonts    body, display and code faces (`--type-*`)
+ *
+ * A theme is plain data (`Theme`), kept in a JSON file or in localStorage.
+ * `applyTheme` writes it onto an element (<html>, or a preview tile);
+ * `ThemeProvider` keeps it in React state; `themeToCss` and
+ * `themeToRegistryItem` export it. Adapted from Myne's `theme/appearance.ts`.
+ */
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { type FontChoice, fontFamily } from "./fonts";
+import { type IconSet, type IconSetLoader, type IconStroke, registerIconSets, setIconAppearance } from "./icons";
+import { PALETTES, type PaletteId, SKINS, type SkinId } from "./theme-options";
+
+export type ThemeMode = "light" | "dark" | "system";
+
+export interface Theme {
+  /** Display name; also the file and registry name, slugified. */
+  readonly name: string;
+  readonly palette: PaletteId;
+  /** `custom` palette only: OKLCH hue (0-360) and a chroma multiplier (0-1.6). */
+  readonly hue: number;
+  readonly chroma: number;
+  readonly skin: SkinId;
+  /** Effect loudness: 0 = off, 1 = as designed, up to 2.2. */
+  readonly texture: number;
+  readonly icons: { readonly set: IconSet; readonly stroke: IconStroke; readonly duotone: boolean };
+  readonly fonts: { readonly body: FontChoice; readonly display: FontChoice; readonly code: FontChoice };
+  readonly mode: ThemeMode;
+  readonly motion: "full" | "reduced";
+}
+
+export const TEXTURE_RANGE = { min: 0, max: 2.2, step: 0.05 } as const;
+export const CHROMA_RANGE = { min: 0, max: 1.6, step: 0.05 } as const;
+
+export const DEFAULT_THEME: Theme = {
+  name: "Bibz",
+  palette: "default",
+  hue: 58,
+  chroma: 1,
+  skin: "flat",
+  texture: 1,
+  icons: { set: "lucide", stroke: "regular", duotone: false },
+  fonts: { body: "style", display: "style", code: "style" },
+  mode: "system",
+  motion: "full",
+};
+
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+/** Tolerant read: every field falls back on its own. */
+export function parseTheme(value: unknown): Theme {
+  const v = (typeof value === "object" && value !== null ? value : {}) as Partial<Record<keyof Theme, unknown>>;
+  const pick = <T,>(x: unknown, allowed: readonly T[], fallback: T): T =>
+    allowed.includes(x as T) ? (x as T) : fallback;
+  const num = (x: unknown, fallback: number) => (typeof x === "number" && Number.isFinite(x) ? x : fallback);
+  const icons = (v.icons ?? {}) as Partial<Theme["icons"]>;
+  const fonts = (v.fonts ?? {}) as Partial<Theme["fonts"]>;
+  const d = DEFAULT_THEME;
+  return {
+    name: typeof v.name === "string" && v.name.trim() ? v.name.trim() : d.name,
+    palette: pick(
+      v.palette,
+      PALETTES.map((p) => p.id),
+      d.palette,
+    ),
+    hue: ((num(v.hue, d.hue) % 360) + 360) % 360,
+    chroma: clamp(num(v.chroma, d.chroma), CHROMA_RANGE.min, CHROMA_RANGE.max),
+    skin: pick(
+      v.skin,
+      SKINS.map((s) => s.id),
+      d.skin,
+    ),
+    texture: clamp(num(v.texture, d.texture), TEXTURE_RANGE.min, TEXTURE_RANGE.max),
+    icons: {
+      set: pick(icons.set, ["lucide", "tabler", "phosphor", "hugeicons", "remix"] as IconSet[], d.icons.set),
+      stroke: pick(icons.stroke, ["light", "regular", "bold"] as IconStroke[], d.icons.stroke),
+      duotone: icons.duotone === true,
+    },
+    fonts: {
+      body: typeof fonts.body === "string" ? (fonts.body as FontChoice) : d.fonts.body,
+      display: typeof fonts.display === "string" ? (fonts.display as FontChoice) : d.fonts.display,
+      code: typeof fonts.code === "string" ? (fonts.code as FontChoice) : d.fonts.code,
+    },
+    mode: pick(v.mode, ["light", "dark", "system"] as ThemeMode[], d.mode),
+    motion: pick(v.motion, ["full", "reduced"] as const, d.motion),
+  };
+}
+
+function systemDark(): boolean {
+  return typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
+}
+
+/** The CSS custom properties a theme sets inline. */
+export function themeVars(theme: Theme): Record<string, string> {
+  const vars: Record<string, string> = {
+    "--custom-h": String(theme.hue),
+    "--custom-c": String(theme.chroma),
+    "--texture-gain": String(theme.texture),
+    "--dither-gain": String(theme.texture),
+  };
+  const body = fontFamily(theme.fonts.body);
+  const display = fontFamily(theme.fonts.display);
+  const code = fontFamily(theme.fonts.code);
+  if (body) vars["--type-body"] = body;
+  if (display) vars["--type-display"] = display;
+  if (code) vars["--type-code"] = code;
+  return vars;
+}
+
+const FONT_VARS = ["--type-body", "--type-display", "--type-code"];
+
+/**
+ * Write a theme onto an element. On <html> it also switches the icon set and
+ * the mode; on a nested element (a preview tile) it scopes skin, palette,
+ * fonts and mode to that subtree (`dark` class included).
+ */
+export function applyTheme(element: HTMLElement, theme: Theme): void {
+  element.setAttribute("data-skin", theme.skin);
+  if (theme.palette === "default") element.removeAttribute("data-palette");
+  else element.setAttribute("data-palette", theme.palette);
+  if (theme.motion === "reduced") element.setAttribute("data-motion", "reduced");
+  else element.removeAttribute("data-motion");
+  for (const prop of FONT_VARS) element.style.removeProperty(prop);
+  for (const [prop, value] of Object.entries(themeVars(theme))) element.style.setProperty(prop, value);
+  const dark = theme.mode === "dark" || (theme.mode === "system" && systemDark());
+  element.classList.toggle("dark", dark);
+  element.style.colorScheme = dark ? "dark" : "light";
+  if (element === element.ownerDocument.documentElement) {
+    void setIconAppearance(theme.icons.set, theme.icons.stroke, theme.icons.duotone);
+  }
+}
+
+export const slug = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "theme";
+
+/** A stylesheet that reproduces the theme without any JavaScript. */
+export function themeToCss(theme: Theme): string {
+  const vars = Object.entries(themeVars(theme))
+    .map(([k, v]) => `  ${k}: ${v};`)
+    .join("\n");
+  return `/* Bibz UI theme "${theme.name}". Needs bibz.css; set the attributes on <html>:
+   <html data-skin="${theme.skin}"${theme.palette === "default" ? "" : ` data-palette="${theme.palette}"`}${theme.mode === "dark" ? ' class="dark"' : ""}>
+   Icons: ${theme.icons.set} (${theme.icons.stroke}${theme.icons.duotone ? ", duotone" : ""}). */
+:root {
+${vars}
+}
+`;
+}
+
+/**
+ * The theme as a shadcn registry item (`registry:base` style preset): it pulls
+ * the style, the palette, the fonts and the icon set it is made of.
+ */
+export function themeToRegistryItem(theme: Theme) {
+  const fonts = [theme.fonts.body, theme.fonts.display, theme.fonts.code].filter((f) => f !== "style");
+  return {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: `preset-${slug(theme.name)}`,
+    type: "registry:item",
+    title: theme.name,
+    description: `Bibz UI theme: ${theme.skin} style, ${theme.palette} palette, ${theme.icons.set} icons.`,
+    registryDependencies: [
+      "@bibz/theme",
+      `@bibz/style-${theme.skin}`,
+      ...(theme.palette === "default" ? [] : [`@bibz/palette-${theme.palette}`]),
+      ...(theme.icons.set === "lucide" ? [] : [`@bibz/icons-${theme.icons.set}`]),
+      ...[...new Set(fonts)].map((f) => `@bibz/font-${f}`),
+    ],
+    meta: { bibzTheme: theme },
+    cssVars: { theme: themeVars(theme) },
+  };
+}
+
+// ── React ────────────────────────────────────────────────────────────────
+
+interface ThemeContextValue {
+  readonly theme: Theme;
+  readonly setTheme: (next: Theme | ((current: Theme) => Theme)) => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
+const STORAGE_KEY = "bibz-theme";
+
+export interface ThemeProviderProps {
+  readonly children: ReactNode;
+  /** Starting theme when nothing is stored. */
+  readonly defaultTheme?: Partial<Theme>;
+  /** Non-Lucide icon sets, e.g. `allIconSets` from lib/icons/icon-sets. */
+  readonly iconSets?: Partial<Record<Exclude<IconSet, "lucide">, IconSetLoader>>;
+  /** localStorage key; `null` to keep the theme in memory only. */
+  readonly storageKey?: string | null;
+}
+
+export function ThemeProvider({ children, defaultTheme, iconSets, storageKey = STORAGE_KEY }: ThemeProviderProps) {
+  if (iconSets) registerIconSets(iconSets);
+  const [theme, setThemeState] = useState<Theme>(() => {
+    const base = parseTheme({ ...DEFAULT_THEME, ...defaultTheme });
+    if (!storageKey || typeof localStorage === "undefined") return base;
+    try {
+      const stored = localStorage.getItem(storageKey);
+      return stored ? parseTheme({ ...base, ...JSON.parse(stored) }) : base;
+    } catch {
+      return base;
+    }
+  });
+
+  useEffect(() => {
+    applyTheme(document.documentElement, theme);
+    if (storageKey) localStorage.setItem(storageKey, JSON.stringify(theme));
+    if (theme.mode !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => applyTheme(document.documentElement, theme);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [theme, storageKey]);
+
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      theme,
+      setTheme: (next) => setThemeState((current) => parseTheme(typeof next === "function" ? next(current) : next)),
+    }),
+    [theme],
+  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+export function useTheme(): ThemeContextValue {
+  const value = useContext(ThemeContext);
+  if (!value) throw new Error("useTheme must be used inside <ThemeProvider>");
+  return value;
+}

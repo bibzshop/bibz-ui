@@ -1,0 +1,48 @@
+/*
+ * @id signal
+ * @name Signal
+ * @description One signal red on monochrome — the recording-LED red of Nothing.
+ * @swatch oklch(0.575 0.215 27) oklch(0.62 0 0) oklch(0.30 0 0)
+ *
+ * ACCENT ONLY — see `graphite.css` for why a palette never touches a surface,
+ * a line, a radius or a shadow, and `../skins/flat.css` for the selector.
+ *
+ * One hue (27deg, ≈ #D71921), and it is RESERVED: the primary action is drawn
+ * in ink (white on black, black on white — `--text` / `--surface-page`, so it
+ * flips with the style), and the red only lights what Nothing lights — the
+ * focus ring, the first chart series, the per-app tint. Unlike the other
+ * palettes the chart ramp does NOT fan out across hues: series 1 is the red,
+ * the rest are a grey ladder, so a chart reads the way a Nothing screen does —
+ * monochrome with one signal.
+ */
+[data-palette="signal"][data-palette] {
+  --primary: var(--text);
+  --primary-foreground: var(--surface-page);
+  --ring: oklch(0.5750 0.2150 27.0);
+
+  --chart-1: oklch(0.5750 0.2150 27.0);
+  --chart-2: oklch(0.2600 0 0);
+  --chart-3: oklch(0.4600 0 0);
+  --chart-4: oklch(0.6400 0 0);
+  --chart-5: oklch(0.8000 0 0);
+
+  --sidebar-primary: var(--text);
+  --sidebar-primary-foreground: var(--surface-page);
+  --sidebar-ring: oklch(0.5750 0.2150 27.0);
+
+  --app-h: 27.0;
+}
+
+/* Dark: a hair brighter so the red still glows on black instead of sinking
+   into it — but not pinker; the hue stays put. */
+:is(.dark, .dark *)[data-palette="signal"][data-palette] {
+  --ring: oklch(0.6150 0.2250 27.0);
+
+  --chart-1: oklch(0.6150 0.2250 27.0);
+  --chart-2: oklch(0.9300 0 0);
+  --chart-3: oklch(0.7400 0 0);
+  --chart-4: oklch(0.5400 0 0);
+  --chart-5: oklch(0.3800 0 0);
+
+  --sidebar-ring: oklch(0.6150 0.2250 27.0);
+}
