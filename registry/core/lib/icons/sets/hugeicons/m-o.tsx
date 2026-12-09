@@ -41,7 +41,6 @@ import MessageCircleHeartIcon from "@hugeicons/core-free-icons/MessageCircleHear
 import MessageCircleMoreIcon from "@hugeicons/core-free-icons/MessageCircleMoreIcon";
 import MessageCircleOffIcon from "@hugeicons/core-free-icons/MessageCircleOffIcon";
 import MessageCirclePlusIcon from "@hugeicons/core-free-icons/MessageCirclePlusIcon";
-import MessageQuestionIcon from "@hugeicons/core-free-icons/MessageQuestionIcon";
 import MessageCircleQuestionMarkIcon from "@hugeicons/core-free-icons/MessageCircleQuestionMarkIcon";
 import MessageCircleReplyIcon from "@hugeicons/core-free-icons/MessageCircleReplyIcon";
 import MessageCircleXIcon from "@hugeicons/core-free-icons/MessageCircleXIcon";
@@ -172,7 +171,6 @@ export const icons: Table = {
   MessageCircleMore: hi(MessageCircleMoreIcon),
   MessageCircleOff: hi(MessageCircleOffIcon),
   MessageCirclePlus: hi(MessageCirclePlusIcon),
-  MessageCircleQuestion: hi(MessageQuestionIcon),
   MessageCircleQuestionMark: hi(MessageCircleQuestionMarkIcon),
   MessageCircleReply: hi(MessageCircleReplyIcon),
   MessageCircleX: hi(MessageCircleXIcon),

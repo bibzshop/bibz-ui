@@ -103,7 +103,6 @@ import ImageDownIcon from "@hugeicons/core-free-icons/ImageDownIcon";
 import ImageMinusIcon from "@hugeicons/core-free-icons/ImageMinusIcon";
 import ImageOffIcon from "@hugeicons/core-free-icons/ImageOffIcon";
 import ImagePlayIcon from "@hugeicons/core-free-icons/ImagePlayIcon";
-import ImagePlusIcon from "@hugeicons/core-free-icons/ImagePlusIcon";
 import ImageUpIcon from "@hugeicons/core-free-icons/ImageUpIcon";
 import ImageUpscaleIcon from "@hugeicons/core-free-icons/ImageUpscaleIcon";
 import ImagesIcon from "@hugeicons/core-free-icons/ImagesIcon";
@@ -286,7 +285,6 @@ export const icons: Table = {
   ImageMinus: hi(ImageMinusIcon),
   ImageOff: hi(ImageOffIcon),
   ImagePlay: hi(ImagePlayIcon),
-  ImagePlus: hi(ImagePlusIcon),
   ImageUp: hi(ImageUpIcon),
   ImageUpscale: hi(ImageUpscaleIcon),
   Images: hi(ImagesIcon),

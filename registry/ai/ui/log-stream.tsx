@@ -5,6 +5,9 @@
  * strip, level filter pills with counts, full-text search with match highlights,
  * live pause/follow buffering, and expandable inline JSON metadata drawers with
  * one-click row JSON copy. Distinct from `log-view` (raw ANSI terminal streams).
+ * Levels, HTTP methods, status codes and services are tinted with theme roles; error and warning
+ * rows carry a coloured edge. Narrow containers fold each row on two lines. `effect` sets the
+ * surface material (inherits the global effect).
  * Parts: `LogStream`, `LogStreamTickTape`, `LogStreamToolbar`, `LogStreamList`,
  * `LogStreamRow`, `useLogStream`.
  */
@@ -28,7 +31,7 @@ import {
   XIcon,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export type LogStreamLevel = "debug" | "info" | "warn" | "error";
 
@@ -110,6 +113,37 @@ const LEVEL_DOT_CLASSES: Record<LogStreamLevel, string> = {
   warn: "bg-warning",
   error: "bg-destructive",
 };
+
+const LEVEL_ROW_CLASSES: Record<LogStreamLevel, string> = {
+  debug: "",
+  info: "",
+  warn: "bg-warning/[0.06] shadow-[inset_2px_0_0_var(--color-warning)]",
+  error: "bg-destructive/[0.06] shadow-[inset_2px_0_0_var(--color-destructive)]",
+};
+
+/** A stable series colour per service name, for its dot. */
+const SERVICE_DOTS = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5"] as const;
+function serviceDot(service: string): string {
+  let hash = 0;
+  for (let i = 0; i < service.length; i++) hash = (hash * 31 + service.charCodeAt(i)) | 0;
+  return SERVICE_DOTS[Math.abs(hash) % SERVICE_DOTS.length] ?? "bg-chart-1";
+}
+
+const HTTP_METHOD_TONE: Record<string, string> = {
+  GET: "text-info",
+  HEAD: "text-info",
+  POST: "text-success",
+  PUT: "text-warning-ink",
+  PATCH: "text-warning-ink",
+  DELETE: "text-destructive",
+};
+const HTTP_METHOD = /^(GET|HEAD|POST|PUT|PATCH|DELETE)\s/;
+
+/** Pill and touch sizing shared by the toolbar's controls. */
+const PILL =
+  "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-pill border px-2 text-[11px] font-medium transition-colors duration-fast pointer-coarse:h-11 pointer-coarse:px-3";
+const TOUCH_HIT =
+  "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3 pointer-coarse:after:content-['']";
 
 /** Formats a log timestamp deterministically as `HH:MM:SS.mmm` (UTC for ISO/Date/epoch). */
 export function formatLogTimestamp(value: string | number | Date): string {
@@ -196,6 +230,20 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
   }
   if (cursor < text.length) nodes.push(text.slice(cursor));
   return nodes;
+}
+
+/** The message, its leading HTTP method ("GET /…") tinted. */
+function MessageText({ message, query }: { message: string; query: string }) {
+  const method = HTTP_METHOD.exec(message)?.[1];
+  if (!method) return <HighlightedText text={message} query={query} />;
+  return (
+    <>
+      <span data-slot="log-stream-method" className={cn("font-semibold", HTTP_METHOD_TONE[method])}>
+        <HighlightedText text={method} query={query} />
+      </span>
+      <HighlightedText text={message.slice(method.length)} query={query} />
+    </>
+  );
 }
 
 /** Lightweight token-colored JSON viewer (zero external parser deps). */
@@ -301,6 +349,8 @@ export interface LogStreamProps extends React.ComponentProps<"div"> {
   /** Custom timestamp formatter. */
   formatTimestamp?: (value: string | number | Date) => string;
   labels?: Partial<LogStreamLabels>;
+  /** Surface material; inherits the global `data-effect` when omitted. */
+  effect?: EffectProp;
 }
 
 function LogStream({
@@ -314,11 +364,13 @@ function LogStream({
   defaultLevels,
   formatTimestamp = formatLogTimestamp,
   labels: labelsProp,
+  effect,
   className,
   children,
   ...props
 }: LogStreamProps) {
   const labels = useMemo(() => ({ ...defaultLabels, ...labelsProp }), [labelsProp]);
+  const fx = useActiveEffect(effect);
 
   const [innerFollow, setInnerFollow] = useState(defaultFollow);
   const follow = followProp ?? innerFollow;
@@ -480,8 +532,10 @@ function LogStream({
         aria-label={labels.region}
         data-slot="log-stream"
         data-follow={follow}
+        {...effectProps(effect)}
         className={cn(
-          "relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-base text-foreground shadow-base",
+          "@container/log-stream relative flex min-h-0 w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-base text-foreground shadow-base",
+          effectClass(fx),
           className,
         )}
         {...props}
@@ -527,12 +581,12 @@ function LogStreamTickTape({ maxTicks = 80, className, ...props }: LogStreamTick
       role="region"
       aria-label={labels.tickTapeLabel}
       onMouseLeave={() => setHoveredId(null)}
-      className={cn("flex flex-col gap-1.5 border-line border-b bg-surface-raised px-3 py-2", className)}
+      className={cn("flex flex-col gap-1.5 border-line border-b bg-surface-raised/60 px-3 py-2", className)}
       {...props}
     >
       <div className="flex min-h-4 items-center justify-between gap-2 text-[11px] text-muted-foreground">
         <div className="flex min-w-0 items-center gap-2 truncate font-mono">
-          <ActivityIcon className="size-3 shrink-0 text-subtle-foreground" />
+          <ActivityIcon className="size-3 shrink-0 text-info" />
           {hovered ? (
             <span className="truncate text-foreground">
               <span className="text-subtle-foreground">{formatTimestamp(hovered.timestamp)}</span>
@@ -639,7 +693,7 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
           onClick={resetLevels}
           data-slot="log-stream-level-pill"
           className={cn(
-            "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-pill border px-2 text-[11px] font-medium transition-colors duration-fast",
+            PILL,
             allSelected
               ? "border-line-strong bg-accent text-accent-foreground"
               : "border-line bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
@@ -660,7 +714,7 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
               data-slot="log-stream-level-pill"
               data-level={level}
               className={cn(
-                "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-pill border px-2 text-[11px] font-medium transition-colors duration-fast",
+                PILL,
                 active
                   ? LEVEL_PILL_ACTIVE[level]
                   : "border-line bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
@@ -674,8 +728,8 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
         })}
       </div>
 
-      <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
-        <div className="relative flex min-w-36 max-w-64 flex-1 items-center">
+      <div className="flex min-w-[min(100%,15rem)] flex-1 items-center justify-end gap-1.5">
+        <div className="relative flex min-w-0 max-w-64 flex-1 items-center @max-lg/log-stream:max-w-none">
           <SearchIcon className="pointer-events-none absolute left-2 size-3.5 text-muted-foreground" />
           <Input
             type="search"
@@ -684,14 +738,17 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
             placeholder={labels.searchPlaceholder}
             aria-label={labels.searchPlaceholder}
             data-slot="log-stream-search"
-            className="h-7 pr-6 pl-7 text-xs"
+            className="h-7 pr-6 pl-7 text-xs pointer-coarse:h-11 pointer-coarse:text-base"
           />
           {query && (
             <button
               type="button"
               aria-label={labels.clearSearch}
               onClick={() => setQuery("")}
-              className="absolute right-1.5 inline-flex size-4 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+              className={cn(
+                "absolute right-1.5 inline-flex size-4 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground",
+                TOUCH_HIT,
+              )}
             >
               <XIcon className="size-3" />
             </button>
@@ -707,7 +764,7 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
           title={follow ? labels.pause : labels.resume}
           data-slot="log-stream-follow-toggle"
           onClick={() => setFollow(!follow)}
-          className="h-7 gap-1.5 rounded-pill px-2.5"
+          className="h-7 shrink-0 gap-1.5 rounded-pill px-2.5 pointer-coarse:h-11 pointer-coarse:px-3.5"
         >
           {follow ? (
             <>
@@ -773,18 +830,21 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
       className={cn(
         "border-line-subtle border-b transition-colors duration-fast",
         isHighlighted && "bg-primary/8 ring-1 ring-primary/35 ring-inset",
-        !isHighlighted && entry.level === "error" && "bg-destructive/[0.03]",
+        !isHighlighted && LEVEL_ROW_CLASSES[entry.level],
         className,
       )}
       {...props}
     >
-      <div className="group flex min-w-0 items-center gap-2 px-2.5 py-1.5 font-mono text-xs hover:bg-muted/40">
+      <div className="group flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-1.5 font-mono text-xs hover:bg-muted/40 @lg/log-stream:flex-nowrap">
         <button
           type="button"
           aria-expanded={isExpanded}
           aria-label={isExpanded ? labels.collapseRow : labels.expandRow}
           onClick={() => toggleExpanded(entry.id)}
-          className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+          className={cn(
+            "inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground",
+            TOUCH_HIT,
+          )}
         >
           <ChevronRightIcon
             className={cn("size-3 transition-transform duration-fast ease-standard", isExpanded && "rotate-90")}
@@ -806,8 +866,17 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
         </span>
 
         {entry.service && (
-          <span className="max-w-28 shrink-0 truncate rounded-sm bg-muted/70 px-1.5 py-0.5 text-[11px] text-muted-foreground">
-            <HighlightedText text={entry.service} query={query.trim()} />
+          // Narrow rows: a zero basis keeps the first line from wrapping; the chip truncates instead.
+          <span className="flex min-w-0 grow basis-0 @lg/log-stream:max-w-28 @lg/log-stream:shrink-0 @lg/log-stream:grow-0 @lg/log-stream:basis-auto">
+            <span
+              data-slot="log-stream-service"
+              className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-sm bg-muted/70 px-1.5 py-0.5 text-[11px] text-muted-foreground"
+            >
+              <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", serviceDot(entry.service))} />
+              <span className="truncate">
+                <HighlightedText text={entry.service} query={query.trim()} />
+              </span>
+            </span>
           </span>
         )}
 
@@ -815,17 +884,18 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
           type="button"
           onClick={() => toggleExpanded(entry.id)}
           className={cn(
-            "min-w-0 flex-1 cursor-pointer text-left text-foreground outline-none",
+            "order-last min-w-0 basis-full cursor-pointer pl-6 text-left text-foreground outline-none",
+            "@lg/log-stream:order-none @lg/log-stream:flex-1 @lg/log-stream:basis-0 @lg/log-stream:pl-0",
             isExpanded ? "whitespace-pre-wrap break-words" : "truncate",
           )}
         >
-          <HighlightedText text={entry.message} query={query.trim()} />
+          <MessageText message={entry.message} query={query.trim()} />
         </button>
 
         {entry.statusCode !== undefined && (
           <span
             className={cn(
-              "shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] font-medium leading-none tabular-nums",
+              "ml-auto shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] font-medium leading-none tabular-nums @lg/log-stream:ml-0",
               statusCodeTone(entry.statusCode),
             )}
           >
@@ -834,7 +904,13 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
         )}
 
         {entry.durationMs !== undefined && (
-          <span className={cn("w-14 shrink-0 text-right text-[11px] tabular-nums", durationTone(entry.durationMs))}>
+          <span
+            className={cn(
+              "shrink-0 text-right text-[11px] tabular-nums @lg/log-stream:w-14",
+              entry.statusCode === undefined && "ml-auto @lg/log-stream:ml-0",
+              durationTone(entry.durationMs),
+            )}
+          >
             {formatLogDuration(entry.durationMs)}
           </span>
         )}
@@ -847,7 +923,10 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
           title={copied ? labels.copiedJson : labels.copyJson}
           data-slot="log-stream-copy-row"
           onClick={() => void copy(serialized)}
-          className="size-5 shrink-0 text-muted-foreground opacity-70 hover:text-foreground hover:opacity-100"
+          className={cn(
+            "size-5 shrink-0 text-muted-foreground opacity-70 hover:text-foreground hover:opacity-100 pointer-coarse:opacity-100",
+            TOUCH_HIT,
+          )}
         >
           {copied ? <CheckIcon className="size-3 text-success" /> : <CopyIcon className="size-3" />}
         </Button>
@@ -932,7 +1011,7 @@ function LogStreamList({ className, ...props }: LogStreamListProps) {
         data-slot="log-stream-list"
         onWheel={handleWheel}
         onScroll={handleScroll}
-        className="h-full overflow-y-auto outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="h-full overflow-y-auto overflow-x-hidden overscroll-contain outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
         {...props}
       >
         {visibleEntries.length === 0 ? (

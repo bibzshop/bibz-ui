@@ -16,7 +16,9 @@
  *
  * Props: `lines` (strings, may hold ANSI codes) or `text`, `follow` / `defaultFollow` /
  * `onFollowChange`, `wrap` / `defaultWrap` / `onWrapChange`, `query` / `defaultQuery` /
- * `onQueryChange`, `lineNumbers`, `labels`. Without children it renders a toolbar and the content.
+ * `onQueryChange`, `lineNumbers`, `labels`, `effect` (the surface material; inherits the global
+ * effect). Lines holding red (error) or yellow (warning) output get a tinted edge. Without
+ * children it renders a toolbar and the content.
  * Parts: LogViewToolbar, LogViewSearch (log-view-search.tsx), LogViewWrapToggle, LogViewCopyButton,
  * LogViewContent, LogViewJumpButton, LogViewStatusBar, LogViewStatusItem, LogViewElapsed
  * (log-view-status.tsx).
@@ -30,7 +32,7 @@ import { type AnsiColor, type AnsiSegment, type AnsiStyle, parseAnsi, stripAnsi 
 import { Button } from "@/registry/base/ui/button";
 import { useCopy } from "@/registry/base/ui/copy-button";
 import { ArrowDownToLineIcon, CheckIcon, CopyIcon, WrapTextIcon } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export interface LogViewLabels {
   region: string;
@@ -85,10 +87,29 @@ const BG: Record<AnsiColor, string> = {
   white: "bg-muted",
 };
 
+type LineTone = "error" | "warn" | undefined;
+
 interface ParsedLine {
   segments: AnsiSegment[];
   plain: string;
+  tone: LineTone;
 }
+
+const toneOf = (segments: readonly AnsiSegment[]): LineTone =>
+  segments.some((s) => s.fg === "red" && s.text.trim() !== "")
+    ? "error"
+    : segments.some((s) => s.fg === "yellow" && s.text.trim() !== "")
+      ? "warn"
+      : undefined;
+
+const LINE_TONE: Record<NonNullable<LineTone>, string> = {
+  error: "bg-destructive/8 shadow-[inset_2px_0_0_var(--color-destructive)]",
+  warn: "bg-warning/10 shadow-[inset_2px_0_0_var(--color-warning)]",
+};
+
+/** Gives a 24px icon button a 44px target on touch screens without changing its look. */
+const TOUCH_HIT =
+  "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']";
 
 interface LogViewContextValue {
   lines: readonly ParsedLine[];
@@ -145,6 +166,8 @@ export interface LogViewProps extends React.ComponentProps<"div"> {
   onQueryChange?: (query: string) => void;
   lineNumbers?: boolean;
   labels?: Partial<LogViewLabels>;
+  /** Surface material; inherits the global `data-effect` when omitted. */
+  effect?: EffectProp;
   asChild?: boolean;
 }
 
@@ -162,12 +185,14 @@ function LogView({
   onQueryChange,
   lineNumbers = false,
   labels: labelsProp,
+  effect,
   asChild = false,
   className,
   children,
   ...props
 }: LogViewProps) {
   const labels = useMemo(() => ({ ...defaultLabels, ...labelsProp }), [labelsProp]);
+  const fx = useActiveEffect(effect);
   const raw = useMemo(
     () => linesProp ?? (text === undefined || text === "" ? [] : text.replace(/\r\n?/g, "\n").split("\n")),
     [linesProp, text],
@@ -187,7 +212,7 @@ function LogView({
         continue;
       }
       const { segments, style } = parseAnsi(line, carry);
-      const parsed = { segments, plain: stripAnsi(line) };
+      const parsed = { segments, plain: stripAnsi(line), tone: toneOf(segments) };
       cache.current[i] = { raw: line, carryIn, parsed, carryOut: style };
       out.push(parsed);
       carry = style;
@@ -245,8 +270,10 @@ function LogView({
         data-slot="log-view"
         data-follow={follow}
         data-wrap={wrap}
+        {...effectProps(effect)}
         className={cn(
-          "relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken text-foreground",
+          "@container/log-view relative flex min-h-0 w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken text-foreground",
+          effectClass(fx),
           className,
         )}
         {...props}
@@ -269,7 +296,10 @@ function LogViewToolbar({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="log-view-toolbar"
-      className={cn("flex min-w-0 items-center justify-end gap-1 border-line border-b px-1.5 py-1", className)}
+      className={cn(
+        "flex min-w-0 items-center justify-end gap-1 border-line border-b bg-surface-raised/50 px-1.5 py-1",
+        className,
+      )}
       {...props}
     />
   );
@@ -286,7 +316,7 @@ function LogViewWrapToggle({ className, ...props }: React.ComponentProps<typeof 
       title={labels.wrap}
       aria-pressed={wrap}
       data-slot="log-view-wrap-toggle"
-      className={cn("text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground", className)}
+      className={cn("text-muted-foreground aria-pressed:bg-primary/12 aria-pressed:text-primary", TOUCH_HIT, className)}
       onClick={() => setWrap(!wrap)}
       {...props}
     >
@@ -306,11 +336,11 @@ function LogViewCopyButton({ className, ...props }: React.ComponentProps<typeof 
       aria-label={copied ? labels.copied : labels.copy}
       title={copied ? labels.copied : labels.copy}
       data-slot="log-view-copy-button"
-      className={cn("text-muted-foreground", className)}
+      className={cn("text-muted-foreground", TOUCH_HIT, className)}
       onClick={() => void copy(lines.map((l) => l.plain).join("\n"))}
       {...props}
     >
-      {copied ? <CheckIcon /> : <CopyIcon />}
+      {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
     </Button>
   );
 }
@@ -429,7 +459,7 @@ function LogViewContent({ className, children, ...props }: React.ComponentProps<
         onWheel={(event) => {
           if (event.deltaY < 0 && follow) setFollow(false);
         }}
-        className="absolute inset-0 overflow-auto py-1 font-mono text-xs leading-5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="absolute inset-0 overflow-auto overscroll-contain py-1 font-mono text-xs leading-5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
         {...props}
       >
         {lines.length === 0 ? (
@@ -447,10 +477,12 @@ function LogViewContent({ className, children, ...props }: React.ComponentProps<
                   data-index={item.index}
                   data-slot="log-view-line"
                   data-match={matches.includes(item.index) || undefined}
+                  data-tone={line.tone}
                   className={cn(
-                    "absolute top-0 left-0 flex w-full px-3",
-                    wrap ? "whitespace-pre-wrap break-all" : "whitespace-pre",
-                    isActive && "bg-warning/10",
+                    "absolute top-0 left-0 flex px-3",
+                    wrap ? "w-full whitespace-pre-wrap break-all" : "w-max min-w-full whitespace-pre",
+                    line.tone && LINE_TONE[line.tone],
+                    isActive && "bg-warning/20",
                   )}
                   style={{ transform: `translateY(${item.start}px)` }}
                 >

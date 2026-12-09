@@ -16,7 +16,10 @@
  * opens on its reason, and a step waiting for approval holds the thread open (its
  * `extra` slot is where the approval card goes). A step's `steps` nest under it
  * (a delegated agent's run).
- * Props: `steps`, `live`, `durationMs`, `faviconUrl`, `onOpenSources`, `labels`.
+ * Each step wears an accent for its kind (`tone`, inferred from `kind`, `status` and
+ * `verb` when absent): reasoning, search, tool, code, error, done, approval.
+ * Props: `steps`, `live`, `durationMs`, `faviconUrl`, `onOpenSources`, `labels`, `effect`
+ * (the header pill's material; inherits the global effect).
  */
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
@@ -31,7 +34,7 @@ import { ToolInput, ToolOutput } from "@/registry/ai/ui/tool";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/base/ui/collapsible";
 import { ChevronRight, ExternalLink, Lightbulb, Sparkles, Wrench } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 /**
  * Where a step stands. `approval` — it waits on the user's decision; `stopped` —
@@ -39,11 +42,41 @@ import { cn } from "@/registry/core/lib/utils";
  */
 export type StepStatus = "running" | "done" | "failed" | "approval" | "stopped";
 
+/** The accent a step wears: what kind of work it is, or how it ended. */
+export type StepTone = "reasoning" | "search" | "tool" | "code" | "error" | "done" | "approval";
+
+/** Token classes per tone: the icon chip, the dot on the line. Tokens only, so every palette follows. */
+export const stepToneClasses: Record<StepTone, { readonly chip: string; readonly dot: string }> = {
+  reasoning: { chip: "bg-chart-1/12 text-chart-1", dot: "bg-chart-1" },
+  search: { chip: "bg-info/12 text-info", dot: "bg-info" },
+  tool: { chip: "bg-chart-2/12 text-chart-2", dot: "bg-chart-2" },
+  code: { chip: "bg-chart-3/14 text-chart-3", dot: "bg-chart-3" },
+  error: { chip: "bg-destructive/12 text-destructive", dot: "bg-destructive" },
+  done: { chip: "bg-success/12 text-success", dot: "bg-success" },
+  approval: { chip: "bg-warning/18 text-warning-ink", dot: "bg-warning" },
+};
+
+const SEARCH_VERB = /search|look|find|query|brows|read|fetch|open|visit|crawl|scrap/i;
+const CODE_VERB = /edit|writ|creat|patch|code|file|diff|modif|refactor|rename|delet/i;
+
+/** A step's tone: its own, else from its state, its kind, then its verb. */
+export function stepTone(step: Pick<ActivityStep, "tone" | "status" | "kind" | "verb">): StepTone {
+  if (step.tone) return step.tone;
+  if (step.status === "failed") return "error";
+  if (step.status === "approval") return "approval";
+  if (step.kind === "reasoning") return "reasoning";
+  if (step.verb && SEARCH_VERB.test(step.verb)) return "search";
+  if (step.verb && CODE_VERB.test(step.verb)) return "code";
+  return "tool";
+}
+
 export interface ActivityStep {
   readonly key: string;
   readonly status: StepStatus;
   /** A `reasoning` step shows its `text` as markdown; its line is the trace's headline. */
   readonly kind?: "reasoning" | "tool" | undefined;
+  /** Its accent; inferred from `status`, `kind` and `verb` when absent. */
+  readonly tone?: StepTone | undefined;
   readonly icon?: React.ComponentType<{ className?: string }> | undefined;
   /** What it did: "Searched", "Read". A reasoning step defaults to "Thinking" / "Thought". */
   readonly verb?: string | undefined;
@@ -181,6 +214,8 @@ export interface ActivityThreadProps {
   /** The favicons of a step were clicked (open your sources sheet). */
   readonly onOpenSources?: (() => void) | undefined;
   readonly labels?: Partial<ActivityThreadLabels> | undefined;
+  /** The header pill's material; inherits the global effect. */
+  readonly effect?: EffectProp | undefined;
   readonly className?: string | undefined;
 }
 
@@ -191,8 +226,10 @@ export function ActivityThread({
   faviconUrl,
   onOpenSources,
   labels: labelsProp,
+  effect,
   className,
 }: ActivityThreadProps) {
+  const fx = useActiveEffect(effect);
   const labels = React.useMemo(() => ({ ...defaultActivityLabels, ...labelsProp }), [labelsProp]);
   const env = React.useMemo(() => ({ faviconUrl, onOpenSources, labels }), [faviconUrl, onOpenSources, labels]);
   const failures = steps.filter((s) => s.status === "failed").length;
@@ -238,7 +275,13 @@ export function ActivityThread({
       {live ? (
         <DotGrid className="relative size-3 text-primary" />
       ) : (
-        <Sparkles aria-hidden className="relative size-3.5 shrink-0 animate-pop-in text-muted-foreground" />
+        <Sparkles
+          aria-hidden
+          className={cn(
+            "relative size-3.5 shrink-0 animate-pop-in",
+            failures > 0 ? "text-destructive" : "text-primary",
+          )}
+        />
       )}
       {live ? (
         <>
@@ -267,8 +310,10 @@ export function ActivityThread({
     </>
   );
 
-  const headerClass =
-    "relative flex w-fit max-w-full items-center gap-2 rounded-pill px-3 py-1 text-muted-foreground text-xs transition-colors pointer-coarse:min-h-11";
+  const headerClass = cn(
+    "relative flex w-fit max-w-full items-center gap-2 rounded-pill border border-transparent px-3 py-1 text-muted-foreground text-xs transition-colors pointer-coarse:min-h-11",
+    effectClass(fx),
+  );
 
   return (
     <ThreadContext.Provider value={env}>
@@ -280,9 +325,10 @@ export function ActivityThread({
       >
         {steps.length > 0 ? (
           <CollapsibleTrigger
+            {...effectProps(effect)}
             className={cn(
               headerClass,
-              live ? "bg-primary/10" : "bg-muted/50",
+              live ? "bg-primary/10 ring-1 ring-primary/20" : "bg-muted/50",
               "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             )}
             aria-label={live ? undefined : `${labels.activity}: ${[summary, failuresText].filter(Boolean).join(" · ")}`}
@@ -290,7 +336,11 @@ export function ActivityThread({
             {header}
           </CollapsibleTrigger>
         ) : (
-          <div className={cn(headerClass, live ? "bg-primary/10" : "bg-muted/50")} role="status">
+          <div
+            {...effectProps(effect)}
+            className={cn(headerClass, live ? "bg-primary/10 ring-1 ring-primary/20" : "bg-muted/50")}
+            role="status"
+          >
             {header}
           </div>
         )}
@@ -305,29 +355,42 @@ export function ActivityThread({
 /** The dot on the line — its colour says where the step stands. */
 export function StepDot({
   status,
+  tone,
   className,
 }: {
   readonly status: StepStatus;
+  /** Tints a running or finished dot with the step's accent. */
+  readonly tone?: StepTone | undefined;
   readonly className?: string | undefined;
 }) {
+  const accent = tone ? stepToneClasses[tone].dot : "bg-primary";
   return (
     <span
       aria-hidden
       className={cn("absolute top-[5px] left-0 flex size-[7px] items-center justify-center", className)}
     >
       {status === "running" ? (
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60 motion-reduce:animate-none" />
+        <span
+          className={cn(
+            "absolute inline-flex size-full animate-ping rounded-full opacity-60 motion-reduce:animate-none",
+            accent,
+          )}
+        />
       ) : null}
       <span
         className={cn(
           "relative inline-flex size-full rounded-full",
-          status === "running" || status === "approval"
-            ? "bg-primary"
-            : status === "failed"
-              ? "bg-destructive"
-              : status === "stopped"
-                ? "border border-muted-foreground/50 bg-background"
-                : "bg-muted-foreground/40",
+          status === "running"
+            ? accent
+            : status === "approval"
+              ? "bg-warning"
+              : status === "failed"
+                ? "bg-destructive"
+                : status === "stopped"
+                  ? "border border-muted-foreground/50 bg-background"
+                  : tone
+                    ? cn(accent, "opacity-55")
+                    : "bg-muted-foreground/40",
         )}
       />
     </span>
@@ -366,6 +429,7 @@ function StepRow({ step }: { readonly step: ActivityStep }) {
   const { labels } = env;
   const m = useMotionPreset();
   const line = stepLine(step, labels);
+  const tone = stepTone(step);
   const failed = step.status === "failed";
   const [open, setOpen] = React.useState(failed);
   const [details, setDetails] = React.useState(false);
@@ -388,7 +452,7 @@ function StepRow({ step }: { readonly step: ActivityStep }) {
 
   return (
     <div className="min-w-0">
-      <StepDot status={step.status} />
+      <StepDot status={step.status} tone={tone} className="top-[6.5px] pointer-coarse:top-[18.5px]" />
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
@@ -396,15 +460,18 @@ function StepRow({ step }: { readonly step: ActivityStep }) {
           disabled={!hasBody}
           aria-expanded={hasBody ? open : undefined}
           className={cn(
-            "flex min-w-0 items-center gap-1.5 rounded-sm text-left text-xs leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11",
+            "flex min-w-0 items-center gap-2 rounded-sm text-left text-xs leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11",
             hasBody && "hover:text-foreground",
           )}
         >
-          <Icon
+          <span
             aria-hidden
-            className={cn("size-3.5 shrink-0", failed ? "text-destructive" : "text-muted-foreground")}
-          />
-          <span className="truncate">
+            data-tone={tone}
+            className={cn("flex size-5 shrink-0 items-center justify-center rounded-md", stepToneClasses[tone].chip)}
+          >
+            <Icon className="size-3" />
+          </span>
+          <span className="line-clamp-2 min-w-0 break-words">
             <span className="text-muted-foreground">{line.verb}</span>
             {line.label ? <span className="text-foreground"> {line.label}</span> : null}
             {line.detail ? <span className="text-muted-foreground"> · {line.detail}</span> : null}

@@ -6,8 +6,10 @@
  * underneath while the answer streams in), smart stream tracking (auto-follows output
  * without fighting manual scroll-up), jitter-free history prepend (restores exact
  * scroll offset when older messages load above), and a hairline jump rail with hover
- * previews. Parts: `MessageScroller`, `MessageScrollerContent`, `MessageScrollerTurn`,
- * `MessageScrollerRail`, `MessageScrollerJumpButton`, `useMessageScroller`.
+ * previews (hidden in a narrow scroller, where the padding tightens too). `effect` sets the
+ * floating parts' material (the page's by default). Parts: `MessageScroller`,
+ * `MessageScrollerContent`, `MessageScrollerTurn`, `MessageScrollerRail`,
+ * `MessageScrollerJumpButton`, `useMessageScroller`.
  */
 import { AnimatePresence, motion } from "motion/react";
 import type * as React from "react";
@@ -28,7 +30,7 @@ import { Button } from "@/registry/base/ui/button";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { ArrowDownIcon, ArrowUpIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { type ComponentEffect, cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -81,6 +83,8 @@ export interface MessageScrollerContextValue {
   readonly isLoadingOlder: boolean;
   readonly autoLoadOlder: boolean;
   readonly labels: MessageScrollerLabels;
+  /** The effect in force: the `effect` prop, else the page's. */
+  readonly effect: ComponentEffect;
   readonly viewportRef: React.RefObject<HTMLDivElement | null>;
   readonly innerRef: React.RefObject<HTMLDivElement | null>;
   readonly scrollToBottom: (behavior?: ScrollBehavior) => void;
@@ -152,6 +156,8 @@ export interface MessageScrollerProps extends React.ComponentProps<"div"> {
   /** Called whenever smart stream tracking engages or pauses. */
   onTrackingChange?: (tracking: boolean) => void;
   labels?: Partial<MessageScrollerLabels>;
+  /** The jump pill's and rail preview's material; defaults to the page's effect. */
+  effect?: EffectProp;
 }
 
 function MessageScroller({
@@ -169,6 +175,7 @@ function MessageScroller({
   labels: labelsProp,
   className,
   children,
+  effect,
   ...props
 }: MessageScrollerProps) {
   const m = useMotionPreset();
@@ -177,6 +184,7 @@ function MessageScroller({
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
 
+  const fx = useActiveEffect(effect);
   const [turns, setTurns] = useState<MessageScrollerTurnEntry[]>([]);
   const [isAtBottom, setIsAtBottom] = useState(true);
   const [isTracking, setIsTrackingState] = useState(true);
@@ -502,6 +510,7 @@ function MessageScroller({
     isLoadingOlder,
     autoLoadOlder,
     labels,
+    effect: fx,
     viewportRef,
     innerRef,
     scrollToBottom,
@@ -523,7 +532,8 @@ function MessageScroller({
         data-slot="message-scroller"
         data-tracking={isTracking}
         data-streaming={isStreaming || undefined}
-        className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", className)}
+        {...effectProps(effect)}
+        className={cn("@container/scroller relative flex min-h-0 flex-1 flex-col overflow-hidden", className)}
         {...props}
       >
         {children}
@@ -589,7 +599,10 @@ function MessageScrollerContent({ className, innerClassName, children, ...props 
       )}
       {...props}
     >
-      <div ref={innerRef} className={cn("flex flex-col gap-5 p-4 pr-9", innerClassName)}>
+      <div
+        ref={innerRef}
+        className={cn("flex flex-col gap-5 p-4 pr-9 @max-sm/scroller:gap-4 @max-sm/scroller:px-3", innerClassName)}
+      >
         {hasMore && (
           <div
             ref={topSentinelRef}
@@ -676,7 +689,7 @@ export interface MessageScrollerRailProps extends React.ComponentProps<"nav"> {
 }
 
 function MessageScrollerRail({ maxTicks = 40, className, ...props }: MessageScrollerRailProps) {
-  const { turns, activeTurnId, scrollToTurn, labels } = useMessageScroller();
+  const { turns, activeTurnId, scrollToTurn, labels, effect: fx } = useMessageScroller();
   const m = useMotionPreset();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -695,7 +708,7 @@ function MessageScrollerRail({ maxTicks = 40, className, ...props }: MessageScro
       data-slot="message-scroller-rail"
       onMouseLeave={() => setHoveredId(null)}
       className={cn(
-        "pointer-events-auto absolute top-4 right-2 bottom-4 z-10 flex flex-col items-end justify-center",
+        "pointer-events-auto absolute top-4 right-2 bottom-4 z-10 flex flex-col items-end justify-center @max-sm/scroller:hidden",
         className,
       )}
       {...props}
@@ -709,7 +722,10 @@ function MessageScrollerRail({ maxTicks = 40, className, ...props }: MessageScro
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: m.distance * 0.4, scale: m.scaleEnter }}
             transition={m.transition.fast}
-            className="pointer-events-none absolute top-1/2 right-7 z-20 w-56 -translate-y-1/2 rounded-(--card-radius) border border-line bg-surface-floating p-2.5 text-foreground shadow-floating surface-floating"
+            className={cn(
+              "pointer-events-none absolute top-1/2 right-7 z-20 w-56 -translate-y-1/2 rounded-(--card-radius) border border-line bg-surface-floating p-2.5 text-foreground shadow-floating surface-floating",
+              fx === "glass" && effectClass("glass"),
+            )}
           >
             <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
               <span>{roleLabel(hoveredTurn.role)}</span>
@@ -769,7 +785,7 @@ function MessageScrollerJumpButton({
   children,
   ...props
 }: MessageScrollerJumpButtonProps) {
-  const { isAtBottom, isStreaming, unreadCount, scrollToBottom, labels } = useMessageScroller();
+  const { isAtBottom, isStreaming, unreadCount, scrollToBottom, labels, effect: fx } = useMessageScroller();
   const m = useMotionPreset();
   const visible = forceShow || !isAtBottom;
 
@@ -794,7 +810,8 @@ function MessageScrollerJumpButton({
             data-slot="message-scroller-jump-button"
             onClick={() => scrollToBottom("smooth")}
             className={cn(
-              "pointer-events-auto h-7 gap-1.5 rounded-pill border-line-strong bg-surface-floating px-3 text-foreground shadow-floating surface-floating hover:bg-accent",
+              "pointer-events-auto h-7 gap-1.5 rounded-pill border-line-strong bg-surface-floating px-3 text-foreground shadow-floating surface-floating hover:bg-accent pointer-coarse:h-10 pointer-coarse:px-4",
+              fx === "glass" && effectClass("glass"),
               className,
             )}
             {...props}

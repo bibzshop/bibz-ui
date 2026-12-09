@@ -9,7 +9,11 @@ export default function PlanDemo() {
         icon={<ListChecks className="size-4" />}
         title="Move sessions to Redis"
         description="4 steps · about 2 hours"
-        action={<Badge variant="secondary">Proposed</Badge>}
+        action={
+          <Badge variant="secondary" className="border-transparent bg-warning/18 text-warning-ink">
+            Proposed
+          </Badge>
+        }
       />
       <PlanContent>
         <ol className="list-decimal space-y-1 pl-5 text-sm">
@@ -27,4 +31,5 @@ export const props = [
   { name: "icon / title / description", type: "ReactNode / string / ReactNode", description: "PlanHeader." },
   { name: "action", type: "ReactNode", description: "PlanHeader: right side (badge, button)." },
   { name: "toggleLabel", type: "string", default: '"Toggle plan"' },
+  { name: "effect", type: "ComponentEffect", description: "Plan: surface material; inherits the global effect." },
 ];

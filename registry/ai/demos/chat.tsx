@@ -78,8 +78,16 @@ const answer =
   "Hotels within a 10-minute walk of Alfama start around **€95** a night on Friday [2](https://www.booking.com/district/pt/lisbon/alfama.html).\n\n- **Memmo Alfama** (€180) is the best-rated, with a terrace over the river [1](https://www.memmohotels.com/alfama).\n- **Santiago de Alfama** (€165) sits in a restored 15th-century palace [3](https://www.timeout.com/lisbon/hotels/best-hotels-in-alfama).\n\nFrom the airport, the metro's red then blue line gets you there in about 35 minutes.";
 
 const models: ModelOption[] = [
-  { id: "fast", name: "Fast", description: "small-model-v3", contextTokens: 128_000 },
-  { id: "deep", name: "Deep reasoning", description: "large-model-v5", contextTokens: 1_000_000 },
+  { id: "fast", name: "Fast", provider: "Hosted", description: "Quick answers", fast: true, contextTokens: 128_000 },
+  {
+    id: "deep",
+    name: "Deep reasoning",
+    provider: "Hosted",
+    description: "Plans and checks its work",
+    reasoning: true,
+    contextTokens: 1_000_000,
+  },
+  { id: "local", name: "Local 8B", provider: "Local", description: "On this device", contextTokens: 32_000 },
 ];
 
 type Phase = "think" | "search" | "read" | "write" | "done";
@@ -246,6 +254,7 @@ export default function ChatDemo() {
       onSelectModel={setModel}
       attachments
       speech
+      contextUsage={{ used: 46_200, total: 200_000 }}
     />
   );
 }

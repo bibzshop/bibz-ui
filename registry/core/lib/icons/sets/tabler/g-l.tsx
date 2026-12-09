@@ -43,7 +43,6 @@ import IconHomePlus from "@tabler/icons-react/icons/IconHomePlus";
 import IconIceCream2 from "@tabler/icons-react/icons/IconIceCream2";
 import IconIceCream from "@tabler/icons-react/icons/IconIceCream";
 import IconPhotoOff from "@tabler/icons-react/icons/IconPhotoOff";
-import IconPhotoPlus from "@tabler/icons-react/icons/IconPhotoPlus";
 import IconInfinity from "@tabler/icons-react/icons/IconInfinity";
 import IconJacket from "@tabler/icons-react/icons/IconJacket";
 import IconKayak from "@tabler/icons-react/icons/IconKayak";
@@ -150,7 +149,6 @@ export const icons: Table = {
   IceCreamBowl: IconIceCream2,
   IceCreamCone: IconIceCream,
   ImageOff: IconPhotoOff,
-  ImagePlus: IconPhotoPlus,
   Infinity: IconInfinity,
   Jacket: IconJacket,
   Kayak: IconKayak,

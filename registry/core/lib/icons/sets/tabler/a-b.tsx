@@ -74,7 +74,6 @@ import IconPackages from "@tabler/icons-react/icons/IconPackages";
 import IconBrackets from "@tabler/icons-react/icons/IconBrackets";
 import IconBrainCircuit from "@tabler/icons-react/icons/IconBrainCircuit";
 import IconBrush from "@tabler/icons-react/icons/IconBrush";
-import IconBug from "@tabler/icons-react/icons/IconBug";
 import IconBugOff from "@tabler/icons-react/icons/IconBugOff";
 import IconBuilding from "@tabler/icons-react/icons/IconBuilding";
 import IconBuildingBank from "@tabler/icons-react/icons/IconBuildingBank";
@@ -155,7 +154,6 @@ export const icons: Table = {
   Brackets: IconBrackets,
   BrainCircuit: IconBrainCircuit,
   Brush: IconBrush,
-  Bug: IconBug,
   BugOff: IconBugOff,
   Building: IconBuilding,
   BuildingComplex: IconBuildingBank,

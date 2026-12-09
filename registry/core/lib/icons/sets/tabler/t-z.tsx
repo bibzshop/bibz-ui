@@ -5,7 +5,6 @@ import IconDeviceTablet from "@tabler/icons-react/icons/IconDeviceTablet";
 import IconTagPlus from "@tabler/icons-react/icons/IconTagPlus";
 import IconTagX from "@tabler/icons-react/icons/IconTagX";
 import IconTags from "@tabler/icons-react/icons/IconTags";
-import IconTelescope from "@tabler/icons-react/icons/IconTelescope";
 import IconTent from "@tabler/icons-react/icons/IconTent";
 import IconTerminal2 from "@tabler/icons-react/icons/IconTerminal2";
 import IconAlignCenter from "@tabler/icons-react/icons/IconAlignCenter";
@@ -57,7 +56,6 @@ import IconUsers from "@tabler/icons-react/icons/IconUsers";
 import IconVariable from "@tabler/icons-react/icons/IconVariable";
 import IconVault from "@tabler/icons-react/icons/IconVault";
 import IconVenus from "@tabler/icons-react/icons/IconVenus";
-import IconVideoPlus from "@tabler/icons-react/icons/IconVideoPlus";
 import IconVideoOff from "@tabler/icons-react/icons/IconVideoOff";
 import IconVirus from "@tabler/icons-react/icons/IconVirus";
 import IconVirusOff from "@tabler/icons-react/icons/IconVirusOff";
@@ -93,7 +91,6 @@ export const icons: Table = {
   TagPlus: IconTagPlus,
   TagX: IconTagX,
   Tags: IconTags,
-  Telescope: IconTelescope,
   Tent: IconTent,
   TerminalSquare: IconTerminal2,
   TextAlignCenter: IconAlignCenter,
@@ -149,7 +146,6 @@ export const icons: Table = {
   Variable: IconVariable,
   Vault: IconVault,
   Venus: IconVenus,
-  Video: IconVideoPlus,
   VideoOff: IconVideoOff,
   Virus: IconVirus,
   VirusOff: IconVirusOff,

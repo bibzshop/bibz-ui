@@ -65,7 +65,7 @@ function TurnBubble({ turn }: { turn: DemoTurn }) {
       <span className="text-[11px] font-medium text-muted-foreground">{isUser ? "You" : "Agent"}</span>
       <div
         className={cn(
-          "max-w-[85%] rounded-(--card-radius) px-3.5 py-2.5 text-sm leading-relaxed",
+          "max-w-[85%] break-words rounded-(--card-radius) px-3.5 py-2.5 text-sm leading-relaxed @max-sm/scroller:max-w-[92%]",
           isUser ? "bg-primary text-primary-foreground" : "border border-line bg-surface-raised text-foreground",
         )}
       >
@@ -132,10 +132,10 @@ export default function MessageScrollerDemo() {
 
   return (
     <div className="flex h-[28rem] w-[42rem] max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-base shadow-base">
-      <div className="flex items-center justify-between gap-2 border-line border-b bg-surface-raised px-3 py-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-line border-b bg-surface-raised px-3 py-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <SparklesIcon className="size-3.5 text-muted-foreground" />
-          <span className="font-medium text-xs text-foreground">Agent Thread</span>
+          <span className="whitespace-nowrap font-medium text-foreground text-xs">Agent Thread</span>
           <Badge variant="secondary" className="font-mono text-[10px] tabular-nums">
             {turns.length} turns
           </Badge>

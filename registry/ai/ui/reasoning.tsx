@@ -10,6 +10,7 @@
  * default "Thinking…" then "Thought for Ns"; `streaming` read from the root when
  * omitted), `ReasoningContent` (while streaming, a short window that follows the
  * newest line under a fading top edge; the full trace once done).
+ * The reasoning accent is `chart-1` (the activity thread's reasoning tone).
  * Adapted from Vercel AI Elements (Apache-2.0), see NOTICE.
  */
 import type { ComponentProps, ReactNode } from "react";
@@ -110,9 +111,14 @@ export function ReasoningTrigger(props: {
       )}
     >
       {streaming ? (
-        <DotGrid className="size-3 text-primary" />
+        <DotGrid className="size-3 text-chart-1" />
       ) : (
-        <Lightbulb aria-hidden className="size-3.5 animate-enter" />
+        <span
+          aria-hidden
+          className="flex size-5 shrink-0 animate-enter items-center justify-center rounded-md bg-chart-1/12 text-chart-1"
+        >
+          <Lightbulb className="size-3" />
+        </span>
       )}
       {streaming && typeof label === "string" ? (
         <Shimmer as="span" className="truncate">
@@ -152,7 +158,7 @@ export function ReasoningContent({ className, children, ...props }: ComponentPro
         ref={scroller}
         data-streaming={streaming || undefined}
         className={cn(
-          "mt-1 mb-1 ml-[7px] border-line-strong/70 border-l pl-4 text-muted-foreground text-sm leading-relaxed",
+          "mt-1 mb-1 ml-[9px] min-w-0 break-words border-chart-1/35 border-l pl-4 text-muted-foreground text-sm leading-relaxed",
           "data-[streaming]:max-h-32 data-[streaming]:overflow-hidden data-[overflow]:[mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)]",
           className,
         )}

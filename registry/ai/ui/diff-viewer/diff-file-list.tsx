@@ -95,7 +95,7 @@ function DiffFileList({
             data-selected={isSelected || undefined}
             onClick={() => pick(file.path)}
             className={cn(
-              "group flex min-w-0 cursor-default items-center gap-2.5 rounded-(--nav-radius) py-1 pr-2 pl-2 outline-none",
+              "group flex min-w-0 cursor-default items-center gap-2.5 rounded-(--nav-radius) py-1 pr-2 pl-2 outline-none pointer-coarse:min-h-11",
               "hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
               "data-selected:bg-selected data-selected:text-selected-foreground",
             )}
@@ -119,11 +119,11 @@ function DiffFileList({
               <DiffStat
                 added={added}
                 deleted={deleted}
-                className={cn(renderActions && "group-focus-within:hidden group-hover:hidden")}
+                className={cn(renderActions && "group-focus-within:hidden group-hover:hidden pointer-coarse:hidden")}
               />
             )}
             {renderActions ? (
-              <span className="hidden items-center gap-0.5 group-focus-within:flex group-hover:flex">
+              <span className="hidden items-center gap-0.5 group-focus-within:flex group-hover:flex pointer-coarse:flex">
                 {renderActions(file)}
               </span>
             ) : null}

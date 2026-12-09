@@ -4,14 +4,14 @@
  * User turn — the user's message in its bubble on the right, with a copy action
  * on hover: what makes a thread scannable at a glance. `data-user-turn` marks it
  * for an outline or a scroll-to.
- * Props: `text`, `copyLabel`, `copiedLabel`.
+ * Props: `text`, `copyLabel`, `copiedLabel`, `effect` (the bubble's material; inherits the global effect).
  */
 import * as React from "react";
 import type { Components } from "streamdown";
 
 import { Message, MessageAction, MessageActions, MessageContent, MessageResponse } from "@/registry/ai/ui/message";
 import { Check, Copy } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 const RESPONSE_COMPONENTS = { strong: "strong", em: "em" } satisfies Components;
 
@@ -19,10 +19,12 @@ export interface UserTurnProps {
   readonly text: string;
   readonly copyLabel?: string | undefined;
   readonly copiedLabel?: string | undefined;
+  /** The bubble's material; inherits the global effect. */
+  readonly effect?: EffectProp | undefined;
   readonly className?: string | undefined;
 }
 
-export function UserTurn({ text, copyLabel = "Copy", copiedLabel = "Copied", className }: UserTurnProps) {
+export function UserTurn({ text, copyLabel = "Copy", copiedLabel = "Copied", effect, className }: UserTurnProps) {
   const [copied, setCopied] = React.useState(false);
 
   const copy = () => {
@@ -38,7 +40,10 @@ export function UserTurn({ text, copyLabel = "Copy", copiedLabel = "Copied", cla
   return (
     <Message from="user" data-user-turn className={cn("group/turn max-w-[88%] sm:max-w-[80%]", className)}>
       {text.length > 0 ? (
-        <MessageContent className="group-[.is-user]:rounded-br-sm group-[.is-user]:bg-primary/10 group-[.is-user]:px-4 group-[.is-user]:py-2.5 group-[.is-user]:text-[0.9375rem] group-[.is-user]:leading-relaxed group-[.is-user]:ring-1 group-[.is-user]:ring-primary/25">
+        <MessageContent
+          effect={effect}
+          className="group-[.is-user]:rounded-br-sm group-[.is-user]:border-primary/25 group-[.is-user]:bg-primary/10 group-[.is-user]:px-4 group-[.is-user]:py-2.5 group-[.is-user]:text-[0.9375rem] group-[.is-user]:leading-relaxed"
+        >
           <MessageResponse components={RESPONSE_COMPONENTS}>{text}</MessageResponse>
         </MessageContent>
       ) : null}

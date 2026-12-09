@@ -15,7 +15,9 @@
  * them from paths), `git` ({ [path]: status }), `onOpen`, `onRename(path, name)`, `onDelete`,
  * `onCreateFile(dir, name)`, `onCreateFolder(dir, name)`, `onMove(path, toDir)`, `onCopyPath`,
  * `menuItems(node)` (extra context-menu items), `selected` / `onSelectedChange`, `expanded` /
- * `defaultExpanded` / `onExpandedChange`, `labels`. An action left out hides its menu entry.
+ * `defaultExpanded` / `onExpandedChange`, `labels`, `effect` (the material when the tree is drawn as a
+ * panel; inherits the global effect). An action left out hides its menu entry. Rows grow to 44px
+ * on touch screens.
  * Also exported: `buildFileTree`; in `file-icons.tsx`, `FileTypeIcon`, `GitStatusMark`, `fileLook`.
  */
 import type * as React from "react";
@@ -39,7 +41,7 @@ import {
   PencilIcon,
   Trash2Icon,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export interface FileTreeNode {
   /** The full path, also the node's id ("src/app.tsx"). */
@@ -129,6 +131,8 @@ export interface FileTreeProps
   defaultExpanded?: readonly string[];
   onExpandedChange?: (ids: string[]) => void;
   labels?: Partial<FileTreeLabels>;
+  /** Surface material when the tree is a panel; inherits the global `data-effect` when omitted. */
+  effect?: EffectProp;
 }
 
 function NameField({
@@ -204,11 +208,13 @@ function FileTree({
   defaultExpanded = [],
   onExpandedChange,
   labels: labelsProp,
+  effect,
   className,
   onKeyDown,
   ...props
 }: FileTreeProps) {
   const labels = { ...defaultLabels, ...labelsProp };
+  const fx = useActiveEffect(effect);
   const [innerExpanded, setInnerExpanded] = useState<readonly string[]>(defaultExpanded);
   const expanded = expandedProp ?? innerExpanded;
   const setExpanded = useCallback(
@@ -339,7 +345,7 @@ function FileTree({
             data-git={status}
             data-drop-target={dropTarget === node.path || undefined}
             className={cn(
-              "data-drop-target:bg-accent data-drop-target:ring-1 data-drop-target:ring-ring",
+              "pointer-coarse:h-11 data-drop-target:bg-accent data-drop-target:ring-1 data-drop-target:ring-ring",
               status === "D" && "text-muted-foreground line-through",
             )}
             {...dragProps(node)}
@@ -455,7 +461,8 @@ function FileTree({
         if (node && kindOf(node) !== "dir") onOpen?.(id);
       }}
       onKeyDown={handleKeyDown}
-      className={cn("min-h-0", className)}
+      {...effectProps(effect)}
+      className={cn("min-h-0 min-w-0", effectClass(fx), className)}
       onDragOver={(event) => {
         if (!onMove || !dragged.current || parentOf(dragged.current) === "") return;
         event.preventDefault();

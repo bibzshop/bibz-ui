@@ -1,22 +1,31 @@
 "use client";
 
 /**
- * Prompt input editor — the composer's text field with `@` mentions and `/` commands: typing `@`
- * (at the start of a word) or `/` (at the start of the message) opens a menu ranked by a fuzzy
- * score and grouped by `group`; ↑ ↓ move, Enter or Tab picks, Esc closes. A picked mention becomes
- * an inline chip that the caret and Backspace treat as one character. Pasted files become
- * attachments, pasted text arrives as plain text. Use it inside `<PromptInput>` in place of
- * `PromptInputTextarea`: the submitted message gets the text (each chip written as its `value`, or
- * `@label`) and `mentions`.
+ * Prompt input editor — the composer's text field with trigger menus: `@` mentions, `/` commands,
+ * and any trigger you declare (`#` issues, `:` emoji, `!` actions…). Typing a trigger character
+ * (at the start of a word, or of the message for `position: "start"`) opens a menu ranked by a
+ * fuzzy score and grouped by `group`; ↑ ↓ move, Enter or Tab picks, Esc closes. A picked item
+ * becomes an inline chip tinted by its tone (the caret and Backspace treat it as one character),
+ * plain text, or an action. Pasted files become attachments, pasted text arrives as plain text.
+ * Use it inside `<PromptInput>` in place of `PromptInputTextarea`: the submitted message gets the
+ * text (each chip written as its `value`) and `mentions`.
  * Copied from Maestro (`apps/web/src/features/session/chat/prompt-editor.tsx`, `mention-chip.tsx`,
  * `chat-next/mention-menu.tsx`), detached from its RPC, stores and i18n.
  *
- *   <PromptInputEditor mentions={files} commands={commands} onCommand={(c) => run(c.name)} />
+ *   <PromptInputEditor
+ *     mentions={files}
+ *     commands={commands}
+ *     triggers={[{ char: "#", title: "Issues", tone: "warning", items: searchIssues }]}
+ *   />
  *
- * Props: `mentions` and `commands` (a list, or `(query) => Promise<list>`), `onCommand` (picked
- * command; without it `/name ` is written), `value` / `defaultValue` / `onValueChange` (a
- * `PromptDraft`), `placeholder`, `disabled`, `kindIcons` (chip and row icon per mention `kind`),
- * `labels`.
+ * A trigger (`PromptInputTrigger`): `char`, `title`, `icon`, `tone`, `items` (a list, or
+ * `(query) => Promise<list>`), `insert` (`"chip"` default, `"text"`, `"none"`, or
+ * `(item) => string`), `onSelect(item, query)`, `renderItem`, `empty`, `position`, `allowSpaces`,
+ * `pattern`, `limit`, `showChar`, `mono`. `mentions` and `commands` are the `@` and `/` triggers
+ * written short; a trigger with the same `char` in `triggers` replaces them.
+ * Other props: `onCommand` (picked command; without it `/name ` is written), `value` /
+ * `defaultValue` / `onValueChange` (a `PromptDraft`), `placeholder`, `disabled`, `kindIcons`
+ * (chip and row icon per mention `kind`), `labels`, `effect`.
  */
 import { Popover as PopoverPrimitive } from "radix-ui";
 import type * as React from "react";
@@ -25,18 +34,26 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import {
   draftToText,
   EMPTY_DRAFT,
-  findTrigger,
+  findTriggerMatch,
+  KIND_TONES,
   OBJECT,
   offsetOf,
   type PromptCommandItem,
   type PromptDraft,
   type PromptMentionItem,
+  type PromptTone,
+  type PromptTriggerItem,
   positionOf,
-  rankItems,
+  rankTriggerItems,
   readDraft,
   renderDraft,
+  toneColor,
 } from "@/registry/ai/lib/prompt-mentions";
-import { usePromptInputAttachments, usePromptInputEditorBinding } from "@/registry/ai/ui/prompt-input";
+import {
+  usePromptInputAttachments,
+  usePromptInputEditorBinding,
+  usePromptInputState,
+} from "@/registry/ai/ui/prompt-input";
 import {
   PromptInputMenu,
   type PromptMenuLabels,
@@ -52,15 +69,50 @@ import {
   SlashIcon,
   UserIcon,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { type EffectProp, cn, effectClass, useActiveEffect } from "@/registry/core/lib/utils";
 
 type Source<T> = readonly T[] | ((query: string) => Promise<readonly T[]>);
+
+/** A menu opened by a character. */
+export interface PromptInputTrigger {
+  /** One character: `@`, `/`, `#`, `!`, `:`… */
+  char: string;
+  /** The menu heading. */
+  title?: string;
+  /** The heading icon, and the row icon of items without one. */
+  icon?: React.ReactNode;
+  /** The heading's, the active row's and (after the item's and its kind's) the chips' colour. */
+  tone?: PromptTone;
+  /** `word` (default): at the start of any word. `start`: only at the start of the message. */
+  position?: "word" | "start";
+  /** The query may hold single spaces (`@Ada Lovelace`). Default false. */
+  allowSpaces?: boolean;
+  /** The query must match this for the trigger to count. */
+  pattern?: RegExp;
+  /** A list ranked by the fuzzy score, or an async search (debounced, the last answer wins). */
+  items: Source<PromptTriggerItem>;
+  /** What a pick writes: a chip (default), its text (`value` or `<char><label>`), nothing, or your text. */
+  insert?: "chip" | "text" | "none" | ((item: PromptTriggerItem) => string);
+  /** Called after the pick is written: run an action, open a dialog… */
+  onSelect?: (item: PromptTriggerItem, query: string) => void;
+  /** Replaces a row's content. */
+  renderItem?: (item: PromptTriggerItem, state: { active: boolean; query: string }) => React.ReactNode;
+  /** Shown when nothing matches. */
+  empty?: React.ReactNode;
+  /** Prefix row titles with the character (`/compact`). */
+  showChar?: boolean;
+  /** Row titles in the code face. */
+  mono?: boolean;
+  /** At most this many rows (50). */
+  limit?: number;
+}
 
 export interface PromptInputEditorLabels extends PromptMenuLabels {
   mentionsHeading: string;
   commandsHeading: string;
   mentionsEmpty: string;
   commandsEmpty: string;
+  empty: string;
   menu: string;
 }
 
@@ -73,6 +125,7 @@ const defaultLabels: PromptInputEditorLabels = {
   commandsHeading: "Commands",
   mentionsEmpty: "Nothing matches.",
   commandsEmpty: "No command matches.",
+  empty: "Nothing matches.",
   menu: "Suggestions",
 };
 
@@ -86,8 +139,11 @@ const defaultKindIcons: Record<string, React.ReactNode> = {
   command: <SlashIcon />,
 };
 
+const COMMAND_PATTERN = /^[\p{L}\p{N}:_-]*$/u;
+
+// A tinted chip: the tone mixed into the surface, its icon in the tone itself.
 const CHIP_CLASS =
-  "mx-px inline-flex max-w-60 items-center gap-1 rounded-(--badge-radius) bg-secondary px-1.5 align-baseline font-medium text-secondary-foreground text-xs leading-5 select-none [&>svg]:size-3 [&>svg]:shrink-0 [&>span]:truncate";
+  "mx-px inline-flex max-w-60 items-center gap-1 rounded-(--badge-radius) bg-[color-mix(in_oklab,var(--tone)_13%,transparent)] px-1.5 align-baseline font-medium text-[color-mix(in_oklab,var(--tone)_62%,var(--foreground))] text-[0.8125rem] leading-5 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tone)_20%,transparent)] select-none [&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:text-(--tone) [&>span]:truncate";
 
 // `execCommand` keeps the browser's undo stack. Some engines report failure after editing anyway,
 // so success is read from the DOM: a fallback must not insert a second time.
@@ -109,22 +165,26 @@ function sameDraft(a: PromptDraft, b: PromptDraft): boolean {
   );
 }
 
-/** A static list ranked by the query, or the async source's answer (debounced). */
-function useSource<T>(source: Source<T> | undefined, query: string | undefined, nameOf: (item: T) => string) {
-  const [result, setResult] = useState<{ query: string; items: readonly T[] } | null>(null);
-  const isStatic = Array.isArray(source);
-  const nameRef = useRef(nameOf);
-  nameRef.current = nameOf;
+/** The active trigger's rows: a static list ranked by the query, or the async source's answer. */
+function useTriggerItems(trigger: PromptInputTrigger | undefined, query: string | undefined) {
+  const [result, setResult] = useState<{ key: string; char: string; items: readonly PromptTriggerItem[] } | null>(
+    null,
+  );
+  const source = trigger?.items;
+  const char = trigger?.char ?? "";
+  const key = trigger && query !== undefined ? `${char}\u0000${query}` : "";
   useEffect(() => {
-    if (query === undefined || source === undefined || Array.isArray(source)) return;
+    if (key === "" || source === undefined || Array.isArray(source)) return;
+    const search = source as (q: string) => Promise<readonly PromptTriggerItem[]>;
+    const q = key.slice(key.indexOf("\u0000") + 1);
     let live = true;
     const timer = window.setTimeout(() => {
-      (source as (q: string) => Promise<readonly T[]>)(query).then(
+      search(q).then(
         (items) => {
-          if (live) setResult({ query, items });
+          if (live) setResult({ key, char, items });
         },
         () => {
-          if (live) setResult({ query, items: [] });
+          if (live) setResult({ key, char, items: [] });
         },
       );
     }, 120);
@@ -132,18 +192,43 @@ function useSource<T>(source: Source<T> | undefined, query: string | undefined, 
       live = false;
       window.clearTimeout(timer);
     };
-  }, [source, query]);
-  if (query === undefined || source === undefined) return { items: [] as readonly T[], searching: false };
-  if (isStatic) return { items: rankItems(source as readonly T[], query, nameRef.current), searching: false };
-  return { items: result?.items ?? [], searching: result?.query !== query };
+  }, [source, key, char]);
+  if (trigger === undefined || query === undefined || source === undefined) {
+    return { items: [] as readonly PromptTriggerItem[], searching: false };
+  }
+  if (Array.isArray(source)) {
+    return { items: rankTriggerItems(source as readonly PromptTriggerItem[], query, trigger.limit), searching: false };
+  }
+  // While the next answer comes, the last one for the same trigger stays: no flicker per key.
+  const items = result?.char === char ? result.items : [];
+  return { items: items.slice(0, trigger.limit ?? 50), searching: result?.key !== key };
+}
+
+function commandItem(command: PromptCommandItem): PromptTriggerItem {
+  return {
+    id: command.name,
+    label: command.name,
+    detail: command.description,
+    group: command.group,
+    icon: command.icon,
+    hint: command.hint,
+    disabled: command.disabled,
+    kind: "command",
+    value: `/${command.name}`,
+    data: command,
+  };
 }
 
 export interface PromptInputEditorProps
   extends Omit<React.ComponentProps<"div">, "children" | "onChange" | "defaultValue" | "onPaste"> {
+  /** The `@` trigger's items. */
   mentions?: Source<PromptMentionItem>;
+  /** The `/` trigger's items (at the start of the message only). */
   commands?: Source<PromptCommandItem>;
   /** A picked command; without it, `/name ` is written in the editor. */
   onCommand?: (command: PromptCommandItem) => void;
+  /** More menus, or `@` and `/` your way. */
+  triggers?: readonly PromptInputTrigger[];
   value?: PromptDraft;
   defaultValue?: PromptDraft;
   onValueChange?: (draft: PromptDraft) => void;
@@ -154,12 +239,15 @@ export interface PromptInputEditorProps
   labels?: Partial<PromptInputEditorLabels>;
   /** Class of the floating menu. */
   menuClassName?: string;
+  /** The menu's material; defaults to the composer's. */
+  effect?: EffectProp;
 }
 
 function PromptInputEditor({
   mentions,
   commands,
   onCommand,
+  triggers: triggersProp,
   value,
   defaultValue,
   onValueChange,
@@ -168,6 +256,7 @@ function PromptInputEditor({
   kindIcons: kindIconsProp,
   labels: labelsProp,
   menuClassName,
+  effect,
   className,
   onKeyDown,
   onBlur,
@@ -178,6 +267,8 @@ function PromptInputEditor({
   const kindIcons = useMemo(() => ({ ...defaultKindIcons, ...kindIconsProp }), [kindIconsProp]);
   const attachments = usePromptInputAttachments();
   const bind = usePromptInputEditorBinding();
+  const composer = usePromptInputState();
+  const fx = useActiveEffect(effect ?? composer?.effect);
   const listId = useId();
   const root = useRef<HTMLDivElement>(null);
   const stencil = useRef<HTMLSpanElement>(null);
@@ -195,11 +286,66 @@ function PromptInputEditor({
   const latest = useRef({ draft, onValueChange, controlled: value !== undefined });
   latest.current = { draft, onValueChange, controlled: value !== undefined };
 
+  // `@` and `/` written short, unless `triggers` declares its own.
+  const commandSource = useMemo<Source<PromptTriggerItem> | undefined>(() => {
+    if (commands === undefined) return undefined;
+    if (Array.isArray(commands)) return (commands as readonly PromptCommandItem[]).map(commandItem);
+    const search = commands as (q: string) => Promise<readonly PromptCommandItem[]>;
+    return (query: string) => search(query).then((list) => list.map(commandItem));
+  }, [commands]);
+
+  const triggers = useMemo<PromptInputTrigger[]>(() => {
+    const list = [...(triggersProp ?? [])];
+    const has = (char: string) => list.some((t) => t.char === char);
+    if (mentions !== undefined && !has("@")) {
+      list.push({
+        char: "@",
+        title: labels.mentionsHeading,
+        icon: <AtSignIcon />,
+        tone: "info",
+        allowSpaces: true,
+        items: mentions,
+        empty: labels.mentionsEmpty,
+      });
+    }
+    if (commandSource !== undefined && !has("/")) {
+      list.push({
+        char: "/",
+        title: labels.commandsHeading,
+        icon: <SlashIcon />,
+        tone: "chart-2",
+        position: "start",
+        pattern: COMMAND_PATTERN,
+        items: commandSource,
+        insert: onCommand ? "none" : "text",
+        onSelect: onCommand ? (item) => onCommand(item.data as PromptCommandItem) : undefined,
+        empty: labels.commandsEmpty,
+        showChar: true,
+        mono: true,
+      });
+    }
+    return list;
+  }, [
+    triggersProp,
+    mentions,
+    commandSource,
+    onCommand,
+    labels.mentionsHeading,
+    labels.mentionsEmpty,
+    labels.commandsHeading,
+    labels.commandsEmpty,
+  ]);
+
   const emit = useCallback((next: PromptDraft) => {
     lastEmitted.current = next;
     if (!latest.current.controlled) setInner(next);
     latest.current.onValueChange?.(next);
   }, []);
+
+  const setHasText = composer?.setHasText;
+  useEffect(() => {
+    setHasText?.(draft.text.trim() !== "");
+  }, [draft.text, setHasText]);
 
   const iconFor = useCallback(
     (kind: string | undefined) => (kind && kind in kindIcons ? kind : "default"),
@@ -207,17 +353,20 @@ function PromptInputEditor({
   );
 
   const chipElement = useCallback(
-    (mention: PromptMentionItem): HTMLElement => {
+    (mention: PromptMentionItem, icon?: Element | null): HTMLElement => {
       const chip = document.createElement("span");
+      const tone = (mention as PromptTriggerItem).tone ?? KIND_TONES[mention.kind ?? ""] ?? "primary";
       chip.className = CHIP_CLASS;
+      chip.style.setProperty("--tone", toneColor(tone));
       chip.setAttribute("contenteditable", "false");
       chip.dataset.slot = "prompt-input-mention";
       chip.dataset.kind = mention.kind ?? "default";
       chip.title = mention.detail ? `${mention.label} · ${mention.detail}` : mention.label;
-      const icon = stencil.current?.querySelector(`[data-icon="${iconFor(mention.kind)}"] > svg`);
-      if (icon) {
-        const copy = icon.cloneNode(true) as SVGElement;
+      const svg = icon ?? stencil.current?.querySelector(`[data-icon="${iconFor(mention.kind)}"] > svg`);
+      if (svg) {
+        const copy = svg.cloneNode(true) as SVGElement;
         copy.setAttribute("aria-hidden", "true");
+        copy.removeAttribute("class");
         chip.append(copy);
       }
       const label = document.createElement("span");
@@ -238,7 +387,7 @@ function PromptInputEditor({
     if (element === null || draft === lastEmitted.current) return;
     lastEmitted.current = undefined;
     if (sameDraft(readDraft(element, registry.current), draft)) return;
-    renderDraft(element, draft, chipElement);
+    renderDraft(element, draft, (mention) => chipElement(mention));
   }, [draft, chipElement]);
 
   const caretOffset = useCallback((): number | undefined => {
@@ -306,14 +455,14 @@ function PromptInputEditor({
   }, [insertNodes]);
 
   const insertDraft = useCallback(
-    (insert: PromptDraft) => {
+    (insert: PromptDraft, icon?: Element | null) => {
       if (insert.mentions.length === 0) {
         insertText(insert.text);
         return;
       }
       // Chips go in as nodes: `insertHTML` drops a trailing space and varies between engines.
       const scratch = document.createElement("div");
-      renderDraft(scratch, insert, chipElement);
+      renderDraft(scratch, insert, (mention) => chipElement(mention, icon));
       insertNodes([...scratch.childNodes]);
     },
     [chipElement, insertNodes, insertText],
@@ -337,10 +486,10 @@ function PromptInputEditor({
   );
 
   const replace = useCallback(
-    (start: number, end: number, insert: PromptDraft) => {
+    (start: number, end: number, insert: PromptDraft, icon?: Element | null) => {
       root.current?.focus();
       select(start, end);
-      insertDraft(insert);
+      insertDraft(insert, icon);
       // The browser may leave the caret before inserted chips: put it after.
       select(start + insert.text.length);
       read();
@@ -364,88 +513,75 @@ function PromptInputEditor({
   }, [bind, emit]);
 
   // ── The menu ────────────────────────────────────────────────────────────────
-  const rawTrigger = caret === undefined ? undefined : findTrigger(draft.text.slice(0, caret));
-  const trigger =
-    rawTrigger &&
-    ((rawTrigger.kind === "mention" && mentions) || (rawTrigger.kind === "command" && commands)) &&
-    dismissed !== `${rawTrigger.kind}:${rawTrigger.start}`
-      ? rawTrigger
-      : undefined;
-
-  const mentionResult = useSource(
-    mentions,
-    trigger?.kind === "mention" ? trigger.query : undefined,
-    (item: PromptMentionItem) => item.label,
-  );
-  const commandResult = useSource(
-    commands,
-    trigger?.kind === "command" ? trigger.query : undefined,
-    (item: PromptCommandItem) => item.name,
-  );
+  const match = caret === undefined ? undefined : findTriggerMatch(draft.text.slice(0, caret), triggers);
+  const matchKey = match ? `${match.char}:${match.start}` : undefined;
+  const live = match && dismissed !== matchKey ? match : undefined;
+  const trigger = live ? triggers.find((t) => t.char === live.char) : undefined;
+  const query = live?.query;
+  const { items, searching } = useTriggerItems(trigger, query);
 
   const options: PromptMenuOption[] = useMemo(() => {
-    if (trigger?.kind === "mention") {
-      return mentionResult.items.map((item) => ({
+    if (!trigger) return [];
+    return items.map((item) => {
+      const tone = item.tone ?? KIND_TONES[item.kind ?? ""] ?? trigger.tone;
+      const render = trigger.renderItem;
+      return {
         id: item.id,
-        title: item.label,
+        title: trigger.showChar ? `${trigger.char}${item.label}` : item.label,
         detail: item.detail,
-        icon: item.icon ?? kindIcons[iconFor(item.kind)],
-        section: item.group,
-        disabled: item.disabled,
-        mono: item.kind === "file" || item.kind === "folder",
-      }));
-    }
-    if (trigger?.kind === "command") {
-      return commandResult.items.map((item) => ({
-        id: item.name,
-        title: `/${item.name}`,
-        detail: item.description,
         hint: item.hint,
-        icon: item.icon ?? kindIcons.command,
+        icon: item.icon ?? (item.kind ? kindIcons[iconFor(item.kind)] : (trigger.icon ?? kindIcons.default)),
         section: item.group,
         disabled: item.disabled,
-        mono: true,
-      }));
-    }
-    return [];
-  }, [trigger?.kind, mentionResult.items, commandResult.items, kindIcons, iconFor]);
+        mono: trigger.mono ?? (item.kind === "file" || item.kind === "folder"),
+        tone,
+        render: render ? ({ active: isActive }) => render(item, { active: isActive, query: query ?? "" }) : undefined,
+      };
+    });
+  }, [trigger, items, kindIcons, iconFor, query]);
 
-  const searching = trigger?.kind === "mention" ? mentionResult.searching : commandResult.searching;
-  const open = trigger !== undefined;
-  const triggerKey = trigger ? `${trigger.kind}:${trigger.start}:${trigger.query}` : "";
+  // A query with spaces that finds nothing is prose, not a search: the menu steps aside.
+  const open =
+    trigger !== undefined && !(query?.includes(" ") && options.length === 0 && !searching);
+  const triggerKey = live ? `${live.char}:${live.start}:${live.query}` : "";
   // biome-ignore lint/correctness/useExhaustiveDependencies: back to the first row when the query changes.
   useEffect(() => setActive(0), [triggerKey]);
   useEffect(() => {
-    if (rawTrigger === undefined) setDismissed(undefined);
-  }, [rawTrigger]);
+    if (match === undefined) setDismissed(undefined);
+  }, [match]);
 
   const pick = (index: number) => {
-    if (!trigger || caret === undefined) return;
-    if (trigger.kind === "mention") {
-      const item = mentionResult.items[index];
-      if (!item || item.disabled) return;
-      replace(trigger.start, caret, { text: `${OBJECT} `, mentions: [item] });
-      return;
-    }
-    const item = commandResult.items[index];
+    if (!trigger || !live || caret === undefined) return;
+    const item = items[index];
     if (!item || item.disabled) return;
-    if (onCommand) {
-      replace(0, caret, EMPTY_DRAFT);
-      onCommand(item);
+    const mode = trigger.insert ?? "chip";
+    if (mode === "chip") {
+      const icon = document.getElementById(promptMenuOptionId(listId, index))?.querySelector("svg");
+      const tone = item.tone ?? KIND_TONES[item.kind ?? ""] ?? trigger.tone;
+      const mention: PromptTriggerItem = { ...item, tone, value: item.value ?? `${trigger.char}${item.label}` };
+      replace(live.start, caret, { text: `${OBJECT} `, mentions: [mention] }, icon);
+    } else if (mode === "none") {
+      replace(live.start, caret, EMPTY_DRAFT);
     } else {
-      replace(0, caret, { text: `/${item.name} `, mentions: [] });
+      const text = typeof mode === "function" ? mode(item) : (item.value ?? `${trigger.char}${item.label}`);
+      replace(live.start, caret, { text: `${text} `, mentions: [] });
     }
+    trigger.onSelect?.(item, live.query);
   };
 
-  // The menu sits at the trigger character.
+  // The menu sits at the trigger character; on a phone it spans the composer, like a sheet.
   const anchorRef = useRef({
     getBoundingClientRect: () => root.current?.getBoundingClientRect() ?? new DOMRect(),
   });
   anchorRef.current.getBoundingClientRect = () => {
     const element = root.current;
     const fallback = element?.getBoundingClientRect() ?? new DOMRect();
-    if (!element || !trigger) return fallback;
-    const position = positionOf(element, trigger.start);
+    if (!element || !live) return fallback;
+    if (window.matchMedia?.("(max-width: 639px)").matches) {
+      const surface = element.closest("[data-slot=prompt-input-surface]") ?? element;
+      return surface.getBoundingClientRect();
+    }
+    const position = positionOf(element, live.start);
     const range = document.createRange();
     try {
       range.setStart(position.node, position.offset);
@@ -474,7 +610,7 @@ function PromptInputEditor({
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
-    if (open) {
+    if (open && live) {
       const count = options.length;
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
@@ -486,9 +622,9 @@ function PromptInputEditor({
         pick(active);
         return;
       }
-      if (event.key === "Escape" && trigger) {
+      if (event.key === "Escape") {
         event.preventDefault();
-        setDismissed(`${trigger.kind}:${trigger.start}`);
+        setDismissed(`${live.char}:${live.start}`);
         return;
       }
     }
@@ -553,18 +689,18 @@ function PromptInputEditor({
     if (text !== "") insertText(text);
   };
 
-  const heading =
-    trigger?.kind === "mention" ? (
-      <>
-        <AtSignIcon aria-hidden />
-        <span className="font-medium text-foreground">{labels.mentionsHeading}</span>
-      </>
-    ) : (
-      <>
-        <SlashIcon aria-hidden />
-        <span className="font-medium text-foreground">{labels.commandsHeading}</span>
-      </>
-    );
+  const heading = trigger ? (
+    <>
+      <span
+        aria-hidden
+        className="flex size-5 items-center justify-center rounded-(--badge-radius) bg-[color-mix(in_oklab,var(--tone)_14%,transparent)] text-(--tone) [&_svg]:size-3"
+      >
+        {trigger.icon ?? <span className="font-mono font-semibold text-[0.6875rem] leading-none">{trigger.char}</span>}
+      </span>
+      <span className="font-medium text-foreground">{trigger.title ?? trigger.char}</span>
+      {query ? <span className="min-w-0 truncate text-subtle-foreground">“{query}”</span> : null}
+    </>
+  ) : null;
 
   return (
     <PopoverPrimitive.Root open={open}>
@@ -581,15 +717,15 @@ function PromptInputEditor({
           tabIndex={disabled ? -1 : 0}
           {...props}
           ref={root}
-          data-slot="input-group-control"
+          data-slot="prompt-input-control"
           contentEditable={!disabled}
           suppressContentEditableWarning
           spellCheck
           data-placeholder={placeholder}
           data-empty={draft.text === "" || undefined}
           className={cn(
-            "field-sizing-content max-h-48 min-h-16 w-full cursor-text overflow-y-auto whitespace-pre-wrap break-words px-3 py-3 text-base outline-none md:text-sm",
-            "data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-muted-foreground data-empty:before:content-[attr(data-placeholder)]",
+            "max-h-[min(40dvh,15rem)] min-h-12 w-full cursor-text overflow-y-auto whitespace-pre-wrap break-words px-4 pt-3.5 pb-1.5 text-base leading-relaxed outline-none sm:text-[0.9375rem]",
+            "data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-muted-foreground/80 data-empty:before:content-[attr(data-placeholder)]",
             disabled && "cursor-not-allowed opacity-50",
           )}
           onInput={read}
@@ -622,10 +758,11 @@ function PromptInputEditor({
           ))}
         </span>
       </div>
-      {open ? (
+      {open && trigger ? (
         <PopoverPrimitive.Portal>
           <PopoverPrimitive.Content
             data-slot="prompt-input-menu-content"
+            data-effect={fx}
             side="top"
             align="start"
             sideOffset={8}
@@ -635,21 +772,27 @@ function PromptInputEditor({
             onPointerDownOutside={(event) => {
               if (root.current?.contains(event.target as Node)) event.preventDefault();
             }}
+            style={{ "--tone": toneColor(trigger.tone ?? "primary") } as React.CSSProperties}
             className={cn(
-              "z-50 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-(--overlay-radius) border bg-popover text-popover-foreground shadow-(--overlay-shadow) surface-overlay outline-hidden",
-              "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-fast",
+              "z-50 w-[min(22rem,calc(100vw-1rem))] overflow-hidden rounded-[calc(var(--overlay-radius)+0.25rem)] border border-line bg-popover text-popover-foreground shadow-(--overlay-shadow) surface-overlay outline-hidden",
+              "max-sm:w-(--radix-popper-anchor-width)",
+              "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-1 data-[state=open]:duration-fast motion-reduced:data-[state=open]:slide-in-from-bottom-0",
+              fx === "glass" && effectClass("glass"),
               menuClassName,
             )}
           >
             <PromptInputMenu
               listId={listId}
-              label={labels.menu}
+              label={trigger.title ?? labels.menu}
               options={options}
               active={active}
+              query={query}
               searching={searching}
               heading={heading}
+              tone={trigger.tone ?? "primary"}
+              effect={fx}
               labels={labels}
-              empty={trigger?.kind === "mention" ? labels.mentionsEmpty : labels.commandsEmpty}
+              empty={trigger.empty ?? labels.empty}
               onPick={pick}
               onHover={setActive}
             />
