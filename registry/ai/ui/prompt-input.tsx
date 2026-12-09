@@ -7,7 +7,7 @@
  * Props: `onSubmit({ text, files })`, `accept`, `multiple`, `maxFiles`, `maxFileSize`,
  * `globalDrop`, `onError`. Parts: `PromptInputTextarea`, `PromptInputHeader`,
  * `PromptInputAttachments`, `PromptInputFooter`, `PromptInputTools`, `PromptInputButton`,
- * `PromptInputActionMenu*`, `PromptInputSubmit` (`status`, `onStop`).
+ * `PromptInputActionMenu*`, `PromptInputSubmit` (`status`, `onStop`; send turns into stop with a pop).
  * For `@` mentions and `/` commands with inline chips, use `PromptInputEditor`
  * (`prompt-input-editor.tsx`) in place of the textarea: the message then carries `mentions`.
  */
@@ -37,7 +37,7 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/registry/base/ui/input-group";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
-import { CornerDownLeftIcon, FileIcon, ImageIcon, PlusIcon, SquareIcon, XIcon } from "@/registry/core/lib/icons";
+import { ArrowUpIcon, FileIcon, ImageIcon, PlusIcon, SquareIcon, XIcon } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 
 // ============================================================================
@@ -514,7 +514,7 @@ export const PromptInputAttachment = ({
     <div
       data-slot="prompt-input-attachment"
       className={cn(
-        "group/attachment relative flex h-8 max-w-48 items-center gap-1.5 rounded-md border bg-background pr-1 pl-1 text-xs",
+        "group/attachment relative flex h-8 max-w-48 animate-pop-in items-center gap-1.5 rounded-md border bg-background pr-1 pl-1 text-xs",
         className,
       )}
       {...props}
@@ -747,12 +747,12 @@ export const PromptInputSubmit = ({
 }: PromptInputSubmitProps) => {
   const isGenerating = status === "submitted" || status === "streaming";
 
-  let Icon = <CornerDownLeftIcon className="size-4" />;
+  let Icon = <ArrowUpIcon className="size-4" />;
 
   if (status === "submitted") {
     Icon = <Spinner />;
   } else if (status === "streaming") {
-    Icon = <SquareIcon className="size-4" />;
+    Icon = <SquareIcon className="size-3 fill-current" />;
   } else if (status === "error") {
     Icon = <XIcon className="size-4" />;
   }
@@ -772,14 +772,20 @@ export const PromptInputSubmit = ({
   return (
     <InputGroupButton
       aria-label={isGenerating ? stopLabel : submitLabel}
-      className={cn(className)}
+      data-status={status}
+      className={cn("press transition-[background-color,color,scale,opacity] duration-fast", className)}
       onClick={handleClick}
       size={size}
       type={isGenerating && onStop ? "button" : "submit"}
       variant={variant}
       {...props}
     >
-      {children ?? Icon}
+      {children ?? (
+        // Send turns into stop with a pop, so the change is seen where the thumb is.
+        <span key={status ?? "ready"} className="inline-flex animate-pop-in">
+          {Icon}
+        </span>
+      )}
     </InputGroupButton>
   );
 };

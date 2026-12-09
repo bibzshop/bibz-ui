@@ -93,7 +93,13 @@ const isBareRef = (text: string, href: string): boolean => {
 };
 
 const pill =
-  "not-prose mx-0.5 inline-flex h-4 min-w-4 translate-y-[-1px] items-center justify-center gap-1 rounded-full bg-muted px-1.5 align-middle font-medium text-[10px] text-muted-foreground no-underline transition-colors hover:bg-muted-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "not-prose mx-0.5 inline-flex h-4 min-w-4 translate-y-[-1px] items-center justify-center gap-1 rounded-full bg-muted px-1.5 align-middle font-medium text-[10px] text-muted-foreground tabular-nums no-underline transition-[background-color,color,scale] duration-fast hover:bg-muted-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/** A numbered source pill: it lights up while its card is open. */
+const sourcePill = cn(
+  pill,
+  "px-1 data-[state=open]:scale-110 data-[state=open]:bg-primary data-[state=open]:text-primary-foreground",
+);
 
 /** Streamdown also passes the hast `node`; nothing here needs it. */
 type AnchorProps = React.ComponentProps<"a"> & { readonly node?: unknown };
@@ -116,19 +122,38 @@ export function CitationLink({ href, children }: AnchorProps) {
     const ref = (
       <HoverCard openDelay={150} closeDelay={80}>
         <HoverCardTrigger asChild>
-          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={l.source(n, label)} className={cn(pill, "px-1")}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={l.source(n, label)}
+            className={sourcePill}
+          >
             {n}
           </a>
         </HoverCardTrigger>
-        <HoverCardContent className="w-72 space-y-1.5 p-3" side="top">
-          <span className="flex items-center gap-1.5 text-muted-foreground text-xs">
-            <SourceIcon url={source.url} faviconUrl={faviconUrl} className="ring-0" />
-            <span className="truncate">{domainOf(source.url)}</span>
-          </span>
-          <span className="line-clamp-2 block font-medium text-sm">{label}</span>
-          {source.snippet ? (
-            <span className="line-clamp-3 block text-muted-foreground text-xs leading-relaxed">{source.snippet}</span>
-          ) : null}
+        <HoverCardContent className="w-[min(18rem,calc(100vw-2rem))] p-0" side="top" collisionPadding={16}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={-1}
+            className="group/cite block space-y-1.5 p-3 no-underline"
+          >
+            <span className="flex items-center gap-1.5 text-muted-foreground text-xs">
+              <SourceIcon url={source.url} faviconUrl={faviconUrl} className="ring-0" />
+              <span className="truncate">{domainOf(source.url)}</span>
+              <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-muted px-1 font-medium text-[10px] tabular-nums">
+                {n}
+              </span>
+            </span>
+            <span className="line-clamp-2 block font-medium text-foreground text-sm group-hover/cite:underline">
+              {label}
+            </span>
+            {source.snippet ? (
+              <span className="line-clamp-3 block text-muted-foreground text-xs leading-relaxed">{source.snippet}</span>
+            ) : null}
+          </a>
         </HoverCardContent>
       </HoverCard>
     );

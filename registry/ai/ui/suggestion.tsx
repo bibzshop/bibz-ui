@@ -1,14 +1,27 @@
 /**
  * Suggestions — follow-up prompts as a list of buttons; a click hands the text to
- * you. Parts: `Suggestions` (a list), `Suggestion` (`title`, `description`).
+ * you. Parts: `Suggestions` (a list; its items arrive one after the other),
+ * `Suggestion` (`title`, `description`; an arrow slides in on hover).
  * Adapted from Vercel AI Elements (Apache-2.0), see NOTICE.
  */
 import type { ComponentProps } from "react";
+
+import { ArrowRight } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
+
+/** The first items wait their turn; past six they arrive with the sixth. */
+const STAGGER =
+  "[&>li]:animate-enter [&>li:nth-child(2)]:[--stagger:1] [&>li:nth-child(3)]:[--stagger:2] [&>li:nth-child(4)]:[--stagger:3] [&>li:nth-child(5)]:[--stagger:4] [&>li:nth-child(n+6)]:[--stagger:5]";
 
 /** A follow-up: a click hands it to the caller, who decides what to do with it. */
 export function Suggestions({ className, ...props }: ComponentProps<"ul">) {
-  return <ul data-slot="suggestions" className={cn("m-0 flex list-none flex-col gap-1 p-0", className)} {...props} />;
+  return (
+    <ul
+      data-slot="suggestions"
+      className={cn("m-0 flex list-none flex-col gap-1.5 p-0", STAGGER, className)}
+      {...props}
+    />
+  );
 }
 
 export function Suggestion({
@@ -18,20 +31,26 @@ export function Suggestion({
   ...props
 }: Omit<ComponentProps<"button">, "title"> & { title: string; description?: string | undefined }) {
   return (
-    <li>
+    <li className="min-w-0">
       <button
         type="button"
         data-slot="suggestion"
         className={cn(
-          "group/suggestion flex w-full flex-col rounded-md border border-line bg-background px-2.5 py-1.5 text-left leading-snug outline-none",
-          "transition-[border-color,background-color,transform] duration-fast ease-standard enabled:hover:border-primary/40 enabled:hover:bg-accent enabled:active:scale-[0.995]",
+          "group/suggestion flex min-h-9 w-full items-center gap-3 rounded-(--card-radius) bg-surface-raised px-3 py-2 text-left leading-snug shadow-[0_0_0_1px_var(--color-line)] outline-none pointer-coarse:min-h-11",
+          "transition-[background-color,box-shadow,scale] duration-fast ease-standard enabled:hover:bg-accent enabled:hover:shadow-[0_0_0_1px_var(--color-line-strong)] enabled:active:scale-[0.99]",
           "focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
           className,
         )}
         {...props}
       >
-        <span className="text-sm text-foreground">{title}</span>
-        {description !== undefined && <span className="text-[11px] text-muted-foreground">{description}</span>}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-foreground text-sm">{title}</span>
+          {description !== undefined && <span className="text-muted-foreground text-xs">{description}</span>}
+        </span>
+        <ArrowRight
+          aria-hidden
+          className="size-3.5 shrink-0 -translate-x-1 text-muted-foreground opacity-0 transition-[opacity,translate] duration-fast group-hover/suggestion:translate-x-0 group-hover/suggestion:opacity-100 group-focus-visible/suggestion:translate-x-0 group-focus-visible/suggestion:opacity-100 [@media(hover:none)]:translate-x-0 [@media(hover:none)]:opacity-100"
+        />
       </button>
     </li>
   );

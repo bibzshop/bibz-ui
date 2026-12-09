@@ -10,6 +10,17 @@ export default function SuggestionDemo() {
   );
 }
 
+export const variants = {
+  // Chips under an answer: a wrapping row.
+  Row: () => (
+    <Suggestions className="max-w-xl flex-row flex-wrap">
+      <Suggestion title="Hotels near Alfama" className="w-auto" />
+      <Suggestion title="Any trains instead?" className="w-auto" />
+      <Suggestion title="Weather on Friday" className="w-auto" />
+    </Suggestions>
+  ),
+};
+
 export const props = [
   { name: "title", type: "string", description: "The follow-up; your onClick decides what to do with it." },
   { name: "description", type: "string" },

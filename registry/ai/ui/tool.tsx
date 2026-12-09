@@ -26,7 +26,13 @@ import { cn } from "@/registry/core/lib/utils";
 export type ToolProps = ComponentProps<typeof Collapsible>;
 
 export const Tool = ({ className, ...props }: ToolProps) => (
-  <Collapsible className={cn("group not-prose mb-4 w-full rounded-md border", className)} {...props} />
+  <Collapsible
+    className={cn(
+      "group not-prose mb-4 w-full rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)] transition-shadow duration-fast hover:shadow-[0_0_0_1px_var(--color-line-strong)]",
+      className,
+    )}
+    {...props}
+  />
 );
 
 export type ToolPart = ToolPartLike;
@@ -72,13 +78,19 @@ export const ToolHeader = ({ className, title, type, state, toolName, labels, ..
   const derivedName = type === "dynamic-tool" ? toolName : type.split("-").slice(1).join("-");
 
   return (
-    <CollapsibleTrigger className={cn("flex w-full items-center justify-between gap-4 p-3", className)} {...props}>
+    <CollapsibleTrigger
+      className={cn(
+        "flex w-full items-center justify-between gap-4 rounded-(--card-radius) p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className,
+      )}
+      {...props}
+    >
       <div className="flex items-center gap-2">
         <WrenchIcon className="size-4 text-muted-foreground" />
         <span className="font-medium text-sm">{title ?? derivedName}</span>
         {getStatusBadge(state, labels)}
       </div>
-      <ChevronDownIcon className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+      <ChevronDownIcon className="size-4 text-muted-foreground transition-transform duration-base ease-standard group-data-[state=open]:rotate-180" />
     </CollapsibleTrigger>
   );
 };

@@ -2,7 +2,10 @@
 
 /**
  * Turn actions — what you can do with an answer: copy, listen (when you pass
- * `onSpeak`), and an info popover with what the turn cost (tokens, duration).
+ * `onSpeak`), regenerate (`onRegenerate`), rate it (`onFeedback`: thumbs up or
+ * down, a second press takes it back), and an info popover with what the turn
+ * cost (tokens, duration). `children` go at the end: `TurnBranches` ("‹ 2/3 ›")
+ * when the answer was regenerated. Icons swap with a small pop (copy → check).
  * Always visible under the last turn (`pinned`); under older ones they appear on
  * hover of a `group/turn` ancestor — and stay visible on touch screens and while
  * focused, where there is no hover.
@@ -13,7 +16,18 @@ import * as React from "react";
 import { formatDuration } from "@/registry/ai/ui/activity-thread";
 import { MessageAction, MessageActions } from "@/registry/ai/ui/message";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
-import { Check, Copy, Info, Square, Volume2 } from "@/registry/core/lib/icons";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Info,
+  RefreshCw,
+  Square,
+  ThumbsDown,
+  ThumbsUp,
+  Volume2,
+} from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 
 /** What a turn cost. */
@@ -34,6 +48,9 @@ export interface TurnActionsLabels {
   readonly tokensIn: string;
   readonly tokensOut: string;
   readonly duration: string;
+  readonly regenerate: string;
+  readonly good: string;
+  readonly bad: string;
 }
 
 const defaultLabels: TurnActionsLabels = {
@@ -48,7 +65,13 @@ const defaultLabels: TurnActionsLabels = {
   tokensIn: "Tokens sent",
   tokensOut: "Tokens generated",
   duration: "Duration",
+  regenerate: "Regenerate",
+  good: "Good answer",
+  bad: "Bad answer",
 };
+
+/** How the user rated an answer. */
+export type TurnFeedback = "up" | "down";
 
 const fmt = new Intl.NumberFormat("en-US");
 
@@ -62,12 +85,47 @@ export interface TurnActionsProps {
   readonly onSpeak?: ((text: string, signal: AbortSignal) => Promise<void>) | undefined;
   /** The last turn: actions always shown rather than on hover. */
   readonly pinned?: boolean | undefined;
+  /** Ask again. Absent: no regenerate action. */
+  readonly onRegenerate?: (() => void) | undefined;
+  /** The rating changed (`null`: taken back). Absent: no thumbs. */
+  readonly onFeedback?: ((value: TurnFeedback | null) => void) | undefined;
+  /** The rating, when you hold it; uncontrolled otherwise. */
+  readonly feedback?: TurnFeedback | null | undefined;
   readonly labels?: Partial<TurnActionsLabels> | undefined;
   readonly className?: string | undefined;
+  /** After the actions: `TurnBranches`, your own `MessageAction`s. */
+  readonly children?: React.ReactNode;
 }
 
-export function TurnActions({ answer, meta, onSpeak, pinned = false, labels, className }: TurnActionsProps) {
+/** An icon that pops in when it changes (copy → check). */
+function Swap({ id, children }: { readonly id: string; readonly children: React.ReactNode }) {
+  return (
+    <span key={id} className="inline-flex animate-pop-in">
+      {children}
+    </span>
+  );
+}
+
+export function TurnActions({
+  answer,
+  meta,
+  onSpeak,
+  pinned = false,
+  onRegenerate,
+  onFeedback,
+  feedback,
+  labels,
+  className,
+  children,
+}: TurnActionsProps) {
   const l = { ...defaultLabels, ...labels };
+  const [innerRating, setInnerRating] = React.useState<TurnFeedback | null>(null);
+  const rating = feedback === undefined ? innerRating : feedback;
+  const rate = (value: TurnFeedback) => {
+    const next = rating === value ? null : value;
+    setInnerRating(next);
+    onFeedback?.(next);
+  };
   const [copied, setCopied] = React.useState(false);
   const [speaking, setSpeaking] = React.useState(false);
   const speech = React.useRef<AbortController | null>(null);
@@ -118,8 +176,46 @@ export function TurnActions({ answer, meta, onSpeak, pinned = false, labels, cla
       )}
     >
       <MessageAction label={l.copyAnswer} tooltip={copied ? l.copied : l.copy} onClick={copy} className={actionClass}>
-        {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+        <Swap id={copied ? "check" : "copy"}>
+          {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+        </Swap>
       </MessageAction>
+      {onRegenerate ? (
+        <MessageAction
+          label={l.regenerate}
+          tooltip={l.regenerate}
+          onClick={onRegenerate}
+          className={cn(actionClass, "group/regen")}
+        >
+          <RefreshCw className="size-3.5 transition-transform duration-slow ease-standard group-hover/regen:rotate-180" />
+        </MessageAction>
+      ) : null}
+      {onFeedback ? (
+        <>
+          <MessageAction
+            label={l.good}
+            tooltip={l.good}
+            aria-pressed={rating === "up"}
+            onClick={() => rate("up")}
+            className={cn(actionClass, rating === "up" && "text-foreground")}
+          >
+            <Swap id={`up-${rating === "up"}`}>
+              <ThumbsUp className={cn("size-3.5", rating === "up" && "fill-current")} />
+            </Swap>
+          </MessageAction>
+          <MessageAction
+            label={l.bad}
+            tooltip={l.bad}
+            aria-pressed={rating === "down"}
+            onClick={() => rate("down")}
+            className={cn(actionClass, rating === "down" && "text-foreground")}
+          >
+            <Swap id={`down-${rating === "down"}`}>
+              <ThumbsDown className={cn("size-3.5", rating === "down" && "fill-current")} />
+            </Swap>
+          </MessageAction>
+        </>
+      ) : null}
       {onSpeak ? (
         <MessageAction
           label={speaking ? l.stopListening : l.listenAnswer}
@@ -176,6 +272,44 @@ export function TurnActions({ answer, meta, onSpeak, pinned = false, labels, cla
           </PopoverContent>
         </Popover>
       ) : null}
+      {children}
     </MessageActions>
+  );
+}
+
+export interface TurnBranchesProps {
+  /** 0-based. */
+  readonly current: number;
+  readonly total: number;
+  readonly onChange: (index: number) => void;
+  readonly labels?: { readonly previous?: string; readonly next?: string } | undefined;
+  readonly className?: string | undefined;
+}
+
+/** "‹ 2/3 ›": the versions of a regenerated answer. Renders nothing for one version. */
+export function TurnBranches({ current, total, onChange, labels, className }: TurnBranchesProps) {
+  if (total < 2) return null;
+  return (
+    <span data-slot="turn-branches" className={cn("inline-flex items-center text-muted-foreground text-xs", className)}>
+      <MessageAction
+        label={labels?.previous ?? "Previous version"}
+        disabled={current <= 0}
+        onClick={() => onChange(current - 1)}
+        className={actionClass}
+      >
+        <ChevronLeft className="size-3.5" />
+      </MessageAction>
+      <span className="min-w-8 text-center tabular-nums" aria-live="polite">
+        {current + 1}/{total}
+      </span>
+      <MessageAction
+        label={labels?.next ?? "Next version"}
+        disabled={current >= total - 1}
+        onClick={() => onChange(current + 1)}
+        className={actionClass}
+      >
+        <ChevronRight className="size-3.5" />
+      </MessageAction>
+    </span>
   );
 }

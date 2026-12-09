@@ -197,19 +197,19 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 
 - shimmer: A label with a highlight sweeping across it, for work in progress.
 - action-loader: An animated glyph for what an agent is doing (think, tool, write, search, success, error), six designs, with a shimmering label.
-- loader: Three dots pulsing in turn, and a pinging running dot.
+- loader: Dots that say the agent works: a rising trio, a running dot, a thinking grid that follows the dither and dot effects, and a voice wave.
 - code-block: Highlighted code with light and dark themes, line numbers, a header, copy and a language selector.
 - conversation: A scrolling thread that sticks to the bottom while content streams, with a scroll-down button and an empty state.
 - message: A chat message (user bubble or full-width answer) with streaming markdown, actions and branches.
 - prompt-input: The composer: growing textarea or an editor with @ mentions, / commands and inline chips, attachments by picker, paste or drop, submit and stop.
 - speech-input: A dictation button: browser speech recognition, or recording handed to your transcriber.
 - tool: A tool call as a collapsible card: name, state badge, input and output.
-- reasoning: The model's thinking as one quiet line that shimmers while streaming and opens on the trace.
+- reasoning: The model's thinking as one quiet line — a dot grid while it streams, "Thought for 12s" after — that opens on the trace.
 - plan: A proposed plan as a collapsible card with title, description and an action slot.
 - task: A delegated task as a collapsible card: icon, title, state and what it did.
 - suggestion: Follow-up prompts as a list of buttons.
 - actions: The small buttons under a message (copy, retry, rate), shown on hover or focus.
-- sources: The pages a turn read: a favicon strip, a sources sheet, and the URL helpers behind citations.
+- sources: The pages a turn read: source cards, a favicon strip, a sources sheet, and the URL helpers behind citations.
 - citations: Links in an answer as numbered citation pills with a preview card; other links ask before opening.
 - model-selector: A dropdown to pick the model a conversation runs on, with groups, context size, a default row and an optional reasoning effort.
 - activity-thread: What the agent did, as a collapsible thread of steps: live headline, elapsed time, sources, nested runs.

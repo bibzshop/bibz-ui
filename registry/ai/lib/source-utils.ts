@@ -79,3 +79,12 @@ export function citationIndex(answer: string, sources: readonly Source[]): Reado
   }
   return out;
 }
+
+/**
+ * `… for €59 ([1](https://…)).` → `… for €59 [1](https://…).` — a model often
+ * wraps a numbered reference in parentheses; around a citation pill they only add
+ * noise. Prose links in parentheses are left alone.
+ */
+export function tidyCitations(markdown: string): string {
+  return markdown.replace(/\s?\(\s*((?:\[\d+\]\([^()\s]+\)\s*)+)\)/g, (_, refs: string) => ` ${refs.trim()}`);
+}
