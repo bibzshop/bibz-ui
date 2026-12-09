@@ -1,0 +1,56 @@
+import { ErrorPage } from "@/registry/blocks/ui/error-pages";
+
+export const layout = "fullscreen";
+
+const noop = () => {};
+
+export default function ErrorPagesDemo() {
+  return (
+    <div className="h-full overflow-y-auto">
+      <ErrorPage kind="not-found" onHome={noop} onBack={noop} onSearch={noop} />
+    </div>
+  );
+}
+
+export const variants = {
+  "500, server error": () => <ErrorPage kind="server-error" errorId="req_9f3c21ab7e" onRetry={noop} onHome={noop} />,
+  Offline: () => <ErrorPage kind="offline" onRetry={noop} />,
+  Maintenance: () => <ErrorPage kind="maintenance" />,
+  "403, no access": () => <ErrorPage kind="forbidden" onRequestAccess={noop} onSwitchAccount={noop} onHome={noop} />,
+  "404, dither": () => <ErrorPage kind="not-found" visual="dither" onHome={noop} onBack={noop} />,
+  "500, dither": () => <ErrorPage kind="server-error" visual="dither" errorId="req_9f3c21ab7e" onRetry={noop} />,
+};
+
+export const props = [
+  {
+    name: "kind",
+    type: '"not-found" | "server-error" | "offline" | "maintenance" | "forbidden"',
+    default: '"not-found"',
+    description: "Picks the code, icon and copy from `ERROR_PAGE_CONTENT`.",
+  },
+  {
+    name: "visual",
+    type: '"icon" | "dither"',
+    default: '"icon"',
+    description: "The `empty` layout with an icon, or the `dither-empty-state` motif.",
+  },
+  {
+    name: "code / title / description / icon",
+    type: "string / string / string / ReactNode",
+    description: "Override the copy.",
+  },
+  {
+    name: "onHome / onBack / onRetry",
+    type: "() => void",
+    description: "Each button shows only with its callback (Retry on 500 and offline).",
+  },
+  { name: "onSearch", type: "(query) => void", description: "404: a search field." },
+  {
+    name: "onRequestAccess / onSwitchAccount / account",
+    type: "() => void / () => void / string",
+    description: "403.",
+  },
+  { name: "errorId", type: "string", description: "500: an id to copy for support." },
+  { name: "statusHref", type: "string", default: '"#status"', description: "The status page, on 500 and maintenance." },
+  { name: "actions / brand / footer", type: "ReactNode" },
+];

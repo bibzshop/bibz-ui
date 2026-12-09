@@ -10,7 +10,7 @@
  * `placeholder`, `emptyLabel`, `addLabel(value)`, `removeLabel(label)`.
  */
 import * as React from "react";
-import { Command as CommandPrimitive } from "cmdk";
+import { Command as CommandPrimitive, useCommandState } from "cmdk";
 
 import { Command, CommandEmpty, CommandItem, CommandList } from "@/registry/base/ui/command";
 import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popover";
@@ -48,8 +48,108 @@ function MultiSelect(props: MultiSelectProps) {
   return combobox ? <ComboboxMultiSelect {...props} /> : <ChipsMultiSelect {...props} />;
 }
 
-const labelOf = (options: readonly MultiSelectOption[], value: string) =>
+/** The label of `value`, or the value itself when it is not (or no longer) an option. Shared with Combobox. */
+export const labelOf = (options: readonly MultiSelectOption[], value: string) =>
   options.find((option) => option.value === value)?.label ?? value;
+
+/** Options whose label contains `query`, case-insensitive. Shared with Combobox. */
+export const filterOptions = <T extends MultiSelectOption>(options: readonly T[], query: string): T[] => {
+  const typed = query.trim().toLowerCase();
+  return typed === "" ? [...options] : options.filter((option) => option.label.toLowerCase().includes(typed));
+};
+
+/** The field frame of the search modes (multi-select, combobox, tags-input): an input's look around chips and a search. */
+export const searchFieldFrameClassName = cn(
+  "flex min-h-9 w-full flex-wrap items-center gap-1 rounded-(--field-radius) border border-input bg-field px-1.5 py-1 shadow-(--field-shadow) transition-[color,box-shadow]",
+  "focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
+  "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40",
+);
+
+/** A removable value chip inside a search field. Shared with TagsInput. */
+function MultiSelectChip({
+  children,
+  removeLabel,
+  onRemove,
+  disabled,
+  className,
+  ...props
+}: React.ComponentProps<"span"> & { removeLabel: string; onRemove(): void; disabled?: boolean }) {
+  return (
+    <span
+      data-slot="multi-select-chip"
+      className={cn(
+        "inline-flex h-6 max-w-full items-center gap-1 rounded-(--badge-radius) bg-selected ps-2 pe-0.5 text-xs text-selected-foreground",
+        className,
+      )}
+      {...props}
+    >
+      <span className="truncate">{children}</span>
+      <button
+        type="button"
+        aria-label={removeLabel}
+        disabled={disabled}
+        onClick={onRemove}
+        className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-current opacity-70 outline-none hover:bg-accent hover:opacity-100 hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        <X className="size-3" aria-hidden />
+      </button>
+    </span>
+  );
+}
+
+/**
+ * A plain input that drives the surrounding cmdk `Command` (arrows, Enter) with
+ * the combobox ARIA. Unlike cmdk's own input it keeps the `id` and labels it is
+ * given, so `<label htmlFor>` and `FormControl` work. Shared with Combobox and TagsInput.
+ */
+function SearchFieldInput({
+  open,
+  listRef,
+  onValueChange,
+  ...props
+}: Omit<React.ComponentProps<"input">, "onChange"> & {
+  open: boolean;
+  listRef: React.RefObject<HTMLElement | null>;
+  onValueChange(value: string): void;
+}) {
+  const highlighted = useCommandState((state) => state.value);
+  const [ids, setIds] = React.useState<{ list?: string; active?: string }>({});
+  React.useEffect(() => {
+    const list = open ? listRef.current : null;
+    const active = list?.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]')?.id;
+    setIds({ list: list?.id, active: highlighted === undefined ? undefined : active });
+  }, [open, highlighted, listRef]);
+  return (
+    <input
+      type="text"
+      role="combobox"
+      aria-expanded={open}
+      aria-autocomplete="list"
+      aria-controls={ids.list}
+      aria-activedescendant={ids.active}
+      autoComplete="off"
+      autoCorrect="off"
+      spellCheck={false}
+      onChange={(event) => onValueChange(event.target.value)}
+      {...props}
+    />
+  );
+}
+
+/** A list option with a check when chosen. Shared with Combobox. */
+function MultiSelectItem({
+  selected,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof CommandItem> & { selected: boolean }) {
+  return (
+    <CommandItem className={cn("justify-between", className)} {...props}>
+      <span className="truncate">{children}</span>
+      {selected ? <Check className="size-3.5 text-primary" aria-hidden /> : null}
+    </CommandItem>
+  );
+}
 
 function ChipsMultiSelect({ label, options, value, onValueChange, disabled = false, className }: MultiSelectProps) {
   const known = new Set(options.map((option) => option.value));
@@ -97,7 +197,7 @@ function ComboboxMultiSelect({
     ...value.filter((v) => !known.has(v)).map((v) => ({ value: v, label: v, disabled: false })),
   ];
   const typed = query.trim();
-  const matches = items.filter((item) => item.label.toLowerCase().includes(typed.toLowerCase()));
+  const matches = filterOptions(items, typed);
 
   const toggle = (entry: string) =>
     onValueChange(value.includes(entry) ? value.filter((v) => v !== entry) : [...value, entry]);
@@ -115,29 +215,17 @@ function ComboboxMultiSelect({
           <div
             ref={anchor}
             data-slot="multi-select"
-            className={cn(
-              "flex min-h-9 w-full flex-wrap items-center gap-1 rounded-(--field-radius) border border-input bg-field px-1.5 py-1 shadow-(--field-shadow) transition-[color,box-shadow]",
-              "focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
-              disabled && "pointer-events-none opacity-50",
-              className,
-            )}
+            className={cn(searchFieldFrameClassName, disabled && "pointer-events-none opacity-50", className)}
           >
             {value.map((entry) => (
-              <span
+              <MultiSelectChip
                 key={entry}
-                className="inline-flex h-6 items-center gap-1 rounded-(--badge-radius) bg-selected ps-2 pe-0.5 text-xs text-selected-foreground"
+                removeLabel={removeLabel(labelOf(options, entry))}
+                disabled={disabled}
+                onRemove={() => toggle(entry)}
               >
                 {labelOf(options, entry)}
-                <button
-                  type="button"
-                  aria-label={removeLabel(labelOf(options, entry))}
-                  disabled={disabled}
-                  onClick={() => toggle(entry)}
-                  className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  <X className="size-3" aria-hidden />
-                </button>
-              </span>
+              </MultiSelectChip>
             ))}
             <CommandPrimitive.Input
               aria-label={label}
@@ -177,19 +265,18 @@ function ComboboxMultiSelect({
               {allowCustom && typed !== "" ? addLabel(typed) : emptyLabel}
             </CommandEmpty>
             {matches.map((item) => (
-              <CommandItem
+              <MultiSelectItem
                 key={item.value}
                 value={item.value}
                 disabled={item.disabled}
+                selected={value.includes(item.value)}
                 onSelect={() => {
                   toggle(item.value);
                   setQuery("");
                 }}
-                className="justify-between"
               >
-                <span className="truncate">{item.label}</span>
-                {value.includes(item.value) ? <Check className="size-3.5 text-primary" aria-hidden /> : null}
-              </CommandItem>
+                {item.label}
+              </MultiSelectItem>
             ))}
           </CommandList>
         </PopoverContent>
@@ -198,4 +285,4 @@ function ComboboxMultiSelect({
   );
 }
 
-export { MultiSelect };
+export { MultiSelect, MultiSelectChip, MultiSelectItem, SearchFieldInput };

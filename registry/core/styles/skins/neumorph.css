@@ -3,6 +3,7 @@
  * @name Neumorphism
  * @description Everything extruded from one continuous surface — dual light and shadow, no borders.
  * @swatch oklch(0.92 0.004 250) oklch(0.88 0.004 250) oklch(0.97 0.002 250)
+ * @kind classic
  * @palette sand
  *
  * See `flat.css` for the selector, the role model and what a value may
@@ -35,6 +36,44 @@
  *      tone; focus stays the palette's ring. The accent is spent on state and
  *      on the primary action, nowhere else.
  */
+
+/* ── The original Myne base, restated ─────────────────────────────────────────
+   This style was drawn on Myne's defaults. The library's base is now neutral, so
+   the roles the style leaves alone are spelled out here, unchanged. Its own rules
+   follow and win where they overlap (same specificity, later in the file). */
+[data-skin="neumorph"][data-skin] {
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-sheen: none;
+  --surface-raised-backdrop: none;
+  --surface-overlay-sheen: none;
+  --surface-overlay-backdrop: none;
+  --surface-floating-sheen: none;
+  --surface-floating-backdrop: none;
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+  --scrim: oklch(0 0 0 / 0.5);
+  --scrim-backdrop: none;
+  --fill-hover-text: oklch(0.3740 0.0100 67.5580);
+  --fill-selected-text: var(--text);
+  --fill-destructive: var(--destructive);
+  --surface-inverse: var(--text);
+  --text-inverse: var(--surface-page);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --type-case-display: none;
+  --type-weight-display: 600;
+  --fx-ink: auto;
+  --fx-page-gain: 1;
+  --fx-dialog-gain: 1;
+}
+:is(.dark, .dark *)[data-skin="neumorph"][data-skin] {
+  --fill-hover-text: oklch(0.9700 0.0010 106.4240);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
+}
+
 [data-skin="neumorph"][data-skin] {
   /* The light. `hi` is the slab lit from top-left (near white, a touch of the
      slab's own hue so it does not glare); `lo` is the slab in its own shade —

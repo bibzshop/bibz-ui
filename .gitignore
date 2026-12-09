@@ -7,3 +7,5 @@ packages/ui/src/generated
 .vite
 coverage
 apps/site/public/llms.txt
+.style-audit
+apps/site/public/llms-full.txt

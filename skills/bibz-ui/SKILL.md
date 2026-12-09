@@ -1,0 +1,124 @@
+---
+name: bibz-ui
+description: Build React UI with Bibz UI, the `@bibz` shadcn registry (also the `@bibzshop/ui` package) - find, install, compose and theme its components. Use whenever you create or change UI (a page, form, table, kanban, calendar, chart, dashboard, chat, animation, background effect, theme) in a project that has `@bibz` in components.json, a `src/styles/bibz/` folder or `@bibzshop/ui` in package.json, or when asked to use Bibz UI. Read it before writing any component by hand.
+---
+
+# Building with Bibz UI
+
+Bibz UI is about 140 React components (React 19, Tailwind 4, Radix, TypeScript strict) served as a shadcn registry named `@bibz`: `shadcn add` copies the source into the project. A theme with four axes (style, colours, icons, fonts) gives them their look. Your job is to **find the component that exists, install it, compose it** — not to write one.
+
+Next to this file: `components.md` (every item, one line each: grep it) and `recipes.md` (ten worked screens: theme root, app shell, settings form, CRUD table, kanban, chat, dashboard, landing, agents, app with login and settings).
+
+## Three rules
+
+1. **Icons only from `@/lib/icons`**, under their Lucide names (`import { ChevronDown, Search } from "@/lib/icons"`). Never `lucide-react` or any icon package: the theme swaps the set.
+2. **Tokens and roles only, never a raw colour.** `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-primary`, `border-border`, `bg-surface-raised`, `border-line`, `rounded-(--card-radius)`, `shadow-(--card-shadow)`, `text-success|warning|info|destructive`, `var(--chart-1)`…`--chart-5`. No `bg-white`, `text-gray-500`, `#hex`, `dark:` colour pairs: they break every style, palette and dark mode.
+3. **The style owns the look.** Do not restyle a component to change its identity (corners, shadows, borders, fonts): pick or write a style. `className` is for layout (size, spacing, grid).
+
+## Set a project up (once)
+
+Already done if `components.json` declares `@bibz` and `src/lib/theme.tsx` exists. Otherwise:
+
+1. `npx shadcn@latest init -b radix` (Bibz is built on Radix; needs the `@/` alias on `src/`).
+2. In `components.json`: `"registries": { "@bibz": "<url>/{name}.json" }`. The registry is not deployed publicly: ask the user for the URL. From a checkout of `bibzshop/bibz-ui` it is `pnpm registry:build`, then `python3 -m http.server 4873 --bind 127.0.0.1 --directory apps/site/public/r` → `http://127.0.0.1:4873/{name}.json`.
+3. `npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o < /dev/null` — styles: flat, modern, notion, tonal, glass, neumorph, clay, brutalist, myne, bitmap, nothing (`@bibz/styles-all` for all). `-o` is required: `-y` alone stops at "file already exists".
+4. Main CSS: keep exactly these lines and delete what `shadcn init` wrote (`@import "shadcn/tailwind.css"`, the `@theme inline`, `:root`, `.dark` and `@layer base` blocks). Bibz defines every token; shadcn's copies would override the theme.
+
+   ```css
+   @import "tailwindcss";
+   @import "tw-animate-css";
+   @import "./styles/bibz/bibz.css";
+   @import "./styles/bibz/skins/notion.css"; /* one per installed style, or skins/index.css with styles-all */
+   ```
+
+5. Wrap the app (replace shadcn's own `theme-provider` if the template has one):
+
+   ```tsx
+   import { DEFAULT_THEME, ThemeProvider, withStyle } from "@/lib/theme";
+
+   <ThemeProvider defaultTheme={withStyle(DEFAULT_THEME, "notion")}>
+     <App />
+   </ThemeProvider>
+   ```
+
+By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entries `/core /base /patterns /agents /data /gantt /ai /motion /fx /blocks`), with `@import "@bibzshop/ui/styles.css";` after Tailwind. Same components, same rules; the theme and the icons come from `@bibzshop/ui/core`.
+
+## Find a component
+
+| I need | Use |
+| --- | --- |
+| A form | `field` (layout) + `input` `select` `checkbox` `switch` `textarea`…; `form` for react-hook-form validation |
+| Typed fields | `money-field` `duration-field` `time-field` `stepper` `weekday-picker` `input-otp` `rating` `color-picker` `password-input`; a chord: `shortcut-recorder` (display: `KeyChord` in `kbd`); an icon id and colour: `icon-picker` |
+| Pick from a list, dates, files | `combobox` (one, searchable) `multi-select` (several) `tags-input` (free text) `date-picker` (date or range; `calendar` inline; `mini-calendar` with busy days) `recurrence-picker` (RRULE) `file-upload` |
+| Search, edit in place | `search-input` (debounced, shortcut) `editable` (click-to-edit text) |
+| A data table (sort, filter, edit, 10k rows, server mode, saved views, tree rows) | `data-table`; ready-made: `table-users` `table-invoices` `table-virtual` `table-rich` `table-tree`. Static rows: `table` |
+| Rich cells: progress, sparkline, delta, avatars, money, dates, tags | `data-cells` (on the raw value); inline charts: `micro-chart` |
+| A kanban, a sortable list | `kanban` (`kanban-issues` `kanban-crm` `kanban-swimlanes`), `sortable` |
+| A calendar of events, a planning | `big-calendar` (`calendar-planning`); a timeline of tasks: `gantt` (`gantt-roadmap`) |
+| A chart | `chart` (Recharts); tiny inline ones (sparkline, ring, donut, heatmap): `micro-chart` |
+| Notifications, comments | `notification-center`, `comment-thread` |
+| A dashboard | `stat-card` (KPI, delta, sparkline) + `chart` + `number-ticker`; a user-arranged grid of widgets: `dashboard` (`dashboard-analytics`) |
+| A chat or agent UI | `chat` (whole screen, with `UserTurn`, `AgentTurn`, `TurnActions` inside); parts: `conversation` `message` `prompt-input` (with `@` mentions and `/` commands) `activity-thread` `tool` `reasoning` `sources` `model-selector` (with reasoning effort); a floating launcher: `chat-bubble` |
+| An AI agent's face, card or team list | `agent-mascot` (animated pixel bot) `agent-avatar` `agent-card` `agent-roster`; provider marks: `agent-icon` |
+| Create or edit an agent | `agent-editor` (tabs; `AgentWizard` step by step from templates; pickers usable alone); launch one: `agent-launcher` |
+| MCP servers, skills, plugins; an agent's sessions | `connector-card`; `session-list` (by date, live elapsed time, rename, search) |
+| An agent at work | approve a tool call, plan or question: `approval-card`; context and token use: `context-gauge`; changes: `diff-viewer`; command output: `log-view`; the project's files: `file-tree` |
+| An app frame | `sidebar` + `view-header`; `breadcrumb` `tabs` `command` (palette) `resizable` |
+| Something over the page | `dialog` `sheet` `drawer` `popover` `dropdown-menu` `alert-dialog` `confirm-dialog` (`await confirm()`, `await choose()`) `tooltip` `sonner` (toasts); images: `lightbox`; a guided tour: `tour` |
+| Status, empty, loading | `badge` `status-indicator` `alert` (inline) `banner` (page-wide) `empty` `skeleton` `spinner` `progress`; against a target and a date: `pace-bar`; a crash in one part: `error-boundary` |
+| Row gestures, A-or-B choice | `swipe-actions` (swipe a list row to reveal actions) `duel` (left, right, tie, skip) |
+| Media, codes | `media-player` (`VideoPlayer`, `AudioPlayer`) `qr-code` |
+| Details, history, hierarchy | `description-list` (term/value) `activity-feed` (events by day) `tree` (files, nested items) `avatar-group` (people); copy a value: `copy-button` |
+| A markdown or code editor | `markdown-editor`; show code: `code-block` |
+| Animated text or numbers | `text-reveal` `text-scramble` `text-typewriter` `text-shimmer` `text-rotate` `number-ticker` |
+| Entrances and scroll | `reveal` `stagger` `marquee` `parallax` `scroll-progress` `timeline`; pointer: `magnetic` `tilt` `spotlight` `ripple`; SVG: `draw` `morph` |
+| A background or texture | `mesh-gradient` `ambient-background` `dither` `ascii` `dot-matrix` `liquid-glass` |
+| A media card (film, book, album) | `poster-card` (a pattern over `card`) |
+| A login, sign-up, 2FA code, password reset | `auth-login` `auth-signup` `auth-otp` `auth-forgot-password`; your own auth screen: `auth-shell` (centred or split, provider buttons, submit) |
+| A whole app frame | `app-shell` (sidebar, breadcrumb, ⌘K search, notifications, theme toggle); parts: `workspace-switcher` `user-menu` |
+| A settings page | `settings-page` (profile, appearance, notifications, security, billing); your own: `settings` (section nav, sections, rows, danger zone, save bar) |
+| Onboarding, error pages, pricing | `onboarding` (steps, choice cards, invites) `error-pages` (404, 500, offline, maintenance, 403) `pricing` (plans, yearly switch, comparison, FAQ) |
+
+Not in the table: `grep -i "<word>" components.md` (in this folder). If a `bibz` MCP server is connected, use its `search_components` and `get_component` (props and a usage snippet). With only the shadcn MCP server: `search_items_in_registries` with `registries: ["@bibz"]` and a **one-word** query (it matches names fuzzily; "animated text" finds nothing useful), then `get_add_command_for_items`; never call `get_item_examples_from_registries` with a broad word (it returns the full source of every match: 200 kB for "kanban"), give it an exact item name. If nothing fits, compose primitives; only then write a new component, following the same rules.
+
+## Install and use
+
+- `npx shadcn@latest add @bibz/<name> [@bibz/<name>…] -y -o < /dev/null`. Dependencies (other items, npm packages) come along.
+- Where it lands: primitives `@/components/ui/<name>`, patterns `@/components/<name>`, templates `@/components/blocks/<name>`, libraries `@/lib/…`. Multi-file components import by file (`@/components/ui/data-table/data-table`, `…/data-table/types`).
+- **Read the header comment of the installed file before using it**: it gives the parts, the main props and usually a usage sketch. That is the API reference.
+- A **template** (`kanban-issues`, `table-users`, `chat`…) is a finished component with fixture data at the top: install it, replace the fixtures with props or real data, keep the structure.
+
+## Compose
+
+- Components are made of named parts, as in shadcn: `Card` `CardHeader` `CardTitle` `CardContent`; `Kanban` `KanbanBoard` `KanbanColumn` `KanbanCard`. Assemble the parts you need; leave out the others.
+- Every part takes `className` and its element's props, and sets `data-slot="<component>-<part>"` (the hook for tests and for a style's recipes).
+- `asChild` turns a part into your element: `<Button asChild><a href="/x">Open</a></Button>`, `<PosterCard asChild><Link …/></PosterCard>`.
+- Containers render what you give them: a kanban column takes any card, a card any header or media. Need a specialised version (a product card)? Write a **pattern**: a small component of your own composed from the primitives. Do not edit the installed primitive or add a one-off variant to it.
+
+## Theme
+
+`Theme` (`@/lib/theme`) is plain data; `useTheme()` returns `{ theme, setTheme }`; it is saved in localStorage.
+
+| Axis | Field | Values |
+| --- | --- | --- |
+| Style | `skin` | the eleven above; each needs its `@bibz/style-<id>` and its CSS import |
+| Colours | `palette`, `hue`, `chroma`, `mode` | default, amber, forest, graphite, ink, ocean, rose, sand, signal, violet, or `custom` (+ `hue` 0-360, `chroma` 0-1.6); mode light / dark / system |
+| Icons | `icons.set`, `.stroke` | lucide, tabler, phosphor, hugeicons, remix; light / regular / bold. Non-Lucide: `add @bibz/icons-all`, then `<ThemeProvider iconSets={allIconSets}>` (`@/lib/icons/icon-sets`) |
+| Fonts | `fonts.body`, `.display`, `.code` | `"style"` (the style's own) or a font id: `add @bibz/font-<id>`, import its package once in `main.tsx` |
+
+- Change style: `setTheme((t) => withStyle(t, "glass"))` — takes the style's palette, icons, fonts and texture; `withStyle(t, id, ["palette"])` keeps the user's palette. A style may propose fonts (`SKINS` in `@/lib/theme-options`, `defaults.fonts`): install those `@bibz/font-<id>` or the browser falls back to a system face.
+- A ready-made theme: `add @bibz/preset-<name>` (arcade, bibz, frost, myne, paper, poster, soft, studio), then `defaultTheme={preset}` from `@/styles/bibz/presets/<name>.json`.
+- Scope a theme to a subtree: `applyTheme(element, theme)`.
+- A new design language ("make it look like X"): that is a new style file in the bibz-ui repository (its `/new-style` skill), not component edits in the app.
+
+## Motion
+
+- Micro-interactions: CSS utilities `press`, `lift`, `animate-enter`, `duration-base`, `ease-enter`.
+- A component's life (open, close, layout, gestures): `motion/react`, with timings from `useMotionPreset()` (`@/lib/motion`) so they follow the style.
+- Choreography (text, stagger, counters, SVG, scroll): the Anime.js components of the Motion shelf. Do not hand-roll these, and do not add GSAP, Lottie or another animation library.
+- Reduced motion is handled by all of the above; keep it that way in your own code (`motion-reduced:` variant).
+
+## Before you finish
+
+- `grep -rnE "lucide-react|@tabler/icons|@phosphor-icons|bg-white|text-black|(bg|text|border)-(gray|zinc|slate|neutral)-[0-9]|#[0-9a-fA-F]{6}" src --include=*.tsx` (skip `src/lib/icons/`) returns nothing of yours.
+- Typecheck and build pass; look at the screen in light and dark, and in a second style if several are installed.

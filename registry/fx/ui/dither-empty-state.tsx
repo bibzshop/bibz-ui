@@ -33,7 +33,7 @@ export function DitherEmptyState(props: DitherEmptyStateProps): ReactNode {
   usePaint(ref, (el, colors) => paintEmptyPattern(el, dither.enabled, colors), [dither.enabled]);
   const side = T.emptyState.size * T.emptyState.scale;
   return (
-    <div className={["flex items-center gap-3 text-sm", props.className].filter(Boolean).join(" ")}>
+    <div data-slot="dither-empty-state" className={["flex items-center gap-3 text-sm", props.className].filter(Boolean).join(" ")}>
       {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a canvas is not focusable. */}
       <canvas ref={ref} aria-hidden="true" className="block shrink-0" style={{ width: side, height: side }} />
       <div className="flex min-w-0 flex-col gap-1">

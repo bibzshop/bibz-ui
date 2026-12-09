@@ -1,0 +1,324 @@
+"use client";
+
+/**
+ * Tour — a guided tour: each step points at an element (a ref, a CSS selector or a function),
+ * dims the page around it and shows a card beside it, positioned by `popover`.
+ * Props: `steps` (`{ target?, title, content?, side?, align? }[]`; no target or a missing one
+ * centres the card), `open` / `defaultOpen` / `onOpenChange`, `step` / `defaultStep` /
+ * `onStepChange`, `onComplete`, `onSkip`, `spotlight` (dim around the target), `padding`
+ * (around the target, px), `labels`, `className` (the card).
+ * Keyboard: Escape skips, ← and → move between steps; focus goes to the card at each step and
+ * back to where it was when the tour ends. Scrolling to a target follows reduced motion.
+ * Parts: Tour, TourSpotlight (the dimmed cut-out, usable alone), useTour (step, count, next, back,
+ * skip: for custom step content).
+ */
+import { Popover as PopoverPrimitive } from "radix-ui";
+import * as React from "react";
+import { createPortal } from "react-dom";
+
+import { Button } from "@/registry/base/ui/button";
+import { PopoverContent } from "@/registry/base/ui/popover";
+import { XIcon } from "@/registry/core/lib/icons";
+import { useMotionPreset } from "@/registry/core/lib/motion";
+import { cn } from "@/registry/core/lib/utils";
+
+export type TourTarget = React.RefObject<Element | null> | string | (() => Element | null);
+
+export interface TourStep {
+  /** What to point at. None, or not found: the card is centred. */
+  target?: TourTarget;
+  title: React.ReactNode;
+  content?: React.ReactNode;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+}
+
+interface TourContextValue {
+  step: number;
+  count: number;
+  next: () => void;
+  back: () => void;
+  skip: () => void;
+}
+
+const TourContext = React.createContext<TourContextValue | null>(null);
+
+/** The tour's state and moves, for content inside a step. */
+function useTour() {
+  const ctx = React.useContext(TourContext);
+  if (!ctx) throw new Error("useTour must be used inside a <Tour> step.");
+  return ctx;
+}
+
+function resolveTarget(target: TourTarget | undefined): Element | null {
+  if (!target || typeof document === "undefined") return null;
+  if (typeof target === "string") return document.querySelector(target);
+  if (typeof target === "function") return target();
+  return target.current;
+}
+
+/** The target's box, kept in sync with scroll, resize and layout changes. */
+function useRect(el: Element | null) {
+  const [rect, setRect] = React.useState<DOMRect | null>(null);
+  React.useLayoutEffect(() => {
+    if (!el) {
+      setRect(null);
+      return;
+    }
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setRect(el.getBoundingClientRect()));
+    };
+    setRect(el.getBoundingClientRect());
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, [el]);
+  return rect;
+}
+
+/**
+ * A cut-out around `rect` with the scrim everywhere else, and a transparent layer that keeps the
+ * page from being clicked while the tour runs. Without a rect, the scrim covers everything.
+ */
+function TourSpotlight({
+  rect,
+  padding = 6,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & { rect: DOMRect | null; padding?: number }) {
+  if (typeof document === "undefined") return null;
+  // In a portal: `fixed` must be relative to the viewport, not to a transformed ancestor.
+  return createPortal(
+    <div data-slot="tour-spotlight" aria-hidden className="fixed inset-0 z-50" {...props}>
+      {rect ? (
+        <div
+          className={cn(
+            "absolute rounded-(--field-radius) shadow-[0_0_0_100vmax_var(--color-scrim)] transition-[top,left,width,height] duration-slow ease-emphasized motion-reduced:transition-none",
+            className,
+          )}
+          style={{
+            top: rect.top - padding,
+            left: rect.left - padding,
+            width: rect.width + padding * 2,
+            height: rect.height + padding * 2,
+          }}
+        />
+      ) : (
+        <div className={cn("absolute inset-0 bg-scrim", className)} />
+      )}
+    </div>,
+    document.body,
+  );
+}
+
+function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (value: T) => void) {
+  const [inner, setInner] = React.useState(defaultValue);
+  const current = value === undefined ? inner : value;
+  const set = React.useCallback(
+    (next: T) => {
+      if (value === undefined) setInner(next);
+      onChange?.(next);
+    },
+    [value, onChange],
+  );
+  return [current, set] as const;
+}
+
+export interface TourProps {
+  steps: readonly TourStep[];
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  step?: number;
+  defaultStep?: number;
+  onStepChange?: (step: number) => void;
+  /** "Done" on the last step. */
+  onComplete?: () => void;
+  /** "Skip", the close button or Escape. */
+  onSkip?: (step: number) => void;
+  spotlight?: boolean;
+  /** Space around the target, px. */
+  padding?: number;
+  labels?: Partial<Record<"next" | "back" | "done" | "skip" | "close", string>>;
+  /** The card. */
+  className?: string;
+}
+
+function Tour({
+  steps,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  step: stepProp,
+  defaultStep = 0,
+  onStepChange,
+  onComplete,
+  onSkip,
+  spotlight = true,
+  padding = 6,
+  labels,
+  className,
+}: TourProps) {
+  const t = { next: "Next", back: "Back", done: "Done", skip: "Skip", close: "Close tour", ...labels };
+  const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
+  const [stepIndex, setStep] = useControllable(stepProp, defaultStep, onStepChange);
+  const count = steps.length;
+  const index = Math.min(Math.max(stepIndex, 0), Math.max(count - 1, 0));
+  const current = steps[index];
+  const { reduced } = useMotionPreset();
+
+  // Resolved after mount and on every step: a selector's element may appear later.
+  const [target, setTarget] = React.useState<Element | null>(null);
+  React.useLayoutEffect(() => {
+    setTarget(open ? resolveTarget(current?.target) : null);
+  }, [open, current]);
+  const rect = useRect(target);
+
+  React.useEffect(() => {
+    target?.scrollIntoView({ block: "center", inline: "nearest", behavior: reduced ? "auto" : "smooth" });
+  }, [target, reduced]);
+
+  // Focus: the card at each step, then back to where it was when the tour closes.
+  const card = React.useRef<HTMLDivElement>(null);
+  const returnTo = React.useRef<HTMLElement | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refocus the card on every step.
+  React.useEffect(() => {
+    if (!open) return;
+    if (!returnTo.current && document.activeElement instanceof HTMLElement) returnTo.current = document.activeElement;
+    const frame = requestAnimationFrame(() => card.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [open, index]);
+  React.useEffect(() => {
+    if (open || !returnTo.current) return;
+    returnTo.current.focus({ preventScroll: true });
+    returnTo.current = null;
+  }, [open]);
+
+  const close = React.useCallback(() => setOpen(false), [setOpen]);
+  const ctx = React.useMemo<TourContextValue>(
+    () => ({
+      step: index,
+      count,
+      next: () => {
+        if (index < count - 1) setStep(index + 1);
+        else {
+          onComplete?.();
+          close();
+        }
+      },
+      back: () => {
+        if (index > 0) setStep(index - 1);
+      },
+      skip: () => {
+        onSkip?.(index);
+        close();
+      },
+    }),
+    [index, count, setStep, onComplete, onSkip, close],
+  );
+
+  // No target: a point a third down the viewport, so the card sits near the middle.
+  const anchor = React.useMemo(
+    () => ({
+      current: target ?? {
+        getBoundingClientRect: () => new DOMRect(window.innerWidth / 2, window.innerHeight / 3, 0, 0),
+      },
+    }),
+    [target],
+  );
+  const titleId = React.useId();
+  const bodyId = React.useId();
+  if (!open || !current) return null;
+  const last = index === count - 1;
+
+  return (
+    <TourContext.Provider value={ctx}>
+      {spotlight ? <TourSpotlight rect={target ? rect : null} padding={padding} /> : null}
+      <PopoverPrimitive.Root open>
+        <PopoverPrimitive.Anchor virtualRef={anchor} />
+        <PopoverContent
+          ref={card}
+          data-slot="tour"
+          tabIndex={-1}
+          aria-labelledby={titleId}
+          aria-describedby={current.content ? bodyId : undefined}
+          side={target ? (current.side ?? "bottom") : "bottom"}
+          align={target ? (current.align ?? "center") : "center"}
+          sideOffset={target ? padding + 8 : 0}
+          collisionPadding={12}
+          className={cn("flex w-80 max-w-[calc(100vw-1.5rem)] flex-col gap-3 focus-visible:outline-none", className)}
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onInteractOutside={(event) => event.preventDefault()}
+          onEscapeKeyDown={() => ctx.skip()}
+          onKeyDown={(event) => {
+            const target = event.target as HTMLElement;
+            if (target.closest("input, textarea, [contenteditable]")) return;
+            if (event.key === "ArrowRight") ctx.next();
+            else if (event.key === "ArrowLeft") ctx.back();
+          }}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div id={titleId} data-slot="tour-title" className="font-medium">
+              {current.title}
+            </div>
+            <button
+              type="button"
+              aria-label={t.close}
+              title={t.close}
+              onClick={ctx.skip}
+              className="-mt-1 -mr-1 inline-flex size-6 shrink-0 items-center justify-center rounded-(--button-radius) text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4"
+            >
+              <XIcon aria-hidden />
+            </button>
+          </div>
+          {current.content ? (
+            <div id={bodyId} data-slot="tour-content" className="text-sm text-muted-foreground">
+              {current.content}
+            </div>
+          ) : null}
+          <div data-slot="tour-footer" className="flex items-center justify-between gap-3 pt-1">
+            <div data-slot="tour-progress" className="flex items-center gap-1.5">
+              <span className="sr-only">
+                Step {index + 1} of {count}
+              </span>
+              {steps.map((s, i) => (
+                <span
+                  key={i}
+                  aria-hidden
+                  data-active={i === index || undefined}
+                  className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30 transition-[width,background-color] duration-base ease-standard data-active:w-4 data-active:bg-primary motion-reduced:transition-none"
+                  title={typeof s.title === "string" ? s.title : undefined}
+                />
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5">
+              {index === 0 && !last ? (
+                <Button size="sm" variant="ghost" onClick={ctx.skip}>
+                  {t.skip}
+                </Button>
+              ) : index > 0 ? (
+                <Button size="sm" variant="ghost" onClick={ctx.back}>
+                  {t.back}
+                </Button>
+              ) : null}
+              <Button size="sm" onClick={ctx.next}>
+                {last ? t.done : t.next}
+              </Button>
+            </div>
+          </div>
+        </PopoverContent>
+      </PopoverPrimitive.Root>
+    </TourContext.Provider>
+  );
+}
+
+export { Tour, TourSpotlight, useTour };

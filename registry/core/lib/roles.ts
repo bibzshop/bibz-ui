@@ -125,6 +125,7 @@ export const THEME_ROLES = [
   "--type-body",
   "--type-display",
   "--type-code",
+  "--type-code-adjust",
   "--type-tracking",
   "--type-tracking-display",
   "--type-case-display",
@@ -135,12 +136,34 @@ export const THEME_ROLES = [
 ] as const;
 
 /**
- * Component tokens a style may still override directly, where a role is the
- * wrong granularity — e.g. a badge that keeps a small drop while flush rows
- * stay flat. Every one of them defaults to a role in `roles.css`; the list is
- * kept short on purpose, and growing it is a design decision, not a fix.
+ * Component tokens a style may override directly, where a role is the wrong
+ * granularity — a pill button on square cards, a badge that keeps a small drop
+ * while flush rows stay flat. Every one of them defaults to a role in
+ * `roles.css`; a style states only the ones it moves away from that default.
  */
-export const STYLE_COMPONENT_TOKENS = ["--badge-shadow", "--rail-shadow", "--rail-backdrop"] as const;
+export const STYLE_COMPONENT_TOKENS = [
+  "--card-radius",
+  "--card-shadow",
+  "--card-sheen",
+  "--card-backdrop",
+  "--overlay-radius",
+  "--overlay-shadow",
+  "--overlay-sheen",
+  "--overlay-backdrop",
+  "--button-radius",
+  "--button-shadow",
+  "--button-shadow-active",
+  "--field-radius",
+  "--field-shadow",
+  "--badge-radius",
+  "--badge-shadow",
+  "--rail-radius",
+  "--rail-shadow",
+  "--rail-backdrop",
+  "--nav-radius",
+  "--nav-shadow",
+  "--nav-shadow-active",
+] as const;
 
 /**
  * The shadcn and component tokens `roles.css` derives from roles. A role value

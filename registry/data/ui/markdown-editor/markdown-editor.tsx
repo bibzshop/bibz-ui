@@ -3,13 +3,18 @@
  * MarkdownEditor — CodeMirror 6 on markdown source (GFM): syntax highlighting,
  * folding, history, a `/` slash-command menu (`MARKDOWN_SLASH_COMMANDS`, extend
  * or replace it) and extra autocomplete sources, themed with the tokens.
- * Uncontrolled: `initialValue` seeds the doc, `onChange` reports each edit;
- * remount with `key` to load another document.
+ * A built-in switch shows the source ("write"), the formatted text ("preview",
+ * rendered by Streamdown) or both side by side ("split").
+ * Uncontrolled doc: `initialValue` seeds it, `onChange` reports each edit;
+ * remount with `key` to load another document. Mode: `mode`/`defaultMode`/
+ * `onModeChange`, `modes` to offer fewer, `showModeSwitch={false}` to hide it,
+ * `toolbar` for your own controls next to it, `labels` to translate.
  *
  *   <MarkdownEditor initialValue={note} onChange={save} className="h-96 rounded-md border" />
  */
 
 import * as React from "react";
+import { Streamdown } from "streamdown";
 import { Compartment, EditorState } from "@codemirror/state";
 import {
   EditorView,
@@ -36,6 +41,25 @@ import {
   type SlashCommand,
   type SlashCompletion,
 } from "./slash-command";
+import { streamdownCode } from "@/registry/ai/lib/streamdown-code";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
+import { Columns2, Eye, PenLine } from "@/registry/core/lib/icons";
+import { cn } from "@/registry/core/lib/utils";
+
+/** What the editor shows: the source, the formatted text, or both. */
+export type MarkdownEditorMode = "write" | "preview" | "split";
+
+export interface MarkdownEditorLabels {
+  /** Accessible name of the mode switch. */
+  readonly mode: string;
+  readonly write: string;
+  readonly preview: string;
+  readonly split: string;
+}
+
+const DEFAULT_LABELS: MarkdownEditorLabels = { mode: "View", write: "Write", preview: "Preview", split: "Split" };
+const MODE_ICONS = { write: <PenLine />, preview: <Eye />, split: <Columns2 /> } as const;
+const ALL_MODES: readonly MarkdownEditorMode[] = ["write", "preview", "split"];
 
 const SVG_ICONS: Record<string, string> = {
   h1: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h8"/><path d="M4 18V6"/><path d="M12 18V6"/><path d="m17 12 3-2v8"/></svg>`,
@@ -119,6 +143,47 @@ export interface MarkdownEditorProps {
    * editor re-wires on every render.
    */
   readonly completionSources?: readonly CompletionSource[];
+  /** Controlled mode. */
+  readonly mode?: MarkdownEditorMode;
+  /** Uncontrolled starting mode. Default `"write"`. */
+  readonly defaultMode?: MarkdownEditorMode;
+  readonly onModeChange?: (mode: MarkdownEditorMode) => void;
+  /** The modes the switch offers, in order. Default all three. */
+  readonly modes?: readonly MarkdownEditorMode[];
+  /** Show the mode switch (and the toolbar row). Default `true`. */
+  readonly showModeSwitch?: boolean;
+  /** Your own controls, at the start of the toolbar row. */
+  readonly toolbar?: React.ReactNode;
+  readonly labels?: Partial<MarkdownEditorLabels>;
+}
+
+/** Code fences of the preview go through the shared highlighter. */
+const previewPlugins = { code: streamdownCode };
+
+/** The formatted text: GFM through Streamdown, lists and quotes put back after Preflight. */
+function MarkdownPreview({ value, label }: { readonly value: string; readonly label: string }) {
+  return (
+    <section
+      data-slot="markdown-editor-preview"
+      aria-label={label}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard
+      tabIndex={0}
+      className="h-full min-h-0 overflow-auto p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:p-4"
+    >
+      <Streamdown
+        className={cn(
+          "[&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+          "[&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5",
+          "[&_li]:my-1 [&_li]:marker:text-muted-foreground [&_ul_ul]:my-1 [&_ol_ol]:my-1",
+          "[&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground",
+        )}
+        plugins={previewPlugins}
+        mode="static"
+      >
+        {value}
+      </Streamdown>
+    </section>
+  );
 }
 
 /**
@@ -143,7 +208,24 @@ export function MarkdownEditor({
   placeholder,
   slashCommands,
   completionSources,
+  mode: modeProp,
+  defaultMode = "write",
+  onModeChange,
+  modes = ALL_MODES,
+  showModeSwitch = true,
+  toolbar,
+  labels: labelsProp,
 }: MarkdownEditorProps): React.JSX.Element {
+  const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const [innerMode, setInnerMode] = React.useState(defaultMode);
+  const mode = modeProp ?? innerMode;
+  const setMode = (next: MarkdownEditorMode) => {
+    if (modeProp === undefined) setInnerMode(next);
+    onModeChange?.(next);
+  };
+  // The preview reads the doc; deferred so typing in split view never waits on rendering.
+  const [doc, setDoc] = React.useState(initialValue);
+  const previewDoc = React.useDeferredValue(doc);
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const viewRef = React.useRef<EditorView | null>(null);
   const onChangeRef = React.useRef(onChange);
@@ -194,7 +276,9 @@ export function MarkdownEditor({
       sourcesCompartment.of(buildAutocompletionExtension(sources)),
       EditorView.updateListener.of((u: ViewUpdate) => {
         if (u.docChanged) {
-          onChangeRef.current(u.state.doc.toString());
+          const value = u.state.doc.toString();
+          setDoc(value);
+          onChangeRef.current(value);
         }
       }),
       EditorView.domEventObservers({
@@ -408,5 +492,40 @@ export function MarkdownEditor({
     });
   }, [sources, sourcesCompartment]);
 
-  return <div ref={hostRef} className={className} />;
+  // The source stays mounted while hidden (cursor, history, scroll survive): re-measure when it shows again.
+  React.useEffect(() => {
+    if (mode !== "preview") viewRef.current?.requestMeasure();
+  }, [mode]);
+
+  return (
+    <div data-slot="markdown-editor" data-mode={mode} className={cn("flex min-h-0 flex-col", className)}>
+      {showModeSwitch ? (
+        <div
+          data-slot="markdown-editor-toolbar"
+          className="flex shrink-0 items-center gap-2 border-b border-line px-2 py-1.5"
+        >
+          {toolbar}
+          <SegmentedControl
+            label={labels.mode}
+            size="sm"
+            value={mode}
+            onValueChange={setMode}
+            options={modes.map((m) => ({ value: m, label: labels[m], icon: MODE_ICONS[m] }))}
+            className="ml-auto"
+          />
+        </div>
+      ) : null}
+      <div
+        data-slot="markdown-editor-body"
+        className={cn(
+          "grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]",
+          mode === "split" &&
+            "grid-rows-[minmax(0,1fr)_minmax(0,1fr)] divide-y divide-line md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:divide-x md:divide-y-0",
+        )}
+      >
+        <div data-slot="markdown-editor-source" ref={hostRef} hidden={mode === "preview"} className="min-h-0" />
+        {mode === "write" ? null : <MarkdownPreview value={previewDoc} label={labels.preview} />}
+      </div>
+    </div>
+  );
 }

@@ -8,6 +8,8 @@
  * `globalDrop`, `onError`. Parts: `PromptInputTextarea`, `PromptInputHeader`,
  * `PromptInputAttachments`, `PromptInputFooter`, `PromptInputTools`, `PromptInputButton`,
  * `PromptInputActionMenu*`, `PromptInputSubmit` (`status`, `onStop`).
+ * For `@` mentions and `/` commands with inline chips, use `PromptInputEditor`
+ * (`prompt-input-editor.tsx`) in place of the textarea: the message then carries `mentions`.
  */
 import { nanoid } from "nanoid";
 import type {
@@ -25,6 +27,7 @@ import type {
 import { Children, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ChatStatus, FileUIPart } from "@/registry/ai/lib/ai-types";
+import type { PromptMentionItem } from "@/registry/ai/lib/prompt-mentions";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -107,7 +110,20 @@ export const PromptInputActionAddAttachments = ({
 export interface PromptInputMessage {
   text: string;
   files: FileUIPart[];
+  /** The chips of a `PromptInputEditor`, in order. */
+  mentions?: PromptMentionItem[];
 }
+
+/** How `PromptInputEditor` hands its content to the form; returns the unbind function. */
+export interface PromptInputEditorBinding {
+  read: () => { text: string; mentions: PromptMentionItem[] };
+  clear: () => void;
+}
+
+const EditorBindingContext = createContext<((binding: PromptInputEditorBinding) => () => void) | null>(null);
+
+/** Used by `PromptInputEditor`; null outside a PromptInput. */
+export const usePromptInputEditorBinding = () => useContext(EditorBindingContext);
 
 export type PromptInputProps = Omit<HTMLAttributes<HTMLFormElement>, "onSubmit" | "onError"> & {
   // e.g., "image/*" or leave undefined for any
@@ -146,6 +162,13 @@ export const PromptInput = ({
   const formRef = useRef<HTMLFormElement | null>(null);
 
   const [files, setItems] = useState<(FileUIPart & { id: string })[]>([]);
+  const editorRef = useRef<PromptInputEditorBinding | null>(null);
+  const bindEditor = useCallback((binding: PromptInputEditorBinding) => {
+    editorRef.current = binding;
+    return () => {
+      if (editorRef.current === binding) editorRef.current = null;
+    };
+  }, []);
 
   // Keep a ref to files for cleanup on unmount (avoids stale closure)
   const filesRef = useRef(files);
@@ -357,7 +380,9 @@ export const PromptInput = ({
       event.preventDefault();
 
       const form = event.currentTarget;
+      const fromEditor = editorRef.current?.read();
       const text = (() => {
+        if (fromEditor) return fromEditor.text;
         const textarea = form.querySelector<HTMLTextAreaElement>("textarea[name='message']");
         if (textarea) return textarea.value;
         const formData = new FormData(form);
@@ -367,6 +392,7 @@ export const PromptInput = ({
       // Reset form immediately after capturing text to avoid race condition
       // where user input during async blob conversion would be lost
       form.reset();
+      editorRef.current?.clear();
 
       void (async () => {
         try {
@@ -386,7 +412,12 @@ export const PromptInput = ({
             }),
           );
 
-          const result = onSubmit({ files: convertedFiles, text }, event);
+          const result = onSubmit(
+            fromEditor
+              ? { files: convertedFiles, text, mentions: fromEditor.mentions }
+              : { files: convertedFiles, text },
+            event,
+          );
 
           // Handle both sync and async onSubmit
           if (result instanceof Promise) {
@@ -410,19 +441,27 @@ export const PromptInput = ({
 
   return (
     <LocalAttachmentsContext.Provider value={attachmentsCtx}>
-      <input
-        accept={accept}
-        aria-label={attachLabel}
-        className="hidden"
-        multiple={multiple}
-        onChange={handleChange}
-        ref={inputRef}
-        title={attachLabel}
-        type="file"
-      />
-      <form className={cn("w-full", className)} onSubmit={handleSubmit} ref={formRef} {...props}>
-        <InputGroup className="overflow-hidden">{children}</InputGroup>
-      </form>
+      <EditorBindingContext.Provider value={bindEditor}>
+        <input
+          accept={accept}
+          aria-label={attachLabel}
+          className="hidden"
+          multiple={multiple}
+          onChange={handleChange}
+          ref={inputRef}
+          title={attachLabel}
+          type="file"
+        />
+        <form
+          data-slot="prompt-input"
+          className={cn("w-full", className)}
+          onSubmit={handleSubmit}
+          ref={formRef}
+          {...props}
+        >
+          <InputGroup className="overflow-hidden">{children}</InputGroup>
+        </form>
+      </EditorBindingContext.Provider>
     </LocalAttachmentsContext.Provider>
   );
 };
@@ -430,7 +469,7 @@ export const PromptInput = ({
 export type PromptInputBodyProps = HTMLAttributes<HTMLDivElement>;
 
 export const PromptInputBody = ({ className, ...props }: PromptInputBodyProps) => (
-  <div className={cn("contents", className)} {...props} />
+  <div data-slot="prompt-input-body" className={cn("contents", className)} {...props} />
 );
 
 export type PromptInputAttachmentsProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -445,7 +484,11 @@ export const PromptInputAttachments = ({ className, children, ...props }: Prompt
     return null;
   }
   return (
-    <div className={cn("flex w-full flex-wrap items-center gap-2 p-1", className)} {...props}>
+    <div
+      data-slot="prompt-input-attachments"
+      className={cn("flex w-full flex-wrap items-center gap-2 p-1", className)}
+      {...props}
+    >
       {attachments.files.map((file) =>
         children ? <span key={file.id}>{children(file)}</span> : <PromptInputAttachment data={file} key={file.id} />,
       )}
@@ -469,6 +512,7 @@ export const PromptInputAttachment = ({
   const isImage = data.mediaType?.startsWith("image/") && data.url;
   return (
     <div
+      data-slot="prompt-input-attachment"
       className={cn(
         "group/attachment relative flex h-8 max-w-48 items-center gap-1.5 rounded-md border bg-background pr-1 pl-1 text-xs",
         className,
@@ -615,7 +659,7 @@ export const PromptInputFooter = ({ className, ...props }: PromptInputFooterProp
 export type PromptInputToolsProps = HTMLAttributes<HTMLDivElement>;
 
 export const PromptInputTools = ({ className, ...props }: PromptInputToolsProps) => (
-  <div className={cn("flex min-w-0 items-center gap-1", className)} {...props} />
+  <div data-slot="prompt-input-tools" className={cn("flex min-w-0 items-center gap-1", className)} {...props} />
 );
 
 export type PromptInputButtonTooltip =

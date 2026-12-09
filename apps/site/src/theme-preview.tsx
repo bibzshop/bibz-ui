@@ -69,7 +69,7 @@ export function ThemePreview() {
         {STATS.map((s) => (
           <Card key={s.label}>
             <div className="text-sm text-muted-foreground">{s.label}</div>
-            <div className="mt-1 text-3xl font-semibold tracking-tight type-display">{s.value}</div>
+            <div className="mt-1 text-3xl font-semibold type-display">{s.value}</div>
             <div className="mt-2 inline-flex items-center gap-1 rounded-pill bg-success/12 px-2 py-0.5 text-xs text-success">
               <ArrowUpRight className="size-3" /> {s.delta}
             </div>

@@ -24,7 +24,7 @@ const SPARK_W = 100;
 const SPARK_H = 32;
 
 /** Points of `values` in the sparkline's viewBox (top margin keeps the stroke inside). */
-export function sparkPoints(values: readonly number[]): [number, number][] {
+export function dashSparkPoints(values: readonly number[]): [number, number][] {
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
@@ -32,7 +32,7 @@ export function sparkPoints(values: readonly number[]): [number, number][] {
   return values.map((v, i) => [(i / last) * SPARK_W, SPARK_H - 2 - ((v - min) / span) * (SPARK_H - 6)]);
 }
 
-export function Sparkline({
+export function DashSparkline({
   values,
   pattern,
   ink = "text-chart-1",
@@ -45,7 +45,7 @@ export function Sparkline({
 }) {
   const landed = useLanded();
   if (values.length < 2) return null;
-  const pts = sparkPoints(values);
+  const pts = dashSparkPoints(values);
   const line = pts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
   const area = `${line} L${SPARK_W} ${SPARK_H} L0 ${SPARK_H} Z`;
   const [lx, ly] = pts[pts.length - 1]!;
@@ -99,7 +99,7 @@ export function Sparkline({
  * ▲ / ▼ and the signed change. Up reads `success`, down `destructive` — unless the item
  * carries its own tone (spending going UP is not good news), which then colours both.
  */
-export function DeltaChip({ delta, tone }: { readonly delta: number; readonly tone?: WidgetTone | undefined }) {
+export function DashDeltaChip({ delta, tone }: { readonly delta: number; readonly tone?: WidgetTone | undefined }) {
   const t: WidgetTone =
     tone && tone !== "default" ? tone : delta > 0 ? "success" : delta < 0 ? "destructive" : "default";
   const tint = {
@@ -127,7 +127,7 @@ export function DeltaChip({ delta, tone }: { readonly delta: number; readonly to
 
 /* ── rings ─────────────────────────────────────────────────────────────── */
 
-export interface RingItem {
+export interface DashRingItem {
   readonly label: string;
   readonly ratio: number;
   readonly tone?: WidgetTone | undefined;
@@ -140,13 +140,13 @@ const RING_GAP = 3;
  * Concentric rings, outermost first, each filling to its ratio (clamped at a full turn;
  * the tone says "over"). The lit stroke wears the trame; the track is a quiet muted ring.
  */
-export function Rings({
+export function DashRings({
   items,
   pattern,
   className,
   children,
 }: {
-  readonly items: readonly RingItem[];
+  readonly items: readonly DashRingItem[];
   readonly pattern: EffectPattern;
   readonly className?: string | undefined;
   /** The centre (a big number). */
@@ -198,7 +198,7 @@ export function Rings({
 
 /* ── donut ─────────────────────────────────────────────────────────────── */
 
-export interface DonutSlice {
+export interface DashDonutSlice {
   readonly label: string;
   readonly value: number;
   /** A palette variable, e.g. `var(--cat-1)`. */
@@ -210,14 +210,14 @@ export interface DonutSlice {
  * hovered slice — from the ring or its label — thickens and steps out; the centre names
  * it. Direct labels live beside it (the caller's legend), never hover-only.
  */
-export function Donut({
+export function DashDonut({
   slices,
   active,
   onActive,
   className,
   children,
 }: {
-  readonly slices: readonly DonutSlice[];
+  readonly slices: readonly DashDonutSlice[];
   readonly active: number | null;
   readonly onActive: (i: number | null) => void;
   readonly className?: string | undefined;

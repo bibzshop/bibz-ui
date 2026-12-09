@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
+import { FONTS } from "@/registry/core/lib/fonts";
+import { PALETTES, SKINS } from "@/registry/core/lib/theme-options";
 import { CodeBlock } from "../code-block";
+import { Page, Panel } from "../page";
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
@@ -15,66 +18,227 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
+const C = ({ children }: { children: ReactNode }) => <code className="font-mono">{children}</code>;
+const A = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a className="underline underline-offset-4" href={href}>
+    {children}
+  </a>
+);
+
+const palettes = PALETTES.filter((p) => p.id !== "default" && p.id !== "custom");
+
 export function DocsPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-semibold type-display">Getting started</h1>
-      <p className="mt-2 text-muted-foreground">
-        Bibz UI is a shadcn registry. Start from any React 19 + Tailwind 4 project with shadcn set up (
-        <code className="font-mono">npx shadcn@latest init -b radix</code>).
-      </p>
-
-      <Step n={1} title="Declare the registry">
-        <p>
-          Add <code className="font-mono">@bibz</code> to <code className="font-mono">components.json</code>. Point it
-          at the built site, or at a local build (<code className="font-mono">pnpm registry:build</code>, then serve{" "}
-          <code className="font-mono">apps/site/public/r</code>).
+    <Page width="text">
+      <Panel className="sm:p-12">
+        <h1 className="text-3xl font-semibold type-display">Getting started</h1>
+        <p className="mt-2 text-muted-foreground">
+          Bibz UI is used in two ways from the same sources: by copy, as a shadcn registry named <C>@bibz</C> (the code
+          lands in your project and is yours), or by import, as the package <C>@bibzshop/ui</C>. Either way you start
+          from a React 19 + Tailwind 4 project with shadcn on Radix (<C>npx shadcn@latest init -b radix</C>).
         </p>
-        <CodeBlock
-          file="components.json"
-          code={`{\n  "registries": {\n    "@bibz": "http://localhost:5175/r/{name}.json"\n  }\n}`}
-        />
-      </Step>
 
-      <Step n={2} title="Install the theme">
-        <CodeBlock file="sh" code="npx shadcn@latest add @bibz/theme @bibz/icons-all" />
-        <p>Then import the stylesheet after Tailwind, and wrap the app:</p>
-        <CodeBlock
-          file="index.css"
-          code={`@import "tailwindcss";\n@import "tw-animate-css";\n@import "./styles/bibz/bibz.css";`}
-        />
-        <CodeBlock
-          file="main.tsx"
-          code={`import { ThemeProvider } from "@/lib/theme";\nimport { allIconSets } from "@/lib/icons/icon-sets";\n\n<ThemeProvider iconSets={allIconSets} defaultTheme={{ skin: "glass", palette: "ocean" }}>\n  <App />\n</ThemeProvider>`}
-        />
-      </Step>
+        <Step n={1} title="Declare the registry">
+          <p>
+            Add <C>@bibz</C> to <C>components.json</C>. Nothing is deployed yet, so today the registry is a local build:
+            in a checkout of <C>bibzshop/bibz-ui</C>, run <C>pnpm registry:build</C> and serve the result.
+          </p>
+          <CodeBlock
+            file="sh"
+            code={
+              "pnpm registry:build\npython3 -m http.server 4873 --bind 127.0.0.1 --directory apps/site/public/r\n# or: pnpm dev, which serves it on http://localhost:5175/r/"
+            }
+          />
+          <CodeBlock
+            file="components.json"
+            code={`{\n  "registries": {\n    "@bibz": "http://127.0.0.1:4873/{name}.json"\n  }\n}`}
+          />
+          <p>
+            The CLI can also read the repository itself (<C>npx shadcn@latest add bibzshop/bibz-ui/skill</C>): it takes
+            the root <C>registry.json</C> of the default branch and follows its <C>include</C> entries. The repository
+            is private, so it needs <C>gh auth login</C> (or <C>GH_TOKEN</C>). This route is not tested yet — the
+            registry is not on the default branch — and it has a limit: items name their dependencies <C>@bibz/…</C>, so
+            only items without dependencies (the skill, the agent rules) install without the <C>@bibz</C> entry above.
+          </p>
+        </Step>
 
-      <Step n={3} title="Add components">
-        <CodeBlock file="sh" code="npx shadcn@latest add @bibz/button @bibz/kanban" />
-        <p>
-          Components never import an icon library: they import from <code className="font-mono">@/lib/icons</code>, and
-          the theme picks the set.
-        </p>
-      </Step>
+        <Step n={2} title="Install the theme">
+          <CodeBlock file="sh" code="npx shadcn@latest add @bibz/theme @bibz/style-notion -y -o" />
+          <p>
+            <C>-o</C> lets the CLI replace the files <C>shadcn init</C> created (<C>utils.ts</C>, <C>button.tsx</C>);{" "}
+            <C>-y</C> alone stops there. Then make your main stylesheet exactly this — delete the tokens{" "}
+            <C>shadcn init</C> wrote (<C>@theme inline</C>, <C>:root</C>, <C>.dark</C>): Bibz defines them all, and a
+            second copy would override the theme.
+          </p>
+          <CodeBlock
+            file="index.css"
+            code={`@import "tailwindcss";\n@import "tw-animate-css";\n@import "./styles/bibz/bibz.css";\n@import "./styles/bibz/skins/notion.css";`}
+          />
+          <CodeBlock
+            file="main.tsx"
+            code={`import { DEFAULT_THEME, ThemeProvider, withStyle } from "@/lib/theme";\n\n<ThemeProvider defaultTheme={withStyle(DEFAULT_THEME, "notion")}>\n  <App />\n</ThemeProvider>`}
+          />
+        </Step>
 
-      <Step n={4} title="Or import the package">
-        <CodeBlock
-          file="tsx"
-          code={`import { Button } from "@bibzshop/ui/base";\nimport { Kanban } from "@bibzshop/ui/data";`}
-        />
-      </Step>
+        <Step n={3} title="Add components">
+          <CodeBlock file="sh" code="npx shadcn@latest add @bibz/button @bibz/kanban @bibz/kanban-issues -y -o" />
+          <p>
+            An item brings what it needs: other items and npm packages. Primitives land in <C>@/components/ui</C>,
+            patterns in <C>@/components</C>, templates in <C>@/components/blocks</C>, libraries in <C>@/lib</C>. The
+            header comment of each file says how to use it; every page of <A href="/components">Components</A> shows the
+            preview, the variants, the code and the props.
+          </p>
+        </Step>
 
-      <Step n={5} title="For agents">
-        <p>
-          <a className="underline underline-offset-4" href="/llms.txt">
-            /llms.txt
-          </a>{" "}
-          lists every item with its family and install command, one line each. The shadcn MCP server reads any registry
-          declared in <code className="font-mono">components.json</code>, so once{" "}
-          <code className="font-mono">@bibz</code> is there an agent can search and add Bibz components:
-        </p>
-        <CodeBlock file="sh" code="npx shadcn@latest mcp init --client claude" />
-      </Step>
-    </main>
+        <Step n={4} title="Or import the package">
+          <p>
+            <C>@bibzshop/ui</C> is built from the same files, one entry per family. It is not published yet: build it
+            from a checkout (<C>pnpm --filter @bibzshop/ui build</C>) and depend on it by path or workspace.
+          </p>
+          <CodeBlock
+            file="tsx"
+            code={`import { ThemeProvider } from "@bibzshop/ui/core";\nimport { Button } from "@bibzshop/ui/base";\nimport { Kanban } from "@bibzshop/ui/data";\n// also /patterns /gantt /ai /agents /motion /fx /blocks`}
+          />
+          <CodeBlock
+            file="index.css"
+            code={`@import "tailwindcss";\n@import "tw-animate-css";\n@import "@bibzshop/ui/styles.css";`}
+          />
+        </Step>
+
+        <Step n={5} title="The theme: four axes">
+          <p>
+            A theme is plain data (<C>Theme</C> in <C>@/lib/theme</C>): a style, colours, an icon set, fonts, plus the
+            light/dark mode. <C>useTheme()</C> reads and changes it; it is kept in localStorage. Compose one in the{" "}
+            <A href="/theme">theme builder</A> and export it as JSON, CSS or a registry item.
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              <strong>Style</strong> (<C>skin</C>): a whole design language. See below.
+            </li>
+            <li>
+              <strong>Colours</strong> (<C>palette</C>): the neutral default, {palettes.length} palettes (
+              {palettes.map((p) => p.id).join(", ")}) or <C>custom</C> with a hue and a chroma. <C>mode</C>: light, dark
+              or system.
+            </li>
+            <li>
+              <strong>Icons</strong> (<C>icons.set</C>, <C>icons.stroke</C>): see below.
+            </li>
+            <li>
+              <strong>Fonts</strong> (<C>fonts.body</C>, <C>.display</C>, <C>.code</C>): the style's own, or a face you
+              pick.
+            </li>
+          </ul>
+          <CodeBlock
+            file="tsx"
+            code={`const { theme, setTheme } = useTheme();\n\n// Another style, with the palette, icons and fonts it proposes…\nsetTheme((t) => withStyle(t, "glass"));\n// …or keeping what the user chose.\nsetTheme((t) => withStyle(t, "glass", ["palette", "fonts"]));\nsetTheme((t) => ({ ...t, palette: "ocean", mode: "dark" }));`}
+          />
+          <p>
+            Ready-made themes are items too: <C>npx shadcn@latest add @bibz/preset-paper</C>, then{" "}
+            <C>defaultTheme={"{preset}"}</C>.
+          </p>
+        </Step>
+
+        <Step n={6} title={`Styles: ${SKINS.length}, and how to add one`}>
+          <p>
+            Components are flat and neutral; they only read roles (<C>bg-surface-raised</C>, <C>border-line</C>,{" "}
+            <C>rounded-(--card-radius)</C>). A style is one CSS file that gives the roles other values, so picking one
+            changes every component without touching any: {SKINS.map((s) => s.id).join(", ")}. Try them in the{" "}
+            <A href="/lab">style lab</A>.
+          </p>
+          <CodeBlock
+            file="sh"
+            code={
+              'npx shadcn@latest add @bibz/style-glass -y -o   # one style\nnpx shadcn@latest add @bibz/styles-all -y -o    # all of them: @import "./styles/bibz/skins/index.css";'
+            }
+          />
+          <p>
+            A new style is written in the library, not in an app: one file in <C>registry/core/styles/skins/</C> against{" "}
+            <C>docs/style-contract.md</C>, checked by <C>pnpm style:check</C> and looked at with <C>pnpm style:audit</C>
+            . In the repository, the <C>/new-style</C> skill does it from a one-line brief ("a Notion-like style").
+          </p>
+        </Step>
+
+        <Step n={7} title="Icons: five sets, every Lucide name">
+          <p>
+            Components import icons from one module, under their Lucide names, and the theme swaps the set: Lucide,
+            Tabler, Phosphor, Hugeicons or Remix, in three strokes. Never import an icon package directly. Browse them
+            in the <A href="/icons">icon explorer</A>.
+          </p>
+          <CodeBlock
+            file="tsx"
+            code={`import { ChevronDown, Search } from "@/lib/icons";\n\n// The other four sets are lazy chunks: npx shadcn@latest add @bibz/icons-all\nimport { allIconSets } from "@/lib/icons/icon-sets";\n<ThemeProvider iconSets={allIconSets} defaultTheme={{ icons: { set: "phosphor", stroke: "regular", duotone: false } }}>`}
+          />
+        </Step>
+
+        <Step n={8} title={`Fonts: ${FONTS.length}, loaded on demand`}>
+          <p>
+            Sans, serif, mono, display and pixel faces, self-hosted through Fontsource: see <A href="/fonts">Fonts</A>.
+            Each is an item that installs its package; nothing loads until you import it.
+          </p>
+          <CodeBlock
+            file="tsx"
+            code={`// npx shadcn@latest add @bibz/font-inter @bibz/font-jetbrains-mono\nimport "@fontsource-variable/inter"; // or import() when the theme picks it\n\n<ThemeProvider defaultTheme={{ fonts: { body: "inter", display: "inter", code: "jetbrains-mono" } }}>`}
+          />
+        </Step>
+
+        <Step n={9} title="Motion">
+          <p>
+            Three layers, all reading the style's motion roles and all obeying reduced motion. CSS utilities for
+            micro-interactions (<C>press</C>, <C>lift</C>, <C>animate-enter</C>, <C>duration-base</C>). Motion (
+            <C>motion/react</C>) for a component's life — open, close, layout, gestures — with <C>useMotionPreset()</C>{" "}
+            from <C>@/lib/motion</C>. Anime.js for choreography, ready-made in the Motion family: animated text,
+            staggered reveals, counters, SVG drawing, scroll scenes.
+          </p>
+          <CodeBlock
+            file="tsx"
+            code={`import { TextReveal } from "@/components/ui/text-reveal";\nimport { Stagger } from "@/components/ui/stagger";\n\n<TextReveal as="h1" by="words">Every style sets its own tempo</TextReveal>\n<Stagger className="grid grid-cols-3 gap-4">{cards}</Stagger>`}
+          />
+        </Step>
+
+        <Step n={10} title="Composition: parts, patterns, templates">
+          <p>
+            Every component is made of small named parts that take <C>className</C>, spread their props, set{" "}
+            <C>data-slot</C> and accept <C>asChild</C>. A container renders what you give it: a kanban column takes any
+            card.
+          </p>
+          <CodeBlock
+            file="tsx"
+            code={`<Card>\n  <CardHeader>\n    <CardTitle>Revenue</CardTitle>\n    <CardAction><Button size="sm" asChild><a href="/reports">Open</a></Button></CardAction>\n  </CardHeader>\n  <CardContent>…</CardContent>\n</Card>`}
+          />
+          <p>
+            A <strong>pattern</strong> is a specialised component composed from primitives (<C>poster-card</C> over{" "}
+            <C>card</C>): write your own the same way instead of adding a variant to a primitive. A{" "}
+            <strong>template</strong> is a finished example with fixture data (<C>kanban-issues</C>, <C>table-users</C>,{" "}
+            <C>dashboard-analytics</C>, <C>chat</C>): install it and replace the fixtures.
+          </p>
+        </Step>
+
+        <Step n={11} title="For agents">
+          <p>
+            <strong>The skill.</strong> One command gives a project's agent the way to use the library — setup, an index
+            of every item, the rules, theming, eight worked screens — in <C>.claude/skills/bibz-ui/</C>, where Claude
+            Code finds it, and a short rules file in <C>.claude/rules/bibz-ui.md</C> to paste into <C>AGENTS.md</C> for
+            other agents.
+          </p>
+          <CodeBlock file="sh" code="npx shadcn@latest add @bibz/skill @bibz/agents-rules -y -o" />
+          <p>
+            <strong>MCP.</strong> The shadcn MCP server reads the registries of <C>components.json</C>, so with{" "}
+            <C>@bibz</C> declared it lists, searches and gives install commands for Bibz items. Its search is fuzzy on
+            names and its examples tool returns whole source files; the Bibz server (run from a checkout, read-only)
+            answers by need and returns one component's props and usage: <C>search_components</C>, <C>get_component</C>,{" "}
+            <C>list_styles</C>, <C>get_theme_setup</C>.
+          </p>
+          <CodeBlock
+            file=".mcp.json"
+            code={`{\n  "mcpServers": {\n    "shadcn": { "command": "npx", "args": ["shadcn@latest", "mcp"] },\n    "bibz": { "command": "node", "args": ["/path/to/bibz-ui/packages/mcp/src/server.mjs"] }\n  }\n}`}
+          />
+          <p>
+            <strong>Text files.</strong> <A href="/llms.txt">/llms.txt</A> has the setup, the rules and every item on
+            one line, by shelf; <A href="/llms-full.txt">/llms-full.txt</A> adds each component's documentation, props
+            and a usage snippet.
+          </p>
+        </Step>
+      </Panel>
+    </Page>
   );
 }

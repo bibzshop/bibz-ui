@@ -16,10 +16,17 @@ export interface GridEnumOption {
   readonly color?: GridColor;
 }
 
+/**
+ * How a column filters. `true` = the legacy one-value select (enum); `"multi"` =
+ * a faceted multi-select with counts (enum); `"range"` = min / max (number) or
+ * from / to (date); `"text"` = "contains" (text).
+ */
+export type GridFilterKind = boolean | "multi" | "range" | "text";
+
 interface GridColumnBase {
   readonly label: string;
   readonly sort?: boolean;
-  readonly filter?: boolean;
+  readonly filter?: GridFilterKind;
   readonly search?: boolean;
   readonly edit?: boolean;
   /** Hidden by default; still user-toggleable unless `hideable: false`. */
@@ -46,21 +53,31 @@ export interface GridProfile<TRow = unknown> {
   readonly ops?: { readonly create?: boolean; readonly update?: boolean; readonly delete?: boolean };
   readonly defaultSort?: { readonly id: string; readonly desc: boolean };
   readonly pageSize?: number;
-  /** "compact" = tight 32px rows. */
-  readonly density?: "compact" | "comfortable";
+  /** "compact" = tight 32px rows. The user can switch it with `enableDensity`. */
+  readonly density?: GridDensity;
   /** Conditional row tint. */
   readonly rowColor?: (row: TRow) => GridColor | null;
   /** @internal binds TRow for inference; never read at runtime. */
   readonly __row?: TRow;
 }
 
+export type GridDensity = "compact" | "comfortable";
+
 /** Identity factory: inference and a stable authoring surface. */
 export const defineGrid = <TRow>(profile: GridProfile<TRow>): GridProfile<TRow> => profile;
+
+/**
+ * A column filter's value in the table state: a string (one-value select,
+ * text), a string[] (multi), or a [min, max] pair (range; `null` = open side,
+ * dates as "YYYY-MM-DD").
+ */
+export type GridFilterValue = string | readonly string[] | readonly [number | string | null, number | string | null];
 
 /** What a server-mode table asks for. */
 export interface GridQuery {
   readonly search: string;
   readonly sort: { readonly id: string; readonly desc: boolean } | null;
+  /** One string per filtered column: a value, `a,b` for several, `min..max` for a range (either side may be empty). */
   readonly filters: Readonly<Record<string, string>>;
   readonly page: number;
   readonly pageSize: number;
@@ -80,6 +97,27 @@ export interface DataTableState {
   readonly visibility: Readonly<Record<string, boolean>>;
   /** The enum column rows are tinted by; "" = the profile's own rule. */
   readonly colorColumn: string;
+  /** Column ids in the user's order (`reorderableColumns`); empty = the profile's. */
+  readonly order?: readonly string[];
+  /** Row density the user picked (`enableDensity`). */
+  readonly density?: GridDensity;
+}
+
+/** What a saved view restores: the filters, sort, search and layout of a moment. */
+export interface DataTableViewState {
+  readonly search?: string;
+  readonly filters?: Readonly<Record<string, GridFilterValue>>;
+  readonly sort?: { readonly id: string; readonly desc: boolean } | null;
+  readonly visibility?: Readonly<Record<string, boolean>>;
+  readonly order?: readonly string[];
+  readonly density?: GridDensity;
+}
+
+/** A named view. The app stores the list; the table applies and captures them. */
+export interface DataTableView {
+  readonly id: string;
+  readonly name: string;
+  readonly state: DataTableViewState;
 }
 
 /** GridQuery → flat query-string record: search, page, pageSize, sort=<id>.<dir>, filter.<id>=<v>. */

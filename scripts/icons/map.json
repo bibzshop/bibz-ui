@@ -54,7 +54,7 @@
   "ArrowDown": {
     "tabler": "IconArrowDown",
     "phosphor": "ArrowDown",
-    "hugeicons": "ArrowDown01Icon",
+    "hugeicons": "ArrowDown02Icon",
     "remix": "RiArrowDownLine"
   },
   "ArrowDownToLine": {
@@ -65,7 +65,7 @@
   "ArrowLeft": {
     "tabler": "IconArrowLeft",
     "phosphor": "ArrowLeft",
-    "hugeicons": "ArrowLeft01Icon",
+    "hugeicons": "ArrowLeft02Icon",
     "remix": "RiArrowLeftLine"
   },
   "ArrowLeftCircle": {
@@ -94,7 +94,7 @@
   "ArrowUp": {
     "tabler": "IconArrowUp",
     "phosphor": "ArrowUp",
-    "hugeicons": "ArrowUp01Icon",
+    "hugeicons": "ArrowUp02Icon",
     "remix": "RiArrowUpLine"
   },
   "ArrowUpFromLine": {
@@ -644,6 +644,12 @@
     "hugeicons": "Database01Icon",
     "remix": "RiDatabase2Line"
   },
+  "Delete": {
+    "tabler": "IconBackspace",
+    "phosphor": "Backspace",
+    "hugeicons": null,
+    "remix": "RiDeleteBackLine"
+  },
   "Dices": {
     "tabler": "IconDice",
     "phosphor": "DiceFive",
@@ -1037,7 +1043,7 @@
   "Heart": {
     "tabler": "IconHeart",
     "phosphor": "Heart",
-    "hugeicons": "Notification02Icon",
+    "hugeicons": "FavouriteIcon",
     "remix": "RiHeartLine"
   },
   "HelpCircle": {

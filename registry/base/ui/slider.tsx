@@ -2,7 +2,8 @@
 
 /**
  * Slider — pick a number or a range by dragging.
- * Props: `value` / `defaultValue` (array), `min`, `max`, `step`, `onValueChange`.
+ * Props: `value` / `defaultValue` (array), `min`, `max`, `step`, `onValueChange`,
+ * `thumbProps` (given to every thumb, e.g. its `aria-label` or `aria-valuetext`).
  */
 import * as React from "react";
 import { Slider as SliderPrimitive } from "radix-ui";
@@ -15,8 +16,11 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  thumbProps,
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: React.ComponentProps<typeof SliderPrimitive.Root> & {
+  thumbProps?: React.ComponentProps<typeof SliderPrimitive.Thumb>;
+}) {
   const _values = React.useMemo(
     () => (Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max]),
     [value, defaultValue, min, max],
@@ -50,6 +54,7 @@ function Slider({
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
+          {...thumbProps}
           className="block size-4 shrink-0 rounded-full border border-primary bg-primary-foreground shadow-control ring-ring/50 transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
         />
       ))}

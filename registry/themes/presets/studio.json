@@ -1,0 +1,12 @@
+{
+  "name": "Studio",
+  "palette": "violet",
+  "hue": 296,
+  "chroma": 1,
+  "skin": "modern",
+  "texture": 0,
+  "icons": { "set": "lucide", "stroke": "regular", "duotone": false },
+  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "mode": "dark",
+  "motion": "full"
+}

@@ -1,0 +1,407 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "kanban-issues",
+      "type": "registry:block",
+      "title": "Kanban issues",
+      "description": "An issue tracker board: workflow columns, cards with key, priority, labels and assignee avatars.",
+      "registryDependencies": ["@bibz/kanban", "@bibz/avatar", "@bibz/badge", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/kanban-issues.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/kanban-issues.tsx"
+        }
+      ],
+      "categories": ["blocks", "kanban"]
+    },
+    {
+      "name": "kanban-crm",
+      "type": "registry:block",
+      "title": "Kanban CRM",
+      "description": "A sales pipeline: deals by stage with amounts, a total per column, a weighted forecast, won deals locked.",
+      "registryDependencies": ["@bibz/kanban", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/kanban-crm.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/kanban-crm.tsx"
+        }
+      ],
+      "categories": ["blocks", "kanban"]
+    },
+    {
+      "name": "kanban-swimlanes",
+      "type": "registry:block",
+      "title": "Kanban swimlanes",
+      "description": "A sprint board with one folding swimlane per epic, column headers on top and progress per epic.",
+      "registryDependencies": ["@bibz/kanban", "@bibz/avatar", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/kanban-swimlanes.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/kanban-swimlanes.tsx"
+        }
+      ],
+      "categories": ["blocks", "kanban"]
+    },
+    {
+      "name": "table-users",
+      "type": "registry:block",
+      "title": "Users table",
+      "description": "Workspace members: avatar and email, role and status filters, inline role edit, bulk suspend, invite and remove.",
+      "registryDependencies": ["@bibz/data-table", "@bibz/avatar", "@bibz/button", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/table-users.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/table-users.tsx"
+        }
+      ],
+      "categories": ["blocks", "data-table"]
+    },
+    {
+      "name": "table-invoices",
+      "type": "registry:block",
+      "title": "Invoices table",
+      "description": "Invoices in server mode with a fake async API: status tabs and filter, amounts, totals by status.",
+      "registryDependencies": ["@bibz/data-table", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/table-invoices.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/table-invoices.tsx"
+        }
+      ],
+      "categories": ["blocks", "data-table"]
+    },
+    {
+      "name": "table-virtual",
+      "type": "registry:block",
+      "title": "Virtual table",
+      "description": "10,000 request logs in one table: virtual rows under a sticky header, search, sort, filter and selection.",
+      "registryDependencies": ["@bibz/data-table"],
+      "files": [
+        {
+          "path": "ui/table-virtual.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/table-virtual.tsx"
+        }
+      ],
+      "categories": ["blocks", "data-table"]
+    },
+    {
+      "name": "table-rich",
+      "type": "registry:block",
+      "title": "Rich table",
+      "description": "Marketing campaigns with rich cells (progress, sparkline, delta, avatars, tags, money), faceted filters, saved views and a bulk bar.",
+      "registryDependencies": ["@bibz/data-table", "@bibz/data-cells", "@bibz/button", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/table-rich.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/table-rich.tsx"
+        }
+      ],
+      "categories": ["blocks", "data-table"]
+    },
+    {
+      "name": "table-tree",
+      "type": "registry:block",
+      "title": "Tree table",
+      "description": "A yearly budget as nested rows (department, team, line) with totals, variance, burn bars and monthly sparklines.",
+      "registryDependencies": ["@bibz/data-table", "@bibz/data-cells", "@bibz/button", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/table-tree.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/table-tree.tsx"
+        }
+      ],
+      "categories": ["blocks", "data-table"]
+    },
+    {
+      "name": "gantt-roadmap",
+      "type": "registry:block",
+      "title": "Gantt roadmap",
+      "description": "A product roadmap over four quarters: areas, initiatives with progress, launch milestones, a legend.",
+      "dependencies": ["date-fns@4.4.0"],
+      "registryDependencies": ["@bibz/gantt"],
+      "files": [
+        {
+          "path": "ui/gantt-roadmap.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/gantt-roadmap.tsx"
+        }
+      ],
+      "categories": ["blocks", "gantt"]
+    },
+    {
+      "name": "calendar-planning",
+      "type": "registry:block",
+      "title": "Calendar planning",
+      "description": "A team's week on the big calendar: colour per person, show or hide people, drag, resize and draw blocks.",
+      "dependencies": ["date-fns@4.4.0"],
+      "registryDependencies": ["@bibz/big-calendar", "@bibz/checkbox"],
+      "files": [
+        {
+          "path": "ui/calendar-planning.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/calendar-planning.tsx"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/big-calendar.css\";` to your main CSS (from the big-calendar item).",
+      "categories": ["blocks", "big-calendar"]
+    },
+    {
+      "name": "dashboard-analytics",
+      "type": "registry:block",
+      "title": "Analytics dashboard",
+      "description": "A web analytics overview on the dashboard grid: stats with trends, traffic, a channel chart, top pages, goals.",
+      "dependencies": ["recharts@3.11.3"],
+      "registryDependencies": ["@bibz/dashboard", "@bibz/chart", "@bibz/button", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/dashboard-analytics.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/dashboard-analytics.tsx"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/dashboard.css\";` to your main CSS (from the dashboard item).",
+      "categories": ["blocks", "dashboard"]
+    },
+    {
+      "name": "auth-login",
+      "type": "registry:block",
+      "title": "Login",
+      "description": "A sign-in screen: email and password or magic link, OAuth and passkey buttons, errors, “check your inbox”.",
+      "registryDependencies": [
+        "@bibz/auth-shell",
+        "@bibz/button",
+        "@bibz/checkbox",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/label",
+        "@bibz/password-input",
+        "@bibz/icons"
+      ],
+      "files": [
+        {
+          "path": "ui/auth-login.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/auth-login.tsx"
+        }
+      ],
+      "categories": ["blocks", "auth"]
+    },
+    {
+      "name": "auth-signup",
+      "type": "registry:block",
+      "title": "Sign up",
+      "description": "A sign-up screen: name, email, password with strength and checklist, terms, OAuth and passkey, errors, “confirm your email”.",
+      "registryDependencies": [
+        "@bibz/auth-shell",
+        "@bibz/button",
+        "@bibz/checkbox",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/label",
+        "@bibz/password-input",
+        "@bibz/icons"
+      ],
+      "files": [
+        {
+          "path": "ui/auth-signup.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/auth-signup.tsx"
+        }
+      ],
+      "categories": ["blocks", "auth"]
+    },
+    {
+      "name": "auth-otp",
+      "type": "registry:block",
+      "title": "OTP verification",
+      "description": "The verification step: a 6-digit code in boxes, resend with countdown, backup code, trust this device, wrong-code error.",
+      "registryDependencies": [
+        "@bibz/auth-shell",
+        "@bibz/checkbox",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/input-otp",
+        "@bibz/label",
+        "@bibz/icons"
+      ],
+      "files": [
+        {
+          "path": "ui/auth-otp.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/auth-otp.tsx"
+        }
+      ],
+      "categories": ["blocks", "auth"]
+    },
+    {
+      "name": "auth-forgot-password",
+      "type": "registry:block",
+      "title": "Forgot password",
+      "description": "Ask for a reset link then “check your inbox”, and the link's page: a new password with strength and confirmation.",
+      "registryDependencies": [
+        "@bibz/auth-shell",
+        "@bibz/button",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/password-input",
+        "@bibz/icons"
+      ],
+      "files": [
+        {
+          "path": "ui/auth-forgot-password.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/auth-forgot-password.tsx"
+        }
+      ],
+      "categories": ["blocks", "auth"]
+    },
+    {
+      "name": "settings-page",
+      "type": "registry:block",
+      "title": "Settings page",
+      "description": "Account settings: profile with save bar and danger zone, appearance, notification matrix, security and sessions, billing and invoices.",
+      "registryDependencies": [
+        "@bibz/settings",
+        "@bibz/alert-dialog",
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/combobox",
+        "@bibz/input",
+        "@bibz/progress",
+        "@bibz/segmented-control",
+        "@bibz/select",
+        "@bibz/switch",
+        "@bibz/textarea",
+        "@bibz/icons"
+      ],
+      "files": [
+        {
+          "path": "ui/settings-page.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/settings-page.tsx"
+        }
+      ],
+      "categories": ["blocks", "settings"]
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:block",
+      "title": "App shell",
+      "description": "An application frame: sidebar with workspace switcher and user menu, top bar with breadcrumb, ⌘K search, notifications, theme toggle, a home page.",
+      "registryDependencies": [
+        "@bibz/activity-feed",
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/breadcrumb",
+        "@bibz/button",
+        "@bibz/card",
+        "@bibz/checkbox",
+        "@bibz/command",
+        "@bibz/search-input",
+        "@bibz/separator",
+        "@bibz/sidebar",
+        "@bibz/stat-card",
+        "@bibz/tooltip",
+        "@bibz/notification-center",
+        "@bibz/user-menu",
+        "@bibz/workspace-switcher",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/app-shell.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/app-shell.tsx"
+        }
+      ],
+      "categories": ["blocks", "app-shell"]
+    },
+    {
+      "name": "onboarding",
+      "type": "registry:block",
+      "title": "Onboarding",
+      "description": "A multi-step welcome flow: progress, back, next and skip, a choice step with cards, a form step, invites with tags-input, a done summary.",
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/copy-button",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/input-group",
+        "@bibz/kbd",
+        "@bibz/progress",
+        "@bibz/radio-group",
+        "@bibz/select",
+        "@bibz/tags-input",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/onboarding.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/onboarding.tsx"
+        }
+      ],
+      "categories": ["blocks", "onboarding"]
+    },
+    {
+      "name": "error-pages",
+      "type": "registry:block",
+      "title": "Error pages",
+      "description": "404 with search, 500 with an error id, offline, maintenance and no access, on empty, with a dither variant.",
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/copy-button",
+        "@bibz/empty",
+        "@bibz/search-input",
+        "@bibz/dither-empty-state",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/error-pages.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/error-pages.tsx"
+        }
+      ],
+      "categories": ["blocks", "feedback"]
+    },
+    {
+      "name": "pricing",
+      "type": "registry:block",
+      "title": "Pricing",
+      "description": "A pricing page: monthly / yearly switch, plans with one highlighted and their features, a comparison table, an FAQ accordion.",
+      "registryDependencies": [
+        "@bibz/accordion",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/card",
+        "@bibz/segmented-control",
+        "@bibz/table",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/pricing.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/pricing.tsx"
+        }
+      ],
+      "categories": ["blocks", "marketing"]
+    }
+  ]
+}

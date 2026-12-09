@@ -5,6 +5,20 @@
 // Title: Gantt
 // Description: Headless-first gantt - horizontal resource timeline with day-to-year scales, external CRUD contract, and a subscribable store.
 
+/**
+ * Gantt — a resource timeline with day-to-year scales. One item, several files
+ * in `gantt/`: `gantt` (the root store, `<Gantt>`), `gantt-view` (`<GanttView>`,
+ * the rendered tree and timeline), `gantt-nav` (`<GanttNav>`, the toolbar parts),
+ * `gantt-bar` (bars and colour presets), `gantt-dnd` (drag, resize, create),
+ * `gantt-lib` (calendar maths), `gantt-recurrence` (RRULE), `gantt-i18n` (labels),
+ * `gantt-types` (the public types).
+ *
+ *   <Gantt resources={resources} defaultEvents={events} onEventsChange={save}>
+ *     <GanttNav />
+ *     <GanttView />
+ *   </Gantt>
+ */
+
 "use client";
 
 import {

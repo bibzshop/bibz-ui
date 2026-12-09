@@ -50,14 +50,59 @@
       "name": "icons-tabler",
       "type": "registry:lib",
       "title": "Icons: Tabler",
-      "description": "The Tabler set for the swappable icon module, loaded on demand.",
+      "description": "The Tabler set for the swappable icon module: a core chunk loaded on switch, the rest on first use.",
       "dependencies": ["@tabler/icons-react@3.56.0"],
       "registryDependencies": ["@bibz/icons"],
       "files": [
         {
-          "path": "lib/icons/sets/tabler.tsx",
+          "path": "lib/icons/sets/tabler/a-b.tsx",
           "type": "registry:lib",
-          "target": "@lib/icons/sets/tabler.tsx"
+          "target": "@lib/icons/sets/tabler/a-b.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/c.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/c.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/core.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/core.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/d-f.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/d-f.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/g-l.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/g-l.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/index.ts"
+        },
+        {
+          "path": "lib/icons/sets/tabler/m-o.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/m-o.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/p-r.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/p-r.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/s.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/s.tsx"
+        },
+        {
+          "path": "lib/icons/sets/tabler/t-z.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/tabler/t-z.tsx"
         }
       ],
       "categories": ["core", "icons"]
@@ -66,14 +111,59 @@
       "name": "icons-phosphor",
       "type": "registry:lib",
       "title": "Icons: Phosphor",
-      "description": "The Phosphor set for the swappable icon module, loaded on demand.",
+      "description": "The Phosphor set for the swappable icon module: a core chunk loaded on switch, the rest on first use.",
       "dependencies": ["@phosphor-icons/react@2.1.10"],
       "registryDependencies": ["@bibz/icons"],
       "files": [
         {
-          "path": "lib/icons/sets/phosphor.tsx",
+          "path": "lib/icons/sets/phosphor/a-b.tsx",
           "type": "registry:lib",
-          "target": "@lib/icons/sets/phosphor.tsx"
+          "target": "@lib/icons/sets/phosphor/a-b.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/c.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/c.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/core.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/core.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/d-f.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/d-f.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/g-l.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/g-l.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/index.ts"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/m-o.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/m-o.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/p-r.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/p-r.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/s.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/s.tsx"
+        },
+        {
+          "path": "lib/icons/sets/phosphor/t-z.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/phosphor/t-z.tsx"
         }
       ],
       "categories": ["core", "icons"]
@@ -82,14 +172,64 @@
       "name": "icons-hugeicons",
       "type": "registry:lib",
       "title": "Icons: Hugeicons",
-      "description": "The Hugeicons set for the swappable icon module, loaded on demand.",
+      "description": "The Hugeicons set for the swappable icon module: a core chunk loaded on switch, the rest on first use.",
       "dependencies": ["@hugeicons/react@1.1.10", "@hugeicons/core-free-icons@4.4.0"],
       "registryDependencies": ["@bibz/icons"],
       "files": [
         {
-          "path": "lib/icons/sets/hugeicons.tsx",
+          "path": "lib/icons/sets/hugeicons/a-b.tsx",
           "type": "registry:lib",
-          "target": "@lib/icons/sets/hugeicons.tsx"
+          "target": "@lib/icons/sets/hugeicons/a-b.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/c.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/c.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/core.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/core.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/d-f.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/d-f.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/g-l.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/g-l.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/hi.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/hi.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/index.ts"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/m-o.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/m-o.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/p-r.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/p-r.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/s.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/s.tsx"
+        },
+        {
+          "path": "lib/icons/sets/hugeicons/t-z.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/hugeicons/t-z.tsx"
         }
       ],
       "categories": ["core", "icons"]
@@ -98,14 +238,64 @@
       "name": "icons-remix",
       "type": "registry:lib",
       "title": "Icons: Remix (Remix Icon License 1.0)",
-      "description": "The Remix (Remix Icon License 1.0) set for the swappable icon module, loaded on demand.",
-      "dependencies": ["@remixicon/react@4.9.0"],
+      "description": "The Remix (Remix Icon License 1.0) set for the swappable icon module: a core chunk loaded on switch, the rest on first use.",
+      "dependencies": [],
       "registryDependencies": ["@bibz/icons"],
       "files": [
         {
-          "path": "lib/icons/sets/remix.tsx",
+          "path": "lib/icons/sets/remix/a-b.tsx",
           "type": "registry:lib",
-          "target": "@lib/icons/sets/remix.tsx"
+          "target": "@lib/icons/sets/remix/a-b.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/c.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/c.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/core.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/core.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/d-f.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/d-f.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/g-l.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/g-l.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/index.ts"
+        },
+        {
+          "path": "lib/icons/sets/remix/m-o.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/m-o.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/p-r.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/p-r.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/ri.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/ri.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/s.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/s.tsx"
+        },
+        {
+          "path": "lib/icons/sets/remix/t-z.tsx",
+          "type": "registry:lib",
+          "target": "@lib/icons/sets/remix/t-z.tsx"
         }
       ],
       "categories": ["core", "icons"]
@@ -154,7 +344,7 @@
       "name": "theme",
       "type": "registry:item",
       "title": "Theme",
-      "description": "The Bibz stylesheet (roles, 6 design styles, 10 palettes, motion) and the theme engine (ThemeProvider, applyTheme, export).",
+      "description": "The neutral base (roles, palettes, motion) and the theme engine (ThemeProvider, applyTheme, export). Add styles with @bibz/style-<id>.",
       "dependencies": ["tw-animate-css@1.4.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons"],
       "files": [
@@ -194,34 +384,9 @@
           "target": "~/src/styles/bibz/roles.effects.css"
         },
         {
-          "path": "styles/skins/bitmap.css",
+          "path": "styles/palettes/amber.css",
           "type": "registry:file",
-          "target": "~/src/styles/bibz/skins/bitmap.css"
-        },
-        {
-          "path": "styles/skins/clay.css",
-          "type": "registry:file",
-          "target": "~/src/styles/bibz/skins/clay.css"
-        },
-        {
-          "path": "styles/skins/flat.css",
-          "type": "registry:file",
-          "target": "~/src/styles/bibz/skins/flat.css"
-        },
-        {
-          "path": "styles/skins/glass.css",
-          "type": "registry:file",
-          "target": "~/src/styles/bibz/skins/glass.css"
-        },
-        {
-          "path": "styles/skins/neumorph.css",
-          "type": "registry:file",
-          "target": "~/src/styles/bibz/skins/neumorph.css"
-        },
-        {
-          "path": "styles/skins/nothing.css",
-          "type": "registry:file",
-          "target": "~/src/styles/bibz/skins/nothing.css"
+          "target": "~/src/styles/bibz/palettes/amber.css"
         },
         {
           "path": "styles/palettes/custom.css",
@@ -271,6 +436,210 @@
       ],
       "docs": "Add `@import \"./styles/bibz/bibz.css\";` after `@import \"tailwindcss\";` in your main CSS, then wrap the app in <ThemeProvider>.",
       "categories": ["core", "theme"]
+    },
+    {
+      "name": "style-flat",
+      "type": "registry:item",
+      "title": "Style: Flat",
+      "description": "The neutral base: white planes, grey hairlines, a soft corner, no depth. Every other style starts here.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/flat.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/flat.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/flat.css\";` after bibz.css, then set `skin: \"flat\"` in your theme.",
+      "categories": ["core", "style", "classic"]
+    },
+    {
+      "name": "style-modern",
+      "type": "registry:item",
+      "title": "Style: Modern",
+      "description": "The product-tool look: 1px hairlines, small exact corners, a near-black dark mode with lifted panels, tight shadows only on what floats.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/modern.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/modern.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/modern.css\";` after bibz.css, then set `skin: \"modern\"` in your theme.",
+      "categories": ["core", "style", "classic"]
+    },
+    {
+      "name": "style-notion",
+      "type": "registry:item",
+      "title": "Style: Notion",
+      "description": "A page, not an app: warm paper, soft ink, vanishing hairlines, quiet controls and serif titles — writing in a notebook.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/notion.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/notion.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/notion.css\";` after bibz.css, then set `skin: \"notion\"` in your theme.",
+      "categories": ["core", "style", "classic"]
+    },
+    {
+      "name": "style-tonal",
+      "type": "registry:item",
+      "title": "Style: Tonal",
+      "description": "Material-like tonal planes: tone does the separating, the accent comes in solid blocks, zero depth.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/tonal.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/tonal.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/tonal.css\";` after bibz.css, then set `skin: \"tonal\"` in your theme.",
+      "categories": ["core", "style", "classic"]
+    },
+    {
+      "name": "style-glass",
+      "type": "registry:item",
+      "title": "Style: Glass",
+      "description": "Frosted pro: near-opaque panes on a quiet ground, real blur only where content slides underneath, 1px edges.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/glass.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/glass.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/glass.css\";` after bibz.css, then set `skin: \"glass\"` in your theme.",
+      "categories": ["core", "style", "classic"]
+    },
+    {
+      "name": "style-neumorph",
+      "type": "registry:item",
+      "title": "Style: Neumorphism",
+      "description": "Everything extruded from one continuous surface — dual light and shadow, no borders.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/neumorph.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/neumorph.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/neumorph.css\";` after bibz.css, then set `skin: \"neumorph\"` in your theme.",
+      "categories": ["core", "style", "classic"]
+    },
+    {
+      "name": "style-clay",
+      "type": "registry:item",
+      "title": "Style: Claymorphism",
+      "description": "Soft clay objects on a calm grey table — a lit top, a shaded underside, a drop that lifts them off the ground.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/clay.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/clay.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/clay.css\";` after bibz.css, then set `skin: \"clay\"` in your theme.",
+      "categories": ["core", "style", "classic"]
+    },
+    {
+      "name": "style-brutalist",
+      "type": "registry:item",
+      "title": "Style: Brutalist",
+      "description": "Neo-brutalism — thick ink outlines, hard offset shadows, flat accent fills, capital grotesque titles.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/brutalist.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/brutalist.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/brutalist.css\";` after bibz.css, then set `skin: \"brutalist\"` in your theme.",
+      "categories": ["core", "style", "classic"]
+    },
+    {
+      "name": "style-myne",
+      "type": "registry:item",
+      "title": "Style: Myne",
+      "description": "Square, monospace, hairlines and a dither on everything: the look of Myne itself.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/myne.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/myne.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/myne.css\";` after bibz.css, then set `skin: \"myne\"` in your theme.",
+      "categories": ["core", "style", "myne"]
+    },
+    {
+      "name": "style-bitmap",
+      "type": "registry:item",
+      "title": "Style: Bitmap",
+      "description": "1-bit desktop — black ink on white, 1px rules, pixel type, a hard drop only under what floats.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/bitmap.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/bitmap.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/bitmap.css\";` after bibz.css, then set `skin: \"bitmap\"` in your theme.",
+      "categories": ["core", "style", "myne"]
+    },
+    {
+      "name": "style-nothing",
+      "type": "registry:item",
+      "title": "Style: Nothing",
+      "description": "Nothing OS — black space, dot-matrix display type, large-radius tiles, hairlines and one signal red.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/nothing.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/nothing.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/nothing.css\";` after bibz.css, then set `skin: \"nothing\"` in your theme.",
+      "categories": ["core", "style", "myne"]
+    },
+    {
+      "name": "styles-all",
+      "type": "registry:item",
+      "title": "Styles: all of them",
+      "description": "Every design style at once, behind one import.",
+      "registryDependencies": [
+        "@bibz/style-flat",
+        "@bibz/style-modern",
+        "@bibz/style-notion",
+        "@bibz/style-tonal",
+        "@bibz/style-glass",
+        "@bibz/style-neumorph",
+        "@bibz/style-clay",
+        "@bibz/style-brutalist",
+        "@bibz/style-myne",
+        "@bibz/style-bitmap",
+        "@bibz/style-nothing"
+      ],
+      "files": [
+        {
+          "path": "styles/skins/index.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/index.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/index.css\";` after bibz.css.",
+      "categories": ["core", "style"]
     }
   ]
 }

@@ -28,6 +28,32 @@ export interface DataTableLabels {
   columns: string;
   toggleColumns: string;
   clickToEdit: string;
+  clearAll: string;
+  searchChip: string;
+  noOptions: string;
+  min: string;
+  max: string;
+  from: string;
+  to: string;
+  contains: string;
+  apply: string;
+  reset: string;
+  showColumn: (column: string) => string;
+  moveUp: (column: string) => string;
+  moveDown: (column: string) => string;
+  density: string;
+  densities: { compact: string; comfortable: string };
+  views: string;
+  allRows: string;
+  saveView: string;
+  viewName: string;
+  updateView: (name: string) => string;
+  deleteView: (name: string) => string;
+  modified: string;
+  expandAll: string;
+  collapseAll: string;
+  expandRow: string;
+  collapseRow: string;
 }
 
 export const DATA_TABLE_LABELS: DataTableLabels = {
@@ -57,6 +83,32 @@ export const DATA_TABLE_LABELS: DataTableLabels = {
   columns: "Columns",
   toggleColumns: "Toggle columns",
   clickToEdit: "Click to edit",
+  clearAll: "Clear all",
+  searchChip: "Search",
+  noOptions: "No options",
+  min: "Min",
+  max: "Max",
+  from: "From",
+  to: "To",
+  contains: "Contains…",
+  apply: "Apply",
+  reset: "Reset",
+  showColumn: (c) => `Show ${c}`,
+  moveUp: (c) => `Move ${c} up`,
+  moveDown: (c) => `Move ${c} down`,
+  density: "Density",
+  densities: { compact: "Compact", comfortable: "Comfortable" },
+  views: "Views",
+  allRows: "All rows",
+  saveView: "Save view",
+  viewName: "View name",
+  updateView: (n) => `Update "${n}"`,
+  deleteView: (n) => `Delete view ${n}`,
+  modified: "Modified",
+  expandAll: "Expand all",
+  collapseAll: "Collapse all",
+  expandRow: "Expand row",
+  collapseRow: "Collapse row",
 };
 
 export const DataTableLabelsContext = React.createContext<DataTableLabels>(DATA_TABLE_LABELS);

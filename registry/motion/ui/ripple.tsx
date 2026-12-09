@@ -1,0 +1,76 @@
+"use client";
+/**
+ * Ripple — a wave that spreads from where a surface is pressed (pointer, or
+ * the centre for Enter/Space), in the current text colour. Wrap a button or
+ * a card; under reduced motion the wave only fades.
+ *
+ * Props: `opacity` (of the wave at its start), `duration` (ms), `asChild`
+ * (put the ripple on the child itself; it needs to be able to hold an
+ * absolutely-positioned layer).
+ */
+import { Slot } from "radix-ui";
+import type * as React from "react";
+
+import { cn } from "@/registry/core/lib/utils";
+import { useAnime } from "@/registry/motion/lib/anime";
+
+export interface RippleProps extends React.HTMLAttributes<HTMLElement> {
+  opacity?: number;
+  duration?: number;
+  asChild?: boolean;
+}
+
+export function Ripple({ opacity = 0.22, duration, asChild = false, className, ...props }: RippleProps) {
+  const ref = useAnime<HTMLElement>(
+    (ctx) => {
+      const el = ctx.root;
+      const wave = (x: number, y: number) => {
+        const r = el.getBoundingClientRect();
+        const reach = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+        const dot = document.createElement("span");
+        dot.setAttribute("aria-hidden", "true");
+        dot.dataset.rippleWave = "";
+        dot.className = "pointer-events-none absolute -z-10 rounded-full bg-current";
+        Object.assign(dot.style, {
+          left: `${x - reach}px`,
+          top: `${y - reach}px`,
+          width: `${reach * 2}px`,
+          height: `${reach * 2}px`,
+        });
+        el.append(dot);
+        const d = duration ?? ctx.roles.duration.slower * 2;
+        ctx.run(() =>
+          ctx
+            .timeline({ onComplete: () => dot.remove() }, { reduced: "keep" })
+            .add(dot, { scale: [ctx.reduced ? 1 : 0, 1], duration: d, ease: ctx.roles.ease.enter }, 0)
+            .add(dot, { opacity: [opacity, 0], duration: d, ease: "out(2)" }, 0),
+        );
+      };
+      const onDown = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        wave(e.clientX - r.left, e.clientY - r.top);
+      };
+      const onKey = (e: KeyboardEvent) => {
+        if (e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
+        wave(el.offsetWidth / 2, el.offsetHeight / 2);
+      };
+      el.addEventListener("pointerdown", onDown);
+      el.addEventListener("keydown", onKey);
+      return () => {
+        el.removeEventListener("pointerdown", onDown);
+        el.removeEventListener("keydown", onKey);
+        for (const dot of el.querySelectorAll(":scope > [data-ripple-wave]")) dot.remove();
+      };
+    },
+    [opacity, duration],
+  );
+  const Comp = asChild ? Slot.Root : "span";
+  return (
+    <Comp
+      ref={ref}
+      data-slot="ripple"
+      className={cn("relative isolate overflow-hidden", !asChild && "inline-block", className)}
+      {...props}
+    />
+  );
+}

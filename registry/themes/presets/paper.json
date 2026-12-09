@@ -1,0 +1,12 @@
+{
+  "name": "Paper",
+  "palette": "ink",
+  "hue": 0,
+  "chroma": 1,
+  "skin": "notion",
+  "texture": 0,
+  "icons": { "set": "lucide", "stroke": "regular", "duotone": false },
+  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "mode": "light",
+  "motion": "full"
+}

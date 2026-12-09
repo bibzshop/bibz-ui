@@ -15,7 +15,23 @@
           "target": "@ui/accordion.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
+    },
+    {
+      "name": "activity-feed",
+      "type": "registry:ui",
+      "title": "Activity Feed",
+      "description": "A vertical feed of events on a rail of dots, icons or avatars, grouped by day, with a compact variant.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/activity-feed.tsx",
+          "type": "registry:ui",
+          "target": "@ui/activity-feed.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
     },
     {
       "name": "alert",
@@ -31,7 +47,7 @@
           "target": "@ui/alert.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
     },
     {
       "name": "alert-dialog",
@@ -47,7 +63,7 @@
           "target": "@ui/alert-dialog.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "aspect-ratio",
@@ -62,7 +78,7 @@
           "target": "@ui/aspect-ratio.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "avatar",
@@ -78,7 +94,22 @@
           "target": "@ui/avatar.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
+    },
+    {
+      "name": "avatar-group",
+      "type": "registry:ui",
+      "title": "Avatar Group",
+      "description": "Overlapping avatars with a +N overflow, sizes and a tooltip per person.",
+      "registryDependencies": ["@bibz/avatar", "@bibz/tooltip", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/avatar-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/avatar-group.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
     },
     {
       "name": "badge",
@@ -94,7 +125,23 @@
           "target": "@ui/badge.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
+    },
+    {
+      "name": "banner",
+      "type": "registry:ui",
+      "title": "Banner",
+      "description": "A page-level announcement strip: tones, icon, actions, dismissible, sticky.",
+      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.2", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/banner.tsx",
+          "type": "registry:ui",
+          "target": "@ui/banner.tsx"
+        }
+      ],
+      "categories": ["base", "feedback"]
     },
     {
       "name": "breadcrumb",
@@ -110,7 +157,7 @@
           "target": "@ui/breadcrumb.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
     },
     {
       "name": "button",
@@ -126,7 +173,7 @@
           "target": "@ui/button.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "button-group",
@@ -142,7 +189,7 @@
           "target": "@ui/button-group.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "calendar",
@@ -158,13 +205,14 @@
           "target": "@ui/calendar.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A raised panel.",
+      "description": "A raised panel made of parts: header, title, description, action, content, footer.",
+      "dependencies": ["radix-ui@1.8.4"],
       "registryDependencies": ["@bibz/utils"],
       "files": [
         {
@@ -173,7 +221,7 @@
           "target": "@ui/card.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "carousel",
@@ -189,7 +237,7 @@
           "target": "@ui/carousel.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "checkbox",
@@ -205,7 +253,7 @@
           "target": "@ui/checkbox.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "collapsible",
@@ -220,7 +268,53 @@
           "target": "@ui/collapsible.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A colour in a popover: saturation area, hue slider, swatches, hex or OKLCH field, EyeDropper; hex in and out.",
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/color-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/color-picker.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "One value from a searchable list: async results, empty and loading states, clear, create.",
+      "dependencies": ["cmdk@1.1.1"],
+      "registryDependencies": [
+        "@bibz/command",
+        "@bibz/icons",
+        "@bibz/multi-select",
+        "@bibz/popover",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/combobox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/combobox.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "command",
@@ -236,7 +330,30 @@
           "target": "@ui/command.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm Dialog",
+      "description": "Imperative and declarative confirmations on alert-dialog: await confirm(), await choose(), typed confirmation, async confirm.",
+      "registryDependencies": [
+        "@bibz/alert-dialog",
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/confirm-dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/confirm-dialog.tsx"
+        }
+      ],
+      "categories": ["base", "overlays"]
     },
     {
       "name": "context-menu",
@@ -252,7 +369,62 @@
           "target": "@ui/context-menu.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy Button",
+      "description": "An icon button that copies a value and confirms with a check; ships the useCopy hook.",
+      "registryDependencies": ["@bibz/icon-button", "@bibz/icons", "@bibz/tooltip", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/copy-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/copy-button.tsx"
+        }
+      ],
+      "categories": ["base", "actions"]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "A field that opens the calendar: one date or a range, presets, min and max, Intl formatting.",
+      "dependencies": ["react-day-picker@10.0.2"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/calendar",
+        "@bibz/icons",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/use-mobile",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/date-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/date-picker.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "description-list",
+      "type": "registry:ui",
+      "title": "Description List",
+      "description": "Term and value pairs: horizontal, vertical or grid, with dividers and copyable values.",
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/copy-button", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/description-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/description-list.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
     },
     {
       "name": "dialog",
@@ -268,7 +440,7 @@
           "target": "@ui/dialog.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "drawer",
@@ -284,7 +456,7 @@
           "target": "@ui/drawer.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "dropdown-menu",
@@ -300,7 +472,23 @@
           "target": "@ui/dropdown-menu.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
+    },
+    {
+      "name": "duel",
+      "type": "registry:ui",
+      "title": "Duel",
+      "description": "An A-versus-B picker: left, right, tie or skip by keyboard (← → ↑ Space), swipe or click; the result goes to onChoose.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/button", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/duel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/duel.tsx"
+        }
+      ],
+      "categories": ["base", "actions"]
     },
     {
       "name": "duration-field",
@@ -315,7 +503,29 @@
           "target": "@ui/duration-field.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "editable",
+      "type": "registry:ui",
+      "title": "Editable",
+      "description": "Text that becomes a field in place: Enter or blur to confirm, Escape to cancel.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/editable.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editable.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "empty",
@@ -331,7 +541,22 @@
           "target": "@ui/empty.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
+    },
+    {
+      "name": "error-boundary",
+      "type": "registry:ui",
+      "title": "Error Boundary",
+      "description": "A React error boundary with a fallback on empty: message, details disclosure, try again, reset keys, and showBoundary for async errors.",
+      "registryDependencies": ["@bibz/button", "@bibz/empty", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/error-boundary.tsx",
+          "type": "registry:ui",
+          "target": "@ui/error-boundary.tsx"
+        }
+      ],
+      "categories": ["base", "feedback"]
     },
     {
       "name": "field",
@@ -347,7 +572,29 @@
           "target": "@ui/field.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File Upload",
+      "description": "A dropzone and a file list: drag and drop, browse, type and size checks, thumbnails, per-file progress and remove.",
+      "dependencies": ["radix-ui@1.8.4"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/progress",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/file-upload.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-upload.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "form",
@@ -363,7 +610,7 @@
           "target": "@ui/form.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "hover-card",
@@ -379,7 +626,7 @@
           "target": "@ui/hover-card.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "icon-button",
@@ -394,7 +641,30 @@
           "target": "@ui/icon-button.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
+    },
+    {
+      "name": "icon-picker",
+      "type": "registry:ui",
+      "title": "Icon Picker",
+      "description": "Pick an icon (searchable grid over a curated list) and a colour (swatches); the value is ids, rendered back with IconPickerIcon.",
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/color-picker",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/icon-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/icon-picker.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "input",
@@ -409,7 +679,7 @@
           "target": "@ui/input.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "input-group",
@@ -425,7 +695,7 @@
           "target": "@ui/input-group.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "input-otp",
@@ -441,7 +711,7 @@
           "target": "@ui/input-otp.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "item",
@@ -457,13 +727,13 @@
           "target": "@ui/item.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",
-      "description": "A keyboard key (`Kbd`), a row of keys (`KbdGroup`), and a whole shortcut from key names (`KbdShortcut`).",
+      "description": "A keyboard key (`Kbd`), a row of keys (`KbdGroup`), a shortcut from key names (`KbdShortcut`) and a stored chord string (`KeyChord`).",
       "registryDependencies": ["@bibz/utils"],
       "files": [
         {
@@ -472,7 +742,7 @@
           "target": "@ui/kbd.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "label",
@@ -488,7 +758,43 @@
           "target": "@ui/label.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "lightbox",
+      "type": "registry:ui",
+      "title": "Lightbox",
+      "description": "An image viewer on a dialog: previous and next, keyboard, swipe, zoom, caption, thumbnails; a Gallery grid opens it.",
+      "registryDependencies": ["@bibz/dialog", "@bibz/icon-button", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/lightbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/lightbox.tsx"
+        }
+      ],
+      "categories": ["base", "overlays"]
+    },
+    {
+      "name": "media-player",
+      "type": "registry:ui",
+      "title": "Media Player",
+      "description": "Audio and video players on the native elements: play, scrubber, time, volume, speed, captions, fullscreen, picture-in-picture, keyboard; a compact audio row.",
+      "registryDependencies": [
+        "@bibz/dropdown-menu",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/slider",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/media-player.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-player.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
     },
     {
       "name": "menubar",
@@ -504,7 +810,23 @@
           "target": "@ui/menubar.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
+    },
+    {
+      "name": "mini-calendar",
+      "type": "registry:ui",
+      "title": "Mini Calendar",
+      "description": "A compact month for a sidebar: busy days as dots or counts, selected day, today, week numbers, month navigation.",
+      "dependencies": ["react-day-picker@10.0.2"],
+      "registryDependencies": ["@bibz/calendar", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/mini-calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-calendar.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
     },
     {
       "name": "money-field",
@@ -519,7 +841,7 @@
           "target": "@ui/money-field.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "multi-select",
@@ -535,7 +857,7 @@
           "target": "@ui/multi-select.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "native-select",
@@ -550,7 +872,7 @@
           "target": "@ui/native-select.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "navigation-menu",
@@ -566,7 +888,7 @@
           "target": "@ui/navigation-menu.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
     },
     {
       "name": "number-math",
@@ -580,7 +902,25 @@
           "target": "@lib/number-math.ts"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "pace-bar",
+      "type": "registry:ui",
+      "title": "Pace Bar",
+      "description": "Progress against a target over a period, with a today notch and a verdict (ahead, on track, behind, over), for budgets (limit) or goals.",
+      "registryDependencies": ["@bibz/progress", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/pace-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pace-bar.tsx"
+        }
+      ],
+      "categories": ["base", "feedback"]
     },
     {
       "name": "pagination",
@@ -595,7 +935,22 @@
           "target": "@ui/pagination.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
+    },
+    {
+      "name": "password-input",
+      "type": "registry:ui",
+      "title": "Password Input",
+      "description": "A password field with a show/hide toggle, an optional strength meter and requirement checklist.",
+      "registryDependencies": ["@bibz/icons", "@bibz/input-group", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/password-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/password-input.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "path-field",
@@ -610,7 +965,7 @@
           "target": "@ui/path-field.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "popover",
@@ -626,7 +981,7 @@
           "target": "@ui/popover.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
     },
     {
       "name": "progress",
@@ -642,7 +997,23 @@
           "target": "@ui/progress.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
+    },
+    {
+      "name": "qr-code",
+      "type": "registry:ui",
+      "title": "QR Code",
+      "description": "An SVG QR code in the theme's ink: size, error-correction level, quiet zone, centre logo, download as PNG or SVG.",
+      "dependencies": ["radix-ui@1.8.4", "uqr@0.1.3"],
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/qr-code.tsx",
+          "type": "registry:ui",
+          "target": "@ui/qr-code.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
     },
     {
       "name": "radio-group",
@@ -658,7 +1029,55 @@
           "target": "@ui/radio-group.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "A score in stars or any icon: half steps, read-only, keyboard as a radio group.",
+      "registryDependencies": ["@bibz/icons", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/rating.tsx",
+          "type": "registry:ui",
+          "target": "@ui/rating.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "recurrence-picker",
+      "type": "registry:ui",
+      "title": "Recurrence Picker",
+      "description": "A preset-first RRULE editor (daily, weekdays, weekly on days, monthly on day N or nth weekday, yearly, custom interval, end never/on date/after N) with the next occurrences.",
+      "registryDependencies": [
+        "@bibz/date-picker",
+        "@bibz/select",
+        "@bibz/stepper",
+        "@bibz/use-controllable-state",
+        "@bibz/utils",
+        "@bibz/weekday-picker"
+      ],
+      "files": [
+        {
+          "path": "ui/recurrence-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/recurrence-picker.tsx"
+        },
+        {
+          "path": "lib/recurrence.ts",
+          "type": "registry:lib",
+          "target": "@lib/recurrence.ts"
+        }
+      ],
+      "categories": ["base", "forms"],
+      "meta": {
+        "parts": {
+          "recurrence-picker": "The picker and its parts.",
+          "recurrence": "The RRULE subset engine: parseRule, formatRule, occurrences, describeRule."
+        }
+      }
     },
     {
       "name": "resizable",
@@ -674,7 +1093,7 @@
           "target": "@ui/resizable.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "layout"]
     },
     {
       "name": "scroll-area",
@@ -690,7 +1109,29 @@
           "target": "@ui/scroll-area.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "layout"]
+    },
+    {
+      "name": "search-input",
+      "type": "registry:ui",
+      "title": "Search Input",
+      "description": "A search field with an icon, a clear button, a shortcut hint, a loading state and a debounced onSearch.",
+      "registryDependencies": [
+        "@bibz/icons",
+        "@bibz/input-group",
+        "@bibz/kbd",
+        "@bibz/spinner",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/search-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/search-input.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "segmented-control",
@@ -705,7 +1146,7 @@
           "target": "@ui/segmented-control.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "select",
@@ -721,7 +1162,7 @@
           "target": "@ui/select.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "separator",
@@ -737,7 +1178,7 @@
           "target": "@ui/separator.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "layout"]
     },
     {
       "name": "sheet",
@@ -753,7 +1194,28 @@
           "target": "@ui/sheet.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
+    },
+    {
+      "name": "shortcut-recorder",
+      "type": "registry:ui",
+      "title": "Shortcut Recorder",
+      "description": "Press keys to record a shortcut: platform-aware keycaps, two-step chords, clear and reset, refusal and conflict messages.",
+      "registryDependencies": [
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/kbd",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/shortcut-recorder.tsx",
+          "type": "registry:ui",
+          "target": "@ui/shortcut-recorder.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "sidebar",
@@ -779,7 +1241,7 @@
           "target": "@ui/sidebar.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
     },
     {
       "name": "skeleton",
@@ -794,7 +1256,7 @@
           "target": "@ui/skeleton.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
     },
     {
       "name": "slider",
@@ -810,7 +1272,7 @@
           "target": "@ui/slider.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "sonner",
@@ -826,7 +1288,7 @@
           "target": "@ui/sonner.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
     },
     {
       "name": "spinner",
@@ -841,7 +1303,22 @@
           "target": "@ui/spinner.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "feedback"]
+    },
+    {
+      "name": "stat-card",
+      "type": "registry:ui",
+      "title": "Stat Card",
+      "description": "A KPI card: label, value, delta with trend and tone, helper text, icon, sparkline or chart.",
+      "registryDependencies": ["@bibz/card", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/stat-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/stat-card.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
     },
     {
       "name": "status-indicator",
@@ -857,7 +1334,7 @@
           "target": "@ui/status-indicator.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "stepper",
@@ -872,7 +1349,40 @@
           "target": "@ui/stepper.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
+    },
+    {
+      "name": "swipe-actions",
+      "type": "registry:ui",
+      "title": "Swipe Actions",
+      "description": "A list row that reveals actions on a horizontal swipe (touch, mouse, trackpad), two steps to fire, with a menu and keyboard fallback and a live announcement.",
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
+      "registryDependencies": [
+        "@bibz/dropdown-menu",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/swipe-actions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/swipe-actions.tsx"
+        },
+        {
+          "path": "lib/swipe-model.ts",
+          "type": "registry:lib",
+          "target": "@lib/swipe-model.ts"
+        }
+      ],
+      "categories": ["base", "actions"],
+      "meta": {
+        "parts": {
+          "swipe-actions": "The row, its plates, menu and announcer.",
+          "swipe-model": "The pure gesture model: axis, rubber band, two-step rule, release, trackpad inertia."
+        }
+      }
     },
     {
       "name": "switch",
@@ -888,7 +1398,7 @@
           "target": "@ui/switch.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "table",
@@ -903,7 +1413,7 @@
           "target": "@ui/table.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "display"]
     },
     {
       "name": "tabs",
@@ -919,7 +1429,29 @@
           "target": "@ui/tabs.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
+    },
+    {
+      "name": "tags-input",
+      "type": "registry:ui",
+      "title": "Tags Input",
+      "description": "Free-text tags: Enter or comma to add, Backspace to remove, paste a list, suggestions, max and validation.",
+      "dependencies": ["cmdk@1.1.1"],
+      "registryDependencies": [
+        "@bibz/command",
+        "@bibz/multi-select",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/tags-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tags-input.tsx"
+        }
+      ],
+      "categories": ["base", "forms"]
     },
     {
       "name": "textarea",
@@ -934,7 +1466,7 @@
           "target": "@ui/textarea.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "time-field",
@@ -949,7 +1481,7 @@
           "target": "@ui/time-field.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     },
     {
       "name": "toggle",
@@ -965,7 +1497,7 @@
           "target": "@ui/toggle.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "toggle-chip",
@@ -981,7 +1513,7 @@
           "target": "@ui/toggle-chip.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "toggle-group",
@@ -997,7 +1529,7 @@
           "target": "@ui/toggle-group.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "actions"]
     },
     {
       "name": "tooltip",
@@ -1013,7 +1545,55 @@
           "target": "@ui/tooltip.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "overlays"]
+    },
+    {
+      "name": "tour",
+      "type": "registry:ui",
+      "title": "Tour",
+      "description": "A guided tour: steps anchored to elements, a spotlight on the target, next, back and skip, progress dots.",
+      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/motion", "@bibz/popover", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/tour.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tour.tsx"
+        }
+      ],
+      "categories": ["base", "overlays"]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "A tree view with expand and collapse, single or multiple selection, checkboxes, lazy children and full keyboard support.",
+      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tree.tsx"
+        }
+      ],
+      "categories": ["base", "display"]
+    },
+    {
+      "name": "use-controllable-state",
+      "type": "registry:hook",
+      "title": "useControllableState",
+      "description": "A state that is controlled (value) or uncontrolled (defaultValue), with one onChange; shared by the form primitives.",
+      "files": [
+        {
+          "path": "hooks/use-controllable-state.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-controllable-state.ts"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "use-mobile",
@@ -1027,7 +1607,10 @@
           "target": "@hooks/use-mobile.ts"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "view-header",
@@ -1042,7 +1625,7 @@
           "target": "@ui/view-header.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "navigation"]
     },
     {
       "name": "weekday-picker",
@@ -1057,7 +1640,7 @@
           "target": "@ui/weekday-picker.tsx"
         }
       ],
-      "categories": ["base"]
+      "categories": ["base", "forms"]
     }
   ]
 }

@@ -1,0 +1,328 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "anime",
+      "type": "registry:lib",
+      "title": "Anime bridge",
+      "description": "Anime.js v4 for React: a scoped useAnime hook, the style's motion roles in Anime.js units, one reduced-motion policy.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/motion"],
+      "files": [
+        {
+          "path": "lib/anime.ts",
+          "type": "registry:lib",
+          "target": "@lib/anime.ts"
+        }
+      ],
+      "categories": ["motion"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "text-reveal",
+      "type": "registry:ui",
+      "title": "Text reveal",
+      "description": "Text that arrives by chars, words or lines: rising, unblurring, out of a clip or fading, staggered.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/text-reveal.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-reveal.tsx"
+        }
+      ],
+      "categories": ["motion", "text"]
+    },
+    {
+      "name": "text-scramble",
+      "type": "registry:ui",
+      "title": "Text scramble",
+      "description": "Text that decodes from random glyphs, a wave sweeping across it.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/text-scramble.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-scramble.tsx"
+        }
+      ],
+      "categories": ["motion", "text"]
+    },
+    {
+      "name": "text-typewriter",
+      "type": "registry:ui",
+      "title": "Text typewriter",
+      "description": "Types a line out, or cycles through several, with a blinking caret.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/text-typewriter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-typewriter.tsx"
+        }
+      ],
+      "categories": ["motion", "text"]
+    },
+    {
+      "name": "text-shimmer",
+      "type": "registry:ui",
+      "title": "Text shimmer",
+      "description": "A band of light sweeping across text, or the accent gradient flowing through it.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/text-shimmer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-shimmer.tsx"
+        }
+      ],
+      "categories": ["motion", "text"]
+    },
+    {
+      "name": "number-ticker",
+      "type": "registry:ui",
+      "title": "Number ticker",
+      "description": "Counts to a value, formatted for the locale, with tabular figures.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/number-ticker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/number-ticker.tsx"
+        }
+      ],
+      "categories": ["motion", "text"]
+    },
+    {
+      "name": "text-rotate",
+      "type": "registry:ui",
+      "title": "Text rotate",
+      "description": "Cycles words in place: letters leave and arrive staggered while the width eases.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/text-rotate.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-rotate.tsx"
+        }
+      ],
+      "categories": ["motion", "text"]
+    },
+    {
+      "name": "reveal",
+      "type": "registry:ui",
+      "title": "Reveal",
+      "description": "Content that enters on view or mount: fade, rise, scale, blur, clip wipe or slide.",
+      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/reveal.tsx",
+          "type": "registry:ui",
+          "target": "@ui/reveal.tsx"
+        }
+      ],
+      "categories": ["motion", "reveal"]
+    },
+    {
+      "name": "stagger",
+      "type": "registry:ui",
+      "title": "Stagger",
+      "description": "Its children enter one after another, in a line or a 2D wave.",
+      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal"],
+      "files": [
+        {
+          "path": "ui/stagger.tsx",
+          "type": "registry:ui",
+          "target": "@ui/stagger.tsx"
+        }
+      ],
+      "categories": ["motion", "reveal"]
+    },
+    {
+      "name": "marquee",
+      "type": "registry:ui",
+      "title": "Marquee",
+      "description": "Content scrolling in a seamless loop, horizontal or vertical, pausing on hover.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/marquee.tsx",
+          "type": "registry:ui",
+          "target": "@ui/marquee.tsx"
+        }
+      ],
+      "categories": ["motion", "reveal"]
+    },
+    {
+      "name": "parallax",
+      "type": "registry:ui",
+      "title": "Parallax",
+      "description": "Content drifting against the scroll while it crosses the viewport.",
+      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/parallax.tsx",
+          "type": "registry:ui",
+          "target": "@ui/parallax.tsx"
+        }
+      ],
+      "categories": ["motion", "reveal"]
+    },
+    {
+      "name": "scroll-progress",
+      "type": "registry:ui",
+      "title": "Scroll progress",
+      "description": "A bar that fills as the page or a container is scrolled.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/scroll-progress.tsx",
+          "type": "registry:ui",
+          "target": "@ui/scroll-progress.tsx"
+        }
+      ],
+      "categories": ["motion", "reveal"]
+    },
+    {
+      "name": "magnetic",
+      "type": "registry:ui",
+      "title": "Magnetic",
+      "description": "Pulls its content toward a nearby pointer, springing back when it leaves.",
+      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/magnetic.tsx",
+          "type": "registry:ui",
+          "target": "@ui/magnetic.tsx"
+        }
+      ],
+      "categories": ["motion", "interaction"]
+    },
+    {
+      "name": "tilt",
+      "type": "registry:ui",
+      "title": "Tilt",
+      "description": "A surface leaning toward the pointer in 3D, with a following glare.",
+      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/tilt.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tilt.tsx"
+        }
+      ],
+      "categories": ["motion", "interaction"]
+    },
+    {
+      "name": "spotlight",
+      "type": "registry:ui",
+      "title": "Spotlight",
+      "description": "A soft accent light following the pointer over a surface and along its border.",
+      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/spotlight.tsx",
+          "type": "registry:ui",
+          "target": "@ui/spotlight.tsx"
+        }
+      ],
+      "categories": ["motion", "interaction"]
+    },
+    {
+      "name": "ripple",
+      "type": "registry:ui",
+      "title": "Ripple",
+      "description": "A wave spreading from where a surface is pressed.",
+      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/ripple.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ripple.tsx"
+        }
+      ],
+      "categories": ["motion", "interaction"]
+    },
+    {
+      "name": "draw",
+      "type": "registry:ui",
+      "title": "Draw",
+      "description": "The strokes of an SVG or icon drawn as if by hand, one after another.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/draw.tsx",
+          "type": "registry:ui",
+          "target": "@ui/draw.tsx"
+        }
+      ],
+      "categories": ["motion", "svg"]
+    },
+    {
+      "name": "morph",
+      "type": "registry:ui",
+      "title": "Morph",
+      "description": "One SVG shape flowing into the next, cycling or driven by an index.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/morph.tsx",
+          "type": "registry:ui",
+          "target": "@ui/morph.tsx"
+        }
+      ],
+      "categories": ["motion", "svg"]
+    },
+    {
+      "name": "animated-icon",
+      "type": "registry:ui",
+      "title": "Animated icon",
+      "description": "A status icon that draws itself: spinner, then a check or a cross.",
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "files": [
+        {
+          "path": "ui/animated-icon.tsx",
+          "type": "registry:ui",
+          "target": "@ui/animated-icon.tsx"
+        }
+      ],
+      "categories": ["motion", "svg"]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "A declarative entrance sequence: steps entering in order on one timeline.",
+      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal"],
+      "files": [
+        {
+          "path": "ui/timeline.tsx",
+          "type": "registry:ui",
+          "target": "@ui/timeline.tsx"
+        }
+      ],
+      "categories": ["motion", "reveal"]
+    }
+  ]
+}
