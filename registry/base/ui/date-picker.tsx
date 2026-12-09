@@ -2,16 +2,17 @@
 
 /**
  * DatePicker — a field that opens the `calendar` in a popover: one date, or a
- * range (two months side by side from 768 px), with optional presets.
+ * range (two months side by side from 768 px), with optional quick presets,
+ * rolling value transitions, keyboard shortcut hint (`T` for today), and
+ * material surface effects (`glass`, `afterglow`, `dither`, `grainient`, `dot`).
  *
  * Props: `mode` (`single` | `range`), `value` / `defaultValue` /
  * `onValueChange` (`Date | null`, or `DateRange | null` in range mode), `min` /
- * `max` (days outside are disabled), `locale` (BCP 47, for `Intl`: the field's
- * text, the month caption, weekday names and the first day of the week),
+ * `max` (days outside are disabled), `locale` (BCP 47, for `Intl`),
  * `formatOptions` (`Intl.DateTimeFormatOptions`, default `{ dateStyle: "medium" }`),
  * `presets` (`{ label, value }[]`; `datePickerPresets.single()` / `.range()` are
- * ready-made), `clearable` (default true), `placeholder`, `numberOfMonths`,
- * `calendarProps` (anything else for the calendar), `disabled`.
+ * ready-made), `effect` (`ComponentEffect`), `showShortcutHint` (default true),
+ * `clearable` (default true), `placeholder`, `numberOfMonths`, `calendarProps`, `disabled`.
  *
  * Parts: DatePicker, DatePickerTrigger (`asChild` to open from your own
  * button), DatePickerContent, DatePickerPresets, DatePickerCalendar,
@@ -19,16 +20,18 @@
  *
  *   <DatePicker mode="range" presets={datePickerPresets.range()} value={range} onValueChange={setRange} />
  */
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import type { DateRange } from "react-day-picker";
 
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { Button } from "@/registry/base/ui/button";
 import { Calendar } from "@/registry/base/ui/calendar";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
-import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { CalendarIcon, X } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { useMotionPreset } from "@/registry/core/lib/motion";
+import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type { DateRange };
 
@@ -46,6 +49,10 @@ interface DatePickerCommon {
   placeholder?: string;
   clearable?: boolean;
   clearLabel?: string;
+  /** Show the keyboard shortcut bar (`T` today, `Esc` close) in the popover footer. */
+  showShortcutHint?: boolean;
+  /** Material surface modifier applied to both the trigger and calendar popover. */
+  effect?: ComponentEffect;
   numberOfMonths?: number;
   calendarProps?: Omit<
     React.ComponentProps<typeof Calendar>,
@@ -94,6 +101,7 @@ interface DatePickerContextValue {
   month: Date;
   setMonth(month: Date): void;
   text: string;
+  presetLayoutId: string;
   /** Called by the calendar; closes the popover once the selection is complete. */
   pick(value: Selection): void;
 }
@@ -117,8 +125,8 @@ const datePickerPresets = {
     return [
       { label: "Today", value: day },
       { label: "Tomorrow", value: addDays(day, 1) },
-      { label: "In a week", value: addDays(day, 7) },
-      { label: "In a month", value: new Date(day.getFullYear(), day.getMonth() + 1, day.getDate()) },
+      { label: "Next week", value: addDays(day, 7) },
+      { label: "In 30 days", value: addDays(day, 30) },
     ];
   },
   range: (today = new Date()): DatePickerPreset<DateRange>[] => {
@@ -180,6 +188,7 @@ function DatePicker(props: DatePickerProps) {
   });
   const anchorDate = value instanceof Date ? value : isRange(value) ? value.from : undefined;
   const [month, setMonth] = React.useState<Date>(anchorDate ?? props.max ?? new Date());
+  const presetLayoutId = React.useId();
   // Range mode closes on the click that completes a range started in this opening.
   const started = React.useRef(false);
 
@@ -207,6 +216,7 @@ function DatePicker(props: DatePickerProps) {
     month,
     setMonth,
     text: formatSelection(value, props.locale, props.formatOptions),
+    presetLayoutId,
     pick,
   };
 
@@ -234,7 +244,7 @@ const serialize = (value: Selection) =>
       ? isoDay(value)
       : [value.from, value.to].map((d) => (d ? isoDay(d) : "")).join("/");
 
-/** The field: the formatted value (or the placeholder), a calendar icon, a clear button. */
+/** The field: the formatted value (or the placeholder) with animated swap, a calendar icon, and a clear button. */
 function DatePickerTrigger({
   asChild = false,
   className,
@@ -242,6 +252,7 @@ function DatePickerTrigger({
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
   const { props: root, value, setValue, text, open, mode } = useDatePicker();
+  const m = useMotionPreset();
   const {
     placeholder = mode === "range" ? "Pick a range" : "Pick a date",
     clearable = true,
@@ -259,10 +270,12 @@ function DatePickerTrigger({
       <div
         data-slot="date-picker"
         data-state={open ? "open" : "closed"}
+        {...effectProps(root.effect)}
         className={cn(
-          "relative flex h-9 w-full min-w-0 items-center rounded-(--field-radius) border border-input bg-field shadow-(--field-shadow) transition-[color,box-shadow]",
+          "relative flex h-9 w-full min-w-0 items-center rounded-(--field-radius) border border-input bg-field shadow-(--field-shadow) transition-[color,border-color,box-shadow]",
           "has-[button:focus-visible]:border-ring has-[button:focus-visible]:ring-[3px] has-[button:focus-visible]:ring-ring/50",
           "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40",
+          effectClass(root.effect),
           root.disabled && "opacity-50",
           root.className,
           className,
@@ -279,55 +292,133 @@ function DatePickerTrigger({
           className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-(--field-radius) px-3 text-start text-base outline-none disabled:cursor-not-allowed md:text-sm"
           {...props}
         >
-          <CalendarIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          <span data-slot="date-picker-value" className={cn("truncate", !text && "text-muted-foreground")}>
-            {children ?? (text || placeholder)}
+          <CalendarIcon
+            className={cn("size-4 shrink-0 transition-colors", open ? "text-primary" : "text-muted-foreground")}
+            aria-hidden
+          />
+          <span data-slot="date-picker-value" className="relative flex min-w-0 flex-1 items-center overflow-hidden">
+            {children ?? (
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={text || "__placeholder__"}
+                  initial={{ opacity: 0, y: m.reduced ? 0 : 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: m.reduced ? 0 : -6 }}
+                  transition={m.transition.fast}
+                  className={cn("block truncate tabular-nums", !text && "text-muted-foreground")}
+                >
+                  {text || placeholder}
+                </motion.span>
+              </AnimatePresence>
+            )}
           </span>
         </PopoverTrigger>
-        {clearable && value !== null && !root.disabled ? (
-          <button
-            type="button"
-            data-slot="date-picker-clear"
-            aria-label={clearLabel}
-            onClick={() => setValue(null)}
-            className="me-1.5 inline-flex size-6 shrink-0 items-center justify-center rounded-(--button-radius) text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            <X className="size-3.5" aria-hidden />
-          </button>
-        ) : null}
+        <AnimatePresence initial={false}>
+          {clearable && value !== null && !root.disabled ? (
+            <motion.button
+              key="clear"
+              type="button"
+              data-slot="date-picker-clear"
+              aria-label={clearLabel}
+              initial={{ opacity: 0, scale: m.reduced ? 1 : 0.75 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: m.reduced ? 1 : 0.75 }}
+              transition={m.transition.fast}
+              onClick={() => setValue(null)}
+              className="me-1.5 inline-flex size-6 shrink-0 items-center justify-center rounded-(--button-radius) text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              <X className="size-3.5" aria-hidden />
+            </motion.button>
+          ) : null}
+        </AnimatePresence>
       </div>
     </PopoverAnchor>
   );
 }
 
-function DatePickerContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
-  const { props: root } = useDatePicker();
+function DatePickerContent({ className, children, onKeyDown, ...props }: React.ComponentProps<typeof PopoverContent>) {
+  const { props: root, mode, pick, setMonth } = useDatePicker();
+  const m = useMotionPreset();
+  const showShortcutHint = root.showShortcutHint ?? true;
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented) return;
+    if (
+      (event.key === "t" || event.key === "T") &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
+    ) {
+      const today = startOfDay(new Date());
+      const outOfBounds = (root.min && today < startOfDay(root.min)) || (root.max && today > startOfDay(root.max));
+      if (!outOfBounds) {
+        event.preventDefault();
+        setMonth(today);
+        if (mode === "single") {
+          pick(today);
+        }
+      }
+    }
+  };
+
   return (
     <PopoverContent
       align="start"
       collisionPadding={8}
-      className={cn("w-auto max-w-[calc(100vw-1rem)] p-0", className)}
+      {...effectProps(root.effect)}
+      onKeyDown={handleKeyDown}
+      className={cn("w-auto max-w-[calc(100vw-1rem)] overflow-hidden p-0", effectClass(root.effect), className)}
       {...props}
     >
-      <div data-slot="date-picker-content" className="flex flex-col sm:flex-row">
-        {children ?? (
-          <>
-            {root.presets?.length ? <DatePickerPresets /> : null}
-            <DatePickerCalendar />
-          </>
-        )}
-      </div>
+      <motion.div
+        data-slot="date-picker-content"
+        initial={{ opacity: 0, y: m.reduced ? 0 : -4, scale: m.scaleEnter }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={m.transition.enter}
+        className="flex flex-col"
+      >
+        <div className="flex flex-col sm:flex-row">
+          {children ?? (
+            <>
+              {root.presets?.length ? <DatePickerPresets /> : null}
+              <DatePickerCalendar />
+            </>
+          )}
+        </div>
+        {showShortcutHint ? (
+          <div
+            data-slot="date-picker-hint"
+            className="flex items-center justify-between gap-3 border-t border-border/60 bg-muted/25 px-3 py-1.5 text-[11px] text-muted-foreground"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="inline-flex h-4 min-w-4 items-center justify-center rounded border border-border/80 bg-background/70 px-1 font-mono text-[10px] text-foreground">
+                T
+              </kbd>
+              <span>Today</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="inline-flex h-4 items-center justify-center rounded border border-border/80 bg-background/70 px-1 font-mono text-[10px] text-foreground">
+                Esc
+              </kbd>
+              <span>Close</span>
+            </span>
+          </div>
+        ) : null}
+      </motion.div>
     </PopoverContent>
   );
 }
 
-/** The preset list: a column beside the calendar, a scrolling row on a phone. */
+/** The preset list: a column beside the calendar, a scrolling pill strip on a phone. */
 function DatePickerPresets({
   presets: presetsProp,
   className,
   ...props
 }: React.ComponentProps<"div"> & { presets?: readonly DatePickerPreset[] }) {
-  const { props: root, pick, setMonth, setOpen, value } = useDatePicker();
+  const { props: root, pick, setMonth, setOpen, value, presetLayoutId } = useDatePicker();
+  const m = useMotionPreset();
   const presets = presetsProp ?? root.presets ?? [];
   const current = serialize(value);
   return (
@@ -336,28 +427,43 @@ function DatePickerPresets({
       role="group"
       aria-label="Presets"
       className={cn(
-        "flex gap-1 overflow-x-auto border-b p-2 sm:w-36 sm:flex-col sm:overflow-visible sm:border-e sm:border-b-0",
+        "flex gap-1 overflow-x-auto border-b border-border/60 p-2 sm:w-38 sm:flex-col sm:overflow-visible sm:border-e sm:border-b-0",
         className,
       )}
       {...props}
     >
+      <span className="hidden px-2 pt-0.5 pb-1 text-[10px] font-medium tracking-wider text-muted-foreground uppercase sm:block">
+        Quick select
+      </span>
       {presets.map((preset) => {
         const resolved = typeof preset.value === "function" ? preset.value() : preset.value;
+        const active = serialize(resolved) === current;
         return (
           <Button
             key={preset.label}
             type="button"
             variant="ghost"
             size="sm"
-            aria-pressed={serialize(resolved) === current}
-            className="shrink-0 justify-start font-normal aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+            aria-pressed={active}
+            className={cn(
+              "relative shrink-0 justify-start font-normal transition-colors",
+              active ? "text-primary font-medium hover:bg-transparent" : "text-muted-foreground hover:text-foreground",
+            )}
             onClick={() => {
               pick(resolved);
               setMonth(resolved instanceof Date ? resolved : (resolved.from ?? new Date()));
               setOpen(false);
             }}
           >
-            {preset.label}
+            {active ? (
+              <motion.span
+                layoutId={`${presetLayoutId}-preset`}
+                transition={m.spring.snappy}
+                aria-hidden
+                className="pointer-events-none absolute inset-0 rounded-(--button-radius) border border-primary/25 bg-primary/10"
+              />
+            ) : null}
+            <span className="relative z-10">{preset.label}</span>
           </Button>
         );
       })}
@@ -393,7 +499,16 @@ function DatePickerCalendar({ className }: { className?: string }) {
     ...calendarProps,
     ...intl,
     "data-slot": "date-picker-calendar",
-    className: cn("p-3", calendarProps?.className, className),
+    className: cn("bg-transparent p-3", calendarProps?.className, className),
+    classNames: {
+      range_start:
+        "relative isolate z-0 rounded-l-(--cell-radius) bg-primary/12 after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-primary/12",
+      range_middle: "rounded-none bg-primary/12 text-foreground",
+      range_end:
+        "relative isolate z-0 rounded-r-(--cell-radius) bg-primary/12 after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-primary/12",
+      today: "rounded-(--cell-radius) ring-1 ring-primary/40 bg-primary/8 text-foreground data-[selected=true]:ring-0",
+      ...calendarProps?.classNames,
+    },
     month,
     onMonthChange: setMonth,
     numberOfMonths: months,

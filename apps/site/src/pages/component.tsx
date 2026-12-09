@@ -17,10 +17,17 @@ import {
   Sun,
   Tablet,
 } from "@/registry/core/lib/icons";
-import { applyTheme, useTheme, withStyle } from "@/registry/core/lib/theme";
+import {
+  applyTheme,
+  EFFECT_STYLES,
+  resolveThemeEffect,
+  type Theme,
+  type ThemeEffect,
+  useTheme,
+  withStyle,
+} from "@/registry/core/lib/theme";
 import { SKINS, type SkinId } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
-import { EffectSurface, type EffectSurfaceKind } from "@/registry/fx/ui/effect-surface";
 import {
   COMPONENTS,
   type DemoModule,
@@ -49,15 +56,16 @@ type Tab = (typeof TABS)[number];
 const WIDTHS = { full: undefined, tablet: 768, phone: 375 } as const;
 type Width = keyof typeof WIDTHS;
 
-const EFFECT_OPTIONS: readonly { readonly value: EffectSurfaceKind; readonly label: string }[] = [
-  { value: "none", label: "No effect" },
-  { value: "dither", label: "Dither" },
-  { value: "grainient", label: "Grainient" },
-  { value: "afterglow", label: "Afterglow" },
-  { value: "mesh-gradient", label: "Mesh gradient" },
-  { value: "liquid-glass", label: "Liquid glass" },
-  { value: "ascii", label: "ASCII" },
-];
+const PREVIEW_EFFECT_OPTIONS = EFFECT_STYLES.filter((e) => e.id !== "auto");
+
+/** Subtle token-only tonal wash behind the stage so glass refraction & grainient read immediately. */
+const STAGE_TONAL_BACKDROP = {
+  backgroundImage: [
+    "radial-gradient(60% 55% at 18% 20%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 72%)",
+    "radial-gradient(55% 55% at 84% 26%, color-mix(in oklab, var(--chart-2) 20%, transparent), transparent 70%)",
+    "radial-gradient(50% 50% at 50% 88%, color-mix(in oklab, var(--chart-3) 18%, transparent), transparent 72%)",
+  ].join(", "),
+} as const;
 
 function Install({ name }: { name: string }) {
   const pm = packageManager.use();
@@ -217,22 +225,33 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
   const scope = useRef<HTMLDivElement>(null);
   const [skin, setSkin] = useState<SkinId | "site">("site");
   const [mode, setMode] = useState<"site" | "light" | "dark">("site");
-  const [effect, setEffect] = useState<EffectSurfaceKind>("none");
+  const [effect, setEffect] = useState<ThemeEffect | "site">("site");
   const [width, setWidth] = useState<Width>("full");
   const [run, setRun] = useState(0);
   const siteDark =
     theme.mode === "dark" || (theme.mode === "system" && document.documentElement.classList.contains("dark"));
 
+  const styled = useMemo(() => (skin === "site" ? theme : withStyle(theme, skin)), [theme, skin]);
+  const scopedTheme = useMemo<Theme>(
+    () => ({
+      ...styled,
+      ...(mode === "site" ? {} : { mode }),
+      ...(effect === "site" ? {} : { effect }),
+    }),
+    [styled, mode, effect],
+  );
+  const resolvedEffect = resolveThemeEffect(scopedTheme);
+  const hasTonalBackdrop = resolvedEffect === "glass" || resolvedEffect === "grainient";
+
   useLayoutEffect(() => {
     if (!scope.current) return;
-    const styled = skin === "site" ? theme : withStyle(theme, skin);
-    applyTheme(scope.current, mode === "site" ? styled : { ...styled, mode });
-  }, [theme, skin, mode]);
+    applyTheme(scope.current, scopedTheme);
+  }, [scopedTheme]);
 
   const reset = () => {
     setSkin("site");
     setMode("site");
-    setEffect("none");
+    setEffect("site");
     setWidth("full");
     setRun((n) => n + 1);
   };
@@ -283,14 +302,15 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
             { value: "phone", label: "Phone, 375 px", icon: <Smartphone /> },
           ]}
         />
-        <Select value={effect} onValueChange={(v) => setEffect(v as EffectSurfaceKind)}>
+        <Select value={effect} onValueChange={(v) => setEffect(v as ThemeEffect | "site")}>
           <SelectTrigger size="sm" aria-label="Preview effect" className="w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {EFFECT_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
+            <SelectItem value="site">Site effect</SelectItem>
+            {PREVIEW_EFFECT_OPTIONS.map((opt) => (
+              <SelectItem key={opt.id} value={opt.id}>
+                {opt.name}
               </SelectItem>
             ))}
           </SelectContent>
@@ -305,25 +325,26 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
         style={{ maxWidth: WIDTHS[width] ?? "100%" }}
       >
         {demo ? (
-          effect === "none" ? (
-            <Preview key={run} Demo={demo.default} layout={demo.layout} stage />
-          ) : (
-            <EffectSurface
-              effect={effect}
-              active
+          hasTonalBackdrop ? (
+            <div
               className={cn(
-                "rounded-(--card-radius) border border-line bg-surface-page",
+                "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page",
                 demo.layout === "fullscreen" && "p-3 sm:p-4",
               )}
             >
+              <div aria-hidden className="pointer-events-none absolute inset-0" style={STAGE_TONAL_BACKDROP} />
               <Preview
                 key={run}
                 Demo={demo.default}
                 layout={demo.layout}
                 stage
-                className={demo.layout === "fullscreen" ? "border-line" : "border-0 bg-transparent"}
+                className={
+                  demo.layout === "fullscreen" ? "relative z-10 border-line" : "relative z-10 border-0 bg-transparent"
+                }
               />
-            </EffectSurface>
+            </div>
+          ) : (
+            <Preview key={run} Demo={demo.default} layout={demo.layout} stage />
           )
         ) : item.hasDemo ? (
           <div className="h-[clamp(20rem,52svh,36rem)] animate-pulse rounded-(--card-radius) bg-muted" />

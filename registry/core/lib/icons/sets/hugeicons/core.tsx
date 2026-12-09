@@ -62,11 +62,14 @@ import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import CornerDownLeftIcon from "@hugeicons/core-free-icons/CornerDownLeftIcon";
 import CpuIcon from "@hugeicons/core-free-icons/CpuIcon";
 import CreditCardIcon from "@hugeicons/core-free-icons/CreditCardIcon";
+import CrosshairIcon from "@hugeicons/core-free-icons/CrosshairIcon";
+import CrownIcon from "@hugeicons/core-free-icons/CrownIcon";
 import Database01Icon from "@hugeicons/core-free-icons/Database01Icon";
 import DicesIcon from "@hugeicons/core-free-icons/DicesIcon";
 import Download01Icon from "@hugeicons/core-free-icons/Download01Icon";
 import Dumbbell01Icon from "@hugeicons/core-free-icons/Dumbbell01Icon";
 import EllipsisIcon from "@hugeicons/core-free-icons/EllipsisIcon";
+import EqualIcon from "@hugeicons/core-free-icons/EqualIcon";
 import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon";
 import EyeIcon from "@hugeicons/core-free-icons/EyeIcon";
 import ViewOffIcon from "@hugeicons/core-free-icons/ViewOffIcon";
@@ -130,6 +133,7 @@ import MapsIcon from "@hugeicons/core-free-icons/MapsIcon";
 import MapPinIcon from "@hugeicons/core-free-icons/MapPinIcon";
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import Maximize02Icon from "@hugeicons/core-free-icons/Maximize02Icon";
+import Medal01Icon from "@hugeicons/core-free-icons/Medal01Icon";
 import Message01Icon from "@hugeicons/core-free-icons/Message01Icon";
 import VoiceIcon from "@hugeicons/core-free-icons/VoiceIcon";
 import MinusSignIcon from "@hugeicons/core-free-icons/MinusSignIcon";
@@ -139,6 +143,8 @@ import ComputerIcon from "@hugeicons/core-free-icons/ComputerIcon";
 import MoonIcon from "@hugeicons/core-free-icons/MoonIcon";
 import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizontalCircle01Icon";
 import MountainIcon from "@hugeicons/core-free-icons/MountainIcon";
+import MoveHorizontalIcon from "@hugeicons/core-free-icons/MoveHorizontalIcon";
+import MoveVerticalIcon from "@hugeicons/core-free-icons/MoveVerticalIcon";
 import MusicIcon from "@hugeicons/core-free-icons/MusicIcon";
 import NetworkIcon from "@hugeicons/core-free-icons/NetworkIcon";
 import NewspaperIcon from "@hugeicons/core-free-icons/NewspaperIcon";
@@ -182,6 +188,7 @@ import Shield01Icon from "@hugeicons/core-free-icons/Shield01Icon";
 import ShieldAlertIcon from "@hugeicons/core-free-icons/ShieldAlertIcon";
 import ShieldCheckIcon from "@hugeicons/core-free-icons/ShieldCheckIcon";
 import ShoppingCart01Icon from "@hugeicons/core-free-icons/ShoppingCart01Icon";
+import SkipForwardIcon from "@hugeicons/core-free-icons/SkipForwardIcon";
 import SlashIcon from "@hugeicons/core-free-icons/SlashIcon";
 import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon";
 import SmartphoneIcon from "@hugeicons/core-free-icons/SmartphoneIcon";
@@ -194,6 +201,7 @@ import StampIcon from "@hugeicons/core-free-icons/StampIcon";
 import StarIcon from "@hugeicons/core-free-icons/StarIcon";
 import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon";
 import SunMoonIcon from "@hugeicons/core-free-icons/SunMoonIcon";
+import SwordsIcon from "@hugeicons/core-free-icons/SwordsIcon";
 import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import Target02Icon from "@hugeicons/core-free-icons/Target02Icon";
 import CommandIcon from "@hugeicons/core-free-icons/CommandIcon";
@@ -205,6 +213,7 @@ import ChartUpIcon from "@hugeicons/core-free-icons/ChartUpIcon";
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon";
 import TrophyIcon from "@hugeicons/core-free-icons/TrophyIcon";
 import TextUnderlineIcon from "@hugeicons/core-free-icons/TextUnderlineIcon";
+import Undo02Icon from "@hugeicons/core-free-icons/Undo02Icon";
 import Upload01Icon from "@hugeicons/core-free-icons/Upload01Icon";
 import UserIcon from "@hugeicons/core-free-icons/UserIcon";
 import UserCheck01Icon from "@hugeicons/core-free-icons/UserCheck01Icon";
@@ -215,6 +224,7 @@ import UtensilsIcon from "@hugeicons/core-free-icons/UtensilsIcon";
 import VolumeHighIcon from "@hugeicons/core-free-icons/VolumeHighIcon";
 import VolumeXIcon from "@hugeicons/core-free-icons/VolumeXIcon";
 import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
+import MagicWand01Icon from "@hugeicons/core-free-icons/MagicWand01Icon";
 import WebhookIcon from "@hugeicons/core-free-icons/WebhookIcon";
 import WifiOff01Icon from "@hugeicons/core-free-icons/WifiOff01Icon";
 import TextWrapIcon from "@hugeicons/core-free-icons/TextWrapIcon";
@@ -290,11 +300,14 @@ export const icons: Table = {
   CornerDownLeft: hi(CornerDownLeftIcon),
   Cpu: hi(CpuIcon),
   CreditCard: hi(CreditCardIcon),
+  Crosshair: hi(CrosshairIcon),
+  Crown: hi(CrownIcon),
   Database: hi(Database01Icon),
   Dices: hi(DicesIcon),
   Download: hi(Download01Icon),
   Dumbbell: hi(Dumbbell01Icon),
   Ellipsis: hi(EllipsisIcon),
+  Equal: hi(EqualIcon),
   ExternalLink: hi(LinkSquare02Icon),
   Eye: hi(EyeIcon),
   EyeOff: hi(ViewOffIcon),
@@ -363,6 +376,7 @@ export const icons: Table = {
   MapPin: hi(MapPinIcon),
   Maximize: hi(PlusSignIcon),
   Maximize2: hi(Maximize02Icon),
+  Medal: hi(Medal01Icon),
   MessageCircle: hi(Message01Icon),
   MessageSquare: hi(Message01Icon),
   Mic: hi(VoiceIcon),
@@ -374,6 +388,8 @@ export const icons: Table = {
   Moon: hi(MoonIcon),
   MoreHorizontal: hi(MoreHorizontalCircle01Icon),
   Mountain: hi(MountainIcon),
+  MoveHorizontal: hi(MoveHorizontalIcon),
+  MoveVertical: hi(MoveVerticalIcon),
   Music: hi(MusicIcon),
   Network: hi(NetworkIcon),
   Newspaper: hi(NewspaperIcon),
@@ -420,6 +436,7 @@ export const icons: Table = {
   ShieldAlert: hi(ShieldAlertIcon),
   ShieldCheck: hi(ShieldCheckIcon),
   ShoppingCart: hi(ShoppingCart01Icon),
+  SkipForward: hi(SkipForwardIcon),
   Slash: hi(SlashIcon),
   SlidersHorizontal: hi(SlidersHorizontalIcon),
   Smartphone: hi(SmartphoneIcon),
@@ -432,6 +449,7 @@ export const icons: Table = {
   Star: hi(StarIcon),
   Sun: hi(Sun03Icon),
   SunMoon: hi(SunMoonIcon),
+  Swords: hi(SwordsIcon),
   Tag: hi(Tag01Icon),
   Target: hi(Target02Icon),
   Terminal: hi(CommandIcon),
@@ -443,6 +461,7 @@ export const icons: Table = {
   TriangleAlert: hi(Alert02Icon),
   Trophy: hi(TrophyIcon),
   Underline: hi(TextUnderlineIcon),
+  Undo2: hi(Undo02Icon),
   Upload: hi(Upload01Icon),
   User: hi(UserIcon),
   UserCheck: hi(UserCheck01Icon),
@@ -453,6 +472,7 @@ export const icons: Table = {
   Volume2: hi(VolumeHighIcon),
   VolumeX: hi(VolumeXIcon),
   Wallet: hi(Wallet01Icon),
+  Wand2: hi(MagicWand01Icon),
   Webhook: hi(WebhookIcon),
   WifiOff: hi(WifiOff01Icon),
   WrapText: hi(TextWrapIcon),

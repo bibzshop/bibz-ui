@@ -17,8 +17,41 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { type FontChoice, fontFamily } from "./fonts";
 import { type IconSet, type IconSetLoader, type IconStroke, registerIconSets, setIconAppearance } from "./icons";
 import { PALETTES, type PaletteId, SKINS, type SkinId, type StyleDefaults } from "./theme-options";
+import { COMPONENT_EFFECTS, type ComponentEffect } from "./utils";
 
 export type ThemeMode = "light" | "dark" | "system";
+export type ThemeEffect = "auto" | ComponentEffect;
+
+export interface EffectStyleOption {
+  readonly id: ThemeEffect;
+  readonly name: string;
+  readonly description: string;
+}
+
+/** The 5th theme axis: the effect language applied across all effect-aware components. */
+export const EFFECT_STYLES: readonly EffectStyleOption[] = [
+  { id: "auto", name: "Auto (style)", description: "Follows the active design style's default effect language." },
+  { id: "none", name: "Clean", description: "No material or animation effect overrides." },
+  { id: "glass", name: "Glass", description: "Frosted translucent surfaces, specular rims and reeded reveals." },
+  { id: "dither", name: "Dither", description: "Bayer 8×8 halftone textures, dithered images and dither reveals." },
+  { id: "afterglow", name: "Afterglow", description: "Reactive luminous borders, hover auras and scanline reveals." },
+  { id: "grainient", name: "Grainient", description: "Living grainy theme gradients and analog film reveals." },
+  { id: "shimmer", name: "Shimmer", description: "Specular light sweeps across buttons, cards and controls." },
+  { id: "dot", name: "Dot matrix", description: "Dot-matrix charts, grids and tactile dot surfaces." },
+];
+
+const SKIN_DEFAULT_EFFECT: Partial<Record<SkinId, ComponentEffect>> = {
+  glass: "glass",
+  myne: "dither",
+  bitmap: "dither",
+  nothing: "dot",
+};
+
+/** Resolves `theme.effect` (`"auto"` maps to the active skin's natural effect). */
+export function resolveThemeEffect(theme: Pick<Theme, "skin" | "effect">): ComponentEffect {
+  if (theme.effect && theme.effect !== "auto") return theme.effect;
+  return SKIN_DEFAULT_EFFECT[theme.skin] ?? "none";
+}
 
 export interface Theme {
   /** Display name; also the file and registry name, slugified. */
@@ -28,6 +61,8 @@ export interface Theme {
   readonly hue: number;
   readonly chroma: number;
   readonly skin: SkinId;
+  /** Effect style axis: transforms effect-aware components, media and reveals globally. */
+  readonly effect: ThemeEffect;
   /** Effect loudness: 0 = off, 1 = as designed, up to 2.2. */
   readonly texture: number;
   readonly icons: { readonly set: IconSet; readonly stroke: IconStroke; readonly duotone: boolean };
@@ -45,6 +80,7 @@ export const DEFAULT_THEME: Theme = {
   hue: 58,
   chroma: 1,
   skin: "flat",
+  effect: "auto",
   texture: 1,
   icons: { set: "lucide", stroke: "regular", duotone: false },
   fonts: { body: "style", display: "style", code: "style" },
@@ -77,6 +113,7 @@ export function parseTheme(value: unknown): Theme {
       SKINS.map((s) => s.id),
       d.skin,
     ),
+    effect: pick(v.effect, ["auto", ...COMPONENT_EFFECTS] as ThemeEffect[], d.effect),
     texture: clamp(num(v.texture, d.texture), TEXTURE_RANGE.min, TEXTURE_RANGE.max),
     icons: {
       set: pick(icons.set, ["lucide", "tabler", "phosphor", "hugeicons", "remix"] as IconSet[], d.icons.set),
@@ -123,6 +160,9 @@ const FONT_VARS = ["--type-body", "--type-display", "--type-code"];
  */
 export function applyTheme(element: HTMLElement, theme: Theme): void {
   element.setAttribute("data-skin", theme.skin);
+  const resolvedEffect = resolveThemeEffect(theme);
+  if (resolvedEffect === "none") element.removeAttribute("data-effect");
+  else element.setAttribute("data-effect", resolvedEffect);
   if (theme.palette === "default") element.removeAttribute("data-palette");
   else element.setAttribute("data-palette", theme.palette);
   if (theme.motion === "reduced") element.setAttribute("data-motion", "reduced");
@@ -145,12 +185,13 @@ export function applyTheme(element: HTMLElement, theme: Theme): void {
 export function withStyle(
   theme: Theme,
   skin: SkinId,
-  keep: readonly ("palette" | "icons" | "fonts" | "texture")[] = [],
+  keep: readonly ("palette" | "icons" | "fonts" | "texture" | "effect")[] = [],
 ): Theme {
   const d: StyleDefaults = SKINS.find((s) => s.id === skin)?.defaults ?? {};
   return parseTheme({
     ...theme,
     skin,
+    effect: keep.includes("effect") ? theme.effect : "auto",
     palette: keep.includes("palette") ? theme.palette : (d.palette ?? "default"),
     icons: keep.includes("icons") ? theme.icons : { ...DEFAULT_THEME.icons, ...d.icons },
     fonts: keep.includes("fonts") ? theme.fonts : { ...DEFAULT_THEME.fonts, ...d.fonts },

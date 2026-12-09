@@ -75,8 +75,6 @@ import { ArrowBendUpLeft as PArrowBendUpLeft } from "@phosphor-icons/react/dist/
 import { ArrowBendUpRight as PArrowBendUpRight } from "@phosphor-icons/react/dist/csr/ArrowBendUpRight";
 import { Crop as PCrop } from "@phosphor-icons/react/dist/csr/Crop";
 import { Cross as PCross } from "@phosphor-icons/react/dist/csr/Cross";
-import { Crosshair as PCrosshair } from "@phosphor-icons/react/dist/csr/Crosshair";
-import { Crown as PCrown } from "@phosphor-icons/react/dist/csr/Crown";
 import { Cylinder as PCylinder } from "@phosphor-icons/react/dist/csr/Cylinder";
 
 export const icons: Table = {
@@ -160,7 +158,5 @@ export const icons: Table = {
   CornerUpRight: PArrowBendUpRight,
   Crop: PCrop,
   Cross: PCross,
-  Crosshair: PCrosshair,
-  Crown: PCrown,
   Cylinder: PCylinder,
 };

@@ -1,30 +1,114 @@
 "use client";
 
 /**
- * Checkbox — a tick box.
- * Props: Radix Checkbox's (`checked`, `onCheckedChange`, `disabled`).
+ * Checkbox — a tick box with animated SVG path-draw checkmark, spring scale pop, and optional material effects.
+ * Props: Radix Checkbox's (`checked`, `defaultChecked`, `onCheckedChange`, `disabled`) plus `effect`.
  */
-import type * as React from "react";
-import { CheckIcon } from "@/registry/core/lib/icons";
+import { AnimatePresence, motion } from "motion/react";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
+import * as React from "react";
 
-import { cn } from "@/registry/core/lib/utils";
+import { useMotionPreset } from "@/registry/core/lib/motion";
+import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
 
-function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
+const CHECKBOX_EFFECT_POLISH: Record<ComponentEffect, string> = {
+  none: "",
+  glass: "data-[state=checked]:!bg-primary/75 data-[state=checked]:!border-primary/60",
+  dither: "",
+  afterglow: "data-[state=checked]:shadow-[0_0_14px_-2px_color-mix(in_oklab,var(--primary)_70%,transparent)]",
+  grainient: "",
+  shimmer: "",
+  dot: "",
+};
+
+export interface CheckboxProps extends React.ComponentProps<typeof CheckboxPrimitive.Root> {
+  /** Surface material effect modifier (`glass`, `dither`, `afterglow`, `grainient`, `shimmer`, `dot`). */
+  effect?: ComponentEffect;
+}
+
+function Checkbox({ className, effect, checked, defaultChecked, onCheckedChange, ...props }: CheckboxProps) {
+  const m = useMotionPreset();
+  const [innerChecked, setInnerChecked] = React.useState<CheckboxPrimitive.CheckedState>(defaultChecked ?? false);
+  const currentChecked = checked !== undefined ? checked : innerChecked;
+
+  const handleCheckedChange = (next: CheckboxPrimitive.CheckedState) => {
+    if (checked === undefined) setInnerChecked(next);
+    onCheckedChange?.(next);
+  };
+
+  const popTransition = m.reduced ? { duration: 0 } : m.spring.snappy;
+  const drawTransition = m.reduced ? { duration: 0 } : { duration: m.duration.base, ease: m.ease.enter };
+
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
+      {...(checked !== undefined ? { checked } : {})}
+      {...(defaultChecked !== undefined ? { defaultChecked } : {})}
+      onCheckedChange={handleCheckedChange}
+      {...effectProps(effect)}
       className={cn(
-        "peer size-4 shrink-0 rounded-sm border border-input bg-field shadow-(--field-shadow) transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary",
+        "peer size-4 shrink-0 cursor-pointer rounded-sm border border-input bg-field shadow-(--field-shadow) transition-[border-color,background-color,box-shadow,transform] duration-fast ease-standard outline-none active:scale-[0.94] motion-reduced:active:scale-100 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary",
+        effect && CHECKBOX_EFFECT_POLISH[effect],
+        effectClass(effect),
         className,
       )}
       {...props}
     >
       <CheckboxPrimitive.Indicator
+        forceMount
         data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none"
+        className="pointer-events-none grid place-content-center text-current"
       >
-        <CheckIcon className="size-3.5" />
+        <AnimatePresence initial={false} mode="wait">
+          {currentChecked === true ? (
+            <motion.svg
+              key="checked"
+              viewBox="0 0 14 14"
+              aria-hidden="true"
+              className="size-3.5"
+              initial={{ opacity: 0, scale: m.reduced ? 1 : 0.72 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: m.reduced ? 1 : 0.72 }}
+              transition={popTransition}
+            >
+              <motion.path
+                d="M 3 7.3 L 5.8 10.1 L 11.2 4.2"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ pathLength: m.reduced ? 1 : 0 }}
+                animate={{ pathLength: 1 }}
+                exit={{ pathLength: m.reduced ? 1 : 0 }}
+                transition={drawTransition}
+              />
+            </motion.svg>
+          ) : currentChecked === "indeterminate" ? (
+            <motion.svg
+              key="indeterminate"
+              viewBox="0 0 14 14"
+              aria-hidden="true"
+              className="size-3.5"
+              initial={{ opacity: 0, scale: m.reduced ? 1 : 0.72 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: m.reduced ? 1 : 0.72 }}
+              transition={popTransition}
+            >
+              <motion.path
+                d="M 3.2 7 L 10.8 7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                initial={{ pathLength: m.reduced ? 1 : 0 }}
+                animate={{ pathLength: 1 }}
+                exit={{ pathLength: m.reduced ? 1 : 0 }}
+                transition={drawTransition}
+              />
+            </motion.svg>
+          ) : null}
+        </AnimatePresence>
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );

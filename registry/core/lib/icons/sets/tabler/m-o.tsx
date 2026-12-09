@@ -17,7 +17,6 @@ import IconMapPinX from "@tabler/icons-react/icons/IconMapPinX";
 import IconMapPinned from "@tabler/icons-react/icons/IconMapPinned";
 import IconMapPlus from "@tabler/icons-react/icons/IconMapPlus";
 import IconMars from "@tabler/icons-react/icons/IconMars";
-import IconMedal from "@tabler/icons-react/icons/IconMedal";
 import IconMenu from "@tabler/icons-react/icons/IconMenu";
 import IconGitMerge from "@tabler/icons-react/icons/IconGitMerge";
 import IconMessageCircleCheck from "@tabler/icons-react/icons/IconMessageCircleCheck";
@@ -85,7 +84,6 @@ export const icons: Table = {
   MapPinned: IconMapPinned,
   MapPlus: IconMapPlus,
   Mars: IconMars,
-  Medal: IconMedal,
   Menu: IconMenu,
   Merge: IconGitMerge,
   MessageCircleCheck: IconMessageCircleCheck,

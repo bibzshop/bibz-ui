@@ -84,7 +84,6 @@ import SignpostBigIcon from "@hugeicons/core-free-icons/SignpostBigIcon";
 import SirenIcon from "@hugeicons/core-free-icons/SirenIcon";
 import MusicNote04Icon from "@hugeicons/core-free-icons/MusicNote04Icon";
 import SkipBackIcon from "@hugeicons/core-free-icons/SkipBackIcon";
-import SkipForwardIcon from "@hugeicons/core-free-icons/SkipForwardIcon";
 import SkullIcon from "@hugeicons/core-free-icons/SkullIcon";
 import SliceIcon from "@hugeicons/core-free-icons/SliceIcon";
 import SlidersVerticalIcon from "@hugeicons/core-free-icons/SlidersVerticalIcon";
@@ -209,7 +208,6 @@ import SwatchBookIcon from "@hugeicons/core-free-icons/SwatchBookIcon";
 import SwissFrancIcon from "@hugeicons/core-free-icons/SwissFrancIcon";
 import SwitchCameraIcon from "@hugeicons/core-free-icons/SwitchCameraIcon";
 import Sword01Icon from "@hugeicons/core-free-icons/Sword01Icon";
-import SwordsIcon from "@hugeicons/core-free-icons/SwordsIcon";
 import SyringeIcon from "@hugeicons/core-free-icons/SyringeIcon";
 
 export const icons: Table = {
@@ -297,7 +295,6 @@ export const icons: Table = {
   Siren: hi(SirenIcon),
   SixteenthNotes: hi(MusicNote04Icon),
   SkipBack: hi(SkipBackIcon),
-  SkipForward: hi(SkipForwardIcon),
   Skull: hi(SkullIcon),
   Slice: hi(SliceIcon),
   SlidersVertical: hi(SlidersVerticalIcon),
@@ -425,6 +422,5 @@ export const icons: Table = {
   SwissFranc: hi(SwissFrancIcon),
   SwitchCamera: hi(SwitchCameraIcon),
   Sword: hi(Sword01Icon),
-  Swords: hi(SwordsIcon),
   Syringe: hi(SyringeIcon),
 };
