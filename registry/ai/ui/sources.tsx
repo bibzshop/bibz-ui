@@ -164,7 +164,7 @@ export function SourceCards({
   const shown = onOpen && sources.length > max ? sources.slice(0, max - 1) : sources.slice(0, max);
   const rest = sources.slice(shown.length);
   const card =
-    "flex h-[4.75rem] w-40 shrink-0 snap-start flex-col justify-between gap-1 rounded-(--card-radius) bg-surface-raised p-2.5 text-left shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow,translate] duration-fast hover:-translate-y-px hover:bg-accent hover:shadow-[0_0_0_1px_var(--color-line-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @lg/sources:w-auto @lg/sources:min-w-0 @lg/sources:flex-1";
+    "flex min-h-[5.25rem] w-40 shrink-0 snap-start flex-col justify-between gap-1 rounded-(--card-radius) bg-surface-raised p-2.5 text-left shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow,translate] duration-fast hover:-translate-y-px hover:bg-accent hover:shadow-[0_0_0_1px_var(--color-line-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @lg/sources:w-auto @lg/sources:min-w-0 @lg/sources:flex-1";
   return (
     <div data-slot="source-cards" className={cn("not-prose @container/sources w-full min-w-0", className)}>
       <ol className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-1 py-1 [scrollbar-width:none] @max-lg/sources:[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]">
