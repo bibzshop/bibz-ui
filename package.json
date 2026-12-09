@@ -41,6 +41,7 @@
     "@remixicon/react": "4.9.0",
     "@tabler/icons-react": "3.56.0",
     "@tanstack/react-table": "8.21.3",
+    "@xyflow/react": "13.0.3",
     "@tanstack/react-virtual": "3.14.28",
     "animejs": "4.5.0",
     "class-variance-authority": "0.7.1",

@@ -218,6 +218,7 @@ export const icons: Table = {
   ClipboardPaste: RiClipboardLine,
   Clock: RiTimeLine,
   Code: RiCodeLine,
+  Code2: RiCodeLine,
   Coffee: RiCupLine,
   Compass: RiCompassLine,
   Copy: RiFileCopyLine,

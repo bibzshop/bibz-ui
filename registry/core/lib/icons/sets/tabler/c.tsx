@@ -251,7 +251,6 @@ export const icons: Table = {
   CloudSnow: IconCloudSnow,
   CloudUpload: IconCloudUpload,
   Clover: IconClover,
-  Code2: IconCode,
   CodeXml: IconCode,
   Cog: IconSettings,
   Coins: IconCoins,

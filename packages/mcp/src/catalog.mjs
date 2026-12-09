@@ -24,6 +24,7 @@ const SHELVES = [
   "Patterns",
   "Templates",
   "Data",
+  "Flow",
   "AI",
   "Agents",
   "Motion",
@@ -50,6 +51,8 @@ function shelfOf(family, item) {
     case "data":
     case "gantt":
       return ["Data", family === "gantt" ? "gantt" : undefined];
+    case "flow":
+      return ["Flow"];
     case "ai":
       return ["AI"];
     case "agents":

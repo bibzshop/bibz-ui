@@ -97,7 +97,6 @@ export const icons: Table = {
   CloudOff: RiCloudOffLine,
   CloudUpload: RiUploadCloudLine,
   Cloudy: RiCloudyLine,
-  Code2: RiCodeLine,
   CodeXml: RiCodeLine,
   Coins: RiCoinsLine,
   Columns3: RiLayoutColumnLine,
