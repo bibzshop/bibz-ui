@@ -33,7 +33,6 @@ import { Hospital as PHospital } from "@phosphor-icons/react/dist/csr/Hospital";
 import { Hourglass as PHourglass } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { IceCream as PIceCream } from "@phosphor-icons/react/dist/csr/IceCream";
 import { ImageBroken as PImageBroken } from "@phosphor-icons/react/dist/csr/ImageBroken";
-import { Image as PImage } from "@phosphor-icons/react/dist/csr/Image";
 import { Images as PImages } from "@phosphor-icons/react/dist/csr/Images";
 import { Infinity as PInfinity } from "@phosphor-icons/react/dist/csr/Infinity";
 import { Joystick as PJoystick } from "@phosphor-icons/react/dist/csr/Joystick";
@@ -94,7 +93,6 @@ export const icons: Table = {
   IceCreamBowl: PIceCream,
   IceCreamCone: PIceCream,
   ImageOff: PImageBroken,
-  ImagePlus: PImage,
   Images: PImages,
   Infinity: PInfinity,
   Joystick: PJoystick,

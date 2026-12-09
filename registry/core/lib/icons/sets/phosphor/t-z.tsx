@@ -46,7 +46,6 @@ import { Users as PUsers } from "@phosphor-icons/react/dist/csr/Users";
 import { Van as PVan } from "@phosphor-icons/react/dist/csr/Van";
 import { Vault as PVault } from "@phosphor-icons/react/dist/csr/Vault";
 import { Vibrate as PVibrate } from "@phosphor-icons/react/dist/csr/Vibrate";
-import { Video as PVideo } from "@phosphor-icons/react/dist/csr/Video";
 import { Virus as PVirus } from "@phosphor-icons/react/dist/csr/Virus";
 import { Voicemail as PVoicemail } from "@phosphor-icons/react/dist/csr/Voicemail";
 import { Volleyball as PVolleyball } from "@phosphor-icons/react/dist/csr/Volleyball";
@@ -118,7 +117,6 @@ export const icons: Table = {
   Van: PVan,
   Vault: PVault,
   Vibrate: PVibrate,
-  Video: PVideo,
   Virus: PVirus,
   Voicemail: PVoicemail,
   Volleyball: PVolleyball,

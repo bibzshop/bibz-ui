@@ -218,7 +218,6 @@ import BroccoliIcon from "@hugeicons/core-free-icons/BroccoliIcon";
 import BrushIcon from "@hugeicons/core-free-icons/BrushIcon";
 import BrushCleaningIcon from "@hugeicons/core-free-icons/BrushCleaningIcon";
 import BubblesIcon from "@hugeicons/core-free-icons/BubblesIcon";
-import Bug01Icon from "@hugeicons/core-free-icons/Bug01Icon";
 import Bug02Icon from "@hugeicons/core-free-icons/Bug02Icon";
 import BuildingIcon from "@hugeicons/core-free-icons/BuildingIcon";
 import BankIcon from "@hugeicons/core-free-icons/BankIcon";
@@ -444,7 +443,6 @@ export const icons: Table = {
   Brush: hi(BrushIcon),
   BrushCleaning: hi(BrushCleaningIcon),
   Bubbles: hi(BubblesIcon),
-  Bug: hi(Bug01Icon),
   BugPlay: hi(Bug02Icon),
   Building: hi(BuildingIcon),
   BuildingComplex: hi(BankIcon),
