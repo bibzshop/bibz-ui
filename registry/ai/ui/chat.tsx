@@ -9,9 +9,12 @@
  * Props: `turns`, `status`, `onSubmit({ text, files })`, `onStop`, `suggestions`,
  * `starters`, `models`/`selectedModelId`/`onSelectModel`, `agentName`, `avatar`,
  * `faviconUrl`, `onSpeak`, `onRegenerate` (the last answer), `onFeedback(turnKey, value)`,
- * `attachments`, `speech`, `placeholder`, `header`, `emptyState`.
- * The composer stays at the bottom (the thread fades under it, and it clears a
- * phone's home bar); a button brings the reader back down when they scroll up.
+ * `attachments`, `speech`, `tools` (rows of the add menu), `contextUsage` (a ring),
+ * `placeholder`, `header`, `emptyState`, `autoHideComposer`, `effect`.
+ * The composer sits over the bottom of the thread (which fades under it), slides away while
+ * the reader scrolls up and comes back as they scroll down, tap its place or type; it rides
+ * above a phone's keyboard and clears the home bar. A button brings the reader back down,
+ * with the number of messages that arrived meanwhile.
  *
  * Its own parts ship with it and work alone: `UserTurn` (`user-turn`), `AgentTurn`
  * (`agent-turn`: activity threads, prose, sources, follow-ups) and `TurnActions`
@@ -21,9 +24,9 @@ import * as React from "react";
 
 import type { ChatStatus } from "@/registry/ai/lib/ai-types";
 import { type AgentTurnData, AgentTurn } from "@/registry/ai/ui/agent-turn";
-import type { TurnFeedback } from "@/registry/ai/ui/turn-actions";
 import {
   Conversation,
+  ConversationComposer,
   ConversationContent,
   ConversationEmptyState,
   ConversationScrollButton,
@@ -42,13 +45,15 @@ import {
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputTools,
+  PromptInputUsage,
 } from "@/registry/ai/ui/prompt-input";
 import type { FaviconUrl } from "@/registry/ai/ui/sources";
 import { SpeechInput } from "@/registry/ai/ui/speech-input";
 import { Suggestion, Suggestions } from "@/registry/ai/ui/suggestion";
+import type { TurnFeedback } from "@/registry/ai/ui/turn-actions";
 import { UserTurn } from "@/registry/ai/ui/user-turn";
 import { Sparkles } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { type EffectProp, cn } from "@/registry/core/lib/utils";
 
 /** One turn of the conversation: a user message, or everything the agent did after it. */
 export type ChatTurn =
@@ -95,6 +100,14 @@ export interface ChatProps {
   readonly emptyState?: React.ReactNode | undefined;
   readonly emptyTitle?: string | undefined;
   readonly emptyDescription?: string | undefined;
+  /** How full the model's context is: a ring in the composer. */
+  readonly contextUsage?: { readonly used: number; readonly total: number } | undefined;
+  /** More rows in the composer's add menu (`PromptInputActionMenuItem`s: tools, connectors). */
+  readonly tools?: React.ReactNode | undefined;
+  /** The composer slides away while the reader scrolls up. Default true. */
+  readonly autoHideComposer?: boolean | undefined;
+  /** The composer's material; defaults to the page's effect. */
+  readonly effect?: EffectProp | undefined;
   readonly className?: string | undefined;
 }
 
@@ -122,6 +135,10 @@ export function Chat({
   emptyState,
   emptyTitle = "How can I help?",
   emptyDescription = "Ask a question, or start from one of these.",
+  contextUsage,
+  tools,
+  autoHideComposer = true,
+  effect,
   className,
 }: ChatProps) {
   const [draft, setDraft] = React.useState("");
@@ -136,42 +153,92 @@ export function Chat({
 
   const lastAgent = turns.findLastIndex((t) => t.kind === "agent");
 
+  const composer = (
+    <PromptInput onSubmit={send} multiple globalDrop={false} status={status} effect={effect}>
+      {attachments ? (
+        <PromptInputHeader>
+          <PromptInputAttachments />
+        </PromptInputHeader>
+      ) : null}
+      <PromptInputTextarea value={draft} onChange={(e) => setDraft(e.currentTarget.value)} placeholder={placeholder} />
+      <PromptInputFooter>
+        <PromptInputTools>
+          {attachments || tools ? (
+            <PromptInputActionMenu>
+              <PromptInputActionMenuTrigger />
+              <PromptInputActionMenuContent>
+                {attachments ? <PromptInputActionAddAttachments /> : null}
+                {tools}
+              </PromptInputActionMenuContent>
+            </PromptInputActionMenu>
+          ) : null}
+          {models && models.length > 0 ? (
+            <ModelSelector
+              models={models}
+              selectedModelId={selectedModelId}
+              onSelectModel={onSelectModel}
+              compact
+              side="top"
+              effect={effect}
+            />
+          ) : null}
+        </PromptInputTools>
+        <PromptInputTools>
+          {contextUsage ? <PromptInputUsage used={contextUsage.used} total={contextUsage.total} /> : null}
+          {speech ? (
+            <SpeechInput
+              size="icon-sm"
+              onTranscriptionChange={(text) => setDraft((d) => (d ? `${d} ${text}` : text))}
+              onAudioRecorded={onAudioRecorded}
+            />
+          ) : null}
+          <PromptInputSubmit status={status} onStop={onStop} />
+        </PromptInputTools>
+      </PromptInputFooter>
+    </PromptInput>
+  );
+
   return (
     <div className={cn("@container/chat flex size-full min-h-0 flex-col", className)}>
       {header}
       {turns.length === 0 ? (
-        // Outside the sticky scroller: an empty thread reads from the top.
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-6 @md/chat:px-4">
-          {emptyState ?? (
-            <ConversationEmptyState className="min-h-64 p-2 md:p-4">
-              <div className="flex w-full max-w-lg flex-col items-center gap-4 text-center">
-                <span className="flex size-9 animate-pop-in items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <Sparkles className="size-5" />
-                </span>
-                <div className="animate-enter space-y-1 [--stagger:1]">
-                  <h3 className="font-medium text-lg tracking-tight">{emptyTitle}</h3>
-                  <p className="text-muted-foreground text-sm">{emptyDescription}</p>
+        <>
+          {/* Outside the sticky scroller: an empty thread reads from the top. */}
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-6 @md/chat:px-4">
+            {emptyState ?? (
+              <ConversationEmptyState className="min-h-64 p-2 md:p-4">
+                <div className="flex w-full max-w-lg flex-col items-center gap-4 text-center">
+                  <span className="flex size-9 animate-pop-in items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Sparkles className="size-5" />
+                  </span>
+                  <div className="animate-enter space-y-1 [--stagger:1]">
+                    <h3 className="font-medium text-lg tracking-tight">{emptyTitle}</h3>
+                    <p className="text-muted-foreground text-sm">{emptyDescription}</p>
+                  </div>
+                  {starters && starters.length > 0 ? (
+                    <Suggestions className="grid w-full gap-2 @md/chat:grid-cols-2 [&_[data-slot=suggestion]]:h-full">
+                      {starters.map((s) => (
+                        <Suggestion
+                          key={s.title}
+                          title={s.title}
+                          description={s.description}
+                          disabled={busy}
+                          onClick={() => sendText(s.prompt ?? s.title)}
+                        />
+                      ))}
+                    </Suggestions>
+                  ) : null}
                 </div>
-                {starters && starters.length > 0 ? (
-                  <Suggestions className="grid w-full gap-2 @md/chat:grid-cols-2 [&_[data-slot=suggestion]]:h-full">
-                    {starters.map((s) => (
-                      <Suggestion
-                        key={s.title}
-                        title={s.title}
-                        description={s.description}
-                        disabled={busy}
-                        onClick={() => sendText(s.prompt ?? s.title)}
-                      />
-                    ))}
-                  </Suggestions>
-                ) : null}
-              </div>
-            </ConversationEmptyState>
-          )}
-        </div>
+              </ConversationEmptyState>
+            )}
+          </div>
+          <div className="mx-auto w-full max-w-3xl shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] @md/chat:px-4 @md/chat:pb-4">
+            {composer}
+          </div>
+        </>
       ) : (
         <Conversation className="min-h-0">
-          <ConversationContent className="mx-auto w-full max-w-3xl gap-6 px-3 pt-6 pb-10 @md/chat:px-4">
+          <ConversationContent className="mx-auto w-full max-w-3xl gap-6 px-3 pt-6 @md/chat:px-4">
             {turns.map((turn, i) =>
               turn.kind === "user" ? (
                 <UserTurn key={turn.key} text={turn.text} />
@@ -192,62 +259,12 @@ export function Chat({
               ),
             )}
           </ConversationContent>
-          <ConversationScrollButton className="z-10" />
+          <ConversationScrollButton streaming={busy} />
+          <ConversationComposer autoHide={autoHideComposer}>
+            <div className="mx-auto w-full max-w-3xl px-3 @md/chat:px-4 @md/chat:pb-1">{composer}</div>
+          </ConversationComposer>
         </Conversation>
       )}
-
-      {/* The thread fades out under the composer rather than being cut by a line. */}
-      <div className="relative mx-auto w-full max-w-3xl shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] @md/chat:px-4 @md/chat:pb-4">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 -top-8 h-8 bg-linear-to-t from-background to-transparent"
-        />
-        <PromptInput onSubmit={send} multiple globalDrop={false}>
-          {attachments ? (
-            <PromptInputHeader>
-              <PromptInputAttachments />
-            </PromptInputHeader>
-          ) : null}
-          <PromptInputTextarea
-            value={draft}
-            onChange={(e) => setDraft(e.currentTarget.value)}
-            placeholder={placeholder}
-          />
-          <PromptInputFooter>
-            <PromptInputTools>
-              {attachments ? (
-                <PromptInputActionMenu>
-                  <PromptInputActionMenuTrigger />
-                  <PromptInputActionMenuContent>
-                    <PromptInputActionAddAttachments />
-                  </PromptInputActionMenuContent>
-                </PromptInputActionMenu>
-              ) : null}
-              {speech ? (
-                <SpeechInput
-                  size="icon-sm"
-                  onTranscriptionChange={(text) => setDraft((d) => (d ? `${d} ${text}` : text))}
-                  onAudioRecorded={onAudioRecorded}
-                />
-              ) : null}
-              {models && models.length > 0 ? (
-                <ModelSelector
-                  models={models}
-                  selectedModelId={selectedModelId}
-                  onSelectModel={onSelectModel}
-                  compact
-                  className="border-0 bg-transparent shadow-none"
-                />
-              ) : null}
-            </PromptInputTools>
-            <PromptInputSubmit
-              status={status}
-              onStop={onStop}
-              disabled={!busy && !attachments && draft.trim().length === 0}
-            />
-          </PromptInputFooter>
-        </PromptInput>
-      </div>
     </div>
   );
 }

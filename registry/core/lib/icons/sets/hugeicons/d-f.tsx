@@ -80,7 +80,6 @@ import Fan01Icon from "@hugeicons/core-free-icons/Fan01Icon";
 import FastForwardIcon from "@hugeicons/core-free-icons/FastForwardIcon";
 import FenceIcon from "@hugeicons/core-free-icons/FenceIcon";
 import FerrisWheelIcon from "@hugeicons/core-free-icons/FerrisWheelIcon";
-import File01Icon from "@hugeicons/core-free-icons/File01Icon";
 import FileBadgeIcon from "@hugeicons/core-free-icons/FileBadgeIcon";
 import ChartBarLineIcon from "@hugeicons/core-free-icons/ChartBarLineIcon";
 import FileBoxIcon from "@hugeicons/core-free-icons/FileBoxIcon";
@@ -265,7 +264,6 @@ export const icons: Table = {
   FastForward: hi(FastForwardIcon),
   Fence: hi(FenceIcon),
   FerrisWheel: hi(FerrisWheelIcon),
-  FileArchive: hi(File01Icon),
   FileBadge: hi(FileBadgeIcon),
   FileBarChart: hi(ChartBarLineIcon),
   FileBox: hi(FileBoxIcon),

@@ -115,7 +115,7 @@
       "name": "conversation",
       "type": "registry:ui",
       "title": "Conversation",
-      "description": "A scrolling thread that sticks to the bottom while content streams, with a scroll-down button and an empty state.",
+      "description": "A scrolling thread that sticks to the bottom while content streams, a composer that slides away as you scroll up, a scroll-down button that counts new messages, and an empty state.",
       "dependencies": ["use-stick-to-bottom@1.1.6"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/ai-types", "@bibz/button", "@bibz/empty"],
       "files": [
@@ -156,14 +156,13 @@
       "name": "prompt-input",
       "type": "registry:ui",
       "title": "Prompt Input",
-      "description": "The composer: growing textarea or an editor with @ mentions, / commands and inline chips, attachments by picker, paste or drop, submit and stop.",
+      "description": "The composer: a surface with a coloured halo, a textarea or an editor with @, / and custom trigger menus, attachment tiles, an add menu, a context ring, send and stop.",
       "dependencies": ["nanoid@6.0.2", "radix-ui"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
         "@bibz/ai-types",
         "@bibz/dropdown-menu",
-        "@bibz/input-group",
         "@bibz/spinner",
         "@bibz/tooltip",
         "@bibz/kbd"
@@ -194,9 +193,9 @@
       "meta": {
         "parts": {
           "prompt-input": "The form, textarea, attachments, tools, action menu and submit.",
-          "prompt-input-editor": "An editor with @ mentions, / commands and inline chips, in place of the textarea.",
-          "prompt-input-menu": "The grouped, keyboard-driven listbox of the mention and command menus.",
-          "prompt-mentions": "Trigger detection, fuzzy score and the editor DOM model."
+          "prompt-input-editor": "An editor with trigger menus (@ mentions, / commands, any character you declare) and tinted inline chips, in place of the textarea.",
+          "prompt-input-menu": "The grouped, keyboard-driven listbox of the trigger menus: tinted icons, matched text, loading and empty states.",
+          "prompt-mentions": "Trigger detection for any character, fuzzy score, tones and the editor DOM model."
         }
       }
     },
@@ -351,8 +350,16 @@
       "name": "model-selector",
       "type": "registry:ui",
       "title": "Model Selector",
-      "description": "A dropdown to pick the model a conversation runs on, with groups, context size, a default row and an optional reasoning effort.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/badge", "@bibz/button", "@bibz/dropdown-menu"],
+      "description": "A compact model pill (provider dot, name, effort) opening a searchable list grouped by provider with badges, a shortcut and an effort row; a bottom sheet on phones.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/command",
+        "@bibz/drawer",
+        "@bibz/kbd",
+        "@bibz/popover",
+        "@bibz/use-mobile"
+      ],
       "files": [
         {
           "path": "ui/model-selector.tsx",

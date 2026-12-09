@@ -26,7 +26,6 @@ import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
 import { Factory as PFactory } from "@phosphor-icons/react/dist/csr/Factory";
 import { Fan as PFan } from "@phosphor-icons/react/dist/csr/Fan";
 import { FastForward as PFastForward } from "@phosphor-icons/react/dist/csr/FastForward";
-import { FileZip as PFileZip } from "@phosphor-icons/react/dist/csr/FileZip";
 import { ChartBar as PChartBar } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { FileCode as PFileCode } from "@phosphor-icons/react/dist/csr/FileCode";
 import { ChartLine as PChartLine } from "@phosphor-icons/react/dist/csr/ChartLine";
@@ -90,7 +89,6 @@ export const icons: Table = {
   Factory: PFactory,
   Fan: PFan,
   FastForward: PFastForward,
-  FileArchive: PFileZip,
   FileBarChart: PChartBar,
   FileBraces: PFileCode,
   FileChartColumn: PChartLine,

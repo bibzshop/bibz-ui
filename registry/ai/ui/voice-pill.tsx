@@ -7,7 +7,8 @@
  * or in deterministic controlled / simulated mode (`state`, `levels`, `elapsedMs`).
  * Props: `state`, `defaultState`, `onStateChange`, `mode`, `levels`, `barCount`,
  * `elapsedMs`, `transcript`, `variant`, `size`, `onAudioRecorded`, `onTranscript`,
- * `onStart`, `onStop`, `onCancel`, `onError`, `labels`.
+ * `onStart`, `onStop`, `onCancel`, `onError`, `labels`, `effect` (the capsule's material; under `dot` and
+ * `dither` the bars become a trame).
  */
 import { AnimatePresence, motion } from "motion/react";
 import type * as React from "react";
@@ -17,7 +18,7 @@ import { Button } from "@/registry/base/ui/button";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { ArrowUpIcon, CheckIcon, MicIcon, XIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export type VoicePillState = "idle" | "listening" | "processing" | "done";
 export type VoicePillMode = "live" | "simulated";
@@ -76,9 +77,20 @@ export interface VoicePillEqualizerProps extends React.ComponentProps<"div"> {
   /** Active recording animation flag. */
   active?: boolean;
   size?: "sm" | "md";
+  /** `dot` and `dither` draw the bars as a trame; the page's effect by default. */
+  effect?: EffectProp;
 }
 
-function VoicePillEqualizer({ levels, active = true, size = "md", className, ...props }: VoicePillEqualizerProps) {
+function VoicePillEqualizer({
+  levels,
+  active = true,
+  size = "md",
+  effect,
+  className,
+  ...props
+}: VoicePillEqualizerProps) {
+  const fx = useActiveEffect(effect);
+  const trame = fx === "dot" ? "trame-dot" : fx === "dither" ? "dither-mask-50" : "";
   const maxHeight = size === "sm" ? 16 : 20;
   return (
     <div
@@ -98,6 +110,8 @@ function VoicePillEqualizer({ levels, active = true, size = "md", className, ...
             className={cn(
               "w-0.5 rounded-full transition-[height,opacity] duration-instant ease-standard motion-reduced:transition-none",
               active ? "bg-foreground/80" : "bg-muted-foreground/45",
+              // A trame needs a few pixels of width to read.
+              trame && cn(trame, "w-1 rounded-none", active && "bg-foreground"),
             )}
             style={{ height: `${px}px` }}
           />
@@ -141,6 +155,8 @@ export interface VoicePillProps extends Omit<React.ComponentProps<"div">, "onErr
   onCancel?: () => void;
   onError?: (error: Error) => void;
   labels?: Partial<VoicePillLabels>;
+  /** The capsule's material; defaults to the page's effect (`dot` and `dither` also draw the bars). */
+  effect?: EffectProp;
 }
 
 function VoicePill({
@@ -165,10 +181,12 @@ function VoicePill({
   onCancel,
   onError,
   labels: labelsProp,
+  effect,
   className,
   ...props
 }: VoicePillProps) {
   const m = useMotionPreset();
+  const fx = useActiveEffect(effect);
   const labels = useMemo(() => ({ ...defaultLabels, ...labelsProp }), [labelsProp]);
 
   const [innerState, setInnerState] = useState<VoicePillState>(defaultState);
@@ -472,7 +490,10 @@ function VoicePill({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: m.distance * 0.5, scale: m.scaleEnter }}
             transition={m.transition.enter}
-            className="flex max-w-xs items-center gap-2 rounded-pill border border-line bg-surface-floating px-3 py-1 text-foreground text-xs shadow-floating surface-floating"
+            className={cn(
+              "flex max-w-[min(20rem,calc(100vw-2rem))] items-center gap-2 rounded-pill border border-line bg-surface-floating px-3 py-1 text-foreground text-xs shadow-floating surface-floating",
+              fx === "glass" && effectClass("glass"),
+            )}
           >
             <span
               aria-hidden
@@ -492,9 +513,11 @@ function VoicePill({
         layout={!m.reduced}
         transition={m.spring.snappy}
         data-slot="voice-pill-capsule"
+        {...effectProps(effect)}
         className={cn(
           "inline-flex items-center overflow-hidden rounded-pill border border-line text-foreground",
           surfaceClasses,
+          effectClass(fx),
           size === "sm" ? "h-9 px-1" : "h-11 px-1.5",
           currentState === "listening" && "border-line-strong",
           disabled && "opacity-50",
@@ -546,7 +569,7 @@ function VoicePill({
                 aria-label={labels.cancel}
                 title={labels.cancel}
                 data-slot="voice-pill-cancel"
-                className="rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="rounded-full text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:size-9"
                 onClick={handleCancel}
               >
                 <XIcon className="size-3.5" />
@@ -558,7 +581,7 @@ function VoicePill({
                   aria-label={labels.listening}
                   className="size-2 shrink-0 animate-pulse rounded-full bg-destructive motion-reduced:animate-none"
                 />
-                <VoicePillEqualizer levels={resolvedLevels} active size={size} />
+                <VoicePillEqualizer levels={resolvedLevels} active size={size} effect={fx} />
                 <span
                   data-slot="voice-pill-timer"
                   className="min-w-[3.1rem] text-right font-mono text-muted-foreground text-xs tabular-nums"
@@ -574,7 +597,7 @@ function VoicePill({
                 aria-label={labels.stop}
                 title={labels.stop}
                 data-slot="voice-pill-stop"
-                className="rounded-full"
+                className="rounded-full pointer-coarse:size-9"
                 onClick={handleStop}
               >
                 {submitIcon ?? <ArrowUpIcon className="size-3.5" />}
