@@ -89,8 +89,8 @@ const RUBBER_EDGE_SHARE = 0.18;
 const RUBBER_EDGE_MAX = 14;
 const DETECT = {
   trackpad: { distance: 5, ratio: 2 },
-  mouse: { distance: 8, ratio: 2 },
-  touch: { distance: 10, ratio: 2 },
+  mouse: { distance: 8, ratio: 1.5 },
+  touch: { distance: 8, ratio: 1.15 },
 } as const;
 const MOMENTUM_GAIN = 0.08;
 const MOMENTUM_CAP = 44;

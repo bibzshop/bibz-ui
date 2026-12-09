@@ -52,9 +52,9 @@ const MARK = [1, 0, 1, 1, 1, 0, 1, 0, 1].map((on, i) => ({ on, id: `m${i}` }));
 function TopBar({ inComponents, home }: { inComponents: boolean; home: boolean }) {
   return (
     <header className="fixed inset-x-0 top-0 z-30 border-b border-line bg-background">
-      <div className="flex h-12 items-center gap-2 px-2 font-mono text-[13px] sm:gap-3 sm:px-6 lg:px-8">
-        {inComponents && <SidebarTrigger aria-label="Toggle the components menu" className="-ml-1" />}
-        <NavLink to="/" className="mr-2 flex shrink-0 items-center gap-2 font-semibold text-foreground">
+      <div className="flex h-12 items-center gap-1.5 px-2.5 font-mono text-[13px] sm:gap-3 sm:px-6 lg:px-8">
+        {inComponents && <SidebarTrigger aria-label="Toggle the components menu" className="-ml-1 shrink-0" />}
+        <NavLink to="/" className="mr-1 flex shrink-0 items-center gap-2 font-semibold text-foreground sm:mr-2">
           <span aria-hidden className="grid grid-cols-3 gap-[2px]">
             {MARK.map((d) => (
               <span key={d.id} className={cn("size-[3px] rounded-full", d.on ? "bg-primary" : "bg-line-strong")} />
@@ -83,7 +83,7 @@ function TopBar({ inComponents, home }: { inComponents: boolean; home: boolean }
         <Button
           variant="outline"
           size="sm"
-          className="ml-auto font-mono text-[13px] text-muted-foreground md:ml-1"
+          className="ml-auto shrink-0 px-2 font-mono text-[13px] text-muted-foreground sm:px-2.5 md:ml-1"
           onClick={() => palette.set(true)}
           aria-label="Search components"
         >
@@ -96,7 +96,7 @@ function TopBar({ inComponents, home }: { inComponents: boolean; home: boolean }
         <ModeToggle />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" className="md:hidden" aria-label="Sections">
+            <Button variant="ghost" size="icon-sm" className="shrink-0 md:hidden" aria-label="Sections">
               <Menu />
             </Button>
           </DropdownMenuTrigger>

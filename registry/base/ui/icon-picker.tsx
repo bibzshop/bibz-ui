@@ -425,7 +425,7 @@ function IconPickerContent({ className, children, ...props }: React.ComponentPro
       sideOffset={6}
       collisionPadding={8}
       data-slot="icon-picker-content"
-      className={cn("grid w-80 gap-2.5 p-3", className)}
+      className={cn("grid w-80 max-w-[calc(100vw-1rem)] gap-2.5 p-3", className)}
       onOpenAutoFocus={(event) => {
         event.preventDefault();
         search.current?.focus({ preventScroll: true });

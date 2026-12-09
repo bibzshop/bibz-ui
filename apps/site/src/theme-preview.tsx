@@ -46,23 +46,25 @@ const TASKS = [
 export function ThemePreview() {
   return (
     <div className="min-w-0 space-y-4">
-      <div className="flex items-center gap-3">
-        <label className="flex h-9 flex-1 items-center gap-2 rounded-md border border-input bg-field px-3 text-sm">
-          <Search className="size-4 text-muted-foreground" />
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <label className="flex h-9 min-w-40 flex-1 items-center gap-2 rounded-md border border-input bg-field px-3 text-sm">
+          <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
-            className="w-full bg-transparent outline-none placeholder:text-muted-foreground"
+            className="w-full min-w-0 bg-transparent outline-none placeholder:text-muted-foreground"
             placeholder="Search…"
           />
         </label>
-        <Button variant="outline" size="icon" aria-label="Notifications">
-          <Bell />
-        </Button>
-        <Button variant="ghost" size="icon" aria-label="Settings">
-          <Settings />
-        </Button>
-        <Button>
-          <Plus /> New project
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" aria-label="Notifications">
+            <Bell />
+          </Button>
+          <Button variant="ghost" size="icon" aria-label="Settings">
+            <Settings />
+          </Button>
+          <Button>
+            <Plus /> New project
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -148,7 +150,7 @@ export function ThemePreview() {
             <p className="text-sm text-muted-foreground">
               Body text in the chosen face. Every style sets its own shape, depth and rhythm; the palette only tints.
             </p>
-            <pre className="rounded-md border border-line bg-surface-sunken p-3 font-mono text-xs">
+            <pre className="overflow-x-auto rounded-md border border-line bg-surface-sunken p-3 font-mono text-xs">
               {`const theme = { skin: "glass", palette: "ocean" };`}
             </pre>
           </div>

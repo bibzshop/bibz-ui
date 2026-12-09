@@ -113,7 +113,7 @@ export const variants = {
     </PosterCard>
   ),
   "Landscape, title always shown": () => (
-    <PosterCard className="w-80">
+    <PosterCard className="w-full max-w-80">
       <PosterCardMedia ratio={16 / 9}>
         <img src={FILMS[2]!.poster} alt="" />
         <PosterCardCorner>

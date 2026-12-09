@@ -9,7 +9,7 @@ export default function DrawDemo() {
       <Draw className="text-foreground">
         <svg
           viewBox="0 0 240 80"
-          className="w-80"
+          className="w-full max-w-80"
           fill="none"
           stroke="currentColor"
           strokeWidth="3"

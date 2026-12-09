@@ -58,7 +58,7 @@ function SegmentedControl<V extends string>({
       data-slot="segmented-control"
       data-value={value}
       className={cn(
-        "m-0 max-w-full min-w-0 shrink-0 items-center gap-px rounded-(--button-radius) border-0 bg-muted p-0.5",
+        "m-0 max-w-full min-w-0 shrink-0 items-center gap-px overflow-x-auto rounded-(--button-radius) border-0 bg-muted p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         stretch ? "flex w-full" : "inline-flex",
         size === "sm" ? "h-7" : "h-8",
         className,

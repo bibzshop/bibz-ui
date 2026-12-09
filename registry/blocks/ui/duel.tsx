@@ -10,7 +10,15 @@
  *
  * Composable parts: `Duel`, `DuelDeck`, `DuelCard`, `DuelControls`, `DuelSummary`, `useDuel`.
  */
-import { AnimatePresence, type MotionValue, motion, type PanInfo, useMotionValue, useTransform } from "motion/react";
+import {
+  AnimatePresence,
+  animate,
+  type MotionValue,
+  motion,
+  useIsPresent,
+  useMotionValue,
+  useTransform,
+} from "motion/react";
 import * as React from "react";
 
 import { Badge } from "@/registry/base/ui/badge";
@@ -275,6 +283,22 @@ const INITIAL_ELO = 1200;
 const ELO_K = 32;
 const SWIPE_THRESHOLD = 84;
 const VELOCITY_THRESHOLD = 420;
+const DRAG_LOCK_DISTANCE = 8;
+
+interface VelocitySample {
+  readonly t: number;
+  readonly x: number;
+  readonly y: number;
+}
+
+function computeVelocity(samples: readonly VelocitySample[]): { vx: number; vy: number } {
+  const last = samples[samples.length - 1];
+  if (!last) return { vx: 0, vy: 0 };
+  const first = samples.find((s) => last.t - s.t <= 110) ?? samples[0];
+  if (!first || last.t === first.t) return { vx: 0, vy: 0 };
+  const dt = (last.t - first.t) / 1000;
+  return { vx: (last.x - first.x) / dt, vy: (last.y - first.y) / dt };
+}
 
 const preventNativeDrag: React.DragEventHandler<HTMLElement> = (event) => {
   event.preventDefault();
@@ -547,7 +571,7 @@ export function DuelCard({
     isAfterglow &&
       highlighted &&
       "border-primary/80 shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_40%,transparent),0_0_30px_-6px_color-mix(in_oklab,var(--primary)_55%,transparent)]",
-    variant === "poster" && (layout === "versus" ? "aspect-[4/5]" : "aspect-[3/4]"),
+    variant === "poster" && (layout === "versus" ? "aspect-[4/3] sm:aspect-[4/5]" : "aspect-[3/4]"),
     variant === "editorial" && "h-full",
     variant === "compact" && "h-full",
     className,
@@ -966,21 +990,45 @@ export function DuelCard({
 interface VersusCardSlotProps {
   readonly item: DuelItem;
   readonly side: "left" | "right";
-  readonly dragX: MotionValue<number>;
+  readonly onDragXChange: (x: number) => void;
   readonly opposingDragX: MotionValue<number>;
   readonly reduced: boolean;
   readonly onPick: () => void;
   readonly onPass: () => void;
 }
 
-function VersusCardSlot({ item, side, dragX, opposingDragX, reduced, onPick, onPass }: VersusCardSlotProps) {
+function VersusCardSlot({ item, side, onDragXChange, opposingDragX, reduced, onPick, onPass }: VersusCardSlotProps) {
   const m = useMotionPreset();
-  const draggingRef = React.useRef(false);
+  const cardRef = React.useRef<HTMLDivElement | null>(null);
+  const localX = useMotionValue(0);
+  const committedRef = React.useRef(false);
+  const suppressClickUntilRef = React.useRef(0);
+  const [dragging, setDragging] = React.useState(false);
 
-  // Smooth tilt (-14deg..+14deg) and subtle lift while dragging
-  const rotate = useTransform(dragX, [-220, 0, 220], [-14, 0, 14]);
-  const selfLift = useTransform(dragX, [-160, 0, 160], [1.02, 1, 1.02]);
-  const dragIntensity = useTransform(dragX, (value) => Math.min(1, Math.abs(value) / SWIPE_THRESHOLD));
+  const gestureRef = React.useRef<{
+    pointerId: number;
+    pointerType: string;
+    startX: number;
+    startY: number;
+    axis: "pending" | "horizontal" | "vertical";
+    moved: boolean;
+    samples: VelocitySample[];
+  } | null>(null);
+
+  React.useEffect(() => {
+    const unsub = localX.on("change", (v) => {
+      if (!committedRef.current) onDragXChange(v);
+    });
+    return () => {
+      unsub();
+      onDragXChange(0);
+    };
+  }, [localX, onDragXChange]);
+
+  // Smooth tilt (-13deg..+13deg) and subtle lift while dragging
+  const rotate = useTransform(localX, [-220, 0, 220], [-13, 0, 13]);
+  const selfLift = useTransform(localX, [-160, 0, 160], [1.02, 1, 1.02]);
+  const dragIntensity = useTransform(localX, (value) => Math.min(1, Math.abs(value) / SWIPE_THRESHOLD));
 
   // Scale opposing card down cleanly (0.94) and dim softly when the other card is dragged
   const opposingScale = useTransform(opposingDragX, [-160, 0, 160], [0.94, 1, 0.94]);
@@ -988,48 +1036,154 @@ function VersusCardSlot({ item, side, dragX, opposingDragX, reduced, onPick, onP
 
   // Live angled stamps: drag outward = PICK, drag inward = PASS
   const pickOpacity = useTransform(
-    dragX,
+    localX,
     side === "left" ? [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.22, 0] : [0, SWIPE_THRESHOLD * 0.22, SWIPE_THRESHOLD],
     side === "left" ? [1, 0, 0] : [0, 0, 1],
   );
   const pickScale = useTransform(
-    dragX,
+    localX,
     side === "left" ? [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.22] : [SWIPE_THRESHOLD * 0.22, SWIPE_THRESHOLD],
     side === "left" ? [1, 0.72] : [0.72, 1],
   );
 
   const passOpacity = useTransform(
-    dragX,
+    localX,
     side === "left" ? [0, SWIPE_THRESHOLD * 0.22, SWIPE_THRESHOLD] : [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.22, 0],
     side === "left" ? [0, 0, 1] : [1, 0, 0],
   );
   const passScale = useTransform(
-    dragX,
+    localX,
     side === "left" ? [SWIPE_THRESHOLD * 0.22, SWIPE_THRESHOLD] : [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.22],
     side === "left" ? [0.72, 1] : [1, 0.72],
   );
 
-  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    const dx = info.offset.x;
-    const vx = info.velocity.x;
-    const swipedOutward =
-      side === "left"
-        ? dx < -SWIPE_THRESHOLD || vx < -VELOCITY_THRESHOLD
-        : dx > SWIPE_THRESHOLD || vx > VELOCITY_THRESHOLD;
-    const swipedInward =
-      side === "left"
-        ? dx > SWIPE_THRESHOLD || vx > VELOCITY_THRESHOLD
-        : dx < -SWIPE_THRESHOLD || vx < -VELOCITY_THRESHOLD;
+  const snapBack = React.useCallback(() => {
+    if (reduced) {
+      localX.set(0);
+      onDragXChange(0);
+    } else {
+      animate(localX, 0, { type: "spring", stiffness: 420, damping: 32 });
+    }
+  }, [localX, onDragXChange, reduced]);
 
-    if (swipedOutward) {
-      onPick();
-    } else if (swipedInward) {
-      onPass();
+  const finishPointer = React.useCallback(
+    (pointerId: number, cancelled: boolean) => {
+      const g = gestureRef.current;
+      if (!g || g.pointerId !== pointerId) return;
+      gestureRef.current = null;
+      setDragging(false);
+
+      if (g.axis !== "horizontal") return;
+      suppressClickUntilRef.current = performance.now() + 200;
+
+      if (cancelled || committedRef.current) {
+        snapBack();
+        return;
+      }
+
+      const dx = localX.get();
+      const { vx } = computeVelocity(g.samples);
+      const swipedOutward =
+        side === "left"
+          ? dx < -SWIPE_THRESHOLD || (vx < -VELOCITY_THRESHOLD && dx < -24)
+          : dx > SWIPE_THRESHOLD || (vx > VELOCITY_THRESHOLD && dx > 24);
+      const swipedInward =
+        side === "left"
+          ? dx > SWIPE_THRESHOLD || (vx > VELOCITY_THRESHOLD && dx > 24)
+          : dx < -SWIPE_THRESHOLD || (vx < -VELOCITY_THRESHOLD && dx < -24);
+
+      if (swipedOutward) {
+        committedRef.current = true;
+        onDragXChange(0);
+        onPick();
+      } else if (swipedInward) {
+        committedRef.current = true;
+        onDragXChange(0);
+        onPass();
+      } else {
+        snapBack();
+      }
+    },
+    [localX, onDragXChange, onPass, onPick, side, snapBack],
+  );
+
+  // Guard horizontal touch swipes from native browser scroll / edge-back cancellation while keeping vertical page scroll intact.
+  React.useEffect(() => {
+    const el = cardRef.current;
+    if (!el || reduced) return;
+    const onTouchMove = (event: TouchEvent) => {
+      const g = gestureRef.current;
+      if (!g || g.pointerType !== "touch") return;
+      if (g.axis === "horizontal") {
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+      const touch = event.touches[0];
+      if (!touch) return;
+      const dx = touch.clientX - g.startX;
+      const dy = touch.clientY - g.startY;
+      if (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        if (event.cancelable) event.preventDefault();
+      }
+    };
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => el.removeEventListener("touchmove", onTouchMove);
+  }, [reduced]);
+
+  React.useEffect(() => {
+    const onWindowUp = (e: PointerEvent) => finishPointer(e.pointerId, e.type === "pointercancel");
+    window.addEventListener("pointerup", onWindowUp);
+    window.addEventListener("pointercancel", onWindowUp);
+    return () => {
+      window.removeEventListener("pointerup", onWindowUp);
+      window.removeEventListener("pointercancel", onWindowUp);
+    };
+  }, [finishPointer]);
+
+  const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    if (reduced || committedRef.current || event.button !== 0) return;
+    if ((event.target as Element).closest("button, a")) return;
+    gestureRef.current = {
+      pointerId: event.pointerId,
+      pointerType: event.pointerType,
+      startX: event.clientX,
+      startY: event.clientY,
+      axis: "pending",
+      moved: false,
+      samples: [{ t: event.timeStamp, x: event.clientX, y: event.clientY }],
+    };
+  };
+
+  const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    const g = gestureRef.current;
+    if (!g || g.pointerId !== event.pointerId || committedRef.current) return;
+    const dx = event.clientX - g.startX;
+    const dy = event.clientY - g.startY;
+    const ax = Math.abs(dx);
+    const ay = Math.abs(dy);
+
+    if (g.axis === "pending") {
+      if (Math.max(ax, ay) < DRAG_LOCK_DISTANCE) return;
+      if (ax > ay * 1.15) {
+        g.axis = "horizontal";
+        g.moved = true;
+        setDragging(true);
+        try {
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+        } catch {
+          // Synthetic environments without pointer capture.
+        }
+      } else {
+        g.axis = "vertical";
+        gestureRef.current = null;
+        return;
+      }
     }
 
-    requestAnimationFrame(() => {
-      draggingRef.current = false;
-    });
+    if (g.axis !== "horizontal") return;
+    g.samples.push({ t: event.timeStamp, x: event.clientX, y: event.clientY });
+    if (g.samples.length > 16) g.samples.shift();
+    localX.set(dx);
   };
 
   return (
@@ -1040,23 +1194,23 @@ function VersusCardSlot({ item, side, dragX, opposingDragX, reduced, onPick, onP
       className="relative h-full min-w-0"
     >
       <motion.div
-        drag={reduced ? false : "x"}
-        dragConstraints={{ left: 0, right: 0 }}
-        dragElastic={0.88}
-        dragSnapToOrigin
-        onPointerDown={() => {
-          draggingRef.current = false;
-        }}
-        onDragStart={() => {
-          draggingRef.current = true;
-        }}
-        onDragEnd={handleDragEnd}
+        ref={cardRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={(e) => finishPointer(e.pointerId, false)}
+        onPointerCancel={(e) => finishPointer(e.pointerId, true)}
         onClick={() => {
-          if (!draggingRef.current) onPick();
+          if (committedRef.current) return;
+          if (performance.now() < suppressClickUntilRef.current) return;
+          committedRef.current = true;
+          onPick();
         }}
-        whileHover={reduced ? undefined : { y: -Math.max(3, m.lift) }}
-        style={reduced ? undefined : { x: dragX, rotate, scale: selfLift }}
-        className="relative h-full touch-none select-none cursor-grab active:cursor-grabbing"
+        whileHover={reduced || dragging ? undefined : { y: -Math.max(3, m.lift) }}
+        style={reduced ? undefined : { x: localX, rotate, scale: selfLift }}
+        className={cn(
+          "relative h-full touch-pan-y select-none",
+          !reduced && (dragging ? "cursor-grabbing" : "cursor-grab"),
+        )}
       >
         <SwipeStamp
           label="PICK"
@@ -1078,7 +1232,11 @@ function VersusCardSlot({ item, side, dragX, opposingDragX, reduced, onPick, onP
           dragIntensity={dragIntensity}
           shortcutHint={side === "left" ? "←" : "→"}
           actionLabel={side === "left" ? "Pick left" : "Pick right"}
-          onSelect={onPick}
+          onSelect={() => {
+            if (committedRef.current) return;
+            committedRef.current = true;
+            onPick();
+          }}
         />
       </motion.div>
     </motion.div>
@@ -1248,12 +1406,18 @@ function VersusStage() {
   const leftVariants = React.useMemo(() => sideCardVariants("left"), [sideCardVariants]);
   const rightVariants = React.useMemo(() => sideCardVariants("right"), [sideCardVariants]);
 
+  const setLeftDragX = React.useCallback((v: number) => leftDragX.set(v), [leftDragX]);
+  const setRightDragX = React.useCallback((v: number) => rightDragX.set(v), [rightDragX]);
+
   if (!currentPair) return null;
   const [leftItem, rightItem] = currentPair;
   const pairKey = `${roundIndex}-${leftItem.id}-${rightItem.id}`;
 
   return (
-    <div data-slot="duel-versus-stage" className={cn("relative mx-auto w-full", variant === "poster" && "max-w-3xl")}>
+    <div
+      data-slot="duel-versus-stage"
+      className={cn("relative mx-auto w-full overflow-x-clip px-1 py-1", variant === "poster" && "max-w-3xl")}
+    >
       <AnimatePresence mode="popLayout" initial={false} custom={lastAction}>
         <motion.div
           key={pairKey}
@@ -1262,13 +1426,13 @@ function VersusStage() {
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="relative grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 md:gap-7"
+          className="relative grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 md:gap-7"
         >
           <motion.div custom={lastAction} variants={leftVariants} className="min-w-0">
             <VersusCardSlot
               item={leftItem}
               side="left"
-              dragX={leftDragX}
+              onDragXChange={setLeftDragX}
               opposingDragX={rightDragX}
               reduced={m.reduced}
               onPick={() => choose("left", "left")}
@@ -1287,7 +1451,7 @@ function VersusStage() {
             <VersusCardSlot
               item={rightItem}
               side="right"
-              dragX={rightDragX}
+              onDragXChange={setRightDragX}
               opposingDragX={leftDragX}
               reduced={m.reduced}
               onPick={() => choose("right", "right")}
@@ -1304,9 +1468,7 @@ function VersusStage() {
 
 interface StackTopCardProps {
   readonly item: DuelItem;
-  readonly dragX: MotionValue<number>;
-  readonly dragY: MotionValue<number>;
-  readonly dragIntensity: MotionValue<number>;
+  readonly onPullChange: (pull: number) => void;
   readonly reduced: boolean;
   readonly lastAction: DuelActionCue | null;
   readonly onPick: () => void;
@@ -1314,41 +1476,182 @@ interface StackTopCardProps {
   readonly onStar: () => void;
 }
 
-function StackTopCard({
-  item,
-  dragX,
-  dragY,
-  dragIntensity,
-  reduced,
-  lastAction,
-  onPick,
-  onPass,
-  onStar,
-}: StackTopCardProps) {
+function StackTopCard({ item, onPullChange, reduced, lastAction, onPick, onPass, onStar }: StackTopCardProps) {
   const m = useMotionPreset();
-  const rotate = useTransform(dragX, [-240, 0, 240], [-15, 0, 15]);
+  const isPresent = useIsPresent();
+  const cardRef = React.useRef<HTMLDivElement | null>(null);
+  // Each card owns its own MotionValues so an exiting card flies smoothly from its exact release point
+  // and NEVER collides with or teleports behind the next card's drag state.
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const committedRef = React.useRef(false);
+  const [dragging, setDragging] = React.useState(false);
 
-  const pickOpacity = useTransform(dragX, [0, SWIPE_THRESHOLD * 0.22, SWIPE_THRESHOLD], [0, 0, 1]);
-  const pickScale = useTransform(dragX, [SWIPE_THRESHOLD * 0.22, SWIPE_THRESHOLD], [0.72, 1]);
+  const gestureRef = React.useRef<{
+    pointerId: number;
+    pointerType: string;
+    startX: number;
+    startY: number;
+    mode: "pending" | "dragging";
+    samples: VelocitySample[];
+  } | null>(null);
 
-  const passOpacity = useTransform(dragX, [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.22, 0], [1, 0, 0]);
-  const passScale = useTransform(dragX, [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.22], [1, 0.72]);
+  const rotate = useTransform(x, [-240, 0, 240], [-15, 0, 15]);
+  const dragIntensity = useTransform([x, y], ([xv, yv]: number[]) => {
+    const dist = Math.hypot(xv ?? 0, Math.min(0, yv ?? 0));
+    return Math.min(1, dist / SWIPE_THRESHOLD);
+  });
 
-  const starOpacity = useTransform(dragY, [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.22, 0], [1, 0, 0]);
-  const starScale = useTransform(dragY, [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.22], [1, 0.72]);
+  const pickOpacity = useTransform(x, [0, SWIPE_THRESHOLD * 0.2, SWIPE_THRESHOLD], [0, 0, 1]);
+  const pickScale = useTransform(x, [SWIPE_THRESHOLD * 0.2, SWIPE_THRESHOLD], [0.74, 1]);
 
-  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    const { x, y } = info.offset;
-    const { x: vx, y: vy } = info.velocity;
-    const horizontalDominant = Math.abs(x) >= Math.abs(y) || Math.abs(vx) >= Math.abs(vy);
+  const passOpacity = useTransform(x, [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.2, 0], [1, 0, 0]);
+  const passScale = useTransform(x, [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.2], [1, 0.74]);
 
-    if (x > SWIPE_THRESHOLD || (vx > VELOCITY_THRESHOLD && horizontalDominant)) {
-      onPick();
-    } else if (x < -SWIPE_THRESHOLD || (vx < -VELOCITY_THRESHOLD && horizontalDominant)) {
-      onPass();
-    } else if (y < -SWIPE_THRESHOLD || vy < -VELOCITY_THRESHOLD) {
-      onStar();
+  const starOpacity = useTransform(y, [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.2, 0], [1, 0, 0]);
+  const starScale = useTransform(y, [-SWIPE_THRESHOLD, -SWIPE_THRESHOLD * 0.2], [1, 0.74]);
+
+  React.useEffect(() => {
+    const updatePull = () => {
+      if (committedRef.current) return;
+      const dist = Math.hypot(x.get(), Math.min(0, y.get()));
+      onPullChange(Math.min(1, dist / SWIPE_THRESHOLD));
+    };
+    const unsubX = x.on("change", updatePull);
+    const unsubY = y.on("change", updatePull);
+    return () => {
+      unsubX();
+      unsubY();
+    };
+  }, [x, y, onPullChange]);
+
+  const snapBack = React.useCallback(() => {
+    if (reduced) {
+      x.set(0);
+      y.set(0);
+      onPullChange(0);
+    } else {
+      animate(x, 0, { type: "spring", stiffness: 420, damping: 32 });
+      animate(y, 0, { type: "spring", stiffness: 420, damping: 32 });
     }
+  }, [x, y, onPullChange, reduced]);
+
+  const finishPointer = React.useCallback(
+    (pointerId: number, cancelled: boolean) => {
+      const g = gestureRef.current;
+      if (!g || g.pointerId !== pointerId) return;
+      gestureRef.current = null;
+      setDragging(false);
+
+      if (g.mode !== "dragging") return;
+      if (cancelled || committedRef.current) {
+        snapBack();
+        return;
+      }
+
+      const dx = x.get();
+      const dy = y.get();
+      const { vx, vy } = computeVelocity(g.samples);
+      const horizontalDominant = Math.abs(dx) >= Math.abs(dy) || Math.abs(vx) >= Math.abs(vy);
+
+      if (dx > SWIPE_THRESHOLD || (vx > VELOCITY_THRESHOLD && dx > 24 && horizontalDominant)) {
+        committedRef.current = true;
+        onPullChange(1);
+        onPick();
+      } else if (dx < -SWIPE_THRESHOLD || (vx < -VELOCITY_THRESHOLD && dx < -24 && horizontalDominant)) {
+        committedRef.current = true;
+        onPullChange(1);
+        onPass();
+      } else if (dy < -SWIPE_THRESHOLD || (vy < -VELOCITY_THRESHOLD && dy < -24 && !horizontalDominant)) {
+        committedRef.current = true;
+        onPullChange(1);
+        onStar();
+      } else {
+        snapBack();
+      }
+    },
+    [x, y, onPass, onPick, onPullChange, onStar, snapBack],
+  );
+
+  // On touchscreens, allow downward finger motion to scroll the page naturally while locking
+  // left/right/upward swipes so the browser never cancels the card gesture.
+  React.useEffect(() => {
+    const el = cardRef.current;
+    if (!el || reduced) return;
+    const onTouchMove = (event: TouchEvent) => {
+      const g = gestureRef.current;
+      if (!g || g.pointerType !== "touch") return;
+      if (g.mode === "dragging") {
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+      const touch = event.touches[0];
+      if (!touch) return;
+      const dx = touch.clientX - g.startX;
+      const dy = touch.clientY - g.startY;
+      // Downward scroll yields to browser; left/right/upward locks card swipe.
+      if (Math.abs(dx) >= 6 || dy <= -8) {
+        if (!(dy > 6 && dy > Math.abs(dx) * 1.25) && event.cancelable) {
+          event.preventDefault();
+        }
+      }
+    };
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => el.removeEventListener("touchmove", onTouchMove);
+  }, [reduced]);
+
+  React.useEffect(() => {
+    const onWindowUp = (e: PointerEvent) => finishPointer(e.pointerId, e.type === "pointercancel");
+    window.addEventListener("pointerup", onWindowUp);
+    window.addEventListener("pointercancel", onWindowUp);
+    return () => {
+      window.removeEventListener("pointerup", onWindowUp);
+      window.removeEventListener("pointercancel", onWindowUp);
+    };
+  }, [finishPointer]);
+
+  const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    if (reduced || committedRef.current || event.button !== 0) return;
+    if ((event.target as Element).closest("button, a")) return;
+    gestureRef.current = {
+      pointerId: event.pointerId,
+      pointerType: event.pointerType,
+      startX: event.clientX,
+      startY: event.clientY,
+      mode: "pending",
+      samples: [{ t: event.timeStamp, x: event.clientX, y: event.clientY }],
+    };
+  };
+
+  const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    const g = gestureRef.current;
+    if (!g || g.pointerId !== event.pointerId || committedRef.current) return;
+    const dx = event.clientX - g.startX;
+    const dy = event.clientY - g.startY;
+    const dist = Math.hypot(dx, dy);
+
+    if (g.mode === "pending") {
+      const threshold = g.pointerType === "touch" ? DRAG_LOCK_DISTANCE : 4;
+      if (dist < threshold) return;
+      // On touch, a predominantly downward drag scrolls the page instead of trapping the user.
+      if (g.pointerType === "touch" && dy > 0 && dy > Math.abs(dx) * 1.25) {
+        gestureRef.current = null;
+        return;
+      }
+      g.mode = "dragging";
+      setDragging(true);
+      try {
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+      } catch {
+        // Synthetic environments without pointer capture.
+      }
+    }
+
+    g.samples.push({ t: event.timeStamp, x: event.clientX, y: event.clientY });
+    if (g.samples.length > 16) g.samples.shift();
+    x.set(dx);
+    // Damped downward motion keeps the card feeling grounded while upward SUPER swipes feel crisp.
+    y.set(dy > 0 ? dy * 0.25 : dy * 0.78);
   };
 
   const stackCardVariants = React.useMemo(
@@ -1366,8 +1669,8 @@ function StackTopCard({
         const outcome = cue?.outcome;
         if (outcome === "right") {
           return {
-            x: 480,
-            y: -26,
+            x: 520,
+            y: -28,
             rotate: 22,
             opacity: 0,
             transition: { duration: Math.max(0.24, m.duration.slow), ease: m.ease.exit },
@@ -1375,8 +1678,8 @@ function StackTopCard({
         }
         if (outcome === "left") {
           return {
-            x: -480,
-            y: 26,
+            x: -520,
+            y: 24,
             rotate: -22,
             opacity: 0,
             transition: { duration: Math.max(0.24, m.duration.slow), ease: m.ease.exit },
@@ -1385,7 +1688,7 @@ function StackTopCard({
         if (outcome === "tie") {
           return {
             x: 0,
-            y: -440,
+            y: -460,
             rotate: -4,
             scale: 1.04,
             opacity: 0,
@@ -1405,19 +1708,23 @@ function StackTopCard({
 
   return (
     <motion.div
+      ref={cardRef}
       data-slot="duel-stack-top"
       custom={lastAction}
       variants={stackCardVariants}
       initial="hidden"
       animate="visible"
       exit="exit"
-      drag={!reduced}
-      dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
-      dragElastic={0.88}
-      dragSnapToOrigin
-      onDragEnd={handleDragEnd}
-      style={reduced ? undefined : { x: dragX, y: dragY, rotate }}
-      className="relative z-30 h-full w-full touch-none select-none cursor-grab active:cursor-grabbing"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={(e) => finishPointer(e.pointerId, false)}
+      onPointerCancel={(e) => finishPointer(e.pointerId, true)}
+      style={reduced ? undefined : { x, y, rotate }}
+      className={cn(
+        "relative z-30 h-full w-full touch-pan-y select-none",
+        !reduced && (dragging ? "cursor-grabbing" : "cursor-grab"),
+        (!isPresent || committedRef.current) && "pointer-events-none z-40",
+      )}
     >
       <SwipeStamp label="PICK" tone="pick" position="top-left" opacity={pickOpacity} scale={pickScale} />
       <SwipeStamp label="PASS" tone="pass" position="top-right" opacity={passOpacity} scale={passScale} />
@@ -1430,28 +1737,23 @@ function StackTopCard({
 function StackStage() {
   const { stackQueue, roundIndex, lastAction, choose, variant } = useDuel();
   const m = useMotionPreset();
-  const topDragX = useMotionValue(0);
-  const topDragY = useMotionValue(0);
+  const deckPull = useMotionValue(0);
 
-  // Pull card #2 and card #3 smoothly up and flatten their fan tilt as card #1 is dragged
-  const dragPull = useTransform([topDragX, topDragY], ([xVal, yVal]: number[]) => {
-    const dist = Math.hypot(xVal ?? 0, yVal ?? 0);
-    return Math.min(1, dist / SWIPE_THRESHOLD);
-  });
+  const secondScale = useTransform(deckPull, [0, 1], [0.95, 1]);
+  const secondY = useTransform(deckPull, [0, 1], [12, 0]);
+  const secondRotate = useTransform(deckPull, [0, 1], [-2, 0]);
 
-  const secondScale = useTransform(dragPull, [0, 1], [0.95, 1]);
-  const secondY = useTransform(dragPull, [0, 1], [12, 0]);
-  const secondRotate = useTransform(dragPull, [0, 1], [-2, 0]);
+  const thirdScale = useTransform(deckPull, [0, 1], [0.9, 0.95]);
+  const thirdY = useTransform(deckPull, [0, 1], [22, 12]);
+  const thirdRotate = useTransform(deckPull, [0, 1], [2, -2]);
 
-  const thirdScale = useTransform(dragPull, [0, 1], [0.9, 0.95]);
-  const thirdY = useTransform(dragPull, [0, 1], [22, 12]);
-  const thirdRotate = useTransform(dragPull, [0, 1], [2, -2]);
+  const handlePullChange = React.useCallback((pull: number) => deckPull.set(pull), [deckPull]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset drag coordinates when top card advances
+  // Reset depth pull cleanly when the next top card mounts (does NOT touch the exiting card's own MotionValues).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset depth pull on round change
   React.useEffect(() => {
-    topDragX.set(0);
-    topDragY.set(0);
-  }, [roundIndex, stackQueue[0]?.id, topDragX, topDragY]);
+    deckPull.set(0);
+  }, [roundIndex, stackQueue[0]?.id, deckPull]);
 
   if (stackQueue.length === 0) return null;
 
@@ -1459,11 +1761,11 @@ function StackStage() {
   const secondCard = stackQueue[1];
   const thirdCard = stackQueue[2];
 
-  const widthClass = variant === "poster" ? "max-w-[380px]" : variant === "compact" ? "max-w-lg" : "max-w-md";
+  const widthClass = variant === "poster" ? "max-w-[360px]" : variant === "compact" ? "max-w-lg" : "max-w-md";
 
   return (
-    <div data-slot="duel-stack-stage" className={cn("relative mx-auto w-full pt-2 pb-8", widthClass)}>
-      <div className="relative">
+    <div data-slot="duel-stack-stage" className="relative mx-auto w-full overflow-x-clip px-2 pt-2 pb-8">
+      <div className={cn("relative mx-auto w-full", widthClass)}>
         {/* Depth card #3 — scale 0.90, peek 22px, subtle +2deg fan tilt */}
         {thirdCard ? (
           <motion.div
@@ -1500,9 +1802,7 @@ function StackStage() {
             <StackTopCard
               key={`${roundIndex}-${topCard.id}`}
               item={topCard}
-              dragX={topDragX}
-              dragY={topDragY}
-              dragIntensity={dragPull}
+              onPullChange={handlePullChange}
               reduced={m.reduced}
               lastAction={lastAction}
               onPick={() => choose("right")}
@@ -1653,11 +1953,11 @@ export function DuelControls({ showShortcuts = true, className, ...props }: Duel
         </motion.button>
       </div>
 
-      {/* Crisp minimalist shortcut legend */}
+      {/* Crisp minimalist shortcut legend (desktop / fine pointers) */}
       {showShortcuts ? (
         <div
           aria-hidden="true"
-          className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[11px] text-muted-foreground"
+          className="hidden flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[11px] text-muted-foreground sm:flex pointer-coarse:hidden"
         >
           <span className="inline-flex items-center gap-1">
             <Kbd>←</Kbd>

@@ -20,7 +20,7 @@ export const variants = {
   Surface: () => (
     <Ripple
       opacity={0.12}
-      className="grid h-40 w-72 cursor-pointer place-items-center rounded-(--card-radius) border border-line bg-surface-raised text-sm text-muted-foreground"
+      className="grid h-40 w-full max-w-72 cursor-pointer place-items-center rounded-(--card-radius) border border-line bg-surface-raised text-sm text-muted-foreground"
       tabIndex={0}
     >
       Click anywhere, or focus and press Enter

@@ -47,10 +47,15 @@ export function StyleMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="font-mono text-[13px]" aria-label="Design style">
+        <Button
+          variant="outline"
+          size="sm"
+          className="shrink-0 gap-1 px-2 font-mono text-xs sm:gap-1.5 sm:px-2.5 sm:text-[13px]"
+          aria-label="Design style"
+        >
           <span className="hidden text-muted-foreground sm:inline">style</span>
-          {current?.name.toLowerCase() ?? skin}
-          <ChevronDown />
+          <span className="max-w-16 truncate sm:max-w-none">{current?.name.toLowerCase() ?? skin}</span>
+          <ChevronDown className="size-3.5 shrink-0" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
@@ -76,11 +81,17 @@ export function EffectMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="font-mono text-[13px]" aria-label="Effect style">
-          <Sparkles className="size-3.5 text-primary" />
+        <Button
+          variant="outline"
+          size="sm"
+          className="shrink-0 gap-1 px-2 font-mono text-[13px] sm:gap-1.5 sm:px-2.5"
+          aria-label={`Effect style: ${label}`}
+          title={`Effect: ${label}`}
+        >
+          <Sparkles className="size-3.5 shrink-0 text-primary" />
           <span className="hidden text-muted-foreground xl:inline">fx</span>
-          {label}
-          <ChevronDown />
+          <span className="hidden sm:inline">{label}</span>
+          <ChevronDown className="hidden size-3.5 shrink-0 sm:inline" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">

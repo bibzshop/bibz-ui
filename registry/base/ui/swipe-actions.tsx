@@ -233,6 +233,39 @@ function useSwipe({
     [release, reset, setRestOffset, widthOf],
   );
 
+  const movePointer = React.useCallback(
+    (pointerId: number, clientX: number, clientY: number, timeStamp: number) => {
+      const g = gesture.current;
+      if (g === null || g.pointerId !== pointerId) return;
+      const dx = clientX - g.startX;
+      const dy = clientY - g.startY;
+      if (g.axis === "pending") {
+        // A touch held still is a long press (the context menu), not a drag.
+        const heldFor = timeStamp - (g.samples[0]?.t ?? timeStamp);
+        if (g.source === "touch" && heldFor > TOUCH_LONG_PRESS_MS) {
+          gesture.current = null;
+          return;
+        }
+        g.axis = detectAxis(g.source, dx, dy);
+        if (g.axis === "vertical") gesture.current = null;
+        if (g.axis === "horizontal") {
+          try {
+            ref.current?.setPointerCapture?.(pointerId);
+          } catch {
+            // The pointer already ended: the window listener catches the end.
+          }
+          heldWidth.current = ref.current?.offsetWidth ?? 0;
+          setGestureBase(g.base);
+          setDragging(true);
+        }
+      }
+      if (g.axis !== "horizontal") return;
+      g.samples.push({ t: timeStamp, x: clientX });
+      setLive(displayOffset(g.base + dx, widthOf(), latest.current.reveal, latest.current.elastic, g.base));
+    },
+    [widthOf],
+  );
+
   const onPointerDown = (event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0 || latest.current.disabled || firing.current) return;
     if ((event.target as Element).closest("[data-swipe-ignore]") !== null) return;
@@ -248,51 +281,59 @@ function useSwipe({
     };
   };
   const onPointerMove = (event: React.PointerEvent<HTMLElement>) => {
-    const g = gesture.current;
-    if (g === null || g.pointerId !== event.pointerId) return;
-    const dx = event.clientX - g.startX;
-    const dy = event.clientY - g.startY;
-    if (g.axis === "pending") {
-      // A touch held still is a long press (the context menu), not a drag.
-      const heldFor = event.timeStamp - (g.samples[0]?.t ?? event.timeStamp);
-      if (g.source === "touch" && heldFor > TOUCH_LONG_PRESS_MS) {
-        gesture.current = null;
-        return;
-      }
-      g.axis = detectAxis(g.source, dx, dy);
-      if (g.axis === "vertical") gesture.current = null;
-      if (g.axis === "horizontal") {
-        try {
-          ref.current?.setPointerCapture?.(event.pointerId);
-        } catch {
-          // The pointer already ended: the window listener catches the end.
-        }
-        heldWidth.current = ref.current?.offsetWidth ?? 0;
-        setGestureBase(g.base);
-        setDragging(true);
-      }
-    }
-    if (g.axis !== "horizontal") return;
-    g.samples.push({ t: event.timeStamp, x: event.clientX });
-    setLive(displayOffset(g.base + dx, widthOf(), latest.current.reveal, latest.current.elastic, g.base));
+    movePointer(event.pointerId, event.clientX, event.clientY, event.timeStamp);
   };
 
   React.useEffect(() => {
+    const onWindowMove = (event: PointerEvent) => {
+      if (gesture.current?.pointerId === event.pointerId) {
+        movePointer(event.pointerId, event.clientX, event.clientY, event.timeStamp);
+      }
+    };
     const onWindowEnd = (event: PointerEvent) =>
       endPointer(event.pointerId, event.clientX, event.type === "pointercancel");
     const onBlur = () => {
       const g = gesture.current;
       if (g !== null) endPointer(g.pointerId, g.startX, true);
     };
+    window.addEventListener("pointermove", onWindowMove);
     window.addEventListener("pointerup", onWindowEnd);
     window.addEventListener("pointercancel", onWindowEnd);
     window.addEventListener("blur", onBlur);
     return () => {
+      window.removeEventListener("pointermove", onWindowMove);
       window.removeEventListener("pointerup", onWindowEnd);
       window.removeEventListener("pointercancel", onWindowEnd);
       window.removeEventListener("blur", onBlur);
     };
-  }, [endPointer]);
+  }, [endPointer, movePointer]);
+
+  // Prevent mobile browsers (iOS Safari, Android Chrome, Firefox) from hijacking a horizontal
+  // touch swipe as a vertical scroll or history edge-swipe and firing `pointercancel`.
+  React.useEffect(() => {
+    const element = ref.current;
+    if (element === null) return;
+    const onTouchMove = (event: TouchEvent) => {
+      const g = gesture.current;
+      if (g === null || g.source !== "touch") return;
+      if (g.axis === "horizontal") {
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+      const touch = event.touches[0];
+      if (!touch) return;
+      const dx = touch.clientX - g.startX;
+      const dy = touch.clientY - g.startY;
+      const detected = detectAxis("touch", dx, dy);
+      if (detected === "horizontal" || (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy) * 1.15)) {
+        if (event.cancelable) event.preventDefault();
+      }
+    };
+    element.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => {
+      element.removeEventListener("touchmove", onTouchMove);
+    };
+  }, []);
 
   // Trackpad: a native, non-passive `wheel` (to hold back the browser's swipe-to-go-back).
   React.useEffect(() => {
@@ -439,8 +480,6 @@ function useSwipe({
       onPointerMove,
       onPointerUp: (event: React.PointerEvent<HTMLElement>) => endPointer(event.pointerId, event.clientX, false),
       onPointerCancel: (event: React.PointerEvent<HTMLElement>) => endPointer(event.pointerId, event.clientX, true),
-      onLostPointerCapture: (event: React.PointerEvent<HTMLElement>) =>
-        endPointer(event.pointerId, event.clientX, true),
       onClickCapture,
     },
   };
@@ -547,7 +586,7 @@ function SwipeActions({
     "data-dragging": swipe.dragging || undefined,
     tabIndex: 0,
     className: cn(
-      "group/swipe relative isolate touch-pan-y overflow-hidden outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+      "group/swipe relative isolate touch-pan-y select-none overflow-hidden outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
       swipe.dragging && "select-none",
       className,
     ),

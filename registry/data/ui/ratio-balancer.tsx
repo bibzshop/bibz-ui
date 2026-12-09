@@ -471,7 +471,7 @@ function RatioBalancer({
               data-dragging={isDragging ? "true" : undefined}
               style={{ left: `${pct}%`, height: trackHeight + 8 }}
               className={cn(
-                "group absolute top-1/2 z-10 flex w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "group absolute top-1/2 z-10 flex w-8 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 canDrag ? "cursor-col-resize" : "cursor-not-allowed opacity-40",
               )}
               onPointerDown={(e) => handlePointerDown(e, dividerIndex)}

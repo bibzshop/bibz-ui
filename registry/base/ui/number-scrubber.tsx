@@ -284,7 +284,7 @@ function NumberScrubber({
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "data-[scrubbing=true]:border-primary/70 data-[scrubbing=true]:ring-[3px] data-[scrubbing=true]:ring-primary/20",
         "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
-        !disabled && !editing && "cursor-ew-resize",
+        !disabled && !editing && "cursor-ew-resize touch-none",
         disabled && "pointer-events-none cursor-not-allowed opacity-50",
         SIZE_CLASS[size],
         effectClass(effect),

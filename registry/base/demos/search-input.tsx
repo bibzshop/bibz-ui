@@ -11,7 +11,7 @@ export default function SearchInputDemo() {
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   React.useEffect(() => () => clearTimeout(timer.current), []);
   return (
-    <div className="grid w-72 gap-3">
+    <div className="grid w-full max-w-72 gap-3">
       <SearchInput
         aria-label="Search fruits"
         shortcut={["/"]}
@@ -36,17 +36,17 @@ export default function SearchInputDemo() {
 
 export const variants = {
   "Chord shortcut": () => (
-    <div className="w-72">
+    <div className="w-full max-w-72">
       <SearchInput aria-label="Search the docs" placeholder="Search the docs…" shortcut={["mod", "shift", "F"]} />
     </div>
   ),
   Loading: () => (
-    <div className="w-72">
+    <div className="w-full max-w-72">
       <SearchInput aria-label="Search" defaultValue="invoices" loading />
     </div>
   ),
   Disabled: () => (
-    <div className="w-72">
+    <div className="w-full max-w-72">
       <SearchInput aria-label="Search" disabled />
     </div>
   ),

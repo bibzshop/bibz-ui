@@ -17,12 +17,12 @@ const components = [
 
 export default function NavigationMenuDemo() {
   return (
-    <NavigationMenu>
-      <NavigationMenuList>
+    <NavigationMenu className="max-w-full">
+      <NavigationMenuList className="flex-wrap justify-start">
         <NavigationMenuItem>
           <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <ul className="grid w-80 gap-1 p-1">
+            <ul className="grid w-72 max-w-[calc(100vw-3rem)] gap-1 p-1 sm:w-80">
               <li>
                 <NavigationMenuLink href="#intro">
                   <div className="font-medium">Introduction</div>
@@ -41,7 +41,7 @@ export default function NavigationMenuDemo() {
         <NavigationMenuItem>
           <NavigationMenuTrigger>Components</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <ul className="grid w-[28rem] grid-cols-2 gap-1 p-1">
+            <ul className="grid w-72 max-w-[calc(100vw-3rem)] grid-cols-1 gap-1 p-1 sm:w-[28rem] sm:grid-cols-2">
               {components.map((c) => (
                 <li key={c.title}>
                   <NavigationMenuLink href="#components">

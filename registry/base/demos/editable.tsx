@@ -14,7 +14,7 @@ import { Textarea } from "@/registry/base/ui/textarea";
 export default function EditableDemo() {
   const [title, setTitle] = React.useState("Quarterly roadmap");
   return (
-    <div className="w-72">
+    <div className="w-full max-w-72">
       <Editable label="Title" value={title} onValueChange={setTitle} />
     </div>
   );
@@ -22,7 +22,7 @@ export default function EditableDemo() {
 
 export const variants = {
   "With buttons": () => (
-    <div className="w-80">
+    <div className="w-full max-w-80">
       <Editable label="Project name" defaultValue="Bibz UI" submitOnBlur={false}>
         <EditablePreview />
         <EditableInput />
@@ -35,7 +35,7 @@ export const variants = {
     </div>
   ),
   Multiline: () => (
-    <div className="w-80">
+    <div className="w-full max-w-80">
       <Editable label="Description" defaultValue="Press Mod+Enter to save, Escape to cancel." className="items-start">
         <EditablePreview className="h-auto min-h-9 py-2 whitespace-normal" />
         <EditableInput asChild>
@@ -51,7 +51,7 @@ export const variants = {
     </Editable>
   ),
   Empty: () => (
-    <div className="w-72">
+    <div className="w-full max-w-72">
       <Editable label="Nickname" placeholder="Add a nickname" />
     </div>
   ),

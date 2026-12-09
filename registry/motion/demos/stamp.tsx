@@ -20,7 +20,7 @@ export default function StampDemo() {
   };
 
   return (
-    <div className="flex w-full max-w-md flex-col items-center gap-5">
+    <div className="flex w-full max-w-md flex-col items-center gap-5 overflow-x-clip px-2 py-2">
       <StampFrame
         className="w-full"
         placement="top-right"

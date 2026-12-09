@@ -425,7 +425,11 @@ export function Chatbot({
 }: ChatbotProps) {
   const [sessions, setSessions] = React.useState<ChatbotSession[]>(() => [...initialSessions]);
   const [activeSessionId, setActiveSessionId] = React.useState<string>(() => initialSessions[0]?.id ?? "sess-new");
-  const [sidebarOpen, setSidebarOpen] = React.useState(defaultSidebarOpen);
+  const [sidebarOpen, setSidebarOpen] = React.useState(() => {
+    if (!defaultSidebarOpen) return false;
+    if (typeof window !== "undefined" && window.matchMedia?.("(max-width: 767px)").matches) return false;
+    return true;
+  });
   const [sessionQuery, setSessionQuery] = React.useState("");
   const [selectedEffort, setSelectedEffort] = React.useState<string>("medium");
   const [draft, setDraft] = React.useState("");
@@ -716,99 +720,113 @@ export function Chatbot({
     <div
       data-slot="chatbot-block"
       className={cn(
-        "relative flex h-full min-h-[38rem] w-full overflow-hidden rounded-(--card-radius) border border-line bg-background text-foreground",
+        "@container/chatbot relative flex h-full min-h-[38rem] w-full overflow-hidden rounded-(--card-radius) border border-line bg-background text-foreground",
         className,
       )}
       {...props}
     >
-      {/* ── Collapsible Session Sidebar ───────────────────────────────── */}
+      {/* ── Collapsible Session Sidebar (inline on wide, overlay drawer on narrow) ── */}
       {sidebarOpen && (
-        <aside
-          aria-label="Conversation history"
-          data-slot="chatbot-sidebar"
-          className="flex w-64 shrink-0 flex-col border-r border-line bg-surface-sunken/70"
-        >
-          <div className="flex h-13 items-center justify-between gap-2 border-b border-line px-3">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <span className="flex size-6 items-center justify-center rounded-md bg-primary/12 text-primary">
-                <Bot className="size-3.5" />
-              </span>
-              <span className="truncate">Workspace AI</span>
+        <>
+          <button
+            type="button"
+            aria-label="Close conversation history"
+            onClick={() => setSidebarOpen(false)}
+            className="absolute inset-0 z-20 bg-background/60 backdrop-blur-[1px] @2xl/chatbot:hidden"
+          />
+          <aside
+            aria-label="Conversation history"
+            data-slot="chatbot-sidebar"
+            className="absolute inset-y-0 left-0 z-30 flex w-64 max-w-[82%] shrink-0 flex-col border-r border-line bg-surface-sunken shadow-floating @2xl/chatbot:static @2xl/chatbot:z-auto @2xl/chatbot:max-w-none @2xl/chatbot:bg-surface-sunken/70 @2xl/chatbot:shadow-none"
+          >
+            <div className="flex h-13 items-center justify-between gap-2 border-b border-line px-3">
+              <div className="flex items-center gap-2 text-sm font-medium">
+                <span className="flex size-6 items-center justify-center rounded-md bg-primary/12 text-primary">
+                  <Bot className="size-3.5" />
+                </span>
+                <span className="truncate">Workspace AI</span>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="New conversation"
+                title="New conversation"
+                onClick={createNewChat}
+              >
+                <SquarePen className="size-4" />
+              </Button>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label="New conversation"
-              title="New conversation"
-              onClick={createNewChat}
-            >
-              <SquarePen className="size-4" />
-            </Button>
-          </div>
 
-          <div className="p-2.5">
-            <SearchInput
-              aria-label="Filter conversations"
-              placeholder="Search chats…"
-              value={sessionQuery}
-              onChange={(e) => setSessionQuery(e.target.value)}
-            />
-          </div>
+            <div className="p-2.5">
+              <SearchInput
+                aria-label="Filter conversations"
+                placeholder="Search chats…"
+                value={sessionQuery}
+                onChange={(e) => setSessionQuery(e.target.value)}
+              />
+            </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-            {groupedSessions.length === 0 ? (
-              <p className="px-2 py-6 text-center text-xs text-muted-foreground">No matching threads.</p>
-            ) : (
-              groupedSessions.map(({ group, items }) => (
-                <div key={group} className="mb-3">
-                  <div className="px-2 py-1 text-[11px] font-medium text-muted-foreground">{group}</div>
-                  <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
-                    {items.map((session) => {
-                      const isActive = session.id === activeSession?.id;
-                      return (
-                        <li key={session.id} className="group/sess relative flex items-center">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              stopStreaming();
-                              setActiveSessionId(session.id);
-                            }}
-                            aria-current={isActive ? "page" : undefined}
-                            className={cn(
-                              "flex w-full min-w-0 items-center gap-2 rounded-(--nav-radius) px-2.5 py-2 pr-8 text-left text-xs transition-colors duration-fast ease-standard outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                              isActive
-                                ? "bg-accent font-medium text-foreground"
-                                : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-                            )}
-                          >
-                            <MessageSquare className="size-3.5 shrink-0 opacity-70" />
-                            <span className="min-w-0 flex-1 truncate">{session.title}</span>
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Delete ${session.title}`}
-                            onClick={() => deleteSession(session.id)}
-                            className="absolute right-1.5 inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover/sess:opacity-100"
-                          >
-                            <Trash2 className="size-3" />
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))
-            )}
-          </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+              {groupedSessions.length === 0 ? (
+                <p className="px-2 py-6 text-center text-xs text-muted-foreground">No matching threads.</p>
+              ) : (
+                groupedSessions.map(({ group, items }) => (
+                  <div key={group} className="mb-3">
+                    <div className="px-2 py-1 text-[11px] font-medium text-muted-foreground">{group}</div>
+                    <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+                      {items.map((session) => {
+                        const isActive = session.id === activeSession?.id;
+                        return (
+                          <li key={session.id} className="group/sess relative flex items-center">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                stopStreaming();
+                                setActiveSessionId(session.id);
+                              }}
+                              aria-current={isActive ? "page" : undefined}
+                              className={cn(
+                                "flex w-full min-w-0 items-center gap-2 rounded-(--nav-radius) px-2.5 py-2 pr-8 text-left text-xs transition-colors duration-fast ease-standard outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                isActive
+                                  ? "bg-accent font-medium text-foreground"
+                                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                              )}
+                            >
+                              <MessageSquare className="size-3.5 shrink-0 opacity-70" />
+                              <span className="min-w-0 flex-1 truncate">{session.title}</span>
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Delete ${session.title}`}
+                              onClick={() => deleteSession(session.id)}
+                              className="absolute right-1.5 inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover/sess:opacity-100"
+                            >
+                              <Trash2 className="size-3" />
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))
+              )}
+            </div>
 
-          <div className="border-t border-line p-2.5">
-            <Button type="button" variant="outline" size="sm" className="w-full justify-start" onClick={createNewChat}>
-              <Plus className="size-3.5" />
-              New chat
-            </Button>
-          </div>
-        </aside>
+            <div className="border-t border-line p-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full justify-start"
+                onClick={createNewChat}
+              >
+                <Plus className="size-3.5" />
+                New chat
+              </Button>
+            </div>
+          </aside>
+        </>
       )}
 
       {/* ── Main Chat Column ─────────────────────────────────────────── */}
@@ -822,7 +840,7 @@ export function Chatbot({
         >
           <header
             data-slot="chatbot-header"
-            className="flex h-13 flex-wrap items-center justify-between gap-2 px-3 sm:px-4"
+            className="flex min-h-13 flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:px-4"
           >
             <div className="flex min-w-0 items-center gap-2">
               <Button
@@ -868,7 +886,7 @@ export function Chatbot({
                     </ContextGauge>
                   </button>
                 </PopoverTrigger>
-                <PopoverContent align="end" className="w-80 space-y-3 p-4">
+                <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] space-y-3 p-4">
                   <ContextGauge used={contextUsed} total={contextTotal} segments={contextSegments}>
                     <ContextGaugeHeader />
                     <ContextGaugeBar className="mt-2" />
