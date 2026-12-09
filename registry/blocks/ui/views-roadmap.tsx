@@ -37,14 +37,14 @@ import { GanttView } from "@/registry/gantt/ui/gantt/gantt-view";
 
 export type RoadmapStatus = "backlog" | "todo" | "in-progress" | "review" | "done";
 export type RoadmapPriority = "urgent" | "high" | "medium" | "low";
-export type RoadmapArea = "platform" | "design" | "ai" | "growth";
+export type RoadmapTaskArea = "platform" | "design" | "ai" | "growth";
 
 export interface RoadmapTask {
   readonly id: string;
   readonly key: string;
   readonly title: string;
   readonly summary: string;
-  readonly area: RoadmapArea;
+  readonly area: RoadmapTaskArea;
   readonly status: RoadmapStatus;
   readonly priority: RoadmapPriority;
   readonly owner: string;
@@ -61,7 +61,7 @@ const STATUS_META: Record<RoadmapStatus, { label: string; color: "grey" | "sky" 
   done: { label: "Done", color: "green" },
 };
 
-const AREA_META: Record<RoadmapArea, { label: string; token: string; color: "violet" | "blue" | "amber" | "green" }> = {
+const AREA_META: Record<RoadmapTaskArea, { label: string; token: string; color: "violet" | "blue" | "amber" | "green" }> = {
   platform: { label: "Platform", token: "var(--cat-1)", color: "blue" },
   design: { label: "Design", token: "var(--cat-7)", color: "violet" },
   ai: { label: "AI", token: "var(--cat-3)", color: "amber" },
@@ -214,7 +214,7 @@ const TABLE_PROFILE = defineGrid<RoadmapTask>({
       label: "Area",
       width: 112,
       sort: true,
-      options: (Object.keys(AREA_META) as RoadmapArea[]).map((value) => ({
+      options: (Object.keys(AREA_META) as RoadmapTaskArea[]).map((value) => ({
         value,
         label: AREA_META[value].label,
         color: AREA_META[value].color,
@@ -389,7 +389,7 @@ export function ViewsRoadmap({
         icon: <ChartGantt className="size-3.5" />,
         kind: "stream",
         render: (ctx) => {
-          const areaList = (Object.keys(AREA_META) as RoadmapArea[]).filter((a) =>
+          const areaList = (Object.keys(AREA_META) as RoadmapTaskArea[]).filter((a) =>
             ctx.items.some((t) => t.area === a),
           );
           const resources: GanttResource[] = areaList.map((a) => ({
@@ -485,7 +485,7 @@ export function ViewsRoadmap({
           id: "area",
           label: "Area",
           getValue: (t) => t.area,
-          options: (Object.keys(AREA_META) as RoadmapArea[]).map((v) => ({ value: v, label: AREA_META[v].label })),
+          options: (Object.keys(AREA_META) as RoadmapTaskArea[]).map((v) => ({ value: v, label: AREA_META[v].label })),
         },
         {
           id: "priority",
