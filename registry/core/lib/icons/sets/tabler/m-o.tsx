@@ -24,7 +24,6 @@ import IconMessageCircleCode from "@tabler/icons-react/icons/IconMessageCircleCo
 import IconMessageCircleHeart from "@tabler/icons-react/icons/IconMessageCircleHeart";
 import IconMessageCircleOff from "@tabler/icons-react/icons/IconMessageCircleOff";
 import IconMessageCirclePlus from "@tabler/icons-react/icons/IconMessageCirclePlus";
-import IconMessageCircleQuestion from "@tabler/icons-react/icons/IconMessageCircleQuestion";
 import IconMessageQuestion from "@tabler/icons-react/icons/IconMessageQuestion";
 import IconMessageCircleX from "@tabler/icons-react/icons/IconMessageCircleX";
 import IconMessageCheck from "@tabler/icons-react/icons/IconMessageCheck";
@@ -91,7 +90,6 @@ export const icons: Table = {
   MessageCircleHeart: IconMessageCircleHeart,
   MessageCircleOff: IconMessageCircleOff,
   MessageCirclePlus: IconMessageCirclePlus,
-  MessageCircleQuestion: IconMessageCircleQuestion,
   MessageCircleQuestionMark: IconMessageQuestion,
   MessageCircleX: IconMessageCircleX,
   MessageSquareCheck: IconMessageCheck,

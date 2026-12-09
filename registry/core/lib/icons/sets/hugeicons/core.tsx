@@ -140,6 +140,7 @@ import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import Maximize02Icon from "@hugeicons/core-free-icons/Maximize02Icon";
 import Medal01Icon from "@hugeicons/core-free-icons/Medal01Icon";
 import Message01Icon from "@hugeicons/core-free-icons/Message01Icon";
+import MessageQuestionIcon from "@hugeicons/core-free-icons/MessageQuestionIcon";
 import VoiceIcon from "@hugeicons/core-free-icons/VoiceIcon";
 import MinusSignIcon from "@hugeicons/core-free-icons/MinusSignIcon";
 import Minimize02Icon from "@hugeicons/core-free-icons/Minimize02Icon";
@@ -169,6 +170,7 @@ import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
 import PenLineIcon from "@hugeicons/core-free-icons/PenLineIcon";
 import PenTool01Icon from "@hugeicons/core-free-icons/PenTool01Icon";
 import Edit01Icon from "@hugeicons/core-free-icons/Edit01Icon";
+import PencilLineIcon from "@hugeicons/core-free-icons/PencilLineIcon";
 import PictureInPictureIcon from "@hugeicons/core-free-icons/PictureInPictureIcon";
 import PiggyBankIcon from "@hugeicons/core-free-icons/PiggyBankIcon";
 import PinIcon from "@hugeicons/core-free-icons/PinIcon";
@@ -389,6 +391,7 @@ export const icons: Table = {
   Maximize2: hi(Maximize02Icon),
   Medal: hi(Medal01Icon),
   MessageCircle: hi(Message01Icon),
+  MessageCircleQuestion: hi(MessageQuestionIcon),
   MessageSquare: hi(Message01Icon),
   Mic: hi(VoiceIcon),
   Minimize: hi(MinusSignIcon),
@@ -421,6 +424,7 @@ export const icons: Table = {
   PenLine: hi(PenLineIcon),
   PenTool: hi(PenTool01Icon),
   Pencil: hi(Edit01Icon),
+  PencilLine: hi(PencilLineIcon),
   PictureInPicture2: hi(PictureInPictureIcon),
   PiggyBank: hi(PiggyBankIcon),
   Pin: hi(PinIcon),

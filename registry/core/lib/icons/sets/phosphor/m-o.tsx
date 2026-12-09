@@ -35,7 +35,6 @@ export const icons: Table = {
   Megaphone: PMegaphone,
   Menu: PList,
   Merge: PArrowsMerge,
-  MessageCircleQuestion: PQuestion,
   MessageCircleQuestionMark: PQuestion,
   MessageCircleText: PChatCircleText,
   MessageSquareCheck: PChat,

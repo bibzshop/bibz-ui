@@ -45,4 +45,5 @@ export const props = [
   },
   { name: "labels", type: "Partial<Record<ToolState, string>>", description: "ToolHeader: badge texts." },
   { name: "input / output / errorText", type: "unknown / unknown / string" },
+  { name: "effect", type: "ComponentEffect", description: "Tool: surface material; inherits the global effect." },
 ];

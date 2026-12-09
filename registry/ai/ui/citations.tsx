@@ -24,11 +24,15 @@
  * The turn's sources reach the renderer through context, not through a closure in
  * `components`: `MessageResponse` is memoised on its text alone, so a new
  * `components` object would never re-render it — a context change does.
+ *
+ * A numbered pill wears its domain's accent (`sourceTintClass`, the same as in the
+ * sources cards and sheet); the hover card takes the context's `effect` (inherits the
+ * global effect).
  */
 import * as React from "react";
 
 import { type Citation, domainOf, sourceKey } from "@/registry/ai/lib/source-utils";
-import { type FaviconUrl, SourceIcon } from "@/registry/ai/ui/sources";
+import { type FaviconUrl, SourceIcon, sourceTintClass } from "@/registry/ai/ui/sources";
 import { Button } from "@/registry/base/ui/button";
 import {
   Dialog,
@@ -40,7 +44,7 @@ import {
   DialogTitle,
 } from "@/registry/base/ui/dialog";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/base/ui/hover-card";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 /** The texts of the "open this link?" confirmation. */
 export interface CitationLabels {
@@ -65,6 +69,8 @@ export interface CitationContextValue {
   readonly citations: ReadonlyMap<string, Citation>;
   readonly faviconUrl?: FaviconUrl;
   readonly labels?: Partial<CitationLabels> | undefined;
+  /** The hover card's material; inherits the global effect. */
+  readonly effect?: EffectProp | undefined;
 }
 
 const CitationContext = React.createContext<CitationContextValue>({
@@ -95,19 +101,17 @@ const isBareRef = (text: string, href: string): boolean => {
 const pill =
   "not-prose mx-0.5 inline-flex h-4 min-w-4 translate-y-[-1px] items-center justify-center gap-1 rounded-full bg-muted px-1.5 align-middle font-medium text-[10px] text-muted-foreground tabular-nums no-underline transition-[background-color,color,scale] duration-fast hover:bg-muted-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** A numbered source pill: it lights up while its card is open. */
-const sourcePill = cn(
-  pill,
-  "px-1 data-[state=open]:scale-110 data-[state=open]:bg-primary data-[state=open]:text-primary-foreground",
-);
+/** A numbered source pill in its domain's accent: it lights up while its card is open. */
+const sourcePill = cn(pill, "px-1 data-[state=open]:scale-110 data-[state=open]:ring-1 data-[state=open]:ring-current");
 
 /** Streamdown also passes the hast `node`; nothing here needs it. */
 type AnchorProps = React.ComponentProps<"a"> & { readonly node?: unknown };
 
 /** Streamdown's `components.a`. */
 export function CitationLink({ href, children }: AnchorProps) {
-  const { citations, faviconUrl, labels } = React.useContext(CitationContext);
+  const { citations, faviconUrl, labels, effect } = React.useContext(CitationContext);
   const l = { ...defaultCitationLabels, ...labels };
+  const fx = useActiveEffect(effect);
   // Streamdown's placeholder for a link whose `(url)` has not streamed in yet.
   if (!href || href === "streamdown:incomplete-link") return <span>{children}</span>;
 
@@ -127,12 +131,17 @@ export function CitationLink({ href, children }: AnchorProps) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={l.source(n, label)}
-            className={sourcePill}
+            className={cn(sourcePill, sourceTintClass(source.url))}
           >
             {n}
           </a>
         </HoverCardTrigger>
-        <HoverCardContent className="w-[min(18rem,calc(100vw-2rem))] p-0" side="top" collisionPadding={16}>
+        <HoverCardContent
+          {...effectProps(effect)}
+          className={cn("w-[min(18rem,calc(100vw-2rem))] p-0", effectClass(fx))}
+          side="top"
+          collisionPadding={16}
+        >
           <a
             href={href}
             target="_blank"
@@ -143,7 +152,12 @@ export function CitationLink({ href, children }: AnchorProps) {
             <span className="flex items-center gap-1.5 text-muted-foreground text-xs">
               <SourceIcon url={source.url} faviconUrl={faviconUrl} className="ring-0" />
               <span className="truncate">{domainOf(source.url)}</span>
-              <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-muted px-1 font-medium text-[10px] tabular-nums">
+              <span
+                className={cn(
+                  "ml-auto flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-medium text-[10px] tabular-nums",
+                  sourceTintClass(source.url),
+                )}
+              >
                 {n}
               </span>
             </span>
@@ -244,7 +258,7 @@ function GuardedLink({
             <DialogTitle>{labels.confirmTitle}</DialogTitle>
             <DialogDescription>{labels.confirmDescription}</DialogDescription>
           </DialogHeader>
-          <code className="block max-h-40 overflow-y-auto break-all rounded-md bg-muted p-3 font-mono text-xs">
+          <code className="block max-h-40 overflow-y-auto break-all rounded-md border border-warning/30 bg-warning/8 p-3 font-mono text-xs">
             {href}
           </code>
           <DialogFooter>

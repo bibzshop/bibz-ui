@@ -9,7 +9,9 @@
  * Always visible under the last turn (`pinned`); under older ones they appear on
  * hover of a `group/turn` ancestor — and stay visible on touch screens and while
  * focused, where there is no hover.
- * Props: `answer`, `meta`, `onSpeak(text, signal)`, `pinned`, `labels`.
+ * A rating lights in its tone (success up, destructive down); the info popover takes `effect`
+ * (inherits the global effect).
+ * Props: `answer`, `meta`, `onSpeak(text, signal)`, `pinned`, `labels`, `effect`.
  */
 import * as React from "react";
 
@@ -28,7 +30,7 @@ import {
   ThumbsUp,
   Volume2,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 /** What a turn cost. */
 export interface TurnMeta {
@@ -92,6 +94,8 @@ export interface TurnActionsProps {
   /** The rating, when you hold it; uncontrolled otherwise. */
   readonly feedback?: TurnFeedback | null | undefined;
   readonly labels?: Partial<TurnActionsLabels> | undefined;
+  /** The info popover's material; inherits the global effect. */
+  readonly effect?: EffectProp | undefined;
   readonly className?: string | undefined;
   /** After the actions: `TurnBranches`, your own `MessageAction`s. */
   readonly children?: React.ReactNode;
@@ -115,10 +119,12 @@ export function TurnActions({
   onFeedback,
   feedback,
   labels,
+  effect,
   className,
   children,
 }: TurnActionsProps) {
   const l = { ...defaultLabels, ...labels };
+  const fx = useActiveEffect(effect);
   const [innerRating, setInnerRating] = React.useState<TurnFeedback | null>(null);
   const rating = feedback === undefined ? innerRating : feedback;
   const rate = (value: TurnFeedback) => {
@@ -197,7 +203,10 @@ export function TurnActions({
             tooltip={l.good}
             aria-pressed={rating === "up"}
             onClick={() => rate("up")}
-            className={cn(actionClass, rating === "up" && "text-foreground")}
+            className={cn(
+              actionClass,
+              rating === "up" && "bg-success/10 text-success hover:bg-success/15 hover:text-success",
+            )}
           >
             <Swap id={`up-${rating === "up"}`}>
               <ThumbsUp className={cn("size-3.5", rating === "up" && "fill-current")} />
@@ -208,7 +217,10 @@ export function TurnActions({
             tooltip={l.bad}
             aria-pressed={rating === "down"}
             onClick={() => rate("down")}
-            className={cn(actionClass, rating === "down" && "text-foreground")}
+            className={cn(
+              actionClass,
+              rating === "down" && "bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive",
+            )}
           >
             <Swap id={`down-${rating === "down"}`}>
               <ThumbsDown className={cn("size-3.5", rating === "down" && "fill-current")} />
@@ -252,7 +264,12 @@ export function TurnActions({
               <Info className="size-3.5" />
             </button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-56 p-3 text-xs">
+          <PopoverContent
+            align="start"
+            collisionPadding={16}
+            {...effectProps(effect)}
+            className={cn("w-[min(14rem,calc(100vw-2rem))] p-3 text-xs", effectClass(fx))}
+          >
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
               {usage ? (
                 <>

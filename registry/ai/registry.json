@@ -484,7 +484,8 @@
         "@bibz/badge",
         "@bibz/button",
         "@bibz/kbd",
-        "@bibz/textarea"
+        "@bibz/textarea",
+        "@bibz/motion"
       ],
       "files": [
         {
@@ -523,7 +524,7 @@
           "reveal": "Shows hidden characters in a command."
         }
       },
-      "dependencies": ["radix-ui"]
+      "dependencies": ["radix-ui", "motion@15.0.2"]
     },
     {
       "name": "context-gauge",

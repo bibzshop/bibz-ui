@@ -12,8 +12,9 @@
  *
  * Props: `file` (a `DiffFile`: { path, oldPath?, status?, hunks, binary?, language? }) or `oldText` +
  * `newText` + `path`; `mode` / `defaultMode` / `onModeChange` ("unified" | "split"), `context` (3
- * lines kept around a change), `wrap`, `lineNumbers`, `highlight`, `labels`. Without children it
- * renders DiffViewerHeader and DiffViewerBody.
+ * lines kept around a change), `wrap`, `lineNumbers`, `highlight`, `labels`, `effect` (the surface
+ * material; inherits the global effect). Without children it renders DiffViewerHeader and
+ * DiffViewerBody. The lines scroll sideways inside the box, never the page.
  * Parts: DiffViewerHeader, DiffViewerTitle, DiffViewerActions, DiffViewerModeToggle, DiffViewerBody,
  * DiffStat (`added`, `deleted`, `bar`), DiffStatusBadge (`status`).
  * The list of several files is `DiffFileList` (`diff-file-list.tsx`); the parser and the text diff
@@ -43,7 +44,7 @@ import {
 } from "@/registry/ai/ui/diff-viewer/diff-model";
 import { Button } from "@/registry/base/ui/button";
 import { ChevronsUpDownIcon, Columns2Icon, Rows2Icon } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export type DiffMode = "unified" | "split";
 
@@ -69,7 +70,11 @@ const defaultLabels: DiffViewerLabels = {
 
 // ── Tones ─────────────────────────────────────────────────────────────────────
 
-const KIND_ROW = { add: "bg-success/10", del: "bg-destructive/10", context: "" } as const;
+const KIND_ROW = {
+  add: "bg-success/10 shadow-[inset_2px_0_0_var(--color-success)]",
+  del: "bg-destructive/10 shadow-[inset_2px_0_0_var(--color-destructive)]",
+  context: "",
+} as const;
 const KIND_GUTTER = {
   add: "bg-success/15 text-success",
   del: "bg-destructive/15 text-destructive",
@@ -190,6 +195,8 @@ export interface DiffViewerProps extends Omit<React.ComponentProps<"div">, "onCh
   /** Syntax highlighting (by `file.language` or the path's extension). */
   highlight?: boolean;
   labels?: Partial<DiffViewerLabels>;
+  /** Surface material; inherits the global `data-effect` when omitted. */
+  effect?: EffectProp;
   asChild?: boolean;
 }
 
@@ -213,12 +220,14 @@ function DiffViewer({
   lineNumbers = true,
   highlight = true,
   labels: labelsProp,
+  effect,
   asChild = false,
   className,
   children,
   ...props
 }: DiffViewerProps) {
   const labels = { ...defaultLabels, ...labelsProp };
+  const fx = useActiveEffect(effect);
   const file = useMemo<DiffFile>(() => {
     if (fileProp) return fileProp;
     const status: DiffFileStatus = !oldText ? "A" : !newText ? "D" : "M";
@@ -249,8 +258,10 @@ function DiffViewer({
       <Comp
         data-slot="diff-viewer"
         data-mode={mode}
+        {...effectProps(effect)}
         className={cn(
-          "flex min-w-0 flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground",
+          "@container/diff flex w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground",
+          effectClass(fx),
           className,
         )}
         {...props}
@@ -357,7 +368,9 @@ function DiffViewerTitle({ className, ...props }: React.ComponentProps<"div">) {
       >
         {name}
       </span>
-      {dir ? <span className="min-w-0 truncate text-muted-foreground text-xs">{dir}</span> : null}
+      {dir ? (
+        <span className="min-w-0 truncate text-muted-foreground text-xs @max-[24rem]/diff:hidden">{dir}</span>
+      ) : null}
       {file.oldPath ? (
         <span className="min-w-0 truncate text-info text-xs">← {splitPath(file.oldPath).name}</span>
       ) : null}
@@ -382,7 +395,10 @@ function DiffViewerModeToggle({ className, ...props }: React.ComponentProps<type
       aria-label={label}
       title={label}
       data-mode={mode}
-      className={cn("text-muted-foreground", className)}
+      className={cn(
+        "relative text-muted-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']",
+        className,
+      )}
       onClick={() => setMode(split ? "unified" : "split")}
       {...props}
     >
@@ -397,11 +413,14 @@ function DiffViewerHeader({ className, children, ...props }: React.ComponentProp
   return (
     <div
       data-slot="diff-viewer-header"
-      className={cn("flex min-w-0 items-center gap-3 border-line border-b bg-muted/40 py-1.5 pr-1.5 pl-3", className)}
+      className={cn(
+        "flex min-w-0 items-center gap-2 border-line border-b bg-muted/40 py-1.5 pr-1.5 pl-3 @md/diff:gap-3",
+        className,
+      )}
       {...props}
     >
       <DiffViewerTitle />
-      <DiffStat added={added} deleted={deleted} bar />
+      <DiffStat added={added} deleted={deleted} bar className="@max-[24rem]/diff:[&>[aria-hidden]]:hidden" />
       {children ?? (
         <DiffViewerActions>
           <DiffViewerModeToggle />
@@ -440,7 +459,7 @@ function Gutter({ no, digits, kind }: { no: number | undefined; digits: number; 
 
 function HunkRow({ header }: { header: string }) {
   return (
-    <div data-slot="diff-viewer-hunk" className="truncate bg-muted px-3 py-0.5 text-muted-foreground">
+    <div data-slot="diff-viewer-hunk" className="truncate border-info/20 border-y bg-info/8 px-3 py-0.5 text-info">
       {header}
     </div>
   );
@@ -561,8 +580,12 @@ function DiffViewerBody({ className, ...props }: React.ComponentProps<"div">) {
   }
   const digits = gutterDigits(file.hunks);
   return (
-    <div data-slot="diff-viewer-body" className={cn("overflow-auto font-mono text-xs leading-5", className)} {...props}>
-      <div className={cn(!wrap && mode === "unified" && "min-w-max")}>
+    <div
+      data-slot="diff-viewer-body"
+      className={cn("overflow-auto overscroll-x-contain font-mono text-xs leading-5", className)}
+      {...props}
+    >
+      <div className={cn(!wrap && (mode === "unified" ? "min-w-max" : "min-w-[40rem] @3xl/diff:min-w-0"))}>
         {rows.map((row, index) =>
           row.kind === "fold" ? (
             <Fold key={row.id} row={row} onOpen={open} />

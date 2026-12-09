@@ -8,7 +8,6 @@ import { Layout as PLayout } from "@phosphor-icons/react/dist/csr/Layout";
 import { Park as PPark } from "@phosphor-icons/react/dist/csr/Park";
 import { PawPrint as PPawPrint } from "@phosphor-icons/react/dist/csr/PawPrint";
 import { Pen as PPen } from "@phosphor-icons/react/dist/csr/Pen";
-import { PencilLine as PPencilLine } from "@phosphor-icons/react/dist/csr/PencilLine";
 import { PencilSlash as PPencilSlash } from "@phosphor-icons/react/dist/csr/PencilSlash";
 import { PencilRuler as PPencilRuler } from "@phosphor-icons/react/dist/csr/PencilRuler";
 import { Pentagon as PPentagon } from "@phosphor-icons/react/dist/csr/Pentagon";
@@ -65,7 +64,6 @@ export const icons: Table = {
   Park: PPark,
   PawPrint: PPawPrint,
   Pen: PPen,
-  PencilLine: PPencilLine,
   PencilOff: PPencilSlash,
   PencilRuler: PPencilRuler,
   Pentagon: PPentagon,

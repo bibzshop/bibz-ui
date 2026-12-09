@@ -25,11 +25,67 @@ function Answered({ answer, onReset }: { answer: string; onReset: () => void }) 
   );
 }
 
+const questions = [
+  {
+    header: "Database",
+    question: "Which database should the new service use?",
+    options: [
+      { label: "PostgreSQL", description: "Same as the main app; one more schema." },
+      { label: "SQLite", description: "A file next to the service; simplest to run." },
+      { label: "Redis", description: "Fast, but the data must fit in memory." },
+    ],
+  },
+  {
+    header: "Tests",
+    question: "Which test layers should I add?",
+    multiSelect: true,
+    options: [
+      { label: "Unit", description: "The query builders and the mappers." },
+      { label: "Integration", description: "Against a throwaway database." },
+      { label: "End to end" },
+    ],
+  },
+  {
+    header: "Rollout",
+    question: "How should it reach production?",
+    options: [
+      { label: "Behind a flag", description: "Off by default, on for the team first." },
+      { label: "All at once", description: "One deploy, watched for an hour." },
+    ],
+  },
+];
+
 export default function ApprovalCardDemo() {
   const [answer, setAnswer] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   return (
-    <div className="grid w-full max-w-xl gap-3">
+    <div className="grid w-full max-w-md gap-3">
+      <QuestionApproval
+        key={round}
+        source="Session “Billing service” · Claude Code"
+        questions={questions}
+        onResolve={(r) =>
+          setAnswer(r.answers ? Object.values(r.answers).join(" · ") : `${r.optionId} (${r.via}, ${r.armedMs} ms)`)
+        }
+      />
+      {answer ? (
+        <Answered
+          answer={answer}
+          onReset={() => {
+            setAnswer(null);
+            setRound((n) => n + 1);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function PermissionDemo() {
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
+  return (
+    <div className="grid w-full max-w-md gap-3">
       <PermissionApproval
         key={round}
         tool="Bash"
@@ -62,7 +118,7 @@ const pending = [
 function StackDemo() {
   const [items, setItems] = useState(pending);
   return (
-    <div className="grid w-full max-w-xl gap-3">
+    <div className="grid w-full max-w-md gap-3">
       <ApprovalStack
         items={items}
         getKey={(item) => item.id}
@@ -85,9 +141,10 @@ function StackDemo() {
 }
 
 export const variants = {
+  Permission: PermissionDemo,
   "Plan approval": () => (
     <PlanApproval
-      className="max-w-xl"
+      className="w-full max-w-md"
       source="Session “Billing export” · Codex"
       plan={
         "1. Add an `exportInvoices(range)` query to the billing service.\n2. Stream rows as CSV from `/api/invoices/export`.\n3. Add a “Download CSV” button to the invoices table.\n4. Cover the query and the route with tests."
@@ -95,31 +152,19 @@ export const variants = {
       onResolve={() => {}}
     />
   ),
-  "Question with choices": () => (
+  "One question": () => (
     <QuestionApproval
-      className="max-w-xl"
-      questions={[
-        {
-          header: "Database",
-          question: "Which database should the new service use?",
-          options: [
-            { label: "PostgreSQL", description: "Same as the main app; one more schema." },
-            { label: "SQLite", description: "A file next to the service; simplest to run." },
-          ],
-        },
-        {
-          header: "Tests",
-          question: "Which test layers should I add?",
-          multiSelect: true,
-          options: [{ label: "Unit" }, { label: "Integration" }, { label: "End to end" }],
-        },
-      ]}
+      className="w-full max-w-md"
+      questions={[questions[0] as (typeof questions)[number]]}
       onResolve={() => {}}
     />
   ),
+  "Bottom sheet on a phone": () => (
+    <QuestionApproval className="w-full max-w-md" presentation="sheet" questions={questions} onResolve={() => {}} />
+  ),
   "Must read first": () => (
     <PermissionApproval
-      className="max-w-xl"
+      className="w-full max-w-md"
       tool="Bash"
       heading="Run a command"
       target={
@@ -132,7 +177,7 @@ export const variants = {
   Stack: StackDemo,
   "Pointer only": () => (
     <PermissionApproval
-      className="max-w-xl"
+      className="w-full max-w-md"
       tool="Write"
       heading="Overwrite a file"
       target="infra/production.tfvars"
@@ -143,7 +188,7 @@ export const variants = {
   ),
   Composed: () => (
     <ApprovalCard
-      className="max-w-xl"
+      className="w-full max-w-md"
       options={[
         { id: "cancel", label: "Not now", tone: "neutral", shortcut: "n" },
         { id: "start", label: "Start the run", tone: "primary", shortcut: "y" },
@@ -183,12 +228,29 @@ export const props = [
   },
   { name: "disabled", type: "boolean", default: "false", description: "Never arms." },
   {
+    name: "accent",
+    type: '"warning" | "info" | "primary" | "success" | "destructive" | "chart-1" | "chart-2"',
+    default: '"warning"',
+    description: "The tint of the eyebrow, the arm bar and the top wash.",
+  },
+  {
+    name: "presentation",
+    type: '"inline" | "sheet"',
+    default: '"inline"',
+    description: "sheet: docks at the bottom, full width, on a phone-sized screen.",
+  },
+  { name: "effect", type: "ComponentEffect", description: "Surface material; inherits the page's effect." },
+  {
     name: "PermissionApproval",
     type: "{ tool, target?, input?, source?, notes?, review?, proposedRule? }",
     description: "Ready-made tool permission.",
   },
   { name: "PlanApproval", type: "{ plan, readable?, source? }", description: "onResolve gets `feedback`." },
-  { name: "QuestionApproval", type: "{ questions, allowOther? }", description: "onResolve gets `answers`." },
+  {
+    name: "QuestionApproval",
+    type: "{ questions, allowOther?, autoAdvance? }",
+    description: "Steps with tabs, keys 1–9, inline Other…, a review step; onResolve gets `answers`.",
+  },
   {
     name: "ApprovalStack",
     type: "{ items, getKey, renderItem, layout?: paged | list }",

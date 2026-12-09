@@ -21,6 +21,19 @@ export function domainOf(url: string): string {
   }
 }
 
+/** How many accents a source can wear (`sourceTint`). */
+export const SOURCE_TINT_COUNT = 5;
+
+/**
+ * A stable accent index in [0, SOURCE_TINT_COUNT) for a page's domain, so a site
+ * keeps its colour across the strip, the cards, the sheet and the citation pills.
+ */
+export function sourceTint(url: string): number {
+  let h = 0;
+  for (const ch of domainOf(url)) h = (h * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
+  return h % SOURCE_TINT_COUNT;
+}
+
 /**
  * The identity two spellings of one page share: no protocol, no `www.`, no hash,
  * no trailing slash. The model re-types URLs it cites, and it routinely drops the

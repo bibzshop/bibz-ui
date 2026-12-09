@@ -57,7 +57,7 @@ function LogViewSearch({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("mr-auto flex min-w-0 flex-1 items-center gap-1", className)}
       {...props}
     >
-      <div className="relative flex min-w-0 max-w-64 flex-1 items-center">
+      <div className="relative flex min-w-0 max-w-64 flex-1 items-center @max-md/log-view:max-w-none">
         <SearchIcon aria-hidden className="pointer-events-none absolute left-2 size-3.5 text-muted-foreground" />
         <input
           ref={input}
@@ -76,7 +76,7 @@ function LogViewSearch({ className, ...props }: React.ComponentProps<"div">) {
               setQuery("");
             }
           }}
-          className="h-7 w-full min-w-0 rounded-(--field-radius) border border-input bg-field pr-2 pl-7 text-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive [&::-webkit-search-cancel-button]:hidden"
+          className="h-7 w-full min-w-0 rounded-(--field-radius) border border-input bg-field pr-2 pl-7 text-xs pointer-coarse:h-11 pointer-coarse:text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
       {query !== "" ? (
@@ -93,6 +93,7 @@ function LogViewSearch({ className, ...props }: React.ComponentProps<"div">) {
             type="button"
             variant="ghost"
             size="icon-xs"
+            className="pointer-coarse:size-11"
             aria-label={labels.previous}
             title={labels.previous}
             disabled={matches.length === 0}
@@ -104,6 +105,7 @@ function LogViewSearch({ className, ...props }: React.ComponentProps<"div">) {
             type="button"
             variant="ghost"
             size="icon-xs"
+            className="pointer-coarse:size-11"
             aria-label={labels.next}
             title={labels.next}
             disabled={matches.length === 0}
@@ -115,6 +117,7 @@ function LogViewSearch({ className, ...props }: React.ComponentProps<"div">) {
             type="button"
             variant="ghost"
             size="icon-xs"
+            className="pointer-coarse:size-11"
             aria-label={labels.close}
             title={labels.close}
             onClick={() => setQuery("")}

@@ -19,7 +19,9 @@
  *
  * Props: `options` ({ id, label, tone: primary | neutral | danger, shortcut? }), `onResolve`,
  * `armDelayMs` (800), `pointerOnly` (ignore the keyboard entirely, Maestro's strict mode),
- * `shortcutScope` ("card" | "document" | "none"), `disabled`, `labels`.
+ * `shortcutScope` ("card" | "document" | "none"), `disabled`, `labels`, `accent` (the tint of the
+ * eyebrow, the arm bar and the top wash), `presentation` ("inline", or "sheet": a full-width
+ * bottom sheet on a phone), `effect` (surface material; inherits the page's effect).
  * Parts: ApprovalCardHeader, ApprovalCardEyebrow, ApprovalCardArmIndicator, ApprovalCardTitle,
  * ApprovalCardContent, ApprovalCardActions, ApprovalCardOption, ApprovalCardHint.
  * Ready-made bodies: `approval-variants.tsx`; several pending decisions: `approval-stack.tsx`.
@@ -37,9 +39,25 @@ import {
 } from "@/registry/ai/ui/approval-card/gesture";
 import { Button } from "@/registry/base/ui/button";
 import { Kbd } from "@/registry/base/ui/kbd";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export type ApprovalTone = "primary" | "neutral" | "danger";
+
+/** The colour of a card: what kind of decision it is, at a glance. */
+export type ApprovalAccent = "warning" | "info" | "primary" | "success" | "destructive" | "chart-1" | "chart-2";
+
+const accentVar: Record<ApprovalAccent, string> = {
+  warning: "[--approval-accent:var(--color-warning)] [--approval-ink:var(--color-warning-ink)]",
+  info: "[--approval-accent:var(--color-info)] [--approval-ink:color-mix(in_oklab,var(--color-info)_78%,var(--color-foreground))]",
+  primary: "[--approval-accent:var(--color-primary)] [--approval-ink:var(--color-primary)]",
+  success:
+    "[--approval-accent:var(--color-success)] [--approval-ink:color-mix(in_oklab,var(--color-success)_78%,var(--color-foreground))]",
+  destructive: "[--approval-accent:var(--color-destructive)] [--approval-ink:var(--color-destructive)]",
+  "chart-1":
+    "[--approval-accent:var(--color-chart-1)] [--approval-ink:color-mix(in_oklab,var(--color-chart-1)_76%,var(--color-foreground))]",
+  "chart-2":
+    "[--approval-accent:var(--color-chart-2)] [--approval-ink:color-mix(in_oklab,var(--color-chart-2)_76%,var(--color-foreground))]",
+};
 
 export interface ApprovalOption {
   id: string;
@@ -131,6 +149,12 @@ export interface ApprovalCardProps extends Omit<React.ComponentProps<"section">,
   /** Never arms (e.g. while the answer cannot be sent). */
   disabled?: boolean;
   labels?: Partial<ApprovalCardLabels>;
+  /** The tint of the eyebrow, the arm bar and the wash at the top. */
+  accent?: ApprovalAccent;
+  /** "sheet": on a phone-sized screen the card leaves the flow and docks at the bottom, full width. */
+  presentation?: "inline" | "sheet";
+  /** Surface material (`glass`, `dither`…); left out, the page's effect applies. */
+  effect?: EffectProp;
   asChild?: boolean;
   onKeyDown?: React.KeyboardEventHandler<HTMLElement>;
 }
@@ -143,12 +167,16 @@ function ApprovalCard({
   shortcutScope = "card",
   disabled = false,
   labels: labelsProp,
+  accent = "warning",
+  presentation = "inline",
+  effect,
   asChild = false,
   className,
   onKeyDown,
   children,
   ...props
 }: ApprovalCardProps) {
+  const fx = useActiveEffect(effect);
   const labels = useMemo(() => ({ ...defaultLabels, ...labelsProp }), [labelsProp]);
   const delay = Math.max(0, armDelayMs);
   const titleId = useId();
@@ -351,9 +379,16 @@ function ApprovalCard({
         data-slot="approval-card"
         data-armed={armed}
         data-resolved={resolved}
+        data-accent={accent}
+        data-presentation={presentation}
         aria-labelledby={titleId}
+        {...effectProps(effect)}
         className={cn(
-          "grid gap-3 rounded-(--card-radius) border border-line bg-card p-4 text-card-foreground shadow-(--card-shadow) surface-card",
+          "@container/approval relative grid min-w-0 gap-2.5 rounded-(--card-radius) border border-line bg-card p-3.5 text-card-foreground text-sm shadow-(--card-shadow) surface-card",
+          accentVar[accent],
+          presentation === "sheet" &&
+            "max-sm:fixed! max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-50 max-sm:max-h-[85dvh] max-sm:overflow-y-auto! max-sm:overscroll-contain max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-4 max-sm:pt-5 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:shadow-overlay max-sm:animate-in max-sm:slide-in-from-bottom-4 max-sm:fade-in-0 max-sm:duration-300 max-sm:before:absolute max-sm:before:top-2 max-sm:before:left-1/2 max-sm:before:h-1 max-sm:before:w-9 max-sm:before:-translate-x-1/2 max-sm:before:rounded-full max-sm:before:bg-line-strong motion-reduced:animate-none",
+          effectClass(fx),
           className,
         )}
         onKeyDown={(event: React.KeyboardEvent<HTMLElement>) => {
@@ -366,7 +401,19 @@ function ApprovalCard({
         }}
         {...props}
       >
-        {children}
+        {asChild ? (
+          children
+        ) : (
+          <>
+            {/* A faint wash of the accent at the top: the kind of decision, before a word is read. */}
+            <span
+              aria-hidden
+              data-slot="approval-card-wash"
+              className="pointer-events-none absolute inset-x-0 top-0 h-16 rounded-t-[inherit] bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--approval-accent)_8%,transparent),transparent)]"
+            />
+            {children}
+          </>
+        )}
       </Comp>
     </ApprovalCardContext.Provider>
   );
@@ -382,22 +429,42 @@ function ApprovalCardHeader({ className, ...props }: React.ComponentProps<"div">
   );
 }
 
-/** The small label above the title ("Permission", "Plan", "Question"), with a waiting dot. */
-function ApprovalCardEyebrow({ className, children, ...props }: React.ComponentProps<"span">) {
+export interface ApprovalCardEyebrowProps extends React.ComponentProps<"span"> {
+  /** An icon in a tinted chip; without one, a waiting dot. */
+  icon?: React.ReactNode;
+}
+
+/** The small label above the title ("Permission", "Plan", "Question"), in the card's accent. */
+function ApprovalCardEyebrow({ icon, className, children, ...props }: ApprovalCardEyebrowProps) {
   const { resolved } = useApprovalCard();
   return (
     <span
       data-slot="approval-card-eyebrow"
-      className={cn("flex min-w-0 items-center gap-2 font-medium text-warning-ink", className)}
+      className={cn("flex min-w-0 items-center gap-2 font-medium text-(--approval-ink)", className)}
       {...props}
     >
-      <span
-        aria-hidden
-        className={cn(
-          "size-2 shrink-0 rounded-full bg-warning",
-          resolved ? "bg-muted-foreground" : "animate-pulse motion-reduced:animate-none",
-        )}
-      />
+      {icon ? (
+        <span
+          aria-hidden
+          className={cn(
+            "relative grid size-5 shrink-0 place-items-center rounded-[calc(var(--field-radius)*0.75)] bg-[color-mix(in_oklab,var(--approval-accent)_14%,transparent)] text-(--approval-ink) [&_svg]:size-3",
+            resolved && "bg-muted text-muted-foreground",
+          )}
+        >
+          {icon}
+          {resolved ? null : (
+            <span className="absolute -top-0.5 -right-0.5 size-1.5 animate-pulse rounded-full bg-(--approval-accent) ring-2 ring-card motion-reduced:animate-none" />
+          )}
+        </span>
+      ) : (
+        <span
+          aria-hidden
+          className={cn(
+            "size-2 shrink-0 rounded-full bg-(--approval-accent)",
+            resolved ? "bg-muted-foreground" : "animate-pulse motion-reduced:animate-none",
+          )}
+        />
+      )}
       <span className="truncate">{children}</span>
     </span>
   );
@@ -409,17 +476,23 @@ function ApprovalCardArmIndicator({ className, ...props }: React.ComponentProps<
   return (
     <span
       data-slot="approval-card-arm-indicator"
-      className={cn("ml-auto flex shrink-0 items-center gap-2", className)}
+      data-armed={armed}
+      title={labels.hint}
+      className={cn("ml-auto flex shrink-0 items-center gap-2 text-subtle-foreground tabular-nums", className)}
       {...props}
     >
-      <span aria-live="polite">{resolved ? labels.resolved : armed ? labels.armed : labels.arming}</span>
-      <span aria-hidden className="relative block h-0.5 w-12 overflow-hidden rounded-full bg-line-strong">
+      <span aria-live="polite" className="@max-[18rem]/approval:sr-only">
+        {resolved ? labels.resolved : armed ? labels.armed : labels.arming}
+      </span>
+      <span aria-hidden className="relative block h-1 w-10 overflow-hidden rounded-full bg-line">
         <span
           key={epoch}
           style={{ transitionDuration: `${armDelayMs}ms` }}
           className={cn(
-            "absolute inset-0 origin-left bg-muted-foreground transition-transform ease-linear motion-reduced:transition-none",
+            "absolute inset-0 origin-left rounded-full bg-(--approval-accent) transition-[transform,background-color] ease-linear motion-reduced:transition-none",
             barStarted ? "scale-x-100" : "scale-x-0",
+            armed && !resolved && "bg-success",
+            resolved && "bg-muted-foreground",
           )}
         />
       </span>
@@ -433,7 +506,7 @@ function ApprovalCardTitle({ className, ...props }: React.ComponentProps<"div">)
     <div
       id={titleId}
       data-slot="approval-card-title"
-      className={cn("font-semibold text-base leading-snug", className)}
+      className={cn("text-pretty font-semibold text-[0.9375rem] leading-snug", className)}
       {...props}
     />
   );
@@ -458,7 +531,12 @@ function ApprovalCardActions({ className, children, ...props }: React.ComponentP
   return (
     <div
       data-slot="approval-card-actions"
-      className={cn("flex flex-wrap items-center justify-end gap-2", className)}
+      className={cn(
+        "flex flex-wrap items-center justify-end gap-2 pt-0.5",
+        // A narrow card (a phone, a side panel): the answers share the row and fill it.
+        "@max-sm/approval:[&>[data-slot=approval-card-option]]:flex-1",
+        className,
+      )}
       {...props}
     >
       {children ?? options.map((option) => <ApprovalCardOption key={option.id} option={option} />)}
@@ -490,8 +568,8 @@ function ApprovalCardOption({ option, showShortcut = true, className, children, 
       aria-disabled={!usable}
       aria-keyshortcuts={!pointerOnly && option.shortcut ? option.shortcut : undefined}
       className={cn(
-        "select-none",
-        tone === "primary" && "px-5",
+        "select-none pointer-coarse:h-11 pointer-coarse:px-4",
+        tone === "primary" && "px-4",
         tone === "danger" && "text-destructive hover:bg-destructive/10 hover:text-destructive",
         !usable && "cursor-not-allowed opacity-50",
         className,
@@ -502,7 +580,10 @@ function ApprovalCardOption({ option, showShortcut = true, className, children, 
       {children ?? option.label}
       {showShortcut && option.shortcut && !pointerOnly ? (
         <Kbd
-          className={cn("ml-0.5 uppercase", tone === "primary" && "bg-primary-foreground/15 text-primary-foreground")}
+          className={cn(
+            "ml-0.5 h-4.5 min-w-4.5 uppercase pointer-coarse:hidden",
+            tone === "primary" && "bg-primary-foreground/15 text-primary-foreground",
+          )}
         >
           {option.shortcut}
         </Kbd>
