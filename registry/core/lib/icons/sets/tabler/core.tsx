@@ -156,6 +156,7 @@ import IconPlayerPlay from "@tabler/icons-react/icons/IconPlayerPlay";
 import IconPlug from "@tabler/icons-react/icons/IconPlug";
 import IconPlus from "@tabler/icons-react/icons/IconPlus";
 import IconPuzzle from "@tabler/icons-react/icons/IconPuzzle";
+import IconRectangleVertical from "@tabler/icons-react/icons/IconRectangleVertical";
 import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
 import IconRepeat from "@tabler/icons-react/icons/IconRepeat";
 import IconArrowBackUp from "@tabler/icons-react/icons/IconArrowBackUp";
@@ -172,7 +173,6 @@ import IconShield from "@tabler/icons-react/icons/IconShield";
 import IconShieldExclamation from "@tabler/icons-react/icons/IconShieldExclamation";
 import IconShieldCheck from "@tabler/icons-react/icons/IconShieldCheck";
 import IconShoppingCart from "@tabler/icons-react/icons/IconShoppingCart";
-import IconPlayerSkipForward from "@tabler/icons-react/icons/IconPlayerSkipForward";
 import IconSlash from "@tabler/icons-react/icons/IconSlash";
 import IconAdjustmentsHorizontal from "@tabler/icons-react/icons/IconAdjustmentsHorizontal";
 import IconDeviceMobile from "@tabler/icons-react/icons/IconDeviceMobile";
@@ -203,7 +203,6 @@ import IconUserPlus from "@tabler/icons-react/icons/IconUserPlus";
 import IconUsers from "@tabler/icons-react/icons/IconUsers";
 import IconVolume2 from "@tabler/icons-react/icons/IconVolume2";
 import IconWallet from "@tabler/icons-react/icons/IconWallet";
-import IconWand from "@tabler/icons-react/icons/IconWand";
 import IconWebhook from "@tabler/icons-react/icons/IconWebhook";
 import IconWifiOff from "@tabler/icons-react/icons/IconWifiOff";
 import IconTextWrap from "@tabler/icons-react/icons/IconTextWrap";
@@ -384,6 +383,7 @@ export const icons: Table = {
   Plug: IconPlug,
   Plus: IconPlus,
   Puzzle: IconPuzzle,
+  RectangleVertical: IconRectangleVertical,
   RefreshCw: IconRefresh,
   Repeat: IconRepeat,
   Reply: IconArrowBackUp,
@@ -401,7 +401,6 @@ export const icons: Table = {
   ShieldAlert: IconShieldExclamation,
   ShieldCheck: IconShieldCheck,
   ShoppingCart: IconShoppingCart,
-  SkipForward: IconPlayerSkipForward,
   Slash: IconSlash,
   SlidersHorizontal: IconAdjustmentsHorizontal,
   Smartphone: IconDeviceMobile,
@@ -425,7 +424,6 @@ export const icons: Table = {
   TriangleAlert: IconAlertTriangle,
   Trophy: IconTrophy,
   Underline: IconUnderline,
-  Undo2: IconArrowBackUp,
   Upload: IconUpload,
   User: IconUser,
   UserCheck: IconUserCheck,
@@ -434,7 +432,6 @@ export const icons: Table = {
   Users: IconUsers,
   Volume2: IconVolume2,
   Wallet: IconWallet,
-  Wand2: IconWand,
   Webhook: IconWebhook,
   WifiOff: IconWifiOff,
   WrapText: IconTextWrap,

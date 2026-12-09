@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { Button } from "@/registry/base/ui/button";
-import { ArrowRight, Download, Mail, Plus, Send, Sparkles, Trash2, Wand2, Zap } from "@/registry/core/lib/icons";
+import { ArrowRight, Download, Mail, Plus, Send, Sparkles, Trash2, Zap } from "@/registry/core/lib/icons";
 
 export default function ButtonDemo() {
   return (
@@ -49,32 +49,15 @@ function LoadingShowcase() {
 
 export const variants = {
   Effects: () => (
-    <div className="relative overflow-hidden rounded-(--card-radius) border border-line bg-linear-to-br from-primary/18 via-chart-2/14 to-chart-3/18 p-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-8 size-36 rounded-full bg-primary/25 blur-2xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-10 -left-8 size-36 rounded-full bg-chart-2/25 blur-2xl"
-      />
-      <div className="relative flex flex-wrap items-center gap-3">
+    <div className="rounded-(--card-radius) border border-line bg-surface-sunken/70 p-6">
+      <div className="flex flex-wrap items-center gap-3">
         <Button effect="glass">
           <Sparkles /> Glass
-        </Button>
-        <Button variant="outline" effect="dither">
-          Dither
         </Button>
         <Button variant="elevated" effect="afterglow">
           <Zap /> Afterglow
         </Button>
-        <Button variant="outline" effect="grainient">
-          <Wand2 /> Grainient
-        </Button>
         <Button effect="shimmer">Shimmer</Button>
-        <Button variant="outline" effect="dot">
-          Dot matrix
-        </Button>
       </div>
     </div>
   ),
@@ -130,9 +113,10 @@ export const props = [
   },
   {
     name: "effect",
-    type: '"none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
+    type: '"none" | "glass" | "afterglow" | "shimmer"',
     default: '"none"',
-    description: "Optional material and lighting effect modifier.",
+    description:
+      "Optional material and interaction lighting modifier (frosted glass, pointer afterglow, hover shimmer).",
   },
   {
     name: "loading",

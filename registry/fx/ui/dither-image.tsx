@@ -408,9 +408,10 @@ export function DitherImage({
       <img
         src={src}
         alt={alt}
+        draggable={false}
         data-dither-raw={painted || !effectiveActive ? "true" : undefined}
         className={cn(
-          "block h-full w-full object-cover",
+          "pointer-events-none block h-full w-full select-none object-cover",
           !reducedMotion && "transition-[opacity,filter,transform] duration-300",
           effectiveActive && painted && "opacity-0",
           effectiveActive && !painted && tone === "foreground" && "grayscale contrast-125",
@@ -463,11 +464,12 @@ export function DitherImage({
         <img
           src={src}
           alt=""
+          draggable={false}
           aria-hidden="true"
           data-dither-raw="true"
           data-dither-spotlight="true"
           className={cn(
-            "pointer-events-none absolute inset-0 z-20 block h-full w-full object-cover",
+            "pointer-events-none absolute inset-0 z-20 block h-full w-full select-none object-cover",
             !reducedMotion && "transition-opacity duration-200",
             hovering ? "opacity-100" : "opacity-0",
           )}

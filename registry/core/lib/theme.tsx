@@ -28,16 +28,22 @@ export interface EffectStyleOption {
   readonly description: string;
 }
 
-/** The 5th theme axis: the effect language applied across all effect-aware components. */
+/** The 5th theme axis: the effect & animation signature applied only where it belongs (media, reveals, charts, interaction edges). */
 export const EFFECT_STYLES: readonly EffectStyleOption[] = [
   { id: "auto", name: "Auto (style)", description: "Follows the active design style's default effect language." },
-  { id: "none", name: "Clean", description: "No material or animation effect overrides." },
-  { id: "glass", name: "Glass", description: "Frosted translucent surfaces, specular rims and reeded reveals." },
-  { id: "dither", name: "Dither", description: "Bayer 8×8 halftone textures, dithered images and dither reveals." },
-  { id: "afterglow", name: "Afterglow", description: "Reactive luminous borders, hover auras and scanline reveals." },
-  { id: "grainient", name: "Grainient", description: "Living grainy theme gradients and analog film reveals." },
-  { id: "shimmer", name: "Shimmer", description: "Specular light sweeps across buttons, cards and controls." },
-  { id: "dot", name: "Dot matrix", description: "Dot-matrix charts, grids and tactile dot surfaces." },
+  { id: "none", name: "Clean", description: "Pure design style with no effect overrides." },
+  {
+    id: "dither",
+    name: "Dither",
+    description: "Bayer 8×8 dithering on images, dither reveals and dither chart fills.",
+  },
+  { id: "dot", name: "Dot matrix", description: "Dot-matrix charts, gauges and mosaic dissolve image reveals." },
+  { id: "glass", name: "Glass", description: "Reeded glass image reveals and frosted floating media HUDs." },
+  {
+    id: "afterglow",
+    name: "Afterglow",
+    description: "Subtle hairline hover/focus light trace and curtain scan reveals.",
+  },
 ];
 
 const SKIN_DEFAULT_EFFECT: Partial<Record<SkinId, ComponentEffect>> = {

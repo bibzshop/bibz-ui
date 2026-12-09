@@ -20,7 +20,6 @@ import {
 import {
   applyTheme,
   EFFECT_STYLES,
-  resolveThemeEffect,
   type Theme,
   type ThemeEffect,
   useTheme,
@@ -56,15 +55,10 @@ type Tab = (typeof TABS)[number];
 const WIDTHS = { full: undefined, tablet: 768, phone: 375 } as const;
 type Width = keyof typeof WIDTHS;
 
-const PREVIEW_EFFECT_OPTIONS = EFFECT_STYLES.filter((e) => e.id !== "auto");
-
-/** Subtle token-only tonal wash behind the stage so glass refraction & grainient read immediately. */
-const STAGE_TONAL_BACKDROP = {
-  backgroundImage: [
-    "radial-gradient(60% 55% at 18% 20%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 72%)",
-    "radial-gradient(55% 55% at 84% 26%, color-mix(in oklab, var(--chart-2) 20%, transparent), transparent 70%)",
-    "radial-gradient(50% 50% at 50% 88%, color-mix(in oklab, var(--chart-3) 18%, transparent), transparent 72%)",
-  ].join(", "),
+/** Minimal neutral surface sheen used only when `glass` is explicitly selected so translucency reads subtly. */
+const GLASS_STAGE_SURFACE = {
+  backgroundImage:
+    "radial-gradient(72% 54% at 50% 0%, color-mix(in oklab, var(--foreground) 6%, transparent), transparent 72%)",
 } as const;
 
 function Install({ name }: { name: string }) {
@@ -240,8 +234,7 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
     }),
     [styled, mode, effect],
   );
-  const resolvedEffect = resolveThemeEffect(scopedTheme);
-  const hasTonalBackdrop = resolvedEffect === "glass" || resolvedEffect === "grainient";
+  const hasGlassBackdrop = effect === "glass";
 
   useLayoutEffect(() => {
     if (!scope.current) return;
@@ -308,7 +301,7 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="site">Site effect</SelectItem>
-            {PREVIEW_EFFECT_OPTIONS.map((opt) => (
+            {EFFECT_STYLES.map((opt) => (
               <SelectItem key={opt.id} value={opt.id}>
                 {opt.name}
               </SelectItem>
@@ -325,14 +318,14 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
         style={{ maxWidth: WIDTHS[width] ?? "100%" }}
       >
         {demo ? (
-          hasTonalBackdrop ? (
+          hasGlassBackdrop ? (
             <div
               className={cn(
-                "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page",
+                "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken/70",
                 demo.layout === "fullscreen" && "p-3 sm:p-4",
               )}
             >
-              <div aria-hidden className="pointer-events-none absolute inset-0" style={STAGE_TONAL_BACKDROP} />
+              <div aria-hidden className="pointer-events-none absolute inset-0" style={GLASS_STAGE_SURFACE} />
               <Preview
                 key={run}
                 Demo={demo.default}

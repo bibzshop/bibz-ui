@@ -25,31 +25,27 @@ export const variants = {
     const [times, setTimes] = React.useState<Record<string, string>>({
       glass: "09:30",
       afterglow: "14:00",
-      dither: "16:45",
-      grainient: "19:15",
-      dot: "08:00",
     });
     const effects: { effect: ComponentEffect; label: string }[] = [
       { effect: "glass", label: "Glass" },
       { effect: "afterglow", label: "Afterglow" },
-      { effect: "dither", label: "Dither" },
-      { effect: "grainient", label: "Grainient" },
-      { effect: "dot", label: "Dot" },
     ];
     return (
-      <div className="flex flex-wrap items-center gap-4">
-        {effects.map(({ effect, label }) => (
-          <div key={effect} className="grid gap-1">
-            <span className="text-xs font-medium text-muted-foreground">{label}</span>
-            <TimeField
-              label={label}
-              effect={effect}
-              presets={quickPresets}
-              value={times[effect] ?? "09:00"}
-              onChange={(next) => setTimes((prev) => ({ ...prev, [effect]: next }))}
-            />
-          </div>
-        ))}
+      <div className="rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
+        <div className="flex flex-wrap items-center gap-4">
+          {effects.map(({ effect, label }) => (
+            <div key={effect} className="grid gap-1.5">
+              <span className="text-xs font-medium text-muted-foreground">{label}</span>
+              <TimeField
+                label={label}
+                effect={effect}
+                presets={quickPresets}
+                value={times[effect] ?? "09:00"}
+                onChange={(next) => setTimes((prev) => ({ ...prev, [effect]: next }))}
+              />
+            </div>
+          ))}
+        </div>
       </div>
     );
   },
@@ -82,9 +78,9 @@ export const props = [
   { name: "showNow", type: "boolean", default: "true", description: 'Show a "Now" button in the popover.' },
   {
     name: "effect",
-    type: '"none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
+    type: '"none" | "glass" | "afterglow"',
     default: '"none"',
-    description: "Material surface modifier applied to the field and dial popover.",
+    description: "Optional frosted glass surface or interaction-only hairline afterglow on the field and popover.",
   },
   { name: "label", type: "string", default: '"Time"' },
   { name: "disabledHint", type: "string", description: "Tooltip while disabled." },

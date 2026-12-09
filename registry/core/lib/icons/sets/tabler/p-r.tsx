@@ -52,7 +52,6 @@ import IconRainbow from "@tabler/icons-react/icons/IconRainbow";
 import IconReceipt from "@tabler/icons-react/icons/IconReceipt";
 import IconReceiptEuro from "@tabler/icons-react/icons/IconReceiptEuro";
 import IconRectangle from "@tabler/icons-react/icons/IconRectangle";
-import IconRectangleVertical from "@tabler/icons-react/icons/IconRectangleVertical";
 import IconRecycle from "@tabler/icons-react/icons/IconRecycle";
 import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
 import IconRefreshDot from "@tabler/icons-react/icons/IconRefreshDot";
@@ -126,7 +125,6 @@ export const icons: Table = {
   Receipt: IconReceipt,
   ReceiptEuro: IconReceiptEuro,
   RectangleHorizontal: IconRectangle,
-  RectangleVertical: IconRectangleVertical,
   Recycle: IconRecycle,
   RefreshCcw: IconRefresh,
   RefreshCcwDot: IconRefreshDot,

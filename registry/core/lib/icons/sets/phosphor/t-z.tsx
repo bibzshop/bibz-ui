@@ -32,6 +32,7 @@ import { Warning as PWarning } from "@phosphor-icons/react/dist/csr/Warning";
 import { Truck as PTruck } from "@phosphor-icons/react/dist/csr/Truck";
 import { Television as PTelevision } from "@phosphor-icons/react/dist/csr/Television";
 import { Umbrella as PUmbrella } from "@phosphor-icons/react/dist/csr/Umbrella";
+import { ArrowUUpLeft as PArrowUUpLeft } from "@phosphor-icons/react/dist/csr/ArrowUUpLeft";
 import { LinkBreak as PLinkBreak } from "@phosphor-icons/react/dist/csr/LinkBreak";
 import { Plugs as PPlugs } from "@phosphor-icons/react/dist/csr/Plugs";
 import { CloudArrowUp as PCloudArrowUp } from "@phosphor-icons/react/dist/csr/CloudArrowUp";
@@ -101,6 +102,7 @@ export const icons: Table = {
   Tv: PTelevision,
   TvMinimal: PTelevision,
   Umbrella: PUmbrella,
+  Undo2: PArrowUUpLeft,
   Unlink: PLinkBreak,
   Unplug: PPlugs,
   UploadCloud: PCloudArrowUp,
@@ -123,6 +125,7 @@ export const icons: Table = {
   VolumeOff: PSpeakerSlash,
   WalletMinimal: PWallet,
   Wand: PMagicWand,
+  Wand2: PMagicWand,
   WandSparkles: PMagicWand,
   Warehouse: PWarehouse,
   WashingMachine: PWashingMachine,

@@ -168,7 +168,6 @@ import { Shield as PShield } from "@phosphor-icons/react/dist/csr/Shield";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
 import { ShieldCheck as PShieldCheck } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { ShoppingCart as PShoppingCart } from "@phosphor-icons/react/dist/csr/ShoppingCart";
-import { SkipForward as PSkipForward } from "@phosphor-icons/react/dist/csr/SkipForward";
 import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { DeviceMobile as PDeviceMobile } from "@phosphor-icons/react/dist/csr/DeviceMobile";
 import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
@@ -190,7 +189,6 @@ import { TrendDown as PTrendDown } from "@phosphor-icons/react/dist/csr/TrendDow
 import { TrendUp as PTrendUp } from "@phosphor-icons/react/dist/csr/TrendUp";
 import { Trophy as PTrophy } from "@phosphor-icons/react/dist/csr/Trophy";
 import { TextUnderline as PTextUnderline } from "@phosphor-icons/react/dist/csr/TextUnderline";
-import { ArrowUUpLeft as PArrowUUpLeft } from "@phosphor-icons/react/dist/csr/ArrowUUpLeft";
 import { Upload as PUpload } from "@phosphor-icons/react/dist/csr/Upload";
 import { User as PUser } from "@phosphor-icons/react/dist/csr/User";
 import { UserCheck as PUserCheck } from "@phosphor-icons/react/dist/csr/UserCheck";
@@ -200,7 +198,6 @@ import { Users as PUsers } from "@phosphor-icons/react/dist/csr/Users";
 import { ForkKnife as PForkKnife } from "@phosphor-icons/react/dist/csr/ForkKnife";
 import { SpeakerHigh as PSpeakerHigh } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
 import { Wallet as PWallet } from "@phosphor-icons/react/dist/csr/Wallet";
-import { MagicWand as PMagicWand } from "@phosphor-icons/react/dist/csr/MagicWand";
 import { WebhooksLogo as PWebhooksLogo } from "@phosphor-icons/react/dist/csr/WebhooksLogo";
 import { WifiSlash as PWifiSlash } from "@phosphor-icons/react/dist/csr/WifiSlash";
 import { ArrowUDownLeft as PArrowUDownLeft } from "@phosphor-icons/react/dist/csr/ArrowUDownLeft";
@@ -393,7 +390,6 @@ export const icons: Table = {
   ShieldAlert: PShieldWarning,
   ShieldCheck: PShieldCheck,
   ShoppingCart: PShoppingCart,
-  SkipForward: PSkipForward,
   SlidersHorizontal: PSlidersHorizontal,
   Smartphone: PDeviceMobile,
   Smile: PSmiley,
@@ -416,7 +412,6 @@ export const icons: Table = {
   TriangleAlert: PWarning,
   Trophy: PTrophy,
   Underline: PTextUnderline,
-  Undo2: PArrowUUpLeft,
   Upload: PUpload,
   User: PUser,
   UserCheck: PUserCheck,
@@ -426,7 +421,6 @@ export const icons: Table = {
   Utensils: PForkKnife,
   Volume2: PSpeakerHigh,
   Wallet: PWallet,
-  Wand2: PMagicWand,
   Webhook: PWebhooksLogo,
   WifiOff: PWifiSlash,
   WrapText: PArrowUDownLeft,

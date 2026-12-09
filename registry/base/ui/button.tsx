@@ -11,23 +11,23 @@ import type * as React from "react";
 import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-(--button-radius) text-sm font-medium whitespace-nowrap press transition-[transform,scale,box-shadow,background-color,border-color,color] duration-fast ease-standard active:scale-[0.97] active:duration-instant motion-reduced:active:scale-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&>svg]:transition-transform [&>svg]:duration-fast hover:[&>svg]:scale-[1.06] motion-reduced:hover:[&>svg]:scale-100",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-(--button-radius) text-sm font-medium tracking-[-0.005em] whitespace-nowrap press transition-[transform,scale,box-shadow,background-color,border-color,color] duration-fast ease-standard active:scale-[0.98] active:duration-instant motion-reduced:active:scale-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         // The filled variants carry the style's control relief; the quiet ones
         // (ghost, link, soft) keep a lighter presence.
         default:
-          "bg-primary text-primary-foreground shadow-(--button-shadow) hover:bg-primary/90 active:shadow-(--button-shadow-active)",
-        soft: "border border-primary/15 bg-primary/12 text-primary shadow-control-quiet hover:bg-primary/18 active:bg-primary/24",
+          "bg-primary text-primary-foreground shadow-(--button-shadow) hover:bg-primary/92 active:shadow-(--button-shadow-active)",
+        soft: "border border-primary/15 bg-primary/10 text-primary shadow-control-quiet hover:border-primary/25 hover:bg-primary/15 active:bg-primary/20",
         elevated:
-          "border border-line bg-surface-raised text-foreground shadow-(--card-shadow) hover:-translate-y-px hover:border-line-strong active:translate-y-0 active:shadow-(--button-shadow-active) motion-reduced:hover:translate-y-0",
+          "border border-line bg-surface-raised text-foreground shadow-(--card-shadow) hover:-translate-y-px hover:border-line-strong hover:shadow-raised active:translate-y-0 active:shadow-(--button-shadow-active) motion-reduced:hover:translate-y-0",
         destructive:
-          "bg-destructive-fill text-destructive-foreground shadow-(--button-shadow) hover:bg-destructive-fill/90 focus-visible:ring-destructive/20 active:shadow-(--button-shadow-active) dark:focus-visible:ring-destructive/40",
+          "bg-destructive-fill text-destructive-foreground shadow-(--button-shadow) hover:bg-destructive-fill/92 focus-visible:ring-destructive/20 active:shadow-(--button-shadow-active) dark:focus-visible:ring-destructive/40",
         outline:
-          "border bg-control-outline shadow-(--button-shadow) hover:bg-control-outline-hover hover:text-accent-foreground active:shadow-(--button-shadow-active) dark:border-input",
+          "border border-line bg-control-outline shadow-(--button-shadow) hover:border-line-strong hover:bg-control-outline-hover hover:text-accent-foreground active:shadow-(--button-shadow-active) dark:border-input",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-(--button-shadow) hover:bg-secondary/80 active:shadow-(--button-shadow-active)",
+          "bg-secondary text-secondary-foreground shadow-(--button-shadow) hover:bg-secondary/82 active:shadow-(--button-shadow-active)",
         ghost: "shadow-control-quiet hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 shadow-control-quiet hover:underline active:scale-100",
       },
@@ -49,20 +49,23 @@ const buttonVariants = cva(
   },
 );
 
-const BUTTON_EFFECT_POLISH: Record<ComponentEffect, string> = {
-  none: "",
+type ButtonEffect = "glass" | "afterglow" | "shimmer";
+
+const BUTTON_EFFECT_POLISH: Record<ButtonEffect, string> = {
   glass: "border text-foreground hover:text-foreground",
-  dither: "border",
   afterglow:
-    "border overflow-hidden before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-base before:ease-standard hover:before:opacity-100 before:bg-[radial-gradient(120px_circle_at_var(--fx-x,50%)_var(--fx-y,50%),color-mix(in_oklab,var(--primary)_28%,transparent),transparent_70%)]",
-  grainient: "border",
-  shimmer: "",
-  dot: "border",
+    "relative overflow-hidden before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-base before:ease-standard hover:before:opacity-100 motion-reduced:before:hidden before:bg-[radial-gradient(110px_circle_at_var(--fx-x,50%)_var(--fx-y,50%),color-mix(in_oklab,var(--primary)_18%,transparent),transparent_72%)]",
+  shimmer:
+    "after:bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,currentColor_16%,transparent)_50%,transparent)]!",
 };
+
+function isButtonEffect(effect?: ComponentEffect): effect is ButtonEffect {
+  return effect === "glass" || effect === "afterglow" || effect === "shimmer";
+}
 
 export interface ButtonProps extends React.ComponentProps<"button">, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
-  /** Surface material effect modifier (`glass`, `dither`, `afterglow`, `grainient`, `shimmer`, `dot`). */
+  /** Interaction & material effect modifier tailored for buttons (`glass`, `afterglow`, `shimmer`). */
   effect?: ComponentEffect;
   /** Disables interaction and displays a spinning ring inline. */
   loading?: boolean;
@@ -85,9 +88,10 @@ function Button({
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
   const isDisabled = Boolean(disabled || loading);
+  const activeEffect = isButtonEffect(effect) ? effect : undefined;
 
   const handlePointerMove: React.PointerEventHandler<HTMLButtonElement> | undefined =
-    effect === "afterglow"
+    activeEffect === "afterglow"
       ? (event) => {
           const rect = event.currentTarget.getBoundingClientRect();
           event.currentTarget.style.setProperty("--fx-x", `${event.clientX - rect.left}px`);
@@ -133,10 +137,11 @@ function Button({
       {...effectProps(effect)}
       onPointerMove={handlePointerMove}
       className={cn(
+        activeEffect === "afterglow" && "border border-transparent",
         buttonVariants({ variant, size }),
         loading && !asChild && "relative",
-        effect && BUTTON_EFFECT_POLISH[effect],
-        effectClass(effect),
+        activeEffect && BUTTON_EFFECT_POLISH[activeEffect],
+        effectClass(activeEffect),
         className,
       )}
       {...props}
