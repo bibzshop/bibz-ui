@@ -15,7 +15,10 @@ export function Plan({ className, ...props }: ComponentProps<typeof Collapsible>
   return (
     <Collapsible
       data-slot="plan"
-      className={cn("flex min-w-0 flex-col overflow-hidden rounded-lg border", className)}
+      className={cn(
+        "flex min-w-0 flex-col overflow-hidden rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]",
+        className,
+      )}
       {...props}
     />
   );
@@ -58,7 +61,14 @@ export function PlanContent({ className, children, ...props }: ComponentProps<ty
       className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down"
       {...props}
     >
-      <div className={cn("border-t border-line px-3 py-2.5", className)}>{children}</div>
+      <div
+        className={cn(
+          "border-t border-line px-3 py-2.5 [&_li]:animate-enter [&_li:nth-child(2)]:[--stagger:1] [&_li:nth-child(3)]:[--stagger:2] [&_li:nth-child(4)]:[--stagger:3] [&_li:nth-child(n+5)]:[--stagger:4]",
+          className,
+        )}
+      >
+        {children}
+      </div>
     </CollapsibleContent>
   );
 }

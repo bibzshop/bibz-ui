@@ -76,24 +76,28 @@ export const ConversationScrollButton = ({
     void scrollToBottom();
   }, [scrollToBottom]);
 
+  // Always mounted, so it can fade and drop out instead of vanishing.
   return (
-    !isAtBottom && (
-      <Button
-        className={cn(
-          "absolute bottom-4 left-[50%] translate-x-[-50%] rounded-full dark:bg-background dark:hover:bg-muted",
-          className,
-        )}
-        onClick={handleScrollToBottom}
-        size="icon"
-        type="button"
-        variant="outline"
-        aria-label={label}
-        title={label}
-        {...props}
-      >
-        <ArrowDownIcon className="size-4" />
-      </Button>
-    )
+    <Button
+      className={cn(
+        "absolute bottom-4 left-[50%] translate-x-[-50%] rounded-full shadow-(--card-shadow) dark:bg-background dark:hover:bg-muted",
+        "transition-[opacity,translate,scale] duration-base ease-standard",
+        isAtBottom && "pointer-events-none translate-y-2 scale-90 opacity-0",
+        className,
+      )}
+      onClick={handleScrollToBottom}
+      size="icon"
+      type="button"
+      variant="outline"
+      aria-label={label}
+      aria-hidden={isAtBottom || undefined}
+      tabIndex={isAtBottom ? -1 : undefined}
+      title={label}
+      data-state={isAtBottom ? "hidden" : "visible"}
+      {...props}
+    >
+      <ArrowDownIcon className="size-4" />
+    </Button>
   );
 };
 
