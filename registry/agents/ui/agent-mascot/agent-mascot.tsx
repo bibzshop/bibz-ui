@@ -9,7 +9,8 @@
  * Main props: `look` (head, eyes, mouth, antenna, ears, hat, face, neck, body, dots, trait,
  * color), `mood` (idle, sleeping, working, attention, celebrating, listening, eating, error),
  * `work` (thinking | typing), `size` (head height in px), `framing` (`stage` | `head`), `frozen`,
- * `seed`, `background`, `label`, `colors`.
+ * `seed`, `background`, `label`, `colors`, `render` (dots, dither, pixel, morph, lowpoly, crt:
+ * six ways to paint the same grid, so every part, mood and transition works in each).
  *
  * Colours follow the theme: accent `--agent-mascot-accent` (else `--primary`), hot
  * `--agent-mascot-hot` (else the accent mixed toward white), ink `--foreground`, smoke
@@ -44,6 +45,7 @@ export {
 export { BOT_SIZES } from "./constants";
 export { type BotContext, type BotDotShape, type DrawOptions, drawBotImage } from "./draw";
 export { type BotMotion, readBotMotion } from "./motion";
+export { type BotLayout, botLayout } from "./paint";
 export { type BotColors, type BotPalette, botTintColor, makeBotPalette, readBotPalette } from "./palette";
 export { type Rng, randomBotLook, seededRng } from "./random";
 export {
@@ -116,7 +118,7 @@ export function AgentMascot({
   seed = 0,
   background = false,
   colors,
-  render: _render,
+  render = "dots",
   className,
   ref: forwardedRef,
   ...props
@@ -141,8 +143,8 @@ export function AgentMascot({
   }, []);
 
   useLayoutEffect(() => {
-    controller.current?.update({ look, mood, work, size, framing, frozen, seed, background, colors });
-  }, [look, mood, work, size, framing, frozen, seed, background, colors]);
+    controller.current?.update({ look, mood, work, size, framing, frozen, seed, background, colors, render });
+  }, [look, mood, work, size, framing, frozen, seed, background, colors, render]);
 
   return (
     <canvas

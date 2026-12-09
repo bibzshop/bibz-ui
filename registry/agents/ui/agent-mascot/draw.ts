@@ -1,17 +1,37 @@
-// Draws the grid as dots on a 2D canvas: round, square or diamond, three intensity regimes
-// (full, dimmed strokes, Bayer dithering).
-// Copied from Maestro (packages/ui/src/bot/draw.ts), Leo's own code.
+// Draws a frame on a 2D canvas. `dots` (the original): round, square or diamond dots, three
+// intensity regimes (full, dimmed strokes, Bayer dithering). The other renders live in
+// `render-cells.ts` (dither, pixel, crt) and `render-shapes.ts` (morph, lowpoly).
+// Dots copied from Maestro (packages/ui/src/bot/draw.ts), Leo's own code.
 import { BOT_COLS, BOT_ROWS, DOT } from "./constants";
 import { T, TINT_COUNT, threshold } from "./grid";
+import { botLayout, frameTints } from "./paint";
 import { type BotPalette, botCss, botTintColor } from "./palette";
 import { type BotImage, framingBox } from "./raster";
+import { drawCrt, drawDither, drawPixel } from "./render-cells";
+import { drawLowpoly, drawMorph } from "./render-shapes";
+import type { BotRender } from "./render-style";
 
 export type BotDotShape = "round" | "square" | "diamond";
 
 /** What drawing needs from the 2D context (a fake is enough in tests). */
 export type BotContext = Pick<
   CanvasRenderingContext2D,
-  "beginPath" | "moveTo" | "lineTo" | "arc" | "rect" | "closePath" | "fill" | "clearRect" | "fillStyle"
+  | "beginPath"
+  | "moveTo"
+  | "lineTo"
+  | "arc"
+  | "rect"
+  | "closePath"
+  | "fill"
+  | "clearRect"
+  | "fillStyle"
+  | "stroke"
+  | "strokeStyle"
+  | "lineWidth"
+  | "lineJoin"
+  | "globalAlpha"
+  | "globalCompositeOperation"
+  | "createLinearGradient"
 >;
 
 export interface DrawOptions {
@@ -24,7 +44,34 @@ export interface DrawOptions {
   background?: boolean;
   /** During a dissolve between two moods: the in-between tint shift. */
   shift?: { warn: number; alarm: number };
+  /** How the grid is painted (default `dots`). */
+  render?: BotRender;
+  /** Clock in seconds for the render's own life (flicker, ripple, glint); absent: a still frame. */
+  t?: number;
+  /** Seeds the render's fixed randomness (the low-poly mesh). */
+  seed?: number;
+  /** Canvas pixels per CSS px: crisp edges for `pixel`. */
+  dpr?: number;
 }
+
+/** Draws the frame: clears the canvas first, the background stays transparent. */
+export function drawBotImage(ctx: BotContext, image: BotImage, o: DrawOptions): void {
+  ctx.clearRect(0, 0, o.width, o.height);
+  const render = o.render ?? "dots";
+  if (render === "dots") {
+    drawDots(ctx, image, o);
+    return;
+  }
+  RENDERERS[render](ctx, image, o, botLayout(image.framing, o.width, o.height), frameTints(image, o));
+}
+
+const RENDERERS = {
+  dither: drawDither,
+  pixel: drawPixel,
+  crt: drawCrt,
+  morph: drawMorph,
+  lowpoly: drawLowpoly,
+} as const satisfies Record<Exclude<BotRender, "dots">, unknown>;
 
 // Dot intensity classes: bloom, dithered, three bands, full.
 const CLASS_BLOOM = 0;
@@ -50,8 +97,7 @@ function addDot(ctx: BotContext, shape: BotDotShape, x: number, y: number, rad: 
   }
 }
 
-/** Draws the frame: clears the canvas first, the background stays transparent. */
-export function drawBotImage(ctx: BotContext, image: BotImage, o: DrawOptions): void {
+function drawDots(ctx: BotContext, image: BotImage, o: DrawOptions): void {
   const shape = o.shape ?? "round";
   const { firstCol, colCount } = framingBox(image.framing);
   const grid = image.grid;
@@ -65,8 +111,6 @@ export function drawBotImage(ctx: BotContext, image: BotImage, o: DrawOptions): 
   const offR = pitch * DOT.offRadius;
   const bloomR = pitch * DOT.bloomRadius;
   const shift = o.shift ?? { warn: image.warn, alarm: image.alarm };
-
-  ctx.clearRect(0, 0, o.width, o.height);
 
   // Cells bucketed by tint and class: one path per bucket.
   const buckets: number[][] = Array.from({ length: TINT_COUNT * CLASS_COUNT }, () => []);
