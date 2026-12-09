@@ -25,6 +25,7 @@ import { Cube as PCube } from "@phosphor-icons/react/dist/csr/Cube";
 import { BracketsCurly as PBracketsCurly } from "@phosphor-icons/react/dist/csr/BracketsCurly";
 import { Brain as PBrain } from "@phosphor-icons/react/dist/csr/Brain";
 import { Briefcase as PBriefcase } from "@phosphor-icons/react/dist/csr/Briefcase";
+import { Bug as PBug } from "@phosphor-icons/react/dist/csr/Bug";
 import { Bank as PBank } from "@phosphor-icons/react/dist/csr/Bank";
 import { Calendar as PCalendar } from "@phosphor-icons/react/dist/csr/Calendar";
 import { CalendarDots as PCalendarDots } from "@phosphor-icons/react/dist/csr/CalendarDots";
@@ -68,6 +69,7 @@ import { Eye as PEye } from "@phosphor-icons/react/dist/csr/Eye";
 import { EyeSlash as PEyeSlash } from "@phosphor-icons/react/dist/csr/EyeSlash";
 import { Feather as PFeather } from "@phosphor-icons/react/dist/csr/Feather";
 import { File as PFile } from "@phosphor-icons/react/dist/csr/File";
+import { FileZip as PFileZip } from "@phosphor-icons/react/dist/csr/FileZip";
 import { FileCode as PFileCode } from "@phosphor-icons/react/dist/csr/FileCode";
 import { FilePlus as PFilePlus } from "@phosphor-icons/react/dist/csr/FilePlus";
 import { FileMagnifyingGlass as PFileMagnifyingGlass } from "@phosphor-icons/react/dist/csr/FileMagnifyingGlass";
@@ -197,6 +199,7 @@ import { UserMinus as PUserMinus } from "@phosphor-icons/react/dist/csr/UserMinu
 import { UserPlus as PUserPlus } from "@phosphor-icons/react/dist/csr/UserPlus";
 import { Users as PUsers } from "@phosphor-icons/react/dist/csr/Users";
 import { ForkKnife as PForkKnife } from "@phosphor-icons/react/dist/csr/ForkKnife";
+import { Video as PVideo } from "@phosphor-icons/react/dist/csr/Video";
 import { SpeakerHigh as PSpeakerHigh } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
 import { Wallet as PWallet } from "@phosphor-icons/react/dist/csr/Wallet";
 import { WebhooksLogo as PWebhooksLogo } from "@phosphor-icons/react/dist/csr/WebhooksLogo";
@@ -235,6 +238,7 @@ export const icons: Table = {
   Braces: PBracketsCurly,
   Brain: PBrain,
   Briefcase: PBriefcase,
+  Bug: PBug,
   Building2: PBank,
   Calendar: PCalendar,
   CalendarClock: PCalendarDots,
@@ -282,6 +286,7 @@ export const icons: Table = {
   EyeOff: PEyeSlash,
   Feather: PFeather,
   File: PFile,
+  FileArchive: PFileZip,
   FileCode: PFileCode,
   FilePen: PFilePlus,
   FilePlus: PFilePlus,
@@ -312,6 +317,7 @@ export const icons: Table = {
   Home: PHouse,
   House: PHouse,
   Image: PImage,
+  ImagePlus: PImage,
   Inbox: PTray,
   Info: PInfo,
   Italic: PTextItalic,
@@ -425,6 +431,7 @@ export const icons: Table = {
   UserPlus: PUserPlus,
   Users: PUsers,
   Utensils: PForkKnife,
+  Video: PVideo,
   Volume2: PSpeakerHigh,
   Wallet: PWallet,
   Webhook: PWebhooksLogo,

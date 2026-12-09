@@ -1,8 +1,9 @@
 /**
- * The logic behind the prompt editor's `@` mentions and `/` commands, without React: the draft
- * model (text where each chip is one OBJECT character), the trigger under the caret, the fuzzy
- * score of a name, and the DOM of a contenteditable read as a draft and back. Copied from Maestro
- * (`apps/web/src/features/session/chat/{trigger,prompt-dom,mentions}.ts`, `chat-next/match-score.ts`).
+ * The logic behind the prompt editor's trigger menus (`@` mentions, `/` commands, any character a
+ * trigger declares), without React: the draft model (text where each chip is one OBJECT
+ * character), the trigger under the caret (`findTriggerMatch`), the fuzzy score of a name and its
+ * keywords, the tones of chips and rows, and the DOM of a contenteditable read as a draft and back.
+ * Copied from Maestro (`apps/web/src/features/session/chat/{trigger,prompt-dom,mentions}.ts`, `chat-next/match-score.ts`).
  */
 import type { ReactNode } from "react";
 
@@ -54,11 +55,80 @@ export function draftToText(draft: PromptDraft): string {
   });
 }
 
+/**
+ * A row of any trigger menu (`#` issues, `:` emoji, `!` actions…): a mention item plus what a
+ * menu row can show. Picked as a chip, it becomes a mention whose `value` defaults to
+ * `<char><label>`.
+ */
+export interface PromptTriggerItem extends PromptMentionItem {
+  /** At the right of the row (a key, a count, an argument shape). */
+  hint?: string;
+  /** Other names the fuzzy search matches ("bug" for an issue titled "Crash on save"). */
+  keywords?: readonly string[];
+  /** The row's and the chip's colour; defaults to the trigger's, then the `kind`'s. */
+  tone?: PromptTone;
+  /** Your payload, handed back to `onSelect`. */
+  data?: unknown;
+}
+
+/** A colour role, never a raw colour: the menus and chips mix it with the surface. */
+export type PromptTone =
+  | "primary"
+  | "info"
+  | "success"
+  | "warning"
+  | "destructive"
+  | "muted"
+  | "chart-1"
+  | "chart-2"
+  | "chart-3"
+  | "chart-4"
+  | "chart-5";
+
+/** The CSS colour of a tone, for a `--tone` custom property. */
+export function toneColor(tone: PromptTone | undefined): string {
+  if (tone === undefined || tone === "muted") return "var(--muted-foreground)";
+  return `var(--${tone})`;
+}
+
+/** The tone of a mention `kind` when neither the item nor its trigger sets one. */
+export const KIND_TONES: Readonly<Record<string, PromptTone>> = {
+  file: "info",
+  folder: "info",
+  image: "chart-2",
+  agent: "chart-1",
+  user: "success",
+  person: "success",
+  command: "chart-2",
+  issue: "warning",
+  doc: "chart-4",
+};
+
 // ── Trigger ───────────────────────────────────────────────────────────────────
 
 export type PromptTrigger =
   | { kind: "command"; start: number; query: string }
   | { kind: "mention"; start: number; query: string };
+
+/** How a trigger character is recognised in the draft. */
+export interface PromptTriggerRule {
+  /** One character: `@`, `/`, `#`, `!`, `:`… */
+  char: string;
+  /** `word` (default): at the start of any word. `start`: only at the start of the message. */
+  position?: "word" | "start";
+  /** The query may hold single spaces (`@Ada Lovelace`). Default false: a space closes the menu. */
+  allowSpaces?: boolean;
+  /** The query must match this, or the trigger does not count (`/[\p{L}\p{N}_-]*`). */
+  pattern?: RegExp;
+}
+
+export interface PromptTriggerMatch {
+  char: string;
+  /** The offset of the trigger character in the draft text. */
+  start: number;
+  /** What follows it, up to the caret. */
+  query: string;
+}
 
 /** Past this length, the person is writing: the menu stops following. */
 export const MAX_QUERY = 40;
@@ -70,26 +140,48 @@ function startsWord(before: string, index: number): boolean {
 }
 
 /**
- * The trigger at the caret, or undefined. `before` is the draft text up to the caret.
- * `/name` only counts at the start of the message (a path like `/Users/…` is not a command);
- * `@` counts at the start of any word.
+ * The trigger at the caret among `rules`, or undefined. `before` is the draft text up to the
+ * caret. The nearest trigger character at the start of a word wins; a chip, a line break or a
+ * query past `MAX_QUERY` ends the search.
  */
-export function findTrigger(before: string): PromptTrigger | undefined {
+export function findTriggerMatch(before: string, rules: readonly PromptTriggerRule[]): PromptTriggerMatch | undefined {
+  const byChar = new Map(rules.map((rule) => [rule.char, rule]));
   const lineStart = before.lastIndexOf("\n") + 1;
   for (let index = before.length - 1; index >= lineStart; index--) {
-    const char = before[index];
+    const char = before[index] ?? "";
     if (char === OBJECT) return undefined;
-    if ((char !== "/" && char !== "@") || !startsWord(before, index)) continue;
+    const rule = byChar.get(char);
+    if (rule === undefined || !startsWord(before, index)) continue;
     const after = before.slice(index + 1);
     if (after.length > MAX_QUERY) return undefined;
-    if (char === "/") {
+    if (rule.position === "start") {
       if (index !== 0) continue;
-      return /^[\p{L}\p{N}:_-]*$/u.test(after) ? { kind: "command", start: 0, query: after } : undefined;
+      return rule.pattern === undefined || rule.pattern.test(after) ? { char, start: 0, query: after } : undefined;
     }
-    if (after.startsWith(" ") || after.includes("  ")) continue;
-    return { kind: "mention", start: index, query: after };
+    if (rule.allowSpaces) {
+      if (after.startsWith(" ") || after.includes("  ")) continue;
+    } else if (/\s/u.test(after)) {
+      continue;
+    }
+    if (rule.pattern !== undefined && !rule.pattern.test(after)) continue;
+    return { char, start: index, query: after };
   }
   return undefined;
+}
+
+const COMPAT_RULES: readonly PromptTriggerRule[] = [
+  { char: "/", position: "start", pattern: /^[\p{L}\p{N}:_-]*$/u },
+  { char: "@", allowSpaces: true },
+];
+
+/**
+ * The `@` mention or `/` command at the caret, or undefined. `/name` only counts at the start of
+ * the message (a path like `/Users/…` is not a command); `@` counts at the start of any word.
+ */
+export function findTrigger(before: string): PromptTrigger | undefined {
+  const match = findTriggerMatch(before, COMPAT_RULES);
+  if (match === undefined) return undefined;
+  return { kind: match.char === "/" ? "command" : "mention", start: match.start, query: match.query };
 }
 
 /**
@@ -116,6 +208,24 @@ export function matchScore(name: string, query: string): number | undefined {
 export function rankItems<T>(items: readonly T[], query: string, nameOf: (item: T) => string, limit = 50): T[] {
   return items
     .map((item, order) => ({ item, order, score: matchScore(nameOf(item), query) }))
+    .filter((entry): entry is { item: T; order: number; score: number } => entry.score !== undefined)
+    .sort((a, b) => a.score - b.score || a.order - b.order)
+    .slice(0, limit)
+    .map((entry) => entry.item);
+}
+
+/** Trigger items ranked by their label, then their keywords (a keyword hit ranks one step lower). */
+export function rankTriggerItems<T extends PromptTriggerItem>(items: readonly T[], query: string, limit = 50): T[] {
+  const scoreOf = (item: T): number | undefined => {
+    let best = matchScore(item.label, query);
+    for (const keyword of item.keywords ?? []) {
+      const score = matchScore(keyword, query);
+      if (score !== undefined && (best === undefined || score + 1 < best)) best = score + 1;
+    }
+    return best;
+  };
+  return items
+    .map((item, order) => ({ item, order, score: scoreOf(item) }))
     .filter((entry): entry is { item: T; order: number; score: number } => entry.score !== undefined)
     .sort((a, b) => a.score - b.score || a.order - b.order)
     .slice(0, limit)

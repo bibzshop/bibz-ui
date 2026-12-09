@@ -57,7 +57,6 @@ import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
 import { BoxingGlove as PBoxingGlove } from "@phosphor-icons/react/dist/csr/BoxingGlove";
 import { Bridge as PBridge } from "@phosphor-icons/react/dist/csr/Bridge";
 import { Broom as PBroom } from "@phosphor-icons/react/dist/csr/Broom";
-import { Bug as PBug } from "@phosphor-icons/react/dist/csr/Bug";
 import { Building as PBuilding } from "@phosphor-icons/react/dist/csr/Building";
 import { Bank as PBank } from "@phosphor-icons/react/dist/csr/Bank";
 import { Bus as PBus } from "@phosphor-icons/react/dist/csr/Bus";
@@ -121,7 +120,6 @@ export const icons: Table = {
   BoxingGlove: PBoxingGlove,
   Bridge: PBridge,
   Broom: PBroom,
-  Bug: PBug,
   Building: PBuilding,
   BuildingComplex: PBank,
   Bus: PBus,

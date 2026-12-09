@@ -18,7 +18,6 @@ import Tally3Icon from "@hugeicons/core-free-icons/Tally3Icon";
 import Tally4Icon from "@hugeicons/core-free-icons/Tally4Icon";
 import Tally5Icon from "@hugeicons/core-free-icons/Tally5Icon";
 import TangentIcon from "@hugeicons/core-free-icons/TangentIcon";
-import Telescope01Icon from "@hugeicons/core-free-icons/Telescope01Icon";
 import TennisBallIcon from "@hugeicons/core-free-icons/TennisBallIcon";
 import TentIcon from "@hugeicons/core-free-icons/TentIcon";
 import TentTreeIcon from "@hugeicons/core-free-icons/TentTreeIcon";
@@ -135,7 +134,6 @@ import VenusIcon from "@hugeicons/core-free-icons/VenusIcon";
 import VenusAndMarsIcon from "@hugeicons/core-free-icons/VenusAndMarsIcon";
 import VibrateIcon from "@hugeicons/core-free-icons/VibrateIcon";
 import VibrateOffIcon from "@hugeicons/core-free-icons/VibrateOffIcon";
-import RecordIcon from "@hugeicons/core-free-icons/RecordIcon";
 import VideoOffIcon from "@hugeicons/core-free-icons/VideoOffIcon";
 import VideotapeIcon from "@hugeicons/core-free-icons/VideotapeIcon";
 import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
@@ -213,7 +211,6 @@ export const icons: Table = {
   Tally4: hi(Tally4Icon),
   Tally5: hi(Tally5Icon),
   Tangent: hi(TangentIcon),
-  Telescope: hi(Telescope01Icon),
   TennisBall: hi(TennisBallIcon),
   Tent: hi(TentIcon),
   TentTree: hi(TentTreeIcon),
@@ -332,7 +329,6 @@ export const icons: Table = {
   VenusAndMars: hi(VenusAndMarsIcon),
   Vibrate: hi(VibrateIcon),
   VibrateOff: hi(VibrateOffIcon),
-  Video: hi(RecordIcon),
   VideoOff: hi(VideoOffIcon),
   Videotape: hi(VideotapeIcon),
   View: hi(ViewIcon),

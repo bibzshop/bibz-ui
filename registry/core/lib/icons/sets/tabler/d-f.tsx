@@ -42,7 +42,6 @@ import IconExclamationMark from "@tabler/icons-react/icons/IconExclamationMark";
 import IconEyeClosed from "@tabler/icons-react/icons/IconEyeClosed";
 import IconMoodSmile from "@tabler/icons-react/icons/IconMoodSmile";
 import IconFence from "@tabler/icons-react/icons/IconFence";
-import IconFileZip from "@tabler/icons-react/icons/IconFileZip";
 import IconReportAnalytics from "@tabler/icons-react/icons/IconReportAnalytics";
 import IconFileCode from "@tabler/icons-react/icons/IconFileCode";
 import IconReport from "@tabler/icons-react/icons/IconReport";
@@ -142,7 +141,6 @@ export const icons: Table = {
   EyeClosed: IconEyeClosed,
   FaceSlightlySmiling: IconMoodSmile,
   Fence: IconFence,
-  FileArchive: IconFileZip,
   FileBarChart: IconReportAnalytics,
   FileBraces: IconFileCode,
   FileChartColumn: IconReport,
