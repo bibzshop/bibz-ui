@@ -7,13 +7,21 @@ import {
   AgentLookPicker,
   AgentPermissionPicker,
   type AgentPermissionMode,
+  AgentStage,
+  type AgentStageMood,
   AgentToolsPicker,
   AgentWizard,
   EMPTY_AGENT_DRAFT,
 } from "@/registry/agents/ui/agent-editor/agent-editor";
 import { type BotLook, DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import { Button } from "@/registry/base/ui/button";
 
 const OPTIONS: AgentEditorOptions = {
+  harnesses: [
+    { value: "claude", label: "Claude Code" },
+    { value: "codex", label: "Codex" },
+    { value: "opencode", label: "OpenCode" },
+  ],
   models: [
     { id: "opus-5.5", name: "Opus 5.5", description: "Deepest reasoning", contextTokens: 200_000 },
     { id: "sonnet-5.5", name: "Sonnet 5.5", description: "Fast and capable", contextTokens: 1_000_000 },
@@ -90,9 +98,16 @@ const REVIEWER: AgentDraft = {
   name: "Reviewer",
   description: "Reads every diff before it merges.",
   look: { ...DEFAULT_BOT_LOOK, head: "tv", eyes: "visor", hat: "crown", color: "cobalt" },
+  render: "dots",
+  harness: "claude",
   model: "opus-5.5",
   effort: "high",
-  systemPrompt: "You review every change before it merges.\nPoint at bugs and risks; never rewrite the code yourself.",
+  systemPrompt: [
+    "You review every change before it merges.",
+    "Read the whole diff first, then the files it touches; run the tests when you are unsure.",
+    "Point at bugs, risks and missing tests, with the file and the line. Never rewrite the code yourself.",
+    "Approve only when you would ship it on a Friday evening.",
+  ].join("\n"),
   tools: ["Read", "Grep", "Glob"],
   permissionMode: "plan",
   skills: ["code-review", "security"],
@@ -101,11 +116,26 @@ const REVIEWER: AgentDraft = {
   teamRole: "member",
 };
 
-export const layout = "padded";
+export const layout = "fullscreen";
 
 export default function AgentEditorDemo() {
   const [draft, setDraft] = React.useState(REVIEWER);
-  return <AgentEditor value={draft} onChange={setDraft} options={OPTIONS} preview onSave={() => {}} />;
+  return (
+    <div className="p-4 sm:p-6">
+      <AgentEditor
+        value={draft}
+        onChange={setDraft}
+        options={OPTIONS}
+        defaultTab="appearance"
+        onSave={() => {}}
+        actions={
+          <Button size="sm" variant="ghost">
+            Discard
+          </Button>
+        }
+      />
+    </div>
+  );
 }
 
 function Wizard() {
@@ -136,6 +166,18 @@ function LookOnly() {
   return <AgentLookPicker value={look} onValueChange={setLook} name="My agent" className="w-full max-w-2xl" />;
 }
 
+function StageOnly() {
+  const [mood, setMood] = React.useState<AgentStageMood>("thinking");
+  return (
+    <AgentStage
+      look={REVIEWER.look ?? DEFAULT_BOT_LOOK}
+      mood={mood}
+      onMoodChange={setMood}
+      className="w-full max-w-xl"
+    />
+  );
+}
+
 function PermissionsOnly() {
   const [mode, setMode] = React.useState<AgentPermissionMode>("normal");
   return <AgentPermissionPicker value={mode} onValueChange={setMode} className="w-full max-w-xl" />;
@@ -146,9 +188,15 @@ export const variants = {
   "Only the tools picker": ToolsOnly,
   "Only the mascot designer": LookOnly,
   "Only the permission modes": PermissionsOnly,
-  "Uncontrolled, two tabs": () => (
-    <AgentEditor defaultValue={EMPTY_AGENT_DRAFT} options={OPTIONS} tabs={["identity", "prompt"]} />
+  "Uncontrolled, three sections, no inventory": () => (
+    <AgentEditor
+      defaultValue={EMPTY_AGENT_DRAFT}
+      options={OPTIONS}
+      tabs={["identity", "appearance", "brain"]}
+      inventory={false}
+    />
   ),
+  "Only the stage": StageOnly,
 };
 
 export const props = [
@@ -165,16 +213,33 @@ export const props = [
   { name: "labels", type: "Partial<AgentEditorLabels>", description: "Every word, English by default." },
   {
     name: "AgentEditor tab / defaultTab / onTabChange",
-    type: '"identity" | "prompt" | "model" | "tools" | "permissions" | "team"',
+    type: '"identity" | "appearance" | "brain" | "tools" | "permissions" | "team"',
     default: '"identity"',
-    description: "The open tab.",
+    description: 'The open section; the former "prompt" and "model" open brain.',
   },
-  { name: "AgentEditor tabs", type: "AgentEditorTab[]", description: "Which sections, in order." },
-  { name: "AgentEditor preview", type: "boolean", default: "false", description: "A live AgentCard beside the form." },
+  { name: "AgentEditor tabs", type: "AgentEditorTab[]", description: "Which sections the navigation lists, in order." },
+  {
+    name: "AgentEditor inventory",
+    type: "boolean",
+    default: "true",
+    description:
+      "The right column: palette, paint style, tools, prompt, model, rights and team, each opening its section.",
+  },
+  {
+    name: "AgentEditor preview",
+    type: "boolean",
+    default: "false",
+    description: "A live AgentCard under the inventory.",
+  },
+  {
+    name: "AgentEditor layoutId",
+    type: "string",
+    description: "Shared layout with an AgentCard of the same id: the card expands into the editor.",
+  },
   {
     name: "AgentEditor onSave",
     type: "(draft) => void",
-    description: "Shows Save; validates first and opens the tab with the error.",
+    description: "Shows Save; validates first and opens the section with the error.",
   },
   {
     name: "AgentWizard steps",

@@ -199,7 +199,7 @@
       "name": "agent-editor",
       "type": "registry:component",
       "title": "Agent editor",
-      "description": "Create or edit an AI agent: a controlled form over a plain draft, in tabs or as a step-by-step wizard from templates.",
+      "description": "Create or edit an AI agent as a character sheet: sections with their state, the mascot on a stage that plays every mood, the parts inventory, and every asset in view; or step by step in a wizard.",
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -215,7 +215,11 @@
         "@bibz/segmented-control",
         "@bibz/switch",
         "@bibz/tabs",
-        "@bibz/toggle-chip"
+        "@bibz/toggle-chip",
+        "@bibz/motion",
+        "@bibz/agent-avatar",
+        "@bibz/agent-icon",
+        "@bibz/action-loader"
       ],
       "files": [
         {
@@ -252,14 +256,15 @@
       "categories": ["agents"],
       "meta": {
         "parts": {
-          "agent-editor": "The tabs layout (AgentEditor) and the item's public API.",
+          "agent-editor": "The character-sheet layout (AgentEditor): navigation, stage and section, inventory; the item's public API.",
           "agent-wizard": "The step-by-step layout (AgentWizard) and its step bar.",
-          "sections": "Identity, prompt, model, tools, permissions, team, templates, preview and review sections.",
-          "parts": "Standalone pickers: mascot look, tools allow-list, permission modes, effort; the titled block.",
+          "sections": "Identity, appearance, brain (prompt and model), tools, permissions, team, templates, inventory, preview and review.",
+          "parts": "Standalone pieces: the stage, parts inventory, paint styles, colour swatches, tools allow-list, permission modes, effort; the titled block.",
           "context": "The shared draft, options, labels and errors (AgentEditorProvider).",
           "types": "AgentDraft, templates, option types, limits and validateAgentDraft."
         }
-      }
+      },
+      "dependencies": ["motion@15.0.2"]
     },
     {
       "name": "agent-roster",

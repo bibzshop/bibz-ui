@@ -1,5 +1,5 @@
 /**
- * AgentWizard — create an agent step by step: template, identity, model,
+ * AgentWizard — create an agent step by step: template, identity, appearance, model,
  * prompt, tools, permissions, then a review with the live card. Same draft
  * and sections as `AgentEditor`. "Next" checks the step before moving on;
  * the steps already seen stay clickable.
@@ -26,6 +26,7 @@ import {
   useAgentEditor,
 } from "./context";
 import {
+  AgentEditorAppearance,
   AgentEditorIdentity,
   AgentEditorModel,
   AgentEditorPermissions,
@@ -39,6 +40,7 @@ import type { AgentDraft, AgentDraftErrors } from "./types";
 export const AGENT_WIZARD_STEPS = [
   "template",
   "identity",
+  "appearance",
   "model",
   "prompt",
   "tools",
@@ -50,6 +52,7 @@ export type AgentWizardStep = (typeof AGENT_WIZARD_STEPS)[number];
 const BODY: Record<AgentWizardStep, React.ComponentType> = {
   template: AgentEditorTemplates,
   identity: AgentEditorIdentity,
+  appearance: AgentEditorAppearance,
   model: AgentEditorModel,
   prompt: AgentEditorPrompt,
   tools: AgentEditorTools,
