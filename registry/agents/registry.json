@@ -151,8 +151,14 @@
       "name": "agent-avatar",
       "type": "registry:component",
       "title": "Agent avatar",
-      "description": "An agent's face: its mascot's head (frozen, moving on hover) or a picture or initials, with a status dot.",
-      "registryDependencies": ["@bibz/utils", "@bibz/agent-mascot", "@bibz/avatar", "@bibz/status-indicator"],
+      "description": "An agent's face: its mascot's head on a disc tinted by its colour, woken on hover, with an animated state ring (working, waiting, error, done).",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/motion",
+        "@bibz/agent-mascot",
+        "@bibz/avatar",
+        "@bibz/status-indicator"
+      ],
       "files": [
         {
           "path": "ui/agent-avatar.tsx",
@@ -160,21 +166,24 @@
           "target": "@components/agent-avatar.tsx"
         }
       ],
-      "categories": ["agents"]
+      "categories": ["agents"],
+      "dependencies": ["motion@15.0.2"]
     },
     {
       "name": "agent-card",
       "type": "registry:component",
       "title": "Agent card",
-      "description": "An AI agent at a glance: face, name, role, model and effort, status, tools and skills, stats and actions; card or row.",
+      "description": "An AI agent at a glance: face with a state ring, name and role, a live activity strip, description, tool chips, harness and model; default, compact row or feature stage.",
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
+        "@bibz/motion",
         "@bibz/card",
         "@bibz/status-indicator",
         "@bibz/agent-avatar",
         "@bibz/agent-icon",
-        "@bibz/agent-mascot"
+        "@bibz/agent-mascot",
+        "@bibz/action-loader"
       ],
       "files": [
         {
@@ -183,7 +192,8 @@
           "target": "@components/agent-card.tsx"
         }
       ],
-      "categories": ["agents"]
+      "categories": ["agents"],
+      "dependencies": ["motion@15.0.2"]
     },
     {
       "name": "agent-editor",
