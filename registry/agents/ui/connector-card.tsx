@@ -1,0 +1,398 @@
+/**
+ * ConnectorCard — the tile or row of something an agent connects to: an MCP
+ * server, a skill, a plugin. Logo slot, name, a caption, a description, the
+ * connection status, a toggle and an action. Adapted from Maestro
+ * (`features/connectors/connector-tile.tsx`, `features/harness/library/hit-card.tsx`),
+ * Leo's own code: the app's status types, RPC and i18n became props.
+ *
+ *   <ConnectorCard status="needs-auth" variant="row">
+ *     <ConnectorCardLogo><img src={logo} alt="" /></ConnectorCardLogo>
+ *     <ConnectorCardContent>
+ *       <ConnectorCardTitle>Linear</ConnectorCardTitle>
+ *       <ConnectorCardDescription>Issues and projects.</ConnectorCardDescription>
+ *     </ConnectorCardContent>
+ *     <ConnectorCardStatus />
+ *     <ConnectorCardActions><Button size="sm">Connect</Button></ConnectorCardActions>
+ *     <ConnectorCardTrigger aria-label="Open Linear" onClick={open} />
+ *   </ConnectorCard>
+ *
+ * Parts: ConnectorCard (`variant` grid | row, `status`, `selected`, `labels`,
+ * `asChild`), ConnectorCardTrigger (a button over the whole card, under the
+ * actions; `asChild` for a link), ConnectorCardLogo (any logo; a plug by
+ * default), ConnectorCardContent, ConnectorCardCaption, ConnectorCardTitle,
+ * ConnectorCardDescription, ConnectorCardStatus (dot and words from `status`),
+ * ConnectorCardMeta, ConnectorCardInstalls (`count`), ConnectorCardTrust
+ * (`verified`), ConnectorCardActions, ConnectorCardToggle (a labelled
+ * Switch), ConnectorCardAdd (the dashed "add" tile).
+ */
+import * as React from "react";
+import { Slot } from "radix-ui";
+
+import { Card } from "@/registry/base/ui/card";
+import { Switch } from "@/registry/base/ui/switch";
+import { ArrowDownToLine, Plug, Plus, ShieldCheck } from "@/registry/core/lib/icons";
+import { cn } from "@/registry/core/lib/utils";
+
+export const CONNECTOR_STATUSES = ["connected", "needs-auth", "error", "disconnected", "available"] as const;
+export type ConnectorStatus = (typeof CONNECTOR_STATUSES)[number];
+export type ConnectorCardVariant = "grid" | "row";
+
+export interface ConnectorCardLabels {
+  status: Record<ConnectorStatus, string>;
+  verified: string;
+  community: string;
+  installs: (count: number) => string;
+}
+
+const DEFAULT_LABELS: ConnectorCardLabels = {
+  status: {
+    connected: "Connected",
+    "needs-auth": "Needs sign-in",
+    error: "Error",
+    disconnected: "Off",
+    available: "Not installed",
+  },
+  verified: "Verified",
+  community: "Community",
+  installs: (count) => `${count} installs`,
+};
+
+/** The status colour: theme roles only. */
+const STATUS_TONE: Record<ConnectorStatus, string> = {
+  connected: "text-success",
+  "needs-auth": "text-warning-ink dark:text-warning",
+  error: "text-destructive",
+  disconnected: "text-muted-foreground",
+  available: "text-muted-foreground",
+};
+
+interface ConnectorCardContextValue {
+  variant: ConnectorCardVariant;
+  status: ConnectorStatus | undefined;
+  labels: ConnectorCardLabels;
+}
+
+const ConnectorCardContext = React.createContext<ConnectorCardContextValue>({
+  variant: "grid",
+  status: undefined,
+  labels: DEFAULT_LABELS,
+});
+
+const useConnectorCard = () => React.useContext(ConnectorCardContext);
+
+export interface ConnectorCardProps extends React.ComponentProps<"div"> {
+  /** `grid`: a centred tile; `row`: one line in a list. */
+  variant?: ConnectorCardVariant;
+  status?: ConnectorStatus;
+  /** Highlighted as the current choice (`aria-current` is the trigger's job). */
+  selected?: boolean;
+  /** Partial: the status words, "Verified", "Community", the installs count. */
+  labels?: Partial<Omit<ConnectorCardLabels, "status">> & { status?: Partial<Record<ConnectorStatus, string>> };
+  asChild?: boolean;
+}
+
+function ConnectorCard({
+  variant = "grid",
+  status,
+  selected = false,
+  labels,
+  asChild = false,
+  className,
+  ...props
+}: ConnectorCardProps) {
+  const value = React.useMemo(
+    () => ({
+      variant,
+      status,
+      labels: { ...DEFAULT_LABELS, ...labels, status: { ...DEFAULT_LABELS.status, ...labels?.status } },
+    }),
+    [variant, status, labels],
+  );
+  const muted = status === "disconnected" || status === "available";
+  return (
+    <ConnectorCardContext.Provider value={value}>
+      <Card
+        asChild={asChild}
+        data-slot="connector-card"
+        data-variant={variant}
+        data-status={status}
+        data-selected={selected || undefined}
+        className={cn(
+          "group/connector relative gap-0 p-0 transition-colors duration-fast ease-standard hover:bg-accent/50",
+          "focus-within:ring-[3px] focus-within:ring-ring/50 has-[[data-slot=connector-card-trigger]:focus-visible]:border-ring",
+          "data-selected:border-primary data-selected:bg-selected",
+          variant === "grid"
+            ? "flex-col items-center gap-2 px-3 pt-4 pb-3 text-center"
+            : "flex-row items-center gap-3 px-3 py-2.5 text-start",
+          muted && "[&>[data-slot=connector-card-logo]]:opacity-60",
+          className,
+        )}
+        {...props}
+      />
+    </ConnectorCardContext.Provider>
+  );
+}
+
+/** A button stretched over the card (the click that opens it); actions stay above it. */
+function ConnectorCardTrigger({
+  className,
+  asChild = false,
+  type = "button",
+  ...props
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "button";
+  return (
+    <Comp
+      data-slot="connector-card-trigger"
+      {...(asChild ? {} : { type })}
+      className={cn(
+        "absolute inset-0 z-0 cursor-pointer rounded-[inherit] border-0 bg-transparent outline-none",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function ConnectorCardLogo({ className, children, ...props }: React.ComponentProps<"div">) {
+  const { variant } = useConnectorCard();
+  return (
+    <div
+      data-slot="connector-card-logo"
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none relative grid shrink-0 place-items-center overflow-hidden rounded-(--field-radius) border border-line bg-muted text-muted-foreground transition-opacity",
+        variant === "grid"
+          ? "size-14 [&_svg:not([class*='size-'])]:size-6"
+          : "size-9 [&_svg:not([class*='size-'])]:size-4",
+        "[&>img]:size-full [&>img]:object-contain [&>img]:p-1.5",
+        className,
+      )}
+      {...props}
+    >
+      {children ?? <Plug />}
+    </div>
+  );
+}
+
+function ConnectorCardContent({ className, ...props }: React.ComponentProps<"div">) {
+  const { variant } = useConnectorCard();
+  return (
+    <div
+      data-slot="connector-card-content"
+      className={cn(
+        "pointer-events-none relative flex min-w-0 flex-col gap-0.5",
+        variant === "grid" ? "w-full items-center" : "flex-1",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** A small caption: the kind ("MCP server", "Skill") or the publisher. */
+function ConnectorCardCaption({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="connector-card-caption"
+      className={cn("max-w-full truncate text-xs text-muted-foreground", className)}
+      {...props}
+    />
+  );
+}
+
+function ConnectorCardTitle({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="connector-card-title"
+      className={cn("max-w-full truncate text-sm font-medium text-foreground", className)}
+      {...props}
+    />
+  );
+}
+
+function ConnectorCardDescription({ className, ...props }: React.ComponentProps<"p">) {
+  const { variant } = useConnectorCard();
+  return (
+    <p
+      data-slot="connector-card-description"
+      className={cn(
+        "max-w-full text-xs text-muted-foreground",
+        variant === "grid" ? "line-clamp-2" : "truncate",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** The status as a dot and words; on a grid tile the words go to screen readers and a tooltip. */
+function ConnectorCardStatus({
+  className,
+  status: statusProp,
+  ...props
+}: React.ComponentProps<"span"> & { status?: ConnectorStatus }) {
+  const ctx = useConnectorCard();
+  const status = statusProp ?? ctx.status;
+  if (status === undefined) return null;
+  const word = ctx.labels.status[status];
+  const grid = ctx.variant === "grid";
+  return (
+    <span
+      data-slot="connector-card-status"
+      data-status={status}
+      title={word}
+      className={cn(
+        "pointer-events-none relative inline-flex shrink-0 items-center gap-1.5 text-xs font-medium",
+        STATUS_TONE[status],
+        grid && "absolute end-2.5 top-2.5",
+        className,
+      )}
+      {...props}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "size-2 rounded-full",
+          status === "available" || status === "disconnected" ? "ring-1 ring-current ring-inset" : "bg-current",
+        )}
+      />
+      <span className={grid ? "sr-only" : undefined}>{word}</span>
+    </span>
+  );
+}
+
+/** A line of small facts: trust, installs, the agents it works with. */
+function ConnectorCardMeta({ className, ...props }: React.ComponentProps<"div">) {
+  const { variant } = useConnectorCard();
+  return (
+    <div
+      data-slot="connector-card-meta"
+      className={cn(
+        "pointer-events-none relative flex shrink-0 items-center gap-3 text-xs text-muted-foreground [&_svg]:size-3",
+        variant === "grid" && "justify-center",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function ConnectorCardInstalls({
+  count,
+  locale,
+  className,
+  ...props
+}: React.ComponentProps<"span"> & { count: number; locale?: string }) {
+  const { labels } = useConnectorCard();
+  return (
+    <span
+      data-slot="connector-card-installs"
+      title={labels.installs(count)}
+      className={cn("inline-flex items-center gap-1 tabular-nums", className)}
+      {...props}
+    >
+      <ArrowDownToLine aria-hidden="true" />
+      <span aria-hidden="true">{new Intl.NumberFormat(locale, { notation: "compact" }).format(count)}</span>
+      <span className="sr-only">{labels.installs(count)}</span>
+    </span>
+  );
+}
+
+/** "Verified" with a shield, or a quiet "Community". */
+function ConnectorCardTrust({ verified, className, ...props }: React.ComponentProps<"span"> & { verified: boolean }) {
+  const { labels } = useConnectorCard();
+  return (
+    <span
+      data-slot="connector-card-trust"
+      data-verified={verified || undefined}
+      className={cn("inline-flex items-center gap-1", className)}
+      {...props}
+    >
+      {verified ? <ShieldCheck aria-hidden="true" className="text-foreground" /> : null}
+      {verified ? labels.verified : labels.community}
+    </span>
+  );
+}
+
+/** Buttons and toggles, kept above the trigger so they stay clickable. */
+function ConnectorCardActions({ className, ...props }: React.ComponentProps<"div">) {
+  const { variant } = useConnectorCard();
+  return (
+    <div
+      data-slot="connector-card-actions"
+      className={cn(
+        "relative z-10 flex shrink-0 items-center gap-2",
+        variant === "grid" && "mt-1 justify-center",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** A Switch with an accessible name: enable or disable the connector without opening it. */
+function ConnectorCardToggle({ label, className, ...props }: React.ComponentProps<typeof Switch> & { label: string }) {
+  return (
+    <Switch
+      data-slot="connector-card-toggle"
+      aria-label={label}
+      title={label}
+      className={cn("relative z-10", className)}
+      {...props}
+    />
+  );
+}
+
+/** The dashed "add" tile that ends a grid. */
+function ConnectorCardAdd({
+  className,
+  title = "Add a server",
+  description,
+  icon,
+  type = "button",
+  ...props
+}: Omit<React.ComponentProps<"button">, "title"> & {
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  icon?: React.ReactNode;
+}) {
+  return (
+    <button
+      data-slot="connector-card-add"
+      type={type}
+      className={cn(
+        "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-(--card-radius) border border-dashed border-line bg-transparent px-3 pt-4 pb-3 text-center outline-none",
+        "transition-colors duration-fast ease-standard hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        className,
+      )}
+      {...props}
+    >
+      <span
+        aria-hidden="true"
+        className="grid size-14 place-items-center rounded-(--field-radius) border border-line text-muted-foreground [&_svg]:size-6"
+      >
+        {icon ?? <Plus />}
+      </span>
+      <span className="text-sm font-medium">{title}</span>
+      {description ? <span className="text-xs text-muted-foreground">{description}</span> : null}
+    </button>
+  );
+}
+
+export {
+  ConnectorCard,
+  ConnectorCardTrigger,
+  ConnectorCardLogo,
+  ConnectorCardContent,
+  ConnectorCardCaption,
+  ConnectorCardTitle,
+  ConnectorCardDescription,
+  ConnectorCardStatus,
+  ConnectorCardMeta,
+  ConnectorCardInstalls,
+  ConnectorCardTrust,
+  ConnectorCardActions,
+  ConnectorCardToggle,
+  ConnectorCardAdd,
+};

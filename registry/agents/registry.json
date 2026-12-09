@@ -1,0 +1,375 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "agent-mascot",
+      "type": "registry:component",
+      "title": "Agent mascot",
+      "description": "An animated pixel bot for an AI agent: eight moods, a hundred looks, six render styles, head or stage framing, theme colours.",
+      "registryDependencies": ["@bibz/utils", "@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "ui/agent-mascot/agent-mascot.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/agent-mascot.tsx"
+        },
+        {
+          "path": "ui/agent-mascot/types.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/types.ts"
+        },
+        {
+          "path": "ui/agent-mascot/constants.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/constants.ts"
+        },
+        {
+          "path": "ui/agent-mascot/color.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/color.ts"
+        },
+        {
+          "path": "ui/agent-mascot/palette.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/palette.ts"
+        },
+        {
+          "path": "ui/agent-mascot/theme.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/theme.ts"
+        },
+        {
+          "path": "ui/agent-mascot/motion.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/motion.ts"
+        },
+        {
+          "path": "ui/agent-mascot/grid.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/grid.ts"
+        },
+        {
+          "path": "ui/agent-mascot/rig.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/rig.ts"
+        },
+        {
+          "path": "ui/agent-mascot/moods.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/moods.ts"
+        },
+        {
+          "path": "ui/agent-mascot/raster.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/raster.ts"
+        },
+        {
+          "path": "ui/agent-mascot/render-style.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/render-style.ts"
+        },
+        {
+          "path": "ui/agent-mascot/paint.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/paint.ts"
+        },
+        {
+          "path": "ui/agent-mascot/render-cells.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/render-cells.ts"
+        },
+        {
+          "path": "ui/agent-mascot/render-shapes.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/render-shapes.ts"
+        },
+        {
+          "path": "ui/agent-mascot/draw.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/draw.ts"
+        },
+        {
+          "path": "ui/agent-mascot/random.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/random.ts"
+        },
+        {
+          "path": "ui/agent-mascot/pointer.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/pointer.ts"
+        },
+        {
+          "path": "ui/agent-mascot/scheduler.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/scheduler.ts"
+        },
+        {
+          "path": "ui/agent-mascot/controller.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/controller.ts"
+        },
+        {
+          "path": "ui/agent-mascot/badge.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/badge.ts"
+        }
+      ],
+      "categories": ["agents"],
+      "meta": {
+        "parts": {
+          "agent-mascot": "The AgentMascot canvas component and the item's public API.",
+          "types": "Looks, parts, moods, work modes, colour presets and readBotLook.",
+          "constants": "Grid, sizes, timings, dot thresholds, fallbacks and the mascot's own preset palette.",
+          "color": "Resolves any CSS colour to sRGB (probe element plus a 1×1 canvas), with no dependency.",
+          "palette": "The eight tints read from theme roles, --agent-mascot-* or the colors prop.",
+          "theme": "One shared MutationObserver on <html> that triggers redraws and clears the badge cache.",
+          "motion": "Reads OS reduced motion and data-motion=\"reduced\".",
+          "grid": "Pure dot-grid raster engine (signed distances, Bayer dithering, 3×5 font).",
+          "rig": "The body in dots: heads, eyes, mouths, antennas, ears, hats, face and neck props.",
+          "moods": "Pose and animation of each mood, plus the look's tic.",
+          "raster": "Pure frame rendering: framing, telling instants, still frames, dissolve.",
+          "draw": "Draws a frame on a 2D canvas: the dots render (round, square or diamond) and the dispatch to the others.",
+        "render-style": "The six render styles (dots, dither, pixel, morph, lowpoly, crt).",
+        "paint": "What every render shares: layout, frame tints, palette-derived shades, bilinear grid reads.",
+        "render-cells": "The dither, pixel and crt renders.",
+        "render-shapes": "The morph (metaballs) and lowpoly (faceted mesh) renders.",
+          "pointer": "Shared pointer tracking for the gaze.",
+          "scheduler": "One shared animation loop for every mascot on the page.",
+          "controller": "One canvas: its observers, frame rate and slot in the shared loop.",
+          "badge": "Cached frozen badge renders on off-page canvases.",
+          "random": "The designer's dice: a random look with the original weights, and a seeded generator."
+        }
+      }
+    },
+    {
+      "name": "agent-icon",
+      "type": "registry:component",
+      "title": "Agent icon",
+      "description": "The mark of an agent's provider or harness, tinted by a theme role, from a map the app can extend.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/agent-icon.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-icon.tsx"
+        }
+      ],
+      "categories": ["agents"]
+    },
+    {
+      "name": "connector-card",
+      "type": "registry:component",
+      "title": "Connector card",
+      "description": "The tile or row of an MCP server, skill or plugin: logo slot, name, status, toggle and action.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/card", "@bibz/switch"],
+      "files": [
+        {
+          "path": "ui/connector-card.tsx",
+          "type": "registry:component",
+          "target": "@components/connector-card.tsx"
+        }
+      ],
+      "categories": ["agents"]
+    },
+    {
+      "name": "agent-avatar",
+      "type": "registry:component",
+      "title": "Agent avatar",
+      "description": "An agent's face: its mascot's head on a disc tinted by its colour, woken on hover, with an animated state ring (working, waiting, error, done).",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/motion",
+        "@bibz/agent-mascot",
+        "@bibz/avatar",
+        "@bibz/status-indicator"
+      ],
+      "files": [
+        {
+          "path": "ui/agent-avatar.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-avatar.tsx"
+        }
+      ],
+      "categories": ["agents"],
+      "dependencies": ["motion@15.0.2"]
+    },
+    {
+      "name": "agent-card",
+      "type": "registry:component",
+      "title": "Agent card",
+      "description": "An AI agent at a glance: face with a state ring, name and role, a live activity strip, description, tool chips, harness and model; default, compact row or feature stage.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/card",
+        "@bibz/status-indicator",
+        "@bibz/agent-avatar",
+        "@bibz/agent-icon",
+        "@bibz/agent-mascot",
+        "@bibz/action-loader"
+      ],
+      "files": [
+        {
+          "path": "ui/agent-card.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-card.tsx"
+        }
+      ],
+      "categories": ["agents"],
+      "dependencies": ["motion@15.0.2"]
+    },
+    {
+      "name": "agent-editor",
+      "type": "registry:component",
+      "title": "Agent editor",
+      "description": "Create or edit an AI agent as a character sheet: sections with their state, the mascot on a stage that plays every mood, the parts inventory, and every asset in view; or step by step in a wizard.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/agent-card",
+        "@bibz/agent-mascot",
+        "@bibz/model-selector",
+        "@bibz/button",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/textarea",
+        "@bibz/multi-select",
+        "@bibz/native-select",
+        "@bibz/segmented-control",
+        "@bibz/switch",
+        "@bibz/tabs",
+        "@bibz/toggle-chip",
+        "@bibz/motion",
+        "@bibz/agent-avatar",
+        "@bibz/agent-icon",
+        "@bibz/action-loader"
+      ],
+      "files": [
+        {
+          "path": "ui/agent-editor/agent-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-editor/agent-editor.tsx"
+        },
+        {
+          "path": "ui/agent-editor/agent-wizard.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-editor/agent-wizard.tsx"
+        },
+        {
+          "path": "ui/agent-editor/sections.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-editor/sections.tsx"
+        },
+        {
+          "path": "ui/agent-editor/parts.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-editor/parts.tsx"
+        },
+        {
+          "path": "ui/agent-editor/context.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-editor/context.tsx"
+        },
+        {
+          "path": "ui/agent-editor/types.ts",
+          "type": "registry:component",
+          "target": "@components/agent-editor/types.ts"
+        }
+      ],
+      "categories": ["agents"],
+      "meta": {
+        "parts": {
+          "agent-editor": "The character-sheet layout (AgentEditor): navigation, stage and section, inventory; the item's public API.",
+          "agent-wizard": "The step-by-step layout (AgentWizard) and its step bar.",
+          "sections": "Identity, appearance, brain (prompt and model), tools, permissions, team, templates, inventory, preview and review.",
+          "parts": "Standalone pieces: the stage, parts inventory, paint styles, colour swatches, tools allow-list, permission modes, effort; the titled block.",
+          "context": "The shared draft, options, labels and errors (AgentEditorProvider).",
+          "types": "AgentDraft, templates, option types, limits and validateAgentDraft."
+        }
+      },
+      "dependencies": ["motion@15.0.2"]
+    },
+    {
+      "name": "agent-roster",
+      "type": "registry:component",
+      "title": "Agent roster",
+      "description": "A team list: agents grouped by team, collapsible with counts and the most urgent state, one agent selected.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/agent-card",
+        "@bibz/collapsible",
+        "@bibz/status-indicator"
+      ],
+      "files": [
+        {
+          "path": "ui/agent-roster.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-roster.tsx"
+        }
+      ],
+      "categories": ["agents"]
+    },
+    {
+      "name": "session-list",
+      "type": "registry:component",
+      "title": "Session list",
+      "description": "An agent's sessions grouped by date: avatar and state, live elapsed time, unread and needs-you marks, rename, delete, search.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/agent-avatar",
+        "@bibz/agent-mascot",
+        "@bibz/dropdown-menu",
+        "@bibz/icon-button",
+        "@bibz/input",
+        "@bibz/input-group",
+        "@bibz/status-indicator"
+      ],
+      "files": [
+        {
+          "path": "ui/session-list/session-list.tsx",
+          "type": "registry:component",
+          "target": "@components/session-list/session-list.tsx"
+        },
+        {
+          "path": "ui/session-list/elapsed-text.tsx",
+          "type": "registry:component",
+          "target": "@components/session-list/elapsed-text.tsx"
+        }
+      ],
+      "categories": ["agents"],
+      "meta": {
+        "parts": {
+          "session-list": "The list, its groups, rows, search and empty state; date grouping and relative ages.",
+          "elapsed-text": "ElapsedText, a live time-since leaf with its own clock, useTicker and formatElapsed."
+        }
+      }
+    },
+    {
+      "name": "agent-launcher",
+      "type": "registry:component",
+      "title": "Agent launcher",
+      "description": "The launch dialog: a strip of agents, the chosen one big, model, mode and project chips, the task, launch.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/agent-avatar",
+        "@bibz/agent-card",
+        "@bibz/agent-mascot",
+        "@bibz/button",
+        "@bibz/dialog",
+        "@bibz/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "ui/agent-launcher.tsx",
+          "type": "registry:component",
+          "target": "@components/agent-launcher.tsx"
+        }
+      ],
+      "categories": ["agents"]
+    }
+  ]
+}

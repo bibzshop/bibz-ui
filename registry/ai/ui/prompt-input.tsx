@@ -1,19 +1,28 @@
 "use client";
 
 /**
- * Prompt input — the composer: a form around a growing textarea, with header and
- * footer slots for attachments, tools and actions, and a submit button that turns
- * into stop while the answer streams. Files come in by picker, paste or drop.
- * Props: `onSubmit({ text, files })`, `accept`, `multiple`, `maxFiles`, `maxFileSize`,
- * `globalDrop`, `onError`. Parts: `PromptInputTextarea`, `PromptInputHeader`,
- * `PromptInputAttachments`, `PromptInputFooter`, `PromptInputTools`, `PromptInputButton`,
- * `PromptInputActionMenu*`, `PromptInputSubmit` (`status`, `onStop`).
+ * Prompt input — the composer: a rounded surface around a growing textarea (or
+ * `PromptInputEditor` for `@` mentions, `/` commands and other trigger menus), with a header for
+ * attachments and a toolbar for tools and actions. A coloured halo turns slowly around it on focus
+ * and faster while the answer streams; it follows the component `effect` or the page's
+ * (`glass` frosts the surface, `dither` and `dot` draw the halo as a trame, `grainient` grains it,
+ * `afterglow` widens it, `shimmer` sweeps a glint along the top edge). Files come in by the add
+ * menu, paste or drop (the surface says so while a file hovers it).
+ * Props: `onSubmit({ text, files, mentions? })`, `status` (drives the halo and the submit button),
+ * `effect`, `halo`, `accept`, `multiple`, `maxFiles`, `maxFileSize`, `globalDrop`, `onError`.
+ * Parts: `PromptInputHeader`, `PromptInputAttachments` (image tiles and file chips),
+ * `PromptInputTextarea`, `PromptInputFooter`, `PromptInputTools`, `PromptInputButton` (`tooltip`,
+ * `pressed`), `PromptInputActionMenu` + `Trigger` (a "+" that turns into "×") + `Content` +
+ * `PromptInputActionMenuItem` / `PromptInputActionAddAttachments`, `PromptInputUsage` (a context
+ * ring), `PromptInputSubmit` (`status`, `onStop`: send turns into stop with a pop; empty → disabled).
  */
 import { nanoid } from "nanoid";
+import { Slot } from "radix-ui";
 import type {
   ChangeEventHandler,
   ClipboardEventHandler,
   ComponentProps,
+  CSSProperties,
   FormEvent,
   FormEventHandler,
   HTMLAttributes,
@@ -25,17 +34,40 @@ import type {
 import { Children, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ChatStatus, FileUIPart } from "@/registry/ai/lib/ai-types";
+import type { PromptMentionItem } from "@/registry/ai/lib/prompt-mentions";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/registry/base/ui/input-group";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
-import { CornerDownLeftIcon, FileIcon, ImageIcon, PlusIcon, SquareIcon, XIcon } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import {
+  ArrowUpIcon,
+  CheckIcon,
+  FileArchiveIcon,
+  FileCodeIcon,
+  FileIcon,
+  FileSpreadsheetIcon,
+  FileTextIcon,
+  ImageIcon,
+  MusicIcon,
+  PaperclipIcon,
+  PlusIcon,
+  RotateCcwIcon,
+  SquareIcon,
+  VideoIcon,
+  XIcon,
+} from "@/registry/core/lib/icons";
+import {
+  type ComponentEffect,
+  cn,
+  type EffectProp,
+  effectClass,
+  effectProps,
+  useActiveEffect,
+} from "@/registry/core/lib/utils";
 
 // ============================================================================
 // Helpers
@@ -56,12 +88,66 @@ const convertBlobUrlToDataUrl = async (url: string): Promise<string | null> => {
   }
 };
 
+/** A file's icon and tone: images, PDFs, sheets, code, audio, video, archives. */
+function fileLook(mediaType = "", filename = "") {
+  const ext = filename.includes(".") ? (filename.split(".").at(-1) ?? "").toLowerCase() : "";
+  if (mediaType.startsWith("image/")) return { Icon: ImageIcon, tone: "var(--chart-2)", ext };
+  if (mediaType === "application/pdf" || ext === "pdf") return { Icon: FileTextIcon, tone: "var(--destructive)", ext };
+  if (/sheet|excel|csv/.test(mediaType) || ["csv", "xlsx", "xls", "numbers"].includes(ext)) {
+    return { Icon: FileSpreadsheetIcon, tone: "var(--success)", ext };
+  }
+  if (mediaType.startsWith("audio/")) return { Icon: MusicIcon, tone: "var(--chart-4)", ext };
+  if (mediaType.startsWith("video/")) return { Icon: VideoIcon, tone: "var(--chart-5)", ext };
+  if (/zip|tar|gzip|compressed/.test(mediaType)) return { Icon: FileArchiveIcon, tone: "var(--warning)", ext };
+  if (
+    mediaType.startsWith("text/") ||
+    /json|javascript|typescript|xml|yaml/.test(mediaType) ||
+    ["ts", "tsx", "js", "jsx", "py", "go", "rs", "rb", "java", "json", "md", "yml", "yaml", "sql", "sh"].includes(ext)
+  ) {
+    return { Icon: FileCodeIcon, tone: "var(--info)", ext };
+  }
+  return { Icon: FileIcon, tone: "var(--muted-foreground)", ext };
+}
+
+function formatBytes(bytes: number | undefined): string | undefined {
+  if (bytes === undefined) return undefined;
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** 950 → "950", 12_400 → "12.4k", 1_000_000 → "1M". */
+function formatCount(n: number): string {
+  const short = (v: number, unit: string) => `${Number(v.toFixed(v < 10 ? 1 : 0))}${unit}`;
+  if (Math.abs(n) >= 1_000_000) return short(n / 1_000_000, "M");
+  if (Math.abs(n) >= 1_000) return short(n / 1_000, "k");
+  return String(Math.round(n));
+}
+
+// The halo: a conic gradient of the palette's accents, turning behind the surface.
+const HALO_GRADIENT =
+  "bg-[conic-gradient(from_0deg,var(--primary),var(--chart-2),var(--info),var(--chart-4),var(--chart-1),var(--primary))]";
+// An alpha noise used as a mask: the `grainient` halo.
+const GRAIN_MASK =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")";
+
+// The glow ring around the surface, per effect: how far, how soft, which trame.
+const GLOW_BY_EFFECT: Record<ComponentEffect, string> = {
+  none: "-inset-1.5 blur-lg opacity-25 group-data-busy/prompt:opacity-45",
+  glass: "-inset-1.5 blur-xl opacity-20 group-data-busy/prompt:opacity-35",
+  shimmer: "-inset-1.5 blur-lg opacity-25 group-data-busy/prompt:opacity-45",
+  afterglow: "-inset-2.5 blur-xl opacity-35 group-data-busy/prompt:opacity-55",
+  grainient: "-inset-2.5 blur-sm opacity-60 group-data-busy/prompt:opacity-90",
+  dither: "-inset-1.5 dither-mask-50 opacity-55 group-data-busy/prompt:opacity-90",
+  dot: "-inset-2 trame-dot opacity-60 group-data-busy/prompt:opacity-95",
+};
+
 // ============================================================================
 // Context & Hooks
 // ============================================================================
 
 export interface AttachmentsContext {
-  files: (FileUIPart & { id: string })[];
+  files: (FileUIPart & { id: string; size?: number })[];
   add: (files: File[] | FileList) => void;
   remove: (id: string) => void;
   clear: () => void;
@@ -79,35 +165,40 @@ export const usePromptInputAttachments = () => {
   return context;
 };
 
-export type PromptInputActionAddAttachmentsProps = ComponentProps<typeof DropdownMenuItem> & {
-  label?: string;
-};
+/** What the composer's parts share: its status, its effect, whether it holds text. */
+export interface PromptInputState {
+  status: ChatStatus | undefined;
+  busy: boolean;
+  /** The effect in force: the `effect` prop, else the page's. */
+  effect: ComponentEffect;
+  hasText: boolean;
+  setHasText: (hasText: boolean) => void;
+  /** Puts the caret in the text field (at the end). */
+  focus: () => void;
+}
 
-export const PromptInputActionAddAttachments = ({
-  label = "Add photos or files",
-  ...props
-}: PromptInputActionAddAttachmentsProps) => {
-  const attachments = usePromptInputAttachments();
+const PromptInputStateContext = createContext<PromptInputState | null>(null);
 
-  const handleSelect = useCallback(
-    (e: Event) => {
-      e.preventDefault();
-      attachments.openFileDialog();
-    },
-    [attachments],
-  );
-
-  return (
-    <DropdownMenuItem {...props} onSelect={handleSelect}>
-      <ImageIcon className="mr-2 size-4" /> {label}
-    </DropdownMenuItem>
-  );
-};
+/** The composer's shared state; null outside a PromptInput. */
+export const usePromptInputState = () => useContext(PromptInputStateContext);
 
 export interface PromptInputMessage {
   text: string;
   files: FileUIPart[];
+  /** The chips of a `PromptInputEditor`, in order. */
+  mentions?: PromptMentionItem[];
 }
+
+/** How `PromptInputEditor` hands its content to the form; returns the unbind function. */
+export interface PromptInputEditorBinding {
+  read: () => { text: string; mentions: PromptMentionItem[] };
+  clear: () => void;
+}
+
+const EditorBindingContext = createContext<((binding: PromptInputEditorBinding) => () => void) | null>(null);
+
+/** Used by `PromptInputEditor`; null outside a PromptInput. */
+export const usePromptInputEditorBinding = () => useContext(EditorBindingContext);
 
 export type PromptInputProps = Omit<HTMLAttributes<HTMLFormElement>, "onSubmit" | "onError"> & {
   // e.g., "image/*" or leave undefined for any
@@ -125,7 +216,20 @@ export type PromptInputProps = Omit<HTMLAttributes<HTMLFormElement>, "onSubmit" 
   maxFileSize?: number;
   onError?: (err: { code: "max_files" | "max_file_size" | "accept"; message: string }) => void;
   onSubmit: (message: PromptInputMessage, event: FormEvent<HTMLFormElement>) => void | Promise<void>;
+  /** The answer's status: the halo turns faster while it streams, and the submit button follows. */
+  status?: ChatStatus;
+  /** The surface's material; defaults to the page's effect. */
+  effect?: EffectProp;
+  /** The coloured halo on focus and while streaming. Default true. */
+  halo?: boolean;
+  /** Shown over the surface while a file hovers it. */
+  dropLabel?: string;
+  /** Class of the surface (the rounded frame inside the form). */
+  surfaceClassName?: string;
 };
+
+const CONTROL = "[data-slot=prompt-input-control]";
+const INTERACTIVE = "button, a, input, textarea, select, [contenteditable=true], [role=menuitem], [data-no-focus]";
 
 export const PromptInput = ({
   className,
@@ -138,14 +242,34 @@ export const PromptInput = ({
   maxFileSize,
   onError,
   onSubmit,
+  status,
+  effect,
+  halo = true,
+  dropLabel = "Drop to attach",
+  surfaceClassName,
   children,
+  onFocus,
+  onBlur,
   ...props
 }: PromptInputProps) => {
   // Refs
   const inputRef = useRef<HTMLInputElement | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
 
-  const [files, setItems] = useState<(FileUIPart & { id: string })[]>([]);
+  const fx = useActiveEffect(effect);
+  const busy = status === "submitted" || status === "streaming";
+  const [focused, setFocused] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [hasText, setHasText] = useState(false);
+
+  const [files, setItems] = useState<(FileUIPart & { id: string; size?: number })[]>([]);
+  const editorRef = useRef<PromptInputEditorBinding | null>(null);
+  const bindEditor = useCallback((binding: PromptInputEditorBinding) => {
+    editorRef.current = binding;
+    return () => {
+      if (editorRef.current === binding) editorRef.current = null;
+    };
+  }, []);
 
   // Keep a ref to files for cleanup on unmount (avoids stale closure)
   const filesRef = useRef(files);
@@ -156,6 +280,23 @@ export const PromptInput = ({
 
   const openFileDialog = useCallback(() => {
     inputRef.current?.click();
+  }, []);
+
+  const focusControl = useCallback(() => {
+    const control = formRef.current?.querySelector<HTMLElement>(CONTROL);
+    if (!control) return;
+    control.focus({ preventScroll: true });
+    if (control instanceof HTMLTextAreaElement) {
+      const end = control.value.length;
+      control.setSelectionRange(end, end);
+    } else {
+      const selection = document.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(control);
+      range.collapse(false);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
   }, []);
 
   const matchesAccept = useCallback(
@@ -211,12 +352,13 @@ export const PromptInput = ({
             message: "Too many files. Some were not added.",
           });
         }
-        const next: (FileUIPart & { id: string })[] = [];
+        const next: (FileUIPart & { id: string; size?: number })[] = [];
         for (const file of capped) {
           next.push({
             filename: file.name,
             id: nanoid(),
             mediaType: file.type,
+            size: file.size,
             type: "file",
             url: URL.createObjectURL(file),
           });
@@ -260,61 +402,39 @@ export const PromptInput = ({
     }
   }, [files, syncHiddenInput]);
 
-  // Attach drop handlers on nearest form and document (opt-in)
+  // Drops: on the form (default) or anywhere on the page (`globalDrop`).
   useEffect(() => {
+    const target: HTMLElement | Document | null = globalDrop ? document : formRef.current;
     const form = formRef.current;
-    if (!form) {
-      return;
-    }
-    if (globalDrop) {
-      // when global drop is on, let the document-level handler own drops
-      return;
-    }
-
+    if (!target || !form) return;
+    const hasFiles = (e: DragEvent) => Boolean(e.dataTransfer?.types?.includes("Files"));
     const onDragOver = (e: DragEvent) => {
-      if (e.dataTransfer?.types?.includes("Files")) {
+      if (hasFiles(e)) {
         e.preventDefault();
+        setDragging(true);
       }
     };
+    const onDragLeave = (e: DragEvent) => {
+      const next = e.relatedTarget as Node | null;
+      if (!next || !form.contains(next)) setDragging(false);
+    };
     const onDrop = (e: DragEvent) => {
-      if (e.dataTransfer?.types?.includes("Files")) {
+      setDragging(false);
+      if (hasFiles(e)) {
         e.preventDefault();
       }
       if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
         add(e.dataTransfer.files);
       }
     };
-    form.addEventListener("dragover", onDragOver);
-    form.addEventListener("drop", onDrop);
+    const t = target as HTMLElement;
+    t.addEventListener("dragover", onDragOver);
+    t.addEventListener("dragleave", onDragLeave);
+    t.addEventListener("drop", onDrop);
     return () => {
-      form.removeEventListener("dragover", onDragOver);
-      form.removeEventListener("drop", onDrop);
-    };
-  }, [add, globalDrop]);
-
-  useEffect(() => {
-    if (!globalDrop) {
-      return;
-    }
-
-    const onDragOver = (e: DragEvent) => {
-      if (e.dataTransfer?.types?.includes("Files")) {
-        e.preventDefault();
-      }
-    };
-    const onDrop = (e: DragEvent) => {
-      if (e.dataTransfer?.types?.includes("Files")) {
-        e.preventDefault();
-      }
-      if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
-        add(e.dataTransfer.files);
-      }
-    };
-    document.addEventListener("dragover", onDragOver);
-    document.addEventListener("drop", onDrop);
-    return () => {
-      document.removeEventListener("dragover", onDragOver);
-      document.removeEventListener("drop", onDrop);
+      t.removeEventListener("dragover", onDragOver);
+      t.removeEventListener("dragleave", onDragLeave);
+      t.removeEventListener("drop", onDrop);
     };
   }, [add, globalDrop]);
 
@@ -345,11 +465,16 @@ export const PromptInput = ({
       add,
       clear: clearAttachments,
       fileInputRef: inputRef,
-      files: files.map((item) => ({ ...item, id: item.id })),
+      files,
       openFileDialog,
       remove,
     }),
     [files, add, remove, clearAttachments, openFileDialog],
+  );
+
+  const stateCtx = useMemo<PromptInputState>(
+    () => ({ status, busy, effect: fx, hasText, setHasText, focus: focusControl }),
+    [status, busy, fx, hasText, focusControl],
   );
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback(
@@ -357,7 +482,9 @@ export const PromptInput = ({
       event.preventDefault();
 
       const form = event.currentTarget;
+      const fromEditor = editorRef.current?.read();
       const text = (() => {
+        if (fromEditor) return fromEditor.text;
         const textarea = form.querySelector<HTMLTextAreaElement>("textarea[name='message']");
         if (textarea) return textarea.value;
         const formData = new FormData(form);
@@ -367,13 +494,16 @@ export const PromptInput = ({
       // Reset form immediately after capturing text to avoid race condition
       // where user input during async blob conversion would be lost
       form.reset();
+      editorRef.current?.clear();
+      if (!fromEditor) setHasText(false);
 
       void (async () => {
         try {
           // Convert blob URLs to data URLs asynchronously
           const convertedFiles: FileUIPart[] = await Promise.all(
-            files.map(async ({ id: _id, ...item }) => {
+            files.map(async ({ id: _id, size: _size, ...item }) => {
               void _id;
+              void _size;
               if (item.url?.startsWith("blob:")) {
                 const dataUrl = await convertBlobUrlToDataUrl(item.url);
                 // If conversion failed, keep the original blob URL
@@ -386,7 +516,12 @@ export const PromptInput = ({
             }),
           );
 
-          const result = onSubmit({ files: convertedFiles, text }, event);
+          const result = onSubmit(
+            fromEditor
+              ? { files: convertedFiles, text, mentions: fromEditor.mentions }
+              : { files: convertedFiles, text },
+            event,
+          );
 
           // Handle both sync and async onSubmit
           if (result instanceof Promise) {
@@ -408,29 +543,125 @@ export const PromptInput = ({
     [files, onSubmit, clearAttachments],
   );
 
+  const lit = halo && (focused || busy);
+
   return (
     <LocalAttachmentsContext.Provider value={attachmentsCtx}>
-      <input
-        accept={accept}
-        aria-label={attachLabel}
-        className="hidden"
-        multiple={multiple}
-        onChange={handleChange}
-        ref={inputRef}
-        title={attachLabel}
-        type="file"
-      />
-      <form className={cn("w-full", className)} onSubmit={handleSubmit} ref={formRef} {...props}>
-        <InputGroup className="overflow-hidden">{children}</InputGroup>
-      </form>
+      <PromptInputStateContext.Provider value={stateCtx}>
+        <EditorBindingContext.Provider value={bindEditor}>
+          <input
+            accept={accept}
+            aria-label={attachLabel}
+            className="hidden"
+            multiple={multiple}
+            onChange={handleChange}
+            ref={inputRef}
+            title={attachLabel}
+            type="file"
+          />
+          <form
+            data-slot="prompt-input"
+            data-status={status}
+            data-focused={focused || undefined}
+            data-busy={busy || undefined}
+            data-effect={fx}
+            className={cn(
+              "group/prompt relative isolate w-full [--prompt-radius:min(calc(var(--card-radius)*1.5),1.5rem)]",
+              className,
+            )}
+            onSubmit={handleSubmit}
+            onFocus={(event) => {
+              onFocus?.(event);
+              setFocused(true);
+            }}
+            onBlur={(event) => {
+              onBlur?.(event);
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+            }}
+            ref={formRef}
+            {...props}
+          >
+            {halo ? (
+              <span
+                aria-hidden
+                data-slot="prompt-input-halo"
+                className={cn(
+                  "-z-10 pointer-events-none absolute inset-0 rounded-(--prompt-radius) opacity-0 transition-opacity duration-slow ease-standard",
+                  lit && "opacity-100",
+                )}
+              >
+                <span
+                  className={cn("absolute overflow-hidden rounded-[calc(var(--prompt-radius)+0.5rem)]", GLOW_BY_EFFECT[fx])}
+                  style={fx === "grainient" ? { maskImage: GRAIN_MASK, WebkitMaskImage: GRAIN_MASK } : undefined}
+                >
+                  <HaloSpinner />
+                </span>
+                <span className="-inset-px absolute overflow-hidden rounded-[calc(var(--prompt-radius)+1px)] p-px [mask:linear-gradient(var(--background)_0_0)_content-box_exclude,linear-gradient(var(--background)_0_0)]">
+                  <HaloSpinner />
+                </span>
+              </span>
+            ) : null}
+            <div
+              data-slot="prompt-input-surface"
+              {...effectProps(effect)}
+              className={cn(
+                "@container/prompt relative flex w-full min-w-0 flex-col rounded-(--prompt-radius) border border-line bg-surface-raised text-foreground shadow-(--card-shadow)",
+                "transition-[border-color,box-shadow,background-color] duration-base ease-standard",
+                lit && "border-transparent shadow-raised",
+                effectClass(fx),
+                surfaceClassName,
+              )}
+              onMouseDown={(event) => {
+                const target = event.target as HTMLElement;
+                if (target.closest(INTERACTIVE) || target.closest(CONTROL)) return;
+                event.preventDefault();
+                focusControl();
+              }}
+            >
+              {fx === "shimmer" && busy ? (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-6 top-0 h-px overflow-hidden motion-reduced:hidden"
+                >
+                  <span className="block h-full w-1/3 animate-[bibz-fx-shimmer-sweep_1.8s_ease-in-out_infinite] bg-linear-to-r from-transparent via-primary to-transparent" />
+                </span>
+              ) : null}
+              {children}
+              {dragging ? (
+                <div
+                  aria-hidden
+                  data-slot="prompt-input-drop"
+                  className="absolute inset-0 z-10 flex animate-in items-center justify-center gap-2 rounded-[inherit] border-2 border-primary/60 border-dashed bg-[color-mix(in_oklab,var(--primary)_8%,var(--surface-raised))] font-medium text-primary text-sm fade-in-0"
+                >
+                  <PaperclipIcon className="size-4" />
+                  {dropLabel}
+                </div>
+              ) : null}
+            </div>
+          </form>
+        </EditorBindingContext.Provider>
+      </PromptInputStateContext.Provider>
     </LocalAttachmentsContext.Provider>
   );
 };
 
+/** The rotating gradient inside a halo layer: slow on focus, quicker while streaming. */
+function HaloSpinner() {
+  return (
+    <span
+      className={cn(
+        "absolute top-1/2 left-1/2 aspect-square w-[max(150%,24rem)] -translate-x-1/2 -translate-y-1/2",
+        HALO_GRADIENT,
+        "animate-[spin_10s_linear_infinite] group-data-busy/prompt:animate-[spin_3.2s_linear_infinite] motion-reduced:animate-none!",
+      )}
+    />
+  );
+}
+
 export type PromptInputBodyProps = HTMLAttributes<HTMLDivElement>;
 
 export const PromptInputBody = ({ className, ...props }: PromptInputBodyProps) => (
-  <div className={cn("contents", className)} {...props} />
+  <div data-slot="prompt-input-body" className={cn("contents", className)} {...props} />
 );
 
 export type PromptInputAttachmentsProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -438,27 +669,40 @@ export type PromptInputAttachmentsProps = Omit<HTMLAttributes<HTMLDivElement>, "
   children?: (attachment: FileUIPart & { id: string }) => ReactNode;
 };
 
-/** The files attached so far, as removable chips. Renders nothing when there are none. */
+/** The files attached so far: image tiles and file chips in a row that scrolls sideways. */
 export const PromptInputAttachments = ({ className, children, ...props }: PromptInputAttachmentsProps) => {
   const attachments = usePromptInputAttachments();
   if (attachments.files.length === 0) {
     return null;
   }
   return (
-    <div className={cn("flex w-full flex-wrap items-center gap-2 p-1", className)} {...props}>
+    <div
+      data-slot="prompt-input-attachments"
+      className={cn(
+        "-mx-1 flex w-[calc(100%+0.5rem)] snap-x items-center gap-2 overflow-x-auto px-1 pt-1 pb-1 [scrollbar-width:none]",
+        className,
+      )}
+      {...props}
+    >
       {attachments.files.map((file) =>
-        children ? <span key={file.id}>{children(file)}</span> : <PromptInputAttachment data={file} key={file.id} />,
+        children ? (
+          <span key={file.id} className="shrink-0 snap-start">
+            {children(file)}
+          </span>
+        ) : (
+          <PromptInputAttachment data={file} key={file.id} />
+        ),
       )}
     </div>
   );
 };
 
 export type PromptInputAttachmentProps = HTMLAttributes<HTMLDivElement> & {
-  data: FileUIPart & { id: string };
+  data: FileUIPart & { id: string; size?: number };
   removeLabel?: string;
 };
 
-/** One attached file: a thumbnail for images, an icon otherwise, its name and a remove button. */
+/** One attached file: an image as a square tile, any other file as a chip with its type's icon. */
 export const PromptInputAttachment = ({
   data,
   removeLabel = "Remove attachment",
@@ -466,47 +710,88 @@ export const PromptInputAttachment = ({
   ...props
 }: PromptInputAttachmentProps) => {
   const attachments = usePromptInputAttachments();
-  const isImage = data.mediaType?.startsWith("image/") && data.url;
+  const isImage = Boolean(data.mediaType?.startsWith("image/") && data.url);
+  const look = fileLook(data.mediaType, data.filename);
+  const meta = [look.ext.toUpperCase() || undefined, formatBytes(data.size)].filter(Boolean).join(" · ");
+  const remove = (
+    <button
+      aria-label={`${removeLabel}: ${data.filename ?? "file"}`}
+      className={cn(
+        "absolute -top-1.5 -right-1.5 z-10 flex size-5 items-center justify-center rounded-full bg-foreground text-background shadow-sm outline-none ring-2 ring-surface-raised transition-[opacity,scale] duration-fast",
+        "opacity-0 group-hover/attachment:opacity-100 group-focus-within/attachment:opacity-100 pointer-coarse:size-6 pointer-coarse:opacity-100 focus-visible:opacity-100 active:scale-90",
+        "before:absolute before:-inset-2 before:content-['']",
+      )}
+      onClick={() => attachments.remove(data.id)}
+      title={removeLabel}
+      type="button"
+    >
+      <XIcon className="size-3" />
+    </button>
+  );
+  if (isImage) {
+    return (
+      <div
+        data-slot="prompt-input-attachment"
+        data-kind="image"
+        title={data.filename}
+        className={cn("group/attachment relative size-14 shrink-0 animate-pop-in snap-start", className)}
+        {...props}
+      >
+        <img
+          alt={data.filename ?? ""}
+          className="size-full rounded-[calc(var(--prompt-radius,0.75rem)*0.6)] object-cover shadow-[0_0_0_1px_var(--color-line)]"
+          src={data.url}
+        />
+        {remove}
+      </div>
+    );
+  }
   return (
     <div
+      data-slot="prompt-input-attachment"
+      data-kind="file"
+      title={data.filename}
+      style={{ "--tone": look.tone } as CSSProperties}
       className={cn(
-        "group/attachment relative flex h-8 max-w-48 items-center gap-1.5 rounded-md border bg-background pr-1 pl-1 text-xs",
+        "group/attachment relative flex h-14 w-52 max-w-[70vw] shrink-0 animate-pop-in snap-start items-center gap-2.5 rounded-[calc(var(--prompt-radius,0.75rem)*0.6)] bg-muted/40 p-2 pr-3 text-xs shadow-[0_0_0_1px_var(--color-line)]",
         className,
       )}
       {...props}
     >
-      {isImage ? (
-        <img alt="" className="size-6 shrink-0 rounded-sm object-cover" src={data.url} />
-      ) : (
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground">
-          <FileIcon className="size-3.5" />
-        </span>
-      )}
-      <span className="truncate">{data.filename ?? "file"}</span>
-      <button
-        aria-label={removeLabel}
-        className="flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        onClick={() => attachments.remove(data.id)}
-        title={removeLabel}
-        type="button"
-      >
-        <XIcon className="size-3" />
-      </button>
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-[calc(var(--prompt-radius,0.75rem)*0.4)] bg-[color-mix(in_oklab,var(--tone)_15%,transparent)] text-(--tone)">
+        <look.Icon className="size-4.5" />
+      </span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="truncate font-medium text-foreground text-sm">{data.filename ?? "file"}</span>
+        {meta ? <span className="truncate text-muted-foreground">{meta}</span> : null}
+      </span>
+      {remove}
     </div>
   );
 };
 
-export type PromptInputTextareaProps = ComponentProps<typeof InputGroupTextarea>;
+export type PromptInputTextareaProps = ComponentProps<"textarea">;
 
 export const PromptInputTextarea = ({
   onChange,
   onKeyDown,
   className,
   placeholder = "What would you like to know?",
+  value,
+  defaultValue,
   ...props
 }: PromptInputTextareaProps) => {
   const attachments = usePromptInputAttachments();
+  const state = usePromptInputState();
+  const setHasText = state?.setHasText;
+  const ref = useRef<HTMLTextAreaElement>(null);
   const [isComposing, setIsComposing] = useState(false);
+
+  // A controlled value (dictation, a draft restored) counts as text, not only typing.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-read when the value changes from outside.
+  useEffect(() => {
+    setHasText?.((ref.current?.value ?? "").trim() !== "");
+  }, [value, defaultValue, setHasText]);
 
   const handleKeyDown: KeyboardEventHandler<HTMLTextAreaElement> = useCallback(
     (e) => {
@@ -586,36 +871,62 @@ export const PromptInputTextarea = ({
   const handleCompositionStart = useCallback(() => setIsComposing(true), []);
 
   return (
-    <InputGroupTextarea
-      className={cn("field-sizing-content max-h-48 min-h-16", className)}
+    <textarea
+      ref={ref}
+      data-slot="prompt-input-control"
+      className={cn(
+        "field-sizing-content max-h-[min(40dvh,15rem)] min-h-12 w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-base leading-relaxed outline-none placeholder:text-muted-foreground/80 disabled:cursor-not-allowed disabled:opacity-50 sm:text-[0.9375rem]",
+        className,
+      )}
       name="message"
       onCompositionEnd={handleCompositionEnd}
       onCompositionStart={handleCompositionStart}
       onKeyDown={handleKeyDown}
       onPaste={handlePaste}
       placeholder={placeholder}
+      rows={1}
+      value={value}
+      defaultValue={defaultValue}
       {...props}
-      onChange={onChange}
+      onChange={(event) => {
+        setHasText?.(event.currentTarget.value.trim() !== "");
+        onChange?.(event);
+      }}
     />
   );
 };
 
-export type PromptInputHeaderProps = Omit<ComponentProps<typeof InputGroupAddon>, "align">;
+export type PromptInputHeaderProps = HTMLAttributes<HTMLDivElement>;
 
 export const PromptInputHeader = ({ className, ...props }: PromptInputHeaderProps) => (
-  <InputGroupAddon align="block-end" className={cn("order-first flex-wrap gap-1", className)} {...props} />
+  <div
+    data-slot="prompt-input-header"
+    className={cn("order-first flex flex-wrap items-center gap-1 px-3 pt-3 empty:hidden", className)}
+    {...props}
+  />
 );
 
-export type PromptInputFooterProps = Omit<ComponentProps<typeof InputGroupAddon>, "align">;
+export type PromptInputFooterProps = HTMLAttributes<HTMLDivElement>;
 
 export const PromptInputFooter = ({ className, ...props }: PromptInputFooterProps) => (
-  <InputGroupAddon align="block-end" className={cn("justify-between gap-1", className)} {...props} />
+  <div
+    data-slot="prompt-input-footer"
+    className={cn("flex min-w-0 items-center justify-between gap-1.5 px-2 pt-1 pb-2", className)}
+    {...props}
+  />
 );
 
 export type PromptInputToolsProps = HTMLAttributes<HTMLDivElement>;
 
 export const PromptInputTools = ({ className, ...props }: PromptInputToolsProps) => (
-  <div className={cn("flex min-w-0 items-center gap-1", className)} {...props} />
+  <div
+    data-slot="prompt-input-tools"
+    className={cn(
+      "flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] sm:gap-1 [&:last-child:not(:first-child)]:shrink-0",
+      className,
+    )}
+    {...props}
+  />
 );
 
 export type PromptInputButtonTooltip =
@@ -626,8 +937,40 @@ export type PromptInputButtonTooltip =
       side?: ComponentProps<typeof TooltipContent>["side"];
     };
 
-export type PromptInputButtonProps = ComponentProps<typeof InputGroupButton> & {
+type ButtonSize = "icon" | "label";
+type ButtonVariant = "ghost" | "outline" | "default" | "secondary";
+
+/** The toolbar button look, for your own buttons (a dictation button, a link) to match. */
+export function promptInputButtonClass({
+  size = "icon",
+  variant = "ghost",
+}: { size?: ButtonSize; variant?: ButtonVariant } = {}): string {
+  return cn(
+    "relative inline-flex shrink-0 select-none items-center justify-center gap-1.5 rounded-full font-medium text-sm outline-none",
+    "transition-[background-color,color,box-shadow,scale] duration-fast ease-standard active:scale-95 motion-reduced:active:scale-100",
+    "focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0",
+    size === "icon" ? "size-8 pointer-coarse:size-10" : "h-8 px-2.5 pointer-coarse:h-10 pointer-coarse:px-3.5",
+    variant === "default" && "bg-primary text-primary-foreground hover:bg-primary/90",
+    variant === "secondary" && "bg-muted text-foreground hover:bg-muted/70",
+    (variant === "ghost" || variant === "outline") &&
+      "text-muted-foreground hover:bg-muted hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground",
+    variant === "outline" && "shadow-[inset_0_0_0_1px_var(--color-line)]",
+    // A tool that is on wears the info tone (or `--tool-tone`), whatever the palette's primary.
+    "aria-pressed:bg-[color-mix(in_oklab,var(--tool-tone,var(--info))_13%,transparent)] aria-pressed:text-(--tool-tone,var(--info)) aria-pressed:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tool-tone,var(--info))_30%,transparent)] aria-pressed:hover:bg-[color-mix(in_oklab,var(--tool-tone,var(--info))_19%,transparent)]",
+    // A narrow composer keeps a labelled tool's icon only.
+    size === "label" &&
+      "@max-[30rem]/prompt:size-8 @max-[30rem]/prompt:px-0 @max-[30rem]/prompt:pointer-coarse:size-10 @max-[30rem]/prompt:[&>[data-slot=prompt-input-button-label]]:sr-only",
+  );
+}
+
+export type PromptInputButtonProps = Omit<ComponentProps<"button">, "size"> & {
   tooltip?: PromptInputButtonTooltip;
+  /** A tool that stays on (web search, deep research): tinted while pressed. */
+  pressed?: boolean;
+  /** `icon` (default with one child) or a labelled pill; older sizes ("icon-sm", "sm"…) still work. */
+  size?: ButtonSize | "icon-sm" | "icon-xs" | "sm" | "xs";
+  variant?: ButtonVariant;
+  asChild?: boolean;
 };
 
 export const PromptInputButton = ({
@@ -635,21 +978,46 @@ export const PromptInputButton = ({
   className,
   size,
   tooltip,
+  pressed,
+  asChild = false,
   ...props
 }: PromptInputButtonProps) => {
-  const newSize = size ?? (Children.count(props.children) > 1 ? "sm" : "icon-sm");
+  const count = Children.count(props.children);
+  const resolved: ButtonSize =
+    size === undefined ? (count > 1 ? "label" : "icon") : size.startsWith("icon") ? "icon" : "label";
+  const Comp = asChild ? Slot.Root : "button";
+  const { children, ...rest } = props;
+  // Text children get a span, so a narrow composer can keep only the icon.
+  const content =
+    asChild || resolved === "icon"
+      ? children
+      : Children.map(children, (child) =>
+          typeof child === "string" ? <span data-slot="prompt-input-button-label">{child.trim()}</span> : child,
+        );
 
   const button = (
-    <InputGroupButton className={cn(className)} size={newSize} type="button" variant={variant} {...props} />
+    <Comp
+      data-slot="prompt-input-button"
+      data-size={resolved}
+      type="button"
+      aria-pressed={pressed}
+      className={cn(promptInputButtonClass({ size: resolved, variant }), className)}
+      {...rest}
+    >
+      {content}
+    </Comp>
   );
 
-  if (!tooltip) {
+  // An icon-only button says what it does on hover, from its label when no tooltip is given.
+  const label = props["aria-label"];
+  const tip = tooltip ?? (resolved === "icon" && typeof label === "string" ? label : undefined);
+  if (!tip) {
     return button;
   }
 
-  const tooltipContent = typeof tooltip === "string" ? tooltip : tooltip.content;
-  const shortcut = typeof tooltip === "string" ? undefined : tooltip.shortcut;
-  const side = typeof tooltip === "string" ? "top" : (tooltip.side ?? "top");
+  const tooltipContent = typeof tip === "string" ? tip : tip.content;
+  const shortcut = typeof tip === "string" ? undefined : tip.shortcut;
+  const side = typeof tip === "string" ? "top" : (tip.side ?? "top");
 
   return (
     <TooltipProvider>
@@ -669,48 +1037,289 @@ export const PromptInputActionMenu = (props: PromptInputActionMenuProps) => <Dro
 
 export type PromptInputActionMenuTriggerProps = PromptInputButtonProps;
 
-export const PromptInputActionMenuTrigger = ({ className, children, ...props }: PromptInputActionMenuTriggerProps) => (
+/** The add button: a "+" that turns into "×" while its menu is open. */
+export const PromptInputActionMenuTrigger = ({
+  className,
+  children,
+  "aria-label": ariaLabel = "Add files and tools",
+  ...props
+}: PromptInputActionMenuTriggerProps) => (
   <DropdownMenuTrigger asChild>
-    <PromptInputButton className={className} {...props}>
-      {children ?? <PlusIcon className="size-4" />}
+    <PromptInputButton
+      aria-label={ariaLabel}
+      className={cn(
+        "[&>svg]:transition-transform [&>svg]:duration-base [&>svg]:ease-standard data-[state=open]:[&>svg]:rotate-45",
+        className,
+      )}
+      {...props}
+    >
+      {children ?? <PlusIcon />}
     </PromptInputButton>
   </DropdownMenuTrigger>
 );
 
 export type PromptInputActionMenuContentProps = ComponentProps<typeof DropdownMenuContent>;
-export const PromptInputActionMenuContent = ({ className, ...props }: PromptInputActionMenuContentProps) => (
-  <DropdownMenuContent align="start" className={cn(className)} {...props} />
+
+export const PromptInputActionMenuContent = ({ className, ...props }: PromptInputActionMenuContentProps) => {
+  const state = usePromptInputState();
+  return (
+    <DropdownMenuContent
+      data-slot="prompt-input-action-menu"
+      align="start"
+      side="top"
+      sideOffset={10}
+      collisionPadding={8}
+      className={cn(
+        "w-72 max-w-[calc(100vw-1rem)] rounded-[calc(var(--overlay-radius)+0.25rem)] border-line p-1.5",
+        state?.effect === "glass" && effectClass("glass"),
+        className,
+      )}
+      {...props}
+    />
+  );
+};
+
+export type PromptInputActionMenuItemProps = ComponentProps<typeof DropdownMenuItem> & {
+  icon?: ReactNode;
+  /** A second, muted line. */
+  description?: ReactNode;
+  /** The icon tile's colour, a CSS colour token (`var(--info)`); the primary by default. */
+  tone?: string;
+  /** A tool that is on: a check at the right. */
+  checked?: boolean;
+  /** At the right: a shortcut or a badge. */
+  hint?: ReactNode;
+};
+
+/** A row of the add menu: a tinted icon tile, a label, a description, a check when on. */
+export const PromptInputActionMenuItem = ({
+  icon,
+  description,
+  tone = "var(--primary)",
+  checked,
+  hint,
+  className,
+  children,
+  style,
+  ...props
+}: PromptInputActionMenuItemProps) => (
+  <DropdownMenuItem
+    data-slot="prompt-input-action-menu-item"
+    data-checked={checked || undefined}
+    style={{ "--tone": tone, ...style } as CSSProperties}
+    className={cn("gap-2.5 rounded-(--nav-radius) px-2 py-1.5 pointer-coarse:min-h-12", className)}
+    {...props}
+  >
+    {icon ? (
+      <span
+        aria-hidden
+        className="flex size-8 shrink-0 items-center justify-center rounded-(--badge-radius) bg-[color-mix(in_oklab,var(--tone)_13%,transparent)] text-(--tone) [&_svg]:size-4 [&_svg]:text-(--tone)!"
+      >
+        {icon}
+      </span>
+    ) : null}
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="truncate text-foreground">{children}</span>
+      {description ? <span className="truncate text-muted-foreground text-xs">{description}</span> : null}
+    </span>
+    {hint ? <span className="shrink-0 text-subtle-foreground text-xs">{hint}</span> : null}
+    {checked ? <CheckIcon aria-hidden className="size-4 shrink-0 text-primary!" /> : null}
+  </DropdownMenuItem>
 );
 
-export type PromptInputSubmitProps = ComponentProps<typeof InputGroupButton> & {
+export type PromptInputActionAddAttachmentsProps = Omit<PromptInputActionMenuItemProps, "icon"> & {
+  label?: string;
+};
+
+export const PromptInputActionAddAttachments = ({
+  label = "Add photos or files",
+  description = "Images, PDFs, code, sheets",
+  ...props
+}: PromptInputActionAddAttachmentsProps) => {
+  const attachments = usePromptInputAttachments();
+
+  const handleSelect = useCallback(
+    (e: Event) => {
+      e.preventDefault();
+      attachments.openFileDialog();
+    },
+    [attachments],
+  );
+
+  return (
+    <PromptInputActionMenuItem
+      icon={<PaperclipIcon />}
+      description={description}
+      tone="var(--info)"
+      {...props}
+      onSelect={handleSelect}
+    >
+      {label}
+    </PromptInputActionMenuItem>
+  );
+};
+
+export type PromptInputUsageProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Tokens used so far. */
+  used: number;
+  /** The context window. */
+  total: number;
+  /** The tooltip's first line. */
+  label?: string;
+  /** The percentage beside the ring: always, never, or once the composer is wide enough (default). */
+  showValue?: boolean | "auto";
+};
+
+/**
+ * How full the context is: a small ring (primary, then warning from 60 %, danger from 85 %) with
+ * the numbers on hover. Dotted under the `dot` effect, stepped under `dither`.
+ */
+export const PromptInputUsage = ({
+  used,
+  total,
+  label = "Context",
+  showValue = "auto",
+  className,
+  ...props
+}: PromptInputUsageProps) => {
+  const state = usePromptInputState();
+  const fx = useActiveEffect(state?.effect);
+  const ratio = total > 0 ? Math.min(1, Math.max(0, used / total)) : 0;
+  const tone = ratio >= 0.85 ? "var(--destructive)" : ratio >= 0.6 ? "var(--warning)" : "var(--primary)";
+  const size = 18;
+  const r = 7;
+  const length = 2 * Math.PI * r;
+  const percent = Math.round(ratio * 100);
+  // Under `dot` and `dither` the ring is twelve marks, lit up to the ratio.
+  const marks = fx === "dot" || fx === "dither" ? 12 : 0;
+  const lit = Math.round(ratio * marks);
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div
+            role="meter"
+            aria-label={label}
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={used}
+            aria-valuetext={`${formatCount(used)} / ${formatCount(total)} (${percent}%)`}
+            data-slot="prompt-input-usage"
+            className={cn(
+              "flex h-8 shrink-0 items-center gap-1.5 rounded-full px-1.5 text-muted-foreground text-xs tabular-nums outline-none hover:bg-muted pointer-coarse:h-10 @max-[22rem]/prompt:hidden",
+              className,
+            )}
+            style={{ "--tone": tone } as CSSProperties}
+            {...props}
+          >
+            <svg aria-hidden width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+              {marks > 0 ? (
+                Array.from({ length: marks }, (_, i) => {
+                  const angle = (i / marks) * 2 * Math.PI;
+                  const x = size / 2 + r * Math.cos(angle);
+                  const y = size / 2 + r * Math.sin(angle);
+                  const on = i < lit;
+                  return fx === "dot" ? (
+                    <circle
+                      key={i}
+                      cx={x}
+                      cy={y}
+                      r={1.15}
+                      className={on ? "fill-(--tone)" : "fill-muted-foreground/30"}
+                    />
+                  ) : (
+                    <rect
+                      key={i}
+                      x={x - 1.1}
+                      y={y - 1.1}
+                      width={2.2}
+                      height={2.2}
+                      className={on ? "fill-(--tone)" : "fill-muted-foreground/30"}
+                    />
+                  );
+                })
+              ) : (
+                <>
+                  <circle
+                    cx={size / 2}
+                    cy={size / 2}
+                    r={r}
+                    fill="none"
+                    strokeWidth={2.25}
+                    className="stroke-muted-foreground/20"
+                  />
+                  <circle
+                    cx={size / 2}
+                    cy={size / 2}
+                    r={r}
+                    fill="none"
+                    strokeWidth={2.25}
+                    strokeLinecap="round"
+                    strokeDasharray={`${length} ${length}`}
+                    strokeDashoffset={length * (1 - ratio)}
+                    className="stroke-(--tone) transition-[stroke-dashoffset] duration-slow ease-standard"
+                  />
+                </>
+              )}
+            </svg>
+            {showValue ? (
+              <span className={cn(showValue === "auto" && "hidden @[34rem]/prompt:inline")}>{percent}%</span>
+            ) : null}
+          </div>
+        </TooltipTrigger>
+        <TooltipContent side="top">
+          <span className="font-medium">{label}</span>
+          <span className="ml-2 tabular-nums opacity-80">
+            {formatCount(used)} / {formatCount(total)} · {percent}%
+          </span>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+};
+
+export type PromptInputSubmitProps = Omit<ComponentProps<"button">, "size"> & {
   status?: ChatStatus;
   onStop?: () => void;
   submitLabel?: string;
   stopLabel?: string;
+  /** Kept for compatibility: the submit button has one look. */
+  variant?: string;
+  /** Kept for compatibility: the submit button has one size (larger under a coarse pointer). */
+  size?: string;
 };
 
+/** Send, as a round button: disabled while the composer is empty, a stop square while streaming. */
 export const PromptInputSubmit = ({
   className,
-  variant = "default",
-  size = "icon-sm",
-  status,
+  variant: _variant,
+  size: _size,
+  status: statusProp,
   onStop,
   onClick,
   submitLabel = "Submit",
   stopLabel = "Stop",
   children,
+  disabled,
   ...props
 }: PromptInputSubmitProps) => {
+  void _variant;
+  void _size;
+  const state = usePromptInputState();
+  const attachments = useContext(LocalAttachmentsContext);
+  const status = statusProp ?? state?.status;
   const isGenerating = status === "submitted" || status === "streaming";
+  const empty = state !== null && !state.hasText && (attachments?.files.length ?? 0) === 0;
+  const isDisabled = disabled ?? (!isGenerating && empty);
 
-  let Icon = <CornerDownLeftIcon className="size-4" />;
+  let Icon = <ArrowUpIcon className="size-4 stroke-[2.5]" />;
 
   if (status === "submitted") {
-    Icon = <Spinner />;
+    Icon = <Spinner className="size-4" />;
   } else if (status === "streaming") {
-    Icon = <SquareIcon className="size-4" />;
+    Icon = <SquareIcon className="size-3 fill-current" />;
   } else if (status === "error") {
-    Icon = <XIcon className="size-4" />;
+    Icon = <RotateCcwIcon className="size-4" />;
   }
 
   const handleClick = useCallback(
@@ -726,16 +1335,37 @@ export const PromptInputSubmit = ({
   );
 
   return (
-    <InputGroupButton
+    <button
       aria-label={isGenerating ? stopLabel : submitLabel}
-      className={cn(className)}
+      title={isGenerating ? stopLabel : submitLabel}
+      data-slot="prompt-input-submit"
+      data-status={status}
+      className={cn(
+        "press relative inline-flex size-8 shrink-0 items-center justify-center rounded-full outline-none pointer-coarse:size-10",
+        "transition-[background-color,color,scale,box-shadow,opacity] duration-fast ease-standard",
+        "focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised",
+        "bg-primary text-primary-foreground shadow-[0_1px_2px_color-mix(in_oklab,var(--foreground)_22%,transparent)] hover:bg-primary/88",
+        "disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground/70 disabled:shadow-none",
+        isGenerating && "bg-foreground text-background hover:bg-foreground/85",
+        className,
+      )}
+      disabled={isDisabled}
       onClick={handleClick}
-      size={size}
       type={isGenerating && onStop ? "button" : "submit"}
-      variant={variant}
       {...props}
     >
-      {children ?? Icon}
-    </InputGroupButton>
+      {isGenerating ? (
+        <span
+          aria-hidden
+          className="-inset-[3px] absolute animate-[spin_1.6s_linear_infinite] rounded-full bg-[conic-gradient(var(--primary),var(--chart-2),var(--info),transparent_75%)] [mask:radial-gradient(farthest-side,transparent_calc(100%-2px),var(--background)_calc(100%-1.5px))] motion-reduced:animate-none"
+        />
+      ) : null}
+      {children ?? (
+        // Send turns into stop with a pop, so the change is seen where the thumb is.
+        <span key={status ?? "ready"} className="inline-flex animate-pop-in">
+          {Icon}
+        </span>
+      )}
+    </button>
   );
 };

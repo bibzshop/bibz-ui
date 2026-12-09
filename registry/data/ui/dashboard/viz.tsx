@@ -10,6 +10,7 @@
 import type * as React from "react";
 import type { WidgetTone } from "./types";
 
+import { ArrowUpIcon, MinusIcon } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import type { EffectPattern } from "@/registry/core/lib/roles";
 import { formatDelta, TONE_INK } from "./format";
@@ -24,7 +25,7 @@ const SPARK_W = 100;
 const SPARK_H = 32;
 
 /** Points of `values` in the sparkline's viewBox (top margin keeps the stroke inside). */
-export function sparkPoints(values: readonly number[]): [number, number][] {
+export function dashSparkPoints(values: readonly number[]): [number, number][] {
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
@@ -32,7 +33,7 @@ export function sparkPoints(values: readonly number[]): [number, number][] {
   return values.map((v, i) => [(i / last) * SPARK_W, SPARK_H - 2 - ((v - min) / span) * (SPARK_H - 6)]);
 }
 
-export function Sparkline({
+export function DashSparkline({
   values,
   pattern,
   ink = "text-chart-1",
@@ -45,7 +46,7 @@ export function Sparkline({
 }) {
   const landed = useLanded();
   if (values.length < 2) return null;
-  const pts = sparkPoints(values);
+  const pts = dashSparkPoints(values);
   const line = pts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
   const area = `${line} L${SPARK_W} ${SPARK_H} L0 ${SPARK_H} Z`;
   const [lx, ly] = pts[pts.length - 1]!;
@@ -71,7 +72,7 @@ export function Sparkline({
           d={line}
           fill="none"
           stroke="currentColor"
-          strokeWidth={1.75}
+          strokeWidth={1.5}
           strokeLinecap="round"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
@@ -99,7 +100,7 @@ export function Sparkline({
  * ▲ / ▼ and the signed change. Up reads `success`, down `destructive` — unless the item
  * carries its own tone (spending going UP is not good news), which then colours both.
  */
-export function DeltaChip({ delta, tone }: { readonly delta: number; readonly tone?: WidgetTone | undefined }) {
+export function DashDeltaChip({ delta, tone }: { readonly delta: number; readonly tone?: WidgetTone | undefined }) {
   const t: WidgetTone =
     tone && tone !== "default" ? tone : delta > 0 ? "success" : delta < 0 ? "destructive" : "default";
   const tint = {
@@ -113,13 +114,23 @@ export function DeltaChip({ delta, tone }: { readonly delta: number; readonly to
     <span
       role="img"
       className={cn(
-        "inline-flex animate-pop-in items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums",
+        "inline-flex animate-pop-in items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-[11.5px] leading-none font-medium tabular-nums",
         tint,
       )}
       // Read aloud without the sign — "Up" already says it.
       aria-label={`${delta >= 0 ? "Up" : "Down"} ${formatDelta(Math.abs(delta)).replace(/^[+−]/, "")}`}
     >
-      <span aria-hidden>{delta > 0 ? "▲" : delta < 0 ? "▼" : "■"}</span>
+      {delta === 0 ? (
+        <MinusIcon aria-hidden className="size-3" />
+      ) : (
+        <ArrowUpIcon
+          aria-hidden
+          className={cn(
+            "size-3 transition-transform duration-slow ease-[cubic-bezier(0.34,1.36,0.64,1)]",
+            delta < 0 && "rotate-180",
+          )}
+        />
+      )}
       <span aria-hidden>{formatDelta(delta)}</span>
     </span>
   );
@@ -127,7 +138,7 @@ export function DeltaChip({ delta, tone }: { readonly delta: number; readonly to
 
 /* ── rings ─────────────────────────────────────────────────────────────── */
 
-export interface RingItem {
+export interface DashRingItem {
   readonly label: string;
   readonly ratio: number;
   readonly tone?: WidgetTone | undefined;
@@ -140,13 +151,13 @@ const RING_GAP = 3;
  * Concentric rings, outermost first, each filling to its ratio (clamped at a full turn;
  * the tone says "over"). The lit stroke wears the trame; the track is a quiet muted ring.
  */
-export function Rings({
+export function DashRings({
   items,
   pattern,
   className,
   children,
 }: {
-  readonly items: readonly RingItem[];
+  readonly items: readonly DashRingItem[];
   readonly pattern: EffectPattern;
   readonly className?: string | undefined;
   /** The centre (a big number). */
@@ -198,7 +209,7 @@ export function Rings({
 
 /* ── donut ─────────────────────────────────────────────────────────────── */
 
-export interface DonutSlice {
+export interface DashDonutSlice {
   readonly label: string;
   readonly value: number;
   /** A palette variable, e.g. `var(--cat-1)`. */
@@ -210,14 +221,14 @@ export interface DonutSlice {
  * hovered slice — from the ring or its label — thickens and steps out; the centre names
  * it. Direct labels live beside it (the caller's legend), never hover-only.
  */
-export function Donut({
+export function DashDonut({
   slices,
   active,
   onActive,
   className,
   children,
 }: {
-  readonly slices: readonly DonutSlice[];
+  readonly slices: readonly DashDonutSlice[];
   readonly active: number | null;
   readonly onActive: (i: number | null) => void;
   readonly className?: string | undefined;

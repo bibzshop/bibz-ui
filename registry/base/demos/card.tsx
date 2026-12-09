@@ -10,6 +10,7 @@ import {
 } from "@/registry/base/ui/card";
 import { Input } from "@/registry/base/ui/input";
 import { Label } from "@/registry/base/ui/label";
+import { ArrowRight, Shield, Sparkles, Zap } from "@/registry/core/lib/icons";
 
 export default function CardDemo() {
   return (
@@ -33,3 +34,81 @@ export default function CardDemo() {
     </Card>
   );
 }
+
+const EFFECT_CARDS = [
+  { effect: "glass", title: "Glass", body: "Frosted translucent surface with a 1px top specular rim." },
+  { effect: "afterglow", title: "Afterglow", body: "Clean at rest; illuminates a hairline accent edge on hover." },
+  { effect: "shimmer", title: "Shimmer", body: "Whisper-subtle diagonal specular glint sweeping on hover." },
+] as const;
+
+export const variants = {
+  Effects: () => (
+    <div className="w-full max-w-3xl rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
+      <div className="grid gap-4 sm:grid-cols-3">
+        {EFFECT_CARDS.map((item) => (
+          <Card key={item.effect} effect={item.effect} interactive className="gap-3 py-4">
+            <CardHeader className="px-4">
+              <CardTitle className="text-base">{item.title}</CardTitle>
+              <CardDescription className="text-xs">{item.body}</CardDescription>
+            </CardHeader>
+          </Card>
+        ))}
+      </div>
+    </div>
+  ),
+  Interactive: () => (
+    <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-3">
+      <Card interactive className="gap-3 py-5">
+        <CardHeader className="px-5">
+          <Sparkles className="size-4 text-primary" />
+          <CardTitle className="text-base">Automations</CardTitle>
+          <CardDescription className="text-xs">Trigger workflows on every push.</CardDescription>
+        </CardHeader>
+        <CardFooter className="px-5 text-xs font-medium text-primary">
+          Configure <ArrowRight className="ml-1 size-3.5" />
+        </CardFooter>
+      </Card>
+      <Card interactive className="gap-3 py-5">
+        <CardHeader className="px-5">
+          <Shield className="size-4 text-primary" />
+          <CardTitle className="text-base">Permissions</CardTitle>
+          <CardDescription className="text-xs">Role-scoped access for every team.</CardDescription>
+        </CardHeader>
+        <CardFooter className="px-5 text-xs font-medium text-primary">
+          Manage <ArrowRight className="ml-1 size-3.5" />
+        </CardFooter>
+      </Card>
+      <Card interactive className="gap-3 py-5">
+        <CardHeader className="px-5">
+          <Zap className="size-4 text-primary" />
+          <CardTitle className="text-base">Edge deploys</CardTitle>
+          <CardDescription className="text-xs">Zero-downtime global rollouts.</CardDescription>
+        </CardHeader>
+        <CardFooter className="px-5 text-xs font-medium text-primary">
+          Inspect <ArrowRight className="ml-1 size-3.5" />
+        </CardFooter>
+      </Card>
+    </div>
+  ),
+};
+
+export const props = [
+  {
+    name: "effect",
+    type: '"none" | "glass" | "afterglow" | "shimmer"',
+    default: '"none"',
+    description: "Optional glass translucency, hover hairline afterglow, or hover specular shimmer.",
+  },
+  {
+    name: "interactive",
+    type: "boolean",
+    default: "false",
+    description: "Adds hover lift, border contrast, and focus-visible ring.",
+  },
+  {
+    name: "asChild",
+    type: "boolean",
+    default: "false",
+    description: "Render the child element (such as a link or article) as the card surface.",
+  },
+];

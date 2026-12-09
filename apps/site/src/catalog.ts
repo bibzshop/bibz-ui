@@ -21,6 +21,17 @@ export interface RegistryItem {
   readonly files?: readonly RegistryFile[];
   readonly categories?: readonly string[];
   readonly docs?: string;
+  readonly meta?: RegistryMeta;
+}
+
+/** Bibz's own keys in a registry item's `meta`. */
+export interface RegistryMeta {
+  /** A shared lib or hook other items depend on: installable, never listed as a component. */
+  readonly internal?: boolean;
+  /** Former item names now merged into this one (`gantt-view` → `gantt`). */
+  readonly replaces?: readonly string[];
+  /** One line per part, keyed by file name without extension (`gantt-view`). */
+  readonly parts?: Readonly<Record<string, string>>;
 }
 
 /** A documented prop, as a demo file exports it in `props`. */
@@ -43,15 +54,63 @@ export interface DemoModule {
 export interface Entry extends RegistryItem {
   readonly family: string;
   readonly hasDemo: boolean;
+  /** `meta.internal`: a shared lib or hook, kept out of browsing, the palette and the counts. */
+  readonly internal: boolean;
+  /** `meta.replaces`: former item names that now resolve to this entry. */
+  readonly replaces: readonly string[];
+  /** What the item is made of: one part per file, in registry order. */
+  readonly parts: readonly Part[];
+}
+
+/** One file of an item, as the component page lists it under "what's inside". */
+export interface Part {
+  /** File name without extension: `gantt-view`. */
+  readonly name: string;
+  /** Path in the family folder (`ui/gantt/gantt-view.tsx`): pass the file to `loadSource`. */
+  readonly path: string;
+  readonly file: RegistryFile;
+  /** Where it lands in a project: `@/components/ui/gantt/gantt-view`. */
+  readonly importPath?: string;
+  readonly kind: "component" | "lib" | "hook" | "style" | "other";
+  /** One line, from `meta.parts` when the item declares it. */
+  readonly description?: string;
+}
+
+/** A name a part exports, read from its source by `loadParts`. */
+export interface PartExport {
+  readonly name: string;
+  readonly kind: "component" | "hook" | "type" | "value";
+}
+
+export interface LoadedPart extends Part {
+  readonly exports: readonly PartExport[];
+  /** `description`, or else the first sentence of the file's header comment. */
+  readonly summary?: string;
 }
 
 /** Display order and blurbs of the families. */
 export const FAMILIES: readonly { id: string; name: string; blurb: string }[] = [
-  { id: "base", name: "Base", blurb: "The shadcn primitives, on Radix, following the theme." },
-  { id: "ai", name: "AI", blurb: "Conversation, message, prompt, tool, reasoning, plan." },
+  { id: "base", name: "Primitives", blurb: "Buttons, cards, menus, fields: the bricks everything else is built from." },
+  {
+    id: "patterns",
+    name: "Patterns",
+    blurb: "Specialised components composed from primitives: poster card…",
+  },
   { id: "data", name: "Data", blurb: "Tables, grids, kanban, calendar, dashboard, charts, editor." },
-  { id: "fx", name: "Effects", blurb: "Dither, dot matrix, ascii, gradient mesh, liquid glass." },
   { id: "gantt", name: "Gantt", blurb: "Timelines and schedules." },
+  { id: "ai", name: "AI", blurb: "Conversation, message, prompt, tool, reasoning, plan." },
+  {
+    id: "agents",
+    name: "Agents",
+    blurb: "Agent mascot, avatar, card, roster, editor, connectors and sessions.",
+  },
+  { id: "motion", name: "Motion", blurb: "Animated text, reveals, counters and scenes, on Anime.js." },
+  { id: "fx", name: "Effects", blurb: "Dither, dot matrix, ascii, gradient mesh, liquid glass." },
+  {
+    id: "blocks",
+    name: "Blocks",
+    blurb: "Ready-made app shells, auth, AI chatbot, ops/admin, data & product blocks.",
+  },
   { id: "core", name: "Core", blurb: "The theme engine, the icon module, the motion preset." },
   { id: "themes", name: "Themes", blurb: "Fonts and ready-made theme presets." },
 ];
@@ -69,17 +128,92 @@ const sources = import.meta.glob<string>("../../../registry/**/*.{ts,tsx,css,jso
 const familyOf = (path: string) => path.split("/").at(-2) ?? "";
 const demoKey = (family: string, name: string) => `../../../registry/${family}/demos/${name}.tsx`;
 
+const stem = (path: string) => (path.split("/").at(-1) ?? path).replace(/\.[^.]+$/, "");
+
+function partKind(file: RegistryFile): Part["kind"] {
+  if (/\.css$/.test(file.path)) return "style";
+  if (file.type === "registry:hook" || /^use-/.test(stem(file.path))) return "hook";
+  if (file.type === "registry:lib" || file.target?.startsWith("@lib/")) return "lib";
+  if (/\.tsx$/.test(file.path)) return "component";
+  return "other";
+}
+
+const partsOf = (item: RegistryItem): Part[] =>
+  (item.files ?? []).map((file) => ({
+    name: stem(file.path),
+    path: file.path,
+    file,
+    importPath: importPath(file.target),
+    kind: partKind(file),
+    description: item.meta?.parts?.[stem(file.path)],
+  }));
+
 export const ENTRIES: readonly Entry[] = Object.entries(registries)
   .flatMap(([path, reg]) =>
     reg.items.map((item) => {
       const family = familyOf(path);
-      return { ...item, family, hasDemo: demoKey(family, item.name) in demos };
+      return {
+        ...item,
+        family,
+        hasDemo: demoKey(family, item.name) in demos,
+        internal: item.meta?.internal === true,
+        replaces: item.meta?.replaces ?? [],
+        parts: partsOf(item),
+      };
     }),
   )
   .sort((a, b) => a.name.localeCompare(b.name));
 
+/** An entry by name, or by a former name it replaces (`/components/gantt-view` shows `gantt`). */
 export function entry(name: string): Entry | undefined {
-  return ENTRIES.find((e) => e.name === name);
+  return ENTRIES.find((e) => e.name === name) ?? ENTRIES.find((e) => e.replaces.includes(name));
+}
+
+/** The shared libs and hooks (`meta.internal`): installable, listed apart from the components. */
+export const INTERNALS: readonly Entry[] = ENTRIES.filter((e) => e.internal);
+
+/** The names a source file exports, sorted components, hooks, values, then types. */
+export function exportsOf(src: string): PartExport[] {
+  const found = new Map<string, boolean>();
+  const declared =
+    /^export\s+(?:default\s+)?(?:declare\s+)?(?:async\s+)?(function\*?|const|let|class|interface|type|enum)\s+([A-Za-z_$][\w$]*)/gm;
+  for (const m of src.matchAll(declared)) if (m[2]) found.set(m[2], m[1] === "interface" || m[1] === "type");
+  for (const m of src.matchAll(/^export\s+(type\s+)?\{([^}]*)\}/gm))
+    for (const raw of (m[2] ?? "").split(",")) {
+      const isType = Boolean(m[1]) || /^\s*type\s/.test(raw);
+      const name = raw
+        .replace(/^\s*type\s+/, "")
+        .split(/\s+as\s+/)
+        .at(-1)
+        ?.trim();
+      if (name && name !== "default") found.set(name, isType);
+    }
+  const kindOf = (name: string, isType: boolean): PartExport["kind"] =>
+    isType ? "type" : /^use[A-Z]/.test(name) ? "hook" : /^[A-Z][a-z]/.test(name) ? "component" : "value";
+  const order = ["component", "hook", "value", "type"];
+  return [...found]
+    .map(([name, isType]) => ({ name, kind: kindOf(name, isType) }))
+    .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.name.localeCompare(b.name));
+}
+
+const headerSummary = (src: string) => {
+  const doc = /\/\*\*([\s\S]*?)\*\//.exec(src.slice(0, 6000))?.[1];
+  const text = doc
+    ?.split("\n")
+    .map((l) => l.replace(/^\s*\* ?/, "").trim())
+    .join(" ")
+    .trim();
+  return text ? (/^(.*?[.:])(\s|$)/.exec(text)?.[1] ?? text) : undefined;
+};
+
+/** The parts of an entry with what each exports (reads the sources, lazily). */
+export async function loadParts(e: Entry): Promise<readonly LoadedPart[]> {
+  return Promise.all(
+    e.parts.map(async (part) => {
+      const src = part.kind === "style" ? "" : ((await loadSource(e, part.file)) ?? "");
+      return { ...part, exports: exportsOf(src), summary: part.description ?? headerSummary(src) };
+    }),
+  );
 }
 
 export function entriesOf(family: string): readonly Entry[] {
@@ -98,7 +232,142 @@ export function loadDemoSource(e: Entry): Promise<string> | undefined {
   return sources[demoKey(e.family, e.name)]?.();
 }
 
-export const installCommand = (name: string) => `npx shadcn@latest add @bibz/${name}`;
+export const PACKAGE_MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const;
+export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
 
-/** Items shown as components (the core libs and fonts live on their own pages). */
-export const isComponent = (e: Entry) => !["core", "themes"].includes(e.family);
+const RUNNERS: Record<PackageManager, string> = {
+  pnpm: "pnpm dlx shadcn@latest",
+  npm: "npx shadcn@latest",
+  yarn: "yarn dlx shadcn@latest",
+  bun: "bunx --bun shadcn@latest",
+};
+
+export const installCommand = (name: string, pm: PackageManager = "npm") => `${RUNNERS[pm]} add @bibz/${name}`;
+
+export const installManyCommand = (names: readonly string[], pm: PackageManager = "npm", flags?: string) =>
+  `${RUNNERS[pm]} add ${names.map((n) => `@bibz/${n}`).join(" ")}${flags ? ` ${flags}` : ""}`;
+
+/** Items shown as components (the core libs, fonts and helper libs live elsewhere). */
+export const isComponent = (e: Entry) =>
+  !e.internal && !["core", "themes"].includes(e.family) && !["registry:lib", "registry:hook"].includes(e.type);
+
+/**
+ * How the site shelves the components: primitives by usage (the second entry
+ * of a base item's `categories`), then one shelf per family.
+ */
+export interface Shelf {
+  readonly id: string;
+  readonly name: string;
+  readonly blurb: string;
+  /** The heading the shelf sits under. */
+  readonly section: "Primitives" | "Effects & Motion" | "AI & Data" | "Composed";
+  readonly has: (e: Entry) => boolean;
+}
+
+const usage = (id: string, name: string, blurb: string): Shelf => ({
+  id,
+  name,
+  blurb,
+  section: "Primitives",
+  has: (e) => e.family === "base" && e.categories?.[1] === id,
+});
+const family = (ids: string[], name: string, blurb: string, section: Shelf["section"]): Shelf => ({
+  id: ids[0] ?? name,
+  name,
+  blurb,
+  section,
+  has: (e) => ids.includes(e.family),
+});
+
+export const SHELVES: readonly Shelf[] = [
+  usage("actions", "Actions", "Buttons and toggles: what the user presses."),
+  usage("forms", "Forms", "Fields, pickers and their labels."),
+  usage("overlays", "Menus & overlays", "Dialogs, sheets, popovers, menus, tooltips."),
+  usage("navigation", "Navigation", "Tabs, sidebar, breadcrumb, pagination."),
+  usage("display", "Display", "Cards, tables, badges, avatars: what shows content."),
+  usage("feedback", "Feedback", "Alerts, toasts, progress, loading and empty states."),
+  usage("layout", "Layout", "Separators, scroll areas, resizable panels."),
+  family(["fx"], "Effects", "Dither, dot matrix, ascii, gradient mesh, liquid glass.", "Effects & Motion"),
+  family(["motion"], "Motion", "Animated text, reveals, counters and scenes.", "Effects & Motion"),
+  family(["ai"], "AI", "Conversation, message, prompt, tool, reasoning, plan.", "AI & Data"),
+  family(["agents"], "Agents", "Agent mascot, avatar, card, roster, editor, connectors and sessions.", "AI & Data"),
+  family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "AI & Data"),
+  family(["patterns"], "Patterns", "Specialised components composed from primitives.", "Composed"),
+  family(
+    ["blocks"],
+    "Blocks",
+    "Ready-made app shells, auth, AI chatbot, ops/admin, data & product blocks.",
+    "Composed",
+  ),
+];
+
+export const shelfOf = (e: Entry): Shelf | undefined => SHELVES.find((s) => s.has(e));
+
+export const SECTIONS: readonly Shelf["section"][] = ["Primitives", "Effects & Motion", "AI & Data", "Composed"];
+
+/** Block sub-categories for filtering the `blocks` shelf by `categories[1]`. */
+export interface BlockCategory {
+  readonly id: "all" | "shells" | "ai" | "auth" | "data" | "ops" | "product";
+  readonly label: string;
+  readonly slugs: readonly string[];
+}
+
+export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
+  { id: "all", label: "All", slugs: [] },
+  {
+    id: "shells",
+    label: "App & Shells",
+    slugs: ["app-shell", "shells", "shell", "app", "dashboard", "page-shell", "layout"],
+  },
+  { id: "ai", label: "AI", slugs: ["ai", "chat", "chatbot", "agents"] },
+  { id: "auth", label: "Auth", slugs: ["auth", "authentication"] },
+  {
+    id: "data",
+    label: "Data",
+    slugs: ["data", "data-table", "kanban", "gantt", "big-calendar", "analytics", "viz", "charts"],
+  },
+  {
+    id: "ops",
+    label: "Ops & Admin",
+    slugs: ["ops", "admin", "ops-admin", "devtools", "security", "integrations", "settings", "infra"],
+  },
+  {
+    id: "product",
+    label: "Product",
+    slugs: ["product", "marketing", "onboarding", "feedback", "billing", "team", "changelog", "pricing"],
+  },
+];
+
+export type BlockCategoryId = BlockCategory["id"];
+
+export function matchesBlockCategory(categoryId: BlockCategoryId, item: Entry): boolean {
+  if (categoryId === "all") return true;
+  const sub = item.categories?.[1]?.toLowerCase();
+  if (!sub) return false;
+  if (sub === categoryId) return true;
+  const group = BLOCK_CATEGORIES.find((c) => c.id === categoryId);
+  return group ? group.slugs.includes(sub) : false;
+}
+
+/** Every component, in the order the site shelves them (shelf, then name). */
+export const COMPONENTS: readonly Entry[] = SHELVES.flatMap((s) => ENTRIES.filter((e) => isComponent(e) && s.has(e)));
+
+export const shelfItems = (shelf: Shelf): readonly Entry[] => COMPONENTS.filter(shelf.has);
+
+/** Where the files of an item land in a project, as an import path (`@ui/x.tsx` → `@/components/ui/x`). */
+export function importPath(target: string | undefined): string | undefined {
+  if (!target) return undefined;
+  const path = target.replace(/\.(tsx?|css|json)$/, "");
+  const roots: Record<string, string> = {
+    "@ui": "@/components/ui",
+    "@components": "@/components",
+    "@lib": "@/lib",
+    "@hooks": "@/hooks",
+  };
+  const root = Object.keys(roots).find((r) => path.startsWith(`${r}/`));
+  return root ? roots[root] + path.slice(root.length) : undefined;
+}
+
+/** The items that list this one in their `registryDependencies`. */
+export const usedBy = (name: string): readonly Entry[] =>
+  ENTRIES.filter((e) => e.registryDependencies?.some((d) => d.replace(/^@bibz\//, "") === name));

@@ -5,6 +5,8 @@
  * runs full width. Parts: `MessageContent`, `MessageResponse` (streaming markdown via
  * Streamdown, code highlighted by Shiki), `MessageActions` / `MessageAction`,
  * `MessageBranch*` (switch between alternative answers), `MessageToolbar`.
+ * `MessageContent` takes `effect`: the user's bubble wears it (inherits the global effect);
+ * the assistant's prose, which has no bubble, never does.
  */
 import type { ComponentProps, HTMLAttributes, ReactElement } from "react";
 import {
@@ -19,45 +21,61 @@ import {
   useState,
 } from "react";
 import { Streamdown } from "streamdown";
-
-import { streamdownCode } from "@/registry/ai/lib/streamdown-code";
 import type { MessageRole } from "@/registry/ai/lib/ai-types";
+import { streamdownCode } from "@/registry/ai/lib/streamdown-code";
 import { Button } from "@/registry/base/ui/button";
 import { ButtonGroup, ButtonGroupText } from "@/registry/base/ui/button-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export type MessageProps = HTMLAttributes<HTMLDivElement> & {
   from: MessageRole;
 };
 
+const MessageRoleContext = createContext<MessageRole>("assistant");
+
 export const Message = ({ className, from, ...props }: MessageProps) => (
-  <div
-    className={cn(
-      "group flex w-full max-w-[95%] flex-col gap-2",
-      from === "user" ? "is-user ml-auto justify-end" : "is-assistant",
-      className,
-    )}
-    {...props}
-  />
+  <MessageRoleContext.Provider value={from}>
+    <div
+      data-slot="message"
+      data-role={from}
+      className={cn(
+        "group flex w-full min-w-0 max-w-[95%] flex-col gap-2",
+        from === "user" ? "is-user ml-auto justify-end" : "is-assistant",
+        className,
+      )}
+      {...props}
+    />
+  </MessageRoleContext.Provider>
 );
 
-export type MessageContentProps = HTMLAttributes<HTMLDivElement>;
+export type MessageContentProps = HTMLAttributes<HTMLDivElement> & {
+  /** The user's bubble material; inherits the global effect. Ignored for the assistant. */
+  effect?: EffectProp;
+};
 
-export const MessageContent = ({ children, className, ...props }: MessageContentProps) => (
-  <div
-    className={cn(
-      "is-user:dark flex w-fit min-w-0 max-w-full flex-col gap-2 overflow-hidden text-sm",
-      "group-[.is-user]:ml-auto group-[.is-user]:rounded-lg group-[.is-user]:bg-secondary group-[.is-user]:px-4 group-[.is-user]:py-3 group-[.is-user]:text-foreground",
-      "group-[.is-assistant]:text-foreground",
-      className,
-    )}
-    {...props}
-  >
-    {children}
-  </div>
-);
+export const MessageContent = ({ children, className, effect, ...props }: MessageContentProps) => {
+  const role = useContext(MessageRoleContext);
+  const fx = useActiveEffect(effect);
+  const bubble = role === "user";
+  return (
+    <div
+      data-slot="message-content"
+      {...(bubble ? effectProps(effect) : {})}
+      className={cn(
+        "flex w-fit min-w-0 max-w-full flex-col gap-2 overflow-hidden break-words text-sm",
+        "group-[.is-user]:ml-auto group-[.is-user]:rounded-lg group-[.is-user]:border group-[.is-user]:border-primary/15 group-[.is-user]:bg-primary/8 group-[.is-user]:px-4 group-[.is-user]:py-3 group-[.is-user]:text-foreground",
+        "group-[.is-assistant]:w-full group-[.is-assistant]:text-foreground",
+        bubble && effectClass(fx),
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+};
 
 export type MessageActionsProps = ComponentProps<"div">;
 

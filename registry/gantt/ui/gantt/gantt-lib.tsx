@@ -229,6 +229,10 @@ function buildDependencyPath(
      * room) keeps its elbow instead of jogging back 12px.
      */
     minStub?: number;
+    /** Round the elbows' corners (the same route and arrowhead). */
+    curve?: boolean;
+    /** Corner radius for `curve`, in the path's units. Default 0.375. */
+    radius?: number;
   },
 ): GanttDependencyGeometry {
   const { clearance, laneStep, arrowSize } = opts;
@@ -244,6 +248,45 @@ function buildDependencyPath(
     : Math.max(Math.min(latest + clearance, lineEndX), to.x - clearance);
   // One path, one subpath per source: the stroke of a single path is painted
   // once, so the shared trunk never darkens where the subpaths overlap.
+  if (opts.curve) {
+    // the elbow route with its corners rounded off: tidy like the elbows,
+    // soft like a chart's curve
+    const radius = opts.radius ?? 0.375;
+    const curved = sources
+      .map((source) => {
+        if (fits(source)) {
+          if (source.y === to.y) return `M ${source.x} ${source.y} H ${lineEndX}`;
+          const dir = Math.sign(to.y - source.y);
+          const r = Math.max(Math.min(radius, Math.abs(to.y - source.y) / 2, trunkX - source.x, lineEndX - trunkX), 0);
+          return [
+            `M ${source.x} ${source.y} H ${trunkX - r}`,
+            `Q ${trunkX} ${source.y} ${trunkX} ${source.y + dir * r}`,
+            `V ${to.y - dir * r}`,
+            `Q ${trunkX} ${to.y} ${trunkX + r} ${to.y}`,
+            `H ${lineEndX}`,
+          ].join(" ");
+        }
+        const midY = to.y >= source.y ? source.y + laneStep : source.y - laneStep;
+        const outX = source.x + clearance;
+        const down = Math.sign(midY - source.y);
+        const next = Math.sign(to.y - midY) || down;
+        const r1 = Math.min(radius, Math.abs(midY - source.y) / 2, clearance);
+        const r2 = Math.min(radius, Math.abs(to.y - midY) / 2 || radius, lineEndX - trunkX);
+        return [
+          `M ${source.x} ${source.y} H ${outX - r1}`,
+          `Q ${outX} ${source.y} ${outX} ${source.y + down * r1}`,
+          `V ${midY - down * r1}`,
+          `Q ${outX} ${midY} ${outX - r1} ${midY}`,
+          `H ${trunkX + r2}`,
+          `Q ${trunkX} ${midY} ${trunkX} ${midY + next * r2}`,
+          `V ${to.y - next * r2}`,
+          `Q ${trunkX} ${to.y} ${trunkX + r2} ${to.y}`,
+          `H ${lineEndX}`,
+        ].join(" ");
+      })
+      .join(" ");
+    return { line: curved, arrow };
+  }
   const line = sources
     .map((source) => {
       if (fits(source)) {
@@ -262,12 +305,6 @@ function getBaselineVariance<TData>(event: GanttEvent<TData>): GanttBaselineVari
   if (!baseline) return null;
   const deltaMs = event.end.getTime() - baseline.end.getTime();
   return deltaMs > 0 ? "late" : deltaMs < 0 ? "early" : "on-time";
-}
-
-interface PackedPosition {
-  column: number;
-  columnCount: number;
-  columnSpan: number;
 }
 
 /**

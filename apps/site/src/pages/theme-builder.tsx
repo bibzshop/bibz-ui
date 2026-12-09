@@ -1,11 +1,13 @@
 /**
- * The theme builder: the four axes (colours, design, icons, fonts) plus mode
- * and motion change live on the whole site; the result exports as CSS, as a
- * theme JSON (registry/themes/presets/) and as a registry item.
+ * The theme builder: the five axes (colours, design, effect style, icons,
+ * fonts) plus mode and motion change live on the whole site; the result
+ * exports as CSS, as a theme JSON (registry/themes/presets/) and as a
+ * registry item.
  */
+
 import { type ReactNode, useState } from "react";
 import { Button } from "@/registry/base/ui/button";
-import { fontsFor } from "@/registry/core/lib/fonts";
+import { FONT_GENRES, fontsFor } from "@/registry/core/lib/fonts";
 import {
   Bell,
   Check,
@@ -21,6 +23,8 @@ import {
 } from "@/registry/core/lib/icons";
 import {
   CHROMA_RANGE,
+  EFFECT_STYLES,
+  resolveThemeEffect,
   slug,
   TEXTURE_RANGE,
   type Theme,
@@ -28,10 +32,13 @@ import {
   themeToCss,
   themeToRegistryItem,
   useTheme,
+  withStyle,
 } from "@/registry/core/lib/theme";
 import { PALETTES, SKINS } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
 import { CodeBlock } from "../code-block";
+import { IconSetHint } from "../icon-set-hint";
+import { Page, Panel } from "../page";
 import { PRESETS } from "../presets";
 import { ThemePreview } from "../theme-preview";
 
@@ -135,11 +142,20 @@ function FontSelect({
         onChange={(e) => onChange(e.target.value)}
       >
         <option value="style">Style's own</option>
-        {fontsFor(fontRole).map((f) => (
-          <option key={f.id} value={f.id}>
-            {f.name}
-          </option>
-        ))}
+        {FONT_GENRES.map((g) => {
+          const fonts = fontsFor(fontRole).filter((f) => f.genre === g.id);
+          return (
+            fonts.length > 0 && (
+              <optgroup key={g.id} label={g.name}>
+                {fonts.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </optgroup>
+            )
+          );
+        })}
       </select>
     </label>
   );
@@ -199,11 +215,13 @@ function Export({ theme }: { theme: Theme }) {
 export function ThemeBuilderPage() {
   const { theme, setTheme } = useTheme();
   const set = (patch: Partial<Theme>) => setTheme((t) => ({ ...t, ...patch }));
+  const resolvedEffect = resolveThemeEffect(theme);
+  const skinName = SKINS.find((s) => s.id === theme.skin)?.name ?? theme.skin;
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[22rem_1fr]">
-      <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto lg:pr-2">
-        <h1 className="text-2xl font-semibold type-display">Theme builder</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Four axes, live on the whole site. Then export.</p>
+    <Page className="lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start">
+      <aside className="border border-line bg-background p-6 lg:sticky lg:top-14 lg:max-h-[calc(100svh-4rem)] lg:overflow-y-auto">
+        <h1 className="text-[clamp(2rem,3vw,2.75rem)] leading-[0.95] font-semibold type-display">Theme builder</h1>
+        <p className="mt-3 text-sm text-muted-foreground">Five axes, live on the whole site. Then export.</p>
 
         <Section title="Start from">
           <div className="grid grid-cols-2 gap-2">
@@ -290,7 +308,7 @@ export function ThemeBuilderPage() {
                 key={s.id}
                 type="button"
                 title={s.description}
-                onClick={() => set({ skin: s.id })}
+                onClick={() => setTheme((t) => withStyle(t, s.id))}
                 className={cn(
                   "rounded-md border border-line px-3 py-2 text-left text-sm hover:bg-accent",
                   theme.skin === s.id && "border-primary bg-selected text-selected-foreground",
@@ -311,6 +329,45 @@ export function ThemeBuilderPage() {
           />
         </Section>
 
+        <Section title="Effect style">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Shapes animations, reveals, media dither, chart modes, and subtle interaction edges — never paints over
+            control backgrounds.
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {EFFECT_STYLES.map((fx) => {
+              const selected = theme.effect === fx.id;
+              return (
+                <button
+                  key={fx.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setTheme((t) => ({ ...t, effect: fx.id }))}
+                  className={cn(
+                    "flex flex-col rounded-md border border-line px-3 py-2 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
+                    selected && "border-primary bg-selected text-selected-foreground",
+                  )}
+                >
+                  <span className="flex items-baseline justify-between gap-1 text-sm font-medium">
+                    <span>{fx.name}</span>
+                    {fx.id === "auto" && (
+                      <span className="font-mono text-[11px] font-normal text-muted-foreground">
+                        → {resolvedEffect}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 text-xs leading-snug text-muted-foreground">{fx.description}</span>
+                </button>
+              );
+            })}
+          </div>
+          {theme.effect === "auto" && (
+            <p className="rounded-md border border-line bg-surface-sunken px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
+              Auto → <span className="font-medium text-foreground">{resolvedEffect}</span> ({skinName})
+            </p>
+          )}
+        </Section>
+
         <Section title="Icons">
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(ICON_SET_LABELS) as IconSet[]).map((s) => (
@@ -326,6 +383,7 @@ export function ThemeBuilderPage() {
                 {ICON_SET_LABELS[s]}
               </button>
             ))}
+            <IconSetHint />
           </div>
           <div className="flex justify-between rounded-md border border-line bg-surface-sunken px-3 py-2 text-foreground">
             {[Search, Bell, Heart, Settings, User, Trash2, Sparkles, Check].map((Icon, i) => (
@@ -378,7 +436,9 @@ export function ThemeBuilderPage() {
           <Export theme={theme} />
         </Section>
       </aside>
-      <ThemePreview />
-    </div>
+      <Panel className="min-w-0">
+        <ThemePreview />
+      </Panel>
+    </Page>
   );
 }

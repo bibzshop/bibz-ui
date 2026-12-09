@@ -5,6 +5,13 @@
  * KbdShortcut props: `keys` (e.g. `["mod", "K"]`; `mod` is ⌘ on a Mac and Ctrl
  * elsewhere), `platform` (`mac` | `other`, detected by default), `labels`
  * (the names of named keys off a Mac, English by default).
+ *
+ * KeyChord shows a stored chord string — `Mod+Shift+KeyK`, two steps split by a
+ * space (`Mod+KeyK Mod+KeyS`): modifiers `Ctrl` `Alt` `Shift` `Meta` `Mod`, then a
+ * `KeyboardEvent.code` (`KeyK`, `Digit1`, `Comma`, `ArrowUp`, `F5`…). Props:
+ * `chord`, `platform`, `labels`. `chordKeys(chord, platform)` gives the key names.
+ * KeyChord and `chordKeys` come from Maestro (`commands/key-chord-label.tsx`,
+ * `chord-display.ts`).
  */
 import type * as React from "react";
 
@@ -42,6 +49,7 @@ const NAMED_KEYS = {
   backspace: "Backspace",
   delete: "Delete",
   space: "Space",
+  meta: "Win",
 };
 export type NamedKey = keyof typeof NAMED_KEYS;
 
@@ -53,6 +61,7 @@ const MAC_SYMBOLS: Record<string, string> = {
   ctrl: "⌃",
   enter: "⏎",
   escape: "⎋",
+  meta: "⌘",
 };
 /** Arrows stay symbols on every platform. */
 const ARROWS: Record<string, string> = { up: "↑", down: "↓", left: "←", right: "→" };
@@ -92,4 +101,94 @@ function KbdShortcut({
   );
 }
 
-export { Kbd, KbdGroup, KbdShortcut, detectPlatform };
+const CODE_NAMES: Record<string, string> = {
+  Minus: "-",
+  Equal: "=",
+  Comma: ",",
+  Period: ".",
+  Slash: "/",
+  Backslash: "\\",
+  Semicolon: ";",
+  Quote: "'",
+  BracketLeft: "[",
+  BracketRight: "]",
+  Backquote: "`",
+  IntlBackslash: "<",
+  NumpadAdd: "+",
+  NumpadSubtract: "-",
+  NumpadMultiply: "*",
+  NumpadDivide: "/",
+  NumpadDecimal: ".",
+  NumpadEnter: "enter",
+  Enter: "enter",
+  Escape: "escape",
+  Tab: "tab",
+  Backspace: "backspace",
+  Delete: "delete",
+  Space: "space",
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  PageUp: "PgUp",
+  PageDown: "PgDn",
+};
+
+/** A `KeyboardEvent.code` as a key name for `KbdShortcut`: `KeyK` → `K`, `ArrowUp` → `up`. */
+function keyNameForCode(code: string): string {
+  const letter = /^Key([A-Z])$/.exec(code);
+  if (letter?.[1]) return letter[1];
+  const digit = /^(?:Digit|Numpad)([0-9])$/.exec(code);
+  if (digit?.[1]) return digit[1];
+  return CODE_NAMES[code] ?? code;
+}
+
+/** The key names of each step of a chord, modifiers in the macOS order (⌃⌥⇧⌘). */
+function chordKeys(chord: string, platform: KbdPlatform = detectPlatform()): string[][] {
+  const mac = platform === "mac";
+  return chord
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((step) => {
+      const parts = step.split("+");
+      const code = parts.pop() ?? "";
+      const has = (m: string) => parts.includes(m);
+      const keys: string[] = [];
+      if (has("Ctrl") || (has("Mod") && !mac)) keys.push("ctrl");
+      if (has("Alt")) keys.push("alt");
+      if (has("Shift")) keys.push("shift");
+      if (has("Meta") || (has("Mod") && mac)) keys.push(mac ? "mod" : "meta");
+      keys.push(keyNameForCode(code));
+      return keys;
+    });
+}
+
+/** A stored chord as keycaps: one group per step. */
+function KeyChord({
+  chord,
+  platform,
+  labels,
+  className,
+  ...props
+}: Omit<React.ComponentProps<"span">, "children"> & {
+  chord: string;
+  platform?: KbdPlatform;
+  labels?: Partial<Record<NamedKey, string>>;
+}) {
+  const current = platform ?? detectPlatform();
+  return (
+    <span
+      data-slot="key-chord"
+      data-chord={chord}
+      className={cn("inline-flex items-center gap-2", className)}
+      {...props}
+    >
+      {chordKeys(chord, current).map((keys, index) => (
+        <KbdShortcut key={index} keys={keys} platform={current} labels={labels} />
+      ))}
+    </span>
+  );
+}
+
+export { Kbd, KbdGroup, KbdShortcut, KeyChord, chordKeys, detectPlatform, keyNameForCode };

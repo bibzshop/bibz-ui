@@ -1,5 +1,5 @@
 import { type ActivityStep, ActivityThread } from "@/registry/ai/ui/activity-thread";
-import { FileText, Globe, Search } from "@/registry/core/lib/icons";
+import { FilePen, FileText, Globe, Search, Terminal } from "@/registry/core/lib/icons";
 
 const steps: ActivityStep[] = [
   {
@@ -32,6 +32,23 @@ const steps: ActivityStep[] = [
     label: "tap.pt",
     href: "https://www.tap.pt/en/flights/paris-lisbon",
     output: "Friday 18:05 → 19:45 · €59",
+  },
+  {
+    key: "t1",
+    status: "done",
+    icon: Terminal,
+    verb: "Ran",
+    label: "compare_fares",
+    detail: "2 carriers",
+    input: { route: "PAR-LIS", day: "Friday" },
+    output: { cheapest: "TAP", price: 59 },
+  },
+  {
+    key: "w1",
+    status: "done",
+    icon: FilePen,
+    verb: "Wrote",
+    label: "trip-notes.md",
   },
 ];
 
@@ -73,8 +90,14 @@ export const props = [
     name: "steps",
     type: "ActivityStep[]",
     description:
-      "{ key, status, kind?, icon?, verb?, label?, detail?, text?, input?, output?, error?, href?, sources?, steps?, extra? }",
+      "{ key, status, kind?, tone?, icon?, verb?, label?, detail?, text?, input?, output?, error?, href?, sources?, steps?, extra? }",
   },
+  {
+    name: "tone",
+    type: '"reasoning" | "search" | "tool" | "code" | "error" | "done" | "approval"',
+    description: "ActivityStep: its accent; inferred from status, kind and verb when absent.",
+  },
+  { name: "effect", type: "ComponentEffect", description: "The header pill's material; inherits the global effect." },
   { name: "live", type: "boolean", description: "Shimmering headline and elapsed time; folds a second after." },
   { name: "durationMs", type: "number", description: "Shown in the folded summary." },
   { name: "onOpenSources", type: "() => void", description: "A step's favicons were clicked." },

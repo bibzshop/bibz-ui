@@ -1,0 +1,203 @@
+"use client";
+/**
+ * Table users — a workspace members table: avatar and email, role and status
+ * filters, search, inline role edit, selection with bulk actions (suspend,
+ * resend invites, remove). The fixtures at the top are the only data; pass
+ * yours through `users` and wire the callbacks to your API.
+ *
+ *   <TableUsers users={members} onRoleChange={(id, role) => api.setRole(id, role)} />
+ */
+import * as React from "react";
+import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
+import { Button } from "@/registry/base/ui/button";
+import { Ban, Send, UserPlus } from "@/registry/core/lib/icons";
+import { DataTable } from "@/registry/data/ui/data-table/data-table";
+import { defineGrid } from "@/registry/data/ui/data-table/types";
+
+// ── Data ────────────────────────────────────────────────────────────────────
+
+export type MemberRole = "owner" | "admin" | "member" | "viewer";
+export type MemberStatus = "active" | "invited" | "suspended";
+
+export interface Member {
+  id: string;
+  name: string;
+  email: string;
+  role: MemberRole;
+  status: MemberStatus;
+  /** ISO datetime; empty for an invite never accepted. */
+  lastSeen: string;
+  twoFactor: boolean;
+}
+
+const FIRST = [
+  "Ana",
+  "Tom",
+  "Mei",
+  "Sam",
+  "Lea",
+  "Omar",
+  "Iris",
+  "Jonas",
+  "Clara",
+  "Erik",
+  "Priya",
+  "Marc",
+  "Hana",
+  "Lucy",
+];
+const LAST = [
+  "Ruiz",
+  "Becker",
+  "Lin",
+  "Okafor",
+  "Martin",
+  "Haddad",
+  "Novak",
+  "Weber",
+  "Diaz",
+  "Lund",
+  "Nair",
+  "Dubois",
+];
+const ROLES: MemberRole[] = ["admin", "member", "member", "member", "viewer", "member"];
+const STATUSES: MemberStatus[] = ["active", "active", "active", "invited", "active", "suspended", "active"];
+
+const MEMBERS: Member[] = Array.from({ length: 48 }, (_, i) => {
+  const first = FIRST[i % FIRST.length]!;
+  const last = LAST[(i * 5) % LAST.length]!;
+  const status = i === 0 ? "active" : STATUSES[(i * 3) % STATUSES.length]!;
+  return {
+    id: `u${i + 1}`,
+    name: `${first} ${last}`,
+    email: `${first}.${last}${i > 13 ? i : ""}@northwind.dev`.toLowerCase(),
+    role: i === 0 ? "owner" : ROLES[i % ROLES.length]!,
+    status,
+    lastSeen: status === "invited" ? "" : new Date(Date.UTC(2026, 11, 8 - ((i * 7) % 40), 8 + (i % 9))).toISOString(),
+    twoFactor: i % 4 !== 1,
+  };
+});
+
+// ── Presentation ────────────────────────────────────────────────────────────
+
+const profile = defineGrid<Member>({
+  id: "members",
+  columns: {
+    name: { type: "text", label: "Member", sort: true, search: true, hideable: false, width: 260 },
+    email: { type: "text", label: "Email", search: true, hidden: true },
+    role: {
+      type: "enum",
+      label: "Role",
+      sort: true,
+      filter: true,
+      edit: true,
+      options: [
+        { value: "owner", label: "Owner", color: "violet" },
+        { value: "admin", label: "Admin", color: "blue" },
+        { value: "member", label: "Member", color: "grey" },
+        { value: "viewer", label: "Viewer", color: "sky" },
+      ],
+    },
+    status: {
+      type: "enum",
+      label: "Status",
+      sort: true,
+      filter: true,
+      options: [
+        { value: "active", label: "Active", color: "green" },
+        { value: "invited", label: "Invited", color: "amber" },
+        { value: "suspended", label: "Suspended", color: "red" },
+      ],
+    },
+    lastSeen: { type: "date", label: "Last seen", sort: true },
+    twoFactor: { type: "boolean", label: "2FA", align: "center", width: 70 },
+  },
+  ops: { update: true, delete: true },
+  defaultSort: { id: "name", desc: false },
+  rowColor: (u) => (u.status === "suspended" ? "red" : null),
+  pageSize: 10,
+});
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((p) => p[0])
+    .join("");
+
+export interface TableUsersProps {
+  users?: Member[];
+  onRoleChange?: (id: string, role: MemberRole) => Promise<void>;
+  onRemove?: (ids: string[]) => Promise<void>;
+  onInvite?: () => void;
+}
+
+export function TableUsers({ users = MEMBERS, onRoleChange, onRemove, onInvite }: TableUsersProps) {
+  const [rows, setRows] = React.useState(users);
+  const setStatus = (ids: string[], status: MemberStatus) =>
+    setRows((all) => all.map((u) => (ids.includes(u.id) && u.role !== "owner" ? { ...u, status } : u)));
+  return (
+    <DataTable
+      profile={profile}
+      data={rows}
+      searchable
+      selectable
+      enableColumnVisibility
+      labels={{ search: "Search members…", empty: "No members yet." }}
+      actions={
+        <Button size="sm" onClick={onInvite}>
+          <UserPlus /> Invite
+        </Button>
+      }
+      overrides={{
+        cell: {
+          name: (u) => (
+            <span className="flex min-w-0 items-center gap-2.5">
+              <Avatar className="size-7">
+                <AvatarFallback className="text-[11px]">{initials(u.name)}</AvatarFallback>
+              </Avatar>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate font-medium">{u.name}</span>
+                <span className="truncate text-xs text-muted-foreground">{u.email}</span>
+              </span>
+            </span>
+          ),
+        },
+      }}
+      onUpdate={async (id, field, value) => {
+        if (field === "role") await onRoleChange?.(id, value as MemberRole);
+        setRows((all) => all.map((u) => (u.id === id ? { ...u, [field]: value } : u)));
+      }}
+      onDelete={async (ids) => {
+        await onRemove?.(ids);
+        setRows((all) => all.filter((u) => !ids.includes(u.id) || u.role === "owner"));
+      }}
+      bulkActions={(ids, clear) => (
+        <>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setStatus(
+                ids.filter((id) => rows.find((u) => u.id === id)?.status === "invited"),
+                "invited",
+              );
+              clear();
+            }}
+          >
+            <Send /> Resend invite
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setStatus(ids, "suspended");
+              clear();
+            }}
+          >
+            <Ban /> Suspend
+          </Button>
+        </>
+      )}
+    />
+  );
+}

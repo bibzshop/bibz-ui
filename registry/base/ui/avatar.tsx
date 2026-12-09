@@ -2,20 +2,28 @@
 
 /**
  * Avatar — a user picture with a fallback.
- * Parts: Avatar (`size`), AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup, AvatarGroupCount.
+ * Parts: Avatar (`size`), AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup (`size`, given to
+ * the avatars inside), AvatarGroupCount. A data-driven stack with "+N" and tooltips: `avatar-group`.
  */
-import type * as React from "react";
+import * as React from "react";
 import { Avatar as AvatarPrimitive } from "radix-ui";
 
 import { cn } from "@/registry/core/lib/utils";
 
+type AvatarSize = "default" | "sm" | "lg";
+
+/** The size an AvatarGroup gives the avatars it holds. */
+const AvatarSizeContext = React.createContext<AvatarSize | undefined>(undefined);
+
 function Avatar({
   className,
-  size = "default",
+  size: sizeProp,
   ...props
 }: React.ComponentProps<typeof AvatarPrimitive.Root> & {
-  size?: "default" | "sm" | "lg";
+  size?: AvatarSize;
 }) {
+  const groupSize = React.useContext(AvatarSizeContext);
+  const size = sizeProp ?? groupSize ?? "default";
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
@@ -64,16 +72,19 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
-function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
+function AvatarGroup({ className, size, ...props }: React.ComponentProps<"div"> & { size?: AvatarSize }) {
   return (
-    <div
-      data-slot="avatar-group"
-      className={cn(
-        "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
-        className,
-      )}
-      {...props}
-    />
+    <AvatarSizeContext.Provider value={size}>
+      <div
+        data-slot="avatar-group"
+        data-size={size}
+        className={cn(
+          "group/avatar-group flex -space-x-2 data-[size=lg]:-space-x-3 data-[size=sm]:-space-x-1.5 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
+          className,
+        )}
+        {...props}
+      />
+    </AvatarSizeContext.Provider>
   );
 }
 
@@ -90,4 +101,4 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-export { Avatar, AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup, AvatarGroupCount };
+export { Avatar, AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup, AvatarGroupCount, type AvatarSize };

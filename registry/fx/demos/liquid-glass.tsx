@@ -12,7 +12,7 @@ function Backdrop() {
           backgroundImage: "repeating-linear-gradient(115deg, var(--foreground) 0 2px, transparent 2px 22px)",
         }}
       />
-      <div className="absolute inset-0 flex items-center justify-center text-[9rem] leading-none font-black tracking-tighter text-foreground/80 select-none type-display">
+      <div className="absolute inset-0 flex items-center justify-center text-[clamp(4rem,18vw,9rem)] leading-none font-black tracking-tighter text-foreground/80 select-none type-display">
         GLASS
       </div>
     </div>
@@ -21,13 +21,13 @@ function Backdrop() {
 
 export default function LiquidGlassDemo() {
   return (
-    <div className="relative flex h-full items-center justify-center gap-6 p-8">
+    <div className="relative flex h-full flex-col items-center justify-center gap-5 p-4 sm:flex-row sm:gap-6 sm:p-8">
       <Backdrop />
-      <LiquidGlass radius={28} className="flex h-44 w-72 flex-col justify-end p-5">
+      <LiquidGlass radius={28} className="flex h-44 w-full max-w-72 flex-col justify-end p-5">
         <div className="text-sm font-medium">Liquid glass</div>
         <div className="text-xs text-muted-foreground">The rim bends what is behind it.</div>
       </LiquidGlass>
-      <LiquidGlass radius={999} refraction={60} className="size-36" />
+      <LiquidGlass radius={999} refraction={60} className="size-28 shrink-0 sm:size-36" />
     </div>
   );
 }

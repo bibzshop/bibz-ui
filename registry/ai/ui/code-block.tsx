@@ -3,19 +3,21 @@
 /**
  * Code block — highlighted code (Shiki, light and dark themes) with a header slot,
  * a copy button and an optional language selector.
- * Props: `code`, `language`, `showLineNumbers`; children go in the header
- * (`CodeBlockHeader`, `CodeBlockTitle`, `CodeBlockFilename`, `CodeBlockActions`,
- * `CodeBlockCopyButton`).
+ * Props: `code`, `language`, `showLineNumbers`, `effect` (the surface material; inherits the
+ * global effect); children go in the header (`CodeBlockHeader`, `CodeBlockTitle`,
+ * `CodeBlockLanguage` — a dot tinted by language family —, `CodeBlockFilename`,
+ * `CodeBlockActions`, `CodeBlockCopyButton`). The code scrolls inside its box.
  */
 import type { ComponentProps, HTMLAttributes } from "react";
-import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ThemedToken } from "shiki";
 
 import { highlightCached } from "@/registry/ai/lib/highlighter";
 import { Button } from "@/registry/base/ui/button";
+import { useCopy } from "@/registry/base/ui/copy-button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { CheckIcon, CopyIcon } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 // Shiki uses bitflags for font styles: 1=italic, 2=bold, 4=underline
 const isItalic = (fontStyle: number | undefined) => fontStyle && fontStyle & 1;
@@ -44,9 +46,8 @@ const addKeysToTokens = (lines: ThemedToken[][]): KeyedLine[] =>
 // Token rendering component
 const TokenSpan = ({ token }: { token: ThemedToken }) => (
   <span
-    className="dark:!bg-[var(--shiki-dark-bg)] dark:!text-[var(--shiki-dark)]"
+    className="dark:!text-[var(--shiki-dark)]"
     style={{
-      backgroundColor: token.bgColor,
       color: token.color,
       fontStyle: isItalic(token.fontStyle) ? "italic" : undefined,
       fontWeight: isBold(token.fontStyle) ? "bold" : undefined,
@@ -64,8 +65,10 @@ const LINE_NUMBER_CLASSES = cn(
   "before:content-[counter(line)]",
   "before:inline-block",
   "before:[counter-increment:line]",
-  "before:w-8",
-  "before:mr-4",
+  "before:w-6",
+  "before:mr-3",
+  "@sm/code-block:before:w-8",
+  "@sm/code-block:before:mr-4",
   "before:text-right",
   "before:text-muted-foreground/50",
   "before:font-mono",
@@ -86,6 +89,8 @@ type CodeBlockProps = HTMLAttributes<HTMLDivElement> & {
   code: string;
   language: string;
   showLineNumbers?: boolean;
+  /** Surface material; inherits the global `data-effect` when omitted. */
+  effect?: EffectProp;
 };
 
 interface TokenizedCode {
@@ -96,12 +101,48 @@ interface TokenizedCode {
 
 interface CodeBlockContextType {
   code: string;
+  language: string;
 }
 
 // Context
 const CodeBlockContext = createContext<CodeBlockContextType>({
   code: "",
+  language: "",
 });
+
+/** A tint per language family, as a token background (never a raw colour). */
+const LANGUAGE_TINT: Record<string, string> = {
+  ts: "bg-info",
+  tsx: "bg-info",
+  typescript: "bg-info",
+  js: "bg-warning",
+  jsx: "bg-warning",
+  javascript: "bg-warning",
+  py: "bg-chart-2",
+  python: "bg-chart-2",
+  go: "bg-chart-2",
+  rs: "bg-chart-1",
+  rust: "bg-chart-1",
+  swift: "bg-chart-1",
+  html: "bg-chart-1",
+  css: "bg-chart-3",
+  scss: "bg-chart-3",
+  json: "bg-chart-5",
+  yaml: "bg-chart-5",
+  yml: "bg-chart-5",
+  toml: "bg-chart-5",
+  sql: "bg-chart-3",
+  sh: "bg-success",
+  bash: "bg-success",
+  shell: "bg-success",
+  zsh: "bg-success",
+  diff: "bg-destructive",
+  md: "bg-muted-foreground",
+  markdown: "bg-muted-foreground",
+};
+
+const TOUCH_HIT =
+  "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']";
 
 // Create raw tokens for immediate display while highlighting loads
 const createRawTokens = (code: string): TokenizedCode => ({
@@ -146,22 +187,17 @@ const CodeBlockBody = memo(
     showLineNumbers: boolean;
     className?: string;
   }) => {
-    const preStyle = useMemo(
-      () => ({
-        backgroundColor: tokenized.bg,
-        color: tokenized.fg,
-      }),
-      [tokenized.bg, tokenized.fg],
-    );
+    // The surface paints the background, so the box keeps its material (glass, …) under the code.
+    const preStyle = useMemo(() => ({ color: tokenized.fg }), [tokenized.fg]);
 
     const keyedLines = useMemo(() => addKeysToTokens(tokenized.tokens), [tokenized.tokens]);
 
     return (
       <pre
-        className={cn("dark:!bg-[var(--shiki-dark-bg)] dark:!text-[var(--shiki-dark)] m-0 p-4 text-sm", className)}
+        className={cn("m-0 w-max min-w-full p-4 text-[13px] leading-relaxed dark:!text-[var(--shiki-dark)]", className)}
         style={preStyle}
       >
-        <code className={cn("font-mono text-sm", showLineNumbers && "[counter-increment:line_0] [counter-reset:line]")}>
+        <code className={cn("font-mono", showLineNumbers && "[counter-increment:line_0] [counter-reset:line]")}>
           {keyedLines.map((keyedLine) => (
             <LineSpan key={keyedLine.key} keyedLine={keyedLine} showLineNumbers={showLineNumbers} />
           ))}
@@ -180,25 +216,36 @@ CodeBlockBody.displayName = "CodeBlockBody";
 export const CodeBlockContainer = ({
   className,
   language,
+  effect,
   style,
   ...props
-}: HTMLAttributes<HTMLDivElement> & { language: string }) => (
-  <div
-    className={cn("group relative w-full overflow-hidden rounded-md border bg-background text-foreground", className)}
-    data-language={language}
-    style={{
-      containIntrinsicSize: "auto 200px",
-      contentVisibility: "auto",
-      ...style,
-    }}
-    {...props}
-  />
-);
+}: HTMLAttributes<HTMLDivElement> & { language: string; effect?: EffectProp }) => {
+  const fx = useActiveEffect(effect);
+  return (
+    <div
+      data-slot="code-block"
+      className={cn(
+        "group @container/code-block relative w-full min-w-0 overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken text-foreground",
+        effectClass(fx),
+        className,
+      )}
+      data-language={language}
+      {...effectProps(effect)}
+      style={{
+        containIntrinsicSize: "auto 200px",
+        contentVisibility: "auto",
+        ...style,
+      }}
+      {...props}
+    />
+  );
+};
 
 export const CodeBlockHeader = ({ children, className, ...props }: HTMLAttributes<HTMLDivElement>) => (
   <div
+    data-slot="code-block-header"
     className={cn(
-      "flex items-center justify-between border-b bg-muted/80 px-3 py-2 text-muted-foreground text-xs",
+      "flex min-w-0 items-center justify-between gap-2 border-line border-b bg-surface-raised/70 px-3 py-1.5 text-muted-foreground text-xs",
       className,
     )}
     {...props}
@@ -208,19 +255,43 @@ export const CodeBlockHeader = ({ children, className, ...props }: HTMLAttribute
 );
 
 export const CodeBlockTitle = ({ children, className, ...props }: HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex items-center gap-2", className)} {...props}>
+  <div data-slot="code-block-title" className={cn("flex min-w-0 items-center gap-2", className)} {...props}>
     {children}
   </div>
 );
 
 export const CodeBlockFilename = ({ children, className, ...props }: HTMLAttributes<HTMLSpanElement>) => (
-  <span className={cn("font-mono", className)} {...props}>
+  <span
+    data-slot="code-block-filename"
+    className={cn("min-w-0 truncate font-medium font-mono text-foreground", className)}
+    {...props}
+  >
     {children}
   </span>
 );
 
+/** The block's language with a dot tinted by its family ("tsx" → info, "bash" → success). */
+export const CodeBlockLanguage = ({ children, className, ...props }: HTMLAttributes<HTMLSpanElement>) => {
+  const { language } = useContext(CodeBlockContext);
+  const key = language.toLowerCase();
+  return (
+    <span
+      data-slot="code-block-language"
+      data-language={key}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface-base/60 px-2 py-0.5 font-mono text-[11px] text-muted-foreground lowercase",
+        className,
+      )}
+      {...props}
+    >
+      <span aria-hidden className={cn("size-1.5 rounded-full", LANGUAGE_TINT[key] ?? "bg-primary")} />
+      {children ?? key}
+    </span>
+  );
+};
+
 export const CodeBlockActions = ({ children, className, ...props }: HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("-my-1 -mr-1 flex items-center gap-2", className)} {...props}>
+  <div data-slot="code-block-actions" className={cn("-my-1 -mr-1 flex items-center gap-1", className)} {...props}>
     {children}
   </div>
 );
@@ -267,7 +338,7 @@ export const CodeBlockContent = ({
   const tokenized = asyncTokens ?? syncTokens;
 
   return (
-    <div className="relative overflow-auto">
+    <div data-slot="code-block-content" className="relative overflow-auto overscroll-x-contain">
       <CodeBlockBody showLineNumbers={showLineNumbers} tokenized={tokenized} />
     </div>
   );
@@ -277,15 +348,16 @@ export const CodeBlock = ({
   code,
   language,
   showLineNumbers = false,
+  effect,
   className,
   children,
   ...props
 }: CodeBlockProps) => {
-  const contextValue = useMemo(() => ({ code }), [code]);
+  const contextValue = useMemo(() => ({ code, language }), [code, language]);
 
   return (
     <CodeBlockContext.Provider value={contextValue}>
-      <CodeBlockContainer className={className} language={language} {...props}>
+      <CodeBlockContainer className={className} language={language} effect={effect} {...props}>
         {children}
         <CodeBlockContent code={code} language={language} showLineNumbers={showLineNumbers} />
       </CodeBlockContainer>
@@ -307,48 +379,21 @@ export const CodeBlockCopyButton = ({
   className,
   ...props
 }: CodeBlockCopyButtonProps) => {
-  const [isCopied, setIsCopied] = useState(false);
-  const timeoutRef = useRef<number>(0);
   const { code } = useContext(CodeBlockContext);
-
-  const copyToClipboard = useCallback(async () => {
-    if (typeof window === "undefined" || !navigator?.clipboard?.writeText) {
-      onError?.(new Error("Clipboard API not available"));
-      return;
-    }
-
-    try {
-      if (!isCopied) {
-        await navigator.clipboard.writeText(code);
-        setIsCopied(true);
-        onCopy?.();
-        timeoutRef.current = window.setTimeout(() => setIsCopied(false), timeout);
-      }
-    } catch (error) {
-      onError?.(error as Error);
-    }
-  }, [code, onCopy, onError, timeout, isCopied]);
-
-  useEffect(
-    () => () => {
-      window.clearTimeout(timeoutRef.current);
-    },
-    [],
-  );
-
-  const Icon = isCopied ? CheckIcon : CopyIcon;
+  const { copied, copy } = useCopy({ timeout, onCopy: onCopy && (() => onCopy()), onError });
+  const Icon = copied ? CheckIcon : CopyIcon;
 
   return (
     <Button
-      className={cn("shrink-0", className)}
+      className={cn("shrink-0 text-muted-foreground hover:text-foreground", TOUCH_HIT, className)}
       onClick={() => {
-        void copyToClipboard();
+        if (!copied) void copy(code);
       }}
       size="icon"
       variant="ghost"
       {...props}
     >
-      {children ?? <Icon size={14} />}
+      {children ?? <Icon size={14} className={copied ? "text-success" : undefined} />}
     </Button>
   );
 };

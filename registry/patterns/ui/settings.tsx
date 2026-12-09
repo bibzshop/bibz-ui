@@ -1,0 +1,367 @@
+"use client";
+
+/**
+ * Settings — the kit a settings page is made of: a shell with a grouped
+ * section nav (a sticky rail on wide screens, a select on narrow ones), the
+ * page header, sections drawn as cards of rows, rows with a label, a hint and
+ * a control, a danger zone and a save bar. Adapted from Myne
+ * (`components/settings/settings-shell.tsx`, `settings-kit.tsx`) and Maestro
+ * (`features/settings/setting-row.tsx`, `settings-group.tsx`): the dithered
+ * hero, the URL hash and the catalogue-driven rows are gone; the active
+ * section is a controlled value and every control comes in as a child.
+ *
+ * The shell answers to its own width (container queries), so it behaves the
+ * same in a page, a dialog or a demo frame.
+ *
+ *   <SettingsShell sections={SECTIONS} value={tab} onValueChange={setTab}>
+ *     <SettingsHeader title="Profile" description="How others see you." />
+ *     <SettingsSection title="Identity">
+ *       <SettingsRow label="Display name" hint="Shown on comments." htmlFor="name">
+ *         <Input id="name" />
+ *       </SettingsRow>
+ *     </SettingsSection>
+ *     <SettingsDangerZone>…</SettingsDangerZone>
+ *   </SettingsShell>
+ *
+ * Parts: SettingsShell (`sections`, `value` / `defaultValue` / `onValueChange`,
+ * `title`, `navLabel`), SettingsHeader (`title`, `description`, `actions`),
+ * SettingsSection (`title`, `description`, `actions`, `note`), SettingsRow
+ * (`label`, `hint`, `htmlFor`, `badge`, `orientation`), SettingsDangerZone
+ * (`title`, `description`), SettingsSaveBar (`dirty`, `saving`, `onSave`,
+ * `onDiscard`).
+ */
+import type * as React from "react";
+
+import { Button } from "@/registry/base/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/base/ui/select";
+import { Spinner } from "@/registry/base/ui/spinner";
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { TriangleAlert } from "@/registry/core/lib/icons";
+import { cn } from "@/registry/core/lib/utils";
+
+/* ── shell ─────────────────────────────────────────────────────────────── */
+
+export interface SettingsSectionLink {
+  id: string;
+  label: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  /** The heading the link is listed under; groups keep their first-seen order. */
+  group?: string;
+  /** A count or a dot after the label: "3", "New". */
+  badge?: React.ReactNode;
+}
+
+/** The sections, bucketed by `group`, in the order each group first appears. */
+function grouped(sections: readonly SettingsSectionLink[]) {
+  const out: { group: string; items: SettingsSectionLink[] }[] = [];
+  for (const s of sections) {
+    const group = s.group ?? "";
+    const bucket = out.find((g) => g.group === group);
+    if (bucket) bucket.items.push(s);
+    else out.push({ group, items: [s] });
+  }
+  return out;
+}
+
+export interface SettingsShellProps extends Omit<React.ComponentProps<"div">, "title" | "defaultValue"> {
+  sections: readonly SettingsSectionLink[];
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (id: string) => void;
+  /** Above the nav: "Settings". */
+  title?: React.ReactNode;
+  /** Accessible name of the nav and of the narrow-screen select. */
+  navLabel?: string;
+}
+
+function SettingsShell({
+  sections,
+  value,
+  defaultValue,
+  onValueChange,
+  title = "Settings",
+  navLabel = "Settings sections",
+  className,
+  children,
+  ...props
+}: SettingsShellProps) {
+  const [active, setActive] = useControllableState({
+    value,
+    defaultValue: defaultValue ?? sections[0]?.id ?? "",
+    onChange: onValueChange,
+  });
+  const groups = grouped(sections);
+
+  return (
+    <div data-slot="settings-shell" className={cn("@container/settings w-full", className)} {...props}>
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 @3xl/settings:flex-row @3xl/settings:items-start @3xl/settings:gap-10 @3xl/settings:px-8 @3xl/settings:py-10">
+        {/* Narrow: one select, grouped like the rail. */}
+        <div data-slot="settings-switcher" className="flex flex-col gap-3 @3xl/settings:hidden">
+          {title ? <h1 className="type-display text-xl font-semibold tracking-tight">{title}</h1> : null}
+          <Select value={active} onValueChange={setActive}>
+            <SelectTrigger aria-label={navLabel} className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {groups.map(({ group, items }) => (
+                <SelectGroup key={group || "_"}>
+                  {group ? <SelectLabel>{group}</SelectLabel> : null}
+                  {items.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.icon ? <s.icon className="text-muted-foreground" /> : null}
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Wide: a sticky rail. */}
+        <nav
+          data-slot="settings-nav"
+          aria-label={navLabel}
+          className="sticky top-6 hidden w-52 shrink-0 flex-col gap-5 @3xl/settings:flex"
+        >
+          {title ? <h1 className="type-display px-3 text-xl font-semibold tracking-tight">{title}</h1> : null}
+          {groups.map(({ group, items }) => (
+            <div key={group || "_"} className="flex flex-col gap-0.5">
+              {group ? <p className="mb-1 px-3 text-xs font-medium text-muted-foreground">{group}</p> : null}
+              {items.map((s) => {
+                const on = s.id === active;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    data-slot="settings-nav-item"
+                    data-active={on || undefined}
+                    aria-current={on ? "page" : undefined}
+                    onClick={() => setActive(s.id)}
+                    className={cn(
+                      "flex w-full items-center gap-2.5 rounded-(--nav-radius) px-3 py-1.5 text-start text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                      on
+                        ? "bg-selected font-medium text-selected-foreground shadow-(--nav-shadow-active)"
+                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                    )}
+                  >
+                    {s.icon ? <s.icon className={cn("size-4 shrink-0", on && "text-primary")} /> : null}
+                    <span className="min-w-0 flex-1 truncate">{s.label}</span>
+                    {s.badge != null ? <span className="text-xs text-muted-foreground">{s.badge}</span> : null}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div data-slot="settings-panel" className="flex min-w-0 flex-1 flex-col gap-8">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── header ────────────────────────────────────────────────────────────── */
+
+function SettingsHeader({
+  title,
+  description,
+  actions,
+  className,
+  ...props
+}: Omit<React.ComponentProps<"header">, "title"> & {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header
+      data-slot="settings-header"
+      className={cn("flex flex-wrap items-end justify-between gap-x-4 gap-y-3", className)}
+      {...props}
+    >
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className="type-display text-2xl font-semibold tracking-tight">{title}</h2>
+        {description ? <p className="max-w-prose text-sm text-muted-foreground">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+    </header>
+  );
+}
+
+/* ── section ───────────────────────────────────────────────────────────── */
+
+export interface SettingsSectionProps extends Omit<React.ComponentProps<"section">, "title"> {
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  /** On the title line, right-aligned: a group action, a count. */
+  actions?: React.ReactNode;
+  /** Small print under the card. */
+  note?: React.ReactNode;
+}
+
+/** A titled card of rows; rows are separated by a hairline. */
+function SettingsSection({ title, description, actions, note, className, children, ...props }: SettingsSectionProps) {
+  return (
+    <section data-slot="settings-section" className={cn("flex flex-col gap-3", className)} {...props}>
+      {title || actions ? (
+        <div className="flex items-end justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            {title ? <h3 className="text-base font-semibold">{title}</h3> : null}
+            {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+          </div>
+          {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+        </div>
+      ) : null}
+      <div
+        data-slot="settings-section-card"
+        className="surface-card flex flex-col rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-(--card-shadow)"
+      >
+        {children}
+      </div>
+      {note ? <p className="px-1 text-xs text-muted-foreground">{note}</p> : null}
+    </section>
+  );
+}
+
+/* ── row ───────────────────────────────────────────────────────────────── */
+
+export interface SettingsRowProps extends Omit<React.ComponentProps<"div">, "title"> {
+  label: React.ReactNode;
+  hint?: React.ReactNode;
+  /** The control's id, so the label focuses it. */
+  htmlFor?: string;
+  /** After the label: a "Beta" badge, a source. */
+  badge?: React.ReactNode;
+  /** `horizontal` (default): label left, control right, wrapping under when tight. `vertical`: control under. */
+  orientation?: "horizontal" | "vertical";
+}
+
+function SettingsRow({
+  label,
+  hint,
+  htmlFor,
+  badge,
+  orientation = "horizontal",
+  className,
+  children,
+  ...props
+}: SettingsRowProps) {
+  const Label = htmlFor ? "label" : "div";
+  return (
+    <div
+      data-slot="settings-row"
+      data-orientation={orientation}
+      className={cn(
+        "flex gap-x-6 gap-y-3 border-t border-line px-4 py-4 first:border-t-0 @xl/settings:px-5",
+        orientation === "horizontal" ? "flex-wrap items-center" : "flex-col",
+        className,
+      )}
+      {...props}
+    >
+      <div className={cn("flex min-w-0 flex-col gap-1", orientation === "horizontal" && "flex-1 basis-60")}>
+        <Label {...(htmlFor ? { htmlFor } : {})} className="flex flex-wrap items-center gap-2 text-sm font-medium">
+          {label}
+          {badge}
+        </Label>
+        {hint ? <p className="max-w-prose text-sm text-muted-foreground">{hint}</p> : null}
+      </div>
+      {children ? (
+        <div
+          data-slot="settings-row-control"
+          className={cn(
+            "flex min-w-0 items-center gap-2",
+            orientation === "horizontal" ? "max-w-full flex-none justify-end" : "w-full",
+          )}
+        >
+          {children}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* ── danger zone ───────────────────────────────────────────────────────── */
+
+/** A section for irreversible actions: a destructive frame and title; put `SettingsRow`s with destructive buttons inside. */
+function SettingsDangerZone({
+  title = "Danger zone",
+  description,
+  className,
+  children,
+  ...props
+}: Omit<React.ComponentProps<"section">, "title"> & { title?: React.ReactNode; description?: React.ReactNode }) {
+  return (
+    <section data-slot="settings-danger-zone" className={cn("flex flex-col gap-3", className)} {...props}>
+      <div className="flex flex-col gap-0.5">
+        <h3 className="flex items-center gap-2 text-base font-semibold text-destructive">
+          <TriangleAlert aria-hidden className="size-4" />
+          {title}
+        </h3>
+        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+      </div>
+      <div className="flex flex-col rounded-(--card-radius) border border-destructive/40 bg-destructive/5">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/* ── save bar ──────────────────────────────────────────────────────────── */
+
+/** A bar pinned to the bottom of the panel while there are unsaved changes. */
+function SettingsSaveBar({
+  dirty,
+  saving = false,
+  onSave,
+  onDiscard,
+  message = "You have unsaved changes.",
+  saveLabel = "Save changes",
+  discardLabel = "Discard",
+  className,
+  ...props
+}: React.ComponentProps<"div"> & {
+  dirty: boolean;
+  saving?: boolean;
+  onSave?: () => void;
+  onDiscard?: () => void;
+  message?: React.ReactNode;
+  saveLabel?: string;
+  discardLabel?: string;
+}) {
+  if (!dirty && !saving) return null;
+  return (
+    <div
+      data-slot="settings-save-bar"
+      role="status"
+      className={cn(
+        "surface-floating sticky bottom-4 z-10 flex animate-enter flex-wrap items-center justify-between gap-3 rounded-(--card-radius) border border-line bg-popover px-4 py-3 text-popover-foreground shadow-(--overlay-shadow)",
+        className,
+      )}
+      {...props}
+    >
+      <p className="text-sm">{message}</p>
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="sm" disabled={saving} onClick={onDiscard}>
+          {discardLabel}
+        </Button>
+        <Button size="sm" disabled={saving} onClick={onSave}>
+          {saving ? <Spinner /> : null}
+          {saveLabel}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export { SettingsShell, SettingsHeader, SettingsSection, SettingsRow, SettingsDangerZone, SettingsSaveBar };

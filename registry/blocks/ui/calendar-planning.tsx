@@ -1,0 +1,162 @@
+"use client";
+/**
+ * Calendar planning — a team's week: events coloured by person, a sidebar
+ * to show or hide each person, drag and resize to reschedule, drag on an
+ * empty slot to add a block. The fixtures are laid out on the current week;
+ * pass yours through `people`/`events`. Needs `big-calendar.css` (see the
+ * big-calendar item).
+ *
+ *   <CalendarPlanning people={team} events={plan} onEventsChange={save} />
+ */
+import { addDays, setHours, setMinutes, startOfWeek } from "date-fns";
+import * as React from "react";
+import { Checkbox } from "@/registry/base/ui/checkbox";
+import { DragAndDropCalendar } from "@/registry/data/ui/big-calendar/big-calendar";
+
+// ── Data ────────────────────────────────────────────────────────────────────
+
+export interface PlanningPerson {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface PlanningEvent {
+  id: string;
+  title: string;
+  person: string;
+  start: Date;
+  end: Date;
+  allDay?: boolean;
+}
+
+const PEOPLE: PlanningPerson[] = [
+  { id: "ana", name: "Ana Ruiz", color: "var(--cat-1)" },
+  { id: "tom", name: "Tom Becker", color: "var(--cat-2)" },
+  { id: "mei", name: "Mei Lin", color: "var(--cat-3)" },
+  { id: "sam", name: "Sam Okafor", color: "var(--cat-7)" },
+];
+
+/** [person, title, weekday 0–4, start hour, hours] on the current week. */
+const PLAN: [string, string, number, number, number][] = [
+  ["ana", "Sprint planning", 0, 10, 1.5],
+  ["tom", "Sprint planning", 0, 10, 1.5],
+  ["mei", "User interviews", 0, 14, 2],
+  ["sam", "On call", 1, 9, 8],
+  ["ana", "API design review", 1, 11, 1],
+  ["tom", "Pairing: billing export", 1, 14, 3],
+  ["mei", "Prototype test", 2, 9.5, 1.5],
+  ["ana", "Focus: SSO", 2, 13, 4],
+  ["tom", "Customer call: Acme", 3, 15, 1],
+  ["sam", "Incident review", 3, 10, 1],
+  ["mei", "Design critique", 3, 16, 1],
+  ["ana", "Demo prep", 4, 9, 2],
+  ["tom", "Sprint demo", 4, 15, 1],
+  ["sam", "Sprint demo", 4, 15, 1],
+];
+
+function thisWeek(): PlanningEvent[] {
+  const monday = startOfWeek(new Date(), { weekStartsOn: 1 });
+  const at = (day: number, hour: number) =>
+    setMinutes(setHours(addDays(monday, day), Math.floor(hour)), (hour % 1) * 60);
+  return [
+    {
+      id: "offsite",
+      title: "Team offsite",
+      person: "ana",
+      start: addDays(monday, 4),
+      end: addDays(monday, 5),
+      allDay: true,
+    },
+    ...PLAN.map(([person, title, day, hour, hours], i) => ({
+      id: `p${i}`,
+      title,
+      person,
+      start: at(day, hour),
+      end: at(day, hour + hours),
+    })),
+  ];
+}
+
+// ── Presentation ────────────────────────────────────────────────────────────
+
+export interface CalendarPlanningProps {
+  people?: PlanningPerson[];
+  events?: PlanningEvent[];
+  onEventsChange?: (events: PlanningEvent[]) => void;
+}
+
+export function CalendarPlanning({ people = PEOPLE, events: initial, onEventsChange }: CalendarPlanningProps) {
+  const [events, setEvents] = React.useState(() => initial ?? thisWeek());
+  const [hidden, setHidden] = React.useState<Set<string>>(new Set());
+  const colour = React.useMemo(() => new Map(people.map((p) => [p.id, p.color])), [people]);
+  const commit = (next: PlanningEvent[]) => {
+    setEvents(next);
+    onEventsChange?.(next);
+  };
+  const move = ({ event, start, end }: { event: PlanningEvent; start: string | Date; end: string | Date }) =>
+    commit(events.map((e) => (e.id === event.id ? { ...e, start: new Date(start), end: new Date(end) } : e)));
+  const visible = events.filter((e) => !hidden.has(e.person));
+  const firstShown = people.find((p) => !hidden.has(p.id));
+  return (
+    <div className="flex flex-col gap-4 md:flex-row">
+      <aside className="flex shrink-0 flex-col gap-2 md:w-48">
+        <h3 className="m-0 text-xs font-medium text-muted-foreground">Team</h3>
+        {people.map((p) => {
+          const id = `planning-${p.id}`;
+          const hours = events
+            .filter((e) => e.person === p.id && !e.allDay)
+            .reduce((n, e) => n + (e.end.getTime() - e.start.getTime()) / 3_600_000, 0);
+          return (
+            <label key={p.id} htmlFor={id} className="flex cursor-pointer items-center gap-2 text-sm">
+              <Checkbox
+                id={id}
+                checked={!hidden.has(p.id)}
+                onCheckedChange={(on) =>
+                  setHidden((s) => {
+                    const next = new Set(s);
+                    if (on) next.delete(p.id);
+                    else next.add(p.id);
+                    return next;
+                  })
+                }
+              />
+              <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: p.color }} />
+              <span className="min-w-0 flex-1 truncate">{p.name}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">{hours}h</span>
+            </label>
+          );
+        })}
+      </aside>
+      <div className="min-w-0 flex-1">
+        <DragAndDropCalendar<PlanningEvent>
+          events={visible}
+          defaultView="work_week"
+          views={["day", "work_week", "week", "month"]}
+          scrollToTime={setHours(new Date(), 8)}
+          onEventDrop={move}
+          onEventResize={move}
+          resizable
+          selectable
+          onSelectSlot={({ start, end }) =>
+            firstShown &&
+            commit([
+              ...events,
+              {
+                id: `new-${events.length}`,
+                title: "New block",
+                person: firstShown.id,
+                start: new Date(start),
+                end: new Date(end),
+              },
+            ])
+          }
+          eventPropGetter={(e) => ({
+            style: { background: colour.get(e.person), borderColor: "transparent", color: "white" },
+          })}
+          style={{ height: 620 }}
+        />
+      </div>
+    </div>
+  );
+}

@@ -21,6 +21,19 @@ export function domainOf(url: string): string {
   }
 }
 
+/** How many accents a source can wear (`sourceTint`). */
+export const SOURCE_TINT_COUNT = 5;
+
+/**
+ * A stable accent index in [0, SOURCE_TINT_COUNT) for a page's domain, so a site
+ * keeps its colour across the strip, the cards, the sheet and the citation pills.
+ */
+export function sourceTint(url: string): number {
+  let h = 0;
+  for (const ch of domainOf(url)) h = (h * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
+  return h % SOURCE_TINT_COUNT;
+}
+
 /**
  * The identity two spellings of one page share: no protocol, no `www.`, no hash,
  * no trailing slash. The model re-types URLs it cites, and it routinely drops the
@@ -78,4 +91,13 @@ export function citationIndex(answer: string, sources: readonly Source[]): Reado
     if (source && !out.has(key)) out.set(key, { n: out.size + 1, source });
   }
   return out;
+}
+
+/**
+ * `… for €59 ([1](https://…)).` → `… for €59 [1](https://…).` — a model often
+ * wraps a numbered reference in parentheses; around a citation pill they only add
+ * noise. Prose links in parentheses are left alone.
+ */
+export function tidyCitations(markdown: string): string {
+  return markdown.replace(/\s?\(\s*((?:\[\d+\]\([^()\s]+\)\s*)+)\)/g, (_, refs: string) => ` ${refs.trim()}`);
 }

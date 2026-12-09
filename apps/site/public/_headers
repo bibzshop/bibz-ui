@@ -1,0 +1,6 @@
+# Cloudflare Workers static assets.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/r/*
+  Cache-Control: no-cache

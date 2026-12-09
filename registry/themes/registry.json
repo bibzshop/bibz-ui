@@ -5,108 +5,486 @@
       "name": "font-inter",
       "type": "registry:item",
       "title": "Font: Inter",
-      "description": "Inter (body, display), self-hosted through Fontsource.",
+      "description": "Inter, sans (body, display), self-hosted through Fontsource.",
       "dependencies": ["@fontsource-variable/inter"],
-      "docs": "Import \"@fontsource-variable/inter\" once (e.g. in main.tsx), then pick \"inter\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource-variable/inter\";` in main.tsx, or on demand with `import(\"@fontsource-variable/inter\")` when the theme picks it. Then pick \"inter\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
       "name": "font-geist",
       "type": "registry:item",
       "title": "Font: Geist",
-      "description": "Geist (body, display), self-hosted through Fontsource.",
+      "description": "Geist, sans (body, display), self-hosted through Fontsource.",
       "dependencies": ["@fontsource-variable/geist"],
-      "docs": "Import \"@fontsource-variable/geist\" once (e.g. in main.tsx), then pick \"geist\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource-variable/geist\";` in main.tsx, or on demand with `import(\"@fontsource-variable/geist\")` when the theme picks it. Then pick \"geist\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
       "name": "font-manrope",
       "type": "registry:item",
       "title": "Font: Manrope",
-      "description": "Manrope (body, display), self-hosted through Fontsource.",
+      "description": "Manrope, sans (body, display), self-hosted through Fontsource.",
       "dependencies": ["@fontsource-variable/manrope"],
-      "docs": "Import \"@fontsource-variable/manrope\" once (e.g. in main.tsx), then pick \"manrope\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource-variable/manrope\";` in main.tsx, or on demand with `import(\"@fontsource-variable/manrope\")` when the theme picks it. Then pick \"manrope\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
       "name": "font-dm-sans",
       "type": "registry:item",
       "title": "Font: DM Sans",
-      "description": "DM Sans (body, display), self-hosted through Fontsource.",
+      "description": "DM Sans, sans (body, display), self-hosted through Fontsource.",
       "dependencies": ["@fontsource-variable/dm-sans"],
-      "docs": "Import \"@fontsource-variable/dm-sans\" once (e.g. in main.tsx), then pick \"dm-sans\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource-variable/dm-sans\";` in main.tsx, or on demand with `import(\"@fontsource-variable/dm-sans\")` when the theme picks it. Then pick \"dm-sans\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
       "name": "font-ibm-plex-sans",
       "type": "registry:item",
       "title": "Font: IBM Plex Sans",
-      "description": "IBM Plex Sans (body, display), self-hosted through Fontsource.",
+      "description": "IBM Plex Sans, sans (body, display), self-hosted through Fontsource.",
       "dependencies": ["@fontsource-variable/ibm-plex-sans"],
-      "docs": "Import \"@fontsource-variable/ibm-plex-sans\" once (e.g. in main.tsx), then pick \"ibm-plex-sans\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource-variable/ibm-plex-sans\";` in main.tsx, or on demand with `import(\"@fontsource-variable/ibm-plex-sans\")` when the theme picks it. Then pick \"ibm-plex-sans\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
       "name": "font-figtree",
       "type": "registry:item",
       "title": "Font: Figtree",
-      "description": "Figtree (body, display), self-hosted through Fontsource.",
+      "description": "Figtree, sans (body, display), self-hosted through Fontsource.",
       "dependencies": ["@fontsource-variable/figtree"],
-      "docs": "Import \"@fontsource-variable/figtree\" once (e.g. in main.tsx), then pick \"figtree\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource-variable/figtree\";` in main.tsx, or on demand with `import(\"@fontsource-variable/figtree\")` when the theme picks it. Then pick \"figtree\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
       "name": "font-onest",
       "type": "registry:item",
       "title": "Font: Onest",
-      "description": "Onest (body, display), self-hosted through Fontsource.",
+      "description": "Onest, sans (body, display), self-hosted through Fontsource.",
       "dependencies": ["@fontsource-variable/onest"],
-      "docs": "Import \"@fontsource-variable/onest\" once (e.g. in main.tsx), then pick \"onest\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource-variable/onest\";` in main.tsx, or on demand with `import(\"@fontsource-variable/onest\")` when the theme picks it. Then pick \"onest\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-plus-jakarta-sans",
+      "type": "registry:item",
+      "title": "Font: Plus Jakarta Sans",
+      "description": "Plus Jakarta Sans, sans (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/plus-jakarta-sans"],
+      "docs": "Load the face once: `import \"@fontsource-variable/plus-jakarta-sans\";` in main.tsx, or on demand with `import(\"@fontsource-variable/plus-jakarta-sans\")` when the theme picks it. Then pick \"plus-jakarta-sans\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-outfit",
+      "type": "registry:item",
+      "title": "Font: Outfit",
+      "description": "Outfit, sans (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/outfit"],
+      "docs": "Load the face once: `import \"@fontsource-variable/outfit\";` in main.tsx, or on demand with `import(\"@fontsource-variable/outfit\")` when the theme picks it. Then pick \"outfit\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-nunito",
+      "type": "registry:item",
+      "title": "Font: Nunito",
+      "description": "Nunito, sans (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/nunito"],
+      "docs": "Load the face once: `import \"@fontsource-variable/nunito\";` in main.tsx, or on demand with `import(\"@fontsource-variable/nunito\")` when the theme picks it. Then pick \"nunito\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-rubik",
+      "type": "registry:item",
+      "title": "Font: Rubik",
+      "description": "Rubik, sans (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/rubik"],
+      "docs": "Load the face once: `import \"@fontsource-variable/rubik\";` in main.tsx, or on demand with `import(\"@fontsource-variable/rubik\")` when the theme picks it. Then pick \"rubik\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-sora",
+      "type": "registry:item",
+      "title": "Font: Sora",
+      "description": "Sora, sans (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/sora"],
+      "docs": "Load the face once: `import \"@fontsource-variable/sora\";` in main.tsx, or on demand with `import(\"@fontsource-variable/sora\")` when the theme picks it. Then pick \"sora\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-lexend",
+      "type": "registry:item",
+      "title": "Font: Lexend",
+      "description": "Lexend, sans (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/lexend"],
+      "docs": "Load the face once: `import \"@fontsource-variable/lexend\";` in main.tsx, or on demand with `import(\"@fontsource-variable/lexend\")` when the theme picks it. Then pick \"lexend\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-instrument-sans",
+      "type": "registry:item",
+      "title": "Font: Instrument Sans",
+      "description": "Instrument Sans, sans (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/instrument-sans"],
+      "docs": "Load the face once: `import \"@fontsource-variable/instrument-sans\";` in main.tsx, or on demand with `import(\"@fontsource-variable/instrument-sans\")` when the theme picks it. Then pick \"instrument-sans\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-mona-sans",
+      "type": "registry:item",
+      "title": "Font: Mona Sans",
+      "description": "Mona Sans, sans (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/mona-sans"],
+      "docs": "Load the face once: `import \"@fontsource-variable/mona-sans\";` in main.tsx, or on demand with `import(\"@fontsource-variable/mona-sans\")` when the theme picks it. Then pick \"mona-sans\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-roboto",
+      "type": "registry:item",
+      "title": "Font: Roboto",
+      "description": "Roboto, sans (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/roboto"],
+      "docs": "Load the face once: `import \"@fontsource-variable/roboto\";` in main.tsx, or on demand with `import(\"@fontsource-variable/roboto\")` when the theme picks it. Then pick \"roboto\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
       "name": "font-space-grotesk",
       "type": "registry:item",
       "title": "Font: Space Grotesk",
-      "description": "Space Grotesk (display), self-hosted through Fontsource.",
+      "description": "Space Grotesk, sans (display), self-hosted through Fontsource.",
       "dependencies": ["@fontsource-variable/space-grotesk"],
-      "docs": "Import \"@fontsource-variable/space-grotesk\" once (e.g. in main.tsx), then pick \"space-grotesk\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource-variable/space-grotesk\";` in main.tsx, or on demand with `import(\"@fontsource-variable/space-grotesk\")` when the theme picks it. Then pick \"space-grotesk\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-source-serif-4",
+      "type": "registry:item",
+      "title": "Font: Source Serif 4",
+      "description": "Source Serif 4, serif (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/source-serif-4"],
+      "docs": "Load the face once: `import \"@fontsource-variable/source-serif-4\";` in main.tsx, or on demand with `import(\"@fontsource-variable/source-serif-4\")` when the theme picks it. Then pick \"source-serif-4\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-merriweather",
+      "type": "registry:item",
+      "title": "Font: Merriweather",
+      "description": "Merriweather, serif (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/merriweather"],
+      "docs": "Load the face once: `import \"@fontsource-variable/merriweather\";` in main.tsx, or on demand with `import(\"@fontsource-variable/merriweather\")` when the theme picks it. Then pick \"merriweather\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-lora",
+      "type": "registry:item",
+      "title": "Font: Lora",
+      "description": "Lora, serif (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/lora"],
+      "docs": "Load the face once: `import \"@fontsource-variable/lora\";` in main.tsx, or on demand with `import(\"@fontsource-variable/lora\")` when the theme picks it. Then pick \"lora\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-playfair-display",
+      "type": "registry:item",
+      "title": "Font: Playfair Display",
+      "description": "Playfair Display, serif (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/playfair-display"],
+      "docs": "Load the face once: `import \"@fontsource-variable/playfair-display\";` in main.tsx, or on demand with `import(\"@fontsource-variable/playfair-display\")` when the theme picks it. Then pick \"playfair-display\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-fraunces",
+      "type": "registry:item",
+      "title": "Font: Fraunces",
+      "description": "Fraunces, serif (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/fraunces"],
+      "docs": "Load the face once: `import \"@fontsource-variable/fraunces\";` in main.tsx, or on demand with `import(\"@fontsource-variable/fraunces\")` when the theme picks it. Then pick \"fraunces\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-newsreader",
+      "type": "registry:item",
+      "title": "Font: Newsreader",
+      "description": "Newsreader, serif (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/newsreader"],
+      "docs": "Load the face once: `import \"@fontsource-variable/newsreader\";` in main.tsx, or on demand with `import(\"@fontsource-variable/newsreader\")` when the theme picks it. Then pick \"newsreader\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-literata",
+      "type": "registry:item",
+      "title": "Font: Literata",
+      "description": "Literata, serif (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/literata"],
+      "docs": "Load the face once: `import \"@fontsource-variable/literata\";` in main.tsx, or on demand with `import(\"@fontsource-variable/literata\")` when the theme picks it. Then pick \"literata\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-eb-garamond",
+      "type": "registry:item",
+      "title": "Font: EB Garamond",
+      "description": "EB Garamond, serif (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/eb-garamond"],
+      "docs": "Load the face once: `import \"@fontsource-variable/eb-garamond\";` in main.tsx, or on demand with `import(\"@fontsource-variable/eb-garamond\")` when the theme picks it. Then pick \"eb-garamond\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-crimson-pro",
+      "type": "registry:item",
+      "title": "Font: Crimson Pro",
+      "description": "Crimson Pro, serif (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/crimson-pro"],
+      "docs": "Load the face once: `import \"@fontsource-variable/crimson-pro\";` in main.tsx, or on demand with `import(\"@fontsource-variable/crimson-pro\")` when the theme picks it. Then pick \"crimson-pro\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-libre-baskerville",
+      "type": "registry:item",
+      "title": "Font: Libre Baskerville",
+      "description": "Libre Baskerville, serif (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/libre-baskerville"],
+      "docs": "Load the face once: `import \"@fontsource-variable/libre-baskerville\";` in main.tsx, or on demand with `import(\"@fontsource-variable/libre-baskerville\")` when the theme picks it. Then pick \"libre-baskerville\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-instrument-serif",
+      "type": "registry:item",
+      "title": "Font: Instrument Serif",
+      "description": "Instrument Serif, serif (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/instrument-serif"],
+      "docs": "Load the face once: `import \"@fontsource/instrument-serif\";` in main.tsx, or on demand with `import(\"@fontsource/instrument-serif\")` when the theme picks it. Then pick \"instrument-serif\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-dm-serif-display",
+      "type": "registry:item",
+      "title": "Font: DM Serif Display",
+      "description": "DM Serif Display, serif (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/dm-serif-display"],
+      "docs": "Load the face once: `import \"@fontsource/dm-serif-display\";` in main.tsx, or on demand with `import(\"@fontsource/dm-serif-display\")` when the theme picks it. Then pick \"dm-serif-display\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-ibm-plex-serif",
+      "type": "registry:item",
+      "title": "Font: IBM Plex Serif",
+      "description": "IBM Plex Serif, serif (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/ibm-plex-serif"],
+      "docs": "Load the face once: `import \"@fontsource/ibm-plex-serif\";` in main.tsx, or on demand with `import(\"@fontsource/ibm-plex-serif\")` when the theme picks it. Then pick \"ibm-plex-serif\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
       "name": "font-geist-mono",
       "type": "registry:item",
       "title": "Font: Geist Mono",
-      "description": "Geist Mono (code, body), self-hosted through Fontsource.",
+      "description": "Geist Mono, mono (code, body), self-hosted through Fontsource.",
       "dependencies": ["@fontsource-variable/geist-mono"],
-      "docs": "Import \"@fontsource-variable/geist-mono\" once (e.g. in main.tsx), then pick \"geist-mono\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource-variable/geist-mono\";` in main.tsx, or on demand with `import(\"@fontsource-variable/geist-mono\")` when the theme picks it. Then pick \"geist-mono\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
       "name": "font-jetbrains-mono",
       "type": "registry:item",
       "title": "Font: JetBrains Mono",
-      "description": "JetBrains Mono (code), self-hosted through Fontsource.",
+      "description": "JetBrains Mono, mono (code), self-hosted through Fontsource.",
       "dependencies": ["@fontsource-variable/jetbrains-mono"],
-      "docs": "Import \"@fontsource-variable/jetbrains-mono\" once (e.g. in main.tsx), then pick \"jetbrains-mono\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource-variable/jetbrains-mono\";` in main.tsx, or on demand with `import(\"@fontsource-variable/jetbrains-mono\")` when the theme picks it. Then pick \"jetbrains-mono\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
       "name": "font-fira-code",
       "type": "registry:item",
       "title": "Font: Fira Code",
-      "description": "Fira Code (code), self-hosted through Fontsource.",
+      "description": "Fira Code, mono (code), self-hosted through Fontsource.",
       "dependencies": ["@fontsource-variable/fira-code"],
-      "docs": "Import \"@fontsource-variable/fira-code\" once (e.g. in main.tsx), then pick \"fira-code\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource-variable/fira-code\";` in main.tsx, or on demand with `import(\"@fontsource-variable/fira-code\")` when the theme picks it. Then pick \"fira-code\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
       "name": "font-ibm-plex-mono",
       "type": "registry:item",
       "title": "Font: IBM Plex Mono",
-      "description": "IBM Plex Mono (code), self-hosted through Fontsource.",
+      "description": "IBM Plex Mono, mono (code), self-hosted through Fontsource.",
       "dependencies": ["@fontsource/ibm-plex-mono"],
-      "docs": "Import \"@fontsource/ibm-plex-mono\" once (e.g. in main.tsx), then pick \"ibm-plex-mono\" on the font axis of your theme.",
+      "docs": "Load the face once: `import \"@fontsource/ibm-plex-mono\";` in main.tsx, or on demand with `import(\"@fontsource/ibm-plex-mono\")` when the theme picks it. Then pick \"ibm-plex-mono\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-space-mono",
+      "type": "registry:item",
+      "title": "Font: Space Mono",
+      "description": "Space Mono, mono (code, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/space-mono"],
+      "docs": "Load the face once: `import \"@fontsource/space-mono\";` in main.tsx, or on demand with `import(\"@fontsource/space-mono\")` when the theme picks it. Then pick \"space-mono\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-roboto-mono",
+      "type": "registry:item",
+      "title": "Font: Roboto Mono",
+      "description": "Roboto Mono, mono (code), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/roboto-mono"],
+      "docs": "Load the face once: `import \"@fontsource-variable/roboto-mono\";` in main.tsx, or on demand with `import(\"@fontsource-variable/roboto-mono\")` when the theme picks it. Then pick \"roboto-mono\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-source-code-pro",
+      "type": "registry:item",
+      "title": "Font: Source Code Pro",
+      "description": "Source Code Pro, mono (code), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/source-code-pro"],
+      "docs": "Load the face once: `import \"@fontsource-variable/source-code-pro\";` in main.tsx, or on demand with `import(\"@fontsource-variable/source-code-pro\")` when the theme picks it. Then pick \"source-code-pro\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-martian-mono",
+      "type": "registry:item",
+      "title": "Font: Martian Mono",
+      "description": "Martian Mono, mono (code, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/martian-mono"],
+      "docs": "Load the face once: `import \"@fontsource-variable/martian-mono\";` in main.tsx, or on demand with `import(\"@fontsource-variable/martian-mono\")` when the theme picks it. Then pick \"martian-mono\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-dm-mono",
+      "type": "registry:item",
+      "title": "Font: DM Mono",
+      "description": "DM Mono, mono (code), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/dm-mono"],
+      "docs": "Load the face once: `import \"@fontsource/dm-mono\";` in main.tsx, or on demand with `import(\"@fontsource/dm-mono\")` when the theme picks it. Then pick \"dm-mono\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-commit-mono",
+      "type": "registry:item",
+      "title": "Font: Commit Mono",
+      "description": "Commit Mono, mono (code), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/commit-mono"],
+      "docs": "Load the face once: `import \"@fontsource/commit-mono\";` in main.tsx, or on demand with `import(\"@fontsource/commit-mono\")` when the theme picks it. Then pick \"commit-mono\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-bricolage-grotesque",
+      "type": "registry:item",
+      "title": "Font: Bricolage Grotesque",
+      "description": "Bricolage Grotesque, display (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/bricolage-grotesque"],
+      "docs": "Load the face once: `import \"@fontsource-variable/bricolage-grotesque\";` in main.tsx, or on demand with `import(\"@fontsource-variable/bricolage-grotesque\")` when the theme picks it. Then pick \"bricolage-grotesque\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-syne",
+      "type": "registry:item",
+      "title": "Font: Syne",
+      "description": "Syne, display (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/syne"],
+      "docs": "Load the face once: `import \"@fontsource-variable/syne\";` in main.tsx, or on demand with `import(\"@fontsource-variable/syne\")` when the theme picks it. Then pick \"syne\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-unbounded",
+      "type": "registry:item",
+      "title": "Font: Unbounded",
+      "description": "Unbounded, display (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/unbounded"],
+      "docs": "Load the face once: `import \"@fontsource-variable/unbounded\";` in main.tsx, or on demand with `import(\"@fontsource-variable/unbounded\")` when the theme picks it. Then pick \"unbounded\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-big-shoulders-display",
+      "type": "registry:item",
+      "title": "Font: Big Shoulders Display",
+      "description": "Big Shoulders Display, display (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/big-shoulders-display"],
+      "docs": "Load the face once: `import \"@fontsource-variable/big-shoulders-display\";` in main.tsx, or on demand with `import(\"@fontsource-variable/big-shoulders-display\")` when the theme picks it. Then pick \"big-shoulders-display\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-orbitron",
+      "type": "registry:item",
+      "title": "Font: Orbitron",
+      "description": "Orbitron, display (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource-variable/orbitron"],
+      "docs": "Load the face once: `import \"@fontsource-variable/orbitron\";` in main.tsx, or on demand with `import(\"@fontsource-variable/orbitron\")` when the theme picks it. Then pick \"orbitron\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-bebas-neue",
+      "type": "registry:item",
+      "title": "Font: Bebas Neue",
+      "description": "Bebas Neue, display (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/bebas-neue"],
+      "docs": "Load the face once: `import \"@fontsource/bebas-neue\";` in main.tsx, or on demand with `import(\"@fontsource/bebas-neue\")` when the theme picks it. Then pick \"bebas-neue\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-anton",
+      "type": "registry:item",
+      "title": "Font: Anton",
+      "description": "Anton, display (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/anton"],
+      "docs": "Load the face once: `import \"@fontsource/anton\";` in main.tsx, or on demand with `import(\"@fontsource/anton\")` when the theme picks it. Then pick \"anton\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-pixelify-sans",
+      "type": "registry:item",
+      "title": "Font: Pixelify Sans",
+      "description": "Pixelify Sans, pixel (body, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/pixelify-sans"],
+      "docs": "Load the face once: `import \"@fontsource/pixelify-sans\";` in main.tsx, or on demand with `import(\"@fontsource/pixelify-sans\")` when the theme picks it. Then pick \"pixelify-sans\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-silkscreen",
+      "type": "registry:item",
+      "title": "Font: Silkscreen",
+      "description": "Silkscreen, pixel (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/silkscreen"],
+      "docs": "Load the face once: `import \"@fontsource/silkscreen\";` in main.tsx, or on demand with `import(\"@fontsource/silkscreen\")` when the theme picks it. Then pick \"silkscreen\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-vt323",
+      "type": "registry:item",
+      "title": "Font: VT323",
+      "description": "VT323, pixel (code, display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/vt323"],
+      "docs": "Load the face once: `import \"@fontsource/vt323\";` in main.tsx, or on demand with `import(\"@fontsource/vt323\")` when the theme picks it. Then pick \"vt323\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-doto",
+      "type": "registry:item",
+      "title": "Font: Doto",
+      "description": "Doto, pixel (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/doto"],
+      "docs": "Load the face once: `import \"@fontsource/doto\";` in main.tsx, or on demand with `import(\"@fontsource/doto\")` when the theme picks it. Then pick \"doto\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-press-start-2p",
+      "type": "registry:item",
+      "title": "Font: Press Start 2P",
+      "description": "Press Start 2P, pixel (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/press-start-2p"],
+      "docs": "Load the face once: `import \"@fontsource/press-start-2p\";` in main.tsx, or on demand with `import(\"@fontsource/press-start-2p\")` when the theme picks it. Then pick \"press-start-2p\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-jersey-10",
+      "type": "registry:item",
+      "title": "Font: Jersey 10",
+      "description": "Jersey 10, pixel (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/jersey-10"],
+      "docs": "Load the face once: `import \"@fontsource/jersey-10\";` in main.tsx, or on demand with `import(\"@fontsource/jersey-10\")` when the theme picks it. Then pick \"jersey-10\" on the font axis of your theme.",
+      "categories": ["theme", "font"]
+    },
+    {
+      "name": "font-tiny5",
+      "type": "registry:item",
+      "title": "Font: Tiny5",
+      "description": "Tiny5, pixel (display), self-hosted through Fontsource.",
+      "dependencies": ["@fontsource/tiny5"],
+      "docs": "Load the face once: `import \"@fontsource/tiny5\";` in main.tsx, or on demand with `import(\"@fontsource/tiny5\")` when the theme picks it. Then pick \"tiny5\" on the font axis of your theme.",
       "categories": ["theme", "font"]
     },
     {
@@ -158,6 +536,54 @@
       "categories": ["theme", "preset"]
     },
     {
+      "name": "preset-myne",
+      "type": "registry:item",
+      "title": "Theme: Myne",
+      "description": "myne style, amber palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "presets/myne.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/myne.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/myne.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-paper",
+      "type": "registry:item",
+      "title": "Theme: Paper",
+      "description": "notion style, ink palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "presets/paper.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/paper.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/paper.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-poster",
+      "type": "registry:item",
+      "title": "Theme: Poster",
+      "description": "brutalist style, violet palette, tabler icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/icons-tabler"],
+      "files": [
+        {
+          "path": "presets/poster.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/poster.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/poster.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
       "name": "preset-soft",
       "type": "registry:item",
       "title": "Theme: Soft",
@@ -177,6 +603,22 @@
         }
       ],
       "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/soft.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-studio",
+      "type": "registry:item",
+      "title": "Theme: Studio",
+      "description": "modern style, violet palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "presets/studio.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/studio.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/studio.json).",
       "categories": ["theme", "preset"]
     }
   ]

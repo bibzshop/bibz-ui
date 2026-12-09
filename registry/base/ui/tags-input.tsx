@@ -1,0 +1,488 @@
+"use client";
+
+/**
+ * TagsInput — free-text tags: type and press Enter or a comma to add, Backspace
+ * on an empty field first arms the last tag and a second Backspace removes it,
+ * a pasted list adds them all. Duplicates, `max` and `validate` refusals animate
+ * cleanly; optional suggestions appear in a popover list under the field.
+ *
+ * Props: `value` / `defaultValue` / `onValueChange` (`string[]`), `suggestions`
+ * (`string[]`), `max`, `showCount`, `chipVariant` (`default` | `soft` | `outline` | `pill`),
+ * `effect` (`ComponentEffect`), `validate(tag, tags)` (return an error message to
+ * refuse), `delimiters` (default `[","]`, Enter always adds), `caseSensitive`
+ * (for duplicates, default false), `addOnBlur`, `placeholder`, `label`
+ * (accessible name), `messages` (`duplicate(tag)`, `max(max)`), `name`
+ * (hidden input, comma-joined), `id` (goes to the input, for `<label for>`), `disabled`.
+ *
+ * Parts: TagsInput, TagsInputField (the frame), TagsInputItem, TagsInputInput,
+ * TagsInputError, `useTagsInput()`. Without children: field (chips + input) and error.
+ *
+ *   <TagsInput label="Topics" value={topics} onValueChange={setTopics} max={5} suggestions={known} />
+ */
+import { AnimatePresence, motion } from "motion/react";
+import * as React from "react";
+
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { Command, CommandItem, CommandList } from "@/registry/base/ui/command";
+import { SearchFieldInput, searchFieldFrameClassName } from "@/registry/base/ui/multi-select";
+import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popover";
+import { Plus, X } from "@/registry/core/lib/icons";
+import { useMotionPreset } from "@/registry/core/lib/motion";
+import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
+
+export type TagsInputChipVariant = "default" | "soft" | "outline" | "pill";
+
+const CHIP_VARIANT_CLASS: Record<TagsInputChipVariant, string> = {
+  default: "rounded-(--badge-radius) border border-transparent bg-selected text-selected-foreground",
+  soft: "rounded-(--badge-radius) border border-primary/20 bg-primary/10 text-primary",
+  outline: "rounded-(--badge-radius) border border-border bg-transparent text-foreground",
+  pill: "rounded-full border border-border/60 bg-selected text-selected-foreground",
+};
+
+export interface TagsInputProps extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> {
+  value?: string[];
+  defaultValue?: string[];
+  onValueChange?(value: string[]): void;
+  suggestions?: readonly string[];
+  max?: number;
+  /** Show a live `count / max` badge inside the field when `max` is set. Defaults to `true` when `max` is defined. */
+  showCount?: boolean;
+  /** Visual style for tag chips. */
+  chipVariant?: TagsInputChipVariant;
+  /** Material surface modifier applied to the field and suggestion popover. */
+  effect?: ComponentEffect;
+  validate?(tag: string, tags: readonly string[]): string | undefined | null;
+  delimiters?: readonly string[];
+  caseSensitive?: boolean;
+  addOnBlur?: boolean;
+  placeholder?: string;
+  label?: string;
+  messages?: { duplicate?(tag: string): string; max?(max: number): string };
+  removeLabel?(tag: string): string;
+  name?: string;
+  disabled?: boolean;
+  "aria-invalid"?: boolean | "true" | "false";
+  "aria-describedby"?: string;
+}
+
+interface TagsInputContextValue {
+  tags: string[];
+  add(raw: readonly string[]): void;
+  remove(tag: string): void;
+  draft: string;
+  setDraft(draft: string): void;
+  armedTag: string | null;
+  setArmedTag(tag: string | null): void;
+  error: string | null;
+  errorId: string;
+  inputId: string;
+  full: boolean;
+  matches: string[];
+  open: boolean;
+  setOpen(open: boolean): void;
+  props: TagsInputProps;
+  anchor: React.RefObject<HTMLDivElement | null>;
+  list: React.RefObject<HTMLDivElement | null>;
+  highlight: string;
+}
+
+const TagsInputContext = React.createContext<TagsInputContextValue | null>(null);
+
+function useTagsInput() {
+  const context = React.useContext(TagsInputContext);
+  if (!context) throw new Error("TagsInput parts must be inside <TagsInput>.");
+  return context;
+}
+
+function TagsInput(props: TagsInputProps) {
+  const {
+    value: valueProp,
+    defaultValue = [],
+    onValueChange,
+    suggestions = [],
+    max,
+    validate,
+    caseSensitive = false,
+    messages,
+    name,
+    disabled,
+    id: inputIdProp,
+    className,
+    children,
+    // Consumed by the parts.
+    showCount: _showCount,
+    chipVariant: _chipVariant,
+    effect: _effect,
+    delimiters: _delimiters,
+    addOnBlur: _addOnBlur,
+    placeholder: _placeholder,
+    label: _label,
+    removeLabel: _removeLabel,
+    "aria-invalid": _ariaInvalid,
+    "aria-describedby": _ariaDescribedby,
+    ...rest
+  } = props;
+  const [tags, setTags] = useControllableState({ value: valueProp, defaultValue, onChange: onValueChange });
+  const [draft, setDraft] = React.useState("");
+  const [armedTag, setArmedTag] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [open, setOpen] = React.useState(false);
+  const anchor = React.useRef<HTMLDivElement>(null);
+  const list = React.useRef<HTMLDivElement>(null);
+  const id = React.useId();
+  const key = (tag: string) => (caseSensitive ? tag : tag.toLowerCase());
+  const full = max !== undefined && tags.length >= max;
+
+  // Disarm if the armed tag was removed externally.
+  React.useEffect(() => {
+    if (armedTag !== null && !tags.includes(armedTag)) {
+      setArmedTag(null);
+    }
+  }, [armedTag, tags]);
+
+  const add = (raw: readonly string[]) => {
+    const next = [...tags];
+    let problem: string | null = null;
+    for (const piece of raw) {
+      const tag = piece.trim();
+      if (tag === "") continue;
+      if (next.some((t) => key(t) === key(tag))) {
+        problem = messages?.duplicate?.(tag) ?? `"${tag}" is already there.`;
+        continue;
+      }
+      if (max !== undefined && next.length >= max) {
+        problem = messages?.max?.(max) ?? `${max} at most.`;
+        break;
+      }
+      const invalid = validate?.(tag, next);
+      if (invalid) {
+        problem = invalid;
+        continue;
+      }
+      next.push(tag);
+    }
+    setArmedTag(null);
+    setError(problem);
+    if (next.length !== tags.length) setTags(next);
+  };
+  const remove = (tag: string) => {
+    setArmedTag(null);
+    setError(null);
+    setTags(tags.filter((t) => t !== tag));
+  };
+
+  const typed = draft.trim().toLowerCase();
+  const taken = new Set(tags.map(key));
+  const matches = suggestions.filter((s) => !taken.has(key(s)) && (typed === "" || s.toLowerCase().includes(typed)));
+  // No suggestion is highlighted until the arrows move into the list: Enter adds what was typed.
+  const [highlight, setHighlight] = React.useState("");
+
+  return (
+    <TagsInputContext.Provider
+      value={{
+        tags,
+        add,
+        remove,
+        draft,
+        highlight,
+        armedTag,
+        setArmedTag,
+        setDraft: (next) => {
+          setDraft(next);
+          setHighlight("");
+          if (armedTag !== null) setArmedTag(null);
+          if (error) setError(null);
+        },
+        error,
+        errorId: `${id}-error`,
+        inputId: inputIdProp ?? `${id}-input`,
+        full,
+        matches,
+        open: open && !disabled && !full && matches.length > 0,
+        setOpen,
+        props,
+        anchor,
+        list,
+      }}
+    >
+      <div data-slot="tags-input" className={cn("grid w-full gap-1.5", className)} {...rest}>
+        <Command
+          shouldFilter={false}
+          loop
+          value={highlight}
+          onValueChange={setHighlight}
+          className="h-auto overflow-visible bg-transparent"
+        >
+          <Popover open={open && !disabled && !full && matches.length > 0} onOpenChange={setOpen}>
+            {children ?? (
+              <>
+                <TagsInputField />
+                <TagsInputError />
+              </>
+            )}
+          </Popover>
+        </Command>
+        {name ? <input type="hidden" name={name} value={tags.join(",")} /> : null}
+      </div>
+    </TagsInputContext.Provider>
+  );
+}
+
+/** The frame: chips, then the input; optional live counter; and the suggestion list under it. */
+function TagsInputField({ className, children, ...props }: React.ComponentProps<"div">) {
+  const { tags, anchor, list, props: root, inputId, matches, add, setDraft, setOpen, full } = useTagsInput();
+  const m = useMotionPreset();
+  const showCount = root.showCount ?? root.max !== undefined;
+
+  return (
+    <>
+      <PopoverAnchor asChild>
+        <div
+          ref={anchor}
+          data-slot="tags-input-field"
+          {...effectProps(root.effect)}
+          className={cn(
+            searchFieldFrameClassName,
+            effectClass(root.effect),
+            root.disabled && "pointer-events-none opacity-50",
+            className,
+          )}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) document.getElementById(inputId)?.focus();
+          }}
+          {...props}
+        >
+          {children ?? (
+            <>
+              <AnimatePresence initial={false} mode="popLayout">
+                {tags.map((tag) => (
+                  <TagsInputItem key={tag} value={tag} />
+                ))}
+              </AnimatePresence>
+              <TagsInputInput />
+              {showCount && root.max !== undefined ? (
+                <motion.span
+                  layout="position"
+                  transition={m.spring.snappy}
+                  data-slot="tags-input-count"
+                  data-full={full ? "true" : undefined}
+                  aria-live="polite"
+                  className={cn(
+                    "ms-auto inline-flex shrink-0 items-center rounded-(--badge-radius) border px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums transition-colors",
+                    full
+                      ? "border-destructive/30 bg-destructive/10 text-destructive"
+                      : "border-border/70 bg-muted/60 text-muted-foreground",
+                  )}
+                >
+                  {tags.length} / {root.max}
+                </motion.span>
+              ) : null}
+            </>
+          )}
+        </div>
+      </PopoverAnchor>
+      <PopoverContent
+        align="start"
+        {...effectProps(root.effect)}
+        className={cn("w-(--radix-popover-trigger-width) overflow-hidden p-1", effectClass(root.effect))}
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onInteractOutside={(event) => {
+          if (event.target instanceof Node && anchor.current?.contains(event.target)) event.preventDefault();
+        }}
+      >
+        <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={m.transition.fast}>
+          <CommandList ref={list} data-slot="tags-input-suggestions" className="max-h-52">
+            {matches.map((suggestion) => (
+              <CommandItem
+                key={suggestion}
+                value={suggestion}
+                className="group/suggestion justify-between rounded-sm transition-colors"
+                onSelect={() => {
+                  add([suggestion]);
+                  setDraft("");
+                  setOpen(false);
+                }}
+              >
+                <span className="truncate">{suggestion}</span>
+                <Plus
+                  className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-data-[selected=true]/suggestion:opacity-100"
+                  aria-hidden
+                />
+              </CommandItem>
+            ))}
+          </CommandList>
+        </motion.div>
+      </PopoverContent>
+    </>
+  );
+}
+
+export interface TagsInputItemProps
+  extends Omit<React.ComponentProps<"span">, "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd"> {
+  value: string;
+  variant?: TagsInputChipVariant;
+}
+
+function TagsInputItem({ value, variant, className, children, ...props }: TagsInputItemProps) {
+  const { remove, armedTag, props: root } = useTagsInput();
+  const m = useMotionPreset();
+  const resolvedVariant = variant ?? root.chipVariant ?? "default";
+  const isArmed = armedTag === value;
+
+  return (
+    <motion.span
+      layout="position"
+      initial={{ opacity: 0, scale: m.scaleEnter }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: m.scaleEnter }}
+      transition={m.spring.snappy}
+      data-slot="tags-input-item"
+      data-variant={resolvedVariant}
+      data-armed={isArmed ? "true" : undefined}
+      className={cn(
+        "inline-flex h-6 max-w-full items-center gap-1 ps-2 pe-0.5 text-xs font-medium transition-[color,background-color,border-color,box-shadow]",
+        CHIP_VARIANT_CLASS[resolvedVariant],
+        isArmed && "border-destructive/70 bg-destructive/15 text-destructive ring-2 ring-destructive/40",
+        className,
+      )}
+      {...props}
+    >
+      <span className="truncate">{children ?? value}</span>
+      <button
+        type="button"
+        aria-label={root.removeLabel?.(value) ?? `Remove ${value}`}
+        disabled={root.disabled}
+        onClick={() => remove(value)}
+        className={cn(
+          "inline-flex size-5 shrink-0 items-center justify-center rounded-full text-current opacity-70 outline-none transition-colors hover:bg-accent hover:text-accent-foreground hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          isArmed && "hover:bg-destructive/20 hover:text-destructive opacity-100",
+        )}
+      >
+        <X className="size-3" aria-hidden />
+      </button>
+    </motion.span>
+  );
+}
+
+function TagsInputInput({
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof SearchFieldInput>, "open" | "listRef" | "onValueChange">) {
+  const {
+    list,
+    highlight,
+    tags,
+    add,
+    remove,
+    draft,
+    setDraft,
+    armedTag,
+    setArmedTag,
+    full,
+    error,
+    errorId,
+    inputId,
+    open,
+    setOpen,
+    props: root,
+  } = useTagsInput();
+  const { delimiters = [","], addOnBlur = false, placeholder = "Add a tag…", label, disabled } = root;
+  const splitter = new RegExp(`[${["\n", "\t", ...delimiters].map((d) => d.replace(/[\\\]^-]/g, "\\$&")).join("")}]`);
+  const commit = () => {
+    add([draft]);
+    setDraft("");
+  };
+  return (
+    <SearchFieldInput
+      id={inputId}
+      open={open}
+      listRef={list}
+      data-slot="tags-input-input"
+      aria-label={label}
+      aria-invalid={error ? true : root["aria-invalid"]}
+      aria-describedby={[error && errorId, root["aria-describedby"]].filter(Boolean).join(" ") || undefined}
+      placeholder={full ? undefined : placeholder}
+      disabled={disabled}
+      value={draft}
+      onValueChange={(next) => {
+        if (delimiters.some((d) => next.includes(d))) {
+          const pieces = next.split(splitter);
+          const rest = pieces.pop() ?? "";
+          add(pieces);
+          setDraft(rest);
+        } else {
+          setDraft(next);
+        }
+        setOpen(true);
+      }}
+      onPaste={(event) => {
+        const text = event.clipboardData.getData("text");
+        if (!splitter.test(text)) return;
+        event.preventDefault();
+        add(text.split(splitter));
+      }}
+      onFocus={() => setOpen(true)}
+      onBlur={() => {
+        setArmedTag(null);
+        if (addOnBlur && draft.trim() !== "") commit();
+      }}
+      onKeyDown={(event) => {
+        // With a suggestion highlighted, Enter picks it (cmdk); otherwise it adds the typed text.
+        if (event.key === "Enter" && !(open && highlight !== "")) {
+          event.preventDefault();
+          commit();
+        } else if (event.key === "Backspace" && draft === "" && tags.length > 0) {
+          event.preventDefault();
+          const lastTag = tags[tags.length - 1]!;
+          if (armedTag === lastTag) {
+            remove(lastTag);
+          } else {
+            setArmedTag(lastTag);
+          }
+        } else if (event.key === "Escape") {
+          setArmedTag(null);
+          setOpen(false);
+        } else if (armedTag !== null && event.key.length === 1) {
+          setArmedTag(null);
+        }
+      }}
+      className={cn(
+        "h-7 min-w-20 flex-1 bg-transparent px-1 text-base outline-none placeholder:text-muted-foreground md:text-sm",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** The last refusal (duplicate, max, invalid), announced politely with smooth reveal. */
+function TagsInputError({
+  className,
+  ...props
+}: Omit<React.ComponentProps<"p">, "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd">) {
+  const { error, errorId } = useTagsInput();
+  const m = useMotionPreset();
+  return (
+    <div aria-live="polite" className="min-h-0">
+      <AnimatePresence initial={false}>
+        {error ? (
+          <motion.p
+            key={error}
+            id={errorId}
+            data-slot="tags-input-error"
+            initial={{ opacity: 0, height: 0, y: -4 }}
+            animate={{ opacity: 1, height: "auto", y: 0 }}
+            exit={{ opacity: 0, height: 0, y: -4 }}
+            transition={m.transition.fast}
+            className={cn("overflow-hidden text-sm text-destructive", className)}
+            {...props}
+          >
+            {error}
+          </motion.p>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export { TagsInput, TagsInputField, TagsInputItem, TagsInputInput, TagsInputError, useTagsInput };

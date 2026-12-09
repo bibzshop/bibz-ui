@@ -13,7 +13,10 @@
           "target": "@lib/ai-types.ts"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "highlighter",
@@ -33,7 +36,10 @@
           "target": "@lib/streamdown-code.ts"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai"],
+      "meta": {
+        "internal": true
+      }
     },
     {
       "name": "shimmer",
@@ -41,7 +47,7 @@
       "title": "Shimmer",
       "description": "A label with a highlight sweeping across it, for work in progress.",
       "dependencies": ["motion@15.0.2"],
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion"],
       "files": [
         {
           "path": "ui/shimmer.tsx",
@@ -52,11 +58,27 @@
       "categories": ["ai"]
     },
     {
+      "name": "action-loader",
+      "type": "registry:ui",
+      "title": "Action loader",
+      "description": "An animated glyph for what an agent is doing (think, tool, write, search, success, error), six designs, with a shimmering label.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/shimmer", "@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "ui/action-loader.tsx",
+          "type": "registry:ui",
+          "target": "@ui/action-loader.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
       "name": "loader",
       "type": "registry:ui",
       "title": "Loader",
-      "description": "Three dots pulsing in turn, and a pinging running dot.",
-      "registryDependencies": ["@bibz/utils"],
+      "description": "Dots that say the agent works: a rising trio, a running dot, a thinking grid that follows the dither and dot effects, and a voice wave.",
+      "registryDependencies": ["@bibz/utils", "@bibz/dither-kit"],
       "files": [
         {
           "path": "ui/loader.tsx",
@@ -72,7 +94,14 @@
       "title": "Code Block",
       "description": "Highlighted code with light and dark themes, line numbers, a header, copy and a language selector.",
       "dependencies": ["shiki@4.6.1"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/highlighter", "@bibz/button", "@bibz/select"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/highlighter",
+        "@bibz/button",
+        "@bibz/copy-button",
+        "@bibz/select"
+      ],
       "files": [
         {
           "path": "ui/code-block.tsx",
@@ -86,7 +115,7 @@
       "name": "conversation",
       "type": "registry:ui",
       "title": "Conversation",
-      "description": "A scrolling thread that sticks to the bottom while content streams, with a scroll-down button and an empty state.",
+      "description": "A scrolling thread that sticks to the bottom while content streams, a composer that slides away as you scroll up, a scroll-down button that counts new messages, and an empty state.",
       "dependencies": ["use-stick-to-bottom@1.1.6"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/ai-types", "@bibz/button", "@bibz/empty"],
       "files": [
@@ -127,25 +156,48 @@
       "name": "prompt-input",
       "type": "registry:ui",
       "title": "Prompt Input",
-      "description": "The composer: growing textarea, attachments by picker, paste or drop, tool and action slots, submit and stop.",
-      "dependencies": ["nanoid@6.0.2"],
+      "description": "The composer: a surface with a coloured halo, a textarea or an editor with @, / and custom trigger menus, attachment tiles, an add menu, a context ring, send and stop.",
+      "dependencies": ["nanoid@6.0.2", "radix-ui"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
         "@bibz/ai-types",
         "@bibz/dropdown-menu",
-        "@bibz/input-group",
         "@bibz/spinner",
-        "@bibz/tooltip"
+        "@bibz/tooltip",
+        "@bibz/kbd"
       ],
       "files": [
         {
           "path": "ui/prompt-input.tsx",
           "type": "registry:ui",
           "target": "@ui/prompt-input.tsx"
+        },
+        {
+          "path": "ui/prompt-input-editor.tsx",
+          "type": "registry:ui",
+          "target": "@ui/prompt-input-editor.tsx"
+        },
+        {
+          "path": "ui/prompt-input-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/prompt-input-menu.tsx"
+        },
+        {
+          "path": "lib/prompt-mentions.ts",
+          "type": "registry:lib",
+          "target": "@lib/prompt-mentions.ts"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "prompt-input": "The form, textarea, attachments, tools, action menu and submit.",
+          "prompt-input-editor": "An editor with trigger menus (@ mentions, / commands, any character you declare) and tinted inline chips, in place of the textarea.",
+          "prompt-input-menu": "The grouped, keyboard-driven listbox of the trigger menus: tinted icons, matched text, loading and empty states.",
+          "prompt-mentions": "Trigger detection for any character, fuzzy score, tones and the editor DOM model."
+        }
+      }
     },
     {
       "name": "speech-input",
@@ -188,8 +240,8 @@
       "name": "reasoning",
       "type": "registry:ui",
       "title": "Reasoning",
-      "description": "The model's thinking as one quiet line that shimmers while streaming and opens on the trace.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/shimmer", "@bibz/collapsible"],
+      "description": "The model's thinking as one quiet line — a dot grid while it streams, \"Thought for 12s\" after — that opens on the trace.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/shimmer", "@bibz/collapsible", "@bibz/loader"],
       "files": [
         {
           "path": "ui/reasoning.tsx",
@@ -234,7 +286,7 @@
       "type": "registry:ui",
       "title": "Suggestion",
       "description": "Follow-up prompts as a list of buttons.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
       "files": [
         {
           "path": "ui/suggestion.tsx",
@@ -263,7 +315,7 @@
       "name": "sources",
       "type": "registry:ui",
       "title": "Sources",
-      "description": "The pages a turn read: a favicon strip, a sources sheet, and the URL helpers behind citations.",
+      "description": "The pages a turn read: source cards, a favicon strip, a sources sheet, and the URL helpers behind citations.",
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/sheet"],
       "files": [
         {
@@ -298,8 +350,16 @@
       "name": "model-selector",
       "type": "registry:ui",
       "title": "Model Selector",
-      "description": "A dropdown to pick the model a conversation runs on, with context size and a default row.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/badge", "@bibz/button", "@bibz/dropdown-menu"],
+      "description": "A compact model pill (provider dot, name, effort) opening a searchable list grouped by provider with badges, a shortcut and an effort row; a bottom sheet on phones.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/command",
+        "@bibz/drawer",
+        "@bibz/kbd",
+        "@bibz/popover",
+        "@bibz/use-mobile"
+      ],
       "files": [
         {
           "path": "ui/model-selector.tsx",
@@ -323,7 +383,8 @@
         "@bibz/message",
         "@bibz/shimmer",
         "@bibz/tool",
-        "@bibz/collapsible"
+        "@bibz/collapsible",
+        "@bibz/loader"
       ],
       "files": [
         {
@@ -338,64 +399,6 @@
         }
       ],
       "categories": ["ai"]
-    },
-    {
-      "name": "turn-actions",
-      "type": "registry:ui",
-      "title": "Turn Actions",
-      "description": "Copy, listen and cost details under an answer.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/activity-thread", "@bibz/message", "@bibz/popover"],
-      "files": [
-        {
-          "path": "ui/turn-actions.tsx",
-          "type": "registry:ui",
-          "target": "@ui/turn-actions.tsx"
-        }
-      ],
-      "categories": ["ai"]
-    },
-    {
-      "name": "user-turn",
-      "type": "registry:ui",
-      "title": "User Turn",
-      "description": "The user's message in its bubble, with a copy action.",
-      "dependencies": ["streamdown@2.8.0"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/message"],
-      "files": [
-        {
-          "path": "ui/user-turn.tsx",
-          "type": "registry:ui",
-          "target": "@ui/user-turn.tsx"
-        }
-      ],
-      "categories": ["ai"],
-      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
-    },
-    {
-      "name": "agent-turn",
-      "type": "registry:ui",
-      "title": "Agent Turn",
-      "description": "One agent turn: activity threads, the answer with citations, sources, actions and follow-ups.",
-      "dependencies": ["streamdown@2.8.0"],
-      "registryDependencies": [
-        "@bibz/utils",
-        "@bibz/icons",
-        "@bibz/motion",
-        "@bibz/sources",
-        "@bibz/activity-thread",
-        "@bibz/citations",
-        "@bibz/message",
-        "@bibz/turn-actions"
-      ],
-      "files": [
-        {
-          "path": "ui/agent-turn.tsx",
-          "type": "registry:ui",
-          "target": "@ui/agent-turn.tsx"
-        }
-      ],
-      "categories": ["ai"],
-      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
     },
     {
       "name": "chat-bubble",
@@ -422,24 +425,276 @@
         "@bibz/utils",
         "@bibz/icons",
         "@bibz/ai-types",
-        "@bibz/agent-turn",
         "@bibz/conversation",
         "@bibz/model-selector",
         "@bibz/prompt-input",
         "@bibz/sources",
         "@bibz/speech-input",
         "@bibz/suggestion",
-        "@bibz/user-turn"
+        "@bibz/activity-thread",
+        "@bibz/message",
+        "@bibz/popover",
+        "@bibz/motion",
+        "@bibz/citations",
+        "@bibz/loader"
       ],
       "files": [
         {
           "path": "ui/chat.tsx",
           "type": "registry:ui",
           "target": "@ui/chat.tsx"
+        },
+        {
+          "path": "ui/turn-actions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/turn-actions.tsx"
+        },
+        {
+          "path": "ui/agent-turn.tsx",
+          "type": "registry:ui",
+          "target": "@ui/agent-turn.tsx"
+        },
+        {
+          "path": "ui/user-turn.tsx",
+          "type": "registry:ui",
+          "target": "@ui/user-turn.tsx"
         }
       ],
       "categories": ["ai"],
-      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
+      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS.",
+      "dependencies": ["streamdown@2.8.0"],
+      "meta": {
+        "replaces": ["user-turn", "agent-turn", "turn-actions"],
+        "parts": {
+          "chat": "A full chat screen: conversation, turns, empty state with starters, and the composer.",
+          "user-turn": "The user's message in its bubble, with a copy action.",
+          "agent-turn": "One agent turn: activity threads, the answer with citations, sources, actions and follow-ups.",
+          "turn-actions": "Copy, listen and cost details under an answer."
+        }
+      }
+    },
+    {
+      "name": "approval-card",
+      "type": "registry:ui",
+      "title": "Approval Card",
+      "description": "A guarded decision prompt for a tool call, a plan or a question: arm delay, real-gesture check, tones, shortcuts and a stack.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/kbd",
+        "@bibz/textarea",
+        "@bibz/motion"
+      ],
+      "files": [
+        {
+          "path": "ui/approval-card/approval-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/approval-card/approval-card.tsx"
+        },
+        {
+          "path": "ui/approval-card/approval-variants.tsx",
+          "type": "registry:ui",
+          "target": "@ui/approval-card/approval-variants.tsx"
+        },
+        {
+          "path": "ui/approval-card/approval-stack.tsx",
+          "type": "registry:ui",
+          "target": "@ui/approval-card/approval-stack.tsx"
+        },
+        {
+          "path": "ui/approval-card/gesture.ts",
+          "type": "registry:lib",
+          "target": "@ui/approval-card/gesture.ts"
+        },
+        {
+          "path": "ui/approval-card/reveal.ts",
+          "type": "registry:lib",
+          "target": "@ui/approval-card/reveal.ts"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "approval-card": "The guarded card and its parts: header, eyebrow, arm indicator, title, content, actions, option, hint.",
+          "approval-variants": "Ready-made permission, plan and question cards.",
+          "approval-stack": "Several pending decisions, paged or listed.",
+          "gesture": "What counts as a real gesture.",
+          "reveal": "Shows hidden characters in a command."
+        }
+      },
+      "dependencies": ["radix-ui", "motion@15.0.2"]
+    },
+    {
+      "name": "context-gauge",
+      "type": "registry:ui",
+      "title": "Context Gauge",
+      "description": "Context-window usage as a bar or ring with threshold tones, a 12k / 200k readout, segments by kind, and a token and cost meter.",
+      "registryDependencies": ["@bibz/utils", "@bibz/dither-gauge"],
+      "files": [
+        {
+          "path": "ui/context-gauge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/context-gauge.tsx"
+        }
+      ],
+      "categories": ["ai"],
+      "dependencies": ["radix-ui"]
+    },
+    {
+      "name": "diff-viewer",
+      "type": "registry:ui",
+      "title": "Diff Viewer",
+      "description": "A file diff, unified or side by side, highlighted, with line numbers, folded unchanged runs, a file header and a list of changed files.",
+      "dependencies": ["radix-ui", "shiki@4.6.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/highlighter", "@bibz/button"],
+      "files": [
+        {
+          "path": "ui/diff-viewer/diff-viewer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/diff-viewer/diff-viewer.tsx"
+        },
+        {
+          "path": "ui/diff-viewer/diff-file-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/diff-viewer/diff-file-list.tsx"
+        },
+        {
+          "path": "ui/diff-viewer/diff-model.ts",
+          "type": "registry:ui",
+          "target": "@ui/diff-viewer/diff-model.ts"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "diff-viewer": "The viewer and its header, body, mode toggle, stat and status badge.",
+          "diff-file-list": "The changed files as a keyboard listbox.",
+          "diff-model": "Types, the unified-diff parser, the text diff and the row builders."
+        }
+      }
+    },
+    {
+      "name": "log-view",
+      "type": "registry:ui",
+      "title": "Log View",
+      "description": "Terminal-like output without a terminal: ANSI colours in theme roles, virtualised lines, follow with jump to bottom, search, copy, wrap and a status bar.",
+      "dependencies": ["@tanstack/react-virtual@3.14.28", "radix-ui"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button", "@bibz/copy-button"],
+      "files": [
+        {
+          "path": "ui/log-view/log-view.tsx",
+          "type": "registry:ui",
+          "target": "@ui/log-view/log-view.tsx"
+        },
+        {
+          "path": "ui/log-view/log-view-search.tsx",
+          "type": "registry:ui",
+          "target": "@ui/log-view/log-view-search.tsx"
+        },
+        {
+          "path": "ui/log-view/log-view-status.tsx",
+          "type": "registry:ui",
+          "target": "@ui/log-view/log-view-status.tsx"
+        },
+        {
+          "path": "ui/log-view/ansi.ts",
+          "type": "registry:ui",
+          "target": "@ui/log-view/ansi.ts"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "log-view": "The panel, its content, toolbar, wrap toggle, copy and jump buttons.",
+          "log-view-search": "Search with highlighted matches.",
+          "log-view-status": "The status bar: state, path, elapsed clock.",
+          "ansi": "Basic ANSI SGR parsing."
+        }
+      }
+    },
+    {
+      "name": "file-tree",
+      "type": "registry:ui",
+      "title": "File Tree",
+      "description": "A file explorer on the tree: file-type icons, git marks, a context menu per row, inline rename and create, and drag to move.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/tree", "@bibz/context-menu"],
+      "files": [
+        {
+          "path": "ui/file-tree/file-tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-tree/file-tree.tsx"
+        },
+        {
+          "path": "ui/file-tree/file-icons.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-tree/file-icons.tsx"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "parts": {
+          "file-tree": "The explorer, its rows, menu, inline name field and buildFileTree.",
+          "file-icons": "File-type icons and the git status mark."
+        }
+      }
+    },
+    {
+      "name": "voice-pill",
+      "type": "registry:ui",
+      "title": "Voice Pill",
+      "description": "A microphone trigger that expands into a recording capsule with live equalizer bars, an elapsed timer, a partial transcript chip, and cancel/send controls.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/button", "@bibz/spinner"],
+      "files": [
+        {
+          "path": "ui/voice-pill.tsx",
+          "type": "registry:ui",
+          "target": "@ui/voice-pill.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "Message Scroller",
+      "description": "An agentic conversation scroller with turn anchoring, smart stream tracking, jitter-free history prepend, a hairline jump rail and a jump-to-latest pill.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/button", "@bibz/spinner"],
+      "files": [
+        {
+          "path": "ui/message-scroller.tsx",
+          "type": "registry:ui",
+          "target": "@ui/message-scroller.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
+      "name": "log-stream",
+      "type": "registry:ui",
+      "title": "Log Stream",
+      "description": "A structured log stream viewer with a latency tick-tape strip, level filters, search, live pause buffering, and expandable inline JSON metadata drawers.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/copy-button",
+        "@bibz/input"
+      ],
+      "files": [
+        {
+          "path": "ui/log-stream.tsx",
+          "type": "registry:ui",
+          "target": "@ui/log-stream.tsx"
+        }
+      ],
+      "categories": ["ai"]
     }
   ]
 }

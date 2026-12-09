@@ -76,6 +76,12 @@ export const variants = {
       <Caption>levels=2</Caption>
     </div>
   ),
+  Interactive: () => (
+    <div className="relative flex h-48 items-end overflow-hidden rounded-(--card-radius)">
+      <Dither mode="dot" cellSize={4} interactive waveRadius={140} opacity={0.95} />
+      <Caption>interactive waveRadius=140 · move pointer</Caption>
+    </div>
+  ),
 };
 
 export const props = [
@@ -95,6 +101,18 @@ export const props = [
     description: "How hard the Bayer matrix perturbs the threshold.",
   },
   { name: "wave", type: "number", default: "0.25", description: "Amplitude of the travelling swell, 0–1." },
+  {
+    name: "interactive",
+    type: "boolean",
+    default: "false",
+    description: "Create a subtle Bayer wave ripple around the pointer.",
+  },
+  {
+    name: "waveRadius",
+    type: "number",
+    default: "120",
+    description: "Radius in CSS pixels of the interactive pointer ripple.",
+  },
   { name: "fps", type: "number", default: "20", description: "Frame rate; the texture is deliberately slow." },
   { name: "hue", type: "number", description: "OKLCH hue overriding the accent." },
   { name: "opacity", type: "number", default: "0.5", description: "Opacity at texture 1, × --texture-gain × gain." },

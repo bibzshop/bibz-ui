@@ -2,8 +2,10 @@
 /**
  * Writes the generated registries: `registry/core/registry.json` (utils, icons,
  * motion, theme engine and stylesheet) and `registry/themes/registry.json`
- * (fonts, presets). Family registries (base, ai, data, fx, gantt) are written
- * by hand next to their sources.
+ * (fonts, presets), `skills/registry.json` (the skill and the rules a project
+ * gives its agents) and the showcase's font loaders (`apps/site/src/font-loaders.ts`).
+ * Family registries (base, ai, agents, data, fx, gantt, motion, patterns, blocks) are written by hand next to
+ * their sources.
  *
  * Run after adding a skin, a palette, a font or a preset: `pnpm registry:gen`.
  */
@@ -13,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { FONTS } = await import(join(root, "registry/core/lib/fonts.ts"));
+const { skins } = await import("./theme-sync.mjs");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const v = (name) => `${name}@${pkg.dependencies[name] ?? pkg.devDependencies[name]}`;
 const SCHEMA = "https://ui.shadcn.com/schema/registry.json";
@@ -34,10 +37,12 @@ const iconSet = (set, deps, title) => ({
   name: `icons-${set}`,
   type: "registry:lib",
   title: `Icons: ${title}`,
-  description: `The ${title} set for the swappable icon module, loaded on demand.`,
+  description: `The ${title} set for the swappable icon module: a core chunk loaded on switch, the rest on first use.`,
   dependencies: deps.map(v),
   registryDependencies: ["@bibz/icons"],
-  files: [lib(`lib/icons/sets/${set}.tsx`)],
+  files: readdirSync(join(coreDir, "lib/icons/sets", set))
+    .sort()
+    .map((f) => lib(`lib/icons/sets/${set}/${f}`)),
   categories: ["core", "icons"],
 });
 
@@ -65,7 +70,7 @@ const core = {
     iconSet("tabler", ["@tabler/icons-react"], "Tabler"),
     iconSet("phosphor", ["@phosphor-icons/react"], "Phosphor"),
     iconSet("hugeicons", ["@hugeicons/react", "@hugeicons/core-free-icons"], "Hugeicons"),
-    iconSet("remix", ["@remixicon/react"], "Remix (Remix Icon License 1.0)"),
+    iconSet("remix", [], "Remix (Remix Icon License 1.0)"),
     {
       name: "icons-all",
       type: "registry:lib",
@@ -94,7 +99,7 @@ const core = {
       type: "registry:item",
       title: "Theme",
       description:
-        "The Bibz stylesheet (roles, 6 design styles, 10 palettes, motion) and the theme engine (ThemeProvider, applyTheme, export).",
+        "The neutral base (roles, palettes, motion) and the theme engine (ThemeProvider, applyTheme, export). Add styles with @bibz/style-<id>.",
       dependencies: [v("tw-animate-css")],
       registryDependencies: ["@bibz/utils", "@bibz/icons"],
       files: [
@@ -104,11 +109,31 @@ const core = {
         ...["styles/bibz.css", "styles/roles.css", "styles/roles.motion.css", "styles/roles.effects.css"].map(
           styleFile,
         ),
-        ...ls("registry/core/styles/skins").map((f) => styleFile(`styles/skins/${f}`)),
         ...ls("registry/core/styles/palettes").map((f) => styleFile(`styles/palettes/${f}`)),
       ],
       docs: 'Add `@import "./styles/bibz/bibz.css";` after `@import "tailwindcss";` in your main CSS, then wrap the app in <ThemeProvider>.',
       categories: ["core", "theme"],
+    },
+    // One item per design style, so a project installs only the looks it wears.
+    ...skins.map((style) => ({
+      name: `style-${style.id}`,
+      type: "registry:item",
+      title: `Style: ${style.name}`,
+      description: style.description,
+      registryDependencies: ["@bibz/theme"],
+      files: [styleFile(`styles/skins/${style.id}.css`)],
+      docs: `Add \`@import "./styles/bibz/skins/${style.id}.css";\` after bibz.css, then set \`skin: "${style.id}"\` in your theme.`,
+      categories: ["core", "style", style.kind],
+    })),
+    {
+      name: "styles-all",
+      type: "registry:item",
+      title: "Styles: all of them",
+      description: "Every design style at once, behind one import.",
+      registryDependencies: skins.map((style) => `@bibz/style-${style.id}`),
+      files: [styleFile("styles/skins/index.css")],
+      docs: 'Add `@import "./styles/bibz/skins/index.css";` after bibz.css.',
+      categories: ["core", "style"],
     },
   ],
 };
@@ -126,9 +151,9 @@ const themes = {
       name: `font-${f.id}`,
       type: "registry:item",
       title: `Font: ${f.name}`,
-      description: `${f.name} (${f.roles.join(", ")}), self-hosted through Fontsource.`,
+      description: `${f.name}, ${f.genre} (${f.roles.join(", ")}), self-hosted through Fontsource.`,
       dependencies: [f.pkg],
-      docs: `Import "${f.pkg}" once (e.g. in main.tsx), then pick "${f.id}" on the font axis of your theme.`,
+      docs: `Load the face once: \`import "${f.pkg}";\` in main.tsx, or on demand with \`import("${f.pkg}")\` when the theme picks it. Then pick "${f.id}" on the font axis of your theme.`,
       categories: ["theme", "font"],
     })),
     ...presets.map((file) => {
@@ -153,6 +178,48 @@ const themes = {
   ],
 };
 writeFileSync(join(themesDir, "registry.json"), `${JSON.stringify(themes, null, 2)}\n`);
+// ── agents: the skill for using the library, and the rules to paste in AGENTS.md ──
+const agentFile = (path, target) => ({ path, type: "registry:file", target });
+const skills = {
+  $schema: SCHEMA,
+  items: [
+    {
+      name: "skill",
+      type: "registry:file",
+      title: "Skill: build with Bibz UI",
+      description:
+        "The agent skill for building UI with Bibz UI: setup, the component index, the rules, theming and recipes. Lands in .claude/skills/bibz-ui.",
+      files: ["SKILL.md", "components.md", "recipes.md"].map((f) =>
+        agentFile(`bibz-ui/${f}`, `~/.claude/skills/bibz-ui/${f}`),
+      ),
+      docs: "Claude Code loads .claude/skills/bibz-ui by itself. Other agents: add @bibz/agents-rules and point your AGENTS.md at it.",
+      categories: ["agents"],
+    },
+    {
+      name: "agents-rules",
+      type: "registry:file",
+      title: "Agent rules for Bibz UI",
+      description:
+        "A short block of rules for agents (the three hard rules, where the skill is). Lands in .claude/rules/bibz-ui.md; paste it into AGENTS.md for other agents.",
+      files: [agentFile("agents-rules.md", "~/.claude/rules/bibz-ui.md")],
+      docs: "Claude Code reads .claude/rules/*.md. For other agents, paste the block into AGENTS.md (or CLAUDE.md).",
+      categories: ["agents"],
+    },
+  ],
+};
+writeFileSync(join(root, "skills/registry.json"), `${JSON.stringify(skills, null, 2)}\n`);
+
+// ── the showcase's font loaders: one dynamic import per face, so none loads up front ──
+writeFileSync(
+  join(root, "apps/site/src/font-loaders.ts"),
+  `// GENERATED by scripts/registry-gen.mjs from registry/core/lib/fonts.ts — do not edit by hand.
+import type { FontId } from "@/registry/core/lib/fonts";
+
+export const FONT_LOADERS: Record<FontId, () => Promise<unknown>> = {
+${FONTS.map((f) => `  ${/^[a-z]\w*$/.test(f.id) ? f.id : `"${f.id}"`}: () => import("${f.pkg}"),`).join("\n")}
+};
+`,
+);
 console.log(
   `registry-gen: core ${core.items.length} items, themes ${themes.items.length} items (${relative(root, themesDir)})`,
 );

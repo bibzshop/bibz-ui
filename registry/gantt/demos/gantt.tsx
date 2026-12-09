@@ -11,6 +11,7 @@ const RESOURCES: GanttResource[] = [
   {
     id: "discovery",
     title: "Discovery",
+    color: "var(--chart-2)",
     children: [
       { id: "interviews", title: "User interviews" },
       { id: "audit", title: "Content audit" },
@@ -19,6 +20,7 @@ const RESOURCES: GanttResource[] = [
   {
     id: "design",
     title: "Design",
+    color: "var(--chart-1)",
     children: [
       { id: "wireframes", title: "Wireframes" },
       { id: "visual", title: "Visual design" },
@@ -28,6 +30,7 @@ const RESOURCES: GanttResource[] = [
   {
     id: "build",
     title: "Build",
+    color: "var(--chart-3)",
     children: [
       { id: "frontend", title: "Front end" },
       { id: "cms", title: "CMS migration" },
@@ -37,6 +40,7 @@ const RESOURCES: GanttResource[] = [
   {
     id: "launch",
     title: "Launch",
+    color: "var(--chart-5)",
     children: [
       { id: "beta", title: "Private beta" },
       { id: "go-live", title: "Go live" },
@@ -67,33 +71,43 @@ function buildSchedule(anchor: Date): GanttEvent[] {
     progress,
     ...extra,
   });
+  // series colours, as in the charts: one per phase
+  const discovery = "var(--chart-2)";
+  const design = "var(--chart-1)";
+  const build = "var(--chart-3)";
+  const launch = "var(--chart-5)";
   return [
-    task("interviews", "User interviews", -42, 12, "var(--cat-1)", 100),
-    task("audit", "Content audit", -35, 14, "var(--cat-1)", 100),
-    task("wireframes", "Wireframes", -24, 14, "var(--cat-7)", 100, {
-      baselineStart: day(-28),
-      baselineEnd: day(-14),
+    task("interviews", "User interviews", -30, 12, discovery, 100),
+    task("audit", "Content audit", -24, 12, discovery, 100),
+    task("wireframes", "Wireframes", -16, 12, design, 100, {
+      baselineStart: day(-19),
+      baselineEnd: day(-7),
+      dependencies: ["task-interviews"],
     }),
-    task("visual", "Visual design", -12, 19, "var(--cat-7)", 70),
-    task("design-review", "Sign-off", 8, 0, "var(--cat-7)", 0),
-    task("frontend", "Front end", 0, 28, "var(--cat-3)", 25),
-    task("cms", "CMS migration", 10, 21, "var(--cat-4)", 0),
-    task("qa", "QA and accessibility", 24, 14, "var(--cat-2)", 0),
-    task("beta", "Private beta", 35, 10, "var(--primary)", 0),
-    task("go-live", "Go live", 46, 0, "var(--primary)", 0),
+    task("visual", "Visual design", -3, 16, design, 55, { dependencies: ["task-wireframes"] }),
+    task("design-review", "Sign-off", 13, 0, design, 0, { dependencies: ["task-visual"] }),
+    task("frontend", "Front end", 2, 26, build, 20),
+    task("cms", "CMS migration", 11, 18, build, 0),
+    task("qa", "QA and accessibility", 24, 12, build, 0, { dependencies: ["task-frontend"] }),
+    task("beta", "Private beta", 33, 9, launch, 0, { dependencies: ["task-qa"] }),
+    task("go-live", "Go live", 43, 0, launch, 0, { dependencies: ["task-beta"] }),
   ];
 }
+
+/** The hairline card the data family sits in: a 1px ring, no heavy shadow. */
+const SHELL = "w-full overflow-hidden rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]";
 
 export default function GanttDemo() {
   const events = useMemo(() => buildSchedule(new Date()), []);
   return (
-    <div className="w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)">
+    <div className={SHELL}>
       <Gantt
         defaultEvents={events}
         resources={RESOURCES}
         defaultScale="quarter"
+        defaultZoom={0.5}
         treePanel={{ width: 200 }}
-        className="h-[460px] w-full"
+        className="h-[560px] w-full"
       >
         <GanttNav />
         <GanttView />
@@ -104,16 +118,18 @@ export default function GanttDemo() {
 
 export const layout = "padded";
 
-function MonthScale() {
+function QuarterDither() {
   const events = useMemo(() => buildSchedule(new Date()), []);
   return (
-    <div className="w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised">
+    <div className={SHELL}>
       <Gantt
         defaultEvents={events}
         resources={RESOURCES}
-        defaultScale="month"
+        defaultScale="quarter"
+        defaultZoom={0.5}
         treePanel={{ width: 160 }}
-        className="h-[360px] w-full"
+        mode="dither"
+        className="h-[560px] w-full"
       >
         <GanttNav />
         <GanttView />
@@ -122,13 +138,18 @@ function MonthScale() {
   );
 }
 
-export const variants = { "Month scale": MonthScale };
+export const variants = { "Quarter, dither": QuarterDither };
 
 export const props = [
   { name: "resources", type: "GanttResource[]", description: "The tree of rows: groups with children, or flat lanes." },
   { name: "events / defaultEvents", type: "GanttEvent[]", description: "Controlled or uncontrolled bars." },
   { name: "defaultScale", type: '"day" | "week" | "month" | "quarter" | "year"', description: "The initial zoom." },
-  { name: "treePanel", type: "{ width?: number }", description: "The resource tree on the left." },
+  { name: "treePanel", type: "{ width?: number }", description: "The resource tree on the left; folds away on a narrow gantt." },
+  {
+    name: "mode",
+    type: '"default" | "dot" | "dither"',
+    description: "Bar fill, like ChartContainer's. Unset follows the theme's effect.",
+  },
   { name: "apiRef", type: "RefObject<GanttApi>", description: "Imperative API: addEvent, getEvents, scroll…" },
   {
     name: "onEventsChange",

@@ -12,8 +12,8 @@
  * accents, dashboard grid). Four axes compose, each an attribute on <html>
  * (or on any element, for a scoped preview):
  *
- *   data-skin     design style: flat, glass, neumorph, clay, bitmap, nothing
- *   data-palette  colours: default + 8 palettes + custom (--custom-h / --custom-c)
+ *   data-skin     design style (skins/*.css; `flat` is the neutral base itself)
+ *   data-palette  colours: neutral default + palettes + custom (--custom-h / --custom-c)
  *   .dark         light / dark, orthogonal to both
  *   fonts         --type-body / --type-display / --type-code, set inline
  *
@@ -25,12 +25,7 @@
 @import "./roles.motion.css";
 @import "./roles.effects.css";
 /* theme-sync:start */
-@import "./skins/bitmap.css";
-@import "./skins/clay.css";
-@import "./skins/flat.css";
-@import "./skins/glass.css";
-@import "./skins/neumorph.css";
-@import "./skins/nothing.css";
+@import "./palettes/amber.css";
 @import "./palettes/custom.css";
 @import "./palettes/forest.css";
 @import "./palettes/graphite.css";
@@ -69,9 +64,9 @@
      `--border`, `--radius`, `--shadow-*`…) are aliases of them declared there.
      What stays here is what no style owns: the accent (a palette's job), the
      data colours, and status. */
-  --primary: oklch(0.6660 0.1790 58.3180);
-  --primary-foreground: oklch(0.9850 0.0010 106.4230);
-  --secondary-foreground: oklch(0.2680 0.0070 34.2980);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.5770 0.2450 27.3250);
   --destructive-foreground: oklch(0.9850 0.0010 106.4230);
   /* Status. Hues kept clear of the amber accent (58): a warning has to read as
@@ -86,12 +81,12 @@
   --warning-ink: oklch(0.5300 0.1200 75);
   --info: oklch(0.5700 0.1400 248);
   --info-foreground: oklch(0.9850 0.0100 248);
-  --ring: oklch(0.6660 0.1790 58.3180);
-  --chart-1: oklch(0.6660 0.1790 58.3180);
-  --chart-2: oklch(0.7050 0.2130 47.6040);
-  --chart-3: oklch(0.7950 0.1840 86.0470);
-  --chart-4: oklch(0.6370 0.2370 25.3310);
-  --chart-5: oklch(0.6560 0.2410 354.3080);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
 
   /* ── categorical series ───────────────────────────────────────────────────
      `--chart-1…5` above are five warm analogous steps (hues 25–86). They read
@@ -121,12 +116,12 @@
   --cat-8: #e34948; /* red     */
   /* The tail bucket. Deliberately neutral: "Autres" is not a category, so it
      must not compete with one for identity. */
-  --cat-other: oklch(0.7090 0.0100 56.2590);
-  --sidebar-foreground: oklch(0.2680 0.0070 34.2980);
-  --sidebar-primary: oklch(0.2046 0 0);
-  --sidebar-primary-foreground: oklch(0.6660 0.1790 58.3180);
-  --sidebar-accent-foreground: oklch(0.2680 0.0070 34.2980);
-  --sidebar-ring: oklch(0.6660 0.1790 58.3180);
+  --cat-other: oklch(0.708 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
   --spacing: 0.25rem;
 
   /* The user's effect intensity (Settings → Appearance → Effects), written
@@ -150,36 +145,36 @@
    Skins need no such block any more: their defaults are declared on every
    `[data-skin]` element by `roles.css`. */
 [data-palette="default"][data-palette] {
-  --primary: oklch(0.6660 0.1790 58.3180);
-  --primary-foreground: oklch(0.9850 0.0010 106.4230);
-  --ring: oklch(0.6660 0.1790 58.3180);
-  --chart-1: oklch(0.6660 0.1790 58.3180);
-  --chart-2: oklch(0.7050 0.2130 47.6040);
-  --chart-3: oklch(0.7950 0.1840 86.0470);
-  --chart-4: oklch(0.6370 0.2370 25.3310);
-  --chart-5: oklch(0.6560 0.2410 354.3080);
-  --sidebar-primary: oklch(0.2046 0 0);
-  --sidebar-primary-foreground: oklch(0.6660 0.1790 58.3180);
-  --sidebar-ring: oklch(0.6660 0.1790 58.3180);
-  --app-h: 58.318;
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 :is(.dark, .dark *)[data-palette="default"][data-palette] {
-  --primary-foreground: oklch(0.9700 0.0010 106.4240);
-  --ring: oklch(0.4730 0.1370 46.2010);
-  --chart-1: oklch(0.5550 0.1630 48.9980);
-  --chart-2: oklch(0.5530 0.1950 38.4020);
-  --chart-3: oklch(0.5540 0.1350 66.4420);
-  --chart-4: oklch(0.5050 0.2130 27.5180);
-  --chart-5: oklch(0.5250 0.2230 3.9580);
-  --sidebar-primary: oklch(0.5550 0.1630 48.9980);
-  --sidebar-primary-foreground: oklch(0.9700 0.0010 106.4240);
-  --sidebar-ring: oklch(0.4730 0.1370 46.2010);
+  --primary-foreground: oklch(0.205 0 0);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar-primary: oklch(0.922 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-ring: oklch(0.556 0 0);
+  --primary: oklch(0.922 0 0);
 }
 
 .dark {
-  --primary: oklch(0.6660 0.1790 58.3180);
-  --primary-foreground: oklch(0.9700 0.0010 106.4240);
-  --secondary-foreground: oklch(0.9700 0.0010 106.4240);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
   /* Lifted from L 0.505 (MYN-99): as ink ("Delete" in a menu, a destructive
      alert) it has to clear 4.5:1 on the dark surfaces; the button keeps its
      dimmer fill through `--fill-destructive`. */
@@ -192,12 +187,12 @@
   --warning-ink: oklch(0.8200 0.1450 86);
   --info: oklch(0.7200 0.1300 248);
   --info-foreground: oklch(0.2000 0.0400 248);
-  --ring: oklch(0.4730 0.1370 46.2010);
-  --chart-1: oklch(0.5550 0.1630 48.9980);
-  --chart-2: oklch(0.5530 0.1950 38.4020);
-  --chart-3: oklch(0.5540 0.1350 66.4420);
-  --chart-4: oklch(0.5050 0.2130 27.5180);
-  --chart-5: oklch(0.5250 0.2230 3.9580);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
 
   /* Same eight hues, re-stepped for the dark surface — see the light block. */
   --cat-1: #3987e5;
@@ -208,12 +203,12 @@
   --cat-6: #008300;
   --cat-7: #9085e9;
   --cat-8: #e66767;
-  --cat-other: oklch(0.5530 0.0130 58.0710);
-  --sidebar-foreground: oklch(0.9700 0.0010 106.4240);
-  --sidebar-primary: oklch(0.5550 0.1630 48.9980);
-  --sidebar-primary-foreground: oklch(0.9700 0.0010 106.4240);
-  --sidebar-accent-foreground: oklch(0.9700 0.0010 106.4240);
-  --sidebar-ring: oklch(0.4730 0.1370 46.2010);
+  --cat-other: oklch(0.556 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.922 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @theme inline {
@@ -644,6 +639,13 @@
   font-family: var(--type-display);
   letter-spacing: var(--type-tracking-display);
   text-transform: var(--type-case-display);
+}
+
+/* Code type. Faces differ a lot at label sizes: VT323 has an x-height of 0.40em
+   against Geist Mono's 0.53em, so the same 12px reads a quarter smaller. A style
+   with a small code face evens it out with `--type-code-adjust`. */
+:where(.font-mono, code, kbd, pre, samp) {
+  font-size-adjust: var(--type-code-adjust);
 }
 
 /* Trame fills — dither as a material for DATA (a dashboard progress bar), in the

@@ -8,7 +8,7 @@
  *  2. write one entry per family (src/generated/<family>/index.ts);
  *  3. copy the stylesheet (styles/) and compile to dist/ with tsc.
  *
- * Entries: @bibzshop/ui/core, /base, /ai, /data, /fx, /gantt, /styles.css.
+ * Entries: @bibzshop/ui/core, /base, /ai, /data, /fx, /gantt, /motion, /patterns, /agents, /blocks, /styles.css.
  * The npm dependencies are the union of the registry items' dependencies
  * (checked here against package.json, so a new one is not forgotten).
  */
@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const pkgDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(pkgDir, "../..");
 const out = join(pkgDir, "src/generated");
-const FAMILIES = ["core", "base", "ai", "data", "fx", "gantt"];
+const FAMILIES = ["core", "base", "ai", "data", "fx", "gantt", "motion", "patterns", "agents", "blocks"];
 const rootReg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
 
 rmSync(out, { recursive: true, force: true });
@@ -69,7 +69,7 @@ for (const family of FAMILIES) {
 cpSync(join(root, "registry/core/styles"), join(pkgDir, "dist/styles"), { recursive: true });
 writeFileSync(
   join(pkgDir, "dist/styles.css"),
-  `@import "./styles/bibz.css";\n/* Let the consuming app's Tailwind see the components' classes. */\n@source "./";\n`,
+  `@import "./styles/bibz.css";\n@import "./styles/skins/index.css";\n/* Let the consuming app's Tailwind see the components' classes. */\n@source "./";\n`,
 );
 
 const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));

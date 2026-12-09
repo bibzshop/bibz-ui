@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "skill",
+      "type": "registry:file",
+      "title": "Skill: build with Bibz UI",
+      "description": "The agent skill for building UI with Bibz UI: setup, the component index, the rules, theming and recipes. Lands in .claude/skills/bibz-ui.",
+      "files": [
+        {
+          "path": "bibz-ui/SKILL.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/bibz-ui/SKILL.md"
+        },
+        {
+          "path": "bibz-ui/components.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/bibz-ui/components.md"
+        },
+        {
+          "path": "bibz-ui/recipes.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/bibz-ui/recipes.md"
+        }
+      ],
+      "docs": "Claude Code loads .claude/skills/bibz-ui by itself. Other agents: add @bibz/agents-rules and point your AGENTS.md at it.",
+      "categories": ["agents"]
+    },
+    {
+      "name": "agents-rules",
+      "type": "registry:file",
+      "title": "Agent rules for Bibz UI",
+      "description": "A short block of rules for agents (the three hard rules, where the skill is). Lands in .claude/rules/bibz-ui.md; paste it into AGENTS.md for other agents.",
+      "files": [
+        {
+          "path": "agents-rules.md",
+          "type": "registry:file",
+          "target": "~/.claude/rules/bibz-ui.md"
+        }
+      ],
+      "docs": "Claude Code reads .claude/rules/*.md. For other agents, paste the block into AGENTS.md (or CLAUDE.md).",
+      "categories": ["agents"]
+    }
+  ]
+}

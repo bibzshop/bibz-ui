@@ -1,5 +1,5 @@
 import type * as React from "react";
-import type { GridColor, GridColumn, GridDataType, GridEnumOption, GridProfile } from "./types";
+import type { GridColor, GridColumn, GridDataType, GridEnumOption, GridFilterKind, GridProfile } from "./types";
 
 /**
  * A profile column flattened for rendering. Deliberately free of React nodes:
@@ -11,7 +11,7 @@ export interface InternalColumn {
   label: string;
   type: GridDataType;
   sort: boolean;
-  filter: boolean;
+  filter: GridFilterKind;
   search: boolean;
   edit: boolean;
   hidden: boolean;

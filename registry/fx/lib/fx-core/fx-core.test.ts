@@ -10,8 +10,10 @@ import { EFFECT_SLOT_SPECS } from "./slots";
 const styles = (vars: Record<string, string>): StyleSource => ({ getPropertyValue: (name) => vars[name] ?? "" });
 
 describe("fx-core", () => {
-  it("mirrors the slot engines declared in roles.effects.css", () => {
-    const css = readFileSync(join(process.cwd(), "registry/core/styles/roles.effects.css"), "utf8");
+  it("mirrors the slot engines of the Myne style, whose recipes these are", () => {
+    // The neutral base paints no effect (roles.effects.css: every slot `none`); the recipes
+    // in slots.ts are Myne's, so the style that turns them all on is the reference.
+    const css = readFileSync(join(process.cwd(), "registry/core/styles/skins/myne.css"), "utf8");
     for (const slot of EFFECT_SLOTS) {
       const declared = new RegExp(`--fx-${slot}:\\s*([a-z-]+);`).exec(css)?.[1];
       expect(declared, slot).toBe(EFFECT_SLOT_SPECS[slot].engine);

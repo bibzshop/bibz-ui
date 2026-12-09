@@ -3,7 +3,8 @@
  * The Bibz UI theme: four axes that compose, plus the light/dark mode.
  *
  *   colours  palette (`data-palette`), or `custom` with a hue and a chroma
- *   design   skin (`data-skin`) and the texture loudness (`--texture-gain`)
+ *   design   the style (`data-skin`: a whole design language) and the texture
+ *            loudness (`--texture-gain`)
  *   icons    the icon set and its stroke (lib/icons)
  *   fonts    body, display and code faces (`--type-*`)
  *
@@ -12,12 +13,51 @@
  * `ThemeProvider` keeps it in React state; `themeToCss` and
  * `themeToRegistryItem` export it. Adapted from Myne's `theme/appearance.ts`.
  */
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { type FontChoice, fontFamily } from "./fonts";
 import { type IconSet, type IconSetLoader, type IconStroke, registerIconSets, setIconAppearance } from "./icons";
-import { PALETTES, type PaletteId, SKINS, type SkinId } from "./theme-options";
+import { PALETTES, type PaletteId, SKINS, type SkinId, type StyleDefaults } from "./theme-options";
+import { COMPONENT_EFFECTS, type ComponentEffect } from "./utils";
 
 export type ThemeMode = "light" | "dark" | "system";
+export type ThemeEffect = "auto" | ComponentEffect;
+
+export interface EffectStyleOption {
+  readonly id: ThemeEffect;
+  readonly name: string;
+  readonly description: string;
+}
+
+/** The 5th theme axis: the effect & animation signature applied only where it belongs (media, reveals, charts, interaction edges). */
+export const EFFECT_STYLES: readonly EffectStyleOption[] = [
+  { id: "auto", name: "Auto (style)", description: "Follows the active design style's default effect language." },
+  { id: "none", name: "Clean", description: "Pure design style with no effect overrides." },
+  {
+    id: "dither",
+    name: "Dither",
+    description: "Bayer 8×8 dithering on images, dither reveals and dither chart fills.",
+  },
+  { id: "dot", name: "Dot matrix", description: "Dot-matrix charts, gauges and mosaic dissolve image reveals." },
+  { id: "glass", name: "Glass", description: "Reeded glass image reveals and frosted floating media HUDs." },
+  {
+    id: "afterglow",
+    name: "Afterglow",
+    description: "Subtle hairline hover/focus light trace and curtain scan reveals.",
+  },
+];
+
+const SKIN_DEFAULT_EFFECT: Partial<Record<SkinId, ComponentEffect>> = {
+  glass: "glass",
+  myne: "dither",
+  bitmap: "dither",
+  nothing: "dot",
+};
+
+/** Resolves `theme.effect` (`"auto"` maps to the active skin's natural effect). */
+export function resolveThemeEffect(theme: Pick<Theme, "skin" | "effect">): ComponentEffect {
+  if (theme.effect && theme.effect !== "auto") return theme.effect;
+  return SKIN_DEFAULT_EFFECT[theme.skin] ?? "none";
+}
 
 export interface Theme {
   /** Display name; also the file and registry name, slugified. */
@@ -27,6 +67,8 @@ export interface Theme {
   readonly hue: number;
   readonly chroma: number;
   readonly skin: SkinId;
+  /** Effect style axis: transforms effect-aware components, media and reveals globally. */
+  readonly effect: ThemeEffect;
   /** Effect loudness: 0 = off, 1 = as designed, up to 2.2. */
   readonly texture: number;
   readonly icons: { readonly set: IconSet; readonly stroke: IconStroke; readonly duotone: boolean };
@@ -44,6 +86,7 @@ export const DEFAULT_THEME: Theme = {
   hue: 58,
   chroma: 1,
   skin: "flat",
+  effect: "auto",
   texture: 1,
   icons: { set: "lucide", stroke: "regular", duotone: false },
   fonts: { body: "style", display: "style", code: "style" },
@@ -76,6 +119,7 @@ export function parseTheme(value: unknown): Theme {
       SKINS.map((s) => s.id),
       d.skin,
     ),
+    effect: pick(v.effect, ["auto", ...COMPONENT_EFFECTS] as ThemeEffect[], d.effect),
     texture: clamp(num(v.texture, d.texture), TEXTURE_RANGE.min, TEXTURE_RANGE.max),
     icons: {
       set: pick(icons.set, ["lucide", "tabler", "phosphor", "hugeicons", "remix"] as IconSet[], d.icons.set),
@@ -122,6 +166,9 @@ const FONT_VARS = ["--type-body", "--type-display", "--type-code"];
  */
 export function applyTheme(element: HTMLElement, theme: Theme): void {
   element.setAttribute("data-skin", theme.skin);
+  const resolvedEffect = resolveThemeEffect(theme);
+  if (resolvedEffect === "none") element.removeAttribute("data-effect");
+  else element.setAttribute("data-effect", resolvedEffect);
   if (theme.palette === "default") element.removeAttribute("data-palette");
   else element.setAttribute("data-palette", theme.palette);
   if (theme.motion === "reduced") element.setAttribute("data-motion", "reduced");
@@ -134,6 +181,28 @@ export function applyTheme(element: HTMLElement, theme: Theme): void {
   if (element === element.ownerDocument.documentElement) {
     void setIconAppearance(theme.icons.set, theme.icons.stroke, theme.icons.duotone);
   }
+}
+
+/**
+ * The theme with another style, taking that style's proposals for the other
+ * axes (palette, icons, fonts, texture) — what "pick the Notion style" means.
+ * `keep` lists the axes the user has set on purpose and wants to keep.
+ */
+export function withStyle(
+  theme: Theme,
+  skin: SkinId,
+  keep: readonly ("palette" | "icons" | "fonts" | "texture" | "effect")[] = [],
+): Theme {
+  const d: StyleDefaults = SKINS.find((s) => s.id === skin)?.defaults ?? {};
+  return parseTheme({
+    ...theme,
+    skin,
+    effect: keep.includes("effect") ? theme.effect : "auto",
+    palette: keep.includes("palette") ? theme.palette : (d.palette ?? "default"),
+    icons: keep.includes("icons") ? theme.icons : { ...DEFAULT_THEME.icons, ...d.icons },
+    fonts: keep.includes("fonts") ? theme.fonts : { ...DEFAULT_THEME.fonts, ...d.fonts },
+    texture: keep.includes("texture") ? theme.texture : (d.texture ?? 1),
+  });
 }
 
 export const slug = (name: string) =>
@@ -173,7 +242,6 @@ export function themeToRegistryItem(theme: Theme) {
     registryDependencies: [
       "@bibz/theme",
       `@bibz/style-${theme.skin}`,
-      ...(theme.palette === "default" ? [] : [`@bibz/palette-${theme.palette}`]),
       ...(theme.icons.set === "lucide" ? [] : [`@bibz/icons-${theme.icons.set}`]),
       ...[...new Set(fonts)].map((f) => `@bibz/font-${f}`),
     ],
@@ -225,13 +293,12 @@ export function ThemeProvider({ children, defaultTheme, iconSets, storageKey = S
     return () => media.removeEventListener("change", onChange);
   }, [theme, storageKey]);
 
-  const value = useMemo<ThemeContextValue>(
-    () => ({
-      theme,
-      setTheme: (next) => setThemeState((current) => parseTheme(typeof next === "function" ? next(current) : next)),
-    }),
-    [theme],
+  // Stable across renders, so an effect may depend on it without looping.
+  const setTheme = useCallback<ThemeContextValue["setTheme"]>(
+    (next) => setThemeState((current) => parseTheme(typeof next === "function" ? next(current) : next)),
+    [],
   );
+  const value = useMemo<ThemeContextValue>(() => ({ theme, setTheme }), [theme, setTheme]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

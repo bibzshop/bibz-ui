@@ -7,7 +7,9 @@
  * in, expandable to fullscreen. Pulses while `busy`, shows a count `badge`.
  * `contained` keeps it inside its positioned parent instead of the viewport.
  * Props: `children` (the panel: a `Chat`), `title`, `open`/`defaultOpen`/`onOpenChange`,
- * `busy`, `badge`, `icon`, `face`, `size`, `storageKey`, `contained`, `labels`.
+ * `busy`, `badge`, `icon`, `face`, `size`, `storageKey`, `contained`, `labels`, `effect` (the
+ * panel's material; inherits the global effect). In a narrow box the panel becomes a sheet
+ * across the bottom.
  *
  * Layering of the orb (bottom → top), each with its own period so it never visibly
  * loops: glow (breathes, reacts to `busy`) · body (morphing silhouette) · sheen
@@ -19,7 +21,7 @@ import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Maximize2, MessageCircle, Minimize2, X } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export interface Point {
   readonly x: number;
@@ -149,6 +151,8 @@ export interface ChatBubbleProps {
   readonly labels?: Partial<ChatBubbleLabels> | undefined;
   readonly className?: string | undefined;
   readonly panelClassName?: string | undefined;
+  /** The panel's material; inherits the global effect. */
+  readonly effect?: EffectProp | undefined;
 }
 
 const DRAG_MARGIN = 20;
@@ -170,7 +174,9 @@ export function ChatBubble({
   labels,
   className,
   panelClassName,
+  effect,
 }: ChatBubbleProps) {
+  const fx = useActiveEffect(effect);
   const l = { ...defaultLabels, ...labels };
   const m = useMotionPreset();
   const areaRef = React.useRef<HTMLDivElement>(null);
@@ -220,6 +226,8 @@ export function ChatBubble({
   const box = position ? measure() : { width: 0, height: 0 };
   const right = !position || position.x + size / 2 > box.width / 2;
   const top = !position || position.y + size / 2 < box.height / 2;
+  // A phone-wide box: the panel is a sheet across the bottom, not a floating card.
+  const narrow = position !== null && box.width > 0 && box.width < 520;
 
   return (
     <div
@@ -237,41 +245,54 @@ export function ChatBubble({
             animate="visible"
             exit="exit"
             className={cn(
-              "pointer-events-auto absolute flex flex-col overflow-hidden border bg-background shadow-2xl",
+              "pointer-events-auto absolute flex flex-col overflow-hidden shadow-2xl",
               fullscreen
-                ? "inset-0 rounded-none border-0"
-                : cn(
-                    "h-[min(680px,calc(100%-7rem))] w-[min(440px,calc(100%-2rem))] rounded-2xl",
-                    right ? "right-4" : "left-4",
-                    top ? "top-[5.5rem]" : "bottom-4",
-                  ),
+                ? "inset-0 rounded-none"
+                : narrow
+                  ? "inset-x-0 bottom-0 h-[min(680px,calc(100%-4.5rem))] rounded-t-2xl"
+                  : cn(
+                      "h-[min(680px,calc(100%-7rem))] w-[min(440px,calc(100%-2rem))] rounded-2xl",
+                      right ? "right-4" : "left-4",
+                      top ? "top-[5.5rem]" : "bottom-4",
+                    ),
               panelClassName,
             )}
           >
-            <header className="flex h-11 shrink-0 items-center gap-2 border-b px-3">
-              <h2 id={titleId} className="min-w-0 flex-1 truncate font-medium text-sm">
-                {title}
-              </h2>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => setFullscreen((v) => !v)}
-                className="text-muted-foreground hover:text-foreground"
-                aria-label={fullscreen ? l.exitFullscreen : l.fullscreen}
-              >
-                {fullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => setOpen(false)}
-                className="text-muted-foreground hover:text-foreground"
-                aria-label={l.close}
-              >
-                <X className="size-4" />
-              </Button>
-            </header>
-            <div className="relative flex min-h-0 flex-1 flex-col">{children}</div>
+            {/* The material lives on an inner layer: an effect's `position: relative` must not
+                unpin the absolutely placed panel. */}
+            <div
+              {...effectProps(effect)}
+              className={cn(
+                "flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit] border bg-background",
+                fullscreen ? "border-0" : narrow && "border-x-0 border-b-0",
+                effectClass(fx),
+              )}
+            >
+              <header className="flex h-11 shrink-0 items-center gap-2 border-b px-3 pointer-coarse:h-14">
+                <h2 id={titleId} className="min-w-0 flex-1 truncate font-medium text-sm">
+                  {title}
+                </h2>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setFullscreen((v) => !v)}
+                  className="text-muted-foreground hover:text-foreground pointer-coarse:size-11"
+                  aria-label={fullscreen ? l.exitFullscreen : l.fullscreen}
+                >
+                  {fullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setOpen(false)}
+                  className="text-muted-foreground hover:text-foreground pointer-coarse:size-11"
+                  aria-label={l.close}
+                >
+                  <X className="size-4" />
+                </Button>
+              </header>
+              <div className="relative flex min-h-0 flex-1 flex-col">{children}</div>
+            </div>
           </motion.div>
         ) : null}
       </AnimatePresence>
