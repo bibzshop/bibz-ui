@@ -133,6 +133,7 @@ import IconMap from "@tabler/icons-react/icons/IconMap";
 import IconMapPin from "@tabler/icons-react/icons/IconMapPin";
 import IconMaximize from "@tabler/icons-react/icons/IconMaximize";
 import IconMedal from "@tabler/icons-react/icons/IconMedal";
+import IconMenu from "@tabler/icons-react/icons/IconMenu";
 import IconMessageQuestion from "@tabler/icons-react/icons/IconMessageQuestion";
 import IconMessageCircleQuestion from "@tabler/icons-react/icons/IconMessageCircleQuestion";
 import IconMessage from "@tabler/icons-react/icons/IconMessage";
@@ -153,6 +154,7 @@ import IconBrush from "@tabler/icons-react/icons/IconBrush";
 import IconPalette from "@tabler/icons-react/icons/IconPalette";
 import IconLayoutSidebar from "@tabler/icons-react/icons/IconLayoutSidebar";
 import IconLayoutSidebarLeftCollapse from "@tabler/icons-react/icons/IconLayoutSidebarLeftCollapse";
+import IconLayoutSidebarRight from "@tabler/icons-react/icons/IconLayoutSidebarRight";
 import IconPaperclip from "@tabler/icons-react/icons/IconPaperclip";
 import IconConfetti from "@tabler/icons-react/icons/IconConfetti";
 import IconPlayerPause from "@tabler/icons-react/icons/IconPlayerPause";
@@ -370,6 +372,7 @@ export const icons: Table = {
   Maximize: IconMaximize,
   Maximize2: IconMaximize,
   Medal: IconMedal,
+  Menu: IconMenu,
   MessageCircle: IconMessageQuestion,
   MessageCircleQuestion: IconMessageCircleQuestion,
   MessageSquare: IconMessage,
@@ -393,6 +396,7 @@ export const icons: Table = {
   Palette: IconPalette,
   PanelLeft: IconLayoutSidebar,
   PanelLeftClose: IconLayoutSidebarLeftCollapse,
+  PanelRight: IconLayoutSidebarRight,
   Paperclip: IconPaperclip,
   PartyPopper: IconConfetti,
   Pause: IconPlayerPause,

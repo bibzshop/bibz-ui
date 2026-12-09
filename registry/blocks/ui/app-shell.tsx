@@ -273,10 +273,11 @@ export function AppShell({
 
   return (
     <SidebarProvider
+      contained={contained}
       data-slot="app-shell"
       className={cn(contained && "relative h-full min-h-0 overflow-hidden", className)}
     >
-      <Sidebar collapsible="icon" className={contained ? "absolute h-full" : undefined}>
+      <Sidebar collapsible="icon">
         <SidebarHeader>
           <WorkspaceSwitcher
             workspaces={workspaces}

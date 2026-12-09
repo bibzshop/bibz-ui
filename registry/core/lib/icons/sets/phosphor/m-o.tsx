@@ -5,7 +5,6 @@ import { Mailbox as PMailbox } from "@phosphor-icons/react/dist/csr/Mailbox";
 import { MapPinPlus as PMapPinPlus } from "@phosphor-icons/react/dist/csr/MapPinPlus";
 import { Martini as PMartini } from "@phosphor-icons/react/dist/csr/Martini";
 import { Megaphone as PMegaphone } from "@phosphor-icons/react/dist/csr/Megaphone";
-import { List as PList } from "@phosphor-icons/react/dist/csr/List";
 import { ArrowsMerge as PArrowsMerge } from "@phosphor-icons/react/dist/csr/ArrowsMerge";
 import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { ChatCircleText as PChatCircleText } from "@phosphor-icons/react/dist/csr/ChatCircleText";
@@ -33,7 +32,6 @@ export const icons: Table = {
   MapPinPlus: PMapPinPlus,
   Martini: PMartini,
   Megaphone: PMegaphone,
-  Menu: PList,
   Merge: PArrowsMerge,
   MessageCircleQuestionMark: PQuestion,
   MessageCircleText: PChatCircleText,

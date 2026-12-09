@@ -830,6 +830,22 @@
       "categories": ["base", "display"]
     },
     {
+      "name": "mobile-dock",
+      "type": "registry:ui",
+      "title": "Mobile Dock",
+      "description": "Mobile bottom navigation bar with spring active pill, swipe-up overflow drawer, liquid gooey quick-action button, and floating capsule variant.",
+      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/mobile-dock.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mobile-dock.tsx"
+        }
+      ],
+      "categories": ["base", "navigation"]
+    },
+    {
       "name": "money-field",
       "type": "registry:ui",
       "title": "Money Field",
@@ -1238,16 +1254,19 @@
       "name": "sidebar",
       "type": "registry:ui",
       "title": "Sidebar",
-      "description": "The application's collapsible side navigation.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
+      "description": "Modular multi-slot resizable side navigation with 5 animated designs (classic, organic, flyout, branched, bento), hover-expand, appearance customizer, and 6 mobile modes.",
+      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.2", "radix-ui@1.8.4"],
       "registryDependencies": [
         "@bibz/button",
         "@bibz/icons",
         "@bibz/input",
+        "@bibz/mobile-dock",
+        "@bibz/motion",
         "@bibz/separator",
         "@bibz/sheet",
         "@bibz/skeleton",
         "@bibz/tooltip",
+        "@bibz/use-controllable-state",
         "@bibz/use-mobile",
         "@bibz/utils"
       ],

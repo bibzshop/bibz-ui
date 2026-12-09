@@ -31,7 +31,6 @@ import MarsStrokeIcon from "@hugeicons/core-free-icons/MarsStrokeIcon";
 import Megaphone01Icon from "@hugeicons/core-free-icons/Megaphone01Icon";
 import MegaphoneOffIcon from "@hugeicons/core-free-icons/MegaphoneOffIcon";
 import MemoryStickIcon from "@hugeicons/core-free-icons/MemoryStickIcon";
-import Menu09Icon from "@hugeicons/core-free-icons/Menu09Icon";
 import MergeIcon from "@hugeicons/core-free-icons/MergeIcon";
 import MessageCircleCheckIcon from "@hugeicons/core-free-icons/MessageCircleCheckIcon";
 import MessageCircleCodeIcon from "@hugeicons/core-free-icons/MessageCircleCodeIcon";
@@ -161,7 +160,6 @@ export const icons: Table = {
   Megaphone: hi(Megaphone01Icon),
   MegaphoneOff: hi(MegaphoneOffIcon),
   MemoryStick: hi(MemoryStickIcon),
-  Menu: hi(Menu09Icon),
   Merge: hi(MergeIcon),
   MessageCircleCheck: hi(MessageCircleCheckIcon),
   MessageCircleCode: hi(MessageCircleCodeIcon),

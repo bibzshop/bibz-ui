@@ -367,8 +367,8 @@ export function DashboardShell({
 
   return (
     <div data-slot="dashboard-shell" className={cn("h-full w-full", className)} {...props}>
-      <SidebarProvider className={cn(contained && "relative h-full min-h-0 overflow-hidden")}>
-        <Sidebar collapsible="icon" className={contained ? "absolute h-full" : undefined}>
+      <SidebarProvider contained={contained} className={cn(contained && "relative h-full min-h-0 overflow-hidden")}>
+        <Sidebar collapsible="icon">
           <SidebarHeader>
             <SidebarMenu>
               <SidebarMenuItem>

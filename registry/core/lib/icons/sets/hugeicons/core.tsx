@@ -143,6 +143,7 @@ import MapPinIcon from "@hugeicons/core-free-icons/MapPinIcon";
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import Maximize02Icon from "@hugeicons/core-free-icons/Maximize02Icon";
 import Medal01Icon from "@hugeicons/core-free-icons/Medal01Icon";
+import Menu09Icon from "@hugeicons/core-free-icons/Menu09Icon";
 import Message01Icon from "@hugeicons/core-free-icons/Message01Icon";
 import MessageQuestionIcon from "@hugeicons/core-free-icons/MessageQuestionIcon";
 import VoiceIcon from "@hugeicons/core-free-icons/VoiceIcon";
@@ -168,6 +169,7 @@ import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon";
 import SidebarLeftIcon from "@hugeicons/core-free-icons/SidebarLeftIcon";
 import PanelLeftCloseIcon from "@hugeicons/core-free-icons/PanelLeftCloseIcon";
 import PanelLeftOpenIcon from "@hugeicons/core-free-icons/PanelLeftOpenIcon";
+import PanelRightIcon from "@hugeicons/core-free-icons/PanelRightIcon";
 import AttachmentIcon from "@hugeicons/core-free-icons/AttachmentIcon";
 import PartyPopperIcon from "@hugeicons/core-free-icons/PartyPopperIcon";
 import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
@@ -401,6 +403,7 @@ export const icons: Table = {
   Maximize: hi(PlusSignIcon),
   Maximize2: hi(Maximize02Icon),
   Medal: hi(Medal01Icon),
+  Menu: hi(Menu09Icon),
   MessageCircle: hi(Message01Icon),
   MessageCircleQuestion: hi(MessageQuestionIcon),
   MessageSquare: hi(Message01Icon),
@@ -429,6 +432,7 @@ export const icons: Table = {
   PanelLeft: hi(SidebarLeftIcon),
   PanelLeftClose: hi(PanelLeftCloseIcon),
   PanelLeftOpen: hi(PanelLeftOpenIcon),
+  PanelRight: hi(PanelRightIcon),
   Paperclip: hi(AttachmentIcon),
   PartyPopper: hi(PartyPopperIcon),
   Pause: hi(PauseIcon),

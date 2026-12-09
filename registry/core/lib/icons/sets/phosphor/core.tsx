@@ -354,6 +354,7 @@ export const icons: Table = {
   Maximize: PArrowsOut,
   Maximize2: PArrowsOutSimple,
   Medal: PMedal,
+  Menu: PList,
   MessageCircle: PChatCircle,
   MessageCircleQuestion: PQuestion,
   MessageSquare: PChat,
