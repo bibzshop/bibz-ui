@@ -4,13 +4,13 @@ export default function LoaderDemo() {
   return (
     <div className="flex flex-col items-start gap-4 text-muted-foreground text-sm">
       <span className="flex items-center gap-2.5">
-        <DotGrid className="text-primary" /> Thinking about your question
+        <DotGrid className="text-chart-1" /> Thinking about your question
       </span>
       <span className="flex items-center gap-2.5">
         <Loader /> Claude is typing
       </span>
       <span className="flex items-center gap-2.5">
-        <DotWave className="text-primary" /> Listening…
+        <DotWave className="text-info" /> Listening…
       </span>
       <span className="flex items-center gap-2.5">
         <RunningDot /> Weekly report · still answering
