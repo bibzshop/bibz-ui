@@ -40,19 +40,16 @@ export function DocsPage() {
 
         <Step n={1} title="Declare the registry">
           <p>
-            Add <C>@bibz</C> to <C>components.json</C>. Nothing is deployed yet, so today the registry is a local build:
-            in a checkout of <C>bibzshop/bibz-ui</C>, run <C>pnpm registry:build</C> and serve the result.
+            Add <C>@bibz</C> to <C>components.json</C>. The registry is served by this site, under <C>/r/</C>.
           </p>
           <CodeBlock
-            file="sh"
-            code={
-              "pnpm registry:build\npython3 -m http.server 4873 --bind 127.0.0.1 --directory apps/site/public/r\n# or: pnpm dev, which serves it on http://localhost:5175/r/"
-            }
-          />
-          <CodeBlock
             file="components.json"
-            code={`{\n  "registries": {\n    "@bibz": "http://127.0.0.1:4873/{name}.json"\n  }\n}`}
+            code={`{\n  "registries": {\n    "@bibz": "https://bibz-ui.bibz-lab.workers.dev/r/{name}.json"\n  }\n}`}
           />
+          <p>
+            To try unreleased work, serve a checkout instead: <C>pnpm dev</C> in <C>bibzshop/bibz-ui</C> gives{" "}
+            <C>http://localhost:5175/r/{"{name}"}.json</C>.
+          </p>
           <p>
             The CLI can also read the repository itself (<C>npx shadcn@latest add bibzshop/bibz-ui/skill</C>): it takes
             the root <C>registry.json</C> of the default branch and follows its <C>include</C> entries. The repository
