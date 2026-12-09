@@ -21,7 +21,7 @@ export default function SortableDemo() {
             key={step.id}
             id={step.id}
             index={index}
-            className="flex items-center gap-3 rounded-(--card-radius) border border-line bg-card px-3 py-2 text-sm data-dragging:opacity-40"
+            className="flex items-center gap-3 rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)] px-3 py-2 text-sm data-dragging:opacity-40"
           >
             <SortableHandle />
             <span className="font-mono text-xs text-muted-foreground tabular-nums">{index + 1}</span>
@@ -32,7 +32,7 @@ export default function SortableDemo() {
       </SortableList>
       <SortableOverlay>
         {(id) => (
-          <div className="w-80 rounded-(--card-radius) border border-line bg-card px-3 py-2 text-sm font-medium shadow-overlay">
+          <div className="w-80 rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)] px-3 py-2 text-sm font-medium shadow-overlay">
             {steps.find((s) => s.id === id)?.name}
           </div>
         )}

@@ -10,12 +10,17 @@
  * chart is an image to assistive tech (`role="img"`) with a `label` that says
  * what it shows; a sensible one is built from the data when none is given.
  *
- *   <Sparkline values={[4, 6, 5, 9, 12]} tone="success" />
+ * The sparkline draws itself in on first view, tweens when its values change
+ * and can be scrubbed (pointer or finger): a dashed hairline, a dot on the
+ * point, a micro readout. `tone="auto"` reads the trend (up success, down
+ * destructive). Reduced motion shows the final state at once.
+ *
+ *   <Sparkline values={[4, 6, 5, 9, 12]} tone="auto" variant="area" />
  *   <Meter value={82} thresholds={{ warning: 75, danger: 90 }} />
  *   <ProgressRing value={64}>64%</ProgressRing>
  */
 import * as React from "react";
-import { ArrowDown, ArrowUp, Minus } from "@/registry/core/lib/icons";
+import { ArrowUp, Minus } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 
 /* ── tones ─────────────────────────────────────────────────────────────── */
@@ -65,6 +70,132 @@ export const CATEGORICAL = [
 const fmt = (n: number) => n.toLocaleString("en", { maximumFractionDigits: 2 });
 const clamp01 = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0);
 
+/* ── motion helpers ────────────────────────────────────────────────────── */
+
+const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
+const EASE_THROW = "cubic-bezier(0.34, 1.36, 0.64, 1)";
+
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = React.useState(false);
+  React.useEffect(() => {
+    const query = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!query) return;
+    const read = () => setReduced(query.matches || document.documentElement.getAttribute("data-motion") === "reduced");
+    read();
+    query.addEventListener("change", read);
+    return () => query.removeEventListener("change", read);
+  }, []);
+  return reduced;
+}
+
+/** True once the element has been a quarter in view (at once without IntersectionObserver). */
+function useSeen<T extends Element>(ref: React.RefObject<T | null>): boolean {
+  const [seen, setSeen] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          io.disconnect();
+          requestAnimationFrame(() => setSeen(true));
+        }
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  return seen;
+}
+
+/** The element's size in px, live; `fallback` until measured. */
+function useBox<T extends Element>(ref: React.RefObject<T | null>, fallback: [number, number]): [number, number] {
+  const [box, setBox] = React.useState(fallback);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      if (width > 0 && height > 0) setBox((b) => (b[0] === width && b[1] === height ? b : [width, height]));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return box;
+}
+
+/** `values`, tweened over 640 ms when they change (same length); at once otherwise. */
+function useTweened(values: readonly number[], reduced: boolean): readonly number[] {
+  const [shown, setShown] = React.useState(values);
+  const from = React.useRef(values);
+  const key = values.join(",");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for `values`.
+  React.useEffect(() => {
+    const start = from.current;
+    if (reduced || start.length !== values.length || typeof requestAnimationFrame === "undefined") {
+      from.current = values;
+      setShown(values);
+      return;
+    }
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / 640);
+      const k = 1 - (1 - t) ** 3;
+      const next = values.map((v, i) => (start[i] ?? v) + (v - (start[i] ?? v)) * k);
+      from.current = next;
+      setShown(next);
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [key, reduced]);
+  return shown;
+}
+
+/** A monotone cubic through the points (no overshoot past a peak). */
+export function monotonePath(pts: readonly (readonly [number, number])[]): string {
+  const n = pts.length;
+  if (n === 0) return "";
+  if (n < 3) return pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
+  const dx: number[] = [];
+  const m: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = pts[i]!;
+    const [x1, y1] = pts[i + 1]!;
+    dx.push(x1 - x0);
+    m.push((y1 - y0) / (x1 - x0 || 1));
+  }
+  const t: number[] = [m[0]!];
+  for (let i = 1; i < n - 1; i++) {
+    const a = m[i - 1]!;
+    const b = m[i]!;
+    t.push(
+      a * b <= 0 ? 0 : (3 * (dx[i - 1]! + dx[i]!)) / ((2 * dx[i]! + dx[i - 1]!) / a + (dx[i]! + 2 * dx[i - 1]!) / b),
+    );
+  }
+  t.push(m[n - 2]!);
+  let d = `M${pts[0]![0].toFixed(2)} ${pts[0]![1].toFixed(2)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = pts[i]!;
+    const [x1, y1] = pts[i + 1]!;
+    const h = dx[i]! / 3;
+    d += ` C${(x0 + h).toFixed(2)} ${(y0 + h * t[i]!).toFixed(2)} ${(x1 - h).toFixed(2)} ${(y1 - h * t[i + 1]!).toFixed(2)} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  }
+  return d;
+}
+
+/** A tone, or `auto`: success when the series ends at or above its start, destructive below. */
+export type SparkTone = MicroTone | "auto";
+
+const trendTone = (values: readonly number[], tone: SparkTone): MicroTone =>
+  tone !== "auto" ? tone : (values[values.length - 1] ?? 0) >= (values[0] ?? 0) ? "success" : "destructive";
+
 /* ── sparkline ─────────────────────────────────────────────────────────── */
 
 const SPARK_W = 100;
@@ -81,72 +212,200 @@ export function sparkPoints(values: readonly number[], domain?: readonly [number
 
 export interface SparklineProps extends Omit<React.ComponentProps<"span">, "children"> {
   values: readonly number[];
-  /** `area` washes the space under the line. Default "line". */
-  variant?: "line" | "area";
-  tone?: MicroTone;
+  /** `area` washes the space under the line, `bars` draws columns. Default "line". */
+  variant?: "line" | "area" | "bars";
+  /** A role, or `auto` (success when up, destructive when down). Default "primary". */
+  tone?: SparkTone;
   /** Fixed [min, max]; default the values' own range. */
   domain?: readonly [number, number];
   /** Mark the last point. Default true. */
   showLast?: boolean;
+  /** Scrub with the pointer: a dashed hairline, a dot on the point and a micro readout. Default true. */
+  scrub?: boolean;
+  /** Formats a value in the readout. */
+  format?: (value: number) => string;
+  /** Names each point in the readout ("Mon"). */
+  labels?: readonly string[];
   /** Read aloud; default "Trend from <first> to <last>". */
   label?: string;
 }
 
+/**
+ * A 1.35px monotone line drawn in pixel space (crisp at any size), that draws
+ * itself in on first view and tweens when the values change. Hover or drag
+ * across it to read a point.
+ */
 function Sparkline({
   values,
   variant = "line",
   tone = "primary",
   domain,
   showLast = true,
+  scrub = true,
+  format = fmt,
+  labels,
   label,
   className,
   ...props
 }: SparklineProps) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const gradientId = `spark-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const reduced = useReducedMotion();
+  const seen = useSeen(ref);
+  const [w, h] = useBox(ref, [80, 24]);
+  const shown = useTweened(values, reduced);
+  const [active, setActive] = React.useState<number | null>(null);
   if (values.length < 2) return null;
-  const pts = sparkPoints(values, domain);
-  const line = pts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
-  const [lx, ly] = pts[pts.length - 1]!;
+
+  const ink = trendTone(values, tone);
+  const min = domain?.[0] ?? Math.min(...shown);
+  const max = domain?.[1] ?? Math.max(...shown);
+  const span = max - min || 1;
+  const bars = variant === "bars";
+  const padX = bars ? 0 : 2;
+  const padY = 2.5;
+  const slot = w / shown.length;
+  const xOf = (i: number) => (bars ? slot * i + slot / 2 : padX + (i / (shown.length - 1)) * (w - padX * 2));
+  const yOf = (v: number) => h - padY - ((v - min) / span) * (h - padY * 2);
+  const pts = shown.map((v, i) => [xOf(i), yOf(v)] as const);
+  const line = monotonePath(pts);
+  const drawn = seen || reduced;
+  const transition = (what: string, ms: number, ease = EASE_OUT) => (reduced ? undefined : `${what} ${ms}ms ${ease}`);
+  const at = active ?? (showLast && !bars ? shown.length - 1 : null);
+  const point = at != null ? pts[at] : undefined;
+
+  const onPointer = (event: React.PointerEvent<HTMLSpanElement>) => {
+    if (!scrub) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const i = bars ? Math.floor(x / slot) : Math.round(((x - padX) / Math.max(1, w - padX * 2)) * (shown.length - 1));
+    setActive(Math.max(0, Math.min(shown.length - 1, i)));
+  };
+
   return (
     <span
+      ref={ref}
       role="img"
       aria-label={label ?? `Trend from ${fmt(values[0]!)} to ${fmt(values[values.length - 1]!)}`}
       data-slot="sparkline"
       data-variant={variant}
-      className={cn("relative inline-block h-6 w-20 shrink-0 align-middle", MICRO_TONE[tone], className)}
+      data-tone={ink}
+      onPointerMove={onPointer}
+      onPointerDown={onPointer}
+      onPointerLeave={() => setActive(null)}
+      className={cn(
+        "relative inline-block h-6 w-20 shrink-0 align-middle",
+        scrub && "touch-pan-y",
+        MICRO_TONE[ink],
+        className,
+      )}
       {...props}
     >
       <svg
-        viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
-        preserveAspectRatio="none"
+        width={w}
+        height={h}
+        viewBox={`0 0 ${w} ${h}`}
         className="absolute inset-0 size-full overflow-visible"
         aria-hidden
       >
-        {variant === "area" && (
-          <path
-            data-slot="sparkline-area"
-            d={`${line} L${SPARK_W} ${SPARK_H} L0 ${SPARK_H} Z`}
-            fill="currentColor"
-            fillOpacity={0.14}
+        {bars ? (
+          shown.map((v, i) => {
+            const top = yOf(v);
+            const gap = Math.min(2, slot * 0.28);
+            return (
+              <rect
+                key={i}
+                data-slot="sparkline-bar"
+                x={slot * i + gap / 2}
+                y={Math.min(top, h - 1.5)}
+                width={Math.max(0.5, slot - gap)}
+                height={Math.max(1.5, h - top)}
+                rx={1}
+                fill="currentColor"
+                fillOpacity={active == null ? (i === shown.length - 1 ? 1 : 0.4) : i === active ? 1 : 0.3}
+                style={{
+                  transformBox: "fill-box",
+                  transformOrigin: "bottom",
+                  transform: drawn ? "none" : "scaleY(0)",
+                  transition: reduced
+                    ? undefined
+                    : `transform 700ms ${EASE_OUT} ${i * 28}ms, fill-opacity 160ms ${EASE_OUT}`,
+                }}
+              />
+            );
+          })
+        ) : (
+          <>
+            {variant === "area" && (
+              <>
+                <defs>
+                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="currentColor" stopOpacity={0.22} />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <path
+                  data-slot="sparkline-area"
+                  d={`${line} L${pts[pts.length - 1]![0].toFixed(2)} ${h} L${pts[0]![0].toFixed(2)} ${h} Z`}
+                  fill={`url(#${gradientId})`}
+                  style={{ opacity: drawn ? 1 : 0, transition: transition("opacity", 900) }}
+                />
+              </>
+            )}
+            <path
+              data-slot="sparkline-line"
+              d={line}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.35}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              pathLength={1}
+              strokeDasharray={1}
+              strokeDashoffset={drawn ? 0 : 1}
+              style={{ transition: transition("stroke-dashoffset", 1200) }}
+            />
+          </>
+        )}
+        {active != null && point && (
+          <line
+            data-slot="sparkline-scrubber"
+            x1={point[0]}
+            x2={point[0]}
+            y1={0}
+            y2={h}
+            stroke="currentColor"
+            strokeOpacity={0.5}
+            strokeWidth={1}
+            strokeDasharray="2 2"
           />
         )}
-        <path
-          data-slot="sparkline-line"
-          d={line}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
       </svg>
-      {showLast && (
+      {point && !bars && (
         <span
           aria-hidden
           data-slot="sparkline-dot"
-          className="absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current"
-          style={{ left: `${lx}%`, top: `${(ly / SPARK_H) * 100}%` }}
+          className="pointer-events-none absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current shadow-[0_0_0_1.5px_var(--color-surface-raised)]"
+          style={{
+            left: point[0],
+            top: point[1],
+            opacity: drawn ? 1 : 0,
+            transition: reduced
+              ? undefined
+              : `left 260ms ${EASE_THROW}, top 260ms ${EASE_THROW}, opacity 300ms ${EASE_OUT} ${active == null ? 900 : 0}ms`,
+          }}
         />
+      )}
+      {active != null && point && (
+        <span
+          aria-hidden
+          data-slot="sparkline-readout"
+          className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-sm bg-surface-raised px-1 py-px text-[10px] leading-tight font-medium whitespace-nowrap text-foreground tabular-nums shadow-[0_0_0_1px_var(--color-line)]"
+          style={{ left: Math.max(14, Math.min(w - 14, point[0])) }}
+        >
+          {labels?.[active] ? <span className="text-muted-foreground">{labels[active]} </span> : null}
+          {format(values[active] ?? 0)}
+        </span>
       )}
     </span>
   );
@@ -156,7 +415,7 @@ function Sparkline({
 
 export interface SparkBarsProps extends Omit<React.ComponentProps<"span">, "children"> {
   values: readonly number[];
-  tone?: MicroTone;
+  tone?: SparkTone;
   /** The bar drawn at full ink; the others are faded. Default "last". */
   highlight?: "last" | "max" | "all" | number;
   /** Fixed top of the scale; default the largest value. */
@@ -167,9 +426,12 @@ export interface SparkBarsProps extends Omit<React.ComponentProps<"span">, "chil
 /**
  * A row of bars on a shared baseline. Heights are relative to the window's
  * maximum, so a quiet series still reads at full scale; a zero gets a stub, so
- * it reads as "none" rather than as missing.
+ * it reads as "none" rather than as missing. They rise in on first view.
  */
 function SparkBars({ values, tone = "primary", highlight = "last", max, label, className, ...props }: SparkBarsProps) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const reduced = useReducedMotion();
+  const seen = useSeen(ref);
   if (values.length === 0) return null;
   const top = max ?? Math.max(...values, 0);
   const peak = values.indexOf(Math.max(...values));
@@ -182,10 +444,11 @@ function SparkBars({ values, tone = "primary", highlight = "last", max, label, c
   const gap = Math.min(2, w * 0.25);
   return (
     <span
+      ref={ref}
       role="img"
       aria-label={label ?? `${values.length} bars, latest ${fmt(values[values.length - 1]!)}`}
       data-slot="spark-bars"
-      className={cn("inline-block h-6 w-20 shrink-0 align-middle", MICRO_TONE[tone], className)}
+      className={cn("inline-block h-6 w-20 shrink-0 align-middle", MICRO_TONE[trendTone(values, tone)], className)}
       {...props}
     >
       <svg viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} preserveAspectRatio="none" className="size-full" aria-hidden>
@@ -202,6 +465,12 @@ function SparkBars({ values, tone = "primary", highlight = "last", max, label, c
               rx={0.75}
               fill="currentColor"
               fillOpacity={on(i) ? 1 : 0.35}
+              style={{
+                transformBox: "fill-box",
+                transformOrigin: "bottom",
+                transform: seen || reduced ? "none" : "scaleY(0)",
+                transition: reduced ? undefined : `transform 700ms ${EASE_OUT} ${i * 28}ms`,
+              }}
             />
           );
         })}
@@ -565,8 +834,8 @@ export interface DeltaChipProps extends Omit<React.ComponentProps<"span">, "chil
 
 const DELTA_TINT = {
   neutral: { chip: "bg-muted text-muted-foreground", text: "text-muted-foreground" },
-  success: { chip: "bg-success/12 text-success", text: "text-success" },
-  destructive: { chip: "bg-destructive/12 text-destructive", text: "text-destructive" },
+  success: { chip: "bg-success/10 text-success", text: "text-success" },
+  destructive: { chip: "bg-destructive/10 text-destructive", text: "text-destructive" },
   warning: { chip: "bg-warning/15 text-warning-ink", text: "text-warning-ink" },
   info: { chip: "bg-info/12 text-info", text: "text-info" },
 } as const;
@@ -584,7 +853,7 @@ function DeltaChip({
 }: DeltaChipProps) {
   const good = invert ? value < 0 : value > 0;
   const t = tone ?? (value === 0 ? "neutral" : good ? "success" : "destructive");
-  const Icon = value > 0 ? ArrowUp : value < 0 ? ArrowDown : Minus;
+  const Icon = value === 0 ? Minus : ArrowUp;
   return (
     <span
       data-slot="delta-chip"
@@ -597,7 +866,13 @@ function DeltaChip({
       )}
       {...props}
     >
-      <Icon aria-hidden className="size-3" />
+      <Icon
+        aria-hidden
+        className={cn(
+          "size-3 transition-transform duration-slow ease-[cubic-bezier(0.34,1.36,0.64,1)]",
+          value < 0 && "rotate-180",
+        )}
+      />
       <span aria-hidden>{format(Math.abs(value))}</span>
       <span className="sr-only">
         {label ?? `${value > 0 ? "Up" : value < 0 ? "Down" : "No change,"} ${format(Math.abs(value))}`}

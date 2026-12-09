@@ -44,6 +44,19 @@ interface GanttI18nConfig {
     planned: (rangeLabel: string) => string;
     /** Read to screen readers on a zero-duration (milestone) bar. */
     milestone: string;
+    /** Readout title over the whole plan's completion. */
+    overallProgress: string;
+    /** Readout counts: "8 tasks", "2 milestones". */
+    tasks: (count: number) => string;
+    milestones: (count: number) => string;
+    /** Readout chip: completion against what the calendar expects by now, in points. */
+    points: (delta: number) => string;
+    /** Readout comparison line. */
+    expected: (percent: number) => string;
+    /** Readout over a milestone: days until it (negative = days since). */
+    daysAway: (days: number) => string;
+    /** Aria-label of the task-list toggle. */
+    taskList: string;
     scales: {
       day: string;
       week: string;
@@ -112,6 +125,14 @@ const DEFAULT_LABELS: GanttI18nConfig["labels"] = {
   continues: "continues",
   planned: (rangeLabel) => `Planned ${rangeLabel}`,
   milestone: "milestone",
+  overallProgress: "Overall progress",
+  tasks: (count) => (count === 1 ? "1 task" : `${count} tasks`),
+  milestones: (count) => (count === 1 ? "1 milestone" : `${count} milestones`),
+  points: (delta) => `${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(delta)} pts`,
+  expected: (percent) => `${percent}% expected by today`,
+  daysAway: (days) =>
+    days === 0 ? "today" : days > 0 ? `in ${days === 1 ? "1 day" : `${days} days`}` : `${-days} days ago`,
+  taskList: "Task list",
   scales: {
     day: "Day",
     week: "Week",

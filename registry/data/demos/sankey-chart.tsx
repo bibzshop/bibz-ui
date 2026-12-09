@@ -46,7 +46,7 @@ const BUDGET_LINKS: readonly SankeyLink[] = [
 ];
 
 export default function SankeyChartDemo() {
-  const [mode, setMode] = React.useState<"default" | "dot">("default");
+  const [mode, setMode] = React.useState<"default" | "dot" | "dither">("default");
   const [selected, setSelected] = React.useState<string>("Hover or focus a node to trace upstream & downstream flow");
 
   return (
@@ -58,7 +58,7 @@ export default function SankeyChartDemo() {
           aria-label="Sankey fill mode"
           className="inline-flex h-7 items-center gap-0.5 rounded-(--button-radius) border border-line bg-muted p-0.5"
         >
-          {(["default", "dot"] as const).map((m) => (
+          {(["default", "dot", "dither"] as const).map((m) => (
             <button
               key={m}
               type="button"
@@ -81,6 +81,8 @@ export default function SankeyChartDemo() {
         mode={mode}
         height={320}
         formatValue={(n) => `${n.toLocaleString("en")} users`}
+        valueSuffix=" users"
+        title="Total visitors"
         onNodeClick={(node) => setSelected(`Selected node: ${node.label}`)}
         onLinkClick={(link) => setSelected(`Selected flow: ${link.source} → ${link.target} (${link.value} users)`)}
       />
@@ -90,10 +92,37 @@ export default function SankeyChartDemo() {
 
 export const variants = {
   DotMode: () => (
-    <SankeyChart nodes={FUNNEL_NODES} links={FUNNEL_LINKS} mode="dot" height={300} formatValue={(n) => `${n}k`} />
+    <SankeyChart
+      nodes={FUNNEL_NODES}
+      links={FUNNEL_LINKS}
+      mode="dot"
+      height={300}
+      formatValue={(n) => `${n}k`}
+      valueSuffix="k"
+    />
+  ),
+  DitherMode: () => (
+    <SankeyChart
+      nodes={BUDGET_NODES}
+      links={BUDGET_LINKS}
+      mode="dither"
+      height={260}
+      formatValue={(n) => `$${n}k`}
+      valuePrefix="$"
+      valueSuffix="k"
+      title="Revenue"
+    />
   ),
   RevenueBreakdown: () => (
-    <SankeyChart nodes={BUDGET_NODES} links={BUDGET_LINKS} height={260} formatValue={(n) => `$${n}k`} />
+    <SankeyChart
+      nodes={BUDGET_NODES}
+      links={BUDGET_LINKS}
+      height={260}
+      formatValue={(n) => `$${n}k`}
+      valuePrefix="$"
+      valueSuffix="k"
+      title="Revenue"
+    />
   ),
   StaticNoAnimation: () => (
     <SankeyChart
@@ -108,6 +137,17 @@ export const variants = {
 
 export const props = [
   {
+    name: "valuePrefix / valueSuffix",
+    type: "ReactNode",
+    description: "Text around the rolling readout value (`$`, `k`, ` users`).",
+  },
+  {
+    name: "title",
+    type: "ReactNode",
+    default: '"Total flow"',
+    description: "Readout title while nothing is hovered.",
+  },
+  {
     name: "nodes",
     type: "SankeyNode[]",
     description: "Nodes with `{ id, label, column?, tone?, value?, description? }`.",
@@ -119,9 +159,9 @@ export const props = [
   },
   {
     name: "mode",
-    type: '"default" | "dot"',
-    default: '"default"',
-    description: "Solid translucent ribbons or SVG dot-matrix pattern fills.",
+    type: '"default" | "dot" | "dither"',
+    default: "active effect",
+    description: "Solid translucent ribbons, SVG dot-matrix or ordered dither pattern fills.",
   },
   {
     name: "formatValue",

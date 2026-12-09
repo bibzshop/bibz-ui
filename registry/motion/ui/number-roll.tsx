@@ -125,7 +125,7 @@ function DigitColumn({
   }, [digit, direction, animate]);
 
   return (
-    <span className="relative inline-block overflow-hidden [mask-image:linear-gradient(transparent,black_18%,black_82%,transparent)]" aria-hidden>
+    <span className="relative inline-block overflow-clip [mask-image:linear-gradient(transparent,black_18%,black_82%,transparent)]" aria-hidden>
       <span className="invisible">0</span>
       <span
         className="absolute inset-x-0 top-0 flex flex-col items-center"

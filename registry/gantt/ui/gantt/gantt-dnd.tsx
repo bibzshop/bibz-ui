@@ -260,6 +260,31 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
   let barTop = 0;
   let barWidth = 0;
   let barHeight = 0;
+  // The clone trails the pointer on a light spring and leans into the move,
+  // so a drag reads as carrying a weight rather than a sticker glued to the
+  // cursor. Reduced motion (and consumer overlays) follow the pointer 1:1.
+  const springy =
+    typeof window !== "undefined" &&
+    !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches &&
+    document.documentElement.dataset.motion !== "reduced";
+  let springX: number | null = null;
+  let springV = 0;
+  let targetX = 0;
+  let springRaf = 0;
+  const stepSpring = () => {
+    springRaf = 0;
+    if (!overlay || springX === null) return;
+    springV = (springV + (targetX - springX) * 0.24) * 0.68;
+    springX += springV;
+    const settled = Math.abs(targetX - springX) < 0.25 && Math.abs(springV) < 0.25;
+    if (settled) {
+      springX = targetX;
+      springV = 0;
+    }
+    const tilt = settled ? 0 : Math.max(-2.5, Math.min(2.5, springV * 0.18));
+    overlay.style.transform = `translate3d(${snapToPixel(springX)}px, ${snapToPixel(barTop)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+    if (!settled) springRaf = requestAnimationFrame(stepSpring);
+  };
 
   const createMoveOverlay = () => {
     if (kind !== "move" || !occurrence || overlay || barWidth === 0) return;
@@ -293,11 +318,13 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
       diamond.style.border = `1px solid ${color}`;
       barEl.appendChild(diamond);
     } else {
-      barEl.className = "shrink-0 rounded-sm shadow-lg";
+      // the resting bar, lifted: same tint and 1px ring, plus a soft drop
+      barEl.className = "shrink-0 rounded-[0.3125rem] shadow-lg";
       barEl.style.width = `${barWidth}px`;
       barEl.style.height = "100%";
-      barEl.style.background = `color-mix(in oklab, ${color} 22%, var(--color-background))`;
-      barEl.style.outline = `1px solid color-mix(in oklab, ${color} 55%, transparent)`;
+      barEl.style.background = `color-mix(in oklab, ${color} 18%, var(--gantt-surface, var(--color-background)))`;
+      barEl.style.outline = `1px solid color-mix(in oklab, ${color} 60%, transparent)`;
+      barEl.style.outlineOffset = "-1px";
     }
     overlay.appendChild(barEl);
     const label = document.createElement("span");
@@ -315,7 +342,14 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
     }
     if (!overlay) return;
     // x follows the pointer freely (smooth); y stays on the bar's own row
-    overlay.style.transform = `translate3d(${snapToPixel(e.clientX - grabOffsetPx)}px, ${snapToPixel(barTop)}px, 0)`;
+    targetX = e.clientX - grabOffsetPx;
+    if (!springy || customMoveOverlay || springX === null) {
+      springX = targetX;
+      overlay.style.transformOrigin = `${grabOffsetPx}px 50%`;
+      overlay.style.transform = `translate3d(${snapToPixel(targetX)}px, ${snapToPixel(barTop)}px, 0)`;
+      return;
+    }
+    if (!springRaf) springRaf = requestAnimationFrame(stepSpring);
   };
 
   // Resize status indicator: a smooth cursor-following edge line plus a live
@@ -692,6 +726,8 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
     if (touchTimer) clearTimeout(touchTimer);
     // consumer-rendered overlays are React-owned: they unmount when the drag
     // state clears, so the engine must never removeChild them itself
+    if (springRaf) cancelAnimationFrame(springRaf);
+    springRaf = 0;
     if (!customMoveOverlay) overlay?.remove();
     overlay = null;
     if (!customResizeOverlay) resizeOverlay?.remove();
