@@ -142,7 +142,6 @@ export const icons: Table = {
   CloudUpload: PCloudArrowUp,
   Clover: PClover,
   Club: PClub,
-  Code2: PCode,
   CodeXml: PCode,
   Cog: PGear,
   Coins: PCoins,

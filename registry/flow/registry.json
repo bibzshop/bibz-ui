@@ -1,0 +1,99 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "flow",
+      "type": "registry:ui",
+      "title": "Flow",
+      "description": "Themed React Flow canvas (@xyflow/react) with dotted ground, animated controls, zoom slider, minimap and floating panels.",
+      "dependencies": ["@xyflow/react@13.0.3", "motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/button",
+        "@bibz/slider",
+        "@bibz/tooltip",
+        "@bibz/flow-edge"
+      ],
+      "files": [
+        {
+          "path": "ui/flow/flow.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/flow.tsx"
+        },
+        {
+          "path": "ui/flow/flow.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/flow.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/flow.css\";` to your main CSS, after the Bibz stylesheet.",
+      "categories": ["flow"]
+    },
+    {
+      "name": "flow-node",
+      "type": "registry:ui",
+      "title": "Flow node",
+      "description": "Card-surface shell for React Flow nodes: entrance motion, selection ring, status comet/flash/shake and floating toolbar.",
+      "dependencies": ["@xyflow/react@13.0.3", "class-variance-authority@0.7.1", "motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/flow/flow-node.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/flow-node.tsx"
+        }
+      ],
+      "categories": ["flow"]
+    },
+    {
+      "name": "flow-handle",
+      "type": "registry:ui",
+      "title": "Flow handle",
+      "description": "Themed React Flow connection handles with spring hover glow, valid/invalid feedback and labeled port variants.",
+      "dependencies": ["@xyflow/react@13.0.3"],
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/flow/flow-handle.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/flow-handle.tsx"
+        }
+      ],
+      "categories": ["flow"]
+    },
+    {
+      "name": "flow-edge",
+      "type": "registry:ui",
+      "title": "Flow edge",
+      "description": "Animated React Flow edge with status tones, marching current, SVG pulse particles, draw-in entrance, label pill and connection line.",
+      "dependencies": ["@xyflow/react@13.0.3", "motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/flow/flow-edge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/flow-edge.tsx"
+        }
+      ],
+      "categories": ["flow"]
+    },
+    {
+      "name": "flow-nodes",
+      "type": "registry:ui",
+      "title": "Flow nodes",
+      "description": "Ready-made React Flow node types: placeholder step slot, editorial annotation, resizable group container and typed data schema node.",
+      "dependencies": ["@xyflow/react@13.0.3"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/flow-node", "@bibz/flow-handle"],
+      "files": [
+        {
+          "path": "ui/flow/flow-nodes.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/flow-nodes.tsx"
+        }
+      ],
+      "categories": ["flow"]
+    }
+  ]
+}

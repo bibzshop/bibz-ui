@@ -14,6 +14,7 @@
     "registry/patterns/registry.json",
     "registry/agents/registry.json",
     "registry/blocks/registry.json",
+    "registry/flow/registry.json",
     "skills/registry.json"
   ]
 }
