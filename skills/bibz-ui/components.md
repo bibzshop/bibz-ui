@@ -178,7 +178,7 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - data-table: A profile-driven data grid on TanStack Table: typed cells, inline edit, sort, faceted filters with chips, saved views, density, tree rows, selection with a bulk bar, virtual rows.
 - sortable: Drag-and-drop reordering on @dnd-kit/react: lists and grids, a handle, an overlay, keyboard and touch, screen-reader announcements.
 - kanban: A composable drag-and-drop board on @dnd-kit/react: any card, column reorder, swimlanes, collapse, overlay, keyboard and touch.
-- big-calendar: An event calendar (month, week, day, agenda) on react-big-calendar with drag and drop, themed with the tokens.
+- big-calendar: An event calendar (month, week, day, agenda) on react-big-calendar with drag and drop: a reading header, sliding navigation, series colours, dot and dither fills, a compact phone view.
 - chart: shadcn's chart kit on Recharts 3 with default, dot-matrix and Bayer dither modes, pattern defs, DotBarShape, DotArea, tooltip and legend.
 - micro-chart: Dependency-free inline SVG charts for cells, tiles and rows: sparkline, spark bars, meter, progress ring, rings, donut, delta chip, heatmap.
 - data-cells: Rich table cells on raw values: progress, sparkline, bars, delta, badge, user, avatar stack, rating, money, number, date, relative time, tags, link, image.

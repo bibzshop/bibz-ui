@@ -187,9 +187,10 @@
       "name": "big-calendar",
       "type": "registry:ui",
       "title": "Big calendar",
-      "description": "An event calendar (month, week, day, agenda) on react-big-calendar with drag and drop, themed with the tokens.",
-      "dependencies": ["react-big-calendar@1.20.0", "date-fns@4.4.0"],
+      "description": "An event calendar (month, week, day, agenda) on react-big-calendar with drag and drop: a reading header, sliding navigation, series colours, dot and dither fills, a compact phone view.",
+      "dependencies": ["react-big-calendar@1.20.0", "date-fns@4.4.0", "motion"],
       "devDependencies": ["@types/react-big-calendar@1.16.3"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button", "@bibz/motion", "@bibz/number-roll"],
       "files": [
         {
           "path": "ui/big-calendar/big-calendar.tsx",
