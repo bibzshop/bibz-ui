@@ -28,17 +28,16 @@ export const variants = {
     </div>
   ),
   Effects: () => (
-    <div className="relative w-full max-w-md overflow-hidden rounded-(--card-radius) border border-line bg-linear-to-br from-primary/15 via-chart-2/12 to-chart-3/16 p-5">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-8 size-36 rounded-full bg-primary/25 blur-2xl"
-      />
-      <div className="relative grid gap-3">
-        <Input effect="glass" placeholder="Glass frosted field" />
-        <Input effect="dither" placeholder="Dither halftone field" />
-        <Input effect="afterglow" placeholder="Afterglow focus aura" />
-        <Input effect="grainient" placeholder="Grainient living surface" />
-        <Input effect="dot" placeholder="Dot matrix field" />
+    <div className="w-full max-w-md rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
+      <div className="grid gap-4">
+        <div className="grid gap-1.5">
+          <Label htmlFor="input-fx-glass">Glass</Label>
+          <Input id="input-fx-glass" effect="glass" placeholder="Frosted translucent field" />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="input-fx-afterglow">Afterglow</Label>
+          <Input id="input-fx-afterglow" effect="afterglow" placeholder="Clean at rest, hairline glow on hover/focus" />
+        </div>
       </div>
     </div>
   ),
@@ -61,9 +60,9 @@ export const props = [
   },
   {
     name: "effect",
-    type: '"none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
+    type: '"none" | "glass" | "afterglow"',
     default: '"none"',
-    description: "Optional material surface effect modifier.",
+    description: "Optional frosted glass surface or interaction-only hairline afterglow.",
   },
   {
     name: "type",

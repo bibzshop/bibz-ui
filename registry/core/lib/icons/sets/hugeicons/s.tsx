@@ -84,6 +84,7 @@ import SignpostBigIcon from "@hugeicons/core-free-icons/SignpostBigIcon";
 import SirenIcon from "@hugeicons/core-free-icons/SirenIcon";
 import MusicNote04Icon from "@hugeicons/core-free-icons/MusicNote04Icon";
 import SkipBackIcon from "@hugeicons/core-free-icons/SkipBackIcon";
+import SkipForwardIcon from "@hugeicons/core-free-icons/SkipForwardIcon";
 import SkullIcon from "@hugeicons/core-free-icons/SkullIcon";
 import SliceIcon from "@hugeicons/core-free-icons/SliceIcon";
 import SlidersVerticalIcon from "@hugeicons/core-free-icons/SlidersVerticalIcon";
@@ -295,6 +296,7 @@ export const icons: Table = {
   Siren: hi(SirenIcon),
   SixteenthNotes: hi(MusicNote04Icon),
   SkipBack: hi(SkipBackIcon),
+  SkipForward: hi(SkipForwardIcon),
   Skull: hi(SkullIcon),
   Slice: hi(SliceIcon),
   SlidersVertical: hi(SlidersVerticalIcon),

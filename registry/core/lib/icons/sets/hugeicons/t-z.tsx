@@ -95,6 +95,7 @@ import TypeOutlineIcon from "@hugeicons/core-free-icons/TypeOutlineIcon";
 import UmbrellaIcon from "@hugeicons/core-free-icons/UmbrellaIcon";
 import UmbrellaOffIcon from "@hugeicons/core-free-icons/UmbrellaOffIcon";
 import UndoIcon from "@hugeicons/core-free-icons/UndoIcon";
+import Undo02Icon from "@hugeicons/core-free-icons/Undo02Icon";
 import UndoDotIcon from "@hugeicons/core-free-icons/UndoDotIcon";
 import UngroupIcon from "@hugeicons/core-free-icons/UngroupIcon";
 import UniversityIcon from "@hugeicons/core-free-icons/UniversityIcon";
@@ -147,6 +148,7 @@ import WalletCardsIcon from "@hugeicons/core-free-icons/WalletCardsIcon";
 import WalletMinimalIcon from "@hugeicons/core-free-icons/WalletMinimalIcon";
 import WallpaperIcon from "@hugeicons/core-free-icons/WallpaperIcon";
 import WandIcon from "@hugeicons/core-free-icons/WandIcon";
+import MagicWand01Icon from "@hugeicons/core-free-icons/MagicWand01Icon";
 import WandSparklesIcon from "@hugeicons/core-free-icons/WandSparklesIcon";
 import WarehouseIcon from "@hugeicons/core-free-icons/WarehouseIcon";
 import WashingMachineIcon from "@hugeicons/core-free-icons/WashingMachineIcon";
@@ -289,6 +291,7 @@ export const icons: Table = {
   Umbrella: hi(UmbrellaIcon),
   UmbrellaOff: hi(UmbrellaOffIcon),
   Undo: hi(UndoIcon),
+  Undo2: hi(Undo02Icon),
   UndoDot: hi(UndoDotIcon),
   Ungroup: hi(UngroupIcon),
   University: hi(UniversityIcon),
@@ -342,6 +345,7 @@ export const icons: Table = {
   WalletMinimal: hi(WalletMinimalIcon),
   Wallpaper: hi(WallpaperIcon),
   Wand: hi(WandIcon),
+  Wand2: hi(MagicWand01Icon),
   WandSparkles: hi(WandSparklesIcon),
   Warehouse: hi(WarehouseIcon),
   WashingMachine: hi(WashingMachineIcon),

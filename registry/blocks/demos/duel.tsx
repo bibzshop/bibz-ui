@@ -1,18 +1,18 @@
 import { useState } from "react";
 
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
-import { Duel, type DuelItem, type DuelLayout } from "@/registry/blocks/ui/duel";
-import { Columns2, Layers, Sparkles } from "@/registry/core/lib/icons";
+import { Duel, type DuelItem, type DuelLayout, type DuelVariant } from "@/registry/blocks/ui/duel";
+import { Columns2, Layers, LayoutGrid, List, RectangleVertical, Sparkles } from "@/registry/core/lib/icons";
 import type { EffectProp } from "@/registry/core/lib/utils";
 
 const svgDataUri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 
-/** 6 curated inline SVG artworks (architectural posters, album covers, film frames — zero network calls). */
-const DEMO_ITEMS: readonly DuelItem[] = [
+/** 6 modern inline SVG graphic posters (600x800 portrait viewBox — zero external URLs). */
+const POSTER_ITEMS: readonly DuelItem[] = [
   {
-    id: "monolith-pavilion",
-    title: "Monolith Pavilion",
-    subtitle: "Board-formed concrete colonnade catching low winter sun over a dark reflecting pool.",
+    id: "solstice-pavilion",
+    title: "Solstice Pavilion",
+    subtitle: "Board-formed concrete colonnade catching low winter sun over a dark basalt pool.",
     category: "Architecture",
     badge: "Shortlist",
     meta: "Zurich · 2026",
@@ -21,182 +21,182 @@ const DEMO_ITEMS: readonly DuelItem[] = [
       { label: "Daylight", value: "94%" },
       { label: "Carbon", value: "−41%" },
     ],
-    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
       <defs>
-        <linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="hsl(224 42% 11%)"/>
-          <stop offset="52%" stop-color="hsl(22 64% 40%)"/>
-          <stop offset="100%" stop-color="hsl(40 92% 74%)"/>
+        <linearGradient id="p1Sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="hsl(226 44% 11%)"/>
+          <stop offset="46%" stop-color="hsl(18 64% 38%)"/>
+          <stop offset="100%" stop-color="hsl(38 92% 72%)"/>
         </linearGradient>
-        <linearGradient id="mWall" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="p1Wall" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="hsl(222 18% 28%)"/>
           <stop offset="100%" stop-color="hsl(225 28% 10%)"/>
         </linearGradient>
-        <linearGradient id="mBeam" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="hsl(44 98% 86%)" stop-opacity="0.9"/>
+        <linearGradient id="p1Beam" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="hsl(44 98% 88%)" stop-opacity="0.88"/>
           <stop offset="100%" stop-color="hsl(24 88% 58%)" stop-opacity="0"/>
         </linearGradient>
       </defs>
-      <rect width="640" height="400" fill="url(#mSky)"/>
-      <circle cx="508" cy="108" r="52" fill="hsl(46 100% 90%)"/>
-      <polygon points="440,122 140,300 280,300 560,148" fill="url(#mBeam)" opacity="0.52"/>
-      <rect y="294" width="640" height="106" fill="hsl(224 36% 9%)"/>
-      <path d="M68 294 V116 H414 V294 H348 V204 C348 168 316 144 280 144 C244 144 212 168 212 204 V294 H142 V164 H104 V294 Z" fill="url(#mWall)"/>
-      <rect x="414" y="162" width="152" height="132" fill="hsl(224 24% 14%)"/>
-      <rect x="444" y="196" width="92" height="48" fill="hsl(40 94% 76%)" opacity="0.88"/>
-      <ellipse cx="280" cy="342" rx="164" ry="12" fill="hsl(38 92% 72%)" opacity="0.34"/>
-      <ellipse cx="490" cy="356" rx="76" ry="7" fill="hsl(40 94% 76%)" opacity="0.28"/>
+      <rect width="600" height="800" fill="url(#p1Sky)"/>
+      <circle cx="446" cy="186" r="78" fill="hsl(46 100% 90%)"/>
+      <polygon points="390,210 92,530 246,530 520,256" fill="url(#p1Beam)" opacity="0.46"/>
+      <rect y="530" width="600" height="270" fill="hsl(224 36% 8%)"/>
+      <path d="M58 530 V248 H392 V530 H322 V372 C322 322 284 286 236 286 C188 286 150 322 150 372 V530 H102 V328 H76 V530 Z" fill="url(#p1Wall)"/>
+      <rect x="392" y="308" width="144" height="222" fill="hsl(224 24% 14%)"/>
+      <rect x="424" y="356" width="80" height="68" fill="hsl(40 96% 78%)" opacity="0.88"/>
+      <ellipse cx="236" cy="596" rx="154" ry="14" fill="hsl(38 92% 72%)" opacity="0.34"/>
+      <ellipse cx="464" cy="624" rx="70" ry="8" fill="hsl(40 94% 76%)" opacity="0.26"/>
     </svg>`),
   },
   {
-    id: "solstice-tape-lp",
-    title: "Solstice Tape LP",
-    subtitle: "Warm analog tape loops and bowed brass recorded live at dusk in Reykjavik.",
-    category: "Album Cover",
-    badge: "First Press",
-    meta: "180g · 45 RPM",
-    stats: [
-      { label: "Tracks", value: "08" },
-      { label: "Runtime", value: "41m" },
-      { label: "Edition", value: "500" },
-    ],
-    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
-      <defs>
-        <linearGradient id="sBg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="hsl(264 46% 12%)"/>
-          <stop offset="54%" stop-color="hsl(334 62% 32%)"/>
-          <stop offset="100%" stop-color="hsl(32 88% 58%)"/>
-        </linearGradient>
-        <radialGradient id="sGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="hsl(44 98% 82%)"/>
-          <stop offset="55%" stop-color="hsl(18 88% 54%)"/>
-          <stop offset="100%" stop-color="hsl(330 68% 26%)"/>
-        </radialGradient>
-      </defs>
-      <rect width="640" height="400" fill="url(#sBg)"/>
-      <circle cx="320" cy="200" r="158" fill="hsl(246 28% 9%)"/>
-      <circle cx="320" cy="200" r="138" fill="none" stroke="hsl(42 90% 76%)" stroke-width="1.5" opacity="0.45"/>
-      <circle cx="320" cy="200" r="116" fill="none" stroke="hsl(338 78% 70%)" stroke-width="1.5" opacity="0.45"/>
-      <circle cx="320" cy="200" r="94" fill="none" stroke="hsl(42 90% 76%)" stroke-width="1.5" opacity="0.45"/>
-      <circle cx="320" cy="200" r="72" fill="none" stroke="hsl(338 78% 70%)" stroke-width="1.5" opacity="0.45"/>
-      <circle cx="320" cy="200" r="54" fill="url(#sGlow)"/>
-      <circle cx="320" cy="200" r="11" fill="hsl(246 28% 9%)"/>
-      <rect x="44" y="44" width="108" height="10" rx="5" fill="hsl(44 96% 84%)" opacity="0.82"/>
-      <rect x="44" y="64" width="66" height="6" rx="3" fill="hsl(44 96% 84%)" opacity="0.45"/>
-      <rect x="492" y="346" width="104" height="8" rx="4" fill="hsl(44 96% 84%)" opacity="0.72"/>
-    </svg>`),
-  },
-  {
-    id: "nocturne-35mm",
-    title: "Nocturne 35mm",
-    subtitle: "Anamorphic rain-soaked overpass sequence shot wide open on 500T tungsten stock.",
-    category: "Film Frame",
-    badge: "Director's Cut",
-    meta: "2.39:1 · Tokyo",
-    stats: [
-      { label: "Stock", value: "500T" },
-      { label: "Lens", value: "40mm" },
-      { label: "Aspect", value: "2.39" },
-    ],
-    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
-      <defs>
-        <linearGradient id="nBg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="hsl(216 58% 9%)"/>
-          <stop offset="52%" stop-color="hsl(194 74% 24%)"/>
-          <stop offset="100%" stop-color="hsl(346 78% 36%)"/>
-        </linearGradient>
-        <radialGradient id="nFlare" cx="50%" cy="48%" r="48%">
-          <stop offset="0%" stop-color="hsl(182 98% 82%)" stop-opacity="0.92"/>
-          <stop offset="48%" stop-color="hsl(348 90% 60%)" stop-opacity="0.42"/>
-          <stop offset="100%" stop-color="hsl(218 54% 10%)" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <rect width="640" height="400" fill="url(#nBg)"/>
-      <rect width="640" height="400" fill="url(#nFlare)"/>
-      <polygon points="0,36 226,144 226,256 0,364" fill="hsl(220 48% 8%)" opacity="0.78"/>
-      <polygon points="640,36 414,144 414,256 640,364" fill="hsl(220 48% 8%)" opacity="0.78"/>
-      <rect x="226" y="144" width="188" height="112" rx="14" fill="hsl(184 96% 80%)" opacity="0.9"/>
-      <rect x="252" y="166" width="136" height="68" rx="8" fill="hsl(216 56% 11%)"/>
-      <rect x="0" y="196" width="640" height="6" fill="hsl(184 100% 84%)" opacity="0.34"/>
-      <rect x="242" y="302" width="156" height="9" rx="4.5" fill="hsl(184 94% 78%)" opacity="0.74"/>
-      <rect x="274" y="328" width="92" height="7" rx="3.5" fill="hsl(348 92% 66%)" opacity="0.72"/>
-      <rect x="0" y="0" width="640" height="36" fill="hsl(220 42% 5%)"/>
-      <rect x="0" y="364" width="640" height="36" fill="hsl(220 42% 5%)"/>
-    </svg>`),
-  },
-  {
-    id: "kinetic-bauhaus",
-    title: "Kinetic Exhibition '26",
-    subtitle: "Constructivist exhibition poster pairing crisp geometric arcs with Swiss typographic rhythm.",
+    id: "kinetic-form-26",
+    title: "Kinetic Form '26",
+    subtitle: "Constructivist exhibition poster pairing crisp geometric arcs with Swiss grid rhythm.",
     category: "Poster",
     badge: "Museum Print",
     meta: "Dessau · A1",
     stats: [
       { label: "Inks", value: "4 Spot" },
-      { label: "Paper", value: "300g" },
+      { label: "Stock", value: "300g" },
       { label: "Run", value: "250" },
     ],
-    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
       <defs>
-        <linearGradient id="kBg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="hsl(218 42% 13%)"/>
-          <stop offset="100%" stop-color="hsl(248 38% 20%)"/>
+        <linearGradient id="p2Bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="hsl(220 42% 11%)"/>
+          <stop offset="100%" stop-color="hsl(246 36% 18%)"/>
         </linearGradient>
-        <radialGradient id="kOrbA" cx="32%" cy="28%" r="72%">
-          <stop offset="0%" stop-color="hsl(48 100% 84%)"/>
+        <radialGradient id="p2OrbA" cx="32%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="hsl(48 100% 85%)"/>
           <stop offset="52%" stop-color="hsl(14 92% 56%)"/>
-          <stop offset="100%" stop-color="hsl(348 76% 32%)"/>
+          <stop offset="100%" stop-color="hsl(348 76% 30%)"/>
         </radialGradient>
-        <radialGradient id="kOrbB" cx="35%" cy="30%" r="72%">
-          <stop offset="0%" stop-color="hsl(174 92% 78%)"/>
-          <stop offset="56%" stop-color="hsl(198 86% 46%)"/>
-          <stop offset="100%" stop-color="hsl(224 72% 24%)"/>
+        <radialGradient id="p2OrbB" cx="35%" cy="30%" r="72%">
+          <stop offset="0%" stop-color="hsl(174 92% 80%)"/>
+          <stop offset="56%" stop-color="hsl(198 86% 44%)"/>
+          <stop offset="100%" stop-color="hsl(224 72% 22%)"/>
         </radialGradient>
       </defs>
-      <rect width="640" height="400" fill="url(#kBg)"/>
-      <rect x="320" y="0" width="320" height="400" fill="hsl(224 46% 17%)" opacity="0.62"/>
-      <circle cx="216" cy="204" r="122" fill="url(#kOrbA)"/>
-      <circle cx="436" cy="204" r="98" fill="url(#kOrbB)"/>
-      <polygon points="320,42 448,332 192,332" fill="hsl(48 98% 82%)" opacity="0.82"/>
-      <circle cx="320" cy="236" r="44" fill="hsl(224 44% 12%)"/>
-      <rect x="52" y="42" width="136" height="18" rx="9" fill="hsl(48 96% 84%)"/>
-      <rect x="452" y="340" width="136" height="18" rx="9" fill="hsl(174 88% 74%)"/>
+      <rect width="600" height="800" fill="url(#p2Bg)"/>
+      <rect x="300" y="0" width="300" height="800" fill="hsl(224 44% 16%)" opacity="0.62"/>
+      <line x1="60" y1="0" x2="60" y2="800" stroke="hsl(48 80% 86%)" stroke-width="1" opacity="0.16"/>
+      <line x1="300" y1="0" x2="300" y2="800" stroke="hsl(48 80% 86%)" stroke-width="1" opacity="0.22"/>
+      <line x1="540" y1="0" x2="540" y2="800" stroke="hsl(48 80% 86%)" stroke-width="1" opacity="0.16"/>
+      <circle cx="212" cy="310" r="144" fill="url(#p2OrbA)"/>
+      <circle cx="404" cy="378" r="118" fill="url(#p2OrbB)"/>
+      <polygon points="300,126 446,512 154,512" fill="hsl(48 98% 84%)" opacity="0.86"/>
+      <circle cx="300" cy="390" r="54" fill="hsl(224 44% 11%)"/>
+      <rect x="60" y="96" width="152" height="16" rx="8" fill="hsl(48 96% 84%)"/>
+      <rect x="388" y="546" width="152" height="16" rx="8" fill="hsl(174 88% 76%)"/>
     </svg>`),
   },
   {
-    id: "glacier-observatory",
-    title: "Glacier Observatory",
-    subtitle: "Cantilevered timber-and-steel alpine shelter anchored into granite above the cloud line.",
+    id: "nocturne-35mm",
+    title: "Nocturne 35mm",
+    subtitle: "Anamorphic rain-soaked overpass study shot wide open on 500T tungsten stock.",
+    category: "Cinema",
+    badge: "Director's Cut",
+    meta: "Tokyo · 2.39:1",
+    stats: [
+      { label: "Stock", value: "500T" },
+      { label: "Lens", value: "40mm" },
+      { label: "Grade", value: "HDR" },
+    ],
+    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+      <defs>
+        <linearGradient id="p3Bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="hsl(216 58% 8%)"/>
+          <stop offset="52%" stop-color="hsl(194 74% 22%)"/>
+          <stop offset="100%" stop-color="hsl(346 78% 34%)"/>
+        </linearGradient>
+        <radialGradient id="p3Flare" cx="50%" cy="44%" r="48%">
+          <stop offset="0%" stop-color="hsl(182 98% 84%)" stop-opacity="0.94"/>
+          <stop offset="48%" stop-color="hsl(348 90% 58%)" stop-opacity="0.44"/>
+          <stop offset="100%" stop-color="hsl(218 54% 9%)" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="600" height="800" fill="url(#p3Bg)"/>
+      <rect width="600" height="800" fill="url(#p3Flare)"/>
+      <polygon points="0,72 198,266 198,442 0,636" fill="hsl(220 48% 7%)" opacity="0.78"/>
+      <polygon points="600,72 402,266 402,442 600,636" fill="hsl(220 48% 7%)" opacity="0.78"/>
+      <rect x="198" y="266" width="204" height="176" rx="18" fill="hsl(184 96% 80%)" opacity="0.92"/>
+      <rect x="226" y="296" width="148" height="116" rx="10" fill="hsl(216 56% 10%)"/>
+      <rect x="0" y="350" width="600" height="7" fill="hsl(184 100% 86%)" opacity="0.38"/>
+      <rect x="210" y="520" width="180" height="10" rx="5" fill="hsl(184 94% 78%)" opacity="0.76"/>
+      <rect x="248" y="552" width="104" height="8" rx="4" fill="hsl(348 92% 66%)" opacity="0.74"/>
+    </svg>`),
+  },
+  {
+    id: "harmonic-drift-lp",
+    title: "Harmonic Drift LP",
+    subtitle: "Warm analog tape loops and bowed brass recorded live at dusk in Reykjavik.",
+    category: "Vinyl",
+    badge: "First Press",
+    meta: "180g · 45 RPM",
+    stats: [
+      { label: "Tracks", value: "08" },
+      { label: "Length", value: "41 min" },
+      { label: "Edition", value: "500" },
+    ],
+    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+      <defs>
+        <linearGradient id="p4Bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="hsl(266 48% 12%)"/>
+          <stop offset="54%" stop-color="hsl(334 62% 32%)"/>
+          <stop offset="100%" stop-color="hsl(32 90% 58%)"/>
+        </linearGradient>
+        <radialGradient id="p4Glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="hsl(44 98% 84%)"/>
+          <stop offset="55%" stop-color="hsl(18 88% 54%)"/>
+          <stop offset="100%" stop-color="hsl(330 68% 26%)"/>
+        </radialGradient>
+      </defs>
+      <rect width="600" height="800" fill="url(#p4Bg)"/>
+      <circle cx="300" cy="348" r="218" fill="hsl(246 28% 9%)"/>
+      <circle cx="300" cy="348" r="192" fill="none" stroke="hsl(42 90% 76%)" stroke-width="1.5" opacity="0.45"/>
+      <circle cx="300" cy="348" r="162" fill="none" stroke="hsl(338 78% 70%)" stroke-width="1.5" opacity="0.45"/>
+      <circle cx="300" cy="348" r="132" fill="none" stroke="hsl(42 90% 76%)" stroke-width="1.5" opacity="0.45"/>
+      <circle cx="300" cy="348" r="102" fill="none" stroke="hsl(338 78% 70%)" stroke-width="1.5" opacity="0.45"/>
+      <circle cx="300" cy="348" r="76" fill="url(#p4Glow)"/>
+      <circle cx="300" cy="348" r="15" fill="hsl(246 28% 9%)"/>
+      <rect x="52" y="92" width="124" height="12" rx="6" fill="hsl(44 96% 84%)" opacity="0.82"/>
+      <rect x="52" y="114" width="72" height="7" rx="3.5" fill="hsl(44 96% 84%)" opacity="0.46"/>
+    </svg>`),
+  },
+  {
+    id: "glacier-shelter",
+    title: "Glacier Shelter",
+    subtitle: "Cantilevered timber-and-steel alpine observatory anchored above the cloud line.",
     category: "Architecture",
     badge: "Alpine Prize",
     meta: "Valais · 2,840 m",
     stats: [
       { label: "Wind", value: "210 km/h" },
-      { label: "Energy", value: "Net Zero" },
+      { label: "Grid", value: "Net Zero" },
       { label: "Beds", value: "18" },
     ],
-    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
       <defs>
-        <linearGradient id="glSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="hsl(216 58% 11%)"/>
+        <linearGradient id="p5Sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="hsl(216 58% 10%)"/>
           <stop offset="56%" stop-color="hsl(198 64% 32%)"/>
           <stop offset="100%" stop-color="hsl(176 70% 72%)"/>
         </linearGradient>
       </defs>
-      <rect width="640" height="400" fill="url(#glSky)"/>
-      <circle cx="144" cy="96" r="34" fill="hsl(188 90% 88%)" opacity="0.88"/>
-      <path d="M0 326 L138 148 L266 260 L414 108 L548 242 L640 184 L640 400 L0 400 Z" fill="hsl(214 44% 15%)"/>
-      <path d="M138 148 L206 208 L138 238 Z" fill="hsl(186 78% 86%)" opacity="0.72"/>
-      <path d="M414 108 L492 188 L414 220 Z" fill="hsl(186 78% 86%)" opacity="0.8"/>
-      <rect x="256" y="216" width="184" height="50" rx="5" fill="hsl(218 36% 9%)"/>
-      <rect x="278" y="232" width="140" height="18" rx="3" fill="hsl(42 98% 76%)"/>
-      <rect x="330" y="266" width="36" height="86" fill="hsl(216 32% 11%)"/>
+      <rect width="600" height="800" fill="url(#p5Sky)"/>
+      <circle cx="148" cy="166" r="46" fill="hsl(188 92% 88%)" opacity="0.9"/>
+      <path d="M0 564 L132 288 L258 446 L406 214 L538 416 L600 352 L600 800 L0 800 Z" fill="hsl(214 44% 14%)"/>
+      <path d="M132 288 L206 372 L132 414 Z" fill="hsl(186 78% 86%)" opacity="0.72"/>
+      <path d="M406 214 L490 338 L406 382 Z" fill="hsl(186 78% 86%)" opacity="0.82"/>
+      <rect x="212" y="388" width="224" height="62" rx="6" fill="hsl(218 36% 9%)"/>
+      <rect x="236" y="408" width="176" height="22" rx="3" fill="hsl(42 98% 76%)"/>
+      <rect x="302" y="450" width="44" height="128" fill="hsl(216 32% 11%)"/>
     </svg>`),
   },
   {
-    id: "echo-chamber-iv",
-    title: "Echo Chamber IV",
-    subtitle: "Spatial audio installation translating acoustic standing waves into golden interference rings.",
+    id: "chromatic-echo",
+    title: "Chromatic Echo IV",
+    subtitle: "Spatial audio installation translating acoustic standing waves into golden rings.",
     category: "Sound Art",
     badge: "Biennale",
     meta: "Berlin · 16 ch",
@@ -205,52 +205,127 @@ const DEMO_ITEMS: readonly DuelItem[] = [
       { label: "Decay", value: "4.2 s" },
       { label: "SPL", value: "88 dB" },
     ],
-    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+    image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
       <defs>
-        <radialGradient id="eBg" cx="50%" cy="50%" r="68%">
+        <radialGradient id="p6Bg" cx="50%" cy="44%" r="64%">
           <stop offset="0%" stop-color="hsl(38 86% 48%)"/>
-          <stop offset="46%" stop-color="hsl(258 46% 22%)"/>
+          <stop offset="46%" stop-color="hsl(258 46% 20%)"/>
           <stop offset="100%" stop-color="hsl(228 52% 8%)"/>
         </radialGradient>
       </defs>
-      <rect width="640" height="400" fill="url(#eBg)"/>
-      <circle cx="240" cy="200" r="142" fill="none" stroke="hsl(44 96% 82%)" stroke-width="3" opacity="0.55"/>
-      <circle cx="240" cy="200" r="102" fill="none" stroke="hsl(44 96% 82%)" stroke-width="3" opacity="0.72"/>
-      <circle cx="240" cy="200" r="62" fill="none" stroke="hsl(44 96% 82%)" stroke-width="3" opacity="0.88"/>
-      <circle cx="400" cy="200" r="142" fill="none" stroke="hsl(182 90% 78%)" stroke-width="3" opacity="0.55"/>
-      <circle cx="400" cy="200" r="102" fill="none" stroke="hsl(182 90% 78%)" stroke-width="3" opacity="0.72"/>
-      <circle cx="400" cy="200" r="62" fill="none" stroke="hsl(182 90% 78%)" stroke-width="3" opacity="0.88"/>
-      <circle cx="320" cy="200" r="24" fill="hsl(46 100% 90%)"/>
+      <rect width="600" height="800" fill="url(#p6Bg)"/>
+      <circle cx="228" cy="356" r="184" fill="none" stroke="hsl(44 96% 84%)" stroke-width="3" opacity="0.52"/>
+      <circle cx="228" cy="356" r="132" fill="none" stroke="hsl(44 96% 84%)" stroke-width="3" opacity="0.7"/>
+      <circle cx="228" cy="356" r="80" fill="none" stroke="hsl(44 96% 84%)" stroke-width="3" opacity="0.88"/>
+      <circle cx="372" cy="356" r="184" fill="none" stroke="hsl(182 90% 78%)" stroke-width="3" opacity="0.52"/>
+      <circle cx="372" cy="356" r="132" fill="none" stroke="hsl(182 90% 78%)" stroke-width="3" opacity="0.7"/>
+      <circle cx="372" cy="356" r="80" fill="none" stroke="hsl(182 90% 78%)" stroke-width="3" opacity="0.88"/>
+      <circle cx="300" cy="356" r="28" fill="hsl(46 100% 90%)"/>
     </svg>`),
   },
 ];
 
-const MODE_OPTIONS = [
-  { value: "versus", label: "Versus", icon: <Columns2 className="size-3.5" /> },
+/** Fast A/B text & UI comparison deck for the `Compact` variant. */
+const COMPACT_ITEMS: readonly DuelItem[] = [
+  {
+    id: "prompt-concise",
+    title: "Concise Executive Brief",
+    subtitle: "Leads with the bottom-line recommendation in 2 sentences, followed by 3 bulleted trade-offs.",
+    category: "Prompt A",
+    badge: "v2.4",
+    meta: "310 tokens",
+    stats: [
+      { label: "Latency", value: "0.9s" },
+      { label: "Clarity", value: "96%" },
+      { label: "Cost", value: "$0.002" },
+    ],
+  },
+  {
+    id: "prompt-structured",
+    title: "Structured Decision Matrix",
+    subtitle: "Compares candidate options along cost, risk, and time-to-ship with explicit confidence bands.",
+    category: "Prompt B",
+    badge: "v2.5",
+    meta: "480 tokens",
+    stats: [
+      { label: "Latency", value: "1.4s" },
+      { label: "Clarity", value: "92%" },
+      { label: "Cost", value: "$0.004" },
+    ],
+  },
+  {
+    id: "prompt-socratic",
+    title: "Socratic Critique Pass",
+    subtitle: "Surfaces hidden assumptions first, then proposes the smallest reversible next step.",
+    category: "Prompt C",
+    badge: "v3.0",
+    meta: "390 tokens",
+    stats: [
+      { label: "Latency", value: "1.1s" },
+      { label: "Clarity", value: "94%" },
+      { label: "Cost", value: "$0.003" },
+    ],
+  },
+  {
+    id: "prompt-narrative",
+    title: "Narrative Memo Style",
+    subtitle: "Writes a crisp two-paragraph design memo tailored for async product reviews.",
+    category: "Prompt D",
+    badge: "v2.1",
+    meta: "420 tokens",
+    stats: [
+      { label: "Latency", value: "1.2s" },
+      { label: "Clarity", value: "91%" },
+      { label: "Cost", value: "$0.003" },
+    ],
+  },
+];
+
+const LAYOUT_OPTIONS = [
   { value: "stack", label: "Tinder stack", icon: <Layers className="size-3.5" /> },
+  { value: "versus", label: "Versus", icon: <Columns2 className="size-3.5" /> },
+] as const;
+
+const VARIANT_OPTIONS = [
+  { value: "poster", label: "Poster", icon: <RectangleVertical className="size-3.5" /> },
+  { value: "editorial", label: "Editorial", icon: <LayoutGrid className="size-3.5" /> },
+  { value: "compact", label: "Compact", icon: <List className="size-3.5" /> },
 ] as const;
 
 const EFFECT_OPTIONS: readonly { readonly value: EffectProp; readonly label: string }[] = [
   { value: "inherit", label: "Auto" },
+  { value: "none", label: "Clean" },
+  { value: "dither", label: "Dither image" },
   { value: "glass", label: "Glass" },
-  { value: "dither", label: "Dither" },
   { value: "afterglow", label: "Afterglow" },
-  { value: "grainient", label: "Grainient" },
 ];
 
 export const layout = "padded";
 
 export default function DuelDemo() {
-  const [mode, setMode] = useState<DuelLayout>("versus");
+  const [mode, setMode] = useState<DuelLayout>("stack");
+  const [variant, setVariant] = useState<DuelVariant>("poster");
   const [effect, setEffect] = useState<EffectProp>("inherit");
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
-      {/* Live interactive showcase toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-(--card-radius) border border-line bg-surface-raised/80 px-3.5 py-2.5">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">Mode</span>
-          <SegmentedControl label="Duel mode" size="sm" value={mode} onValueChange={setMode} options={MODE_OPTIONS} />
+      {/* Interactive showcase toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-(--card-radius) border border-line bg-card px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            label="Duel layout"
+            size="sm"
+            value={mode}
+            onValueChange={setMode}
+            options={LAYOUT_OPTIONS}
+          />
+          <SegmentedControl
+            label="Card variant"
+            size="sm"
+            value={variant}
+            onValueChange={setVariant}
+            options={VARIANT_OPTIONS}
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -268,30 +343,41 @@ export default function DuelDemo() {
         </div>
       </div>
 
-      <Duel items={DEMO_ITEMS} layout={mode} effect={effect} title="Design Jury 2026" />
+      <Duel items={POSTER_ITEMS} layout={mode} variant={variant} effect={effect} title="Design Jury 2026" />
     </div>
   );
 }
 
 export const variants = {
   TinderStack: () => (
-    <div className="mx-auto w-full max-w-3xl">
-      <Duel items={DEMO_ITEMS} layout="stack" title="Tinder Stack Review" />
+    <div className="mx-auto w-full max-w-xl">
+      <Duel items={POSTER_ITEMS} layout="stack" variant="poster" title="Poster Swipe Deck" />
+    </div>
+  ),
+  DitherArtwork: () => (
+    <div className="mx-auto w-full max-w-4xl">
+      <Duel
+        items={POSTER_ITEMS}
+        layout="versus"
+        variant="editorial"
+        effect="dither"
+        title="Bayer Dither Artwork (Clean Card)"
+      />
     </div>
   ),
   Glass: () => (
-    <div className="mx-auto w-full max-w-4xl">
-      <Duel items={DEMO_ITEMS} layout="versus" effect="glass" title="Frosted Glass Duel" />
+    <div className="mx-auto w-full max-w-3xl">
+      <Duel items={POSTER_ITEMS} layout="versus" variant="poster" effect="glass" title="Frosted Glass Overlays" />
     </div>
   ),
-  Dither: () => (
+  Editorial: () => (
     <div className="mx-auto w-full max-w-4xl">
-      <Duel items={DEMO_ITEMS} layout="versus" effect="dither" title="Bayer Dither Duel" />
+      <Duel items={POSTER_ITEMS} layout="versus" variant="editorial" title="Editorial Gallery Duel" />
     </div>
   ),
-  Afterglow: () => (
+  Compact: () => (
     <div className="mx-auto w-full max-w-4xl">
-      <Duel items={DEMO_ITEMS} layout="versus" effect="afterglow" title="Afterglow Duel" />
+      <Duel items={COMPACT_ITEMS} layout="versus" variant="compact" title="Fast A/B Prompt Eval" />
     </div>
   ),
 };
@@ -311,13 +397,20 @@ export const props = [
     name: "layout",
     type: '"versus" | "stack"',
     default: '"versus"',
-    description: "Dual side-by-side Tinder-swipeable cards or classic 3-card physical Tinder stack.",
+    description: "Dual side-by-side interactive cards or classic 3-card physical Tinder stack.",
+  },
+  {
+    name: "variant",
+    type: '"poster" | "editorial" | "compact"',
+    default: '"poster"',
+    description: "Full-bleed Tinder poster card, structured 4:3 gallery card, or compact horizontal A/B card.",
   },
   {
     name: "effect",
     type: '"inherit" | "none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
     default: '"inherit"',
-    description: "Material effect applied to cards, artwork (genuine Bayer dithering under dither), and action dock.",
+    description:
+      "Surgical material effect: dither shaders artwork only, glass frosts floating overlays, afterglow illuminates dynamically on drag.",
   },
   {
     name: "left",
@@ -332,7 +425,7 @@ export const props = [
   {
     name: "onChoose",
     type: "(outcome: DuelOutcome, meta: DuelChoiceMeta) => void",
-    description: "Callback fired on every swipe, tap, or keyboard decision (left, right, tie, skip).",
+    description: "Callback fired on every swipe, flick, tap, or keyboard decision (left, right, tie, skip).",
   },
   {
     name: "onComplete",
@@ -355,7 +448,7 @@ export const props = [
     name: "showControls",
     type: "boolean",
     default: "true",
-    description: "Displays the floating circular Tinder action dock and shortcut legend.",
+    description: "Displays the floating circular action dock and minimalist shortcut legend.",
   },
   {
     name: "title",

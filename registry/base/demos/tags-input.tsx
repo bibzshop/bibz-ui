@@ -21,19 +21,18 @@ export const variants = {
   Effects: () => {
     const effects: { effect: ComponentEffect; label: string; tags: string[] }[] = [
       { effect: "glass", label: "Glass", tags: ["frosted", "specular"] },
-      { effect: "afterglow", label: "Afterglow", tags: ["aura", "luminous"] },
-      { effect: "dither", label: "Dither", tags: ["halftone", "bayer"] },
-      { effect: "grainient", label: "Grainient", tags: ["mesh", "ambient"] },
-      { effect: "dot", label: "Dot", tags: ["grid", "hairline"] },
+      { effect: "afterglow", label: "Afterglow", tags: ["hairline", "focus"] },
     ];
     return (
-      <div className="grid w-full max-w-md gap-3">
-        {effects.map(({ effect, label, tags }) => (
-          <div key={effect} className="grid gap-1">
-            <span className="text-xs font-medium text-muted-foreground">{label}</span>
-            <TagsInput label={label} effect={effect} defaultValue={tags} suggestions={topics} max={4} />
-          </div>
-        ))}
+      <div className="w-full max-w-md rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
+        <div className="grid gap-4">
+          {effects.map(({ effect, label, tags }) => (
+            <div key={effect} className="grid gap-1.5">
+              <span className="text-xs font-medium text-muted-foreground">{label}</span>
+              <TagsInput label={label} effect={effect} defaultValue={tags} suggestions={topics} max={4} />
+            </div>
+          ))}
+        </div>
       </div>
     );
   },
@@ -92,9 +91,9 @@ export const props = [
   },
   {
     name: "effect",
-    type: '"none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
+    type: '"none" | "glass" | "afterglow"',
     default: '"none"',
-    description: "Material surface modifier applied to the field and suggestions popover.",
+    description: "Optional frosted glass surface or interaction-only hairline afterglow on the field and popover.",
   },
   {
     name: "validate",

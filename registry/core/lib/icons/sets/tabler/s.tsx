@@ -39,6 +39,7 @@ import IconShovel from "@tabler/icons-react/icons/IconShovel";
 import IconShredder from "@tabler/icons-react/icons/IconShredder";
 import IconArrowsShuffle from "@tabler/icons-react/icons/IconArrowsShuffle";
 import IconSignature from "@tabler/icons-react/icons/IconSignature";
+import IconPlayerSkipForward from "@tabler/icons-react/icons/IconPlayerSkipForward";
 import IconSkull from "@tabler/icons-react/icons/IconSkull";
 import IconSlice from "@tabler/icons-react/icons/IconSlice";
 import IconDeviceMobileCharging from "@tabler/icons-react/icons/IconDeviceMobileCharging";
@@ -163,6 +164,7 @@ export const icons: Table = {
   Shredder: IconShredder,
   Shuffle: IconArrowsShuffle,
   Signature: IconSignature,
+  SkipForward: IconPlayerSkipForward,
   Skull: IconSkull,
   Slice: IconSlice,
   SmartphoneCharging: IconDeviceMobileCharging,

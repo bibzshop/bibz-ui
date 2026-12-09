@@ -11,22 +11,14 @@ export default function SwitchDemo() {
 }
 
 const EFFECT_ITEMS = [
-  { effect: "glass", label: "Glass track" },
+  { effect: "glass", label: "Glass" },
   { effect: "afterglow", label: "Afterglow" },
-  { effect: "dither", label: "Dither" },
-  { effect: "grainient", label: "Grainient" },
-  { effect: "shimmer", label: "Shimmer" },
-  { effect: "dot", label: "Dot" },
 ] as const;
 
 export const variants = {
   Effects: () => (
-    <div className="relative w-full max-w-md overflow-hidden rounded-(--card-radius) border border-line bg-linear-to-br from-primary/15 via-chart-2/12 to-chart-3/16 p-5">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-8 size-36 rounded-full bg-primary/25 blur-2xl"
-      />
-      <div className="relative grid gap-3 sm:grid-cols-2">
+    <div className="w-full max-w-sm rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
+      <div className="grid gap-3 sm:grid-cols-2">
         {EFFECT_ITEMS.map((item) => (
           <div key={item.effect} className="flex items-center gap-2.5">
             <Switch id={`switch-fx-${item.effect}`} effect={item.effect} defaultChecked />
@@ -72,9 +64,9 @@ export const props = [
   },
   {
     name: "effect",
-    type: '"none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
+    type: '"none" | "glass" | "afterglow"',
     default: '"none"',
-    description: "Optional material surface effect modifier.",
+    description: "Optional frosted glass surface or interaction-only hairline afterglow.",
   },
   {
     name: "disabled",

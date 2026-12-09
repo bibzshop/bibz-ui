@@ -18,12 +18,9 @@ export default function SliderDemo() {
 }
 
 const EFFECT_SLIDERS = [
-  { effect: "dot", label: "Dot track", value: [68] },
+  { effect: "dot", label: "Dot matrix track", value: [68] },
   { effect: "glass", label: "Glass", value: [54] },
   { effect: "afterglow", label: "Afterglow", value: [78] },
-  { effect: "dither", label: "Dither", value: [42] },
-  { effect: "grainient", label: "Grainient", value: [62] },
-  { effect: "shimmer", label: "Shimmer", value: [50] },
 ] as const;
 
 export const variants = {
@@ -66,12 +63,8 @@ export const variants = {
     </div>
   ),
   Effects: () => (
-    <div className="relative w-full max-w-md overflow-hidden rounded-(--card-radius) border border-line bg-linear-to-br from-primary/15 via-chart-2/12 to-chart-3/16 p-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-8 size-36 rounded-full bg-primary/25 blur-2xl"
-      />
-      <div className="relative grid gap-5">
+    <div className="w-full max-w-md rounded-(--card-radius) border border-line bg-surface-sunken/70 p-6">
+      <div className="grid gap-5">
         {EFFECT_SLIDERS.map((item) => (
           <div key={item.effect} className="grid gap-2">
             <span className="text-xs font-medium text-muted-foreground">{item.label}</span>
@@ -116,9 +109,9 @@ export const props = [
   },
   {
     name: "effect",
-    type: '"none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
+    type: '"none" | "dot" | "glass" | "afterglow"',
     default: '"none"',
-    description: "Optional material surface effect modifier (`dot` renders a dotted matrix track).",
+    description: "Optional track and lighting modifier (`dot` renders a dotted matrix track).",
   },
   {
     name: "thumbProps",

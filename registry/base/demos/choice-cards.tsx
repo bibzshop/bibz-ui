@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { ChoiceCard, ChoiceCards, type ChoiceCardItem } from "@/registry/base/ui/choice-cards";
+import { ChoiceCard, type ChoiceCardItem, ChoiceCards } from "@/registry/base/ui/choice-cards";
 import { Cpu, Layers, Palette, Rocket, Shield, Sparkles, Terminal, Zap } from "@/registry/core/lib/icons";
 import type { ComponentEffect } from "@/registry/core/lib/utils";
 
@@ -87,14 +87,16 @@ export const variants = {
   Effects: () => {
     const [selected, setSelected] = React.useState("glass");
     const effects: { effect: ComponentEffect; title: string; description: string }[] = [
-      { effect: "glass", title: "Glass", description: "Frosted translucent surface with specular rim." },
-      { effect: "afterglow", title: "Afterglow", description: "Primary border illumination and hover aura." },
-      { effect: "dither", title: "Dither", description: "Crisp Bayer halftone dot texture." },
-      { effect: "grainient", title: "Grainient", description: "Ambient drifting multi-token mesh." },
-      { effect: "dot", title: "Dot", description: "Subtle hairline matrix grid background." },
+      { effect: "glass", title: "Glass", description: "Frosted translucent surface with a 1px specular top rim." },
+      {
+        effect: "afterglow",
+        title: "Afterglow",
+        description: "Clean at rest; hairline accent edge on hover and focus.",
+      },
+      { effect: "shimmer", title: "Shimmer", description: "Whisper-subtle diagonal specular glint sweeping on hover." },
     ];
     return (
-      <div className="w-full max-w-2xl">
+      <div className="w-full max-w-2xl rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
         <ChoiceCards aria-label="Material surface effects" value={selected} onValueChange={setSelected} columns={3}>
           {effects.map(({ effect, title, description }) => (
             <ChoiceCard key={effect} value={effect} effect={effect} title={title} description={description} />
@@ -156,9 +158,9 @@ export const props = [
   { name: "columns", type: "1 | 2 | 3 | 4", default: "2", description: "Responsive grid column count." },
   {
     name: "effect",
-    type: '"none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
+    type: '"none" | "glass" | "afterglow" | "shimmer"',
     default: '"none"',
-    description: "Material surface modifier applied to cards.",
+    description: "Optional glass translucency, hover hairline afterglow, or hover specular shimmer.",
   },
   { name: "name", type: "string", description: "Renders hidden input(s) for native form submission." },
   { name: "disabled", type: "boolean", default: "false" },

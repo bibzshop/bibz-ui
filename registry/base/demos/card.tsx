@@ -36,25 +36,15 @@ export default function CardDemo() {
 }
 
 const EFFECT_CARDS = [
-  { effect: "glass", title: "Glass", body: "Frosted translucent surface with a specular top rim." },
-  { effect: "dither", title: "Dither", body: "Tactile Bayer halftone grain layered over the panel." },
-  { effect: "afterglow", title: "Afterglow", body: "Illuminated accent border and ambient hover aura." },
-  { effect: "grainient", title: "Grainient", body: "Slowly drifting multi-stop theme gradient mesh." },
-  { effect: "dot", title: "Dot", body: "Precision micro-dot matrix texture across the card." },
+  { effect: "glass", title: "Glass", body: "Frosted translucent surface with a 1px top specular rim." },
+  { effect: "afterglow", title: "Afterglow", body: "Clean at rest; illuminates a hairline accent edge on hover." },
+  { effect: "shimmer", title: "Shimmer", body: "Whisper-subtle diagonal specular glint sweeping on hover." },
 ] as const;
 
 export const variants = {
   Effects: () => (
-    <div className="relative w-full max-w-3xl overflow-hidden rounded-(--card-radius) border border-line bg-linear-to-br from-primary/15 via-chart-2/12 to-chart-3/16 p-5">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-12 right-12 size-44 rounded-full bg-primary/25 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-12 left-10 size-44 rounded-full bg-chart-2/25 blur-3xl"
-      />
-      <div className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="w-full max-w-3xl rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
+      <div className="grid gap-4 sm:grid-cols-3">
         {EFFECT_CARDS.map((item) => (
           <Card key={item.effect} effect={item.effect} interactive className="gap-3 py-4">
             <CardHeader className="px-4">
@@ -105,9 +95,9 @@ export const variants = {
 export const props = [
   {
     name: "effect",
-    type: '"none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
+    type: '"none" | "glass" | "afterglow" | "shimmer"',
     default: '"none"',
-    description: "Material surface and lighting effect modifier.",
+    description: "Optional glass translucency, hover hairline afterglow, or hover specular shimmer.",
   },
   {
     name: "interactive",

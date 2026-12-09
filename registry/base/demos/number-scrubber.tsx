@@ -33,23 +33,22 @@ export const variants = {
     const effects: { effect: ComponentEffect; label: string; initial: number }[] = [
       { effect: "glass", label: "Glass", initial: 72 },
       { effect: "afterglow", label: "Afterglow", initial: 64 },
-      { effect: "dither", label: "Dither", initial: 48 },
-      { effect: "grainient", label: "Grainient", initial: 88 },
-      { effect: "dot", label: "Dot", initial: 35 },
     ];
     return (
-      <div className="grid w-72 gap-2.5">
-        {effects.map(({ effect, label, initial }) => (
-          <NumberScrubber
-            key={effect}
-            label={label}
-            effect={effect}
-            defaultValue={initial}
-            min={0}
-            max={100}
-            unit="%"
-          />
-        ))}
+      <div className="w-full max-w-sm rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
+        <div className="grid gap-3">
+          {effects.map(({ effect, label, initial }) => (
+            <NumberScrubber
+              key={effect}
+              label={label}
+              effect={effect}
+              defaultValue={initial}
+              min={0}
+              max={100}
+              unit="%"
+            />
+          ))}
+        </div>
       </div>
     );
   },
@@ -90,9 +89,9 @@ export const props = [
   { name: "size", type: '"sm" | "default" | "lg"', default: '"default"' },
   {
     name: "effect",
-    type: '"none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
+    type: '"none" | "glass" | "afterglow"',
     default: '"none"',
-    description: "Material surface modifier applied to the scrubber.",
+    description: "Optional frosted glass surface or interaction-only hairline afterglow on the scrubber.",
   },
   { name: "disabled", type: "boolean", default: "false" },
 ];

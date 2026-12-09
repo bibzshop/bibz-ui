@@ -23,6 +23,7 @@ import { Signature as PSignature } from "@phosphor-icons/react/dist/csr/Signatur
 import { Signpost as PSignpost } from "@phosphor-icons/react/dist/csr/Signpost";
 import { Siren as PSiren } from "@phosphor-icons/react/dist/csr/Siren";
 import { SkipBack as PSkipBack } from "@phosphor-icons/react/dist/csr/SkipBack";
+import { SkipForward as PSkipForward } from "@phosphor-icons/react/dist/csr/SkipForward";
 import { Skull as PSkull } from "@phosphor-icons/react/dist/csr/Skull";
 import { Sliders as PSliders } from "@phosphor-icons/react/dist/csr/Sliders";
 import { Snowflake as PSnowflake } from "@phosphor-icons/react/dist/csr/Snowflake";
@@ -82,6 +83,7 @@ export const icons: Table = {
   Signpost: PSignpost,
   Siren: PSiren,
   SkipBack: PSkipBack,
+  SkipForward: PSkipForward,
   Skull: PSkull,
   SlidersVertical: PSliders,
   Snowflake: PSnowflake,

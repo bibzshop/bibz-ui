@@ -27,23 +27,22 @@ export const variants = {
     const effects: { effect: ComponentEffect; label: string }[] = [
       { effect: "glass", label: "Glass" },
       { effect: "afterglow", label: "Afterglow" },
-      { effect: "dither", label: "Dither" },
-      { effect: "grainient", label: "Grainient" },
-      { effect: "dot", label: "Dot" },
     ];
     return (
-      <div className="grid w-full max-w-sm gap-3">
-        {effects.map(({ effect, label }) => (
-          <div key={effect} className="grid gap-1">
-            <span className="text-xs font-medium text-muted-foreground">{label}</span>
-            <DateTimePicker
-              aria-label={label}
-              effect={effect}
-              defaultValue={referenceDate}
-              presets={dateTimePickerPresets(referenceDate)}
-            />
-          </div>
-        ))}
+      <div className="w-full max-w-sm rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
+        <div className="grid gap-4">
+          {effects.map(({ effect, label }) => (
+            <div key={effect} className="grid gap-1.5">
+              <span className="text-xs font-medium text-muted-foreground">{label}</span>
+              <DateTimePicker
+                aria-label={label}
+                effect={effect}
+                defaultValue={referenceDate}
+                presets={dateTimePickerPresets(referenceDate)}
+              />
+            </div>
+          ))}
+        </div>
       </div>
     );
   },
@@ -99,9 +98,9 @@ export const props = [
   { name: "clearable", type: "boolean", default: "true" },
   {
     name: "effect",
-    type: '"none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
+    type: '"none" | "glass" | "afterglow"',
     default: '"none"',
-    description: "Material surface modifier applied to both the trigger and popover.",
+    description: "Optional frosted glass surface or interaction-only hairline afterglow on the trigger and popover.",
   },
   { name: "disabled", type: "boolean", default: "false" },
 ];

@@ -330,6 +330,10 @@ export function ThemeBuilderPage() {
         </Section>
 
         <Section title="Effect style">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Shapes animations, reveals, media dither, chart modes, and subtle interaction edges — never paints over
+            control backgrounds.
+          </p>
           <div className="grid grid-cols-2 gap-2">
             {EFFECT_STYLES.map((fx) => {
               const selected = theme.effect === fx.id;

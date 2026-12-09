@@ -75,15 +75,6 @@ const BACKDROP_OPTIONS: readonly { readonly value: EffectSurfaceKind; readonly l
   { value: "ascii", label: "ASCII" },
 ];
 
-/** Subtle token-only tonal wash behind the stage so glass refraction & grainient read immediately. */
-const STAGE_TONAL_BACKDROP = {
-  backgroundImage: [
-    "radial-gradient(60% 55% at 18% 20%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 72%)",
-    "radial-gradient(55% 55% at 84% 26%, color-mix(in oklab, var(--chart-2) 20%, transparent), transparent 70%)",
-    "radial-gradient(50% 50% at 50% 88%, color-mix(in oklab, var(--chart-3) 18%, transparent), transparent 72%)",
-  ].join(", "),
-} as const;
-
 const TRAME_OPTIONS: readonly { readonly value: TramePattern; readonly label: string }[] = [
   { value: "dot", label: "Dot" },
   { value: "block", label: "Block" },
@@ -522,7 +513,6 @@ function AppExamplesView() {
   const showTrame = backdrop === "dither" || backdrop === "ascii";
   const isCanvasBackdrop =
     backdrop === "dither" || backdrop === "grainient" || backdrop === "mesh-gradient" || backdrop === "ascii";
-  const showTonalBackdrop = backdrop === "none" && (resolvedEffect === "glass" || resolvedEffect === "grainient");
 
   const handleGroupChange = (nextId: string) => {
     if (!nextId) return;
@@ -767,29 +757,7 @@ function AppExamplesView() {
           {activeEntry?.hasDemo ? (
             demo ? (
               backdrop === "none" ? (
-                showTonalBackdrop ? (
-                  <div
-                    className={cn(
-                      "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page",
-                      demo.layout === "fullscreen" && "p-3 sm:p-5",
-                    )}
-                  >
-                    <div aria-hidden className="pointer-events-none absolute inset-0" style={STAGE_TONAL_BACKDROP} />
-                    <Preview
-                      key={activeEntry.name}
-                      Demo={demo.default}
-                      layout={demo.layout}
-                      stage
-                      className={
-                        demo.layout === "fullscreen"
-                          ? "relative z-10 border-line"
-                          : "relative z-10 border-0 bg-transparent"
-                      }
-                    />
-                  </div>
-                ) : (
-                  <Preview key={activeEntry.name} Demo={demo.default} layout={demo.layout} stage />
-                )
+                <Preview key={activeEntry.name} Demo={demo.default} layout={demo.layout} stage />
               ) : isCanvasBackdrop ? (
                 <div
                   className={cn(
@@ -843,13 +811,8 @@ function AppExamplesView() {
               <div className="h-[clamp(24rem,62svh,42rem)] animate-pulse rounded-(--card-radius) bg-muted" />
             )
           ) : backdrop === "none" ? (
-            <div className="relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page">
-              {showTonalBackdrop && (
-                <div aria-hidden className="pointer-events-none absolute inset-0" style={STAGE_TONAL_BACKDROP} />
-              )}
-              <div className="relative z-10">
-                <ExampleFallback item={activeItem} />
-              </div>
+            <div className="overflow-hidden rounded-(--card-radius) border border-line bg-surface-page">
+              <ExampleFallback item={activeItem} />
             </div>
           ) : isCanvasBackdrop ? (
             <div className="relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page">
@@ -984,9 +947,9 @@ export function LabPage() {
         lead={
           view === "examples" ? (
             <>
-              Interactive app examples and live FX playground in{" "}
+              Interactive app examples and live playground in{" "}
               <span className="font-medium text-foreground">{theme.skin}</span>, {theme.palette}, {theme.mode}. Tune the
-              style, overlay effects, icons and viewport width — then copy the exact install line.
+              style, effect language, icons and viewport width — then copy the exact install line.
             </>
           ) : (
             <>
