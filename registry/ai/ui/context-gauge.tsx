@@ -16,7 +16,9 @@
  *   </ContextGauge>
  *
  * Props: `used`, `total`, `segments` ({ id, label, tokens, color? }), `warnAt` (0.6), `dangerAt`
- * (0.85), `label`, `labels`. Without children it renders a header and a bar.
+ * (0.85), `label`, `labels`, `effect` (the bar follows the global effect: `dot` draws it as a dotted
+ * trame in the segment colours, `dither` with DitherGauge when there are no segments). Without
+ * children it renders a header and a bar.
  * Parts: ContextGaugeHeader, ContextGaugeValue, ContextGaugePercent, ContextGaugeBar (`dither`),
  * ContextGaugeRing (`size`, `thickness`), ContextGaugeLegend. Helpers: `formatTokens`, `formatCost`.
  */
@@ -24,7 +26,7 @@ import { Slot } from "radix-ui";
 import type * as React from "react";
 import { createContext, useContext } from "react";
 
-import { cn } from "@/registry/core/lib/utils";
+import { type ComponentEffect, cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
 import { DitherGauge } from "@/registry/fx/ui/dither-gauge";
 
 // ── Formatting ────────────────────────────────────────────────────────────────
@@ -96,6 +98,14 @@ const TONE_STROKE: Record<ContextTone, string> = {
 
 const segmentColor = (segment: ContextSegment, index: number) => segment.color ?? `var(--chart-${(index % 5) + 1})`;
 
+/** A dotted trame laid over the bar (track and fill) for the `dot` and `dither` effects. */
+const DOT_MASK: React.CSSProperties = {
+  maskImage: "radial-gradient(circle at center, currentColor 0.95px, transparent 1.25px)",
+  maskSize: "3px 3px",
+  WebkitMaskImage: "radial-gradient(circle at center, currentColor 0.95px, transparent 1.25px)",
+  WebkitMaskSize: "3px 3px",
+};
+
 /** The tone for a ratio: warning from `warnAt`, danger from `dangerAt`. */
 export function contextTone(ratio: number, warnAt = 0.6, dangerAt = 0.85): ContextTone {
   if (ratio >= dangerAt) return "danger";
@@ -110,6 +120,7 @@ interface ContextGaugeContextValue {
   tone: ContextTone;
   segments: readonly ContextSegment[];
   labels: ContextGaugeLabels;
+  effect: EffectProp | undefined;
 }
 
 const ContextGaugeContext = createContext<ContextGaugeContextValue | null>(null);
@@ -129,6 +140,8 @@ export interface ContextGaugeProps extends React.ComponentProps<"div"> {
   warnAt?: number;
   dangerAt?: number;
   labels?: Partial<ContextGaugeLabels>;
+  /** How the bar is drawn; inherits the global `data-effect` when omitted. */
+  effect?: EffectProp;
   asChild?: boolean;
 }
 
@@ -139,6 +152,7 @@ function ContextGauge({
   warnAt = 0.6,
   dangerAt = 0.85,
   labels: labelsProp,
+  effect,
   asChild = false,
   className,
   children,
@@ -150,7 +164,7 @@ function ContextGauge({
   const tone = ratio === undefined ? "ok" : contextTone(ratio, warnAt, dangerAt);
   const Comp = asChild ? Slot.Root : "div";
   return (
-    <ContextGaugeContext.Provider value={{ used, total, ratio, tone, segments, labels }}>
+    <ContextGaugeContext.Provider value={{ used, total, ratio, tone, segments, labels, effect }}>
       <Comp
         data-slot="context-gauge"
         data-tone={tone}
@@ -216,13 +230,19 @@ function ContextGaugePercent({ className, ...props }: React.ComponentProps<"span
 }
 
 export interface ContextGaugeBarProps extends React.ComponentProps<"div"> {
-  /** Draw it with DitherGauge (one fill, in the accent; segments are not drawn). */
+  /** Draw it with DitherGauge (one fill, in the accent; segments are not drawn). Defaults to the effect. */
   dither?: boolean;
+  /** Overrides the gauge's effect for this bar. */
+  effect?: EffectProp;
 }
 
 /** The bar: one fill in the tone, or the segments stacked, over the free track. */
-function ContextGaugeBar({ dither = false, className, ...props }: ContextGaugeBarProps) {
-  const { used, total, ratio, tone, segments, labels } = useContextGauge();
+function ContextGaugeBar({ dither: ditherProp, effect: effectProp, className, ...props }: ContextGaugeBarProps) {
+  const { used, total, ratio, tone, segments, labels, effect } = useContextGauge();
+  const fx: ComponentEffect = useActiveEffect(effectProp ?? effect);
+  const hasSegments = segments.some((s) => s.tokens > 0);
+  const dither = ditherProp ?? (fx === "dither" && !hasSegments);
+  const dotted = !dither && (fx === "dot" || fx === "dither");
   const valueText =
     used !== undefined && total
       ? `${formatTokens(used)} / ${formatTokens(total)}`
@@ -245,7 +265,13 @@ function ContextGaugeBar({ dither = false, className, ...props }: ContextGaugeBa
       aria-valuenow={used ?? 0}
       aria-valuetext={valueText}
       data-slot="context-gauge-bar"
-      className={cn("flex h-2 w-full overflow-hidden rounded-full bg-muted", className)}
+      data-dotted={dotted || undefined}
+      className={cn(
+        "flex h-2 w-full overflow-hidden rounded-full bg-muted",
+        dotted && "h-3 rounded-[2px] bg-foreground/15",
+        className,
+      )}
+      style={dotted ? DOT_MASK : undefined}
       {...props}
     >
       {shown.length > 0 ? (
@@ -349,7 +375,10 @@ function ContextGaugeLegend({ showFree = true, className, ...props }: ContextGau
   return (
     <ul
       data-slot="context-gauge-legend"
-      className={cn("grid grid-cols-1 gap-x-5 gap-y-1 text-xs tabular-nums sm:grid-cols-2", className)}
+      className={cn(
+        "grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-x-5 gap-y-1 text-xs tabular-nums",
+        className,
+      )}
       {...props}
     >
       {shown.map((segment) => (
@@ -388,6 +417,13 @@ export interface TokenMeterLabels {
 }
 
 const meterLabels: TokenMeterLabels = { input: "In", output: "Out", cached: "Cached", cost: "Cost" };
+
+const METER_DOT: Record<string, string> = {
+  input: "bg-info",
+  output: "bg-chart-2",
+  cached: "bg-success",
+  cost: "bg-warning",
+};
 
 export interface TokenMeterProps extends React.ComponentProps<"dl"> {
   input?: number;
@@ -431,7 +467,10 @@ function TokenMeter({
           className="flex items-baseline gap-1"
           title={row.exact === undefined ? undefined : row.exact.toLocaleString("en-US")}
         >
-          <dt className="text-muted-foreground">{row.label}</dt>
+          <dt className="flex items-center gap-1 text-muted-foreground">
+            <span aria-hidden className={cn("size-1.5 rounded-full", METER_DOT[row.id])} />
+            {row.label}
+          </dt>
           <dd className="m-0 font-medium font-mono tabular-nums">{row.value}</dd>
         </div>
       ))}

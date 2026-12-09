@@ -33,7 +33,7 @@ export interface FileLook {
 }
 
 const code = (tone: string): FileLook => ({ icon: FileCodeIcon, tone });
-const data: FileLook = { icon: BracesIcon, tone: "text-chart-5" };
+const data: FileLook = { icon: BracesIcon, tone: "text-warning-ink" };
 const image: FileLook = { icon: ImageIcon, tone: "text-chart-1" };
 const style: FileLook = { icon: PaintbrushIcon, tone: "text-chart-3" };
 const shell: FileLook = { icon: SquareTerminalIcon, tone: "text-success" };
@@ -100,7 +100,7 @@ export function extensionOf(name: string): string {
 
 /** The icon and tone of a tree entry. */
 export function fileLook(entry: { kind?: FileKind; name: string }, open = false): FileLook {
-  if (entry.kind === "dir") return { icon: open ? FolderOpenIcon : FolderIcon, tone: "text-primary" };
+  if (entry.kind === "dir") return { icon: open ? FolderOpenIcon : FolderIcon, tone: "text-info" };
   if (entry.kind === "symlink") return { icon: LinkIcon, tone: "text-chart-2" };
   return BY_EXT[extensionOf(entry.name)] ?? DEFAULT;
 }
