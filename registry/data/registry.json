@@ -209,16 +209,27 @@
       "name": "chart",
       "type": "registry:ui",
       "title": "Chart",
-      "description": "shadcn's chart kit on Recharts 3 with default, dot-matrix and Bayer dither modes, pattern defs, DotBarShape, DotArea, tooltip and legend.",
+      "description": "shadcn's chart kit on Recharts 3 (default, dot, dither modes) with hairline parts: card, rolling readout, delta chip, pill switch, key, gliding cursor, reveal.",
       "dependencies": ["recharts@3.11.3"],
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/number-roll"],
       "files": [
         {
           "path": "ui/chart.tsx",
           "type": "registry:ui",
           "target": "@ui/chart.tsx"
+        },
+        {
+          "path": "ui/chart-parts.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chart-parts.tsx"
         }
       ],
+      "meta": {
+        "parts": {
+          "chart": "The Recharts kit: container, modes, pattern and wash defs, tooltip, legend, motion props.",
+          "chart-parts": "The hairline shell: card, readout, delta, switch, key, scrub and gliding cursor."
+        }
+      },
       "categories": ["data"]
     },
     {
@@ -294,7 +305,8 @@
         "@bibz/motion",
         "@bibz/button",
         "@bibz/card",
-        "@bibz/chart"
+        "@bibz/chart",
+        "@bibz/number-roll"
       ],
       "files": [
         {
