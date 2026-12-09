@@ -73,6 +73,21 @@
       "categories": ["ai"]
     },
     {
+      "name": "action-loader",
+      "type": "registry:ui",
+      "title": "Action loader",
+      "description": "A small animated glyph for what an agent is doing (think, tool, write, search, success, error), with a shimmering label.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/action-loader.tsx",
+          "type": "registry:ui",
+          "target": "@ui/action-loader.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
       "name": "code-block",
       "type": "registry:ui",
       "title": "Code Block",
