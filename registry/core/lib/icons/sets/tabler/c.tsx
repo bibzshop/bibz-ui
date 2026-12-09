@@ -133,8 +133,6 @@ import IconCornerUpRight from "@tabler/icons-react/icons/IconCornerUpRight";
 import IconCreativeCommons from "@tabler/icons-react/icons/IconCreativeCommons";
 import IconCrop from "@tabler/icons-react/icons/IconCrop";
 import IconCross from "@tabler/icons-react/icons/IconCross";
-import IconCrosshair from "@tabler/icons-react/icons/IconCrosshair";
-import IconCrown from "@tabler/icons-react/icons/IconCrown";
 import IconCurrency from "@tabler/icons-react/icons/IconCurrency";
 import IconCylinder from "@tabler/icons-react/icons/IconCylinder";
 
@@ -278,8 +276,6 @@ export const icons: Table = {
   CreativeCommons: IconCreativeCommons,
   Crop: IconCrop,
   Cross: IconCross,
-  Crosshair: IconCrosshair,
-  Crown: IconCrown,
   Currency: IconCurrency,
   Cylinder: IconCylinder,
 };

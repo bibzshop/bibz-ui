@@ -402,7 +402,7 @@
       "name": "effect-surface",
       "type": "registry:ui",
       "title": "Effect surface",
-      "description": "Universal wrapper that applies any named Bibz FX layer (dither, grainient, afterglow, mesh, glass, ascii) in one line.",
+      "description": "Universal material and FX wrapper (glass, dither, afterglow, grainient, shimmer, dot, mesh, liquid-glass, ascii) with ComponentEffectContext.",
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/fx-core",
@@ -418,6 +418,21 @@
           "path": "ui/effect-surface.tsx",
           "type": "registry:ui",
           "target": "@ui/effect-surface.tsx"
+        }
+      ],
+      "categories": ["fx"]
+    },
+    {
+      "name": "dither-image",
+      "type": "registry:ui",
+      "title": "Dither image",
+      "description": "Renders any image through 8×8 Bayer ordered dithering on canvas in live theme tokens, with dot/block/LED modes and radial hover reveal.",
+      "registryDependencies": ["@bibz/utils", "@bibz/fx-core", "@bibz/dither-kit", "@bibz/effect-surface"],
+      "files": [
+        {
+          "path": "ui/dither-image.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dither-image.tsx"
         }
       ],
       "categories": ["fx"]

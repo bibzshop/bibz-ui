@@ -113,7 +113,6 @@ import RectangleCircleIcon from "@hugeicons/core-free-icons/RectangleCircleIcon"
 import RectangleEllipsisIcon from "@hugeicons/core-free-icons/RectangleEllipsisIcon";
 import RectangleGogglesIcon from "@hugeicons/core-free-icons/RectangleGogglesIcon";
 import RectangleHorizontalIcon from "@hugeicons/core-free-icons/RectangleHorizontalIcon";
-import RectangleVerticalIcon from "@hugeicons/core-free-icons/RectangleVerticalIcon";
 import Recycle01Icon from "@hugeicons/core-free-icons/Recycle01Icon";
 import RedoIcon from "@hugeicons/core-free-icons/RedoIcon";
 import Redo02Icon from "@hugeicons/core-free-icons/Redo02Icon";
@@ -262,7 +261,6 @@ export const icons: Table = {
   RectangleEllipsis: hi(RectangleEllipsisIcon),
   RectangleGoggles: hi(RectangleGogglesIcon),
   RectangleHorizontal: hi(RectangleHorizontalIcon),
-  RectangleVertical: hi(RectangleVerticalIcon),
   Recycle: hi(Recycle01Icon),
   Redo: hi(RedoIcon),
   Redo2: hi(Redo02Icon),

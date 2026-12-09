@@ -56,10 +56,13 @@ import { Copy as PCopy } from "@phosphor-icons/react/dist/csr/Copy";
 import { ArrowBendDownLeft as PArrowBendDownLeft } from "@phosphor-icons/react/dist/csr/ArrowBendDownLeft";
 import { Cpu as PCpu } from "@phosphor-icons/react/dist/csr/Cpu";
 import { CreditCard as PCreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
+import { Crosshair as PCrosshair } from "@phosphor-icons/react/dist/csr/Crosshair";
+import { Crown as PCrown } from "@phosphor-icons/react/dist/csr/Crown";
 import { Database as PDatabase } from "@phosphor-icons/react/dist/csr/Database";
 import { DiceFive as PDiceFive } from "@phosphor-icons/react/dist/csr/DiceFive";
 import { Download as PDownload } from "@phosphor-icons/react/dist/csr/Download";
 import { DotsThree as PDotsThree } from "@phosphor-icons/react/dist/csr/DotsThree";
+import { Equals as PEquals } from "@phosphor-icons/react/dist/csr/Equals";
 import { ArrowSquareOut as PArrowSquareOut } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { Eye as PEye } from "@phosphor-icons/react/dist/csr/Eye";
 import { EyeSlash as PEyeSlash } from "@phosphor-icons/react/dist/csr/EyeSlash";
@@ -121,6 +124,7 @@ import { MapTrifold as PMapTrifold } from "@phosphor-icons/react/dist/csr/MapTri
 import { MapPin as PMapPin } from "@phosphor-icons/react/dist/csr/MapPin";
 import { ArrowsOut as PArrowsOut } from "@phosphor-icons/react/dist/csr/ArrowsOut";
 import { ArrowsOutSimple as PArrowsOutSimple } from "@phosphor-icons/react/dist/csr/ArrowsOutSimple";
+import { Medal as PMedal } from "@phosphor-icons/react/dist/csr/Medal";
 import { ChatCircle as PChatCircle } from "@phosphor-icons/react/dist/csr/ChatCircle";
 import { Chat as PChat } from "@phosphor-icons/react/dist/csr/Chat";
 import { Microphone as PMicrophone } from "@phosphor-icons/react/dist/csr/Microphone";
@@ -266,10 +270,13 @@ export const icons: Table = {
   CornerDownLeft: PArrowBendDownLeft,
   Cpu: PCpu,
   CreditCard: PCreditCard,
+  Crosshair: PCrosshair,
+  Crown: PCrown,
   Database: PDatabase,
   Dices: PDiceFive,
   Download: PDownload,
   Ellipsis: PDotsThree,
+  Equal: PEquals,
   ExternalLink: PArrowSquareOut,
   Eye: PEye,
   EyeOff: PEyeSlash,
@@ -336,6 +343,7 @@ export const icons: Table = {
   MapPin: PMapPin,
   Maximize: PArrowsOut,
   Maximize2: PArrowsOutSimple,
+  Medal: PMedal,
   MessageCircle: PChatCircle,
   MessageSquare: PChat,
   Mic: PMicrophone,

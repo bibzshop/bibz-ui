@@ -20,7 +20,7 @@ import { NAV } from "./nav";
 import { SiteFooter } from "./page";
 import { SignalField, useFieldPage } from "./signal/field";
 import { Readout } from "./signal/readout";
-import { ModeToggle, StyleMenu } from "./signal/style-switch";
+import { EffectMenu, ModeToggle, StyleMenu } from "./signal/style-switch";
 import { palette } from "./stores";
 
 const CommandPalette = lazy(async () => ({ default: (await import("./command-palette")).CommandPalette }));
@@ -92,6 +92,7 @@ function TopBar({ inComponents, home }: { inComponents: boolean; home: boolean }
           <Kbd className="hidden lg:inline-flex">⌘K</Kbd>
         </Button>
         <StyleMenu />
+        <EffectMenu />
         <ModeToggle />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

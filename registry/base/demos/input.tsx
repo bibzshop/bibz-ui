@@ -11,7 +11,69 @@ export default function InputDemo() {
 }
 
 export const variants = {
+  Variants: () => (
+    <div className="grid w-full max-w-sm gap-5">
+      <div className="grid gap-1.5">
+        <Label htmlFor="input-v-default">Default</Label>
+        <Input id="input-v-default" variant="default" placeholder="Standard bordered field" />
+      </div>
+      <div className="grid gap-1.5">
+        <Label htmlFor="input-v-filled">Filled</Label>
+        <Input id="input-v-filled" variant="filled" placeholder="Soft filled surface" />
+      </div>
+      <div className="grid gap-1.5">
+        <Label htmlFor="input-v-underline">Underline</Label>
+        <Input id="input-v-underline" variant="underline" placeholder="Minimal hairline underline" />
+      </div>
+    </div>
+  ),
+  Effects: () => (
+    <div className="w-full max-w-md rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
+      <div className="grid gap-4">
+        <div className="grid gap-1.5">
+          <Label htmlFor="input-fx-glass">Glass</Label>
+          <Input id="input-fx-glass" effect="glass" placeholder="Frosted translucent field" />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="input-fx-afterglow">Afterglow</Label>
+          <Input id="input-fx-afterglow" effect="afterglow" placeholder="Clean at rest, hairline glow on hover/focus" />
+        </div>
+      </div>
+    </div>
+  ),
   Disabled: () => <Input disabled placeholder="Disabled" className="max-w-sm" />,
-  Invalid: () => <Input aria-invalid defaultValue="not an email" className="max-w-sm" />,
+  Invalid: () => (
+    <div className="grid w-full max-w-sm gap-4">
+      <Input aria-invalid defaultValue="not an email" />
+      <Input variant="underline" aria-invalid defaultValue="invalid-handle" />
+    </div>
+  ),
   File: () => <Input type="file" className="max-w-sm" />,
 };
+
+export const props = [
+  {
+    name: "variant",
+    type: '"default" | "filled" | "underline"',
+    default: '"default"',
+    description: "Visual field container treatment.",
+  },
+  {
+    name: "effect",
+    type: '"none" | "glass" | "afterglow"',
+    default: '"none"',
+    description: "Optional frosted glass surface or interaction-only hairline afterglow.",
+  },
+  {
+    name: "type",
+    type: "HTMLInputTypeAttribute",
+    default: '"text"',
+    description: "Native HTML input type.",
+  },
+  {
+    name: "disabled",
+    type: "boolean",
+    default: "false",
+    description: "Disables editing and pointer events.",
+  },
+];

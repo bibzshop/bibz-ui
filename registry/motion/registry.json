@@ -371,6 +371,22 @@
         }
       ],
       "categories": ["motion", "reveal"]
+    },
+    {
+      "name": "image-reveal",
+      "type": "registry:ui",
+      "title": "Image reveal",
+      "description": "Choreographed image entrances (reeded glass, mist, Bayer dither, film develop, curtain wipe, mosaic dissolve) adapting to the active theme effect.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/dither-image"],
+      "files": [
+        {
+          "path": "ui/image-reveal.tsx",
+          "type": "registry:ui",
+          "target": "@ui/image-reveal.tsx"
+        }
+      ],
+      "categories": ["motion", "reveal"]
     }
   ]
 }

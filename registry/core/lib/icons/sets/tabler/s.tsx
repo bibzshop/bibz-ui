@@ -121,7 +121,6 @@ import IconSunrise from "@tabler/icons-react/icons/IconSunrise";
 import IconSunset from "@tabler/icons-react/icons/IconSunset";
 import IconSuperscript from "@tabler/icons-react/icons/IconSuperscript";
 import IconSword from "@tabler/icons-react/icons/IconSword";
-import IconSwords from "@tabler/icons-react/icons/IconSwords";
 
 export const icons: Table = {
   Sailboat: IconSailboat,
@@ -248,5 +247,4 @@ export const icons: Table = {
   Sunset: IconSunset,
   Superscript: IconSuperscript,
   Sword: IconSword,
-  Swords: IconSwords,
 };

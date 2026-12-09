@@ -208,7 +208,6 @@ import SwatchBookIcon from "@hugeicons/core-free-icons/SwatchBookIcon";
 import SwissFrancIcon from "@hugeicons/core-free-icons/SwissFrancIcon";
 import SwitchCameraIcon from "@hugeicons/core-free-icons/SwitchCameraIcon";
 import Sword01Icon from "@hugeicons/core-free-icons/Sword01Icon";
-import SwordsIcon from "@hugeicons/core-free-icons/SwordsIcon";
 import SyringeIcon from "@hugeicons/core-free-icons/SyringeIcon";
 
 export const icons: Table = {
@@ -423,6 +422,5 @@ export const icons: Table = {
   SwissFranc: hi(SwissFrancIcon),
   SwitchCamera: hi(SwitchCameraIcon),
   Sword: hi(Sword01Icon),
-  Swords: hi(SwordsIcon),
   Syringe: hi(SyringeIcon),
 };

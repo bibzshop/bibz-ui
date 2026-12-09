@@ -4,7 +4,6 @@ import { Magnet as PMagnet } from "@phosphor-icons/react/dist/csr/Magnet";
 import { Mailbox as PMailbox } from "@phosphor-icons/react/dist/csr/Mailbox";
 import { MapPinPlus as PMapPinPlus } from "@phosphor-icons/react/dist/csr/MapPinPlus";
 import { Martini as PMartini } from "@phosphor-icons/react/dist/csr/Martini";
-import { Medal as PMedal } from "@phosphor-icons/react/dist/csr/Medal";
 import { Megaphone as PMegaphone } from "@phosphor-icons/react/dist/csr/Megaphone";
 import { List as PList } from "@phosphor-icons/react/dist/csr/List";
 import { ArrowsMerge as PArrowsMerge } from "@phosphor-icons/react/dist/csr/ArrowsMerge";
@@ -33,7 +32,6 @@ export const icons: Table = {
   Mailbox: PMailbox,
   MapPinPlus: PMapPinPlus,
   Martini: PMartini,
-  Medal: PMedal,
   Megaphone: PMegaphone,
   Menu: PList,
   Merge: PArrowsMerge,

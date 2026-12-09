@@ -19,7 +19,6 @@ import { Eject as PEject } from "@phosphor-icons/react/dist/csr/Eject";
 import { Elevator as PElevator } from "@phosphor-icons/react/dist/csr/Elevator";
 import { DotsThreeVertical as PDotsThreeVertical } from "@phosphor-icons/react/dist/csr/DotsThreeVertical";
 import { Engine as PEngine } from "@phosphor-icons/react/dist/csr/Engine";
-import { Equals as PEquals } from "@phosphor-icons/react/dist/csr/Equals";
 import { Eraser as PEraser } from "@phosphor-icons/react/dist/csr/Eraser";
 import { ExclamationMark as PExclamationMark } from "@phosphor-icons/react/dist/csr/ExclamationMark";
 import { EyeClosed as PEyeClosed } from "@phosphor-icons/react/dist/csr/EyeClosed";
@@ -84,7 +83,6 @@ export const icons: Table = {
   Elevator: PElevator,
   EllipsisVertical: PDotsThreeVertical,
   Engine: PEngine,
-  Equal: PEquals,
   Eraser: PEraser,
   ExclamationMark: PExclamationMark,
   EyeClosed: PEyeClosed,

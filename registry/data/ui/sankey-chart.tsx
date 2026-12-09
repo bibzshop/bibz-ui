@@ -9,7 +9,7 @@
  */
 
 import * as React from "react";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, useActiveEffect } from "@/registry/core/lib/utils";
 
 export type SankeyTone =
   | "chart-1"
@@ -441,7 +441,7 @@ type ActiveTarget = { kind: "node"; index: number } | { kind: "link"; index: num
 function SankeyChart({
   nodes,
   links,
-  mode = "default",
+  mode: modeProp,
   formatValue = defaultFormat,
   animated = true,
   height = 320,
@@ -453,6 +453,8 @@ function SankeyChart({
   className,
   ...props
 }: SankeyChartProps) {
+  const activeEffect = useActiveEffect();
+  const mode = modeProp ?? (activeEffect === "dot" || activeEffect === "dither" ? "dot" : "default");
   const uid = React.useId().replace(/:/g, "");
   const containerRef = React.useRef<HTMLDivElement>(null);
   const nodeRefs = React.useRef<Map<number, SVGGElement>>(new Map());

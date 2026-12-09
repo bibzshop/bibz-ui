@@ -1,9 +1,10 @@
 /**
  * The interactive lab:
  *  - Default view ("App examples"): real-world app shells, dashboards, AI chat,
- *    ops/admin, data viz, auth and product blocks tuned live across style,
- *    palette, mode, EffectSurface overlays (with dither/ascii trame), texture
- *    intensity, icon set and viewport width, with a one-click install bar.
+ *    ops/admin, data viz, auth, product, media/duel and form controls tuned
+ *    live across style, palette, mode, Effect style (`data-effect`), optional
+ *    EffectSurface backdrop, texture intensity, icon set and viewport width,
+ *    with a one-click install bar.
  *  - Primitives audit view (`?view=primitives` or `?shelf=...`): every primitive
  *    on one page, in the current theme — used by eye and by `pnpm style:audit`:
  *
@@ -30,9 +31,17 @@ import {
   Sun,
   Tablet,
 } from "@/registry/core/lib/icons";
-import { TEXTURE_RANGE, type Theme, useTheme, withStyle } from "@/registry/core/lib/theme";
+import {
+  EFFECT_STYLES,
+  resolveThemeEffect,
+  TEXTURE_RANGE,
+  type Theme,
+  type ThemeEffect,
+  useTheme,
+  withStyle,
+} from "@/registry/core/lib/theme";
 import { PALETTES, type PaletteId, SKINS, type SkinId } from "@/registry/core/lib/theme-options";
-import { cn } from "@/registry/core/lib/utils";
+import { type ComponentEffect, cn } from "@/registry/core/lib/utils";
 import { EffectSurface, type EffectSurfaceKind } from "@/registry/fx/ui/effect-surface";
 import {
   ENTRIES,
@@ -56,8 +65,8 @@ type TramePattern = "dot" | "block" | "led" | "ascii";
 const WIDTHS = { full: undefined, tablet: 768, phone: 375 } as const;
 type Width = keyof typeof WIDTHS;
 
-const EFFECT_OPTIONS: readonly { readonly value: EffectSurfaceKind; readonly label: string }[] = [
-  { value: "none", label: "No effect" },
+const BACKDROP_OPTIONS: readonly { readonly value: EffectSurfaceKind; readonly label: string }[] = [
+  { value: "none", label: "Off" },
   { value: "dither", label: "Dither" },
   { value: "grainient", label: "Grainient" },
   { value: "afterglow", label: "Afterglow" },
@@ -257,6 +266,83 @@ const EXAMPLE_GROUPS: readonly ExampleGroup[] = [
       },
     ],
   },
+  {
+    id: "duel-media",
+    label: "Duel & Media",
+    items: [
+      {
+        id: "duel",
+        label: "Duel",
+        description: "Swipeable comparison card deck with keyboard shortcuts, stamps and physics.",
+      },
+      {
+        id: "image-reveal",
+        label: "Image reveal",
+        description: "Effect-aware image reveal with reeded glass, dither, scanline and film transitions.",
+      },
+      {
+        id: "image-viewer",
+        label: "Image viewer",
+        description: "Interactive lightbox image viewer with zoom, pan, thumbnails and keyboard navigation.",
+      },
+      {
+        id: "image-compare",
+        label: "Image compare",
+        description: "Before/after split image slider with draggable divider and keyboard scrubbing.",
+      },
+      {
+        id: "image-select",
+        label: "Image select",
+        description: "Visual media picker grid with single and multi-selection states.",
+      },
+      {
+        id: "dither-image",
+        label: "Dither image",
+        description: "Real-time Bayer halftone and dot-matrix image renderer.",
+      },
+    ],
+  },
+  {
+    id: "forms-controls",
+    label: "Forms & Controls",
+    items: [
+      {
+        id: "button",
+        label: "Button",
+        description: "Primary, secondary, outline, ghost and effect-aware action buttons.",
+      },
+      {
+        id: "tags-input",
+        label: "Tags input",
+        description: "Multi-value token field with keyboard editing, paste splitting and suggestions.",
+      },
+      {
+        id: "date-picker",
+        label: "Date picker",
+        description: "Calendar popover date selector with presets and keyboard navigation.",
+      },
+      {
+        id: "time-field",
+        label: "Time field",
+        description: "Segmented hour, minute and period time input with arrow-key stepping.",
+      },
+      {
+        id: "date-time-picker",
+        label: "Date & time picker",
+        description: "Combined calendar, presets and time selector with timezone indicator.",
+      },
+      {
+        id: "number-scrubber",
+        label: "Number scrubber",
+        description: "Draggable horizontal numeric scrubber with direct edit and fine-step modifier.",
+      },
+      {
+        id: "choice-cards",
+        label: "Choice cards",
+        description: "Selectable rich option cards for single and multi-choice form steps.",
+      },
+    ],
+  },
 ];
 
 const demos = new Map<string, ComponentType>();
@@ -284,15 +370,17 @@ function useThemeFromUrl() {
   const skin = params.get("skin");
   const palette = params.get("palette");
   const mode = params.get("mode");
+  const effect = params.get("effect");
   useEffect(() => {
-    if (!skin && !palette && !mode) return;
+    if (!skin && !palette && !mode && !effect) return;
     setTheme((t) => {
       let next: Theme = SKINS.some((s) => s.id === skin) ? withStyle(t, skin as SkinId) : t;
       if (PALETTES.some((p) => p.id === palette)) next = { ...next, palette: palette as Theme["palette"] };
       if (mode === "light" || mode === "dark") next = { ...next, mode };
+      if (EFFECT_STYLES.some((e) => e.id === effect)) next = { ...next, effect: effect as ThemeEffect };
       return next;
     });
-  }, [skin, palette, mode, setTheme]);
+  }, [skin, palette, mode, effect, setTheme]);
 }
 
 function SwatchDots({ swatch }: { swatch: readonly string[] }) {
@@ -332,14 +420,16 @@ function DirectImplementBar({
   registered,
   skin,
   effect,
+  backdrop,
 }: {
   item: ExampleSubItem;
   registered: boolean;
   skin: SkinId;
-  effect: EffectSurfaceKind;
+  effect: ComponentEffect;
+  backdrop: EffectSurfaceKind;
 }) {
   const pm = packageManager.use();
-  const packages = ["theme", `style-${skin}`, ...(effect !== "none" ? ["effect-surface"] : []), item.id];
+  const packages = ["theme", `style-${skin}`, ...(backdrop !== "none" ? ["effect-surface"] : []), item.id];
   const cmd = installManyCommand(packages, pm, "-y -o");
 
   return (
@@ -350,7 +440,12 @@ function DirectImplementBar({
           <span className="font-mono text-xs text-foreground">@bibz/{item.id}</span>
           {effect !== "none" && (
             <span className="rounded-md border border-line bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-              + @bibz/effect-surface ({effect})
+              data-effect=&quot;{effect}&quot;
+            </span>
+          )}
+          {backdrop !== "none" && (
+            <span className="rounded-md border border-line bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+              + @bibz/effect-surface ({backdrop})
             </span>
           )}
         </div>
@@ -390,7 +485,8 @@ function AppExamplesView() {
   const { theme, setTheme } = useTheme();
   const [groupId, setGroupId] = useState<string>(EXAMPLE_GROUPS[0]!.id);
   const [itemId, setItemId] = useState<string>(() => defaultItemForGroup(EXAMPLE_GROUPS[0]!).id);
-  const [effect, setEffect] = useState<EffectSurfaceKind>("none");
+  const [backdrop, setBackdrop] = useState<EffectSurfaceKind>("none");
+  const [backdropIntensity, setBackdropIntensity] = useState(0.75);
   const [trame, setTrame] = useState<TramePattern>("dot");
   const [width, setWidth] = useState<Width>("full");
 
@@ -412,7 +508,11 @@ function AppExamplesView() {
         : "light"
       : theme.mode;
 
-  const showTrame = effect === "dither" || effect === "ascii";
+  const resolvedEffect = resolveThemeEffect(theme);
+  const skinDefaultEffect = resolveThemeEffect({ skin: theme.skin, effect: "auto" });
+  const showTrame = backdrop === "dither" || backdrop === "ascii";
+  const isCanvasBackdrop =
+    backdrop === "dither" || backdrop === "grainient" || backdrop === "mesh-gradient" || backdrop === "ascii";
 
   const handleGroupChange = (nextId: string) => {
     if (!nextId) return;
@@ -478,12 +578,28 @@ function AppExamplesView() {
 
           <div className="flex items-center gap-1.5">
             <span className="font-mono text-xs text-muted-foreground">Effect</span>
-            <Select value={effect} onValueChange={(v) => setEffect(v as EffectSurfaceKind)}>
-              <SelectTrigger size="sm" aria-label="Effect overlay" className="w-36">
+            <Select value={theme.effect} onValueChange={(v) => setTheme((t) => ({ ...t, effect: v as ThemeEffect }))}>
+              <SelectTrigger size="sm" aria-label="Effect style" className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {EFFECT_OPTIONS.map((opt) => (
+                {EFFECT_STYLES.map((opt) => (
+                  <SelectItem key={opt.id} value={opt.id}>
+                    {opt.id === "auto" ? `Auto (${skinDefaultEffect})` : opt.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="font-mono text-xs text-muted-foreground">Backdrop</span>
+            <Select value={backdrop} onValueChange={(v) => setBackdrop(v as EffectSurfaceKind)}>
+              <SelectTrigger size="sm" aria-label="Stage backdrop" className="w-36">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {BACKDROP_OPTIONS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </SelectItem>
@@ -491,6 +607,25 @@ function AppExamplesView() {
               </SelectContent>
             </Select>
           </div>
+
+          {backdrop !== "none" && (
+            <label className="flex items-center gap-2 text-xs">
+              <span className="font-mono text-muted-foreground">Opacity</span>
+              <input
+                type="range"
+                aria-label="Backdrop intensity"
+                min={0.15}
+                max={1}
+                step={0.05}
+                value={backdropIntensity}
+                onChange={(e) => setBackdropIntensity(Number(e.target.value))}
+                className="w-20 accent-(--primary)"
+              />
+              <span className="w-8 font-mono tabular-nums text-muted-foreground">
+                {Math.round(backdropIntensity * 100)}%
+              </span>
+            </label>
+          )}
 
           {showTrame && (
             <div className="flex items-center gap-1.5">
@@ -610,7 +745,8 @@ function AppExamplesView() {
           </div>
           <span className="font-mono text-xs text-muted-foreground">
             {theme.skin} · {theme.palette} · {effectiveMode}
-            {effect !== "none" ? ` · ${effect}${showTrame ? ` (${trame})` : ""}` : ""}
+            {resolvedEffect !== "none" ? ` · fx:${resolvedEffect}` : ""}
+            {backdrop !== "none" ? ` · backdrop:${backdrop}${showTrame ? ` (${trame})` : ""}` : ""}
           </span>
         </div>
 
@@ -620,16 +756,43 @@ function AppExamplesView() {
         >
           {activeEntry?.hasDemo ? (
             demo ? (
-              effect === "none" ? (
-                <EffectSurface effect="none" className="rounded-(--card-radius)">
-                  <Preview key={activeEntry.name} Demo={demo.default} layout={demo.layout} stage />
-                </EffectSurface>
+              backdrop === "none" ? (
+                <Preview key={activeEntry.name} Demo={demo.default} layout={demo.layout} stage />
+              ) : isCanvasBackdrop ? (
+                <div
+                  className={cn(
+                    "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page",
+                    demo.layout === "fullscreen" && "p-3 sm:p-5",
+                  )}
+                >
+                  <EffectSurface
+                    aria-hidden="true"
+                    effect={backdrop}
+                    gain={theme.texture}
+                    opacity={backdropIntensity}
+                    active
+                    interactive={false}
+                    data-pattern={showTrame ? trame : undefined}
+                    className="pointer-events-none absolute inset-0"
+                  />
+                  <Preview
+                    key={activeEntry.name}
+                    Demo={demo.default}
+                    layout={demo.layout}
+                    stage
+                    className={
+                      demo.layout === "fullscreen"
+                        ? "relative z-10 border-line"
+                        : "relative z-10 border-0 bg-transparent"
+                    }
+                  />
+                </div>
               ) : (
                 <EffectSurface
-                  effect={effect}
+                  effect={backdrop}
                   gain={theme.texture}
+                  opacity={backdropIntensity}
                   active
-                  data-pattern={showTrame ? trame : undefined}
                   className={cn(
                     "rounded-(--card-radius) border border-line bg-surface-page",
                     demo.layout === "fullscreen" && "p-3 sm:p-5",
@@ -647,12 +810,32 @@ function AppExamplesView() {
             ) : (
               <div className="h-[clamp(24rem,62svh,42rem)] animate-pulse rounded-(--card-radius) bg-muted" />
             )
+          ) : backdrop === "none" ? (
+            <div className="overflow-hidden rounded-(--card-radius) border border-line bg-surface-page">
+              <ExampleFallback item={activeItem} />
+            </div>
+          ) : isCanvasBackdrop ? (
+            <div className="relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-page">
+              <EffectSurface
+                aria-hidden="true"
+                effect={backdrop}
+                gain={theme.texture}
+                opacity={backdropIntensity}
+                active
+                interactive={false}
+                data-pattern={showTrame ? trame : undefined}
+                className="pointer-events-none absolute inset-0"
+              />
+              <div className="relative z-10">
+                <ExampleFallback item={activeItem} />
+              </div>
+            </div>
           ) : (
             <EffectSurface
-              effect={effect}
+              effect={backdrop}
               gain={theme.texture}
-              active={effect !== "none"}
-              data-pattern={showTrame ? trame : undefined}
+              opacity={backdropIntensity}
+              active
               className="rounded-(--card-radius) border border-line bg-surface-page"
             >
               <ExampleFallback item={activeItem} />
@@ -660,7 +843,13 @@ function AppExamplesView() {
           )}
         </div>
 
-        <DirectImplementBar item={activeItem} registered={Boolean(activeEntry)} skin={theme.skin} effect={effect} />
+        <DirectImplementBar
+          item={activeItem}
+          registered={Boolean(activeEntry)}
+          skin={theme.skin}
+          effect={resolvedEffect}
+          backdrop={backdrop}
+        />
       </Panel>
     </>
   );
@@ -758,9 +947,9 @@ export function LabPage() {
         lead={
           view === "examples" ? (
             <>
-              Interactive app examples and live FX playground in{" "}
+              Interactive app examples and live playground in{" "}
               <span className="font-medium text-foreground">{theme.skin}</span>, {theme.palette}, {theme.mode}. Tune the
-              style, overlay effects, icons and viewport width — then copy the exact install line.
+              style, effect language, icons and viewport width — then copy the exact install line.
             </>
           ) : (
             <>
