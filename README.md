@@ -21,7 +21,9 @@ pnpm style:audit    # a style in the browser: contrast and screenshots (needs pn
 
 ## Using it from another project
 
-Nothing is deployed: production is Leo's call. Two ways work from a checkout today.
+**Releasing.** A push to the `release` branch runs `.github/workflows/release.yml`: the site and the registry (`/r/{name}.json`) are deployed as a static Cloudflare Worker (`apps/site/wrangler.jsonc`, on `workers.dev` until a domain is attached in Cloudflare), and `@bibzshop/ui` is published to GitHub Packages and tagged `v<version>` when the version of `packages/ui/package.json` is not published yet. It needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Once deployed, the registry entry is `"@bibz": "https://<the site>/r/{name}.json"`.
+
+Two ways also work from a checkout.
 
 1. **A local build.** `pnpm registry:build`, then `python3 -m http.server 4873 --bind 127.0.0.1 --directory apps/site/public/r`, and in the project's `components.json`: `"registries": { "@bibz": "http://127.0.0.1:4873/{name}.json" }`. Then `npx shadcn@latest add @bibz/theme @bibz/style-notion @bibz/kanban -y -o`. Tested end to end (a fresh Vite project installs, builds and renders).
 2. **The GitHub repository as a registry.** `npx shadcn@latest add bibzshop/bibz-ui/<item>` reads the root `registry.json` of the default branch and follows its `include` entries; a private repository needs `gh auth login` or `GH_TOKEN`. **Not tested**: the registry is not on `main` yet. Known limit: items name their dependencies `@bibz/<name>`, so only items without dependencies (`skill`, `agents-rules`) install this way without the `@bibz` entry above.
