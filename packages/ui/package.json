@@ -1,6 +1,6 @@
 {
   "name": "@bibzshop/ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Bibz UI by import: the same sources as the @bibz shadcn registry.",
   "type": "module",
   "license": "UNLICENSED",
