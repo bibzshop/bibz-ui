@@ -10,6 +10,12 @@ export const variants = {
       Drafting the migration plan
     </Shimmer>
   ),
+  // Under the dither or dot effect the highlight steps across, pixel by pixel.
+  Dither: () => (
+    <Shimmer as="span" effect="dither" duration={2.4} className="text-lg">
+      Reading 12 pages
+    </Shimmer>
+  ),
 };
 
 export const props = [
@@ -17,4 +23,10 @@ export const props = [
   { name: "as", type: "ElementType", default: '"p"' },
   { name: "duration", type: "number", default: "2", description: "Seconds per sweep." },
   { name: "spread", type: "number", default: "2", description: "Width of the highlight, per character." },
+  {
+    name: "effect",
+    type: '"dither" | "dot" | … | "inherit"',
+    default: "the site's",
+    description: "Under dither or dot the sweep moves in steps.",
+  },
 ];
