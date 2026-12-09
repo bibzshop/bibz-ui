@@ -10,6 +10,7 @@
 import type * as React from "react";
 import type { WidgetTone } from "./types";
 
+import { ArrowUpIcon, MinusIcon } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import type { EffectPattern } from "@/registry/core/lib/roles";
 import { formatDelta, TONE_INK } from "./format";
@@ -71,7 +72,7 @@ export function DashSparkline({
           d={line}
           fill="none"
           stroke="currentColor"
-          strokeWidth={1.75}
+          strokeWidth={1.5}
           strokeLinecap="round"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
@@ -113,13 +114,23 @@ export function DashDeltaChip({ delta, tone }: { readonly delta: number; readonl
     <span
       role="img"
       className={cn(
-        "inline-flex animate-pop-in items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums",
+        "inline-flex animate-pop-in items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-[11.5px] leading-none font-medium tabular-nums",
         tint,
       )}
       // Read aloud without the sign — "Up" already says it.
       aria-label={`${delta >= 0 ? "Up" : "Down"} ${formatDelta(Math.abs(delta)).replace(/^[+−]/, "")}`}
     >
-      <span aria-hidden>{delta > 0 ? "▲" : delta < 0 ? "▼" : "■"}</span>
+      {delta === 0 ? (
+        <MinusIcon aria-hidden className="size-3" />
+      ) : (
+        <ArrowUpIcon
+          aria-hidden
+          className={cn(
+            "size-3 transition-transform duration-slow ease-[cubic-bezier(0.34,1.36,0.64,1)]",
+            delta < 0 && "rotate-180",
+          )}
+        />
+      )}
       <span aria-hidden>{formatDelta(delta)}</span>
     </span>
   );

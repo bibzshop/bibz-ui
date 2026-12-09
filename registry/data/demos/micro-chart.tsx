@@ -14,6 +14,10 @@ export const layout = "padded";
 
 const REVENUE = [42, 45, 44, 51, 49, 58, 63, 61, 70, 74, 72, 81];
 const SIGNUPS = [120, 98, 135, 160, 142, 171, 190, 205, 188, 230];
+const WEEKS = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"];
+const DAYS = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10"];
+const CHURN = [4.9, 4.6, 4.8, 4.3, 4.1, 4.4, 3.9, 3.6, 3.8, 3.1];
+const euro = (v: number) => `€${Math.round(v)}k`;
 const CHANNELS = [
   { label: "Organic", value: 4210 },
   { label: "Paid search", value: 2380 },
@@ -32,7 +36,7 @@ const HEAT = Array.from({ length: 7 }, (_, d) =>
 
 function Tile({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 rounded-(--card-radius) border border-line bg-card p-4 shadow-raised surface-card">
+    <div className="flex min-w-0 flex-col gap-2 rounded-(--card-radius) bg-surface-raised p-4 shadow-[0_0_0_1px_var(--color-line)]">
       <span className="text-xs text-muted-foreground">{title}</span>
       {children}
     </div>
@@ -49,14 +53,14 @@ export default function MicroChartDemo() {
           <span className="text-2xl font-semibold tabular-nums">€81k</span>
           <DeltaChip value={12.5} />
         </div>
-        <Sparkline values={REVENUE} variant="area" tone="success" className="h-10 w-full" />
+        <Sparkline values={REVENUE} variant="area" tone="auto" labels={WEEKS} format={euro} className="h-10 w-full" />
       </Tile>
       <Tile title="Sign-ups · 10 days">
         <div className="flex items-end justify-between gap-3">
           <span className="text-2xl font-semibold tabular-nums">230</span>
           <DeltaChip value={22.3} />
         </div>
-        <SparkBars values={SIGNUPS} className="h-10 w-full" />
+        <Sparkline values={SIGNUPS} variant="bars" labels={DAYS} className="h-10 w-full" />
       </Tile>
       <Tile title="Storage">
         <div className="flex items-center justify-between text-sm">
@@ -128,11 +132,61 @@ export default function MicroChartDemo() {
   );
 }
 
+function LiveSparkline() {
+  const [values, setValues] = React.useState(REVENUE);
+  React.useEffect(() => {
+    const id = window.setInterval(
+      () => setValues((vs) => [...vs.slice(1), Math.max(30, vs[vs.length - 1]! + Math.round(Math.random() * 16 - 7))]),
+      1600,
+    );
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <Tile title="Live · tweens on every tick">
+      <div className="flex items-end justify-between gap-3">
+        <span className="text-2xl font-medium tracking-[-0.03em] tabular-nums">{euro(values[values.length - 1]!)}</span>
+        <DeltaChip value={((values[values.length - 1]! - values[0]!) / values[0]!) * 100} />
+      </div>
+      <Sparkline values={values} variant="area" tone="auto" format={euro} className="h-12 w-full" />
+    </Tile>
+  );
+}
+
 export const variants = {
+  Sparklines: () => (
+    <div className="@container w-full">
+      <div className="grid gap-4 @xl:grid-cols-3">
+        <Tile title="Line · auto tone, up">
+          <Sparkline values={REVENUE} tone="auto" labels={WEEKS} format={euro} className="h-10 w-full" />
+        </Tile>
+        <Tile title="Area · auto tone, down">
+          <Sparkline
+            values={CHURN}
+            variant="area"
+            tone="auto"
+            labels={DAYS}
+            format={(v) => `${v}%`}
+            className="h-10 w-full"
+          />
+        </Tile>
+        <Tile title="Bars · scrub to read">
+          <Sparkline values={SIGNUPS} variant="bars" tone="chart-2" labels={DAYS} className="h-10 w-full" />
+        </Tile>
+      </div>
+    </div>
+  ),
+  Live: () => (
+    <div className="w-full max-w-sm">
+      <LiveSparkline />
+    </div>
+  ),
   "Inline in text": () => (
     <p className="flex flex-wrap items-center gap-2 text-sm">
-      Weekly active users <Sparkline values={[3, 4, 4, 6, 5, 7, 9]} /> <strong className="tabular-nums">9.1k</strong>
+      Weekly active users <Sparkline values={[3, 4, 4, 6, 5, 7, 9]} tone="auto" />{" "}
+      <strong className="tabular-nums">9.1k</strong>
       <DeltaChip value={18} />
+      <span className="text-muted-foreground">· deploys</span>
+      <SparkBars values={[2, 4, 3, 6, 5, 8, 7]} highlight="max" />
     </p>
   ),
   Tones: () => (
@@ -159,12 +213,19 @@ export const variants = {
 
 export const props = [
   { name: "Sparkline.values", type: "number[]", description: "The series; two points at least." },
-  { name: "Sparkline.variant", type: '"line" | "area"', default: '"line"' },
+  { name: "Sparkline.variant", type: '"line" | "area" | "bars"', default: '"line"' },
+  {
+    name: "Sparkline.scrub / labels / format",
+    type: "boolean / string[] / (v) => string",
+    default: "true",
+    description: "Pointer or finger scrubbing: dashed hairline, dot on the point, micro readout named by `labels`.",
+  },
   {
     name: "tone",
-    type: '"primary" | "success" | "warning" | "destructive" | "info" | "muted" | "chart-1…5" | "current"',
+    type: '"primary" | "success" | "warning" | "destructive" | "info" | "muted" | "chart-1…5" | "current" | "auto"',
     default: '"primary"',
-    description: 'Ink of every chart; "current" inherits the text colour.',
+    description:
+      'Ink of every chart; "current" inherits the text colour; "auto" (Sparkline, SparkBars) reads the trend.',
   },
   { name: "label", type: "string", description: "What a screen reader hears; built from the data by default." },
   { name: "SparkBars.highlight", type: '"last" | "max" | "all" | number', default: '"last"' },
