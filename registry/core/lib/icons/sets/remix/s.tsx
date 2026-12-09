@@ -45,7 +45,6 @@ export const icons: Table = {
   Sailboat: RiSailboatLine,
   Save: RiSaveLine,
   Scan: RiScanLine,
-  ScanSearch: RiScanLine,
   School: RiSchoolLine,
   Scissors: RiScissorsLine,
   Settings2: RiSettingsLine,

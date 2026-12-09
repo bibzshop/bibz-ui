@@ -80,6 +80,13 @@ export default function ActivityHeatmapDemo() {
 }
 
 export const variants = {
+  Dither: () => <ActivityHeatmap data={HALF_YEAR_DATA} mode="dither" weeks={26} />,
+  DotFill: () => <ActivityHeatmap data={HALF_YEAR_DATA} mode="dot" shape="dot" weeks={26} />,
+  FillsItsCard: () => (
+    <div className="flex h-96 w-full max-w-3xl">
+      <ActivityHeatmap data={HALF_YEAR_DATA} weeks={26} className="h-full" />
+    </div>
+  ),
   DotMatrix: () => (
     <ActivityHeatmap
       data={HALF_YEAR_DATA}
@@ -89,12 +96,7 @@ export const variants = {
     />
   ),
   FullYear: () => (
-    <ActivityHeatmap
-      data={FULL_YEAR_DATA}
-      size="sm"
-      weeks={52}
-      formatCount={(c) => (c === 0 ? "No deploys" : `${c} deploys`)}
-    />
+    <ActivityHeatmap data={FULL_YEAR_DATA} weeks={52} formatCount={(c) => (c === 0 ? "No deploys" : `${c} deploys`)} />
   ),
   FrenchLocale: () => (
     <ActivityHeatmap
@@ -121,22 +123,28 @@ export const props = [
     description: "Cell geometry: crisp rounded squares or circular dot-matrix cells.",
   },
   {
-    name: "size",
-    type: '"sm" | "md" | "lg"',
-    default: '"md"',
-    description: "Cell sizing scale.",
+    name: "mode",
+    type: '"default" | "dot" | "dither"',
+    default: "active effect",
+    description: "Cell fill: flat levels mixed from the colour, a dot matrix or a dither screen.",
+  },
+  {
+    name: "color",
+    type: "string",
+    default: '"var(--chart-1)"',
+    description: "CSS colour the intensity levels are mixed from.",
   },
   {
     name: "weeks",
     type: "number",
     default: "26",
-    description: "Number of weeks to display when `startDate` is omitted.",
+    description: "Maximum weeks to display when `startDate` is omitted; a narrow card keeps the latest weeks that fit.",
   },
   {
     name: "showSummary",
     type: "boolean",
     default: "true",
-    description: "Displays total events, active days, current streak, and longest streak.",
+    description: "Readout header: the total (or the inspected day), streaks and active days.",
   },
   {
     name: "showLegend",

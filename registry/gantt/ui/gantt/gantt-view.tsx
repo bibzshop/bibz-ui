@@ -17,6 +17,7 @@ import {
   useState,
   type CSSProperties,
   type HTMLAttributes,
+  type ReactNode,
   type RefObject,
 } from "react";
 import {
@@ -29,7 +30,13 @@ import {
   useGanttViewConfig,
   type GanttColumn,
 } from "@/registry/gantt/ui/gantt/gantt";
-import { GanttBar } from "@/registry/gantt/ui/gantt/gantt-bar";
+import {
+  GanttBar,
+  ganttFillClass,
+  useGanttMode,
+  useGanttUi,
+  useGanttUiStore,
+} from "@/registry/gantt/ui/gantt/gantt-bar";
 import {
   cancelActiveGanttGestures,
   markGestureEnd,
@@ -74,8 +81,10 @@ import {
   startOfWeek,
   type Locale,
 } from "date-fns";
+import { motion, useInView } from "motion/react";
 import { Slot } from "radix-ui";
 
+import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
 import { Button } from "@/registry/base/ui/button";
 import { Checkbox } from "@/registry/base/ui/checkbox";
@@ -183,12 +192,12 @@ function trackFraction(el: HTMLElement, clientX: number): number {
  * the row still needs real breathing room above and below. Every inter-lane
  * gap is identical, which is what keeps a stacked row reading evenly.
  */
-const LANE_HEIGHT_REM = 1.25;
+const LANE_HEIGHT_REM = 1.125;
 const LANE_GAP_REM = 0.1875;
 const ROW_PADDING_REM = 0.5;
 /** Default drop-indicator height, centered inside its lane band; a consumer
  * overrides it with metrics.ghostHeight (published as --gantt-ghost-height). */
-const GHOST_HEIGHT_REM = 1.25;
+const GHOST_HEIGHT_REM = 1.125;
 
 /**
  * The ONE lane-pitch formula: top of lane `lane` inside a row. Every overlay
@@ -239,6 +248,8 @@ const DEFAULT_COLUMN_WIDTH = 96;
 const DEFAULT_ZOOM_RANGE = { min: 0.5, max: 3 };
 /** Timeline pane never shrinks below this so it stays usable on narrow screens. */
 const MIN_TIMELINE_WIDTH = 200;
+/** Below this body width the task list starts folded (GanttTreeToggle opens it). */
+const TREE_AUTO_MIN_WIDTH = 520;
 /** Scroll distance from an edge that triggers infinite-range growth. */
 const INFINITE_EDGE_PX = 160;
 
@@ -411,6 +422,15 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
   const collapsedGroups = useMemo(() => new Set(collapsedIds), [collapsedIds]);
 
   const scale = useGanttSelector((state) => state.scale);
+  const ui = useGanttUiStore();
+  // leaving a scale forgets which of its bars already grew in, so coming
+  // back to it plays the entrance again - the scale switch's own transition
+  useLayoutEffect(() => {
+    const current = `${scale}:`;
+    return () => {
+      for (const key of [...ui.revealed]) if (key.startsWith(current)) ui.revealed.delete(key);
+    };
+  }, [scale, ui]);
   const interval = Math.min(Math.max(intervalProp ?? viewConfig.interval, 15), 240);
   // Every layout metric is consumer-overridable; unset keys keep defaults.
   const metrics = viewConfig.metrics;
@@ -1168,6 +1188,13 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
     return Math.max(Math.min(width, ceiling), Math.min(floor, container - 1));
   };
   const clampedTreeWidth = clampContainer(configuredTreeWidth, containerWidth);
+  // The task list folds away on a narrow gantt (a phone, a side column) so
+  // the timeline gets the width; GanttTreeToggle brings it back.
+  const autoTreeOpen = containerWidth === 0 || containerWidth >= TREE_AUTO_MIN_WIDTH;
+  useLayoutEffect(() => {
+    if (ui.get().autoTreeOpen !== autoTreeOpen) ui.set({ autoTreeOpen });
+  }, [autoTreeOpen, ui]);
+  const treeOpen = useGanttUi((state) => state.treeOpen) ?? autoTreeOpen;
   /** Live width while the splitter is dragging; render reads it so a
       mid-drag re-render can't snap the pane back to stale state. */
   const liveTreeWidthRef = useRef<number | null>(null);
@@ -1999,9 +2026,9 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
           65px height, matching the timeline. */}
       <div
         data-slot="gantt-tree-header"
-        className="bg-background sticky top-0 z-30 box-content h-16 shrink-0 border-b border-b-transparent"
+        className="bg-(--gantt-surface,var(--color-background)) sticky top-0 z-30 box-content h-16 shrink-0 border-b border-b-transparent"
       >
-        <div className="flex h-8 border-b">
+        <div className="border-line-subtle flex h-8 border-b">
           <div className="flex h-full min-w-0 flex-1">
             <div
               className="flex h-full shrink-0 items-center"
@@ -2010,7 +2037,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                 paddingInlineStart: namePaddingStart,
               }}
             >
-              <span className="text-muted-foreground truncate font-medium">{settings.i18n.labels.resources}</span>
+              <span className="text-muted-foreground/80 truncate text-[0.6875rem] font-medium">{settings.i18n.labels.resources}</span>
             </div>
             {columns.map((column) => (
               <div
@@ -2035,7 +2062,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
               data-slot="gantt-columns-menu"
               // gradient lead-in: scrolled column headers dissolve into this
               // sticky control instead of hard-clipping against its background
-              className="bg-background before:from-background sticky end-0 z-10 flex h-full shrink-0 items-center ps-1.5 pe-2.5 before:pointer-events-none before:absolute before:inset-y-0 before:-start-5 before:w-5 before:bg-linear-to-l before:to-transparent rtl:before:bg-linear-to-r"
+              className="bg-(--gantt-surface,var(--color-background)) before:from-(--gantt-surface,var(--color-background)) sticky end-0 z-10 flex h-full shrink-0 items-center ps-1.5 pe-2.5 before:pointer-events-none before:absolute before:inset-y-0 before:-start-5 before:w-5 before:bg-linear-to-l before:to-transparent rtl:before:bg-linear-to-r"
             >
               {viewConfig.columnsMenu}
             </div>
@@ -2065,7 +2092,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
             // mirror the tree row's left structure so the + lands in the same
             // column as the row toggle chevrons, and the label lines up with
             // the task titles above
-            className="text-muted-foreground hover:text-foreground hover:bg-muted/40 flex h-10 w-full shrink-0 items-center border-b ps-3 pe-3"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted/40 border-line-subtle flex h-10 w-full shrink-0 items-center border-b ps-3 pe-3"
             onClick={() =>
               settings.onCreateTask?.({
                 parentId: null,
@@ -2102,12 +2129,12 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
       {/* Two-row grouped header; also the drag-to-pan surface */}
       <div
         data-slot="gantt-timeline-header"
-        className="bg-background sticky top-0 z-30 shrink-0 border-b"
+        className="bg-(--gantt-surface,var(--color-background)) border-line sticky top-0 z-30 shrink-0 border-b"
         style={{ minWidth: trackWidth }}
         onPointerDown={beginHeaderPan}
       >
         {/* group sectors; boundaries painted like the body lines */}
-        <div className="relative h-8 border-b">
+        <div className="border-line-subtle relative h-8 border-b">
           <div className="flex h-full">
             {groups.map((group) => (
               <div
@@ -2115,7 +2142,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                 data-slot="gantt-axis-group"
                 // no `truncate` here: overflow-hidden would make this the
                 // sticky label's scrollport and the stick would never fire
-                className="text-muted-foreground flex min-w-0 items-center ps-3 pe-2"
+                className="text-foreground/75 flex min-w-0 items-center ps-3 pe-2 text-[0.6875rem] font-medium"
                 style={{ flex: `${group.span} 0 0px` }}
               >
                 {/* Pure-CSS sticky: the label rides the leading edge for as
@@ -2136,7 +2163,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
             <span
               key={fraction}
               aria-hidden
-              className="bg-border absolute inset-y-0 w-px"
+              className="bg-line-subtle absolute inset-y-0 w-px"
               style={{ insetInlineStart: `calc(${fraction * 100}% - 1px)` }}
             />
           ))}
@@ -2172,15 +2199,15 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                 data-today={unit.isToday || undefined}
                 data-off={unit.isOff || undefined}
                 className={cn(
-                  "flex min-w-0 items-center justify-center truncate px-1.5 text-center",
-                  "text-muted-foreground",
-                  unit.isToday && "text-primary font-medium",
+                  "flex min-w-0 items-center justify-center truncate px-1.5 text-center text-[0.6875rem] tabular-nums",
+                  "text-muted-foreground/80",
+                  unit.isToday && "text-foreground font-medium",
                 )}
                 style={{ flex: `${unit.weight} 0 0px` }}
               >
                 {/* today reads as a soft pill, not just tinted text */}
                 {unit.isToday ? (
-                  <span className="bg-primary/10 truncate rounded-full px-1.5 py-px">{unit.label}</span>
+                  <span className="bg-foreground text-background truncate rounded-full px-1.5 py-px">{unit.label}</span>
                 ) : (
                   unit.label
                 )}
@@ -2200,8 +2227,8 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                   // line is a 1px span, and border-dashed on a zero-width box
                   // paints nothing
                   gridLines.vertical === "dashed"
-                    ? "bg-[repeating-linear-gradient(to_bottom,var(--color-border)_0,var(--color-border)_3px,transparent_3px,transparent_6px)]"
-                    : "bg-border",
+                    ? "bg-[repeating-linear-gradient(to_bottom,var(--color-line)_0,var(--color-line)_3px,transparent_3px,transparent_6px)]"
+                    : "bg-line-subtle",
                 )}
                 style={{ insetInlineStart: `calc(${start * 100}% - 1px)` }}
               />
@@ -2232,7 +2259,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
               {unit.isToday && scale !== "day" && (
                 <span
                   data-today=""
-                  className="bg-primary/5 absolute inset-y-0"
+                  className="bg-foreground/[0.025] absolute inset-y-0"
                   style={{
                     insetInlineStart: `${start * 100}%`,
                     width: `${width * 100}%`,
@@ -2255,8 +2282,8 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                   className={cn(
                     "absolute inset-y-0 w-px",
                     gridLines.vertical === "dashed"
-                      ? "bg-[repeating-linear-gradient(to_bottom,var(--color-border)_0,var(--color-border)_3px,transparent_3px,transparent_6px)]"
-                      : "bg-border",
+                      ? "bg-[repeating-linear-gradient(to_bottom,var(--color-line)_0,var(--color-line)_3px,transparent_3px,transparent_6px)]"
+                      : "bg-line-subtle",
                   )}
                   style={{ insetInlineStart: `calc(${start * 100}% - 1px)` }}
                 />
@@ -2311,7 +2338,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
           <div
             aria-hidden
             data-slot="gantt-create-task-spacer"
-            className="h-10 border-b"
+            className="border-line-subtle h-10 border-b"
             style={{ minWidth: trackWidth }}
           />
         )}
@@ -2326,7 +2353,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
       // end-0 runs the strip (bg + top border) to the pane's right edge instead
       // of stopping short by the corner width - the vertical scrollbar is inset
       // to end above this strip, so nothing collides in the bottom-right corner.
-      className="bg-background border-t-border! end-0! z-40 h-4! rounded-none py-1"
+      className="bg-(--gantt-surface,var(--color-background)) border-t-line-subtle! end-0! z-40 h-4! rounded-none py-1"
     />
   );
 
@@ -2345,8 +2372,15 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
         <div
           ref={treePaneRef}
           data-slot="gantt-tree-pane"
-          className="relative h-full shrink-0"
-          style={{ width: liveTreeWidthRef.current ?? clampedTreeWidth }}
+          data-open={treeOpen || undefined}
+          aria-hidden={!treeOpen || undefined}
+          inert={!treeOpen || undefined}
+          className={cn(
+            "relative h-full shrink-0 overflow-hidden",
+            // folds like a drawer; never while the splitter drives the width
+            "transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none [&:has(+[data-resizing])]:transition-none",
+          )}
+          style={{ width: treeOpen ? (liveTreeWidthRef.current ?? clampedTreeWidth) : 0 }}
         >
           {customScrollbars ? (
             // keyed by scale: Base UI measures overflow once per mount, and a
@@ -2379,7 +2413,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
             <div
               aria-hidden
               data-slot="gantt-tree-scrollbar-rail"
-              className="bg-background border-t-border pointer-events-none absolute inset-x-0 bottom-0 h-4 border-t"
+              className="bg-(--gantt-surface,var(--color-background)) border-t-line-subtle pointer-events-none absolute inset-x-0 bottom-0 h-4 border-t"
             />
           )}
           {/* Reorder insertion indicator, pinned to the visible pane */}
@@ -2403,7 +2437,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
           )}
         </div>
         {/* Splitter */}
-        {treeConfig.resizable ? (
+        {!treeOpen ? null : treeConfig.resizable ? (
           <div
             role="separator"
             aria-orientation="vertical"
@@ -2417,7 +2451,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
             tabIndex={0}
             data-slot="gantt-splitter"
             className={cn(
-              "group/gantt-splitter bg-border hover:bg-primary/60 data-resizing:bg-primary relative z-30 w-px shrink-0 cursor-col-resize touch-none outline-none",
+              "group/gantt-splitter bg-line hover:bg-primary/60 data-resizing:bg-primary relative z-30 w-px shrink-0 cursor-col-resize touch-none outline-none",
               "focus-visible:ring-ring/50 focus-visible:ring-2",
               "after:absolute after:inset-y-0 after:-start-1 after:-end-1",
             )}
@@ -2445,7 +2479,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
             />
           </div>
         ) : (
-          <div aria-hidden className="bg-border w-px shrink-0" />
+          <div aria-hidden className="bg-line w-px shrink-0" />
         )}
         {/* Timeline pane */}
         <div ref={timelinePaneRef} data-slot="gantt-timeline-pane" className="relative h-full min-w-0 flex-1">
@@ -2456,7 +2490,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                  pass: the control glides inward while a chip occupies its
                  band, because the chips' position IS their meaning and this
                  corner spot is merely a habit */
-              className="bg-background absolute end-[calc(0.75rem+var(--gantt-zoom-shift,0px))] bottom-5 z-40 flex flex-col rounded-md border shadow-sm transition-[inset-inline-end] duration-200"
+              className="bg-(--gantt-surface,var(--color-background)) absolute end-[calc(0.75rem+var(--gantt-zoom-shift,0px))] bottom-5 z-40 flex flex-col rounded-full p-0.5 shadow-[0_0_0_1px_var(--color-line)] transition-[inset-inline-end] duration-200"
             >
               {/* aria-disabled instead of disabled: the not-allowed cursor
                   must still show at the zoom limits */}
@@ -2468,7 +2502,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                       size="icon-xs"
                       aria-label={settings.i18n.labels.zoomIn}
                       aria-disabled={!canZoomIn || undefined}
-                      className="text-muted-foreground hover:text-foreground size-5! rounded-b-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
+                      className="text-muted-foreground hover:text-foreground size-5! rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
                       onClick={() => {
                         if (!canZoomIn) return;
                         // controlled zoom anchors via fineCenterRef when
@@ -2490,7 +2524,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                       size="icon-xs"
                       aria-label={settings.i18n.labels.zoomOut}
                       aria-disabled={!canZoomOut || undefined}
-                      className="text-muted-foreground hover:text-foreground size-5! rounded-t-none border-t aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
+                      className="text-muted-foreground hover:text-foreground size-5! rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
                       onClick={() => {
                         if (!canZoomOut) return;
                         if (viewConfig.zoom === undefined) anchorZoomCenter();
@@ -2542,7 +2576,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
             <div
               aria-hidden
               data-slot="gantt-timeline-scrollbar-rail"
-              className="bg-background border-t-border pointer-events-none absolute inset-x-0 bottom-0 h-4 border-t"
+              className="bg-(--gantt-surface,var(--color-background)) border-t-line-subtle pointer-events-none absolute inset-x-0 bottom-0 h-4 border-t"
             />
           )}
           {viewConfig.offscreenIndicators && (
@@ -2550,14 +2584,14 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
               paneRef={timelinePaneRef}
               occurrences={occurrences}
               locale={settings.locale}
-              refreshKey={`${scale}:${rangeKey}:${zoom}:${rows.length}:${clampedTreeWidth}:${viewConfig.scrollbars}`}
+              refreshKey={`${scale}:${rangeKey}:${zoom}:${rows.length}:${treeOpen ? clampedTreeWidth : 0}:${viewConfig.scrollbars}`}
             />
           )}
         </div>
         {loading && (
           <div
             data-slot="gantt-loading"
-            className="bg-background/60 absolute inset-0 z-50 flex items-center justify-center"
+            className="bg-(--gantt-surface,var(--color-background))/60 absolute inset-0 z-50 flex items-center justify-center"
           >
             <span className="text-muted-foreground animate-pulse text-sm">{settings.i18n.labels.loading}</span>
           </div>
@@ -2581,9 +2615,9 @@ function GanttNowLine({ rangeStartMs, rangeEndMs }: { rangeStartMs: number; rang
   return (
     <div
       data-slot="gantt-now-indicator"
-      // comet tail: solid at the cap, dissolving toward the bottom -
-      // present without ruling a hard line through every row
-      className="from-destructive/80 via-destructive/45 to-destructive/15 absolute inset-y-0 z-10 w-px bg-linear-to-b"
+      // a hairline cursor, like a chart's: solid under the cap, thinning
+      // toward the bottom so it never rules a hard line through every row
+      className="from-primary/85 via-primary/40 to-primary/10 absolute inset-y-0 z-10 w-px -translate-x-1/2 bg-linear-to-b rtl:translate-x-1/2"
       style={{ insetInlineStart: `${fraction * 100}%` }}
     />
   );
@@ -2602,7 +2636,8 @@ function GanttNowDot({ rangeStartMs, rangeEndMs }: { rangeStartMs: number; range
     <span
       aria-hidden
       data-slot="gantt-now-dot"
-      className="bg-destructive absolute -bottom-0.75 z-10 size-1.5 -translate-x-1/2 rounded-full"
+      // the chart's active dot: a filled cap lifted by a surface ring
+      className="bg-primary absolute -bottom-1 z-10 size-2 -translate-x-1/2 rounded-full shadow-[0_0_0_2px_var(--gantt-surface,var(--color-background))] rtl:translate-x-1/2"
       style={{ insetInlineStart: `${fraction * 100}%` }}
     />
   );
@@ -2702,7 +2737,8 @@ const GanttDependencyLayer = memo(function GanttDependencyLayer({
     clearance: 0.625,
     // the loop route hops just past the lane edge
     laneStep: laneHeightRem / 2 + laneGapRem,
-    arrowSize: 0.375,
+    arrowSize: 0.3125,
+    curve: true,
   };
   // one bundle per target, keyed by its id: shared trunk and arrowhead
   const bundles = new Map<
@@ -2769,8 +2805,10 @@ const GanttDependencyLayer = memo(function GanttDependencyLayer({
         // screen-space px via non-scaling-stroke, matching the view's 1px
         // gridlines; a viewBox-unit width would fatten vertical runs
         // whenever the track stretches
-        strokeWidth={1.5}
-        strokeDasharray={violated ? "4 3" : undefined}
+        strokeWidth={1.25}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray={violated ? "4 5" : undefined}
         vectorEffect="non-scaling-stroke"
       />
       <path d={geometry.arrow} fill="currentColor" />
@@ -2789,7 +2827,7 @@ const GanttDependencyLayer = memo(function GanttDependencyLayer({
   // arrow drifts off its bar. The non-uniform scale is neutralized on
   // strokes; arrowheads lengthen slightly with the fill, which tracks the bars.
   const layerClassName =
-    "text-muted-foreground/70 pointer-events-none absolute start-0 top-0 w-full overflow-visible rtl:-scale-x-100";
+    "text-muted-foreground/55 pointer-events-none absolute start-0 top-0 w-full overflow-visible rtl:-scale-x-100";
   return (
     <>
       <svg {...layerProps} className={cn(layerClassName, viewConfig.classNames?.dependencies)}>
@@ -2855,7 +2893,7 @@ const GanttTreeRow = memo(function GanttTreeRow({
       data-gantt-row-id={row.resource.id}
       data-selected={selected || undefined}
       className={cn(
-        "group/gantt-row data-hover:bg-muted/40 data-selected:bg-primary/5 data-selected:data-hover:bg-primary/5 flex border-b",
+        "group/gantt-row data-hover:bg-muted/40 data-selected:bg-primary/5 data-selected:data-hover:bg-primary/5 border-line-subtle flex border-b text-[0.75rem]",
         dimmed && "opacity-50",
       )}
       style={{ height: `${heightRem}rem` }}
@@ -2951,7 +2989,19 @@ const GanttTreeRow = memo(function GanttTreeRow({
                 )
               )}
             </span>
-            {viewConfig.renderResourceLabel?.(ctx) ?? <span className="truncate">{row.resource.title}</span>}
+            {viewConfig.renderResourceLabel?.(ctx) ?? (
+              <>
+                {/* a group's series swatch, the legend dot of the chart family */}
+                {row.isGroup && row.resource.color && (
+                  <span
+                    aria-hidden
+                    className="me-2 size-1.5 shrink-0 rounded-full bg-(--gantt-row-color)"
+                    style={{ "--gantt-row-color": row.resource.color } as CSSProperties}
+                  />
+                )}
+                <span className="truncate">{row.resource.title}</span>
+              </>
+            )}
           </div>
         </div>
         {columns.map((column) => (
@@ -2989,6 +3039,69 @@ const GanttTreeRow = memo(function GanttTreeRow({
     </ContextMenu>
   );
 });
+
+const REVEAL_EASE = [0.16, 1, 0.3, 1] as const;
+const LAUNCH_EASE = [0.34, 1.36, 0.64, 1] as const;
+
+/**
+ * First-view entrance of one bar: it grows from its own start (a clip that
+ * opens toward the end, so the text never squashes), rows in cascade; a
+ * milestone pops on the launch curve. Played once per bar and scale, when
+ * the bar first scrolls into view - a drop that remounts the bar, or a
+ * re-render, never replays it. Reduced motion shows it in place.
+ */
+function GanttBarReveal({
+  revealKey,
+  delay,
+  milestone,
+  children,
+}: {
+  revealKey: string;
+  delay: number;
+  milestone: boolean;
+  children: ReactNode;
+}) {
+  const ui = useGanttUiStore();
+  const preset = useMotionPreset();
+  const scale = useGanttSelector((state) => state.scale);
+  const key = `${scale}:${revealKey}`;
+  const [played] = useState(() => ui.revealed.has(key));
+  // observe the unclipped box: Chromium counts a target's own clip-path,
+  // so a bar clipped shut would never report itself in view
+  const boxRef = useRef<HTMLDivElement>(null);
+  const clipRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(boxRef, { once: true });
+  if (played || preset.reduced) return <div className="h-full">{children}</div>;
+  const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+  const hidden = milestone
+    ? { scale: 0.2, opacity: 0 }
+    : { clipPath: rtl ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)", opacity: 0.4 };
+  const shown = milestone ? { scale: 1, opacity: 1 } : { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 };
+  return (
+    <div ref={boxRef} className="h-full">
+      <motion.div
+        ref={clipRef}
+        className="h-full"
+        initial={hidden}
+        animate={inView ? shown : hidden}
+        transition={
+          milestone
+            ? { duration: 0.55, delay: delay + 0.35, ease: LAUNCH_EASE }
+            : { duration: 1.1, delay, ease: REVEAL_EASE }
+        }
+        onAnimationComplete={() => {
+          if (!inView) return;
+          ui.revealed.add(key);
+          // a finished clip would still cut the selection ring and the
+          // milestone halo: drop it once the bar stands
+          if (clipRef.current) clipRef.current.style.clipPath = "none";
+        }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
 
 const GanttTimelineRow = memo(function GanttTimelineRow({
   row,
@@ -3029,6 +3142,8 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
   const settings = useGanttSettings();
   const viewConfig = useGanttViewConfig();
   const gestures = useGanttGestures();
+  const mode = useGanttMode();
+  const treeOpen = useGanttUi((state) => state.treeOpen ?? state.autoTreeOpen);
   const segments = bars?.segments ?? [];
   // parents aggregate their subtree; they take no direct scheduling gestures
   const schedulable = !row.isGroup || viewConfig.parentScheduling;
@@ -3238,7 +3353,7 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
         // horizontal separators mirror the tree node borders across panes.
         // No special case for the last row: the columns run the full height of
         // the pane, so the grid closes on the container edge on its own.
-        rowBorder !== null && "border-b",
+        rowBorder !== null && "border-line-subtle border-b",
         rowBorder === "dashed" && "border-dashed",
         dragTarget === "valid" && "bg-muted/40",
         dragTarget === "invalid" && "bg-destructive/10",
@@ -3526,18 +3641,24 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
                 zIndex: segment.occurrence.event.zIndex ?? 10 + (singleTrack ? segmentIndex : lane),
               }}
             >
-              <GanttBar
-                segment={segment}
-                labelOutside={placement !== "inside"}
-                rowTitle={row.resource.title}
-                className="h-full"
-              />
+              <GanttBarReveal
+                revealKey={getLaneKey(segment.occurrence)}
+                delay={Math.min(rowIndex * 0.045, 0.6)}
+                milestone={milestone}
+              >
+                <GanttBar
+                  segment={segment}
+                  labelOutside={placement !== "inside"}
+                  rowTitle={row.resource.title}
+                  className="h-full"
+                />
+              </GanttBarReveal>
               {placement !== "inside" && (
                 <span
                   data-slot="gantt-bar-label"
                   data-placement={placement}
                   className={cn(
-                    "text-foreground pointer-events-none absolute top-1/2 z-10 max-w-60 -translate-y-1/2 truncate font-medium",
+                    "text-foreground/85 pointer-events-none absolute top-1/2 z-10 max-w-60 -translate-y-1/2 truncate text-[0.6875rem] font-medium",
                     // one label at a time: the resize ghost carries it while
                     // this bar is the faded placeholder
                     "group-data-[drag-kind^=resize]/gantt-seg:opacity-0",
@@ -3562,10 +3683,13 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
             data-slot="gantt-summary"
             aria-hidden
             className="pointer-events-none absolute top-1/2 -translate-y-1/2"
-            style={{
-              insetInlineStart: `${bars.summary.from * 100}%`,
-              width: `${Math.max((bars.summary.to - bars.summary.from) * 100, 0.5)}%`,
-            }}
+            style={
+              {
+                "--gantt-event-color": row.resource.color ?? "var(--color-muted-foreground)",
+                insetInlineStart: `${bars.summary.from * 100}%`,
+                width: `${Math.max((bars.summary.to - bars.summary.from) * 100, 0.5)}%`,
+              } as CSSProperties
+            }
           >
             {viewConfig.renderSummary ? (
               // consumer-owned rollup: the positioned envelope wrapper stays
@@ -3577,27 +3701,33 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
               })
             ) : (
               <>
-                {/* envelope end caps: the classic PM rollup silhouette, muted */}
+                {/* envelope end caps: the classic PM rollup silhouette, in
+                    the group's series colour at a whisper */}
                 <span
                   aria-hidden
-                  className="bg-muted-foreground/50 absolute start-0 top-1/2 h-3 w-0.5 -translate-y-1/2 rounded-full"
+                  className="absolute start-0 top-1/2 h-2.5 w-px -translate-y-1/2 bg-(--gantt-event-color)/60"
                 />
                 <span
                   aria-hidden
-                  className="bg-muted-foreground/50 absolute end-0 top-1/2 h-3 w-0.5 -translate-y-1/2 rounded-full"
+                  className="absolute end-0 top-1/2 h-2.5 w-px -translate-y-1/2 bg-(--gantt-event-color)/60"
                 />
-                <div className="bg-muted-foreground/20 relative h-1.5 overflow-hidden rounded-full">
+                <div className="relative h-1 overflow-hidden rounded-full bg-(--gantt-event-color)/15">
                   {bars.summary.progress !== null && (
                     <div
                       data-slot="gantt-summary-progress"
-                      className="bg-muted-foreground/50 absolute inset-y-0 start-0 rounded-full"
+                      className={cn(
+                        "absolute inset-y-0 start-0 rounded-full bg-(--gantt-event-color)/80 transition-[width] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                        ganttFillClass(mode),
+                      )}
                       style={{ width: `${bars.summary.progress}%` }}
                     />
                   )}
                 </div>
-                {bars.summary.progress !== null && (
-                  <span className="text-muted-foreground absolute start-full top-1/2 ms-2 -translate-y-1/2 whitespace-nowrap">
-                    {bars.summary.progress}%
+                {(bars.summary.progress !== null || !treeOpen) && (
+                  <span className="text-muted-foreground absolute start-full top-1/2 ms-2 -translate-y-1/2 text-[0.6875rem] whitespace-nowrap tabular-nums">
+                    {/* the task list is folded: the rollup names its group */}
+                    {!treeOpen && <span className="text-foreground/85 me-1.5 font-medium">{row.resource.title}</span>}
+                    {bars.summary.progress !== null && `${bars.summary.progress}%`}
                   </span>
                 )}
               </>
@@ -3676,7 +3806,7 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
             // the bar it is going under - as a tint that read as a smudge over
             // the bar's own label. Punched out of the backdrop it reads as a
             // distinct object sliding underneath, which is what it is.
-            className="border-primary bg-background pointer-events-none absolute z-40 overflow-hidden rounded-sm border border-dashed"
+            className="border-primary bg-(--gantt-surface,var(--color-background)) pointer-events-none absolute z-40 overflow-hidden rounded-sm border border-dashed"
             style={{
               insetInlineStart: `${draft.from * 100}%`,
               width: `${Math.max((draft.to - draft.from) * 100, 0.5)}%`,
@@ -3977,7 +4107,7 @@ function GanttOffscreenChips({
                 data-slot="gantt-offscreen-chip"
                 data-side={chip.side}
                 aria-label={settings.i18n.labels.jumpToBar(chip.label)}
-                className="bg-background text-muted-foreground hover:text-foreground pointer-events-auto absolute flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border shadow-xs"
+                className="bg-(--gantt-surface,var(--color-background)) text-muted-foreground hover:text-foreground pointer-events-auto absolute flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full shadow-[0_0_0_1px_var(--color-line)]"
                 style={{
                   top: chip.top,
                   ...(chip.side === "start" ? { insetInlineStart: "0.5rem" } : { insetInlineEnd: "0.875rem" }),

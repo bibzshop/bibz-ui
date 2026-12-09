@@ -26,7 +26,7 @@ const LOCKED_PORTFOLIO: readonly RatioSegment[] = [
 ];
 
 export default function RatioBalancerDemo() {
-  const [mode, setMode] = React.useState<"default" | "dot">("default");
+  const [mode, setMode] = React.useState<"default" | "dot" | "dither">("default");
   const [segments, setSegments] = React.useState<RatioSegment[]>(() => INITIAL_BUDGET.map((s) => ({ ...s })));
 
   return (
@@ -39,7 +39,7 @@ export default function RatioBalancerDemo() {
             aria-label="Track fill mode"
             className="inline-flex h-7 items-center gap-0.5 rounded-(--button-radius) border border-line bg-muted p-0.5"
           >
-            {(["default", "dot"] as const).map((m) => (
+            {(["default", "dot", "dither"] as const).map((m) => (
               <button
                 key={m}
                 type="button"
@@ -72,6 +72,7 @@ export default function RatioBalancerDemo() {
 }
 
 export const variants = {
+  DitherMode: () => <RatioBalancer defaultSegments={INITIAL_BUDGET} mode="dither" />,
   DotMode: () => <RatioBalancer defaultSegments={INITIAL_BUDGET} mode="dot" />,
   CustomTotalHours: () => (
     <RatioBalancer
@@ -124,9 +125,9 @@ export const props = [
   },
   {
     name: "mode",
-    type: '"default" | "dot"',
-    default: '"default"',
-    description: "Solid fills or dot-matrix pattern fills on the allocation track.",
+    type: '"default" | "dot" | "dither"',
+    default: "active effect",
+    description: "Solid, dot-matrix or dither fills on the allocation track.",
   },
   {
     name: "allowLock",

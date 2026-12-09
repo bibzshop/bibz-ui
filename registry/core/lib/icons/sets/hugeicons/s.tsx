@@ -18,7 +18,6 @@ import ScanEyeIcon from "@hugeicons/core-free-icons/ScanEyeIcon";
 import ScanFaceIcon from "@hugeicons/core-free-icons/ScanFaceIcon";
 import ScanHeartIcon from "@hugeicons/core-free-icons/ScanHeartIcon";
 import ScanLineIcon from "@hugeicons/core-free-icons/ScanLineIcon";
-import ScanSearchIcon from "@hugeicons/core-free-icons/ScanSearchIcon";
 import ScanTextIcon from "@hugeicons/core-free-icons/ScanTextIcon";
 import SchoolIcon from "@hugeicons/core-free-icons/SchoolIcon";
 import ScissorIcon from "@hugeicons/core-free-icons/ScissorIcon";
@@ -229,7 +228,6 @@ export const icons: Table = {
   ScanFace: hi(ScanFaceIcon),
   ScanHeart: hi(ScanHeartIcon),
   ScanLine: hi(ScanLineIcon),
-  ScanSearch: hi(ScanSearchIcon),
   ScanText: hi(ScanTextIcon),
   School: hi(SchoolIcon),
   Scissors: hi(ScissorIcon),

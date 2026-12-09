@@ -26,6 +26,7 @@ import {
   renderBotFrame,
   renderFrozenBot,
 } from "./raster";
+import type { BotRender } from "./render-style";
 import { botScheduler } from "./scheduler";
 import { watchTheme } from "./theme";
 import { BOT_PART_NAMES, type BotLook, type BotMood, type BotWorkMode } from "./types";
@@ -43,6 +44,8 @@ export interface BotControllerProps {
   background: boolean;
   /** CSS colours that win over the theme. */
   colors?: Partial<BotColors> | undefined;
+  /** How the grid is painted (default `dots`). */
+  render?: BotRender | undefined;
 }
 
 /** Wanted frames per second (0 in the background: still). */
@@ -142,7 +145,7 @@ export class BotController {
   update(next: BotControllerProps): void {
     if (this.disposed) return;
     const prev = this.props;
-    const key = `${lookKey(next.look)}|${next.mood}|${next.work}|${next.size}|${next.framing}|${String(next.frozen)}|${next.seed}|${next.background}|${colorsKey(next.colors)}`;
+    const key = `${lookKey(next.look)}|${next.mood}|${next.work}|${next.size}|${next.framing}|${String(next.frozen)}|${next.seed}|${next.background}|${colorsKey(next.colors)}|${next.render ?? "dots"}`;
     if (prev && key === this.key) return;
     const colorChanged =
       !prev || prev.look.color !== next.look.color || colorsKey(prev.colors) !== colorsKey(next.colors);
@@ -264,7 +267,8 @@ export class BotController {
     return p;
   }
 
-  private present(image: BotImage, shift?: { warn: number; alarm: number }): void {
+  /** `now` (ms): the render's own life (flicker, ripple); absent or without full motion: still. */
+  private present(image: BotImage, shift?: { warn: number; alarm: number }, now?: number): void {
     const p = this.props;
     if (!p || !this.ctx) return;
     const { width, height } = botFrameSize(p.size, p.framing);
@@ -275,6 +279,10 @@ export class BotController {
       palette: this.currentPalette(),
       shape: p.look.dots,
       background: p.background,
+      render: p.render ?? "dots",
+      seed: p.seed,
+      dpr: this.dpr,
+      ...(now !== undefined && this.motion === "full" ? { t: now / 1000 } : {}),
       ...(shift ? { shift } : {}),
     });
     this.drawCount += 1;
@@ -324,15 +332,16 @@ export class BotController {
         const a = moodShift(prev.mood);
         const b = moodShift(p.mood);
         const e = bEase(k);
-        this.present(dissolveBotImages(old, image, e), {
-          warn: a.warn + (b.warn - a.warn) * e,
-          alarm: a.alarm + (b.alarm - a.alarm) * e,
-        });
+        this.present(
+          dissolveBotImages(old, image, e),
+          { warn: a.warn + (b.warn - a.warn) * e, alarm: a.alarm + (b.alarm - a.alarm) * e },
+          now,
+        );
         return;
       }
       this.previous = null;
     }
-    this.present(image);
+    this.present(image, undefined, now);
   }
 
   private frame(

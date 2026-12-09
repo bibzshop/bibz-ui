@@ -9,7 +9,8 @@
  * Main props: `look` (head, eyes, mouth, antenna, ears, hat, face, neck, body, dots, trait,
  * color), `mood` (idle, sleeping, working, attention, celebrating, listening, eating, error),
  * `work` (thinking | typing), `size` (head height in px), `framing` (`stage` | `head`), `frozen`,
- * `seed`, `background`, `label`, `colors`.
+ * `seed`, `background`, `label`, `colors`, `render` (dots, dither, pixel, morph, lowpoly, crt:
+ * six ways to paint the same grid, so every part, mood and transition works in each).
  *
  * Colours follow the theme: accent `--agent-mascot-accent` (else `--primary`), hot
  * `--agent-mascot-hot` (else the accent mixed toward white), ink `--foreground`, smoke
@@ -31,6 +32,7 @@ import { BOT_SIZES } from "./constants";
 import { BotController } from "./controller";
 import type { BotColors } from "./palette";
 import type { BotFraming } from "./raster";
+import type { BotRender } from "./render-style";
 import type { BotLook, BotMood, BotWorkMode } from "./types";
 
 export {
@@ -43,6 +45,7 @@ export {
 export { BOT_SIZES } from "./constants";
 export { type BotContext, type BotDotShape, type DrawOptions, drawBotImage } from "./draw";
 export { type BotMotion, readBotMotion } from "./motion";
+export { type BotLayout, botLayout } from "./paint";
 export { type BotColors, type BotPalette, botTintColor, makeBotPalette, readBotPalette } from "./palette";
 export { type Rng, randomBotLook, seededRng } from "./random";
 export {
@@ -61,6 +64,7 @@ export {
   renderBotFrame,
   renderFrozenBot,
 } from "./raster";
+export { BOT_RENDERS, type BotRender, DEFAULT_BOT_RENDER } from "./render-style";
 export { BotScheduler, botScheduler } from "./scheduler";
 export {
   ACCENT_PRESETS,
@@ -99,6 +103,8 @@ export interface AgentMascotProps
   background?: boolean;
   /** CSS colours (`var(--chart-2)`, `currentColor`, `#0af`…) that win over the theme. */
   colors?: Partial<BotColors>;
+  /** How the grid is painted: `dots` (default), `dither`, `pixel`, `morph`, `lowpoly`, `crt`. */
+  render?: BotRender;
 }
 
 export function AgentMascot({
@@ -112,6 +118,7 @@ export function AgentMascot({
   seed = 0,
   background = false,
   colors,
+  render = "dots",
   className,
   ref: forwardedRef,
   ...props
@@ -136,8 +143,8 @@ export function AgentMascot({
   }, []);
 
   useLayoutEffect(() => {
-    controller.current?.update({ look, mood, work, size, framing, frozen, seed, background, colors });
-  }, [look, mood, work, size, framing, frozen, seed, background, colors]);
+    controller.current?.update({ look, mood, work, size, framing, frozen, seed, background, colors, render });
+  }, [look, mood, work, size, framing, frozen, seed, background, colors, render]);
 
   return (
     <canvas

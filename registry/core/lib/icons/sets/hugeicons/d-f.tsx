@@ -108,7 +108,6 @@ import FileMinusIcon from "@hugeicons/core-free-icons/FileMinusIcon";
 import FileMinusCornerIcon from "@hugeicons/core-free-icons/FileMinusCornerIcon";
 import FileMusicIcon from "@hugeicons/core-free-icons/FileMusicIcon";
 import FileOutputIcon from "@hugeicons/core-free-icons/FileOutputIcon";
-import FilePenIcon from "@hugeicons/core-free-icons/FilePenIcon";
 import FilePenLineIcon from "@hugeicons/core-free-icons/FilePenLineIcon";
 import FilePlayIcon from "@hugeicons/core-free-icons/FilePlayIcon";
 import FilePlusCornerIcon from "@hugeicons/core-free-icons/FilePlusCornerIcon";
@@ -167,7 +166,6 @@ import FolderOpenDotIcon from "@hugeicons/core-free-icons/FolderOpenDotIcon";
 import FolderOutputIcon from "@hugeicons/core-free-icons/FolderOutputIcon";
 import FolderPenIcon from "@hugeicons/core-free-icons/FolderPenIcon";
 import FolderRootIcon from "@hugeicons/core-free-icons/FolderRootIcon";
-import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import FolderSearch2Icon from "@hugeicons/core-free-icons/FolderSearch2Icon";
 import FolderSymlinkIcon from "@hugeicons/core-free-icons/FolderSymlinkIcon";
 import FolderSyncIcon from "@hugeicons/core-free-icons/FolderSyncIcon";
@@ -299,7 +297,6 @@ export const icons: Table = {
   FileMinusCorner: hi(FileMinusCornerIcon),
   FileMusic: hi(FileMusicIcon),
   FileOutput: hi(FileOutputIcon),
-  FilePen: hi(FilePenIcon),
   FilePenLine: hi(FilePenLineIcon),
   FilePlay: hi(FilePlayIcon),
   FilePlusCorner: hi(FilePlusCornerIcon),
@@ -360,7 +357,6 @@ export const icons: Table = {
   FolderOutput: hi(FolderOutputIcon),
   FolderPen: hi(FolderPenIcon),
   FolderRoot: hi(FolderRootIcon),
-  FolderSearch: hi(Search01Icon),
   FolderSearch2: hi(FolderSearch2Icon),
   FolderSymlink: hi(FolderSymlinkIcon),
   FolderSync: hi(FolderSyncIcon),

@@ -114,7 +114,7 @@ export default function KanbanDemo() {
         </KanbanBoard>
         <KanbanOverlay<Task>>
           {(task) => (
-            <div className="rounded-(--card-radius) border border-line bg-card p-3 text-sm text-card-foreground">
+            <div className="rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)] p-3 text-sm text-card-foreground">
               <TaskBody task={task} />
             </div>
           )}

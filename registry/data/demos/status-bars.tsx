@@ -149,6 +149,8 @@ export default function StatusBarsDemo() {
 }
 
 export const variants = {
+  DitherBars: () => <StatusBars name="API Gateway" description="Ordered dither" days={API_DAYS} mode="dither" />,
+  DotBars: () => <StatusBars name="API Gateway" description="Dot matrix" days={API_DAYS} mode="dot" />,
   SingleService: () => <StatusBars name="API Gateway" description="90-day edge availability" days={API_DAYS} />,
   WithOpenIncidents: () => (
     <StatusBars name="Realtime Webhooks" description="Signed event delivery" days={WEBHOOK_DAYS} defaultIncidentsOpen />
@@ -178,6 +180,12 @@ export const props = [
     name: "sla",
     type: "number",
     description: "Overrides the aggregate SLA percentage computed from `days`.",
+  },
+  {
+    name: "mode",
+    type: '"default" | "dot" | "dither"',
+    default: "active effect",
+    description: "Bar fill: flat status colours, dot matrix or ordered dither.",
   },
   {
     name: "barHeight",

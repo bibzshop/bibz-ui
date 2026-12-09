@@ -34,6 +34,24 @@ export function formatValue(value: number, format: WidgetNumberFormat | undefine
   }
 }
 
+/** The Intl options `formatValue` uses, for a rolling figure; `null` for durations (not a number format). */
+export function numberFormatOf(
+  value: number,
+  format: WidgetNumberFormat | undefined,
+  currency?: string,
+): Intl.NumberFormatOptions | null {
+  switch (format) {
+    case "currency":
+      return { style: "currency", currency: currency ?? "EUR", maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 2 };
+    case "percent":
+      return { style: "percent", maximumFractionDigits: 0 };
+    case "duration":
+      return null;
+    default:
+      return { maximumFractionDigits: Number.isInteger(value) ? 0 : 1 };
+  }
+}
+
 /** `2:30 PM` in the user's zone. */
 export function clockTime(iso: string): string {
   return new Intl.DateTimeFormat(LOCALE, {

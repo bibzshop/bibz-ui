@@ -47,7 +47,7 @@
       "title": "Shimmer",
       "description": "A label with a highlight sweeping across it, for work in progress.",
       "dependencies": ["motion@15.0.2"],
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion"],
       "files": [
         {
           "path": "ui/shimmer.tsx",
@@ -58,11 +58,27 @@
       "categories": ["ai"]
     },
     {
+      "name": "action-loader",
+      "type": "registry:ui",
+      "title": "Action loader",
+      "description": "An animated glyph for what an agent is doing (think, tool, write, search, success, error), six designs, with a shimmering label.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/shimmer", "@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "ui/action-loader.tsx",
+          "type": "registry:ui",
+          "target": "@ui/action-loader.tsx"
+        }
+      ],
+      "categories": ["ai"]
+    },
+    {
       "name": "loader",
       "type": "registry:ui",
       "title": "Loader",
-      "description": "Three dots pulsing in turn, and a pinging running dot.",
-      "registryDependencies": ["@bibz/utils"],
+      "description": "Dots that say the agent works: a rising trio, a running dot, a thinking grid that follows the dither and dot effects, and a voice wave.",
+      "registryDependencies": ["@bibz/utils", "@bibz/dither-kit"],
       "files": [
         {
           "path": "ui/loader.tsx",
@@ -225,8 +241,8 @@
       "name": "reasoning",
       "type": "registry:ui",
       "title": "Reasoning",
-      "description": "The model's thinking as one quiet line that shimmers while streaming and opens on the trace.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/shimmer", "@bibz/collapsible"],
+      "description": "The model's thinking as one quiet line — a dot grid while it streams, \"Thought for 12s\" after — that opens on the trace.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/shimmer", "@bibz/collapsible", "@bibz/loader"],
       "files": [
         {
           "path": "ui/reasoning.tsx",
@@ -271,7 +287,7 @@
       "type": "registry:ui",
       "title": "Suggestion",
       "description": "Follow-up prompts as a list of buttons.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
       "files": [
         {
           "path": "ui/suggestion.tsx",
@@ -300,7 +316,7 @@
       "name": "sources",
       "type": "registry:ui",
       "title": "Sources",
-      "description": "The pages a turn read: a favicon strip, a sources sheet, and the URL helpers behind citations.",
+      "description": "The pages a turn read: source cards, a favicon strip, a sources sheet, and the URL helpers behind citations.",
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/sheet"],
       "files": [
         {
@@ -360,7 +376,8 @@
         "@bibz/message",
         "@bibz/shimmer",
         "@bibz/tool",
-        "@bibz/collapsible"
+        "@bibz/collapsible",
+        "@bibz/loader"
       ],
       "files": [
         {
@@ -411,7 +428,8 @@
         "@bibz/message",
         "@bibz/popover",
         "@bibz/motion",
-        "@bibz/citations"
+        "@bibz/citations",
+        "@bibz/loader"
       ],
       "files": [
         {

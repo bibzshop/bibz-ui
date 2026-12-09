@@ -5,14 +5,15 @@ Imports are written for shadcn's default aliases (`@/components/ui`, `@/lib`). E
 
 1. Theme: provider and style switcher
 2. App with login, shell and settings: three ready-made screens wired together
-3. App shell: sidebar, view header, content
-4. Settings page: a form with fields, a select, a switch and a toast
-5. CRUD table screen: search, sort, filter, inline edit, delete, create in a dialog
-6. Kanban board: columns of any card, drag and drop, persistence on drop
-7. Chat screen: the `chat` template driven by your own runtime
-8. Dashboard: stat cards with animated numbers and a chart
-9. Landing hero: a background effect, animated text, a staggered grid of poster cards
-10. Agents screen: a team roster beside the agent editor, and a wizard to create one
+3. Chart card: a hairline chart whose header reads the hovered point
+4. App shell: sidebar, view header, content
+5. Settings page: a form with fields, a select, a switch and a toast
+6. CRUD table screen: search, sort, filter, inline edit, delete, create in a dialog
+7. Kanban board: columns of any card, drag and drop, persistence on drop
+8. Chat screen: the `chat` template driven by your own runtime
+9. Dashboard: stat cards with animated numbers and a chart
+10. Landing hero: a background effect, animated text, a staggered grid of poster cards
+11. Agents screen: a team roster beside the agent editor, and a wizard to create one
 
 ## 1. Theme: provider and style switcher
 
@@ -93,7 +94,112 @@ export default function App() {
 }
 ```
 
-## 3. App shell: sidebar, view header, content
+## 3. Chart card: a hairline chart whose header reads the hovered point
+
+`npx shadcn@latest add @bibz/chart @bibz/number-roll -y -o`
+
+`ChartScrub` reports the hovered index (mouse, touch, arrow keys); the readout rolls to it. Last year is the dashed line. `reveal` draws the chart in on first view; `useChartMotion()` tweens data changes.
+
+```tsx
+import * as React from "react";
+import { Area, CartesianGrid, ComposedChart, Line, XAxis } from "recharts";
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartPatternDefs,
+  chartActiveDot,
+  chartWash,
+  useChartMode,
+  useChartMotion,
+} from "@/components/ui/chart";
+import {
+  ChartCard,
+  ChartCardHeader,
+  ChartDelta,
+  ChartKey,
+  ChartKeyItem,
+  ChartReadout,
+  ChartReadoutCompare,
+  ChartReadoutFigure,
+  ChartReadoutLabel,
+  ChartReadoutValue,
+  ChartScrub,
+} from "@/components/ui/chart-parts";
+
+const ROWS = [
+  { month: "Jan", current: 38200, previous: 33100 },
+  { month: "Feb", current: 41800, previous: 35800 },
+  { month: "Mar", current: 40100, previous: 37200 },
+  { month: "Apr", current: 46900, previous: 36400 },
+  { month: "May", current: 52300, previous: 41900 },
+  { month: "Jun", current: 49800, previous: 44300 },
+];
+const config = {
+  current: { label: "This year", color: "var(--chart-1)" },
+  previous: { label: "Last year", color: "var(--foreground)" },
+} satisfies ChartConfig;
+const EUR = { style: "currency", currency: "EUR", maximumFractionDigits: 0 } as const;
+const total = (key: "current" | "previous") => ROWS.reduce((s, r) => s + r[key], 0);
+
+export default function RevenueCard() {
+  const [index, setIndex] = React.useState<number | null>(null);
+  const mode = useChartMode();
+  const motion = useChartMotion();
+  const row = index == null ? null : ROWS[index];
+  const value = row ? row.current : total("current");
+  const before = row ? row.previous : total("previous");
+  return (
+    <ChartCard className="m-6">
+      <ChartCardHeader>
+        <ChartReadout>
+          <ChartReadoutLabel>{row ? `Revenue in ${row.month}` : "Revenue, first half"}</ChartReadoutLabel>
+          <ChartReadoutFigure>
+            <ChartReadoutValue value={value} format={EUR} from={0} />
+            <ChartDelta value={((value - before) / before) * 100} />
+          </ChartReadoutFigure>
+          <ChartReadoutCompare>{`${new Intl.NumberFormat("en", EUR).format(before)} last year`}</ChartReadoutCompare>
+        </ChartReadout>
+        <ChartKey>
+          <ChartKeyItem color="var(--chart-1)">This year</ChartKeyItem>
+          <ChartKeyItem color="var(--foreground)" swatch="dashed">
+            Last year
+          </ChartKeyItem>
+        </ChartKey>
+      </ChartCardHeader>
+      <ChartContainer config={config} reveal="wipe" className="aspect-auto h-56 w-full">
+        <ComposedChart data={ROWS} margin={{ top: 8, right: 8, left: 8 }}>
+          <ChartPatternDefs />
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+          <ChartScrub onIndexChange={setIndex} />
+          <Line
+            dataKey="previous"
+            type="monotone"
+            stroke="var(--color-previous)"
+            strokeOpacity={0.3}
+            strokeDasharray="4 5"
+            strokeWidth={2}
+            dot={false}
+            activeDot={false}
+            {...motion}
+          />
+          <Area
+            dataKey="current"
+            type="monotone"
+            stroke="var(--color-current)"
+            strokeWidth={2}
+            fill={chartWash("current", mode)}
+            activeDot={chartActiveDot}
+            {...motion}
+          />
+        </ComposedChart>
+      </ChartContainer>
+    </ChartCard>
+  );
+}
+```
+
+## 4. App shell: sidebar, view header, content
 
 `npx shadcn@latest add @bibz/sidebar @bibz/view-header @bibz/button -y -o`
 
@@ -159,7 +265,7 @@ export default function AppShell({ children }: { children?: React.ReactNode }) {
 }
 ```
 
-## 4. Settings page: a form with fields, a select, a switch and a toast
+## 5. Settings page: a form with fields, a select, a switch and a toast
 
 `npx shadcn@latest add @bibz/field @bibz/input @bibz/select @bibz/switch @bibz/button @bibz/sonner -y -o`
 
@@ -218,7 +324,7 @@ export default function SettingsPage() {
 }
 ```
 
-## 5. CRUD table screen: search, sort, filter, inline edit, delete, create in a dialog
+## 6. CRUD table screen: search, sort, filter, inline edit, delete, create in a dialog
 
 `npx shadcn@latest add @bibz/data-table @bibz/dialog @bibz/input @bibz/button -y -o`
 
@@ -313,7 +419,7 @@ export default function CustomersScreen() {
 }
 ```
 
-## 6. Kanban board: columns of any card, drag and drop, persistence on drop
+## 7. Kanban board: columns of any card, drag and drop, persistence on drop
 
 `npx shadcn@latest add @bibz/kanban @bibz/badge -y -o`
 
@@ -377,7 +483,7 @@ export default function TaskBoard() {
 }
 ```
 
-## 7. Chat screen: the `chat` template driven by your own runtime
+## 8. Chat screen: the `chat` template driven by your own runtime
 
 `npx shadcn@latest add @bibz/chat -y -o`
 
@@ -425,7 +531,7 @@ export default function ChatScreen() {
 }
 ```
 
-## 8. Dashboard: stat cards with animated numbers and a chart
+## 9. Dashboard: stat cards with animated numbers and a chart
 
 `npx shadcn@latest add @bibz/card @bibz/chart @bibz/number-ticker -y -o`
 
@@ -485,7 +591,7 @@ export default function Dashboard() {
 }
 ```
 
-## 9. Landing hero: a background effect, animated text, a staggered grid of poster cards
+## 10. Landing hero: a background effect, animated text, a staggered grid of poster cards
 
 `npx shadcn@latest add @bibz/mesh-gradient @bibz/text-reveal @bibz/stagger @bibz/poster-card @bibz/button -y -o`
 
@@ -544,7 +650,7 @@ export default function Landing() {
 }
 ```
 
-## 10. Agents screen: a team roster beside the agent editor, and a wizard to create one
+## 11. Agents screen: a team roster beside the agent editor, and a wizard to create one
 
 `npx shadcn@latest add @bibz/agent-roster @bibz/agent-editor @bibz/button -y -o`
 

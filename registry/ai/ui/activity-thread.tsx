@@ -23,6 +23,7 @@ import * as React from "react";
 
 import { reasoningHeadline } from "@/registry/ai/lib/reasoning-headline";
 import { dedupeSources, type Source } from "@/registry/ai/lib/source-utils";
+import { DotGrid } from "@/registry/ai/ui/loader";
 import { MessageResponse } from "@/registry/ai/ui/message";
 import { Shimmer } from "@/registry/ai/ui/shimmer";
 import { type FaviconUrl, SourceFaces } from "@/registry/ai/ui/sources";
@@ -155,7 +156,8 @@ function liveHeadline(steps: readonly ActivityStep[], labels: ActivityThreadLabe
     if (step.status === "approval") return labels.awaitingApproval;
     if (step.status === "running") {
       const l = stepLine(step, labels);
-      return `${`${l.verb} ${l.label}`.trim()}…`;
+      const line = `${l.verb} ${l.label}`.trim();
+      return line.endsWith("…") ? line : `${line}…`;
     }
   }
   return `${labels.thinking}…`;
@@ -233,10 +235,11 @@ export function ActivityThread({
 
   const header = (
     <>
-      <Sparkles
-        aria-hidden
-        className={cn("relative size-3.5 shrink-0", live ? "text-primary" : "text-muted-foreground")}
-      />
+      {live ? (
+        <DotGrid className="relative size-3 text-primary" />
+      ) : (
+        <Sparkles aria-hidden className="relative size-3.5 shrink-0 animate-pop-in text-muted-foreground" />
+      )}
       {live ? (
         <>
           <Shimmer as="span" duration={1.6} className="relative truncate">

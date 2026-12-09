@@ -1,7 +1,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { botBadgeCacheSize, clearBotBadgeCache, renderBotBadge } from "./badge";
 import { AgentMascot } from "./agent-mascot";
+import { botBadgeCacheSize, clearBotBadgeCache, renderBotBadge } from "./badge";
 import { BotController, botFps } from "./controller";
 import { drawBotImage } from "./draw";
 import { makeBotPalette, readBotPalette } from "./palette";
@@ -177,6 +177,17 @@ const props = (over: object = {}) => ({
 });
 
 describe("shared loop", () => {
+  it("a render change redraws the still frame", () => {
+    const c = new BotController(document.createElement("canvas"));
+    c.update(props({ frozen: true }));
+    const before = c.drawCount;
+    c.update(props({ frozen: true }));
+    expect(c.drawCount).toBe(before);
+    c.update(props({ frozen: true, render: "pixel" }));
+    expect(c.drawCount).toBe(before + 1);
+    c.dispose();
+  });
+
   it("starts no loop for a frozen mascot", () => {
     const c = new BotController(document.createElement("canvas"));
     env.io[0]?.(true);

@@ -1,34 +1,45 @@
 "use client";
 /**
- * ActivityHeatmap — interactive contribution/activity calendar with quartile
- * intensity levels (0..4) painted via `--primary` opacity steps, `square` or
- * `dot` cell geometry, gliding readout tooltip, roving keyboard navigation,
- * streak & total summary header, and locale-aware month/weekday labels.
+ * ActivityHeatmap — a contribution calendar that fills its card: the cells are
+ * grid tracks (`1fr`), so the calendar takes the width of its container and,
+ * when the card is given a height, the height too. On a narrow card it keeps
+ * the most recent weeks that fit. Cells reveal as a wave on first view, and
+ * the header is the readout: hover or focus a day and it names the date, rolls
+ * the count and compares it with the average active day. Intensity levels mix
+ * `--chart-1` (or `color`) into the background; `mode` follows the active
+ * effect like `ChartContainer` (`default`, `dot`, `dither`).
  *
- *   <ActivityHeatmap data={days} shape="dot" onSelectDate={(d) => ...} />
+ *   <ActivityHeatmap data={days} mode="dither" onSelectDate={(d) => ...} />
  */
 
 import * as React from "react";
-import { Activity, Calendar, Flame } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { ArrowUp, Flame } from "@/registry/core/lib/icons";
+import { useMotionPreset } from "@/registry/core/lib/motion";
+import { cn, useActiveEffect } from "@/registry/core/lib/utils";
+import { effectFill, type FillMode, resolveFillMode } from "@/registry/data/lib/effect-fill";
+import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 export interface ActivityHeatmapDay {
   /** ISO date string (`YYYY-MM-DD`). */
   date: string;
   /** Numeric activity count for this day. */
   count: number;
-  /** Optional custom description shown in the tooltip. */
+  /** Optional custom description shown in the readout. */
   label?: string;
 }
 
-export interface ActivityHeatmapProps extends Omit<React.ComponentProps<"div">, "children"> {
+export interface ActivityHeatmapProps extends Omit<React.ComponentProps<"div">, "children" | "title"> {
   /** Daily activity records. Missing dates inside the calendar window default to count 0. */
   data: readonly ActivityHeatmapDay[];
   /** Cell shape: crisp rounded square or circular dot matrix. Default `"square"`. */
   shape?: "square" | "dot";
-  /** Cell size preset. Default `"md"`. */
-  size?: "sm" | "md" | "lg";
-  /** Number of weeks to render when `startDate` is omitted. Default 26. */
+  /** Cell fill: flat, dot matrix or dither screen. Follows the active effect when omitted. */
+  mode?: FillMode;
+  /** CSS colour the levels are mixed from. Default `var(--chart-1)`. */
+  color?: string;
+  /** Minimum cell pitch, px, used to decide how many weeks fit. Default 12. */
+  minCell?: number;
+  /** Maximum number of weeks to render when `startDate` is omitted. Default 26. */
   weeks?: number;
   /** Explicit inclusive start date (`YYYY-MM-DD`). */
   startDate?: string;
@@ -36,9 +47,11 @@ export interface ActivityHeatmapProps extends Omit<React.ComponentProps<"div">, 
   endDate?: string;
   /** First day of week: `0` for Sunday, `1` for Monday. Default `1`. */
   weekStartsOn?: 0 | 1;
-  /** BCP 47 locale tag for month, weekday, and tooltip date formatting. Default `"en-US"`. */
+  /** BCP 47 locale tag for month, weekday, and readout date formatting. Default `"en-US"`. */
   locale?: string;
-  /** Show total activity, current streak, and longest streak header. Default true. */
+  /** Title of the readout when no day is inspected. Default `"Activity"`. */
+  title?: React.ReactNode;
+  /** Show the readout header (total, streaks). Default true. */
   showSummary?: boolean;
   /** Show the `Less … More` intensity legend. Default true. */
   showLegend?: boolean;
@@ -48,28 +61,32 @@ export interface ActivityHeatmapProps extends Omit<React.ComponentProps<"div">, 
   showWeekdayLabels?: boolean;
   /** Currently selected ISO date (`YYYY-MM-DD`). */
   selectedDate?: string | null;
-  /** Formats a count for tooltips and screen readers. */
+  /** Formats a count for screen readers and the compact readout. */
   formatCount?: (count: number) => string;
-  /** Labels for the legend endpoints. */
-  legendLabels?: { less?: string; more?: string };
+  /** Labels for the legend endpoints and the streak stats. */
+  legendLabels?: { less?: string; more?: string; streak?: string; best?: string; activeDays?: string };
   /** Accessible name for the calendar grid. */
   label?: string;
   onSelectDate?: (day: ActivityHeatmapDay) => void;
 }
 
-const CELL_METRICS = {
-  sm: { cell: 10, gap: 2 },
-  md: { cell: 12, gap: 3 },
-  lg: { cell: 15, gap: 3 },
-} as const;
+const LEVEL_MIX = [0, 24, 46, 72, 100] as const;
+const LEVEL_DENSITY = [0, 0.2, 0.45, 0.72, 1] as const;
+const LABEL_COL = 30;
+const MONTH_ROW = 16;
+const REVEAL_MS = 1500;
 
-const LEVEL_CLASSES = [
-  "bg-muted/75 border border-line/50",
-  "bg-primary/20 border border-primary/15",
-  "bg-primary/45 border border-primary/25",
-  "bg-primary/72 border border-primary/35",
-  "bg-primary border border-primary/50",
-] as const;
+function levelStyle(color: string, level: number, mode: FillMode): React.CSSProperties {
+  if (level === 0) {
+    return { backgroundColor: "color-mix(in oklab, var(--color-muted) 70%, transparent)" };
+  }
+  if (mode === "default") {
+    return {
+      backgroundColor: `color-mix(in oklab, ${color} ${LEVEL_MIX[level]}%, var(--color-background))`,
+    };
+  }
+  return effectFill(color, mode, LEVEL_DENSITY[level]);
+}
 
 function parseIsoUtc(iso: string): Date {
   const [y = 2025, m = 1, d = 1] = iso.split("-").map(Number);
@@ -116,12 +133,15 @@ function defaultFormatCount(count: number): string {
 function ActivityHeatmap({
   data,
   shape = "square",
-  size = "md",
+  mode: modeProp,
+  color = "var(--chart-1)",
+  minCell = 12,
   weeks = 26,
   startDate,
   endDate,
   weekStartsOn = 1,
   locale = "en-US",
+  title = "Activity",
   showSummary = true,
   showLegend = true,
   showMonthLabels = true,
@@ -134,17 +154,57 @@ function ActivityHeatmap({
   className,
   ...props
 }: ActivityHeatmapProps) {
-  const metrics = CELL_METRICS[size];
-  const pitch = metrics.cell + metrics.gap;
-  const gridContainerRef = React.useRef<HTMLDivElement>(null);
+  const mode = resolveFillMode(modeProp, useActiveEffect());
+  const { reduced } = useMotionPreset();
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const bodyRef = React.useRef<HTMLDivElement>(null);
   const cellRefs = React.useRef<Map<string, HTMLButtonElement>>(new Map());
 
-  const [hovered, setHovered] = React.useState<{
-    cell: CalendarCell;
-    x: number;
-    y: number;
-  } | null>(null);
+  const [fit, setFit] = React.useState(Number.POSITIVE_INFINITY);
+  const [inspectIso, setInspectIso] = React.useState<string | null>(null);
   const [focusedIso, setFocusedIso] = React.useState<string | null>(null);
+  const [revealed, setRevealed] = React.useState(false);
+  const [settled, setSettled] = React.useState(false);
+
+  const labelCol = showWeekdayLabels ? LABEL_COL : 0;
+
+  React.useLayoutEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const measure = () => {
+      const width = el.clientWidth;
+      if (width > 0) setFit(Math.max(4, Math.floor((width - labelCol) / minCell)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [labelCol, minCell]);
+
+  React.useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      setRevealed(true);
+      setSettled(true);
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setRevealed(true);
+        timer = setTimeout(() => setSettled(true), REVEAL_MS);
+        observer.disconnect();
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (timer) clearTimeout(timer);
+    };
+  }, [reduced]);
 
   // Build calendar matrix, quartile levels, month labels, and streak metrics.
   const model = React.useMemo(() => {
@@ -161,7 +221,13 @@ function ActivityHeatmap({
     }
 
     const resolvedEnd = endDate ? parseIsoUtc(endDate) : maxIso ? parseIsoUtc(maxIso) : parseIsoUtc("2026-06-30");
-    const resolvedStart = startDate ? parseIsoUtc(startDate) : addDaysUtc(resolvedEnd, -(Math.max(1, weeks) * 7 - 1));
+    let resolvedStart = startDate ? parseIsoUtc(startDate) : addDaysUtc(resolvedEnd, -(Math.max(1, weeks) * 7 - 1));
+    // Narrow containers keep the most recent weeks that fit.
+    if (Number.isFinite(fit)) {
+      const endWeekStart = addDaysUtc(resolvedEnd, -((resolvedEnd.getUTCDay() - weekStartsOn + 7) % 7));
+      const earliest = addDaysUtc(endWeekStart, -(Math.max(1, fit) - 1) * 7);
+      if (resolvedStart.getTime() < earliest.getTime()) resolvedStart = earliest;
+    }
 
     // Align grid start back to `weekStartsOn`.
     const startDow = resolvedStart.getUTCDay();
@@ -266,10 +332,8 @@ function ActivityHeatmap({
       const c = inRangeDays[i]!;
       if (c.count > 0) {
         currentStreak += 1;
-      } else if (i === inRangeDays.length - 1) {
-        // Allow today to still be in progress without breaking yesterday's streak.
-        continue;
-      } else {
+      } else if (i !== inRangeDays.length - 1) {
+        // Today may still be in progress: only an earlier empty day ends the streak.
         break;
       }
     }
@@ -293,41 +357,16 @@ function ActivityHeatmap({
       longestStreak,
       currentStreak,
       fullDateFmt,
+      byIso: new Map(flatCells.map((c) => [c.iso, c])),
       defaultFocusIso: inRangeDays[inRangeDays.length - 1]?.iso ?? flatCells[0]?.iso ?? null,
     };
-  }, [data, startDate, endDate, weeks, weekStartsOn, locale]);
+  }, [data, startDate, endDate, weeks, weekStartsOn, locale, fit]);
 
+  const activeIso = inspectIso ?? focusedIso;
+  const inspected = activeIso ? (model.byIso.get(activeIso) ?? null) : null;
   const rovingIso = focusedIso ?? selectedDate ?? model.defaultFocusIso;
-
-  const activateCellTooltip = React.useCallback(
-    (cell: CalendarCell, el: HTMLElement | null) => {
-      const container = gridContainerRef.current;
-      if (!container || !el) {
-        setHovered({
-          cell,
-          x: cell.weekIndex * pitch + metrics.cell / 2,
-          y: cell.dayIndex * pitch,
-        });
-        return;
-      }
-      const cRect = container.getBoundingClientRect();
-      const eRect = el.getBoundingClientRect();
-      if (cRect.width > 0 && eRect.width > 0) {
-        setHovered({
-          cell,
-          x: eRect.left - cRect.left + eRect.width / 2,
-          y: eRect.top - cRect.top,
-        });
-      } else {
-        setHovered({
-          cell,
-          x: cell.weekIndex * pitch + metrics.cell / 2 + (showWeekdayLabels ? 32 : 0),
-          y: cell.dayIndex * pitch + (showMonthLabels ? 18 : 0),
-        });
-      }
-    },
-    [metrics.cell, pitch, showMonthLabels, showWeekdayLabels],
-  );
+  const cols = model.weekColumns.length;
+  const average = model.activeDays > 0 ? model.total / model.activeDays : 0;
 
   const moveFocus = (fromCell: CalendarCell, deltaDays: number) => {
     const idx = model.indexByIso.get(fromCell.iso);
@@ -337,200 +376,208 @@ function ActivityHeatmap({
       nextIdx += deltaDays > 0 ? 1 : -1;
     }
     const target = model.flatCells[nextIdx];
-    if (!target || !target.inRange) return;
+    if (!target?.inRange) return;
     setFocusedIso(target.iso);
-    const el = cellRefs.current.get(target.iso) ?? null;
-    el?.focus();
-    activateCellTooltip(target, el);
+    cellRefs.current.get(target.iso)?.focus();
   };
 
   const handleCellKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, cell: CalendarCell) => {
-    if (e.key === "ArrowRight") {
+    const moves: Record<string, number> = {
+      ArrowRight: 7,
+      ArrowLeft: -7,
+      ArrowDown: 1,
+      ArrowUp: -1,
+      Home: -cell.dayIndex,
+      End: 6 - cell.dayIndex,
+    };
+    const delta = moves[e.key];
+    if (delta !== undefined) {
       e.preventDefault();
-      moveFocus(cell, 7);
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      moveFocus(cell, -7);
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      moveFocus(cell, 1);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      moveFocus(cell, -1);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      moveFocus(cell, -cell.dayIndex);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      moveFocus(cell, 6 - cell.dayIndex);
+      moveFocus(cell, delta);
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onSelectDate?.({ date: cell.iso, count: cell.count, label: cell.label });
     } else if (e.key === "Escape") {
-      setHovered(null);
+      setInspectIso(null);
     }
   };
 
-  const gridWidth = model.weekColumns.length * pitch - metrics.gap;
-  const maxTooltipX = Math.max(120, gridWidth + (showWeekdayLabels ? 36 : 0) - 176);
-  const tooltipX = hovered ? Math.max(4, Math.min(maxTooltipX, hovered.x - 84)) : 0;
-  const tooltipY = hovered ? Math.max(0, hovered.y - 54) : 0;
+  const delta = inspected && average > 0 ? Math.round(((inspected.count - average) / average) * 100) : null;
+  const up = delta === null || delta >= 0;
+  const readoutValue = inspected ? inspected.count : model.total;
+
+  const stat = (name: string, value: number, icon?: React.ReactNode) => (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+        {icon}
+        {name}
+      </span>
+      <span className="text-sm font-medium tracking-[-0.01em] text-foreground tabular-nums">
+        <NumberRoll
+          value={value}
+          locale={locale}
+          suffix={<span className="ml-px text-[11px] font-normal text-muted-foreground">d</span>}
+          duration={700}
+        />
+      </span>
+    </div>
+  );
 
   return (
     <div
+      ref={rootRef}
       data-slot="activity-heatmap"
       data-shape={shape}
+      data-mode={mode}
       className={cn(
-        "flex w-full flex-col gap-3 rounded-(--card-radius) border border-line bg-card p-4 text-card-foreground surface-card",
+        "@container flex w-full flex-col gap-4 rounded-(--card-radius) bg-surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
         className,
       )}
       {...props}
     >
       {showSummary && (
-        <div
-          data-slot="activity-heatmap-header"
-          className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 pb-3"
-        >
-          <div className="flex items-center gap-2">
-            <Activity className="size-4 text-primary" />
-            <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
-              {model.total.toLocaleString(locale)}
-            </span>
-            <span className="text-xs text-muted-foreground">total across {model.activeDays} active days</span>
+        <div data-slot="activity-heatmap-header" className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <p className="truncate text-[12.5px] text-muted-foreground">
+              {inspected ? model.fullDateFmt.format(inspected.date) : title}
+            </p>
+            <div className="mt-1 flex items-center gap-2.5">
+              <span className="text-[22px] leading-none font-medium tracking-[-0.03em] text-foreground @md:text-[26px]">
+                <NumberRoll value={readoutValue} locale={locale} from={0} duration={800} />
+              </span>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium tabular-nums transition-colors",
+                  inspected
+                    ? delta === null
+                      ? "bg-muted text-muted-foreground"
+                      : up
+                        ? "bg-success/10 text-success"
+                        : "bg-destructive/10 text-destructive"
+                    : "bg-muted text-muted-foreground",
+                )}
+              >
+                {inspected && delta !== null ? (
+                  <>
+                    <ArrowUp
+                      className={cn("size-3 transition-transform duration-300", !up && "rotate-180")}
+                      aria-hidden="true"
+                    />
+                    {Math.abs(delta)}%
+                  </>
+                ) : (
+                  <span>{inspected ? "–" : `${model.activeDays} ${legendLabels?.activeDays ?? "active days"}`}</span>
+                )}
+              </span>
+            </div>
+            <p className="mt-1.5 min-h-4 truncate text-[11.5px] text-muted-foreground">
+              {inspected
+                ? (inspected.label ?? `Level ${inspected.level} of 4`)
+                : `Average ${average.toLocaleString(locale, { maximumFractionDigits: 1 })} per active day`}
+            </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <Flame className="size-3.5 text-primary" />
-              <span>
-                Streak{" "}
-                <strong className="font-mono font-medium text-foreground tabular-nums">{model.currentStreak}d</strong>
-              </span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar className="size-3.5 text-muted-foreground" />
-              <span>
-                Best{" "}
-                <strong className="font-mono font-medium text-foreground tabular-nums">{model.longestStreak}d</strong>
-              </span>
-            </span>
+          <div className="flex gap-6">
+            {stat(
+              legendLabels?.streak ?? "Streak",
+              model.currentStreak,
+              <Flame className="size-3" aria-hidden="true" />,
+            )}
+            {stat(legendLabels?.best ?? "Best", model.longestStreak)}
           </div>
         </div>
       )}
 
-      {/* Scrollable calendar canvas with gliding readout */}
-      <div ref={gridContainerRef} className="relative overflow-x-auto pt-12 pb-1" onMouseLeave={() => setHovered(null)}>
-        {/* Gliding tooltip */}
+      <span className="sr-only" aria-live="polite">
+        {inspected ? `${model.fullDateFmt.format(inspected.date)}: ${formatCount(inspected.count)}` : ""}
+      </span>
+
+      <div ref={bodyRef} className="@container flex min-h-0 flex-1 flex-col">
         <div
-          data-slot="activity-heatmap-tooltip"
-          aria-live="polite"
-          className={cn(
-            "pointer-events-none absolute top-0 left-0 z-10 w-44 rounded-(--overlay-radius) border border-line bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-(--overlay-shadow) surface-overlay transition-[transform,opacity] duration-150 ease-out motion-reduced:transition-none",
-            hovered ? "opacity-100" : "opacity-0",
-          )}
-          style={{
-            transform: `translate3d(${tooltipX}px, ${tooltipY}px, 0)`,
-          }}
+          data-slot="activity-heatmap-canvas"
+          className="grid flex-1"
+          style={
+            {
+              "--hm-row": `clamp(${minCell - 2}px, calc((100cqw - ${labelCol}px) / ${cols}), 26px)`,
+              gridTemplateColumns: `${labelCol ? `${labelCol}px ` : ""}repeat(${cols}, minmax(0, 1fr))`,
+              gridTemplateRows: `${showMonthLabels ? MONTH_ROW : 0}px repeat(7, minmax(0, 1fr))`,
+              minHeight: `calc(7 * var(--hm-row) + ${showMonthLabels ? MONTH_ROW : 0}px)`,
+            } as React.CSSProperties
+          }
+          onPointerLeave={() => setInspectIso(null)}
         >
-          {hovered && (
-            <div className="flex flex-col gap-0.5">
-              <span className="font-mono font-semibold text-foreground tabular-nums">
-                {formatCount(hovered.cell.count)}
-              </span>
-              <span className="text-[11px] text-muted-foreground">{model.fullDateFmt.format(hovered.cell.date)}</span>
-              {hovered.cell.label && <span className="truncate text-[11px] text-primary">{hovered.cell.label}</span>}
-            </div>
-          )}
-        </div>
-
-        <div className="inline-flex flex-col gap-1.5">
-          {showMonthLabels && (
-            <div
-              className="relative h-4 text-[10px] font-medium text-muted-foreground"
-              style={{ marginLeft: showWeekdayLabels ? 34 : 0, width: gridWidth }}
-            >
-              {model.monthLabels.map((m) => (
-                <span
-                  key={`${m.weekIndex}-${m.label}`}
-                  className="absolute top-0 whitespace-nowrap"
-                  style={{ left: m.weekIndex * pitch }}
-                >
-                  {m.label}
-                </span>
-              ))}
-            </div>
-          )}
-
-          <div className="flex items-start gap-2">
-            {showWeekdayLabels && (
-              <div
+          {showMonthLabels &&
+            model.monthLabels.map((m) => (
+              <span
+                key={`${m.weekIndex}-${m.label}`}
                 aria-hidden="true"
-                className="flex w-[26px] shrink-0 flex-col text-right text-[10px] leading-none text-muted-foreground"
-                style={{ gap: metrics.gap }}
+                className="self-start text-[10px] leading-4 whitespace-nowrap text-muted-foreground/80"
+                style={{ gridRow: 1, gridColumn: m.weekIndex + 1 + (labelCol ? 1 : 0) }}
               >
-                {model.weekdayLabels.map((dayName, i) => (
-                  <span key={i} className="flex items-center justify-end" style={{ height: metrics.cell }}>
-                    {i % 2 === 0 ? dayName.slice(0, 3) : ""}
-                  </span>
-                ))}
-              </div>
+                {m.label}
+              </span>
+            ))}
+          {showWeekdayLabels &&
+            model.weekdayLabels.map((dayName, i) => (
+              <span
+                key={i}
+                aria-hidden="true"
+                className="flex items-center pr-2 text-[10px] leading-none text-muted-foreground/80"
+                style={{ gridRow: i + 2, gridColumn: 1 }}
+              >
+                {i % 2 === 0 ? dayName.slice(0, 3) : ""}
+              </span>
+            ))}
+
+          <div role="group" aria-label={label} data-slot="activity-heatmap-grid" className="contents">
+            {model.weekColumns.flatMap((week, wIdx) =>
+              week.map((cell) => {
+                if (!cell.inRange) return null;
+                const isSelected = selectedDate === cell.iso;
+                const isActive = activeIso === cell.iso;
+                const delay = settled || reduced ? 0 : wIdx * 16 + cell.dayIndex * 6;
+                return (
+                  <button
+                    key={cell.iso}
+                    ref={(el) => {
+                      if (el) cellRefs.current.set(cell.iso, el);
+                      else cellRefs.current.delete(cell.iso);
+                    }}
+                    type="button"
+                    tabIndex={rovingIso === cell.iso ? 0 : -1}
+                    aria-label={`${model.fullDateFmt.format(cell.date)}: ${formatCount(cell.count)}`}
+                    aria-pressed={isSelected || undefined}
+                    data-slot="activity-heatmap-cell"
+                    data-date={cell.iso}
+                    data-level={cell.level}
+                    style={{ gridRow: cell.dayIndex + 2, gridColumn: wIdx + 1 + (labelCol ? 1 : 0) }}
+                    className={cn(
+                      "group/cell flex items-center justify-center p-[1.5px] outline-none",
+                      onSelectDate && "cursor-pointer",
+                    )}
+                    onPointerEnter={() => setInspectIso(cell.iso)}
+                    onFocus={() => setFocusedIso(cell.iso)}
+                    onBlur={() => setFocusedIso(null)}
+                    onKeyDown={(e) => handleCellKeyDown(e, cell)}
+                    onClick={() => onSelectDate?.({ date: cell.iso, count: cell.count, label: cell.label })}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "block transition-[opacity,transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-visible/cell:ring-2 group-focus-visible/cell:ring-ring motion-reduced:transition-none",
+                        shape === "dot" ? "aspect-square h-full max-h-full rounded-full" : "size-full rounded-[3px]",
+                        revealed ? "scale-100 opacity-100" : "scale-50 opacity-0",
+                        isActive &&
+                          settled &&
+                          "scale-[1.18] shadow-[0_0_0_1.5px_var(--color-surface-raised),0_0_0_3px_var(--color-foreground)]",
+                        isSelected &&
+                          "shadow-[0_0_0_1.5px_var(--color-surface-raised),0_0_0_3px_var(--color-foreground)]",
+                      )}
+                      style={{ ...levelStyle(color, cell.level, mode), transitionDelay: `${delay}ms` }}
+                    />
+                  </button>
+                );
+              }),
             )}
-
-            <div
-              role="group"
-              aria-label={label}
-              data-slot="activity-heatmap-grid"
-              className="flex"
-              style={{ gap: metrics.gap }}
-            >
-              {model.weekColumns.map((week, wIdx) => (
-                <div key={wIdx} className="flex flex-col" style={{ gap: metrics.gap }}>
-                  {week.map((cell) => {
-                    if (!cell.inRange) {
-                      return (
-                        <span key={cell.iso} aria-hidden="true" style={{ width: metrics.cell, height: metrics.cell }} />
-                      );
-                    }
-                    const isSelected = selectedDate === cell.iso;
-                    const isActive = hovered?.cell.iso === cell.iso;
-                    const isTabTarget = rovingIso === cell.iso;
-
-                    return (
-                      <button
-                        key={cell.iso}
-                        ref={(el) => {
-                          if (el) cellRefs.current.set(cell.iso, el);
-                          else cellRefs.current.delete(cell.iso);
-                        }}
-                        type="button"
-                        role="gridcell"
-                        tabIndex={isTabTarget ? 0 : -1}
-                        aria-label={`${model.fullDateFmt.format(cell.date)}: ${formatCount(cell.count)}`}
-                        aria-selected={isSelected || undefined}
-                        data-slot="activity-heatmap-cell"
-                        data-date={cell.iso}
-                        data-level={cell.level}
-                        style={{ width: metrics.cell, height: metrics.cell }}
-                        className={cn(
-                          "block shrink-0 outline-none transition-transform duration-100 motion-reduced:transition-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card",
-                          shape === "dot" ? "rounded-full" : "rounded-[2px]",
-                          LEVEL_CLASSES[cell.level],
-                          isActive && "scale-125",
-                          isSelected && "ring-2 ring-foreground ring-offset-1 ring-offset-card",
-                          onSelectDate && "cursor-pointer",
-                        )}
-                        onMouseEnter={(e) => activateCellTooltip(cell, e.currentTarget)}
-                        onFocus={(e) => {
-                          setFocusedIso(cell.iso);
-                          activateCellTooltip(cell, e.currentTarget);
-                        }}
-                        onKeyDown={(e) => handleCellKeyDown(e, cell)}
-                        onClick={() => onSelectDate?.({ date: cell.iso, count: cell.count, label: cell.label })}
-                      />
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </div>
@@ -540,15 +587,22 @@ function ActivityHeatmap({
           data-slot="activity-heatmap-legend"
           className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground"
         >
-          <span>Use arrow keys to inspect days</span>
-          <div className="flex items-center gap-1.5">
+          <span className="hidden truncate @sm:block">
+            {showSummary
+              ? "Arrow keys inspect days"
+              : inspected
+                ? `${model.fullDateFmt.format(inspected.date)}: ${formatCount(inspected.count)}`
+                : "Arrow keys inspect days"}
+          </span>
+          <div className="ml-auto flex items-center gap-1.5">
             <span>{legendLabels?.less ?? "Less"}</span>
             <div className="flex items-center gap-1">
-              {LEVEL_CLASSES.map((cls, lvl) => (
+              {LEVEL_MIX.map((_, lvl) => (
                 <span
                   key={lvl}
                   aria-hidden="true"
-                  className={cn("inline-block size-2.5", shape === "dot" ? "rounded-full" : "rounded-[2px]", cls)}
+                  className={cn("inline-block size-2.5", shape === "dot" ? "rounded-full" : "rounded-[2px]")}
+                  style={levelStyle(color, lvl, mode)}
                 />
               ))}
             </div>

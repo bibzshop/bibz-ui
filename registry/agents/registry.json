@@ -5,8 +5,8 @@
       "name": "agent-mascot",
       "type": "registry:component",
       "title": "Agent mascot",
-      "description": "An animated pixel bot for an AI agent: eight moods, a hundred looks, head or stage framing, theme colours.",
-      "registryDependencies": ["@bibz/utils"],
+      "description": "An animated pixel bot for an AI agent: eight moods, a hundred looks, six render styles, head or stage framing, theme colours.",
+      "registryDependencies": ["@bibz/utils", "@bibz/dither-kit"],
       "files": [
         {
           "path": "ui/agent-mascot/agent-mascot.tsx",
@@ -64,6 +64,26 @@
           "target": "@components/agent-mascot/raster.ts"
         },
         {
+          "path": "ui/agent-mascot/render-style.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/render-style.ts"
+        },
+        {
+          "path": "ui/agent-mascot/paint.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/paint.ts"
+        },
+        {
+          "path": "ui/agent-mascot/render-cells.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/render-cells.ts"
+        },
+        {
+          "path": "ui/agent-mascot/render-shapes.ts",
+          "type": "registry:component",
+          "target": "@components/agent-mascot/render-shapes.ts"
+        },
+        {
           "path": "ui/agent-mascot/draw.ts",
           "type": "registry:component",
           "target": "@components/agent-mascot/draw.ts"
@@ -108,7 +128,11 @@
           "rig": "The body in dots: heads, eyes, mouths, antennas, ears, hats, face and neck props.",
           "moods": "Pose and animation of each mood, plus the look's tic.",
           "raster": "Pure frame rendering: framing, telling instants, still frames, dissolve.",
-          "draw": "Draws a frame as round, square or diamond dots on a 2D canvas.",
+          "draw": "Draws a frame on a 2D canvas: the dots render (round, square or diamond) and the dispatch to the others.",
+        "render-style": "The six render styles (dots, dither, pixel, morph, lowpoly, crt).",
+        "paint": "What every render shares: layout, frame tints, palette-derived shades, bilinear grid reads.",
+        "render-cells": "The dither, pixel and crt renders.",
+        "render-shapes": "The morph (metaballs) and lowpoly (faceted mesh) renders.",
           "pointer": "Shared pointer tracking for the gaze.",
           "scheduler": "One shared animation loop for every mascot on the page.",
           "controller": "One canvas: its observers, frame rate and slot in the shared loop.",
@@ -151,8 +175,14 @@
       "name": "agent-avatar",
       "type": "registry:component",
       "title": "Agent avatar",
-      "description": "An agent's face: its mascot's head (frozen, moving on hover) or a picture or initials, with a status dot.",
-      "registryDependencies": ["@bibz/utils", "@bibz/agent-mascot", "@bibz/avatar", "@bibz/status-indicator"],
+      "description": "An agent's face: its mascot's head on a disc tinted by its colour, woken on hover, with an animated state ring (working, waiting, error, done).",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/motion",
+        "@bibz/agent-mascot",
+        "@bibz/avatar",
+        "@bibz/status-indicator"
+      ],
       "files": [
         {
           "path": "ui/agent-avatar.tsx",
@@ -160,21 +190,24 @@
           "target": "@components/agent-avatar.tsx"
         }
       ],
-      "categories": ["agents"]
+      "categories": ["agents"],
+      "dependencies": ["motion@15.0.2"]
     },
     {
       "name": "agent-card",
       "type": "registry:component",
       "title": "Agent card",
-      "description": "An AI agent at a glance: face, name, role, model and effort, status, tools and skills, stats and actions; card or row.",
+      "description": "An AI agent at a glance: face with a state ring, name and role, a live activity strip, description, tool chips, harness and model; default, compact row or feature stage.",
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
+        "@bibz/motion",
         "@bibz/card",
         "@bibz/status-indicator",
         "@bibz/agent-avatar",
         "@bibz/agent-icon",
-        "@bibz/agent-mascot"
+        "@bibz/agent-mascot",
+        "@bibz/action-loader"
       ],
       "files": [
         {
@@ -183,13 +216,14 @@
           "target": "@components/agent-card.tsx"
         }
       ],
-      "categories": ["agents"]
+      "categories": ["agents"],
+      "dependencies": ["motion@15.0.2"]
     },
     {
       "name": "agent-editor",
       "type": "registry:component",
       "title": "Agent editor",
-      "description": "Create or edit an AI agent: a controlled form over a plain draft, in tabs or as a step-by-step wizard from templates.",
+      "description": "Create or edit an AI agent as a character sheet: sections with their state, the mascot on a stage that plays every mood, the parts inventory, and every asset in view; or step by step in a wizard.",
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -205,7 +239,11 @@
         "@bibz/segmented-control",
         "@bibz/switch",
         "@bibz/tabs",
-        "@bibz/toggle-chip"
+        "@bibz/toggle-chip",
+        "@bibz/motion",
+        "@bibz/agent-avatar",
+        "@bibz/agent-icon",
+        "@bibz/action-loader"
       ],
       "files": [
         {
@@ -242,14 +280,15 @@
       "categories": ["agents"],
       "meta": {
         "parts": {
-          "agent-editor": "The tabs layout (AgentEditor) and the item's public API.",
+          "agent-editor": "The character-sheet layout (AgentEditor): navigation, stage and section, inventory; the item's public API.",
           "agent-wizard": "The step-by-step layout (AgentWizard) and its step bar.",
-          "sections": "Identity, prompt, model, tools, permissions, team, templates, preview and review sections.",
-          "parts": "Standalone pickers: mascot look, tools allow-list, permission modes, effort; the titled block.",
+          "sections": "Identity, appearance, brain (prompt and model), tools, permissions, team, templates, inventory, preview and review.",
+          "parts": "Standalone pieces: the stage, parts inventory, paint styles, colour swatches, tools allow-list, permission modes, effort; the titled block.",
           "context": "The shared draft, options, labels and errors (AgentEditorProvider).",
           "types": "AgentDraft, templates, option types, limits and validateAgentDraft."
         }
-      }
+      },
+      "dependencies": ["motion@15.0.2"]
     },
     {
       "name": "agent-roster",

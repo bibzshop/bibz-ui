@@ -16,7 +16,7 @@ export function Task({ className, ...props }: ComponentProps<typeof Collapsible>
     <Collapsible
       data-slot="task"
       className={cn(
-        "flex min-w-0 flex-col rounded-lg border border-line bg-surface-raised/60 transition-colors duration-fast ease-standard hover:border-line-strong",
+        "flex min-w-0 flex-col rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)] transition-shadow duration-fast ease-standard hover:shadow-[0_0_0_1px_var(--color-line-strong)]",
         className,
       )}
       {...props}
@@ -73,7 +73,14 @@ export function TaskContent({ className, children, ...props }: ComponentProps<ty
       className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down"
       {...props}
     >
-      <div className={cn("flex flex-col gap-1.5 border-t border-line px-2.5 py-2", className)}>{children}</div>
+      <div
+        className={cn(
+          "flex flex-col gap-1.5 border-t border-line px-2.5 py-2 [&_[data-slot=task-item]]:animate-enter [&_[data-slot=task-item]:nth-child(2)]:[--stagger:1] [&_[data-slot=task-item]:nth-child(3)]:[--stagger:2] [&_[data-slot=task-item]:nth-child(4)]:[--stagger:3] [&_[data-slot=task-item]:nth-child(n+5)]:[--stagger:4]",
+          className,
+        )}
+      >
+        {children}
+      </div>
     </CollapsibleContent>
   );
 }

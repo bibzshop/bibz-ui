@@ -5,6 +5,7 @@ import { BOT_BADGE_CACHE_SIZE, BOT_MAX_DPR } from "./constants";
 import { drawBotImage } from "./draw";
 import type { BotPalette } from "./palette";
 import { type BotFraming, botFrameSize, renderFrozenBot } from "./raster";
+import type { BotRender } from "./render-style";
 import { BOT_PART_NAMES, type BotLook, type BotMood, type BotWorkMode } from "./types";
 
 export interface BotBadgeOptions {
@@ -23,11 +24,13 @@ export interface BotBadgeOptions {
   background?: boolean;
   /** Pixel density (default: the screen's, capped). */
   dpr?: number;
+  /** How the grid is painted (default `dots`). */
+  render?: BotRender;
 }
 
 const cache = new Map<string, HTMLCanvasElement>();
 
-/** Cache key: look, mood, size, palette (and whatever changes the image). */
+/** Cache key: look, mood, size, palette, render (and whatever changes the image). */
 export function botBadgeKey(o: BotBadgeOptions): string {
   const look = BOT_PART_NAMES.map((n) => o.look[n]).join("/");
   return [
@@ -42,6 +45,7 @@ export function botBadgeKey(o: BotBadgeOptions): string {
     o.background ? "bg" : "",
     o.dpr ?? "",
     o.palette.key,
+    o.render ?? "dots",
   ].join("|");
 }
 
@@ -84,6 +88,9 @@ export function renderBotBadge(o: BotBadgeOptions): HTMLCanvasElement {
       palette: o.palette,
       shape: o.look.dots,
       background: o.background ?? false,
+      render: o.render ?? "dots",
+      seed: o.seed ?? 0,
+      dpr,
     },
   );
   cache.set(key, canvas);

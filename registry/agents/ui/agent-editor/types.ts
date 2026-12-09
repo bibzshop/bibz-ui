@@ -3,13 +3,32 @@
  * Maestro's agent fields and checks (`features/agents/model.ts`,
  * `packages/contract/src/domains/agents.ts`), Leo's own code.
  */
-import type { BotLook } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import type { BotLook, BotRender } from "@/registry/agents/ui/agent-mascot/agent-mascot";
 
 export const AGENT_PERMISSION_MODES = ["normal", "plan", "acceptEdits", "bypassPermissions"] as const;
 export type AgentPermissionMode = (typeof AGENT_PERMISSION_MODES)[number];
 
 export const AGENT_EFFORTS = ["low", "medium", "high", "max"] as const;
 export type AgentEffort = (typeof AGENT_EFFORTS)[number];
+
+/** The moods the editor's stage can play: the mascot's, with `working` split in two. */
+export const AGENT_STAGE_MOODS = [
+  "idle",
+  "thinking",
+  "typing",
+  "attention",
+  "celebrating",
+  "error",
+  "sleeping",
+] as const;
+export type AgentStageMood = (typeof AGENT_STAGE_MOODS)[number];
+
+/** The editor's sections, in the order of its navigation. */
+export const AGENT_EDITOR_SECTIONS = ["identity", "appearance", "brain", "tools", "permissions", "team"] as const;
+export type AgentEditorSection = (typeof AGENT_EDITOR_SECTIONS)[number];
+
+/** Where a section of the editor stands. */
+export type AgentSectionState = "done" | "todo" | "error" | "optional";
 
 export const AGENT_TEAM_ROLES = ["lead", "member", "solo"] as const;
 export type AgentTeamRole = (typeof AGENT_TEAM_ROLES)[number];
@@ -20,7 +39,11 @@ export interface AgentDraft {
   description: string;
   /** The mascot's look; without it the avatar shows `avatarSrc` or initials. */
   look?: BotLook;
+  /** How the mascot is painted; `dots` by default. */
+  render?: BotRender;
   avatarSrc?: string;
+  /** The harness that runs it (an `AgentIcon` kind from `options.harnesses`); empty: none chosen. */
+  harness?: string;
   /** A model id from `options.models`; empty: the provider's default. */
   model: string;
   effort: AgentEffort;
@@ -122,3 +145,22 @@ export function applyAgentTemplate(draft: AgentDraft, template: AgentTemplate): 
     ...template.draft,
   };
 }
+
+/** Where each section stands: complete, to do, wrong, or optional and empty. Pure. */
+export function agentSectionStates(
+  draft: AgentDraft,
+  errors: AgentDraftErrors = validateAgentDraft(draft),
+): Record<AgentEditorSection, AgentSectionState> {
+  return {
+    identity:
+      errors.name || errors.description ? "error" : draft.name.trim() && draft.description.trim() ? "done" : "todo",
+    appearance: draft.look ? "done" : "todo",
+    brain: errors.systemPrompt ? "error" : draft.systemPrompt.trim() ? "done" : "todo",
+    tools: draft.tools.length + draft.skills.length + draft.mcpServers.length > 0 ? "done" : "todo",
+    permissions: "done",
+    team: draft.team || draft.inherits ? "done" : "optional",
+  };
+}
+
+/** A rough token count for a prompt: four characters a token. */
+export const approximateTokens = (text: string) => Math.ceil(text.trim().length / 4);

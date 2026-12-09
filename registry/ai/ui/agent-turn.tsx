@@ -6,18 +6,22 @@
  * the answer, and on the last turn the follow-ups it proposes. Not boxed: an avatar
  * in the gutter plus a rail marks it, so a long answer reads as prose.
  * Links to pages the turn read become numbered citations.
+ * Sources arrive as a row of cards under the activity (the sheet holds them all);
+ * the answer's words fade in as they stream; follow-ups arrive one after the other.
  * Props: `turn` (`AgentTurnData`), `agentName`, `avatar`, `isLast`, `suggestions`,
- * `onPickSuggestion`, `onSpeak`, `faviconUrl`, `labels`.
+ * `onPickSuggestion`, `onSpeak`, `onRegenerate`, `onFeedback`, `actions` (after the
+ * built-in actions: `TurnBranches`…), `faviconUrl`, `labels`.
  */
 import * as React from "react";
 import type { Components } from "streamdown";
 
-import { citationIndex, type Source } from "@/registry/ai/lib/source-utils";
+import { citationIndex, type Source, tidyCitations } from "@/registry/ai/lib/source-utils";
 import { type ActivityStep, ActivityThread } from "@/registry/ai/ui/activity-thread";
 import { CitationLink, CitationProvider } from "@/registry/ai/ui/citations";
 import { MessageResponse } from "@/registry/ai/ui/message";
-import { type FaviconUrl, SourcesSheet, SourcesStrip } from "@/registry/ai/ui/sources";
-import { type TurnMeta, TurnActions } from "@/registry/ai/ui/turn-actions";
+import { Loader } from "@/registry/ai/ui/loader";
+import { type FaviconUrl, SourceCards, SourcesSheet } from "@/registry/ai/ui/sources";
+import { type TurnFeedback, type TurnMeta, TurnActions } from "@/registry/ai/ui/turn-actions";
 import { ArrowRight, Sparkles, TriangleAlert } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 
@@ -77,6 +81,12 @@ export interface AgentTurnProps {
   readonly isLast?: boolean | undefined;
   readonly suggestions?: readonly string[] | undefined;
   readonly onPickSuggestion?: ((text: string) => void) | undefined;
+  /** Ask again (the regenerate action). */
+  readonly onRegenerate?: (() => void) | undefined;
+  /** The thumbs; `null` when the rating is taken back. */
+  readonly onFeedback?: ((value: TurnFeedback | null) => void) | undefined;
+  /** After the built-in actions: `TurnBranches`, your own buttons. */
+  readonly actions?: React.ReactNode;
   readonly faviconUrl?: FaviconUrl;
   readonly labels?: Partial<AgentTurnLabels> | undefined;
 }
@@ -89,6 +99,9 @@ export function AgentTurn({
   suggestions,
   onPickSuggestion,
   agentName,
+  onRegenerate,
+  onFeedback,
+  actions,
   faviconUrl,
   labels,
 }: AgentTurnProps) {
@@ -146,7 +159,7 @@ export function AgentTurn({
                   faviconUrl={faviconUrl}
                 />
                 {i === lastActivity && sources.length > 0 ? (
-                  <SourcesStrip sources={sources} faviconUrl={faviconUrl} onOpen={openSources} />
+                  <SourceCards sources={sources} faviconUrl={faviconUrl} onOpen={openSources} />
                 ) : null}
               </React.Fragment>
             ) : seg.failed ? (
@@ -158,14 +171,24 @@ export function AgentTurn({
                 isAnimating={seg.streaming === true}
                 {...(seg.streaming ? { caret: "block" as const, animated } : {})}
               >
-                {seg.text}
+                {tidyCitations(seg.text)}
               </MessageResponse>
             ),
           )}
         </CitationProvider>
 
         {!turn.running && turn.answer.length > 0 ? (
-          <TurnActions answer={turn.answer} meta={turn.meta} onSpeak={onSpeak} pinned={isLast} className="-ml-1.5" />
+          <TurnActions
+            answer={turn.answer}
+            meta={turn.meta}
+            onSpeak={onSpeak}
+            onRegenerate={onRegenerate}
+            onFeedback={onFeedback}
+            pinned={isLast}
+            className="-ml-1.5 animate-enter"
+          >
+            {actions}
+          </TurnActions>
         ) : null}
 
         {isLast && !turn.running && suggestions && suggestions.length > 0 ? (
@@ -219,15 +242,7 @@ function TurnHeader({
       <span className="font-medium text-primary">{name}</span>
       {running ? (
         <span role="status" className="flex items-center gap-1.5 text-muted-foreground">
-          <span aria-hidden className="flex items-center gap-0.5">
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                className="size-1 animate-pulse rounded-full bg-primary motion-reduce:animate-none"
-                style={{ animationDelay: `${i * 180}ms` }}
-              />
-            ))}
-          </span>
+          <Loader className="text-primary" />
           {answering}
         </span>
       ) : null}
@@ -249,13 +264,13 @@ function FollowUps({
     <section aria-label={title} className="not-prose mt-1">
       <h3 className="mb-1.5 font-medium text-muted-foreground text-xs">{title}</h3>
       <ul className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap">
-        {items.slice(0, 3).map((s) => (
-          <li key={s} className="sm:max-w-full">
+        {items.slice(0, 3).map((s, i) => (
+          <li key={s} className="animate-enter sm:max-w-full" style={{ "--stagger": i + 1 } as React.CSSProperties}>
             <button
               type="button"
               disabled={!onPick}
               onClick={() => onPick?.(s)}
-              className="group/sugg flex min-h-11 w-full items-center gap-2.5 rounded-xl bg-surface-raised px-3.5 py-2 text-left text-sm ring-1 ring-border/70 transition-[background-color,box-shadow] duration-fast hover:bg-accent hover:ring-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] disabled:opacity-60 sm:min-h-9 sm:w-auto"
+              className="group/sugg flex min-h-11 w-full items-center gap-2.5 rounded-(--card-radius) bg-surface-raised px-3.5 py-2 text-left text-sm shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow,scale] duration-fast hover:bg-accent hover:shadow-[0_0_0_1px_var(--color-line-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] disabled:opacity-60 sm:min-h-9 sm:w-auto"
             >
               <span className="min-w-0 flex-1 text-foreground/90 group-hover/sugg:text-foreground">{s}</span>
               <ArrowRight
