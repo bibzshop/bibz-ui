@@ -1,24 +1,24 @@
 {
   "name": "@bibzshop/ui",
-  "version": "0.5.1",
+  "version": "1.0.0",
   "description": "Bibz UI by import: the same sources as the @bibz shadcn registry.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/bibzshop/bibz-ui.git",
     "directory": "packages/ui"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "access": "public"
   },
   "sideEffects": [
     "**/*.css"
   ],
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     "./core": {
@@ -86,7 +86,11 @@
       "import": "./dist/core/lib/icons/icon-sets.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./css/*": "./dist/*"
+    "./css/*": "./dist/*",
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
   },
   "scripts": {
     "build": "node scripts/build.mjs"
@@ -177,5 +181,6 @@
     "vaul": "1.1.2",
     "y-protocols": "1.0.7",
     "yjs": "13.6.33"
-  }
+  },
+  "homepage": "https://ui.bibz-lab.fr"
 }
