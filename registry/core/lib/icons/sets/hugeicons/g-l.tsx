@@ -64,9 +64,6 @@ import HatGlassesIcon from "@hugeicons/core-free-icons/HatGlassesIcon";
 import HazeIcon from "@hugeicons/core-free-icons/HazeIcon";
 import HdIcon from "@hugeicons/core-free-icons/HdIcon";
 import HdmiPortIcon from "@hugeicons/core-free-icons/HdmiPortIcon";
-import Heading01Icon from "@hugeicons/core-free-icons/Heading01Icon";
-import Heading02Icon from "@hugeicons/core-free-icons/Heading02Icon";
-import Heading03Icon from "@hugeicons/core-free-icons/Heading03Icon";
 import Heading04Icon from "@hugeicons/core-free-icons/Heading04Icon";
 import Heading05Icon from "@hugeicons/core-free-icons/Heading05Icon";
 import Heading06Icon from "@hugeicons/core-free-icons/Heading06Icon";
@@ -82,7 +79,6 @@ import HeaterIcon from "@hugeicons/core-free-icons/HeaterIcon";
 import HelicopterIcon from "@hugeicons/core-free-icons/HelicopterIcon";
 import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon";
 import HexagonIcon from "@hugeicons/core-free-icons/HexagonIcon";
-import HighlighterIcon from "@hugeicons/core-free-icons/HighlighterIcon";
 import HistoryIcon from "@hugeicons/core-free-icons/HistoryIcon";
 import IceHockeyIcon from "@hugeicons/core-free-icons/IceHockeyIcon";
 import HopIcon from "@hugeicons/core-free-icons/HopIcon";
@@ -163,7 +159,6 @@ import ListIndentDecreaseIcon from "@hugeicons/core-free-icons/ListIndentDecreas
 import ListIndentIncreaseIcon from "@hugeicons/core-free-icons/ListIndentIncreaseIcon";
 import ListMinusIcon from "@hugeicons/core-free-icons/ListMinusIcon";
 import ListMusicIcon from "@hugeicons/core-free-icons/ListMusicIcon";
-import ListOrderedIcon from "@hugeicons/core-free-icons/ListOrderedIcon";
 import ListPlusIcon from "@hugeicons/core-free-icons/ListPlusIcon";
 import ListRestartIcon from "@hugeicons/core-free-icons/ListRestartIcon";
 import ListStartIcon from "@hugeicons/core-free-icons/ListStartIcon";
@@ -245,9 +240,6 @@ export const icons: Table = {
   Haze: hi(HazeIcon),
   Hd: hi(HdIcon),
   HdmiPort: hi(HdmiPortIcon),
-  Heading1: hi(Heading01Icon),
-  Heading2: hi(Heading02Icon),
-  Heading3: hi(Heading03Icon),
   Heading4: hi(Heading04Icon),
   Heading5: hi(Heading05Icon),
   Heading6: hi(Heading06Icon),
@@ -263,7 +255,6 @@ export const icons: Table = {
   Helicopter: hi(HelicopterIcon),
   HelpCircle: hi(HelpCircleIcon),
   Hexagon: hi(HexagonIcon),
-  Highlighter: hi(HighlighterIcon),
   History: hi(HistoryIcon),
   HockeyStick: hi(IceHockeyIcon),
   Hop: hi(HopIcon),
@@ -345,7 +336,6 @@ export const icons: Table = {
   ListIndentIncrease: hi(ListIndentIncreaseIcon),
   ListMinus: hi(ListMinusIcon),
   ListMusic: hi(ListMusicIcon),
-  ListOrdered: hi(ListOrderedIcon),
   ListPlus: hi(ListPlusIcon),
   ListRestart: hi(ListRestartIcon),
   ListStart: hi(ListStartIcon),

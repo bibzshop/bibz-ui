@@ -24,11 +24,7 @@ import ComputerTerminal01Icon from "@hugeicons/core-free-icons/ComputerTerminal0
 import TestTubeIcon from "@hugeicons/core-free-icons/TestTubeIcon";
 import TestTubeDiagonalIcon from "@hugeicons/core-free-icons/TestTubeDiagonalIcon";
 import TestTubesIcon from "@hugeicons/core-free-icons/TestTubesIcon";
-import TextAlignCenterIcon from "@hugeicons/core-free-icons/TextAlignCenterIcon";
-import TextAlignEndIcon from "@hugeicons/core-free-icons/TextAlignEndIcon";
-import TextAlignJustifyIcon from "@hugeicons/core-free-icons/TextAlignJustifyIcon";
 import TextAlignJustifyCenterIcon from "@hugeicons/core-free-icons/TextAlignJustifyCenterIcon";
-import TextAlignStartIcon from "@hugeicons/core-free-icons/TextAlignStartIcon";
 import InputCursorTextIcon from "@hugeicons/core-free-icons/InputCursorTextIcon";
 import TextInitialIcon from "@hugeicons/core-free-icons/TextInitialIcon";
 import TextQuoteIcon from "@hugeicons/core-free-icons/TextQuoteIcon";
@@ -93,11 +89,9 @@ import TypeOutlineIcon from "@hugeicons/core-free-icons/TypeOutlineIcon";
 import UmbrellaIcon from "@hugeicons/core-free-icons/UmbrellaIcon";
 import UmbrellaOffIcon from "@hugeicons/core-free-icons/UmbrellaOffIcon";
 import UndoIcon from "@hugeicons/core-free-icons/UndoIcon";
-import Undo02Icon from "@hugeicons/core-free-icons/Undo02Icon";
 import UndoDotIcon from "@hugeicons/core-free-icons/UndoDotIcon";
 import UngroupIcon from "@hugeicons/core-free-icons/UngroupIcon";
 import UniversityIcon from "@hugeicons/core-free-icons/UniversityIcon";
-import Unlink01Icon from "@hugeicons/core-free-icons/Unlink01Icon";
 import UnplugIcon from "@hugeicons/core-free-icons/UnplugIcon";
 import CloudUploadIcon from "@hugeicons/core-free-icons/CloudUploadIcon";
 import UsbIcon from "@hugeicons/core-free-icons/UsbIcon";
@@ -213,11 +207,7 @@ export const icons: Table = {
   TestTube: hi(TestTubeIcon),
   TestTubeDiagonal: hi(TestTubeDiagonalIcon),
   TestTubes: hi(TestTubesIcon),
-  TextAlignCenter: hi(TextAlignCenterIcon),
-  TextAlignEnd: hi(TextAlignEndIcon),
-  TextAlignJustify: hi(TextAlignJustifyIcon),
   TextAlignJustifyCenter: hi(TextAlignJustifyCenterIcon),
-  TextAlignStart: hi(TextAlignStartIcon),
   TextCursor: hi(InputCursorTextIcon),
   TextCursorInput: hi(InputCursorTextIcon),
   TextInitial: hi(TextInitialIcon),
@@ -283,11 +273,9 @@ export const icons: Table = {
   Umbrella: hi(UmbrellaIcon),
   UmbrellaOff: hi(UmbrellaOffIcon),
   Undo: hi(UndoIcon),
-  Undo2: hi(Undo02Icon),
   UndoDot: hi(UndoDotIcon),
   Ungroup: hi(UngroupIcon),
   University: hi(UniversityIcon),
-  Unlink: hi(Unlink01Icon),
   Unplug: hi(UnplugIcon),
   UploadCloud: hi(CloudUploadIcon),
   Usb: hi(UsbIcon),

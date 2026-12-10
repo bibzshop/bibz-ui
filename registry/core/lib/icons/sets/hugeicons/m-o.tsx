@@ -2,7 +2,6 @@
 import type { IconTable as Table } from "../../store";
 import { hi } from "./hi";
 import MagnetIcon from "@hugeicons/core-free-icons/MagnetIcon";
-import MailCheckIcon from "@hugeicons/core-free-icons/MailCheckIcon";
 import MailWarningIcon from "@hugeicons/core-free-icons/MailWarningIcon";
 import MailMinus01Icon from "@hugeicons/core-free-icons/MailMinus01Icon";
 import MailQuestionMarkIcon from "@hugeicons/core-free-icons/MailQuestionMarkIcon";
@@ -31,7 +30,6 @@ import MarsStrokeIcon from "@hugeicons/core-free-icons/MarsStrokeIcon";
 import Megaphone01Icon from "@hugeicons/core-free-icons/Megaphone01Icon";
 import MegaphoneOffIcon from "@hugeicons/core-free-icons/MegaphoneOffIcon";
 import MemoryStickIcon from "@hugeicons/core-free-icons/MemoryStickIcon";
-import MergeIcon from "@hugeicons/core-free-icons/MergeIcon";
 import MessageCircleCheckIcon from "@hugeicons/core-free-icons/MessageCircleCheckIcon";
 import MessageCircleCodeIcon from "@hugeicons/core-free-icons/MessageCircleCodeIcon";
 import MessageCircleDashedIcon from "@hugeicons/core-free-icons/MessageCircleDashedIcon";
@@ -55,7 +53,6 @@ import MessageSquareMoreIcon from "@hugeicons/core-free-icons/MessageSquareMoreI
 import MessageSquareOffIcon from "@hugeicons/core-free-icons/MessageSquareOffIcon";
 import MessageSquarePlusIcon from "@hugeicons/core-free-icons/MessageSquarePlusIcon";
 import MessageSquareQuoteIcon from "@hugeicons/core-free-icons/MessageSquareQuoteIcon";
-import MessageSquareReplyIcon from "@hugeicons/core-free-icons/MessageSquareReplyIcon";
 import MessageSquareShareIcon from "@hugeicons/core-free-icons/MessageSquareShareIcon";
 import MessageSquareTextIcon from "@hugeicons/core-free-icons/MessageSquareTextIcon";
 import MessageSquareXIcon from "@hugeicons/core-free-icons/MessageSquareXIcon";
@@ -131,7 +128,6 @@ import OrigamiIcon from "@hugeicons/core-free-icons/OrigamiIcon";
 
 export const icons: Table = {
   Magnet: hi(MagnetIcon),
-  MailCheck: hi(MailCheckIcon),
   MailExclamationPoint: hi(MailWarningIcon),
   MailMinus: hi(MailMinus01Icon),
   MailQuestionMark: hi(MailQuestionMarkIcon),
@@ -160,7 +156,6 @@ export const icons: Table = {
   Megaphone: hi(Megaphone01Icon),
   MegaphoneOff: hi(MegaphoneOffIcon),
   MemoryStick: hi(MemoryStickIcon),
-  Merge: hi(MergeIcon),
   MessageCircleCheck: hi(MessageCircleCheckIcon),
   MessageCircleCode: hi(MessageCircleCodeIcon),
   MessageCircleDashed: hi(MessageCircleDashedIcon),
@@ -184,7 +179,6 @@ export const icons: Table = {
   MessageSquareOff: hi(MessageSquareOffIcon),
   MessageSquarePlus: hi(MessageSquarePlusIcon),
   MessageSquareQuote: hi(MessageSquareQuoteIcon),
-  MessageSquareReply: hi(MessageSquareReplyIcon),
   MessageSquareShare: hi(MessageSquareShareIcon),
   MessageSquareText: hi(MessageSquareTextIcon),
   MessageSquareX: hi(MessageSquareXIcon),

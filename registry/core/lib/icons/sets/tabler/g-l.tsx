@@ -94,7 +94,6 @@ import IconListCheck from "@tabler/icons-react/icons/IconListCheck";
 import IconFilter from "@tabler/icons-react/icons/IconFilter";
 import IconIndentDecrease from "@tabler/icons-react/icons/IconIndentDecrease";
 import IconIndentIncrease from "@tabler/icons-react/icons/IconIndentIncrease";
-import IconListNumbers from "@tabler/icons-react/icons/IconListNumbers";
 import IconListTree from "@tabler/icons-react/icons/IconListTree";
 import IconLoader from "@tabler/icons-react/icons/IconLoader";
 import IconCurrentLocation from "@tabler/icons-react/icons/IconCurrentLocation";
@@ -202,7 +201,6 @@ export const icons: Table = {
   ListFilter: IconFilter,
   ListIndentDecrease: IconIndentDecrease,
   ListIndentIncrease: IconIndentIncrease,
-  ListOrdered: IconListNumbers,
   ListTree: IconListTree,
   Loader: IconLoader,
   Locate: IconCurrentLocation,

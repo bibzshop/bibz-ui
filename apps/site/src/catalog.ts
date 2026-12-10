@@ -99,6 +99,11 @@ export const FAMILIES: readonly { id: string; name: string; blurb: string }[] = 
   { id: "data", name: "Data", blurb: "Tables, grids, kanban, calendar, dashboard, charts, editor." },
   { id: "gantt", name: "Gantt", blurb: "Timelines and schedules." },
   { id: "flow", name: "Flow", blurb: "Node graphs, pipelines and interactive diagrams on React Flow." },
+  {
+    id: "editor",
+    name: "Editor",
+    blurb: "Rich text on TipTap: toolbar, menus, slash commands, mentions, tables, code, block editor.",
+  },
   { id: "ai", name: "AI", blurb: "Conversation, message, prompt, tool, reasoning, plan." },
   {
     id: "agents",
@@ -294,6 +299,12 @@ export const SHELVES: readonly Shelf[] = [
   family(["agents"], "Agents", "Agent mascot, avatar, card, roster, editor, connectors and sessions.", "AI & Data"),
   family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "AI & Data"),
   family(["flow"], "Flow", "Node graphs, pipelines and interactive diagrams on React Flow.", "AI & Data"),
+  family(
+    ["editor"],
+    "Editor",
+    "Rich text on TipTap: toolbar, menus, slash commands, mentions, tables, code, block editor.",
+    "AI & Data",
+  ),
   family(["patterns"], "Patterns", "Specialised components composed from primitives.", "Composed"),
   family(
     ["blocks"],

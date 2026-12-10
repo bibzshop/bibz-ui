@@ -42,7 +42,6 @@ import ServerOffIcon from "@hugeicons/core-free-icons/ServerOffIcon";
 import Settings05Icon from "@hugeicons/core-free-icons/Settings05Icon";
 import ShapesIcon from "@hugeicons/core-free-icons/ShapesIcon";
 import Share03Icon from "@hugeicons/core-free-icons/Share03Icon";
-import Share02Icon from "@hugeicons/core-free-icons/Share02Icon";
 import SheetIcon from "@hugeicons/core-free-icons/SheetIcon";
 import ShellIcon from "@hugeicons/core-free-icons/ShellIcon";
 import ShelvingUnitIcon from "@hugeicons/core-free-icons/ShelvingUnitIcon";
@@ -101,7 +100,6 @@ import SpeechIcon from "@hugeicons/core-free-icons/SpeechIcon";
 import SpellCheckIcon from "@hugeicons/core-free-icons/SpellCheckIcon";
 import SplineIcon from "@hugeicons/core-free-icons/SplineIcon";
 import SplinePointerIcon from "@hugeicons/core-free-icons/SplinePointerIcon";
-import SplitIcon from "@hugeicons/core-free-icons/SplitIcon";
 import SpoolIcon from "@hugeicons/core-free-icons/SpoolIcon";
 import SportShoeIcon from "@hugeicons/core-free-icons/SportShoeIcon";
 import SpotlightIcon from "@hugeicons/core-free-icons/SpotlightIcon";
@@ -161,7 +159,6 @@ import SquarePauseIcon from "@hugeicons/core-free-icons/SquarePauseIcon";
 import PercentSquareIcon from "@hugeicons/core-free-icons/PercentSquareIcon";
 import PiSquareIcon from "@hugeicons/core-free-icons/PiSquareIcon";
 import SquarePilcrowIcon from "@hugeicons/core-free-icons/SquarePilcrowIcon";
-import PlayCircleIcon from "@hugeicons/core-free-icons/PlayCircleIcon";
 import SquarePlusIcon from "@hugeicons/core-free-icons/SquarePlusIcon";
 import SquarePowerIcon from "@hugeicons/core-free-icons/SquarePowerIcon";
 import SquareRadicalIcon from "@hugeicons/core-free-icons/SquareRadicalIcon";
@@ -189,13 +186,11 @@ import StepBackIcon from "@hugeicons/core-free-icons/StepBackIcon";
 import StepForwardIcon from "@hugeicons/core-free-icons/StepForwardIcon";
 import StethoscopeIcon from "@hugeicons/core-free-icons/StethoscopeIcon";
 import StickerIcon from "@hugeicons/core-free-icons/StickerIcon";
-import StickyNote01Icon from "@hugeicons/core-free-icons/StickyNote01Icon";
 import StoneIcon from "@hugeicons/core-free-icons/StoneIcon";
 import StopCircleIcon from "@hugeicons/core-free-icons/StopCircleIcon";
 import Store01Icon from "@hugeicons/core-free-icons/Store01Icon";
 import StretchHorizontalIcon from "@hugeicons/core-free-icons/StretchHorizontalIcon";
 import StretchVerticalIcon from "@hugeicons/core-free-icons/StretchVerticalIcon";
-import StrikethroughIcon from "@hugeicons/core-free-icons/StrikethroughIcon";
 import SubscriptIcon from "@hugeicons/core-free-icons/SubscriptIcon";
 import SunDimIcon from "@hugeicons/core-free-icons/SunDimIcon";
 import SunMediumIcon from "@hugeicons/core-free-icons/SunMediumIcon";
@@ -251,7 +246,6 @@ export const icons: Table = {
   Settings2: hi(Settings05Icon),
   Shapes: hi(ShapesIcon),
   Share: hi(Share03Icon),
-  Share2: hi(Share02Icon),
   Sheet: hi(SheetIcon),
   Shell: hi(ShellIcon),
   ShelvingUnit: hi(ShelvingUnitIcon),
@@ -312,7 +306,6 @@ export const icons: Table = {
   SpellCheck2: hi(SpellCheckIcon),
   Spline: hi(SplineIcon),
   SplinePointer: hi(SplinePointerIcon),
-  Split: hi(SplitIcon),
   Spool: hi(SpoolIcon),
   SportShoe: hi(SportShoeIcon),
   Spotlight: hi(SpotlightIcon),
@@ -373,7 +366,6 @@ export const icons: Table = {
   SquarePercent: hi(PercentSquareIcon),
   SquarePi: hi(PiSquareIcon),
   SquarePilcrow: hi(SquarePilcrowIcon),
-  SquarePlay: hi(PlayCircleIcon),
   SquarePlus: hi(SquarePlusIcon),
   SquarePower: hi(SquarePowerIcon),
   SquareRadical: hi(SquareRadicalIcon),
@@ -402,13 +394,11 @@ export const icons: Table = {
   StepForward: hi(StepForwardIcon),
   Stethoscope: hi(StethoscopeIcon),
   Sticker: hi(StickerIcon),
-  StickyNote: hi(StickyNote01Icon),
   Stone: hi(StoneIcon),
   StopCircle: hi(StopCircleIcon),
   Store: hi(Store01Icon),
   StretchHorizontal: hi(StretchHorizontalIcon),
   StretchVertical: hi(StretchVerticalIcon),
-  Strikethrough: hi(StrikethroughIcon),
   Subscript: hi(SubscriptIcon),
   SunDim: hi(SunDimIcon),
   SunMedium: hi(SunMediumIcon),

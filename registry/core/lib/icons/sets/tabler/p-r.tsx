@@ -22,7 +22,6 @@ import IconPhoneOutgoing from "@tabler/icons-react/icons/IconPhoneOutgoing";
 import IconPiano from "@tabler/icons-react/icons/IconPiano";
 import IconPictureInPicture from "@tabler/icons-react/icons/IconPictureInPicture";
 import IconChartPie from "@tabler/icons-react/icons/IconChartPie";
-import IconPilcrow from "@tabler/icons-react/icons/IconPilcrow";
 import IconPilcrowLeft from "@tabler/icons-react/icons/IconPilcrowLeft";
 import IconPilcrowRight from "@tabler/icons-react/icons/IconPilcrowRight";
 import IconPill from "@tabler/icons-react/icons/IconPill";
@@ -41,7 +40,6 @@ import IconPrinter from "@tabler/icons-react/icons/IconPrinter";
 import IconPyramid from "@tabler/icons-react/icons/IconPyramid";
 import IconQrcode from "@tabler/icons-react/icons/IconQrcode";
 import IconQuestionMark from "@tabler/icons-react/icons/IconQuestionMark";
-import IconQuote from "@tabler/icons-react/icons/IconQuote";
 import IconRadar from "@tabler/icons-react/icons/IconRadar";
 import IconRadio from "@tabler/icons-react/icons/IconRadio";
 import IconRadioOff from "@tabler/icons-react/icons/IconRadioOff";
@@ -92,7 +90,6 @@ export const icons: Table = {
   Piano: IconPiano,
   PictureInPicture: IconPictureInPicture,
   PieChart: IconChartPie,
-  Pilcrow: IconPilcrow,
   PilcrowLeft: IconPilcrowLeft,
   PilcrowRight: IconPilcrowRight,
   Pill: IconPill,
@@ -111,7 +108,6 @@ export const icons: Table = {
   Pyramid: IconPyramid,
   QrCode: IconQrcode,
   QuestionMark: IconQuestionMark,
-  Quote: IconQuote,
   Radar: IconRadar,
   Radio: IconRadio,
   RadioOff: IconRadioOff,

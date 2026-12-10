@@ -55,7 +55,6 @@ import PiIcon from "@hugeicons/core-free-icons/PiIcon";
 import PickaxeIcon from "@hugeicons/core-free-icons/PickaxeIcon";
 import PictureInPictureIcon from "@hugeicons/core-free-icons/PictureInPictureIcon";
 import PieChartIcon from "@hugeicons/core-free-icons/PieChartIcon";
-import PilcrowIcon from "@hugeicons/core-free-icons/PilcrowIcon";
 import PilcrowLeftIcon from "@hugeicons/core-free-icons/PilcrowLeftIcon";
 import PilcrowRightIcon from "@hugeicons/core-free-icons/PilcrowRightIcon";
 import PillIcon from "@hugeicons/core-free-icons/PillIcon";
@@ -84,7 +83,6 @@ import ProjectorIcon from "@hugeicons/core-free-icons/ProjectorIcon";
 import ProportionsIcon from "@hugeicons/core-free-icons/ProportionsIcon";
 import PyramidIcon from "@hugeicons/core-free-icons/PyramidIcon";
 import QrCodeIcon from "@hugeicons/core-free-icons/QrCodeIcon";
-import QuoteIcon from "@hugeicons/core-free-icons/QuoteIcon";
 import RabbitIcon from "@hugeicons/core-free-icons/RabbitIcon";
 import Radar01Icon from "@hugeicons/core-free-icons/Radar01Icon";
 import RadiationIcon from "@hugeicons/core-free-icons/RadiationIcon";
@@ -113,7 +111,6 @@ import RectangleGogglesIcon from "@hugeicons/core-free-icons/RectangleGogglesIco
 import RectangleHorizontalIcon from "@hugeicons/core-free-icons/RectangleHorizontalIcon";
 import Recycle01Icon from "@hugeicons/core-free-icons/Recycle01Icon";
 import RedoIcon from "@hugeicons/core-free-icons/RedoIcon";
-import Redo02Icon from "@hugeicons/core-free-icons/Redo02Icon";
 import RedoDotIcon from "@hugeicons/core-free-icons/RedoDotIcon";
 import ReloadIcon from "@hugeicons/core-free-icons/ReloadIcon";
 import RefreshCcwDotIcon from "@hugeicons/core-free-icons/RefreshCcwDotIcon";
@@ -200,7 +197,6 @@ export const icons: Table = {
   Pickaxe: hi(PickaxeIcon),
   PictureInPicture: hi(PictureInPictureIcon),
   PieChart: hi(PieChartIcon),
-  Pilcrow: hi(PilcrowIcon),
   PilcrowLeft: hi(PilcrowLeftIcon),
   PilcrowRight: hi(PilcrowRightIcon),
   Pill: hi(PillIcon),
@@ -229,7 +225,6 @@ export const icons: Table = {
   Proportions: hi(ProportionsIcon),
   Pyramid: hi(PyramidIcon),
   QrCode: hi(QrCodeIcon),
-  Quote: hi(QuoteIcon),
   Rabbit: hi(RabbitIcon),
   Radar: hi(Radar01Icon),
   Radiation: hi(RadiationIcon),
@@ -258,7 +253,6 @@ export const icons: Table = {
   RectangleHorizontal: hi(RectangleHorizontalIcon),
   Recycle: hi(Recycle01Icon),
   Redo: hi(RedoIcon),
-  Redo2: hi(Redo02Icon),
   RedoDot: hi(RedoDotIcon),
   RefreshCcw: hi(ReloadIcon),
   RefreshCcwDot: hi(RefreshCcwDotIcon),

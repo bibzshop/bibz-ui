@@ -5,10 +5,6 @@ import { TennisBall as PTennisBall } from "@phosphor-icons/react/dist/csr/Tennis
 import { Tent as PTent } from "@phosphor-icons/react/dist/csr/Tent";
 import { TerminalWindow as PTerminalWindow } from "@phosphor-icons/react/dist/csr/TerminalWindow";
 import { TestTube as PTestTube } from "@phosphor-icons/react/dist/csr/TestTube";
-import { TextAlignCenter as PTextAlignCenter } from "@phosphor-icons/react/dist/csr/TextAlignCenter";
-import { AlignRight as PAlignRight } from "@phosphor-icons/react/dist/csr/AlignRight";
-import { TextAlignJustify as PTextAlignJustify } from "@phosphor-icons/react/dist/csr/TextAlignJustify";
-import { TextAlignLeft as PTextAlignLeft } from "@phosphor-icons/react/dist/csr/TextAlignLeft";
 import { Quotes as PQuotes } from "@phosphor-icons/react/dist/csr/Quotes";
 import { ListMagnifyingGlass as PListMagnifyingGlass } from "@phosphor-icons/react/dist/csr/ListMagnifyingGlass";
 import { ArrowUDownLeft as PArrowUDownLeft } from "@phosphor-icons/react/dist/csr/ArrowUDownLeft";
@@ -31,8 +27,6 @@ import { Warning as PWarning } from "@phosphor-icons/react/dist/csr/Warning";
 import { Truck as PTruck } from "@phosphor-icons/react/dist/csr/Truck";
 import { Television as PTelevision } from "@phosphor-icons/react/dist/csr/Television";
 import { Umbrella as PUmbrella } from "@phosphor-icons/react/dist/csr/Umbrella";
-import { ArrowUUpLeft as PArrowUUpLeft } from "@phosphor-icons/react/dist/csr/ArrowUUpLeft";
-import { LinkBreak as PLinkBreak } from "@phosphor-icons/react/dist/csr/LinkBreak";
 import { Plugs as PPlugs } from "@phosphor-icons/react/dist/csr/Plugs";
 import { CloudArrowUp as PCloudArrowUp } from "@phosphor-icons/react/dist/csr/CloudArrowUp";
 import { Usb as PUsb } from "@phosphor-icons/react/dist/csr/Usb";
@@ -70,10 +64,6 @@ export const icons: Table = {
   TerminalSquare: PTerminalWindow,
   TestTube: PTestTube,
   TestTubeDiagonal: PTestTube,
-  TextAlignCenter: PTextAlignCenter,
-  TextAlignEnd: PAlignRight,
-  TextAlignJustify: PTextAlignJustify,
-  TextAlignStart: PTextAlignLeft,
   TextQuote: PQuotes,
   TextSearch: PListMagnifyingGlass,
   TextWrap: PArrowUDownLeft,
@@ -97,8 +87,6 @@ export const icons: Table = {
   Tv: PTelevision,
   TvMinimal: PTelevision,
   Umbrella: PUmbrella,
-  Undo2: PArrowUUpLeft,
-  Unlink: PLinkBreak,
   Unplug: PPlugs,
   UploadCloud: PCloudArrowUp,
   Usb: PUsb,

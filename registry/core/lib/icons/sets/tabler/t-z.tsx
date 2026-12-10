@@ -6,9 +6,6 @@ import IconTagX from "@tabler/icons-react/icons/IconTagX";
 import IconTags from "@tabler/icons-react/icons/IconTags";
 import IconTent from "@tabler/icons-react/icons/IconTent";
 import IconTerminal2 from "@tabler/icons-react/icons/IconTerminal2";
-import IconAlignCenter from "@tabler/icons-react/icons/IconAlignCenter";
-import IconAlignRight from "@tabler/icons-react/icons/IconAlignRight";
-import IconAlignLeft from "@tabler/icons-react/icons/IconAlignLeft";
 import IconQuote from "@tabler/icons-react/icons/IconQuote";
 import IconListSearch from "@tabler/icons-react/icons/IconListSearch";
 import IconTextWrap from "@tabler/icons-react/icons/IconTextWrap";
@@ -34,9 +31,7 @@ import IconTruck from "@tabler/icons-react/icons/IconTruck";
 import IconDeviceTv from "@tabler/icons-react/icons/IconDeviceTv";
 import IconUmbrella from "@tabler/icons-react/icons/IconUmbrella";
 import IconUmbrellaOff from "@tabler/icons-react/icons/IconUmbrellaOff";
-import IconArrowBackUp from "@tabler/icons-react/icons/IconArrowBackUp";
 import IconSchool from "@tabler/icons-react/icons/IconSchool";
-import IconUnlink from "@tabler/icons-react/icons/IconUnlink";
 import IconPlugOff from "@tabler/icons-react/icons/IconPlugOff";
 import IconCloudUpload from "@tabler/icons-react/icons/IconCloudUpload";
 import IconUsb from "@tabler/icons-react/icons/IconUsb";
@@ -91,9 +86,6 @@ export const icons: Table = {
   Tags: IconTags,
   Tent: IconTent,
   TerminalSquare: IconTerminal2,
-  TextAlignCenter: IconAlignCenter,
-  TextAlignEnd: IconAlignRight,
-  TextAlignStart: IconAlignLeft,
   TextQuote: IconQuote,
   TextSearch: IconListSearch,
   TextWrap: IconTextWrap,
@@ -120,9 +112,7 @@ export const icons: Table = {
   TvMinimal: IconDeviceTv,
   Umbrella: IconUmbrella,
   UmbrellaOff: IconUmbrellaOff,
-  Undo2: IconArrowBackUp,
   University: IconSchool,
-  Unlink: IconUnlink,
   Unplug: IconPlugOff,
   UploadCloud: IconCloudUpload,
   Usb: IconUsb,

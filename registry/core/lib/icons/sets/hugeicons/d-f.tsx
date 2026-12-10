@@ -61,7 +61,6 @@ import EllipseIcon from "@hugeicons/core-free-icons/EllipseIcon";
 import MoreVerticalCircle01Icon from "@hugeicons/core-free-icons/MoreVerticalCircle01Icon";
 import EngineIcon from "@hugeicons/core-free-icons/EngineIcon";
 import EqualNotIcon from "@hugeicons/core-free-icons/EqualNotIcon";
-import EraserIcon from "@hugeicons/core-free-icons/EraserIcon";
 import EthernetPortIcon from "@hugeicons/core-free-icons/EthernetPortIcon";
 import EuroIcon from "@hugeicons/core-free-icons/EuroIcon";
 import EvChargerIcon from "@hugeicons/core-free-icons/EvChargerIcon";
@@ -245,7 +244,6 @@ export const icons: Table = {
   EllipsisVertical: hi(MoreVerticalCircle01Icon),
   Engine: hi(EngineIcon),
   EqualNot: hi(EqualNotIcon),
-  Eraser: hi(EraserIcon),
   EthernetPort: hi(EthernetPortIcon),
   Euro: hi(EuroIcon),
   EvCharger: hi(EvChargerIcon),
