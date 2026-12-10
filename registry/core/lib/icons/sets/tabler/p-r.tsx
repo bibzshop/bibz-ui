@@ -63,7 +63,6 @@ import IconRockingChair from "@tabler/icons-react/icons/IconRockingChair";
 import IconRollercoaster from "@tabler/icons-react/icons/IconRollercoaster";
 import IconRotate3d from "@tabler/icons-react/icons/IconRotate3d";
 import IconHistory from "@tabler/icons-react/icons/IconHistory";
-import IconRoute from "@tabler/icons-react/icons/IconRoute";
 import IconRouteOff from "@tabler/icons-react/icons/IconRouteOff";
 import IconRouter from "@tabler/icons-react/icons/IconRouter";
 import IconRss from "@tabler/icons-react/icons/IconRss";
@@ -134,7 +133,6 @@ export const icons: Table = {
   RollerCoaster: IconRollercoaster,
   Rotate3d: IconRotate3d,
   RotateCcwClock: IconHistory,
-  Route: IconRoute,
   RouteOff: IconRouteOff,
   Router: IconRouter,
   Rss: IconRss,

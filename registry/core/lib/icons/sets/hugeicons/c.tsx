@@ -129,7 +129,6 @@ import CircleSlashIcon from "@hugeicons/core-free-icons/CircleSlashIcon";
 import CircleSlash2Icon from "@hugeicons/core-free-icons/CircleSlash2Icon";
 import CircleSmallIcon from "@hugeicons/core-free-icons/CircleSmallIcon";
 import StarCircleIcon from "@hugeicons/core-free-icons/StarCircleIcon";
-import StopCircleIcon from "@hugeicons/core-free-icons/StopCircleIcon";
 import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon";
 import UserCircle02Icon from "@hugeicons/core-free-icons/UserCircle02Icon";
 import CircleXIcon from "@hugeicons/core-free-icons/CircleXIcon";
@@ -349,7 +348,6 @@ export const icons: Table = {
   CircleSlash2: hi(CircleSlash2Icon),
   CircleSmall: hi(CircleSmallIcon),
   CircleStar: hi(StarCircleIcon),
-  CircleStop: hi(StopCircleIcon),
   CircleUser: hi(UserCircleIcon),
   CircleUserRound: hi(UserCircle02Icon),
   CircleX: hi(CircleXIcon),

@@ -49,7 +49,6 @@ import { Repeat as PRepeat } from "@phosphor-icons/react/dist/csr/Repeat";
 import { ArrowBendDoubleUpLeft as PArrowBendDoubleUpLeft } from "@phosphor-icons/react/dist/csr/ArrowBendDoubleUpLeft";
 import { Rewind as PRewind } from "@phosphor-icons/react/dist/csr/Rewind";
 import { ClockCounterClockwise as PClockCounterClockwise } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
-import { Path as PPath } from "@phosphor-icons/react/dist/csr/Path";
 import { Rss as PRss } from "@phosphor-icons/react/dist/csr/Rss";
 import { Ruler as PRuler } from "@phosphor-icons/react/dist/csr/Ruler";
 
@@ -106,7 +105,6 @@ export const icons: Table = {
   ReplyAll: PArrowBendDoubleUpLeft,
   Rewind: PRewind,
   RotateCcwClock: PClockCounterClockwise,
-  Route: PPath,
   Rss: PRss,
   Ruler: PRuler,
 };

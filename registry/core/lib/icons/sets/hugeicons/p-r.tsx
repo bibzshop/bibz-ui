@@ -137,7 +137,6 @@ import HistoryIcon from "@hugeicons/core-free-icons/HistoryIcon";
 import RotateCcwKeyIcon from "@hugeicons/core-free-icons/RotateCcwKeyIcon";
 import RotateCcwSquareIcon from "@hugeicons/core-free-icons/RotateCcwSquareIcon";
 import RotateCwSquareIcon from "@hugeicons/core-free-icons/RotateCwSquareIcon";
-import Route01Icon from "@hugeicons/core-free-icons/Route01Icon";
 import RouteOffIcon from "@hugeicons/core-free-icons/RouteOffIcon";
 import RouterIcon from "@hugeicons/core-free-icons/RouterIcon";
 import RssIcon from "@hugeicons/core-free-icons/RssIcon";
@@ -283,7 +282,6 @@ export const icons: Table = {
   RotateCcwKey: hi(RotateCcwKeyIcon),
   RotateCcwSquare: hi(RotateCcwSquareIcon),
   RotateCwSquare: hi(RotateCwSquareIcon),
-  Route: hi(Route01Icon),
   RouteOff: hi(RouteOffIcon),
   Router: hi(RouterIcon),
   Rss: hi(RssIcon),

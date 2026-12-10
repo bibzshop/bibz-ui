@@ -43,7 +43,6 @@ import { PauseCircle as PPauseCircle } from "@phosphor-icons/react/dist/csr/Paus
 import { PlayCircle as PPlayCircle } from "@phosphor-icons/react/dist/csr/PlayCircle";
 import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { ProhibitInset as PProhibitInset } from "@phosphor-icons/react/dist/csr/ProhibitInset";
-import { StopCircle as PStopCircle } from "@phosphor-icons/react/dist/csr/StopCircle";
 import { UserCircle as PUserCircle } from "@phosphor-icons/react/dist/csr/UserCircle";
 import { XCircle as PXCircle } from "@phosphor-icons/react/dist/csr/XCircle";
 import { Clipboard as PClipboard } from "@phosphor-icons/react/dist/csr/Clipboard";
@@ -122,7 +121,6 @@ export const icons: Table = {
   CirclePlay: PPlayCircle,
   CircleQuestionMark: PQuestion,
   CircleSlash: PProhibitInset,
-  CircleStop: PStopCircle,
   CircleUser: PUserCircle,
   CircleUserRound: PUserCircle,
   CircleX: PXCircle,

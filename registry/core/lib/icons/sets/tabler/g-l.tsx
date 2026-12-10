@@ -21,7 +21,6 @@ import IconGrid3x3 from "@tabler/icons-react/icons/IconGrid3x3";
 import IconGripHorizontal from "@tabler/icons-react/icons/IconGripHorizontal";
 import IconMusic from "@tabler/icons-react/icons/IconMusic";
 import IconHammer from "@tabler/icons-react/icons/IconHammer";
-import IconHandStop from "@tabler/icons-react/icons/IconHandStop";
 import IconHandGrab from "@tabler/icons-react/icons/IconHandGrab";
 import IconServer from "@tabler/icons-react/icons/IconServer";
 import IconHaze from "@tabler/icons-react/icons/IconHaze";
@@ -127,7 +126,6 @@ export const icons: Table = {
   GripHorizontal: IconGripHorizontal,
   HalfNote: IconMusic,
   Hammer: IconHammer,
-  Hand: IconHandStop,
   HandGrab: IconHandGrab,
   HardDrive: IconServer,
   Haze: IconHaze,

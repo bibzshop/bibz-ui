@@ -47,7 +47,6 @@ import MusicNote03Icon from "@hugeicons/core-free-icons/MusicNote03Icon";
 import HamIcon from "@hugeicons/core-free-icons/HamIcon";
 import Hamburger01Icon from "@hugeicons/core-free-icons/Hamburger01Icon";
 import HammerIcon from "@hugeicons/core-free-icons/HammerIcon";
-import HandIcon from "@hugeicons/core-free-icons/HandIcon";
 import HandCoinsIcon from "@hugeicons/core-free-icons/HandCoinsIcon";
 import HandFistIcon from "@hugeicons/core-free-icons/HandFistIcon";
 import HandGrabIcon from "@hugeicons/core-free-icons/HandGrabIcon";
@@ -229,7 +228,6 @@ export const icons: Table = {
   Ham: hi(HamIcon),
   Hamburger: hi(Hamburger01Icon),
   Hammer: hi(HammerIcon),
-  Hand: hi(HandIcon),
   HandCoins: hi(HandCoinsIcon),
   HandFist: hi(HandFistIcon),
   HandGrab: hi(HandGrabIcon),

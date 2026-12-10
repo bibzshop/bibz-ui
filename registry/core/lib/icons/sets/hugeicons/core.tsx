@@ -3,6 +3,7 @@ import type { IconTable as Table } from "../../store";
 import { hi } from "./hi";
 import Activity01Icon from "@hugeicons/core-free-icons/Activity01Icon";
 import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
+import CursorInWindowIcon from "@hugeicons/core-free-icons/CursorInWindowIcon";
 import Archive02Icon from "@hugeicons/core-free-icons/Archive02Icon";
 import ArrowDown02Icon from "@hugeicons/core-free-icons/ArrowDown02Icon";
 import ArrowDownToLineIcon from "@hugeicons/core-free-icons/ArrowDownToLineIcon";
@@ -23,6 +24,7 @@ import BookOpen02Icon from "@hugeicons/core-free-icons/BookOpen02Icon";
 import Bookmark01Icon from "@hugeicons/core-free-icons/Bookmark01Icon";
 import RoboticIcon from "@hugeicons/core-free-icons/RoboticIcon";
 import BoxIcon from "@hugeicons/core-free-icons/BoxIcon";
+import BoxesIcon from "@hugeicons/core-free-icons/BoxesIcon";
 import BracesIcon from "@hugeicons/core-free-icons/BracesIcon";
 import AiBrain01Icon from "@hugeicons/core-free-icons/AiBrain01Icon";
 import Briefcase01Icon from "@hugeicons/core-free-icons/Briefcase01Icon";
@@ -52,6 +54,7 @@ import DashedLineCircleIcon from "@hugeicons/core-free-icons/DashedLineCircleIco
 import CircleDotIcon from "@hugeicons/core-free-icons/CircleDotIcon";
 import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon";
 import PlusSignCircleIcon from "@hugeicons/core-free-icons/PlusSignCircleIcon";
+import StopCircleIcon from "@hugeicons/core-free-icons/StopCircleIcon";
 import ClapperboardIcon from "@hugeicons/core-free-icons/ClapperboardIcon";
 import ClipboardCopyIcon from "@hugeicons/core-free-icons/ClipboardCopyIcon";
 import ClipboardListIcon from "@hugeicons/core-free-icons/ClipboardListIcon";
@@ -105,6 +108,7 @@ import GitPullRequestIcon from "@hugeicons/core-free-icons/GitPullRequestIcon";
 import Globe02Icon from "@hugeicons/core-free-icons/Globe02Icon";
 import GraduationCapIcon from "@hugeicons/core-free-icons/GraduationCapIcon";
 import DragDropVerticalIcon from "@hugeicons/core-free-icons/DragDropVerticalIcon";
+import HandIcon from "@hugeicons/core-free-icons/HandIcon";
 import HashIcon from "@hugeicons/core-free-icons/HashIcon";
 import HeadphonesIcon from "@hugeicons/core-free-icons/HeadphonesIcon";
 import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon";
@@ -192,6 +196,7 @@ import ReplyIcon from "@hugeicons/core-free-icons/ReplyIcon";
 import RocketIcon from "@hugeicons/core-free-icons/RocketIcon";
 import RotateCcwIcon from "@hugeicons/core-free-icons/RotateCcwIcon";
 import Rotate01Icon from "@hugeicons/core-free-icons/Rotate01Icon";
+import Route01Icon from "@hugeicons/core-free-icons/Route01Icon";
 import Rows2Icon from "@hugeicons/core-free-icons/Rows2Icon";
 import Rows3Icon from "@hugeicons/core-free-icons/Rows3Icon";
 import ScanSearchIcon from "@hugeicons/core-free-icons/ScanSearchIcon";
@@ -201,13 +206,13 @@ import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon";
 import Shield01Icon from "@hugeicons/core-free-icons/Shield01Icon";
 import ShieldAlertIcon from "@hugeicons/core-free-icons/ShieldAlertIcon";
 import ShieldCheckIcon from "@hugeicons/core-free-icons/ShieldCheckIcon";
+import ShoppingBag01Icon from "@hugeicons/core-free-icons/ShoppingBag01Icon";
 import ShoppingCart01Icon from "@hugeicons/core-free-icons/ShoppingCart01Icon";
 import SlashIcon from "@hugeicons/core-free-icons/SlashIcon";
 import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon";
 import SmartphoneIcon from "@hugeicons/core-free-icons/SmartphoneIcon";
 import SmileIcon from "@hugeicons/core-free-icons/SmileIcon";
 import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon";
-import StopCircleIcon from "@hugeicons/core-free-icons/StopCircleIcon";
 import SquarePenIcon from "@hugeicons/core-free-icons/SquarePenIcon";
 import SquareTerminalIcon from "@hugeicons/core-free-icons/SquareTerminalIcon";
 import StampIcon from "@hugeicons/core-free-icons/StampIcon";
@@ -239,6 +244,7 @@ import RecordIcon from "@hugeicons/core-free-icons/RecordIcon";
 import VolumeHighIcon from "@hugeicons/core-free-icons/VolumeHighIcon";
 import VolumeXIcon from "@hugeicons/core-free-icons/VolumeXIcon";
 import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
+import WandSparklesIcon from "@hugeicons/core-free-icons/WandSparklesIcon";
 import WebhookIcon from "@hugeicons/core-free-icons/WebhookIcon";
 import WifiOff01Icon from "@hugeicons/core-free-icons/WifiOff01Icon";
 import WindIcon from "@hugeicons/core-free-icons/WindIcon";
@@ -254,6 +260,7 @@ export const icons: Table = {
   Activity: hi(Activity01Icon),
   AlertCircle: hi(AlertCircleIcon),
   AlertTriangle: hi(AlertCircleIcon),
+  AppWindow: hi(CursorInWindowIcon),
   Archive: hi(Archive02Icon),
   ArrowDown: hi(ArrowDown02Icon),
   ArrowDownToLine: hi(ArrowDownToLineIcon),
@@ -274,6 +281,7 @@ export const icons: Table = {
   Bookmark: hi(Bookmark01Icon),
   Bot: hi(RoboticIcon),
   Box: hi(BoxIcon),
+  Boxes: hi(BoxesIcon),
   Braces: hi(BracesIcon),
   Brain: hi(AiBrain01Icon),
   Briefcase: hi(Briefcase01Icon),
@@ -305,6 +313,7 @@ export const icons: Table = {
   CircleDot: hi(CircleDotIcon),
   CircleHelp: hi(HelpCircleIcon),
   CirclePlus: hi(PlusSignCircleIcon),
+  CircleStop: hi(StopCircleIcon),
   Clapperboard: hi(ClapperboardIcon),
   ClipboardCopy: hi(ClipboardCopyIcon),
   ClipboardList: hi(ClipboardListIcon),
@@ -362,6 +371,7 @@ export const icons: Table = {
   Globe: hi(Globe02Icon),
   GraduationCap: hi(GraduationCapIcon),
   GripVertical: hi(DragDropVerticalIcon),
+  Hand: hi(HandIcon),
   Hash: hi(HashIcon),
   Headphones: hi(HeadphonesIcon),
   Heart: hi(FavouriteIcon),
@@ -456,6 +466,7 @@ export const icons: Table = {
   Rocket: hi(RocketIcon),
   RotateCcw: hi(RotateCcwIcon),
   RotateCw: hi(Rotate01Icon),
+  Route: hi(Route01Icon),
   Rows2: hi(Rows2Icon),
   Rows3: hi(Rows3Icon),
   ScanSearch: hi(ScanSearchIcon),
@@ -467,6 +478,7 @@ export const icons: Table = {
   Shield: hi(Shield01Icon),
   ShieldAlert: hi(ShieldAlertIcon),
   ShieldCheck: hi(ShieldCheckIcon),
+  ShoppingBag: hi(ShoppingBag01Icon),
   ShoppingCart: hi(ShoppingCart01Icon),
   Slash: hi(SlashIcon),
   SlidersHorizontal: hi(SlidersHorizontalIcon),
@@ -481,6 +493,7 @@ export const icons: Table = {
   Sun: hi(Sun03Icon),
   SunMoon: hi(SunMoonIcon),
   Swords: hi(SwordsIcon),
+  Table: hi(TableIcon),
   Table2: hi(TableIcon),
   Tag: hi(Tag01Icon),
   Target: hi(Target02Icon),
@@ -505,6 +518,7 @@ export const icons: Table = {
   Volume2: hi(VolumeHighIcon),
   VolumeX: hi(VolumeXIcon),
   Wallet: hi(Wallet01Icon),
+  WandSparkles: hi(WandSparklesIcon),
   Webhook: hi(WebhookIcon),
   WifiOff: hi(WifiOff01Icon),
   Wind: hi(WindIcon),

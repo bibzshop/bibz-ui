@@ -94,6 +94,31 @@
         }
       ],
       "categories": ["flow"]
+    },
+    {
+      "name": "flow-layout",
+      "type": "registry:ui",
+      "title": "Flow layout",
+      "description": "Auto-layout for React Flow with Dagre or ELK (lazy, optional web worker): measured nodes, animated moves, groups as sub-flows, a toolbar.",
+      "dependencies": ["@xyflow/react@13.0.3", "@dagrejs/dagre@3.1.4", "elkjs@0.12.2", "motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/button",
+        "@bibz/select",
+        "@bibz/toggle-group",
+        "@bibz/flow"
+      ],
+      "files": [
+        {
+          "path": "ui/flow/flow-layout.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/flow-layout.tsx"
+        }
+      ],
+      "docs": "ELK runs on the main thread by default (a lazy chunk). To move it to a web worker, pass `elkWorkerUrl` the URL of `elkjs/lib/elk-worker.min.js` (with Vite: `import url from \"elkjs/lib/elk-worker.min.js?url\"`).",
+      "categories": ["flow"]
     }
   ]
 }

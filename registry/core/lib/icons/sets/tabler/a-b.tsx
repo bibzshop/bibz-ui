@@ -12,7 +12,6 @@ import IconAnchor from "@tabler/icons-react/icons/IconAnchor";
 import IconAngle from "@tabler/icons-react/icons/IconAngle";
 import IconAntenna from "@tabler/icons-react/icons/IconAntenna";
 import IconAperture from "@tabler/icons-react/icons/IconAperture";
-import IconAppWindow from "@tabler/icons-react/icons/IconAppWindow";
 import IconApple from "@tabler/icons-react/icons/IconApple";
 import IconArchiveRestore from "@tabler/icons-react/icons/IconArchiveRestore";
 import IconArchiveOff from "@tabler/icons-react/icons/IconArchiveOff";
@@ -70,7 +69,6 @@ import IconBookmarkPlus from "@tabler/icons-react/icons/IconBookmarkPlus";
 import IconBookmarkX from "@tabler/icons-react/icons/IconBookmarkX";
 import IconBowlChopsticks from "@tabler/icons-react/icons/IconBowlChopsticks";
 import IconBowling from "@tabler/icons-react/icons/IconBowling";
-import IconPackages from "@tabler/icons-react/icons/IconPackages";
 import IconBrackets from "@tabler/icons-react/icons/IconBrackets";
 import IconBrainCircuit from "@tabler/icons-react/icons/IconBrainCircuit";
 import IconBrush from "@tabler/icons-react/icons/IconBrush";
@@ -92,7 +90,6 @@ export const icons: Table = {
   Angle: IconAngle,
   Antenna: IconAntenna,
   Aperture: IconAperture,
-  AppWindow: IconAppWindow,
   Apple: IconApple,
   ArchiveArrowUp: IconArchiveRestore,
   ArchiveX: IconArchiveOff,
@@ -150,7 +147,6 @@ export const icons: Table = {
   BookmarkX: IconBookmarkX,
   BowlChopsticks: IconBowlChopsticks,
   Bowling: IconBowling,
-  Boxes: IconPackages,
   Brackets: IconBrackets,
   BrainCircuit: IconBrainCircuit,
   Brush: IconBrush,

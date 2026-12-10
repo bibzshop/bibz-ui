@@ -799,6 +799,195 @@
         }
       ],
       "categories": ["blocks", "data"]
+    },
+    {
+      "name": "flow-org-chart",
+      "type": "registry:block",
+      "title": "Flow org chart",
+      "description": "A company org chart as a tree: person cards with role and team, foldable reports, Dagre or ELK tree.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/avatar",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-org-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-org-chart.tsx"
+        }
+      ],
+      "categories": ["blocks", "flow"]
+    },
+    {
+      "name": "flow-mind-map",
+      "type": "registry:block",
+      "title": "Flow mind map",
+      "description": "A radial mind map: a topic, toned branches and ideas, centre-to-centre links, ELK radial, tree or force.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-mind-map.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-mind-map.tsx"
+        }
+      ],
+      "categories": ["blocks", "flow"]
+    },
+    {
+      "name": "flow-state-machine",
+      "type": "registry:block",
+      "title": "Flow state machine",
+      "description": "An order state machine you can drive: states with entry actions, event-labelled transitions, the current state lit.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-state-machine.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-state-machine.tsx"
+        }
+      ],
+      "categories": ["blocks", "flow"]
+    },
+    {
+      "name": "flow-data-lineage",
+      "type": "registry:block",
+      "title": "Flow data lineage",
+      "description": "Column-level warehouse lineage, sources to dashboards, layers as ELK sub-flows; click a table to trace it.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/flow-nodes",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-data-lineage.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-data-lineage.tsx"
+        }
+      ],
+      "categories": ["blocks", "flow"]
+    },
+    {
+      "name": "flow-decision-tree",
+      "type": "registry:block",
+      "title": "Flow decision tree",
+      "description": "An incident triage tree: questions, labelled answers and severity outcomes; click a node to light its path.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-decision-tree.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-decision-tree.tsx"
+        }
+      ],
+      "categories": ["blocks", "flow"]
+    },
+    {
+      "name": "flow-dependency-graph",
+      "type": "registry:block",
+      "title": "Flow dependency graph",
+      "description": "Monorepo packages and their imports with cycles flagged; select one to see dependencies and dependents.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-dependency-graph.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-dependency-graph.tsx"
+        }
+      ],
+      "categories": ["blocks", "flow"]
+    },
+    {
+      "name": "flow-ci-pipeline",
+      "type": "registry:block",
+      "title": "Flow CI pipeline",
+      "description": "A CI/CD run: jobs grouped by stage with status and duration, needs as edges, a replay and a manual approval.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/button",
+        "@bibz/flow-nodes",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-ci-pipeline.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-ci-pipeline.tsx"
+        }
+      ],
+      "categories": ["blocks", "flow"]
+    },
+    {
+      "name": "flow-swimlanes",
+      "type": "registry:block",
+      "title": "Flow swimlanes",
+      "description": "A cross-team process in swimlanes: the engine orders the steps, each snaps into its actor's lane.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-swimlanes.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-swimlanes.tsx"
+        }
+      ],
+      "categories": ["blocks", "flow"]
     }
   ]
 }

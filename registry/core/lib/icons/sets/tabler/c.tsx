@@ -86,7 +86,6 @@ import IconCircleOff from "@tabler/icons-react/icons/IconCircleOff";
 import IconCirclePause from "@tabler/icons-react/icons/IconCirclePause";
 import IconCirclePlay from "@tabler/icons-react/icons/IconCirclePlay";
 import IconHelpCircle from "@tabler/icons-react/icons/IconHelpCircle";
-import IconCircleStop from "@tabler/icons-react/icons/IconCircleStop";
 import IconUserCircle from "@tabler/icons-react/icons/IconUserCircle";
 import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
 import IconClipboard from "@tabler/icons-react/icons/IconClipboard";
@@ -224,7 +223,6 @@ export const icons: Table = {
   CirclePlay: IconCirclePlay,
   CircleQuestionMark: IconHelpCircle,
   CircleSlash: IconCircleOff,
-  CircleStop: IconCircleStop,
   CircleUser: IconUserCircle,
   CircleUserRound: IconUserCircle,
   CircleX: IconCircleX,

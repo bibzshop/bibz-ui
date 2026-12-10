@@ -16,7 +16,6 @@ import { DotsSixVertical as PDotsSixVertical } from "@phosphor-icons/react/dist/
 import { Guitar as PGuitar } from "@phosphor-icons/react/dist/csr/Guitar";
 import { Hamburger as PHamburger } from "@phosphor-icons/react/dist/csr/Hamburger";
 import { Hammer as PHammer } from "@phosphor-icons/react/dist/csr/Hammer";
-import { Hand as PHand } from "@phosphor-icons/react/dist/csr/Hand";
 import { HandCoins as PHandCoins } from "@phosphor-icons/react/dist/csr/HandCoins";
 import { HandFist as PHandFist } from "@phosphor-icons/react/dist/csr/HandFist";
 import { HandHeart as PHandHeart } from "@phosphor-icons/react/dist/csr/HandHeart";
@@ -74,7 +73,6 @@ export const icons: Table = {
   Guitar: PGuitar,
   Hamburger: PHamburger,
   Hammer: PHammer,
-  Hand: PHand,
   HandCoins: PHandCoins,
   HandFist: PHandFist,
   HandHeart: PHandHeart,
