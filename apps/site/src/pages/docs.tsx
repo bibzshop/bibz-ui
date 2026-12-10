@@ -91,12 +91,18 @@ export function DocsPage() {
 
         <Step n={4} title="Or import the package">
           <p>
-            <C>@bibzshop/ui</C> is built from the same files, one entry per family. It is not published yet: build it
-            from a checkout (<C>pnpm --filter @bibzshop/ui build</C>) and depend on it by path or workspace.
+            <C>@bibzshop/ui</C> is built from the same files, one entry per family, and published on GitHub Packages
+            at each release. Here the components stay in the package: a new version brings every change with{" "}
+            <C>pnpm update @bibzshop/ui</C>. Adjust the design over it (tokens in your CSS, <C>className</C>, a wrapper
+            component), never in a copy. Reading the package needs a token with <C>read:packages</C>.
           </p>
           <CodeBlock
+            file=".npmrc"
+            code={`@bibzshop:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}`}
+          />
+          <CodeBlock
             file="tsx"
-            code={`import { ThemeProvider } from "@bibzshop/ui/core";\nimport { Button } from "@bibzshop/ui/base";\nimport { Kanban } from "@bibzshop/ui/data";\n// also /patterns /gantt /ai /agents /motion /fx /blocks`}
+            code={`import { ThemeProvider } from "@bibzshop/ui/core";\nimport { Button } from "@bibzshop/ui/base";\nimport { Kanban } from "@bibzshop/ui/data";\n// also /patterns /gantt /ai /agents /motion /fx /blocks /flow /editor /whiteboard /graph`}
           />
           <CodeBlock
             file="index.css"
