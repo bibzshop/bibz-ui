@@ -97,6 +97,7 @@ import { Gauge as PGauge } from "@phosphor-icons/react/dist/csr/Gauge";
 import { GitBranch as PGitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
 import { GitCommit as PGitCommit } from "@phosphor-icons/react/dist/csr/GitCommit";
 import { GitDiff as PGitDiff } from "@phosphor-icons/react/dist/csr/GitDiff";
+import { GitMerge as PGitMerge } from "@phosphor-icons/react/dist/csr/GitMerge";
 import { GitPullRequest as PGitPullRequest } from "@phosphor-icons/react/dist/csr/GitPullRequest";
 import { Globe as PGlobe } from "@phosphor-icons/react/dist/csr/Globe";
 import { GraduationCap as PGraduationCap } from "@phosphor-icons/react/dist/csr/GraduationCap";
@@ -111,6 +112,7 @@ import { Headphones as PHeadphones } from "@phosphor-icons/react/dist/csr/Headph
 import { Heart as PHeart } from "@phosphor-icons/react/dist/csr/Heart";
 import { Highlighter as PHighlighter } from "@phosphor-icons/react/dist/csr/Highlighter";
 import { House as PHouse } from "@phosphor-icons/react/dist/csr/House";
+import { Hourglass as PHourglass } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { Image as PImage } from "@phosphor-icons/react/dist/csr/Image";
 import { Tray as PTray } from "@phosphor-icons/react/dist/csr/Tray";
 import { Info as PInfo } from "@phosphor-icons/react/dist/csr/Info";
@@ -133,6 +135,7 @@ import { CircleNotch as PCircleNotch } from "@phosphor-icons/react/dist/csr/Circ
 import { Lock as PLock } from "@phosphor-icons/react/dist/csr/Lock";
 import { LockKey as PLockKey } from "@phosphor-icons/react/dist/csr/LockKey";
 import { LockOpen as PLockOpen } from "@phosphor-icons/react/dist/csr/LockOpen";
+import { SignIn as PSignIn } from "@phosphor-icons/react/dist/csr/SignIn";
 import { SignOut as PSignOut } from "@phosphor-icons/react/dist/csr/SignOut";
 import { Envelope as PEnvelope } from "@phosphor-icons/react/dist/csr/Envelope";
 import { EnvelopeOpen as PEnvelopeOpen } from "@phosphor-icons/react/dist/csr/EnvelopeOpen";
@@ -171,8 +174,10 @@ import { PushPin as PPushPin } from "@phosphor-icons/react/dist/csr/PushPin";
 import { Play as PPlay } from "@phosphor-icons/react/dist/csr/Play";
 import { Plug as PPlug } from "@phosphor-icons/react/dist/csr/Plug";
 import { Plus as PPlus } from "@phosphor-icons/react/dist/csr/Plus";
+import { Power as PPower } from "@phosphor-icons/react/dist/csr/Power";
 import { PuzzlePiece as PPuzzlePiece } from "@phosphor-icons/react/dist/csr/PuzzlePiece";
 import { Quotes as PQuotes } from "@phosphor-icons/react/dist/csr/Quotes";
+import { Radio as PRadio } from "@phosphor-icons/react/dist/csr/Radio";
 import { ArrowUUpRight as PArrowUUpRight } from "@phosphor-icons/react/dist/csr/ArrowUUpRight";
 import { ArrowsClockwise as PArrowsClockwise } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
 import { Repeat as PRepeat } from "@phosphor-icons/react/dist/csr/Repeat";
@@ -183,6 +188,7 @@ import { ArrowClockwise as PArrowClockwise } from "@phosphor-icons/react/dist/cs
 import { Path as PPath } from "@phosphor-icons/react/dist/csr/Path";
 import { Rows as PRows } from "@phosphor-icons/react/dist/csr/Rows";
 import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
+import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { PaperPlaneRight as PPaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
 import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDrives";
 import { Gear as PGear } from "@phosphor-icons/react/dist/csr/Gear";
@@ -237,6 +243,7 @@ import { MagicWand as PMagicWand } from "@phosphor-icons/react/dist/csr/MagicWan
 import { WebhooksLogo as PWebhooksLogo } from "@phosphor-icons/react/dist/csr/WebhooksLogo";
 import { WifiSlash as PWifiSlash } from "@phosphor-icons/react/dist/csr/WifiSlash";
 import { Wind as PWind } from "@phosphor-icons/react/dist/csr/Wind";
+import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
 import { ArrowUDownLeft as PArrowUDownLeft } from "@phosphor-icons/react/dist/csr/ArrowUDownLeft";
 import { Wrench as PWrench } from "@phosphor-icons/react/dist/csr/Wrench";
 import { X as PX } from "@phosphor-icons/react/dist/csr/X";
@@ -351,6 +358,7 @@ export const icons: Table = {
   GitBranch: PGitBranch,
   GitCommitHorizontal: PGitCommit,
   GitCompare: PGitDiff,
+  GitMerge: PGitMerge,
   GitPullRequest: PGitPullRequest,
   Globe: PGlobe,
   GraduationCap: PGraduationCap,
@@ -365,6 +373,7 @@ export const icons: Table = {
   Heart: PHeart,
   Highlighter: PHighlighter,
   Home: PHouse,
+  Hourglass: PHourglass,
   House: PHouse,
   Image: PImage,
   ImagePlus: PImage,
@@ -393,6 +402,7 @@ export const icons: Table = {
   Lock: PLock,
   LockKeyhole: PLockKey,
   LockOpen: PLockOpen,
+  LogIn: PSignIn,
   LogOut: PSignOut,
   Mail: PEnvelope,
   MailOpen: PEnvelopeOpen,
@@ -438,8 +448,10 @@ export const icons: Table = {
   Play: PPlay,
   Plug: PPlug,
   Plus: PPlus,
+  Power: PPower,
   Puzzle: PPuzzlePiece,
   Quote: PQuotes,
+  Radio: PRadio,
   Redo2: PArrowUUpRight,
   RefreshCw: PArrowsClockwise,
   Repeat: PRepeat,
@@ -452,6 +464,7 @@ export const icons: Table = {
   Rows3: PRows,
   Scan: PScan,
   ScanSearch: PScan,
+  Scissors: PScissors,
   Search: PMagnifyingGlass,
   SearchX: PMagnifyingGlass,
   Send: PPaperPlaneRight,
@@ -510,6 +523,7 @@ export const icons: Table = {
   Webhook: PWebhooksLogo,
   WifiOff: PWifiSlash,
   Wind: PWind,
+  Workflow: PTreeStructure,
   WrapText: PArrowUDownLeft,
   Wrench: PWrench,
   X: PX,

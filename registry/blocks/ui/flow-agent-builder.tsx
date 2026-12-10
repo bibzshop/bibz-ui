@@ -1,0 +1,178 @@
+"use client";
+/**
+ * Flow agent builder — an AI agent workflow editor, LangGraph / n8n-like: a
+ * chat trigger, a triage agent that routes by intent to a refund agent (with
+ * its own model and tools, behind a human approval), a docs search or a
+ * hand-off. Palette, inspector, right-click menu, undo, typed ports (a model
+ * only into a model port), and a test run that streams the agents' answers.
+ * The fixtures at the top are the only data; pass your graph and your runner.
+ *
+ *   <FlowAgentBuilder nodes={graph.nodes} edges={graph.edges} execute={callAgent} onPublish={save} />
+ */
+import { type ReactFlowJsonObject, useReactFlow } from "@xyflow/react";
+import * as React from "react";
+
+import { Badge } from "@/registry/base/ui/badge";
+import { Button } from "@/registry/base/ui/button";
+import { Bot, Play, Rocket, Square } from "@/registry/core/lib/icons";
+import { cn } from "@/registry/core/lib/utils";
+import { FlowEditor, FlowEditorCanvas, FlowEditorToolbar } from "@/registry/flow/ui/flow/editor/flow-editor";
+import { useFlowEditor } from "@/registry/flow/ui/flow/editor/flow-editor-context";
+import { FlowInspector } from "@/registry/flow/ui/flow/editor/flow-inspector";
+import { FlowPalette } from "@/registry/flow/ui/flow/editor/flow-palette";
+import { FlowRunPanel } from "@/registry/flow/ui/flow/editor/flow-run-panel";
+import type { FlowExecutor } from "@/registry/flow/ui/flow/editor/use-flow-run";
+import type { FlowEdgeType } from "@/registry/flow/ui/flow/flow-edge";
+import type { FlowKindNodeType } from "@/registry/flow/ui/flow/kinds/flow-kinds";
+
+// ── Data ────────────────────────────────────────────────────────────────────
+
+const n = (id: string, type: string, x: number, y: number, data: FlowKindNodeType["data"] = {}): FlowKindNodeType => ({
+  id,
+  type,
+  position: { x, y },
+  data,
+});
+
+const e = (source: string, target: string, sourceHandle?: string, targetHandle?: string): FlowEdgeType => ({
+  id: `${source}-${sourceHandle ?? "out"}-${target}-${targetHandle ?? "in"}`,
+  source,
+  target,
+  sourceHandle,
+  targetHandle,
+  type: "flow",
+  data: targetHandle && targetHandle !== "in" ? { dash: "dashed" } : {},
+});
+
+const NODES: FlowKindNodeType[] = [
+  n("chat", "trigger", 0, 60, { label: "Chat message", params: { source: "event", event: "chat.message" } }),
+  n("triage", "agent", 320, 10, {
+    label: "Triage agent",
+    params: {
+      prompt: "Read the message and name the intent: refund, question or other.",
+      streaming: false,
+      maxSteps: 2,
+    },
+  }),
+  n("sonnet", "model", 250, 300, { label: "Claude Sonnet", params: { provider: "anthropic", model: "claude-sonnet" } }),
+  n("history", "memory", 460, 300, { label: "Conversation", params: { store: "redis", size: 20 } }),
+  n("intent", "switch", 680, 20, {
+    label: "Intent",
+    params: { field: "{{ $json.intent }}", cases: ["refund", "question"], fallback: true },
+  }),
+  n("refunder", "agent", 1040, -360, {
+    label: "Refund agent",
+    params: { prompt: "Check the order, then refund within policy. Explain the decision.", streaming: true },
+  }),
+  n("haiku", "model", 760, -100, { label: "Claude Haiku", params: { provider: "anthropic", model: "claude-haiku" } }),
+  n("lookup", "tool", 980, -100, { label: "Look up order", params: { name: "lookup_order" } }),
+  n("refund", "tool", 1200, -100, { label: "Issue refund", params: { name: "issue_refund" } }),
+  n("signoff", "approval", 1400, -360, {
+    label: "Refund over €100",
+    params: { approvers: ["finance@acme.dev"], timeout: "4h" },
+  }),
+  n("docs", "http", 1040, 170, {
+    label: "Search docs",
+    params: { method: "POST", url: "https://search.acme.dev/v1/query", auth: "bearer" },
+  }),
+  n("human", "subflow", 1040, 420, { label: "Hand to a human", params: { flow: "open-support-ticket", wait: false } }),
+  n("reply", "output", 1780, 40, { label: "Reply", params: { format: "text" } }),
+];
+
+const EDGES: FlowEdgeType[] = [
+  e("chat", "triage"),
+  e("sonnet", "triage", "model", "model"),
+  e("history", "triage", "memory", "memory"),
+  e("triage", "intent"),
+  e("intent", "refunder", "case:refund"),
+  e("intent", "docs", "case:question"),
+  e("intent", "human", "default"),
+  e("haiku", "refunder", "model", "model"),
+  e("lookup", "refunder", "tool", "tools"),
+  e("refund", "refunder", "tool", "tools"),
+  e("refunder", "signoff"),
+  e("signoff", "reply", "approved"),
+  e("signoff", "reply", "rejected"),
+  e("docs", "reply"),
+  e("human", "reply"),
+];
+
+// ── Header ──────────────────────────────────────────────────────────────────
+
+function Header({
+  name,
+  onPublish,
+}: {
+  name: string;
+  onPublish?: (graph: ReactFlowJsonObject<FlowKindNodeType, FlowEdgeType>) => void;
+}) {
+  const { run, history } = useFlowEditor();
+  const { toObject } = useReactFlow<FlowKindNodeType, FlowEdgeType>();
+  const [published, setPublished] = React.useState(false);
+  const dirty = history.canUndo;
+  return (
+    <header className="flex items-center gap-3 border-b bg-surface-base px-4 py-2.5">
+      <span
+        aria-hidden
+        className="grid size-8 place-items-center rounded-(--button-radius) bg-primary/12 text-primary [&_svg]:size-4"
+      >
+        <Bot />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h2 className="truncate text-sm font-medium type-display">{name}</h2>
+        <p className="truncate text-xs text-muted-foreground">Chat agent · 3 agents · 3 tools</p>
+      </div>
+      <Badge variant={published && !dirty ? "default" : "outline"}>{published && !dirty ? "Live" : "Draft"}</Badge>
+      <Button variant="outline" size="sm" onClick={run.running ? run.stop : run.start}>
+        {run.running ? <Square /> : <Play />}
+        {run.running ? "Stop" : "Test run"}
+      </Button>
+      <Button
+        size="sm"
+        onClick={() => {
+          onPublish?.(toObject());
+          history.clear();
+          setPublished(true);
+        }}
+      >
+        <Rocket />
+        Publish
+      </Button>
+    </header>
+  );
+}
+
+// ── Block ───────────────────────────────────────────────────────────────────
+
+export interface FlowAgentBuilderProps {
+  name?: string;
+  nodes?: FlowKindNodeType[];
+  edges?: FlowEdgeType[];
+  /** Runs one node (call your model, your tools). Default: a simulation. */
+  execute?: FlowExecutor;
+  onPublish?: (graph: ReactFlowJsonObject<FlowKindNodeType, FlowEdgeType>) => void;
+  className?: string;
+}
+
+export function FlowAgentBuilder({
+  name = "Support agent",
+  nodes = NODES,
+  edges = EDGES,
+  execute,
+  onPublish,
+  className,
+}: FlowAgentBuilderProps) {
+  return (
+    <FlowEditor execute={execute} className={cn("h-[720px] flex-col rounded-(--card-radius) border", className)}>
+      <Header name={name} onPublish={onPublish} />
+      <div className="flex min-h-0 flex-1">
+        <FlowPalette categories={["ai", "trigger", "logic", "action", "human", "io"]} compact className="w-56" />
+        <FlowEditorCanvas defaultNodes={nodes} defaultEdges={edges} fitView minimap>
+          <FlowEditorToolbar />
+          <FlowRunPanel />
+        </FlowEditorCanvas>
+        <FlowInspector />
+      </div>
+    </FlowEditor>
+  );
+}

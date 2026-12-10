@@ -165,7 +165,6 @@ import WifiPenIcon from "@hugeicons/core-free-icons/WifiPenIcon";
 import WifiSyncIcon from "@hugeicons/core-free-icons/WifiSyncIcon";
 import WifiZeroIcon from "@hugeicons/core-free-icons/WifiZeroIcon";
 import WindArrowDownIcon from "@hugeicons/core-free-icons/WindArrowDownIcon";
-import WorkflowIcon from "@hugeicons/core-free-icons/WorkflowIcon";
 import WormIcon from "@hugeicons/core-free-icons/WormIcon";
 import XLineTopIcon from "@hugeicons/core-free-icons/XLineTopIcon";
 import ZapOffIcon from "@hugeicons/core-free-icons/ZapOffIcon";
@@ -351,7 +350,6 @@ export const icons: Table = {
   WifiSync: hi(WifiSyncIcon),
   WifiZero: hi(WifiZeroIcon),
   WindArrowDown: hi(WindArrowDownIcon),
-  Workflow: hi(WorkflowIcon),
   Worm: hi(WormIcon),
   XLineTop: hi(XLineTopIcon),
   ZapOff: hi(ZapOffIcon),

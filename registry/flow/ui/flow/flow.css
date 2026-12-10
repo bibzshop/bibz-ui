@@ -111,15 +111,17 @@
     border-radius: var(--card-radius);
   }
 
-  /* React Flow's built-in node types, on the style's card. */
-  .react-flow__node-default,
-  .react-flow__node-input,
-  .react-flow__node-output {
+  /* React Flow's built-in node types, on the style's card. A custom node
+     registered under one of their names ("input", "output") draws its own. */
+  :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output):not(:has(> .flow-node)) {
     padding: 0.5rem 0.75rem;
     border-radius: var(--card-radius);
     background-color: var(--surface-raised);
     box-shadow: var(--card-shadow);
     font-size: 0.75rem;
+  }
+  :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output):has(> .flow-node) {
+    border: 0;
   }
 
   /* ── nodes ────────────────────────────────────────────────────────────── */

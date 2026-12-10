@@ -9,7 +9,6 @@ import IconGift from "@tabler/icons-react/icons/IconGift";
 import IconGitBranch from "@tabler/icons-react/icons/IconGitBranch";
 import IconGitCompare from "@tabler/icons-react/icons/IconGitCompare";
 import IconGitFork from "@tabler/icons-react/icons/IconGitFork";
-import IconGitMerge from "@tabler/icons-react/icons/IconGitMerge";
 import IconGitPullRequestClosed from "@tabler/icons-react/icons/IconGitPullRequestClosed";
 import IconGitPullRequest from "@tabler/icons-react/icons/IconGitPullRequest";
 import IconGitPullRequestDraft from "@tabler/icons-react/icons/IconGitPullRequestDraft";
@@ -34,7 +33,6 @@ import IconHelpCircle from "@tabler/icons-react/icons/IconHelpCircle";
 import IconHexagon from "@tabler/icons-react/icons/IconHexagon";
 import IconHistory from "@tabler/icons-react/icons/IconHistory";
 import IconHospital from "@tabler/icons-react/icons/IconHospital";
-import IconHourglass from "@tabler/icons-react/icons/IconHourglass";
 import IconHomeCog from "@tabler/icons-react/icons/IconHomeCog";
 import IconHomeHeart from "@tabler/icons-react/icons/IconHomeHeart";
 import IconHomePlus from "@tabler/icons-react/icons/IconHomePlus";
@@ -96,7 +94,6 @@ import IconIndentIncrease from "@tabler/icons-react/icons/IconIndentIncrease";
 import IconListTree from "@tabler/icons-react/icons/IconListTree";
 import IconLoader from "@tabler/icons-react/icons/IconLoader";
 import IconCurrentLocation from "@tabler/icons-react/icons/IconCurrentLocation";
-import IconLogin from "@tabler/icons-react/icons/IconLogin";
 import IconLogs from "@tabler/icons-react/icons/IconLogs";
 import IconLollipop from "@tabler/icons-react/icons/IconLollipop";
 import IconLuggage from "@tabler/icons-react/icons/IconLuggage";
@@ -111,7 +108,6 @@ export const icons: Table = {
   GitBranchPlus: IconGitBranch,
   GitCompareArrows: IconGitCompare,
   GitFork: IconGitFork,
-  GitMerge: IconGitMerge,
   GitPullRequestClosed: IconGitPullRequestClosed,
   GitPullRequestCreate: IconGitPullRequest,
   GitPullRequestDraft: IconGitPullRequestDraft,
@@ -137,7 +133,6 @@ export const icons: Table = {
   Hexagon: IconHexagon,
   History: IconHistory,
   Hospital: IconHospital,
-  Hourglass: IconHourglass,
   HouseCog: IconHomeCog,
   HouseHeart: IconHomeHeart,
   HousePlus: IconHomePlus,
@@ -202,7 +197,6 @@ export const icons: Table = {
   ListTree: IconListTree,
   Loader: IconLoader,
   Locate: IconCurrentLocation,
-  LogIn: IconLogin,
   Logs: IconLogs,
   Lollipop: IconLollipop,
   Luggage: IconLuggage,

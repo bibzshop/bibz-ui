@@ -194,7 +194,6 @@ import CookieIcon from "@hugeicons/core-free-icons/CookieIcon";
 import CookingPotIcon from "@hugeicons/core-free-icons/CookingPotIcon";
 import CopyCheckIcon from "@hugeicons/core-free-icons/CopyCheckIcon";
 import CopyMinusIcon from "@hugeicons/core-free-icons/CopyMinusIcon";
-import CopyPlusIcon from "@hugeicons/core-free-icons/CopyPlusIcon";
 import CopySlashIcon from "@hugeicons/core-free-icons/CopySlashIcon";
 import CopyXIcon from "@hugeicons/core-free-icons/CopyXIcon";
 import CopyleftIcon from "@hugeicons/core-free-icons/CopyleftIcon";
@@ -415,7 +414,6 @@ export const icons: Table = {
   CookingPot: hi(CookingPotIcon),
   CopyCheck: hi(CopyCheckIcon),
   CopyMinus: hi(CopyMinusIcon),
-  CopyPlus: hi(CopyPlusIcon),
   CopySlash: hi(CopySlashIcon),
   CopyX: hi(CopyXIcon),
   Copyleft: hi(CopyleftIcon),
