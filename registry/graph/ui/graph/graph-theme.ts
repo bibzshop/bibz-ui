@@ -106,10 +106,15 @@ export function readGraphTheme(host: HTMLElement): GraphTheme {
 
 /** Calls `onChange` when the mode, style or palette changes on <html> or on an ancestor of `host`. */
 export function watchGraphTheme(host: HTMLElement, onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange);
   const root = host.ownerDocument.documentElement;
-  observer.observe(root, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
+  // Two observers: a second `observe()` of the same node on one observer replaces the first's options.
+  const page = new MutationObserver(onChange);
+  page.observe(root, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
   // A preview tile wears its own style on any ancestor.
-  observer.observe(root, { attributes: true, subtree: true, attributeFilter: ["data-skin", "data-palette"] });
-  return () => observer.disconnect();
+  const tiles = new MutationObserver(onChange);
+  tiles.observe(root, { attributes: true, subtree: true, attributeFilter: ["data-skin", "data-palette"] });
+  return () => {
+    page.disconnect();
+    tiles.disconnect();
+  };
 }

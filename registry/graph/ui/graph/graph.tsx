@@ -154,6 +154,16 @@ function useLive(ref: React.RefObject<Element | null>): boolean {
   return visible && !hidden;
 }
 
+/** Keeps the previous arrays while their content is the same, so an inline `nodes={data.map(…)}` does not rebuild the graph. */
+function useSameContent<T>(value: T): T {
+  const kept = React.useRef<{ value: T; key: string } | null>(null);
+  if (kept.current?.value === value) return value;
+  const key = JSON.stringify(value) ?? "";
+  if (kept.current && kept.current.key === key) return kept.current.value;
+  kept.current = { value, key };
+  return value;
+}
+
 function hasWebGL2(): boolean {
   try {
     const gl = document.createElement("canvas").getContext("webgl2");
@@ -214,18 +224,28 @@ function Graph({
   renderer: rendererMode = "auto",
   className,
   children,
+  ref,
   ...props
 }: GraphProps) {
   const root = React.useRef<HTMLDivElement>(null);
+  const setRoot = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      root.current = node;
+      if (typeof ref === "function") return ref(node);
+      if (ref) ref.current = node;
+    },
+    [ref],
+  );
   const stage = React.useRef<HTMLDivElement>(null);
   const motion = useMotionPreset();
   const live = useLive(root);
 
+  const data = useSameContent(graphProp ? null : { nodes, edges });
   const graph = React.useMemo(() => {
-    const g = graphProp ?? toGraph(nodes ?? [], edges ?? [], { directed: directedProp ?? false });
+    const g = graphProp ?? toGraph(data?.nodes ?? [], data?.edges ?? [], { directed: directedProp ?? false });
     ensurePositions(g);
     return g;
-  }, [graphProp, nodes, edges, directedProp]);
+  }, [graphProp, data, directedProp]);
   const directed = directedProp ?? graph.type === "directed";
 
   const [version, setVersion] = React.useState(0);
@@ -308,7 +328,9 @@ function Graph({
   const [layout, setLayout] = React.useState<GraphLayoutHandle | null>(null);
 
   /* the renderer */
-  const [renderer, setRenderer] = React.useState<GraphRenderer | null>(null);
+  const [rendererState, setRenderer] = React.useState<GraphRenderer | null>(null);
+  // On a new graph, the previous renderer is killed in this very commit: never hand it to the effects.
+  const renderer = rendererState?.getGraph() === graph ? rendererState : null;
   const [theme, setTheme] = React.useState<GraphTheme>(FALLBACK_THEME);
   // The styles are given once; their functions read this, so a theme change is only a refresh.
   const env = React.useRef({ theme, slotOf, colorBy, labels, directed, edgeSizeOf });
@@ -560,7 +582,7 @@ function Graph({
   return (
     <GraphContext.Provider value={value}>
       <div
-        ref={root}
+        ref={setRoot}
         data-slot="graph"
         data-renderer={renderer ? "webgl" : "static"}
         role="figure"

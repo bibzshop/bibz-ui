@@ -1,4 +1,8 @@
+import { useState } from "react";
+
+import { Button } from "@/registry/base/ui/button";
 import { Graph, GraphPanel } from "@/registry/graph/ui/graph/graph";
+import { GraphControls } from "@/registry/graph/ui/graph/graph-controls";
 import { GraphLayout } from "@/registry/graph/ui/graph/graph-layout";
 import { teamNetwork } from "./fixtures";
 
@@ -26,7 +30,35 @@ const small = () => {
   };
 };
 
+function ChangingData() {
+  const { nodes, edges, teams } = teamNetwork();
+  const [count, setCount] = useState(60);
+  const [, rerender] = useState(0);
+  const ids = new Set(nodes.slice(0, count).map((n) => n.id));
+  return (
+    <Graph
+      // Inline arrays: a new identity on every render, rebuilt only when the content changes.
+      nodes={nodes.slice(0, count).map((n) => ({ ...n }))}
+      edges={edges.filter((e) => ids.has(e.source) && ids.has(e.target))}
+      categories={teams}
+      className="h-96 w-full"
+    >
+      <GraphPanel position="top-left" variant="plain" className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={() => setCount((c) => (c >= nodes.length ? 60 : c + 40))}>
+          {count >= nodes.length ? "Reset" : "Add 40 people"}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => rerender((n) => n + 1)}>
+          Re-render
+        </Button>
+      </GraphPanel>
+      <GraphLayout duration={2500} />
+      <GraphControls showFullscreen={false} />
+    </Graph>
+  );
+}
+
 export const variants = {
+  "Changing data": ChangingData,
   "Size by tenure, edges by weight": () => {
     const { nodes, edges, teams } = teamNetwork();
     return (
