@@ -99,6 +99,7 @@ import IconGitCompare from "@tabler/icons-react/icons/IconGitCompare";
 import IconGitPullRequest from "@tabler/icons-react/icons/IconGitPullRequest";
 import IconGlobe from "@tabler/icons-react/icons/IconGlobe";
 import IconSchool from "@tabler/icons-react/icons/IconSchool";
+import IconGrid3x3 from "@tabler/icons-react/icons/IconGrid3x3";
 import IconGripVertical from "@tabler/icons-react/icons/IconGripVertical";
 import IconHash from "@tabler/icons-react/icons/IconHash";
 import IconHeadphones from "@tabler/icons-react/icons/IconHeadphones";
@@ -189,6 +190,7 @@ import IconAdjustmentsHorizontal from "@tabler/icons-react/icons/IconAdjustments
 import IconDeviceMobile from "@tabler/icons-react/icons/IconDeviceMobile";
 import IconMoodSmile from "@tabler/icons-react/icons/IconMoodSmile";
 import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
+import IconArrowsSplit from "@tabler/icons-react/icons/IconArrowsSplit";
 import IconSquare from "@tabler/icons-react/icons/IconSquare";
 import IconEdit from "@tabler/icons-react/icons/IconEdit";
 import IconTerminal2 from "@tabler/icons-react/icons/IconTerminal2";
@@ -332,6 +334,7 @@ export const icons: Table = {
   GitPullRequest: IconGitPullRequest,
   Globe: IconGlobe,
   GraduationCap: IconSchool,
+  Grid3x3: IconGrid3x3,
   GripVertical: IconGripVertical,
   Hash: IconHash,
   Headphones: IconHeadphones,
@@ -419,6 +422,7 @@ export const icons: Table = {
   RotateCw: IconRotateClockwise,
   Rows2: IconLayoutRows,
   Rows3: IconLayoutRows,
+  Scan: IconScan,
   ScanSearch: IconScan,
   Search: IconSearch,
   SearchX: IconSearchOff,
@@ -434,6 +438,7 @@ export const icons: Table = {
   Smartphone: IconDeviceMobile,
   Smile: IconMoodSmile,
   Sparkles: IconSparkles,
+  Split: IconArrowsSplit,
   Square: IconSquare,
   SquarePen: IconEdit,
   SquareTerminal: IconTerminal2,

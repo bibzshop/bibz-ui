@@ -2,7 +2,6 @@
 import type { IconTable as Table } from "../../store";
 import { Sailboat as PSailboat } from "@phosphor-icons/react/dist/csr/Sailboat";
 import { FloppyDisk as PFloppyDisk } from "@phosphor-icons/react/dist/csr/FloppyDisk";
-import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
 import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { Scooter as PScooter } from "@phosphor-icons/react/dist/csr/Scooter";
 import { Screwdriver as PScrewdriver } from "@phosphor-icons/react/dist/csr/Screwdriver";
@@ -30,7 +29,6 @@ import { Snowflake as PSnowflake } from "@phosphor-icons/react/dist/csr/Snowflak
 import { SolarPanel as PSolarPanel } from "@phosphor-icons/react/dist/csr/SolarPanel";
 import { Spade as PSpade } from "@phosphor-icons/react/dist/csr/Spade";
 import { Sparkle as PSparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
-import { ArrowsSplit as PArrowsSplit } from "@phosphor-icons/react/dist/csr/ArrowsSplit";
 import { ArrowSquareOut as PArrowSquareOut } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { ArrowsVertical as PArrowsVertical } from "@phosphor-icons/react/dist/csr/ArrowsVertical";
 import { ArrowsHorizontal as PArrowsHorizontal } from "@phosphor-icons/react/dist/csr/ArrowsHorizontal";
@@ -57,7 +55,6 @@ import { Syringe as PSyringe } from "@phosphor-icons/react/dist/csr/Syringe";
 export const icons: Table = {
   Sailboat: PSailboat,
   Save: PFloppyDisk,
-  Scan: PScan,
   Scissors: PScissors,
   Scooter: PScooter,
   Screwdriver: PScrewdriver,
@@ -89,7 +86,6 @@ export const icons: Table = {
   SolarPanel: PSolarPanel,
   Spade: PSpade,
   Sparkle: PSparkle,
-  Split: PArrowsSplit,
   SquareArrowOutUpRight: PArrowSquareOut,
   SquareArrowUpRightExit: PArrowSquareOut,
   SquareAxisDashedHorizontal: PArrowsVertical,

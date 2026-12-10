@@ -17,7 +17,6 @@ import IconEyeglass from "@tabler/icons-react/icons/IconEyeglass";
 import IconGlobeOff from "@tabler/icons-react/icons/IconGlobeOff";
 import IconGpu from "@tabler/icons-react/icons/IconGpu";
 import IconGrape from "@tabler/icons-react/icons/IconGrape";
-import IconGrid3x3 from "@tabler/icons-react/icons/IconGrid3x3";
 import IconGripHorizontal from "@tabler/icons-react/icons/IconGripHorizontal";
 import IconMusic from "@tabler/icons-react/icons/IconMusic";
 import IconHammer from "@tabler/icons-react/icons/IconHammer";
@@ -122,7 +121,6 @@ export const icons: Table = {
   GlobeOff: IconGlobeOff,
   Gpu: IconGpu,
   Grape: IconGrape,
-  Grid3x3: IconGrid3x3,
   Grip: IconGripHorizontal,
   GripHorizontal: IconGripHorizontal,
   HalfNote: IconMusic,

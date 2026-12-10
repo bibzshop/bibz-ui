@@ -12,7 +12,6 @@ import SaveAllIcon from "@hugeicons/core-free-icons/SaveAllIcon";
 import SaveOffIcon from "@hugeicons/core-free-icons/SaveOffIcon";
 import ScaleIcon from "@hugeicons/core-free-icons/ScaleIcon";
 import ScalingIcon from "@hugeicons/core-free-icons/ScalingIcon";
-import ScanIcon from "@hugeicons/core-free-icons/ScanIcon";
 import BarcodeScanIcon from "@hugeicons/core-free-icons/BarcodeScanIcon";
 import ScanEyeIcon from "@hugeicons/core-free-icons/ScanEyeIcon";
 import ScanFaceIcon from "@hugeicons/core-free-icons/ScanFaceIcon";
@@ -102,7 +101,6 @@ import SpeechIcon from "@hugeicons/core-free-icons/SpeechIcon";
 import SpellCheckIcon from "@hugeicons/core-free-icons/SpellCheckIcon";
 import SplineIcon from "@hugeicons/core-free-icons/SplineIcon";
 import SplinePointerIcon from "@hugeicons/core-free-icons/SplinePointerIcon";
-import SplitIcon from "@hugeicons/core-free-icons/SplitIcon";
 import SpoolIcon from "@hugeicons/core-free-icons/SpoolIcon";
 import SportShoeIcon from "@hugeicons/core-free-icons/SportShoeIcon";
 import SpotlightIcon from "@hugeicons/core-free-icons/SpotlightIcon";
@@ -222,7 +220,6 @@ export const icons: Table = {
   SaveOff: hi(SaveOffIcon),
   Scale: hi(ScaleIcon),
   Scaling: hi(ScalingIcon),
-  Scan: hi(ScanIcon),
   ScanBarcode: hi(BarcodeScanIcon),
   ScanEye: hi(ScanEyeIcon),
   ScanFace: hi(ScanFaceIcon),
@@ -314,7 +311,6 @@ export const icons: Table = {
   SpellCheck2: hi(SpellCheckIcon),
   Spline: hi(SplineIcon),
   SplinePointer: hi(SplinePointerIcon),
-  Split: hi(SplitIcon),
   Spool: hi(SpoolIcon),
   SportShoe: hi(SportShoeIcon),
   Spotlight: hi(SpotlightIcon),

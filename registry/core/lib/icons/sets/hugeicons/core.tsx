@@ -104,6 +104,7 @@ import GitCompareIcon from "@hugeicons/core-free-icons/GitCompareIcon";
 import GitPullRequestIcon from "@hugeicons/core-free-icons/GitPullRequestIcon";
 import Globe02Icon from "@hugeicons/core-free-icons/Globe02Icon";
 import GraduationCapIcon from "@hugeicons/core-free-icons/GraduationCapIcon";
+import Grid3x3Icon from "@hugeicons/core-free-icons/Grid3x3Icon";
 import DragDropVerticalIcon from "@hugeicons/core-free-icons/DragDropVerticalIcon";
 import HashIcon from "@hugeicons/core-free-icons/HashIcon";
 import HeadphonesIcon from "@hugeicons/core-free-icons/HeadphonesIcon";
@@ -194,6 +195,7 @@ import RotateCcwIcon from "@hugeicons/core-free-icons/RotateCcwIcon";
 import Rotate01Icon from "@hugeicons/core-free-icons/Rotate01Icon";
 import Rows2Icon from "@hugeicons/core-free-icons/Rows2Icon";
 import Rows3Icon from "@hugeicons/core-free-icons/Rows3Icon";
+import ScanIcon from "@hugeicons/core-free-icons/ScanIcon";
 import ScanSearchIcon from "@hugeicons/core-free-icons/ScanSearchIcon";
 import SearchXIcon from "@hugeicons/core-free-icons/SearchXIcon";
 import SentIcon from "@hugeicons/core-free-icons/SentIcon";
@@ -207,6 +209,7 @@ import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalI
 import SmartphoneIcon from "@hugeicons/core-free-icons/SmartphoneIcon";
 import SmileIcon from "@hugeicons/core-free-icons/SmileIcon";
 import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon";
+import SplitIcon from "@hugeicons/core-free-icons/SplitIcon";
 import StopCircleIcon from "@hugeicons/core-free-icons/StopCircleIcon";
 import SquarePenIcon from "@hugeicons/core-free-icons/SquarePenIcon";
 import SquareTerminalIcon from "@hugeicons/core-free-icons/SquareTerminalIcon";
@@ -361,6 +364,7 @@ export const icons: Table = {
   GitPullRequest: hi(GitPullRequestIcon),
   Globe: hi(Globe02Icon),
   GraduationCap: hi(GraduationCapIcon),
+  Grid3x3: hi(Grid3x3Icon),
   GripVertical: hi(DragDropVerticalIcon),
   Hash: hi(HashIcon),
   Headphones: hi(HeadphonesIcon),
@@ -458,6 +462,7 @@ export const icons: Table = {
   RotateCw: hi(Rotate01Icon),
   Rows2: hi(Rows2Icon),
   Rows3: hi(Rows3Icon),
+  Scan: hi(ScanIcon),
   ScanSearch: hi(ScanSearchIcon),
   Search: hi(Search01Icon),
   SearchX: hi(SearchXIcon),
@@ -473,6 +478,7 @@ export const icons: Table = {
   Smartphone: hi(SmartphoneIcon),
   Smile: hi(SmileIcon),
   Sparkles: hi(SparklesIcon),
+  Split: hi(SplitIcon),
   Square: hi(StopCircleIcon),
   SquarePen: hi(SquarePenIcon),
   SquareTerminal: hi(SquareTerminalIcon),

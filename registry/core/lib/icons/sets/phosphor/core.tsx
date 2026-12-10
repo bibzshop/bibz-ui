@@ -92,6 +92,7 @@ import { GitDiff as PGitDiff } from "@phosphor-icons/react/dist/csr/GitDiff";
 import { GitPullRequest as PGitPullRequest } from "@phosphor-icons/react/dist/csr/GitPullRequest";
 import { Globe as PGlobe } from "@phosphor-icons/react/dist/csr/Globe";
 import { GraduationCap as PGraduationCap } from "@phosphor-icons/react/dist/csr/GraduationCap";
+import { GridNine as PGridNine } from "@phosphor-icons/react/dist/csr/GridNine";
 import { DotsSixVertical as PDotsSixVertical } from "@phosphor-icons/react/dist/csr/DotsSixVertical";
 import { Hash as PHash } from "@phosphor-icons/react/dist/csr/Hash";
 import { Headphones as PHeadphones } from "@phosphor-icons/react/dist/csr/Headphones";
@@ -175,6 +176,7 @@ import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/d
 import { DeviceMobile as PDeviceMobile } from "@phosphor-icons/react/dist/csr/DeviceMobile";
 import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
 import { Sparkle as PSparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
+import { ArrowsSplit as PArrowsSplit } from "@phosphor-icons/react/dist/csr/ArrowsSplit";
 import { Square as PSquare } from "@phosphor-icons/react/dist/csr/Square";
 import { NotePencil as PNotePencil } from "@phosphor-icons/react/dist/csr/NotePencil";
 import { TerminalWindow as PTerminalWindow } from "@phosphor-icons/react/dist/csr/TerminalWindow";
@@ -314,6 +316,7 @@ export const icons: Table = {
   GitPullRequest: PGitPullRequest,
   Globe: PGlobe,
   GraduationCap: PGraduationCap,
+  Grid3x3: PGridNine,
   GripVertical: PDotsSixVertical,
   Hash: PHash,
   Headphones: PHeadphones,
@@ -397,6 +400,7 @@ export const icons: Table = {
   RotateCw: PArrowClockwise,
   Rows2: PRows,
   Rows3: PRows,
+  Scan: PScan,
   ScanSearch: PScan,
   Search: PMagnifyingGlass,
   SearchX: PMagnifyingGlass,
@@ -411,6 +415,7 @@ export const icons: Table = {
   Smartphone: PDeviceMobile,
   Smile: PSmiley,
   Sparkles: PSparkle,
+  Split: PArrowsSplit,
   Square: PSquare,
   SquarePen: PNotePencil,
   SquareTerminal: PTerminalWindow,

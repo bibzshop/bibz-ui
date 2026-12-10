@@ -38,7 +38,6 @@ import Grid2x2CheckIcon from "@hugeicons/core-free-icons/Grid2x2CheckIcon";
 import Grid2x2PlusIcon from "@hugeicons/core-free-icons/Grid2x2PlusIcon";
 import Grid2x2XIcon from "@hugeicons/core-free-icons/Grid2x2XIcon";
 import Grid3x2Icon from "@hugeicons/core-free-icons/Grid3x2Icon";
-import Grid3x3Icon from "@hugeicons/core-free-icons/Grid3x3Icon";
 import GripIcon from "@hugeicons/core-free-icons/GripIcon";
 import GripHorizontalIcon from "@hugeicons/core-free-icons/GripHorizontalIcon";
 import GroupIcon from "@hugeicons/core-free-icons/GroupIcon";
@@ -220,7 +219,6 @@ export const icons: Table = {
   Grid2x2Plus: hi(Grid2x2PlusIcon),
   Grid2x2X: hi(Grid2x2XIcon),
   Grid3x2: hi(Grid3x2Icon),
-  Grid3x3: hi(Grid3x3Icon),
   Grip: hi(GripIcon),
   GripHorizontal: hi(GripHorizontalIcon),
   Group: hi(GroupIcon),

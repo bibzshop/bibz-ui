@@ -5,7 +5,6 @@ import IconSalad from "@tabler/icons-react/icons/IconSalad";
 import IconSatellite from "@tabler/icons-react/icons/IconSatellite";
 import IconDeviceFloppy from "@tabler/icons-react/icons/IconDeviceFloppy";
 import IconScale from "@tabler/icons-react/icons/IconScale";
-import IconScan from "@tabler/icons-react/icons/IconScan";
 import IconScanEye from "@tabler/icons-react/icons/IconScanEye";
 import IconSchool from "@tabler/icons-react/icons/IconSchool";
 import IconScissors from "@tabler/icons-react/icons/IconScissors";
@@ -52,7 +51,6 @@ import IconSpace from "@tabler/icons-react/icons/IconSpace";
 import IconSpade from "@tabler/icons-react/icons/IconSpade";
 import IconSparkle from "@tabler/icons-react/icons/IconSparkle";
 import IconDeviceSpeaker from "@tabler/icons-react/icons/IconDeviceSpeaker";
-import IconArrowsSplit from "@tabler/icons-react/icons/IconArrowsSplit";
 import IconSquareArrowDown from "@tabler/icons-react/icons/IconSquareArrowDown";
 import IconSquareArrowLeft from "@tabler/icons-react/icons/IconSquareArrowLeft";
 import IconExternalLink from "@tabler/icons-react/icons/IconExternalLink";
@@ -128,7 +126,6 @@ export const icons: Table = {
   Satellite: IconSatellite,
   Save: IconDeviceFloppy,
   Scale: IconScale,
-  Scan: IconScan,
   ScanEye: IconScanEye,
   School: IconSchool,
   Scissors: IconScissors,
@@ -176,7 +173,6 @@ export const icons: Table = {
   Spade: IconSpade,
   Sparkle: IconSparkle,
   Speaker: IconDeviceSpeaker,
-  Split: IconArrowsSplit,
   SquareArrowDown: IconSquareArrowDown,
   SquareArrowLeft: IconSquareArrowLeft,
   SquareArrowOutUpRight: IconExternalLink,
