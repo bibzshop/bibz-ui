@@ -15,8 +15,8 @@
  */
 "use client";
 
-import { type NodeProps, Position, useNodeConnections, useReactFlow } from "@xyflow/react";
-import type * as React from "react";
+import { type NodeProps, Position, useNodeConnections, useReactFlow, useUpdateNodeInternals } from "@xyflow/react";
+import * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
 import { FlowHandle, FlowHandleGroup, FlowLabeledHandle } from "@/registry/flow/ui/flow/flow-handle";
@@ -149,18 +149,27 @@ function FlowKindNode({ id, type, data }: NodeProps<FlowKindNodeType>) {
   const { kinds, direction, editable } = useFlowKinds();
   const run = useFlowNodeRunState(id);
   const { updateNodeData } = useReactFlow();
+  const updateNodeInternals = useUpdateNodeInternals();
   const spec: FlowKindSpec | undefined = kinds[type];
+  const params = paramsOf(spec, data);
+  const inputs = spec?.inputs(params) ?? [];
+  const outputs = spec?.outputs(params) ?? [];
+  // Handles come and go with the params (switch cases, merge inputs, an error output): re-measure them.
+  const portKey = [...inputs, ...outputs].map((p) => `${p.side ?? "main"}:${p.id}`).join("|");
+  const measured = React.useRef(portKey);
+  React.useEffect(() => {
+    if (measured.current === portKey) return;
+    measured.current = portKey;
+    updateNodeInternals(id);
+  }, [id, portKey, updateNodeInternals]);
   if (!spec) return <UnknownKind type={type} />;
 
-  const params = paramsOf(spec, data);
   const status: FlowNodeStatus = data.disabled ? "disabled" : (run?.status ?? data.status ?? "idle");
   const Icon = kindIcon(spec, params);
   const variant = spec.variant ?? "card";
   const slim = variant !== "card";
   const lr = direction === "LR";
 
-  const inputs = spec.inputs(params);
-  const outputs = spec.outputs(params);
   const mainIn = inputs.filter(isMain);
   const auxIn = inputs.filter((p) => !isMain(p));
   const mainOut = outputs.filter(isMain);
@@ -244,8 +253,8 @@ function FlowKindNode({ id, type, data }: NodeProps<FlowKindNodeType>) {
           {stream ? (
             <p
               data-slot="flow-kind-stream"
-              aria-live="polite"
-              className="rounded-(--shape-sm) bg-primary/8 px-2 py-1.5 text-xs leading-relaxed break-words text-foreground after:ml-0.5 after:inline-block after:h-3 after:w-1.5 after:translate-y-0.5 after:animate-pulse after:bg-primary after:content-['']"
+              data-streaming={status === "running" || undefined}
+              className="rounded-(--shape-sm) bg-primary/8 px-2 py-1.5 text-xs leading-relaxed break-words text-foreground data-streaming:after:ml-0.5 data-streaming:after:inline-block data-streaming:after:h-3 data-streaming:after:w-1.5 data-streaming:after:translate-y-0.5 data-streaming:after:animate-pulse data-streaming:after:bg-primary data-streaming:after:content-['']"
             >
               {stream.length > STREAM_TAIL ? `…${stream.slice(-STREAM_TAIL)}` : stream}
             </p>
@@ -263,6 +272,10 @@ function FlowKindNode({ id, type, data }: NodeProps<FlowKindNodeType>) {
       {mainIn.length > 1 && lr ? <FlowKindOutputs ports={mainIn} type="target" /> : null}
       {mainOut.length > 1 && lr ? <FlowKindOutputs ports={mainOut} /> : null}
 
+      {/* The stream is not announced word by word; its end is. */}
+      <span aria-live="polite" className="sr-only">
+        {stream && status !== "running" ? `${data.label ?? spec.label}: answer ready.` : ""}
+      </span>
       {run?.note && !slim ? (
         <FlowNodeFooter data-slot="flow-kind-note" className="font-mono text-[0.6875rem]">
           {run.note}
@@ -276,9 +289,10 @@ function FlowKindNode({ id, type, data }: NodeProps<FlowKindNodeType>) {
   );
 }
 
-/** A `nodeTypes` map that draws every kind of `kinds` with `FlowKindNode`. Memoise it. */
-function flowKindNodeTypes(kinds: Record<string, FlowKindSpec>) {
-  return Object.fromEntries(Object.keys(kinds).map((k) => [k, FlowKindNode]));
+/** A `nodeTypes` map that draws every kind (a catalogue, or its names) with `FlowKindNode`. Memoise it. */
+function flowKindNodeTypes(kinds: Record<string, FlowKindSpec> | readonly string[]) {
+  const names = Array.isArray(kinds) ? kinds : Object.keys(kinds);
+  return Object.fromEntries(names.map((k) => [k, FlowKindNode]));
 }
 
 const FLOW_KIND_NODE_TYPES = flowKindNodeTypes(FLOW_KINDS);

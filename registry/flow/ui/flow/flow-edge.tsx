@@ -85,11 +85,20 @@ export function useFlowRolesProbe(ref: React.RefObject<Element | null>): FlowRol
         return next.radius === prev.radius && next.trame === prev.trame ? prev : next;
       });
     read();
-    const observer = new MutationObserver(read);
     const root = element.ownerDocument.documentElement;
-    observer.observe(root, { attributes: true, attributeFilter: ["class", "style", "data-skin", "data-pattern"] });
-    // A preview tile wears its own style on any ancestor.
-    observer.observe(root, { attributes: true, subtree: true, attributeFilter: ["data-skin", "data-pattern"] });
+    // One observer per node (a second observe() replaces the first): the root's class and style, and
+    // `data-skin` / `data-pattern` anywhere, since a preview tile wears its own style on any ancestor.
+    const observer = new MutationObserver((records) => {
+      if (
+        records.some((r) => r.target === root || r.attributeName === "data-skin" || r.attributeName === "data-pattern")
+      )
+        read();
+    });
+    observer.observe(root, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ["class", "style", "data-skin", "data-pattern"],
+    });
     return () => observer.disconnect();
   }, [ref]);
   return roles;
@@ -309,12 +318,16 @@ function EditableLabel({
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(value);
   const input = React.useRef<HTMLInputElement>(null);
+  /* Set once Enter or Escape has closed the field, so the blur that follows commits nothing. */
+  const closing = React.useRef(false);
 
   React.useEffect(() => {
     if (editing) input.current?.select();
   }, [editing]);
 
   const close = (save: boolean) => {
+    if (closing.current) return;
+    closing.current = true;
     if (save && draft.trim() !== value) onCommit(draft.trim());
     setEditing(false);
     onEditingChange(false);
@@ -342,6 +355,7 @@ function EditableLabel({
     <button
       type="button"
       onClick={() => {
+        closing.current = false;
         setDraft(value);
         setEditing(true);
         onEditingChange(true);

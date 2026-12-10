@@ -148,8 +148,8 @@ function FlowEditorRoot({
 
   return (
     <FlowEditorContext value={value}>
-      <FlowRunStateContext value={run.nodes}>
-        <FlowRunEdgeContext value={run.edges}>
+      <FlowRunStateContext value={run.nodeStore}>
+        <FlowRunEdgeContext value={run.edgeStore}>
           <div
             ref={root}
             data-slot="flow-editor"
@@ -180,7 +180,9 @@ function FlowEditor({ kinds, direction, editable, ...props }: FlowEditorProps) {
 
 /** `FlowEdge` that wears the run's state for its id (status, pulse, current) over its own data. */
 function FlowRunEdge(props: EdgeProps<FlowEdgeType>) {
-  const state = React.useContext(FlowRunEdgeContext)[props.id];
+  const store = React.useContext(FlowRunEdgeContext);
+  const get = () => store.get(props.id);
+  const state = React.useSyncExternalStore(store.subscribe, get, get);
   return <FlowEdge {...props} data={state ? { ...props.data, ...state } : props.data} />;
 }
 
@@ -233,7 +235,9 @@ function FlowEditorCanvas({
   ...props
 }: FlowEditorCanvasProps) {
   const { kinds } = useFlowKinds();
-  const types = React.useMemo(() => nodeTypes ?? flowKindNodeTypes(kinds), [nodeTypes, kinds]);
+  // Keyed on the kind names, so an inline `kinds` object does not remount every node.
+  const kindNames = Object.keys(kinds).join("\n");
+  const types = React.useMemo(() => nodeTypes ?? flowKindNodeTypes(kindNames.split("\n")), [nodeTypes, kindNames]);
   const validate = useFlowConnectionValidator({ allowCycles: !acyclic });
   const connect = useFlowConnect();
   const drop = useFlowDrop();

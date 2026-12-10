@@ -9,8 +9,9 @@
  * `<FlowKinds kinds direction editable>` hands a catalogue (yours, or
  * `{ ...FLOW_KINDS, mine: defineFlowKind(…) }`) to the nodes, the palette and
  * the inspector below it. `createFlowKindNode(kind, position)` makes a node.
- * `FlowRunStateContext` is how a runner (`useFlowRun` in `flow-editor`) tells
- * the nodes their live state without touching the graph.
+ * `FlowRunStateContext` holds a `FlowRunStore`: how a runner (`useFlowRun` in
+ * `flow-editor`) tells the nodes their live state without touching the graph;
+ * a node re-renders only when its own entry changes.
  */
 "use client";
 
@@ -526,11 +527,51 @@ function useFlowKinds() {
   return React.useContext(FlowKindsContext);
 }
 
-/** Per node id, the live state a runner reports. */
-const FlowRunStateContext = React.createContext<Readonly<Record<string, FlowNodeRunState>>>({});
+/** A record keyed by id that components subscribe to; an entry keeps its identity until it changes. */
+export interface FlowStore<T> {
+  get: (id: string) => T | undefined;
+  all: () => Readonly<Record<string, T>>;
+  set: (
+    next: Readonly<Record<string, T>> | ((prev: Readonly<Record<string, T>>) => Readonly<Record<string, T>>),
+  ) => void;
+  subscribe: (listener: () => void) => () => void;
+}
 
+function createFlowStore<T>(): FlowStore<T> {
+  let state: Readonly<Record<string, T>> = {};
+  const listeners = new Set<() => void>();
+  return {
+    get: (id) => state[id],
+    all: () => state,
+    set: (next) => {
+      const value = typeof next === "function" ? next(state) : next;
+      if (value === state) return;
+      state = value;
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+export type FlowRunStore = FlowStore<FlowNodeRunState>;
+
+/** Per node id, the live state a runner reports. Empty outside a runner. */
+const FlowRunStateContext = React.createContext<FlowRunStore>(createFlowStore());
+
+/** One node's live state; re-renders only when that node's entry changes. */
 function useFlowNodeRunState(id: string): FlowNodeRunState | undefined {
-  return React.useContext(FlowRunStateContext)[id];
+  const store = React.useContext(FlowRunStateContext);
+  const get = () => store.get(id);
+  return React.useSyncExternalStore(store.subscribe, get, get);
+}
+
+/** Every node's live state (for a summary: a stage, a progress view). */
+function useFlowRunStates(): Readonly<Record<string, FlowNodeRunState>> {
+  const store = React.useContext(FlowRunStateContext);
+  return React.useSyncExternalStore(store.subscribe, store.all, store.all);
 }
 
 /* ── helpers ────────────────────────────────────────────────────────────── */
@@ -585,6 +626,7 @@ function createFlowKindNode(
 
 export {
   createFlowKindNode,
+  createFlowStore,
   defineFlowKind,
   FLOW_KINDS,
   FlowKinds,
@@ -597,4 +639,5 @@ export {
   paramsOf,
   useFlowKinds,
   useFlowNodeRunState,
+  useFlowRunStates,
 };

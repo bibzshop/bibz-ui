@@ -114,7 +114,6 @@ function withAddSlots(nodes: Node[], edges: FlowEdgeType[]) {
 /** The "+" slot: pick a step, it takes the slot's place and the slot moves after it. */
 function AddStep({ id, positionAbsoluteX, positionAbsoluteY }: NodeProps) {
   const { getEdges, setNodes, setEdges } = useReactFlow();
-  const [open, setOpen] = React.useState(false);
   const add = (kind: string) => {
     const into = getEdges().find((e) => e.target === id);
     if (!into) return;
@@ -128,19 +127,11 @@ function AddStep({ id, positionAbsoluteX, positionAbsoluteY }: NodeProps) {
     ]);
   };
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <div className="relative">
-        <FlowPlaceholderNode
-          label="Add a step"
-          variant="circle"
-          size="sm"
-          targetPosition={Position.Top}
-          onClick={() => setOpen(true)}
-        />
-        <DropdownMenuTrigger asChild>
-          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0" />
-        </DropdownMenuTrigger>
-      </div>
+    <DropdownMenu>
+      {/* The menu's trigger is the visible "+" itself (FlowPlaceholderNode hands its props and ref to its button). */}
+      <DropdownMenuTrigger asChild>
+        <FlowPlaceholderNode label="Add a step" variant="circle" size="sm" targetPosition={Position.Top} />
+      </DropdownMenuTrigger>
       <DropdownMenuContent align="center" className="w-52">
         <DropdownMenuLabel>Add a step</DropdownMenuLabel>
         {STEP_KINDS.map((kind) => {

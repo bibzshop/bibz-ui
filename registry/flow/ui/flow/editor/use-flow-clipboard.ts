@@ -134,7 +134,10 @@ function useFlowClipboard(): FlowClipboard {
     setNodes((current) => current.map((n) => (n.selected ? n : { ...n, selected: true })));
   }, [setNodes]);
 
-  return { copy, cut, paste, duplicate, canPaste, remove, toggleDisabled, selectAll };
+  return React.useMemo(
+    () => ({ copy, cut, paste, duplicate, canPaste, remove, toggleDisabled, selectAll }),
+    [copy, cut, paste, duplicate, canPaste, remove, toggleDisabled, selectAll],
+  );
 }
 
 export { useFlowClipboard };

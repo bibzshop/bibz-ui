@@ -1,7 +1,8 @@
 /**
  * Flow nodes — ready-made custom node types on `FlowNode` and `FlowHandle`:
  *  - `FlowPlaceholderNode`: an "+ Add step" slot, as a card, a pill or a round
- *    button, in the three node sizes;
+ *    button, in the three node sizes; its props and ref go to the button, so it
+ *    can be a menu's trigger (`<DropdownMenuTrigger asChild>`);
  *  - `FlowAnnotationNode`: an editorial callout, or a sticky note (`variant="note"`);
  *  - `FlowGroupNode`: a resizable zone with a header (icon, label, badge,
  *    actions) that takes the run state of what it holds (`status`);

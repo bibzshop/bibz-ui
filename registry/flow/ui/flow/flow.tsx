@@ -256,17 +256,19 @@ export type FlowControlButtonProps = React.ComponentProps<typeof Button> & {
   tooltipSide?: React.ComponentProps<typeof TooltipContent>["side"];
 };
 
-/** A ghost icon button with a tooltip, for `FlowControls` or any panel. */
+/** A ghost icon button with a tooltip, for `FlowControls` or any panel; it brings its own tooltip provider. */
 function FlowControlButton({ label, tooltipSide = "top", children, ...props }: FlowControlButtonProps) {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button data-slot="flow-control-button" variant="ghost" size="icon-sm" aria-label={label} {...props}>
-          {children}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side={tooltipSide}>{label}</TooltipContent>
-    </Tooltip>
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button data-slot="flow-control-button" variant="ghost" size="icon-sm" aria-label={label} {...props}>
+            {children}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side={tooltipSide}>{label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 

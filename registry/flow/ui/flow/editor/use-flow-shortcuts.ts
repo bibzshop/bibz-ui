@@ -40,6 +40,8 @@ const editable = (target: EventTarget | null) =>
     /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) ||
     target.closest("[role=menu]") !== null);
 
+const TEXT_COMMANDS: ReadonlySet<FlowEditorCommand> = new Set(["copy", "cut", "selectAll"]);
+
 function commandOf(event: KeyboardEvent): FlowEditorCommand | undefined {
   const mod = event.metaKey || event.ctrlKey;
   const key = event.key.toLowerCase();
@@ -75,7 +77,10 @@ function useFlowShortcuts(
     const onKey = (event: KeyboardEvent) => {
       if (!active || event.defaultPrevented || editable(event.target)) return;
       const command = commandOf(event);
-      if (command && latest.current(command) !== false) event.preventDefault();
+      if (!command) return;
+      // With text selected on the page, copy, cut and select all stay the browser's.
+      if (TEXT_COMMANDS.has(command) && !(document.getSelection()?.isCollapsed ?? true)) return;
+      if (latest.current(command) !== false) event.preventDefault();
     };
     document.addEventListener("pointerdown", track, true);
     document.addEventListener("focusin", track);

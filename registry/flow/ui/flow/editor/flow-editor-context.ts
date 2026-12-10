@@ -11,6 +11,7 @@ import * as React from "react";
 import type { FlowClipboard } from "@/registry/flow/ui/flow/editor/use-flow-clipboard";
 import type { FlowHistory } from "@/registry/flow/ui/flow/editor/use-flow-history";
 import type { FlowRun, FlowRunEdgeState } from "@/registry/flow/ui/flow/editor/use-flow-run";
+import { createFlowStore, type FlowStore } from "@/registry/flow/ui/flow/kinds/flow-kinds";
 
 export interface FlowEditorValue {
   history: FlowHistory;
@@ -32,6 +33,6 @@ function useFlowEditor(): FlowEditorValue {
 }
 
 /** Per edge id, the live state of the run (read by `FlowRunEdge`). */
-const FlowRunEdgeContext = React.createContext<Readonly<Record<string, FlowRunEdgeState>>>({});
+const FlowRunEdgeContext = React.createContext<FlowStore<FlowRunEdgeState>>(createFlowStore());
 
 export { FLOW_DRAG_TYPE, FlowEditorContext, FlowRunEdgeContext, useFlowEditor };
