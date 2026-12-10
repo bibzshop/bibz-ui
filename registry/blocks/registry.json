@@ -935,6 +935,511 @@
         "tags": ["catalog", "multi-view", "bento", "masonry", "constellation", "media"],
         "useCases": ["multi-view media asset catalog", "switchable visual gallery and table"]
       }
+    },
+    {
+      "name": "flow-org-chart",
+      "type": "registry:block",
+      "title": "Flow org chart",
+      "description": "A company org chart as a tree: person cards with role and team, foldable reports, Dagre or ELK tree.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/avatar",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-org-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-org-chart.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "flow"]
+    },
+    {
+      "name": "flow-mind-map",
+      "type": "registry:block",
+      "title": "Flow mind map",
+      "description": "A radial mind map: a topic, toned branches and ideas, centre-to-centre links, ELK radial, tree or force.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-mind-map.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-mind-map.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "flow"]
+    },
+    {
+      "name": "flow-state-machine",
+      "type": "registry:block",
+      "title": "Flow state machine",
+      "description": "An order state machine you can drive: states with entry actions, event-labelled transitions, the current state lit.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-state-machine.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-state-machine.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "flow"]
+    },
+    {
+      "name": "flow-data-lineage",
+      "type": "registry:block",
+      "title": "Flow data lineage",
+      "description": "Column-level warehouse lineage, sources to dashboards, layers as ELK sub-flows; click a table to trace it.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/flow-nodes",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-data-lineage.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-data-lineage.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "flow"]
+    },
+    {
+      "name": "flow-decision-tree",
+      "type": "registry:block",
+      "title": "Flow decision tree",
+      "description": "An incident triage tree: questions, labelled answers and severity outcomes; click a node to light its path.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-decision-tree.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-decision-tree.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "flow"]
+    },
+    {
+      "name": "flow-dependency-graph",
+      "type": "registry:block",
+      "title": "Flow dependency graph",
+      "description": "Monorepo packages and their imports with cycles flagged; select one to see dependencies and dependents.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-dependency-graph.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-dependency-graph.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "flow"]
+    },
+    {
+      "name": "flow-ci-pipeline",
+      "type": "registry:block",
+      "title": "Flow CI pipeline",
+      "description": "A CI/CD run: jobs grouped by stage with status and duration, needs as edges, a replay and a manual approval.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/button",
+        "@bibz/flow-nodes",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-ci-pipeline.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-ci-pipeline.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "flow"]
+    },
+    {
+      "name": "flow-swimlanes",
+      "type": "registry:block",
+      "title": "Flow swimlanes",
+      "description": "A cross-team process in swimlanes: the engine orders the steps, each snaps into its actor's lane.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-layout",
+        "@bibz/flow-node",
+        "@bibz/flow-handle",
+        "@bibz/flow-edge",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-swimlanes.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-swimlanes.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "flow"]
+    },
+    {
+      "name": "flow-agent-builder",
+      "type": "registry:block",
+      "title": "Flow agent builder",
+      "description": "An AI agent workflow editor: a triage agent routing to a refund agent with its model and tools, approval, docs search; test run streams answers.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-editor",
+        "@bibz/flow-node-kinds",
+        "@bibz/flow-edge",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-agent-builder.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-agent-builder.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "flow"]
+    },
+    {
+      "name": "flow-automation-builder",
+      "type": "registry:block",
+      "title": "Flow automation builder",
+      "description": "A Zapier-like automation, top to bottom: trigger, steps, a filter into paths, a + that adds the step you pick and re-lays the column.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-editor",
+        "@bibz/flow-node-kinds",
+        "@bibz/flow-edge",
+        "@bibz/flow-layout",
+        "@bibz/flow-nodes",
+        "@bibz/dropdown-menu",
+        "@bibz/switch",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-automation-builder.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-automation-builder.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "flow"]
+    },
+    {
+      "name": "flow-etl-pipeline",
+      "type": "registry:block",
+      "title": "Flow ETL pipeline",
+      "description": "A nightly ETL job to edit and run: sources, join, validity check with quarantine, batching, warehouse; stages light up and steps report row counts.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-editor",
+        "@bibz/flow-node-kinds",
+        "@bibz/flow-edge",
+        "@bibz/flow-node",
+        "@bibz/flow-nodes",
+        "@bibz/badge",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-etl-pipeline.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-etl-pipeline.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "flow"]
+    },
+    {
+      "name": "document-page",
+      "type": "registry:block",
+      "title": "Document page",
+      "description": "Notion-like page: breadcrumb, icon, editable title, authors and tags, block editor body, live heading outline and autosave status.",
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/block-editor",
+        "@bibz/button",
+        "@bibz/editor-mention",
+        "@bibz/icons",
+        "@bibz/rich-text-editor",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/document-page.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/document-page.tsx"
+        }
+      ],
+      "categories": ["blocks", "product"]
+    },
+    {
+      "name": "rich-comment-thread",
+      "type": "registry:block",
+      "title": "Rich comment thread",
+      "description": "Discussion with rich text comments: mentions and code rendered read-only, reactions, inline replies in a composer, resolve and reopen.",
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/editor-code-block",
+        "@bibz/editor-composer",
+        "@bibz/editor-mention",
+        "@bibz/icons",
+        "@bibz/rich-text-viewer",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/rich-comment-thread.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/rich-comment-thread.tsx"
+        }
+      ],
+      "categories": ["blocks", "product"]
+    },
+    {
+      "name": "email-composer",
+      "type": "registry:block",
+      "title": "Email composer",
+      "description": "New-message window: To with Cc/Bcc on demand and address checks, subject, rich text body with toolbar and signature, attachments, send and discard.",
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/editor-emoji",
+        "@bibz/editor-link",
+        "@bibz/editor-toolbar",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/rich-text-editor",
+        "@bibz/tags-input",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/email-composer.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/email-composer.tsx"
+        }
+      ],
+      "categories": ["blocks", "product"]
+    },
+    {
+      "name": "brainstorm-board",
+      "type": "registry:block",
+      "title": "Brainstorm board",
+      "description": "Whiteboard brainstorm: a topic, sticky notes around it, sketch tools and one button per note colour, the people on the board, export.",
+      "dependencies": ["@excalidraw/excalidraw@0.18.1"],
+      "registryDependencies": [
+        "@bibz/icons",
+        "@bibz/utils",
+        "@bibz/whiteboard",
+        "@bibz/whiteboard-collaborators",
+        "@bibz/whiteboard-export-menu",
+        "@bibz/whiteboard-toolbar"
+      ],
+      "files": [
+        {
+          "path": "ui/brainstorm-board.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/brainstorm-board.tsx"
+        }
+      ],
+      "categories": ["blocks", "product", "whiteboard"]
+    },
+    {
+      "name": "wireframe-sketch",
+      "type": "registry:block",
+      "title": "Wireframe sketch",
+      "description": "Page wireframe on a whiteboard: desktop frame with nav, hero, CTA and cards, a UI kit to drop blocks, a Sketchy/Clean switch, export.",
+      "dependencies": ["@excalidraw/excalidraw@0.18.1"],
+      "registryDependencies": [
+        "@bibz/icons",
+        "@bibz/toggle-group",
+        "@bibz/utils",
+        "@bibz/whiteboard",
+        "@bibz/whiteboard-export-menu",
+        "@bibz/whiteboard-library"
+      ],
+      "files": [
+        {
+          "path": "ui/wireframe-sketch.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/wireframe-sketch.tsx"
+        }
+      ],
+      "categories": ["blocks", "product", "whiteboard"]
+    },
+    {
+      "name": "retro-board",
+      "type": "registry:block",
+      "title": "Retro board",
+      "description": "Sprint retrospective on a whiteboard: went well, to improve and actions columns of sticky notes, add-a-note per column, team, export.",
+      "dependencies": ["@excalidraw/excalidraw@0.18.1"],
+      "registryDependencies": [
+        "@bibz/icons",
+        "@bibz/utils",
+        "@bibz/whiteboard",
+        "@bibz/whiteboard-collaborators",
+        "@bibz/whiteboard-export-menu",
+        "@bibz/whiteboard-toolbar"
+      ],
+      "files": [
+        {
+          "path": "ui/retro-board.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/retro-board.tsx"
+        }
+      ],
+      "categories": ["blocks", "product", "whiteboard"]
+    },
+    {
+      "name": "graph-knowledge",
+      "type": "registry:block",
+      "title": "Knowledge graph",
+      "description": "Concept map across seven fields on Sigma.js: search, field legend filter, concept details, tooltips and re-runnable layout.",
+      "registryDependencies": [
+        "@bibz/graph",
+        "@bibz/graph-controls",
+        "@bibz/graph-layout",
+        "@bibz/graph-legend",
+        "@bibz/graph-node-details",
+        "@bibz/graph-search",
+        "@bibz/graph-tooltip",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/graph-knowledge.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/graph-knowledge.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "graph"]
+    },
+    {
+      "name": "graph-social-network",
+      "type": "registry:block",
+      "title": "Social network",
+      "description": "About 300 people coloured by Louvain communities, with modularity, packed or force layout, legend filter, search, details and minimap.",
+      "registryDependencies": [
+        "@bibz/graph",
+        "@bibz/graph-controls",
+        "@bibz/graph-layout",
+        "@bibz/graph-legend",
+        "@bibz/graph-minimap",
+        "@bibz/graph-node-details",
+        "@bibz/graph-search",
+        "@bibz/graph-tooltip",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/graph-social-network.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/graph-social-network.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "graph"]
+    },
+    {
+      "name": "graph-service-map",
+      "type": "registry:block",
+      "title": "Service dependency map",
+      "description": "Directed map of about 120 services in five tiers: traffic-weighted calls, dependents-sized nodes, owner, status and latency details.",
+      "registryDependencies": [
+        "@bibz/graph",
+        "@bibz/graph-controls",
+        "@bibz/graph-layout",
+        "@bibz/graph-legend",
+        "@bibz/graph-node-details",
+        "@bibz/graph-search",
+        "@bibz/graph-tooltip",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/graph-service-map.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/graph-service-map.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "graph"]
+    },
+    {
+      "name": "graph-citations",
+      "type": "registry:block",
+      "title": "Citation graph",
+      "description": "About 320 papers citing earlier ones, sized by citations, with field filter, title search, paper details and minimap.",
+      "registryDependencies": [
+        "@bibz/graph",
+        "@bibz/graph-controls",
+        "@bibz/graph-layout",
+        "@bibz/graph-legend",
+        "@bibz/graph-minimap",
+        "@bibz/graph-node-details",
+        "@bibz/graph-search",
+        "@bibz/graph-tooltip",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/graph-citations.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/graph-citations.tsx"
+        }
+      ],
+      "categories": ["blocks", "data", "graph"]
     }
   ]
 }

@@ -25,6 +25,9 @@ const SHELVES = [
   "Templates",
   "Data",
   "Flow",
+  "Graph",
+  "Editor",
+  "Whiteboard",
   "AI",
   "Agents",
   "Motion",
@@ -43,6 +46,9 @@ const COMPONENT_SHELVES = new Set([
   "Templates",
   "Data",
   "Flow",
+  "Graph",
+  "Editor",
+  "Whiteboard",
   "AI",
   "Agents",
   "Motion",
@@ -68,6 +74,9 @@ export const CATEGORY_DESCRIPTIONS = {
   Templates: "Ready-made full screens and feature blocks with realistic fixtures ready to wire to real data.",
   Data: "Rich data experiences: tables, boards, calendars, Gantt timelines, charts, visual grids, multi-views and editors.",
   Flow: "Interactive node graphs, workflow builders, pipelines and diagrams built on React Flow.",
+  Graph: "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details and minimap.",
+  Editor: "Rich text editor on TipTap: toolbar, bubble menus, slash commands, mentions, tables, code and blocks.",
+  Whiteboard: "Hand-drawn canvas on Excalidraw: toolbar, shape library, export, collaborators and static viewer.",
   AI: "Conversational and agentic UI primitives: chat, prompt inputs, reasoning traces, tool calls, citations and dev viewers.",
   Agents:
     "Multi-agent identity, workspaces and management: animated mascots, avatars, cards, rosters, sessions and editors.",
@@ -186,6 +195,12 @@ function shelfOf(family, item) {
       return ["Data", cats[1]];
     case "flow":
       return ["Flow", cats[1]];
+    case "graph":
+      return ["Graph", cats[1]];
+    case "editor":
+      return ["Editor", cats[1]];
+    case "whiteboard":
+      return ["Whiteboard", cats[1]];
     case "ai":
       return ["AI", cats[1]];
     case "agents":

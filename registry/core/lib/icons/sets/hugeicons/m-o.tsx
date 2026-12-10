@@ -2,7 +2,6 @@
 import type { IconTable as Table } from "../../store";
 import { hi } from "./hi";
 import MagnetIcon from "@hugeicons/core-free-icons/MagnetIcon";
-import MailCheckIcon from "@hugeicons/core-free-icons/MailCheckIcon";
 import MailWarningIcon from "@hugeicons/core-free-icons/MailWarningIcon";
 import MailMinus01Icon from "@hugeicons/core-free-icons/MailMinus01Icon";
 import MailQuestionMarkIcon from "@hugeicons/core-free-icons/MailQuestionMarkIcon";
@@ -30,8 +29,6 @@ import MarsIcon from "@hugeicons/core-free-icons/MarsIcon";
 import MarsStrokeIcon from "@hugeicons/core-free-icons/MarsStrokeIcon";
 import Megaphone01Icon from "@hugeicons/core-free-icons/Megaphone01Icon";
 import MegaphoneOffIcon from "@hugeicons/core-free-icons/MegaphoneOffIcon";
-import MemoryStickIcon from "@hugeicons/core-free-icons/MemoryStickIcon";
-import MergeIcon from "@hugeicons/core-free-icons/MergeIcon";
 import MessageCircleCheckIcon from "@hugeicons/core-free-icons/MessageCircleCheckIcon";
 import MessageCircleCodeIcon from "@hugeicons/core-free-icons/MessageCircleCodeIcon";
 import MessageCircleDashedIcon from "@hugeicons/core-free-icons/MessageCircleDashedIcon";
@@ -55,7 +52,6 @@ import MessageSquareMoreIcon from "@hugeicons/core-free-icons/MessageSquareMoreI
 import MessageSquareOffIcon from "@hugeicons/core-free-icons/MessageSquareOffIcon";
 import MessageSquarePlusIcon from "@hugeicons/core-free-icons/MessageSquarePlusIcon";
 import MessageSquareQuoteIcon from "@hugeicons/core-free-icons/MessageSquareQuoteIcon";
-import MessageSquareReplyIcon from "@hugeicons/core-free-icons/MessageSquareReplyIcon";
 import MessageSquareShareIcon from "@hugeicons/core-free-icons/MessageSquareShareIcon";
 import MessageSquareTextIcon from "@hugeicons/core-free-icons/MessageSquareTextIcon";
 import MessageSquareXIcon from "@hugeicons/core-free-icons/MessageSquareXIcon";
@@ -94,9 +90,7 @@ import Mouse01Icon from "@hugeicons/core-free-icons/Mouse01Icon";
 import MouseLeftIcon from "@hugeicons/core-free-icons/MouseLeftIcon";
 import MouseOffIcon from "@hugeicons/core-free-icons/MouseOffIcon";
 import MousePointerIcon from "@hugeicons/core-free-icons/MousePointerIcon";
-import Cursor02Icon from "@hugeicons/core-free-icons/Cursor02Icon";
 import MousePointerBanIcon from "@hugeicons/core-free-icons/MousePointerBanIcon";
-import MousePointerClickIcon from "@hugeicons/core-free-icons/MousePointerClickIcon";
 import MouseRightIcon from "@hugeicons/core-free-icons/MouseRightIcon";
 import MoveIcon from "@hugeicons/core-free-icons/MoveIcon";
 import MoveDiagonalIcon from "@hugeicons/core-free-icons/MoveDiagonalIcon";
@@ -108,7 +102,6 @@ import MoveLeftIcon from "@hugeicons/core-free-icons/MoveLeftIcon";
 import MoveRightIcon from "@hugeicons/core-free-icons/MoveRightIcon";
 import MoveUpIcon from "@hugeicons/core-free-icons/MoveUpIcon";
 import MoveUpLeftIcon from "@hugeicons/core-free-icons/MoveUpLeftIcon";
-import MoveUpRightIcon from "@hugeicons/core-free-icons/MoveUpRightIcon";
 import NavigationIcon from "@hugeicons/core-free-icons/NavigationIcon";
 import NavigationOffIcon from "@hugeicons/core-free-icons/NavigationOffIcon";
 import Navigation02Icon from "@hugeicons/core-free-icons/Navigation02Icon";
@@ -131,7 +124,6 @@ import OrigamiIcon from "@hugeicons/core-free-icons/OrigamiIcon";
 
 export const icons: Table = {
   Magnet: hi(MagnetIcon),
-  MailCheck: hi(MailCheckIcon),
   MailExclamationPoint: hi(MailWarningIcon),
   MailMinus: hi(MailMinus01Icon),
   MailQuestionMark: hi(MailQuestionMarkIcon),
@@ -159,8 +151,6 @@ export const icons: Table = {
   MarsStroke: hi(MarsStrokeIcon),
   Megaphone: hi(Megaphone01Icon),
   MegaphoneOff: hi(MegaphoneOffIcon),
-  MemoryStick: hi(MemoryStickIcon),
-  Merge: hi(MergeIcon),
   MessageCircleCheck: hi(MessageCircleCheckIcon),
   MessageCircleCode: hi(MessageCircleCodeIcon),
   MessageCircleDashed: hi(MessageCircleDashedIcon),
@@ -184,7 +174,6 @@ export const icons: Table = {
   MessageSquareOff: hi(MessageSquareOffIcon),
   MessageSquarePlus: hi(MessageSquarePlusIcon),
   MessageSquareQuote: hi(MessageSquareQuoteIcon),
-  MessageSquareReply: hi(MessageSquareReplyIcon),
   MessageSquareShare: hi(MessageSquareShareIcon),
   MessageSquareText: hi(MessageSquareTextIcon),
   MessageSquareX: hi(MessageSquareXIcon),
@@ -223,9 +212,7 @@ export const icons: Table = {
   MouseLeft: hi(MouseLeftIcon),
   MouseOff: hi(MouseOffIcon),
   MousePointer: hi(MousePointerIcon),
-  MousePointer2: hi(Cursor02Icon),
   MousePointerBan: hi(MousePointerBanIcon),
-  MousePointerClick: hi(MousePointerClickIcon),
   MouseRight: hi(MouseRightIcon),
   Move: hi(MoveIcon),
   MoveDiagonal: hi(MoveDiagonalIcon),
@@ -237,7 +224,6 @@ export const icons: Table = {
   MoveRight: hi(MoveRightIcon),
   MoveUp: hi(MoveUpIcon),
   MoveUpLeft: hi(MoveUpLeftIcon),
-  MoveUpRight: hi(MoveUpRightIcon),
   Navigation: hi(NavigationIcon),
   NavigationOff: hi(NavigationOffIcon),
   NavigationVertical: hi(Navigation02Icon),

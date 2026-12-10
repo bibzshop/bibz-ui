@@ -1,12 +1,45 @@
+import { cpSync, createReadStream, existsSync, statSync } from "node:fs";
+import { join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
 const registry = fileURLToPath(new URL("../../registry", import.meta.url));
 
+/**
+ * Excalidraw's hand-drawn fonts, served from the package instead of its CDN: in dev from
+ * node_modules, at build copied into `dist/excalidraw/fonts`. The whiteboard demos pass
+ * `assetPath="/excalidraw/"`; nothing is committed.
+ */
+function excalidrawFonts(): Plugin {
+  const fonts = fileURLToPath(new URL("../../node_modules/@excalidraw/excalidraw/dist/prod/fonts", import.meta.url));
+  const prefix = "/excalidraw/fonts/";
+  let outDir = "dist";
+  return {
+    name: "bibz-excalidraw-fonts",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = req.url?.split("?")[0];
+        if (!path?.startsWith(prefix)) return next();
+        const file = normalize(join(fonts, decodeURIComponent(path.slice(prefix.length))));
+        if (!file.startsWith(fonts) || !existsSync(file) || !statSync(file).isFile()) return next();
+        res.setHeader("Content-Type", "font/woff2");
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        createReadStream(file).pipe(res);
+      });
+    },
+    closeBundle() {
+      cpSync(fonts, join(outDir, "excalidraw/fonts"), { recursive: true });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), excalidrawFonts()],
   resolve: {
     alias: {
       "@/registry": registry,

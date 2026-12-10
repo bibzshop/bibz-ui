@@ -6,23 +6,23 @@ const BIBZ_RELEASES: readonly ChangelogRelease[] = [
     id: "unreleased",
     version: "Unreleased",
     date: "Dec 10, 2026",
-    title: "Modular Sidebar, Spatial Optics Overhaul & Showcase Navigation",
+    title: "Studios Overhaul, Brand Styles, Spatial Shapes & Pole-Free Sphere",
     summary:
-      "Refines spatial WebGL2 views with damped physics and full parameter control, introduces the modular multi-slot sidebar, and adds keyboard component browsing plus a dedicated changelog to the site.",
+      "Overhauls the Theme, Fonts and Icons studios (with pixel/pattern & animation engine), adds 8 brand design styles, introduces keyboard component browsing, and upgrades ConstellationGrid with SDF tile shapes, card spacing and a pole-free quaternion sphere.",
     latest: true,
     author: "Bibz UI",
     highlight: {
-      label: "Spatial controls",
-      metric: "15+",
-      caption: "New physics, elasticity, optical and layout tuning props across ConstellationGrid and FlexCarousel.",
+      label: "Design styles",
+      metric: "19",
+      caption: "8 brand styles added alongside 11 aesthetic styles plus overhauled Theme, Fonts & Icons studios.",
     },
     changes: [
       {
         id: "u1",
         category: "added",
-        title: "Modular multi-slot resizable Sidebar with 5 animated designs & MobileDock",
+        title: "Icons Pixel & Animation Builder, upgraded Theme Studio & Fonts Comparison/Pairing Studio",
         detail:
-          "Supports collapsible rail, floating, inset, glass and dock layouts with resize handles and responsive mobile navigation.",
+          "Interactive pixel/dot-matrix icon engine with multi-frame animations and SVG/TSX export, full 19-style/effect Theme Studio, and side-by-side Font Comparator with multi-font pairing blocks.",
       },
       {
         id: "u2",
@@ -34,9 +34,9 @@ const BIBZ_RELEASES: readonly ChangelogRelease[] = [
       {
         id: "u3",
         category: "improved",
-        title: "ConstellationGrid damped physics & full tuning API",
+        title: "ConstellationGrid SDF tile shapes, card spacing & pole-free quaternion 3D sphere",
         detail:
-          "Eliminated erratic drag trembling via frame-rate-independent velocity smoothing and exposed lens bulge, elasticity, edge curl, friction, snap, tile sizing, and sphere orbit props.",
+          "Eliminated erratic drag trembling, added 7 SDF shapes (rounded, square, squircle, circle, hexagon, organic, morph), tileGap control, and infinite 360° pole-free quaternion trackball sphere rotation.",
       },
       {
         id: "u4",
@@ -60,6 +60,56 @@ const BIBZ_RELEASES: readonly ChangelogRelease[] = [
           "Full-height hairline divider handles with floating drag value tooltip, synced legend highlighting, Equalize action, and compact mode.",
       },
     ],
+  },
+  {
+    id: "v0-5-0",
+    version: "v0.5.0",
+    date: "Dec 10, 2026",
+    title: "TipTap Rich Editor, Excalidraw Whiteboard, Sigma.js Graph & Advanced Flow",
+    summary:
+      "Adds three major interactive families — rich text on TipTap, hand-drawn whiteboard on Excalidraw, and WebGL network graphs on Sigma.js — plus Dagre/ELK auto-layouts, workflow node kinds, and a full Flow editor.",
+    author: "Bibz UI",
+    highlight: {
+      label: "New families",
+      metric: "3",
+      caption: "Editor (TipTap), Whiteboard (Excalidraw), and Graph (Sigma.js WebGL) plus advanced Flow tooling.",
+    },
+    changes: [
+      {
+        id: "v5-1",
+        category: "added",
+        title: "Editor family (`registry/editor`) on TipTap",
+        detail: "Toolbar, bubble menus, slash commands, mentions, tables, code blocks, safe embeds, and block editor.",
+        ref: "#19",
+      },
+      {
+        id: "v5-2",
+        category: "added",
+        title: "Whiteboard family (`registry/whiteboard`) on Excalidraw",
+        detail: "Self-hosted fonts, themed toolbar, shape library, export, collaborators, and static viewer.",
+        ref: "#19",
+      },
+      {
+        id: "v5-3",
+        category: "added",
+        title: "Graph family (`registry/graph`) on Sigma.js (WebGL)",
+        detail: "Force/community layouts, dark theme support, search, legend, node details, and minimap.",
+        ref: "#19",
+      },
+      {
+        id: "v5-4",
+        category: "added",
+        title: "Flow auto-layouts (Dagre & ELK), workflow node kinds, FlowEditor & ready-made diagram blocks",
+        detail: "Adds org chart, mind map, state machine, workflow builder, and CI pipeline blocks.",
+        ref: "#21",
+      },
+      {
+        id: "v5-5",
+        category: "added",
+        title: "Modular multi-slot resizable Sidebar with 5 animated designs & MobileDock",
+      },
+    ],
+    technicalNotes: ["Published @bibzshop/ui@0.5.0 with TipTap, Excalidraw, Sigma.js, Dagre, and ELK integrations."],
   },
   {
     id: "v0-4-0",

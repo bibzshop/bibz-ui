@@ -519,8 +519,71 @@ function SchemaMapper() {
   );
 }
 
+type GalleryNode = Node<{ render: () => React.ReactNode }, "gallery">;
+
+function GalleryItem({ data }: NodeProps<GalleryNode>) {
+  return <>{data.render()}</>;
+}
+
+const GALLERY_TYPES: NodeTypes = { gallery: GalleryItem };
+
+const gallery = (id: string, x: number, y: number, render: () => React.ReactNode): GalleryNode => ({
+  id,
+  type: "gallery",
+  position: { x, y },
+  data: { render },
+});
+
+const STATE_FIELDS: readonly FlowDataField[] = [
+  { id: "id", label: "id", type: "uuid", direction: "out", tone: "primary", shape: "square" },
+  { id: "total", label: "total", type: "number", direction: "out", tone: "warning", shape: "square" },
+  { id: "paid", label: "paid", type: "boolean", direction: "out", tone: "success", shape: "diamond" },
+];
+
+const GALLERY: GalleryNode[] = [
+  gallery("ph-card", 0, 0, () => <FlowPlaceholderNode size="sm" />),
+  gallery("ph-pill", 0, 70, () => <FlowPlaceholderNode variant="pill" label="Add branch" />),
+  gallery("ph-circle", 70, 160, () => <FlowPlaceholderNode variant="circle" size="lg" label="Add a step" />),
+  gallery("note", 260, 0, () => (
+    <FlowAnnotationNode variant="note" kicker="Note" size="sm">
+      Retries three times, then pages on-call.
+    </FlowAnnotationNode>
+  )),
+  gallery("schema", 260, 130, () => (
+    <FlowDataNode
+      title="Invoice"
+      description="billing.invoices"
+      icon={<Layers />}
+      badge="3 fields"
+      size="sm"
+      status="success"
+      fields={STATE_FIELDS}
+    />
+  )),
+  gallery("run", 540, 0, () => (
+    <div className="h-36 w-60">
+      <FlowGroupNode label="Running stage" icon={<Cpu />} badge="2/3" status="running" resizable={false} />
+    </div>
+  )),
+  gallery("fail", 540, 170, () => (
+    <div className="h-36 w-60">
+      <FlowGroupNode label="Failed stage" icon={<ShieldCheck />} badge="1 error" status="error" resizable={false} />
+    </div>
+  )),
+];
+
+/** Placeholder shapes and sizes, a sticky note, typed ports, and group frames in run states. */
+function ShapesAndStates() {
+  return (
+    <div className="h-[380px] w-full overflow-hidden rounded-(--card-radius) border">
+      <Flow defaultNodes={GALLERY} nodeTypes={GALLERY_TYPES} fitView nodesConnectable={false} />
+    </div>
+  );
+}
+
 export const variants = {
   "Schema mapper": SchemaMapper,
+  "Shapes and states": ShapesAndStates,
 };
 
 export const props = [
@@ -542,8 +605,32 @@ export const props = [
     description: "FlowGroupNode: dashed zone container with themed resize handles when selected.",
   },
   {
-    name: "title / fields / tone / status / footer",
-    type: "ReactNode / FlowDataField[] / Tone / FlowNodeStatus / ReactNode",
-    description: "FlowDataNode: schema card generating aligned input, output or bidirectional field handles.",
+    name: "title / fields / tone / badge / status / footer",
+    type: "ReactNode / FlowDataField[] / Tone / ReactNode / FlowNodeStatus / ReactNode",
+    description:
+      "FlowDataNode: schema card generating aligned input, output or bidirectional field handles; every FlowNode variant and size applies.",
+  },
+  {
+    name: "variant / size (placeholder)",
+    type: "'card' | 'pill' | 'circle' / 'sm' | 'md' | 'lg'",
+    default: "'card' / 'md'",
+    description: "FlowPlaceholderNode: the slot's shape and size; a circle keeps the label for screen readers.",
+  },
+  {
+    name: "variant (annotation)",
+    type: "'callout' | 'note'",
+    default: "'callout'",
+    description: "FlowAnnotationNode: a dashed bubble, or the node's sticky-note surface.",
+  },
+  {
+    name: "icon / actions / status (group)",
+    type: "ReactNode / ReactNode / FlowNodeStatus",
+    default: "status='idle'",
+    description: "FlowGroupNode: header icon and buttons; the frame takes the run state of its steps.",
+  },
+  {
+    name: "field.tone / field.shape",
+    type: "FlowHandleTone / FlowHandleShape",
+    description: "FlowDataField: a typed port's colour and shape.",
   },
 ];

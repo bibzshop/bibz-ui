@@ -86,7 +86,6 @@ import IconCircleOff from "@tabler/icons-react/icons/IconCircleOff";
 import IconCirclePause from "@tabler/icons-react/icons/IconCirclePause";
 import IconCirclePlay from "@tabler/icons-react/icons/IconCirclePlay";
 import IconHelpCircle from "@tabler/icons-react/icons/IconHelpCircle";
-import IconCircleStop from "@tabler/icons-react/icons/IconCircleStop";
 import IconUserCircle from "@tabler/icons-react/icons/IconUserCircle";
 import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
 import IconClipboard from "@tabler/icons-react/icons/IconClipboard";
@@ -108,7 +107,6 @@ import IconCloudRain from "@tabler/icons-react/icons/IconCloudRain";
 import IconCloudSnow from "@tabler/icons-react/icons/IconCloudSnow";
 import IconCloudUpload from "@tabler/icons-react/icons/IconCloudUpload";
 import IconClover from "@tabler/icons-react/icons/IconClover";
-import IconCode from "@tabler/icons-react/icons/IconCode";
 import IconSettings from "@tabler/icons-react/icons/IconSettings";
 import IconCoins from "@tabler/icons-react/icons/IconCoins";
 import IconCommand from "@tabler/icons-react/icons/IconCommand";
@@ -118,7 +116,6 @@ import IconContrast from "@tabler/icons-react/icons/IconContrast";
 import IconCookie from "@tabler/icons-react/icons/IconCookie";
 import IconCopyCheck from "@tabler/icons-react/icons/IconCopyCheck";
 import IconCopyMinus from "@tabler/icons-react/icons/IconCopyMinus";
-import IconCopyPlus from "@tabler/icons-react/icons/IconCopyPlus";
 import IconCopyX from "@tabler/icons-react/icons/IconCopyX";
 import IconCopyleft from "@tabler/icons-react/icons/IconCopyleft";
 import IconCornerDownRight from "@tabler/icons-react/icons/IconCornerDownRight";
@@ -224,7 +221,6 @@ export const icons: Table = {
   CirclePlay: IconCirclePlay,
   CircleQuestionMark: IconHelpCircle,
   CircleSlash: IconCircleOff,
-  CircleStop: IconCircleStop,
   CircleUser: IconUserCircle,
   CircleUserRound: IconUserCircle,
   CircleX: IconCircleX,
@@ -248,7 +244,6 @@ export const icons: Table = {
   CloudSnow: IconCloudSnow,
   CloudUpload: IconCloudUpload,
   Clover: IconClover,
-  CodeXml: IconCode,
   Cog: IconSettings,
   Coins: IconCoins,
   Command: IconCommand,
@@ -258,7 +253,6 @@ export const icons: Table = {
   Cookie: IconCookie,
   CopyCheck: IconCopyCheck,
   CopyMinus: IconCopyMinus,
-  CopyPlus: IconCopyPlus,
   CopyX: IconCopyX,
   Copyleft: IconCopyleft,
   CornerDownRight: IconCornerDownRight,

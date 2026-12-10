@@ -10,7 +10,6 @@ import { Anchor as PAnchor } from "@phosphor-icons/react/dist/csr/Anchor";
 import { Angle as PAngle } from "@phosphor-icons/react/dist/csr/Angle";
 import { CellTower as PCellTower } from "@phosphor-icons/react/dist/csr/CellTower";
 import { Aperture as PAperture } from "@phosphor-icons/react/dist/csr/Aperture";
-import { AppWindow as PAppWindow } from "@phosphor-icons/react/dist/csr/AppWindow";
 import { Archive as PArchive } from "@phosphor-icons/react/dist/csr/Archive";
 import { Armchair as PArmchair } from "@phosphor-icons/react/dist/csr/Armchair";
 import { ArrowDownLeft as PArrowDownLeft } from "@phosphor-icons/react/dist/csr/ArrowDownLeft";
@@ -53,7 +52,6 @@ import { Bomb as PBomb } from "@phosphor-icons/react/dist/csr/Bomb";
 import { Bone as PBone } from "@phosphor-icons/react/dist/csr/Bone";
 import { BookBookmark as PBookBookmark } from "@phosphor-icons/react/dist/csr/BookBookmark";
 import { BookOpenText as PBookOpenText } from "@phosphor-icons/react/dist/csr/BookOpenText";
-import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
 import { BoxingGlove as PBoxingGlove } from "@phosphor-icons/react/dist/csr/BoxingGlove";
 import { Bridge as PBridge } from "@phosphor-icons/react/dist/csr/Bridge";
 import { Broom as PBroom } from "@phosphor-icons/react/dist/csr/Broom";
@@ -72,7 +70,6 @@ export const icons: Table = {
   Angle: PAngle,
   Antenna: PCellTower,
   Aperture: PAperture,
-  AppWindow: PAppWindow,
   ArchiveX: PArchive,
   Armchair: PArmchair,
   ArrowDownLeft: PArrowDownLeft,
@@ -116,7 +113,6 @@ export const icons: Table = {
   Bone: PBone,
   BookBookmark: PBookBookmark,
   BookOpenText: PBookOpenText,
-  Boxes: PStack,
   BoxingGlove: PBoxingGlove,
   Bridge: PBridge,
   Broom: PBroom,

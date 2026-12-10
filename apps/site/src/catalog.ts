@@ -103,6 +103,21 @@ export const FAMILIES: readonly { id: string; name: string; blurb: string }[] = 
   { id: "data", name: "Data", blurb: "Tables, grids, kanban, calendar, dashboard, charts, editor." },
   { id: "gantt", name: "Gantt", blurb: "Timelines and schedules." },
   { id: "flow", name: "Flow", blurb: "Node graphs, pipelines and interactive diagrams on React Flow." },
+  {
+    id: "graph",
+    name: "Graph",
+    blurb: "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details, minimap.",
+  },
+  {
+    id: "editor",
+    name: "Editor",
+    blurb: "Rich text on TipTap: toolbar, menus, slash commands, mentions, tables, code, block editor.",
+  },
+  {
+    id: "whiteboard",
+    name: "Whiteboard",
+    blurb: "Hand-drawn canvas on Excalidraw: toolbar, shape library, export, collaborators, static viewer.",
+  },
   { id: "ai", name: "AI", blurb: "Conversation, message, prompt, tool, reasoning, plan." },
   {
     id: "agents",
@@ -298,6 +313,24 @@ export const SHELVES: readonly Shelf[] = [
   family(["agents"], "Agents", "Agent mascot, avatar, card, roster, editor, connectors and sessions.", "AI & Data"),
   family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "AI & Data"),
   family(["flow"], "Flow", "Node graphs, pipelines and interactive diagrams on React Flow.", "AI & Data"),
+  family(
+    ["graph"],
+    "Graph",
+    "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details, minimap.",
+    "AI & Data",
+  ),
+  family(
+    ["editor"],
+    "Editor",
+    "Rich text on TipTap: toolbar, menus, slash commands, mentions, tables, code, block editor.",
+    "AI & Data",
+  ),
+  family(
+    ["whiteboard"],
+    "Whiteboard",
+    "Hand-drawn canvas on Excalidraw: toolbar, shape library, export, collaborators, static viewer.",
+    "AI & Data",
+  ),
   family(["patterns"], "Patterns", "Specialised components composed from primitives.", "Composed"),
   family(
     ["blocks"],
@@ -327,12 +360,39 @@ export interface BlockCategory {
 
 export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
   { id: "all", label: "All", slugs: [] },
-  { id: "shells", label: "App & Shells", slugs: ["shells", "app-shell", "page-shell", "dashboard"] },
-  { id: "ai", label: "AI", slugs: ["ai", "chat", "chatbot"] },
-  { id: "auth", label: "Auth", slugs: ["auth"] },
-  { id: "data", label: "Data", slugs: ["data", "data-table", "kanban", "gantt", "big-calendar"] },
-  { id: "ops", label: "Ops & Admin", slugs: ["ops", "settings"] },
-  { id: "product", label: "Product", slugs: ["product", "marketing", "onboarding", "feedback"] },
+  {
+    id: "shells",
+    label: "App & Shells",
+    slugs: ["app-shell", "shells", "shell", "app", "dashboard", "page-shell", "layout"],
+  },
+  { id: "ai", label: "AI", slugs: ["ai", "chat", "chatbot", "agents"] },
+  { id: "auth", label: "Auth", slugs: ["auth", "authentication"] },
+  {
+    id: "data",
+    label: "Data",
+    slugs: ["data", "data-table", "kanban", "gantt", "big-calendar", "analytics", "viz", "charts", "flow", "graph"],
+  },
+  {
+    id: "ops",
+    label: "Ops & Admin",
+    slugs: ["ops", "admin", "ops-admin", "devtools", "security", "integrations", "settings", "infra"],
+  },
+  {
+    id: "product",
+    label: "Product",
+    slugs: [
+      "product",
+      "marketing",
+      "onboarding",
+      "feedback",
+      "billing",
+      "team",
+      "changelog",
+      "pricing",
+      "whiteboard",
+      "editor",
+    ],
+  },
 ];
 
 export type BlockCategoryId = BlockCategory["id"];

@@ -1,0 +1,143 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "whiteboard",
+      "type": "registry:ui",
+      "title": "Whiteboard",
+      "description": "Excalidraw canvas loaded on the client only, themed by the active style: controlled or uncontrolled scene, read-only, grid and zen modes, overlays and a static fallback.",
+      "dependencies": ["@excalidraw/excalidraw@0.18.1", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/whiteboard-core"],
+      "files": [
+        {
+          "path": "ui/whiteboard/whiteboard.tsx",
+          "type": "registry:ui",
+          "target": "@ui/whiteboard/whiteboard.tsx"
+        },
+        {
+          "path": "ui/whiteboard/whiteboard.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/whiteboard.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/whiteboard.css\";` to your main CSS, after the Bibz stylesheet. Excalidraw loads its hand-drawn fonts from a CDN (esm.sh) unless you self-host them: copy `node_modules/@excalidraw/excalidraw/dist/prod/fonts` into your public folder and pass `assetPath=\"/\"` (the folder that holds `fonts/`); the CDN then stays only as Excalidraw's fallback.",
+      "meta": {
+        "parts": {
+          "whiteboard": "Whiteboard, WhiteboardCanvas, WhiteboardOverlay, WhiteboardFallback, useWhiteboard, useWhiteboardInsert; whiteboard.css maps Excalidraw's variables to the Bibz roles"
+        }
+      },
+      "categories": ["whiteboard"]
+    },
+    {
+      "name": "whiteboard-toolbar",
+      "type": "registry:ui",
+      "title": "Whiteboard toolbar",
+      "description": "Shape tools in Bibz primitives bound to the canvas's active tool, with tooltips and shortcuts, action buttons and separators; replaces or extends Excalidraw's bar.",
+      "dependencies": ["@excalidraw/excalidraw@0.18.1", "radix-ui@1.8.4"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/toggle",
+        "@bibz/toggle-group",
+        "@bibz/tooltip",
+        "@bibz/whiteboard"
+      ],
+      "files": [
+        {
+          "path": "ui/whiteboard-toolbar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/whiteboard-toolbar.tsx"
+        }
+      ],
+      "categories": ["whiteboard"]
+    },
+    {
+      "name": "whiteboard-library",
+      "type": "registry:ui",
+      "title": "Whiteboard library",
+      "description": "Panel of ready-made shapes drawn as previews; a click drops one at the centre of the view, selected. Ships a starter set.",
+      "dependencies": ["@excalidraw/excalidraw@0.18.1", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/whiteboard", "@bibz/whiteboard-viewer", "@bibz/whiteboard-core"],
+      "files": [
+        {
+          "path": "ui/whiteboard-library.tsx",
+          "type": "registry:ui",
+          "target": "@ui/whiteboard-library.tsx"
+        }
+      ],
+      "categories": ["whiteboard"]
+    },
+    {
+      "name": "whiteboard-export-menu",
+      "type": "registry:ui",
+      "title": "Whiteboard export menu",
+      "description": "Dropdown that exports the scene as PNG, SVG or Excalidraw JSON with Excalidraw's exporters: download or hand the file to a callback.",
+      "dependencies": ["@excalidraw/excalidraw@0.18.1"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/dropdown-menu",
+        "@bibz/whiteboard",
+        "@bibz/whiteboard-core"
+      ],
+      "files": [
+        {
+          "path": "ui/whiteboard-export-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/whiteboard-export-menu.tsx"
+        }
+      ],
+      "categories": ["whiteboard"]
+    },
+    {
+      "name": "whiteboard-collaborators",
+      "type": "registry:ui",
+      "title": "Whiteboard collaborators",
+      "description": "Who is on the board, from props: an avatar stack ringed with each person's colour, and their cursors drawn on the canvas. No server.",
+      "dependencies": ["@excalidraw/excalidraw@0.18.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/avatar", "@bibz/tooltip", "@bibz/whiteboard"],
+      "files": [
+        {
+          "path": "ui/whiteboard-collaborators.tsx",
+          "type": "registry:ui",
+          "target": "@ui/whiteboard-collaborators.tsx"
+        }
+      ],
+      "categories": ["whiteboard"]
+    },
+    {
+      "name": "whiteboard-viewer",
+      "type": "registry:ui",
+      "title": "Whiteboard viewer",
+      "description": "A scene drawn once as a static SVG (exportToSvg) for cards, thumbnails and previews, light or dark with the page; a placeholder while it renders.",
+      "dependencies": ["@excalidraw/excalidraw@0.18.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/whiteboard-core"],
+      "files": [
+        {
+          "path": "ui/whiteboard-viewer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/whiteboard-viewer.tsx"
+        }
+      ],
+      "docs": "Fonts are fetched once from a CDN (esm.sh) to embed them in the SVG, unless you self-host them (`assetPath`, see `whiteboard`) or pass `inlineFonts={false}`.",
+      "categories": ["whiteboard"]
+    },
+    {
+      "name": "whiteboard-core",
+      "type": "registry:lib",
+      "title": "Whiteboard core",
+      "description": "Shared by the whiteboard items: scene type, lazy client-only Excalidraw loader, dark mode from `.dark`, skeleton conversion, file download.",
+      "dependencies": ["@excalidraw/excalidraw@0.18.1"],
+      "files": [
+        {
+          "path": "lib/whiteboard-core.ts",
+          "type": "registry:lib",
+          "target": "@lib/whiteboard-core.ts"
+        }
+      ],
+      "meta": { "internal": true },
+      "categories": ["whiteboard"]
+    }
+  ]
+}
