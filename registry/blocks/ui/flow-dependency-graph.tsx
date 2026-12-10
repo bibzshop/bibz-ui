@@ -83,7 +83,13 @@ const KIND = {
   tool: { icon: Wrench, className: "bg-muted text-muted-foreground" },
 } as const;
 
-type PackageData = WorkspacePackage & { state: "idle" | "focus" | "linked" | "faded"; index: number };
+type PackageData = WorkspacePackage & {
+  state: "idle" | "focus" | "linked" | "faded";
+  index: number;
+  /** Something imports it / it imports something: only then does it get that handle. */
+  dependents: boolean;
+  dependencies: boolean;
+};
 type PackageNode = Node<PackageData, "package">;
 
 function PackageChip({
@@ -105,13 +111,13 @@ function PackageChip({
         data.state === "faded" && "opacity-35",
       )}
     >
-      <FlowHandle type="target" position={targetPosition} isConnectable={false} />
+      {data.dependents ? <FlowHandle type="target" position={targetPosition} isConnectable={false} /> : null}
       <span className={cn("grid size-7 place-items-center rounded-(--button-radius) [&_svg]:size-3.5", kind.className)}>
         <kind.icon aria-hidden />
       </span>
       <span className="font-mono text-xs font-medium whitespace-nowrap">{data.name}</span>
       <span className="font-mono text-[0.6875rem] text-muted-foreground">{data.version}</span>
-      <FlowHandle type="source" position={sourcePosition} isConnectable={false} />
+      {data.dependencies ? <FlowHandle type="source" position={sourcePosition} isConnectable={false} /> : null}
     </div>
   );
 }
@@ -145,7 +151,13 @@ export function FlowDependencyGraph({ packages = PACKAGES, imports = IMPORTS, cl
       id: p.id,
       type: "package",
       position: { x: 0, y: 0 },
-      data: { ...p, state: "idle", index },
+      data: {
+        ...p,
+        state: "idle",
+        index,
+        dependents: imports.some(([, b]) => b === p.id),
+        dependencies: imports.some(([a]) => a === p.id),
+      },
     })),
   );
   const initialEdges = imports.map(([a, b]): FlowEdgeType => {

@@ -75,6 +75,10 @@ type StateData = MachineState & { initial: boolean; current: boolean; index: num
 type StateNode = Node<StateData, "state">;
 
 function StateCard({ data, sourcePosition = Position.Right, targetPosition = Position.Left }: NodeProps<StateNode>) {
+  const horizontal = sourcePosition === Position.Right || sourcePosition === Position.Left;
+  const back = horizontal ? Position.Bottom : Position.Right;
+  // Invisible anchors: only the back transitions show where they meet the card.
+  const side = (at: number) => ({ opacity: 0, ...(horizontal ? { left: `${at}%` } : { top: `${at}%` }) });
   return (
     <div
       data-slot="state-machine-state"
@@ -87,7 +91,10 @@ function StateCard({ data, sourcePosition = Position.Right, targetPosition = Pos
         data.current && "border-primary bg-primary/8 ring-[3px] ring-ring/30",
       )}
     >
-      <FlowHandle type="target" position={targetPosition} isConnectable={false} />
+      <FlowHandle id="in" type="target" position={targetPosition} isConnectable={false} />
+      {/* Back transitions leave and land on the side, so they loop clear of the forward ones. */}
+      <FlowHandle id="back-in" type="target" position={back} style={side(30)} isConnectable={false} />
+      <FlowHandle id="back-out" type="source" position={back} style={side(70)} isConnectable={false} />
       {data.initial ? (
         <span
           role="img"
@@ -97,7 +104,7 @@ function StateCard({ data, sourcePosition = Position.Right, targetPosition = Pos
       ) : null}
       <p className={cn("text-sm font-medium", data.current && "text-primary")}>{data.label}</p>
       {data.entry ? <p className="font-mono text-[0.6875rem] text-muted-foreground">entry / {data.entry}</p> : null}
-      <FlowHandle type="source" position={sourcePosition} isConnectable={false} />
+      <FlowHandle id="out" type="source" position={sourcePosition} isConnectable={false} />
     </div>
   );
 }
@@ -133,13 +140,19 @@ export function FlowStateMachine({
     })),
   );
   const [edges, setEdges, onEdgesChange] = useEdgesState<FlowEdgeType>(
-    transitions.map((t) => ({
-      id: edgeId(t),
-      source: t.from,
-      target: t.to,
-      type: "flow",
-      data: { label: <span className="font-mono">{t.event}</span>, path: "bezier" },
-    })),
+    transitions.map((t) => {
+      // A transition to an earlier state goes back against the flow.
+      const backward = states.findIndex((s) => s.id === t.to) < states.findIndex((s) => s.id === t.from);
+      return {
+        id: edgeId(t),
+        source: t.from,
+        target: t.to,
+        sourceHandle: backward ? "back-out" : "out",
+        targetHandle: backward ? "back-in" : "in",
+        type: "flow",
+        data: { label: <span className="font-mono">{t.event}</span>, path: backward ? "smoothstep" : "bezier" },
+      };
+    }),
   );
 
   React.useEffect(() => {
