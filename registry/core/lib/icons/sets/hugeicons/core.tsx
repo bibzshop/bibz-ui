@@ -235,6 +235,7 @@ import ShieldAlertIcon from "@hugeicons/core-free-icons/ShieldAlertIcon";
 import ShieldCheckIcon from "@hugeicons/core-free-icons/ShieldCheckIcon";
 import ShoppingBag01Icon from "@hugeicons/core-free-icons/ShoppingBag01Icon";
 import ShoppingCart01Icon from "@hugeicons/core-free-icons/ShoppingCart01Icon";
+import ShuffleIcon from "@hugeicons/core-free-icons/ShuffleIcon";
 import SlashIcon from "@hugeicons/core-free-icons/SlashIcon";
 import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon";
 import SmartphoneIcon from "@hugeicons/core-free-icons/SmartphoneIcon";
@@ -545,6 +546,7 @@ export const icons: Table = {
   ShieldCheck: hi(ShieldCheckIcon),
   ShoppingBag: hi(ShoppingBag01Icon),
   ShoppingCart: hi(ShoppingCart01Icon),
+  Shuffle: hi(ShuffleIcon),
   Slash: hi(SlashIcon),
   SlidersHorizontal: hi(SlidersHorizontalIcon),
   Smartphone: hi(SmartphoneIcon),

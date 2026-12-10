@@ -1131,6 +1131,104 @@
         }
       ],
       "categories": ["blocks", "whiteboard"]
+    },
+    {
+      "name": "graph-knowledge",
+      "type": "registry:block",
+      "title": "Knowledge graph",
+      "description": "Concept map across seven fields on Sigma.js: search, field legend filter, concept details, tooltips and re-runnable layout.",
+      "registryDependencies": [
+        "@bibz/graph",
+        "@bibz/graph-controls",
+        "@bibz/graph-layout",
+        "@bibz/graph-legend",
+        "@bibz/graph-node-details",
+        "@bibz/graph-search",
+        "@bibz/graph-tooltip",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/graph-knowledge.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/graph-knowledge.tsx"
+        }
+      ],
+      "categories": ["blocks", "graph"]
+    },
+    {
+      "name": "graph-social-network",
+      "type": "registry:block",
+      "title": "Social network",
+      "description": "About 300 people coloured by Louvain communities, with modularity, packed or force layout, legend filter, search, details and minimap.",
+      "registryDependencies": [
+        "@bibz/graph",
+        "@bibz/graph-controls",
+        "@bibz/graph-layout",
+        "@bibz/graph-legend",
+        "@bibz/graph-minimap",
+        "@bibz/graph-node-details",
+        "@bibz/graph-search",
+        "@bibz/graph-tooltip",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/graph-social-network.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/graph-social-network.tsx"
+        }
+      ],
+      "categories": ["blocks", "graph"]
+    },
+    {
+      "name": "graph-service-map",
+      "type": "registry:block",
+      "title": "Service dependency map",
+      "description": "Directed map of about 120 services in five tiers: traffic-weighted calls, dependents-sized nodes, owner, status and latency details.",
+      "registryDependencies": [
+        "@bibz/graph",
+        "@bibz/graph-controls",
+        "@bibz/graph-layout",
+        "@bibz/graph-legend",
+        "@bibz/graph-node-details",
+        "@bibz/graph-search",
+        "@bibz/graph-tooltip",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/graph-service-map.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/graph-service-map.tsx"
+        }
+      ],
+      "categories": ["blocks", "graph"]
+    },
+    {
+      "name": "graph-citations",
+      "type": "registry:block",
+      "title": "Citation graph",
+      "description": "About 320 papers citing earlier ones, sized by citations, with field filter, title search, paper details and minimap.",
+      "registryDependencies": [
+        "@bibz/graph",
+        "@bibz/graph-controls",
+        "@bibz/graph-layout",
+        "@bibz/graph-legend",
+        "@bibz/graph-minimap",
+        "@bibz/graph-node-details",
+        "@bibz/graph-search",
+        "@bibz/graph-tooltip",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/graph-citations.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/graph-citations.tsx"
+        }
+      ],
+      "categories": ["blocks", "graph"]
     }
   ]
 }

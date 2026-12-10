@@ -100,6 +100,11 @@ export const FAMILIES: readonly { id: string; name: string; blurb: string }[] = 
   { id: "gantt", name: "Gantt", blurb: "Timelines and schedules." },
   { id: "flow", name: "Flow", blurb: "Node graphs, pipelines and interactive diagrams on React Flow." },
   {
+    id: "graph",
+    name: "Graph",
+    blurb: "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details, minimap.",
+  },
+  {
     id: "editor",
     name: "Editor",
     blurb: "Rich text on TipTap: toolbar, menus, slash commands, mentions, tables, code, block editor.",
@@ -304,6 +309,12 @@ export const SHELVES: readonly Shelf[] = [
   family(["agents"], "Agents", "Agent mascot, avatar, card, roster, editor, connectors and sessions.", "AI & Data"),
   family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "AI & Data"),
   family(["flow"], "Flow", "Node graphs, pipelines and interactive diagrams on React Flow.", "AI & Data"),
+  family(
+    ["graph"],
+    "Graph",
+    "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details, minimap.",
+    "AI & Data",
+  ),
   family(
     ["editor"],
     "Editor",
