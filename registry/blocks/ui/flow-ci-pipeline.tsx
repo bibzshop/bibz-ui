@@ -79,6 +79,8 @@ const STATUS_TEXT: Record<FlowNodeStatus, string> = {
   running: "running",
   success: "passed",
   error: "failed",
+  warning: "unstable",
+  disabled: "skipped",
 };
 
 const time = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`);
