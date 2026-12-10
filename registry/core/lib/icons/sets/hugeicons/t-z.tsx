@@ -84,7 +84,6 @@ import TurtleIcon from "@hugeicons/core-free-icons/TurtleIcon";
 import Tv01Icon from "@hugeicons/core-free-icons/Tv01Icon";
 import TvMinimalIcon from "@hugeicons/core-free-icons/TvMinimalIcon";
 import TvMinimalPlayIcon from "@hugeicons/core-free-icons/TvMinimalPlayIcon";
-import TypeIcon from "@hugeicons/core-free-icons/TypeIcon";
 import TypeOutlineIcon from "@hugeicons/core-free-icons/TypeOutlineIcon";
 import UmbrellaIcon from "@hugeicons/core-free-icons/UmbrellaIcon";
 import UmbrellaOffIcon from "@hugeicons/core-free-icons/UmbrellaOffIcon";
@@ -268,7 +267,6 @@ export const icons: Table = {
   Tv: hi(Tv01Icon),
   TvMinimal: hi(TvMinimalIcon),
   TvMinimalPlay: hi(TvMinimalPlayIcon),
-  Type: hi(TypeIcon),
   TypeOutline: hi(TypeOutlineIcon),
   Umbrella: hi(UmbrellaIcon),
   UmbrellaOff: hi(UmbrellaOffIcon),

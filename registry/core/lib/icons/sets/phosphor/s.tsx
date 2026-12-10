@@ -8,7 +8,6 @@ import { Screwdriver as PScrewdriver } from "@phosphor-icons/react/dist/csr/Scre
 import { Scroll as PScroll } from "@phosphor-icons/react/dist/csr/Scroll";
 import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { Shapes as PShapes } from "@phosphor-icons/react/dist/csr/Shapes";
-import { Share as PShare } from "@phosphor-icons/react/dist/csr/Share";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
 import { ShieldSlash as PShieldSlash } from "@phosphor-icons/react/dist/csr/ShieldSlash";
 import { ShieldPlus as PShieldPlus } from "@phosphor-icons/react/dist/csr/ShieldPlus";
@@ -60,7 +59,6 @@ export const icons: Table = {
   ScrollText: PScroll,
   Settings2: PSlidersHorizontal,
   Shapes: PShapes,
-  Share: PShare,
   ShieldExclamationPoint: PShieldWarning,
   ShieldOff: PShieldSlash,
   ShieldPlus: PShieldPlus,

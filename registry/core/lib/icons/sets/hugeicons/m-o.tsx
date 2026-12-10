@@ -91,7 +91,6 @@ import Mouse01Icon from "@hugeicons/core-free-icons/Mouse01Icon";
 import MouseLeftIcon from "@hugeicons/core-free-icons/MouseLeftIcon";
 import MouseOffIcon from "@hugeicons/core-free-icons/MouseOffIcon";
 import MousePointerIcon from "@hugeicons/core-free-icons/MousePointerIcon";
-import Cursor02Icon from "@hugeicons/core-free-icons/Cursor02Icon";
 import MousePointerBanIcon from "@hugeicons/core-free-icons/MousePointerBanIcon";
 import MousePointerClickIcon from "@hugeicons/core-free-icons/MousePointerClickIcon";
 import MouseRightIcon from "@hugeicons/core-free-icons/MouseRightIcon";
@@ -105,7 +104,6 @@ import MoveLeftIcon from "@hugeicons/core-free-icons/MoveLeftIcon";
 import MoveRightIcon from "@hugeicons/core-free-icons/MoveRightIcon";
 import MoveUpIcon from "@hugeicons/core-free-icons/MoveUpIcon";
 import MoveUpLeftIcon from "@hugeicons/core-free-icons/MoveUpLeftIcon";
-import MoveUpRightIcon from "@hugeicons/core-free-icons/MoveUpRightIcon";
 import NavigationIcon from "@hugeicons/core-free-icons/NavigationIcon";
 import NavigationOffIcon from "@hugeicons/core-free-icons/NavigationOffIcon";
 import Navigation02Icon from "@hugeicons/core-free-icons/Navigation02Icon";
@@ -217,7 +215,6 @@ export const icons: Table = {
   MouseLeft: hi(MouseLeftIcon),
   MouseOff: hi(MouseOffIcon),
   MousePointer: hi(MousePointerIcon),
-  MousePointer2: hi(Cursor02Icon),
   MousePointerBan: hi(MousePointerBanIcon),
   MousePointerClick: hi(MousePointerClickIcon),
   MouseRight: hi(MouseRightIcon),
@@ -231,7 +228,6 @@ export const icons: Table = {
   MoveRight: hi(MoveRightIcon),
   MoveUp: hi(MoveUpIcon),
   MoveUpLeft: hi(MoveUpLeftIcon),
-  MoveUpRight: hi(MoveUpRightIcon),
   Navigation: hi(NavigationIcon),
   NavigationOff: hi(NavigationOffIcon),
   NavigationVertical: hi(Navigation02Icon),

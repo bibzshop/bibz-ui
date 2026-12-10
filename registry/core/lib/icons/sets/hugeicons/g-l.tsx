@@ -130,7 +130,6 @@ import Layout01Icon from "@hugeicons/core-free-icons/Layout01Icon";
 import LayoutListIcon from "@hugeicons/core-free-icons/LayoutListIcon";
 import LayoutPanelLeftIcon from "@hugeicons/core-free-icons/LayoutPanelLeftIcon";
 import LayoutPanelTopIcon from "@hugeicons/core-free-icons/LayoutPanelTopIcon";
-import LayoutTemplateIcon from "@hugeicons/core-free-icons/LayoutTemplateIcon";
 import LeafyGreenIcon from "@hugeicons/core-free-icons/LeafyGreenIcon";
 import LecternIcon from "@hugeicons/core-free-icons/LecternIcon";
 import LensConcaveIcon from "@hugeicons/core-free-icons/LensConcaveIcon";
@@ -305,7 +304,6 @@ export const icons: Table = {
   LayoutList: hi(LayoutListIcon),
   LayoutPanelLeft: hi(LayoutPanelLeftIcon),
   LayoutPanelTop: hi(LayoutPanelTopIcon),
-  LayoutTemplate: hi(LayoutTemplateIcon),
   LeafyGreen: hi(LeafyGreenIcon),
   Lectern: hi(LecternIcon),
   LensConcave: hi(LensConcaveIcon),

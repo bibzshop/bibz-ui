@@ -26,6 +26,7 @@ const SHELVES = [
   "Data",
   "Flow",
   "Editor",
+  "Whiteboard",
   "AI",
   "Agents",
   "Motion",
@@ -56,6 +57,8 @@ function shelfOf(family, item) {
       return ["Flow"];
     case "editor":
       return ["Editor"];
+    case "whiteboard":
+      return ["Whiteboard"];
     case "ai":
       return ["AI"];
     case "agents":
