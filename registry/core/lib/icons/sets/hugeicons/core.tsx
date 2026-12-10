@@ -59,6 +59,7 @@ import CircleDotIcon from "@hugeicons/core-free-icons/CircleDotIcon";
 import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon";
 import PlusSignCircleIcon from "@hugeicons/core-free-icons/PlusSignCircleIcon";
 import StopCircleIcon from "@hugeicons/core-free-icons/StopCircleIcon";
+import CircleXIcon from "@hugeicons/core-free-icons/CircleXIcon";
 import ClapperboardIcon from "@hugeicons/core-free-icons/ClapperboardIcon";
 import ClipboardCopyIcon from "@hugeicons/core-free-icons/ClipboardCopyIcon";
 import ClipboardListIcon from "@hugeicons/core-free-icons/ClipboardListIcon";
@@ -300,7 +301,6 @@ import WorkflowIcon from "@hugeicons/core-free-icons/WorkflowIcon";
 import TextWrapIcon from "@hugeicons/core-free-icons/TextWrapIcon";
 import Wrench01Icon from "@hugeicons/core-free-icons/Wrench01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
-import CircleXIcon from "@hugeicons/core-free-icons/CircleXIcon";
 import ZapIcon from "@hugeicons/core-free-icons/ZapIcon";
 import ZoomInAreaIcon from "@hugeicons/core-free-icons/ZoomInAreaIcon";
 import ZoomOutAreaIcon from "@hugeicons/core-free-icons/ZoomOutAreaIcon";
@@ -367,6 +367,7 @@ export const icons: Table = {
   CircleHelp: hi(HelpCircleIcon),
   CirclePlus: hi(PlusSignCircleIcon),
   CircleStop: hi(StopCircleIcon),
+  CircleX: hi(CircleXIcon),
   Clapperboard: hi(ClapperboardIcon),
   ClipboardCopy: hi(ClipboardCopyIcon),
   ClipboardList: hi(ClipboardListIcon),

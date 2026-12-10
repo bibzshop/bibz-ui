@@ -48,12 +48,16 @@ const CELL_MIN = 9;
 const CELL_GAP = 2;
 
 /**
- * The most recent days that fit `width` as whole weeks (the newest week is kept whole
- * even when partial). 0 = unmeasured ⇒ everything.
+ * The most recent days that fit `width` as whole weeks of `cell`-px squares (the newest
+ * week is kept whole even when partial). 0 = unmeasured ⇒ everything.
  */
-export function fitDays<T extends { readonly date: string }>(sorted: readonly T[], width: number): T[] {
+export function fitDays<T extends { readonly date: string }>(
+  sorted: readonly T[],
+  width: number,
+  cell: number = CELL_MIN,
+): T[] {
   if (width <= 0 || sorted.length === 0) return [...sorted];
-  const weeks = Math.max(4, Math.floor((width + CELL_GAP) / (CELL_MIN + CELL_GAP)));
+  const weeks = Math.max(4, Math.floor((width + CELL_GAP) / (Math.max(CELL_MIN, cell) + CELL_GAP)));
   const lead = weekday(sorted[0]!.date);
   const totalWeeks = Math.ceil((lead + sorted.length) / 7);
   if (totalWeeks <= weeks) return [...sorted];
@@ -64,6 +68,7 @@ export function fitDays<T extends { readonly date: string }>(sorted: readonly T[
 export function HeatmapWidget({ data }: { readonly data: Served<HeatmapData> }) {
   const [ref, pattern] = useTrame<HTMLDivElement>();
   const [sizeRef, size] = useElementSize<HTMLDivElement>();
+  const [areaRef, area] = useElementSize<HTMLDivElement>();
   const [hover, setHover] = React.useState<{
     date: string;
     value: number;
@@ -73,82 +78,90 @@ export function HeatmapWidget({ data }: { readonly data: Served<HeatmapData> }) 
 
   const all = [...data.days].sort((a, b) => a.date.localeCompare(b.date));
   const level = heatLevels(all.map((d) => d.value));
-  const days = fitDays(all, size.width);
+  // Square cells as tall as seven rows allow, never under the readable minimum.
+  const byHeight = area.height > 0 ? Math.max(CELL_MIN, Math.floor((area.height - 6 * CELL_GAP) / 7)) : 0;
+  const days = fitDays(all, size.width, byHeight || CELL_MIN);
   const lead = days.length > 0 ? weekday(days[0]!.date) : 0;
   const weeks = Math.ceil((lead + days.length) / 7);
+  const byWidth = size.width > 0 ? (size.width - (weeks - 1) * CELL_GAP) / weeks : 0;
+  const cellPx = byHeight && byWidth ? Math.min(byHeight, byWidth) : 0;
   const total = days.reduce((s, d) => s + d.value, 0);
   const today = all[all.length - 1]?.date;
 
   return (
     <div ref={ref} className="flex min-h-0 flex-1 flex-col gap-3">
-      <div ref={sizeRef} className="relative" onMouseLeave={() => setHover(null)}>
-        <div
-          role="img"
-          aria-label={`${total} ${data.unit} over ${days.length} days`}
-          className="grid grid-flow-col grid-rows-7 gap-0.5"
-          style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}
-        >
-          {Array.from({ length: lead }, (_, i) => (
-            <span key={`pad-${i}`} />
-          ))}
-          {days.map((d, i) => {
-            const cell = lead + i;
-            const col = Math.floor(cell / 7);
-            const row = cell % 7;
-            const isToday = d.date === today;
-            return (
-              <span
-                key={d.date}
-                className="relative animate-cell-in"
-                // The diagonal wave: one stagger step per ~3 cells of distance.
-                style={{ "--wave": (col + row) / 3 } as React.CSSProperties}
-                onMouseEnter={(e) => {
-                  const box = e.currentTarget.getBoundingClientRect();
-                  const host = e.currentTarget.offsetParent?.getBoundingClientRect();
-                  setHover({
-                    date: d.date,
-                    value: d.value,
-                    x: box.left - (host?.left ?? 0) + box.width / 2,
-                    y: box.top - (host?.top ?? 0),
-                  });
-                }}
-                title={`${shortDay(d.date)} — ${d.value} ${data.unit}`}
-              >
-                {isToday ? (
-                  <span
-                    aria-hidden
-                    className="dash-live absolute -inset-0.5 animate-ping rounded-xs bg-[color-mix(in_oklab,var(--dash-accent,var(--primary))_16%,transparent)]"
-                  />
-                ) : null}
-                <TrameCell
-                  level={level(d.value)}
-                  pattern={pattern}
-                  ink="bg-[color:var(--dash-accent,var(--primary))]"
-                  className={cn(
-                    "transition-transform duration-fast ease-standard hover:scale-150",
-                    isToday &&
-                      "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--dash-accent,var(--primary))_28%,transparent)] rounded-xs",
-                  )}
-                />
-              </span>
-            );
-          })}
-        </div>
-        {hover ? (
+      <div ref={areaRef} className="min-h-0 flex-1">
+        <div ref={sizeRef} className="relative" onMouseLeave={() => setHover(null)}>
           <div
-            role="tooltip"
-            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full animate-enter rounded-md border border-line-subtle bg-popover px-2 py-1 text-[0.7rem] whitespace-nowrap text-popover-foreground shadow-raised surface-overlay"
-            style={{ left: hover.x, top: hover.y - 4 }}
+            role="img"
+            aria-label={`${total} ${data.unit} over ${days.length} days`}
+            className="grid grid-flow-col grid-rows-7 gap-0.5"
+            style={{
+              gridTemplateColumns: cellPx ? `repeat(${weeks}, ${cellPx}px)` : `repeat(${weeks}, minmax(0, 1fr))`,
+            }}
           >
-            <span className="font-medium">{shortDay(hover.date)}</span>
-            <span className="text-muted-foreground">
-              {" "}
-              · {hover.value} {data.unit}
-            </span>
+            {Array.from({ length: lead }, (_, i) => (
+              <span key={`pad-${i}`} />
+            ))}
+            {days.map((d, i) => {
+              const cell = lead + i;
+              const col = Math.floor(cell / 7);
+              const row = cell % 7;
+              const isToday = d.date === today;
+              return (
+                <span
+                  key={d.date}
+                  className="relative animate-cell-in"
+                  // The diagonal wave: one stagger step per ~3 cells of distance.
+                  style={{ "--wave": (col + row) / 3 } as React.CSSProperties}
+                  onMouseEnter={(e) => {
+                    const box = e.currentTarget.getBoundingClientRect();
+                    const host = e.currentTarget.offsetParent?.getBoundingClientRect();
+                    setHover({
+                      date: d.date,
+                      value: d.value,
+                      x: box.left - (host?.left ?? 0) + box.width / 2,
+                      y: box.top - (host?.top ?? 0),
+                    });
+                  }}
+                  title={`${shortDay(d.date)} — ${d.value} ${data.unit}`}
+                >
+                  {isToday ? (
+                    <span
+                      aria-hidden
+                      className="dash-live absolute -inset-0.5 animate-ping rounded-xs bg-[color-mix(in_oklab,var(--dash-accent,var(--primary))_16%,transparent)]"
+                    />
+                  ) : null}
+                  <TrameCell
+                    level={level(d.value)}
+                    pattern={pattern}
+                    ink="bg-[color:var(--dash-accent,var(--primary))]"
+                    className={cn(
+                      "transition-transform duration-fast ease-standard hover:scale-150",
+                      isToday &&
+                        "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--dash-accent,var(--primary))_28%,transparent)] rounded-xs",
+                    )}
+                  />
+                </span>
+              );
+            })}
           </div>
-        ) : null}
+          {hover ? (
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full animate-enter rounded-md border border-line-subtle bg-popover px-2 py-1 text-[0.7rem] whitespace-nowrap text-popover-foreground shadow-raised surface-overlay"
+              style={{ left: hover.x, top: hover.y - 4 }}
+            >
+              <span className="font-medium">{shortDay(hover.date)}</span>
+              <span className="text-muted-foreground">
+                {" "}
+                · {hover.value} {data.unit}
+              </span>
+            </div>
+          ) : null}
+        </div>
       </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="flex flex-wrap gap-x-4 gap-y-1">
           {(data.legend ?? []).map((l, i) => (
             <span key={l} className="animate-enter" style={{ "--stagger": i + 4 } as React.CSSProperties}>
@@ -217,7 +230,7 @@ export function TimelineWidget({ data }: { readonly data: Served<TimelineData> }
   );
 
   return (
-    <div ref={ref} className="flex min-h-0 flex-1 flex-col gap-2">
+    <div ref={ref} className="flex flex-1 flex-col gap-2">
       {current ? (
         <p className="animate-enter text-xs">
           <span className="text-muted-foreground">Now · </span>
@@ -343,11 +356,7 @@ export function SpotlightWidget({ data }: { readonly data: Served<SpotlightData>
   };
   const title = <h3 className="type-display text-xl leading-tight text-balance @md:text-2xl">{data.title}</h3>;
   return (
-    <div
-      className="flex min-h-0 flex-1 gap-4 @container"
-      onPointerMove={onMove}
-      onPointerLeave={() => setTilt({ x: 0, y: 0 })}
-    >
+    <div className="flex flex-1 gap-4 @container" onPointerMove={onMove} onPointerLeave={() => setTilt({ x: 0, y: 0 })}>
       {data.image ? (
         <div
           className="relative aspect-[2/3] w-24 shrink-0 animate-enter self-start overflow-hidden rounded-md bg-muted shadow-raised transition-transform duration-base ease-enter @md:w-32"
