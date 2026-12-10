@@ -29,7 +29,6 @@ import MarsIcon from "@hugeicons/core-free-icons/MarsIcon";
 import MarsStrokeIcon from "@hugeicons/core-free-icons/MarsStrokeIcon";
 import Megaphone01Icon from "@hugeicons/core-free-icons/Megaphone01Icon";
 import MegaphoneOffIcon from "@hugeicons/core-free-icons/MegaphoneOffIcon";
-import MemoryStickIcon from "@hugeicons/core-free-icons/MemoryStickIcon";
 import MessageCircleCheckIcon from "@hugeicons/core-free-icons/MessageCircleCheckIcon";
 import MessageCircleCodeIcon from "@hugeicons/core-free-icons/MessageCircleCodeIcon";
 import MessageCircleDashedIcon from "@hugeicons/core-free-icons/MessageCircleDashedIcon";
@@ -92,7 +91,6 @@ import MouseLeftIcon from "@hugeicons/core-free-icons/MouseLeftIcon";
 import MouseOffIcon from "@hugeicons/core-free-icons/MouseOffIcon";
 import MousePointerIcon from "@hugeicons/core-free-icons/MousePointerIcon";
 import MousePointerBanIcon from "@hugeicons/core-free-icons/MousePointerBanIcon";
-import MousePointerClickIcon from "@hugeicons/core-free-icons/MousePointerClickIcon";
 import MouseRightIcon from "@hugeicons/core-free-icons/MouseRightIcon";
 import MoveIcon from "@hugeicons/core-free-icons/MoveIcon";
 import MoveDiagonalIcon from "@hugeicons/core-free-icons/MoveDiagonalIcon";
@@ -153,7 +151,6 @@ export const icons: Table = {
   MarsStroke: hi(MarsStrokeIcon),
   Megaphone: hi(Megaphone01Icon),
   MegaphoneOff: hi(MegaphoneOffIcon),
-  MemoryStick: hi(MemoryStickIcon),
   MessageCircleCheck: hi(MessageCircleCheckIcon),
   MessageCircleCode: hi(MessageCircleCodeIcon),
   MessageCircleDashed: hi(MessageCircleDashedIcon),
@@ -216,7 +213,6 @@ export const icons: Table = {
   MouseOff: hi(MouseOffIcon),
   MousePointer: hi(MousePointerIcon),
   MousePointerBan: hi(MousePointerBanIcon),
-  MousePointerClick: hi(MousePointerClickIcon),
   MouseRight: hi(MouseRightIcon),
   Move: hi(MoveIcon),
   MoveDiagonal: hi(MoveDiagonalIcon),

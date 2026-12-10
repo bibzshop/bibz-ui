@@ -7,7 +7,6 @@ import IconDeviceFloppy from "@tabler/icons-react/icons/IconDeviceFloppy";
 import IconScale from "@tabler/icons-react/icons/IconScale";
 import IconScanEye from "@tabler/icons-react/icons/IconScanEye";
 import IconSchool from "@tabler/icons-react/icons/IconSchool";
-import IconScissors from "@tabler/icons-react/icons/IconScissors";
 import IconScooter from "@tabler/icons-react/icons/IconScooter";
 import IconScreenShare from "@tabler/icons-react/icons/IconScreenShare";
 import IconScreenShareOff from "@tabler/icons-react/icons/IconScreenShareOff";
@@ -122,7 +121,6 @@ export const icons: Table = {
   Scale: IconScale,
   ScanEye: IconScanEye,
   School: IconSchool,
-  Scissors: IconScissors,
   Scooter: IconScooter,
   ScreenShare: IconScreenShare,
   ScreenShareOff: IconScreenShareOff,

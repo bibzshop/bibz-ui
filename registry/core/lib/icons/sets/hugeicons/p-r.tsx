@@ -73,7 +73,6 @@ import PointerOffIcon from "@hugeicons/core-free-icons/PointerOffIcon";
 import PopcornIcon from "@hugeicons/core-free-icons/PopcornIcon";
 import PopsicleIcon from "@hugeicons/core-free-icons/PopsicleIcon";
 import PoundSterlingIcon from "@hugeicons/core-free-icons/PoundSterlingIcon";
-import PowerIcon from "@hugeicons/core-free-icons/PowerIcon";
 import PowerOffIcon from "@hugeicons/core-free-icons/PowerOffIcon";
 import Presentation01Icon from "@hugeicons/core-free-icons/Presentation01Icon";
 import PrinterIcon from "@hugeicons/core-free-icons/PrinterIcon";
@@ -87,7 +86,6 @@ import RabbitIcon from "@hugeicons/core-free-icons/RabbitIcon";
 import Radar01Icon from "@hugeicons/core-free-icons/Radar01Icon";
 import RadiationIcon from "@hugeicons/core-free-icons/RadiationIcon";
 import RadicalIcon from "@hugeicons/core-free-icons/RadicalIcon";
-import RecordIcon from "@hugeicons/core-free-icons/RecordIcon";
 import RadioOffIcon from "@hugeicons/core-free-icons/RadioOffIcon";
 import RadioReceiverIcon from "@hugeicons/core-free-icons/RadioReceiverIcon";
 import RadioTowerIcon from "@hugeicons/core-free-icons/RadioTowerIcon";
@@ -215,7 +213,6 @@ export const icons: Table = {
   Popcorn: hi(PopcornIcon),
   Popsicle: hi(PopsicleIcon),
   PoundSterling: hi(PoundSterlingIcon),
-  Power: hi(PowerIcon),
   PowerOff: hi(PowerOffIcon),
   Presentation: hi(Presentation01Icon),
   Printer: hi(PrinterIcon),
@@ -229,7 +226,6 @@ export const icons: Table = {
   Radar: hi(Radar01Icon),
   Radiation: hi(RadiationIcon),
   Radical: hi(RadicalIcon),
-  Radio: hi(RecordIcon),
   RadioOff: hi(RadioOffIcon),
   RadioReceiver: hi(RadioReceiverIcon),
   RadioTower: hi(RadioTowerIcon),

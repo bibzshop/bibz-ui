@@ -64,7 +64,6 @@ import IconWeight from "@tabler/icons-react/icons/IconWeight";
 import IconWheat from "@tabler/icons-react/icons/IconWheat";
 import IconWheatOff from "@tabler/icons-react/icons/IconWheatOff";
 import IconWifi from "@tabler/icons-react/icons/IconWifi";
-import IconHierarchy from "@tabler/icons-react/icons/IconHierarchy";
 import IconBoltOff from "@tabler/icons-react/icons/IconBoltOff";
 import IconZodiacAquarius from "@tabler/icons-react/icons/IconZodiacAquarius";
 import IconZodiacAries from "@tabler/icons-react/icons/IconZodiacAries";
@@ -150,7 +149,6 @@ export const icons: Table = {
   Wheat: IconWheat,
   WheatOff: IconWheatOff,
   Wifi: IconWifi,
-  Workflow: IconHierarchy,
   ZapOff: IconBoltOff,
   ZodiacAquarius: IconZodiacAquarius,
   ZodiacAries: IconZodiacAries,

@@ -55,7 +55,6 @@ import { WebcamSlash as PWebcamSlash } from "@phosphor-icons/react/dist/csr/Webc
 import { WifiHigh as PWifiHigh } from "@phosphor-icons/react/dist/csr/WifiHigh";
 import { WifiLow as PWifiLow } from "@phosphor-icons/react/dist/csr/WifiLow";
 import { Wine as PWine } from "@phosphor-icons/react/dist/csr/Wine";
-import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
 
 export const icons: Table = {
   Tablet: PDeviceTablet,
@@ -119,5 +118,4 @@ export const icons: Table = {
   WifiHigh: PWifiHigh,
   WifiLow: PWifiLow,
   Wine: PWine,
-  Workflow: PTreeStructure,
 };

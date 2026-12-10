@@ -34,14 +34,12 @@ import IconCirclePlus from "@tabler/icons-react/icons/IconCirclePlus";
 import IconPodium from "@tabler/icons-react/icons/IconPodium";
 import IconPointer from "@tabler/icons-react/icons/IconPointer";
 import IconPointerOff from "@tabler/icons-react/icons/IconPointerOff";
-import IconPower from "@tabler/icons-react/icons/IconPower";
 import IconPresentation from "@tabler/icons-react/icons/IconPresentation";
 import IconPrinter from "@tabler/icons-react/icons/IconPrinter";
 import IconPyramid from "@tabler/icons-react/icons/IconPyramid";
 import IconQrcode from "@tabler/icons-react/icons/IconQrcode";
 import IconQuestionMark from "@tabler/icons-react/icons/IconQuestionMark";
 import IconRadar from "@tabler/icons-react/icons/IconRadar";
-import IconRadio from "@tabler/icons-react/icons/IconRadio";
 import IconRadioOff from "@tabler/icons-react/icons/IconRadioOff";
 import IconAntenna from "@tabler/icons-react/icons/IconAntenna";
 import IconRainbow from "@tabler/icons-react/icons/IconRainbow";
@@ -102,14 +100,12 @@ export const icons: Table = {
   Podium: IconPodium,
   Pointer: IconPointer,
   PointerOff: IconPointerOff,
-  Power: IconPower,
   Presentation: IconPresentation,
   Printer: IconPrinter,
   Pyramid: IconPyramid,
   QrCode: IconQrcode,
   QuestionMark: IconQuestionMark,
   Radar: IconRadar,
-  Radio: IconRadio,
   RadioOff: IconRadioOff,
   RadioTower: IconAntenna,
   Rainbow: IconRainbow,

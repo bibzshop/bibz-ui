@@ -116,7 +116,6 @@ import IconContrast from "@tabler/icons-react/icons/IconContrast";
 import IconCookie from "@tabler/icons-react/icons/IconCookie";
 import IconCopyCheck from "@tabler/icons-react/icons/IconCopyCheck";
 import IconCopyMinus from "@tabler/icons-react/icons/IconCopyMinus";
-import IconCopyPlus from "@tabler/icons-react/icons/IconCopyPlus";
 import IconCopyX from "@tabler/icons-react/icons/IconCopyX";
 import IconCopyleft from "@tabler/icons-react/icons/IconCopyleft";
 import IconCornerDownRight from "@tabler/icons-react/icons/IconCornerDownRight";
@@ -254,7 +253,6 @@ export const icons: Table = {
   Cookie: IconCookie,
   CopyCheck: IconCopyCheck,
   CopyMinus: IconCopyMinus,
-  CopyPlus: IconCopyPlus,
   CopyX: IconCopyX,
   Copyleft: IconCopyleft,
   CornerDownRight: IconCornerDownRight,

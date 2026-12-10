@@ -19,7 +19,6 @@ import ScanHeartIcon from "@hugeicons/core-free-icons/ScanHeartIcon";
 import ScanLineIcon from "@hugeicons/core-free-icons/ScanLineIcon";
 import ScanTextIcon from "@hugeicons/core-free-icons/ScanTextIcon";
 import SchoolIcon from "@hugeicons/core-free-icons/SchoolIcon";
-import ScissorIcon from "@hugeicons/core-free-icons/ScissorIcon";
 import ScissorsLineDashedIcon from "@hugeicons/core-free-icons/ScissorsLineDashedIcon";
 import Scooter01Icon from "@hugeicons/core-free-icons/Scooter01Icon";
 import ScreenShareIcon from "@hugeicons/core-free-icons/ScreenShareIcon";
@@ -136,7 +135,6 @@ import SquareDashedIcon from "@hugeicons/core-free-icons/SquareDashedIcon";
 import SquareDashedBottomIcon from "@hugeicons/core-free-icons/SquareDashedBottomIcon";
 import SquareDashedBottomCodeIcon from "@hugeicons/core-free-icons/SquareDashedBottomCodeIcon";
 import SquareDashedKanbanIcon from "@hugeicons/core-free-icons/SquareDashedKanbanIcon";
-import SquareDashedMousePointerIcon from "@hugeicons/core-free-icons/SquareDashedMousePointerIcon";
 import TextSelectIcon from "@hugeicons/core-free-icons/TextSelectIcon";
 import SquareDashedTopSolidIcon from "@hugeicons/core-free-icons/SquareDashedTopSolidIcon";
 import SquareDivideIcon from "@hugeicons/core-free-icons/SquareDivideIcon";
@@ -220,7 +218,6 @@ export const icons: Table = {
   ScanLine: hi(ScanLineIcon),
   ScanText: hi(ScanTextIcon),
   School: hi(SchoolIcon),
-  Scissors: hi(ScissorIcon),
   ScissorsLineDashed: hi(ScissorsLineDashedIcon),
   Scooter: hi(Scooter01Icon),
   ScreenShare: hi(ScreenShareIcon),
@@ -340,7 +337,6 @@ export const icons: Table = {
   SquareDashedBottom: hi(SquareDashedBottomIcon),
   SquareDashedBottomCode: hi(SquareDashedBottomCodeIcon),
   SquareDashedKanban: hi(SquareDashedKanbanIcon),
-  SquareDashedMousePointer: hi(SquareDashedMousePointerIcon),
   SquareDashedText: hi(TextSelectIcon),
   SquareDashedTopSolid: hi(SquareDashedTopSolidIcon),
   SquareDivide: hi(SquareDivideIcon),

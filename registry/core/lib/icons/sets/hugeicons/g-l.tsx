@@ -18,7 +18,6 @@ import GitCommitVerticalIcon from "@hugeicons/core-free-icons/GitCommitVerticalI
 import GitCompareArrowsIcon from "@hugeicons/core-free-icons/GitCompareArrowsIcon";
 import GitForkIcon from "@hugeicons/core-free-icons/GitForkIcon";
 import GitGraphIcon from "@hugeicons/core-free-icons/GitGraphIcon";
-import GitMergeIcon from "@hugeicons/core-free-icons/GitMergeIcon";
 import GitMergeConflictIcon from "@hugeicons/core-free-icons/GitMergeConflictIcon";
 import GitPullRequestArrowIcon from "@hugeicons/core-free-icons/GitPullRequestArrowIcon";
 import GitPullRequestClosedIcon from "@hugeicons/core-free-icons/GitPullRequestClosedIcon";
@@ -85,7 +84,6 @@ import HopOffIcon from "@hugeicons/core-free-icons/HopOffIcon";
 import Hospital01Icon from "@hugeicons/core-free-icons/Hospital01Icon";
 import HotAirBalloonIcon from "@hugeicons/core-free-icons/HotAirBalloonIcon";
 import Hotel01Icon from "@hugeicons/core-free-icons/Hotel01Icon";
-import HourglassIcon from "@hugeicons/core-free-icons/HourglassIcon";
 import HouseHeartIcon from "@hugeicons/core-free-icons/HouseHeartIcon";
 import HousePlugIcon from "@hugeicons/core-free-icons/HousePlugIcon";
 import HousePlusIcon from "@hugeicons/core-free-icons/HousePlusIcon";
@@ -169,7 +167,6 @@ import LocateIcon from "@hugeicons/core-free-icons/LocateIcon";
 import LocateFixedIcon from "@hugeicons/core-free-icons/LocateFixedIcon";
 import LocateOffIcon from "@hugeicons/core-free-icons/LocateOffIcon";
 import LockKeyholeOpenIcon from "@hugeicons/core-free-icons/LockKeyholeOpenIcon";
-import LogInIcon from "@hugeicons/core-free-icons/LogInIcon";
 import LogsIcon from "@hugeicons/core-free-icons/LogsIcon";
 import LollipopIcon from "@hugeicons/core-free-icons/LollipopIcon";
 import Luggage01Icon from "@hugeicons/core-free-icons/Luggage01Icon";
@@ -192,7 +189,6 @@ export const icons: Table = {
   GitCompareArrows: hi(GitCompareArrowsIcon),
   GitFork: hi(GitForkIcon),
   GitGraph: hi(GitGraphIcon),
-  GitMerge: hi(GitMergeIcon),
   GitMergeConflict: hi(GitMergeConflictIcon),
   GitPullRequestArrow: hi(GitPullRequestArrowIcon),
   GitPullRequestClosed: hi(GitPullRequestClosedIcon),
@@ -259,7 +255,6 @@ export const icons: Table = {
   Hospital: hi(Hospital01Icon),
   HotAirBalloon: hi(HotAirBalloonIcon),
   Hotel: hi(Hotel01Icon),
-  Hourglass: hi(HourglassIcon),
   HouseHeart: hi(HouseHeartIcon),
   HousePlug: hi(HousePlugIcon),
   HousePlus: hi(HousePlusIcon),
@@ -344,7 +339,6 @@ export const icons: Table = {
   LocateFixed: hi(LocateFixedIcon),
   LocateOff: hi(LocateOffIcon),
   LockKeyholeOpen: hi(LockKeyholeOpenIcon),
-  LogIn: hi(LogInIcon),
   Logs: hi(LogsIcon),
   Lollipop: hi(LollipopIcon),
   Luggage: hi(Luggage01Icon),

@@ -990,6 +990,81 @@
       "categories": ["blocks", "flow"]
     },
     {
+      "name": "flow-agent-builder",
+      "type": "registry:block",
+      "title": "Flow agent builder",
+      "description": "An AI agent workflow editor: a triage agent routing to a refund agent with its model and tools, approval, docs search; test run streams answers.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-editor",
+        "@bibz/flow-node-kinds",
+        "@bibz/flow-edge",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-agent-builder.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-agent-builder.tsx"
+        }
+      ],
+      "categories": ["blocks", "flow"]
+    },
+    {
+      "name": "flow-automation-builder",
+      "type": "registry:block",
+      "title": "Flow automation builder",
+      "description": "A Zapier-like automation, top to bottom: trigger, steps, a filter into paths, a + that adds the step you pick and re-lays the column.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-editor",
+        "@bibz/flow-node-kinds",
+        "@bibz/flow-edge",
+        "@bibz/flow-layout",
+        "@bibz/flow-nodes",
+        "@bibz/dropdown-menu",
+        "@bibz/switch",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-automation-builder.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-automation-builder.tsx"
+        }
+      ],
+      "categories": ["blocks", "flow"]
+    },
+    {
+      "name": "flow-etl-pipeline",
+      "type": "registry:block",
+      "title": "Flow ETL pipeline",
+      "description": "A nightly ETL job to edit and run: sources, join, validity check with quarantine, batching, warehouse; stages light up and steps report row counts.",
+      "registryDependencies": [
+        "@bibz/flow",
+        "@bibz/flow-editor",
+        "@bibz/flow-node-kinds",
+        "@bibz/flow-edge",
+        "@bibz/flow-node",
+        "@bibz/flow-nodes",
+        "@bibz/badge",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flow-etl-pipeline.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/flow-etl-pipeline.tsx"
+        }
+      ],
+      "categories": ["blocks", "flow"]
+    },
+    {
       "name": "document-page",
       "type": "registry:block",
       "title": "Document page",

@@ -30,14 +30,12 @@ import { PlugsConnected as PPlugsConnected } from "@phosphor-icons/react/dist/cs
 import { PlusCircle as PPlusCircle } from "@phosphor-icons/react/dist/csr/PlusCircle";
 import { Popcorn as PPopcorn } from "@phosphor-icons/react/dist/csr/Popcorn";
 import { Popsicle as PPopsicle } from "@phosphor-icons/react/dist/csr/Popsicle";
-import { Power as PPower } from "@phosphor-icons/react/dist/csr/Power";
 import { Presentation as PPresentation } from "@phosphor-icons/react/dist/csr/Presentation";
 import { Printer as PPrinter } from "@phosphor-icons/react/dist/csr/Printer";
 import { QrCode as PQrCode } from "@phosphor-icons/react/dist/csr/QrCode";
 import { QuestionMark as PQuestionMark } from "@phosphor-icons/react/dist/csr/QuestionMark";
 import { Rabbit as PRabbit } from "@phosphor-icons/react/dist/csr/Rabbit";
 import { Radical as PRadical } from "@phosphor-icons/react/dist/csr/Radical";
-import { Radio as PRadio } from "@phosphor-icons/react/dist/csr/Radio";
 import { CellTower as PCellTower } from "@phosphor-icons/react/dist/csr/CellTower";
 import { Rainbow as PRainbow } from "@phosphor-icons/react/dist/csr/Rainbow";
 import { Receipt as PReceipt } from "@phosphor-icons/react/dist/csr/Receipt";
@@ -86,14 +84,12 @@ export const icons: Table = {
   PlusCircle: PPlusCircle,
   Popcorn: PPopcorn,
   Popsicle: PPopsicle,
-  Power: PPower,
   Presentation: PPresentation,
   Printer: PPrinter,
   QrCode: PQrCode,
   QuestionMark: PQuestionMark,
   Rabbit: PRabbit,
   Radical: PRadical,
-  Radio: PRadio,
   RadioTower: PCellTower,
   Rainbow: PRainbow,
   Receipt: PReceipt,

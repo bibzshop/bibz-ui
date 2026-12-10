@@ -64,6 +64,7 @@ import IconColumns2 from "@tabler/icons-react/icons/IconColumns2";
 import IconColumns3 from "@tabler/icons-react/icons/IconColumns3";
 import IconCompass from "@tabler/icons-react/icons/IconCompass";
 import IconCopy from "@tabler/icons-react/icons/IconCopy";
+import IconCopyPlus from "@tabler/icons-react/icons/IconCopyPlus";
 import IconCornerDownLeft from "@tabler/icons-react/icons/IconCornerDownLeft";
 import IconCpu from "@tabler/icons-react/icons/IconCpu";
 import IconCreditCard from "@tabler/icons-react/icons/IconCreditCard";
@@ -106,6 +107,7 @@ import IconGauge from "@tabler/icons-react/icons/IconGauge";
 import IconGitBranch from "@tabler/icons-react/icons/IconGitBranch";
 import IconGitCommit from "@tabler/icons-react/icons/IconGitCommit";
 import IconGitCompare from "@tabler/icons-react/icons/IconGitCompare";
+import IconGitMerge from "@tabler/icons-react/icons/IconGitMerge";
 import IconGitPullRequest from "@tabler/icons-react/icons/IconGitPullRequest";
 import IconGlobe from "@tabler/icons-react/icons/IconGlobe";
 import IconSchool from "@tabler/icons-react/icons/IconSchool";
@@ -120,6 +122,7 @@ import IconHeadphones from "@tabler/icons-react/icons/IconHeadphones";
 import IconHeart from "@tabler/icons-react/icons/IconHeart";
 import IconHighlight from "@tabler/icons-react/icons/IconHighlight";
 import IconHome from "@tabler/icons-react/icons/IconHome";
+import IconHourglass from "@tabler/icons-react/icons/IconHourglass";
 import IconPhoto from "@tabler/icons-react/icons/IconPhoto";
 import IconPhotoPlus from "@tabler/icons-react/icons/IconPhotoPlus";
 import IconInbox from "@tabler/icons-react/icons/IconInbox";
@@ -142,6 +145,7 @@ import IconListNumbers from "@tabler/icons-react/icons/IconListNumbers";
 import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 import IconLock from "@tabler/icons-react/icons/IconLock";
 import IconLockOpen from "@tabler/icons-react/icons/IconLockOpen";
+import IconLogin from "@tabler/icons-react/icons/IconLogin";
 import IconLogout from "@tabler/icons-react/icons/IconLogout";
 import IconMail from "@tabler/icons-react/icons/IconMail";
 import IconMailCheck from "@tabler/icons-react/icons/IconMailCheck";
@@ -152,7 +156,6 @@ import IconMapPin from "@tabler/icons-react/icons/IconMapPin";
 import IconMaximize from "@tabler/icons-react/icons/IconMaximize";
 import IconMedal from "@tabler/icons-react/icons/IconMedal";
 import IconMenu from "@tabler/icons-react/icons/IconMenu";
-import IconGitMerge from "@tabler/icons-react/icons/IconGitMerge";
 import IconMessageQuestion from "@tabler/icons-react/icons/IconMessageQuestion";
 import IconMessageCircleQuestion from "@tabler/icons-react/icons/IconMessageCircleQuestion";
 import IconMessage from "@tabler/icons-react/icons/IconMessage";
@@ -186,8 +189,10 @@ import IconPlane from "@tabler/icons-react/icons/IconPlane";
 import IconPlayerPlay from "@tabler/icons-react/icons/IconPlayerPlay";
 import IconPlug from "@tabler/icons-react/icons/IconPlug";
 import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconPower from "@tabler/icons-react/icons/IconPower";
 import IconPuzzle from "@tabler/icons-react/icons/IconPuzzle";
 import IconQuote from "@tabler/icons-react/icons/IconQuote";
+import IconRadio from "@tabler/icons-react/icons/IconRadio";
 import IconRectangleVertical from "@tabler/icons-react/icons/IconRectangleVertical";
 import IconArrowForwardUp from "@tabler/icons-react/icons/IconArrowForwardUp";
 import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
@@ -199,6 +204,7 @@ import IconRotateClockwise from "@tabler/icons-react/icons/IconRotateClockwise";
 import IconRoute from "@tabler/icons-react/icons/IconRoute";
 import IconLayoutRows from "@tabler/icons-react/icons/IconLayoutRows";
 import IconScan from "@tabler/icons-react/icons/IconScan";
+import IconScissors from "@tabler/icons-react/icons/IconScissors";
 import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import IconSearchOff from "@tabler/icons-react/icons/IconSearchOff";
 import IconSend from "@tabler/icons-react/icons/IconSend";
@@ -256,6 +262,7 @@ import IconWand from "@tabler/icons-react/icons/IconWand";
 import IconWebhook from "@tabler/icons-react/icons/IconWebhook";
 import IconWifiOff from "@tabler/icons-react/icons/IconWifiOff";
 import IconWind from "@tabler/icons-react/icons/IconWind";
+import IconHierarchy from "@tabler/icons-react/icons/IconHierarchy";
 import IconTextWrap from "@tabler/icons-react/icons/IconTextWrap";
 import IconTool from "@tabler/icons-react/icons/IconTool";
 import IconX from "@tabler/icons-react/icons/IconX";
@@ -334,6 +341,7 @@ export const icons: Table = {
   Columns3: IconColumns3,
   Compass: IconCompass,
   Copy: IconCopy,
+  CopyPlus: IconCopyPlus,
   CornerDownLeft: IconCornerDownLeft,
   Cpu: IconCpu,
   CreditCard: IconCreditCard,
@@ -376,6 +384,7 @@ export const icons: Table = {
   GitBranch: IconGitBranch,
   GitCommitHorizontal: IconGitCommit,
   GitCompare: IconGitCompare,
+  GitMerge: IconGitMerge,
   GitPullRequest: IconGitPullRequest,
   Globe: IconGlobe,
   GraduationCap: IconSchool,
@@ -390,6 +399,7 @@ export const icons: Table = {
   Heart: IconHeart,
   Highlighter: IconHighlight,
   Home: IconHome,
+  Hourglass: IconHourglass,
   House: IconHome,
   Image: IconPhoto,
   ImagePlus: IconPhotoPlus,
@@ -417,6 +427,7 @@ export const icons: Table = {
   Lock: IconLock,
   LockKeyhole: IconLock,
   LockOpen: IconLockOpen,
+  LogIn: IconLogin,
   LogOut: IconLogout,
   Mail: IconMail,
   MailCheck: IconMailCheck,
@@ -467,8 +478,10 @@ export const icons: Table = {
   Play: IconPlayerPlay,
   Plug: IconPlug,
   Plus: IconPlus,
+  Power: IconPower,
   Puzzle: IconPuzzle,
   Quote: IconQuote,
+  Radio: IconRadio,
   RectangleVertical: IconRectangleVertical,
   Redo2: IconArrowForwardUp,
   RefreshCw: IconRefresh,
@@ -482,6 +495,7 @@ export const icons: Table = {
   Rows3: IconLayoutRows,
   Scan: IconScan,
   ScanSearch: IconScan,
+  Scissors: IconScissors,
   Search: IconSearch,
   SearchX: IconSearchOff,
   Send: IconSend,
@@ -543,6 +557,7 @@ export const icons: Table = {
   Webhook: IconWebhook,
   WifiOff: IconWifiOff,
   Wind: IconWind,
+  Workflow: IconHierarchy,
   WrapText: IconTextWrap,
   Wrench: IconTool,
   X: IconX,

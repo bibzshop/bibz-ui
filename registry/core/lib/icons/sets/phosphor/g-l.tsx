@@ -7,7 +7,6 @@ import { Gift as PGift } from "@phosphor-icons/react/dist/csr/Gift";
 import { GitBranch as PGitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
 import { GitDiff as PGitDiff } from "@phosphor-icons/react/dist/csr/GitDiff";
 import { GitFork as PGitFork } from "@phosphor-icons/react/dist/csr/GitFork";
-import { GitMerge as PGitMerge } from "@phosphor-icons/react/dist/csr/GitMerge";
 import { GitPullRequest as PGitPullRequest } from "@phosphor-icons/react/dist/csr/GitPullRequest";
 import { Eyeglasses as PEyeglasses } from "@phosphor-icons/react/dist/csr/Eyeglasses";
 import { GlobeX as PGlobeX } from "@phosphor-icons/react/dist/csr/GlobeX";
@@ -27,7 +26,6 @@ import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { Hexagon as PHexagon } from "@phosphor-icons/react/dist/csr/Hexagon";
 import { ClockCounterClockwise as PClockCounterClockwise } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
 import { Hospital as PHospital } from "@phosphor-icons/react/dist/csr/Hospital";
-import { Hourglass as PHourglass } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { IceCream as PIceCream } from "@phosphor-icons/react/dist/csr/IceCream";
 import { ImageBroken as PImageBroken } from "@phosphor-icons/react/dist/csr/ImageBroken";
 import { Images as PImages } from "@phosphor-icons/react/dist/csr/Images";
@@ -49,7 +47,6 @@ import { ListPlus as PListPlus } from "@phosphor-icons/react/dist/csr/ListPlus";
 import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
 import { Spinner as PSpinner } from "@phosphor-icons/react/dist/csr/Spinner";
 import { GpsFix as PGpsFix } from "@phosphor-icons/react/dist/csr/GpsFix";
-import { SignIn as PSignIn } from "@phosphor-icons/react/dist/csr/SignIn";
 
 export const icons: Table = {
   GalleryVerticalEnd: PRows,
@@ -59,7 +56,6 @@ export const icons: Table = {
   GitBranchPlus: PGitBranch,
   GitCompareArrows: PGitDiff,
   GitFork: PGitFork,
-  GitMerge: PGitMerge,
   GitPullRequestClosed: PGitPullRequest,
   GitPullRequestCreate: PGitPullRequest,
   GitPullRequestDraft: PGitPullRequest,
@@ -82,7 +78,6 @@ export const icons: Table = {
   Hexagon: PHexagon,
   History: PClockCounterClockwise,
   Hospital: PHospital,
-  Hourglass: PHourglass,
   IceCreamBowl: PIceCream,
   IceCreamCone: PIceCream,
   ImageOff: PImageBroken,
@@ -108,5 +103,4 @@ export const icons: Table = {
   ListTree: PTreeStructure,
   Loader: PSpinner,
   Locate: PGpsFix,
-  LogIn: PSignIn,
 };
