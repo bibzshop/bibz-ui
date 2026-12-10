@@ -12,7 +12,7 @@
  * floating flyout panels (`SidebarFlyout*`), automatic mobile bottom dock transformation
  * (`MobileDock`), and an embeddable appearance & section customizer (`SidebarCustomizer`).
  *
- * Parts: SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset,
+ * Parts: SidebarProvider, Sidebar, SidebarTrigger, SidebarTriggerGroup, SidebarRail, SidebarInset,
  * SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel,
  * SidebarGroupAction, SidebarGroupContent, SidebarMenu, SidebarMenuItem,
  * SidebarMenuButton, SidebarMenuAction, SidebarMenuBadge, SidebarMenuSkeleton,
@@ -20,7 +20,11 @@
  * SidebarSeparator, SidebarBranch, SidebarBranchTrigger, SidebarBranchContent,
  * SidebarBranchItem, SidebarFlyout, SidebarFlyoutHeader, SidebarFlyoutSection,
  * SidebarFlyoutItem, SidebarFlyoutFooter, SidebarMobileBar, SidebarCustomizer.
- * Hooks: useSidebar, useSidebarAppearance.
+ * Hooks: useSidebar, useSidebarAppearance, useSidebarLayout (effective design, collapsible,
+ * canCollapse, state… of a slot). The provider's wrapper mirrors the primary slot as
+ * `data-sidebar-design | -variant | -side | -collapsible | -hover-mode | -mobile-mode |
+ * -can-collapse | -state`, for `group-data-[sidebar-can-collapse=false]/sidebar-wrapper:hidden`.
+ * In a header, wrap the trigger and its separator in `SidebarTriggerGroup` so they hide together.
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
@@ -100,6 +104,45 @@ export const DEFAULT_SIDEBAR_APPEARANCE: SidebarAppearance = {
   side: "left",
 };
 
+/** A sidebar's effective settings: its own props, then the provider's appearance (primary slot), then the defaults. */
+export interface SidebarLayout extends SidebarAppearance {
+  /** False when the sidebar cannot fold: `collapsible="none"`, or `design="flyout"` (always an icon rail). */
+  readonly canCollapse: boolean;
+}
+
+export type SidebarState = "expanded" | "collapsed";
+
+const LAYOUT_KEYS = ["side", "variant", "design", "collapsible", "hoverMode", "mobileMode", "canCollapse"] as const;
+
+function sameLayout(a: SidebarLayout, b: SidebarLayout): boolean {
+  return LAYOUT_KEYS.every((key) => a[key] === b[key]);
+}
+
+/** The one place that turns props + appearance into effective settings. */
+function resolveSidebarLayout(own: Partial<SidebarAppearance>, inherited: SidebarAppearance | null): SidebarLayout {
+  const base = inherited ?? DEFAULT_SIDEBAR_APPEARANCE;
+  const design = own.design ?? base.design;
+  const collapsible = design === "flyout" ? "icon" : (own.collapsible ?? base.collapsible);
+  return {
+    side: own.side ?? base.side,
+    variant: own.variant ?? base.variant,
+    design,
+    collapsible,
+    hoverMode: own.hoverMode ?? (design === "flyout" ? "flyout" : base.hoverMode),
+    mobileMode: own.mobileMode ?? base.mobileMode,
+    canCollapse: collapsible !== "none" && design !== "flyout",
+  };
+}
+
+const DEFAULT_SIDEBAR_LAYOUT = resolveSidebarLayout({}, null);
+
+/** Pinned state: a flyout rail is always collapsed, a non-collapsible sidebar always expanded. */
+function resolveSidebarState(layout: SidebarLayout, open: boolean): SidebarState {
+  if (layout.design === "flyout") return "collapsed";
+  if (layout.collapsible === "none") return "expanded";
+  return open ? "expanded" : "collapsed";
+}
+
 export interface SidebarMobileNavItem {
   readonly id: string;
   readonly label: string;
@@ -117,14 +160,14 @@ interface SidebarProviderContextValue {
   readonly getSlotOpen: (slot: string) => boolean;
   readonly setSlotOpen: (slot: string, value: boolean | ((prev: boolean) => boolean)) => void;
   readonly toggleSlot: (slot: string) => void;
-  readonly getSlotCanCollapse: (slot: string) => boolean;
-  readonly registerSlotCanCollapse: (slot: string, canCollapse: boolean) => void;
+  /** The mounted sidebar's layout for a slot, or what it would resolve to from the provider alone. */
+  readonly getSlotLayout: (slot: string) => SidebarLayout;
+  readonly registerSlotLayout: (slot: string, layout: SidebarLayout | null) => void;
   readonly openMobile: boolean;
   readonly setOpenMobile: (open: boolean | ((prev: boolean) => boolean)) => void;
   readonly isMobile: boolean;
   readonly contained: boolean;
   readonly appearance: SidebarAppearance;
-  readonly appearanceControlled: boolean;
   readonly setAppearance: (patch: Partial<SidebarAppearance>) => void;
 }
 
@@ -138,8 +181,9 @@ interface SidebarInstanceContextValue {
   readonly collapsible: SidebarCollapsible;
   readonly hoverMode: SidebarHoverMode;
   readonly design: SidebarDesign;
-  readonly state: "expanded" | "collapsed";
-  readonly effectiveState: "expanded" | "collapsed";
+  readonly layout: SidebarLayout;
+  readonly state: SidebarState;
+  readonly effectiveState: SidebarState;
   readonly hovered: boolean;
   readonly resizable: boolean;
   readonly isResizing: boolean;
@@ -200,6 +244,8 @@ function useSidebar(slotOverride?: string): UseSidebarReturn {
     provider.toggleSlot(slot);
   }, [provider, slot]);
 
+  const layout = readLayout(provider, instance, slot);
+
   return React.useMemo(
     () => ({
       state,
@@ -211,16 +257,59 @@ function useSidebar(slotOverride?: string): UseSidebarReturn {
       isMobile: provider.isMobile,
       toggleSidebar,
       slot,
-      canCollapse: provider.getSlotCanCollapse(slot),
+      canCollapse: layout.canCollapse,
       hovered,
-      design: instance?.design ?? provider.appearance.design,
+      design: layout.design,
       appearance: provider.appearance,
       setAppearance: provider.setAppearance,
       getSlotOpen: provider.getSlotOpen,
       setSlotOpen: provider.setSlotOpen,
       toggleSlot: provider.toggleSlot,
     }),
-    [state, effectiveState, open, setOpen, provider, toggleSidebar, slot, hovered, instance],
+    [state, effectiveState, open, setOpen, provider, toggleSidebar, slot, hovered, layout],
+  );
+}
+
+function readLayout(
+  provider: SidebarProviderContextValue,
+  instance: SidebarInstanceContextValue | null,
+  slot: string,
+): SidebarLayout {
+  return instance && instance.slot === slot ? instance.layout : provider.getSlotLayout(slot);
+}
+
+export interface UseSidebarLayoutReturn extends SidebarLayout {
+  readonly slot: string;
+  /** Pinned state (flyout → collapsed, `collapsible="none"` → expanded). */
+  readonly state: SidebarState;
+  /** `state`, plus a hover-expand, as seen from inside the sidebar itself. */
+  readonly effectiveState: SidebarState;
+  readonly isMobile: boolean;
+  /** Whether a `SidebarTrigger` for this slot renders: the sidebar can fold (desktop) or is the mobile sheet. */
+  readonly showTrigger: boolean;
+}
+
+/**
+ * The effective layout of a sidebar slot (default: the enclosing sidebar, else `"primary"`), after
+ * props, provider appearance and `SidebarCustomizer` changes. Use it to adapt what sits around the
+ * sidebar, e.g. `const { design, canCollapse } = useSidebarLayout()`. For CSS, the provider's wrapper
+ * mirrors the primary slot as `data-sidebar-*` attributes.
+ */
+function useSidebarLayout(slotOverride?: string): UseSidebarLayoutReturn {
+  const provider = React.useContext(SidebarProviderContext);
+  const instance = React.useContext(SidebarInstanceContext);
+  if (!provider) {
+    throw new Error("useSidebarLayout must be used within a SidebarProvider.");
+  }
+  const slot = slotOverride ?? instance?.slot ?? "primary";
+  const layout = readLayout(provider, instance, slot);
+  const state = resolveSidebarState(layout, provider.getSlotOpen(slot));
+  const effectiveState = instance && instance.slot === slot ? instance.effectiveState : state;
+  const isMobile = provider.isMobile;
+  const showTrigger = isMobile ? slot === "primary" : layout.canCollapse;
+  return React.useMemo(
+    () => ({ ...layout, slot, state, effectiveState, isMobile, showTrigger }),
+    [layout, slot, state, effectiveState, isMobile, showTrigger],
   );
 }
 
@@ -301,24 +390,11 @@ function SidebarProvider({
     primary: defaultOpen,
     ...defaultSlots,
   }));
-  const [slotCanCollapse, setSlotCanCollapse] = React.useState<Record<string, boolean>>({});
-
-  const registerSlotCanCollapse = React.useCallback((slot: string, canCollapse: boolean) => {
-    setSlotCanCollapse((prev) => (prev[slot] === canCollapse ? prev : { ...prev, [slot]: canCollapse }));
-  }, []);
-
-  const getSlotCanCollapse = React.useCallback(
-    (slot: string) => (slot in slotCanCollapse ? Boolean(slotCanCollapse[slot]) : true),
-    [slotCanCollapse],
-  );
-
   const [internalAppearance, setInternalAppearance] = React.useState<SidebarAppearance>(() => ({
     ...DEFAULT_SIDEBAR_APPEARANCE,
     ...defaultAppearance,
     ...readStoredAppearance(persistKey),
   }));
-
-  const appearanceControlled = Boolean(appearanceProp || defaultAppearance || onAppearanceChange || persistKey);
 
   const appearance = React.useMemo<SidebarAppearance>(
     () => ({
@@ -326,6 +402,26 @@ function SidebarProvider({
       ...appearanceProp,
     }),
     [internalAppearance, appearanceProp],
+  );
+
+  const [slotLayouts, setSlotLayouts] = React.useState<Readonly<Record<string, SidebarLayout>>>({});
+
+  const registerSlotLayout = React.useCallback((slot: string, layout: SidebarLayout | null) => {
+    setSlotLayouts((prev) => {
+      const current = prev[slot];
+      if (layout === null) {
+        if (!current) return prev;
+        const { [slot]: _removed, ...rest } = prev;
+        return rest;
+      }
+      return current && sameLayout(current, layout) ? prev : { ...prev, [slot]: layout };
+    });
+  }, []);
+
+  const primaryFallback = React.useMemo(() => resolveSidebarLayout({}, appearance), [appearance]);
+  const getSlotLayout = React.useCallback(
+    (slot: string) => slotLayouts[slot] ?? (slot === "primary" ? primaryFallback : DEFAULT_SIDEBAR_LAYOUT),
+    [slotLayouts, primaryFallback],
   );
 
   const setAppearance = React.useCallback(
@@ -406,14 +502,13 @@ function SidebarProvider({
       getSlotOpen,
       setSlotOpen,
       toggleSlot,
-      getSlotCanCollapse,
-      registerSlotCanCollapse,
+      getSlotLayout,
+      registerSlotLayout,
       openMobile,
       setOpenMobile,
       isMobile,
       contained,
       appearance,
-      appearanceControlled,
       setAppearance,
     }),
     [
@@ -421,16 +516,17 @@ function SidebarProvider({
       getSlotOpen,
       setSlotOpen,
       toggleSlot,
-      getSlotCanCollapse,
-      registerSlotCanCollapse,
+      getSlotLayout,
+      registerSlotLayout,
       openMobile,
       isMobile,
       contained,
       appearance,
-      appearanceControlled,
       setAppearance,
     ],
   );
+
+  const primary = getSlotLayout("primary");
 
   return (
     <SidebarProviderContext.Provider value={contextValue}>
@@ -440,6 +536,14 @@ function SidebarProvider({
             data-slot="sidebar-wrapper"
             data-contained={contained ? "true" : undefined}
             data-mobile-view={isMobile ? "true" : undefined}
+            data-sidebar-design={primary.design}
+            data-sidebar-variant={primary.variant}
+            data-sidebar-side={primary.side}
+            data-sidebar-collapsible={primary.collapsible}
+            data-sidebar-hover-mode={primary.hoverMode}
+            data-sidebar-mobile-mode={primary.mobileMode}
+            data-sidebar-can-collapse={primary.canCollapse ? "true" : "false"}
+            data-sidebar-state={resolveSidebarState(primary, getSlotOpen("primary"))}
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH,
@@ -754,24 +858,34 @@ function Sidebar({
   const instanceId = React.useId().replace(/[^a-zA-Z0-9-]/g, "");
   const m = useMotionPreset();
 
-  // Only inherit provider.appearance for the primary slot when appearance is configured,
-  // or whenever explicit props are omitted.
-  const useProviderDefaults = slot === "primary" && provider.appearanceControlled;
-  const side: SidebarSide = sideProp ?? (useProviderDefaults ? provider.appearance.side : "left");
-  const variant: SidebarVariant = variantProp ?? (useProviderDefaults ? provider.appearance.variant : "sidebar");
-  const design: SidebarDesign = designProp ?? (useProviderDefaults ? provider.appearance.design : "classic");
-  const rawCollapsible: SidebarCollapsible =
-    collapsibleProp ?? (useProviderDefaults ? provider.appearance.collapsible : "offcanvas");
-  const collapsible: SidebarCollapsible = design === "flyout" ? "icon" : rawCollapsible;
-  const hoverMode: SidebarHoverMode =
-    hoverModeProp ?? (design === "flyout" ? "flyout" : useProviderDefaults ? provider.appearance.hoverMode : "none");
-  const mobileMode: SidebarMobileMode =
-    mobileModeProp ?? (useProviderDefaults ? provider.appearance.mobileMode : "sheet");
+  // Explicit props win; the primary slot then follows the provider's appearance (and the customizer).
+  const inherited = slot === "primary" ? provider.appearance : null;
+  const layout = React.useMemo(
+    () =>
+      resolveSidebarLayout(
+        {
+          side: sideProp,
+          variant: variantProp,
+          design: designProp,
+          collapsible: collapsibleProp,
+          hoverMode: hoverModeProp,
+          mobileMode: mobileModeProp,
+        },
+        inherited,
+      ),
+    [sideProp, variantProp, designProp, collapsibleProp, hoverModeProp, mobileModeProp, inherited],
+  );
+  const { side, variant, design, collapsible, hoverMode, mobileMode } = layout;
   const contained = containedProp ?? provider.contained;
 
+  const { registerSlotLayout } = provider;
+  React.useEffect(() => {
+    registerSlotLayout(slot, layout);
+    return () => registerSlotLayout(slot, null);
+  }, [registerSlotLayout, slot, layout]);
+
   const isMobile = provider.isMobile;
-  const open = provider.getSlotOpen(slot);
-  const state: "expanded" | "collapsed" = design === "flyout" ? "collapsed" : open ? "expanded" : "collapsed";
+  const state = resolveSidebarState(layout, provider.getSlotOpen(slot));
 
   const [hovered, setHovered] = React.useState(false);
   const [resizedWidth, setResizedWidth] = React.useState<number | null>(null);
@@ -780,11 +894,6 @@ function Sidebar({
   const innerRef = React.useRef<HTMLDivElement>(null);
   const activeItemsRef = React.useRef<Map<string, { el: HTMLElement; active: boolean }>>(new Map());
   const [organicActiveY, setOrganicActiveY] = React.useState<number | null>(null);
-
-  const canCollapse = collapsible !== "none" && design !== "flyout";
-  React.useEffect(() => {
-    provider.registerSlotCanCollapse(slot, canCollapse);
-  }, [provider, slot, canCollapse]);
 
   const canHoverExpand = hoverMode === "expand" && state === "collapsed" && collapsible !== "none" && !isMobile;
   const effectiveState: "expanded" | "collapsed" =
@@ -894,6 +1003,7 @@ function Sidebar({
       collapsible,
       hoverMode,
       design,
+      layout,
       state,
       effectiveState,
       hovered: canHoverExpand && hovered,
@@ -913,6 +1023,7 @@ function Sidebar({
       collapsible,
       hoverMode,
       design,
+      layout,
       state,
       effectiveState,
       canHoverExpand,
@@ -1361,17 +1472,35 @@ function Sidebar({
 /* ── Trigger, Rail (click to toggle + drag to resize), Inset, Input… ────── */
 
 export interface SidebarTriggerProps extends React.ComponentProps<typeof Button> {
-  /** Which sidebar slot to toggle (defaults to `"primary"` or nearest enclosing sidebar). */
+  /** Which sidebar slot to toggle (defaults to the enclosing `SidebarTriggerGroup`, sidebar, or `"primary"`). */
   slot?: string;
   /** Keep visible even when the target sidebar is pinned (`collapsible="none"`) or `design="flyout"`. */
   alwaysShow?: boolean;
 }
 
-function SidebarTrigger({ slot, alwaysShow = false, className, onClick, children, ...props }: SidebarTriggerProps) {
-  const { toggleSidebar, appearance, isMobile, canCollapse } = useSidebar(slot);
-  const isRight = slot === "inspector" || (!slot && appearance.side === "right");
+interface SidebarTriggerGroupContextValue {
+  readonly slot: string | undefined;
+  readonly alwaysShow: boolean;
+}
 
-  if (!alwaysShow && !isMobile && !canCollapse) {
+const SidebarTriggerGroupContext = React.createContext<SidebarTriggerGroupContextValue | null>(null);
+
+function SidebarTrigger({
+  slot: slotProp,
+  alwaysShow: alwaysShowProp,
+  className,
+  onClick,
+  children,
+  ...props
+}: SidebarTriggerProps) {
+  const group = React.useContext(SidebarTriggerGroupContext);
+  const slot = slotProp ?? group?.slot;
+  const alwaysShow = alwaysShowProp ?? group?.alwaysShow ?? false;
+  const { toggleSidebar } = useSidebar(slot);
+  const layout = useSidebarLayout(slot);
+  const isRight = layout.side === "right" || layout.slot === "inspector";
+
+  if (!alwaysShow && !layout.showTrigger) {
     return null;
   }
 
@@ -1394,13 +1523,58 @@ function SidebarTrigger({ slot, alwaysShow = false, className, onClick, children
   );
 }
 
+export interface SidebarTriggerGroupProps extends React.ComponentProps<"div"> {
+  /** Slot whose trigger the group holds; a `SidebarTrigger` inside inherits it. */
+  slot?: string;
+  /** Keep the group (and its trigger) when the sidebar cannot fold. */
+  alwaysShow?: boolean;
+  asChild?: boolean;
+}
+
+/**
+ * The trigger and what belongs to it (a separator, a label) in a header: the whole group
+ * disappears when the trigger would (flyout design, `collapsible="none"`, a non-primary slot on
+ * mobile), so nothing is left orphaned. Without children it renders a trigger and a vertical separator.
+ */
+function SidebarTriggerGroup({
+  slot,
+  alwaysShow = false,
+  asChild = false,
+  className,
+  children,
+  ...props
+}: SidebarTriggerGroupProps) {
+  const { showTrigger } = useSidebarLayout(slot);
+  const context = React.useMemo(() => ({ slot, alwaysShow }), [slot, alwaysShow]);
+  if (!alwaysShow && !showTrigger) return null;
+
+  const Comp = asChild ? Slot.Root : "div";
+  return (
+    <SidebarTriggerGroupContext.Provider value={context}>
+      <Comp
+        data-sidebar="trigger-group"
+        data-slot="sidebar-trigger-group"
+        className={cn("flex shrink-0 items-center gap-2", className)}
+        {...props}
+      >
+        {children ?? (
+          <>
+            <SidebarTrigger />
+            <Separator orientation="vertical" className="data-[orientation=vertical]:h-4" />
+          </>
+        )}
+      </Comp>
+    </SidebarTriggerGroupContext.Provider>
+  );
+}
+
 function SidebarRail({ className, onPointerDown, onClick, onDoubleClick, ...props }: React.ComponentProps<"button">) {
   const { toggleSidebar } = useSidebar();
+  const { canCollapse } = useSidebarLayout();
   const instance = React.useContext(SidebarInstanceContext);
   const draggedRef = React.useRef(false);
 
   const canResize = instance?.resizable ?? false;
-  const canCollapse = instance ? instance.collapsible !== "none" && instance.design !== "flyout" : true;
   const isResizing = instance?.isResizing ?? false;
 
   if (!canResize && !canCollapse) return null;
@@ -3242,6 +3416,8 @@ export {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
+  SidebarTriggerGroup,
   useSidebar,
   useSidebarAppearance,
+  useSidebarLayout,
 };

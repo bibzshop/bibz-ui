@@ -16,7 +16,8 @@
  *   </AppShell>
  *
  * `contained` keeps the sidebar inside the shell's box instead of the viewport
- * (a preview, a dialog, a docs page).
+ * (a preview, a dialog, a docs page). `sidebarAppearance` sets the sidebar's
+ * design and modes; the toggle and its separator hide when it cannot fold.
  */
 import * as React from "react";
 
@@ -48,6 +49,7 @@ import { SearchInput } from "@/registry/base/ui/search-input";
 import { Separator } from "@/registry/base/ui/separator";
 import {
   Sidebar,
+  type SidebarAppearance,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -63,6 +65,7 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
+  SidebarTriggerGroup,
 } from "@/registry/base/ui/sidebar";
 import {
   StatCard,
@@ -206,6 +209,8 @@ const ACTIVITY: ActivityEvent[] = [
 
 // ── Presentation ────────────────────────────────────────────────────────────
 
+const SHELL_SIDEBAR: Partial<SidebarAppearance> = { collapsible: "icon" };
+
 export interface AppShellProps {
   user?: UserMenuUser;
   workspaces?: Workspace[];
@@ -226,6 +231,9 @@ export interface AppShellProps {
   onSignOut?: () => void;
   /** Keep the sidebar inside the shell's box rather than the viewport. */
   contained?: boolean;
+  /** The sidebar's design, collapse mode, hover and mobile modes (controlled). Default: folds to icons. */
+  sidebarAppearance?: Partial<SidebarAppearance>;
+  onSidebarAppearanceChange?: (appearance: SidebarAppearance) => void;
   /** Visual material & interaction effect applied to cards and panels in the shell. */
   effect?: EffectProp;
   /** The page. Default: the home page below. */
@@ -250,6 +258,8 @@ export function AppShell({
   onThemeChange,
   onSignOut = () => {},
   contained = false,
+  sidebarAppearance,
+  onSidebarAppearanceChange,
   effect,
   children,
   className,
@@ -278,11 +288,14 @@ export function AppShell({
   return (
     <SidebarProvider
       contained={contained}
+      defaultAppearance={SHELL_SIDEBAR}
+      appearance={sidebarAppearance}
+      onAppearanceChange={onSidebarAppearanceChange}
       data-slot="app-shell"
       data-effect={scopedEffect}
       className={cn(contained && "relative h-full min-h-0 overflow-hidden", className)}
     >
-      <Sidebar collapsible="icon">
+      <Sidebar>
         <SidebarHeader>
           <WorkspaceSwitcher
             workspaces={workspaces}
@@ -374,8 +387,10 @@ export function AppShell({
           data-slot="app-shell-header"
           className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-3 sm:px-4"
         >
-          <SidebarTrigger className="-ms-1" />
-          <Separator orientation="vertical" className="me-1 data-[orientation=vertical]:h-4" />
+          <SidebarTriggerGroup>
+            <SidebarTrigger className="-ms-1" />
+            <Separator orientation="vertical" className="me-1 data-[orientation=vertical]:h-4" />
+          </SidebarTriggerGroup>
           <Breadcrumb className="min-w-0 flex-1">
             <BreadcrumbList className="flex-nowrap">
               <BreadcrumbItem className="hidden sm:inline-flex">
