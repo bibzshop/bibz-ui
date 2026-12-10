@@ -14,23 +14,36 @@
  * A refused file joins the list with `status: "error"` and its reason, so
  * the user sees why; skip those when uploading.
  *
+ * `layout` (on FileUpload or FileUploadList): `list` (rows with name, size
+ * and progress; the default), `stack` (a deck of cards that fans out on hover
+ * or focus, with a count badge) or `row` (overlapping square thumbnails that
+ * spread on hover or focus, "+N" past `max`). FileUploadList's `max` (default
+ * 5): tiles shown in a row before "+N", cards drawn in a deck.
+ *
  * Parts: FileUpload, FileUploadDropzone, FileUploadTrigger (`asChild`),
- * FileUploadList, FileUploadItem, FileUploadItemPreview,
+ * FileUploadList, FileUploadItem (a list row), FileUploadTile (a stack card or
+ * row thumbnail), FileUploadItemPreview (its children replace the file icon),
  * FileUploadItemMetadata, FileUploadItemProgress, FileUploadItemRemove,
  * `useFileUpload()`, `formatBytes()`. Without children: dropzone and list.
  *
  *   <FileUpload accept="image/*" maxSize={5_000_000} files={files} onFilesChange={setFiles} onFilesAdd={upload} />
+ *   <FileUpload layout="stack" accept="image/*" files={files} onFilesChange={setFiles} />
  */
 import * as React from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Slot } from "radix-ui";
 
 import { Button } from "@/registry/base/ui/button";
 import { Progress } from "@/registry/base/ui/progress";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
-import { CircleAlert, CircleCheck, File as FileIcon, Upload, X } from "@/registry/core/lib/icons";
+import { ChevronLeft, CircleAlert, CircleCheck, File as FileIcon, Upload, X } from "@/registry/core/lib/icons";
+import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type FileUploadStatus = "idle" | "uploading" | "done" | "error";
+
+/** How the selected files are shown: rows, a deck of cards, or a line of thumbnails. */
+export type FileUploadLayout = "list" | "stack" | "row";
 
 export interface FileUploadEntry {
   id: string;
@@ -58,6 +71,8 @@ export interface FileUploadProps extends Omit<React.ComponentProps<"div">, "defa
   multiple?: boolean;
   disabled?: boolean;
   messages?: FileUploadMessages;
+  /** The default list's layout; a FileUploadList's own `layout` wins. Default `list`. */
+  layout?: FileUploadLayout;
   /** Material surface effect modifier. */
   effect?: EffectProp;
   name?: string;
@@ -134,6 +149,7 @@ function FileUpload({
   multiple = true,
   disabled = false,
   messages,
+  layout,
   effect,
   name,
   className,
@@ -188,7 +204,7 @@ function FileUpload({
     },
     dragging,
     setDragging,
-    props: { accept, maxSize, maxFiles, multiple, disabled, messages, effect },
+    props: { accept, maxSize, maxFiles, multiple, disabled, messages, layout, effect },
     inputId,
   };
 
@@ -331,13 +347,164 @@ function FileUploadTrigger({
   );
 }
 
-function FileUploadList({ className, children, ...props }: React.ComponentProps<"ul">) {
-  const { files } = useFileUpload();
+export interface FileUploadListProps extends React.ComponentProps<"ul"> {
+  /** Defaults to FileUpload's `layout`, then `list`. */
+  layout?: FileUploadLayout;
+  /** `row`: thumbnails shown before "+N"; `stack`: cards drawn in the deck. Default 5. */
+  max?: number;
+}
+
+function FileUploadList({ layout: layoutProp, max = 5, className, children, ...props }: FileUploadListProps) {
+  const { files, props: root } = useFileUpload();
+  const layout = layoutProp ?? root.layout ?? "list";
   if (files.length === 0 && children === undefined) return null;
+  if (layout !== "list") {
+    return (
+      <FileUploadTiles layout={layout} max={Math.max(1, max)} className={className} {...props}>
+        {children}
+      </FileUploadTiles>
+    );
+  }
   return (
-    <ul data-slot="file-upload-list" aria-label="Files" className={cn("grid gap-2", className)} {...props}>
+    <ul
+      data-slot="file-upload-list"
+      data-layout="list"
+      aria-label="Files"
+      className={cn("grid gap-2", className)}
+      {...props}
+    >
       {children ?? files.map((entry) => <FileUploadItem key={entry.id} entry={entry} />)}
     </ul>
+  );
+}
+
+interface FileUploadListContextValue {
+  layout: FileUploadLayout;
+  /** Fanned out (stack) or spread (row): hovered, focused from the keyboard, or tapped. */
+  open: boolean;
+  max: number;
+}
+
+const FileUploadListContext = React.createContext<FileUploadListContextValue>({
+  layout: "list",
+  open: false,
+  max: 5,
+});
+
+const focusVisible = (element: EventTarget) => {
+  try {
+    return element instanceof Element && element.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+};
+
+/** The `stack` and `row` lists: the open state, enter and exit, the count badge and "+N". */
+function FileUploadTiles({
+  layout,
+  max,
+  className,
+  children,
+  onPointerEnter,
+  onPointerLeave,
+  onPointerDown,
+  onFocus,
+  onBlur,
+  ...props
+}: React.ComponentProps<"ul"> & { layout: "stack" | "row"; max: number }) {
+  const { files } = useFileUpload();
+  const m = useMotionPreset();
+  const [hovered, setHovered] = React.useState(false);
+  const [focused, setFocused] = React.useState(false);
+  const [pinned, setPinned] = React.useState(false);
+  const [expanded, setExpanded] = React.useState(false);
+  const open = hovered || focused || pinned || expanded;
+  const stack = layout === "stack";
+  // "+1" would take the place of the one tile it hides: show it instead.
+  const overflowing = !stack && children === undefined && files.length > max + 1;
+  const shown = overflowing && !expanded ? files.slice(0, max) : files;
+  const hidden = files.length - shown.length;
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <FileUploadListContext.Provider value={{ layout, open, max }}>
+        <ul
+          data-slot="file-upload-list"
+          data-layout={layout}
+          data-open={open || undefined}
+          data-expanded={expanded || undefined}
+          aria-label="Files"
+          onPointerEnter={(event) => {
+            onPointerEnter?.(event);
+            if (event.pointerType === "mouse") setHovered(true);
+          }}
+          onPointerLeave={(event) => {
+            onPointerLeave?.(event);
+            if (event.pointerType === "mouse") setHovered(false);
+          }}
+          onPointerDown={(event) => {
+            onPointerDown?.(event);
+            // No hover on touch: a tap outside the buttons opens and closes.
+            if (event.pointerType !== "mouse" && !(event.target as Element).closest("button")) {
+              setPinned((value) => !value);
+            }
+          }}
+          onFocus={(event) => {
+            onFocus?.(event);
+            if (focusVisible(event.target)) setFocused(true);
+          }}
+          onBlur={(event) => {
+            onBlur?.(event);
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+          }}
+          className={cn(
+            "group/file-list relative",
+            stack
+              ? "mx-auto grid w-fit place-items-center px-16 pt-5 pb-8 *:col-start-1 *:row-start-1"
+              : "flex items-center p-0.5 transition-[column-gap] duration-base ease-enter data-[expanded]:flex-wrap data-[expanded]:gap-y-2 data-[open]:gap-x-1.5 motion-reduced:transition-none",
+            className,
+          )}
+          {...props}
+        >
+          <AnimatePresence initial={false}>
+            {children ?? shown.map((entry) => <FileUploadTile key={entry.id} entry={entry} />)}
+          </AnimatePresence>
+          {stack && files.length >= 3 ? (
+            <li
+              aria-hidden
+              data-slot="file-upload-count"
+              className="pointer-events-none relative z-20 place-self-stretch transition-opacity duration-base ease-standard group-data-[open]/file-list:opacity-0"
+            >
+              <motion.span
+                key={files.length}
+                variants={m.variants.pop}
+                initial="hidden"
+                animate="visible"
+                className="absolute -start-2.5 -top-2.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums ring-2 ring-background"
+              >
+                {files.length}
+              </motion.span>
+            </li>
+          ) : null}
+          {overflowing ? (
+            <li
+              data-slot="file-upload-more"
+              className="-ms-4 shrink-0 transition-[margin-inline-start] duration-base ease-enter group-data-[open]/file-list:ms-0 motion-reduced:transition-none"
+            >
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-label={expanded ? "Show fewer files" : `Show ${hidden} more files`}
+                onClick={() => setExpanded((value) => !value)}
+                className="press flex size-14 items-center justify-center rounded-(--field-radius) bg-muted text-sm font-medium text-muted-foreground tabular-nums ring-2 ring-background outline-none transition-[background-color,color,box-shadow] duration-fast hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                {expanded ? <ChevronLeft className="size-4" aria-hidden /> : `+${hidden}`}
+              </button>
+            </li>
+          ) : null}
+        </ul>
+      </FileUploadListContext.Provider>
+    </MotionConfig>
   );
 }
 
@@ -380,8 +547,155 @@ function FileUploadItem({
   );
 }
 
-/** A thumbnail for images, an icon for the rest. */
-function FileUploadItemPreview({ className, ...props }: React.ComponentProps<"span">) {
+/** Where a deck card rests, from the top card down. */
+const DECK = [
+  { r: 0, x: 0 },
+  { r: -6, x: -10 },
+  { r: 5, x: 9 },
+  { r: -3, x: -4 },
+  { r: 8, x: 6 },
+] as const;
+
+/** A stack card's pose: a loose deck at rest, a fan around a pivot below the cards when open. */
+function stackPose(index: number, count: number, open: boolean, max: number) {
+  if (open) {
+    const spread = Math.min(count - 1, 6);
+    const t = count > 1 ? index / (count - 1) - 0.5 : 0;
+    return { r: t * spread * 7, x: t * spread * 26, y: Math.abs(t) * spread * 3, s: 1 };
+  }
+  const depth = Math.min(count - 1 - index, max - 1, DECK.length - 1);
+  const pose = DECK[depth] ?? DECK[0];
+  return { r: pose.r, x: pose.x, y: -depth * 4, s: 1 - depth * 0.04 };
+}
+
+const extensionOf = (file: File) => {
+  const dot = file.name.lastIndexOf(".");
+  return (dot > 0 ? file.name.slice(dot + 1) : (file.type.split("/")[1] ?? "file")).slice(0, 4);
+};
+
+const TILE_CLASS = {
+  stack: cn(
+    "size-32 rounded-(--card-radius) border border-line bg-surface-raised p-1.5 shadow-(--card-shadow)",
+    "origin-[50%_160%] [rotate:var(--tile-r)] [scale:var(--tile-s)] [translate:var(--tile-x)_calc(var(--tile-y)+var(--tile-lift,0px))]",
+    "transition-[rotate,translate,scale,border-color] duration-slow ease-enter motion-reduced:transition-none",
+    "hover:z-10 focus-within:z-10 group-data-[open]/file-list:hover:[--tile-lift:calc(var(--motion-distance)*-2.5)] group-data-[open]/file-list:focus-within:[--tile-lift:calc(var(--motion-distance)*-2.5)]",
+    "data-[status=error]:border-destructive/60",
+  ),
+  row: cn(
+    "-ms-4 size-14 rounded-(--field-radius) bg-muted ring-2 ring-background first:ms-0 group-data-[open]/file-list:ms-0",
+    "transition-[margin-inline-start,box-shadow] duration-base ease-enter motion-reduced:transition-none",
+    "hover:z-10 focus-within:z-10 data-[status=error]:ring-destructive/70",
+  ),
+};
+
+/**
+ * One file as a card (`stack`) or a square thumbnail (`row`), inside a
+ * FileUploadList with that layout: the preview (or the file icon and its
+ * extension), the status, a remove button on hover or focus, and the name,
+ * size and status for screen readers. Children replace all of it.
+ */
+function FileUploadTile({
+  entry,
+  className,
+  style,
+  children,
+  ...props
+}: React.ComponentProps<"li"> & { entry: FileUploadEntry }) {
+  const { files } = useFileUpload();
+  const { layout, open, max } = React.useContext(FileUploadListContext);
+  const m = useMotionPreset();
+  const found = files.findIndex((f) => f.id === entry.id);
+  // A removed tile keeps its last place while it leaves.
+  const place = React.useRef({ index: found, count: files.length });
+  if (found !== -1) place.current = { index: found, count: files.length };
+  const { index, count } = place.current;
+  const stack = layout === "stack";
+  const status = entry.status ?? "idle";
+  const pose = stack ? stackPose(index, count, open, max) : null;
+  const vars = pose
+    ? { "--tile-r": `${pose.r}deg`, "--tile-x": `${pose.x}px`, "--tile-y": `${pose.y}px`, "--tile-s": pose.s }
+    : undefined;
+  const presence = stack
+    ? {
+        initial: { opacity: 0, y: -m.distance * 4, scale: 1.04 },
+        animate: { opacity: 1, y: 0, scale: 1, transition: m.spring.soft },
+        exit: { opacity: 0, y: -m.distance * 3, scale: m.scaleEnter, transition: m.transition.exit },
+      }
+    : {
+        initial: { opacity: 0, scale: 0.6 },
+        animate: { opacity: 1, scale: 1, transition: m.spring.snappy },
+        // Collapsing the width lets the next thumbnails slide over.
+        exit: { opacity: 0, scale: 0.6, width: 0, marginInlineStart: 0, transition: m.transition.exit },
+      };
+  return (
+    <FileUploadItemContext.Provider value={entry}>
+      <motion.li
+        data-slot="file-upload-tile"
+        data-layout={layout}
+        data-status={status}
+        title={entry.error ? `${entry.file.name}: ${entry.error}` : entry.file.name}
+        {...presence}
+        className={cn("group/tile relative shrink-0", stack ? TILE_CLASS.stack : TILE_CLASS.row, className)}
+        style={{ ...vars, ...style } as React.ComponentProps<typeof motion.li>["style"]}
+        {...(props as React.ComponentProps<typeof motion.li>)}
+      >
+        {children ?? (
+          <>
+            <span
+              data-slot="file-upload-tile-media"
+              className={cn(
+                "relative block size-full overflow-hidden",
+                stack ? "rounded-[max(0px,calc(var(--card-radius)-0.375rem))]" : "rounded-[inherit]",
+              )}
+            >
+              <FileUploadItemPreview
+                aria-hidden
+                className="size-full flex-col gap-1 rounded-none transition-opacity duration-base group-data-[status=error]/tile:opacity-35 group-data-[status=uploading]/tile:opacity-60"
+              >
+                <FileIcon className={stack ? "size-7" : "size-5"} aria-hidden />
+                <span className={cn("font-semibold tracking-wide uppercase", stack ? "text-xs" : "text-[10px]")}>
+                  {extensionOf(entry.file)}
+                </span>
+                {stack ? <span className="max-w-full truncate px-2 text-[10px]">{entry.file.name}</span> : null}
+              </FileUploadItemPreview>
+              {status === "uploading" ? (
+                <FileUploadItemProgress
+                  aria-hidden
+                  className={cn(
+                    "absolute h-1 w-auto bg-background/80",
+                    stack ? "inset-x-2 bottom-2" : "inset-x-1.5 bottom-1.5",
+                  )}
+                />
+              ) : null}
+              {status === "error" ? (
+                <span className="absolute inset-0 flex items-center justify-center text-destructive">
+                  <CircleAlert className={stack ? "size-6" : "size-5"} aria-hidden />
+                </span>
+              ) : null}
+              {stack && status === "done" ? (
+                <span className="absolute end-1.5 bottom-1.5 flex rounded-full bg-background text-success">
+                  <CircleCheck className="size-4" aria-hidden />
+                </span>
+              ) : null}
+            </span>
+            <FileUploadItemMetadata className="sr-only" />
+            <FileUploadItemRemove
+              className={cn(
+                "absolute -end-1.5 -top-1.5 z-10 size-5 rounded-full border border-line bg-background text-foreground opacity-0 shadow-sm transition-opacity duration-fast after:absolute after:-inset-1 hover:bg-accent focus-visible:opacity-100 group-hover/tile:opacity-100",
+                (open || index === count - 1) && "pointer-coarse:opacity-100",
+              )}
+            >
+              <X className="size-3" aria-hidden />
+            </FileUploadItemRemove>
+          </>
+        )}
+      </motion.li>
+    </FileUploadItemContext.Provider>
+  );
+}
+
+/** A thumbnail for images; for the rest, its children or a file icon. */
+function FileUploadItemPreview({ className, children, ...props }: React.ComponentProps<"span">) {
   const { file } = useFileUploadItem();
   const [url, setUrl] = React.useState<string | null>(null);
   const image = file.type.startsWith("image/");
@@ -400,7 +714,11 @@ function FileUploadItemPreview({ className, ...props }: React.ComponentProps<"sp
       )}
       {...props}
     >
-      {url ? <img src={url} alt="" className="size-full object-cover" /> : <FileIcon className="size-5" aria-hidden />}
+      {url ? (
+        <img src={url} alt="" className="size-full object-cover" />
+      ) : (
+        (children ?? <FileIcon className="size-5" aria-hidden />)
+      )}
     </span>
   );
 }
@@ -450,7 +768,7 @@ function FileUploadItemProgress({ className, ...props }: React.ComponentProps<ty
   );
 }
 
-function FileUploadItemRemove({ className, children, ...props }: React.ComponentProps<typeof Button>) {
+function FileUploadItemRemove({ className, children, onClick, ...props }: React.ComponentProps<typeof Button>) {
   const entry = useFileUploadItem();
   const { removeFile } = useFileUpload();
   return (
@@ -458,13 +776,33 @@ function FileUploadItemRemove({ className, children, ...props }: React.Component
       type="button"
       variant="ghost"
       size="icon-sm"
+      data-file-upload-remove=""
       aria-label={`Remove ${entry.file.name}`}
-      onClick={() => removeFile(entry.id)}
+      onClick={(event) => {
+        onClick?.(event);
+        if (event.defaultPrevented) return;
+        // From the keyboard (no pointer, `detail` 0): focus the next remove button, else the dropzone.
+        const next = event.detail === 0 ? nextFocus(event.currentTarget) : null;
+        removeFile(entry.id);
+        if (next) requestAnimationFrame(() => next.focus());
+      }}
       className={cn("shrink-0 text-muted-foreground", className)}
       {...props}
     >
       {children ?? <X aria-hidden />}
     </Button>
+  );
+}
+
+function nextFocus(button: HTMLElement): HTMLElement | null {
+  const list = button.closest('[data-slot="file-upload-list"]');
+  const buttons = Array.from(list?.querySelectorAll<HTMLElement>("[data-file-upload-remove]") ?? []);
+  const index = buttons.indexOf(button);
+  return (
+    buttons[index + 1] ??
+    buttons[index - 1] ??
+    button.closest('[data-slot="file-upload"]')?.querySelector<HTMLElement>('[data-slot="file-upload-dropzone"]') ??
+    null
   );
 }
 
@@ -474,6 +812,7 @@ export {
   FileUploadTrigger,
   FileUploadList,
   FileUploadItem,
+  FileUploadTile,
   FileUploadItemPreview,
   FileUploadItemMetadata,
   FileUploadItemProgress,

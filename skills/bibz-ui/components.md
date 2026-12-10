@@ -28,7 +28,7 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - duration-field: A duration stored in one unit and shown in another of the user's choice ("15 min", "2 h").
 - editable: Text that becomes a field in place: Enter or blur to confirm, Escape to cancel.
 - field: A form field layout: label, control, description and errors.
-- file-upload: A dropzone and a file list: drag and drop, browse, type and size checks, thumbnails, per-file progress and remove.
+- file-upload: A dropzone and the selected files as a list, a stack of cards or a row of thumbnails: drag and drop, browse, type and size checks, per-file progress and remove.
 - form: React Hook Form bindings that wire labels, descriptions and errors to a field.
 - icon-picker: Pick an icon (searchable grid over a curated list) and a colour (swatches); the value is ids, rendered back with IconPickerIcon.
 - input: A single-line text field.
