@@ -27,6 +27,7 @@ import {
   DEFAULT_BOT_LOOK,
   randomBotLook,
 } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import { Persona, type PersonaLook, personaColorOf } from "@/registry/agents/ui/persona/persona";
 import { ActionLoader, type LoaderAction } from "@/registry/ai/ui/action-loader";
 import { Button } from "@/registry/base/ui/button";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
@@ -388,6 +389,8 @@ const STAGE: Record<
 
 export interface AgentStageProps extends Omit<React.ComponentProps<"div">, "children"> {
   look?: BotLook;
+  /** Drawn instead of the mascot, in its own design. */
+  persona?: PersonaLook;
   render?: BotRender;
   /** The mood being played. */
   mood: AgentStageMood;
@@ -407,6 +410,7 @@ export interface AgentStageProps extends Omit<React.ComponentProps<"div">, "chil
 /** The mascot in full on a lit floor, the loader of its mood under it, and a row to play each mood. */
 function AgentStage({
   look = DEFAULT_BOT_LOOK,
+  persona,
   render,
   mood,
   onMoodChange,
@@ -433,7 +437,7 @@ function AgentStage({
       )}
       style={
         {
-          "--agent-color": agentColorOf(look),
+          "--agent-color": persona ? personaColorOf(persona) : agentColorOf(look),
           background:
             "radial-gradient(70% 85% at 50% 18%, color-mix(in oklab, var(--agent-color) 15%, var(--card)), color-mix(in oklab, var(--agent-color) 4%, var(--muted)) 78%)",
           ...style,
@@ -457,17 +461,28 @@ function AgentStage({
           className="pointer-events-none absolute bottom-11 left-1/2 h-5 w-56 -translate-x-1/2 rounded-[50%] blur-lg"
           style={{ background: "color-mix(in oklab, var(--agent-color) 30%, transparent)" }}
         />
-        <AgentMascot
-          look={look}
-          mood={play.mood}
-          {...(play.work ? { work: play.work } : {})}
-          framing="stage"
-          size={size}
-          background
-          {...(render ? { render } : {})}
-          {...(name ? { label: name } : {})}
-          className="relative"
-        />
+        {persona ? (
+          <Persona
+            look={persona}
+            mood={play.mood}
+            {...(play.work ? { work: play.work } : {})}
+            size={Math.round(size * 2.1)}
+            {...(name ? { label: name } : {})}
+            className="relative -mb-4"
+          />
+        ) : (
+          <AgentMascot
+            look={look}
+            mood={play.mood}
+            {...(play.work ? { work: play.work } : {})}
+            framing="stage"
+            size={size}
+            background
+            {...(render ? { render } : {})}
+            {...(name ? { label: name } : {})}
+            className="relative"
+          />
+        )}
         <div className="absolute inset-x-0 bottom-4 flex justify-center px-4">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div

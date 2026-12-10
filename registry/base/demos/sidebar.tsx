@@ -45,6 +45,7 @@ import {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
+  SidebarTriggerGroup,
 } from "@/registry/base/ui/sidebar";
 import {
   Archive,
@@ -568,7 +569,7 @@ export default function SidebarDemo() {
           <SidebarInset className="overflow-y-auto" onClick={() => showFlyout && setFlyoutKey(null)}>
             <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-line px-3">
               <div className="flex min-w-0 items-center gap-2">
-                <SidebarTrigger />
+                <SidebarTriggerGroup />
                 <span className="truncate text-sm font-medium capitalize">{active.replace("branch-", "")}</span>
                 <Badge variant="secondary" className="hidden sm:inline-flex">
                   {appearance.design}
@@ -1293,5 +1294,23 @@ export const props = [
     type: "Partial<SidebarAppearance>",
     default: "undefined",
     description: "On SidebarProvider: controlled appearance config connectable to user settings.",
+  },
+  {
+    name: "SidebarTriggerGroup",
+    type: "{ slot?, alwaysShow?, asChild? }",
+    description:
+      "Wraps the trigger and its separator in a header; the group hides with the trigger (flyout, collapsible none). No children: trigger + vertical separator.",
+  },
+  {
+    name: "useSidebarLayout(slot?)",
+    type: "SidebarLayout & { state, effectiveState, isMobile, showTrigger }",
+    description:
+      "Effective design, variant, side, collapsible, hoverMode, mobileMode and canCollapse of a slot, after props, provider and customizer.",
+  },
+  {
+    name: "data-sidebar-*",
+    type: "design | variant | side | collapsible | hover-mode | mobile-mode | can-collapse | state",
+    description:
+      "On the provider's wrapper, for the primary slot: group-data-[sidebar-can-collapse=false]/sidebar-wrapper:hidden.",
   },
 ];

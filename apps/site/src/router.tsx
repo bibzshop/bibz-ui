@@ -27,6 +27,7 @@ export const router = createBrowserRouter([
       { path: "lab", lazy: { Component: async () => (await import("./pages/lab")).LabPage } },
       { path: "icons", lazy: { Component: async () => (await import("./pages/icons")).IconsPage } },
       { path: "fonts", lazy: { Component: async () => (await import("./pages/fonts")).FontsPage } },
+      { path: "personas", lazy: { Component: async () => (await import("./pages/personas")).PersonasPage } },
       { path: "changelog", lazy: { Component: async () => (await import("./pages/changelog")).ChangelogPage } },
       { path: "docs", Component: DocsPage },
       { path: "changelog", lazy: { Component: async () => (await import("./pages/changelog")).ChangelogPage } },

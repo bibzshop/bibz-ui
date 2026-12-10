@@ -9,6 +9,9 @@
  * attribution and `StatusBars` service reliability.
  *
  *   <DashboardShell contained defaultChartMode="dot" />
+ *
+ * `sidebarAppearance` sets the sidebar's design and modes (`{ design: "flyout" }`);
+ * the toggle and its separator hide when the sidebar cannot fold.
  */
 import * as React from "react";
 import { AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
@@ -21,6 +24,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/registry/base/ui/separator";
 import {
   Sidebar,
+  type SidebarAppearance,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -35,6 +39,7 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
+  SidebarTriggerGroup,
 } from "@/registry/base/ui/sidebar";
 import {
   StatCard,
@@ -96,6 +101,9 @@ export interface DashboardShellProps extends React.ComponentProps<"div"> {
   readonly defaultTab?: DashboardTab;
   /** Keep the sidebar contained inside its parent box (useful for previews). */
   readonly contained?: boolean;
+  /** The sidebar's design, collapse mode, hover and mobile modes (controlled). Default: folds to icons. */
+  readonly sidebarAppearance?: Partial<SidebarAppearance>;
+  readonly onSidebarAppearanceChange?: (appearance: SidebarAppearance) => void;
   /** Material effect modifier applied to dashboard cards & tiles. Default `"inherit"`. */
   readonly effect?: EffectProp;
   /** Called whenever the user toggles chart mode. */
@@ -340,6 +348,8 @@ const SECONDARY_NAV = [
 
 // ── Component ────────────────────────────────────────────────────────────────
 
+const SHELL_SIDEBAR: Partial<SidebarAppearance> = { collapsible: "icon" };
+
 export function DashboardShell({
   brand = "Halden Telemetry",
   heading = "Executive Overview",
@@ -347,6 +357,8 @@ export function DashboardShell({
   defaultChartMode = "default",
   defaultTab = "overview",
   contained = false,
+  sidebarAppearance,
+  onSidebarAppearanceChange,
   effect = "inherit",
   onChartModeChange,
   onPeriodChange,
@@ -373,8 +385,14 @@ export function DashboardShell({
 
   return (
     <div data-slot="dashboard-shell" className={cn("h-full w-full", className)} {...props}>
-      <SidebarProvider contained={contained} className={cn(contained && "relative h-full min-h-0 overflow-hidden")}>
-        <Sidebar collapsible="icon">
+      <SidebarProvider
+        contained={contained}
+        defaultAppearance={SHELL_SIDEBAR}
+        appearance={sidebarAppearance}
+        onAppearanceChange={onSidebarAppearanceChange}
+        className={cn(contained && "relative h-full min-h-0 overflow-hidden")}
+      >
+        <Sidebar>
           <SidebarHeader>
             <SidebarMenu>
               <SidebarMenuItem>
@@ -457,8 +475,10 @@ export function DashboardShell({
             className="flex flex-wrap items-center justify-between gap-2.5 border-b border-line bg-surface-raised/60 px-3 py-2.5 sm:px-5"
           >
             <div className="flex items-center gap-2">
-              <SidebarTrigger className="-ms-1" />
-              <Separator orientation="vertical" className="data-[orientation=vertical]:h-4" />
+              <SidebarTriggerGroup>
+                <SidebarTrigger className="-ms-1" />
+                <Separator orientation="vertical" className="data-[orientation=vertical]:h-4" />
+              </SidebarTriggerGroup>
               <div className="flex min-w-0 items-center gap-2">
                 <h1 className="type-display m-0 truncate text-sm font-semibold tracking-tight sm:text-base">
                   {heading}

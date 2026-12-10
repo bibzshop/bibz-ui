@@ -3,11 +3,10 @@
  * stylesheet is not imported: it paints a red placeholder and black handles, and moves on
  * fixed 200ms timings no style can retune.
  *
- * When not editing nothing here is visible: tiles sit still, no handle shows.
- * While editing (`.dash-editing` on the grid): every tile shows its handles, a picked-up
- * tile tilts and floats (`.dash-tile` inside the dragged item — the item itself is moved
- * by `transform`, so the tilt lives one level down), the drop spot is a dashed sunken
- * well in the style's shape.
+ * At rest nothing here shows: no hover effect, no handle. While the grid is editable
+ * (`.dash-editing`): the header of a movable tile is its handle, resize handles sit on the
+ * edges, a picked-up tile floats above the rest and its drop spot is a tinted dashed well in
+ * the style's card shape. A tile's body scrolls on its own (`.dash-scroll`).
  */
 
 .react-grid-layout {
@@ -17,8 +16,8 @@
 
 .react-grid-item {
   transition-property: transform, width, height;
-  transition-duration: var(--motion-duration-slow);
-  transition-timing-function: var(--motion-ease-spring);
+  transition-duration: var(--motion-duration-base);
+  transition-timing-function: var(--motion-ease-standard);
 }
 .react-grid-item img {
   pointer-events: none;
@@ -31,7 +30,6 @@
 }
 .react-grid-item.react-draggable-dragging {
   will-change: transform;
-  cursor: grabbing;
 }
 .react-grid-item.resizing {
   will-change: width, height;
@@ -39,113 +37,199 @@
 .react-grid-item.dropping {
   visibility: hidden;
 }
+.dash-editing {
+  user-select: none;
+}
 
-/* The drop spot: a sunken, dashed well in the style's card shape. */
+/* The drop spot: a dashed well, tinted with the primary, in the style's card shape. */
 .react-grid-item.react-grid-placeholder {
   z-index: 2;
   user-select: none;
   border-radius: var(--card-radius, var(--shape-xl));
-  background: var(--surface-sunken);
-  box-shadow: var(--surface-sunken-shadow);
-  outline: 2px dashed var(--line-strong);
-  outline-offset: -2px;
+  background: color-mix(in oklab, var(--primary) 6%, transparent);
+  outline: 1.5px dashed color-mix(in oklab, var(--primary) 45%, var(--line-strong));
+  outline-offset: -1.5px;
   transition-duration: var(--motion-duration-fast);
 }
 .react-grid-item.react-grid-placeholder.placeholder-resizing {
   transition: none;
 }
 
-/* Picked up: the tile tilts a hair, grows a touch and floats above the rest. */
+/* The tile inside a cell — the cell itself is moved by `transform`, so the lift lives here. */
 .dash-tile {
   height: 100%;
+  border-radius: var(--card-radius, var(--shape-xl));
   transition-property: transform, box-shadow, opacity;
-  transition-duration: var(--motion-duration-base);
-  transition-timing-function: var(--motion-ease-spring);
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-ease-standard);
+}
+.dash-tile > * {
+  height: 100%;
 }
 .react-draggable-dragging > .dash-tile {
-  transform: rotate(-1.2deg) scale(1.03);
+  transform: scale(1.015);
   box-shadow: var(--surface-floating-shadow);
+  cursor: grabbing;
 }
 .resizing > .dash-tile {
-  opacity: 0.92;
+  opacity: 0.9;
 }
-.dash-editing > .react-grid-item {
+.dash-drag-tile > .react-grid-item {
   cursor: grab;
 }
-.dash-editing.dash-grip-only > .react-grid-item {
-  cursor: default;
-}
-.dash-grip {
-  cursor: grab;
-  touch-action: none;
+.dash-drag-tile > .react-grid-item.react-draggable-dragging {
+  cursor: grabbing;
 }
 
-/* Resize handles — only rendered while editing. A corner bracket (se) and two edge
-   pills (e, s), in the line colour, brighter under the pointer. */
+/* Resize handles — rendered only while resizing is on: a corner mark (se) always, the two
+   edge pills (e, s) when the tile is under the pointer. Line colour, primary on use. */
 .react-grid-item > .react-resizable-handle {
   position: absolute;
   z-index: 4;
-  opacity: 0.55;
   touch-action: none;
   transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.react-grid-item > .react-resizable-handle::after {
+  content: "";
+  position: absolute;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.react-grid-item > .react-resizable-handle-se {
+  right: 0;
+  bottom: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  cursor: nwse-resize;
+}
+.react-grid-item > .react-resizable-handle-se::after {
+  right: 0.3125rem;
+  bottom: 0.3125rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--line-strong);
+  border-bottom: 2px solid var(--line-strong);
+  border-bottom-right-radius: 0.25rem;
+}
+.react-grid-item > .react-resizable-handle-e,
+.react-grid-item > .react-resizable-handle-s {
+  opacity: 0;
 }
 .react-grid-item:hover > .react-resizable-handle,
 .react-grid-item.resizing > .react-resizable-handle {
   opacity: 1;
 }
-.react-grid-item > .react-resizable-handle::after {
-  content: "";
-  position: absolute;
-}
-.react-grid-item > .react-resizable-handle-se {
-  right: 0.25rem;
-  bottom: 0.25rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  cursor: se-resize;
-}
-.react-grid-item > .react-resizable-handle-se::after {
-  right: 0.125rem;
-  bottom: 0.125rem;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-right: 2px solid var(--foreground);
-  border-bottom: 2px solid var(--foreground);
-  border-bottom-right-radius: var(--shape-sm);
+.react-grid-item > .react-resizable-handle-se:hover::after,
+.react-grid-item.resizing > .react-resizable-handle-se::after {
+  border-color: var(--primary);
 }
 .react-grid-item > .react-resizable-handle-e {
   top: 50%;
-  right: 0;
+  right: -0.25rem;
   width: 0.75rem;
-  height: 2.5rem;
+  height: 2.25rem;
   translate: 0 -50%;
   cursor: ew-resize;
 }
 .react-grid-item > .react-resizable-handle-e::after {
-  inset: 0.375rem auto 0.375rem 0.375rem;
+  inset: 0.25rem auto 0.25rem 0.3125rem;
   width: 3px;
-  border-radius: var(--shape-pill);
+  border-radius: 9999px;
   background: var(--line-strong);
 }
 .react-grid-item > .react-resizable-handle-s {
-  bottom: 0;
+  bottom: -0.25rem;
   left: 50%;
-  width: 2.5rem;
+  width: 2.25rem;
   height: 0.75rem;
   translate: -50% 0;
   cursor: ns-resize;
 }
 .react-grid-item > .react-resizable-handle-s::after {
-  inset: 0.375rem 0.375rem auto 0.375rem;
+  inset: 0.3125rem 0.25rem auto 0.25rem;
   height: 3px;
-  border-radius: var(--shape-pill);
+  border-radius: 9999px;
   background: var(--line-strong);
 }
-.react-resizable-hide > .react-resizable-handle {
+.react-grid-item > .react-resizable-handle-e:hover::after,
+.react-grid-item > .react-resizable-handle-s:hover::after,
+.react-grid-item.resizing > .react-resizable-handle-e::after,
+.react-grid-item.resizing > .react-resizable-handle-s::after {
+  background: var(--primary);
+}
+.react-resizable-hide > .react-resizable-handle,
+.react-draggable-dragging > .react-resizable-handle {
   display: none;
 }
 
-/* Reduced motion: things land where they go, no tilt, no spring. */
+/* A tile body that scrolls: a thin bar that shows while in use, and edges that fade where
+   more content waits (a scroll-driven animation; browsers without it keep hard edges). */
+.dash-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.dash-scroll:hover,
+.dash-scroll:focus-visible {
+  scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+}
+.dash-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.dash-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dash-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: transparent;
+}
+.dash-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+
+@property --dash-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --dash-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes dash-scroll-fade {
+  0% {
+    --dash-fade-top: 0px;
+    --dash-fade-bottom: 1.5rem;
+  }
+  8% {
+    --dash-fade-top: 1.5rem;
+  }
+  92% {
+    --dash-fade-bottom: 1.5rem;
+  }
+  100% {
+    --dash-fade-top: 1.5rem;
+    --dash-fade-bottom: 0px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .dash-scroll {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--dash-fade-top),
+      #000 calc(100% - var(--dash-fade-bottom)),
+      transparent
+    );
+    animation: dash-scroll-fade linear both;
+    animation-timeline: scroll(self);
+  }
+}
+
+/* Reduced motion: things land where they go, nothing floats. */
 @media (prefers-reduced-motion: reduce) {
   .react-grid-layout,
   .react-grid-item,

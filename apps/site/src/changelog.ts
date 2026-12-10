@@ -8,6 +8,55 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-1-0",
+    version: "1.1.0",
+    date: "Dec 10, 2026",
+    title: "Personas, a calmer dashboard, carved selection corners",
+    summary:
+      "Agents get personas: six art directions, each drawn its own way, five kinds and the eight moods, picked in a Persona Creator that plugs into the agent editor. The dashboard is rebuilt on composable tiles that scroll, with four interaction modes. Cards can carve a corner around their selection dot, file uploads stack, and shells hide the sidebar trigger with its separator.",
+    changes: [
+      {
+        id: "110-1",
+        category: "added",
+        title:
+          "Persona: low poly, morph, clay, paper, line and bitmap designs × robot, creature, spirit, orb, humanoid",
+        ref: "persona",
+      },
+      {
+        id: "110-2",
+        category: "added",
+        title: "PersonaCreator, and the agent editor stores a persona that every avatar and card follows",
+        ref: "persona-creator · agent-editor · agent-avatar · agent-card",
+      },
+      {
+        id: "110-3",
+        category: "improved",
+        title:
+          'Dashboard: composable tiles (header, content, footer) whose content scrolls; `interaction` static, reorder, resize or free; no hover line; drag from the header (`dragFrom="tile"` for the old way)',
+        ref: "dashboard · dashboard-analytics",
+      },
+      {
+        id: "110-4",
+        category: "added",
+        title: '`indicator="notch"`: the selection dot carves the card\'s corner and the border wraps around it',
+        ref: "image-select · choice-cards",
+      },
+      {
+        id: "110-5",
+        category: "added",
+        title: "File upload `layout`: list, a stack of cards or a row of overlapping thumbnails",
+        ref: "file-upload",
+      },
+      {
+        id: "110-6",
+        category: "fixed",
+        title:
+          "`SidebarTriggerGroup` and `useSidebarLayout()`: the trigger's separator goes with it in flyout design; the effective layout is exposed as a hook and `data-sidebar-*` attributes",
+        ref: "sidebar · app-shell · dashboard-shell",
+      },
+    ],
+  },
+  {
     id: "v1-0-0",
     version: "1.0.0",
     date: "Dec 10, 2026",

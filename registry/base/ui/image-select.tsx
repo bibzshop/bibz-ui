@@ -6,13 +6,22 @@
  * cap, keyboard arrow grid navigation, animated spring selection ring and
  * checkmark pill, and effect-aware styling (`glass` frosted footer, live
  * `<DitherImage>` thumbnails under `dither`, luminous border under `afterglow`).
+ * `indicator="notch"` carves the indicator into a corner instead: the card's
+ * outline wraps around the ball (`indicatorPosition` picks the corner).
  *
  * Props: `options`, `value`, `defaultValue`, `onValueChange`, `multiple`,
- * `max`, `columns`, `aspectRatio`, `effect`, `disabled`, `name`, `className`.
+ * `max`, `columns`, `aspectRatio`, `indicator`, `indicatorPosition`, `effect`,
+ * `disabled`, `name`, `className`.
  */
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 
+import {
+  SelectNotchEdge,
+  SelectNotchIndicator,
+  type SelectNotchPosition,
+  selectNotchMask,
+} from "@/registry/base/lib/select-notch";
 import { Check } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
@@ -37,6 +46,7 @@ export interface ImageSelectOption {
 
 export type ImageSelectAspectRatio = "square" | "video" | "portrait";
 export type ImageSelectColumns = 2 | 3 | 4;
+export type ImageSelectIndicator = "check" | "notch";
 
 export interface ImageSelectProps extends Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue"> {
   /** Selectable visual media options. */
@@ -55,6 +65,10 @@ export interface ImageSelectProps extends Omit<React.ComponentPropsWithoutRef<"d
   columns?: ImageSelectColumns;
   /** Media preview aspect ratio. Default `"video"`. */
   aspectRatio?: ImageSelectAspectRatio;
+  /** `"check"`: a pill over the image; `"notch"`: a ball carved into a corner. Default `"check"`. */
+  indicator?: ImageSelectIndicator;
+  /** The corner the notch carves. Default `"top-right"`. */
+  indicatorPosition?: SelectNotchPosition;
   /** Material effect finish resolved via `useActiveEffect(effect)`. Default `"inherit"`. */
   effect?: EffectProp;
   /** Disable all options. Default `false`. */
@@ -90,6 +104,8 @@ export function ImageSelect({
   max,
   columns = 3,
   aspectRatio = "video",
+  indicator = "check",
+  indicatorPosition = "top-right",
   effect = "inherit",
   disabled = false,
   name,
@@ -115,6 +131,7 @@ export function ImageSelect({
   const isGlass = resolvedEffect === "glass";
   const isDither = resolvedEffect === "dither";
   const isAfterglow = resolvedEffect === "afterglow";
+  const notch = indicator === "notch";
   const reachedMax = multiple && max !== undefined && max > 0 && selected.length >= max;
 
   const commit = React.useCallback(
@@ -230,50 +247,8 @@ export function ImageSelect({
         const isDisabled = disabled || Boolean(opt.disabled) || (reachedMax && !isSelected);
         const tabIndex = idx === focusedIndex ? 0 : -1;
 
-        return (
-          <button
-            key={opt.value}
-            ref={(el) => {
-              itemRefs.current[idx] = el;
-            }}
-            type="button"
-            role="option"
-            aria-selected={isSelected}
-            aria-disabled={isDisabled || undefined}
-            disabled={isDisabled}
-            tabIndex={tabIndex}
-            data-slot="image-select-card"
-            data-state={isSelected ? "checked" : "unchecked"}
-            {...effectProps(effect)}
-            onFocus={() => setFocusedIndex(idx)}
-            onClick={() => toggleOption(opt)}
-            onKeyDown={(event) => handleKeyDown(event, idx, opt)}
-            className={cn(
-              "group relative flex w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45",
-              effectClass(resolvedEffect),
-              isSelected && "border-primary",
-              isAfterglow &&
-                (isSelected
-                  ? "border-primary shadow-[0_0_0_2px_color-mix(in_oklab,var(--primary)_28%,transparent),0_0_28px_-4px_color-mix(in_oklab,var(--primary)_56%,transparent)]"
-                  : "hover:border-primary/70"),
-            )}
-          >
-            {/* Animated spring selection ring */}
-            <AnimatePresence>
-              {isSelected ? (
-                <motion.span
-                  key="selection-ring"
-                  aria-hidden="true"
-                  data-slot="image-select-ring"
-                  initial={{ opacity: 0, scale: m.reduced ? 1 : 0.985 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: m.reduced ? 1 : 0.99 }}
-                  transition={m.spring.snappy}
-                  className="pointer-events-none absolute inset-0 z-20 rounded-(--card-radius) ring-2 ring-inset ring-primary"
-                />
-              ) : null}
-            </AnimatePresence>
-
+        const content = (
+          <>
             {/* Media preview */}
             <div className={cn("relative w-full overflow-hidden bg-surface-sunken", ASPECT_CLASSES[aspectRatio])}>
               <div
@@ -302,51 +277,63 @@ export function ImageSelect({
                 )}
               </div>
 
-              {/* Optional top-left badge */}
+              {/* Optional badge, in the corner the indicator leaves free. `fx-glass` sets
+                  `position: relative`, so the placement lives on a wrapper. */}
               {opt.badge ? (
                 <span
-                  data-slot="image-select-badge"
-                  className="fx-glass pointer-events-none absolute top-2.5 left-2.5 z-10 inline-flex items-center rounded-pill border border-line px-2 py-0.5 font-mono text-[10px] font-medium text-foreground shadow-xs"
+                  className={cn(
+                    "pointer-events-none absolute top-2.5 z-10",
+                    notch && indicatorPosition === "top-left" ? "right-2.5" : "left-2.5",
+                  )}
                 >
-                  {opt.badge}
+                  <span
+                    data-slot="image-select-badge"
+                    className="fx-glass inline-flex items-center rounded-pill border border-line px-2 py-0.5 font-mono text-[10px] font-medium text-foreground shadow-xs"
+                  >
+                    {opt.badge}
+                  </span>
                 </span>
               ) : null}
 
               {/* Animated spring checkmark pill */}
-              <div className="pointer-events-none absolute top-2.5 right-2.5 z-20">
-                <AnimatePresence mode="wait">
-                  {isSelected ? (
-                    <motion.span
-                      key="checked"
-                      data-slot="image-select-check"
-                      initial={{ opacity: 0, scale: m.reduced ? 1 : 0.6 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: m.reduced ? 1 : 0.6 }}
-                      transition={m.spring.snappy}
-                      className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm"
-                    >
-                      <Check className="size-3.5" aria-hidden="true" />
-                    </motion.span>
-                  ) : (
-                    <span
-                      key="unchecked"
-                      aria-hidden="true"
-                      className="fx-glass inline-flex size-6 items-center justify-center rounded-full border border-line-strong opacity-60 transition-opacity group-hover:opacity-100"
-                    />
-                  )}
-                </AnimatePresence>
-              </div>
+              {notch ? null : (
+                <div className="pointer-events-none absolute top-2.5 right-2.5 z-20">
+                  <AnimatePresence mode="wait">
+                    {isSelected ? (
+                      <motion.span
+                        key="checked"
+                        data-slot="image-select-check"
+                        initial={{ opacity: 0, scale: m.reduced ? 1 : 0.6 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: m.reduced ? 1 : 0.6 }}
+                        transition={m.spring.snappy}
+                        className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm"
+                      >
+                        <Check className="size-3.5" aria-hidden="true" />
+                      </motion.span>
+                    ) : (
+                      <span
+                        key="unchecked"
+                        aria-hidden="true"
+                        className="fx-glass inline-flex size-6 items-center justify-center rounded-full border border-line-strong opacity-60 transition-opacity group-hover:opacity-100"
+                      />
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
 
               {/* Frosted glass floating caption footer when resolved effect is "glass" */}
               {isGlass ? (
-                <div
-                  data-slot="image-select-caption"
-                  className="fx-glass absolute inset-x-2 bottom-2 z-10 flex flex-col gap-0.5 rounded-(--radius-md) border border-line px-2.5 py-2"
-                >
-                  <span className="truncate text-xs font-medium text-foreground">{opt.label}</span>
-                  {opt.description ? (
-                    <span className="line-clamp-1 text-[11px] text-muted-foreground">{opt.description}</span>
-                  ) : null}
+                <div className="absolute inset-x-2 bottom-2 z-10">
+                  <div
+                    data-slot="image-select-caption"
+                    className="fx-glass flex flex-col gap-0.5 rounded-(--radius-md) border border-line px-2.5 py-2"
+                  >
+                    <span className="truncate text-xs font-medium text-foreground">{opt.label}</span>
+                    {opt.description ? (
+                      <span className="line-clamp-1 text-[11px] text-muted-foreground">{opt.description}</span>
+                    ) : null}
+                  </div>
                 </div>
               ) : null}
             </div>
@@ -363,6 +350,98 @@ export function ImageSelect({
                 ) : null}
               </div>
             ) : null}
+          </>
+        );
+
+        const surfaceClass = cn(
+          "relative flex w-full flex-col overflow-hidden rounded-(--card-radius) border-line bg-surface-raised text-left transition-colors",
+          effectClass(resolvedEffect),
+          isSelected && "border-primary",
+          isAfterglow &&
+            (isSelected
+              ? "border-primary shadow-[0_0_0_2px_color-mix(in_oklab,var(--primary)_28%,transparent),0_0_28px_-4px_color-mix(in_oklab,var(--primary)_56%,transparent)]"
+              : "hover:border-primary/70"),
+        );
+
+        return (
+          <button
+            key={opt.value}
+            ref={(el) => {
+              itemRefs.current[idx] = el;
+            }}
+            type="button"
+            role="option"
+            aria-selected={isSelected}
+            aria-disabled={isDisabled || undefined}
+            disabled={isDisabled}
+            tabIndex={tabIndex}
+            data-slot="image-select-card"
+            data-state={isSelected ? "checked" : "unchecked"}
+            data-indicator={indicator}
+            {...(notch ? {} : effectProps(effect))}
+            onFocus={() => setFocusedIndex(idx)}
+            onClick={() => toggleOption(opt)}
+            onKeyDown={(event) => handleKeyDown(event, idx, opt)}
+            className={cn(
+              "group outline-none disabled:pointer-events-none disabled:opacity-45",
+              notch
+                ? "relative flex w-full flex-col text-left"
+                : cn(surfaceClass, "border focus-visible:ring-2 focus-visible:ring-ring"),
+            )}
+          >
+            {notch ? (
+              <>
+                <div
+                  data-slot="image-select-surface"
+                  {...effectProps(effect)}
+                  style={selectNotchMask(indicatorPosition)}
+                  className={cn(surfaceClass, "flex-1 group-focus-visible:border-ring")}
+                >
+                  {content}
+                  <SelectNotchEdge position={indicatorPosition} className="group-focus-visible:[--notch-w:2px]" />
+                  <AnimatePresence>
+                    {isSelected ? (
+                      <motion.span
+                        key="selection-ring"
+                        aria-hidden="true"
+                        data-slot="image-select-ring"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={m.transition.fast}
+                        className="pointer-events-none absolute inset-0 z-30 rounded-[inherit]"
+                      >
+                        <SelectNotchEdge position={indicatorPosition} className="border-primary [--notch-w:2px]" />
+                      </motion.span>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
+                <SelectNotchIndicator
+                  position={indicatorPosition}
+                  selected={isSelected}
+                  className="group-hover:border-primary/60 group-focus-visible:ring-2 group-focus-visible:ring-ring"
+                />
+              </>
+            ) : (
+              <>
+                {/* Animated spring selection ring */}
+                <AnimatePresence>
+                  {isSelected ? (
+                    <motion.span
+                      key="selection-ring"
+                      aria-hidden="true"
+                      data-slot="image-select-ring"
+                      initial={{ opacity: 0, scale: m.reduced ? 1 : 0.985 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: m.reduced ? 1 : 0.99 }}
+                      transition={m.spring.snappy}
+                      className="pointer-events-none absolute inset-0 z-20 rounded-(--card-radius) ring-2 ring-inset ring-primary"
+                    />
+                  ) : null}
+                </AnimatePresence>
+                {content}
+              </>
+            )}
           </button>
         );
       })}

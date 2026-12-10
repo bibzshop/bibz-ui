@@ -715,11 +715,12 @@
       "name": "file-upload",
       "type": "registry:ui",
       "title": "File Upload",
-      "description": "A dropzone and a file list: drag and drop, browse, type and size checks, thumbnails, per-file progress and remove.",
-      "dependencies": ["radix-ui@1.8.4"],
+      "description": "A dropzone and the selected files as a list, a stack of cards or a row of thumbnails: drag and drop, browse, type and size checks, per-file progress and remove.",
+      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
       "registryDependencies": [
         "@bibz/button",
         "@bibz/icons",
+        "@bibz/motion",
         "@bibz/progress",
         "@bibz/use-controllable-state",
         "@bibz/utils"
@@ -1133,6 +1134,25 @@
           "path": "lib/number-math.ts",
           "type": "registry:lib",
           "target": "@lib/number-math.ts"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "select-notch",
+      "type": "registry:lib",
+      "title": "Select notch",
+      "description": "The carved corner of a selectable card: mask, outline, shadow and ball indicator shared by ImageSelect and ChoiceCards (indicator=\"notch\").",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/utils"],
+      "files": [
+        {
+          "path": "lib/select-notch.tsx",
+          "type": "registry:lib",
+          "target": "@lib/select-notch.tsx"
         }
       ],
       "categories": ["base", "utilities"],
@@ -2107,7 +2127,13 @@
       "title": "Choice Cards",
       "description": "Animated single or multi-select cards with icons, badges, trailing meta, spring border highlights, arrow navigation, and effects.",
       "dependencies": ["motion@15.0.2"],
-      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/use-controllable-state", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/select-notch",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/choice-cards.tsx",
@@ -2201,7 +2227,13 @@
       "title": "Image select",
       "description": "Visual image picker and media card selector supporting single or multi-select, keyboard grid navigation, spring selection rings, and effect-aware styling.",
       "dependencies": ["motion@15.0.2"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/dither-image"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/dither-image",
+        "@bibz/select-notch"
+      ],
       "files": [
         {
           "path": "ui/image-select.tsx",
