@@ -70,6 +70,7 @@ import IconCreditCard from "@tabler/icons-react/icons/IconCreditCard";
 import IconCrosshair from "@tabler/icons-react/icons/IconCrosshair";
 import IconCrown from "@tabler/icons-react/icons/IconCrown";
 import IconDatabase from "@tabler/icons-react/icons/IconDatabase";
+import IconDiamond from "@tabler/icons-react/icons/IconDiamond";
 import IconDice from "@tabler/icons-react/icons/IconDice";
 import IconDownload from "@tabler/icons-react/icons/IconDownload";
 import IconDumbbell from "@tabler/icons-react/icons/IconDumbbell";
@@ -99,6 +100,7 @@ import IconFolder from "@tabler/icons-react/icons/IconFolder";
 import IconFolderOpen from "@tabler/icons-react/icons/IconFolderOpen";
 import IconFolderPlus from "@tabler/icons-react/icons/IconFolderPlus";
 import IconFolderSearch from "@tabler/icons-react/icons/IconFolderSearch";
+import IconFrame from "@tabler/icons-react/icons/IconFrame";
 import IconDeviceGamepad2 from "@tabler/icons-react/icons/IconDeviceGamepad2";
 import IconGauge from "@tabler/icons-react/icons/IconGauge";
 import IconGitBranch from "@tabler/icons-react/icons/IconGitBranch";
@@ -202,6 +204,7 @@ import IconSearchOff from "@tabler/icons-react/icons/IconSearchOff";
 import IconSend from "@tabler/icons-react/icons/IconSend";
 import IconServer from "@tabler/icons-react/icons/IconServer";
 import IconSettings from "@tabler/icons-react/icons/IconSettings";
+import IconShare from "@tabler/icons-react/icons/IconShare";
 import IconShare2 from "@tabler/icons-react/icons/IconShare2";
 import IconShield from "@tabler/icons-react/icons/IconShield";
 import IconShieldExclamation from "@tabler/icons-react/icons/IconShieldExclamation";
@@ -336,6 +339,7 @@ export const icons: Table = {
   Crosshair: IconCrosshair,
   Crown: IconCrown,
   Database: IconDatabase,
+  Diamond: IconDiamond,
   Dices: IconDice,
   Download: IconDownload,
   Dumbbell: IconDumbbell,
@@ -365,6 +369,7 @@ export const icons: Table = {
   FolderOpen: IconFolderOpen,
   FolderPlus: IconFolderPlus,
   FolderSearch: IconFolderSearch,
+  Frame: IconFrame,
   Gamepad2: IconDeviceGamepad2,
   Gauge: IconGauge,
   GitBranch: IconGitBranch,
@@ -481,6 +486,7 @@ export const icons: Table = {
   Send: IconSend,
   Server: IconServer,
   Settings: IconSettings,
+  Share: IconShare,
   Share2: IconShare2,
   Shield: IconShield,
   ShieldAlert: IconShieldExclamation,

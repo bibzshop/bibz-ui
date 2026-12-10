@@ -8,7 +8,6 @@ import IconDatabaseSearch from "@tabler/icons-react/icons/IconDatabaseSearch";
 import IconDatabaseX from "@tabler/icons-react/icons/IconDatabaseX";
 import IconDatabaseBolt from "@tabler/icons-react/icons/IconDatabaseBolt";
 import IconBackspace from "@tabler/icons-react/icons/IconBackspace";
-import IconDiamond from "@tabler/icons-react/icons/IconDiamond";
 import IconDice1 from "@tabler/icons-react/icons/IconDice1";
 import IconDice2 from "@tabler/icons-react/icons/IconDice2";
 import IconDice3 from "@tabler/icons-react/icons/IconDice3";
@@ -88,7 +87,6 @@ import IconFolderX from "@tabler/icons-react/icons/IconFolderX";
 import IconFolders from "@tabler/icons-react/icons/IconFolders";
 import IconForklift from "@tabler/icons-react/icons/IconForklift";
 import IconArrowForwardUp from "@tabler/icons-react/icons/IconArrowForwardUp";
-import IconFrame from "@tabler/icons-react/icons/IconFrame";
 import IconMaximize from "@tabler/icons-react/icons/IconMaximize";
 import IconFilter from "@tabler/icons-react/icons/IconFilter";
 import IconFilterX from "@tabler/icons-react/icons/IconFilterX";
@@ -102,7 +100,6 @@ export const icons: Table = {
   DatabaseX: IconDatabaseX,
   DatabaseZap: IconDatabaseBolt,
   Delete: IconBackspace,
-  Diamond: IconDiamond,
   Dice1: IconDice1,
   Dice2: IconDice2,
   Dice3: IconDice3,
@@ -195,7 +192,6 @@ export const icons: Table = {
   Folders: IconFolders,
   Forklift: IconForklift,
   Forward: IconArrowForwardUp,
-  Frame: IconFrame,
   Fullscreen: IconMaximize,
   Funnel: IconFilter,
   FunnelX: IconFilterX,

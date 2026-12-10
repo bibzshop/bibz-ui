@@ -77,6 +77,7 @@ import CreditCardIcon from "@hugeicons/core-free-icons/CreditCardIcon";
 import CrosshairIcon from "@hugeicons/core-free-icons/CrosshairIcon";
 import CrownIcon from "@hugeicons/core-free-icons/CrownIcon";
 import Database01Icon from "@hugeicons/core-free-icons/Database01Icon";
+import DiamondIcon from "@hugeicons/core-free-icons/DiamondIcon";
 import DicesIcon from "@hugeicons/core-free-icons/DicesIcon";
 import Download01Icon from "@hugeicons/core-free-icons/Download01Icon";
 import Dumbbell01Icon from "@hugeicons/core-free-icons/Dumbbell01Icon";
@@ -88,6 +89,7 @@ import EyeIcon from "@hugeicons/core-free-icons/EyeIcon";
 import ViewOffIcon from "@hugeicons/core-free-icons/ViewOffIcon";
 import FeatherIcon from "@hugeicons/core-free-icons/FeatherIcon";
 import File01Icon from "@hugeicons/core-free-icons/File01Icon";
+import FileImageIcon from "@hugeicons/core-free-icons/FileImageIcon";
 import FilePenIcon from "@hugeicons/core-free-icons/FilePenIcon";
 import FilePlusIcon from "@hugeicons/core-free-icons/FilePlusIcon";
 import FileSearchIcon from "@hugeicons/core-free-icons/FileSearchIcon";
@@ -103,6 +105,7 @@ import Folder01Icon from "@hugeicons/core-free-icons/Folder01Icon";
 import FolderOpenIcon from "@hugeicons/core-free-icons/FolderOpenIcon";
 import FolderAddIcon from "@hugeicons/core-free-icons/FolderAddIcon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
+import CropIcon from "@hugeicons/core-free-icons/CropIcon";
 import GalleryHorizontalIcon from "@hugeicons/core-free-icons/GalleryHorizontalIcon";
 import GameController02Icon from "@hugeicons/core-free-icons/GameController02Icon";
 import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon";
@@ -137,6 +140,7 @@ import LaptopIcon from "@hugeicons/core-free-icons/LaptopIcon";
 import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon";
 import DashboardSquare01Icon from "@hugeicons/core-free-icons/DashboardSquare01Icon";
 import GridIcon from "@hugeicons/core-free-icons/GridIcon";
+import LayoutTemplateIcon from "@hugeicons/core-free-icons/LayoutTemplateIcon";
 import Leaf01Icon from "@hugeicons/core-free-icons/Leaf01Icon";
 import LibraryIcon from "@hugeicons/core-free-icons/LibraryIcon";
 import ChartRingIcon from "@hugeicons/core-free-icons/ChartRingIcon";
@@ -173,7 +177,9 @@ import ComputerIcon from "@hugeicons/core-free-icons/ComputerIcon";
 import MoonIcon from "@hugeicons/core-free-icons/MoonIcon";
 import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizontalCircle01Icon";
 import MountainIcon from "@hugeicons/core-free-icons/MountainIcon";
+import Cursor02Icon from "@hugeicons/core-free-icons/Cursor02Icon";
 import MoveHorizontalIcon from "@hugeicons/core-free-icons/MoveHorizontalIcon";
+import MoveUpRightIcon from "@hugeicons/core-free-icons/MoveUpRightIcon";
 import MoveVerticalIcon from "@hugeicons/core-free-icons/MoveVerticalIcon";
 import MusicIcon from "@hugeicons/core-free-icons/MusicIcon";
 import NetworkIcon from "@hugeicons/core-free-icons/NetworkIcon";
@@ -222,6 +228,7 @@ import ScanSearchIcon from "@hugeicons/core-free-icons/ScanSearchIcon";
 import SearchXIcon from "@hugeicons/core-free-icons/SearchXIcon";
 import SentIcon from "@hugeicons/core-free-icons/SentIcon";
 import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon";
+import Share03Icon from "@hugeicons/core-free-icons/Share03Icon";
 import Share02Icon from "@hugeicons/core-free-icons/Share02Icon";
 import Shield01Icon from "@hugeicons/core-free-icons/Shield01Icon";
 import ShieldAlertIcon from "@hugeicons/core-free-icons/ShieldAlertIcon";
@@ -260,6 +267,7 @@ import ChartDownIcon from "@hugeicons/core-free-icons/ChartDownIcon";
 import ChartUpIcon from "@hugeicons/core-free-icons/ChartUpIcon";
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon";
 import TrophyIcon from "@hugeicons/core-free-icons/TrophyIcon";
+import TypeIcon from "@hugeicons/core-free-icons/TypeIcon";
 import TextUnderlineIcon from "@hugeicons/core-free-icons/TextUnderlineIcon";
 import Undo02Icon from "@hugeicons/core-free-icons/Undo02Icon";
 import Unlink01Icon from "@hugeicons/core-free-icons/Unlink01Icon";
@@ -367,6 +375,7 @@ export const icons: Table = {
   Crosshair: hi(CrosshairIcon),
   Crown: hi(CrownIcon),
   Database: hi(Database01Icon),
+  Diamond: hi(DiamondIcon),
   Dices: hi(DicesIcon),
   Download: hi(Download01Icon),
   Dumbbell: hi(Dumbbell01Icon),
@@ -380,6 +389,7 @@ export const icons: Table = {
   File: hi(File01Icon),
   FileArchive: hi(File01Icon),
   FileCode: hi(CodeIcon),
+  FileImage: hi(FileImageIcon),
   FilePen: hi(FilePenIcon),
   FilePlus: hi(FilePlusIcon),
   FileSearch: hi(FileSearchIcon),
@@ -396,6 +406,7 @@ export const icons: Table = {
   FolderOpen: hi(FolderOpenIcon),
   FolderPlus: hi(FolderAddIcon),
   FolderSearch: hi(Search01Icon),
+  Frame: hi(CropIcon),
   GalleryHorizontal: hi(GalleryHorizontalIcon),
   Gamepad2: hi(GameController02Icon),
   Gauge: hi(Settings01Icon),
@@ -432,6 +443,7 @@ export const icons: Table = {
   Layers: hi(Layers01Icon),
   LayoutDashboard: hi(DashboardSquare01Icon),
   LayoutGrid: hi(GridIcon),
+  LayoutTemplate: hi(LayoutTemplateIcon),
   Leaf: hi(Leaf01Icon),
   Library: hi(LibraryIcon),
   LifeBuoy: hi(ChartRingIcon),
@@ -471,7 +483,9 @@ export const icons: Table = {
   Moon: hi(MoonIcon),
   MoreHorizontal: hi(MoreHorizontalCircle01Icon),
   Mountain: hi(MountainIcon),
+  MousePointer2: hi(Cursor02Icon),
   MoveHorizontal: hi(MoveHorizontalIcon),
+  MoveUpRight: hi(MoveUpRightIcon),
   MoveVertical: hi(MoveVerticalIcon),
   Music: hi(MusicIcon),
   Network: hi(NetworkIcon),
@@ -524,6 +538,7 @@ export const icons: Table = {
   Send: hi(SentIcon),
   Server: hi(ServerStack01Icon),
   Settings: hi(Settings01Icon),
+  Share: hi(Share03Icon),
   Share2: hi(Share02Icon),
   Shield: hi(Shield01Icon),
   ShieldAlert: hi(ShieldAlertIcon),
@@ -564,6 +579,7 @@ export const icons: Table = {
   TrendingUp: hi(ChartUpIcon),
   TriangleAlert: hi(Alert02Icon),
   Trophy: hi(TrophyIcon),
+  Type: hi(TypeIcon),
   Underline: hi(TextUnderlineIcon),
   Undo2: hi(Undo02Icon),
   Unlink: hi(Unlink01Icon),

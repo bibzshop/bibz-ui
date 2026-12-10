@@ -18,7 +18,6 @@ import IconSeparatorVertical from "@tabler/icons-react/icons/IconSeparatorVertic
 import IconServerCog from "@tabler/icons-react/icons/IconServerCog";
 import IconServerOff from "@tabler/icons-react/icons/IconServerOff";
 import IconSettings2 from "@tabler/icons-react/icons/IconSettings2";
-import IconShare from "@tabler/icons-react/icons/IconShare";
 import IconShieldCog from "@tabler/icons-react/icons/IconShieldCog";
 import IconShieldExclamation from "@tabler/icons-react/icons/IconShieldExclamation";
 import IconShieldHalf from "@tabler/icons-react/icons/IconShieldHalf";
@@ -135,7 +134,6 @@ export const icons: Table = {
   ServerCog: IconServerCog,
   ServerOff: IconServerOff,
   Settings2: IconSettings2,
-  Share: IconShare,
   ShieldCog: IconShieldCog,
   ShieldExclamationPoint: IconShieldExclamation,
   ShieldHalf: IconShieldHalf,

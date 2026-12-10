@@ -10,7 +10,6 @@ import DecimalsArrowLeftIcon from "@hugeicons/core-free-icons/DecimalsArrowLeftI
 import DecimalsArrowRightIcon from "@hugeicons/core-free-icons/DecimalsArrowRightIcon";
 import DessertIcon from "@hugeicons/core-free-icons/DessertIcon";
 import DiameterIcon from "@hugeicons/core-free-icons/DiameterIcon";
-import DiamondIcon from "@hugeicons/core-free-icons/DiamondIcon";
 import DiamondMinusIcon from "@hugeicons/core-free-icons/DiamondMinusIcon";
 import DiamondPercentIcon from "@hugeicons/core-free-icons/DiamondPercentIcon";
 import DiamondPlusIcon from "@hugeicons/core-free-icons/DiamondPlusIcon";
@@ -98,7 +97,6 @@ import FileDownIcon from "@hugeicons/core-free-icons/FileDownIcon";
 import FileCorruptIcon from "@hugeicons/core-free-icons/FileCorruptIcon";
 import FileHeadphoneIcon from "@hugeicons/core-free-icons/FileHeadphoneIcon";
 import FileHeartIcon from "@hugeicons/core-free-icons/FileHeartIcon";
-import FileImageIcon from "@hugeicons/core-free-icons/FileImageIcon";
 import FileInputIcon from "@hugeicons/core-free-icons/FileInputIcon";
 import FileKeyIcon from "@hugeicons/core-free-icons/FileKeyIcon";
 import FileLockIcon from "@hugeicons/core-free-icons/FileLockIcon";
@@ -176,7 +174,6 @@ import FootprintsIcon from "@hugeicons/core-free-icons/FootprintsIcon";
 import ForkliftIcon from "@hugeicons/core-free-icons/ForkliftIcon";
 import FormIcon from "@hugeicons/core-free-icons/FormIcon";
 import Forward01Icon from "@hugeicons/core-free-icons/Forward01Icon";
-import CropIcon from "@hugeicons/core-free-icons/CropIcon";
 import FuelIcon from "@hugeicons/core-free-icons/FuelIcon";
 import FullScreenIcon from "@hugeicons/core-free-icons/FullScreenIcon";
 import FilterIcon from "@hugeicons/core-free-icons/FilterIcon";
@@ -193,7 +190,6 @@ export const icons: Table = {
   DecimalsArrowRight: hi(DecimalsArrowRightIcon),
   Dessert: hi(DessertIcon),
   Diameter: hi(DiameterIcon),
-  Diamond: hi(DiamondIcon),
   DiamondMinus: hi(DiamondMinusIcon),
   DiamondPercent: hi(DiamondPercentIcon),
   DiamondPlus: hi(DiamondPlusIcon),
@@ -284,7 +280,6 @@ export const icons: Table = {
   FileExclamationPoint: hi(FileCorruptIcon),
   FileHeadphone: hi(FileHeadphoneIcon),
   FileHeart: hi(FileHeartIcon),
-  FileImage: hi(FileImageIcon),
   FileInput: hi(FileInputIcon),
   FileJson: hi(FileCodeIcon),
   FileKey: hi(FileKeyIcon),
@@ -365,7 +360,6 @@ export const icons: Table = {
   Forklift: hi(ForkliftIcon),
   Form: hi(FormIcon),
   Forward: hi(Forward01Icon),
-  Frame: hi(CropIcon),
   Fuel: hi(FuelIcon),
   Fullscreen: hi(FullScreenIcon),
   Funnel: hi(FilterIcon),

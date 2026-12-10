@@ -8,7 +8,7 @@
  *  2. write one entry per family (src/generated/<family>/index.ts);
  *  3. copy the stylesheet (styles/) and compile to dist/ with tsc.
  *
- * Entries: @bibzshop/ui/core, /base, /ai, /data, /fx, /gantt, /motion, /patterns, /agents, /editor, /blocks, /flow, /styles.css.
+ * Entries: @bibzshop/ui/core, /base, /ai, /data, /fx, /gantt, /motion, /patterns, /agents, /editor, /whiteboard, /blocks, /flow, /styles.css.
  * The npm dependencies are the union of the registry items' dependencies
  * (checked here against package.json, so a new one is not forgotten).
  */
@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const pkgDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(pkgDir, "../..");
 const out = join(pkgDir, "src/generated");
-const FAMILIES = ["core", "base", "ai", "data", "fx", "gantt", "motion", "patterns", "agents", "editor", "blocks", "flow"];
+const FAMILIES = ["core", "base", "ai", "data", "fx", "gantt", "motion", "patterns", "agents", "editor", "whiteboard", "blocks", "flow"];
 const rootReg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
 
 rmSync(out, { recursive: true, force: true });

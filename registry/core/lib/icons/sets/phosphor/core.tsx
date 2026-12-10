@@ -67,6 +67,7 @@ import { CreditCard as PCreditCard } from "@phosphor-icons/react/dist/csr/Credit
 import { Crosshair as PCrosshair } from "@phosphor-icons/react/dist/csr/Crosshair";
 import { Crown as PCrown } from "@phosphor-icons/react/dist/csr/Crown";
 import { Database as PDatabase } from "@phosphor-icons/react/dist/csr/Database";
+import { Diamond as PDiamond } from "@phosphor-icons/react/dist/csr/Diamond";
 import { DiceFive as PDiceFive } from "@phosphor-icons/react/dist/csr/DiceFive";
 import { Download as PDownload } from "@phosphor-icons/react/dist/csr/Download";
 import { DotsThree as PDotsThree } from "@phosphor-icons/react/dist/csr/DotsThree";
@@ -79,6 +80,7 @@ import { Feather as PFeather } from "@phosphor-icons/react/dist/csr/Feather";
 import { File as PFile } from "@phosphor-icons/react/dist/csr/File";
 import { FileZip as PFileZip } from "@phosphor-icons/react/dist/csr/FileZip";
 import { FileCode as PFileCode } from "@phosphor-icons/react/dist/csr/FileCode";
+import { FileImage as PFileImage } from "@phosphor-icons/react/dist/csr/FileImage";
 import { FilePlus as PFilePlus } from "@phosphor-icons/react/dist/csr/FilePlus";
 import { FileMagnifyingGlass as PFileMagnifyingGlass } from "@phosphor-icons/react/dist/csr/FileMagnifyingGlass";
 import { FileText as PFileText } from "@phosphor-icons/react/dist/csr/FileText";
@@ -93,6 +95,7 @@ import { Folder as PFolder } from "@phosphor-icons/react/dist/csr/Folder";
 import { FolderOpen as PFolderOpen } from "@phosphor-icons/react/dist/csr/FolderOpen";
 import { FolderPlus as PFolderPlus } from "@phosphor-icons/react/dist/csr/FolderPlus";
 import { MagnifyingGlass as PMagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { Crop as PCrop } from "@phosphor-icons/react/dist/csr/Crop";
 import { Gauge as PGauge } from "@phosphor-icons/react/dist/csr/Gauge";
 import { GitBranch as PGitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
 import { GitCommit as PGitCommit } from "@phosphor-icons/react/dist/csr/GitCommit";
@@ -320,6 +323,7 @@ export const icons: Table = {
   Crosshair: PCrosshair,
   Crown: PCrown,
   Database: PDatabase,
+  Diamond: PDiamond,
   Dices: PDiceFive,
   Download: PDownload,
   Ellipsis: PDotsThree,
@@ -332,6 +336,7 @@ export const icons: Table = {
   File: PFile,
   FileArchive: PFileZip,
   FileCode: PFileCode,
+  FileImage: PFileImage,
   FilePen: PFilePlus,
   FilePlus: PFilePlus,
   FileSearch: PFileMagnifyingGlass,
@@ -347,6 +352,7 @@ export const icons: Table = {
   FolderOpen: PFolderOpen,
   FolderPlus: PFolderPlus,
   FolderSearch: PMagnifyingGlass,
+  Frame: PCrop,
   Gauge: PGauge,
   GitBranch: PGitBranch,
   GitCommitHorizontal: PGitCommit,
@@ -457,6 +463,7 @@ export const icons: Table = {
   Send: PPaperPlaneRight,
   Server: PHardDrives,
   Settings: PGear,
+  Share: PShare,
   Share2: PShare,
   Shield: PShield,
   ShieldAlert: PShieldWarning,
