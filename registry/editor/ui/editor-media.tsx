@@ -52,6 +52,16 @@ function toEmbedUrl(url: string): string | null {
   return u.toString();
 }
 
+/** Stored or pasted HTML may carry any src: keep only https, never javascript: or data:. */
+function safeEmbedSrc(src: unknown): string | null {
+  if (typeof src !== "string") return null;
+  try {
+    return new URL(src).protocol === "https:" ? src : null;
+  } catch {
+    return null;
+  }
+}
+
 const Embed = Node.create({
   name: "embed",
   group: "block",
@@ -69,7 +79,10 @@ const Embed = Node.create({
     return [
       {
         tag: "div[data-embed] iframe",
-        getAttrs: (el) => ({ src: el.getAttribute("src"), title: el.getAttribute("title") }),
+        getAttrs: (el) => {
+          const src = safeEmbedSrc(el.getAttribute("src"));
+          return src ? { src, title: el.getAttribute("title") } : false;
+        },
       },
     ];
   },
@@ -81,6 +94,7 @@ const Embed = Node.create({
       [
         "iframe",
         mergeAttributes(HTMLAttributes, {
+          src: safeEmbedSrc(HTMLAttributes.src),
           loading: "lazy",
           allowfullscreen: "true",
           referrerpolicy: "strict-origin-when-cross-origin",
