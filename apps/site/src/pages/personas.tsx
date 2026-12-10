@@ -24,6 +24,7 @@ import { CodeBlock } from "../code-block";
 import { Page, PageHeader, Panel } from "../page";
 
 const DESIGN: Record<PersonaDesign, { name: string; blurb: string }> = {
+  pixel: { name: "Pixel", blurb: "Myne's dithered critter, dressed head to toe." },
   lowpoly: { name: "Low poly", blurb: "A faceted mesh, turned in the light, spinning when it celebrates." },
   morph: { name: "Morph", blurb: "A living drop of liquid that never holds the same shape." },
   clay: { name: "Clay", blurb: "Inflated, soft, glossy: a toy you could squeeze." },
