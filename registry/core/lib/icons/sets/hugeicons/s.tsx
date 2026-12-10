@@ -67,7 +67,6 @@ import ShredderIcon from "@hugeicons/core-free-icons/ShredderIcon";
 import ShrimpIcon from "@hugeicons/core-free-icons/ShrimpIcon";
 import ShrinkIcon from "@hugeicons/core-free-icons/ShrinkIcon";
 import ShrubIcon from "@hugeicons/core-free-icons/ShrubIcon";
-import ShuffleIcon from "@hugeicons/core-free-icons/ShuffleIcon";
 import SigmaIcon from "@hugeicons/core-free-icons/SigmaIcon";
 import SignalIcon from "@hugeicons/core-free-icons/SignalIcon";
 import SignalHighIcon from "@hugeicons/core-free-icons/SignalHighIcon";
@@ -271,7 +270,6 @@ export const icons: Table = {
   Shrimp: hi(ShrimpIcon),
   Shrink: hi(ShrinkIcon),
   Shrub: hi(ShrubIcon),
-  Shuffle: hi(ShuffleIcon),
   Sigma: hi(SigmaIcon),
   Signal: hi(SignalIcon),
   SignalHigh: hi(SignalHighIcon),

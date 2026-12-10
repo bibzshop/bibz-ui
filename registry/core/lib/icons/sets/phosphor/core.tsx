@@ -192,6 +192,7 @@ import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/
 import { ShieldCheck as PShieldCheck } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { Bag as PBag } from "@phosphor-icons/react/dist/csr/Bag";
 import { ShoppingCart as PShoppingCart } from "@phosphor-icons/react/dist/csr/ShoppingCart";
+import { Shuffle as PShuffle } from "@phosphor-icons/react/dist/csr/Shuffle";
 import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { DeviceMobile as PDeviceMobile } from "@phosphor-icons/react/dist/csr/DeviceMobile";
 import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
@@ -463,6 +464,7 @@ export const icons: Table = {
   ShieldCheck: PShieldCheck,
   ShoppingBag: PBag,
   ShoppingCart: PShoppingCart,
+  Shuffle: PShuffle,
   SlidersHorizontal: PSlidersHorizontal,
   Smartphone: PDeviceMobile,
   Smile: PSmiley,

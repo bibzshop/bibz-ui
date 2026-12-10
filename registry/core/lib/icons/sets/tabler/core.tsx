@@ -208,6 +208,7 @@ import IconShieldExclamation from "@tabler/icons-react/icons/IconShieldExclamati
 import IconShieldCheck from "@tabler/icons-react/icons/IconShieldCheck";
 import IconShoppingBag from "@tabler/icons-react/icons/IconShoppingBag";
 import IconShoppingCart from "@tabler/icons-react/icons/IconShoppingCart";
+import IconArrowsShuffle from "@tabler/icons-react/icons/IconArrowsShuffle";
 import IconSlash from "@tabler/icons-react/icons/IconSlash";
 import IconAdjustmentsHorizontal from "@tabler/icons-react/icons/IconAdjustmentsHorizontal";
 import IconDeviceMobile from "@tabler/icons-react/icons/IconDeviceMobile";
@@ -487,6 +488,7 @@ export const icons: Table = {
   ShieldCheck: IconShieldCheck,
   ShoppingBag: IconShoppingBag,
   ShoppingCart: IconShoppingCart,
+  Shuffle: IconArrowsShuffle,
   Slash: IconSlash,
   SlidersHorizontal: IconAdjustmentsHorizontal,
   Smartphone: IconDeviceMobile,

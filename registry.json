@@ -16,6 +16,7 @@
     "registry/editor/registry.json",
     "registry/blocks/registry.json",
     "registry/flow/registry.json",
+    "registry/graph/registry.json",
     "skills/registry.json"
   ]
 }

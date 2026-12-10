@@ -15,7 +15,6 @@ import { ShieldPlus as PShieldPlus } from "@phosphor-icons/react/dist/csr/Shield
 import { TShirt as PTShirt } from "@phosphor-icons/react/dist/csr/TShirt";
 import { Shovel as PShovel } from "@phosphor-icons/react/dist/csr/Shovel";
 import { Shrimp as PShrimp } from "@phosphor-icons/react/dist/csr/Shrimp";
-import { Shuffle as PShuffle } from "@phosphor-icons/react/dist/csr/Shuffle";
 import { Sigma as PSigma } from "@phosphor-icons/react/dist/csr/Sigma";
 import { Signature as PSignature } from "@phosphor-icons/react/dist/csr/Signature";
 import { Signpost as PSignpost } from "@phosphor-icons/react/dist/csr/Signpost";
@@ -69,7 +68,6 @@ export const icons: Table = {
   Shirt: PTShirt,
   Shovel: PShovel,
   Shrimp: PShrimp,
-  Shuffle: PShuffle,
   Sigma: PSigma,
   Signature: PSignature,
   Signpost: PSignpost,
