@@ -6,7 +6,8 @@
  *  1. copy every item file of every family into src/generated/<family>/,
  *     rewriting `@/registry/<family>/…` imports into relative paths;
  *  2. write one entry per family (src/generated/<family>/index.ts);
- *  3. copy the stylesheet (styles/) and compile to dist/ with tsc.
+ *  3. copy the stylesheet (styles/) and compile to dist/ with tsc, then let every
+ *     optional property of the declarations accept `undefined` (optional-undefined.mjs).
  *
  * Entries: @bibzshop/ui/core, /base, /ai, /data, /fx, /gantt, /motion, /patterns, /agents, /editor, /whiteboard, /blocks, /flow, /graph, /styles.css.
  * The npm dependencies are the union of the registry items' dependencies
@@ -16,11 +17,27 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { patchDir } from "./optional-undefined.mjs";
 
 const pkgDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(pkgDir, "../..");
 const out = join(pkgDir, "src/generated");
-const FAMILIES = ["core", "base", "ai", "data", "fx", "gantt", "motion", "patterns", "agents", "editor", "whiteboard", "blocks", "flow", "graph"];
+const FAMILIES = [
+  "core",
+  "base",
+  "ai",
+  "data",
+  "fx",
+  "gantt",
+  "motion",
+  "patterns",
+  "agents",
+  "editor",
+  "whiteboard",
+  "blocks",
+  "flow",
+  "graph",
+];
 const rootReg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
 
 rmSync(out, { recursive: true, force: true });
@@ -80,6 +97,7 @@ if (missing.length) {
 }
 
 execFileSync(join(root, "node_modules/.bin/tsc"), ["-p", join(pkgDir, "tsconfig.build.json")], { stdio: "inherit" });
+patchDir(join(pkgDir, "dist"));
 // tsc emits JS only: ship the items' own CSS next to it.
 cpSync(out, join(pkgDir, "dist"), { recursive: true, filter: (p) => !/\.tsx?$/.test(p) });
 console.log(`@bibzshop/ui: ${entries.join(", ")} → dist/`);

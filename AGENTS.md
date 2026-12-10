@@ -92,6 +92,10 @@ A catalogue entry is something a person would look for and install by name (like
 | `pnpm llms` | `llms.txt` and `llms-full.txt` into `apps/site/public` (also run by the site build). |
 | `pnpm typecheck` / `pnpm test` / `pnpm lint` | TypeScript, Vitest (demos, recipes, icons, skill, MCP), Biome. |
 
+## Release
+
+Bump `packages/ui/package.json` and add the release on top of `apps/site/src/changelog.ts` in the same commit (`tests/changelog.test.ts` fails otherwise). Name the touched items in each change's `ref` (`"graph · whiteboard"`): a project that installed by copy re-adds exactly those.
+
 ## Styles and agents
 
 - A new design style: `docs/style-contract.md` and the `/new-style` skill (`.claude/skills/new-style/`). Eleven exist: flat, modern, notion, tonal, glass, neumorph, clay, brutalist, myne, bitmap, nothing.
