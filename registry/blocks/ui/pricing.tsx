@@ -18,7 +18,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
 import { Check, Minus } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
@@ -194,6 +194,8 @@ export interface PricingProps {
   currency?: string;
   title?: React.ReactNode;
   description?: React.ReactNode;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -209,6 +211,7 @@ export function Pricing({
   currency = "€",
   title = "Simple pricing for teams of every size",
   description = "Start free. Upgrade when your team needs more history, more control or more security.",
+  effect = "inherit",
   className,
 }: PricingProps) {
   const [innerBilling, setInnerBilling] = React.useState(defaultBilling);
@@ -226,7 +229,11 @@ export function Pricing({
   const groups = [...new Set(comparison.map((r) => r.group))];
 
   return (
-    <div data-slot="pricing" className={cn("@container/pricing w-full bg-background text-foreground", className)}>
+    <div
+      data-slot="pricing"
+      {...effectProps(effect)}
+      className={cn("@container/pricing w-full bg-background text-foreground", effectClass(effect), className)}
+    >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-12 @3xl/pricing:px-8 @3xl/pricing:py-16">
         <header data-slot="pricing-header" className="flex flex-col items-center gap-5 text-center">
           <h1 className="type-display max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance @3xl/pricing:text-5xl">

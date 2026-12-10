@@ -1,43 +1,39 @@
 /*
  * @id nothing
  * @name Nothing
- * @description Nothing OS — black space, dot-matrix display type, large-radius tiles, hairlines and one signal red.
- * @swatch oklch(0 0 0) oklch(0.97 0 0) oklch(0.615 0.225 27)
- * @kind myne
+ * @description Nothing OS — pure OLED black or crisp white, restrained dot-matrix display type, pill buttons and clean 1px hairlines.
+ * @swatch oklch(0.05 0 0) oklch(0.975 0 0) oklch(0.615 0.225 27)
+ * @kind brand
  * @palette signal
+ * @icons lucide regular
+ * @font-body inter
+ * @font-display doto
+ * @font-code space-mono
+ * @texture 0
  *
- * See `flat.css` for the selector, the role model and what a value may
- * reference.
+ * Nothing OS, refined for high-craft everyday usability:
  *
- * One reference, held to: Nothing OS and the Nothing Phone's Glyph interface.
- * The rules it is built from:
- *
- *  - Monochrome. Black, white and a short ladder of neutral greys with zero
- *    chroma; colour is the palette's single signal red (`signal`), which the
- *    style itself never paints with — it only shows up where the app already
- *    asks for the accent (a primary action, the focus ring, a progress bar).
- *  - Black is the primary look. In dark the page is TRUE black (OLED), the rail
- *    is the same black and only a hairline separates them; widgets are the
- *    near-black tiles of the Nothing launcher. Light is the white version of
- *    the same OS: a pale grey ground with white tiles.
- *  - Dot matrix. Display type is Doto (the open stand-in for Nothing's Ndot),
- *    set in capitals and tracked out like the clock and widget headers; body is
- *    Space Grotesk (stand-in for NType), labels and code Space Mono. The page
- *    ground is a faint dot grid — the Glyph field at rest — and the effect trame
- *    is `led`, so every dither slot lights as a dot-matrix panel.
- *  - Shape. Tiles have the launcher's big radii (24px cards, 32px for the big
- *    ones); controls use a 20px step, which makes every UI-height button and
- *    field a true capsule and a circular icon button, while a tall textarea
- *    keeps a generous corner instead of turning into a stadium.
- *  - No depth. No shadow, no gradient, no blur: a floating thing detaches with
- *    a crisp 1px ring, a pressed control darkens inside its own outline.
+ *  - Pure monochrome surfaces with zero chroma and zero page clutter (no dot
+ *    grid behind content). Dark mode is true OLED black with elevated charcoal
+ *    cards and crisp 1px hairlines; light mode is a clean gallery white with
+ *    pure white tiles. Colour arrives strictly from the active palette.
+ *  - Restrained dot-matrix display type (`Doto`) for headings, paired with
+ *    clean geometric sans (`Inter`) for body text and `Space Mono` for code,
+ *    so dense forms, tables and prose remain effortlessly legible.
+ *  - Well-proportioned hardware radii: pill buttons (`9999px`) and pill nav
+ *    rows, generous 20px cards and 24px dialogs, and clean 12px rectangular
+ *    inputs that never turn into bloated stadiums.
+ *  - Flat, disciplined elevation: crisp hairlines in flow and tight ring +
+ *    subtle ambient separation on menus and dialogs.
  */
-
-/* ── The original Myne base, restated ─────────────────────────────────────────
-   This style was drawn on Myne's defaults. The library's base is now neutral, so
-   the roles the style leaves alone are spelled out here, unchanged. Its own rules
-   follow and win where they overlap (same specificity, later in the file). */
 [data-skin="nothing"][data-skin] {
+  --surface-page: oklch(0.975 0 0);
+  --surface-sunken: oklch(0.945 0 0);
+  --surface-base: oklch(0.962 0 0);
+  --surface-raised: oklch(1 0 0);
+  --surface-overlay: oklch(1 0 0);
+  --surface-floating: oklch(1 0 0);
+
   --surface-sunken-shadow: 0 0 0 0 transparent;
   --surface-sunken-sheen: none;
   --surface-sunken-backdrop: none;
@@ -47,134 +43,123 @@
   --surface-raised-shadow: 0 0 0 0 transparent;
   --surface-raised-sheen: none;
   --surface-raised-backdrop: none;
+  --surface-overlay-shadow:
+    0 0 0 1px color-mix(in oklab, var(--text) 12%, transparent),
+    0 8px 24px -8px color-mix(in oklab, var(--text) 12%, transparent);
   --surface-overlay-sheen: none;
   --surface-overlay-backdrop: none;
+  --surface-floating-shadow:
+    0 0 0 1px color-mix(in oklab, var(--text) 16%, transparent),
+    0 20px 44px -16px color-mix(in oklab, var(--text) 18%, transparent);
   --surface-floating-sheen: none;
   --surface-floating-backdrop: none;
-  --scrim-backdrop: none;
-  --fill-hover-text: oklch(0.3740 0.0100 67.5580);
-  --fill-selected-text: var(--text);
-  --fill-destructive: var(--destructive);
-  --surface-inverse: var(--text);
-  --text-inverse: var(--surface-page);
-  --control-shadow-quiet: 0 0 0 0 transparent;
-  --fx-page-gain: 1;
-  --fx-dialog-gain: 1;
-}
-:is(.dark, .dark *)[data-skin="nothing"][data-skin] {
-  --fill-hover-text: oklch(0.9700 0.0010 106.4240);
-  --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
-}
 
-[data-skin="nothing"][data-skin] {
-  --shape-sm: 0.5rem;
-  --shape-md: 1.25rem;
-  --shape-lg: 1.125rem;
-  --shape-xl: 1.5rem;
-  --shape-2xl: 2rem;
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+  --scrim: oklch(0 0 0 / 0.55);
+  --scrim-backdrop: none;
+  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line) calc(100% - 1px));
+
+  --text: oklch(0.12 0 0);
+  --text-muted: oklch(0.42 0 0);
+  --text-subtle: oklch(0.55 0 0);
+
+  --line-subtle: color-mix(in oklab, var(--text) 6%, transparent);
+  --line: color-mix(in oklab, var(--text) 11%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 38%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 18%, transparent);
+
+  --fill-secondary: oklch(0.925 0 0);
+  --fill-muted: oklch(0.94 0 0);
+  --fill-hover: color-mix(in oklab, var(--text) 6%, transparent);
+  --fill-hover-text: var(--text);
+  --fill-selected: oklch(0.91 0 0);
+  --fill-selected-text: var(--text);
+  --fill-thumb: oklch(1 0 0);
+  --field-fill: oklch(1 0 0);
+  --control-fill-outline: oklch(1 0 0);
+  --control-fill-outline-hover: oklch(0.955 0 0);
+  --fill-destructive: var(--destructive);
+
+  --surface-inverse: oklch(0.11 0 0);
+  --text-inverse: oklch(0.98 0 0);
+
+  --shape-sm: 0.375rem;
+  --shape-md: 0.75rem;
+  --shape-lg: 1rem;
+  --shape-xl: 1.25rem;
+  --shape-2xl: 1.5rem;
   --shape-pill: 9999px;
 
-  /* Private: the dot of the ground grid, and its pitch. */
-  --nothing-dot: color-mix(in oklab, var(--text) 13%, transparent);
-  --nothing-pitch: 14px;
-
-  /* Light: Nothing OS in its white theme — a pale grey ground, white tiles. */
-  --surface-page: oklch(0.955 0 0);
-  --surface-sunken: oklch(0.925 0 0);
-  --surface-base: var(--surface-page);
-  --surface-raised: oklch(1 0 0);
-  --surface-overlay: oklch(1 0 0);
-  --surface-floating: oklch(1 0 0);
-
-  --text: oklch(0.13 0 0);
-  --text-muted: oklch(0.38 0 0);
-  --text-subtle: oklch(0.52 0 0);
-
-  --line-subtle: color-mix(in oklab, var(--text) 8%, transparent);
-  --line: color-mix(in oklab, var(--text) 12%, transparent);
-  --line-strong: color-mix(in oklab, var(--text) 60%, transparent);
-  --line-control: color-mix(in oklab, var(--text) 22%, transparent);
-
-  --fill-secondary: oklch(0.905 0 0);
-  --fill-muted: oklch(0.92 0 0);
-  --fill-hover: color-mix(in oklab, var(--text) 6%, transparent);
-  /* MYN-99 primitive roles. A field and the active tab are tiles; a selected
-     row the grey tonal fill (its Glyph outline is `--selected-shadow`); the
-     scrim is deep black space. */
-  --field-fill: var(--surface-sunken);
-  --fill-thumb: var(--surface-raised);
-  --control-fill-outline: transparent;
-  --control-fill-outline-hover: var(--fill-hover);
-  --fill-selected: var(--fill-secondary);
-  --scrim: color-mix(in oklab, black 70%, transparent);
-
-  /* The Glyph field at rest: a dot grid under the whole content area. */
-  --page-backdrop: radial-gradient(circle at center, var(--nothing-dot) 0 1px, transparent 1.5px);
-  --page-backdrop-size: var(--nothing-pitch) var(--nothing-pitch);
-
-  /* Depth: one crisp ring for what floats, nothing else anywhere. */
-  --surface-overlay-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 14%, transparent);
-  --surface-floating-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 22%, transparent);
-
-  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line) calc(100% - 1px));
-  --rail-shadow: 0 0 0 0 transparent;
+  --card-radius: 1.25rem;
+  --overlay-radius: 1.125rem;
+  --button-radius: 9999px;
+  --field-radius: 0.75rem;
+  --badge-radius: 9999px;
+  --nav-radius: 9999px;
+  --rail-radius: 0px;
 
   --control-shadow: 0 0 0 0 transparent;
-  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--text) 12%, transparent);
-  /* A selected row is lit like a Glyph segment: a firm 1px outline inside its
-     capsule, over the grey tonal fill. */
+  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--text) 10%, transparent);
+  --control-shadow-quiet: 0 0 0 0 transparent;
   --selected-shadow: inset 0 0 0 1px var(--line-strong);
-
   --badge-shadow: 0 0 0 0 transparent;
+  --field-shadow: 0 0 0 0 transparent;
+  --rail-shadow: 0 0 0 0 transparent;
 
-  --type-body: var(--font-space-grotesk, "Space Grotesk"), var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
-  --type-display: var(--font-doto, "Doto"), var(--font-space-mono, "Space Mono"), var(--font-geist-mono, "Geist Mono"), monospace;
-  --type-code: var(--font-space-mono, "Space Mono"), var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
+  --type-body: "Inter Variable", "Inter", "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --type-display: "Doto", "Space Mono", "Geist Mono Variable", ui-monospace, monospace;
+  --type-code: "Space Mono", "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   --type-tracking: -0.005em;
-  --type-tracking-display: 0.06em;
+  --type-tracking-display: 0.04em;
   --type-case-display: uppercase;
-  /* Doto is loaded as its one 900 cut (apps/{web,admin}/src/app/fonts.ts): a title asks
-     for that weight, so the browser never synthesises a bolder or a thinner
-     dot from it. */
   --type-weight-display: 900;
 }
 
-/* Dark — the real Nothing OS. True black page and rail, near-black tiles, white
-   ink; the greys stay neutral. Lines get a touch brighter: on black a hairline
-   is all the structure there is. */
+/* Dark — sleek OLED black canvas, elevated charcoal cards, crisp 1px hairlines. */
 :is(.dark, .dark *)[data-skin="nothing"][data-skin] {
-  --nothing-dot: color-mix(in oklab, var(--text) 15%, transparent);
+  --surface-page: oklch(0.05 0 0);
+  --surface-sunken: oklch(0.08 0 0);
+  --surface-base: oklch(0.065 0 0);
+  --surface-raised: oklch(0.11 0 0);
+  --surface-overlay: oklch(0.145 0 0);
+  --surface-floating: oklch(0.145 0 0);
 
-  --surface-page: oklch(0 0 0);
-  --surface-sunken: oklch(0.155 0 0);
-  --surface-base: oklch(0 0 0);
-  --surface-raised: oklch(0.165 0 0);
-  --surface-overlay: oklch(0.2 0 0);
-  --surface-floating: oklch(0.2 0 0);
-
-  --text: oklch(0.97 0 0);
+  --text: oklch(0.975 0 0);
   --text-muted: oklch(0.74 0 0);
-  --text-subtle: oklch(0.56 0 0);
+  --text-subtle: oklch(0.58 0 0);
 
-  --line-subtle: color-mix(in oklab, var(--text) 10%, transparent);
-  --line: color-mix(in oklab, var(--text) 14%, transparent);
-  --line-strong: color-mix(in oklab, var(--text) 62%, transparent);
-  --line-control: color-mix(in oklab, var(--text) 20%, transparent);
+  --line-subtle: color-mix(in oklab, var(--text) 7%, transparent);
+  --line: color-mix(in oklab, var(--text) 12%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 45%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 19%, transparent);
 
-  --fill-secondary: oklch(0.25 0 0);
-  --fill-muted: oklch(0.21 0 0);
-  --fill-hover: color-mix(in oklab, var(--text) 9%, transparent);
+  --fill-secondary: oklch(0.19 0 0);
+  --fill-muted: oklch(0.16 0 0);
+  --fill-hover: color-mix(in oklab, var(--text) 8%, transparent);
+  --fill-hover-text: var(--text);
+  --fill-selected: oklch(0.2 0 0);
+  --fill-selected-text: var(--text);
+  --fill-thumb: oklch(0.24 0 0);
+  --field-fill: oklch(0.1 0 0);
+  --control-fill-outline: oklch(0.11 0 0);
+  --control-fill-outline-hover: oklch(0.17 0 0);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 65%, black);
 
-  --surface-overlay-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 16%, transparent);
-  --surface-floating-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 24%, transparent);
+  --surface-inverse: oklch(0.96 0 0);
+  --text-inverse: oklch(0.08 0 0);
 
+  --surface-overlay-shadow:
+    0 0 0 1px color-mix(in oklab, var(--text) 14%, transparent),
+    0 12px 32px -10px oklch(0 0 0 / 0.75);
+  --surface-floating-shadow:
+    0 0 0 1px color-mix(in oklab, var(--text) 18%, transparent),
+    0 24px 56px -16px oklch(0 0 0 / 0.85);
+  --scrim: oklch(0 0 0 / 0.72);
   --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--text) 14%, transparent);
 }
 
-/* Motion — mechanical and quick. A state change is a short, near-linear fade;
-   an arrival is STEPPED, like a Glyph segment lighting in a few frames; nothing
-   bounces, nothing scales in, a 4px hop at most. A press is a firm little
-   squeeze — the click of a hardware key — plus the state layer above. */
+/* Motion — taut, hardware-crisp timing with a subtle tactile press. */
 [data-skin="nothing"][data-skin] {
   --motion-duration-instant: 50ms;
   --motion-duration-fast: 90ms;
@@ -182,41 +167,31 @@
   --motion-duration-slow: 200ms;
   --motion-duration-slower: 300ms;
   --motion-ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
-  --motion-ease-enter: steps(4, end);
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --motion-ease-spring: steps(5, end);
+  --motion-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-bounce: 0;
   --motion-distance: 0.25rem;
-  --motion-scale-enter: 1;
+  --motion-scale-enter: 0.985;
   --motion-press-scale: 0.97;
   --motion-lift: 0px;
-  --motion-stagger: 40ms;
+  --motion-stagger: 35ms;
 }
 
-/* Effects — the trame is the LED dot matrix, and it lights only where the
-   Glyph interface would: the hero panel, the empty state and work in flight
-   (a reasoning trace reads as a Glyph progress bar) pushed past unit gain so
-   the matrix reads on black; a header strip, the chat field and a tile's
-   corner glyph quieter. The page ground already carries the CSS dot grid, so
-   the page slot stays dark; dialogs stay clean. */
+/* Effects — LED dot matrix reserved for dedicated artwork/activity slots only. */
 [data-skin="nothing"][data-skin] {
   --fx-pattern: led;
-  /* The matrix lights WHITE on black (black on the light theme), as the Glyph
-     panel does — never in the palette's red. */
   --fx-ink: var(--text);
   --fx-page: none;
-  --fx-header: dither;
-  --fx-header-gain: 0.9;
+  --fx-header: none;
   --fx-hero: dither;
-  --fx-hero-gain: 0.9;
-  --fx-chat-backdrop: dither;
-  --fx-chat-backdrop-gain: 0.9;
-  --fx-card-corner: dither;
-  --fx-card-corner-gain: 0.6;
+  --fx-hero-gain: 0.75;
+  --fx-chat-backdrop: none;
+  --fx-card-corner: none;
   --fx-empty-state: dither;
-  --fx-empty-state-gain: 1.4;
+  --fx-empty-state-gain: 0.9;
   --fx-dialog: none;
   --fx-activity: dither;
-  --fx-activity-gain: 1.2;
+  --fx-activity-gain: 0.9;
 }

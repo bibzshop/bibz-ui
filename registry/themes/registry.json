@@ -488,6 +488,22 @@
       "categories": ["theme", "font"]
     },
     {
+      "name": "preset-apple",
+      "type": "registry:item",
+      "title": "Theme: Apple",
+      "description": "apple style, ocean palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/font-inter", "@bibz/font-jetbrains-mono"],
+      "files": [
+        {
+          "path": "presets/apple.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/apple.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/apple.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
       "name": "preset-arcade",
       "type": "registry:item",
       "title": "Theme: Arcade",
@@ -520,6 +536,27 @@
       "categories": ["theme", "preset"]
     },
     {
+      "name": "preset-claude",
+      "type": "registry:item",
+      "title": "Theme: Claude",
+      "description": "claude style, amber palette, lucide icons.",
+      "registryDependencies": [
+        "@bibz/theme",
+        "@bibz/font-inter",
+        "@bibz/font-source-serif-4",
+        "@bibz/font-jetbrains-mono"
+      ],
+      "files": [
+        {
+          "path": "presets/claude.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/claude.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/claude.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
       "name": "preset-frost",
       "type": "registry:item",
       "title": "Theme: Frost",
@@ -533,6 +570,22 @@
         }
       ],
       "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/frost.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-linear",
+      "type": "registry:item",
+      "title": "Theme: Linear",
+      "description": "linear style, violet palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/font-inter", "@bibz/font-jetbrains-mono"],
+      "files": [
+        {
+          "path": "presets/linear.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/linear.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/linear.json).",
       "categories": ["theme", "preset"]
     },
     {
@@ -565,6 +618,22 @@
         }
       ],
       "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/paper.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-perplexity",
+      "type": "registry:item",
+      "title": "Theme: Perplexity",
+      "description": "perplexity style, ocean palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/font-inter", "@bibz/font-newsreader", "@bibz/font-jetbrains-mono"],
+      "files": [
+        {
+          "path": "presets/perplexity.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/perplexity.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/perplexity.json).",
       "categories": ["theme", "preset"]
     },
     {
@@ -619,6 +688,22 @@
         }
       ],
       "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/studio.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-vercel",
+      "type": "registry:item",
+      "title": "Theme: Vercel",
+      "description": "vercel style, default palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/font-geist", "@bibz/font-geist-mono"],
+      "files": [
+        {
+          "path": "presets/vercel.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/vercel.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/vercel.json).",
       "categories": ["theme", "preset"]
     }
   ]

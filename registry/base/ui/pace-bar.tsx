@@ -27,7 +27,7 @@
 import * as React from "react";
 
 import { Progress } from "@/registry/base/ui/progress";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type PaceKind = "limit" | "goal";
 export type PaceVerdict = "ahead" | "on-track" | "behind" | "over";
@@ -96,6 +96,8 @@ export interface PaceBarProps extends React.ComponentProps<"div"> {
   size?: "default" | "sm";
   format?(value: number): string;
   labels?: Partial<PaceBarLabels>;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 interface PaceBarContextValue {
@@ -106,6 +108,7 @@ interface PaceBarContextValue {
   elapsed: number;
   verdict: PaceVerdict;
   size: "default" | "sm";
+  effect?: EffectProp;
   format(value: number): string;
   labels: PaceBarLabels;
 }
@@ -132,6 +135,7 @@ function PaceBar({
   size = "default",
   format = defaultFormat,
   labels: labelsProp,
+  effect,
   className,
   children,
   ...props
@@ -141,12 +145,13 @@ function PaceBar({
   const verdict = paceVerdict(percent, elapsed, kind, tolerance);
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   return (
-    <PaceBarContext.Provider value={{ value, target, kind, percent, elapsed, verdict, size, format, labels }}>
+    <PaceBarContext.Provider value={{ value, target, kind, percent, elapsed, verdict, size, effect, format, labels }}>
       <div
         data-slot="pace-bar"
         data-verdict={verdict}
         data-kind={kind}
-        className={cn("grid w-full gap-1.5", className)}
+        {...effectProps(effect)}
+        className={cn("grid w-full gap-1.5", effectClass(effect), className)}
         {...props}
       >
         {children ?? (

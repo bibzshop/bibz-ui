@@ -34,7 +34,7 @@ import { DragDropProvider, useDragDropManager, useDragOperation, useDroppable } 
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import * as React from "react";
 import { ChevronDown, ChevronRight, Inbox } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   SORTABLE_INSTRUCTIONS,
   SortableHandle,
@@ -67,6 +67,8 @@ const SEP = "\u001f";
 const cellId = (lane: string, column: string) => `${lane}${SEP}${column}`;
 const columnOfGroup = (group: string) => group.slice(group.indexOf(SEP) + 1);
 
+export type KanbanDensity = "compact" | "default";
+
 interface KanbanContextValue {
   value: KanbanValue<KanbanItem>;
   columns: string[];
@@ -80,6 +82,10 @@ interface KanbanContextValue {
   /** The cards of a column, or of a column within a lane. */
   cell: (column: string, lane?: string) => KanbanItem[];
   itemById: (id: KanbanId) => KanbanItem | undefined;
+  /** Spacing density for columns & cards. */
+  density: KanbanDensity;
+  /** Material effect inherited by columns & cards. */
+  effect: EffectProp;
 }
 const KanbanContext = React.createContext<KanbanContextValue | null>(null);
 
@@ -111,6 +117,10 @@ export interface KanbanProps<T extends KanbanItem> {
   getItemLabel?: (item: T) => string;
   getColumnLabel?: (column: string) => string;
   instructions?: string;
+  /** Card and column spacing density. Default `"default"`. */
+  density?: KanbanDensity;
+  /** Material effect modifier inherited by columns and cards. Default `"inherit"`. */
+  effect?: EffectProp;
   children: React.ReactNode | ((state: { value: KanbanValue<T>; columns: string[] }) => React.ReactNode);
 }
 
@@ -127,6 +137,8 @@ export function Kanban<T extends KanbanItem>(props: KanbanProps<T>) {
     getItemLabel,
     getColumnLabel = String,
     instructions = SORTABLE_INSTRUCTIONS,
+    density = "default",
+    effect = "inherit",
     children,
   } = props;
   const [inner, setInner] = React.useState<KanbanValue<T>>(() => props.defaultValue ?? {});
@@ -243,6 +255,8 @@ export function Kanban<T extends KanbanItem>(props: KanbanProps<T>) {
     cell: (column, lane) =>
       (value[column] ?? []).filter((i) => lane === undefined || laneOf(i) === lane) as KanbanItem[],
     itemById: (id) => byId.get(id),
+    density,
+    effect,
   };
 
   const sensors = React.useMemo(() => sortableSensors(), []);
@@ -468,6 +482,8 @@ export interface KanbanColumnProps extends React.ComponentProps<"section"> {
   narrow?: boolean;
   /** Accessible name. Default: the id. */
   label?: string;
+  /** Override the board's material effect for this column. */
+  effect?: EffectProp;
 }
 
 /** A column: a drop target holding a header and the cards. Inside a `KanbanLane`, the lane's cell of that column. */
@@ -526,6 +542,7 @@ function ColumnShell({
   onCollapsedChange,
   narrow = false,
   label,
+  effect: effectProp,
   handleRef,
   dragging = false,
   caption,
@@ -543,7 +560,8 @@ function ColumnShell({
   ref: (element: Element | null) => void;
 }) {
   const fill = React.useContext(FillContext);
-  const { position } = useKanbanContext("KanbanColumn");
+  const { position, density, effect: boardEffect } = useKanbanContext("KanbanColumn");
+  const resolvedEffect = effectProp ?? boardEffect;
   const { source } = useDragOperation();
   // Highlight the column the dragged card sits in now.
   const over = !!source && source.type !== "column" && position.get(source.id)?.group === group;
@@ -559,13 +577,15 @@ function ColumnShell({
         data-kanban-column=""
         data-column={id}
         data-collapsed={closed}
+        data-density={density}
         data-over={over || undefined}
         data-dragging={dragging || undefined}
         aria-label={label ?? id}
+        {...effectProps(resolvedEffect)}
         {...rest}
         ref={ref}
         className={cn(
-          "flex min-w-0 flex-col rounded-(--card-radius) bg-surface-sunken/60 shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,border-color,opacity] duration-fast",
+          "flex min-w-0 flex-col rounded-(--card-radius) bg-surface-sunken/60 shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,border-color,box-shadow,opacity] duration-fast ease-standard",
           closed
             ? "w-14 shrink-0 snap-start @2xl/kanban:w-12 @2xl/kanban:items-center"
             : narrow
@@ -574,6 +594,7 @@ function ColumnShell({
           fill && "@2xl/kanban:min-h-0",
           over && "bg-primary/5 shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-primary)_50%,transparent)]",
           dragging && "opacity-60",
+          effectClass(resolvedEffect),
           className,
         )}
       >
@@ -693,6 +714,7 @@ export interface KanbanColumnContentProps extends React.ComponentProps<"div"> {
 /** The cards of a column (scrolls on its own in a `fill` board), or an empty state that still takes drops. */
 export function KanbanColumnContent({ empty, className, children, ...rest }: KanbanColumnContentProps) {
   const fill = React.useContext(FillContext);
+  const { density } = useKanbanContext("KanbanColumnContent");
   const { count, collapsed } = useColumn("KanbanColumnContent");
   if (collapsed) return null;
   return (
@@ -700,7 +722,8 @@ export function KanbanColumnContent({ empty, className, children, ...rest }: Kan
       data-slot="kanban-column-content"
       {...rest}
       className={cn(
-        "flex min-h-16 flex-col gap-2 p-2.5",
+        "flex min-h-16 flex-col",
+        density === "compact" ? "gap-1.5 p-2" : "gap-2 p-2.5",
         fill && "min-h-0 flex-1 @2xl/kanban:overflow-y-auto",
         className,
       )}
@@ -724,18 +747,22 @@ export function KanbanColumnContent({ empty, className, children, ...rest }: Kan
   );
 }
 
-export interface KanbanCardProps extends Omit<SortableItemProps, "index" | "group" | "type" | "accept"> {}
+export interface KanbanCardProps extends Omit<SortableItemProps, "index" | "group" | "type" | "accept"> {
+  /** Override the board's material effect for this card. */
+  effect?: EffectProp;
+}
 
 /**
  * A sortable card. Renders a plain card around its children, or with `asChild`
  * any element you give it (a base `Card`, a custom tile). Add a
  * `KanbanCardHandle` inside to drag by a grip only.
  */
-export function KanbanCard({ id, asChild, className, ...rest }: KanbanCardProps) {
-  const { position, itemById, laneOf, laneType } = useKanbanContext("KanbanCard");
+export function KanbanCard({ id, asChild, effect: effectProp, className, ...rest }: KanbanCardProps) {
+  const { position, itemById, laneOf, laneType, density, effect: boardEffect } = useKanbanContext("KanbanCard");
   const at = position.get(id);
   const item = itemById(id);
   const type = laneType(item ? laneOf(item) : "");
+  const resolvedEffect = effectProp ?? boardEffect;
   return (
     <SortableItem
       id={id}
@@ -744,14 +771,19 @@ export function KanbanCard({ id, asChild, className, ...rest }: KanbanCardProps)
       type={type}
       accept={type}
       asChild={asChild}
+      effect={resolvedEffect}
       data-slot="kanban-card"
       data-kanban-card=""
+      data-density={density}
       tabIndex={0}
       {...rest}
       className={cn(
-        "cursor-grab touch-manipulation select-none transition-[box-shadow,opacity] duration-fast active:cursor-grabbing data-dragging:opacity-40",
+        "cursor-grab touch-manipulation select-none transition-[box-shadow,border-color,opacity,transform] duration-fast ease-standard active:cursor-grabbing data-dragging:opacity-40",
         !asChild &&
-          "rounded-(--card-radius) border border-line bg-card p-3 text-sm text-card-foreground shadow-(--card-shadow)",
+          cn(
+            "rounded-(--card-radius) border border-line bg-card text-sm text-card-foreground shadow-(--card-shadow) hover:border-line-strong",
+            density === "compact" ? "p-2.5" : "p-3",
+          ),
         className,
       )}
     />
@@ -778,14 +810,21 @@ export interface KanbanOverlayProps<T extends KanbanItem> {
 
 /** What follows the pointer while a card is dragged; the card stays in place, faded, as the drop marker. */
 export function KanbanOverlay<T extends KanbanItem>({ children, className }: KanbanOverlayProps<T>) {
-  const { itemById } = useKanbanContext("KanbanOverlay");
+  const { itemById, effect } = useKanbanContext("KanbanOverlay");
   return (
     <SortableOverlay disabled={(source) => source?.type === "column"}>
       {(id, source) => {
         const item = source.type === "column" ? undefined : itemById(id);
         // The tilt and shadow go on the copy, not on dnd-kit's wrapper (which is there even at rest).
         return item ? (
-          <div className={cn("rotate-1 cursor-grabbing rounded-(--card-radius) shadow-overlay", className)}>
+          <div
+            {...effectProps(effect)}
+            className={cn(
+              "rotate-1 cursor-grabbing rounded-(--card-radius) shadow-overlay transition-transform duration-fast",
+              effectClass(effect),
+              className,
+            )}
+          >
             {children(item as T)}
           </div>
         ) : null;

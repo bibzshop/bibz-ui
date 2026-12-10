@@ -5,16 +5,26 @@
  * Parts: Menubar, MenubarMenu, Trigger, Content, Item, CheckboxItem, RadioGroup, RadioItem, Label, Separator, Shortcut, Sub, SubTrigger, SubContent.
  */
 import type * as React from "react";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "@/registry/core/lib/icons";
 import { Menubar as MenubarPrimitive } from "radix-ui";
 
-function Menubar({ className, ...props }: React.ComponentProps<typeof MenubarPrimitive.Root>) {
+function Menubar({
+  className,
+  effect,
+  ...props
+}: React.ComponentProps<typeof MenubarPrimitive.Root> & {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
   return (
     <MenubarPrimitive.Root
       data-slot="menubar"
+      data-fx-surface=""
+      {...effectProps(effect)}
       className={cn(
         "flex h-9 items-center gap-1 rounded-(--nav-radius) border bg-surface-raised p-1 shadow-(--nav-shadow) surface-raised",
+        effectClass(effect),
         className,
       )}
       {...props}
@@ -56,17 +66,24 @@ function MenubarContent({
   align = "start",
   alignOffset = -4,
   sideOffset = 8,
+  effect,
   ...props
-}: React.ComponentProps<typeof MenubarPrimitive.Content>) {
+}: React.ComponentProps<typeof MenubarPrimitive.Content> & {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
   return (
     <MenubarPortal>
       <MenubarPrimitive.Content
         data-slot="menubar-content"
+        data-fx-surface=""
         align={align}
         alignOffset={alignOffset}
         sideOffset={sideOffset}
+        {...effectProps(effect)}
         className={cn(
           "z-50 min-w-[12rem] origin-(--radix-menubar-content-transform-origin) overflow-hidden rounded-(--overlay-radius) border bg-popover p-1 text-popover-foreground shadow-(--overlay-shadow) surface-overlay data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          effectClass(effect),
           className,
         )}
         {...props}
@@ -209,12 +226,22 @@ function MenubarSubTrigger({
   );
 }
 
-function MenubarSubContent({ className, ...props }: React.ComponentProps<typeof MenubarPrimitive.SubContent>) {
+function MenubarSubContent({
+  className,
+  effect,
+  ...props
+}: React.ComponentProps<typeof MenubarPrimitive.SubContent> & {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
   return (
     <MenubarPrimitive.SubContent
       data-slot="menubar-sub-content"
+      data-fx-surface=""
+      {...effectProps(effect)}
       className={cn(
         "z-50 min-w-[8rem] origin-(--radix-menubar-content-transform-origin) overflow-hidden rounded-(--overlay-radius) border bg-popover p-1 text-popover-foreground shadow-(--overlay-shadow) surface-overlay data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+        effectClass(effect),
         className,
       )}
       {...props}

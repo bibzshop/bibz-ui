@@ -16,6 +16,7 @@
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Download, Pause, Play, Plus } from "@/registry/core/lib/icons";
+import type { EffectProp } from "@/registry/core/lib/utils";
 import {
   AvatarStackCell,
   BadgeCell,
@@ -27,7 +28,7 @@ import {
   TagsCell,
   UserCell,
 } from "@/registry/data/ui/data-cells";
-import { DataTable } from "@/registry/data/ui/data-table/data-table";
+import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
 import { type DataTableView, defineGrid } from "@/registry/data/ui/data-table/types";
 
 // ── Data ────────────────────────────────────────────────────────────────────
@@ -187,6 +188,11 @@ export interface TableRichProps {
   onArchive?: (ids: string[]) => Promise<void>;
   onExport?: (ids: string[]) => void;
   onCreate?: () => void;
+  /** Table framing variant. Default `"default"`. */
+  variant?: DataTableVariant;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
+  className?: string;
 }
 
 export function TableRich({
@@ -197,6 +203,9 @@ export function TableRich({
   onArchive,
   onExport,
   onCreate,
+  variant = "default",
+  effect = "inherit",
+  className,
 }: TableRichProps) {
   const [rows, setRows] = React.useState(campaigns);
   const setStatus = (ids: string[], status: CampaignStatus) => {
@@ -212,6 +221,9 @@ export function TableRich({
       enableColumnVisibility
       enableDensity
       enableRowColor={false}
+      variant={variant}
+      effect={effect}
+      className={className}
       {...(views ? { views } : { defaultViews: VIEWS })}
       onViewsChange={onViewsChange}
       labels={{ search: "Search campaigns…", empty: "No campaigns yet.", delete: "Archive" }}

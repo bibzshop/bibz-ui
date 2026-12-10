@@ -10,7 +10,7 @@
  */
 import { cva } from "class-variance-authority";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export const STATUSES = ["working", "waiting", "error", "done", "idle"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -48,6 +48,8 @@ export interface StatusIndicatorProps {
   label?: StatusLabelMode;
   /** The words for each status. */
   labels?: Partial<Record<Status, string>>;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -63,6 +65,7 @@ function StatusIndicator({
   shape = "ring",
   label = "auto",
   labels,
+  effect,
   className,
 }: StatusIndicatorProps) {
   const fill = clamp01(progress ?? DEFAULT_PROGRESS[status]);
@@ -82,7 +85,13 @@ function StatusIndicator({
       data-slot="status-indicator"
       data-status={status}
       data-shape={shape}
-      className={cn("inline-flex shrink-0 items-center gap-1.5 leading-none", statusColor({ status }), className)}
+      {...effectProps(effect)}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 leading-none",
+        statusColor({ status }),
+        effectClass(effect),
+        className,
+      )}
     >
       {shape === "ring" && (
         <span aria-hidden className="relative inline-flex size-3.5 shrink-0">

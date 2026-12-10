@@ -31,7 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
 import { ChevronDown, Cpu, Folder, Play, ShieldCheck } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type LaunchPermissionMode = "normal" | "plan" | "acceptEdits" | "bypassPermissions";
 
@@ -133,6 +133,8 @@ export interface AgentLauncherPanelProps extends Omit<React.ComponentProps<"div"
   onLaunch?: (launch: AgentLaunch) => void;
   /** Shows "Launching…" and blocks a second launch. */
   pending?: boolean;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   labels?: Partial<Omit<AgentLauncherLabels, "modes">> & { modes?: Partial<AgentLauncherLabels["modes"]> };
 }
 
@@ -146,6 +148,7 @@ function AgentLauncherPanel({
   models = [],
   onLaunch,
   pending = false,
+  effect = "inherit",
   labels: labelsInput,
   className,
   ...props
@@ -180,7 +183,12 @@ function AgentLauncherPanel({
   };
   const modelName = model ? (models.find((m) => m.id === model)?.name ?? model) : (agent.model ?? l.defaultModel);
   return (
-    <div data-slot="agent-launcher" className={cn("flex min-w-0 flex-col", className)} {...props}>
+    <div
+      data-slot="agent-launcher"
+      {...effectProps(effect)}
+      className={cn("flex min-w-0 flex-col", effectClass(effect), className)}
+      {...props}
+    >
       <div
         role="tablist"
         aria-label={l.agents}
@@ -228,7 +236,11 @@ function AgentLauncherPanel({
       <div className="flex flex-col items-center gap-4 p-4 sm:flex-row sm:items-start">
         <div
           data-slot="agent-launcher-stage"
-          className="grid h-28 w-44 shrink-0 place-items-center rounded-(--card-radius) bg-muted"
+          {...effectProps(effect)}
+          className={cn(
+            "grid h-28 w-44 shrink-0 place-items-center rounded-(--card-radius) border border-line/60 bg-muted",
+            effectClass(effect),
+          )}
         >
           <AgentMascot
             look={agent.look ?? DEFAULT_BOT_LOOK}

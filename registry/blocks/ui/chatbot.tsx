@@ -86,7 +86,7 @@ import {
   ThumbsUp,
   Trash2,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { EffectSurface } from "@/registry/fx/ui/effect-surface";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -160,6 +160,8 @@ export interface ChatbotSession {
 export type ChatbotEffect = "none" | "dither" | "grainient";
 
 export interface ChatbotProps extends React.ComponentProps<"div"> {
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   /** Initial conversation sessions. Defaults to rich multi-turn fixtures. */
   readonly initialSessions?: readonly ChatbotSession[];
   /** Selectable models shown in the top bar. */
@@ -420,6 +422,7 @@ export function Chatbot({
   defaultSidebarOpen = true,
   onSendMessage,
   onApprovalResolve,
+  effect = "inherit",
   className,
   ...props
 }: ChatbotProps) {
@@ -719,8 +722,10 @@ export function Chatbot({
   return (
     <div
       data-slot="chatbot-block"
+      {...effectProps(effect)}
       className={cn(
         "@container/chatbot relative flex h-full min-h-[38rem] w-full overflow-hidden rounded-(--card-radius) border border-line bg-background text-foreground",
+        effectClass(effect),
         className,
       )}
       {...props}

@@ -1,45 +1,103 @@
 "use client";
 
 /**
- * Avatar — a user picture with a fallback.
- * Parts: Avatar (`size`), AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup (`size`, given to
- * the avatars inside), AvatarGroupCount. A data-driven stack with "+N" and tooltips: `avatar-group`.
+ * Avatar — a user picture with a fallback, size scale, live presence status dot, ring, and material effects.
+ * Parts: Avatar (`size`, `status`, `ring`, `effect`), AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup (`size`),
+ * AvatarGroupCount. A data-driven stack with "+N" and tooltips: `avatar-group`.
  */
 import * as React from "react";
 import { Avatar as AvatarPrimitive } from "radix-ui";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
-type AvatarSize = "default" | "sm" | "lg";
+type AvatarSize = "xs" | "sm" | "md" | "default" | "lg" | "xl";
+export type AvatarStatus = "online" | "offline" | "busy" | "away";
+
+const AVATAR_SIZE_CLASS: Record<AvatarSize, string> = {
+  xs: "size-5",
+  sm: "size-6",
+  md: "size-8",
+  default: "size-8",
+  lg: "size-10",
+  xl: "size-12",
+};
+
+const AVATAR_STATUS_COLOR: Record<AvatarStatus, string> = {
+  online: "bg-success",
+  offline: "bg-muted-foreground/60",
+  busy: "bg-destructive",
+  away: "bg-warning",
+};
+
+const AVATAR_STATUS_LABEL: Record<AvatarStatus, string> = {
+  online: "Online",
+  offline: "Offline",
+  busy: "Busy",
+  away: "Away",
+};
 
 /** The size an AvatarGroup gives the avatars it holds. */
 const AvatarSizeContext = React.createContext<AvatarSize | undefined>(undefined);
 
-function Avatar({
-  className,
-  size: sizeProp,
-  ...props
-}: React.ComponentProps<typeof AvatarPrimitive.Root> & {
+export interface AvatarProps extends React.ComponentProps<typeof AvatarPrimitive.Root> {
   size?: AvatarSize;
-}) {
+  /** Optional presence indicator dot (`online` | `offline` | `busy` | `away`). */
+  status?: AvatarStatus;
+  /** Renders a crisp ring around the avatar. */
+  ring?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}
+
+function Avatar({ className, size: sizeProp, status, ring = false, effect, children, ...props }: AvatarProps) {
   const groupSize = React.useContext(AvatarSizeContext);
   const size = sizeProp ?? groupSize ?? "default";
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
       data-size={size}
+      data-status={status}
+      data-fx-no-clip={status ? "" : undefined}
+      {...effectProps(effect)}
       className={cn(
-        "group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6",
+        "group/avatar relative flex shrink-0 rounded-full select-none transition-[box-shadow,border-color,transform] duration-fast ease-standard",
+        status ? "overflow-visible" : "overflow-hidden",
+        AVATAR_SIZE_CLASS[size],
+        ring && "ring-2 ring-primary/40 ring-offset-2 ring-offset-background",
+        effectClass(effect),
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      {status ? (
+        <span
+          data-slot="avatar-status"
+          data-status={status}
+          role="img"
+          aria-label={AVATAR_STATUS_LABEL[status]}
+          className={cn(
+            "absolute right-0 bottom-0 z-10 block rounded-full ring-2 ring-background",
+            AVATAR_STATUS_COLOR[status],
+            size === "xs" && "size-1.5",
+            size === "sm" && "size-2",
+            (size === "md" || size === "default") && "size-2.5",
+            size === "lg" && "size-3",
+            size === "xl" && "size-3.5",
+          )}
+        />
+      ) : null}
+    </AvatarPrimitive.Root>
   );
 }
 
 function AvatarImage({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
   return (
-    <AvatarPrimitive.Image data-slot="avatar-image" className={cn("aspect-square size-full", className)} {...props} />
+    <AvatarPrimitive.Image
+      data-slot="avatar-image"
+      className={cn("aspect-square size-full rounded-full object-cover", className)}
+      {...props}
+    />
   );
 }
 
@@ -48,7 +106,7 @@ function AvatarFallback({ className, ...props }: React.ComponentProps<typeof Ava
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs",
+        "flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=xs]/avatar:text-[10px] group-data-[size=sm]/avatar:text-xs group-data-[size=xl]/avatar:text-base",
         className,
       )}
       {...props}
@@ -62,9 +120,12 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
       data-slot="avatar-badge"
       className={cn(
         "absolute right-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background select-none",
+        "group-data-[size=xs]/avatar:size-1.5 group-data-[size=xs]/avatar:[&>svg]:hidden",
         "group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>svg]:hidden",
+        "group-data-[size=md]/avatar:size-2.5 group-data-[size=md]/avatar:[&>svg]:size-2",
         "group-data-[size=default]/avatar:size-2.5 group-data-[size=default]/avatar:[&>svg]:size-2",
         "group-data-[size=lg]/avatar:size-3 group-data-[size=lg]/avatar:[&>svg]:size-2",
+        "group-data-[size=xl]/avatar:size-3.5 group-data-[size=xl]/avatar:[&>svg]:size-2.5",
         className,
       )}
       {...props}
@@ -79,7 +140,7 @@ function AvatarGroup({ className, size, ...props }: React.ComponentProps<"div"> 
         data-slot="avatar-group"
         data-size={size}
         className={cn(
-          "group/avatar-group flex -space-x-2 data-[size=lg]:-space-x-3 data-[size=sm]:-space-x-1.5 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
+          "group/avatar-group flex -space-x-2 data-[size=xs]:-space-x-1 data-[size=sm]:-space-x-1.5 data-[size=lg]:-space-x-3 data-[size=xl]:-space-x-3.5 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
           className,
         )}
         {...props}
@@ -93,7 +154,7 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) 
     <div
       data-slot="avatar-group-count"
       className={cn(
-        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground ring-2 ring-background group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
+        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground ring-2 ring-background group-has-data-[size=xs]/avatar-group:size-5 group-has-data-[size=xs]/avatar-group:text-[10px] group-has-data-[size=sm]/avatar-group:size-6 group-has-data-[size=sm]/avatar-group:text-xs group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=xl]/avatar-group:size-12 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
         className,
       )}
       {...props}

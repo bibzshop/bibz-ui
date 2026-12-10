@@ -25,7 +25,7 @@ import {
 import { Input } from "@/registry/base/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { Bookmark, Check, ChevronDown, ChevronUp, Rows2, Rows3, SlidersHorizontal, X } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { useDataTableLabels } from "./labels";
 import type { DataTableView, GridDensity } from "./types";
 
@@ -188,6 +188,8 @@ export interface DataTableViewsProps {
   /** Overwrite the active view with the current state. */
   onUpdate?: (id: string) => void;
   onDelete?: (id: string) => void;
+  /** Material effect modifier for the saved-views pill trigger. Default `"inherit"`. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -199,6 +201,7 @@ export function DataTableViews({
   onSave,
   onUpdate,
   onDelete,
+  effect = "inherit",
   className,
 }: DataTableViewsProps) {
   const t = useDataTableLabels();
@@ -249,7 +252,13 @@ export function DataTableViews({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" data-slot="data-table-views-trigger" className={cn("max-w-56", className)}>
+        <Button
+          variant="outline"
+          size="sm"
+          data-slot="data-table-views-trigger"
+          {...effectProps(effect)}
+          className={cn("max-w-56", effectClass(effect), className)}
+        >
           <Bookmark className="text-muted-foreground" />
           <span className="truncate">{active?.name ?? t.allRows}</span>
           {modified && (

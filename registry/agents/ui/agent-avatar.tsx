@@ -29,7 +29,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/registry/base/ui/avatar";
 import { type Status, StatusIndicator } from "@/registry/base/ui/status-indicator";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export type AgentAvatarSize = "sm" | "default" | "lg" | "xl" | "2xl";
 export type AgentAvatarIndicator = "ring" | "dot" | "none";
@@ -166,6 +166,8 @@ export interface AgentAvatarProps extends Omit<React.ComponentProps<"span">, "ch
   colors?: Partial<BotColors>;
   /** The tint behind the face, a CSS colour; the look's colour by default. */
   color?: string;
+  /** Material effect modifier (also guides mascot paint style when `render` is unset). Default `"inherit"`. */
+  effect?: EffectProp;
   /** The status words for screen readers. */
   statusLabels?: Partial<Record<Status, string>>;
 }
@@ -192,6 +194,7 @@ function AgentAvatar({
   seed,
   colors,
   color,
+  effect = "inherit",
   statusLabels,
   className,
   style,
@@ -200,6 +203,9 @@ function AgentAvatar({
   ...props
 }: AgentAvatarProps) {
   const preset = useMotionPreset();
+  const activeEffect = useActiveEffect(effect);
+  const resolvedRender: BotRender | undefined =
+    render ?? (activeEffect === "dither" ? "dither" : activeEffect === "dot" ? "dots" : undefined);
   const [hover, setHover] = React.useState(false);
   const px = PX[size];
   const woken = hover || awake === true;
@@ -232,7 +238,11 @@ function AgentAvatar({
         size={size === "sm" ? "sm" : size === "default" ? "default" : "lg"}
         role="img"
         aria-label={words ? `${name}, ${words}` : name}
-        className="ring-1 ring-[color-mix(in_oklab,var(--agent-color)_24%,transparent)] ring-inset"
+        {...effectProps(effect)}
+        className={cn(
+          "ring-1 ring-[color-mix(in_oklab,var(--agent-color)_24%,transparent)] ring-inset",
+          effectClass(effect),
+        )}
         style={{
           width: px,
           height: px,
@@ -255,7 +265,7 @@ function AgentAvatar({
               size={Math.round(px / 1.45)}
               frozen={moving ? undefined : true}
               seed={seed ?? name.length}
-              {...(render ? { render } : {})}
+              {...(resolvedRender ? { render: resolvedRender } : {})}
               {...(colors ? { colors } : {})}
             />
           </span>

@@ -22,15 +22,35 @@
 import type * as React from "react";
 
 import { AspectRatio } from "@/registry/base/ui/aspect-ratio";
-import { Card } from "@/registry/base/ui/card";
-import { cn } from "@/registry/core/lib/utils";
+import { Card, type CardProps } from "@/registry/base/ui/card";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
-function PosterCard({ className, ...props }: React.ComponentProps<typeof Card>) {
+export type PosterCardHoverStyle = "zoom" | "lift" | "none";
+export type PosterCardRatio = number | "poster" | "square" | "video" | "portrait";
+
+const RATIO_PRESETS: Record<Exclude<PosterCardRatio, number>, number> = {
+  poster: 2 / 3,
+  portrait: 3 / 4,
+  square: 1,
+  video: 16 / 9,
+};
+
+export interface PosterCardProps extends CardProps {
+  /** Hover feedback style (`zoom` | `lift` | `none`). Defaults to `zoom`. */
+  hoverStyle?: PosterCardHoverStyle;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}
+
+function PosterCard({ className, hoverStyle = "zoom", effect, ...props }: PosterCardProps) {
   return (
     <Card
       data-slot="poster-card"
+      data-hover-style={hoverStyle}
+      effect={effect}
       className={cn(
-        "group/poster relative gap-0 overflow-hidden p-0 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group/poster relative gap-0 overflow-hidden p-0 outline-none transition-[transform,border-color,box-shadow] duration-base ease-standard focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        hoverStyle === "lift" && "hover:-translate-y-1 hover:border-line-strong hover:shadow-raised motion-reduced:hover:translate-y-0",
         className,
       )}
       {...props}
@@ -44,12 +64,13 @@ function PosterCardMedia({
   ratio = 2 / 3,
   children,
   ...props
-}: React.ComponentProps<"div"> & { ratio?: number }) {
+}: React.ComponentProps<"div"> & { ratio?: PosterCardRatio }) {
+  const numericRatio = typeof ratio === "number" ? ratio : RATIO_PRESETS[ratio];
   return (
     <div data-slot="poster-card-media" className={cn("relative overflow-hidden bg-muted", className)} {...props}>
       <AspectRatio
-        ratio={ratio}
-        className="transition-transform duration-slow ease-enter group-hover/poster:scale-[1.04] motion-reduced:transition-none [&>img]:size-full [&>img]:object-cover [&>video]:size-full [&>video]:object-cover"
+        ratio={numericRatio}
+        className="transition-transform duration-slow ease-enter group-data-[hover-style=zoom]/poster:group-hover/poster:scale-[1.04] motion-reduced:transition-none [&>img]:size-full [&>img]:object-cover [&>video]:size-full [&>video]:object-cover"
       >
         {children}
       </AspectRatio>
@@ -76,7 +97,7 @@ function PosterCardCorner({
   );
 }
 
-/** Content laid over the bottom of the media, on a scrim; shown on hover or focus (`always` keeps it visible). */
+/** Content laid over the bottom of the media, on a themed backdrop; shown on hover or focus (`always` keeps it visible). */
 function PosterCardOverlay({
   className,
   always = false,
@@ -87,7 +108,7 @@ function PosterCardOverlay({
       data-slot="poster-card-overlay"
       data-always={always || undefined}
       className={cn(
-        "absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-linear-to-t from-black/80 via-black/45 to-transparent p-3 pt-10 text-white opacity-0 transition-opacity duration-base ease-enter group-focus-within/poster:opacity-100 group-hover/poster:opacity-100 data-always:opacity-100",
+        "absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-linear-to-t from-background/95 via-background/75 to-transparent p-3 pt-10 text-foreground opacity-0 backdrop-blur-[2px] transition-opacity duration-base ease-enter group-focus-within/poster:opacity-100 group-hover/poster:opacity-100 data-always:opacity-100",
         className,
       )}
       {...props}

@@ -10,12 +10,43 @@
  */
 import * as React from "react";
 
-import { Card } from "@/registry/base/ui/card";
+import { Card, type CardProps } from "@/registry/base/ui/card";
 import { MinusIcon, TrendingDownIcon, TrendingUpIcon } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
-function StatCard({ className, ...props }: React.ComponentProps<typeof Card>) {
-  return <Card data-slot="stat-card" className={cn("min-w-0 gap-2 px-5 py-5", className)} {...props} />;
+export type StatCardVariant = "default" | "compact" | "featured";
+
+const STAT_CARD_VARIANT_CLASS: Record<StatCardVariant, string> = {
+  default: "min-w-0 gap-2 px-5 py-5",
+  compact: "min-w-0 gap-1.5 px-4 py-3.5",
+  featured:
+    "min-w-0 gap-2.5 border-primary/25 bg-gradient-to-b from-primary/[0.04] to-card px-5 py-5 shadow-raised",
+};
+
+export interface StatCardProps extends Omit<CardProps, "variant"> {
+  /** Visual emphasis & density (`default` | `compact` | `featured`). */
+  variant?: StatCardVariant;
+  /** Adds subtle hover lift and pointer affordance. */
+  interactive?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}
+
+function StatCard({ className, variant = "default", interactive = false, effect, ...props }: StatCardProps) {
+  return (
+    <Card
+      data-slot="stat-card"
+      data-variant={variant}
+      interactive={interactive}
+      effect={effect}
+      className={cn(
+        "transition-[transform,border-color,box-shadow,background-color] duration-base ease-standard",
+        STAT_CARD_VARIANT_CLASS[variant],
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 function StatCardHeader({ className, ...props }: React.ComponentProps<"div">) {

@@ -35,7 +35,7 @@ import {
   Zap,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -68,6 +68,8 @@ export interface ChangelogRelease {
 }
 
 export interface ChangelogTimelineProps extends Omit<React.ComponentProps<"section">, "title"> {
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   /** Ordered list of versioned releases (newest first). */
   readonly releases?: readonly ChangelogRelease[];
   readonly title?: React.ReactNode;
@@ -276,6 +278,7 @@ export function ChangelogTimeline({
   defaultCategory = "all",
   searchable = true,
   showScrubber = true,
+  effect = "inherit",
   className,
   ...props
 }: ChangelogTimelineProps) {
@@ -334,7 +337,8 @@ export function ChangelogTimeline({
   return (
     <section
       data-slot="changelog-timeline"
-      className={cn("@container/changelog mx-auto flex w-full max-w-5xl flex-col gap-6", className)}
+      {...effectProps(effect)}
+      className={cn("@container/changelog mx-auto flex w-full max-w-5xl flex-col gap-6", effectClass(effect), className)}
       {...props}
     >
       {/* ── Header & Filters ──────────────────────────────────────────── */}

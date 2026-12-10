@@ -21,7 +21,7 @@ import {
 } from "@/registry/base/ui/dialog";
 import { IconButton } from "@/registry/base/ui/icon-button";
 import { ChevronLeftIcon, ChevronRightIcon, XIcon, ZoomInIcon, ZoomOutIcon } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export interface LightboxImage {
   src: string;
@@ -378,10 +378,21 @@ export interface GalleryProps extends Omit<React.ComponentProps<"div">, "childre
   /** Thumbnails' shape. */
   aspect?: "square" | "video" | "auto";
   thumbnails?: boolean;
+  /** Material surface effect modifier applied to the lightbox overlay. */
+  effect?: EffectProp;
 }
 
 /** A grid of thumbnails; each opens the lightbox on its image. */
-function Gallery({ images, columns = 3, aspect = "square", thumbnails, className, style, ...props }: GalleryProps) {
+function Gallery({
+  images,
+  columns = 3,
+  aspect = "square",
+  thumbnails,
+  effect,
+  className,
+  style,
+  ...props
+}: GalleryProps) {
   return (
     <Lightbox images={images}>
       <div
@@ -410,7 +421,7 @@ function Gallery({ images, columns = 3, aspect = "square", thumbnails, className
           </LightboxTrigger>
         ))}
       </div>
-      <LightboxContent thumbnails={thumbnails} />
+      <LightboxContent thumbnails={thumbnails} effect={effect} />
     </Lightbox>
   );
 }

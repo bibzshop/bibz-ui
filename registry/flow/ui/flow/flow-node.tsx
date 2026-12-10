@@ -19,7 +19,7 @@ import type * as React from "react";
 
 import { Check, LoaderCircle, X } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type FlowNodeStatus = "idle" | "pending" | "running" | "success" | "error";
 
@@ -27,32 +27,38 @@ export type FlowNodeProps = React.ComponentProps<"div"> & {
   status?: FlowNodeStatus;
   /** Position in the entrance stagger. Default 0. */
   index?: number;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 };
 
 const BADGE = {
   running: {
     icon: LoaderCircle,
     label: "Running",
-    className: "bg-primary text-primary-foreground [&_svg]:animate-spin",
+    className: "bg-primary text-primary-foreground [&_svg]:animate-spin motion-reduced:[&_svg]:animate-none",
   },
   success: { icon: Check, label: "Done", className: "bg-success text-success-foreground" },
   error: { icon: X, label: "Failed", className: "bg-destructive-fill text-destructive-foreground" },
 } as const;
 
-function FlowNode({ status = "idle", index = 0, className, style, children, ...props }: FlowNodeProps) {
+function FlowNode({ status = "idle", index = 0, effect, className, style, children, ...props }: FlowNodeProps) {
   const m = useMotionPreset();
   const badge = status === "running" || status === "success" || status === "error" ? BADGE[status] : undefined;
   return (
     <div
       data-slot="flow-node"
       data-status={status}
+      data-fx-surface=""
+      data-fx-no-clip=""
+      {...effectProps(effect)}
       style={{ ...style, "--stagger": index } as React.CSSProperties}
       className={cn(
         "flow-node group/node relative min-w-48 rounded-(--card-radius) border bg-card text-card-foreground shadow-(--card-shadow) surface-card animate-enter",
-        "transition-[border-color,box-shadow] duration-base ease-standard",
+        "transition-[border-color,box-shadow,background-color] duration-base ease-standard",
         "hover:border-line-strong",
         "in-[.selected]:border-primary in-[.selected]:ring-[3px] in-[.selected]:ring-ring/30",
         "in-[.dragging]:shadow-lg in-[.dragging]:ring-[3px] in-[.dragging]:ring-ring/20",
+        effectClass(effect),
         className,
       )}
       {...props}
@@ -160,14 +166,23 @@ function FlowNodeFooter({ className, ...props }: React.ComponentProps<"footer">)
 }
 
 /** React Flow's node toolbar on a floating surface; shown while the node is selected. */
-function FlowNodeToolbar({ className, position = Position.Top, offset = 10, ...props }: NodeToolbarProps) {
+function FlowNodeToolbar({
+  className,
+  position = Position.Top,
+  offset = 10,
+  effect,
+  ...props
+}: NodeToolbarProps & { effect?: EffectProp }) {
   return (
     <NodeToolbar
       data-slot="flow-node-toolbar"
+      data-fx-surface=""
+      {...effectProps(effect)}
       position={position}
       offset={offset}
       className={cn(
         "flex items-center gap-0.5 rounded-(--card-radius) border bg-surface-floating p-1 shadow-(--card-shadow) surface-floating animate-enter",
+        effectClass(effect),
         className,
       )}
       {...props}

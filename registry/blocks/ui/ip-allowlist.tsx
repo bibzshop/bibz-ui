@@ -42,7 +42,7 @@ import {
   Trash2,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export interface IpRule {
   id: string;
@@ -70,6 +70,8 @@ export type ParsedCidr =
     };
 
 export interface IpAllowlistProps extends Omit<React.ComponentProps<"section">, "onChange"> {
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   /** Controlled allowlist rules. */
   rules?: IpRule[];
   /** Uncontrolled initial rules. */
@@ -254,6 +256,7 @@ export function IpAllowlist({
   currentIp = "198.51.100.24",
   title = "IP allowlist",
   description = "Restrict administrative and API ingress to verified IPv4 and IPv6 CIDR ranges.",
+  effect = "inherit",
   className,
   ...props
 }: IpAllowlistProps) {
@@ -398,8 +401,10 @@ export function IpAllowlist({
   return (
     <section
       data-slot="ip-allowlist"
+      {...effectProps(effect)}
       className={cn(
         "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        effectClass(effect),
         className,
       )}
       {...props}

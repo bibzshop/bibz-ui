@@ -20,7 +20,7 @@ import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { ChevronRightIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const TRUNK_X = 10;
 const BRANCH_END_X = 22;
@@ -54,9 +54,12 @@ interface BranchedMenuBranchContextValue {
 
 const BranchedMenuBranchContext = React.createContext<BranchedMenuBranchContextValue | null>(null);
 
-export interface BranchedMenuProps extends React.ComponentProps<"nav"> {}
+export interface BranchedMenuProps extends React.ComponentProps<"nav"> {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}
 
-function BranchedMenu({ className, onKeyDown, ...props }: BranchedMenuProps) {
+function BranchedMenu({ className, effect, onKeyDown, ...props }: BranchedMenuProps) {
   const navRef = React.useRef<HTMLElement>(null);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
@@ -94,7 +97,8 @@ function BranchedMenu({ className, onKeyDown, ...props }: BranchedMenuProps) {
       ref={navRef}
       data-slot="branched-menu"
       onKeyDown={handleKeyDown}
-      className={cn("flex w-full flex-col gap-1 text-sm", className)}
+      {...effectProps(effect)}
+      className={cn("flex w-full flex-col gap-1 text-sm", effectClass(effect), className)}
       {...props}
     />
   );

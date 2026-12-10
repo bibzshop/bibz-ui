@@ -36,7 +36,7 @@ import {
   Sparkles,
   User,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
@@ -79,6 +79,8 @@ const STEPS: OnboardingStep[] = ["welcome", "use", "workspace", "invite", "done"
 // ── Presentation ────────────────────────────────────────────────────────────
 
 export interface OnboardingProps {
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   step?: OnboardingStep;
   defaultStep?: OnboardingStep;
   onStepChange?: (step: OnboardingStep) => void;
@@ -122,6 +124,7 @@ export function Onboarding({
   onFinish,
   onSkipAll,
   brand,
+  effect = "inherit",
   className,
 }: OnboardingProps) {
   const [innerStep, setInnerStep] = React.useState(defaultStep);
@@ -180,8 +183,9 @@ export function Onboarding({
   return (
     <div
       data-slot="onboarding"
+      {...effectProps(effect)}
       data-step={step}
-      className={cn("@container/onboarding flex min-h-full w-full flex-col bg-background text-foreground", className)}
+      className={cn("@container/onboarding flex min-h-full w-full flex-col bg-background text-foreground", effectClass(effect), className)}
       onKeyDown={(e) => {
         if (e.key === "Escape" && skippable && !e.defaultPrevented) {
           e.preventDefault();

@@ -114,7 +114,7 @@
           "target": "@components/agent-mascot/badge.ts"
         }
       ],
-      "categories": ["agents"],
+      "categories": ["agents", "identity"],
       "meta": {
         "parts": {
           "agent-mascot": "The AgentMascot canvas component and the item's public API.",
@@ -129,16 +129,18 @@
           "moods": "Pose and animation of each mood, plus the look's tic.",
           "raster": "Pure frame rendering: framing, telling instants, still frames, dissolve.",
           "draw": "Draws a frame on a 2D canvas: the dots render (round, square or diamond) and the dispatch to the others.",
-        "render-style": "The six render styles (dots, dither, pixel, morph, lowpoly, crt).",
-        "paint": "What every render shares: layout, frame tints, palette-derived shades, bilinear grid reads.",
-        "render-cells": "The dither, pixel and crt renders.",
-        "render-shapes": "The morph (metaballs) and lowpoly (faceted mesh) renders.",
+          "render-style": "The six render styles (dots, dither, pixel, morph, lowpoly, crt).",
+          "paint": "What every render shares: layout, frame tints, palette-derived shades, bilinear grid reads.",
+          "render-cells": "The dither, pixel and crt renders.",
+          "render-shapes": "The morph (metaballs) and lowpoly (faceted mesh) renders.",
           "pointer": "Shared pointer tracking for the gaze.",
           "scheduler": "One shared animation loop for every mascot on the page.",
           "controller": "One canvas: its observers, frame rate and slot in the shared loop.",
           "badge": "Cached frozen badge renders on off-page canvases.",
           "random": "The designer's dice: a random look with the original weights, and a seeded generator."
-        }
+        },
+        "tags": ["mascot", "bot", "pixel", "avatar", "canvas", "moods", "dither"],
+        "useCases": ["animated ai agent mascot", "expressive mood-driven bot character"]
       }
     },
     {
@@ -154,7 +156,11 @@
           "target": "@components/agent-icon.tsx"
         }
       ],
-      "categories": ["agents"]
+      "categories": ["agents", "identity"],
+      "meta": {
+        "tags": ["provider-icon", "harness", "brand", "claude", "openai", "mark"],
+        "useCases": ["ai provider badge icon", "model harness brand mark"]
+      }
     },
     {
       "name": "connector-card",
@@ -169,7 +175,11 @@
           "target": "@components/connector-card.tsx"
         }
       ],
-      "categories": ["agents"]
+      "categories": ["agents", "workspace"],
+      "meta": {
+        "tags": ["connector", "mcp", "plugin", "skill", "integration", "toggle"],
+        "useCases": ["mcp server catalog card", "enable or configure agent skill"]
+      }
     },
     {
       "name": "agent-avatar",
@@ -190,8 +200,12 @@
           "target": "@components/agent-avatar.tsx"
         }
       ],
-      "categories": ["agents"],
-      "dependencies": ["motion@15.0.2"]
+      "categories": ["agents", "identity"],
+      "dependencies": ["motion@15.0.2"],
+      "meta": {
+        "tags": ["agent-avatar", "face", "state-ring", "working", "mascot"],
+        "useCases": ["compact agent avatar with live status", "chat header agent identity"]
+      }
     },
     {
       "name": "agent-card",
@@ -216,8 +230,12 @@
           "target": "@components/agent-card.tsx"
         }
       ],
-      "categories": ["agents"],
-      "dependencies": ["motion@15.0.2"]
+      "categories": ["agents", "identity"],
+      "dependencies": ["motion@15.0.2"],
+      "meta": {
+        "tags": ["agent-card", "profile", "tools", "model", "activity", "directory"],
+        "useCases": ["agent directory tile", "live agent status and capability card"]
+      }
     },
     {
       "name": "agent-editor",
@@ -277,7 +295,7 @@
           "target": "@components/agent-editor/types.ts"
         }
       ],
-      "categories": ["agents"],
+      "categories": ["agents", "management"],
       "meta": {
         "parts": {
           "agent-editor": "The character-sheet layout (AgentEditor): navigation, stage and section, inventory; the item's public API.",
@@ -286,7 +304,9 @@
           "parts": "Standalone pieces: the stage, parts inventory, paint styles, colour swatches, tools allow-list, permission modes, effort; the titled block.",
           "context": "The shared draft, options, labels and errors (AgentEditorProvider).",
           "types": "AgentDraft, templates, option types, limits and validateAgentDraft."
-        }
+        },
+        "tags": ["agent-editor", "wizard", "builder", "prompt", "permissions", "config"],
+        "useCases": ["create or customize an ai agent", "step-by-step agent setup wizard"]
       },
       "dependencies": ["motion@15.0.2"]
     },
@@ -309,7 +329,11 @@
           "target": "@components/agent-roster.tsx"
         }
       ],
-      "categories": ["agents"]
+      "categories": ["agents", "workspace"],
+      "meta": {
+        "tags": ["roster", "team", "agents-list", "sidebar", "grouped", "swarm"],
+        "useCases": ["multi-agent team sidebar", "grouped swarm status roster"]
+      }
     },
     {
       "name": "session-list",
@@ -339,12 +363,14 @@
           "target": "@components/session-list/elapsed-text.tsx"
         }
       ],
-      "categories": ["agents"],
+      "categories": ["agents", "workspace"],
       "meta": {
         "parts": {
           "session-list": "The list, its groups, rows, search and empty state; date grouping and relative ages.",
           "elapsed-text": "ElapsedText, a live time-since leaf with its own clock, useTicker and formatElapsed."
-        }
+        },
+        "tags": ["sessions", "history", "threads", "elapsed", "sidebar", "search"],
+        "useCases": ["chat session history sidebar", "active and past agent runs"]
       }
     },
     {
@@ -369,7 +395,11 @@
           "target": "@components/agent-launcher.tsx"
         }
       ],
-      "categories": ["agents"]
+      "categories": ["agents", "management"],
+      "meta": {
+        "tags": ["launcher", "dispatch", "start-task", "dialog", "agent"],
+        "useCases": ["quick launch an agent task", "pick agent, model and project dialog"]
+      }
     }
   ]
 }

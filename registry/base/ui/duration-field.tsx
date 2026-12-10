@@ -14,7 +14,7 @@ import * as React from "react";
 import { Input } from "@/registry/base/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { clamp, parseDecimal } from "@/registry/base/lib/number-math";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export const DURATION_FIELD_UNITS = ["ms", "s", "min", "h", "d"] as const;
 export type DurationFieldUnit = (typeof DURATION_FIELD_UNITS)[number];
@@ -66,6 +66,8 @@ export interface DurationFieldProps {
   /** Accessible name of the unit menu. */
   unitLabel?: string;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   id?: string;
   className?: string;
   ref?: React.Ref<HTMLInputElement>;
@@ -84,6 +86,7 @@ function DurationField({
   unitLabels,
   unitLabel = "Unit",
   disabled = false,
+  effect,
   id,
   className,
   ref,
@@ -150,6 +153,7 @@ function DurationField({
         onChange={(event) => setDraft(event.currentTarget.value)}
         onBlur={commitDraft}
         onKeyDown={onKeyDown}
+        effect={effect}
         className={cn("w-20 text-right tabular-nums", showsZeroLabel && "w-auto min-w-20")}
       />
       {hidesUnit ? null : units.length > 1 ? (
@@ -162,10 +166,10 @@ function DurationField({
             setChosen(next as DurationFieldUnit);
           }}
         >
-          <SelectTrigger aria-label={unitLabel} className="min-w-24">
+          <SelectTrigger aria-label={unitLabel} effect={effect} className="min-w-24">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent effect={effect}>
             {units.map((u) => (
               <SelectItem key={u} value={u}>
                 {nameOf(u)}

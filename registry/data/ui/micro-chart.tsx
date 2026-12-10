@@ -21,7 +21,7 @@
  */
 import * as React from "react";
 import { ArrowUp, Minus } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 /* ── tones ─────────────────────────────────────────────────────────────── */
 
@@ -228,6 +228,8 @@ export interface SparklineProps extends Omit<React.ComponentProps<"span">, "chil
   labels?: readonly string[];
   /** Read aloud; default "Trend from <first> to <last>". */
   label?: string;
+  /** Material effect (`dot` / `dither` switch area/bars into dot-matrix or halftone fills). Default `"inherit"`. */
+  effect?: EffectProp;
 }
 
 /**
@@ -245,11 +247,14 @@ function Sparkline({
   format = fmt,
   labels,
   label,
+  effect = "inherit",
   className,
   ...props
 }: SparklineProps) {
   const ref = React.useRef<HTMLSpanElement>(null);
   const gradientId = `spark-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const activeEffect = useActiveEffect(effect);
+  const patternMode = activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default";
   const reduced = useReducedMotion();
   const seen = useSeen(ref);
   const [w, h] = useBox(ref, [80, 24]);
@@ -290,6 +295,7 @@ function Sparkline({
       data-slot="sparkline"
       data-variant={variant}
       data-tone={ink}
+      data-chart-mode={patternMode}
       onPointerMove={onPointer}
       onPointerDown={onPointer}
       onPointerLeave={() => setActive(null)}
@@ -308,6 +314,22 @@ function Sparkline({
         className="absolute inset-0 size-full overflow-visible"
         aria-hidden
       >
+        {(variant === "area" || bars) && patternMode !== "default" && (
+          <defs>
+            {patternMode === "dot" ? (
+              <pattern id={`${gradientId}-pat`} width={4} height={4} patternUnits="userSpaceOnUse">
+                <circle cx={2} cy={2} r={1} fill="currentColor" />
+              </pattern>
+            ) : (
+              <pattern id={`${gradientId}-pat`} width={4} height={4} patternUnits="userSpaceOnUse">
+                <rect x={0} y={0} width={1.5} height={1.5} fill="currentColor" fillOpacity={0.9} shapeRendering="crispEdges" />
+                <rect x={2} y={2} width={1.5} height={1.5} fill="currentColor" fillOpacity={0.9} shapeRendering="crispEdges" />
+                <rect x={2} y={0} width={1.5} height={1.5} fill="currentColor" fillOpacity={0.35} shapeRendering="crispEdges" />
+                <rect x={0} y={2} width={1.5} height={1.5} fill="currentColor" fillOpacity={0.35} shapeRendering="crispEdges" />
+              </pattern>
+            )}
+          </defs>
+        )}
         {bars ? (
           shown.map((v, i) => {
             const top = yOf(v);
@@ -320,8 +342,8 @@ function Sparkline({
                 y={Math.min(top, h - 1.5)}
                 width={Math.max(0.5, slot - gap)}
                 height={Math.max(1.5, h - top)}
-                rx={1}
-                fill="currentColor"
+                rx={patternMode === "dither" ? 0 : 1}
+                fill={patternMode !== "default" ? `url(#${gradientId}-pat)` : "currentColor"}
                 fillOpacity={active == null ? (i === shown.length - 1 ? 1 : 0.4) : i === active ? 1 : 0.3}
                 style={{
                   transformBox: "fill-box",
@@ -338,16 +360,19 @@ function Sparkline({
           <>
             {variant === "area" && (
               <>
-                <defs>
-                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="currentColor" stopOpacity={0.22} />
-                    <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
+                {patternMode === "default" && (
+                  <defs>
+                    <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="currentColor" stopOpacity={0.22} />
+                      <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                )}
                 <path
                   data-slot="sparkline-area"
                   d={`${line} L${pts[pts.length - 1]![0].toFixed(2)} ${h} L${pts[0]![0].toFixed(2)} ${h} Z`}
-                  fill={`url(#${gradientId})`}
+                  fill={patternMode !== "default" ? `url(#${gradientId}-pat)` : `url(#${gradientId})`}
+                  fillOpacity={patternMode !== "default" ? 0.55 : 1}
                   style={{ opacity: drawn ? 1 : 0, transition: transition("opacity", 900) }}
                 />
               </>
@@ -421,6 +446,8 @@ export interface SparkBarsProps extends Omit<React.ComponentProps<"span">, "chil
   /** Fixed top of the scale; default the largest value. */
   max?: number;
   label?: string;
+  /** Material effect (`dot` / `dither` apply pattern fills). Default `"inherit"`. */
+  effect?: EffectProp;
 }
 
 /**
@@ -428,8 +455,20 @@ export interface SparkBarsProps extends Omit<React.ComponentProps<"span">, "chil
  * maximum, so a quiet series still reads at full scale; a zero gets a stub, so
  * it reads as "none" rather than as missing. They rise in on first view.
  */
-function SparkBars({ values, tone = "primary", highlight = "last", max, label, className, ...props }: SparkBarsProps) {
+function SparkBars({
+  values,
+  tone = "primary",
+  highlight = "last",
+  max,
+  label,
+  effect = "inherit",
+  className,
+  ...props
+}: SparkBarsProps) {
   const ref = React.useRef<HTMLSpanElement>(null);
+  const patId = `sbars-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const activeEffect = useActiveEffect(effect);
+  const patternMode = activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default";
   const reduced = useReducedMotion();
   const seen = useSeen(ref);
   if (values.length === 0) return null;
@@ -448,10 +487,25 @@ function SparkBars({ values, tone = "primary", highlight = "last", max, label, c
       role="img"
       aria-label={label ?? `${values.length} bars, latest ${fmt(values[values.length - 1]!)}`}
       data-slot="spark-bars"
+      data-chart-mode={patternMode}
       className={cn("inline-block h-6 w-20 shrink-0 align-middle", MICRO_TONE[trendTone(values, tone)], className)}
       {...props}
     >
       <svg viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} preserveAspectRatio="none" className="size-full" aria-hidden>
+        {patternMode !== "default" && (
+          <defs>
+            {patternMode === "dot" ? (
+              <pattern id={patId} width={4} height={4} patternUnits="userSpaceOnUse">
+                <circle cx={2} cy={2} r={1.1} fill="currentColor" />
+              </pattern>
+            ) : (
+              <pattern id={patId} width={4} height={4} patternUnits="userSpaceOnUse">
+                <rect x={0} y={0} width={2} height={2} fill="currentColor" shapeRendering="crispEdges" />
+                <rect x={2} y={2} width={2} height={2} fill="currentColor" shapeRendering="crispEdges" />
+              </pattern>
+            )}
+          </defs>
+        )}
         {values.map((v, i) => {
           const h = top > 0 ? Math.max(1.5, (Math.max(0, v) / top) * SPARK_H) : 1.5;
           return (
@@ -462,8 +516,8 @@ function SparkBars({ values, tone = "primary", highlight = "last", max, label, c
               y={SPARK_H - h}
               width={Math.max(0.5, w - gap)}
               height={h}
-              rx={0.75}
-              fill="currentColor"
+              rx={patternMode === "dither" ? 0 : 0.75}
+              fill={patternMode !== "default" ? `url(#${patId})` : "currentColor"}
               fillOpacity={on(i) ? 1 : 0.35}
               style={{
                 transformBox: "fill-box",
@@ -503,6 +557,8 @@ export interface MeterProps extends Omit<React.ComponentProps<"span">, "children
   thresholds?: MeterThresholds;
   size?: "sm" | "md" | "lg";
   label?: string;
+  /** Material effect (`dot` / `dither` apply textured fills). Default `"inherit"`. */
+  effect?: EffectProp;
 }
 
 /** A thin horizontal gauge: the fill says the level, the rail is the same ink, faded. */
@@ -513,9 +569,11 @@ function Meter({
   thresholds,
   size = "md",
   label,
+  effect = "inherit",
   className,
   ...props
 }: MeterProps) {
+  const activeEffect = useActiveEffect(effect);
   const ratio = clamp01(value / (max || 1));
   const ink = thresholdTone(value, thresholds, tone);
   return (
@@ -527,6 +585,7 @@ function Meter({
       aria-label={label}
       data-slot="meter"
       data-tone={ink}
+      data-chart-mode={activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default"}
       className={cn(
         "relative block w-full overflow-hidden rounded-full",
         size === "sm" ? "h-1" : size === "lg" ? "h-2.5" : "h-1.5",
@@ -539,7 +598,13 @@ function Meter({
       <span
         aria-hidden
         data-slot="meter-fill"
-        className="absolute inset-y-0 left-0 rounded-full bg-current transition-[width] duration-base ease-enter"
+        className={cn(
+          "absolute inset-y-0 left-0 rounded-full bg-current transition-[width] duration-base ease-enter",
+          activeEffect === "dot" &&
+            "[mask-image:radial-gradient(circle,currentColor_1px,transparent_1.4px)] [mask-size:4px_4px]",
+          activeEffect === "dither" &&
+            "rounded-none [mask-image:conic-gradient(currentColor_25%,transparent_0_50%,currentColor_0_75%,transparent_0)] [mask-size:4px_4px]",
+        )}
         style={{ width: `${ratio * 100}%` }}
       />
     </span>
@@ -830,6 +895,8 @@ export interface DeltaChipProps extends Omit<React.ComponentProps<"span">, "chil
   /** "chip" = tinted pill; "text" = coloured text only. Default "chip". */
   variant?: "chip" | "text";
   label?: string;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
 }
 
 const DELTA_TINT = {
@@ -848,6 +915,7 @@ function DeltaChip({
   tone,
   variant = "chip",
   label,
+  effect = "inherit",
   className,
   ...props
 }: DeltaChipProps) {
@@ -858,9 +926,10 @@ function DeltaChip({
     <span
       data-slot="delta-chip"
       data-trend={value > 0 ? "up" : value < 0 ? "down" : "flat"}
+      {...(variant === "chip" ? effectProps(effect) : {})}
       className={cn(
         "inline-flex shrink-0 items-center gap-0.5 text-xs font-medium whitespace-nowrap tabular-nums",
-        variant === "chip" && "rounded-pill px-1.5 py-0.5",
+        variant === "chip" && cn("rounded-pill px-1.5 py-0.5", effectClass(effect)),
         DELTA_TINT[t][variant],
         className,
       )}
@@ -898,6 +967,8 @@ export interface HeatmapProps extends Omit<React.ComponentProps<"div">, "childre
   /** Show the hovered cell (or the peak) above the grid. Default true. */
   readout?: boolean;
   label?: string;
+  /** Material effect (`dot` renders circular cells; `dither` renders crisp pixels). Default `"inherit"`. */
+  effect?: EffectProp;
 }
 
 /** [row, column] of the largest positive value, or null. */
@@ -929,9 +1000,11 @@ function Heatmap({
   describe,
   readout = true,
   label,
+  effect = "inherit",
   className,
   ...props
 }: HeatmapProps) {
+  const activeEffect = useActiveEffect(effect);
   const [hover, setHover] = React.useState<[number, number] | null>(null);
   const cols = Math.max(0, ...values.map((r) => r.length));
   const top = Math.max(0, ...values.flat());
@@ -975,7 +1048,8 @@ function Heatmap({
                   title={name(r, c)}
                   onMouseEnter={() => setHover([r, c])}
                   className={cn(
-                    "relative aspect-square overflow-hidden rounded-[2px] bg-muted",
+                    "relative aspect-square overflow-hidden bg-muted transition-transform duration-fast",
+                    activeEffect === "dot" ? "rounded-full" : activeEffect === "dither" ? "rounded-none" : "rounded-[2px]",
                     on && "ring-1 ring-foreground/60",
                   )}
                 >

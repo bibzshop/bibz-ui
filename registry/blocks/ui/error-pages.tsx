@@ -30,7 +30,7 @@ import {
   WifiOff,
   Wrench,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
 import { DitherEmptyState } from "@/registry/fx/ui/dither-empty-state";
 
 // ── Data ────────────────────────────────────────────────────────────────────
@@ -104,6 +104,8 @@ export interface ErrorPageProps extends Partial<Omit<ErrorPageContent, "icon">> 
   brand?: React.ReactNode;
   /** Links at the bottom of the page. */
   footer?: React.ReactNode;
+  /** Visual material & interaction effect applied to the error screen surfaces and actions. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -126,8 +128,10 @@ export function ErrorPage({
   actions,
   brand,
   footer,
+  effect,
   className,
 }: ErrorPageProps) {
+  const scopedEffect = effect && effect !== "inherit" ? effect : undefined;
   const content = ERROR_PAGE_CONTENT[kind];
   const Icon = content.icon;
   const text = {
@@ -198,7 +202,14 @@ export function ErrorPage({
         </Badge>
       ) : null}
       {kind === "server-error" && errorId ? (
-        <div className="flex items-center gap-1 rounded-(--field-radius) border border-line bg-muted/50 py-0.5 ps-3 pe-0.5 font-mono text-xs text-muted-foreground">
+        <div
+          data-fx-surface=""
+          {...effectProps(effect)}
+          className={cn(
+            "flex items-center gap-1 rounded-(--field-radius) border border-line bg-muted/50 py-0.5 ps-3 pe-0.5 font-mono text-xs text-muted-foreground transition-colors duration-base ease-standard",
+            effectClass(effect),
+          )}
+        >
           Error ID <span className="text-foreground">{errorId}</span>
           <CopyButton value={errorId} label="Copy error ID" size="xs" />
         </div>
@@ -210,6 +221,7 @@ export function ErrorPage({
     <div
       data-slot="error-page"
       data-kind={kind}
+      data-effect={scopedEffect}
       className={cn("@container/error flex min-h-full w-full flex-col bg-background text-foreground", className)}
     >
       <header className="flex h-14 shrink-0 items-center px-4 @md/error:px-6">
@@ -244,7 +256,11 @@ export function ErrorPage({
               >
                 {text.code}
               </p>
-              <EmptyMedia variant="icon" className="size-14 rounded-full [&_svg:not([class*='size-'])]:size-6">
+              <EmptyMedia
+                variant="icon"
+                {...effectProps(effect)}
+                className={cn("size-14 rounded-full [&_svg:not([class*='size-'])]:size-6", effectClass(effect))}
+              >
                 {icon ?? <Icon />}
               </EmptyMedia>
               <EmptyTitle className="text-2xl font-semibold @md/error:text-3xl">{text.title}</EmptyTitle>

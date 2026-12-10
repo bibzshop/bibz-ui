@@ -8,15 +8,25 @@ import type * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
 import { SearchIcon } from "@/registry/core/lib/icons";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/registry/base/ui/dialog";
 
-function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
+function Command({
+  className,
+  effect,
+  ...props
+}: React.ComponentProps<typeof CommandPrimitive> & {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
   return (
     <CommandPrimitive
       data-slot="command"
+      data-fx-surface=""
+      {...effectProps(effect)}
       className={cn(
         "flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground",
+        effectClass(effect),
         className,
       )}
       {...props}
@@ -30,12 +40,15 @@ function CommandDialog({
   children,
   className,
   showCloseButton = true,
+  effect,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
   title?: string;
   description?: string;
   className?: string;
   showCloseButton?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }) {
   return (
     <Dialog {...props}>
@@ -43,7 +56,7 @@ function CommandDialog({
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
-      <DialogContent className={cn("overflow-hidden p-0", className)} showCloseButton={showCloseButton}>
+      <DialogContent className={cn("overflow-hidden p-0", className)} showCloseButton={showCloseButton} effect={effect}>
         {/* Transparent: the palette IS the dialog's floating pane, so a
             translucent style frosts it instead of a popover-grey card sitting
             inside the pane. */}

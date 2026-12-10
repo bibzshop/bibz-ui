@@ -43,7 +43,7 @@ import { Label } from "@/registry/base/ui/label";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Check, ChevronsUpDown, MailPlus, Plus } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export interface Workspace {
   id: string;
@@ -154,6 +154,8 @@ export interface WorkspaceSwitcherProps {
   labels?: Partial<WorkspaceSwitcherLabels>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -169,6 +171,7 @@ function WorkspaceSwitcher({
   labels: labelsProp,
   open,
   onOpenChange,
+  effect,
   className,
 }: WorkspaceSwitcherProps) {
   const l = { ...WORKSPACE_SWITCHER_LABELS, ...labelsProp };
@@ -205,11 +208,13 @@ function WorkspaceSwitcher({
         type="button"
         data-slot="workspace-switcher-trigger"
         aria-label={`${l.trigger}: ${current.name}`}
+        {...effectProps(effect)}
         className={cn(
-          "flex min-w-0 items-center gap-2.5 rounded-(--nav-radius) text-start text-sm outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent",
+          "flex min-w-0 cursor-pointer items-center gap-2.5 rounded-(--nav-radius) text-start text-sm outline-none transition-colors duration-fast ease-standard hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent",
           trigger === "row"
             ? "w-full p-2 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0"
             : "h-9 px-1.5",
+          effectClass(effect),
           className,
         )}
       >
@@ -246,7 +251,7 @@ function WorkspaceSwitcher({
     <>
       <DropdownMenu open={open} onOpenChange={onOpenChange}>
         <DropdownMenuTrigger asChild>{triggerNode}</DropdownMenuTrigger>
-        <DropdownMenuContent data-slot="workspace-switcher-content" align="start" className="w-72">
+        <DropdownMenuContent data-slot="workspace-switcher-content" align="start" effect={effect} className="w-72">
           <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{l.workspaces}</DropdownMenuLabel>
           {workspaces.map((w, i) => (
             <DropdownMenuItem key={w.id} onSelect={() => setActive(w.id)} className="gap-2.5">
@@ -330,7 +335,13 @@ function WorkspaceSwitcher({
       </DropdownMenu>
 
       {onCreate ? (
-        <CreateWorkspaceDialog open={dialogOpen} onOpenChange={setDialogOpen} onCreate={onCreate} labels={l} />
+        <CreateWorkspaceDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          onCreate={onCreate}
+          labels={l}
+          effect={effect}
+        />
       ) : null}
     </>
   );
@@ -341,11 +352,13 @@ function CreateWorkspaceDialog({
   onOpenChange,
   onCreate,
   labels: l,
+  effect,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreate: (name: string) => unknown;
   labels: WorkspaceSwitcherLabels;
+  effect?: EffectProp;
 }) {
   const id = React.useId();
   const [name, setName] = React.useState("");
@@ -378,7 +391,7 @@ function CreateWorkspaceDialog({
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent data-slot="workspace-create-dialog" className="sm:max-w-md">
+      <DialogContent data-slot="workspace-create-dialog" effect={effect} className="sm:max-w-md">
         <form onSubmit={(e) => void submit(e)} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>{l.createTitle}</DialogTitle>

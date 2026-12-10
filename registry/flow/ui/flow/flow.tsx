@@ -35,7 +35,7 @@ import { Slider } from "@/registry/base/ui/slider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
 import { Lock, LockOpen, Maximize, Minus, Plus } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { FlowConnectionLine } from "@/registry/flow/ui/flow/flow-edge";
 
 export type FlowBackground = "dots" | "lines" | "cross" | "none";
@@ -47,6 +47,8 @@ export type FlowProps<N extends Node = Node, E extends Edge = Edge> = ReactFlowP
   controls?: boolean;
   /** Show `FlowMiniMap` bottom-right. */
   minimap?: boolean;
+  /** Material surface effect modifier applied to the canvas & built-in panels. */
+  effect?: EffectProp;
 };
 
 const PATTERN = {
@@ -59,6 +61,7 @@ function Flow<N extends Node = Node, E extends Edge = Edge>({
   background = "dots",
   controls = false,
   minimap = false,
+  effect,
   className,
   children,
   fitViewOptions,
@@ -71,7 +74,8 @@ function Flow<N extends Node = Node, E extends Edge = Edge>({
   return (
     <ReactFlow<N, E>
       data-slot="flow"
-      className={cn("bg-surface-sunken text-foreground", className)}
+      {...effectProps(effect)}
+      className={cn("bg-surface-sunken text-foreground", effectClass(effect), className)}
       fitViewOptions={{ padding: 48, duration: m.duration.slower * 1000, ...fitViewOptions }}
       proOptions={{ hideAttribution: true, ...proOptions }}
       connectionLineComponent={connectionLineComponent}
@@ -79,20 +83,28 @@ function Flow<N extends Node = Node, E extends Edge = Edge>({
       {...props}
     >
       {pattern ? <Background variant={pattern.variant} gap={pattern.gap} size={pattern.size} /> : null}
-      {controls ? <FlowControls /> : null}
-      {minimap ? <FlowMiniMap /> : null}
+      {controls ? <FlowControls effect={effect} /> : null}
+      {minimap ? <FlowMiniMap effect={effect} /> : null}
       {children}
     </ReactFlow>
   );
 }
 
+export interface FlowPanelProps extends PanelProps {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}
+
 /** A floating surface pinned to a corner or an edge of the canvas. */
-function FlowPanel({ className, ...props }: PanelProps) {
+function FlowPanel({ className, effect, ...props }: FlowPanelProps) {
   return (
     <Panel
       data-slot="flow-panel"
+      data-fx-surface=""
+      {...effectProps(effect)}
       className={cn(
         "m-3 rounded-(--card-radius) border bg-surface-floating text-sm shadow-(--card-shadow) surface-floating animate-enter",
+        effectClass(effect),
         className,
       )}
       {...props}
@@ -113,7 +125,7 @@ function ControlButton({ label, children, ...props }: React.ComponentProps<typeo
   );
 }
 
-export interface FlowControlsProps extends Omit<PanelProps, "children"> {
+export interface FlowControlsProps extends Omit<FlowPanelProps, "children"> {
   /** Show the lock that freezes dragging, connecting and selecting. Default `true`. */
   showLock?: boolean;
   /** Show the zoom readout (click it to go back to 100%). Default `true`. */
@@ -209,7 +221,7 @@ function FlowControls({
   );
 }
 
-export interface FlowZoomSliderProps extends Omit<PanelProps, "children"> {
+export interface FlowZoomSliderProps extends Omit<FlowPanelProps, "children"> {
   orientation?: "horizontal" | "vertical";
 }
 
@@ -283,10 +295,18 @@ const statusNodeColor = (node: Node): string => {
 };
 
 /** React Flow's minimap on a floating surface; nodes take their status tone. */
-function FlowMiniMap({ className, position = "bottom-right", nodeColor = statusNodeColor, ...props }: MiniMapProps) {
+function FlowMiniMap({
+  className,
+  position = "bottom-right",
+  nodeColor = statusNodeColor,
+  effect,
+  ...props
+}: MiniMapProps & { effect?: EffectProp }) {
   return (
     <MiniMap
       data-slot="flow-minimap"
+      data-fx-surface=""
+      {...effectProps(effect)}
       position={position}
       pannable
       zoomable
@@ -294,6 +314,7 @@ function FlowMiniMap({ className, position = "bottom-right", nodeColor = statusN
       nodeColor={nodeColor}
       className={cn(
         "m-3! overflow-hidden rounded-(--card-radius) border bg-surface-floating shadow-(--card-shadow) animate-enter",
+        effectClass(effect),
         className,
       )}
       {...props}

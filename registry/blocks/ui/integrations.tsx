@@ -40,7 +40,7 @@ import {
   Zap,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { DitherVeil, DitherVeilContent, DitherVeilCopy, DitherVeilTrigger } from "@/registry/fx/ui/dither-veil";
 
 export type IntegrationCategory = "Data" | "Messaging" | "Auth" | "CI/CD" | "AI";
@@ -72,6 +72,8 @@ export interface IntegrationItem {
 }
 
 export interface IntegrationsProps extends Omit<React.ComponentProps<"section">, "onChange"> {
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   /** Controlled integrations catalog. */
   items?: IntegrationItem[];
   /** Uncontrolled initial catalog. */
@@ -256,6 +258,7 @@ export function Integrations({
   defaultSelectedId = null,
   title = "Integrations",
   description = "Connect data pipelines, identity providers, messaging channels, and CI runners.",
+  effect = "inherit",
   className,
   ...props
 }: IntegrationsProps) {
@@ -449,8 +452,10 @@ export function Integrations({
   return (
     <section
       data-slot="integrations"
+      {...effectProps(effect)}
       className={cn(
         "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        effectClass(effect),
         className,
       )}
       {...props}

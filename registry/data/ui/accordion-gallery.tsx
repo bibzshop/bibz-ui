@@ -47,14 +47,18 @@ export interface AccordionGalleryProps<T extends AccordionGalleryItem = Accordio
   expandRatio?: number;
   /** Internal image parallax drift and subtle zoom during expansion. Default `true`. */
   parallax?: boolean;
-  /** 3D perspective tilt (degrees) on collapsed panels that flattens when open. Default `10`. */
+  /** Optional 3D perspective tilt (degrees) on collapsed panels that flattens when open. Default `0`. */
   tilt?: number;
   /** Desaturate collapsed panels and bring the active panel into full color. Default `true`. */
   grayscale?: boolean;
   /** Gap between panels in px. Default `10`. */
   gap?: number;
-  /** Container height in px or CSS length. Default `420`. */
+  /** Container height in px or CSS length. Default `420` (ignored when `aspectRatio` is set unless explicit). */
   height?: number | string;
+  /** Optional responsive CSS aspect-ratio (e.g. `"16 / 9"`, `"21 / 9"`). */
+  aspectRatio?: string;
+  /** Panel framing style. Default `"default"`. */
+  variant?: "default" | "bordered" | "elevated";
   /** Optional selection set for DataView integration. */
   selectedIds?: ReadonlySet<string>;
   onToggleSelect?: (id: string) => void;
@@ -74,10 +78,12 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
   onSelect,
   expandRatio = 4.2,
   parallax = true,
-  tilt = 10,
+  tilt = 0,
   grayscale = true,
   gap = 10,
   height = 420,
+  aspectRatio,
+  variant = "default",
   selectedIds,
   onToggleSelect,
   renderOverlay,
@@ -89,9 +95,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
   const m = useMotionPreset();
   const resolvedEffect = useActiveEffect(effect);
   const isControlled = controlledActiveId !== undefined;
-  const [internalId, setInternalId] = React.useState<string | null>(
-    () => defaultActiveId ?? items[0]?.id ?? null,
-  );
+  const [internalId, setInternalId] = React.useState<string | null>(() => defaultActiveId ?? items[0]?.id ?? null);
   const activeId = isControlled ? controlledActiveId : internalId;
 
   // Keep a valid active panel when items change (e.g. filters applied in DataView).
@@ -114,10 +118,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
     [isControlled, onActiveChange],
   );
 
-  const activeIndex = React.useMemo(
-    () => items.findIndex((item) => item.id === activeId),
-    [items, activeId],
-  );
+  const activeIndex = React.useMemo(() => items.findIndex((item) => item.id === activeId), [items, activeId]);
 
   const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
     if (items.length === 0) return;
@@ -129,6 +130,14 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
       const next = (cur + (e.key === nextKey ? 1 : -1) + items.length) % items.length;
       const target = items[next];
       if (target) setActive(target.id);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      const first = items[0];
+      if (first) setActive(first.id);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      const last = items[items.length - 1];
+      if (last) setActive(last.id);
     } else if (e.key === "Enter" && activeIndex >= 0) {
       const target = items[activeIndex];
       if (target && onSelect) {
@@ -165,11 +174,20 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
   }
 
   const isHorizontal = orientation === "horizontal";
+  const panelFrame =
+    variant === "bordered"
+      ? "border-line-strong shadow-none"
+      : variant === "elevated"
+        ? "border-line/70 shadow-overlay"
+        : "border-line shadow-(--card-shadow)";
+  const scrimPill =
+    "border-inverse-foreground/20 bg-inverse/55 text-inverse-foreground/95 dark:border-foreground/20 dark:bg-background/60 dark:text-foreground/95";
 
   return (
     <div
       data-slot="accordion-gallery"
       data-orientation={orientation}
+      data-variant={variant}
       {...effectProps(effect)}
       tabIndex={0}
       role="listbox"
@@ -177,14 +195,15 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
       aria-orientation={orientation}
       onKeyDown={handleKeyDown}
       className={cn(
-        "flex w-full overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+        "flex w-full rounded-(--card-radius) outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+        tilt > 0 ? "overflow-visible py-1" : "overflow-hidden",
         isHorizontal ? "flex-row" : "flex-col",
         effectClass(effect),
         className,
       )}
       style={{
         gap,
-        height,
+        ...(aspectRatio ? { aspectRatio } : { height }),
         perspective: tilt > 0 ? "1200px" : undefined,
         ...style,
       }}
@@ -195,9 +214,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
         const isSelected = selectedIds?.has(item.id) ?? false;
         const rel = activeIndex >= 0 ? idx - activeIndex : 0;
         const tiltAngle =
-          m.reduced || isActive || tilt <= 0
-            ? 0
-            : Math.max(-tilt, Math.min(tilt, rel < 0 ? tilt : -tilt));
+          m.reduced || isActive || tilt <= 0 ? 0 : Math.max(-tilt, Math.min(tilt, rel < 0 ? tilt : -tilt));
 
         return (
           <motion.div
@@ -224,46 +241,58 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
               }
             }}
             className={cn(
-              "group/panel relative flex min-h-0 min-w-0 flex-1 basis-0 cursor-pointer overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken shadow-(--card-shadow) select-none",
-              isActive && "border-primary/45",
+              "group/panel isolate relative flex min-h-0 min-w-0 flex-1 basis-0 cursor-pointer overflow-hidden rounded-(--card-radius) border bg-surface-raised select-none transition-[border-color,box-shadow] duration-base ease-standard will-change-[flex-grow]",
+              panelFrame,
+              isActive ? "border-primary/45" : "hover:border-line-strong",
               isSelected && "ring-2 ring-primary ring-offset-2 ring-offset-background",
               resolvedEffect === "afterglow" &&
                 isActive &&
                 "shadow-[0_0_28px_-8px_color-mix(in_oklab,var(--primary)_55%,transparent)]",
             )}
-            style={{ transformStyle: "preserve-3d" }}
+            style={tilt > 0 ? { transformStyle: "preserve-3d" } : undefined}
           >
-            {/* Background media with internal parallax + grayscale-to-color transition */}
+            {/* Background media overscanned past all edges so parallax shift never reveals side bars */}
             <motion.img
               src={item.image}
               alt={item.alt ?? item.title}
               draggable={false}
               animate={{
-                scale: m.reduced ? 1 : isActive ? (parallax ? 1.04 : 1) : parallax ? 1.16 : 1.04,
-                x: m.reduced || !parallax || !isHorizontal ? 0 : isActive ? 0 : rel < 0 ? -14 : 14,
-                y: m.reduced || !parallax || isHorizontal ? 0 : isActive ? 0 : rel < 0 ? -10 : 10,
-                filter: grayscale && !isActive ? "grayscale(0.85) brightness(0.72)" : "grayscale(0) brightness(1)",
+                scale: m.reduced ? 1 : isActive ? (parallax ? 1.02 : 1) : parallax ? 1.08 : 1.02,
+                x: m.reduced || !parallax || !isHorizontal ? 0 : isActive ? 0 : rel < 0 ? -10 : 10,
+                y: m.reduced || !parallax || isHorizontal ? 0 : isActive ? 0 : rel < 0 ? -8 : 8,
+                filter: grayscale && !isActive ? "grayscale(0.75) brightness(0.84)" : "grayscale(0) brightness(1)",
               }}
               transition={transition}
-              className="pointer-events-none absolute inset-0 size-full object-cover"
+              className="pointer-events-none absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)] max-w-none object-cover"
             />
 
-            {/* Bottom & edge contrast scrim */}
+            {/* Soft bottom caption scrim — keeps imagery vivid edge-to-edge without heavy dark side bars */}
             <div
               aria-hidden="true"
               className={cn(
                 "pointer-events-none absolute inset-0 transition-opacity duration-base",
                 isActive
-                  ? "bg-gradient-to-t from-black/82 via-black/22 to-black/10 opacity-100"
-                  : "bg-gradient-to-t from-black/78 via-black/35 to-black/20 opacity-90",
+                  ? "bg-gradient-to-t from-inverse/78 via-inverse/18 to-transparent opacity-100 dark:from-background/82 dark:via-background/18 dark:to-transparent"
+                  : "bg-gradient-to-t from-inverse/72 via-inverse/16 to-transparent opacity-90 dark:from-background/76 dark:via-background/16 dark:to-transparent",
               )}
+            />
+
+            {/* Crisp hairline inner sheen for clean panel borders */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-inverse-foreground/10 dark:ring-foreground/10"
             />
 
             {/* Top bar: index / badge + optional selection toggle */}
             <div className="relative z-10 flex w-full flex-col justify-between p-3 sm:p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="inline-flex h-5 items-center rounded-full border border-white/20 bg-black/45 px-2 font-mono text-[10px] font-medium text-white/90 backdrop-blur-md">
+                  <span
+                    className={cn(
+                      "inline-flex h-5 items-center rounded-full border px-2 font-mono text-[10px] font-medium backdrop-blur-md",
+                      scrimPill,
+                    )}
+                  >
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                   {item.badge && isActive ? (
@@ -291,7 +320,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
                         "flex size-6 items-center justify-center rounded-full border backdrop-blur-md transition-colors press",
                         isSelected
                           ? "border-primary bg-primary text-primary-foreground"
-                          : "border-white/25 bg-black/45 text-white/80 hover:bg-black/65",
+                          : cn(scrimPill, "hover:bg-inverse/75 dark:hover:bg-background/80"),
                       )}
                     >
                       <Check className={cn("size-3.5", !isSelected && "opacity-40")} />
@@ -306,7 +335,10 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
                         e.stopPropagation();
                         onSelect(item, idx);
                       }}
-                      className="flex size-7 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition-colors press hover:bg-white/20"
+                      className={cn(
+                        "flex size-7 items-center justify-center rounded-full border backdrop-blur-md transition-colors press hover:bg-inverse/75 dark:hover:bg-background/80",
+                        scrimPill,
+                      )}
                     >
                       <ArrowUpRight className="size-3.5" />
                     </button>
@@ -325,32 +357,42 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
                       initial={m.reduced ? false : { opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: m.duration.base, ease: m.ease.enter }}
-                      className="flex min-w-0 flex-col gap-0.5"
+                      className={cn(
+                        "flex min-w-0 flex-col gap-0.5",
+                        resolvedEffect === "glass" &&
+                          "rounded-(--overlay-radius) border border-inverse-foreground/18 bg-inverse/42 px-3.5 py-2.5 backdrop-blur-xl dark:border-foreground/18 dark:bg-background/46",
+                      )}
                     >
-                      <h3 className="truncate text-base font-semibold tracking-tight text-white sm:text-lg">
+                      <h3 className="truncate text-base font-semibold tracking-tight text-inverse-foreground sm:text-lg dark:text-foreground">
                         {item.title}
                       </h3>
                       {item.subtitle ? (
-                        <p className="line-clamp-2 max-w-md text-xs text-white/75 sm:text-sm">
+                        <p className="line-clamp-2 max-w-md text-xs text-inverse-foreground/80 sm:text-sm dark:text-foreground/80">
                           {item.subtitle}
                         </p>
                       ) : null}
                       {item.meta ? (
-                        <span className="mt-1 font-mono text-[11px] text-white/65">{item.meta}</span>
+                        <span className="mt-1 font-mono text-[11px] text-inverse-foreground/65 dark:text-foreground/65">
+                          {item.meta}
+                        </span>
                       ) : null}
                     </motion.div>
                   ) : isHorizontal ? (
                     <span
-                      className="mx-auto mb-1 truncate text-xs font-medium tracking-wide text-white/80"
+                      className="mx-auto mb-1 truncate text-xs font-medium tracking-wide text-inverse-foreground/85 dark:text-foreground/85"
                       style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", maxHeight: "65%" }}
                     >
                       {item.title}
                     </span>
                   ) : (
                     <div className="flex w-full items-center justify-between gap-2">
-                      <span className="truncate text-xs font-medium text-white/85">{item.title}</span>
+                      <span className="truncate text-xs font-medium text-inverse-foreground/90 dark:text-foreground/90">
+                        {item.title}
+                      </span>
                       {item.meta ? (
-                        <span className="shrink-0 font-mono text-[10px] text-white/60">{item.meta}</span>
+                        <span className="shrink-0 font-mono text-[10px] text-inverse-foreground/65 dark:text-foreground/65">
+                          {item.meta}
+                        </span>
                       ) : null}
                     </div>
                   )}

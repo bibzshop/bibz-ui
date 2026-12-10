@@ -20,7 +20,7 @@ import {
   Eye,
   Minus,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import {
   Kanban,
   KanbanBoard,
@@ -28,6 +28,7 @@ import {
   KanbanColumn,
   KanbanColumnContent,
   KanbanColumnHeader,
+  type KanbanDensity,
   type KanbanMove,
   KanbanOverlay,
   type KanbanValue,
@@ -206,10 +207,18 @@ function IssueTile({ issue, className }: { issue: Issue; className?: string }) {
 export interface KanbanIssuesProps {
   issues?: KanbanValue<Issue>;
   onIssueMove?: (move: KanbanMove<Issue>) => void;
+  density?: KanbanDensity;
+  effect?: EffectProp;
   className?: string;
 }
 
-export function KanbanIssues({ issues = ISSUES, onIssueMove, className }: KanbanIssuesProps) {
+export function KanbanIssues({
+  issues = ISSUES,
+  onIssueMove,
+  density = "default",
+  effect = "inherit",
+  className,
+}: KanbanIssuesProps) {
   const [value, setValue] = React.useState(issues);
   const title = (c: string) => COLUMNS[c as IssueStatus]?.title ?? c;
   return (
@@ -217,10 +226,12 @@ export function KanbanIssues({ issues = ISSUES, onIssueMove, className }: Kanban
       value={value}
       onValueChange={setValue}
       onCardMove={onIssueMove}
+      density={density}
+      effect={effect}
       getItemLabel={(i) => `${i.key} ${i.title}`}
       getColumnLabel={title}
     >
-      <KanbanBoard label="Issues" className={cn("min-h-[28rem]", className)}>
+      <KanbanBoard data-slot="kanban-issues" label="Issues" className={cn("min-h-[28rem]", className)}>
         {Object.entries(value).map(([status, items]) => {
           const column = COLUMNS[status as IssueStatus];
           return (

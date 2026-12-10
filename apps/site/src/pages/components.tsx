@@ -3,21 +3,18 @@ import { Link, useSearchParams } from "react-router";
 import { Input } from "@/registry/base/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import { Search } from "@/registry/core/lib/icons";
-import {
-  BLOCK_CATEGORIES,
-  type BlockCategoryId,
-  COMPONENTS,
-  type Entry,
-  matchesBlockCategory,
-  SHELVES,
-  shelfItems,
-} from "../catalog";
+import { COMPONENTS, type Entry, matchesShelfCategory, SHELVES, shelfCategories, shelfItems } from "../catalog";
 import { matchesEntry } from "../components-sidebar";
 import { Miniature } from "../demo";
 import { Page, PageHeader, Panel } from "../page";
 
+function subLabel(item: Entry): string | undefined {
+  if (item.family === "base") return item.categories?.[2];
+  return item.categories?.[1];
+}
+
 function Tile({ item, shelf }: { item: Entry; shelf: string }) {
-  const blockSub = item.family === "blocks" ? item.categories?.[1] : undefined;
+  const sub = subLabel(item);
   return (
     // The link is the title, stretched over the tile: a demo may hold links of its own.
     <article className="group relative flex flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:border-line-strong">
@@ -29,9 +26,7 @@ function Tile({ item, shelf }: { item: Entry; shelf: string }) {
               {item.title ?? item.name}
             </Link>
           </h3>
-          <span className="shrink-0 font-mono text-xs text-muted-foreground">
-            {blockSub ? `${shelf} / ${blockSub}` : shelf}
-          </span>
+          <span className="shrink-0 font-mono text-xs text-muted-foreground">{sub ? `${shelf} / ${sub}` : shelf}</span>
         </div>
         <p className="line-clamp-1 text-sm text-muted-foreground">{item.description}</p>
       </div>
@@ -43,51 +38,58 @@ export function ComponentsPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
   const only = SHELVES.find((s) => s.id === params.get("shelf"))?.id ?? "all";
+  const categoryShelfId = only === "all" ? "blocks" : only;
+  const activeCategories = shelfCategories(categoryShelfId);
   const rawCategory = params.get("category");
-  const blockCategory: BlockCategoryId = BLOCK_CATEGORIES.find((c) => c.id === rawCategory)?.id ?? "all";
-  const showBlockCategories = only === "all" || only === "blocks";
+  const selectedCategory = activeCategories.find((c) => c.id === rawCategory)?.id ?? "all";
+  const showCategories = activeCategories.length > 0;
+  const categoryShelf = useMemo(() => SHELVES.find((s) => s.id === categoryShelfId), [categoryShelfId]);
 
   const update = (key: string, value: string) =>
     setParams(
       (p) => {
         if (value && value !== "all") p.set(key, value);
         else p.delete(key);
-        if (key === "shelf" && value !== "all" && value !== "blocks") {
-          p.delete("category");
+        if (key === "shelf") {
+          const nextShelfId = value === "all" || !value ? "blocks" : value;
+          const nextCats = shelfCategories(nextShelfId);
+          const curCat = p.get("category");
+          if (!curCat || !nextCats.some((c) => c.id === curCat)) {
+            p.delete("category");
+          }
         }
         return p;
       },
       { replace: true, preventScrollReset: true },
     );
 
-  const blocksShelf = useMemo(() => SHELVES.find((s) => s.id === "blocks"), []);
-  const blockCounts = useMemo(() => {
-    const blocks = blocksShelf ? shelfItems(blocksShelf).filter((e) => matchesEntry(query, e)) : [];
-    const counts = new Map<BlockCategoryId, number>();
-    for (const c of BLOCK_CATEGORIES) {
-      counts.set(c.id, blocks.filter((e) => matchesBlockCategory(c.id, e)).length);
+  const categoryCounts = useMemo(() => {
+    const items = categoryShelf ? shelfItems(categoryShelf).filter((e) => matchesEntry(query, e)) : [];
+    const counts = new Map<string, number>();
+    for (const c of activeCategories) {
+      counts.set(c.id, items.filter((e) => matchesShelfCategory(categoryShelfId, c.id, e)).length);
     }
     return counts;
-  }, [blocksShelf, query]);
+  }, [activeCategories, categoryShelf, categoryShelfId, query]);
 
   const groups = useMemo(() => {
-    const filterToBlocks = showBlockCategories && blockCategory !== "all";
+    const filterToCategoryShelf = showCategories && selectedCategory !== "all";
     return SHELVES.filter((s) => {
-      if (filterToBlocks) return s.id === "blocks";
+      if (filterToCategoryShelf) return s.id === categoryShelfId;
       return only === "all" || s.id === only;
     })
       .map((shelf) => {
         const items = shelfItems(shelf).filter((e) => {
           if (!matchesEntry(query, e)) return false;
-          if (shelf.id === "blocks" && blockCategory !== "all") {
-            return matchesBlockCategory(blockCategory, e);
+          if (shelf.id === categoryShelfId && selectedCategory !== "all") {
+            return matchesShelfCategory(categoryShelfId, selectedCategory, e);
           }
           return true;
         });
         return { shelf, items };
       })
       .filter((g) => g.items.length > 0);
-  }, [only, query, blockCategory, showBlockCategories]);
+  }, [only, query, selectedCategory, showCategories, categoryShelfId]);
 
   const shown = groups.reduce((n, g) => n + g.items.length, 0);
 
@@ -109,7 +111,7 @@ export function ComponentsPage() {
             <Input
               type="search"
               aria-label="Search components"
-              placeholder="Search by name or by what it does"
+              placeholder="Search by name, tag or what it does"
               value={query}
               onChange={(e) => update("q", e.target.value)}
               className="pl-9"
@@ -138,22 +140,24 @@ export function ComponentsPage() {
             ))}
           </ToggleGroup>
         </div>
-        {showBlockCategories && (
+        {showCategories && (
           <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5">
-            <span className="shrink-0 font-mono text-xs text-muted-foreground">Blocks</span>
+            <span className="shrink-0 font-mono text-xs text-muted-foreground">
+              {categoryShelf?.name ?? categoryShelfId}
+            </span>
             <ToggleGroup
               type="single"
               size="sm"
               spacing={1}
-              value={blockCategory}
+              value={selectedCategory}
               onValueChange={(v) => update("category", v || "all")}
-              aria-label="Block category"
+              aria-label={`${categoryShelf?.name ?? categoryShelfId} category`}
               className="w-max"
             >
-              {BLOCK_CATEGORIES.map((c) => (
+              {activeCategories.map((c) => (
                 <ToggleGroupItem key={c.id} value={c.id}>
                   {c.label}
-                  <span className="font-mono text-xs text-muted-foreground">{blockCounts.get(c.id) ?? 0}</span>
+                  <span className="font-mono text-xs text-muted-foreground">{categoryCounts.get(c.id) ?? 0}</span>
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
@@ -166,8 +170,8 @@ export function ComponentsPage() {
             No component matches
             {query.trim() ? ` “${query.trim()}”` : " these filters"}
             {only !== "all" && " on this shelf"}
-            {blockCategory !== "all" &&
-              ` in ${BLOCK_CATEGORIES.find((c) => c.id === blockCategory)?.label ?? blockCategory}`}
+            {selectedCategory !== "all" &&
+              ` in ${activeCategories.find((c) => c.id === selectedCategory)?.label ?? selectedCategory}`}
             . Try another word, or clear the filters.
           </p>
         </Panel>

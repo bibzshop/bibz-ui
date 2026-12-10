@@ -4,10 +4,12 @@
  * checkout it lives in (or `BIBZ_UI_ROOT`), so it is never out of date and
  * needs no build and no network.
  *
- *   search_components  ranked, one line per hit
- *   get_component      description, install command, files, props, usage
- *   list_styles        styles, palettes, presets
- *   get_theme_setup    the setup steps, the rules, the four axes
+ *   list_categories    shelves and sub-categories with counts, descriptions & examples
+ *   browse_category    every component in a shelf (and optional sub-category / effect filter)
+ *   search_components  ranked keyword/tag/use-case search with category & effect filters
+ *   get_component      description, category, tags, effects, install command, files, props, usage
+ *   list_styles        brand & design styles, palettes, presets
+ *   get_theme_setup    the setup steps, the rules, the theme axes
  *
  * `.mcp.json`: { "mcpServers": { "bibz": { "command": "node", "args": ["<bibz-ui>/packages/mcp/src/server.mjs"] } } }
  */
@@ -16,80 +18,472 @@ import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { describeItem, loadCatalog, loadTheme, RULES, SETUP } from "./catalog.mjs";
+import {
+  CATEGORY_DESCRIPTIONS,
+  describeItem,
+  listCategories,
+  loadCatalog,
+  loadTheme,
+  RULES,
+  SETUP,
+} from "./catalog.mjs";
 
 const root = process.env.BIBZ_UI_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const catalog = loadCatalog(root);
 const text = (value) => ({ content: [{ type: "text", text: value }] });
 
-const STOP = new Set(["a", "an", "and", "the", "of", "for", "with", "to", "in", "on", "or", "ui", "component"]);
-/** Words people say for things the library names otherwise. */
+const STOP = new Set([
+  "a",
+  "an",
+  "and",
+  "the",
+  "of",
+  "for",
+  "with",
+  "to",
+  "in",
+  "on",
+  "or",
+  "ui",
+  "component",
+  "components",
+  "de",
+  "du",
+  "des",
+  "le",
+  "la",
+  "les",
+  "un",
+  "une",
+  "pour",
+  "avec",
+  "et",
+  "ou",
+]);
+
+/** Words people say (English & French) for things the library names otherwise. */
 const ALIASES = {
+  // Motion & FX
   animated: "motion",
   animation: "motion",
   animate: "motion",
-  background: "effects",
-  texture: "effects",
+  animations: "motion",
+  background: "backgrounds effects",
+  backgrounds: "backgrounds effects",
+  backdrop: "backgrounds effects",
+  texture: "effects dither",
+  effect: "effects",
+  effet: "effects",
+  effets: "effects",
+  fond: "backgrounds effects",
+  glass: "liquid-glass effect-surface",
+  frosted: "liquid-glass",
+  verre: "liquid-glass",
+  flou: "liquid-glass",
+  grain: "grainient",
+  aurora: "mesh-gradient",
+  secrecy: "dither-veil privacy",
+  secret: "dither-veil env-editor privacy",
+  secrets: "dither-veil env-editor privacy",
+  mask: "dither-veil privacy",
+  masquer: "dither-veil privacy",
+  redact: "dither-veil privacy",
+  privacy: "dither-veil privacy",
+
+  // Overlays & Feedback
   modal: "dialog",
+  popup: "dialog popover",
+  fenetre: "dialog",
+  modale: "dialog",
   toast: "sonner",
-  notification: "sonner",
-  datepicker: "calendar",
-  date: "calendar",
-  combobox: "command",
-  dnd: "drag",
-  grid: "table",
+  snackbar: "sonner",
+  alert: "alert sonner",
+  alerte: "alert banner sonner",
+  notification: "notification-center sonner",
+  notifications: "notification-center sonner",
+  loader: "spinner loader action-loader",
+  loading: "spinner skeleton loader",
+  chargement: "spinner skeleton",
+  tiroir: "drawer sheet",
+  panneau: "sheet drawer",
+  walkthrough: "tour",
+
+  // Forms & Inputs
+  datepicker: "date-picker calendar",
+  date: "date-picker calendar",
+  combobox: "combobox command",
+  autocomplete: "combobox",
+  search: "search-input command",
+  recherche: "search-input command",
+  palette: "command",
+  cmdk: "command",
+  upload: "file-upload",
+  dropzone: "file-upload",
+  telechargement: "file-upload",
+  otp: "input-otp auth-otp",
+  "2fa": "input-otp auth-otp qr-code",
+  mfa: "input-otp auth-otp",
+  price: "money-field pricing",
+  prix: "money-field pricing",
+  tarifs: "pricing",
+  currency: "money-field",
+  color: "color-picker",
+  colour: "color-picker",
+  couleur: "color-picker",
+  shortcut: "shortcut-recorder kbd",
+  hotkey: "shortcut-recorder kbd",
+  keybinding: "shortcut-recorder",
+  rating: "rating",
+  stars: "rating",
+  formulaire: "forms",
+  formulaires: "forms",
+  champ: "forms field input",
+  champs: "forms field input",
+
+  // Data, Tables, Grids & Viz
+  dnd: "drag sortable kanban",
+  dragdrop: "drag sortable kanban",
+  grid: "grids data-table media-grid",
+  grille: "grids media-grid data-table",
+  bento: "media-grid",
+  masonry: "media-grid",
+  gallery: "grids accordion-gallery media-grid lightbox",
+  galerie: "grids accordion-gallery media-grid lightbox",
+  tableau: "tables data-table table",
+  tableaux: "tables data-table table",
+  graphique: "charts chart",
+  graphiques: "charts chart",
+  courbe: "charts chart",
+  kpi: "stat-card number-ticker",
+  metric: "stat-card chart",
+  metrics: "stat-card chart dashboard",
+  stats: "stat-card number-ticker",
+  sparkline: "micro-chart data-cells",
+  uptime: "status-bars",
+  heatmap: "activity-heatmap",
+  funnel: "sankey-chart",
+  roadmap: "gantt gantt-roadmap views-roadmap",
+  timeline: "gantt activity-feed changelog-timeline",
+  calendrier: "calendars big-calendar calendar",
+  planning: "calendars big-calendar calendar-planning gantt",
+  board: "boards kanban",
+  tache: "kanban task",
+  taches: "kanban task",
+  commentaire: "comment-thread",
+  commentaires: "comment-thread",
+  editeur: "editors markdown-editor",
+  markdown: "markdown-editor",
+  json: "json-inspector",
+  csv: "csv-import",
+  import: "csv-import",
+  split: "resizable image-compare",
+
+  // Flow
+  workflow: "flow",
+  pipeline: "flow",
+  diagram: "flow sankey-chart",
+  node: "flow-node flow-nodes flow",
+  flux: "flow",
+
+  // AI & Agents
+  assistant: "chatbot chat",
+  bot: "agent-mascot agent-card",
+  llm: "model-selector",
+  voice: "voice-pill speech-input",
+  voix: "voice-pill speech-input",
+  dictation: "speech-input voice-pill",
+  micro: "speech-input voice-pill",
+  terminal: "log-view",
+  console: "log-view log-stream",
+  journal: "log-view log-stream",
+  journaux: "log-stream log-view",
+  diff: "diff-viewer",
+  code: "code-block",
+  fichier: "file-tree file-upload",
+  fichiers: "file-tree file-upload",
+  folder: "file-tree path-field",
+
+  // Navigation, Layout, Auth, Ops & Product
+  carte: "card stat-card poster-card",
+  cartes: "card choice-cards",
+  onglet: "tabs",
+  onglets: "tabs",
+  barre: "sidebar mobile-dock progress",
+  bouton: "button",
+  boutons: "button button-group",
+  etiquette: "badge",
+  authentification: "auth auth-login auth-shell",
+  connexion: "auth auth-login",
+  inscription: "auth auth-signup",
+  login: "auth auth-login",
+  signin: "auth auth-login",
+  signup: "auth auth-signup",
+  register: "auth auth-signup",
+  parametres: "settings settings-page",
+  reglages: "settings settings-page",
+  billing: "pricing table-invoices",
+  plans: "pricing",
+  firewall: "ip-allowlist",
+  dotenv: "env-editor",
+  env: "env-editor",
+  apikey: "api-keys",
+  cle: "api-keys",
+  cles: "api-keys",
+  equipe: "team-members",
+  membres: "team-members table-users",
+  facture: "table-invoices",
+  factures: "table-invoices",
+  utilisateurs: "table-users",
+  erreur: "error-pages error-boundary",
+  404: "error-pages",
+  500: "error-pages",
+  tinder: "duel",
+  versus: "duel",
+  voting: "duel",
+  swipe: "swipe-actions duel",
+  odometer: "number-roll",
+  counter: "number-ticker stepper",
 };
-const stem = (word) => word.replace(/(ing|ed|es|s)$/, "");
-const wordsOf = (value) =>
+
+const normalize = (value) =>
   value
     .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+const stem = (word) => word.replace(/(ing|ed|es|s)$/, "");
+const wordsOf = (value) =>
+  normalize(value)
     .split(/[^a-z0-9]+/)
     .filter((w) => w && !STOP.has(w));
 const same = (a, b) => a === b || (Math.min(a.length, b.length) > 3 && (a.startsWith(b) || b.startsWith(a)));
 
-/** Ranked by how many query words hit, then where: the name, the shelf or group, the description. */
-function search(query, shelf) {
-  const terms = wordsOf(query).map((t) => [stem(t), ALIASES[t] && stem(ALIASES[t])].filter(Boolean));
+function expandTerm(rawWord) {
+  const forms = new Set([stem(rawWord)]);
+  const alias = ALIASES[rawWord] ?? ALIASES[stem(rawWord)];
+  if (alias) {
+    for (const part of alias.split(/\s+/)) {
+      forms.add(stem(part));
+      for (const sub of wordsOf(part)) forms.add(stem(sub));
+    }
+  }
+  return [...forms].filter(Boolean);
+}
+
+function matchesCategoryFilter(item, category) {
+  if (!category) return true;
+  const wanted = normalize(category).trim();
+  if (!wanted) return true;
+  if (item.group && normalize(item.group) === wanted) return true;
+  return (item.categories ?? []).some((c) => normalize(c) === wanted);
+}
+
+/**
+ * Ranked by how many query words hit, then where:
+ * exact name > name words > exact tag/category > shelf/group > use-cases > title/description.
+ */
+function search(query, { shelf, category, effectAware } = {}) {
+  const rawQuery = normalize(query).trim();
+  const terms = wordsOf(query).map(expandTerm);
   const hits = [];
   for (const item of catalog.items) {
     if (shelf ? item.shelf !== shelf : item.internal) continue;
-    const name = wordsOf(item.name).map(stem);
-    const place = wordsOf(`${item.shelf} ${item.group ?? ""}`).map(stem);
-    const body = wordsOf(`${item.title} ${item.description}`).map(stem);
+    if (category && !matchesCategoryFilter(item, category)) continue;
+    if (effectAware !== undefined && item.effectAware !== effectAware) continue;
+
+    const nameWords = wordsOf(item.name).map(stem);
+    const exactTokens = new Set([
+      item.name,
+      ...(item.categories ?? []).map(normalize),
+      ...(item.tags ?? []).map(normalize),
+    ]);
+    const tagWords = wordsOf([...(item.categories ?? []), ...(item.tags ?? [])].join(" ")).map(stem);
+    const placeWords = wordsOf(`${item.shelf} ${item.group ?? ""}`).map(stem);
+    const useCaseWords = wordsOf((item.useCases ?? []).join(" ")).map(stem);
+    const bodyWords = wordsOf(`${item.title} ${item.description}`).map(stem);
+
     let matched = 0;
-    let score = item.name === query.trim().toLowerCase() ? 100 : 0;
+    let score = item.name === rawQuery ? 120 : 0;
     for (const forms of terms) {
+      const hitExact = forms.some((f) => exactTokens.has(f));
       const hit = (words) => words.some((w) => forms.some((f) => same(w, f)));
-      const points = hit(name) ? 10 : hit(place) ? 4 : hit(body) ? 2 : 0;
+      const points = hit(nameWords)
+        ? 12
+        : hitExact || hit(tagWords)
+          ? 8
+          : hit(placeWords)
+            ? 5
+            : hit(useCaseWords)
+              ? 4
+              : hit(bodyWords)
+                ? 2
+                : 0;
       if (points) matched += 1;
       score += points;
     }
-    if (matched) hits.push({ item, score: matched * 100 + score - name.length });
+    if (matched) hits.push({ item, score: matched * 100 + score - nameWords.length });
   }
   return hits.sort((a, b) => b.score - a.score);
 }
 
-const server = new McpServer({ name: "bibz-ui", version: "0.1.0" });
+function formatHitLine(item, { includeTags = false } = {}) {
+  const loc = `${item.shelf}${item.group ? `/${item.group}` : ""}`;
+  const fx = item.effectAware ? " [fx]" : "";
+  const tags = includeTags && item.tags?.length ? ` (${item.tags.slice(0, 4).join(", ")})` : "";
+  return `- ${item.name} [${loc}]${fx}: ${item.description}${tags}`;
+}
+
+function suggestCategoriesFor(query) {
+  const terms = wordsOf(query).flatMap(expandTerm);
+  if (!terms.length) return [];
+  const cats = listCategories(catalog);
+  const scored = [];
+  for (const c of cats) {
+    const words = wordsOf(`${c.shelf} ${c.group ?? ""} ${c.description} ${c.examples.join(" ")}`).map(stem);
+    let hits = 0;
+    for (const t of terms) if (words.some((w) => same(w, t))) hits++;
+    if (hits > 0) scored.push({ cat: c, hits });
+  }
+  return scored
+    .sort((a, b) => b.hits - a.hits)
+    .slice(0, 4)
+    .map(({ cat }) => `${cat.shelf}${cat.group ? `/${cat.group}` : ""} (${cat.count})`);
+}
+
+const server = new McpServer({ name: "bibz-ui", version: "0.2.0" });
+
+server.registerTool(
+  "list_categories",
+  {
+    description:
+      "Start here to explore Bibz UI's taxonomy: lists shelves and sub-categories with item counts, one-line descriptions, and representative component examples. Follow up with browse_category or search_components.",
+    inputSchema: {
+      shelf: z.enum(catalog.shelves).optional().describe("Optional shelf to inspect in detail."),
+    },
+  },
+  async ({ shelf }) => {
+    const entries = listCategories(catalog, shelf);
+    if (!entries.length) {
+      return text(
+        `No categorized components found for shelf "${shelf}". Component shelves: Primitives, Patterns, Templates, Data, Flow, AI, Agents, Motion, Effects.`,
+      );
+    }
+    const byShelf = new Map();
+    for (const entry of entries) {
+      if (!byShelf.has(entry.shelf)) byShelf.set(entry.shelf, []);
+      byShelf.get(entry.shelf).push(entry);
+    }
+    const out = [
+      "# Bibz UI Categories",
+      "",
+      "Call `browse_category(shelf, category?)` to list every item in a category, or `search_components(query)` to search across all shelves.",
+    ];
+    for (const [shelfName, groups] of byShelf) {
+      const total = groups.reduce((n, g) => n + g.count, 0);
+      out.push("", `## ${shelfName} (${total})`);
+      if (CATEGORY_DESCRIPTIONS[shelfName]) out.push(CATEGORY_DESCRIPTIONS[shelfName]);
+      for (const g of groups) {
+        const label = g.group ? `\`${g.group}\`` : "`all`";
+        const ex = g.examples.map((n) => `\`${n}\``).join(", ");
+        out.push(`- ${label} (${g.count}): ${g.description} — e.g. ${ex}`);
+      }
+    }
+    return text(out.join("\n"));
+  },
+);
+
+server.registerTool(
+  "browse_category",
+  {
+    description:
+      'List every Bibz UI component in a shelf and optional sub-category (e.g. shelf="Data", category="tables" or shelf="Templates", category="ops"). Shows tags and [fx] badge for effect-aware components.',
+    inputSchema: {
+      shelf: z.enum(catalog.shelves).describe('Shelf name, e.g. "Primitives", "Data", "Templates", "AI", "Effects".'),
+      category: z
+        .string()
+        .optional()
+        .describe('Optional sub-category / group within the shelf, e.g. "forms", "tables", "grids", "ops", "chat".'),
+      effectAware: z
+        .boolean()
+        .optional()
+        .describe("When true, only return components that support the `effect` prop / global `data-effect`."),
+    },
+  },
+  async ({ shelf, category, effectAware }) => {
+    const shelfItems = catalog.items.filter((i) => i.shelf === shelf && (shelf === "Internal" || !i.internal));
+    const filtered = shelfItems.filter((i) => {
+      if (category && !matchesCategoryFilter(i, category)) return false;
+      if (effectAware !== undefined && i.effectAware !== effectAware) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      const validGroups = [...new Set(shelfItems.map((i) => i.group).filter(Boolean))];
+      const hint = validGroups.length ? ` Available categories in ${shelf}: ${validGroups.join(", ")}.` : "";
+      return text(
+        `No items match shelf="${shelf}"${category ? `, category="${category}"` : ""}${effectAware !== undefined ? `, effectAware=${effectAware}` : ""}.${hint}`,
+      );
+    }
+
+    const heading = category ? `${shelf} / ${category}` : shelf;
+    const desc = (category && CATEGORY_DESCRIPTIONS[`${shelf}/${category}`]) || CATEGORY_DESCRIPTIONS[shelf];
+    const out = [`## ${heading} (${filtered.length})`];
+    if (desc) out.push(desc);
+    out.push("");
+    for (const item of filtered) {
+      out.push(formatHitLine(item, { includeTags: true }));
+    }
+    out.push("", "Install: npx shadcn@latest add @bibz/<name> -y -o  |  Details: call `get_component(name)`");
+    return text(out.join("\n"));
+  },
+);
 
 server.registerTool(
   "search_components",
   {
     description:
-      'Find Bibz UI components by need: a few words ("kanban", "animated text", "date picker"). Returns one line per hit: name, shelf, description. Then call get_component.',
+      'Find Bibz UI components by need, tag, or use-case ("kanban", "animated text", "date picker", "secret mask", "tableau"). Supports shelf, category, and effectAware filters. Then call get_component.',
     inputSchema: {
-      query: z.string().describe("One to three words."),
+      query: z.string().describe("One to four words describing the UI need (English or French)."),
       shelf: z.enum(catalog.shelves).optional().describe("Restrict to one shelf."),
+      category: z
+        .string()
+        .optional()
+        .describe('Restrict to a sub-category/group (e.g. "tables", "forms", "ops", "chat", "backgrounds").'),
+      effectAware: z
+        .boolean()
+        .optional()
+        .describe("When true, restrict to components supporting `effect` / `data-effect`."),
       limit: z.number().int().min(1).max(40).optional().describe("Default 10."),
     },
   },
-  async ({ query, shelf, limit = 10 }) => {
-    const hits = search(query, shelf);
-    if (!hits.length) return text(`Nothing matches "${query}". Shelves: ${catalog.shelves.join(", ")}. Try one word.`);
-    const lines = hits
-      .slice(0, limit)
-      .map(({ item }) => `- ${item.name} [${item.shelf}${item.group ? `/${item.group}` : ""}]: ${item.description}`);
-    const more = hits.length > limit ? `\n(${hits.length - limit} more: raise limit or narrow the query)` : "";
-    return text(`${lines.join("\n")}${more}\n\nInstall: npx shadcn@latest add @bibz/<name> -y -o`);
+  async ({ query, shelf, category, effectAware, limit = 10 }) => {
+    const hits = search(query, { shelf, category, effectAware });
+    if (!hits.length) {
+      const suggested = suggestCategoriesFor(query);
+      const suggestLine = suggested.length ? ` Closest categories: ${suggested.join(", ")}.` : "";
+      return text(
+        `Nothing matches "${query}".${suggestLine} Try \`list_categories\` or broaden your query. Shelves: ${catalog.shelves.join(", ")}.`,
+      );
+    }
+    const lines = hits.slice(0, limit).map(({ item }) => formatHitLine(item));
+    const more =
+      hits.length > limit ? `\n(${hits.length - limit} more: raise limit or narrow with shelf/category)` : "";
+
+    const catCounts = new Map();
+    for (const { item } of hits) {
+      const key = `${item.shelf}${item.group ? `/${item.group}` : ""}`;
+      catCounts.set(key, (catCounts.get(key) ?? 0) + 1);
+    }
+    const catLine =
+      catCounts.size > 1
+        ? `\nCategories: ${[...catCounts.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map(([k, n]) => `${k} (${n})`)
+            .join(", ")} — call \`browse_category\` to see all items in a category.`
+        : "";
+
+    return text(`${lines.join("\n")}${more}${catLine}\n\nInstall: npx shadcn@latest add @bibz/<name> -y -o`);
   },
 );
 
@@ -97,7 +491,7 @@ server.registerTool(
   "get_component",
   {
     description:
-      "One Bibz UI item: description, install command, where its files land, what it brings, its header documentation, props table and a usage snippet (imports as in a project).",
+      "One Bibz UI item: description, category, tags, effect support, install command, where its files land, what it brings, its header documentation, props table and a usage snippet (imports as in a project).",
     inputSchema: { name: z.string().describe('The item name, e.g. "kanban" (with or without "@bibz/").') },
   },
   async ({ name }) => {
@@ -118,11 +512,11 @@ server.registerTool(
   "list_styles",
   {
     description:
-      "The design styles (with what each proposes for palette, icons and fonts), the palettes and the ready-made presets.",
+      "The brand and design styles (with what each proposes for palette, icons and fonts), the palettes and the ready-made presets.",
   },
   async () => {
     const { styles, palettes, presets } = await loadTheme(root);
-    const style = (s) => {
+    const formatStyle = (s) => {
       const d = s.defaults;
       const wears = [
         d.palette && `palette ${d.palette}`,
@@ -131,10 +525,19 @@ server.registerTool(
       ];
       return `- ${s.id} (@bibz/style-${s.id}): ${s.description}${wears.some(Boolean) ? ` Proposes: ${wears.filter(Boolean).join(", ")}.` : ""}`;
     };
+    const brandStyles = styles.filter((s) => s.kind === "brand");
+    const designStyles = styles.filter((s) => s.kind !== "brand");
+    const styleLines = ["## Styles — `withStyle(theme, id)`"];
+    if (brandStyles.length) {
+      styleLines.push("", "### Brand styles", ...brandStyles.map(formatStyle));
+    }
+    if (designStyles.length) {
+      styleLines.push("", "### Design styles", ...designStyles.map(formatStyle));
+    }
+
     return text(
       [
-        "## Styles — `withStyle(theme, id)`",
-        ...styles.map(style),
+        ...styleLines,
         "",
         "## Palettes — `theme.palette`",
         ...palettes.map((p) => `- ${p.id}: ${p.description}`),
@@ -150,7 +553,7 @@ server.registerTool(
   "get_theme_setup",
   {
     description:
-      "How to set a project up with Bibz UI (registry, theme, stylesheet, provider), the three rules, and the four theme axes.",
+      "How to set a project up with Bibz UI (registry, theme, stylesheet, provider), the three rules, and the theme axes.",
   },
   async () =>
     text(
@@ -163,6 +566,7 @@ server.registerTool(
         "",
         "## Theme axes (`Theme` in @/lib/theme; `useTheme()` → { theme, setTheme })",
         "- style: `skin` — see list_styles; each needs `@bibz/style-<id>` and its CSS import (`./styles/bibz/skins/<id>.css`).",
+        "- effect: `effect` — auto | none | glass | dither | afterglow | grainient | shimmer | dot (sets `data-effect` for effect-aware components).",
         '- colours: `palette` (+ `hue`, `chroma` when "custom"), `mode` light | dark | system.',
         "- icons: `icons.set` lucide | tabler | phosphor | hugeicons | remix, `icons.stroke` light | regular | bold. Non-Lucide sets: `@bibz/icons-all`, then `<ThemeProvider iconSets={allIconSets}>`.",
         '- fonts: `fonts.body|display|code` — "style" or a font id (`@bibz/font-<id>`, import its package once).',

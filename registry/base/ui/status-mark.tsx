@@ -12,7 +12,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type * as React from "react";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export const STATUS_MARK_STATUSES = ["pending", "running", "done", "failed", "cancelled"] as const;
 export type StatusMarkStatus = (typeof STATUS_MARK_STATUSES)[number];
@@ -44,6 +44,8 @@ export interface StatusMarkProps extends React.ComponentProps<"span"> {
   strikethrough?: boolean;
   /** Glyph size in pixels. */
   size?: number;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 function StatusMark({
@@ -52,6 +54,7 @@ function StatusMark({
   label,
   strikethrough = false,
   size = 18,
+  effect,
   className,
   ...props
 }: StatusMarkProps) {
@@ -64,7 +67,8 @@ function StatusMark({
     <span
       data-slot="status-mark"
       data-status={status}
-      className={cn("inline-flex items-center gap-2 align-middle text-sm", className)}
+      {...effectProps(effect)}
+      className={cn("inline-flex items-center gap-2 align-middle text-sm", effectClass(effect), className)}
       {...props}
     >
       {label === undefined && (

@@ -19,6 +19,7 @@ import { detectPlatform, KbdShortcut } from "@/registry/base/ui/kbd";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Search, X } from "@/registry/core/lib/icons";
+import type { EffectProp } from "@/registry/core/lib/utils";
 
 export interface SearchInputProps extends Omit<React.ComponentProps<"input">, "value" | "defaultValue" | "type"> {
   value?: string;
@@ -30,6 +31,8 @@ export interface SearchInputProps extends Omit<React.ComponentProps<"input">, "v
   shortcut?: readonly string[];
   shortcutFocus?: boolean;
   clearLabel?: string;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 const isEditable = (target: EventTarget | null) =>
@@ -72,6 +75,7 @@ function SearchInput({
   shortcut,
   shortcutFocus = true,
   clearLabel = "Clear search",
+  effect,
   placeholder = "Search…",
   className,
   disabled,
@@ -117,7 +121,7 @@ function SearchInput({
   };
 
   return (
-    <InputGroup data-slot="search-input" data-disabled={disabled} className={className}>
+    <InputGroup data-slot="search-input" data-disabled={disabled} effect={effect} className={className}>
       <InputGroupAddon>
         <Search aria-hidden />
       </InputGroupAddon>

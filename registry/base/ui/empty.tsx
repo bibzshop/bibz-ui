@@ -1,19 +1,49 @@
 /**
- * Empty — an empty state: media, title, description and actions.
- * Parts: Empty, EmptyHeader, EmptyMedia (`variant` default | icon), EmptyTitle, EmptyDescription, EmptyContent.
+ * Empty — an empty state: media, title, description and actions, with size, surface variants, and effects.
+ * Parts: Empty (`size` sm | md | lg, `variant` default | card | dashed, `effect`),
+ * EmptyHeader, EmptyMedia (`variant` default | icon), EmptyTitle, EmptyDescription, EmptyContent.
  */
+import type * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
-function Empty({ className, ...props }: React.ComponentProps<"div">) {
+const emptyVariants = cva(
+  "flex min-w-0 flex-1 flex-col items-center justify-center rounded-(--card-radius) text-center text-balance transition-[border-color,box-shadow,background-color] duration-base ease-standard",
+  {
+    variants: {
+      variant: {
+        default: "border-dashed",
+        card: "border border-line bg-card shadow-(--card-shadow) surface-card",
+        dashed: "border border-dashed border-line-strong bg-surface-sunken/40",
+      },
+      size: {
+        sm: "gap-4 p-4 md:p-6",
+        md: "gap-6 p-6 md:p-12",
+        lg: "gap-8 p-8 md:p-16",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "md",
+    },
+  },
+);
+
+export interface EmptyProps extends React.ComponentProps<"div">, VariantProps<typeof emptyVariants> {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}
+
+function Empty({ className, variant = "default", size = "md", effect, ...props }: EmptyProps) {
   return (
     <div
       data-slot="empty"
-      className={cn(
-        "flex min-w-0 flex-1 flex-col items-center justify-center gap-6 rounded-lg border-dashed p-6 text-center text-balance md:p-12",
-        className,
-      )}
+      data-variant={variant}
+      data-size={size}
+      data-fx-surface=""
+      {...effectProps(effect)}
+      className={cn(emptyVariants({ variant, size }), effectClass(effect), className)}
       {...props}
     />
   );
@@ -92,4 +122,4 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-export { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia };
+export { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia, emptyVariants };

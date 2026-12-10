@@ -27,7 +27,7 @@ import type * as React from "react";
 
 import { X } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type FlowEdgeStatus = "idle" | "active" | "success" | "error" | "muted";
 export type FlowEdgePathType = "bezier" | "smoothstep" | "step" | "straight";
@@ -113,17 +113,22 @@ function computePath({
 export interface FlowEdgeLabelProps extends React.ComponentProps<"div"> {
   x: number;
   y: number;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 /** A floating surface pinned to coordinates along an edge. */
-function FlowEdgeLabel({ x, y, className, style, children, ...props }: FlowEdgeLabelProps) {
+function FlowEdgeLabel({ x, y, effect, className, style, children, ...props }: FlowEdgeLabelProps) {
   return (
     <EdgeLabelRenderer>
       <div
         data-slot="flow-edge-label"
+        data-fx-surface=""
+        {...effectProps(effect)}
         className={cn(
           "nodrag nopan pointer-events-auto absolute inline-flex items-center gap-1 rounded-pill border bg-surface-floating px-2 py-0.5 text-[0.6875rem] font-medium text-foreground shadow-xs surface-floating",
           "transition-[border-color,box-shadow,color] duration-fast ease-standard",
+          effectClass(effect),
           className,
         )}
         style={{

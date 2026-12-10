@@ -12,7 +12,7 @@
 
 import * as React from "react";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 export type SankeyTone =
@@ -68,6 +68,8 @@ export interface SankeyChartProps extends Omit<React.ComponentProps<"div">, "chi
   links: readonly SankeyLink[];
   /** Fill style: solid translucent ribbons (`"default"`), dot matrix (`"dot"`) or ordered dither (`"dither"`). Follows the active effect when omitted. */
   mode?: "default" | "dot" | "dither";
+  /** Material effect modifier (drives `mode` when `mode` is omitted). Default `"inherit"`. */
+  effect?: EffectProp;
   /** Formats numeric values in the diagram labels. */
   formatValue?: (n: number) => string;
   /** Intl options for the rolling readout. Default one decimal at most. */
@@ -468,6 +470,7 @@ function SankeyChart({
   nodes,
   links,
   mode: modeProp,
+  effect = "inherit",
   formatValue = defaultFormat,
   valueFormat,
   valuePrefix,
@@ -484,7 +487,7 @@ function SankeyChart({
   className,
   ...props
 }: SankeyChartProps) {
-  const activeEffect = useActiveEffect();
+  const activeEffect = useActiveEffect(effect);
   const mode = modeProp ?? (activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default");
   const { reduced } = useMotionPreset();
   const [revealed, setRevealed] = React.useState(false);

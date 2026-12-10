@@ -44,7 +44,7 @@ import {
 import { streamdownCode } from "@/registry/ai/lib/streamdown-code";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Columns2, Eye, PenLine } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /** What the editor shows: the source, the formatted text, or both. */
 export type MarkdownEditorMode = "write" | "preview" | "split";
@@ -154,6 +154,12 @@ export interface MarkdownEditorProps {
   readonly showModeSwitch?: boolean;
   /** Your own controls, at the start of the toolbar row. */
   readonly toolbar?: React.ReactNode;
+  /** Optional max height for the editor body. */
+  readonly maxHeight?: number | string;
+  /** Frame treatment. Default `"default"`. */
+  readonly variant?: "default" | "bordered" | "flush";
+  /** Material effect modifier. Default `"inherit"`. */
+  readonly effect?: EffectProp;
   readonly labels?: Partial<MarkdownEditorLabels>;
 }
 
@@ -214,6 +220,9 @@ export function MarkdownEditor({
   modes = ALL_MODES,
   showModeSwitch = true,
   toolbar,
+  maxHeight,
+  variant = "default",
+  effect = "inherit",
   labels: labelsProp,
 }: MarkdownEditorProps): React.JSX.Element {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
@@ -498,11 +507,27 @@ export function MarkdownEditor({
   }, [mode]);
 
   return (
-    <div data-slot="markdown-editor" data-mode={mode} className={cn("flex min-h-0 flex-col", className)}>
+    <div
+      data-slot="markdown-editor"
+      data-mode={mode}
+      data-variant={variant}
+      data-fx-effect={effect !== "inherit" ? effect : undefined}
+      className={cn(
+        "flex min-h-0 flex-col transition-[border-color,box-shadow] duration-base ease-standard",
+        variant === "bordered" && "rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        variant === "flush" && "border-0 bg-transparent",
+        effect !== "shimmer" && effectClass(effect),
+        className,
+      )}
+    >
       {showModeSwitch ? (
         <div
           data-slot="markdown-editor-toolbar"
-          className="flex shrink-0 items-center gap-2 border-b border-line px-2 py-1.5"
+          {...effectProps(effect)}
+          className={cn(
+            "flex shrink-0 items-center gap-2 border-b border-line px-2 py-1.5",
+            effectClass(effect),
+          )}
         >
           {toolbar}
           <SegmentedControl
@@ -517,6 +542,7 @@ export function MarkdownEditor({
       ) : null}
       <div
         data-slot="markdown-editor-body"
+        style={maxHeight ? { maxHeight } : undefined}
         className={cn(
           "grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]",
           mode === "split" &&

@@ -4,7 +4,7 @@
  */
 import type * as React from "react";
 
-import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type InputVariant = "default" | "filled" | "underline";
 
@@ -21,7 +21,7 @@ export interface InputProps extends React.ComponentProps<"input"> {
   /** Field chrome style (`"default"`, `"filled"`, or hairline `"underline"`). */
   variant?: InputVariant;
   /** Surface material effect modifier (`glass`, `dither`, `afterglow`, `grainient`, `shimmer`, `dot`). */
-  effect?: ComponentEffect;
+  effect?: EffectProp;
 }
 
 function Input({ className, type, variant = "default", effect, ...props }: InputProps) {

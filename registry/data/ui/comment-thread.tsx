@@ -25,7 +25,7 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/registry/base/ui/input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { MoreHorizontal, Pencil, Reply, Send, Smile, Trash2 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /* ── data ──────────────────────────────────────────────────────────────── */
 
@@ -305,6 +305,12 @@ export interface CommentProps extends Omit<React.ComponentProps<"article">, "onR
   onReact?: (emoji: string) => void;
   reactionChoices?: readonly string[];
   renderBody?: (body: string) => React.ReactNode;
+  /** Tighter spacing for compact sidebars and drawers. Default `false`. */
+  compact?: boolean;
+  /** Visual framing: `"default"` (flat) or `"card"` (subtle raised panel per comment). Default `"default"`. */
+  variant?: "default" | "card";
+  /** Material effect modifier (applied to `"card"` variant surfaces). Default `"inherit"`. */
+  effect?: EffectProp;
   labels?: Partial<CommentLabels>;
   /** Under the body: the replies and the reply composer. */
   children?: React.ReactNode;
@@ -320,6 +326,9 @@ function Comment({
   onReact,
   reactionChoices,
   renderBody,
+  compact = false,
+  variant = "default",
+  effect = "inherit",
   labels,
   className,
   children,
@@ -335,8 +344,21 @@ function Comment({
     <article
       data-slot="comment"
       data-mine={mine || undefined}
+      data-variant={variant}
+      data-compact={compact || undefined}
       aria-label={`${c.author.name}, ${commentTime(when, now)}`}
-      className={cn("group/comment flex gap-3", className)}
+      {...(variant === "card" ? effectProps(effect) : {})}
+      className={cn(
+        "group/comment flex transition-colors duration-fast ease-standard",
+        compact ? "gap-2.5" : "gap-3",
+        variant === "card" &&
+          cn(
+            "rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+            compact ? "p-2.5" : "p-3.5",
+            effectClass(effect),
+          ),
+        className,
+      )}
       {...props}
     >
       <Avatar size="sm" className="mt-0.5">
@@ -443,6 +465,12 @@ export interface CommentThreadProps extends Omit<React.ComponentProps<"section">
   now?: Date;
   /** Shown when there are no comments. */
   empty?: React.ReactNode;
+  /** Tighter spacing for compact layouts. Default `false`. */
+  compact?: boolean;
+  /** Visual framing: `"default"` (flat thread) or `"card"` (raised cards). Default `"default"`. */
+  variant?: "default" | "card";
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   labels?: Partial<CommentLabels>;
 }
 
@@ -458,6 +486,9 @@ function CommentThread({
   renderBody,
   now: nowProp,
   empty,
+  compact = false,
+  variant = "default",
+  effect = "inherit",
   labels,
   className,
   ...props
@@ -482,6 +513,9 @@ function CommentThread({
       labels={labels}
       renderBody={renderBody}
       reactionChoices={reactionChoices}
+      compact={compact}
+      variant={parent ? "default" : variant}
+      effect={effect}
       onReply={onReply ? () => setReplyTo(parent?.id ?? c.id) : undefined}
       onEdit={onEdit ? (body) => onEdit(c.id, body) : undefined}
       onDelete={onDelete ? () => onDelete(c.id) : undefined}
@@ -508,7 +542,13 @@ function CommentThread({
     </Comment>
   );
   return (
-    <section data-slot="comment-thread" className={cn("flex flex-col gap-5", className)} {...props}>
+    <section
+      data-slot="comment-thread"
+      data-variant={variant}
+      data-compact={compact || undefined}
+      className={cn("flex flex-col", compact ? "gap-3" : "gap-5", className)}
+      {...props}
+    >
       {comments.length === 0
         ? (empty ?? <p className="py-2 text-sm text-muted-foreground">{t.empty}</p>)
         : comments.map((c) => one(c))}

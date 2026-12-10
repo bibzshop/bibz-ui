@@ -4,7 +4,7 @@
  */
 import type * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Slot } from "radix-ui";
 
 import { Separator } from "@/registry/base/ui/separator";
@@ -20,7 +20,7 @@ function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Sepa
 }
 
 const itemVariants = cva(
-  "group/item flex flex-wrap items-center rounded-(--card-radius) border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-accent/50",
+  "group/item flex flex-wrap items-center rounded-(--card-radius) border border-transparent text-sm transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-accent/50",
   {
     variants: {
       variant: {
@@ -44,16 +44,18 @@ function Item({
   className,
   variant = "default",
   size = "default",
+  effect,
   asChild = false,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof itemVariants> & { asChild?: boolean }) {
+}: React.ComponentProps<"div"> & VariantProps<typeof itemVariants> & { asChild?: boolean; effect?: EffectProp }) {
   const Comp = asChild ? Slot.Root : "div";
   return (
     <Comp
       data-slot="item"
       data-variant={variant}
       data-size={size}
-      className={cn(itemVariants({ variant, size, className }))}
+      {...effectProps(effect)}
+      className={cn(itemVariants({ variant, size }), effectClass(effect), className)}
       {...props}
     />
   );

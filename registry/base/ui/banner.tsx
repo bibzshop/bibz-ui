@@ -15,12 +15,12 @@ import * as React from "react";
 
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, XIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 // The status inks are the ones `status-indicator` uses; the solid fills pair each
 // status colour with its `-foreground`.
 const bannerVariants = cva(
-  "relative flex w-full items-center gap-3 border-b px-4 py-2.5 text-sm [&>svg]:size-4 [&>svg]:shrink-0",
+  "relative flex w-full items-center gap-3 border-b px-4 py-2.5 text-sm transition-[border-color,box-shadow,background-color] duration-base ease-standard [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       tone: {
@@ -32,6 +32,8 @@ const bannerVariants = cva(
       },
       variant: {
         soft: "text-foreground",
+        subtle: "text-foreground",
+        outline: "border bg-card text-foreground shadow-(--card-shadow)",
         solid: "border-transparent",
       },
     },
@@ -49,6 +51,24 @@ const bannerVariants = cva(
         tone: "danger",
         className: "border-destructive/25 bg-destructive/10 [&>svg]:text-destructive",
       },
+      { variant: "subtle", tone: "neutral", className: "border-line-subtle bg-surface-sunken/70 [&>svg]:text-muted-foreground" },
+      { variant: "subtle", tone: "info", className: "border-info/20 bg-info/6 [&>svg]:text-info" },
+      { variant: "subtle", tone: "success", className: "border-success/20 bg-success/6 [&>svg]:text-success" },
+      {
+        variant: "subtle",
+        tone: "warning",
+        className: "border-warning/25 bg-warning/10 [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
+      },
+      { variant: "subtle", tone: "danger", className: "border-destructive/20 bg-destructive/6 [&>svg]:text-destructive" },
+      { variant: "outline", tone: "neutral", className: "border-line [&>svg]:text-muted-foreground" },
+      { variant: "outline", tone: "info", className: "border-info/40 [&>svg]:text-info" },
+      { variant: "outline", tone: "success", className: "border-success/40 [&>svg]:text-success" },
+      {
+        variant: "outline",
+        tone: "warning",
+        className: "border-warning/50 [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
+      },
+      { variant: "outline", tone: "danger", className: "border-destructive/40 [&>svg]:text-destructive" },
       { variant: "solid", tone: "neutral", className: "bg-inverse text-inverse-foreground" },
       { variant: "solid", tone: "info", className: "bg-info text-info-foreground" },
       { variant: "solid", tone: "success", className: "bg-success text-success-foreground" },
@@ -86,6 +106,8 @@ export interface BannerProps
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   asChild?: boolean;
 }
 
@@ -100,6 +122,7 @@ function Banner({
   open: openProp,
   defaultOpen = true,
   onOpenChange,
+  effect,
   asChild = false,
   role,
   children,
@@ -135,8 +158,10 @@ function Banner({
               data-slot="banner"
               data-tone={tone ?? "neutral"}
               data-variant={variant ?? "soft"}
+              data-fx-surface=""
               role={role ?? (urgent ? "alert" : "status")}
-              className={cn(bannerVariants({ tone, variant }), className)}
+              {...effectProps(effect)}
+              className={cn(bannerVariants({ tone, variant }), effectClass(effect), className)}
               {...props}
             >
               {leading}
@@ -170,7 +195,7 @@ function BannerDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="banner-description"
       className={cn(
-        "min-w-0 opacity-80 [[data-variant=soft]_&]:text-muted-foreground [[data-variant=soft]_&]:opacity-100",
+        "min-w-0 opacity-80 [[data-variant=outline]_&]:text-muted-foreground [[data-variant=outline]_&]:opacity-100 [[data-variant=soft]_&]:text-muted-foreground [[data-variant=soft]_&]:opacity-100 [[data-variant=subtle]_&]:text-muted-foreground [[data-variant=subtle]_&]:opacity-100",
         className,
       )}
       {...props}

@@ -14,7 +14,11 @@
           "target": "@components/poster-card.tsx"
         }
       ],
-      "categories": ["patterns", "card"]
+      "categories": ["patterns", "cards"],
+      "meta": {
+        "tags": ["poster", "media-card", "film", "book", "album", "catalog"],
+        "useCases": ["movie or book catalog tile", "album cover card with hover overlay"]
+      }
     },
     {
       "name": "auth-shell",
@@ -37,7 +41,11 @@
           "target": "@components/auth-shell.tsx"
         }
       ],
-      "categories": ["patterns", "auth"]
+      "categories": ["patterns", "auth"],
+      "meta": {
+        "tags": ["auth-layout", "login-frame", "oauth", "split-screen", "branding"],
+        "useCases": ["custom login or signup screen", "branded split auth layout"]
+      }
     },
     {
       "name": "settings",
@@ -59,7 +67,11 @@
           "target": "@components/settings.tsx"
         }
       ],
-      "categories": ["patterns", "settings"]
+      "categories": ["patterns", "settings"],
+      "meta": {
+        "tags": ["settings-layout", "preferences", "danger-zone", "save-bar", "sections"],
+        "useCases": ["structured account settings layout", "grouped workspace configuration"]
+      }
     },
     {
       "name": "user-menu",
@@ -74,7 +86,11 @@
           "target": "@components/user-menu.tsx"
         }
       ],
-      "categories": ["patterns", "navigation"]
+      "categories": ["patterns", "navigation"],
+      "meta": {
+        "tags": ["user-menu", "account", "profile-dropdown", "theme-switch", "signout"],
+        "useCases": ["sidebar or header account menu", "quick theme and sign-out dropdown"]
+      }
     },
     {
       "name": "workspace-switcher",
@@ -99,7 +115,11 @@
           "target": "@components/workspace-switcher.tsx"
         }
       ],
-      "categories": ["patterns", "navigation"]
+      "categories": ["patterns", "navigation"],
+      "meta": {
+        "tags": ["workspace", "org-switcher", "tenant", "team-picker", "sidebar"],
+        "useCases": ["multi-tenant org switcher", "sidebar workspace selector with create"]
+      }
     }
   ]
 }

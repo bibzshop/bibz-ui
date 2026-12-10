@@ -8,8 +8,8 @@
  *   <TableInvoices fetcher={(q, { signal }) => api.invoices(gridQueryToParams(q), signal)} />
  */
 import * as React from "react";
-import { cn } from "@/registry/core/lib/utils";
-import { DataTable } from "@/registry/data/ui/data-table/data-table";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid, type GridQuery, type Paginated } from "@/registry/data/ui/data-table/types";
 
 // ── Data ────────────────────────────────────────────────────────────────────
@@ -116,13 +116,24 @@ export interface TableInvoicesProps {
   fetcher?: (q: GridQuery, opts: { readonly signal: AbortSignal }) => Promise<Paginated<Invoice>>;
   /** Totals by status for the summary; default computed from the fixtures. */
   totals?: Partial<Record<InvoiceStatus, number>>;
+  /** Initial active status tab. Default `""` (All). */
+  defaultTab?: InvoiceStatus | "";
+  /** Table framing variant. Default `"default"`. */
+  variant?: DataTableVariant;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
+  className?: string;
 }
 
 export function TableInvoices({
   fetcher = (q, { signal }) => fakeInvoiceApi(q, signal),
   totals: given,
+  defaultTab = "",
+  variant = "default",
+  effect = "inherit",
+  className,
 }: TableInvoicesProps) {
-  const [tab, setTab] = React.useState<InvoiceStatus | "">("");
+  const [tab, setTab] = React.useState<InvoiceStatus | "">(defaultTab);
   const totals = React.useMemo(() => {
     if (given) return given;
     const t: Partial<Record<InvoiceStatus, number>> = {};
@@ -136,10 +147,17 @@ export function TableInvoices({
     [fetcher, tab],
   );
   return (
-    <div className="flex flex-col gap-4">
+    <div data-slot="table-invoices" className={cn("flex min-w-0 flex-col gap-4", className)}>
       <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {(["open", "overdue", "paid", "draft"] as const).map((s) => (
-          <div key={s} className="rounded-(--card-radius) border border-line bg-surface-sunken/60 px-3 py-2">
+          <div
+            key={s}
+            {...effectProps(effect)}
+            className={cn(
+              "rounded-(--card-radius) border border-line bg-surface-sunken/60 px-3 py-2 transition-colors duration-base ease-standard",
+              effectClass(effect),
+            )}
+          >
             <dt className="text-xs text-muted-foreground capitalize">{s}</dt>
             <dd className={cn("m-0 font-semibold tabular-nums", s === "overdue" && "text-destructive")}>
               {money.format(totals[s] ?? 0)}
@@ -156,7 +174,7 @@ export function TableInvoices({
             aria-selected={tab === t.status}
             onClick={() => setTab(t.status)}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
+              "-mb-px border-b-2 px-3 py-2 text-sm outline-none transition-colors duration-fast ease-standard focus-visible:ring-2 focus-visible:ring-ring/50",
               tab === t.status
                 ? "border-primary font-medium text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",
@@ -166,7 +184,14 @@ export function TableInvoices({
           </button>
         ))}
       </div>
-      <DataTable profile={profile} fetcher={scoped} searchable labels={{ search: "Search invoices or customers…" }} />
+      <DataTable
+        profile={profile}
+        fetcher={scoped}
+        searchable
+        variant={variant}
+        effect={effect}
+        labels={{ search: "Search invoices or customers…" }}
+      />
     </div>
   );
 }

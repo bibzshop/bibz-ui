@@ -10,9 +10,10 @@
  */
 import { addMonths, startOfQuarter } from "date-fns";
 import * as React from "react";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Gantt } from "@/registry/gantt/ui/gantt/gantt";
 import { GanttNav } from "@/registry/gantt/ui/gantt/gantt-nav";
-import type { GanttEvent, GanttResource } from "@/registry/gantt/ui/gantt/gantt-types";
+import type { GanttEvent, GanttResource, GanttScale } from "@/registry/gantt/ui/gantt/gantt-types";
 import { GanttView } from "@/registry/gantt/ui/gantt/gantt-view";
 
 // ── Data ────────────────────────────────────────────────────────────────────
@@ -110,19 +111,39 @@ function toEvents(areas: RoadmapArea[], items: RoadmapItem[], anchor: Date): Gan
 }
 
 export interface GanttRoadmapProps {
+  title?: React.ReactNode;
+  description?: React.ReactNode;
   areas?: RoadmapArea[];
   items?: RoadmapItem[];
+  defaultScale?: GanttScale;
+  effect?: EffectProp;
   onItemsChange?: (events: GanttEvent[]) => void;
+  className?: string;
 }
 
-export function GanttRoadmap({ areas = AREAS, items = ITEMS, onItemsChange }: GanttRoadmapProps) {
+export function GanttRoadmap({
+  title,
+  description,
+  areas = AREAS,
+  items = ITEMS,
+  defaultScale = "year",
+  effect = "inherit",
+  onItemsChange,
+  className,
+}: GanttRoadmapProps) {
   const events = React.useMemo(() => toEvents(areas, items, startOfQuarter(new Date())), [areas, items]);
   const resources = React.useMemo<GanttResource[]>(
     () => areas.map((a) => ({ id: a.id, title: a.title, children: a.initiatives })),
     [areas],
   );
   return (
-    <div className="flex flex-col gap-3">
+    <div data-slot="gantt-roadmap" className={cn("flex min-w-0 flex-col gap-3", className)}>
+      {title || description ? (
+        <div className="min-w-0">
+          {title ? <h2 className="type-display m-0 truncate text-lg">{title}</h2> : null}
+          {description ? <p className="m-0 text-xs text-muted-foreground">{description}</p> : null}
+        </div>
+      ) : null}
       <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground">
         {areas.map((a) => (
           <li key={a.id} className="inline-flex items-center gap-1.5">
@@ -135,11 +156,18 @@ export function GanttRoadmap({ areas = AREAS, items = ITEMS, onItemsChange }: Ga
           Milestone
         </li>
       </ul>
-      <div className="w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)">
+      <div
+        {...effectProps(effect)}
+        className={cn(
+          "w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+          effectClass(effect),
+        )}
+      >
         <Gantt
           defaultEvents={events}
           resources={resources}
-          defaultScale="year"
+          defaultScale={defaultScale}
+          effect={effect}
           treePanel={{ width: 220 }}
           onEventsChange={onItemsChange}
           className="h-[480px] w-full"

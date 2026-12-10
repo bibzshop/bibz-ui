@@ -11,6 +11,7 @@
 import { addDays, setHours, setMinutes, startOfWeek } from "date-fns";
 import * as React from "react";
 import { Checkbox } from "@/registry/base/ui/checkbox";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { DragAndDropCalendar } from "@/registry/data/ui/big-calendar/big-calendar";
 
 // ── Data ────────────────────────────────────────────────────────────────────
@@ -81,12 +82,22 @@ function thisWeek(): PlanningEvent[] {
 // ── Presentation ────────────────────────────────────────────────────────────
 
 export interface CalendarPlanningProps {
+  title?: React.ReactNode;
   people?: PlanningPerson[];
   events?: PlanningEvent[];
   onEventsChange?: (events: PlanningEvent[]) => void;
+  effect?: EffectProp;
+  className?: string;
 }
 
-export function CalendarPlanning({ people = PEOPLE, events: initial, onEventsChange }: CalendarPlanningProps) {
+export function CalendarPlanning({
+  title = "Team",
+  people = PEOPLE,
+  events: initial,
+  onEventsChange,
+  effect = "inherit",
+  className,
+}: CalendarPlanningProps) {
   const [events, setEvents] = React.useState(() => initial ?? thisWeek());
   const [hidden, setHidden] = React.useState<Set<string>>(new Set());
   const colour = React.useMemo(() => new Map(people.map((p) => [p.id, p.color])), [people]);
@@ -99,16 +110,20 @@ export function CalendarPlanning({ people = PEOPLE, events: initial, onEventsCha
   const visible = events.filter((e) => !hidden.has(e.person));
   const firstShown = people.find((p) => !hidden.has(p.id));
   return (
-    <div className="flex flex-col gap-4 md:flex-row">
+    <div data-slot="calendar-planning" className={cn("flex min-w-0 flex-col gap-4 md:flex-row", className)}>
       <aside className="flex shrink-0 flex-col gap-2 md:w-48">
-        <h3 className="m-0 text-xs font-medium text-muted-foreground">Team</h3>
+        <h3 className="m-0 text-xs font-medium text-muted-foreground">{title}</h3>
         {people.map((p) => {
           const id = `planning-${p.id}`;
           const hours = events
             .filter((e) => e.person === p.id && !e.allDay)
             .reduce((n, e) => n + (e.end.getTime() - e.start.getTime()) / 3_600_000, 0);
           return (
-            <label key={p.id} htmlFor={id} className="flex cursor-pointer items-center gap-2 text-sm">
+            <label
+              key={p.id}
+              htmlFor={id}
+              className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm transition-colors duration-fast hover:bg-accent/50"
+            >
               <Checkbox
                 id={id}
                 checked={!hidden.has(p.id)}
@@ -128,12 +143,19 @@ export function CalendarPlanning({ people = PEOPLE, events: initial, onEventsCha
           );
         })}
       </aside>
-      <div className="min-w-0 flex-1">
+      <div
+        {...effectProps(effect)}
+        className={cn(
+          "min-w-0 flex-1 overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised p-2 shadow-(--card-shadow)",
+          effectClass(effect),
+        )}
+      >
         <DragAndDropCalendar<PlanningEvent>
           events={visible}
           defaultView="work_week"
           views={["day", "work_week", "week", "month"]}
           scrollToTime={setHours(new Date(), 8)}
+          effect={effect}
           onEventDrop={move}
           onEventResize={move}
           resizable
@@ -151,9 +173,7 @@ export function CalendarPlanning({ people = PEOPLE, events: initial, onEventsCha
               },
             ])
           }
-          eventPropGetter={(e) => ({
-            style: { background: colour.get(e.person), borderColor: "transparent", color: "white" },
-          })}
+          getEventColor={(e) => colour.get(e.person)}
           style={{ height: 620 }}
         />
       </div>

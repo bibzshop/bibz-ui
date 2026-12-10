@@ -15,7 +15,11 @@
           "target": "@ui/accordion.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "lists"],
+      "meta": {
+        "tags": ["accordion", "faq", "disclosure", "collapse", "expand"],
+        "useCases": ["faq section", "collapsible settings panels"]
+      }
     },
     {
       "name": "activity-feed",
@@ -31,7 +35,11 @@
           "target": "@ui/activity-feed.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "lists"],
+      "meta": {
+        "tags": ["activity", "timeline", "audit-log", "history", "events"],
+        "useCases": ["user activity history", "audit event timeline"]
+      }
     },
     {
       "name": "alert",
@@ -47,7 +55,11 @@
           "target": "@ui/alert.tsx"
         }
       ],
-      "categories": ["base", "feedback"]
+      "categories": ["base", "feedback", "alerts"],
+      "meta": {
+        "tags": ["alert", "callout", "notice", "warning", "error", "info"],
+        "useCases": ["inline form warning", "contextual callout message"]
+      }
     },
     {
       "name": "alert-dialog",
@@ -63,7 +75,11 @@
           "target": "@ui/alert-dialog.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "modals"],
+      "meta": {
+        "tags": ["alert-dialog", "confirm", "destructive", "modal", "prompt"],
+        "useCases": ["confirm destructive deletion", "blocking action confirmation"]
+      }
     },
     {
       "name": "aspect-ratio",
@@ -78,7 +94,11 @@
           "target": "@ui/aspect-ratio.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "media"],
+      "meta": {
+        "tags": ["aspect-ratio", "ratio", "media-frame", "responsive", "video"],
+        "useCases": ["16:9 video frame", "consistent image aspect ratio"]
+      }
     },
     {
       "name": "avatar",
@@ -94,7 +114,11 @@
           "target": "@ui/avatar.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "media"],
+      "meta": {
+        "tags": ["avatar", "profile", "user", "initials", "picture"],
+        "useCases": ["user profile picture", "comment author badge"]
+      }
     },
     {
       "name": "avatar-group",
@@ -109,7 +133,11 @@
           "target": "@ui/avatar-group.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "media"],
+      "meta": {
+        "tags": ["avatars", "stack", "collaborators", "team", "overflow"],
+        "useCases": ["overlapping team avatars", "assignee stack"]
+      }
     },
     {
       "name": "badge",
@@ -125,7 +153,11 @@
           "target": "@ui/badge.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "indicators"],
+      "meta": {
+        "tags": ["badge", "pill", "tag", "label", "status", "count"],
+        "useCases": ["status label", "category tag", "notification count"]
+      }
     },
     {
       "name": "banner",
@@ -141,7 +173,11 @@
           "target": "@ui/banner.tsx"
         }
       ],
-      "categories": ["base", "feedback"]
+      "categories": ["base", "feedback", "alerts"],
+      "meta": {
+        "tags": ["banner", "announcement", "top-bar", "dismissible", "sticky"],
+        "useCases": ["system maintenance banner", "release announcement strip"]
+      }
     },
     {
       "name": "branched-menu",
@@ -157,7 +193,11 @@
           "target": "@ui/branched-menu.tsx"
         }
       ],
-      "categories": ["base", "navigation"]
+      "categories": ["base", "navigation", "menus"],
+      "meta": {
+        "tags": ["branched-menu", "tree-nav", "sub-menu", "sidebar", "hierarchy"],
+        "useCases": ["nested sidebar sub-navigation", "hierarchical docs menu"]
+      }
     },
     {
       "name": "breadcrumb",
@@ -173,7 +213,11 @@
           "target": "@ui/breadcrumb.tsx"
         }
       ],
-      "categories": ["base", "navigation"]
+      "categories": ["base", "navigation", "headers"],
+      "meta": {
+        "tags": ["breadcrumb", "path", "trail", "hierarchy", "navigation"],
+        "useCases": ["nested page location trail", "folder path navigation"]
+      }
     },
     {
       "name": "button",
@@ -189,7 +233,11 @@
           "target": "@ui/button.tsx"
         }
       ],
-      "categories": ["base", "actions"]
+      "categories": ["base", "actions", "buttons"],
+      "meta": {
+        "tags": ["button", "cta", "submit", "trigger", "loading", "variants"],
+        "useCases": ["primary action button", "form submission", "toolbar trigger"]
+      }
     },
     {
       "name": "button-group",
@@ -205,7 +253,11 @@
           "target": "@ui/button-group.tsx"
         }
       ],
-      "categories": ["base", "actions"]
+      "categories": ["base", "actions", "buttons"],
+      "meta": {
+        "tags": ["button-group", "toolbar", "split-button", "segmented", "actions"],
+        "useCases": ["grouped toolbar buttons", "split action button"]
+      }
     },
     {
       "name": "calendar",
@@ -221,7 +273,11 @@
           "target": "@ui/calendar.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "date-time"],
+      "meta": {
+        "tags": ["calendar", "day-picker", "date", "range", "month"],
+        "useCases": ["inline date selection", "date range picker grid"]
+      }
     },
     {
       "name": "card",
@@ -237,7 +293,11 @@
           "target": "@ui/card.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "cards"],
+      "meta": {
+        "tags": ["card", "panel", "container", "surface", "box"],
+        "useCases": ["content panel", "dashboard widget container", "pricing card"]
+      }
     },
     {
       "name": "carousel",
@@ -253,7 +313,11 @@
           "target": "@ui/carousel.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "media"],
+      "meta": {
+        "tags": ["carousel", "slider", "embla", "gallery", "slides"],
+        "useCases": ["image slideshow", "horizontal card carousel"]
+      }
     },
     {
       "name": "checkbox",
@@ -269,7 +333,11 @@
           "target": "@ui/checkbox.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "selection"],
+      "meta": {
+        "tags": ["checkbox", "tick", "boolean", "multi-select", "indeterminate"],
+        "useCases": ["terms acceptance checkbox", "table row selection"]
+      }
     },
     {
       "name": "collapsible",
@@ -284,7 +352,11 @@
           "target": "@ui/collapsible.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "lists"],
+      "meta": {
+        "tags": ["collapsible", "disclosure", "expand", "toggle", "details"],
+        "useCases": ["expandable details section", "show more content"]
+      }
     },
     {
       "name": "color-picker",
@@ -306,7 +378,11 @@
           "target": "@ui/color-picker.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "media"],
+      "meta": {
+        "tags": ["color", "swatch", "hex", "oklch", "eyedropper", "palette"],
+        "useCases": ["brand accent color picker", "theme customization input"]
+      }
     },
     {
       "name": "combobox",
@@ -330,7 +406,11 @@
           "target": "@ui/combobox.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "selection"],
+      "meta": {
+        "tags": ["combobox", "autocomplete", "searchable-select", "async", "dropdown"],
+        "useCases": ["searchable country picker", "async user or tag lookup"]
+      }
     },
     {
       "name": "command",
@@ -346,7 +426,11 @@
           "target": "@ui/command.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "menus"],
+      "meta": {
+        "tags": ["command-palette", "cmdk", "search", "quick-open", "spotlight"],
+        "useCases": ["cmd+k command palette", "quick keyboard navigation search"]
+      }
     },
     {
       "name": "confirm-dialog",
@@ -369,7 +453,11 @@
           "target": "@ui/confirm-dialog.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "modals"],
+      "meta": {
+        "tags": ["confirm", "promise-dialog", "choose", "imperative", "typed-confirm"],
+        "useCases": ["imperative await confirm dialog", "type-to-confirm danger action"]
+      }
     },
     {
       "name": "context-menu",
@@ -385,7 +473,11 @@
           "target": "@ui/context-menu.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "menus"],
+      "meta": {
+        "tags": ["context-menu", "right-click", "popup-menu", "actions"],
+        "useCases": ["right-click canvas or row menu", "contextual file actions"]
+      }
     },
     {
       "name": "copy-button",
@@ -400,7 +492,11 @@
           "target": "@ui/copy-button.tsx"
         }
       ],
-      "categories": ["base", "actions"]
+      "categories": ["base", "actions", "buttons"],
+      "meta": {
+        "tags": ["copy", "clipboard", "snippet", "share", "token"],
+        "useCases": ["copy to clipboard", "copy api key or code"]
+      }
     },
     {
       "name": "date-picker",
@@ -425,7 +521,11 @@
           "target": "@ui/date-picker.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "date-time"],
+      "meta": {
+        "tags": ["date-picker", "date-range", "presets", "calendar", "popover"],
+        "useCases": ["filter by date range", "due date form field"]
+      }
     },
     {
       "name": "description-list",
@@ -441,7 +541,11 @@
           "target": "@ui/description-list.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "data"],
+      "meta": {
+        "tags": ["key-value", "metadata", "details", "summary", "specs"],
+        "useCases": ["resource metadata details", "order summary specs"]
+      }
     },
     {
       "name": "dialog",
@@ -457,7 +561,11 @@
           "target": "@ui/dialog.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "modals"],
+      "meta": {
+        "tags": ["dialog", "modal", "popup", "window", "form-modal"],
+        "useCases": ["create or edit modal form", "focused detail dialog"]
+      }
     },
     {
       "name": "drawer",
@@ -473,7 +581,11 @@
           "target": "@ui/drawer.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "panels"],
+      "meta": {
+        "tags": ["drawer", "bottom-sheet", "vaul", "mobile-sheet", "slide-up"],
+        "useCases": ["mobile bottom sheet drawer", "swipe-dismissible action panel"]
+      }
     },
     {
       "name": "dropdown-menu",
@@ -489,7 +601,11 @@
           "target": "@ui/dropdown-menu.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "menus"],
+      "meta": {
+        "tags": ["dropdown", "menu", "actions-menu", "more-menu", "popover-menu"],
+        "useCases": ["row overflow actions menu", "profile or filter dropdown"]
+      }
     },
     {
       "name": "duration-field",
@@ -504,7 +620,11 @@
           "target": "@ui/duration-field.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "date-time"],
+      "meta": {
+        "tags": ["duration", "interval", "timeout", "minutes", "hours"],
+        "useCases": ["session timeout input", "task estimate duration"]
+      }
     },
     {
       "name": "editable",
@@ -526,7 +646,11 @@
           "target": "@ui/editable.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "text"],
+      "meta": {
+        "tags": ["inline-edit", "click-to-edit", "rename", "inplace", "text"],
+        "useCases": ["rename document title inline", "quick cell text edit"]
+      }
     },
     {
       "name": "empty",
@@ -542,7 +666,11 @@
           "target": "@ui/empty.tsx"
         }
       ],
-      "categories": ["base", "feedback"]
+      "categories": ["base", "feedback", "states"],
+      "meta": {
+        "tags": ["empty-state", "no-results", "placeholder", "zero-state", "cta"],
+        "useCases": ["empty search results", "first-time onboarding placeholder"]
+      }
     },
     {
       "name": "error-boundary",
@@ -557,7 +685,11 @@
           "target": "@ui/error-boundary.tsx"
         }
       ],
-      "categories": ["base", "feedback"]
+      "categories": ["base", "feedback", "states"],
+      "meta": {
+        "tags": ["error-boundary", "crash", "fallback", "recovery", "retry"],
+        "useCases": ["isolate widget crash", "graceful error recovery fallback"]
+      }
     },
     {
       "name": "field",
@@ -573,7 +705,11 @@
           "target": "@ui/field.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "validation"],
+      "meta": {
+        "tags": ["field", "form-row", "label", "helper", "error", "layout"],
+        "useCases": ["accessible form field wrapper", "label with validation error"]
+      }
     },
     {
       "name": "file-upload",
@@ -595,7 +731,11 @@
           "target": "@ui/file-upload.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "media"],
+      "meta": {
+        "tags": ["upload", "dropzone", "drag-drop", "attachments", "files"],
+        "useCases": ["drag-and-drop file uploader", "avatar or document upload"]
+      }
     },
     {
       "name": "form",
@@ -611,7 +751,11 @@
           "target": "@ui/form.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "validation"],
+      "meta": {
+        "tags": ["form", "react-hook-form", "validation", "zod", "schema"],
+        "useCases": ["validated multi-field form", "settings form with schema"]
+      }
     },
     {
       "name": "hover-card",
@@ -627,7 +771,11 @@
           "target": "@ui/hover-card.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "panels"],
+      "meta": {
+        "tags": ["hover-card", "preview", "popover", "profile-preview", "tooltip"],
+        "useCases": ["user profile hover preview", "link or citation preview card"]
+      }
     },
     {
       "name": "icon-button",
@@ -642,7 +790,11 @@
           "target": "@ui/icon-button.tsx"
         }
       ],
-      "categories": ["base", "actions"]
+      "categories": ["base", "actions", "buttons"],
+      "meta": {
+        "tags": ["icon-button", "square-button", "toolbar", "action", "compact"],
+        "useCases": ["icon-only toolbar action", "compact control button"]
+      }
     },
     {
       "name": "icon-picker",
@@ -665,7 +817,11 @@
           "target": "@ui/icon-picker.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "media"],
+      "meta": {
+        "tags": ["icon-picker", "emoji-picker", "symbol", "color", "workspace-icon"],
+        "useCases": ["pick workspace or folder icon", "category icon and color"]
+      }
     },
     {
       "name": "input",
@@ -680,7 +836,11 @@
           "target": "@ui/input.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "text"],
+      "meta": {
+        "tags": ["input", "text-field", "textfield", "email", "form"],
+        "useCases": ["single-line text input", "email or name form field"]
+      }
     },
     {
       "name": "input-group",
@@ -696,7 +856,11 @@
           "target": "@ui/input-group.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "text"],
+      "meta": {
+        "tags": ["input-group", "addon", "prefix", "suffix", "url-input"],
+        "useCases": ["url input with protocol prefix", "input with trailing action button"]
+      }
     },
     {
       "name": "input-otp",
@@ -712,7 +876,11 @@
           "target": "@ui/input-otp.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "specialized"],
+      "meta": {
+        "tags": ["otp", "2fa", "verification", "pin", "code", "mfa"],
+        "useCases": ["6-digit verification code", "two-factor authentication input"]
+      }
     },
     {
       "name": "item",
@@ -728,7 +896,11 @@
           "target": "@ui/item.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "lists"],
+      "meta": {
+        "tags": ["list-item", "row", "media-row", "entity", "list"],
+        "useCases": ["settings list row", "directory item with actions"]
+      }
     },
     {
       "name": "kbd",
@@ -743,7 +915,11 @@
           "target": "@ui/kbd.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "indicators"],
+      "meta": {
+        "tags": ["keyboard", "shortcut", "hotkey", "keycap", "chord"],
+        "useCases": ["display keyboard shortcuts", "command palette key hints"]
+      }
     },
     {
       "name": "label",
@@ -759,7 +935,11 @@
           "target": "@ui/label.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "validation"],
+      "meta": {
+        "tags": ["label", "accessible", "htmlfor", "caption", "form"],
+        "useCases": ["form control label", "accessible input title"]
+      }
     },
     {
       "name": "lightbox",
@@ -774,7 +954,11 @@
           "target": "@ui/lightbox.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "modals"],
+      "meta": {
+        "tags": ["lightbox", "image-modal", "gallery", "fullscreen", "zoom"],
+        "useCases": ["fullscreen gallery image viewer", "media attachment preview"]
+      }
     },
     {
       "name": "media-player",
@@ -795,7 +979,11 @@
           "target": "@ui/media-player.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "media"],
+      "meta": {
+        "tags": ["video", "audio", "player", "playback", "scrubber", "captions"],
+        "useCases": ["embedded video player", "podcast or audio clip player"]
+      }
     },
     {
       "name": "menubar",
@@ -811,7 +999,11 @@
           "target": "@ui/menubar.tsx"
         }
       ],
-      "categories": ["base", "navigation"]
+      "categories": ["base", "navigation", "menus"],
+      "meta": {
+        "tags": ["menubar", "desktop-menu", "file-menu", "top-menu", "app-bar"],
+        "useCases": ["desktop application menu bar", "editor top command menu"]
+      }
     },
     {
       "name": "mini-calendar",
@@ -827,7 +1019,11 @@
           "target": "@ui/mini-calendar.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "data"],
+      "meta": {
+        "tags": ["mini-calendar", "month", "sidebar-calendar", "events", "dots"],
+        "useCases": ["sidebar month overview", "event density indicator"]
+      }
     },
     {
       "name": "mobile-dock",
@@ -843,7 +1039,11 @@
           "target": "@ui/mobile-dock.tsx"
         }
       ],
-      "categories": ["base", "navigation"]
+      "categories": ["base", "navigation", "menus"],
+      "meta": {
+        "tags": ["mobile-dock", "bottom-bar", "tab-bar", "mobile-nav", "floating"],
+        "useCases": ["mobile app bottom navigation", "responsive thumb-zone dock"]
+      }
     },
     {
       "name": "money-field",
@@ -858,7 +1058,11 @@
           "target": "@ui/money-field.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "numeric"],
+      "meta": {
+        "tags": ["money", "currency", "price", "amount", "decimal", "finance"],
+        "useCases": ["product price input", "invoice or budget amount field"]
+      }
     },
     {
       "name": "multi-select",
@@ -874,7 +1078,11 @@
           "target": "@ui/multi-select.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "selection"],
+      "meta": {
+        "tags": ["multi-select", "chips", "tags", "combobox", "filter"],
+        "useCases": ["assign multiple labels", "multi-value filter picker"]
+      }
     },
     {
       "name": "native-select",
@@ -889,7 +1097,11 @@
           "target": "@ui/native-select.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "selection"],
+      "meta": {
+        "tags": ["native-select", "select", "dropdown", "mobile-friendly", "html-select"],
+        "useCases": ["lightweight mobile dropdown", "simple option select"]
+      }
     },
     {
       "name": "navigation-menu",
@@ -905,7 +1117,11 @@
           "target": "@ui/navigation-menu.tsx"
         }
       ],
-      "categories": ["base", "navigation"]
+      "categories": ["base", "navigation", "menus"],
+      "meta": {
+        "tags": ["navbar", "mega-menu", "header-nav", "dropdown-nav", "site-nav"],
+        "useCases": ["marketing site top navigation", "multi-column dropdown nav"]
+      }
     },
     {
       "name": "number-math",
@@ -937,7 +1153,11 @@
           "target": "@ui/pace-bar.tsx"
         }
       ],
-      "categories": ["base", "feedback"]
+      "categories": ["base", "feedback", "loading"],
+      "meta": {
+        "tags": ["pace", "budget", "goal", "target", "progress", "tracking"],
+        "useCases": ["monthly budget burn tracker", "sprint goal pacing bar"]
+      }
     },
     {
       "name": "page-header",
@@ -953,7 +1173,11 @@
           "target": "@ui/page-header.tsx"
         }
       ],
-      "categories": ["base", "navigation"]
+      "categories": ["base", "navigation", "headers"],
+      "meta": {
+        "tags": ["page-header", "title-bar", "hero-header", "actions", "tabs"],
+        "useCases": ["structured app page header", "resource detail header with actions"]
+      }
     },
     {
       "name": "pagination",
@@ -968,7 +1192,11 @@
           "target": "@ui/pagination.tsx"
         }
       ],
-      "categories": ["base", "navigation"]
+      "categories": ["base", "navigation", "switching"],
+      "meta": {
+        "tags": ["pagination", "pages", "next-prev", "paging", "navigation"],
+        "useCases": ["paginated table or search results", "multi-page list navigation"]
+      }
     },
     {
       "name": "password-input",
@@ -983,7 +1211,11 @@
           "target": "@ui/password-input.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "text"],
+      "meta": {
+        "tags": ["password", "secret", "strength", "visibility", "auth"],
+        "useCases": ["signup password with strength meter", "login password field"]
+      }
     },
     {
       "name": "path-field",
@@ -998,7 +1230,11 @@
           "target": "@ui/path-field.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "text"],
+      "meta": {
+        "tags": ["path", "filesystem", "directory", "folder", "browse"],
+        "useCases": ["pick local project folder", "file path configuration input"]
+      }
     },
     {
       "name": "popover",
@@ -1014,7 +1250,11 @@
           "target": "@ui/popover.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "panels"],
+      "meta": {
+        "tags": ["popover", "floating", "anchored", "overlay", "picker"],
+        "useCases": ["filter configuration popover", "anchored mini form"]
+      }
     },
     {
       "name": "progress",
@@ -1030,7 +1270,11 @@
           "target": "@ui/progress.tsx"
         }
       ],
-      "categories": ["base", "feedback"]
+      "categories": ["base", "feedback", "loading"],
+      "meta": {
+        "tags": ["progress", "bar", "percentage", "upload", "loading"],
+        "useCases": ["file upload progress", "onboarding completion bar"]
+      }
     },
     {
       "name": "qr-code",
@@ -1046,7 +1290,11 @@
           "target": "@ui/qr-code.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "media"],
+      "meta": {
+        "tags": ["qr", "barcode", "2fa", "totp", "scan", "download"],
+        "useCases": ["2fa authenticator setup", "shareable link qr code"]
+      }
     },
     {
       "name": "radio-group",
@@ -1062,7 +1310,11 @@
           "target": "@ui/radio-group.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "selection"],
+      "meta": {
+        "tags": ["radio", "single-choice", "options", "exclusive"],
+        "useCases": ["mutually exclusive form choice", "shipping method selector"]
+      }
     },
     {
       "name": "rating",
@@ -1077,7 +1329,11 @@
           "target": "@ui/rating.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "numeric"],
+      "meta": {
+        "tags": ["rating", "stars", "review", "score", "feedback"],
+        "useCases": ["product star rating", "customer satisfaction score"]
+      }
     },
     {
       "name": "recurrence-picker",
@@ -1104,12 +1360,14 @@
           "target": "@lib/recurrence.ts"
         }
       ],
-      "categories": ["base", "forms"],
+      "categories": ["base", "forms", "date-time"],
       "meta": {
         "parts": {
           "recurrence-picker": "The picker and its parts.",
           "recurrence": "The RRULE subset engine: parseRule, formatRule, occurrences, describeRule."
-        }
+        },
+        "tags": ["rrule", "recurring", "repeat", "schedule", "cron", "calendar"],
+        "useCases": ["recurring meeting schedule", "automated report cadence"]
       }
     },
     {
@@ -1126,7 +1384,11 @@
           "target": "@ui/resizable.tsx"
         }
       ],
-      "categories": ["base", "layout"]
+      "categories": ["base", "layout", "containers"],
+      "meta": {
+        "tags": ["resizable", "split-pane", "panels", "ide", "drag-handle"],
+        "useCases": ["ide split pane layout", "adjustable sidebar and editor"]
+      }
     },
     {
       "name": "scroll-area",
@@ -1142,7 +1404,11 @@
           "target": "@ui/scroll-area.tsx"
         }
       ],
-      "categories": ["base", "layout"]
+      "categories": ["base", "layout", "containers"],
+      "meta": {
+        "tags": ["scroll", "scrollbar", "overflow", "viewport", "container"],
+        "useCases": ["custom styled scrollable list", "fixed-height sidebar scroll"]
+      }
     },
     {
       "name": "search-input",
@@ -1164,7 +1430,11 @@
           "target": "@ui/search-input.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "text"],
+      "meta": {
+        "tags": ["search", "filter", "debounce", "clear", "shortcut"],
+        "useCases": ["debounced list filter", "header search bar"]
+      }
     },
     {
       "name": "segmented-control",
@@ -1179,7 +1449,11 @@
           "target": "@ui/segmented-control.tsx"
         }
       ],
-      "categories": ["base", "actions"]
+      "categories": ["base", "actions", "toggles"],
+      "meta": {
+        "tags": ["segmented", "switcher", "mode", "pill-tabs", "view-switch"],
+        "useCases": ["switch view mode", "billing period toggle", "inline option picker"]
+      }
     },
     {
       "name": "select",
@@ -1195,7 +1469,11 @@
           "target": "@ui/select.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "selection"],
+      "meta": {
+        "tags": ["select", "dropdown", "listbox", "options", "picker"],
+        "useCases": ["choose one option from list", "role or status selector"]
+      }
     },
     {
       "name": "separator",
@@ -1211,7 +1489,11 @@
           "target": "@ui/separator.tsx"
         }
       ],
-      "categories": ["base", "layout"]
+      "categories": ["base", "layout", "containers"],
+      "meta": {
+        "tags": ["separator", "divider", "hairline", "rule", "hr"],
+        "useCases": ["section divider line", "vertical toolbar separator"]
+      }
     },
     {
       "name": "sheet",
@@ -1227,7 +1509,11 @@
           "target": "@ui/sheet.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "panels"],
+      "meta": {
+        "tags": ["sheet", "side-panel", "slide-over", "inspector", "drawer"],
+        "useCases": ["record detail slide-over panel", "mobile navigation drawer"]
+      }
     },
     {
       "name": "shortcut-recorder",
@@ -1248,7 +1534,11 @@
           "target": "@ui/shortcut-recorder.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "specialized"],
+      "meta": {
+        "tags": ["shortcut", "keybinding", "hotkey", "recorder", "chord"],
+        "useCases": ["custom keybinding settings", "record keyboard shortcut"]
+      }
     },
     {
       "name": "sidebar",
@@ -1277,7 +1567,11 @@
           "target": "@ui/sidebar.tsx"
         }
       ],
-      "categories": ["base", "navigation"]
+      "categories": ["base", "navigation", "menus"],
+      "meta": {
+        "tags": ["sidebar", "app-nav", "rail", "collapsible", "drawer", "navigation"],
+        "useCases": ["collapsible application sidebar", "multi-section workspace navigation"]
+      }
     },
     {
       "name": "skeleton",
@@ -1292,7 +1586,11 @@
           "target": "@ui/skeleton.tsx"
         }
       ],
-      "categories": ["base", "feedback"]
+      "categories": ["base", "feedback", "loading"],
+      "meta": {
+        "tags": ["skeleton", "shimmer", "placeholder", "loading", "suspense"],
+        "useCases": ["content loading placeholder", "card skeleton state"]
+      }
     },
     {
       "name": "slider",
@@ -1308,7 +1606,11 @@
           "target": "@ui/slider.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "numeric"],
+      "meta": {
+        "tags": ["slider", "range", "volume", "numeric", "drag"],
+        "useCases": ["price range filter", "opacity or volume control"]
+      }
     },
     {
       "name": "sonner",
@@ -1324,7 +1626,11 @@
           "target": "@ui/sonner.tsx"
         }
       ],
-      "categories": ["base", "feedback"]
+      "categories": ["base", "feedback", "alerts"],
+      "meta": {
+        "tags": ["toast", "notification", "snackbar", "popup", "sonner"],
+        "useCases": ["action confirmation toast", "transient error notification"]
+      }
     },
     {
       "name": "spinner",
@@ -1339,7 +1645,11 @@
           "target": "@ui/spinner.tsx"
         }
       ],
-      "categories": ["base", "feedback"]
+      "categories": ["base", "feedback", "loading"],
+      "meta": {
+        "tags": ["spinner", "loading", "busy", "async", "indicator"],
+        "useCases": ["inline loading indicator", "button pending state"]
+      }
     },
     {
       "name": "stat-card",
@@ -1354,7 +1664,11 @@
           "target": "@ui/stat-card.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "cards"],
+      "meta": {
+        "tags": ["kpi", "metric", "stat", "delta", "sparkline", "analytics"],
+        "useCases": ["dashboard kpi tile", "revenue metric with trend"]
+      }
     },
     {
       "name": "status-capsule",
@@ -1370,7 +1684,11 @@
           "target": "@ui/status-capsule.tsx"
         }
       ],
-      "categories": ["base", "feedback"]
+      "categories": ["base", "feedback", "status"],
+      "meta": {
+        "tags": ["status-pill", "async", "running", "complete", "capsule"],
+        "useCases": ["live deploy status pill", "async job progress capsule"]
+      }
     },
     {
       "name": "status-indicator",
@@ -1386,7 +1704,11 @@
           "target": "@ui/status-indicator.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "indicators"],
+      "meta": {
+        "tags": ["status", "dot", "presence", "online", "health", "state"],
+        "useCases": ["online presence dot", "service health indicator"]
+      }
     },
     {
       "name": "status-mark",
@@ -1402,7 +1724,11 @@
           "target": "@ui/status-mark.tsx"
         }
       ],
-      "categories": ["base", "feedback"]
+      "categories": ["base", "feedback", "status"],
+      "meta": {
+        "tags": ["status-icon", "lifecycle", "check", "failed", "pending", "task"],
+        "useCases": ["task lifecycle icon", "step completion glyph"]
+      }
     },
     {
       "name": "stepper",
@@ -1417,7 +1743,11 @@
           "target": "@ui/stepper.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "numeric"],
+      "meta": {
+        "tags": ["stepper", "counter", "quantity", "increment", "number"],
+        "useCases": ["cart item quantity", "seat count incrementer"]
+      }
     },
     {
       "name": "swipe-actions",
@@ -1444,12 +1774,14 @@
           "target": "@lib/swipe-model.ts"
         }
       ],
-      "categories": ["base", "actions"],
+      "categories": ["base", "actions", "gestures"],
       "meta": {
         "parts": {
           "swipe-actions": "The row, its plates, menu and announcer.",
           "swipe-model": "The pure gesture model: axis, rubber band, two-step rule, release, trackpad inertia."
-        }
+        },
+        "tags": ["swipe", "gesture", "row-actions", "mobile", "archive", "delete"],
+        "useCases": ["mobile list row actions", "swipe to archive or delete"]
       }
     },
     {
@@ -1466,7 +1798,11 @@
           "target": "@ui/switch.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "selection"],
+      "meta": {
+        "tags": ["switch", "toggle", "boolean", "setting", "preference"],
+        "useCases": ["feature flag toggle", "notification preference switch"]
+      }
     },
     {
       "name": "table",
@@ -1481,7 +1817,11 @@
           "target": "@ui/table.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "data"],
+      "meta": {
+        "tags": ["table", "rows", "columns", "static-table", "tabular"],
+        "useCases": ["simple static data table", "comparison matrix"]
+      }
     },
     {
       "name": "tabs",
@@ -1497,7 +1837,11 @@
           "target": "@ui/tabs.tsx"
         }
       ],
-      "categories": ["base", "navigation"]
+      "categories": ["base", "navigation", "switching"],
+      "meta": {
+        "tags": ["tabs", "panels", "views", "sections", "switcher"],
+        "useCases": ["switch between content panels", "settings or profile tabs"]
+      }
     },
     {
       "name": "tags-input",
@@ -1521,7 +1865,11 @@
           "target": "@ui/tags-input.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "selection"],
+      "meta": {
+        "tags": ["tags", "chips", "keywords", "emails", "multi-entry"],
+        "useCases": ["invite emails input", "free-text keyword tagging"]
+      }
     },
     {
       "name": "textarea",
@@ -1536,7 +1884,11 @@
           "target": "@ui/textarea.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "text"],
+      "meta": {
+        "tags": ["textarea", "multiline", "bio", "comment", "autogrow"],
+        "useCases": ["multi-line description field", "comment or note composer"]
+      }
     },
     {
       "name": "time-field",
@@ -1551,8 +1903,12 @@
           "target": "@ui/time-field.tsx"
         }
       ],
-      "categories": ["base", "forms"],
-      "dependencies": ["motion@15.0.2"]
+      "categories": ["base", "forms", "date-time"],
+      "dependencies": ["motion@15.0.2"],
+      "meta": {
+        "tags": ["time", "clock", "hours", "minutes", "dial"],
+        "useCases": ["appointment time input", "working hours selector"]
+      }
     },
     {
       "name": "toggle",
@@ -1568,7 +1924,11 @@
           "target": "@ui/toggle.tsx"
         }
       ],
-      "categories": ["base", "actions"]
+      "categories": ["base", "actions", "toggles"],
+      "meta": {
+        "tags": ["toggle", "pressed", "two-state", "formatting", "toolbar"],
+        "useCases": ["bold or italic formatting toggle", "on/off toolbar button"]
+      }
     },
     {
       "name": "toggle-chip",
@@ -1584,7 +1944,11 @@
           "target": "@ui/toggle-chip.tsx"
         }
       ],
-      "categories": ["base", "actions"]
+      "categories": ["base", "actions", "toggles"],
+      "meta": {
+        "tags": ["chip", "filter-chip", "pill", "tag", "selectable"],
+        "useCases": ["filter pills", "multi-choice tag selection"]
+      }
     },
     {
       "name": "toggle-group",
@@ -1600,7 +1964,11 @@
           "target": "@ui/toggle-group.tsx"
         }
       ],
-      "categories": ["base", "actions"]
+      "categories": ["base", "actions", "toggles"],
+      "meta": {
+        "tags": ["toggle-group", "alignment", "toolbar", "single-select", "multi-select"],
+        "useCases": ["text alignment toolbar", "multi-option toggle bar"]
+      }
     },
     {
       "name": "tooltip",
@@ -1616,7 +1984,11 @@
           "target": "@ui/tooltip.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "hints"],
+      "meta": {
+        "tags": ["tooltip", "hint", "hover-label", "title", "accessible"],
+        "useCases": ["icon button hover label", "abbreviated metric explanation"]
+      }
     },
     {
       "name": "tour",
@@ -1632,7 +2004,11 @@
           "target": "@ui/tour.tsx"
         }
       ],
-      "categories": ["base", "overlays"]
+      "categories": ["base", "overlays", "hints"],
+      "meta": {
+        "tags": ["tour", "walkthrough", "onboarding", "spotlight", "coachmark"],
+        "useCases": ["interactive feature walkthrough", "first-run product tour"]
+      }
     },
     {
       "name": "tree",
@@ -1647,7 +2023,11 @@
           "target": "@ui/tree.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "lists"],
+      "meta": {
+        "tags": ["tree", "hierarchy", "nested", "folder", "outline", "checkboxes"],
+        "useCases": ["hierarchical category tree", "nested navigation outline"]
+      }
     },
     {
       "name": "use-controllable-state",
@@ -1696,7 +2076,11 @@
           "target": "@ui/view-header.tsx"
         }
       ],
-      "categories": ["base", "navigation"]
+      "categories": ["base", "navigation", "headers"],
+      "meta": {
+        "tags": ["view-header", "compact-header", "toolbar", "tabs", "actions"],
+        "useCases": ["compact workspace view header", "single-line title and view tabs"]
+      }
     },
     {
       "name": "weekday-picker",
@@ -1711,7 +2095,11 @@
           "target": "@ui/weekday-picker.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "selection"],
+      "meta": {
+        "tags": ["weekdays", "days-of-week", "schedule", "repeat", "chips"],
+        "useCases": ["select active workdays", "weekly notification days"]
+      }
     },
     {
       "name": "choice-cards",
@@ -1727,7 +2115,11 @@
           "target": "@ui/choice-cards.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "selection"],
+      "meta": {
+        "tags": ["choice-cards", "radio-cards", "plan-picker", "selectable-cards", "options"],
+        "useCases": ["subscription plan selection", "onboarding role cards"]
+      }
     },
     {
       "name": "date-time-picker",
@@ -1751,7 +2143,11 @@
           "target": "@ui/date-time-picker.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "date-time"],
+      "meta": {
+        "tags": ["datetime", "schedule", "timestamp", "timezone", "time"],
+        "useCases": ["schedule meeting timestamp", "event start and end picker"]
+      }
     },
     {
       "name": "number-scrubber",
@@ -1773,7 +2169,11 @@
           "target": "@ui/number-scrubber.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "numeric"],
+      "meta": {
+        "tags": ["scrubber", "drag-number", "numeric", "inspector", "slider", "figma"],
+        "useCases": ["design inspector value scrub", "drag-to-adjust numeric parameter"]
+      }
     },
     {
       "name": "image-compare",
@@ -1789,7 +2189,11 @@
           "target": "@ui/image-compare.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "media"],
+      "meta": {
+        "tags": ["before-after", "split", "comparison", "slider", "dither", "image"],
+        "useCases": ["before and after image slider", "visual diff comparison"]
+      }
     },
     {
       "name": "image-select",
@@ -1805,7 +2209,11 @@
           "target": "@ui/image-select.tsx"
         }
       ],
-      "categories": ["base", "forms"]
+      "categories": ["base", "forms", "selection"],
+      "meta": {
+        "tags": ["image-picker", "thumbnail-select", "visual-options", "media-select"],
+        "useCases": ["pick cover template", "visual style or avatar selector"]
+      }
     },
     {
       "name": "image-viewer",
@@ -1821,7 +2229,11 @@
           "target": "@ui/image-viewer.tsx"
         }
       ],
-      "categories": ["base", "display"]
+      "categories": ["base", "display", "media"],
+      "meta": {
+        "tags": ["zoom", "pan", "loupe", "inspector", "gallery", "image"],
+        "useCases": ["zoomable media inspector", "product photo viewer"]
+      }
     }
   ]
 }

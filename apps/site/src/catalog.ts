@@ -32,6 +32,10 @@ export interface RegistryMeta {
   readonly replaces?: readonly string[];
   /** One line per part, keyed by file name without extension (`gantt-view`). */
   readonly parts?: Readonly<Record<string, string>>;
+  /** Concise lowercase search keywords for discovery in the site and MCP server. */
+  readonly tags?: readonly string[];
+  /** Short lowercase UI use-cases this component answers. */
+  readonly useCases?: readonly string[];
 }
 
 /** A documented prop, as a demo file exports it in `props`. */
@@ -307,6 +311,13 @@ export const shelfOf = (e: Entry): Shelf | undefined => SHELVES.find((s) => s.ha
 
 export const SECTIONS: readonly Shelf["section"][] = ["Primitives", "Effects & Motion", "AI & Data", "Composed"];
 
+/** Sub-category option for filtering a shelf by `categories[1]`. */
+export interface ShelfCategory {
+  readonly id: string;
+  readonly label: string;
+  readonly slugs?: readonly string[];
+}
+
 /** Block sub-categories for filtering the `blocks` shelf by `categories[1]`. */
 export interface BlockCategory {
   readonly id: "all" | "shells" | "ai" | "auth" | "data" | "ops" | "product";
@@ -316,28 +327,12 @@ export interface BlockCategory {
 
 export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
   { id: "all", label: "All", slugs: [] },
-  {
-    id: "shells",
-    label: "App & Shells",
-    slugs: ["app-shell", "shells", "shell", "app", "dashboard", "page-shell", "layout"],
-  },
-  { id: "ai", label: "AI", slugs: ["ai", "chat", "chatbot", "agents"] },
-  { id: "auth", label: "Auth", slugs: ["auth", "authentication"] },
-  {
-    id: "data",
-    label: "Data",
-    slugs: ["data", "data-table", "kanban", "gantt", "big-calendar", "analytics", "viz", "charts"],
-  },
-  {
-    id: "ops",
-    label: "Ops & Admin",
-    slugs: ["ops", "admin", "ops-admin", "devtools", "security", "integrations", "settings", "infra"],
-  },
-  {
-    id: "product",
-    label: "Product",
-    slugs: ["product", "marketing", "onboarding", "feedback", "billing", "team", "changelog", "pricing"],
-  },
+  { id: "shells", label: "App & Shells", slugs: ["shells", "app-shell", "page-shell", "dashboard"] },
+  { id: "ai", label: "AI", slugs: ["ai", "chat", "chatbot"] },
+  { id: "auth", label: "Auth", slugs: ["auth"] },
+  { id: "data", label: "Data", slugs: ["data", "data-table", "kanban", "gantt", "big-calendar"] },
+  { id: "ops", label: "Ops & Admin", slugs: ["ops", "settings"] },
+  { id: "product", label: "Product", slugs: ["product", "marketing", "onboarding", "feedback"] },
 ];
 
 export type BlockCategoryId = BlockCategory["id"];
@@ -349,6 +344,78 @@ export function matchesBlockCategory(categoryId: BlockCategoryId, item: Entry): 
   if (sub === categoryId) return true;
   const group = BLOCK_CATEGORIES.find((c) => c.id === categoryId);
   return group ? group.slugs.includes(sub) : false;
+}
+
+/** Sub-categories available on `/components` per shelf id. */
+export const SHELF_CATEGORIES: Readonly<Record<string, readonly ShelfCategory[]>> = {
+  blocks: BLOCK_CATEGORIES,
+  data: [
+    { id: "all", label: "All" },
+    { id: "tables", label: "Tables" },
+    { id: "boards", label: "Boards" },
+    { id: "calendars", label: "Calendars" },
+    { id: "charts", label: "Charts" },
+    { id: "grids", label: "Grids" },
+    { id: "views", label: "Views" },
+    { id: "collaboration", label: "Collaboration" },
+    { id: "editors", label: "Editors" },
+  ],
+  ai: [
+    { id: "all", label: "All" },
+    { id: "chat", label: "Chat" },
+    { id: "inputs", label: "Inputs" },
+    { id: "activity", label: "Activity" },
+    { id: "citations", label: "Citations" },
+    { id: "developer", label: "Developer" },
+  ],
+  fx: [
+    { id: "all", label: "All" },
+    { id: "backgrounds", label: "Backgrounds" },
+    { id: "surfaces", label: "Surfaces" },
+    { id: "media", label: "Media" },
+    { id: "meters", label: "Meters" },
+    { id: "privacy", label: "Privacy" },
+  ],
+  agents: [
+    { id: "all", label: "All" },
+    { id: "identity", label: "Identity" },
+    { id: "workspace", label: "Workspace" },
+    { id: "management", label: "Management" },
+  ],
+  motion: [
+    { id: "all", label: "All" },
+    { id: "text", label: "Text" },
+    { id: "reveal", label: "Reveal" },
+    { id: "interaction", label: "Interaction" },
+    { id: "svg", label: "SVG" },
+  ],
+  flow: [
+    { id: "all", label: "All" },
+    { id: "canvas", label: "Canvas" },
+    { id: "nodes", label: "Nodes" },
+    { id: "edges", label: "Edges" },
+  ],
+  patterns: [
+    { id: "all", label: "All" },
+    { id: "cards", label: "Cards" },
+    { id: "auth", label: "Auth" },
+    { id: "navigation", label: "Navigation" },
+    { id: "settings", label: "Settings" },
+  ],
+};
+
+export function shelfCategories(shelfId: string): readonly ShelfCategory[] {
+  return SHELF_CATEGORIES[shelfId] ?? [];
+}
+
+export function matchesShelfCategory(shelfId: string, categoryId: string, item: Entry): boolean {
+  if (categoryId === "all") return true;
+  if (shelfId === "blocks") return matchesBlockCategory(categoryId as BlockCategoryId, item);
+  const sub = item.categories?.[1]?.toLowerCase();
+  if (!sub) return false;
+  if (sub === categoryId) return true;
+  const group = SHELF_CATEGORIES[shelfId]?.find((c) => c.id === categoryId);
+  return group?.slugs ? group.slugs.includes(sub) : false;
 }
 
 /** Every component, in the order the site shelves them (shelf, then name). */

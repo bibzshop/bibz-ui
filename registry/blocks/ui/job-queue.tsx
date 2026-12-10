@@ -32,7 +32,7 @@ import {
   Server,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { JsonInspector } from "@/registry/data/ui/json-inspector";
 
 export type JobStatus = "needs_review" | "failed" | "running" | "queued" | "completed" | "cancelled";
@@ -63,6 +63,8 @@ export interface QueueJob {
 }
 
 export interface JobQueueProps extends Omit<React.ComponentProps<"section">, "onChange"> {
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   /** Controlled job list. */
   jobs?: QueueJob[];
   /** Uncontrolled initial job list. */
@@ -239,6 +241,7 @@ export function JobQueue({
   defaultExpandedId = null,
   title = "Job queue",
   description = "Live background workers ordered by operator attention priority.",
+  effect = "inherit",
   className,
   ...props
 }: JobQueueProps) {
@@ -366,8 +369,10 @@ export function JobQueue({
   return (
     <section
       data-slot="job-queue"
+      {...effectProps(effect)}
       className={cn(
         "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        effectClass(effect),
         className,
       )}
       {...props}

@@ -9,9 +9,10 @@
  * theme effects, and optional `SandAway` disintegration when removing/archiving
  * items (`dissolvingIds`).
  *
- * Props: `items`, `layout`, `columns`, `selectable`, `selectedIds`,
- * `onToggleSelect`, `onItemClick`, `getSpan`, `renderActions`, `renderCard`,
- * `dissolvingIds`, `onDissolveComplete`, `effect`.
+ * Props: `items`, `layout`, `columns`, `gap`, `aspectRatio`, `variant`,
+ * `selectable`, `selectedIds`, `onToggleSelect`, `onItemClick`, `getSpan`,
+ * `renderActions`, `renderCard`, `emptyState`, `dissolvingIds`,
+ * `onDissolveComplete`, `effect`.
  */
 import type * as React from "react";
 
@@ -20,6 +21,8 @@ import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/l
 import { SandAway } from "@/registry/motion/ui/sand-away";
 
 export type MediaGridLayout = "bento" | "masonry" | "cards" | "list";
+export type MediaGridGap = "sm" | "md" | "lg";
+export type MediaGridVariant = "default" | "bordered" | "elevated";
 export type BentoSpan = "hero" | "wide" | "tall" | "sm";
 
 export interface MediaGridItem {
@@ -44,6 +47,14 @@ export interface MediaGridProps<T extends MediaGridItem = MediaGridItem>
   layout?: MediaGridLayout;
   /** Responsive column count hint for `"cards"` and `"masonry"`. Default `4`. */
   columns?: 2 | 3 | 4;
+  /** Spacing rhythm between items. Default `"md"`. */
+  gap?: MediaGridGap;
+  /** Default image aspect-ratio override for `"cards"` / `"masonry"` (e.g. `"4 / 3"`, `"16 / 9"`). */
+  aspectRatio?: string;
+  /** Card framing treatment. Default `"default"`. */
+  variant?: MediaGridVariant;
+  /** Custom empty-state content when `items` is empty. */
+  emptyState?: React.ReactNode;
   selectable?: boolean;
   selectedIds?: ReadonlySet<string>;
   onToggleSelect?: (id: string) => void;
@@ -94,6 +105,33 @@ const MASONRY_COLS: Record<2 | 3 | 4, string> = {
   4: "columns-1 sm:columns-2 lg:columns-3 xl:columns-4",
 };
 
+const GRID_GAP: Record<MediaGridGap, string> = {
+  sm: "gap-2",
+  md: "gap-3",
+  lg: "gap-5",
+};
+
+const MASONRY_GAP: Record<MediaGridGap, string> = {
+  sm: "gap-2 space-y-2",
+  md: "gap-3 space-y-3",
+  lg: "gap-5 space-y-5",
+};
+
+const LIST_GAP: Record<MediaGridGap, string> = {
+  sm: "gap-1.5",
+  md: "gap-2",
+  lg: "gap-3",
+};
+
+const VARIANT_SURFACE: Record<MediaGridVariant, string> = {
+  default: "border border-line bg-surface-raised shadow-(--card-shadow)",
+  bordered: "border border-line-strong bg-surface-raised shadow-none",
+  elevated: "border border-line/70 bg-surface-raised shadow-overlay",
+};
+
+const SCRIM_PILL =
+  "border border-inverse-foreground/20 bg-inverse/60 text-inverse-foreground backdrop-blur-md dark:border-foreground/20 dark:bg-background/65 dark:text-foreground";
+
 function SelectToggle({
   selected,
   label,
@@ -120,7 +158,7 @@ function SelectToggle({
         selected
           ? "border-primary bg-primary text-primary-foreground opacity-100"
           : overlay
-            ? "border-white/30 bg-black/45 text-white/85 opacity-85 hover:opacity-100"
+            ? "border-inverse-foreground/30 bg-inverse/55 text-inverse-foreground/90 opacity-85 hover:opacity-100 dark:border-foreground/30 dark:bg-background/60 dark:text-foreground/90"
             : "border-line bg-background text-muted-foreground hover:border-foreground/40",
       )}
     >
@@ -133,6 +171,10 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
   items,
   layout = "bento",
   columns = 4,
+  gap = "md",
+  aspectRatio,
+  variant = "default",
+  emptyState,
   selectable = false,
   selectedIds,
   onToggleSelect,
@@ -151,12 +193,15 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
       <div
         data-slot="media-grid"
         data-layout={layout}
+        data-variant={variant}
+        {...effectProps(effect)}
         className={cn(
           "flex min-h-48 items-center justify-center rounded-(--card-radius) border border-dashed border-line bg-surface-sunken/40 p-8 text-sm text-muted-foreground",
+          effectClass(effect),
           className,
         )}
       >
-        No matching items.
+        {emptyState ?? "No matching items."}
       </div>
     );
   }
@@ -192,8 +237,9 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
       <div
         data-slot="media-grid"
         data-layout="list"
-        {...effectProps(effect)}
-        className={cn("flex flex-col gap-2", effectClass(effect), className)}
+        data-variant={variant}
+        data-gap={gap}
+        className={cn("flex flex-col", LIST_GAP[gap], className)}
         {...props}
       >
         {items.map((item, idx) => {
@@ -203,8 +249,11 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
           ) : (
             <div
               onClick={() => onItemClick?.(item, idx)}
+              {...effectProps(effect)}
               className={cn(
-                "group/row flex items-center gap-3 rounded-(--card-radius) border border-line bg-surface-raised p-2.5 shadow-(--card-shadow) transition-all duration-base hover:border-foreground/20",
+                "group/row flex items-center gap-3 rounded-(--card-radius) p-2.5 transition-all duration-base ease-standard hover:border-foreground/20",
+                VARIANT_SURFACE[variant],
+                effectClass(effect),
                 onItemClick && "cursor-pointer",
                 selected && "border-primary/60 ring-2 ring-primary/25",
               )}
@@ -280,10 +329,11 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
       <div
         data-slot="media-grid"
         data-layout="bento"
-        {...effectProps(effect)}
+        data-variant={variant}
+        data-gap={gap}
         className={cn(
-          "grid grid-flow-dense grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[210px]",
-          effectClass(effect),
+          "grid grid-flow-dense grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[210px]",
+          GRID_GAP[gap],
           className,
         )}
         {...props}
@@ -297,8 +347,11 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
           ) : (
             <article
               onClick={() => onItemClick?.(item, idx)}
+              {...effectProps(effect)}
               className={cn(
-                "group/tile relative flex size-full flex-col justify-between overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow) transition-all duration-base lift",
+                "group/tile relative flex size-full flex-col justify-between overflow-hidden rounded-(--card-radius) transition-all duration-base ease-standard lift",
+                VARIANT_SURFACE[variant],
+                effectClass(effect),
                 onItemClick && "cursor-pointer",
                 selected && "border-primary ring-2 ring-primary/40",
               )}
@@ -312,7 +365,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/84 via-black/26 to-black/15"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-inverse/88 via-inverse/28 to-inverse/15 dark:from-background/88 dark:via-background/28 dark:to-background/15"
                   />
                 </>
               ) : null}
@@ -322,9 +375,9 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                   {item.badge ? (
                     <span
                       className={cn(
-                        "rounded-full px-2 py-0.5 font-mono text-[10px] font-medium backdrop-blur-md",
+                        "rounded-full px-2 py-0.5 font-mono text-[10px] font-medium",
                         item.image
-                          ? "border border-white/20 bg-black/45 text-white"
+                          ? SCRIM_PILL
                           : "border border-line bg-surface-sunken text-foreground",
                       )}
                     >
@@ -351,7 +404,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                   className={cn(
                     "font-semibold tracking-tight",
                     isLarge ? "text-base sm:text-lg" : "text-sm",
-                    item.image ? "text-white" : "text-foreground",
+                    item.image ? "text-inverse-foreground dark:text-foreground" : "text-foreground",
                   )}
                 >
                   {item.title}
@@ -360,7 +413,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                   <p
                     className={cn(
                       isLarge ? "line-clamp-2 text-xs sm:text-sm" : "line-clamp-1 text-xs",
-                      item.image ? "text-white/75" : "text-muted-foreground",
+                      item.image ? "text-inverse-foreground/80 dark:text-foreground/80" : "text-muted-foreground",
                     )}
                   >
                     {item.subtitle}
@@ -370,7 +423,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                   <span
                     className={cn(
                       "mt-0.5 font-mono text-[11px]",
-                      item.image ? "text-white/60" : "text-muted-foreground",
+                      item.image ? "text-inverse-foreground/65 dark:text-foreground/65" : "text-muted-foreground",
                     )}
                   >
                     {item.meta}
@@ -391,20 +444,24 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
       <div
         data-slot="media-grid"
         data-layout="masonry"
-        {...effectProps(effect)}
-        className={cn(MASONRY_COLS[columns], "gap-3 space-y-3", effectClass(effect), className)}
+        data-variant={variant}
+        data-gap={gap}
+        className={cn(MASONRY_COLS[columns], MASONRY_GAP[gap], className)}
         {...props}
       >
         {items.map((item, idx) => {
           const selected = selectedIds?.has(item.id) ?? false;
-          const ratio = item.aspectRatio ?? MASONRY_RATIOS[idx % MASONRY_RATIOS.length];
+          const ratio = item.aspectRatio ?? aspectRatio ?? MASONRY_RATIOS[idx % MASONRY_RATIOS.length];
           const inner = renderCard ? (
             renderCard(item, { index: idx, layout, selected })
           ) : (
             <article
               onClick={() => onItemClick?.(item, idx)}
+              {...effectProps(effect)}
               className={cn(
-                "group/tile relative overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow) transition-all duration-base lift",
+                "group/tile relative overflow-hidden rounded-(--card-radius) transition-all duration-base ease-standard lift",
+                VARIANT_SURFACE[variant],
+                effectClass(effect),
                 onItemClick && "cursor-pointer",
                 selected && "border-primary ring-2 ring-primary/40",
               )}
@@ -418,7 +475,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                   />
                   <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
                     {item.badge ? (
-                      <span className="rounded-full border border-white/20 bg-black/50 px-2 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-md">
+                      <span className={cn("rounded-full px-2 py-0.5 font-mono text-[10px] font-medium", SCRIM_PILL)}>
                         {item.badge}
                       </span>
                     ) : (
@@ -462,8 +519,9 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
     <div
       data-slot="media-grid"
       data-layout="cards"
-      {...effectProps(effect)}
-      className={cn("grid gap-3", CARD_COLS[columns], effectClass(effect), className)}
+      data-variant={variant}
+      data-gap={gap}
+      className={cn("grid", GRID_GAP[gap], CARD_COLS[columns], className)}
       {...props}
     >
       {items.map((item, idx) => {
@@ -473,14 +531,20 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
         ) : (
           <article
             onClick={() => onItemClick?.(item, idx)}
+            {...effectProps(effect)}
             className={cn(
-              "group/tile flex h-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow) transition-all duration-base lift",
+              "group/tile flex h-full flex-col overflow-hidden rounded-(--card-radius) transition-all duration-base ease-standard lift",
+              VARIANT_SURFACE[variant],
+              effectClass(effect),
               onItemClick && "cursor-pointer",
               selected && "border-primary ring-2 ring-primary/40",
             )}
           >
             {item.image ? (
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-sunken">
+              <div
+                className="relative w-full overflow-hidden bg-surface-sunken"
+                style={{ aspectRatio: item.aspectRatio ?? aspectRatio ?? "16 / 10" }}
+              >
                 <img
                   src={item.image}
                   alt={item.alt ?? item.title}
@@ -488,7 +552,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                 />
                 <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
                   {item.badge ? (
-                    <span className="rounded-full border border-white/20 bg-black/50 px-2 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-md">
+                    <span className={cn("rounded-full px-2 py-0.5 font-mono text-[10px] font-medium", SCRIM_PILL)}>
                       {item.badge}
                     </span>
                   ) : (

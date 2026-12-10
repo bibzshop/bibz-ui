@@ -1,0 +1,12 @@
+{
+  "name": "Claude",
+  "palette": "amber",
+  "hue": 58,
+  "chroma": 1,
+  "skin": "claude",
+  "texture": 0,
+  "icons": { "set": "lucide", "stroke": "regular", "duotone": false },
+  "fonts": { "body": "inter", "display": "source-serif-4", "code": "jetbrains-mono" },
+  "mode": "light",
+  "motion": "full"
+}

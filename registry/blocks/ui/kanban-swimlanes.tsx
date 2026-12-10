@@ -10,7 +10,7 @@
 import * as React from "react";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
 import { Circle, CircleCheck, CircleDot } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import {
   Kanban,
   KanbanBoard,
@@ -18,6 +18,7 @@ import {
   KanbanColumn,
   KanbanColumnContent,
   KanbanColumnHeader,
+  type KanbanDensity,
   KanbanLane,
   KanbanLaneHeaders,
   KanbanOverlay,
@@ -95,6 +96,8 @@ export interface KanbanSwimlanesProps {
   epics?: Epic[];
   /** Let a story be dropped into another epic. */
   crossLanes?: boolean;
+  density?: KanbanDensity;
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -102,6 +105,8 @@ export function KanbanSwimlanes({
   stories = STORIES,
   epics = EPICS,
   crossLanes = false,
+  density = "default",
+  effect = "inherit",
   className,
 }: KanbanSwimlanesProps) {
   const [value, setValue] = React.useState(stories);
@@ -122,10 +127,12 @@ export function KanbanSwimlanes({
       lanes={epics.map((e) => e.id)}
       getLane={(s) => s.epic}
       setLane={crossLanes ? (s, epic) => ({ ...s, epic }) : undefined}
+      density={density}
+      effect={effect}
       getItemLabel={(s) => s.title}
       getColumnLabel={title}
     >
-      <KanbanBoard label="Sprint by epic" className={cn("gap-4", className)}>
+      <KanbanBoard data-slot="kanban-swimlanes" label="Sprint by epic" className={cn("gap-4", className)}>
         <KanbanLaneHeaders>
           {columns.map((c) => (
             <KanbanColumnHeader

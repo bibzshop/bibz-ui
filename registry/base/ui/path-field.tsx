@@ -15,7 +15,7 @@ import { Button } from "@/registry/base/ui/button";
 import { IconButton } from "@/registry/base/ui/icon-button";
 import { Input } from "@/registry/base/ui/input";
 import { FolderOpen, X } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 /** Opens the system folder picker; `undefined` when cancelled. */
 export type BrowsePath = () => Promise<string | undefined>;
@@ -28,6 +28,8 @@ export interface PathFieldProps {
   placeholder?: string;
   browseLabel?: string;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   id?: string;
   className?: string;
   ref?: React.Ref<HTMLInputElement>;
@@ -41,6 +43,7 @@ function PathField({
   placeholder,
   browseLabel = "Browse…",
   disabled = false,
+  effect,
   id,
   className,
   ref,
@@ -81,10 +84,11 @@ function PathField({
             setDraft(null);
           }
         }}
+        effect={effect}
         className="font-mono"
       />
       {onBrowse ? (
-        <Button variant="secondary" disabled={disabled} onClick={() => void browse()}>
+        <Button variant="secondary" effect={effect} disabled={disabled} onClick={() => void browse()}>
           <FolderOpen />
           {browseLabel}
         </Button>
@@ -105,6 +109,8 @@ export interface PathListFieldProps {
   addFieldLabel?: string;
   removeLabel?: (path: string) => string;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -120,6 +126,7 @@ function PathListField({
   addFieldLabel = "Path to add",
   removeLabel = (path) => `Remove ${path}`,
   disabled = false,
+  effect,
   className,
 }: PathListFieldProps) {
   const [draft, setDraft] = React.useState("");
@@ -183,13 +190,14 @@ function PathListField({
               submit();
             }
           }}
+          effect={effect}
           className="font-mono"
         />
-        <Button variant="secondary" disabled={disabled || draft.trim() === ""} onClick={submit}>
+        <Button variant="secondary" effect={effect} disabled={disabled || draft.trim() === ""} onClick={submit}>
           {addLabel}
         </Button>
         {onBrowse ? (
-          <Button variant="secondary" disabled={disabled} onClick={() => void browse()}>
+          <Button variant="secondary" effect={effect} disabled={disabled} onClick={() => void browse()}>
             <FolderOpen />
             {browseLabel}
           </Button>

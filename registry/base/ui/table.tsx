@@ -6,11 +6,23 @@
  */
 import type * as React from "react";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  effect,
+  ...props
+}: React.ComponentProps<"table"> & {
+  /** Material surface effect modifier applied to the table container. */
+  effect?: EffectProp;
+}) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      data-slot="table-container"
+      data-fx-surface=""
+      {...effectProps(effect)}
+      className={cn("relative w-full overflow-x-auto", effectClass(effect))}
+    >
       <table data-slot="table" className={cn("w-full caption-bottom text-sm", className)} {...props} />
     </div>
   );

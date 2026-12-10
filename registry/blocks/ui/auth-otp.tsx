@@ -19,6 +19,7 @@ import { Input } from "@/registry/base/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/registry/base/ui/input-otp";
 import { Label } from "@/registry/base/ui/label";
 import { ArrowLeft, NotebookPen, ShieldCheck } from "@/registry/core/lib/icons";
+import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
   AuthBrand,
@@ -101,6 +102,8 @@ export interface AuthOtpProps {
   aside?: React.ReactNode;
   footer?: React.ReactNode;
   labels?: Partial<AuthOtpLabels>;
+  /** Visual material & interaction effect applied to the auth surface and controls. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -118,8 +121,10 @@ export function AuthOtp({
   aside,
   footer = FOOTER,
   labels: labelsProp,
+  effect,
   className,
 }: AuthOtpProps) {
+  const scopedEffect = effect && effect !== "inherit" ? effect : undefined;
   const l = { ...AUTH_OTP_LABELS, ...labelsProp };
   const id = React.useId();
   const [backup, setBackup] = React.useState(false);
@@ -166,10 +171,21 @@ export function AuthOtp({
   const shownError = formError ?? error;
 
   return (
-    <AuthShell layout={layout} brand={brand} aside={aside} footer={footer} className={className}>
+    <AuthShell
+      layout={layout}
+      brand={brand}
+      aside={aside}
+      footer={footer}
+      data-effect={scopedEffect}
+      className={className}
+    >
       <div
         data-slot="auth-otp-icon"
-        className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary"
+        {...effectProps(effect)}
+        className={cn(
+          "flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-base ease-standard",
+          effectClass(effect),
+        )}
       >
         <ShieldCheck aria-hidden className="size-5" />
       </div>
@@ -251,7 +267,13 @@ export function AuthOtp({
             {l.trust}
           </Label>
         </div>
-        <AuthSubmit pending={pending} pendingLabel={l.submitting} disabled={pending || !complete}>
+        <AuthSubmit
+          pending={pending}
+          pendingLabel={l.submitting}
+          disabled={pending || !complete}
+          {...effectProps(effect)}
+          className={effectClass(effect)}
+        >
           {l.submit}
         </AuthSubmit>
         <div className="flex flex-col items-center gap-2">

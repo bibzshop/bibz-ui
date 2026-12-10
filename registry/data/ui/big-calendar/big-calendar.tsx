@@ -40,7 +40,7 @@ import dragAndDropExport, { type withDragAndDropProps } from "react-big-calendar
 import { Button } from "@/registry/base/ui/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 /** A date-fns localizer for one locale; `weekStartsOn` overrides the locale's (0 = Sunday). */
@@ -92,6 +92,8 @@ interface BigCalendarOwnProps<TEvent extends object> {
   localizer?: DateLocalizer;
   /** Event fill, like `ChartContainer`'s. Unset follows the theme's effect. */
   mode?: BigCalendarMode;
+  /** Material effect modifier (also feeds `mode` when `mode` is omitted). Default `"inherit"`. */
+  effect?: EffectProp;
   /** An event's series colour; default `event.color`, then `var(--chart-1)`. */
   getEventColor?: (event: TEvent) => string | undefined;
   /** The view a narrow calendar opens on, until a view is picked; false keeps `defaultView`. */
@@ -165,6 +167,7 @@ function useBibzCalendar<TEvent extends object, TResource extends object>(props:
   const {
     localizer = defaultLocalizer,
     mode: modeProp,
+    effect: effectProp = "inherit",
     getEventColor,
     compactView = "agenda",
     compactWidth = 560,
@@ -182,8 +185,9 @@ function useBibzCalendar<TEvent extends object, TResource extends object>(props:
     ...rest
   } = props;
 
-  const effect = useActiveEffect();
-  const mode: BigCalendarMode = modeProp ?? (effect === "dot" ? "dot" : effect === "dither" ? "dither" : "default");
+  const activeEffect = useActiveEffect(effectProp);
+  const mode: BigCalendarMode =
+    modeProp ?? (activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default");
 
   const rootRef = React.useRef<HTMLDivElement>(null);
   const [width, setWidth] = React.useState(0);
@@ -278,7 +282,8 @@ function useBibzCalendar<TEvent extends object, TResource extends object>(props:
       "data-slot": "big-calendar",
       "data-mode": mode,
       "data-compact": compact || undefined,
-      className: "bibz-big-calendar @container/big-calendar",
+      ...effectProps(effectProp),
+      className: cn("bibz-big-calendar @container/big-calendar", effectClass(effectProp)),
     },
     toolbarValue,
     calendarProps: {

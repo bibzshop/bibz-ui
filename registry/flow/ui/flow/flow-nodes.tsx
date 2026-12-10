@@ -11,7 +11,7 @@ import { NodeResizer, type NodeResizerProps, Position } from "@xyflow/react";
 import type * as React from "react";
 
 import { Plus } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { FlowHandle, FlowLabeledHandle } from "@/registry/flow/ui/flow/flow-handle";
 import {
   FlowNode,
@@ -33,6 +33,8 @@ export interface FlowPlaceholderNodeProps extends Omit<React.ComponentProps<"but
   /** Renders source handle on the right (or specified position). Default `false`. */
   sourcePosition?: Position | false;
   index?: number;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 /** A dashed sunken slot that invites the user to append a new step. */
@@ -41,6 +43,7 @@ function FlowPlaceholderNode({
   targetPosition = Position.Left,
   sourcePosition = false,
   index = 0,
+  effect,
   className,
   onClick,
   ...props
@@ -55,11 +58,13 @@ function FlowPlaceholderNode({
       <button
         type="button"
         onClick={onClick}
+        {...effectProps(effect)}
         className={cn(
           "nodrag group flex min-h-14 min-w-44 cursor-pointer items-center justify-center gap-2 rounded-(--card-radius) border border-dashed border-line-strong bg-surface-base/70 px-4 py-3 text-sm font-medium text-muted-foreground press",
           "transition-[border-color,background-color,color,box-shadow] duration-base ease-standard",
           "hover:border-primary hover:bg-surface-raised hover:text-foreground hover:shadow-(--card-shadow)",
           "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          effectClass(effect),
           className,
         )}
         {...props}
@@ -80,10 +85,20 @@ export interface FlowAnnotationNodeProps extends React.ComponentProps<"div"> {
   /** Small step number or kicker shown above the note. */
   kicker?: React.ReactNode;
   index?: number;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 /** An editorial callout placed directly on the canvas — no handles, no heavy chrome. */
-function FlowAnnotationNode({ kicker, index = 0, className, style, children, ...props }: FlowAnnotationNodeProps) {
+function FlowAnnotationNode({
+  kicker,
+  index = 0,
+  effect,
+  className,
+  style,
+  children,
+  ...props
+}: FlowAnnotationNodeProps) {
   return (
     <div
       data-slot="flow-annotation-node"
@@ -97,7 +112,14 @@ function FlowAnnotationNode({ kicker, index = 0, className, style, children, ...
           {kicker}
         </div>
       ) : null}
-      <div className="rounded-(--card-radius) border border-dashed border-line bg-surface-floating/80 px-3 py-2 text-foreground/90 backdrop-blur-xs">
+      <div
+        data-fx-surface=""
+        {...effectProps(effect)}
+        className={cn(
+          "rounded-(--card-radius) border border-dashed border-line bg-surface-floating/80 px-3 py-2 text-foreground/90 backdrop-blur-xs",
+          effectClass(effect),
+        )}
+      >
         {children}
       </div>
     </div>
@@ -116,6 +138,8 @@ export interface FlowGroupNodeProps extends React.ComponentProps<"div"> {
   minWidth?: number;
   minHeight?: number;
   resizerProps?: Omit<NodeResizerProps, "isVisible" | "minWidth" | "minHeight">;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 /** A translucent zone grouping child nodes, with themed resize handles. */
@@ -127,6 +151,7 @@ function FlowGroupNode({
   minWidth = 240,
   minHeight = 140,
   resizerProps,
+  effect,
   className,
   children,
   ...props
@@ -134,10 +159,13 @@ function FlowGroupNode({
   return (
     <div
       data-slot="flow-group-node"
+      data-fx-surface=""
+      {...effectProps(effect)}
       className={cn(
         "relative flex h-full w-full flex-col rounded-(--card-radius) border border-dashed border-line-strong/80 bg-surface-base/45",
         "transition-[border-color,background-color] duration-base ease-standard",
         "in-[.selected]:border-primary/70 in-[.selected]:bg-primary/[0.03]",
+        effectClass(effect),
         className,
       )}
       {...props}

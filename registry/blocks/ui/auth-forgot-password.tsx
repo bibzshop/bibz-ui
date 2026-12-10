@@ -16,6 +16,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/registry/base/ui/fi
 import { Input } from "@/registry/base/ui/input";
 import { PasswordInput, PasswordStrength } from "@/registry/base/ui/password-input";
 import { ArrowLeft, CircleCheck, KeyRound, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
+import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
   AuthBrand,
@@ -106,14 +107,22 @@ export interface AuthForgotPasswordProps {
   aside?: React.ReactNode;
   footer?: React.ReactNode;
   labels?: Partial<AuthForgotPasswordLabels>;
+  /** Visual material & interaction effect applied to the auth surface and controls. */
+  effect?: EffectProp;
   className?: string;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function Badge({ children }: { children: React.ReactNode }) {
+function Badge({ children, effect }: { children: React.ReactNode; effect?: EffectProp }) {
   return (
-    <div className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary [&_svg]:size-5">
+    <div
+      {...effectProps(effect)}
+      className={cn(
+        "flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-base ease-standard [&_svg]:size-5",
+        effectClass(effect),
+      )}
+    >
       {children}
     </div>
   );
@@ -132,8 +141,10 @@ export function AuthForgotPassword({
   aside,
   footer = FOOTER,
   labels: labelsProp,
+  effect,
   className,
 }: AuthForgotPasswordProps) {
+  const scopedEffect = effect && effect !== "inherit" ? effect : undefined;
   const l = { ...AUTH_FORGOT_PASSWORD_LABELS, ...labelsProp };
   const id = React.useId();
   const [email, setEmail] = React.useState(defaultEmail);
@@ -165,7 +176,14 @@ export function AuthForgotPassword({
   ) : null;
 
   const shell = (children: React.ReactNode) => (
-    <AuthShell layout={layout} brand={brand} aside={aside} footer={footer} className={className}>
+    <AuthShell
+      layout={layout}
+      brand={brand}
+      aside={aside}
+      footer={footer}
+      data-effect={scopedEffect}
+      className={className}
+    >
       {children}
     </AuthShell>
   );
@@ -173,7 +191,7 @@ export function AuthForgotPassword({
   if (step === "request" && done) {
     return shell(
       <>
-        <Badge>
+        <Badge effect={effect}>
           <MailOpen aria-hidden />
         </Badge>
         <AuthHeader>
@@ -197,7 +215,7 @@ export function AuthForgotPassword({
   if (step === "reset" && done) {
     return shell(
       <>
-        <Badge>
+        <Badge effect={effect}>
           <CircleCheck aria-hidden />
         </Badge>
         <AuthHeader>
@@ -216,7 +234,7 @@ export function AuthForgotPassword({
   if (step === "reset") {
     return shell(
       <>
-        <Badge>
+        <Badge effect={effect}>
           <KeyRound aria-hidden />
         </Badge>
         <AuthHeader>
@@ -262,7 +280,12 @@ export function AuthForgotPassword({
               {errors.confirm ? <FieldError>{errors.confirm}</FieldError> : null}
             </Field>
           </FieldGroup>
-          <AuthSubmit pending={pending} pendingLabel={l.resetSubmitting}>
+          <AuthSubmit
+            pending={pending}
+            pendingLabel={l.resetSubmitting}
+            {...effectProps(effect)}
+            className={effectClass(effect)}
+          >
             {l.resetSubmit}
           </AuthSubmit>
         </form>
@@ -273,7 +296,7 @@ export function AuthForgotPassword({
 
   return shell(
     <>
-      <Badge>
+      <Badge effect={effect}>
         <KeyRound aria-hidden />
       </Badge>
       <AuthHeader>
@@ -306,7 +329,12 @@ export function AuthForgotPassword({
           />
           {errors.email ? <FieldError>{errors.email}</FieldError> : null}
         </Field>
-        <AuthSubmit pending={pending} pendingLabel={l.submitting}>
+        <AuthSubmit
+          pending={pending}
+          pendingLabel={l.submitting}
+          {...effectProps(effect)}
+          className={effectClass(effect)}
+        >
           {l.submit}
         </AuthSubmit>
       </form>

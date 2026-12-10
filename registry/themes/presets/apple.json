@@ -1,0 +1,12 @@
+{
+  "name": "Apple",
+  "palette": "ocean",
+  "hue": 235,
+  "chroma": 1,
+  "skin": "apple",
+  "texture": 0,
+  "icons": { "set": "lucide", "stroke": "regular", "duotone": false },
+  "fonts": { "body": "inter", "display": "inter", "code": "jetbrains-mono" },
+  "mode": "light",
+  "motion": "full"
+}

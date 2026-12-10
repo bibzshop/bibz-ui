@@ -122,14 +122,56 @@ describe("the MCP server", () => {
       });
       child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`);
       const tools = (await rpc("tools/list", {})).result.tools.map((t) => t.name);
-      expect(tools.sort()).toEqual(["get_component", "get_theme_setup", "list_styles", "search_components"]);
+      expect(tools.sort()).toEqual([
+        "browse_category",
+        "get_component",
+        "get_theme_setup",
+        "list_categories",
+        "list_styles",
+        "search_components",
+      ]);
+
+      const allCats = (await call("list_categories")).content[0]!.text;
+      expect(allCats).toContain("## Primitives");
+      expect(allCats).toContain("## Data");
+      expect(allCats).toContain("- `tables`");
+      expect(allCats).toContain("- `grids`");
+      expect(allCats).toContain("## Templates");
+      expect(allCats).toContain("- `ops`");
+      const dataCats = (await call("list_categories", { shelf: "Data" })).content[0]!.text;
+      expect(dataCats).toContain("## Data");
+      expect(dataCats).not.toContain("## Primitives");
+
+      const dataGrids = (await call("browse_category", { shelf: "Data", category: "grids" })).content[0]!.text;
+      expect(dataGrids).toContain("- media-grid [Data/grids]");
+      expect(dataGrids).toContain("- constellation-grid [Data/grids]");
+      expect(dataGrids).not.toContain("- data-table ");
+      const opsBlocks = (await call("browse_category", { shelf: "Templates", category: "ops" })).content[0]!.text;
+      expect(opsBlocks).toContain("- env-editor [Templates/ops]");
+      expect(opsBlocks).toContain("- api-keys [Templates/ops]");
+      expect(opsBlocks).not.toContain("- auth-login ");
+      const fxAwarePrimitives = (await call("browse_category", { shelf: "Primitives", effectAware: true })).content[0]!
+        .text;
+      expect(fxAwarePrimitives).toContain("[fx]");
+      const badCat = (await call("browse_category", { shelf: "Data", category: "nonexistent" })).content[0]!.text;
+      expect(badCat).toContain("Available categories in Data:");
 
       const found = (await call("search_components", { query: "animated text", limit: 5 })).content[0]!.text;
       expect(found).toContain("- text-reveal [Motion/text]");
-      expect((await call("search_components", { query: "kanban" })).content[0]!.text).toMatch(/^- kanban \[Data\]/);
+      expect((await call("search_components", { query: "kanban" })).content[0]!.text).toMatch(
+        /^- kanban \[Data\/boards\]/,
+      );
+      const filteredSearch = (await call("search_components", { query: "secret", category: "ops" })).content[0]!.text;
+      expect(filteredSearch).toContain("- env-editor [Templates/ops]");
+      const frenchSearch = (await call("search_components", { query: "tableau" })).content[0]!.text;
+      expect(frenchSearch).toContain("data-table [Data/tables]");
+      const privacySearch = (await call("search_components", { query: "masquer" })).content[0]!.text;
+      expect(privacySearch).toContain("dither-veil [Effects/privacy]");
 
       const kanban = (await call("get_component", { name: "@bibz/kanban" })).content[0]!.text;
       expect(kanban).toContain("npx shadcn@latest add @bibz/kanban");
+      expect(kanban).toContain("Category: Data / boards");
+      expect(kanban).toContain("Tags:");
       expect(kanban).toContain('from "@/components/ui/kanban"');
       expect(kanban).toContain("| Kanban.onCardMove |");
       expect(kanban.length).toBeLessThan(8000);
@@ -138,7 +180,10 @@ describe("the MCP server", () => {
       expect((await call("get_component", { name: "gantt-view" })).content[0]!.text).toMatch(/^"gantt-view" is part/);
       expect((await call("search_components", { query: "anime" })).content[0]!.text).not.toMatch(/^- anime /m);
 
-      expect((await call("list_styles")).content[0]!.text).toContain("- notion (@bibz/style-notion)");
+      const stylesOut = (await call("list_styles")).content[0]!.text;
+      expect(stylesOut).toContain("### Brand styles");
+      expect(stylesOut).toContain("### Design styles");
+      expect(stylesOut).toContain("- notion (@bibz/style-notion)");
       expect((await call("get_theme_setup")).content[0]!.text).toContain("ThemeProvider");
     } finally {
       child.kill();

@@ -22,7 +22,7 @@ A style never sets the accent colour (`--primary`): that is the **palette**'s jo
  * @name Notion
  * @description One line: what it looks like and what it is for.
  * @swatch oklch(1 0 0) oklch(0.93 0.004 80) oklch(0.25 0.006 60)
- * @kind classic
+ * @kind brand
  * @palette graphite
  * @icons lucide regular
  * @font-body inter
@@ -52,7 +52,7 @@ The role defaults live in three files: `roles.css` (look), `roles.motion.css` (t
 
 `@font-*` and `--type-*` are two different things. `--type-body|display|code` in the rule is the style's OWN stack: what shows when the theme's font is "the style's own" (always write it, with fallbacks). `@font-*` in the header only names the font the builder proposes when the style is picked; it must be an id of `lib/fonts.ts` whose roles include that slot.
 
-Header: `@id` (the file name), `@name`, `@description` (one line), `@swatch` (2 or 3 colours for the picker chip: page, a surface or line, the ink) and `@kind` (`classic`, or `myne` for the looks of Leo's own apps) are required. `@palette`, `@icons <set> [light|regular|bold]`, `@font-body`, `@font-display`, `@font-code` (ids from `registry/core/lib/fonts.ts`) and `@texture` (0–2.2) are the optional defaults.
+Header: `@id` (the file name), `@name`, `@description` (one line), `@swatch` (2 or 3 colours for the picker chip: page, a surface or line, the ink) and `@kind` (`aesthetic` for general design styles like Flat, Glass or Clay, or `brand` for recognizable product/brand design systems like Apple, Claude, Linear or Notion) are required. `@palette`, `@icons <set> [light|regular|bold]`, `@font-body`, `@font-display`, `@font-code` (ids from `registry/core/lib/fonts.ts`) and `@texture` (0–2.2) are the optional defaults.
 
 The selector is written twice on purpose (`[data-skin="x"][data-skin]`): it buys the specificity that beats the base from any import position, and it matches a nested element, so a preview tile can wear a style of its own. The dark rule is `:is(.dark, .dark *)[data-skin="x"][data-skin]`.
 

@@ -2,17 +2,15 @@
 
 /**
  * ConstellationGrid — spatial WebGL2 media/data explorer with continuous
- * morphing between an endless liquid-lens Constellation sheet and a 3D
- * Fibonacci Sphere.
+ * morphing between an endless optical Constellation sheet and a pole-free 3D
+ * Fibonacci Sphere driven by quaternion trackball rotation.
  *
  * Zero external WebGL dependencies (raw WebGL2 + Canvas2D fallback). Features
- * velocity-reactive liquid stretch, edge liquid-glass chromatic dispersion,
- * focus parting, `lit` filter dimming, `spinTo` random draw, keyboard arrows,
- * and a sticky preview HUD.
- *
- * Props: `items`, `mode`, `defaultMode`, `onModeChange`, `selectedId`,
- * `onSelect`, `onHover`, `height`, `showControls`, `showRandomButton`,
- * `renderHud`, `effect`.
+ * damped, jitter-free drag inertia, anti-aliased SDF tile shapes (`rounded`,
+ * `square`, `circle`, `hexagon`, `squircle`, `organic`, `morph`), configurable
+ * card spacing (`tileGap`), optical lens dome, elasticity, edge curl, chromatic
+ * dispersion, brick/grid layouts, snapping, `lit` filter dimming, `spinTo`
+ * random draw, keyboard arrows, and a sticky preview HUD.
  */
 import * as React from "react";
 
@@ -21,9 +19,9 @@ import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 import { createTileAtlas } from "@/registry/data/lib/spatial-atlas";
 import {
+  blockCols,
   CELL_H,
   CELL_W,
-  blockCols,
   cellCenter,
   centreScale,
   easeInOutCubic,
@@ -32,14 +30,28 @@ import {
   lensFor,
   lensInverse,
   nearestCell,
-  orbitForPoint,
+  PLATEAU,
   projectSheet,
-  rotateOrbit,
+  type Quat,
+  quatAlignToFront,
+  quatFromAxisAngle,
+  quatMultiply,
+  quatNormalize,
+  quatRotateVec3,
+  quatSlerp,
+  type SheetLayout,
   tileAt,
 } from "./math";
-import { type ConstellationWebgl, createConstellationWebgl, type InstancePayload } from "./webgl";
+import {
+  type ConstellationWebgl,
+  createConstellationWebgl,
+  type InstancePayload,
+  TILE_SHAPE_INDEX,
+  type TileShape,
+} from "./webgl";
 
 export type SpatialMode = "constellation" | "sphere";
+export type { SheetLayout, TileShape };
 
 export interface ConstellationItem {
   readonly id: string;
@@ -76,10 +88,62 @@ export interface ConstellationGridProps<T extends ConstellationItem = Constellat
   onHover?: (item: T | null, index: number | null) => void;
   /** Stage height in px or CSS length. Default `540`. */
   height?: number | string;
+
+  // ── Geometry & Shape ──────────────────────────────────────────────────────
+  /** Sheet arrangement: staggered `"brick"` or orthogonal `"grid"`. Default `"brick"`. */
+  layout?: SheetLayout;
+  /** Tile silhouette SDF: `"rounded" | "square" | "circle" | "hexagon" | "squircle" | "organic" | "morph"`. Default `"rounded"`. */
+  tileShape?: TileShape;
+  /** Base tile cell width in grid px. Default `108`. */
+  cellWidth?: number;
+  /** Base tile cell height in grid px. Default `148`. */
+  cellHeight?: number;
+  /** Spacing gap between adjacent cards in px (applies to both Sheet and Sphere). Default `12`. */
+  tileGap?: number;
+  /** Normalized corner radius for `"rounded"` shape (`0.02`–`0.45`). Default `0.12`. */
+  cornerRadius?: number;
+
+  // ── Optics & Surface ──────────────────────────────────────────────────────
+  /** Optical dome bulge (`0` = flat grid, `0.65` = balanced lens, `1.5` = strong magnifier). Default `0.65`. */
+  lensBulge?: number;
+  /** Central lens plateau radius in grid px (`50`–`260`). Default `110`. */
+  lensRadius?: number;
+  /** Velocity-reactive drag stretch/shear (`0` = completely rigid, `1` = fluid). Default `0.15`. */
+  elasticity?: number;
+  /** Subtle perimeter barrel curl near viewport edges (`0`–`1.5`). Default `0.25`. */
+  edgeCurl?: number;
+  /** Chromatic RGB refraction intensity near bent edges (`0`–`2`). Default `0.35`. */
+  dispersion?: number;
+  /** Directional studio lighting & depth shading intensity (`0`–`1.5`). Default `0.65`. */
+  lighting?: number;
+
+  // ── Physics & Interaction ─────────────────────────────────────────────────
+  /** Inertia decay rate after releasing drag (`1.5`–`14`, higher stops faster). Default `5.5`. */
+  friction?: number;
+  /** Gently snap to the nearest tile center when coasting stops. Default `true`. */
+  snap?: boolean;
+  /** Snap settling speed (`2`–`20`). Default `8`. */
+  snapStrength?: number;
+  /** Pointer drag sensitivity multiplier (`0.3`–`2.5`). Default `1`. */
+  dragSensitivity?: number;
+  /** Mouse wheel / trackpad scroll sensitivity (`0` disables wheel capture). Default `1`. */
+  wheelSensitivity?: number;
+
+  // ── Sphere Mode (pole-free quaternion trackball) ──────────────────────────
+  /** Ambient idle sphere drift speed in rad/s (`0` disables auto-drift). Default `0.12`. */
+  sphereAutoRotate?: number;
+  /** Relative 3D globe scale (`0.6`–`1.4`). Default `1`. */
+  sphereScale?: number;
+
+  // ── Chrome & Styling ──────────────────────────────────────────────────────
   /** Show floating Constellation / Sphere morph pill. Default `true`. */
   showControls?: boolean;
   /** Show "Random" dice spin button. Default `true`. */
   showRandomButton?: boolean;
+  /** Show bottom preview HUD card. Default `true`. */
+  showHud?: boolean;
+  /** Stage frame treatment. Default `"default"`. */
+  variant?: "default" | "bordered" | "elevated";
   /** Custom floating preview card at the bottom of the stage. */
   renderHud?: (item: T, ctx: { index: number; open: () => void }) => React.ReactNode;
   /** Material effect modifier (`"dither"` enables Bayer halftone on peripheral tiles). Default `"inherit"`. */
@@ -93,6 +157,7 @@ interface HitBox {
   hh: number;
   z: number;
   index: number;
+  slot: number;
   col: number;
   row: number;
 }
@@ -108,7 +173,29 @@ interface Glide {
   done?: () => void;
 }
 
-function readTokenRgb(el: HTMLElement | null, token: string, fallback: [number, number, number]): [number, number, number] {
+interface QuatGlide {
+  fromQ: Quat;
+  toQ: Quat;
+  spinTurns: number;
+  duration: number;
+  ease: (t: number) => number;
+  start: number;
+  done?: () => void;
+}
+
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+
+const INITIAL_SPHERE_QUAT: Quat = quatNormalize(
+  quatMultiply(quatFromAxisAngle(1, 0, 0, 0.14), quatFromAxisAngle(0, 1, 0, 0.28)),
+);
+
+const ISOTROPIC_SHAPES = new Set<TileShape>(["circle", "hexagon", "organic", "morph"]);
+
+function readTokenRgb(
+  el: HTMLElement | null,
+  token: string,
+  fallback: [number, number, number],
+): [number, number, number] {
   if (!el || typeof window === "undefined") return fallback;
   try {
     const c = document.createElement("canvas");
@@ -127,6 +214,31 @@ function readTokenRgb(el: HTMLElement | null, token: string, fallback: [number, 
   }
 }
 
+function clipShape2d(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, shape: TileShape) {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const r = Math.min(w, h) / 2;
+  ctx.beginPath();
+  if (shape === "circle" || shape === "organic" || shape === "morph") {
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  } else if (shape === "hexagon") {
+    for (let i = 0; i < 6; i += 1) {
+      const a = (Math.PI / 3) * i - Math.PI / 2;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  } else if (shape === "square") {
+    ctx.rect(x, y, w, h);
+  } else {
+    const rad = Math.min(w, h) * (shape === "squircle" ? 0.24 : 0.12);
+    ctx.roundRect(x, y, w, h, rad);
+  }
+  ctx.clip();
+}
+
 export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
   T extends ConstellationItem = ConstellationItem,
 >(
@@ -139,8 +251,29 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
     onSelect,
     onHover,
     height = 540,
+    layout = "brick",
+    tileShape = "rounded",
+    cellWidth = CELL_W,
+    cellHeight = CELL_H,
+    tileGap = 12,
+    cornerRadius = 0.12,
+    lensBulge = 0.65,
+    lensRadius: lensPlateau = PLATEAU,
+    elasticity = 0.15,
+    edgeCurl = 0.25,
+    dispersion = 0.35,
+    lighting = 0.65,
+    friction = 5.5,
+    snap = true,
+    snapStrength = 8,
+    dragSensitivity = 1,
+    wheelSensitivity = 1,
+    sphereAutoRotate = 0.12,
+    sphereScale = 1,
     showControls = true,
     showRandomButton = true,
+    showHud = true,
+    variant = "default",
     renderHud,
     effect = "inherit",
     className,
@@ -173,32 +306,85 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
   const [crestIdx, setCrestIdx] = React.useState<number | null>(items.length > 0 ? 0 : null);
   const [spinning, setSpinning] = React.useState(false);
 
+  // For isotropic shapes (circle, hexagon, organic, morph), make default cells square-balanced
+  // so tiles tessellate neatly with uniform gaps.
+  const effectiveCellW = Math.max(
+    56,
+    ISOTROPIC_SHAPES.has(tileShape) && cellWidth === CELL_W && cellHeight === CELL_H ? 128 : cellWidth,
+  );
+  const effectiveCellH = Math.max(
+    56,
+    ISOTROPIC_SHAPES.has(tileShape) && cellWidth === CELL_W && cellHeight === CELL_H ? 128 : cellHeight,
+  );
+
+  const paramsRef = React.useRef({
+    layout,
+    tileShape,
+    cellW: effectiveCellW,
+    cellH: effectiveCellH,
+    tileGap: clamp(tileGap, 0, 44),
+    cornerRadius: clamp(cornerRadius, 0.01, 0.45),
+    lensBulge: clamp(lensBulge, 0, 1.6),
+    lensPlateau: clamp(lensPlateau, 40, 280),
+    elasticity: clamp(elasticity, 0, 1.5),
+    edgeCurl: clamp(edgeCurl, 0, 1.5),
+    dispersion: clamp(dispersion, 0, 2),
+    lighting: clamp(lighting, 0, 1.5),
+    friction: clamp(friction, 1.2, 16),
+    snap,
+    snapStrength: clamp(snapStrength, 1.5, 22),
+    dragSensitivity: clamp(dragSensitivity, 0.25, 3),
+    wheelSensitivity: clamp(wheelSensitivity, 0, 3),
+    sphereAutoRotate: clamp(sphereAutoRotate, 0, 1.5),
+    sphereScale: clamp(sphereScale, 0.55, 1.45),
+  });
+  paramsRef.current = {
+    layout,
+    tileShape,
+    cellW: effectiveCellW,
+    cellH: effectiveCellH,
+    tileGap: clamp(tileGap, 0, 44),
+    cornerRadius: clamp(cornerRadius, 0.01, 0.45),
+    lensBulge: clamp(lensBulge, 0, 1.6),
+    lensPlateau: clamp(lensPlateau, 40, 280),
+    elasticity: clamp(elasticity, 0, 1.5),
+    edgeCurl: clamp(edgeCurl, 0, 1.5),
+    dispersion: clamp(dispersion, 0, 2),
+    lighting: clamp(lighting, 0, 1.5),
+    friction: clamp(friction, 1.2, 16),
+    snap,
+    snapStrength: clamp(snapStrength, 1.5, 22),
+    dragSensitivity: clamp(dragSensitivity, 0.25, 3),
+    wheelSensitivity: clamp(wheelSensitivity, 0, 3),
+    sphereAutoRotate: clamp(sphereAutoRotate, 0, 1.5),
+    sphereScale: clamp(sphereScale, 0.55, 1.45),
+  };
+
   // Live animation state in refs so RAF runs at 60fps without React re-renders.
   const stateRef = React.useRef({
     offsetX: 0,
     offsetY: 0,
     velX: 0,
     velY: 0,
-    theta: 0.25,
-    phi: 0.14,
-    orbitVelX: 0,
-    orbitVelY: 0,
+    dragVelX: 0,
+    dragVelY: 0,
+    smoothVelX: 0,
+    smoothVelY: 0,
+    lastDragMoveAt: 0,
+    // Pole-free 3D sphere trackball orientation (unit quaternion) & angular velocities
+    quat: INITIAL_SPHERE_QUAT as Quat,
+    angVelX: 0,
+    angVelY: 0,
+    dragAngX: 0,
+    dragAngY: 0,
     morph: mode === "sphere" ? 1 : 0,
     targetMorph: mode === "sphere" ? 1 : 0,
     focusBlend: 0,
+    time: 0,
     dragging: false,
     lastWheel: 0,
     glide: null as Glide | null,
-    orbitGlide: null as {
-      fromT: number;
-      fromP: number;
-      toT: number;
-      toP: number;
-      duration: number;
-      ease: (t: number) => number;
-      start: number;
-      done?: () => void;
-    } | null,
+    quatGlide: null as QuatGlide | null,
     hits: [] as HitBox[],
     hoverIndex: null as number | null,
     crestIndex: items.length > 0 ? 0 : (null as number | null),
@@ -221,7 +407,8 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
   const reducedRef = React.useRef(m.reduced);
   reducedRef.current = m.reduced;
 
-  const sphereSlotCount = Math.max(42, items.length);
+  // Generous uniform Fibonacci shell (60+ points) so the sphere looks lush and pole-free.
+  const sphereSlotCount = Math.max(60, items.length);
   const spherePoints = React.useMemo(() => fibonacciSphere(sphereSlotCount), [sphereSlotCount]);
   const spherePointsRef = React.useRef(spherePoints);
   spherePointsRef.current = spherePoints;
@@ -229,18 +416,43 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
   const nearestCopy = React.useCallback((index: number): { x: number; y: number } => {
     const n = itemsRef.current.length;
     if (n <= 0) return { x: 0, y: 0 };
-    const cols = blockCols(n);
+    const p = paramsRef.current;
+    const cols = blockCols(n, p.cellW, p.cellH);
     const rows = Math.max(1, Math.ceil(n / cols));
     const baseCol = index % cols;
     const baseRow = Math.floor(index / cols);
-    const here = nearestCell(stateRef.current.offsetX, stateRef.current.offsetY);
+    const here = nearestCell(stateRef.current.offsetX, stateRef.current.offsetY, p.cellW, p.cellH, p.layout);
     const k = Math.round((here.row - baseRow) / rows);
     const j = Math.round((here.col - baseCol) / cols);
-    return cellCenter(baseCol + j * cols, baseRow + k * rows);
+    return cellCenter(baseCol + j * cols, baseRow + k * rows, p.cellW, p.cellH, p.layout);
+  }, []);
+
+  /** Find the target quaternion bringing the nearest visible copy of `index` (or exact `slot`) to +Z. */
+  const targetSphereQuatFor = React.useCallback((index: number, preferredSlot?: number): Quat => {
+    const s = stateRef.current;
+    const n = itemsRef.current.length;
+    const pts = spherePointsRef.current;
+    if (n <= 0 || pts.length === 0) return s.quat;
+
+    let bestPt = pts[preferredSlot !== undefined ? preferredSlot : index % pts.length]!;
+    if (preferredSlot === undefined) {
+      let bestZ = -2;
+      for (let slot = 0; slot < pts.length; slot += 1) {
+        if (slot % n !== index) continue;
+        const rot = quatRotateVec3(pts[slot]!, s.quat);
+        if (rot.z > bestZ) {
+          bestZ = rot.z;
+          bestPt = pts[slot]!;
+        }
+      }
+    }
+    const currentPos = quatRotateVec3(bestPt, s.quat);
+    const delta = quatAlignToFront(currentPos);
+    return quatNormalize(quatMultiply(delta, s.quat));
   }, []);
 
   const focusOn = React.useCallback(
-    (index: number) =>
+    (index: number, preferredSlot?: number) =>
       new Promise<void>((resolve) => {
         const s = stateRef.current;
         const n = itemsRef.current.length;
@@ -250,21 +462,26 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
         }
         s.velX = 0;
         s.velY = 0;
-        s.orbitVelX = 0;
-        s.orbitVelY = 0;
+        s.dragVelX = 0;
+        s.dragVelY = 0;
+        s.angVelX = 0;
+        s.angVelY = 0;
+        s.dragAngX = 0;
+        s.dragAngY = 0;
+
         const target = nearestCopy(index);
-        const pt = spherePointsRef.current[index] ?? { x: 0, y: 0, z: 1 };
-        const orb = orbitForPoint(pt);
+        const toQ = targetSphereQuatFor(index, preferredSlot);
+
         if (reducedRef.current) {
           s.offsetX = target.x;
           s.offsetY = target.y;
-          s.theta = orb.theta;
-          s.phi = orb.phi;
+          s.quat = toQ;
           s.dirty = true;
           resolve();
           return;
         }
-        const dur = 580;
+
+        const dur = 520;
         s.glide = {
           fromX: s.offsetX,
           fromY: s.offsetY,
@@ -275,11 +492,10 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
           start: -1,
           done: s.targetMorph < 0.5 ? resolve : undefined,
         };
-        s.orbitGlide = {
-          fromT: s.theta,
-          fromP: s.phi,
-          toT: orb.theta,
-          toP: orb.phi,
+        s.quatGlide = {
+          fromQ: s.quat,
+          toQ,
+          spinTurns: 0,
           duration: dur,
           ease: easeInOutCubic,
           start: -1,
@@ -287,7 +503,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
         };
         s.dirty = true;
       }),
-    [nearestCopy],
+    [nearestCopy, targetSphereQuatFor],
   );
 
   const spinTo = React.useCallback(
@@ -301,18 +517,22 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
         }
         s.velX = 0;
         s.velY = 0;
-        s.orbitVelX = 0;
-        s.orbitVelY = 0;
+        s.dragVelX = 0;
+        s.dragVelY = 0;
+        s.angVelX = 0;
+        s.angVelY = 0;
+        s.dragAngX = 0;
+        s.dragAngY = 0;
+
+        const p = paramsRef.current;
         const near = nearestCopy(index);
-        const period = blockCols(n) * CELL_W;
-        const pt = spherePointsRef.current[index] ?? { x: 0, y: 0, z: 1 };
-        const orb = orbitForPoint(pt);
+        const period = blockCols(n, p.cellW, p.cellH) * p.cellW;
+        const toQ = targetSphereQuatFor(index);
 
         if (reducedRef.current) {
           s.offsetX = near.x;
           s.offsetY = near.y;
-          s.theta = orb.theta;
-          s.phi = orb.phi;
+          s.quat = toQ;
           s.dirty = true;
           resolve();
           return;
@@ -323,24 +543,23 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
           fromY: s.offsetY,
           toX: near.x + period,
           toY: near.y,
-          duration: 1850,
+          duration: 1650,
           ease: easeOutCubic,
           start: -1,
           done: s.targetMorph < 0.5 ? resolve : undefined,
         };
-        s.orbitGlide = {
-          fromT: s.theta,
-          fromP: s.phi,
-          toT: orb.theta + Math.PI * 2,
-          toP: orb.phi,
-          duration: 1850,
+        s.quatGlide = {
+          fromQ: s.quat,
+          toQ,
+          spinTurns: 1,
+          duration: 1650,
           ease: easeOutCubic,
           start: -1,
           done: s.targetMorph >= 0.5 ? resolve : undefined,
         };
         s.dirty = true;
       }),
-    [nearestCopy],
+    [nearestCopy, targetSphereQuatFor],
   );
 
   const spinRandom = React.useCallback(async () => {
@@ -359,7 +578,11 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
     return pick;
   }, [spinning, spinTo]);
 
-  React.useImperativeHandle(ref, () => ({ spinTo, focusOn, spinRandom }), [spinTo, focusOn, spinRandom]);
+  React.useImperativeHandle(ref, () => ({ spinTo, focusOn: (i) => focusOn(i), spinRandom }), [
+    spinTo,
+    focusOn,
+    spinRandom,
+  ]);
 
   // Build / refresh texture atlas whenever items change.
   React.useEffect(() => {
@@ -423,18 +646,25 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       lastTime = now;
 
       const s = stateRef.current;
+      const p = paramsRef.current;
       const list = itemsRef.current;
       const n = list.length;
       if (n === 0) return;
 
       let moving = false;
 
+      // Living shapes (organic / morph) advance continuous shader time gently.
+      if (!reducedRef.current && (p.tileShape === "organic" || p.tileShape === "morph")) {
+        s.time += dt;
+        moving = true;
+      }
+
       // Smooth Constellation <-> Sphere morphing
       if (Math.abs(s.morph - s.targetMorph) > 0.001) {
         if (reducedRef.current) {
           s.morph = s.targetMorph;
         } else {
-          const step = Math.min(1, dt * 4.2);
+          const step = Math.min(1, dt * 4.5);
           s.morph += (s.targetMorph - s.morph) * step;
           if (Math.abs(s.morph - s.targetMorph) < 0.002) s.morph = s.targetMorph;
         }
@@ -455,9 +685,15 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
         if (s.glide.start < 0) s.glide.start = now;
         const t = Math.min(1, (now - s.glide.start) / s.glide.duration);
         const e = s.glide.ease(t);
+        const prevX = s.offsetX;
+        const prevY = s.offsetY;
         s.offsetX = s.glide.fromX + (s.glide.toX - s.glide.fromX) * e;
         s.offsetY = s.glide.fromY + (s.glide.toY - s.glide.fromY) * e;
+        s.velX = (s.offsetX - prevX) / dt;
+        s.velY = (s.offsetY - prevY) / dt;
         if (t >= 1) {
+          s.velX = 0;
+          s.velY = 0;
           const done = s.glide.done;
           s.glide = null;
           done?.();
@@ -466,53 +702,92 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       } else if (!s.dragging && s.morph < 0.5) {
         const speed = Math.hypot(s.velX, s.velY);
         const wheeling = now - s.lastWheel < 140;
-        if (speed > 8 && !reducedRef.current) {
+        if (speed > 6 && !reducedRef.current) {
           s.offsetX += s.velX * dt;
           s.offsetY += s.velY * dt;
-          const decay = Math.exp(-dt * 4.8);
+          const decay = Math.exp(-dt * p.friction);
           s.velX *= decay;
           s.velY *= decay;
           moving = true;
-        } else if (!wheeling) {
-          const c = nearestCell(s.offsetX, s.offsetY);
-          const target = cellCenter(c.col, c.row);
-          if (Math.hypot(target.x - s.offsetX, target.y - s.offsetY) > 0.6) {
-            s.offsetX += (target.x - s.offsetX) * Math.min(1, dt * 10);
-            s.offsetY += (target.y - s.offsetY) * Math.min(1, dt * 10);
+        } else {
+          s.velX = 0;
+          s.velY = 0;
+          if (!wheeling && p.snap) {
+            const c = nearestCell(s.offsetX, s.offsetY, p.cellW, p.cellH, p.layout);
+            const target = cellCenter(c.col, c.row, p.cellW, p.cellH, p.layout);
+            if (Math.hypot(target.x - s.offsetX, target.y - s.offsetY) > 0.5) {
+              const alpha = 1 - Math.exp(-dt * p.snapStrength);
+              s.offsetX += (target.x - s.offsetX) * alpha;
+              s.offsetY += (target.y - s.offsetY) * alpha;
+              moving = true;
+            }
+          } else if (wheeling) {
             moving = true;
           }
-        } else {
-          moving = true;
         }
       } else if (s.dragging) {
+        if (now - s.lastDragMoveAt > 36) {
+          const relax = Math.exp(-dt * 14);
+          s.dragVelX *= relax;
+          s.dragVelY *= relax;
+          s.dragAngX *= relax;
+          s.dragAngY *= relax;
+        }
         moving = true;
       }
 
-      // Sphere orbital physics
-      if (s.orbitGlide) {
-        if (s.orbitGlide.start < 0) s.orbitGlide.start = now;
-        const t = Math.min(1, (now - s.orbitGlide.start) / s.orbitGlide.duration);
-        const e = s.orbitGlide.ease(t);
-        s.theta = s.orbitGlide.fromT + (s.orbitGlide.toT - s.orbitGlide.fromT) * e;
-        s.phi = s.orbitGlide.fromP + (s.orbitGlide.toP - s.orbitGlide.fromP) * e;
+      // Frame-rate-independent visual velocity smoothing (eliminates cloth jitter!)
+      const targetVisVelX = reducedRef.current ? 0 : s.dragging ? s.dragVelX : s.velX;
+      const targetVisVelY = reducedRef.current ? 0 : s.dragging ? s.dragVelY : s.velY;
+      const velAlpha = 1 - Math.exp(-dt * 11);
+      s.smoothVelX += (targetVisVelX - s.smoothVelX) * velAlpha;
+      s.smoothVelY += (targetVisVelY - s.smoothVelY) * velAlpha;
+      if (Math.hypot(s.smoothVelX, s.smoothVelY) > 1.5) {
+        moving = true;
+      } else {
+        s.smoothVelX = 0;
+        s.smoothVelY = 0;
+      }
+
+      // Pole-free Quaternion Trackball Sphere physics
+      if (s.quatGlide) {
+        if (s.quatGlide.start < 0) s.quatGlide.start = now;
+        const t = Math.min(1, (now - s.quatGlide.start) / s.quatGlide.duration);
+        const e = s.quatGlide.ease(t);
+        const baseQ = quatSlerp(s.quatGlide.fromQ, s.quatGlide.toQ, e);
+        if (s.quatGlide.spinTurns > 0) {
+          // Celebratory extra full turn around a gentle diagonal axis that lands cleanly at 0 at e=1
+          const spinQ = quatFromAxisAngle(0.18, 0.98, 0, Math.PI * 2 * s.quatGlide.spinTurns * e);
+          s.quat = quatNormalize(quatMultiply(spinQ, baseQ));
+        } else {
+          s.quat = baseQ;
+        }
         if (t >= 1) {
-          const done = s.orbitGlide.done;
-          s.orbitGlide = null;
+          s.quat = s.quatGlide.toQ;
+          const done = s.quatGlide.done;
+          s.quatGlide = null;
           done?.();
         }
         moving = true;
       } else if (!s.dragging && s.morph > 0.1) {
-        if (Math.hypot(s.orbitVelX, s.orbitVelY) > 0.015 && !reducedRef.current) {
-          s.theta += s.orbitVelX * dt;
-          s.phi = Math.max(-1.25, Math.min(1.25, s.phi + s.orbitVelY * dt));
-          const decay = Math.exp(-dt * 4.2);
-          s.orbitVelX *= decay;
-          s.orbitVelY *= decay;
+        const angSpeed = Math.hypot(s.angVelX, s.angVelY);
+        if (angSpeed > 0.008 && !reducedRef.current) {
+          const stepAngle = angSpeed * dt;
+          const dq = quatFromAxisAngle(s.angVelY / angSpeed, s.angVelX / angSpeed, 0, stepAngle);
+          s.quat = quatNormalize(quatMultiply(dq, s.quat));
+          const decay = Math.exp(-dt * Math.max(2, p.friction * 0.72));
+          s.angVelX *= decay;
+          s.angVelY *= decay;
           moving = true;
-        } else if (!reducedRef.current && s.morph > 0.85 && !selectedIdRef.current) {
-          // Gentle ambient sphere drift when idle
-          s.theta += dt * 0.12;
-          moving = true;
+        } else {
+          s.angVelX = 0;
+          s.angVelY = 0;
+          if (!reducedRef.current && s.morph > 0.85 && !selectedIdRef.current && p.sphereAutoRotate > 0.001) {
+            // Weightless diagonal celestial drift (no vertical pole axis)
+            const driftQ = quatFromAxisAngle(0.24, 0.97, 0, dt * p.sphereAutoRotate);
+            s.quat = quatNormalize(quatMultiply(driftQ, s.quat));
+            moving = true;
+          }
         }
       }
 
@@ -521,7 +796,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
 
       const W = s.sizeW;
       const H = s.sizeH;
-      const lens = lensFor(W, H);
+      const lens = lensFor(W, H, { bulge: p.lensBulge, plateau: p.lensPlateau, cellH: p.cellH });
       const atlas = atlasRef.current?.info;
       if (!atlas) return;
 
@@ -530,10 +805,21 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       const morphEased = easeInOutCubic(s.morph);
       const points = spherePointsRef.current;
       const sphereCount = points.length;
-      const sphereR = Math.min(W, H) * 0.4;
-      const tileScale = Math.max(0.72, Math.min(1.18, 5.4 / Math.sqrt(Math.max(12, sphereCount))));
-      const sphereTileW = Math.min(118, sphereR * 0.44 * tileScale);
-      const sphereTileH = sphereTileW * 1.34;
+      const sphereR = Math.min(W, H) * 0.42 * p.sphereScale;
+
+      // Apply tileGap cleanly in BOTH Constellation Sheet and Sphere modes!
+      const drawW = Math.max(24, p.cellW - p.tileGap);
+      const drawH = Math.max(24, p.cellH - p.tileGap);
+      const gapRatio = clamp(1 - p.tileGap / Math.max(48, Math.min(p.cellW, p.cellH) * 1.15), 0.42, 1.05);
+      // Surface area per tile on a unit sphere ~ 4*pi / sphereCount -> linear chord ~ sqrt(4*pi / sphereCount)
+      const chord = Math.sqrt((4 * Math.PI) / Math.max(12, sphereCount));
+      const aspect = clamp(drawH / Math.max(1, drawW), 0.72, 1.5);
+      const sphereTileBase = sphereR * chord * 0.74 * gapRatio;
+      const sphereTileW = clamp(sphereTileBase / Math.sqrt(aspect), 28, 126);
+      const sphereTileH = sphereTileW * aspect;
+
+      const camZ = sphereR * 3.1;
+      const focal = sphereR * 2.55;
 
       const instances: InstancePayload[] = [];
       const hits: HitBox[] = [];
@@ -541,34 +827,33 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       const selId = selectedIdRef.current;
 
       if (morphEased < 0.96) {
-        // Sheet neighborhood + continuous mapping to Fibonacci points
-        const reach = Math.min(lensInverse(Math.hypot(W, H) / 2, lens) + Math.hypot(CELL_W, CELL_H), W * 3.5);
-        const rowFrom = Math.floor((s.offsetY - reach) / CELL_H);
-        const rowTo = Math.ceil((s.offsetY + reach) / CELL_H);
-        const colFrom = Math.floor((s.offsetX - reach) / CELL_W) - 1;
-        const colTo = Math.ceil((s.offsetX + reach) / CELL_W) + 1;
+        const reach = Math.min(lensInverse(Math.hypot(W, H) / 2, lens) + Math.hypot(p.cellW, p.cellH), W * 3.5);
+        const rowFrom = Math.floor((s.offsetY - reach) / p.cellH);
+        const rowTo = Math.ceil((s.offsetY + reach) / p.cellH);
+        const colFrom = Math.floor((s.offsetX - reach) / p.cellW) - 1;
+        const colTo = Math.ceil((s.offsetX + reach) / p.cellW) + 1;
         let slotCursor = 0;
 
         for (let row = rowFrom; row <= rowTo; row += 1) {
           for (let col = colFrom; col <= colTo; col += 1) {
-            const c = cellCenter(col, row);
+            const c = cellCenter(col, row, p.cellW, p.cellH, p.layout);
             const dx = c.x - s.offsetX;
             const dy = c.y - s.offsetY;
             if (dx * dx + dy * dy > reach * reach) continue;
-            const idx = tileAt(col, row, n);
+            const idx = tileAt(col, row, n, p.cellW, p.cellH);
             const assignedSlot = slotCursor < sphereCount ? slotCursor : -1;
             slotCursor += 1;
             const extraWrap = assignedSlot < 0;
-            // Fade extra wrap copies once mostly morphed into a sphere.
             if (extraWrap && morphEased > 0.35) continue;
 
             const item = list[idx]!;
             const aCol = idx % atlas.cols;
             const aRow = Math.floor(idx / atlas.cols);
             const rawPt = points[assignedSlot >= 0 ? assignedSlot : idx % sphereCount] ?? { x: 0, y: 0, z: 1 };
-            const rot = rotateOrbit(rawPt, s.theta, s.phi);
+            const rot = quatRotateVec3(rawPt, s.quat);
             const isSel = selId === item.id;
             const isHov = s.hoverIndex === idx;
+            const seed = (((idx * 0.6180339887 + ((col * 7 + row * 13) & 31) * 0.03125) % 1) + 1) % 1;
 
             instances.push({
               sheetX: dx,
@@ -582,20 +867,18 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
               selected: isSel ? 1 : 0,
               focused: isSel ? 1 : 0,
               hover: isHov ? 1 : 0,
+              seed,
             });
 
-            // Hitbox interpolation
             const pSheet = projectSheet(dx, dy, lens);
-            const camZ = sphereR * 2.75;
-            const focal = sphereR * 2.25;
             const persp = focal / Math.max(40, camZ - rot.z * sphereR);
             const sx = rot.x * sphereR * persp;
             const sy = -rot.y * sphereR * persp;
 
             const hx = pSheet.x * (1 - morphEased) + sx * morphEased;
             const hy = pSheet.y * (1 - morphEased) + sy * morphEased;
-            const hw = ((CELL_W / 2) * pSheet.scale) * (1 - morphEased) + ((sphereTileW / 2) * persp) * morphEased;
-            const hh = ((CELL_H / 2) * pSheet.scale) * (1 - morphEased) + ((sphereTileH / 2) * persp) * morphEased;
+            const hw = (drawW / 2) * pSheet.scale * (1 - morphEased) + (sphereTileW / 2) * persp * morphEased;
+            const hh = (drawH / 2) * pSheet.scale * (1 - morphEased) + (sphereTileH / 2) * persp * morphEased;
 
             if (morphEased < 0.5 || rot.z > -0.15) {
               hits.push({
@@ -605,6 +888,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
                 hh,
                 z: morphEased < 0.5 ? pSheet.height : rot.z,
                 index: idx,
+                slot: assignedSlot >= 0 ? assignedSlot : idx % sphereCount,
                 col,
                 row,
               });
@@ -612,17 +896,17 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
           }
         }
       } else {
-        // Pure Sphere mode: render a full, dense Fibonacci globe wrapping items cleanly.
         for (let slot = 0; slot < sphereCount; slot += 1) {
           const idx = slot % n;
           const item = list[idx]!;
           const aCol = idx % atlas.cols;
           const aRow = Math.floor(idx / atlas.cols);
           const rawPt = points[slot] ?? { x: 0, y: 0, z: 1 };
-          const rot = rotateOrbit(rawPt, s.theta, s.phi);
+          const rot = quatRotateVec3(rawPt, s.quat);
           const isSel = selId === item.id;
           const isHov = s.hoverIndex === idx;
           const copy = nearestCopy(idx);
+          const seed = (slot * 0.6180339887) % 1;
 
           instances.push({
             sheetX: copy.x - s.offsetX,
@@ -636,11 +920,10 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
             selected: isSel ? 1 : 0,
             focused: isSel ? 1 : 0,
             hover: isHov ? 1 : 0,
+            seed,
           });
 
           if (rot.z > -0.15) {
-            const camZ = sphereR * 2.75;
-            const focal = sphereR * 2.25;
             const persp = focal / Math.max(40, camZ - rot.z * sphereR);
             hits.push({
               x: rot.x * sphereR * persp,
@@ -649,6 +932,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
               hh: (sphereTileH / 2) * persp,
               z: rot.z,
               index: idx,
+              slot,
               col: 0,
               row: 0,
             });
@@ -658,11 +942,10 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
 
       s.hits = hits;
 
-      // Track the front-most / crest item
       let frontIdx: number | null = null;
       if (morphEased < 0.5) {
-        const crest = nearestCell(s.offsetX, s.offsetY);
-        frontIdx = tileAt(crest.col, crest.row, n);
+        const crest = nearestCell(s.offsetX, s.offsetY, p.cellW, p.cellH, p.layout);
+        frontIdx = tileAt(crest.col, crest.row, n, p.cellW, p.cellH);
       } else {
         let bestZ = -2;
         for (const h of hits) {
@@ -686,15 +969,22 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
           a: lens.a,
           s: lens.s,
           b: lens.b,
-          cellW: CELL_W,
-          cellH: CELL_H,
+          cellW: drawW,
+          cellH: drawH,
           morph: morphEased,
           sphereRadius: sphereR,
           sphereTileW,
           sphereTileH,
-          velX: s.velX,
-          velY: s.velY,
+          velX: s.smoothVelX,
+          velY: s.smoothVelY,
           focusBlend: s.focusBlend,
+          elasticity: reducedRef.current ? 0 : p.elasticity,
+          edgeCurl: reducedRef.current ? 0 : p.edgeCurl,
+          dispersion: reducedRef.current ? 0 : p.dispersion,
+          lighting: p.lighting,
+          cornerRadius: p.cornerRadius,
+          shapeMode: TILE_SHAPE_INDEX[p.tileShape],
+          time: s.time,
           ditherMode: effectRef.current === "dither" ? 1 : 0,
           glassMode: effectRef.current === "glass" ? 1 : 0,
           uvCellW,
@@ -703,9 +993,8 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
           accent,
         });
       } else {
-        // Canvas2D fallback when WebGL2 is unavailable
         const ctx2d = canvas.getContext("2d");
-        if (ctx2d) {
+        if (ctx2d && W > 0 && H > 0) {
           const dpr = canvas.width / W;
           ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx2d.clearRect(0, 0, W, H);
@@ -719,6 +1008,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
             const y = H / 2 + h.y - h.hh;
             ctx2d.save();
             ctx2d.globalAlpha = list[h.index]?.lit === false ? 0.22 : Math.max(0.25, Math.min(1, h.z + 0.55));
+            clipShape2d(ctx2d, x, y, h.hw * 2, h.hh * 2, p.tileShape);
             ctx2d.drawImage(atlas.canvas, sx, sy, atlas.cellW, atlas.cellH, x, y, h.hw * 2, h.hh * 2);
             ctx2d.restore();
           }
@@ -766,21 +1056,27 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       const s = stateRef.current;
       s.dragging = true;
       s.glide = null;
-      s.orbitGlide = null;
+      s.quatGlide = null;
       s.velX = 0;
       s.velY = 0;
-      s.orbitVelX = 0;
-      s.orbitVelY = 0;
+      s.dragVelX = 0;
+      s.dragVelY = 0;
+      s.angVelX = 0;
+      s.angVelY = 0;
+      s.dragAngX = 0;
+      s.dragAngY = 0;
+      s.lastDragMoveAt = performance.now();
       moved = 0;
       last = { ...toLocal(e), t: e.timeStamp };
       canvas.style.cursor = "grabbing";
     };
 
     const onMove = (e: PointerEvent) => {
-      const p = toLocal(e);
+      const pos = toLocal(e);
       const s = stateRef.current;
+      const p = paramsRef.current;
       if (!s.dragging) {
-        const h = hitTest(p);
+        const h = hitTest(pos);
         const nextIdx = h ? h.index : null;
         if (nextIdx !== s.hoverIndex) {
           s.hoverIndex = nextIdx;
@@ -791,25 +1087,39 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
         canvas.style.cursor = h ? "pointer" : "grab";
         return;
       }
-      const dx = p.x - last.x;
-      const dy = p.y - last.y;
-      const dt = Math.max(1, e.timeStamp - last.t) / 1000;
-      moved += Math.hypot(dx, dy);
+      const dx = (pos.x - last.x) * p.dragSensitivity;
+      const dy = (pos.y - last.y) * p.dragSensitivity;
+      const dt = Math.max(8, e.timeStamp - last.t) / 1000;
+      moved += Math.hypot(pos.x - last.x, pos.y - last.y);
 
       if (s.morph < 0.5) {
-        const scale = centreScale(lensFor(s.sizeW, s.sizeH));
-        s.offsetX -= dx / scale;
-        s.offsetY -= dy / scale;
-        s.velX = -dx / scale / dt;
-        s.velY = -dy / scale / dt;
+        const lens = lensFor(s.sizeW, s.sizeH, { bulge: p.lensBulge, plateau: p.lensPlateau, cellH: p.cellH });
+        const scale = Math.max(0.25, centreScale(lens));
+        const stepX = -dx / scale;
+        const stepY = -dy / scale;
+        s.offsetX += stepX;
+        s.offsetY += stepY;
+        const instVx = clamp(stepX / dt, -2200, 2200);
+        const instVy = clamp(stepY / dt, -2200, 2200);
+        s.dragVelX = s.dragVelX * 0.68 + instVx * 0.32;
+        s.dragVelY = s.dragVelY * 0.68 + instVy * 0.32;
       } else {
-        const sens = 0.0055;
-        s.theta += dx * sens;
-        s.phi = Math.max(-1.25, Math.min(1.25, s.phi + dy * sens));
-        s.orbitVelX = (dx * sens) / dt;
-        s.orbitVelY = (dy * sens) / dt;
+        // Pole-free screen-space trackball rotation around perpendicular axis (dPitch, dYaw, 0)
+        const sens = 0.0056;
+        const dYaw = dx * sens;
+        const dPitch = dy * sens;
+        const angle = Math.hypot(dYaw, dPitch);
+        if (angle > 1e-6) {
+          const dq = quatFromAxisAngle(dPitch / angle, dYaw / angle, 0, angle);
+          s.quat = quatNormalize(quatMultiply(dq, s.quat));
+        }
+        const instAx = clamp(dYaw / dt, -7, 7);
+        const instAy = clamp(dPitch / dt, -7, 7);
+        s.dragAngX = s.dragAngX * 0.65 + instAx * 0.35;
+        s.dragAngY = s.dragAngY * 0.65 + instAy * 0.35;
       }
-      last = { ...p, t: e.timeStamp };
+      s.lastDragMoveAt = performance.now();
+      last = { ...pos, t: e.timeStamp };
       s.dirty = true;
     };
 
@@ -821,8 +1131,12 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       if (moved < 6) {
         s.velX = 0;
         s.velY = 0;
-        s.orbitVelX = 0;
-        s.orbitVelY = 0;
+        s.dragVelX = 0;
+        s.dragVelY = 0;
+        s.angVelX = 0;
+        s.angVelY = 0;
+        s.dragAngX = 0;
+        s.dragAngY = 0;
         const h = hitTest(toLocal(e));
         if (h) {
           const item = itemsRef.current[h.index];
@@ -830,10 +1144,24 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
             if (h.index === s.crestIndex || selectedIdRef.current !== null) {
               callbacksRef.current.onSelect?.(item, h.index);
             }
-            void focusOn(h.index);
+            void focusOn(h.index, s.morph >= 0.5 ? h.slot : undefined);
           }
         }
+      } else if (performance.now() - s.lastDragMoveAt < 80) {
+        s.velX = s.dragVelX * 0.85;
+        s.velY = s.dragVelY * 0.85;
+        s.angVelX = s.dragAngX * 0.85;
+        s.angVelY = s.dragAngY * 0.85;
+      } else {
+        s.velX = 0;
+        s.velY = 0;
+        s.angVelX = 0;
+        s.angVelY = 0;
       }
+      s.dragVelX = 0;
+      s.dragVelY = 0;
+      s.dragAngX = 0;
+      s.dragAngY = 0;
       s.dirty = true;
     };
 
@@ -848,18 +1176,31 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
     };
 
     const onWheel = (e: WheelEvent) => {
+      const p = paramsRef.current;
+      if (p.wheelSensitivity <= 0) return;
       e.preventDefault();
       const s = stateRef.current;
       s.glide = null;
-      s.orbitGlide = null;
-      const k = e.deltaMode === 1 ? 16 : 1;
+      s.quatGlide = null;
+      const k = (e.deltaMode === 1 ? 16 : 1) * p.wheelSensitivity;
       if (s.morph < 0.5) {
-        const scale = centreScale(lensFor(s.sizeW, s.sizeH));
-        s.offsetX += (e.deltaX * k) / scale;
-        s.offsetY += (e.deltaY * k) / scale;
+        const lens = lensFor(s.sizeW, s.sizeH, { bulge: p.lensBulge, plateau: p.lensPlateau, cellH: p.cellH });
+        const scale = Math.max(0.25, centreScale(lens));
+        const wx = (e.deltaX * k) / scale;
+        const wy = (e.deltaY * k) / scale;
+        s.offsetX += wx;
+        s.offsetY += wy;
+        s.smoothVelX = s.smoothVelX * 0.7 + clamp(wx * 12, -1200, 1200) * 0.3;
+        s.smoothVelY = s.smoothVelY * 0.7 + clamp(wy * 12, -1200, 1200) * 0.3;
       } else {
-        s.theta += e.deltaX * k * 0.003;
-        s.phi = Math.max(-1.25, Math.min(1.25, s.phi + e.deltaY * k * 0.003));
+        // Pole-free wheel rolling on the sphere
+        const dYaw = -e.deltaX * k * 0.0032;
+        const dPitch = -e.deltaY * k * 0.0032;
+        const angle = Math.hypot(dYaw, dPitch);
+        if (angle > 1e-6) {
+          const dq = quatFromAxisAngle(dPitch / angle, dYaw / angle, 0, angle);
+          s.quat = quatNormalize(quatMultiply(dq, s.quat));
+        }
       }
       s.lastWheel = performance.now();
       s.dirty = true;
@@ -888,13 +1229,14 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
     const n = items.length;
     if (n === 0) return;
     const s = stateRef.current;
+    const p = paramsRef.current;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "ArrowDown") {
       e.preventDefault();
       if (s.morph < 0.5) {
-        const here = nearestCell(s.offsetX, s.offsetY);
+        const here = nearestCell(s.offsetX, s.offsetY, p.cellW, p.cellH, p.layout);
         const delta =
           e.key === "ArrowRight" ? [1, 0] : e.key === "ArrowLeft" ? [-1, 0] : e.key === "ArrowUp" ? [0, -1] : [0, 1];
-        const nextCell = cellCenter(here.col + delta[0]!, here.row + delta[1]!);
+        const nextCell = cellCenter(here.col + delta[0]!, here.row + delta[1]!, p.cellW, p.cellH, p.layout);
         s.glide = {
           fromX: s.offsetX,
           fromY: s.offsetY,
@@ -906,9 +1248,25 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
         };
         s.dirty = true;
       } else {
-        const cur = s.crestIndex ?? 0;
-        const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
-        void focusOn((cur + step + n) % n);
+        // Pole-free directional step roll on the sphere!
+        const stepAngle = 0.48;
+        const axis: [number, number] =
+          e.key === "ArrowRight" ? [0, -1] : e.key === "ArrowLeft" ? [0, 1] : e.key === "ArrowUp" ? [1, 0] : [-1, 0];
+        const dq = quatFromAxisAngle(axis[0], axis[1], 0, stepAngle);
+        const toQ = quatNormalize(quatMultiply(dq, s.quat));
+        if (reducedRef.current) {
+          s.quat = toQ;
+        } else {
+          s.quatGlide = {
+            fromQ: s.quat,
+            toQ,
+            spinTurns: 0,
+            duration: 300,
+            ease: easeOutCubic,
+            start: -1,
+          };
+        }
+        s.dirty = true;
       }
     } else if (e.key === "Enter" && s.crestIndex !== null) {
       const item = items[s.crestIndex];
@@ -927,6 +1285,8 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       ref={stageRef}
       data-slot="constellation-grid"
       data-mode={mode}
+      data-layout={layout}
+      data-shape={tileShape}
       data-fallback={usingFallback2d ? "canvas2d" : "webgl2"}
       {...effectProps(effect)}
       tabIndex={0}
@@ -934,7 +1294,12 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       aria-label={`Spatial ${mode} explorer`}
       onKeyDown={handleKeyDown}
       className={cn(
-        "relative w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken/70 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 select-none",
+        "relative w-full overflow-hidden rounded-(--card-radius) border bg-surface-sunken/70 outline-none transition-[border-color,box-shadow] duration-base ease-standard focus-visible:ring-2 focus-visible:ring-ring/60 select-none",
+        variant === "bordered"
+          ? "border-line-strong shadow-none"
+          : variant === "elevated"
+            ? "border-line/70 shadow-overlay"
+            : "border-line shadow-(--card-shadow)",
         effectClass(effect),
         className,
       )}
@@ -1002,8 +1367,8 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       ) : null}
 
       {/* Bottom sticky preview HUD */}
-      {hudItem && hudIdx !== null ? (
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
+      {showHud && hudItem && hudIdx !== null ? (
+        <div aria-live="polite" className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
           {renderHud ? (
             <div className="pointer-events-auto">
               {renderHud(hudItem, { index: hudIdx, open: () => onSelect?.(hudItem, hudIdx) })}

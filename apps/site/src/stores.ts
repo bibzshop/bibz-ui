@@ -36,3 +36,5 @@ export const palette = store(false);
 export const packageManager = store<PackageManager>("pnpm", "bibz-pm");
 /** The shelves the visitor has opened in the components sidebar. */
 export const openShelves = store<readonly string[]>([], "bibz-shelves");
+/** Keyboard browse mode on `/components/:name` (arrows step through components directly). */
+export const browseMode = store<boolean>(false, "bibz-browse-mode");

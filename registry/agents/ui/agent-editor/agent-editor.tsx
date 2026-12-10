@@ -37,7 +37,7 @@ import { AgentAvatar, agentColorOf } from "@/registry/agents/ui/agent-avatar";
 import { Button } from "@/registry/base/ui/button";
 import { Brain, Check, IdCard, Palette, Shield, Users, Wrench } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 import { type AgentEditorLabelsInput, type AgentEditorOptions, AgentEditorProvider, useAgentEditor } from "./context";
 import { AgentStage } from "./parts";
@@ -112,6 +112,8 @@ export interface AgentEditorProps extends Omit<React.ComponentProps<"div">, "onC
   actions?: React.ReactNode;
   /** A shared-layout id: an `AgentCard` with the same id expands into the editor. */
   layoutId?: string;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
 }
 
 function AgentEditor({ value, defaultValue, onChange, options, labels, ...props }: AgentEditorProps) {
@@ -163,6 +165,7 @@ function AgentEditorTabs({
   onSave,
   actions,
   layoutId,
+  effect = "inherit",
   className,
   style,
   ...props
@@ -197,7 +200,8 @@ function AgentEditorTabs({
       <motion.div
         data-slot="agent-editor"
         {...(layoutId ? { layoutId } : {})}
-        className={cn("@container/editor flex min-w-0 flex-col gap-6", className)}
+        {...effectProps(effect)}
+        className={cn("@container/editor flex min-w-0 flex-col gap-6", effectClass(effect), className)}
         style={{ "--agent-color": agentColorOf(look), ...style } as React.CSSProperties}
         {...rest}
       >
@@ -207,6 +211,7 @@ function AgentEditorTabs({
         >
           <AgentAvatar
             name={name}
+            effect={effect}
             {...(look ? { look } : {})}
             {...(draft.render ? { render: draft.render } : {})}
             {...(draft.avatarSrc ? { src: draft.avatarSrc } : {})}

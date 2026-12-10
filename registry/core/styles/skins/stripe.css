@@ -1,0 +1,209 @@
+/*
+ * @id stripe
+ * @name Stripe
+ * @description Stripe Dashboard & Docs — cool pearl-slate ground, crisp white cards lifted by silky indigo-tinted ambient shadows and Plus Jakarta Sans.
+ * @swatch oklch(0.972 0.007 255) oklch(1 0 0) oklch(0.205 0.024 258)
+ * @kind brand
+ * @palette violet
+ * @icons lucide regular
+ * @font-body plus-jakarta-sans
+ * @font-display plus-jakarta-sans
+ * @font-code jetbrains-mono
+ * @texture 0
+ *
+ * Stripe Dashboard & Docs aesthetic:
+ *
+ *  - Cool pearl-slate ground (`oklch(0.972 0.007 255)`) with crisp pure white
+ *    cards elevated by signature silky multi-layered indigo-slate ambient
+ *    shadows — never muddy grey shadows.
+ *  - Deep navy-slate dark mode (`oklch(0.155 0.016 258)` page /
+ *    `oklch(0.205 0.018 258)` raised cards) with refined cool highlights.
+ *  - Clean 8px controls and 12px cards paired with geometric Plus Jakarta Sans
+ *    typography and JetBrains Mono for API keys and code.
+ */
+[data-skin="stripe"][data-skin] {
+  --stripe-shade: oklch(0.22 0.045 262);
+
+  --surface-page: oklch(0.972 0.007 255);
+  --surface-sunken: oklch(0.946 0.009 255);
+  --surface-base: oklch(0.962 0.008 255);
+  --surface-raised: oklch(1 0 0);
+  --surface-overlay: oklch(1 0 0);
+  --surface-floating: oklch(1 0 0);
+
+  --surface-sunken-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--stripe-shade) 6%, transparent);
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-shadow:
+    0 0 0 1px color-mix(in oklab, var(--stripe-shade) 5%, transparent),
+    0 2px 5px -1px color-mix(in oklab, var(--stripe-shade) 8%, transparent),
+    0 6px 16px -4px color-mix(in oklab, var(--stripe-shade) 9%, transparent);
+  --surface-raised-sheen: none;
+  --surface-raised-backdrop: none;
+  --surface-overlay-shadow:
+    0 0 0 1px color-mix(in oklab, var(--stripe-shade) 7%, transparent),
+    0 6px 14px -3px color-mix(in oklab, var(--stripe-shade) 11%, transparent),
+    0 18px 38px -10px color-mix(in oklab, var(--stripe-shade) 15%, transparent);
+  --surface-overlay-sheen: none;
+  --surface-overlay-backdrop: none;
+  --surface-floating-shadow:
+    0 0 0 1px color-mix(in oklab, var(--stripe-shade) 8%, transparent),
+    0 12px 26px -6px color-mix(in oklab, var(--stripe-shade) 14%, transparent),
+    0 32px 64px -16px color-mix(in oklab, var(--stripe-shade) 20%, transparent);
+  --surface-floating-sheen: none;
+  --surface-floating-backdrop: none;
+
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+  --scrim: oklch(0.18 0.03 260 / 0.36);
+  --scrim-backdrop: blur(2px);
+  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line-subtle) calc(100% - 1px));
+
+  --text: oklch(0.205 0.024 258);
+  --text-muted: oklch(0.45 0.022 258);
+  --text-subtle: oklch(0.56 0.018 258);
+
+  --line-subtle: color-mix(in oklab, var(--text) 7%, transparent);
+  --line: color-mix(in oklab, var(--text) 11%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 22%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 16%, transparent);
+
+  --fill-secondary: oklch(0.942 0.01 255);
+  --fill-muted: oklch(0.948 0.009 255);
+  --fill-hover: color-mix(in oklab, var(--text) 5.5%, transparent);
+  --fill-hover-text: var(--text);
+  --fill-selected: color-mix(in oklab, var(--primary) 11%, var(--surface-raised));
+  --fill-selected-text: var(--text);
+  --fill-thumb: oklch(1 0 0);
+  --field-fill: oklch(1 0 0);
+  --control-fill-outline: oklch(1 0 0);
+  --control-fill-outline-hover: oklch(0.964 0.008 255);
+  --fill-destructive: var(--destructive);
+
+  --surface-inverse: oklch(0.2 0.026 260);
+  --text-inverse: oklch(0.985 0.004 255);
+
+  --shape-sm: 6px;
+  --shape-md: 8px;
+  --shape-lg: 10px;
+  --shape-xl: 12px;
+  --shape-2xl: 16px;
+  --shape-pill: 9999px;
+
+  --card-radius: 12px;
+  --overlay-radius: 12px;
+  --button-radius: 8px;
+  --field-radius: 8px;
+  --badge-radius: 6px;
+  --nav-radius: 8px;
+
+  --control-shadow:
+    0 1px 2px 0 color-mix(in oklab, var(--stripe-shade) 9%, transparent),
+    0 2px 5px -1px color-mix(in oklab, var(--stripe-shade) 7%, transparent);
+  --control-shadow-pressed: inset 0 1px 2px 0 color-mix(in oklab, var(--stripe-shade) 16%, transparent);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --selected-shadow: 0 0 0 0 transparent;
+  --badge-shadow: 0 0 0 0 transparent;
+  --field-shadow: 0 1px 2px 0 color-mix(in oklab, var(--stripe-shade) 5%, transparent);
+  --rail-shadow: 0 0 0 0 transparent;
+
+  --type-body: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --type-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --type-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --type-tracking: -0.006em;
+  --type-tracking-display: -0.024em;
+  --type-case-display: none;
+  --type-weight-display: 700;
+}
+
+/* Dark: cool deep navy-slate dashboard surfaces with layered ambient depth. */
+:is(.dark, .dark *)[data-skin="stripe"][data-skin] {
+  --stripe-shade: oklch(0.05 0.015 262);
+
+  --surface-page: oklch(0.155 0.016 258);
+  --surface-sunken: oklch(0.13 0.014 258);
+  --surface-base: oklch(0.145 0.015 258);
+  --surface-raised: oklch(0.205 0.018 258);
+  --surface-overlay: oklch(0.235 0.02 258);
+  --surface-floating: oklch(0.235 0.02 258);
+
+  --text: oklch(0.96 0.006 255);
+  --text-muted: oklch(0.75 0.014 255);
+  --text-subtle: oklch(0.61 0.014 255);
+
+  --line-subtle: color-mix(in oklab, var(--text) 7%, transparent);
+  --line: color-mix(in oklab, var(--text) 11%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 22%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 17%, transparent);
+
+  --fill-secondary: oklch(0.26 0.019 258);
+  --fill-muted: oklch(0.235 0.018 258);
+  --fill-hover: color-mix(in oklab, var(--text) 8%, transparent);
+  --fill-hover-text: var(--text);
+  --fill-selected: color-mix(in oklab, var(--primary) 20%, var(--surface-raised));
+  --fill-selected-text: var(--text);
+  --fill-thumb: oklch(0.29 0.02 258);
+  --field-fill: oklch(0.18 0.017 258);
+  --control-fill-outline: oklch(0.205 0.018 258);
+  --control-fill-outline-hover: oklch(0.25 0.019 258);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 70%, black);
+
+  --surface-inverse: oklch(0.96 0.006 255);
+  --text-inverse: oklch(0.155 0.016 258);
+
+  --surface-raised-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.06),
+    0 4px 12px -4px oklch(0.04 0.015 262 / 0.45);
+  --surface-overlay-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.08),
+    0 0 0 1px oklch(0.04 0.015 262 / 0.5),
+    0 16px 36px -8px oklch(0.04 0.015 262 / 0.68);
+  --surface-floating-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.1),
+    0 0 0 1px oklch(0.04 0.015 262 / 0.55),
+    0 28px 60px -14px oklch(0.04 0.015 262 / 0.78);
+  --scrim: oklch(0.06 0.015 262 / 0.62);
+  --control-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.1),
+    0 2px 5px -1px oklch(0.04 0.015 262 / 0.42);
+  --control-shadow-pressed: inset 0 1px 2px 0 oklch(0 0 0 / 0.45);
+  --field-shadow: 0 0 0 0 transparent;
+}
+
+/* Motion — polished, silky, confident financial-grade feedback. */
+[data-skin="stripe"][data-skin] {
+  --motion-duration-instant: 60ms;
+  --motion-duration-fast: 120ms;
+  --motion-duration-base: 180ms;
+  --motion-duration-slow: 260ms;
+  --motion-duration-slower: 360ms;
+  --motion-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-bounce: 0.12;
+  --motion-distance: 0.375rem;
+  --motion-scale-enter: 0.975;
+  --motion-press-scale: 0.98;
+  --motion-lift: 1px;
+  --motion-stagger: 25ms;
+}
+
+[data-skin="stripe"][data-skin] {
+  --fx-pattern: dot;
+  --fx-ink: auto;
+  --fx-page: none;
+  --fx-header: none;
+  --fx-hero: gradient;
+  --fx-hero-gain: 0.65;
+  --fx-chat-backdrop: none;
+  --fx-card-corner: none;
+  --fx-empty-state: none;
+  --fx-dialog: none;
+  --fx-activity: solid;
+  --fx-activity-gain: 0.5;
+}

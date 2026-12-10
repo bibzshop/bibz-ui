@@ -23,6 +23,7 @@ import { Input } from "@/registry/base/ui/input";
 import { Label } from "@/registry/base/ui/label";
 import { PasswordInput } from "@/registry/base/ui/password-input";
 import { Fingerprint, KeyRound, Mail, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
+import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
   AuthAside,
@@ -184,6 +185,8 @@ export interface AuthLoginProps {
   aside?: React.ReactNode;
   footer?: React.ReactNode;
   labels?: Partial<AuthLoginLabels>;
+  /** Visual material & interaction effect applied to the auth surface and controls. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -208,8 +211,10 @@ export function AuthLogin({
   aside = ASIDE,
   footer = FOOTER,
   labels: labelsProp,
+  effect,
   className,
 }: AuthLoginProps) {
+  const scopedEffect = effect && effect !== "inherit" ? effect : undefined;
   const l = { ...AUTH_LOGIN_LABELS, ...labelsProp };
   const id = React.useId();
   const [innerMode, setInnerMode] = React.useState(defaultMode);
@@ -258,10 +263,21 @@ export function AuthLogin({
 
   if (sentTo) {
     return (
-      <AuthShell layout={layout} brand={brand} aside={aside} footer={footer} className={className}>
+      <AuthShell
+        layout={layout}
+        brand={brand}
+        aside={aside}
+        footer={footer}
+        data-effect={scopedEffect}
+        className={className}
+      >
         <div
           data-slot="auth-login-sent"
-          className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary"
+          {...effectProps(effect)}
+          className={cn(
+            "flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-base ease-standard",
+            effectClass(effect),
+          )}
         >
           <MailOpen aria-hidden className="size-5" />
         </div>
@@ -292,7 +308,14 @@ export function AuthLogin({
   const magic = mode === "magic-link";
 
   return (
-    <AuthShell layout={layout} brand={brand} aside={aside} footer={footer} className={className}>
+    <AuthShell
+      layout={layout}
+      brand={brand}
+      aside={aside}
+      footer={footer}
+      data-effect={scopedEffect}
+      className={className}
+    >
       <AuthHeader>
         <AuthStep>{l.step}</AuthStep>
         <AuthTitle>{magic ? l.magicTitle : l.title}</AuthTitle>
@@ -382,6 +405,8 @@ export function AuthLogin({
           pending={pending === "submit" || pending === "magic"}
           pendingLabel={magic ? l.magicSubmitting : l.submitting}
           disabled={pending !== null}
+          {...effectProps(effect)}
+          className={effectClass(effect)}
         >
           {magic ? l.magicSubmit : l.submit}
         </AuthSubmit>

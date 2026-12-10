@@ -35,7 +35,7 @@ import {
   Upload,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Stamp, StampFrame } from "@/registry/motion/ui/stamp";
 
 export type CsvFieldType = "text" | "email" | "number" | "enum";
@@ -70,6 +70,8 @@ export interface CsvImportSummary {
 }
 
 export interface CsvImportProps extends Omit<React.ComponentProps<"section">, "onChange"> {
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   /** Destination schema columns. Defaults to workspace member fields. */
   fields?: CsvFieldSpec[];
   /** CSV loaded when clicking "Load sample CSV". */
@@ -267,6 +269,7 @@ export function CsvImport({
   onComplete,
   title = "CSV import",
   description = "Upload or paste records, match columns to destination fields, and validate before committing.",
+  effect = "inherit",
   className,
   ...props
 }: CsvImportProps) {
@@ -437,8 +440,10 @@ export function CsvImport({
   return (
     <section
       data-slot="csv-import"
+      {...effectProps(effect)}
       className={cn(
         "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        effectClass(effect),
         className,
       )}
       {...props}

@@ -1,80 +1,75 @@
 /*
  * @id brutalist
  * @name Brutalist
- * @description Neo-brutalism — thick ink outlines, hard offset shadows, flat accent fills, capital grotesque titles.
- * @swatch oklch(0.965 0.016 95) oklch(1 0 0) oklch(0.16 0 0)
- * @kind classic
+ * @description Editorial neo-brutalism — crisp bone-white paper, refined architectural ink frames, disciplined hard offset shadows and bold grotesque type.
+ * @swatch oklch(0.98 0.008 90) oklch(1 0 0) oklch(0.15 0.006 90)
+ * @kind aesthetic
  * @icons tabler bold
+ * @font-body dm-sans
  * @font-display space-grotesk
  * @font-code jetbrains-mono
  * @texture 0
  *
- * Neo-brutalism: things are cut out of card and stuck on paper. The ground is
- * an off-white paper; everything that is a thing — a card, a button, a field,
- * a menu — is drawn with a 2px ink outline and casts a solid block of ink
- * down and to the right, with no blur at all, so the page looks stacked.
- * The outline is the 1px border every component already draws (`--line` is
- * ink) plus a 1px ink ring in its shadow; the block is a second shadow layer
- * offset by `--brutalist-drop`. The higher something sits, the further its
- * block falls: a card 5px, a menu 6px, a dialog 10px.
+ * Editorial Swiss / Gumroad neo-brutalism:
  *
- * Emphasis is a flat, saturated fill taken from the palette's accent — the
- * selected row IS the accent, a hovered row and a secondary button are the
- * accent washed into white — never a gradient, never a glow. Corners are
- * square; only a pill (a switch, an avatar) stays round. Titles are set in a
- * heavy grotesque in capitals.
- *
- * A press pushes the control into its shadow: the block disappears and the
- * control travels the same distance down-right (a recipe: no role carries a
- * press offset). Motion is blunt — short, near-instant, and an arrival lands
- * with one hard overshoot snap rather than a glide.
- *
- * In dark mode the ink becomes a light cream on a near-black ground: the same
- * outlines and the same blocks, inverted, so the style stays as loud.
+ *  - Crisp warm bone-white paper in light mode and deep charcoal-ink in dark
+ *    mode, with high-contrast rules that never feel muddy or heavy.
+ *  - Disciplined structural framing: clean 1.5px–2px outlines and crisp
+ *    measured hard offset shadows (3px buttons, 4px cards, 6px modals) — bold
+ *    and architectural without clumsy thick-black blobs.
+ *  - Razor-sharp 2px architectural corners, Space Grotesk display headings
+ *    paired with clean DM Sans body text and JetBrains Mono code.
+ *  - Flat accent hover/secondary fills calibrated to guarantee WCAG AA 4.5:1+
+ *    contrast across every palette in both light and dark modes.
+ *  - Tactile mechanical press: filled buttons translate directly into their
+ *    3px offset shadow on active press.
  */
 [data-skin="brutalist"][data-skin] {
-  /* The ink every outline and block is drawn in: the text colour, so it
-     inverts with the mode. */
-  --brutalist-ink: var(--text);
-  --brutalist-drop: 4px;
+  --brutalist-ink: oklch(0.15 0.006 90);
+  --brutalist-drop: 3px;
 
-  --surface-page: oklch(0.965 0.016 95);
-  --surface-sunken: oklch(0.925 0.02 95);
-  --surface-base: var(--surface-page);
+  --surface-page: oklch(0.98 0.008 90);
+  --surface-sunken: oklch(0.945 0.01 90);
+  --surface-base: oklch(0.972 0.008 90);
   --surface-raised: oklch(1 0 0);
   --surface-overlay: oklch(1 0 0);
   --surface-floating: oklch(1 0 0);
 
-  /* Depth: an outline ring that thickens the 1px border to 2px, then the
-     hard block. Rows and the rail are flush: they belong to the page. */
   --surface-sunken-shadow: 0 0 0 0 transparent;
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
   --surface-base-shadow: 0 0 0 0 transparent;
-  --surface-raised-shadow: 0 0 0 1px var(--brutalist-ink), 5px 5px 0 1px var(--brutalist-ink);
-  --surface-overlay-shadow: 0 0 0 1px var(--brutalist-ink), 6px 6px 0 1px var(--brutalist-ink);
-  --surface-floating-shadow: 0 0 0 1px var(--brutalist-ink), 10px 10px 0 1px var(--brutalist-ink);
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-shadow: 0 0 0 0.5px var(--brutalist-ink), 4px 4px 0 0 var(--brutalist-ink);
+  --surface-raised-sheen: none;
+  --surface-raised-backdrop: none;
+  --surface-overlay-shadow: 0 0 0 0.5px var(--brutalist-ink), 5px 5px 0 0 var(--brutalist-ink);
+  --surface-overlay-sheen: none;
+  --surface-overlay-backdrop: none;
+  --surface-floating-shadow: 0 0 0 0.5px var(--brutalist-ink), 6px 6px 0 0 var(--brutalist-ink);
+  --surface-floating-sheen: none;
+  --surface-floating-backdrop: none;
 
-  /* The scrim is a flat ink wash, not a blur. */
-  --scrim: color-mix(in oklab, oklch(0.16 0 0) 55%, transparent);
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+  --scrim: oklch(0.14 0.005 90 / 0.5);
   --scrim-backdrop: none;
+  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1.5px), var(--brutalist-ink) calc(100% - 1.5px));
 
-  /* The rail ends on one 2px ink rule. */
-  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 2px), var(--brutalist-ink) calc(100% - 2px));
+  --text: oklch(0.15 0.006 90);
+  --text-muted: oklch(0.4 0.01 90);
+  --text-subtle: oklch(0.53 0.01 90);
 
-  --text: oklch(0.16 0 0);
-  --text-muted: oklch(0.36 0.01 90);
-  --text-subtle: oklch(0.5 0.01 90);
+  --line-subtle: color-mix(in oklab, var(--brutalist-ink) 16%, transparent);
+  --line: var(--brutalist-ink);
+  --line-strong: var(--brutalist-ink);
+  --line-control: var(--brutalist-ink);
 
-  /* Every structural line is ink; only the faint row divider is not. */
-  --line-subtle: color-mix(in oklab, var(--text) 22%, transparent);
-  --line: var(--text);
-  --line-strong: var(--text);
-  --line-control: var(--text);
-
-  /* Fills: the accent, flat. Hover and secondary are the accent washed into
-     white; selected is the accent itself, with the palette's own ink. */
-  --fill-secondary: color-mix(in oklab, var(--primary) 34%, oklch(1 0 0));
-  --fill-muted: var(--surface-sunken);
-  --fill-hover: color-mix(in oklab, var(--primary) 26%, oklch(1 0 0));
+  /* Flat accent tints calibrated so dark ink always clears WCAG AA on every palette. */
+  --fill-secondary: color-mix(in oklab, var(--primary) 16%, oklch(1 0 0));
+  --fill-muted: oklch(0.945 0.01 90);
+  --fill-hover: color-mix(in oklab, var(--primary) 20%, oklch(1 0 0));
   --fill-hover-text: var(--text);
   --fill-selected: var(--primary);
   --fill-selected-text: var(--primary-foreground);
@@ -83,95 +78,109 @@
   --control-fill-outline: oklch(1 0 0);
   --control-fill-outline-hover: var(--fill-hover);
   --fill-destructive: var(--destructive);
-  --surface-inverse: var(--text);
-  --text-inverse: var(--surface-page);
 
-  --shape-sm: 0px;
-  --shape-md: 0px;
-  --shape-lg: 0px;
-  --shape-xl: 0px;
-  --shape-2xl: 0px;
+  --surface-inverse: oklch(0.15 0.006 90);
+  --text-inverse: oklch(0.98 0.008 90);
+
+  /* Crisp architectural corners. */
+  --shape-sm: 2px;
+  --shape-md: 2px;
+  --shape-lg: 2px;
+  --shape-xl: 2px;
+  --shape-2xl: 4px;
   --shape-pill: 9999px;
+  --badge-radius: 2px;
 
-  /* A button wears a 2px ink outline and a block; pressed, the block is gone
-     (the control slides into it, see the recipe). A selected tab or nav row
-     is framed in ink. */
-  --control-shadow: 0 0 0 2px var(--brutalist-ink), var(--brutalist-drop) var(--brutalist-drop) 0 2px var(--brutalist-ink);
-  --control-shadow-pressed: 0 0 0 2px var(--brutalist-ink);
+  --control-shadow: 0 0 0 0.5px var(--brutalist-ink), var(--brutalist-drop) var(--brutalist-drop) 0 0 var(--brutalist-ink);
+  --control-shadow-pressed: 0 0 0 0.5px var(--brutalist-ink);
   --control-shadow-quiet: 0 0 0 0 transparent;
-  --selected-shadow: 0 0 0 2px var(--brutalist-ink);
-
-  --badge-radius: 0px;
-  --badge-shadow: 0 0 0 1px var(--brutalist-ink);
-  --field-shadow: 0 0 0 1px var(--brutalist-ink);
+  --selected-shadow: 0 0 0 1px var(--brutalist-ink);
+  --badge-shadow: 0 0 0 0.5px var(--brutalist-ink);
+  --field-shadow: 0 0 0 0.5px var(--brutalist-ink);
   --rail-shadow: 0 0 0 0 transparent;
-  --nav-shadow-active: 0 0 0 2px var(--brutalist-ink), 3px 3px 0 2px var(--brutalist-ink);
+  --nav-shadow-active: 0 0 0 0.5px var(--brutalist-ink), 2px 2px 0 0 var(--brutalist-ink);
 
-  --type-body: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --type-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --type-body: "DM Sans Variable", "DM Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --type-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --type-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --type-tracking: 0em;
-  --type-tracking-display: 0.01em;
-  --type-case-display: uppercase;
+  --type-tracking: -0.004em;
+  --type-tracking-display: -0.025em;
+  --type-case-display: none;
   --type-weight-display: 700;
 }
 
-/* Dark: the ink is a light cream on a near-black ground. Every outline and
-   block reads `--text`, so they flip with it. */
+/* Dark: deep charcoal-ink canvas with clean off-white rules and crisp hard offsets. */
 :is(.dark, .dark *)[data-skin="brutalist"][data-skin] {
-  --surface-page: oklch(0.17 0.006 90);
-  --surface-sunken: oklch(0.13 0.006 90);
-  --surface-raised: oklch(0.22 0.008 90);
-  --surface-overlay: oklch(0.24 0.008 90);
-  --surface-floating: oklch(0.24 0.008 90);
+  --brutalist-ink: oklch(0.92 0.008 90);
 
-  --scrim: color-mix(in oklab, oklch(0 0 0) 70%, transparent);
+  --surface-page: oklch(0.14 0.005 90);
+  --surface-sunken: oklch(0.11 0.005 90);
+  --surface-base: oklch(0.14 0.005 90);
+  --surface-raised: oklch(0.185 0.006 90);
+  --surface-overlay: oklch(0.21 0.006 90);
+  --surface-floating: oklch(0.21 0.006 90);
 
-  --text: oklch(0.96 0.014 95);
-  --text-muted: oklch(0.8 0.012 90);
-  --text-subtle: oklch(0.66 0.01 90);
+  --scrim: oklch(0 0 0 / 0.68);
 
-  --fill-secondary: color-mix(in oklab, var(--primary) 40%, var(--surface-raised));
-  --fill-hover: color-mix(in oklab, var(--primary) 36%, var(--surface-raised));
+  --text: oklch(0.955 0.008 90);
+  --text-muted: oklch(0.78 0.008 90);
+  --text-subtle: oklch(0.64 0.008 90);
+
+  --line-subtle: color-mix(in oklab, var(--brutalist-ink) 18%, transparent);
+  --line: color-mix(in oklab, var(--brutalist-ink) 88%, transparent);
+  --line-strong: var(--brutalist-ink);
+  --line-control: color-mix(in oklab, var(--brutalist-ink) 88%, transparent);
+
+  --fill-secondary: color-mix(in oklab, var(--primary) 22%, var(--surface-raised));
+  --fill-muted: oklch(0.16 0.005 90);
+  --fill-hover: color-mix(in oklab, var(--primary) 26%, var(--surface-raised));
+  --fill-hover-text: var(--text);
   --fill-thumb: var(--surface-raised);
-  --field-fill: var(--surface-sunken);
+  --field-fill: oklch(0.13 0.005 90);
   --control-fill-outline: var(--surface-raised);
-  /* The dark destructive is a light red: darkened, still flat and opaque,
-     so its white label holds 4.5:1. */
+  --control-fill-outline-hover: var(--fill-hover);
   --fill-destructive: color-mix(in oklab, var(--destructive) 68%, oklch(0 0 0));
+
+  --surface-inverse: oklch(0.955 0.008 90);
+  --text-inverse: oklch(0.14 0.005 90);
 }
 
-/* Motion — blunt. Colour changes are near-instant, things land with one hard
-   overshoot and nothing glides or floats. A press does not scale: it moves
-   (see the recipe). */
+/* Motion — crisp mechanical snap; active buttons translate into their offset shadow. */
 [data-skin="brutalist"][data-skin] {
   --motion-duration-instant: 40ms;
-  --motion-duration-fast: 70ms;
-  --motion-duration-base: 140ms;
-  --motion-duration-slow: 200ms;
-  --motion-duration-slower: 280ms;
-  --motion-ease-standard: linear;
-  --motion-ease-enter: cubic-bezier(0.3, 1.6, 0.5, 1);
-  --motion-ease-exit: cubic-bezier(0.6, 0, 1, 1);
-  --motion-ease-emphasized: cubic-bezier(0.3, 1.4, 0.5, 1);
-  --motion-ease-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
-  --motion-bounce: 0.35;
-  --motion-distance: 0.75rem;
-  --motion-scale-enter: 0.9;
+  --motion-duration-fast: 75ms;
+  --motion-duration-base: 130ms;
+  --motion-duration-slow: 190ms;
+  --motion-duration-slower: 260ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-enter: cubic-bezier(0.25, 1.35, 0.5, 1);
+  --motion-ease-exit: cubic-bezier(0.5, 0, 1, 1);
+  --motion-ease-emphasized: cubic-bezier(0.25, 1.25, 0.5, 1);
+  --motion-ease-spring: cubic-bezier(0.25, 1.35, 0.5, 1);
+  --motion-bounce: 0.25;
+  --motion-distance: 0.5rem;
+  --motion-scale-enter: 0.94;
   --motion-press-scale: 1;
   --motion-lift: 0px;
-  --motion-stagger: 30ms;
+  --motion-stagger: 25ms;
 }
 
 [data-skin="brutalist"][data-skin] {
   --fx-pattern: dot;
+  --fx-ink: auto;
   --fx-page: none;
+  --fx-header: none;
+  --fx-hero: solid;
+  --fx-hero-gain: 0.8;
+  --fx-chat-backdrop: none;
+  --fx-card-corner: none;
+  --fx-empty-state: none;
   --fx-dialog: none;
+  --fx-activity: solid;
+  --fx-activity-gain: 0.6;
 }
 
 @layer bibz-recipes {
-  /* The press: the control drops into its block. No role carries a press
-     offset (only `--motion-press-scale`), so this is the one structural rule. */
   [data-skin="brutalist"] [data-slot="button"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"], [data-variant="destructive"]):active:not(:disabled) {
     translate: var(--brutalist-drop) var(--brutalist-drop);
   }

@@ -1,31 +1,67 @@
 /**
- * Card — a raised panel with optional material effects and interactive hover lift.
+ * Card — a raised panel with surface variants, padding presets, optional material effects, and interactive hover lift.
  * Parts: Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter.
- * Props on Card: `effect`, `interactive`, `asChild`.
+ * Props on Card: `variant`, `padding`, `effect`, `interactive`, `asChild`.
  */
 import { Slot } from "radix-ui";
 import type * as React from "react";
 
-import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+
+export type CardVariant = "default" | "elevated" | "outline" | "ghost" | "interactive";
+export type CardPadding = "none" | "sm" | "md" | "lg";
+
+const CARD_VARIANT_CLASS: Record<CardVariant, string> = {
+  default: "border bg-card text-card-foreground shadow-(--card-shadow) surface-card",
+  elevated: "border border-line bg-surface-raised text-card-foreground shadow-raised surface-raised",
+  outline: "border border-line bg-transparent text-card-foreground shadow-none",
+  ghost: "border border-transparent bg-transparent text-card-foreground shadow-none",
+  interactive: "border bg-card text-card-foreground shadow-(--card-shadow) surface-card",
+};
+
+const CARD_PADDING_CLASS: Record<CardPadding, string> = {
+  none: "gap-0 py-0 [&>[data-slot=card-header]]:px-0 [&>[data-slot=card-content]]:px-0 [&>[data-slot=card-footer]]:px-0",
+  sm: "gap-3 py-3 [&>[data-slot=card-header]]:px-4 [&>[data-slot=card-content]]:px-4 [&>[data-slot=card-footer]]:px-4",
+  md: "gap-6 py-6",
+  lg: "gap-8 py-8 [&>[data-slot=card-header]]:px-8 [&>[data-slot=card-content]]:px-8 [&>[data-slot=card-footer]]:px-8",
+};
 
 export interface CardProps extends React.ComponentProps<"div"> {
   asChild?: boolean;
+  /** Visual surface treatment (`default` | `elevated` | `outline` | `ghost` | `interactive`). */
+  variant?: CardVariant;
+  /** Internal spacing scale (`none` | `sm` | `md` | `lg`). Defaults to `md`. */
+  padding?: CardPadding;
   /** Surface material effect modifier (`glass`, `dither`, `afterglow`, `grainient`, `shimmer`, `dot`). */
-  effect?: ComponentEffect;
+  effect?: EffectProp;
   /** Adds tactile hover lift, border emphasis, and focus-visible ring for clickable cards. */
   interactive?: boolean;
 }
 
-function Card({ className, asChild = false, effect, interactive = false, ...props }: CardProps) {
+function Card({
+  className,
+  asChild = false,
+  variant = "default",
+  padding = "md",
+  effect,
+  interactive = false,
+  ...props
+}: CardProps) {
   const Comp = asChild ? Slot.Root : "div";
+  const isInteractive = interactive || variant === "interactive";
   return (
     <Comp
       data-slot="card"
-      data-interactive={interactive ? "" : undefined}
+      data-variant={variant}
+      data-padding={padding}
+      data-interactive={isInteractive ? "" : undefined}
+      data-fx-surface=""
       {...effectProps(effect)}
       className={cn(
-        "flex flex-col gap-6 rounded-(--card-radius) border bg-card py-6 text-card-foreground shadow-(--card-shadow) surface-card",
-        interactive &&
+        "flex flex-col rounded-(--card-radius) transition-[border-color,box-shadow,background-color] duration-base ease-standard",
+        CARD_VARIANT_CLASS[variant],
+        CARD_PADDING_CLASS[padding],
+        isInteractive &&
           "cursor-pointer transition-[transform,box-shadow,border-color,background-color] duration-base ease-enter hover:-translate-y-0.5 hover:border-line-strong hover:shadow-raised active:translate-y-0 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduced:hover:translate-y-0",
         effectClass(effect),
         className,

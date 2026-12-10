@@ -20,7 +20,7 @@ import { DotGrid } from "@/registry/ai/ui/loader";
 import { Shimmer } from "@/registry/ai/ui/shimmer";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/base/ui/collapsible";
 import { ChevronRight, Lightbulb } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /** How long after the stream ends the trace folds itself away. */
 const AUTO_CLOSE_MS = 1000;
@@ -29,9 +29,15 @@ interface ReasoningState {
   readonly streaming: boolean;
   /** Seconds, once known. */
   readonly duration: number | undefined;
+  /** Material effect inherited by trigger. */
+  readonly effect: EffectProp;
 }
 
-const ReasoningContext = createContext<ReasoningState>({ streaming: false, duration: undefined });
+const ReasoningContext = createContext<ReasoningState>({
+  streaming: false,
+  duration: undefined,
+  effect: "inherit",
+});
 
 /** "Thought for 12s", "Thought for 1m 05s", "Thought for a moment". */
 export function thoughtFor(seconds: number | undefined): string {
@@ -45,6 +51,7 @@ export function Reasoning({
   className,
   streaming = false,
   duration,
+  effect = "inherit",
   open,
   defaultOpen,
   onOpenChange,
@@ -53,6 +60,8 @@ export function Reasoning({
   streaming?: boolean;
   /** Seconds the model thought; measured from `streaming` when absent. */
   duration?: number | undefined;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
 }) {
   const [inner, setInner] = useState(defaultOpen ?? streaming);
   const [measured, setMeasured] = useState<number | undefined>(undefined);
@@ -74,7 +83,7 @@ export function Reasoning({
     return () => clearTimeout(id);
   }, [streaming]);
   return (
-    <ReasoningContext.Provider value={{ streaming, duration: duration ?? measured }}>
+    <ReasoningContext.Provider value={{ streaming, duration: duration ?? measured, effect }}>
       <Collapsible
         data-slot="reasoning"
         data-streaming={streaming || undefined}
@@ -95,18 +104,22 @@ export function ReasoningTrigger(props: {
   label?: ReactNode;
   streaming?: boolean;
   disabled?: boolean;
+  effect?: EffectProp;
   className?: string;
 }) {
   const ctx = useContext(ReasoningContext);
   const streaming = props.streaming ?? ctx.streaming;
   const label = props.label ?? (streaming ? "Thinking…" : thoughtFor(ctx.duration));
+  const resolvedEffect = props.effect ?? ctx.effect;
   return (
     <CollapsibleTrigger
       disabled={props.disabled === true}
       data-slot="reasoning-trigger"
+      {...effectProps(resolvedEffect)}
       className={cn(
         "group/reasoning -mx-1.5 flex h-7 w-fit max-w-full items-center gap-2 rounded-md px-1.5 text-muted-foreground text-xs outline-none pointer-coarse:min-h-11",
         "transition-colors duration-fast ease-standard focus-visible:ring-2 focus-visible:ring-ring enabled:hover:text-foreground",
+        effectClass(resolvedEffect),
         props.className,
       )}
     >

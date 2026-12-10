@@ -87,7 +87,7 @@ import {
   Sun,
   UserPlus,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
 import { type Notification, NotificationCenter } from "@/registry/data/ui/notification-center";
 import { UserMenu, type UserMenuTheme, type UserMenuUser } from "@/registry/patterns/ui/user-menu";
 import { type Workspace, type WorkspaceInvitation, WorkspaceSwitcher } from "@/registry/patterns/ui/workspace-switcher";
@@ -226,6 +226,8 @@ export interface AppShellProps {
   onSignOut?: () => void;
   /** Keep the sidebar inside the shell's box rather than the viewport. */
   contained?: boolean;
+  /** Visual material & interaction effect applied to cards and panels in the shell. */
+  effect?: EffectProp;
   /** The page. Default: the home page below. */
   children?: React.ReactNode;
   className?: string;
@@ -248,9 +250,11 @@ export function AppShell({
   onThemeChange,
   onSignOut = () => {},
   contained = false,
+  effect,
   children,
   className,
 }: AppShellProps) {
+  const scopedEffect = effect && effect !== "inherit" ? effect : undefined;
   const [innerActive, setInnerActive] = React.useState(nav[0]?.id ?? "");
   const active = activeProp ?? innerActive;
   const navigate = (id: string) => {
@@ -275,6 +279,7 @@ export function AppShell({
     <SidebarProvider
       contained={contained}
       data-slot="app-shell"
+      data-effect={scopedEffect}
       className={cn(contained && "relative h-full min-h-0 overflow-hidden", className)}
     >
       <Sidebar collapsible="icon">
@@ -424,6 +429,7 @@ export function AppShell({
             <NotificationCenter
               notifications={notifications}
               now={NOW}
+              effect={effect}
               onMarkRead={markRead}
               onMarkUnread={(ids) =>
                 setNotifications((all) => all.map((n) => (ids.includes(n.id) ? { ...n, read: false } : n)))
@@ -447,7 +453,7 @@ export function AppShell({
           </div>
         </header>
         <div data-slot="app-shell-content" className="min-h-0 flex-1 overflow-y-auto">
-          {children ?? <HomePage user={user} />}
+          {children ?? <HomePage user={user} effect={effect} />}
         </div>
       </SidebarInset>
 
@@ -522,14 +528,14 @@ export function AppShell({
 }
 
 /** The default content: a small home page. */
-function HomePage({ user }: { user: UserMenuUser }) {
+function HomePage({ user, effect }: { user: UserMenuUser; effect?: EffectProp }) {
   const [done, setDone] = React.useState<Record<string, boolean>>(
     Object.fromEntries(TASKS.map((t) => [t.id, Boolean(t.done)])),
   );
   return (
     <div data-slot="app-shell-home" className="@container/home mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h1 className="type-display text-2xl font-semibold tracking-tight">
             Good morning, {user.name.split(" ")[0]}
           </h1>
@@ -542,7 +548,7 @@ function HomePage({ user }: { user: UserMenuUser }) {
       </div>
 
       <div className="grid gap-4 @xl/home:grid-cols-3">
-        <StatCard>
+        <StatCard {...effectProps(effect)} className={effectClass(effect)}>
           <StatCardHeader>
             <StatCardLabel>Open tasks</StatCardLabel>
             <StatCardDelta value={-12} invert />
@@ -550,7 +556,7 @@ function HomePage({ user }: { user: UserMenuUser }) {
           <StatCardValue>14</StatCardValue>
           <StatCardHelper>2 due today</StatCardHelper>
         </StatCard>
-        <StatCard>
+        <StatCard {...effectProps(effect)} className={effectClass(effect)}>
           <StatCardHeader>
             <StatCardLabel>Reviews waiting</StatCardLabel>
             <StatCardDelta value={25} invert />
@@ -558,7 +564,7 @@ function HomePage({ user }: { user: UserMenuUser }) {
           <StatCardValue>5</StatCardValue>
           <StatCardHelper>Oldest: 3 days</StatCardHelper>
         </StatCard>
-        <StatCard>
+        <StatCard {...effectProps(effect)} className={effectClass(effect)}>
           <StatCardHeader>
             <StatCardLabel>Pages edited</StatCardLabel>
             <StatCardDelta value={18} />
@@ -569,7 +575,7 @@ function HomePage({ user }: { user: UserMenuUser }) {
       </div>
 
       <div className="grid gap-4 @3xl/home:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card className="gap-0 pb-2">
+        <Card {...effectProps(effect)} className={cn("min-w-0 gap-0 pb-2", effectClass(effect))}>
           <CardHeader className="pb-3">
             <CardTitle>Due this week</CardTitle>
             <CardDescription>Assigned to you</CardDescription>
@@ -584,7 +590,7 @@ function HomePage({ user }: { user: UserMenuUser }) {
               {TASKS.map((t) => (
                 <li
                   key={t.id}
-                  className="flex items-center gap-3 rounded-(--nav-radius) px-3 py-2.5 hover:bg-accent/50"
+                  className="flex items-center gap-3 rounded-(--nav-radius) px-3 py-2.5 transition-colors duration-base ease-standard hover:bg-accent/50"
                 >
                   <Checkbox
                     id={`task-${t.id}`}
@@ -616,7 +622,7 @@ function HomePage({ user }: { user: UserMenuUser }) {
             </ul>
           </CardContent>
         </Card>
-        <Card>
+        <Card {...effectProps(effect)} className={cn("min-w-0", effectClass(effect))}>
           <CardHeader>
             <CardTitle>Recent activity</CardTitle>
             <CardDescription>In your projects</CardDescription>

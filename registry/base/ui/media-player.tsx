@@ -47,7 +47,7 @@ import {
   Volume2,
   VolumeX,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /** `75` → `1:15`, `3725` → `1:02:05`. */
 function formatMediaTime(seconds: number): string {
@@ -132,11 +132,14 @@ const INITIAL: MediaState = {
 export interface MediaPlayerProps extends React.ComponentProps<"div"> {
   labels?: Partial<MediaPlayerLabels>;
   speeds?: readonly number[];
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 function MediaPlayer({
   labels: labelsProp,
   speeds = DEFAULT_SPEEDS,
+  effect,
   className,
   onKeyDown,
   ...props
@@ -297,8 +300,11 @@ function MediaPlayer({
         data-slot="media-player"
         data-playing={state.playing || undefined}
         data-fullscreen={state.fullscreen || undefined}
+        data-fx-surface=""
+        {...effectProps(effect)}
         className={cn(
           "group/media @container relative overflow-hidden rounded-(--card-radius) outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          effectClass(effect),
           className,
         )}
         onKeyDown={onKey}

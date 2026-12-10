@@ -66,7 +66,7 @@ import {
   Wrench,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /** `full` is the former name of `default`, still accepted. */
 export type AgentCardVariant = "default" | "compact" | "feature" | "full";
@@ -77,12 +77,15 @@ interface AgentCardContextValue {
   selected: boolean | undefined;
   /** The pointer is over the card: the face wakes up. */
   hovered: boolean;
+  /** Material effect inherited from `<AgentCard>`. */
+  effect: EffectProp;
 }
 
 const AgentCardContext = React.createContext<AgentCardContextValue>({
   variant: "default",
   selected: undefined,
   hovered: false,
+  effect: "inherit",
 });
 /** The card a part is in: its variant, selection and hover. */
 export const useAgentCard = () => React.useContext(AgentCardContext);
@@ -102,6 +105,10 @@ export interface AgentCardProps extends Omit<React.ComponentProps<"div">, "color
   layoutId?: string;
   /** The faint glow and the top hairline in the agent's colour. Default true. */
   glow?: boolean;
+  /** Lift the card on pointer hover (non-compact variants). Default true. */
+  interactive?: boolean;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   /** Render the child as the card (no motion then). */
   asChild?: boolean;
 }
@@ -116,6 +123,8 @@ function AgentCard({
   color,
   layoutId,
   glow = true,
+  interactive = true,
+  effect = "inherit",
   asChild = false,
   className,
   style,
@@ -128,13 +137,14 @@ function AgentCard({
   const preset = useMotionPreset();
   const inGroup = React.useContext(AgentCardGroupContext);
   const [hovered, setHovered] = React.useState(false);
-  const value = React.useMemo(() => ({ variant, selected, hovered }), [variant, selected, hovered]);
+  const value = React.useMemo(() => ({ variant, selected, hovered, effect }), [variant, selected, hovered, effect]);
   const compact = variant === "compact";
   const data = {
     "data-slot": "agent-card",
     "data-variant": variant,
     "data-selected": selected || undefined,
     "data-disabled": disabled || undefined,
+    ...effectProps(effect),
   };
   const classes = cn(
     "group/agent relative isolate min-w-0 outline-none",
@@ -149,6 +159,7 @@ function AgentCard({
           "data-selected:border-[color-mix(in_oklab,var(--agent-color)_50%,var(--border))] data-selected:ring-2 data-selected:ring-[color-mix(in_oklab,var(--agent-color)_14%,transparent)]",
           variant === "feature" && "gap-3.5 p-3 pb-4",
         ),
+    effectClass(effect),
     className,
   );
   const cssVars = { "--agent-color": color ?? "var(--primary)", ...style } as React.CSSProperties;
@@ -201,7 +212,7 @@ function AgentCard({
     ...(layoutId ? { layoutId } : {}),
     variants: preset.variants.enter,
     ...(inGroup ? {} : { initial: "hidden", animate: "visible" }),
-    ...(compact ? {} : { whileHover: { y: -preset.lift }, transition: preset.spring.snappy }),
+    ...(compact || !interactive ? {} : { whileHover: { y: -preset.lift }, transition: preset.spring.snappy }),
   };
   const rest = { ...props } as Record<string, unknown>;
   for (const key of ROOT_MOTION_OMIT) delete rest[key];
@@ -285,10 +296,16 @@ function AgentCardHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /** The card's face: an `AgentAvatar` sized for the variant, woken by the card's hover. */
-function AgentCardAvatar({ size, ...props }: AgentAvatarProps) {
-  const { variant, hovered } = useAgentCard();
+function AgentCardAvatar({ size, effect, ...props }: AgentAvatarProps) {
+  const { variant, hovered, effect: cardEffect } = useAgentCard();
   return (
-    <AgentAvatar size={size ?? (variant === "compact" ? "sm" : "lg")} awake={hovered} className="m-0.5" {...props} />
+    <AgentAvatar
+      size={size ?? (variant === "compact" ? "sm" : "lg")}
+      awake={hovered}
+      effect={effect ?? cardEffect}
+      className="m-0.5"
+      {...props}
+    />
   );
 }
 

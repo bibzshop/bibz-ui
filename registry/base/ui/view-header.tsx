@@ -8,7 +8,7 @@
  */
 import type * as React from "react";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export interface ViewHeaderProps extends Omit<React.ComponentProps<"header">, "title"> {
   title: React.ReactNode;
@@ -16,14 +16,19 @@ export interface ViewHeaderProps extends Omit<React.ComponentProps<"header">, "t
   icon?: React.ReactNode;
   tabs?: React.ReactNode;
   actions?: React.ReactNode;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
-function ViewHeader({ title, subtitle, icon, tabs, actions, className, ...props }: ViewHeaderProps) {
+function ViewHeader({ title, subtitle, icon, tabs, actions, effect, className, ...props }: ViewHeaderProps) {
   return (
     <header
       data-slot="view-header"
+      data-fx-surface=""
+      {...effectProps(effect)}
       className={cn(
         "flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface-raised/70 px-4 surface-raised",
+        effectClass(effect),
         className,
       )}
       {...props}

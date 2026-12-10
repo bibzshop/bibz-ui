@@ -22,7 +22,7 @@ import { useEffect, useRef } from "react";
 
 import { Shimmer } from "@/registry/ai/ui/shimmer";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { bayer4 } from "@/registry/fx/lib/dither-kit/core";
 
 export const LOADER_ACTIONS = ["think", "tool", "write", "search", "success", "error"] as const;
@@ -39,6 +39,8 @@ export interface ActionLoaderProps extends Omit<React.ComponentProps<"span">, "c
   size?: LoaderSize;
   label?: React.ReactNode;
   tone?: "auto" | "muted" | "primary";
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
 }
 
 const PX: Record<LoaderSize, number> = { sm: 16, default: 20, lg: 32 };
@@ -618,6 +620,7 @@ export function ActionLoader({
   size = "default",
   label,
   tone = "auto",
+  effect = "inherit",
   className,
   ...props
 }: ActionLoaderProps) {
@@ -632,7 +635,13 @@ export function ActionLoader({
       data-variant={variant}
       data-size={size}
       data-tone={tone}
-      className={cn("inline-flex min-w-0 max-w-full items-center gap-2", size === "lg" ? "text-base" : "text-sm", className)}
+      {...effectProps(effect)}
+      className={cn(
+        "inline-flex min-w-0 max-w-full items-center gap-2",
+        size === "lg" ? "text-base" : "text-sm",
+        effectClass(effect),
+        className,
+      )}
       {...(label ? { role: "status" } : {})}
       {...props}
     >

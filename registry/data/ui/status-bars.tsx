@@ -23,7 +23,7 @@ import {
   Wrench,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
 import { effectFill, type FillMode, resolveFillMode } from "@/registry/data/lib/effect-fill";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
@@ -252,6 +252,8 @@ export interface StatusBarsProps extends Omit<React.ComponentProps<"div">, "chil
   sla?: number;
   /** Bar fill: flat, dot matrix or dither screen. Follows the active effect when omitted. */
   mode?: FillMode;
+  /** Material effect modifier (drives `mode` when `mode` is omitted). Default `"inherit"`. */
+  effect?: EffectProp;
   /** Height of each vertical status bar in px. Default 28. */
   barHeight?: number;
   /** Locale for date formatting in tooltips. Default `"en-US"`. */
@@ -278,6 +280,7 @@ function StatusBars({
   currentStatus,
   sla,
   mode: modeProp,
+  effect = "inherit",
   barHeight = 28,
   locale = "en-US",
   showHeader = true,
@@ -292,7 +295,7 @@ function StatusBars({
   const inGroup = React.useContext(StatusBarsGroupContext);
   const isBare = bare ?? inGroup;
 
-  const mode = resolveFillMode(modeProp, useActiveEffect());
+  const mode = resolveFillMode(modeProp, useActiveEffect(effect));
   const { reduced } = useMotionPreset();
   const rootRef = React.useRef<HTMLDivElement>(null);
   const barRefs = React.useRef<Array<HTMLButtonElement | null>>([]);

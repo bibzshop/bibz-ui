@@ -38,7 +38,7 @@ import { Input } from "@/registry/base/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/registry/base/ui/input-group";
 import type { Status } from "@/registry/base/ui/status-indicator";
 import { Ellipsis, MessageSquare, Pencil, Search, Trash2 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 import { ElapsedText, formatElapsed } from "./elapsed-text";
 
@@ -146,6 +146,8 @@ interface SessionListContextValue {
   onDelete: ((id: string) => void) | undefined;
   now: number | undefined;
   labels: SessionListLabels;
+  compact: boolean;
+  effect: EffectProp;
 }
 
 const SessionListContext = React.createContext<SessionListContextValue>({
@@ -155,6 +157,8 @@ const SessionListContext = React.createContext<SessionListContextValue>({
   onDelete: undefined,
   now: undefined,
   labels: DEFAULT_LABELS,
+  compact: false,
+  effect: "inherit",
 });
 
 function SessionListSearch({ className, ...props }: Omit<React.ComponentProps<typeof InputGroupInput>, "type">) {
@@ -189,10 +193,13 @@ function SessionListGroup({
 /** One session: avatar, title, agent and age, marks, menu. */
 function SessionListItem({
   session,
+  effect: effectProp,
   className,
   ...props
-}: Omit<React.ComponentProps<"li">, "children"> & { session: SessionSummary }) {
-  const { selected, select, onRename, onDelete, now, labels } = React.useContext(SessionListContext);
+}: Omit<React.ComponentProps<"li">, "children"> & { session: SessionSummary; effect?: EffectProp }) {
+  const { selected, select, onRename, onDelete, now, labels, compact, effect: listEffect } =
+    React.useContext(SessionListContext);
+  const resolvedEffect = effectProp ?? listEffect;
   const [renaming, setRenaming] = React.useState(false);
   const title = session.title.trim() || labels.untitled;
   const working = session.status === "working";
@@ -211,10 +218,14 @@ function SessionListItem({
       data-slot="session-list-item"
       data-selected={isSelected || undefined}
       data-status={session.status}
+      data-compact={compact || undefined}
+      {...effectProps(resolvedEffect)}
       className={cn(
-        "group/session relative flex min-w-0 items-center gap-2.5 rounded-(--field-radius) px-2 py-1.5 transition-colors duration-fast ease-standard",
+        "group/session relative flex min-w-0 items-center rounded-(--field-radius) transition-colors duration-fast ease-standard",
+        compact ? "gap-2 px-2 py-1" : "gap-2.5 px-2 py-1.5",
         "hover:bg-accent/50 data-selected:bg-selected data-selected:text-selected-foreground",
         "has-[[data-slot=session-list-item-trigger]:focus-visible]:ring-[3px] has-[[data-slot=session-list-item-trigger]:focus-visible]:ring-ring/50",
+        effectClass(resolvedEffect),
         className,
       )}
       {...props}
@@ -239,14 +250,20 @@ function SessionListItem({
         {session.agent ? (
           <AgentAvatar
             name={session.agent.name}
-            size="default"
+            size={compact ? "sm" : "default"}
             animate="never"
+            effect={resolvedEffect}
             {...(session.agent.look ? { look: session.agent.look } : {})}
             {...(session.agent.avatarSrc ? { src: session.agent.avatarSrc } : {})}
             {...(session.status ? { status: session.status } : {})}
           />
         ) : (
-          <span className="grid size-8 place-items-center rounded-full bg-muted text-muted-foreground [&_svg]:size-4">
+          <span
+            className={cn(
+              "grid place-items-center rounded-full bg-muted text-muted-foreground",
+              compact ? "size-6 [&_svg]:size-3.5" : "size-8 [&_svg]:size-4",
+            )}
+          >
             <MessageSquare aria-hidden="true" />
           </span>
         )}
@@ -354,6 +371,10 @@ export interface SessionListProps extends Omit<React.ComponentProps<"div">, "def
   onDelete?: (id: string) => void;
   /** A fixed "now" (tests, screenshots); otherwise ages follow the clock. */
   now?: number;
+  /** Tighter vertical density for dense sidebars. Default `false`. */
+  compact?: boolean;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   labels?: Partial<Omit<SessionListLabels, "groups" | "ages">> & {
     groups?: Partial<SessionListLabels["groups"]>;
     ages?: Partial<SessionListLabels["ages"]>;
@@ -375,6 +396,8 @@ function SessionList({
   onRename,
   onDelete,
   now,
+  compact = false,
+  effect = "inherit",
   labels: labelsInput,
   className,
   children,
@@ -403,8 +426,10 @@ function SessionList({
       onDelete,
       now,
       labels,
+      compact,
+      effect,
     }),
-    [value, ownValue, onValueChange, onRename, onDelete, now, labels],
+    [value, ownValue, onValueChange, onRename, onDelete, now, labels, compact, effect],
   );
   const shown = q ? sessions.filter((s) => matches(s, q)) : sessions;
   const groups = groupSessionsByDate(shown, now);

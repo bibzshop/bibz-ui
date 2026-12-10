@@ -14,7 +14,11 @@
           "target": "@components/blocks/kanban-issues.tsx"
         }
       ],
-      "categories": ["blocks", "kanban"]
+      "categories": ["blocks", "data", "kanban"],
+      "meta": {
+        "tags": ["kanban-issues", "linear", "jira", "tracker", "tasks", "board"],
+        "useCases": ["engineering issue tracker board", "prioritized workflow kanban"]
+      }
     },
     {
       "name": "kanban-crm",
@@ -29,7 +33,11 @@
           "target": "@components/blocks/kanban-crm.tsx"
         }
       ],
-      "categories": ["blocks", "kanban"]
+      "categories": ["blocks", "data", "kanban"],
+      "meta": {
+        "tags": ["crm", "sales-pipeline", "deals", "forecast", "stages", "kanban"],
+        "useCases": ["sales deal pipeline board", "revenue forecast by stage"]
+      }
     },
     {
       "name": "kanban-swimlanes",
@@ -44,7 +52,11 @@
           "target": "@components/blocks/kanban-swimlanes.tsx"
         }
       ],
-      "categories": ["blocks", "kanban"]
+      "categories": ["blocks", "data", "kanban"],
+      "meta": {
+        "tags": ["swimlanes", "sprint", "epics", "agile", "board", "kanban"],
+        "useCases": ["agile sprint board by epic", "collapsible swimlane kanban"]
+      }
     },
     {
       "name": "table-users",
@@ -59,7 +71,11 @@
           "target": "@components/blocks/table-users.tsx"
         }
       ],
-      "categories": ["blocks", "data-table"]
+      "categories": ["blocks", "data", "data-table"],
+      "meta": {
+        "tags": ["users-table", "members", "roles", "crud", "bulk-actions", "admin"],
+        "useCases": ["workspace user management table", "admin members directory with roles"]
+      }
     },
     {
       "name": "table-invoices",
@@ -74,7 +90,11 @@
           "target": "@components/blocks/table-invoices.tsx"
         }
       ],
-      "categories": ["blocks", "data-table"]
+      "categories": ["blocks", "data", "data-table"],
+      "meta": {
+        "tags": ["invoices", "billing", "server-table", "async", "finance", "totals"],
+        "useCases": ["server-side invoices table", "billing history with status tabs"]
+      }
     },
     {
       "name": "table-virtual",
@@ -89,7 +109,11 @@
           "target": "@components/blocks/table-virtual.tsx"
         }
       ],
-      "categories": ["blocks", "data-table"]
+      "categories": ["blocks", "data", "data-table"],
+      "meta": {
+        "tags": ["virtual-table", "logs", "10k-rows", "high-volume", "performance"],
+        "useCases": ["high-volume request logs table", "virtualized 10k row dataset"]
+      }
     },
     {
       "name": "table-rich",
@@ -104,7 +128,11 @@
           "target": "@components/blocks/table-rich.tsx"
         }
       ],
-      "categories": ["blocks", "data-table"]
+      "categories": ["blocks", "data", "data-table"],
+      "meta": {
+        "tags": ["rich-table", "campaigns", "sparklines", "saved-views", "facets"],
+        "useCases": ["rich marketing campaigns table", "table with sparklines and saved views"]
+      }
     },
     {
       "name": "table-tree",
@@ -119,7 +147,11 @@
           "target": "@components/blocks/table-tree.tsx"
         }
       ],
-      "categories": ["blocks", "data-table"]
+      "categories": ["blocks", "data", "data-table"],
+      "meta": {
+        "tags": ["tree-table", "nested-rows", "budget", "hierarchy", "finance"],
+        "useCases": ["hierarchical budget breakdown table", "expandable department tree grid"]
+      }
     },
     {
       "name": "gantt-roadmap",
@@ -135,7 +167,11 @@
           "target": "@components/blocks/gantt-roadmap.tsx"
         }
       ],
-      "categories": ["blocks", "gantt"]
+      "categories": ["blocks", "data", "gantt"],
+      "meta": {
+        "tags": ["gantt-roadmap", "quarters", "milestones", "planning", "timeline"],
+        "useCases": ["quarterly product roadmap block", "interactive initiative timeline"]
+      }
     },
     {
       "name": "calendar-planning",
@@ -152,7 +188,11 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/big-calendar.css\";` to your main CSS (from the big-calendar item).",
-      "categories": ["blocks", "big-calendar"]
+      "categories": ["blocks", "data", "calendar"],
+      "meta": {
+        "tags": ["team-calendar", "planning", "scheduling", "resources", "week"],
+        "useCases": ["team resource planning calendar", "multi-person weekly schedule"]
+      }
     },
     {
       "name": "dashboard-analytics",
@@ -169,7 +209,11 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/dashboard.css\";` to your main CSS (from the dashboard item).",
-      "categories": ["blocks", "dashboard"]
+      "categories": ["blocks", "shells", "dashboard"],
+      "meta": {
+        "tags": ["analytics", "widgets", "traffic", "draggable-dashboard", "charts"],
+        "useCases": ["draggable web analytics dashboard", "customizable metric overview"]
+      }
     },
     {
       "name": "auth-login",
@@ -193,7 +237,11 @@
           "target": "@components/blocks/auth-login.tsx"
         }
       ],
-      "categories": ["blocks", "auth"]
+      "categories": ["blocks", "auth", "login"],
+      "meta": {
+        "tags": ["login", "sign-in", "oauth", "magic-link", "passkey", "auth"],
+        "useCases": ["ready-made user login page", "oauth and magic link sign-in"]
+      }
     },
     {
       "name": "auth-signup",
@@ -217,7 +265,11 @@
           "target": "@components/blocks/auth-signup.tsx"
         }
       ],
-      "categories": ["blocks", "auth"]
+      "categories": ["blocks", "auth", "signup"],
+      "meta": {
+        "tags": ["signup", "register", "onboarding", "password-strength", "oauth"],
+        "useCases": ["user registration screen", "create account page with strength meter"]
+      }
     },
     {
       "name": "auth-otp",
@@ -240,7 +292,11 @@
           "target": "@components/blocks/auth-otp.tsx"
         }
       ],
-      "categories": ["blocks", "auth"]
+      "categories": ["blocks", "auth", "otp"],
+      "meta": {
+        "tags": ["otp", "2fa", "mfa", "verification", "code", "security"],
+        "useCases": ["two-factor code verification page", "email or sms otp step"]
+      }
     },
     {
       "name": "auth-forgot-password",
@@ -262,7 +318,11 @@
           "target": "@components/blocks/auth-forgot-password.tsx"
         }
       ],
-      "categories": ["blocks", "auth"]
+      "categories": ["blocks", "auth", "password-reset"],
+      "meta": {
+        "tags": ["forgot-password", "reset-password", "recovery", "email", "auth"],
+        "useCases": ["password reset request flow", "set new password screen"]
+      }
     },
     {
       "name": "settings-page",
@@ -291,7 +351,11 @@
           "target": "@components/blocks/settings-page.tsx"
         }
       ],
-      "categories": ["blocks", "settings"]
+      "categories": ["blocks", "ops", "settings"],
+      "meta": {
+        "tags": ["settings", "account", "profile", "security", "billing", "preferences"],
+        "useCases": ["complete account settings page", "multi-tab user and billing settings"]
+      }
     },
     {
       "name": "app-shell",
@@ -325,7 +389,11 @@
           "target": "@components/blocks/app-shell.tsx"
         }
       ],
-      "categories": ["blocks", "app-shell"]
+      "categories": ["blocks", "shells", "app-shell"],
+      "meta": {
+        "tags": ["app-shell", "layout", "sidebar", "topbar", "command-palette", "saas"],
+        "useCases": ["full saas application frame", "workspace sidebar and topbar template"]
+      }
     },
     {
       "name": "onboarding",
@@ -353,7 +421,11 @@
           "target": "@components/blocks/onboarding.tsx"
         }
       ],
-      "categories": ["blocks", "onboarding"]
+      "categories": ["blocks", "product", "onboarding"],
+      "meta": {
+        "tags": ["onboarding", "welcome", "wizard", "setup-flow", "activation"],
+        "useCases": ["new user onboarding wizard", "multi-step workspace setup flow"]
+      }
     },
     {
       "name": "error-pages",
@@ -377,7 +449,11 @@
           "target": "@components/blocks/error-pages.tsx"
         }
       ],
-      "categories": ["blocks", "feedback"]
+      "categories": ["blocks", "product", "errors"],
+      "meta": {
+        "tags": ["404", "500", "offline", "maintenance", "forbidden", "error-page"],
+        "useCases": ["404 and 500 error screens", "maintenance and no-access states"]
+      }
     },
     {
       "name": "pricing",
@@ -401,7 +477,11 @@
           "target": "@components/blocks/pricing.tsx"
         }
       ],
-      "categories": ["blocks", "marketing"]
+      "categories": ["blocks", "product", "marketing"],
+      "meta": {
+        "tags": ["pricing", "plans", "tiers", "billing", "comparison", "faq"],
+        "useCases": ["saas pricing and plans page", "monthly/yearly tier comparison"]
+      }
     },
     {
       "name": "chatbot",
@@ -443,7 +523,11 @@
           "target": "@components/blocks/chatbot.tsx"
         }
       ],
-      "categories": ["blocks", "ai"]
+      "categories": ["blocks", "ai", "chat"],
+      "meta": {
+        "tags": ["chatbot", "ai-workspace", "sessions", "tools", "approvals", "voice"],
+        "useCases": ["drop-in ai assistant workspace", "full chatgpt-style application block"]
+      }
     },
     {
       "name": "page-shell",
@@ -474,7 +558,11 @@
           "target": "@components/blocks/page-shell.tsx"
         }
       ],
-      "categories": ["blocks", "app-shell"]
+      "categories": ["blocks", "shells", "page-shell"],
+      "meta": {
+        "tags": ["page-shell", "page-layout", "toolbar", "aside", "filters", "template"],
+        "useCases": ["standard list or detail page layout", "responsive main and aside page"]
+      }
     },
     {
       "name": "dashboard-shell",
@@ -506,7 +594,11 @@
           "target": "@components/blocks/dashboard-shell.tsx"
         }
       ],
-      "categories": ["blocks", "dashboard"]
+      "categories": ["blocks", "shells", "dashboard"],
+      "meta": {
+        "tags": ["dashboard-shell", "analytics", "kpi", "charts", "sidebar", "overview"],
+        "useCases": ["complete analytics dashboard page", "kpi and chart overview screen"]
+      }
     },
     {
       "name": "changelog-timeline",
@@ -532,7 +624,11 @@
           "target": "@components/blocks/changelog-timeline.tsx"
         }
       ],
-      "categories": ["blocks", "product"]
+      "categories": ["blocks", "product", "changelog"],
+      "meta": {
+        "tags": ["changelog", "releases", "whats-new", "timeline", "updates"],
+        "useCases": ["product changelog and release notes", "filterable version history"]
+      }
     },
     {
       "name": "team-members",
@@ -561,7 +657,11 @@
           "target": "@components/blocks/team-members.tsx"
         }
       ],
-      "categories": ["blocks", "ops"]
+      "categories": ["blocks", "ops", "team"],
+      "meta": {
+        "tags": ["team", "seats", "invites", "roles", "roster", "workspace"],
+        "useCases": ["team seats and invites manager", "workspace role administration"]
+      }
     },
     {
       "name": "env-editor",
@@ -588,7 +688,11 @@
           "target": "@components/blocks/env-editor.tsx"
         }
       ],
-      "categories": ["blocks", "ops"]
+      "categories": ["blocks", "ops", "secrets"],
+      "meta": {
+        "tags": ["env", "secrets", "dotenv", "variables", "devops", "masked"],
+        "useCases": ["environment variables manager", "masked secrets editor with bulk paste"]
+      }
     },
     {
       "name": "api-keys",
@@ -616,7 +720,11 @@
           "target": "@components/blocks/api-keys.tsx"
         }
       ],
-      "categories": ["blocks", "ops"]
+      "categories": ["blocks", "ops", "credentials"],
+      "meta": {
+        "tags": ["api-keys", "tokens", "credentials", "scopes", "security", "revoke"],
+        "useCases": ["developer api key management", "scoped token minting and revocation"]
+      }
     },
     {
       "name": "ip-allowlist",
@@ -644,7 +752,11 @@
           "target": "@components/blocks/ip-allowlist.tsx"
         }
       ],
-      "categories": ["blocks", "ops"]
+      "categories": ["blocks", "ops", "security"],
+      "meta": {
+        "tags": ["firewall", "cidr", "ip-allowlist", "security", "network", "rules"],
+        "useCases": ["ip firewall allowlist console", "cidr subnet access control"]
+      }
     },
     {
       "name": "job-queue",
@@ -670,7 +782,11 @@
           "target": "@components/blocks/job-queue.tsx"
         }
       ],
-      "categories": ["blocks", "ops"]
+      "categories": ["blocks", "ops", "workers"],
+      "meta": {
+        "tags": ["job-queue", "workers", "background-jobs", "retry", "monitoring", "ops"],
+        "useCases": ["background job queue monitor", "failed job inspection and retry"]
+      }
     },
     {
       "name": "csv-import",
@@ -697,7 +813,11 @@
           "target": "@components/blocks/csv-import.tsx"
         }
       ],
-      "categories": ["blocks", "data"]
+      "categories": ["blocks", "data", "import"],
+      "meta": {
+        "tags": ["csv", "import", "wizard", "mapping", "validation", "bulk-upload"],
+        "useCases": ["multi-step csv data importer", "column mapping and validation flow"]
+      }
     },
     {
       "name": "integrations",
@@ -723,7 +843,11 @@
           "target": "@components/blocks/integrations.tsx"
         }
       ],
-      "categories": ["blocks", "ops"]
+      "categories": ["blocks", "ops", "connectors"],
+      "meta": {
+        "tags": ["integrations", "webhooks", "apps", "marketplace", "connectors", "sync"],
+        "useCases": ["third-party integrations directory", "connect and configure external apps"]
+      }
     },
     {
       "name": "duel",
@@ -748,7 +872,11 @@
           "target": "@components/blocks/duel.tsx"
         }
       ],
-      "categories": ["blocks", "product"]
+      "categories": ["blocks", "product", "voting"],
+      "meta": {
+        "tags": ["duel", "versus", "swipe", "elo", "ranking", "comparison", "tinder"],
+        "useCases": ["head-to-head voting and ranking", "swipeable card comparison game"]
+      }
     },
     {
       "name": "views-roadmap",
@@ -772,7 +900,11 @@
           "target": "@components/blocks/views-roadmap.tsx"
         }
       ],
-      "categories": ["blocks", "data"]
+      "categories": ["blocks", "data", "multi-view"],
+      "meta": {
+        "tags": ["roadmap", "multi-view", "notion", "table", "kanban", "gantt", "calendar"],
+        "useCases": ["multi-view project tracker", "synced table, board, gantt and calendar"]
+      }
     },
     {
       "name": "views-catalog",
@@ -798,7 +930,11 @@
           "target": "@components/blocks/views-catalog.tsx"
         }
       ],
-      "categories": ["blocks", "data"]
+      "categories": ["blocks", "data", "multi-view"],
+      "meta": {
+        "tags": ["catalog", "multi-view", "bento", "masonry", "constellation", "media"],
+        "useCases": ["multi-view media asset catalog", "switchable visual gallery and table"]
+      }
     }
   ]
 }

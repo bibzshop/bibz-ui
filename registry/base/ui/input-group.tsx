@@ -7,18 +7,26 @@
 import type * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
 import { Textarea } from "@/registry/base/ui/textarea";
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+function InputGroup({
+  className,
+  effect,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
   return (
     <div
       data-slot="input-group"
       role="group"
+      {...effectProps(effect)}
       className={cn(
-        "group/input-group relative flex w-full items-center rounded-(--field-radius) border border-input bg-field shadow-(--field-shadow) transition-[color,box-shadow] outline-none",
+        "group/input-group relative flex w-full items-center rounded-(--field-radius) border border-input bg-field shadow-(--field-shadow) transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard outline-none hover:border-line-strong",
         "h-9 min-w-0 has-[>textarea]:h-auto",
 
         // Variants based on alignment.
@@ -33,6 +41,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
         // Error state.
         "has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-destructive/20 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40",
 
+        effectClass(effect),
         className,
       )}
       {...props}

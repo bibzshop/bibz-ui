@@ -35,7 +35,7 @@ import { Button } from "@/registry/base/ui/button";
 import { Card } from "@/registry/base/ui/card";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { ArrowRight, CircleAlert, Info } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /* ── shell ─────────────────────────────────────────────────────────────── */
 
@@ -47,9 +47,11 @@ export interface AuthShellProps extends React.ComponentProps<"div"> {
   aside?: React.ReactNode;
   /** Small print under the form: usually an `AuthFooter`. */
   footer?: React.ReactNode;
+  /** Material surface effect modifier applied to the shell card / form surface. */
+  effect?: EffectProp;
 }
 
-function AuthShell({ layout = "centered", brand, aside, footer, className, children, ...props }: AuthShellProps) {
+function AuthShell({ layout = "centered", brand, aside, footer, effect, className, children, ...props }: AuthShellProps) {
   if (layout === "split") {
     return (
       <div
@@ -61,7 +63,11 @@ function AuthShell({ layout = "centered", brand, aside, footer, className, child
         <div className="grid flex-1 @3xl/auth:grid-cols-[minmax(0,44fr)_minmax(0,56fr)]">
           <div
             data-slot="auth-shell-main"
-            className="flex min-h-full flex-col px-6 py-8 @sm/auth:px-10 @3xl/auth:border-e @3xl/auth:border-line @6xl/auth:px-16"
+            {...effectProps(effect)}
+            className={cn(
+              "flex min-h-full flex-col px-6 py-8 @sm/auth:px-10 @3xl/auth:border-e @3xl/auth:border-line @6xl/auth:px-16",
+              effectClass(effect),
+            )}
           >
             {brand ? <div data-slot="auth-shell-brand">{brand}</div> : null}
             <div className="flex flex-1 items-center py-10">
@@ -90,7 +96,11 @@ function AuthShell({ layout = "centered", brand, aside, footer, className, child
       {...props}
     >
       {brand ? <div data-slot="auth-shell-brand">{brand}</div> : null}
-      <Card data-slot="auth-shell-content" className="w-full max-w-sm gap-6 px-6 py-7 @md/auth:px-8 @md/auth:py-8">
+      <Card
+        data-slot="auth-shell-content"
+        effect={effect}
+        className="w-full max-w-sm gap-6 px-6 py-7 @md/auth:px-8 @md/auth:py-8"
+      >
         {children}
       </Card>
       {footer}

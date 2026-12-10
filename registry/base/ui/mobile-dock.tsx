@@ -18,7 +18,7 @@ import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { MoreHorizontalIcon, PlusIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type MobileDockVariant = "dock" | "floating" | "pill" | "tab-bar" | "glass-island";
 
@@ -163,6 +163,8 @@ export interface MobileDockProps extends Omit<React.ComponentProps<"nav">, "chil
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   children?: React.ReactNode;
 }
 
@@ -172,6 +174,7 @@ function MobileDock({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  effect,
   className,
   children,
   "aria-label": ariaLabel = "Mobile navigation",
@@ -330,12 +333,15 @@ function MobileDock({
             data-slot="mobile-dock"
             data-variant={variant}
             data-state={expanded ? "open" : "closed"}
+            data-fx-surface=""
             aria-label={ariaLabel}
+            {...effectProps(effect)}
             style={{ y: lift }}
             className={cn(
               posClass,
               "inset-x-0 bottom-0 z-50 border-t border-line bg-surface-overlay pb-[env(safe-area-inset-bottom)] shadow-overlay surface-overlay",
               variant === "dock" && "rounded-t-(--overlay-radius)",
+              effectClass(effect),
               className,
             )}
             drag={hasDrawer && !dialOpen ? "y" : false}
@@ -377,6 +383,7 @@ function MobileDock({
             data-variant={variant}
             data-state={expanded ? "open" : "closed"}
             aria-label={ariaLabel}
+            {...effectProps(effect)}
             drag={hasDrawer && !dialOpen ? "y" : false}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0.16, bottom: 0.12 }}
@@ -385,6 +392,7 @@ function MobileDock({
             className={cn(
               posClass,
               "pointer-events-none inset-x-3 bottom-2.5 z-50 flex flex-col items-center gap-2 pb-[env(safe-area-inset-bottom)]",
+              effectClass(effect),
               className,
             )}
             {...(props as React.ComponentProps<typeof motion.nav>)}

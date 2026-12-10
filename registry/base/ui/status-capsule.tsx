@@ -15,7 +15,7 @@ import * as React from "react";
 
 import { CheckIcon, CircleAlertIcon, TriangleAlertIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export const STATUS_CAPSULE_STATUSES = ["idle", "running", "success", "warning", "error"] as const;
 export type StatusCapsuleStatus = (typeof STATUS_CAPSULE_STATUSES)[number];
@@ -54,6 +54,8 @@ export interface StatusCapsuleProps
   size?: "sm" | "default";
   /** Sweep a subtle light ribbon across the capsule when arriving at success/warning/error. */
   scan?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 function StatusGlyph({
@@ -101,6 +103,7 @@ function StatusCapsule({
   detail,
   size = "default",
   scan = true,
+  effect,
   className,
   role,
   ...props
@@ -130,7 +133,8 @@ function StatusCapsule({
       data-size={size}
       role={role ?? (urgent ? "alert" : "status")}
       aria-live={urgent ? "assertive" : "polite"}
-      className={cn(statusCapsuleVariants({ status, size }), className)}
+      {...effectProps(effect)}
+      className={cn(statusCapsuleVariants({ status, size }), effectClass(effect), className)}
       {...props}
     >
       {/* Scanning light ribbon on arrival at a result state */}

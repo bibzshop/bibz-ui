@@ -13,7 +13,7 @@
  * (`pnpm style:check` enforces it), the rest are the style's DEFAULTS for the
  * other axes, proposed when the style is picked:
  *
- *   @kind         classic | myne                  which shelf the picker puts it on
+ *   @kind         aesthetic | brand             which shelf the picker puts it on
  *   @palette      a palette id                    (default: the neutral one)
  *   @icons        <set> [light|regular|bold]      e.g. `phosphor regular`
  *   @font-body    a font id from lib/fonts.ts     (default: the style's own stack)
@@ -30,17 +30,27 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const styles = join(root, "registry/core/styles");
 /** Picker order; a style not listed here goes after, alphabetically. */
 const ORDER = [
+  // Design styles (aesthetic)
   "flat",
   "modern",
-  "notion",
   "tonal",
   "glass",
   "neumorph",
   "clay",
   "brutalist",
-  "myne",
   "bitmap",
+  // Brands (brand)
+  "apple",
+  "claude",
+  "perplexity",
+  "linear",
+  "vercel",
+  "stripe",
+  "raycast",
+  "supabase",
+  "notion",
   "nothing",
+  "myne",
 ];
 
 export function readHeader(src) {
@@ -77,7 +87,7 @@ function read(dir) {
         name: field("name") ?? id.replace(/(^|-)(\w)/g, (_, s, c) => (s ? " " : "") + c.toUpperCase()),
         description: field("description") ?? "",
         swatch,
-        ...(dir === "skins" ? { kind: field("kind") ?? "classic", defaults } : {}),
+        ...(dir === "skins" ? { kind: field("kind") ?? "aesthetic", defaults } : {}),
       };
     });
 }
@@ -108,9 +118,11 @@ export interface StyleDefaults {
   readonly texture?: number;
 }
 
+export type StyleKind = "aesthetic" | "brand";
+
 export interface StyleOption extends ThemeOption {
-  /** \`classic\` design languages, or \`myne\`: the looks of Leo's own apps. */
-  readonly kind: string;
+  /** \`aesthetic\` design styles (Flat, Glass, Clay…), or \`brand\` design systems (Apple, Claude, Linear…). */
+  readonly kind: StyleKind;
   readonly defaults: StyleDefaults;
 }
 
@@ -158,4 +170,4 @@ ${skins.map((t) => `@import "./${basename(t.file)}";`).join("\n")}
   console.log(`theme-sync: ${skins.length} styles, ${palettes.length} palettes`);
 }
 
-export { skins, palettes };
+export { palettes, skins };

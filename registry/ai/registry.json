@@ -55,7 +55,11 @@
           "target": "@ui/shimmer.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "activity"],
+      "meta": {
+        "tags": ["shimmer", "sweep", "loading-text", "wip", "highlight"],
+        "useCases": ["shimmering status text", "in-progress agent label"]
+      }
     },
     {
       "name": "action-loader",
@@ -71,7 +75,11 @@
           "target": "@ui/action-loader.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "activity"],
+      "meta": {
+        "tags": ["loader", "thinking", "agent-state", "shimmer", "glyph", "status"],
+        "useCases": ["live agent action indicator", "thinking or searching status glyph"]
+      }
     },
     {
       "name": "loader",
@@ -86,7 +94,11 @@
           "target": "@ui/loader.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "activity"],
+      "meta": {
+        "tags": ["loader", "dots", "thinking", "dither", "voice-wave", "typing"],
+        "useCases": ["typing or thinking dot animation", "dithered ai working indicator"]
+      }
     },
     {
       "name": "code-block",
@@ -109,7 +121,11 @@
           "target": "@ui/code-block.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "developer"],
+      "meta": {
+        "tags": ["code", "shiki", "syntax-highlighting", "copy", "line-numbers"],
+        "useCases": ["syntax-highlighted code snippet", "multi-language code viewer"]
+      }
     },
     {
       "name": "conversation",
@@ -125,7 +141,11 @@
           "target": "@ui/conversation.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "chat"],
+      "meta": {
+        "tags": ["conversation", "thread", "stick-to-bottom", "streaming", "scroll"],
+        "useCases": ["auto-scrolling chat thread", "streaming message viewport"]
+      }
     },
     {
       "name": "message",
@@ -149,8 +169,12 @@
           "target": "@ui/message.tsx"
         }
       ],
-      "categories": ["ai"],
-      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
+      "categories": ["ai", "chat"],
+      "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS.",
+      "meta": {
+        "tags": ["message", "bubble", "markdown", "streamdown", "branches", "ai"],
+        "useCases": ["streaming markdown assistant reply", "branched conversation message"]
+      }
     },
     {
       "name": "prompt-input",
@@ -189,14 +213,16 @@
           "target": "@lib/prompt-mentions.ts"
         }
       ],
-      "categories": ["ai"],
+      "categories": ["ai", "inputs"],
       "meta": {
         "parts": {
           "prompt-input": "The form, textarea, attachments, tools, action menu and submit.",
           "prompt-input-editor": "An editor with trigger menus (@ mentions, / commands, any character you declare) and tinted inline chips, in place of the textarea.",
           "prompt-input-menu": "The grouped, keyboard-driven listbox of the trigger menus: tinted icons, matched text, loading and empty states.",
           "prompt-mentions": "Trigger detection for any character, fuzzy score, tones and the editor DOM model."
-        }
+        },
+        "tags": ["prompt", "composer", "mentions", "slash-commands", "attachments", "chat-input"],
+        "useCases": ["ai chat composer with @mentions", "multi-modal prompt input bar"]
       }
     },
     {
@@ -212,7 +238,11 @@
           "target": "@ui/speech-input.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "inputs"],
+      "meta": {
+        "tags": ["speech", "dictation", "microphone", "voice", "stt", "audio"],
+        "useCases": ["voice-to-text dictation button", "audio recording prompt input"]
+      }
     },
     {
       "name": "tool",
@@ -234,7 +264,11 @@
           "target": "@ui/tool.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "activity"],
+      "meta": {
+        "tags": ["tool-call", "function-call", "mcp", "input-output", "collapsible"],
+        "useCases": ["inspect ai tool call payload", "live function execution card"]
+      }
     },
     {
       "name": "reasoning",
@@ -249,7 +283,11 @@
           "target": "@ui/reasoning.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "activity"],
+      "meta": {
+        "tags": ["reasoning", "thinking", "chain-of-thought", "trace", "collapsible"],
+        "useCases": ["collapsible chain-of-thought trace", "model thinking timer"]
+      }
     },
     {
       "name": "plan",
@@ -264,7 +302,11 @@
           "target": "@ui/plan.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "activity"],
+      "meta": {
+        "tags": ["plan", "proposal", "steps", "checklist", "agent"],
+        "useCases": ["proposed agent execution plan", "collapsible multi-step roadmap"]
+      }
     },
     {
       "name": "task",
@@ -279,7 +321,11 @@
           "target": "@ui/task.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "activity"],
+      "meta": {
+        "tags": ["task", "subagent", "delegation", "step", "card"],
+        "useCases": ["delegated subagent task card", "background step status"]
+      }
     },
     {
       "name": "suggestion",
@@ -294,7 +340,11 @@
           "target": "@ui/suggestion.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "chat"],
+      "meta": {
+        "tags": ["suggestions", "prompts", "starters", "follow-up", "chips"],
+        "useCases": ["conversation starter prompts", "follow-up question buttons"]
+      }
     },
     {
       "name": "actions",
@@ -309,7 +359,11 @@
           "target": "@ui/actions.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "chat"],
+      "meta": {
+        "tags": ["message-actions", "copy", "retry", "feedback", "thumbs", "hover"],
+        "useCases": ["copy and regenerate message bar", "response rating controls"]
+      }
     },
     {
       "name": "sources",
@@ -329,7 +383,11 @@
           "target": "@ui/sources.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "citations"],
+      "meta": {
+        "tags": ["sources", "references", "rag", "favicons", "links", "sheet"],
+        "useCases": ["rag retrieved source cards", "web search sources drawer"]
+      }
     },
     {
       "name": "citations",
@@ -344,7 +402,11 @@
           "target": "@ui/citations.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "citations"],
+      "meta": {
+        "tags": ["citations", "footnotes", "inline-links", "preview", "verification"],
+        "useCases": ["inline numbered citation pills", "verified source hover preview"]
+      }
     },
     {
       "name": "model-selector",
@@ -367,7 +429,11 @@
           "target": "@ui/model-selector.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "inputs"],
+      "meta": {
+        "tags": ["model-selector", "llm", "provider", "effort", "picker", "dropdown"],
+        "useCases": ["switch ai model and reasoning effort", "provider-grouped llm picker"]
+      }
     },
     {
       "name": "activity-thread",
@@ -398,7 +464,11 @@
           "target": "@ui/activity-thread.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "activity"],
+      "meta": {
+        "tags": ["activity", "steps", "agent-trace", "collapsible", "progress", "streaming"],
+        "useCases": ["live agent execution trace", "collapsible multi-step tool run"]
+      }
     },
     {
       "name": "chat-bubble",
@@ -414,7 +484,11 @@
           "target": "@ui/chat-bubble.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "chat"],
+      "meta": {
+        "tags": ["chat-bubble", "floating-chat", "widget", "orb", "assistant", "support"],
+        "useCases": ["floating ai help widget", "draggable corner chat assistant"]
+      }
     },
     {
       "name": "chat",
@@ -460,7 +534,7 @@
           "target": "@ui/user-turn.tsx"
         }
       ],
-      "categories": ["ai"],
+      "categories": ["ai", "chat"],
       "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS.",
       "dependencies": ["streamdown@2.8.0"],
       "meta": {
@@ -470,7 +544,9 @@
           "user-turn": "The user's message in its bubble, with a copy action.",
           "agent-turn": "One agent turn: activity threads, the answer with citations, sources, actions and follow-ups.",
           "turn-actions": "Copy, listen and cost details under an answer."
-        }
+        },
+        "tags": ["chat", "assistant", "turns", "streaming", "full-screen", "ai"],
+        "useCases": ["complete ai chat screen", "streaming assistant conversation"]
       }
     },
     {
@@ -514,7 +590,7 @@
           "target": "@ui/approval-card/reveal.ts"
         }
       ],
-      "categories": ["ai"],
+      "categories": ["ai", "activity"],
       "meta": {
         "parts": {
           "approval-card": "The guarded card and its parts: header, eyebrow, arm indicator, title, content, actions, option, hint.",
@@ -522,7 +598,9 @@
           "approval-stack": "Several pending decisions, paged or listed.",
           "gesture": "What counts as a real gesture.",
           "reveal": "Shows hidden characters in a command."
-        }
+        },
+        "tags": ["approval", "permission", "human-in-the-loop", "hitl", "guard", "confirm"],
+        "useCases": ["approve dangerous tool execution", "human-in-the-loop decision prompt"]
       },
       "dependencies": ["radix-ui", "motion@15.0.2"]
     },
@@ -539,8 +617,12 @@
           "target": "@ui/context-gauge.tsx"
         }
       ],
-      "categories": ["ai"],
-      "dependencies": ["radix-ui"]
+      "categories": ["ai", "activity"],
+      "dependencies": ["radix-ui"],
+      "meta": {
+        "tags": ["context-window", "tokens", "cost", "usage", "meter", "quota"],
+        "useCases": ["llm context window token meter", "session token and cost breakdown"]
+      }
     },
     {
       "name": "diff-viewer",
@@ -566,13 +648,15 @@
           "target": "@ui/diff-viewer/diff-model.ts"
         }
       ],
-      "categories": ["ai"],
+      "categories": ["ai", "developer"],
       "meta": {
         "parts": {
           "diff-viewer": "The viewer and its header, body, mode toggle, stat and status badge.",
           "diff-file-list": "The changed files as a keyboard listbox.",
           "diff-model": "Types, the unified-diff parser, the text diff and the row builders."
-        }
+        },
+        "tags": ["diff", "git", "code-review", "unified", "side-by-side", "patch"],
+        "useCases": ["review ai code edits", "side-by-side file diff viewer"]
       }
     },
     {
@@ -604,14 +688,16 @@
           "target": "@ui/log-view/ansi.ts"
         }
       ],
-      "categories": ["ai"],
+      "categories": ["ai", "developer"],
       "meta": {
         "parts": {
           "log-view": "The panel, its content, toolbar, wrap toggle, copy and jump buttons.",
           "log-view-search": "Search with highlighted matches.",
           "log-view-status": "The status bar: state, path, elapsed clock.",
           "ansi": "Basic ANSI SGR parsing."
-        }
+        },
+        "tags": ["terminal", "ansi", "logs", "console", "virtualized", "stdout"],
+        "useCases": ["live command terminal output", "ansi-colored build log viewer"]
       }
     },
     {
@@ -632,12 +718,14 @@
           "target": "@ui/file-tree/file-icons.tsx"
         }
       ],
-      "categories": ["ai"],
+      "categories": ["ai", "developer"],
       "meta": {
         "parts": {
           "file-tree": "The explorer, its rows, menu, inline name field and buildFileTree.",
           "file-icons": "File-type icons and the git status mark."
-        }
+        },
+        "tags": ["file-tree", "explorer", "workspace", "git-status", "files", "rename"],
+        "useCases": ["ide workspace file explorer", "project tree with git status marks"]
       }
     },
     {
@@ -654,7 +742,11 @@
           "target": "@ui/voice-pill.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "inputs"],
+      "meta": {
+        "tags": ["voice", "waveform", "recording", "equalizer", "transcript", "capsule"],
+        "useCases": ["live voice recording capsule", "real-time dictation transcript pill"]
+      }
     },
     {
       "name": "message-scroller",
@@ -670,7 +762,11 @@
           "target": "@ui/message-scroller.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "chat"],
+      "meta": {
+        "tags": ["scroller", "turn-anchor", "jump-rail", "history", "chat"],
+        "useCases": ["long agent conversation scroller", "jump-to-turn hairline rail"]
+      }
     },
     {
       "name": "log-stream",
@@ -694,7 +790,11 @@
           "target": "@ui/log-stream.tsx"
         }
       ],
-      "categories": ["ai"]
+      "categories": ["ai", "developer"],
+      "meta": {
+        "tags": ["logs", "structured-logs", "observability", "stream", "latency", "json"],
+        "useCases": ["live structured telemetry stream", "filterable server log inspector"]
+      }
     }
   ]
 }

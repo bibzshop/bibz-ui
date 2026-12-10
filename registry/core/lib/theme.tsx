@@ -48,6 +48,9 @@ export const EFFECT_STYLES: readonly EffectStyleOption[] = [
 
 const SKIN_DEFAULT_EFFECT: Partial<Record<SkinId, ComponentEffect>> = {
   glass: "glass",
+  apple: "glass",
+  raycast: "glass",
+  linear: "afterglow",
   myne: "dither",
   bitmap: "dither",
   nothing: "dot",

@@ -1,0 +1,199 @@
+/*
+ * @id perplexity
+ * @name Perplexity
+ * @description Scholarly research workspace — crisp cool-white canvas, pure white answer cards, razor-thin slate hairlines and refined serif headings.
+ * @swatch oklch(0.985 0.004 205) oklch(1 0 0) oklch(0.19 0.012 210)
+ * @kind brand
+ * @palette ocean
+ * @icons lucide regular
+ * @font-body inter
+ * @font-display newsreader
+ * @font-code jetbrains-mono
+ * @texture 0
+ *
+ * Perplexity AI research interface:
+ *
+ *  - Crisp cool off-white ground (`oklch(0.985 0.004 205)`) with pure white
+ *    answer cards and deep obsidian-teal-slate dark mode (`oklch(0.145 0.008 210)`
+ *    page / `oklch(0.185 0.01 210)` raised cards).
+ *  - Razor-thin cool-slate 1px borders carry structure with zero visual noise.
+ *  - Scholarly editorial serif headings (`Newsreader`) paired with crisp sans
+ *    body (`Inter`) and JetBrains Mono for citations and code.
+ *  - Generous 12px cards and clean soft-rounded 10px inputs/controls for
+ *    focused reading and fast search workflows.
+ */
+[data-skin="perplexity"][data-skin] {
+  --perplexity-ink: oklch(0.19 0.012 210);
+  --perplexity-shade: oklch(0.14 0.012 210);
+
+  --surface-page: oklch(0.985 0.004 205);
+  --surface-sunken: oklch(0.958 0.005 205);
+  --surface-base: oklch(0.97 0.005 205);
+  --surface-raised: oklch(1 0 0);
+  --surface-overlay: oklch(1 0 0);
+  --surface-floating: oklch(1 0 0);
+
+  --surface-sunken-shadow: 0 0 0 0 transparent;
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-shadow: 0 1px 2px 0 color-mix(in oklab, var(--perplexity-shade) 4%, transparent);
+  --surface-raised-sheen: none;
+  --surface-raised-backdrop: none;
+  --surface-overlay-shadow:
+    0 0 0 1px color-mix(in oklab, var(--perplexity-shade) 6%, transparent),
+    0 6px 18px -4px color-mix(in oklab, var(--perplexity-shade) 9%, transparent);
+  --surface-overlay-sheen: none;
+  --surface-overlay-backdrop: none;
+  --surface-floating-shadow:
+    0 0 0 1px color-mix(in oklab, var(--perplexity-shade) 7%, transparent),
+    0 16px 38px -10px color-mix(in oklab, var(--perplexity-shade) 14%, transparent);
+  --surface-floating-sheen: none;
+  --surface-floating-backdrop: none;
+
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+  --scrim: oklch(0.14 0.01 210 / 0.42);
+  --scrim-backdrop: none;
+  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line) calc(100% - 1px));
+
+  --text: var(--perplexity-ink);
+  --text-muted: oklch(0.44 0.012 210);
+  --text-subtle: oklch(0.56 0.01 210);
+
+  --line-subtle: color-mix(in oklab, var(--perplexity-ink) 7%, transparent);
+  --line: color-mix(in oklab, var(--perplexity-ink) 11%, transparent);
+  --line-strong: color-mix(in oklab, var(--perplexity-ink) 24%, transparent);
+  --line-control: color-mix(in oklab, var(--perplexity-ink) 17%, transparent);
+
+  --fill-secondary: oklch(0.946 0.006 205);
+  --fill-muted: oklch(0.952 0.006 205);
+  --fill-hover: color-mix(in oklab, var(--perplexity-ink) 5.5%, transparent);
+  --fill-hover-text: var(--perplexity-ink);
+  --fill-selected: oklch(0.935 0.008 205);
+  --fill-selected-text: var(--perplexity-ink);
+  --fill-thumb: oklch(1 0 0);
+  --field-fill: oklch(1 0 0);
+  --control-fill-outline: oklch(1 0 0);
+  --control-fill-outline-hover: oklch(0.962 0.005 205);
+  --fill-destructive: var(--destructive);
+
+  --surface-inverse: oklch(0.18 0.012 210);
+  --text-inverse: oklch(0.985 0.003 205);
+
+  --shape-sm: 6px;
+  --shape-md: 8px;
+  --shape-lg: 10px;
+  --shape-xl: 12px;
+  --shape-2xl: 16px;
+  --shape-pill: 9999px;
+
+  --card-radius: 12px;
+  --overlay-radius: 12px;
+  --button-radius: 10px;
+  --field-radius: 10px;
+  --badge-radius: 9999px;
+  --nav-radius: 8px;
+
+  --control-shadow: 0 1px 1px 0 color-mix(in oklab, var(--perplexity-shade) 5%, transparent);
+  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--perplexity-shade) 8%, transparent);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --selected-shadow: 0 0 0 0 transparent;
+  --badge-shadow: 0 0 0 0 transparent;
+  --field-shadow: 0 1px 2px 0 color-mix(in oklab, var(--perplexity-shade) 4%, transparent);
+  --rail-shadow: 0 0 0 0 transparent;
+
+  --type-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-display: "Newsreader Variable", "Newsreader", "Source Serif 4 Variable", Georgia, ui-serif, serif;
+  --type-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --type-tracking: -0.005em;
+  --type-tracking-display: -0.02em;
+  --type-case-display: none;
+  --type-weight-display: 500;
+}
+
+/* Dark: deep obsidian-teal-slate ground with clean lifted answer cards. */
+:is(.dark, .dark *)[data-skin="perplexity"][data-skin] {
+  --perplexity-ink: oklch(0.95 0.005 205);
+  --perplexity-shade: oklch(0.05 0.006 210);
+
+  --surface-page: oklch(0.145 0.008 210);
+  --surface-sunken: oklch(0.122 0.007 210);
+  --surface-base: oklch(0.135 0.008 210);
+  --surface-raised: oklch(0.185 0.01 210);
+  --surface-overlay: oklch(0.215 0.01 210);
+  --surface-floating: oklch(0.215 0.01 210);
+
+  --text: var(--perplexity-ink);
+  --text-muted: oklch(0.74 0.009 208);
+  --text-subtle: oklch(0.6 0.009 208);
+
+  --line-subtle: color-mix(in oklab, var(--perplexity-ink) 7%, transparent);
+  --line: color-mix(in oklab, var(--perplexity-ink) 11%, transparent);
+  --line-strong: color-mix(in oklab, var(--perplexity-ink) 22%, transparent);
+  --line-control: color-mix(in oklab, var(--perplexity-ink) 17%, transparent);
+
+  --fill-secondary: oklch(0.235 0.01 210);
+  --fill-muted: oklch(0.215 0.01 210);
+  --fill-hover: color-mix(in oklab, var(--perplexity-ink) 7.5%, transparent);
+  --fill-hover-text: var(--perplexity-ink);
+  --fill-selected: oklch(0.25 0.012 210);
+  --fill-selected-text: var(--perplexity-ink);
+  --fill-thumb: oklch(0.28 0.011 210);
+  --field-fill: oklch(0.175 0.009 210);
+  --control-fill-outline: oklch(0.185 0.01 210);
+  --control-fill-outline-hover: oklch(0.225 0.01 210);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 68%, black);
+
+  --surface-inverse: oklch(0.95 0.005 205);
+  --text-inverse: oklch(0.145 0.008 210);
+
+  --surface-raised-shadow: 0 1px 2px 0 oklch(0 0 0 / 0.25);
+  --surface-overlay-shadow:
+    0 0 0 1px color-mix(in oklab, var(--perplexity-ink) 10%, transparent),
+    0 12px 28px -8px oklch(0 0 0 / 0.58);
+  --surface-floating-shadow:
+    0 0 0 1px color-mix(in oklab, var(--perplexity-ink) 12%, transparent),
+    0 24px 52px -14px oklch(0 0 0 / 0.72);
+  --scrim: oklch(0.05 0.006 210 / 0.62);
+  --control-shadow: 0 1px 2px 0 oklch(0 0 0 / 0.28);
+  --control-shadow-pressed: inset 0 0 0 999px oklch(1 0 0 / 0.06);
+  --field-shadow: 0 0 0 0 transparent;
+}
+
+/* Motion — brisk, clean, distraction-free. */
+[data-skin="perplexity"][data-skin] {
+  --motion-duration-instant: 60ms;
+  --motion-duration-fast: 110ms;
+  --motion-duration-base: 160ms;
+  --motion-duration-slow: 240ms;
+  --motion-duration-slower: 320ms;
+  --motion-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-bounce: 0;
+  --motion-distance: 0.25rem;
+  --motion-scale-enter: 0.985;
+  --motion-press-scale: 0.98;
+  --motion-lift: 0px;
+  --motion-stagger: 25ms;
+}
+
+[data-skin="perplexity"][data-skin] {
+  --fx-pattern: dot;
+  --fx-ink: auto;
+  --fx-page: none;
+  --fx-header: none;
+  --fx-hero: gradient;
+  --fx-hero-gain: 0.45;
+  --fx-chat-backdrop: none;
+  --fx-card-corner: none;
+  --fx-empty-state: none;
+  --fx-dialog: none;
+  --fx-activity: solid;
+  --fx-activity-gain: 0.4;
+}

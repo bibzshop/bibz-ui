@@ -27,11 +27,11 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from "@/registry/base/ui/sidebar";
-import { ChevronRight, LayoutGrid, Search } from "@/registry/core/lib/icons";
+import { ChevronRight, Keyboard, LayoutGrid, Search } from "@/registry/core/lib/icons";
 import { useAnime } from "@/registry/motion/lib/anime";
 import { type Entry, entry, SECTIONS, SHELVES, type Shelf, shelfItems, shelfOf } from "./catalog";
 import { SiteFooter } from "./page";
-import { openShelves, palette } from "./stores";
+import { browseMode, openShelves, palette } from "./stores";
 
 /** Case- and accent-insensitive match on name, title and description. */
 export function matches(query: string, text: string): boolean {
@@ -41,7 +41,10 @@ export function matches(query: string, text: string): boolean {
 
 export const matchesEntry = (query: string, e: Entry) =>
   !query.trim() ||
-  matches(query, `${e.name} ${e.title ?? ""} ${e.description ?? ""} ${(e.categories ?? []).join(" ")}`);
+  matches(
+    query,
+    `${e.name} ${e.title ?? ""} ${e.description ?? ""} ${(e.categories ?? []).join(" ")} ${(e.meta?.tags ?? []).join(" ")} ${(e.meta?.useCases ?? []).join(" ")}`,
+  );
 
 function ShelfGroup({
   shelf,
@@ -104,7 +107,7 @@ function ShelfGroup({
             {items.map((e) => (
               <SidebarMenuSubItem key={e.name} data-row>
                 <SidebarMenuSubButton asChild isActive={e.name === current}>
-                  <NavLink to={`/components/${e.name}`} onClick={onNavigate}>
+                  <NavLink to={`/components/${e.name}`} data-component-item={e.name} onClick={onNavigate}>
                     <span>{e.title ?? e.name}</span>
                   </NavLink>
                 </SidebarMenuSubButton>
@@ -122,6 +125,8 @@ export function ComponentsSidebar() {
   const { setOpenMobile } = useSidebar();
   const [query, setQuery] = useState("");
   const opened = openShelves.use();
+  const browsing = browseMode.use();
+  const contentRef = useRef<HTMLDivElement>(null);
   const currentShelf = useMemo(() => {
     const e = name ? entry(name) : undefined;
     return e ? shelfOf(e)?.id : undefined;
@@ -131,6 +136,16 @@ export function ComponentsSidebar() {
   useEffect(() => {
     if (currentShelf) openShelves.set((ids) => (ids.includes(currentShelf) ? ids : [...ids, currentShelf]));
   }, [currentShelf]);
+
+  // Keep the active component link scrolled into view when stepping through with arrow keys.
+  useEffect(() => {
+    if (!name) return;
+    const raf = requestAnimationFrame(() => {
+      const link = contentRef.current?.querySelector<HTMLElement>(`[data-component-item="${CSS.escape(name)}"]`);
+      link?.scrollIntoView({ block: "nearest" });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [name]);
 
   const groups = useMemo(
     () =>
@@ -168,7 +183,7 @@ export function ComponentsSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent className="gap-0 pb-4">
+      <SidebarContent ref={contentRef} data-component-nav className="gap-0 pb-4">
         {groups.length === 0 && (
           <p className="px-5 py-4 text-sm text-muted-foreground">No component matches “{query.trim()}”.</p>
         )}
@@ -202,7 +217,27 @@ export function ComponentsSidebar() {
           );
         })}
       </SidebarContent>
-      <SidebarFooter className="border-t border-sidebar-border p-3">
+      <SidebarFooter className="gap-2 border-t border-sidebar-border p-3">
+        <button
+          type="button"
+          aria-pressed={browsing}
+          onClick={() => browseMode.set((on) => !on)}
+          className="flex items-center justify-between gap-2 font-mono text-xs text-muted-foreground hover:text-foreground"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Keyboard className="size-3.5" />
+            Browse mode
+          </span>
+          <span
+            className={
+              browsing
+                ? "rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground"
+                : "rounded-full border border-line px-1.5 py-0.5 text-[10px]"
+            }
+          >
+            {browsing ? "ON" : "OFF"}
+          </span>
+        </button>
         <button
           type="button"
           onClick={() => {

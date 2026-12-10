@@ -60,7 +60,7 @@ import {
   TrendingUp,
   Users,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   type ChartConfig,
   ChartContainer,
@@ -86,6 +86,8 @@ export type DashboardTab = "overview" | "flow" | "uptime";
 export interface DashboardShellProps extends React.ComponentProps<"div"> {
   /** Workspace brand label shown at the top of the sidebar. */
   readonly brand?: string;
+  /** Header page title. Default `"Executive Overview"`. */
+  readonly heading?: string;
   /** Initial date window. Default `"30d"`. */
   readonly defaultPeriod?: DashboardPeriod;
   /** Initial chart visual mode. Default `"default"`. */
@@ -94,6 +96,8 @@ export interface DashboardShellProps extends React.ComponentProps<"div"> {
   readonly defaultTab?: DashboardTab;
   /** Keep the sidebar contained inside its parent box (useful for previews). */
   readonly contained?: boolean;
+  /** Material effect modifier applied to dashboard cards & tiles. Default `"inherit"`. */
+  readonly effect?: EffectProp;
   /** Called whenever the user toggles chart mode. */
   readonly onChartModeChange?: (mode: ChartMode) => void;
   /** Called whenever the user changes the reporting period. */
@@ -338,10 +342,12 @@ const SECONDARY_NAV = [
 
 export function DashboardShell({
   brand = "Halden Telemetry",
+  heading = "Executive Overview",
   defaultPeriod = "30d",
   defaultChartMode = "default",
   defaultTab = "overview",
   contained = false,
+  effect = "inherit",
   onChartModeChange,
   onPeriodChange,
   className,
@@ -453,9 +459,9 @@ export function DashboardShell({
             <div className="flex items-center gap-2">
               <SidebarTrigger className="-ms-1" />
               <Separator orientation="vertical" className="data-[orientation=vertical]:h-4" />
-              <div className="flex items-center gap-2">
-                <h1 className="type-display m-0 text-sm font-semibold tracking-tight sm:text-base">
-                  Executive Overview
+              <div className="flex min-w-0 items-center gap-2">
+                <h1 className="type-display m-0 truncate text-sm font-semibold tracking-tight sm:text-base">
+                  {heading}
                 </h1>
                 <Badge variant="outline" className="hidden font-mono text-[11px] sm:inline-flex">
                   {snapshot.label}
@@ -504,7 +510,7 @@ export function DashboardShell({
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
               {/* KPI Stat Cards */}
               <div className="grid gap-3.5 @lg/dash:grid-cols-2 @4xl/dash:grid-cols-4">
-                <StatCard>
+                <StatCard {...effectProps(effect)} className={effectClass(effect)}>
                   <StatCardHeader>
                     <StatCardLabel>Net Revenue</StatCardLabel>
                     <StatCardDelta value={snapshot.mrrDelta} />
@@ -519,7 +525,7 @@ export function DashboardShell({
                   <StatCardHelper>{snapshot.label} recognized</StatCardHelper>
                 </StatCard>
 
-                <StatCard>
+                <StatCard {...effectProps(effect)} className={effectClass(effect)}>
                   <StatCardHeader>
                     <StatCardLabel>Active Workspaces</StatCardLabel>
                     <StatCardDelta value={snapshot.activeUsersDelta} />
@@ -530,7 +536,7 @@ export function DashboardShell({
                   <StatCardHelper>Across 14 global PoPs</StatCardHelper>
                 </StatCard>
 
-                <StatCard>
+                <StatCard {...effectProps(effect)} className={effectClass(effect)}>
                   <StatCardHeader>
                     <StatCardLabel>Trial Conversion</StatCardLabel>
                     <StatCardDelta value={snapshot.conversionDelta} />
@@ -545,7 +551,7 @@ export function DashboardShell({
                   <StatCardHelper>14-day self-serve funnel</StatCardHelper>
                 </StatCard>
 
-                <StatCard>
+                <StatCard {...effectProps(effect)} className={effectClass(effect)}>
                   <StatCardHeader>
                     <StatCardLabel>Edge P95 Latency</StatCardLabel>
                     <StatCardDelta value={snapshot.latencyDelta} invert />
@@ -592,7 +598,7 @@ export function DashboardShell({
                 {/* Tab 1: Recharts Bar + Area synced to ChartMode */}
                 <TabsContent value="overview" className="m-0">
                   <div className="grid gap-4 @3xl/dash:grid-cols-2">
-                    <Card>
+                    <Card {...effectProps(effect)} className={effectClass(effect)}>
                       <CardHeader>
                         <CardTitle className="text-base">Revenue Mix</CardTitle>
                         <CardDescription>
@@ -645,7 +651,7 @@ export function DashboardShell({
                       </CardContent>
                     </Card>
 
-                    <Card>
+                    <Card {...effectProps(effect)} className={effectClass(effect)}>
                       <CardHeader>
                         <CardTitle className="text-base">Edge Throughput</CardTitle>
                         <CardDescription>Total requests vs cache hits in thousands</CardDescription>
@@ -675,7 +681,7 @@ export function DashboardShell({
 
                 {/* Tab 2: Sankey Traffic / Revenue Flow */}
                 <TabsContent value="flow" className="m-0">
-                  <Card>
+                  <Card {...effectProps(effect)} className={effectClass(effect)}>
                     <CardHeader>
                       <CardTitle className="text-base">Acquisition to Revenue Flow</CardTitle>
                       <CardDescription>

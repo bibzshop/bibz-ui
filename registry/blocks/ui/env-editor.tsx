@@ -41,7 +41,7 @@ import {
   X,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { DitherVeil, DitherVeilContent, DitherVeilCopy, DitherVeilTrigger } from "@/registry/fx/ui/dither-veil";
 
 export type EnvScope = "production" | "preview" | "development";
@@ -70,6 +70,8 @@ export interface ParsedEnvLine {
 }
 
 export interface EnvEditorProps extends Omit<React.ComponentProps<"section">, "defaultValue" | "onChange"> {
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   /** Controlled list of environment variables. */
   value?: EnvEntry[];
   /** Uncontrolled initial variables. Defaults to realistic fixture data. */
@@ -230,6 +232,7 @@ export function EnvEditor({
   title = "Environment variables",
   description = "Scoped configuration and encrypted secrets synchronized per deployment target.",
   readOnly = false,
+  effect = "inherit",
   className,
   ...props
 }: EnvEditorProps) {
@@ -442,8 +445,10 @@ export function EnvEditor({
   return (
     <section
       data-slot="env-editor"
+      {...effectProps(effect)}
       className={cn(
         "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        effectClass(effect),
         className,
       )}
       {...props}

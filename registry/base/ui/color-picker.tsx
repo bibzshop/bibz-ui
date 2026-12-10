@@ -24,7 +24,7 @@ import { Input } from "@/registry/base/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Pipette } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /* ── colour maths ──────────────────────────────────────────────────────── */
 
@@ -145,6 +145,8 @@ export interface ColorPickerProps {
   onFormatChange?(format: ColorFormat): void;
   label?: string;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   name?: string;
   open?: boolean;
   onOpenChange?(open: boolean): void;
@@ -240,10 +242,12 @@ function ColorPickerTrigger({
       data-slot="color-picker-trigger"
       disabled={root.disabled}
       aria-label={root.label ? `${root.label}: ${hex}` : undefined}
+      {...effectProps(root.effect)}
       className={cn(
-        "flex h-9 w-full min-w-0 items-center gap-2 rounded-(--field-radius) border border-input bg-field px-2 text-start text-base shadow-(--field-shadow) transition-[color,box-shadow] outline-none md:text-sm",
+        "flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-(--field-radius) border border-input bg-field px-2 text-start text-base shadow-(--field-shadow) transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard outline-none hover:border-line-strong md:text-sm",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
         "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+        effectClass(root.effect),
         className,
       )}
       {...props}
@@ -259,10 +263,12 @@ function ColorPickerTrigger({
 }
 
 function ColorPickerContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
+  const { props: root } = useColorPicker();
   return (
     <PopoverContent
       align="start"
       collisionPadding={8}
+      effect={root.effect}
       className={cn("w-72 max-w-[calc(100vw-1rem)] p-3", className)}
       {...props}
     >

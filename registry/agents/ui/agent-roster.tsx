@@ -25,8 +25,8 @@ import * as React from "react";
 import { AgentCardSummary, type AgentSummary } from "@/registry/agents/ui/agent-card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/base/ui/collapsible";
 import { type Status, StatusIndicator } from "@/registry/base/ui/status-indicator";
-import { ChevronDown, Users } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { ChevronDown, Search, Users } from "@/registry/core/lib/icons";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /** Most urgent first: what blocks an agent, what stopped, what moves. */
 const URGENCY: readonly Status[] = ["waiting", "error", "working"];
@@ -63,6 +63,8 @@ interface RosterContextValue {
   select: (agent: AgentSummary) => void;
   actions: ((agent: AgentSummary) => React.ReactNode) | undefined;
   labels: AgentRosterLabels;
+  effect: EffectProp;
+  collapsible: boolean;
 }
 
 const RosterContext = React.createContext<RosterContextValue>({
@@ -70,10 +72,23 @@ const RosterContext = React.createContext<RosterContextValue>({
   select: () => {},
   actions: undefined,
   labels: DEFAULT_LABELS,
+  effect: "inherit",
+  collapsible: true,
 });
 
-function AgentRosterRoot({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="agent-roster" className={cn("flex min-w-0 flex-col gap-1", className)} {...props} />;
+function AgentRosterRoot({
+  effect = "inherit",
+  className,
+  ...props
+}: React.ComponentProps<"div"> & { effect?: EffectProp }) {
+  return (
+    <div
+      data-slot="agent-roster"
+      {...effectProps(effect)}
+      className={cn("flex min-w-0 flex-col gap-1", effectClass(effect), className)}
+      {...props}
+    />
+  );
 }
 
 const isActive = (a: AgentSummary) => a.status === "working" || a.status === "waiting";
@@ -98,9 +113,9 @@ function AgentRosterTeam({
   children,
   ...props
 }: AgentRosterTeamProps) {
-  const { labels } = React.useContext(RosterContext);
+  const { labels, collapsible } = React.useContext(RosterContext);
   const [own, setOwn] = React.useState(defaultOpen);
-  const isOpen = open ?? own;
+  const isOpen = collapsible ? (open ?? own) : true;
   const active = agents.filter(isActive).length;
   const urgent = mostUrgentStatus(agents.map((a) => a.status));
   return (
@@ -109,6 +124,7 @@ function AgentRosterTeam({
       data-state={isOpen ? "open" : "closed"}
       open={isOpen}
       onOpenChange={(next) => {
+        if (!collapsible) return;
         if (open === undefined) setOwn(next);
         onOpenChange?.(next);
       }}
@@ -117,16 +133,21 @@ function AgentRosterTeam({
     >
       <CollapsibleTrigger
         data-slot="agent-roster-team-trigger"
+        disabled={!collapsible}
         aria-label={`${name}: ${labels.toggle(name)}`}
         className={cn(
-          "group/team flex h-8 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-(--field-radius) border-0 bg-transparent px-2 text-start text-xs text-muted-foreground outline-none",
-          "hover:bg-accent/50 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "group/team flex h-8 w-full min-w-0 items-center gap-1.5 rounded-(--field-radius) border-0 bg-transparent px-2 text-start text-xs text-muted-foreground outline-none transition-colors duration-fast",
+          collapsible
+            ? "cursor-pointer hover:bg-accent/50 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            : "cursor-default",
         )}
       >
-        <ChevronDown
-          aria-hidden="true"
-          className="size-3 shrink-0 transition-transform duration-fast group-data-[state=closed]/team:-rotate-90"
-        />
+        {collapsible ? (
+          <ChevronDown
+            aria-hidden="true"
+            className="size-3 shrink-0 transition-transform duration-fast group-data-[state=closed]/team:-rotate-90"
+          />
+        ) : null}
         <span aria-hidden="true" className="shrink-0 [&_svg]:size-3.5">
           {icon ?? <Users />}
         </span>
@@ -160,9 +181,10 @@ function AgentRosterTeam({
 /** One agent row: a compact `AgentCard`, selectable through the roster. */
 function AgentRosterAgent({
   agent,
+  effect,
   ...props
 }: Omit<React.ComponentProps<typeof AgentCardSummary>, "variant" | "onSelect" | "selected">) {
-  const { selected, select, actions, labels } = React.useContext(RosterContext);
+  const { selected, select, actions, labels, effect: rosterEffect } = React.useContext(RosterContext);
   return (
     <AgentCardSummary
       variant="compact"
@@ -170,6 +192,7 @@ function AgentRosterAgent({
       selected={selected === agent.id}
       onSelect={select}
       openLabel={labels.open}
+      effect={effect ?? rosterEffect}
       {...(actions ? { actions: actions(agent) } : {})}
       {...(labels.status ? { statusLabels: labels.status } : {})}
       {...props}
@@ -201,6 +224,13 @@ export interface AgentRosterProps extends Omit<React.ComponentProps<"div">, "def
   collapsed?: readonly string[];
   defaultCollapsed?: readonly string[];
   onCollapsedChange?: (collapsed: string[]) => void;
+  /** Allow collapsing team sections. Default `true`. */
+  collapsible?: boolean;
+  /** Show an inline search filter for agents. Default `false`. */
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   actions?: (agent: AgentSummary) => React.ReactNode;
   labels?: Partial<AgentRosterLabels>;
 }
@@ -214,6 +244,10 @@ function AgentRoster({
   collapsed,
   defaultCollapsed = [],
   onCollapsedChange,
+  collapsible = true,
+  searchable = false,
+  searchPlaceholder = "Filter agents…",
+  effect = "inherit",
   actions,
   labels,
   children,
@@ -221,6 +255,7 @@ function AgentRoster({
 }: AgentRosterProps) {
   const [ownValue, setOwnValue] = React.useState(defaultValue);
   const [ownCollapsed, setOwnCollapsed] = React.useState<readonly string[]>(defaultCollapsed);
+  const [query, setQuery] = React.useState("");
   const folded = collapsed ?? ownCollapsed;
   const ctx = React.useMemo<RosterContextValue>(
     () => ({
@@ -231,28 +266,56 @@ function AgentRoster({
       },
       actions,
       labels: { ...DEFAULT_LABELS, ...labels },
+      effect,
+      collapsible,
     }),
-    [value, ownValue, onValueChange, actions, labels],
+    [value, ownValue, onValueChange, actions, labels, effect, collapsible],
   );
   const setFolded = (id: string, open: boolean) => {
     const next = open ? folded.filter((t) => t !== id) : [...folded, id];
     if (collapsed === undefined) setOwnCollapsed(next);
     onCollapsedChange?.(next);
   };
-  const empty = teams.every((t) => t.agents.length === 0) && loose.length === 0;
+  const q = query.trim().toLowerCase();
+  const matchesAgent = (a: AgentSummary) =>
+    !q ||
+    a.name.toLowerCase().includes(q) ||
+    (a.role?.toLowerCase().includes(q) ?? false) ||
+    (a.description?.toLowerCase().includes(q) ?? false);
+  const visibleTeams = q
+    ? teams.map((t) => ({ ...t, agents: t.agents.filter(matchesAgent) })).filter((t) => t.agents.length > 0)
+    : teams;
+  const visibleLoose = q ? loose.filter(matchesAgent) : loose;
+  const empty = visibleTeams.every((t) => t.agents.length === 0) && visibleLoose.length === 0;
   return (
     <RosterContext.Provider value={ctx}>
-      <AgentRosterRoot {...props}>
-        {teams.map((team) => (
+      <AgentRosterRoot effect={effect} {...props}>
+        {searchable ? (
+          <div className="relative mb-1">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+              className="h-8 w-full rounded-(--field-radius) border border-input bg-field ps-8 pe-2.5 text-xs text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+            />
+          </div>
+        ) : null}
+        {visibleTeams.map((team) => (
           <AgentRosterTeam
             key={team.id}
             name={team.name}
             agents={team.agents}
-            open={!folded.includes(team.id)}
+            open={q ? true : !folded.includes(team.id)}
             onOpenChange={(open) => setFolded(team.id, open)}
           />
         ))}
-        {loose.map((agent) => (
+        {visibleLoose.map((agent) => (
           <AgentRosterAgent key={agent.id} agent={agent} />
         ))}
         {empty ? <AgentRosterEmpty /> : null}
@@ -268,16 +331,22 @@ function AgentRosterProvider({
   onValueChange,
   actions,
   labels,
+  effect = "inherit",
+  collapsible = true,
   children,
-}: Pick<AgentRosterProps, "value" | "onValueChange" | "actions" | "labels"> & { children: React.ReactNode }) {
+}: Pick<AgentRosterProps, "value" | "onValueChange" | "actions" | "labels" | "effect" | "collapsible"> & {
+  children: React.ReactNode;
+}) {
   const ctx = React.useMemo<RosterContextValue>(
     () => ({
       selected: value,
       select: (agent) => onValueChange?.(agent.id, agent),
       actions,
       labels: { ...DEFAULT_LABELS, ...labels },
+      effect,
+      collapsible,
     }),
-    [value, onValueChange, actions, labels],
+    [value, onValueChange, actions, labels, effect, collapsible],
   );
   return <RosterContext.Provider value={ctx}>{children}</RosterContext.Provider>;
 }
