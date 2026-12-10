@@ -6,6 +6,9 @@ import { Whiteboard, WhiteboardCanvas, type WhiteboardScene } from "@/registry/w
 
 export const layout = "padded";
 
+/** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
+const ASSETS = "/excalidraw/";
+
 const FLOW: WhiteboardScene = {
   skeleton: [
     {
@@ -48,7 +51,7 @@ const FLOW: WhiteboardScene = {
 
 export default function WhiteboardDemo() {
   return (
-    <Whiteboard defaultScene={FLOW} name="idea-flow" className="h-[520px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={FLOW} name="idea-flow" className="h-[520px]">
       <WhiteboardCanvas />
     </Whiteboard>
   );
@@ -59,7 +62,7 @@ function ControlledDemo() {
   const count = scene.elements?.length ?? scene.skeleton?.length ?? 0;
   return (
     <div className="flex flex-col gap-2">
-      <Whiteboard scene={scene} onSceneChange={setScene} grid className="h-[440px]">
+      <Whiteboard assetPath={ASSETS} scene={scene} onSceneChange={setScene} grid className="h-[440px]">
         <WhiteboardCanvas />
       </Whiteboard>
       <p className="text-xs text-muted-foreground">{count} elements in the scene</p>
@@ -69,13 +72,13 @@ function ControlledDemo() {
 
 export const variants = {
   "Read-only": () => (
-    <Whiteboard defaultScene={FLOW} viewMode className="h-[400px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={FLOW} viewMode className="h-[400px]">
       <WhiteboardCanvas />
     </Whiteboard>
   ),
   "Controlled, with grid": ControlledDemo,
   Zen: () => (
-    <Whiteboard defaultScene={FLOW} zen className="h-[400px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={FLOW} zen className="h-[400px]">
       <WhiteboardCanvas />
     </Whiteboard>
   ),

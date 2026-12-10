@@ -5,6 +5,9 @@ import { type WhiteboardPresence, WhiteboardCollaborators } from "@/registry/whi
 
 export const layout = "padded";
 
+/** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
+const ASSETS = "/excalidraw/";
+
 const PEOPLE: WhiteboardPresence[] = [
   { id: "ada", name: "Ada Lovelace", pointer: { x: 120, y: 60 } },
   { id: "alan", name: "Alan Turing", pointer: { x: 420, y: 180 } },
@@ -23,7 +26,7 @@ const SCENE = {
 
 export default function WhiteboardCollaboratorsDemo() {
   return (
-    <Whiteboard defaultScene={SCENE} className="h-[440px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={SCENE} className="h-[440px]">
       <WhiteboardCanvas topRight={<WhiteboardCollaborators collaborators={PEOPLE} />} />
     </Whiteboard>
   );
@@ -31,7 +34,7 @@ export default function WhiteboardCollaboratorsDemo() {
 
 export const variants = {
   "Stack only, no cursors": () => (
-    <Whiteboard defaultScene={SCENE} className="h-[360px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={SCENE} className="h-[360px]">
       <WhiteboardCanvas />
       <WhiteboardOverlay position="bottom">
         <WhiteboardCollaborators collaborators={PEOPLE} cursors={false} size="default" max={3} />

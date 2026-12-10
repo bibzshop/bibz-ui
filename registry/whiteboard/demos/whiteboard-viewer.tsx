@@ -2,6 +2,9 @@ import { WhiteboardViewer } from "@/registry/whiteboard/ui/whiteboard-viewer";
 
 export const layout = "padded";
 
+/** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
+const ASSETS = "/excalidraw/";
+
 const LOGIN = {
   skeleton: [
     {
@@ -48,7 +51,7 @@ export default function WhiteboardViewerDemo() {
           key={title}
           className="overflow-hidden rounded-(--card-radius) border border-line bg-card shadow-(--card-shadow)"
         >
-          <WhiteboardViewer scene={scene} label={title} className="aspect-video bg-surface-sunken" />
+          <WhiteboardViewer assetPath={ASSETS} scene={scene} label={title} className="aspect-video bg-surface-sunken" />
           <figcaption className="border-t border-line px-3 py-2 text-sm font-medium">{title}</figcaption>
         </figure>
       ))}
@@ -57,7 +60,7 @@ export default function WhiteboardViewerDemo() {
 }
 
 export const variants = {
-  "System fonts": () => <WhiteboardViewer scene={LOGIN} inlineFonts={false} className="h-40" />,
+  "System fonts": () => <WhiteboardViewer assetPath={ASSETS} scene={LOGIN} inlineFonts={false} className="h-40" />,
 };
 
 export const props = [

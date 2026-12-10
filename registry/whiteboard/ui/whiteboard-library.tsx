@@ -136,7 +136,9 @@ function WhiteboardLibraryItem({ item, preview, className, onClick, ...props }: 
       )}
       {...props}
     >
-      {preview ?? <WhiteboardViewer scene={scene} padding={8} label={item.name} className="h-14 min-h-0" />}
+      {preview ?? (
+        <WhiteboardViewer scene={scene} inlineFonts={false} padding={8} label={item.name} className="h-14 min-h-0" />
+      )}
       <span className="truncate px-0.5 text-xs">{item.name}</span>
     </button>
   );
