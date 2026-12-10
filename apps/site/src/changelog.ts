@@ -8,6 +8,21 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v0-5-1",
+    version: "0.5.1",
+    date: "Dec 10, 2026",
+    title: "The package works in strict apps",
+    summary:
+      "Every optional property of the package's types accepts undefined, so an app compiled with exactOptionalPropertyTypes imports the components as they are.",
+    changes: [
+      {
+        id: "051-1",
+        category: "fixed",
+        title: "Optional props accept an explicit undefined under exactOptionalPropertyTypes (package only)",
+      },
+    ],
+  },
+  {
     id: "v0-5-0",
     version: "0.5.0",
     date: "Dec 10, 2026",
