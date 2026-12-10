@@ -58,6 +58,8 @@ export interface AgentEditorLabels {
   descriptionPlaceholder: string;
   look: string;
   lookHint: string;
+  persona: string;
+  personaHint: string;
   /** The stage's mood buttons. */
   stage: string;
   moods: Record<AgentStageMood, string>;
@@ -147,7 +149,9 @@ export const DEFAULT_AGENT_EDITOR_LABELS: AgentEditorLabels = {
   description: "Role",
   descriptionPlaceholder: "What this agent is for, in one line",
   look: "Mascot",
-  lookHint: "Its face in lists and cards.",
+  lookHint: "The bitmap design's parts.",
+  persona: "Persona",
+  personaHint: "A design and a kind: the agent takes this style wherever it appears.",
   stage: "Play a mood",
   moods: {
     idle: "Idle",

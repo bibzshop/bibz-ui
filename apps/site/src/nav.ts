@@ -4,6 +4,7 @@ export const NAV = [
   { to: "/icons", label: "Icons" },
   { to: "/fonts", label: "Fonts" },
   { to: "/theme", label: "Theme" },
+  { to: "/personas", label: "Personas" },
   { to: "/docs", label: "Docs" },
   { to: "/changelog", label: "Changelog" },
   { to: "/lab", label: "Lab" },

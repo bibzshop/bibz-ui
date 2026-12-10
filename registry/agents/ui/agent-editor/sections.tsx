@@ -8,10 +8,11 @@
  */
 import * as React from "react";
 
-import { agentColorOf } from "@/registry/agents/ui/agent-avatar";
 import { AgentCardSummary, AgentCardTools, type AgentSummary } from "@/registry/agents/ui/agent-card";
 import { AgentIcon, agentIconDefinition } from "@/registry/agents/ui/agent-icon";
 import { AgentMascot, DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import { DEFAULT_PERSONA_CREATOR_LABELS, PersonaCreator } from "@/registry/agents/ui/persona-creator";
+import { DEFAULT_PERSONA_LOOK, Persona, type PersonaLook, personaBotLook } from "@/registry/agents/ui/persona/persona";
 import { ModelSelector } from "@/registry/ai/ui/model-selector";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/registry/base/ui/field";
 import { Input } from "@/registry/base/ui/input";
@@ -41,6 +42,8 @@ import {
   approximateTokens,
   type AgentTemplate,
   applyAgentTemplate,
+  draftColor,
+  draftPersona,
 } from "./types";
 
 type SectionProps = Omit<React.ComponentProps<"div">, "children">;
@@ -103,29 +106,59 @@ function AgentEditorIdentity({ className, ...props }: SectionProps) {
   );
 }
 
-/** The look: its paint style, then the parts inventory with Random. */
+/**
+ * The look: the persona (design, kind, traits, colour); in the bitmap design, the mascot's paint
+ * style and parts too. The mascot look follows the persona's colour, so older consumers agree.
+ */
 function AgentEditorAppearance({ className, ...props }: SectionProps) {
   const { draft, patch, labels: l } = useAgentEditor();
   const look = draft.look ?? DEFAULT_BOT_LOOK;
+  const persona: PersonaLook = draftPersona(draft) ?? { ...DEFAULT_PERSONA_LOOK, color: look.color };
+  const bitmap = persona.design === "bitmap";
+  const setPersona = (next: PersonaLook) => {
+    const reshaped = next.kind !== persona.kind || next.eyes !== persona.eyes || next.accessory !== persona.accessory;
+    const out: PersonaLook =
+      reshaped && next.bitmap?.look
+        ? { ...next, bitmap: next.bitmap.render ? { render: next.bitmap.render } : {} }
+        : next;
+    patch({ persona: out, look: out.design === "bitmap" ? personaBotLook(out) : { ...look, color: out.color } });
+  };
+  const setMascot = (nextLook: typeof look, render = draft.render) =>
+    patch({
+      look: nextLook,
+      ...(render ? { render } : {}),
+      persona: {
+        ...persona,
+        color: nextLook.color,
+        bitmap: { look: nextLook, ...(render ? { render } : {}) },
+      },
+    });
   return (
     <Section data-section="appearance" className={className} {...props}>
-      <AgentEditorBlock title={l.renderStyle} hint={l.renderStyleHint}>
-        <AgentRenderPicker
-          value={draft.render}
-          onValueChange={(render) => patch({ render, look })}
-          look={look}
-          labels={{ ...l.renders, renderStyle: l.renderStyle }}
-        />
+      <AgentEditorBlock title={l.persona} hint={l.personaHint}>
+        <PersonaCreator value={persona} onValueChange={setPersona} preview={false} />
       </AgentEditorBlock>
-      <AgentEditorBlock title={l.look} hint={l.lookHint}>
-        <AgentLookPicker
-          value={draft.look}
-          onValueChange={(next) => patch({ look: next })}
-          name={draft.name || l.namePlaceholder}
-          {...(draft.render ? { render: draft.render } : {})}
-          labels={l}
-        />
-      </AgentEditorBlock>
+      {bitmap ? (
+        <>
+          <AgentEditorBlock title={l.renderStyle} hint={l.renderStyleHint}>
+            <AgentRenderPicker
+              value={draft.render}
+              onValueChange={(render) => setMascot(look, render)}
+              look={look}
+              labels={{ ...l.renders, renderStyle: l.renderStyle }}
+            />
+          </AgentEditorBlock>
+          <AgentEditorBlock title={l.look} hint={l.lookHint}>
+            <AgentLookPicker
+              value={draft.look}
+              onValueChange={(next) => setMascot(next)}
+              name={draft.name || l.namePlaceholder}
+              {...(draft.render ? { render: draft.render } : {})}
+              labels={l}
+            />
+          </AgentEditorBlock>
+        </>
+      ) : null}
     </Section>
   );
 }
@@ -415,15 +448,25 @@ function AgentEditorTemplates({
               )}
             >
               <span className="grid size-12 shrink-0 place-items-center rounded-(--field-radius) bg-muted">
-                <AgentMascot
-                  look={template?.look ?? DEFAULT_BOT_LOOK}
-                  mood={checked ? "celebrating" : "idle"}
-                  framing="head"
-                  size={34}
-                  frozen
-                  seed={id.length}
-                  className={template ? undefined : "opacity-40"}
-                />
+                {template?.persona ? (
+                  <Persona
+                    look={template.persona}
+                    mood={checked ? "celebrating" : "idle"}
+                    framing="head"
+                    size={44}
+                    frozen
+                  />
+                ) : (
+                  <AgentMascot
+                    look={template?.look ?? DEFAULT_BOT_LOOK}
+                    mood={checked ? "celebrating" : "idle"}
+                    framing="head"
+                    size={34}
+                    frozen
+                    seed={id.length}
+                    className={template ? undefined : "opacity-40"}
+                  />
+                )}
               </span>
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="truncate text-sm font-medium">{template?.name ?? l.blankTemplate}</span>
@@ -447,6 +490,7 @@ export function summaryOfDraft(draft: AgentDraft, modelName?: string, placeholde
     name: draft.name.trim() || placeholder,
     ...(draft.description ? { description: draft.description } : {}),
     look: draft.look ?? DEFAULT_BOT_LOOK,
+    ...(draft.persona ? { persona: draft.persona } : {}),
     ...(draft.render ? { render: draft.render } : {}),
     ...(draft.harness ? { provider: draft.harness } : {}),
     ...(draft.avatarSrc ? { avatarSrc: draft.avatarSrc } : {}),
@@ -569,6 +613,7 @@ function AgentEditorInventory({
 }: SectionProps & { onNavigate?: (section: AgentEditorSection) => void }) {
   const { draft, patch, options, labels: l } = useAgentEditor();
   const look = draft.look ?? DEFAULT_BOT_LOOK;
+  const color = draft.persona?.color ?? look.color;
   const go = (section: AgentEditorSection) => (onNavigate ? () => onNavigate(section) : undefined);
   const model = options.models?.find((m) => m.id === draft.model)?.name ?? (draft.model || l.defaultModel);
   const harness = draft.harness ? agentIconDefinition(draft.harness).label : undefined;
@@ -589,38 +634,57 @@ function AgentEditorInventory({
       data-slot="agent-editor-inventory"
       aria-label={l.inventory}
       className={cn("flex min-w-0 flex-col gap-2", className)}
-      style={{ "--agent-color": agentColorOf(look) } as React.CSSProperties}
+      style={{ "--agent-color": draftColor(draft) } as React.CSSProperties}
       {...props}
     >
       <InventoryItem
         label={l.palette}
         onOpen={go("appearance")}
-        action={<span className="text-xs text-muted-foreground capitalize">{look.color}</span>}
+        action={<span className="text-xs text-muted-foreground capitalize">{color}</span>}
       >
         <AgentColorSwatches
-          value={look.color}
-          onValueChange={(color) => patch({ look: { ...look, color } })}
+          value={color}
+          onValueChange={(next) =>
+            patch({
+              look: { ...look, color: next },
+              ...(draft.persona ? { persona: { ...draft.persona, color: next } } : {}),
+            })
+          }
           label={l.palette}
           size="sm"
           className="pointer-events-auto relative z-10 w-fit"
         />
       </InventoryItem>
-      <InventoryItem label={l.renderStyle} onOpen={go("appearance")}>
+      <InventoryItem label={draft.persona ? l.persona : l.renderStyle} onOpen={go("appearance")}>
         <div className="flex items-center gap-2.5">
           <span
-            className="grid size-9 shrink-0 place-items-center rounded-[calc(var(--field-radius)-0.125rem)] border border-line-subtle"
+            className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-[calc(var(--field-radius)-0.125rem)] border border-line-subtle"
             style={{ background: "color-mix(in oklab, var(--agent-color) 12%, var(--muted))" }}
           >
-            <AgentMascot
-              look={look}
-              mood="idle"
-              framing="head"
-              size={22}
-              frozen
-              {...(draft.render ? { render: draft.render } : {})}
-            />
+            {draft.persona ? (
+              <Persona look={draft.persona} framing="head" size={34} frozen />
+            ) : (
+              <AgentMascot
+                look={look}
+                mood="idle"
+                framing="head"
+                size={22}
+                frozen
+                {...(draft.render ? { render: draft.render } : {})}
+              />
+            )}
           </span>
-          <span className="font-medium">{l.renders[draft.render ?? "dots"]}</span>
+          {draft.persona ? (
+            <span className="flex min-w-0 flex-col">
+              <span className="font-medium">{DEFAULT_PERSONA_CREATOR_LABELS.designs[draft.persona.design]}</span>
+              <span className="text-xs text-muted-foreground">
+                {DEFAULT_PERSONA_CREATOR_LABELS.kinds[draft.persona.kind]}
+                {draft.persona.design === "bitmap" ? ` · ${l.renders[draft.render ?? "dots"]}` : ""}
+              </span>
+            </span>
+          ) : (
+            <span className="font-medium">{l.renders[draft.render ?? "dots"]}</span>
+          )}
         </div>
       </InventoryItem>
       <InventoryItem label={l.tools} onOpen={go("tools")}>

@@ -6,7 +6,10 @@
       "type": "registry:component",
       "title": "Agent mascot",
       "description": "An animated pixel bot for an AI agent: eight moods, a hundred looks, six render styles, head or stage framing, theme colours.",
-      "registryDependencies": ["@bibz/utils", "@bibz/dither-kit"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/dither-kit"
+      ],
       "files": [
         {
           "path": "ui/agent-mascot/agent-mascot.tsx",
@@ -114,7 +117,10 @@
           "target": "@components/agent-mascot/badge.ts"
         }
       ],
-      "categories": ["agents", "identity"],
+      "categories": [
+        "agents",
+        "identity"
+      ],
       "meta": {
         "parts": {
           "agent-mascot": "The AgentMascot canvas component and the item's public API.",
@@ -139,8 +145,191 @@
           "badge": "Cached frozen badge renders on off-page canvases.",
           "random": "The designer's dice: a random look with the original weights, and a seeded generator."
         },
-        "tags": ["mascot", "bot", "pixel", "avatar", "canvas", "moods", "dither"],
-        "useCases": ["animated ai agent mascot", "expressive mood-driven bot character"]
+        "tags": [
+          "mascot",
+          "bot",
+          "pixel",
+          "avatar",
+          "canvas",
+          "moods",
+          "dither"
+        ],
+        "useCases": [
+          "animated ai agent mascot",
+          "expressive mood-driven bot character"
+        ]
+      }
+    },
+    {
+      "name": "persona",
+      "type": "registry:component",
+      "title": "Persona",
+      "description": "An agent's character in six art directions (low poly, morph, clay, paper, line, bitmap) × five kinds, playing the mascot's eight moods.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/motion",
+        "@bibz/agent-mascot"
+      ],
+      "files": [
+        {
+          "path": "ui/persona/persona.tsx",
+          "type": "registry:component",
+          "target": "@components/persona/persona.tsx"
+        },
+        {
+          "path": "ui/persona/types.ts",
+          "type": "registry:component",
+          "target": "@components/persona/types.ts"
+        },
+        {
+          "path": "ui/persona/anatomy.ts",
+          "type": "registry:component",
+          "target": "@components/persona/anatomy.ts"
+        },
+        {
+          "path": "ui/persona/geometry.ts",
+          "type": "registry:component",
+          "target": "@components/persona/geometry.ts"
+        },
+        {
+          "path": "ui/persona/expression.ts",
+          "type": "registry:component",
+          "target": "@components/persona/expression.ts"
+        },
+        {
+          "path": "ui/persona/face.ts",
+          "type": "registry:component",
+          "target": "@components/persona/face.ts"
+        },
+        {
+          "path": "ui/persona/stylesheet.tsx",
+          "type": "registry:component",
+          "target": "@components/persona/stylesheet.tsx"
+        },
+        {
+          "path": "ui/persona/clock.ts",
+          "type": "registry:component",
+          "target": "@components/persona/clock.ts"
+        },
+        {
+          "path": "ui/persona/scene.tsx",
+          "type": "registry:component",
+          "target": "@components/persona/scene.tsx"
+        },
+        {
+          "path": "ui/persona/design-lowpoly.tsx",
+          "type": "registry:component",
+          "target": "@components/persona/design-lowpoly.tsx"
+        },
+        {
+          "path": "ui/persona/mesh.ts",
+          "type": "registry:component",
+          "target": "@components/persona/mesh.ts"
+        },
+        {
+          "path": "ui/persona/design-morph.tsx",
+          "type": "registry:component",
+          "target": "@components/persona/design-morph.tsx"
+        },
+        {
+          "path": "ui/persona/design-clay.tsx",
+          "type": "registry:component",
+          "target": "@components/persona/design-clay.tsx"
+        },
+        {
+          "path": "ui/persona/design-paper.tsx",
+          "type": "registry:component",
+          "target": "@components/persona/design-paper.tsx"
+        },
+        {
+          "path": "ui/persona/design-line.tsx",
+          "type": "registry:component",
+          "target": "@components/persona/design-line.tsx"
+        },
+        {
+          "path": "ui/persona/design-bitmap.tsx",
+          "type": "registry:component",
+          "target": "@components/persona/design-bitmap.tsx"
+        }
+      ],
+      "categories": [
+        "agents",
+        "identity"
+      ],
+      "meta": {
+        "parts": {
+          "persona": "The Persona component: picks the design, framing, colours and motion; the item's public API.",
+          "types": "PersonaLook, designs, kinds, eyes, accessories, colours, presets, readPersonaLook and randomPersonaLook.",
+          "anatomy": "Each kind as shared shapes (head, body, limbs, details, accessory, eye slots) every design interprets.",
+          "geometry": "Seeded generator, outlines and smooth, rounded or straight SVG paths.",
+          "expression": "What each mood does: eyes, mouth, body motion, tint and sign.",
+          "face": "Eye and mouth marks per expression, and the mood's sign as shapes.",
+          "stylesheet": "Tone variables from theme roles, mood tints, CSS motion, low-poly shade ramps; hoisted once.",
+          "clock": "One shared animation loop and an on-screen observer.",
+          "scene": "Paint order and motion groups shared by the drawn designs.",
+          "design-lowpoly": "Low poly: a faceted mesh turned in the light, a full spin when celebrating.",
+          "mesh": "The low-poly engine: inflates shapes into meshes, turns, projects, culls, shades and sorts facets.",
+          "design-morph": "Morph: a liquid body redrawn every frame, iridescent, squash and stretch per mood.",
+          "design-clay": "Clay: inflated parts lit by gradients, contact shadows, glossy bead eyes, blush.",
+          "design-paper": "Paper: hand-cut layered pieces with offset shadows, pinned swinging arms, grain, stop motion.",
+          "design-line": "Line: monoline ink that draws itself, hatching, an off-register spot colour.",
+          "design-bitmap": "Bitmap: the AgentMascot adapter, and the mapping between mascot looks and personas."
+        },
+        "tags": [
+          "persona",
+          "character",
+          "avatar",
+          "mascot",
+          "lowpoly",
+          "morph",
+          "clay",
+          "paper",
+          "line-art",
+          "moods"
+        ],
+        "useCases": [
+          "give an ai agent a character",
+          "switch an agent's art style"
+        ]
+      }
+    },
+    {
+      "name": "persona-creator",
+      "type": "registry:component",
+      "title": "Persona creator",
+      "description": "Pick an agent's character: design, kind, eyes, accessory and colour, each previewed live, with a stage that plays every mood.",
+      "dependencies": [
+        "radix-ui@1.8.4"
+      ],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/persona"
+      ],
+      "files": [
+        {
+          "path": "ui/persona-creator.tsx",
+          "type": "registry:component",
+          "target": "@components/persona-creator.tsx"
+        }
+      ],
+      "categories": [
+        "agents",
+        "identity"
+      ],
+      "meta": {
+        "tags": [
+          "persona",
+          "character-creator",
+          "avatar-builder",
+          "picker",
+          "agent-appearance"
+        ],
+        "useCases": [
+          "let a user design an agent's character",
+          "pick a persona style for an ai agent"
+        ]
       }
     },
     {
@@ -148,7 +337,9 @@
       "type": "registry:component",
       "title": "Agent icon",
       "description": "The mark of an agent's provider or harness, tinted by a theme role, from a map the app can extend.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/agent-icon.tsx",
@@ -156,10 +347,23 @@
           "target": "@components/agent-icon.tsx"
         }
       ],
-      "categories": ["agents", "identity"],
+      "categories": [
+        "agents",
+        "identity"
+      ],
       "meta": {
-        "tags": ["provider-icon", "harness", "brand", "claude", "openai", "mark"],
-        "useCases": ["ai provider badge icon", "model harness brand mark"]
+        "tags": [
+          "provider-icon",
+          "harness",
+          "brand",
+          "claude",
+          "openai",
+          "mark"
+        ],
+        "useCases": [
+          "ai provider badge icon",
+          "model harness brand mark"
+        ]
       }
     },
     {
@@ -167,7 +371,12 @@
       "type": "registry:component",
       "title": "Connector card",
       "description": "The tile or row of an MCP server, skill or plugin: logo slot, name, status, toggle and action.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/card", "@bibz/switch"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/card",
+        "@bibz/switch"
+      ],
       "files": [
         {
           "path": "ui/connector-card.tsx",
@@ -175,23 +384,37 @@
           "target": "@components/connector-card.tsx"
         }
       ],
-      "categories": ["agents", "workspace"],
+      "categories": [
+        "agents",
+        "workspace"
+      ],
       "meta": {
-        "tags": ["connector", "mcp", "plugin", "skill", "integration", "toggle"],
-        "useCases": ["mcp server catalog card", "enable or configure agent skill"]
+        "tags": [
+          "connector",
+          "mcp",
+          "plugin",
+          "skill",
+          "integration",
+          "toggle"
+        ],
+        "useCases": [
+          "mcp server catalog card",
+          "enable or configure agent skill"
+        ]
       }
     },
     {
       "name": "agent-avatar",
       "type": "registry:component",
       "title": "Agent avatar",
-      "description": "An agent's face: its mascot's head on a disc tinted by its colour, woken on hover, with an animated state ring (working, waiting, error, done).",
+      "description": "An agent's face: its persona or mascot head on a disc tinted by its colour, woken on hover, with an animated state ring (working, waiting, error, done).",
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/motion",
         "@bibz/agent-mascot",
         "@bibz/avatar",
-        "@bibz/status-indicator"
+        "@bibz/status-indicator",
+        "@bibz/persona"
       ],
       "files": [
         {
@@ -200,11 +423,25 @@
           "target": "@components/agent-avatar.tsx"
         }
       ],
-      "categories": ["agents", "identity"],
-      "dependencies": ["motion@15.0.2"],
+      "categories": [
+        "agents",
+        "identity"
+      ],
+      "dependencies": [
+        "motion@15.0.2"
+      ],
       "meta": {
-        "tags": ["agent-avatar", "face", "state-ring", "working", "mascot"],
-        "useCases": ["compact agent avatar with live status", "chat header agent identity"]
+        "tags": [
+          "agent-avatar",
+          "face",
+          "state-ring",
+          "working",
+          "mascot"
+        ],
+        "useCases": [
+          "compact agent avatar with live status",
+          "chat header agent identity"
+        ]
       }
     },
     {
@@ -221,7 +458,8 @@
         "@bibz/agent-avatar",
         "@bibz/agent-icon",
         "@bibz/agent-mascot",
-        "@bibz/action-loader"
+        "@bibz/action-loader",
+        "@bibz/persona"
       ],
       "files": [
         {
@@ -230,18 +468,33 @@
           "target": "@components/agent-card.tsx"
         }
       ],
-      "categories": ["agents", "identity"],
-      "dependencies": ["motion@15.0.2"],
+      "categories": [
+        "agents",
+        "identity"
+      ],
+      "dependencies": [
+        "motion@15.0.2"
+      ],
       "meta": {
-        "tags": ["agent-card", "profile", "tools", "model", "activity", "directory"],
-        "useCases": ["agent directory tile", "live agent status and capability card"]
+        "tags": [
+          "agent-card",
+          "profile",
+          "tools",
+          "model",
+          "activity",
+          "directory"
+        ],
+        "useCases": [
+          "agent directory tile",
+          "live agent status and capability card"
+        ]
       }
     },
     {
       "name": "agent-editor",
       "type": "registry:component",
       "title": "Agent editor",
-      "description": "Create or edit an AI agent as a character sheet: sections with their state, the mascot on a stage that plays every mood, the parts inventory, and every asset in view; or step by step in a wizard.",
+      "description": "Create or edit an AI agent as a character sheet: sections with their state, its persona on a stage that plays every mood, the inventory; or step by step in a wizard.",
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -261,7 +514,9 @@
         "@bibz/motion",
         "@bibz/agent-avatar",
         "@bibz/agent-icon",
-        "@bibz/action-loader"
+        "@bibz/action-loader",
+        "@bibz/persona",
+        "@bibz/persona-creator"
       ],
       "files": [
         {
@@ -295,20 +550,35 @@
           "target": "@components/agent-editor/types.ts"
         }
       ],
-      "categories": ["agents", "management"],
+      "categories": [
+        "agents",
+        "management"
+      ],
       "meta": {
         "parts": {
           "agent-editor": "The character-sheet layout (AgentEditor): navigation, stage and section, inventory; the item's public API.",
           "agent-wizard": "The step-by-step layout (AgentWizard) and its step bar.",
-          "sections": "Identity, appearance, brain (prompt and model), tools, permissions, team, templates, inventory, preview and review.",
+          "sections": "Identity, appearance (persona creator, and the mascot's parts in the bitmap design), brain, tools, permissions, team, templates, inventory, preview and review.",
           "parts": "Standalone pieces: the stage, parts inventory, paint styles, colour swatches, tools allow-list, permission modes, effort; the titled block.",
           "context": "The shared draft, options, labels and errors (AgentEditorProvider).",
-          "types": "AgentDraft, templates, option types, limits and validateAgentDraft."
+          "types": "AgentDraft (with persona), templates, option types, limits, validateAgentDraft, draftPersona and draftColor."
         },
-        "tags": ["agent-editor", "wizard", "builder", "prompt", "permissions", "config"],
-        "useCases": ["create or customize an ai agent", "step-by-step agent setup wizard"]
+        "tags": [
+          "agent-editor",
+          "wizard",
+          "builder",
+          "prompt",
+          "permissions",
+          "config"
+        ],
+        "useCases": [
+          "create or customize an ai agent",
+          "step-by-step agent setup wizard"
+        ]
       },
-      "dependencies": ["motion@15.0.2"]
+      "dependencies": [
+        "motion@15.0.2"
+      ]
     },
     {
       "name": "agent-roster",
@@ -329,10 +599,23 @@
           "target": "@components/agent-roster.tsx"
         }
       ],
-      "categories": ["agents", "workspace"],
+      "categories": [
+        "agents",
+        "workspace"
+      ],
       "meta": {
-        "tags": ["roster", "team", "agents-list", "sidebar", "grouped", "swarm"],
-        "useCases": ["multi-agent team sidebar", "grouped swarm status roster"]
+        "tags": [
+          "roster",
+          "team",
+          "agents-list",
+          "sidebar",
+          "grouped",
+          "swarm"
+        ],
+        "useCases": [
+          "multi-agent team sidebar",
+          "grouped swarm status roster"
+        ]
       }
     },
     {
@@ -363,14 +646,27 @@
           "target": "@components/session-list/elapsed-text.tsx"
         }
       ],
-      "categories": ["agents", "workspace"],
+      "categories": [
+        "agents",
+        "workspace"
+      ],
       "meta": {
         "parts": {
           "session-list": "The list, its groups, rows, search and empty state; date grouping and relative ages.",
           "elapsed-text": "ElapsedText, a live time-since leaf with its own clock, useTicker and formatElapsed."
         },
-        "tags": ["sessions", "history", "threads", "elapsed", "sidebar", "search"],
-        "useCases": ["chat session history sidebar", "active and past agent runs"]
+        "tags": [
+          "sessions",
+          "history",
+          "threads",
+          "elapsed",
+          "sidebar",
+          "search"
+        ],
+        "useCases": [
+          "chat session history sidebar",
+          "active and past agent runs"
+        ]
       }
     },
     {
@@ -395,10 +691,22 @@
           "target": "@components/agent-launcher.tsx"
         }
       ],
-      "categories": ["agents", "management"],
+      "categories": [
+        "agents",
+        "management"
+      ],
       "meta": {
-        "tags": ["launcher", "dispatch", "start-task", "dialog", "agent"],
-        "useCases": ["quick launch an agent task", "pick agent, model and project dialog"]
+        "tags": [
+          "launcher",
+          "dispatch",
+          "start-task",
+          "dialog",
+          "agent"
+        ],
+        "useCases": [
+          "quick launch an agent task",
+          "pick agent, model and project dialog"
+        ]
       }
     }
   ]
