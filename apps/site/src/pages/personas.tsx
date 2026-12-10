@@ -86,7 +86,13 @@ export function PersonasPage() {
       </PageHeader>
 
       <Panel>
-        <PersonaCreator value={look} onValueChange={setLook} mood={mood} onMoodChange={setMood} />
+        <PersonaCreator
+          value={look}
+          onValueChange={setLook}
+          mood={mood}
+          onMoodChange={setMood}
+          className="[--persona-sticky-top:4.5rem]"
+        />
       </Panel>
 
       <Panel>

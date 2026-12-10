@@ -433,59 +433,57 @@ function PersonaCreator({
   return (
     <div
       data-slot="persona-creator"
-      className={cn(
-        "@container/persona grid min-w-0 gap-5",
-        preview && "@3xl/persona:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]",
-        className,
-      )}
+      className={cn("@container/persona min-w-0", className)}
       style={{ "--persona-color": PERSONA_COLOR_VAR[look.color], ...style } as React.CSSProperties}
       {...props}
     >
-      {preview ? (
-        <PersonaPreview
-          look={look}
-          mood={mood}
-          onMoodChange={(m) => {
-            setOwnMood(m);
-            onMoodChange?.(m);
-          }}
-          labels={labels}
-          className="min-h-80 @3xl/persona:sticky @3xl/persona:top-4 @3xl/persona:self-start"
-        />
-      ) : null}
-      <div className="flex min-w-0 flex-col gap-5">
-        <PersonaCreatorGroup
-          title={l.design}
-          hint={l.designHint}
-          action={
-            random ? (
-              <Button
-                size="xs"
-                variant="ghost"
-                onClick={() => set(randomPersonaLook(Math.random, { design: look.design }))}
-              >
-                <Dices />
-                {l.random}
-              </Button>
-            ) : null
-          }
-        >
-          <PersonaDesignPicker {...pickers} />
-        </PersonaCreatorGroup>
-        <PersonaCreatorGroup title={l.kind}>
-          <PersonaKindPicker {...pickers} />
-        </PersonaCreatorGroup>
-        <div className="grid gap-5 @xl/persona:grid-cols-2">
-          <PersonaCreatorGroup title={l.eyes}>
-            <PersonaEyesPicker {...pickers} />
+      <div className={cn("grid min-w-0 gap-5", preview && "@3xl/persona:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]")}>
+        {preview ? (
+          <PersonaPreview
+            look={look}
+            mood={mood}
+            onMoodChange={(m) => {
+              setOwnMood(m);
+              onMoodChange?.(m);
+            }}
+            labels={labels}
+            className="min-h-80 @3xl/persona:sticky @3xl/persona:top-(--persona-sticky-top,1rem) @3xl/persona:self-start"
+          />
+        ) : null}
+        <div className="flex min-w-0 flex-col gap-5">
+          <PersonaCreatorGroup
+            title={l.design}
+            hint={l.designHint}
+            action={
+              random ? (
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  onClick={() => set(randomPersonaLook(Math.random, { design: look.design }))}
+                >
+                  <Dices />
+                  {l.random}
+                </Button>
+              ) : null
+            }
+          >
+            <PersonaDesignPicker {...pickers} />
           </PersonaCreatorGroup>
-          <PersonaCreatorGroup title={l.accessory}>
-            <PersonaAccessoryPicker {...pickers} />
+          <PersonaCreatorGroup title={l.kind}>
+            <PersonaKindPicker {...pickers} />
+          </PersonaCreatorGroup>
+          <div className="grid gap-5 @xl/persona:grid-cols-2">
+            <PersonaCreatorGroup title={l.eyes}>
+              <PersonaEyesPicker {...pickers} />
+            </PersonaCreatorGroup>
+            <PersonaCreatorGroup title={l.accessory}>
+              <PersonaAccessoryPicker {...pickers} />
+            </PersonaCreatorGroup>
+          </div>
+          <PersonaCreatorGroup title={l.color} hint={titleCase(look.color)}>
+            <PersonaColorPicker {...pickers} />
           </PersonaCreatorGroup>
         </div>
-        <PersonaCreatorGroup title={l.color} hint={titleCase(look.color)}>
-          <PersonaColorPicker {...pickers} />
-        </PersonaCreatorGroup>
       </div>
     </div>
   );
