@@ -214,10 +214,10 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 
 ## Flow (6)
 
-- flow: Themed React Flow canvas (@xyflow/react) with dotted ground, animated controls, zoom slider, minimap and floating panels.
-- flow-node: Card-surface shell for React Flow nodes: entrance motion, selection ring, status comet/flash/shake and floating toolbar.
-- flow-handle: Themed React Flow connection handles with spring hover glow, valid/invalid feedback and labeled port variants.
-- flow-edge: Animated React Flow edge with status tones, marching current, SVG pulse particles, draw-in entrance, label pill and connection line.
+- flow: Themed React Flow canvas: dots, lines, cross, grid or the style's trame as ground, snap grid, fit-view options, controls, zoom slider, minimap and panels.
+- flow-node: Composable React Flow node on the style's surfaces: card, compact, pill, circle, diamond, note and start/end shapes, three sizes and seven run states.
+- flow-handle: Themed React Flow handles: dot, square, diamond and bar shapes, typed tones, sizes, hover labels, evenly spread port groups and labeled ports, with valid/invalid connection feedback.
+- flow-edge: Themed React Flow edge: five paths plus floating ends, tone-aware markers, dashes, gradients, particles, current, editable labels and hover delete.
 - flow-nodes: Ready-made React Flow node types: placeholder step slot, editorial annotation, resizable group container and typed data schema node.
 - flow-layout: Auto-layout for React Flow with Dagre or ELK (lazy, optional web worker): measured nodes, animated moves, groups as sub-flows, a toolbar.
 

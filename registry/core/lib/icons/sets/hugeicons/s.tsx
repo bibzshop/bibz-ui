@@ -12,7 +12,6 @@ import SaveAllIcon from "@hugeicons/core-free-icons/SaveAllIcon";
 import SaveOffIcon from "@hugeicons/core-free-icons/SaveOffIcon";
 import ScaleIcon from "@hugeicons/core-free-icons/ScaleIcon";
 import ScalingIcon from "@hugeicons/core-free-icons/ScalingIcon";
-import ScanIcon from "@hugeicons/core-free-icons/ScanIcon";
 import BarcodeScanIcon from "@hugeicons/core-free-icons/BarcodeScanIcon";
 import ScanEyeIcon from "@hugeicons/core-free-icons/ScanEyeIcon";
 import ScanFaceIcon from "@hugeicons/core-free-icons/ScanFaceIcon";
@@ -216,7 +215,6 @@ export const icons: Table = {
   SaveOff: hi(SaveOffIcon),
   Scale: hi(ScaleIcon),
   Scaling: hi(ScalingIcon),
-  Scan: hi(ScanIcon),
   ScanBarcode: hi(BarcodeScanIcon),
   ScanEye: hi(ScanEyeIcon),
   ScanFace: hi(ScanFaceIcon),

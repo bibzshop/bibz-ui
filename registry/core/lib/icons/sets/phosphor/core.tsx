@@ -100,6 +100,7 @@ import { GitDiff as PGitDiff } from "@phosphor-icons/react/dist/csr/GitDiff";
 import { GitPullRequest as PGitPullRequest } from "@phosphor-icons/react/dist/csr/GitPullRequest";
 import { Globe as PGlobe } from "@phosphor-icons/react/dist/csr/Globe";
 import { GraduationCap as PGraduationCap } from "@phosphor-icons/react/dist/csr/GraduationCap";
+import { GridNine as PGridNine } from "@phosphor-icons/react/dist/csr/GridNine";
 import { DotsSixVertical as PDotsSixVertical } from "@phosphor-icons/react/dist/csr/DotsSixVertical";
 import { Hand as PHand } from "@phosphor-icons/react/dist/csr/Hand";
 import { Hash as PHash } from "@phosphor-icons/react/dist/csr/Hash";
@@ -353,6 +354,7 @@ export const icons: Table = {
   GitPullRequest: PGitPullRequest,
   Globe: PGlobe,
   GraduationCap: PGraduationCap,
+  Grid3x3: PGridNine,
   GripVertical: PDotsSixVertical,
   Hand: PHand,
   Hash: PHash,
@@ -448,6 +450,7 @@ export const icons: Table = {
   Route: PPath,
   Rows2: PRows,
   Rows3: PRows,
+  Scan: PScan,
   ScanSearch: PScan,
   Search: PMagnifyingGlass,
   SearchX: PMagnifyingGlass,

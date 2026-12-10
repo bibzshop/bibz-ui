@@ -2,7 +2,6 @@
 import type { IconTable as Table } from "../../store";
 import { Sailboat as PSailboat } from "@phosphor-icons/react/dist/csr/Sailboat";
 import { FloppyDisk as PFloppyDisk } from "@phosphor-icons/react/dist/csr/FloppyDisk";
-import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
 import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { Scooter as PScooter } from "@phosphor-icons/react/dist/csr/Scooter";
 import { Screwdriver as PScrewdriver } from "@phosphor-icons/react/dist/csr/Screwdriver";
@@ -54,7 +53,6 @@ import { Syringe as PSyringe } from "@phosphor-icons/react/dist/csr/Syringe";
 export const icons: Table = {
   Sailboat: PSailboat,
   Save: PFloppyDisk,
-  Scan: PScan,
   Scissors: PScissors,
   Scooter: PScooter,
   Screwdriver: PScrewdriver,

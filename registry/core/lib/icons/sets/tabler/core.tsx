@@ -107,6 +107,7 @@ import IconGitCompare from "@tabler/icons-react/icons/IconGitCompare";
 import IconGitPullRequest from "@tabler/icons-react/icons/IconGitPullRequest";
 import IconGlobe from "@tabler/icons-react/icons/IconGlobe";
 import IconSchool from "@tabler/icons-react/icons/IconSchool";
+import IconGrid3x3 from "@tabler/icons-react/icons/IconGrid3x3";
 import IconGripVertical from "@tabler/icons-react/icons/IconGripVertical";
 import IconHandStop from "@tabler/icons-react/icons/IconHandStop";
 import IconHash from "@tabler/icons-react/icons/IconHash";
@@ -372,6 +373,7 @@ export const icons: Table = {
   GitPullRequest: IconGitPullRequest,
   Globe: IconGlobe,
   GraduationCap: IconSchool,
+  Grid3x3: IconGrid3x3,
   GripVertical: IconGripVertical,
   Hand: IconHandStop,
   Hash: IconHash,
@@ -472,6 +474,7 @@ export const icons: Table = {
   Route: IconRoute,
   Rows2: IconLayoutRows,
   Rows3: IconLayoutRows,
+  Scan: IconScan,
   ScanSearch: IconScan,
   Search: IconSearch,
   SearchX: IconSearchOff,

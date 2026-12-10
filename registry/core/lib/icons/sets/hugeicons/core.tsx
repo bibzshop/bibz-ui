@@ -113,6 +113,7 @@ import GitCompareIcon from "@hugeicons/core-free-icons/GitCompareIcon";
 import GitPullRequestIcon from "@hugeicons/core-free-icons/GitPullRequestIcon";
 import Globe02Icon from "@hugeicons/core-free-icons/Globe02Icon";
 import GraduationCapIcon from "@hugeicons/core-free-icons/GraduationCapIcon";
+import Grid3x3Icon from "@hugeicons/core-free-icons/Grid3x3Icon";
 import DragDropVerticalIcon from "@hugeicons/core-free-icons/DragDropVerticalIcon";
 import HandIcon from "@hugeicons/core-free-icons/HandIcon";
 import HashIcon from "@hugeicons/core-free-icons/HashIcon";
@@ -216,6 +217,7 @@ import Rotate01Icon from "@hugeicons/core-free-icons/Rotate01Icon";
 import Route01Icon from "@hugeicons/core-free-icons/Route01Icon";
 import Rows2Icon from "@hugeicons/core-free-icons/Rows2Icon";
 import Rows3Icon from "@hugeicons/core-free-icons/Rows3Icon";
+import ScanIcon from "@hugeicons/core-free-icons/ScanIcon";
 import ScanSearchIcon from "@hugeicons/core-free-icons/ScanSearchIcon";
 import SearchXIcon from "@hugeicons/core-free-icons/SearchXIcon";
 import SentIcon from "@hugeicons/core-free-icons/SentIcon";
@@ -404,6 +406,7 @@ export const icons: Table = {
   GitPullRequest: hi(GitPullRequestIcon),
   Globe: hi(Globe02Icon),
   GraduationCap: hi(GraduationCapIcon),
+  Grid3x3: hi(Grid3x3Icon),
   GripVertical: hi(DragDropVerticalIcon),
   Hand: hi(HandIcon),
   Hash: hi(HashIcon),
@@ -514,6 +517,7 @@ export const icons: Table = {
   Route: hi(Route01Icon),
   Rows2: hi(Rows2Icon),
   Rows3: hi(Rows3Icon),
+  Scan: hi(ScanIcon),
   ScanSearch: hi(ScanSearchIcon),
   Search: hi(Search01Icon),
   SearchX: hi(SearchXIcon),

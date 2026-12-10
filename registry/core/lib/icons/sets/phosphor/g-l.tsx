@@ -11,7 +11,6 @@ import { GitMerge as PGitMerge } from "@phosphor-icons/react/dist/csr/GitMerge";
 import { GitPullRequest as PGitPullRequest } from "@phosphor-icons/react/dist/csr/GitPullRequest";
 import { Eyeglasses as PEyeglasses } from "@phosphor-icons/react/dist/csr/Eyeglasses";
 import { GlobeX as PGlobeX } from "@phosphor-icons/react/dist/csr/GlobeX";
-import { GridNine as PGridNine } from "@phosphor-icons/react/dist/csr/GridNine";
 import { DotsSixVertical as PDotsSixVertical } from "@phosphor-icons/react/dist/csr/DotsSixVertical";
 import { Guitar as PGuitar } from "@phosphor-icons/react/dist/csr/Guitar";
 import { Hamburger as PHamburger } from "@phosphor-icons/react/dist/csr/Hamburger";
@@ -66,7 +65,6 @@ export const icons: Table = {
   GitPullRequestDraft: PGitPullRequest,
   Glasses: PEyeglasses,
   GlobeX: PGlobeX,
-  Grid3x3: PGridNine,
   Grip: PDotsSixVertical,
   Guitar: PGuitar,
   Hamburger: PHamburger,

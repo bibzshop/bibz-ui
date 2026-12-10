@@ -5,7 +5,6 @@ import IconSalad from "@tabler/icons-react/icons/IconSalad";
 import IconSatellite from "@tabler/icons-react/icons/IconSatellite";
 import IconDeviceFloppy from "@tabler/icons-react/icons/IconDeviceFloppy";
 import IconScale from "@tabler/icons-react/icons/IconScale";
-import IconScan from "@tabler/icons-react/icons/IconScan";
 import IconScanEye from "@tabler/icons-react/icons/IconScanEye";
 import IconSchool from "@tabler/icons-react/icons/IconSchool";
 import IconScissors from "@tabler/icons-react/icons/IconScissors";
@@ -123,7 +122,6 @@ export const icons: Table = {
   Satellite: IconSatellite,
   Save: IconDeviceFloppy,
   Scale: IconScale,
-  Scan: IconScan,
   ScanEye: IconScanEye,
   School: IconSchool,
   Scissors: IconScissors,

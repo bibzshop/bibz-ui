@@ -5,8 +5,8 @@
       "name": "flow",
       "type": "registry:ui",
       "title": "Flow",
-      "description": "Themed React Flow canvas (@xyflow/react) with dotted ground, animated controls, zoom slider, minimap and floating panels.",
-      "dependencies": ["@xyflow/react@13.0.3", "motion@15.0.2"],
+      "description": "Themed React Flow canvas: dots, lines, cross, grid or the style's trame as ground, snap grid, fit-view options, controls, zoom slider, minimap and panels.",
+      "dependencies": ["@xyflow/react@13.0.3", "motion@15.0.2", "class-variance-authority@0.7.1"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -35,8 +35,8 @@
       "name": "flow-node",
       "type": "registry:ui",
       "title": "Flow node",
-      "description": "Card-surface shell for React Flow nodes: entrance motion, selection ring, status comet/flash/shake and floating toolbar.",
-      "dependencies": ["@xyflow/react@13.0.3", "class-variance-authority@0.7.1", "motion@15.0.2"],
+      "description": "Composable React Flow node on the style's surfaces: card, compact, pill, circle, diamond, note and start/end shapes, three sizes and seven run states.",
+      "dependencies": ["@xyflow/react@13.0.3", "class-variance-authority@0.7.1", "motion@15.0.2", "radix-ui@1.8.4"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [
         {
@@ -51,7 +51,7 @@
       "name": "flow-handle",
       "type": "registry:ui",
       "title": "Flow handle",
-      "description": "Themed React Flow connection handles with spring hover glow, valid/invalid feedback and labeled port variants.",
+      "description": "Themed React Flow handles: dot, square, diamond and bar shapes, typed tones, sizes, hover labels, evenly spread port groups and labeled ports, with valid/invalid connection feedback.",
       "dependencies": ["@xyflow/react@13.0.3"],
       "registryDependencies": ["@bibz/utils"],
       "files": [
@@ -67,7 +67,7 @@
       "name": "flow-edge",
       "type": "registry:ui",
       "title": "Flow edge",
-      "description": "Animated React Flow edge with status tones, marching current, SVG pulse particles, draw-in entrance, label pill and connection line.",
+      "description": "Themed React Flow edge: five paths plus floating ends, tone-aware markers, dashes, gradients, particles, current, editable labels and hover delete.",
       "dependencies": ["@xyflow/react@13.0.3", "motion@15.0.2"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [
