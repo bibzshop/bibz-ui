@@ -28,7 +28,7 @@ const COMPONENT_SHELVES = [
 
 const intro = (catalog) => `# Bibz UI
 
-> Leo's React component library, a shadcn registry named \`@bibz\` (React 19, Tailwind 4, Radix, TypeScript strict): ${catalog.items.length} items. \`shadcn add\` copies the source into the project; a theme with four axes (style, colours, icons, fonts) gives the components their look.
+> Leo's React component library, a shadcn registry named \`@bibz\` (React 19, Tailwind 4, Radix, TypeScript strict): ${catalog.items.length} items. \`shadcn add @bibz/<name>\` writes a re-export of the npm package \`@bibzshop/ui\` (it follows the library: \`pnpm update @bibzshop/ui\`), \`@bibz/<name>-src\` copies the source; a theme with four axes (style, colours, icons, fonts) gives the components their look.
 
 ## Setup
 

@@ -35,9 +35,12 @@ export function DocsPage() {
       <Panel className="sm:p-12">
         <h1 className="text-3xl font-semibold type-display">Getting started</h1>
         <p className="mt-2 text-muted-foreground">
-          Bibz UI is used in two ways from the same sources: by copy, as a shadcn registry named <C>@bibz</C> (the code
-          lands in your project and is yours), or by import, as the package <C>@bibzshop/ui</C>. Either way you start
-          from a React 19 + Tailwind 4 project with shadcn on Radix (<C>npx shadcn@latest init -b radix</C>).
+          Bibz UI is a shadcn registry named <C>@bibz</C> backed by an npm package, <C>@bibzshop/ui</C>.{" "}
+          <C>npx shadcn add @bibz/button</C> puts a one-line file in your project that re-exports the package: the
+          component follows the library, and a new version reaches you with <C>pnpm update @bibzshop/ui</C>.{" "}
+          <C>npx shadcn add @bibz/button-src</C> copies the code itself: it is yours to change, and it no longer
+          follows. You start from a React 19 + Tailwind 4 project with shadcn on Radix (
+          <C>npx shadcn@latest init -b radix</C>).
         </p>
 
         <Step n={1} title="Declare the registry">
@@ -54,10 +57,9 @@ export function DocsPage() {
           </p>
           <p>
             The CLI can also read the repository itself (<C>npx shadcn@latest add bibzshop/bibz-ui/skill</C>): it takes
-            the root <C>registry.json</C> of the default branch and follows its <C>include</C> entries. The repository
-            is private, so it needs <C>gh auth login</C> (or <C>GH_TOKEN</C>). This route is not tested yet — the
-            registry is not on the default branch — and it has a limit: items name their dependencies <C>@bibz/…</C>, so
-            only items without dependencies (the skill, the agent rules) install without the <C>@bibz</C> entry above.
+            the root <C>registry.json</C> of the default branch and follows its <C>include</C> entries, which copy the
+            code (no <C>-src</C> split there). Items name their dependencies <C>@bibz/…</C>, so only items without
+            dependencies (the skill, the agent rules) install without the <C>@bibz</C> entry above.
           </p>
         </Step>
 
@@ -82,6 +84,14 @@ export function DocsPage() {
         <Step n={3} title="Add components">
           <CodeBlock file="sh" code="npx shadcn@latest add @bibz/button @bibz/kanban @bibz/kanban-issues -y -o" />
           <p>
+            Each file is a re-export of <C>@bibzshop/ui</C>, at the place a copy would sit: your code imports{" "}
+            <C>@/components/ui/button</C> either way. Build your own components from these parts, style them with{" "}
+            <C>className</C>, the <C>data-slot</C> of each part and the theme's tokens. To change one from the inside,
+            take its code: <C>npx shadcn@latest add @bibz/button-src -o</C> replaces the re-export with the source, and
+            that one component stops following the library (the others still do). Copy a shared item (the theme, the
+            icons, a provider) only with the components that use it.
+          </p>
+          <p>
             An item brings what it needs: other items and npm packages. Primitives land in <C>@/components/ui</C>,
             patterns in <C>@/components</C>, templates in <C>@/components/blocks</C>, libraries in <C>@/lib</C>. The
             header comment of each file says how to use it; every page of <A href="/components">Components</A> shows the
@@ -89,17 +99,14 @@ export function DocsPage() {
           </p>
         </Step>
 
-        <Step n={4} title="Or import the package">
+        <Step n={4} title="Update, or import the package directly">
           <p>
-            <C>@bibzshop/ui</C> is built from the same files, one entry per family, and published on GitHub Packages
-            at each release. Here the components stay in the package: a new version brings every change with{" "}
-            <C>pnpm update @bibzshop/ui</C>. Adjust the design over it (tokens in your CSS, <C>className</C>, a wrapper
-            component), never in a copy. Reading the package needs a token with <C>read:packages</C>.
+            <C>@bibzshop/ui</C> is public on npm, built from the same files, and published at each release:{" "}
+            <C>pnpm update @bibzshop/ui</C> brings every change to the items that follow it. pnpm waits a day before it
+            takes a new version (<C>minimumReleaseAge</C>); to take this library's at once, add it to{" "}
+            <C>minimumReleaseAgeExclude</C> in <C>pnpm-workspace.yaml</C>. You can also skip the registry and import the
+            package by family:
           </p>
-          <CodeBlock
-            file=".npmrc"
-            code={`@bibzshop:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}`}
-          />
           <CodeBlock
             file="tsx"
             code={`import { ThemeProvider } from "@bibzshop/ui/core";\nimport { Button } from "@bibzshop/ui/base";\nimport { Kanban } from "@bibzshop/ui/data";\n// also /patterns /gantt /ai /agents /motion /fx /blocks /flow /editor /whiteboard /graph`}

@@ -8,6 +8,32 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-0-0",
+    version: "1.0.0",
+    date: "Dec 10, 2026",
+    title: "Public, and the registry follows the package",
+    summary:
+      "@bibzshop/ui is public on npm under the MIT licence. `shadcn add @bibz/<name>` now writes a re-export of the package, so a component follows the library and each release arrives with `pnpm update @bibzshop/ui`; `@bibz/<name>-src` copies the code as before.",
+    changes: [
+      {
+        id: "100-1",
+        category: "breaking",
+        title:
+          "`@bibz/<name>` installs a one-line re-export of @bibzshop/ui instead of the source; the source is `@bibz/<name>-src`",
+      },
+      {
+        id: "100-2",
+        category: "added",
+        title: "Every file of the package can be imported by its registry path (`@bibzshop/ui/base/ui/button`)",
+      },
+      {
+        id: "100-3",
+        category: "improved",
+        title: "Published on npm with provenance, no token needed to install; MIT licence",
+      },
+    ],
+  },
+  {
     id: "v0-5-1",
     version: "0.5.1",
     date: "Dec 10, 2026",

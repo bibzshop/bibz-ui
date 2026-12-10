@@ -43,6 +43,7 @@ import {
   type DemoModule,
   type Entry,
   entry,
+  followsPackage,
   installCommand,
   loadDemo,
   loadDemoSource,
@@ -71,7 +72,7 @@ const GLASS_STAGE_SURFACE = {
     "radial-gradient(72% 54% at 50% 0%, color-mix(in oklab, var(--foreground) 6%, transparent), transparent 72%)",
 } as const;
 
-function Install({ name }: { name: string }) {
+function Install({ name, follows = true }: { name: string; follows?: boolean }) {
   const pm = packageManager.use();
   const cmd = installCommand(name, pm);
   return (
@@ -93,6 +94,13 @@ function Install({ name }: { name: string }) {
         <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">{cmd}</code>
         <CopyButton text={cmd} />
       </div>
+      {follows ? (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Follows <code className="font-mono">@bibzshop/ui</code>: a new version arrives with{" "}
+          <code className="font-mono">pnpm update @bibzshop/ui</code>. To own and change the code instead:{" "}
+          <code className="font-mono">@bibz/{name}-src</code> <CopyButton text={installCommand(`${name}-src`, pm)} />
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -120,7 +128,7 @@ function Getting({ item, demoCode }: { item: Entry; demoCode: string | undefined
   const [from, setFrom] = useState<"copy" | "package">("copy");
   return (
     <div className="grid min-w-0 grid-cols-1 content-start gap-6">
-      <Install name={item.name} />
+      <Install name={item.name} follows={followsPackage(item)} />
       {usage && (
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -131,7 +139,7 @@ function Getting({ item, demoCode }: { item: Entry; demoCode: string | undefined
               value={from}
               onValueChange={setFrom}
               options={[
-                { value: "copy", label: "your copy" },
+                { value: "copy", label: "@/components" },
                 { value: "package", label: "@bibzshop/ui" },
               ]}
             />
@@ -376,7 +384,9 @@ function Files({ item, demoCode }: { item: Entry; demoCode: string | undefined }
   return (
     <div>
       <p className="text-sm text-muted-foreground">
-        What the install command copies into your project{demoCode !== undefined && ", then the demo shown in Preview"}.
+        The source: what <code className="font-mono">-src</code> copies into your project (the plain install puts a
+        re-export of <code className="font-mono">@bibzshop/ui</code> in its place)
+        {demoCode !== undefined && ", then the demo shown in Preview"}.
       </p>
       <ToggleGroup
         type="single"

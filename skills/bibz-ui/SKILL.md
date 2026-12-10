@@ -6,7 +6,7 @@ description: Build React UI with Bibz UI, the `@bibz` shadcn registry (also the 
 
 # Building with Bibz UI
 
-Bibz UI is about 140 React components (React 19, Tailwind 4, Radix, TypeScript strict) served as a shadcn registry named `@bibz`: `shadcn add` copies the source into the project. A theme with four axes (style, colours, icons, fonts) gives them their look. Your job is to **find the component that exists, install it, compose it** — not to write one.
+Bibz UI is about 140 React components (React 19, Tailwind 4, Radix, TypeScript strict) served as a shadcn registry named `@bibz` backed by the npm package `@bibzshop/ui`: `shadcn add @bibz/<name>` writes a one-line re-export of the package where the component would sit (it follows the library: `pnpm update @bibzshop/ui` brings new versions), and `@bibz/<name>-src` copies the source instead (to change it from the inside; it stops following). Import from `@/components/...` either way. Prefer the plain name; take `-src` only when a component must change inside, never for the theme, the icons or a provider alone. A theme with four axes (style, colours, icons, fonts) gives them their look. Your job is to **find the component that exists, install it, compose it** — not to write one.
 
 Next to this file: `components.md` (every item, one line each: grep it) and `recipes.md` (ten worked screens: theme root, app shell, settings form, CRUD table, kanban, chat, dashboard, landing, agents, app with login and settings).
 

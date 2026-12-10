@@ -2,8 +2,8 @@
 
 Leo's component library: one set of components for every project.
 
-- **A shadcn registry**, `@bibz`: `npx shadcn add @bibz/<component>` copies the code into your project. About 225 items (some 130 components; shared libs and hooks are internal items) in ten families: `core` (theme engine, icons, 11 design styles), `themes` (54 fonts, 8 presets), `base` (primitives by usage), `patterns`, `data`, `gantt`, `ai`, `motion`, `fx`, `blocks` (templates) — plus `skills` for agents.
-- **A package**, `@bibzshop/ui`: the same sources by import, one entry per family (`/core`, `/base`, `/patterns`, `/data`, `/gantt`, `/ai`, `/motion`, `/fx`, `/blocks`).
+- **A shadcn registry**, `@bibz`, in two ways per component. `npx shadcn add @bibz/<component>` writes a one-line re-export of `@bibzshop/ui` where the component sits: it follows the library, and `pnpm update @bibzshop/ui` brings each new version. `npx shadcn add @bibz/<component>-src` copies the code: yours to change, it no longer follows. The split is made at build time by `scripts/registry-split.mjs`. About 225 items (some 130 components; shared libs and hooks are internal items) in ten families: `core` (theme engine, icons, 11 design styles), `themes` (54 fonts, 8 presets), `base` (primitives by usage), `patterns`, `data`, `gantt`, `ai`, `motion`, `fx`, `blocks` (templates) — plus `skills` for agents.
+- **A package**, `@bibzshop/ui`, public on npm under the MIT licence: the same sources by import, one entry per family (and every file by its path, which the re-exports use) (`/core`, `/base`, `/patterns`, `/data`, `/gantt`, `/ai`, `/motion`, `/fx`, `/blocks`).
 - **A showcase site** (`apps/site`): every component with a live preview, variants, install command, code and props; a theme builder, a style lab, an icon explorer, the fonts.
 - **A theme on four axes**: design style (flat, modern, notion, tonal, glass, neumorph, clay, brutalist, myne, bitmap, nothing), colours (a neutral default, 9 palettes and a custom one, light and dark), icon set (Lucide, Tabler, Phosphor, Hugeicons, Remix) and fonts.
 - **For agents**: a skill (`skills/bibz-ui/`, installed in a project with `npx shadcn add @bibz/skill`), an MCP server (`packages/mcp`), `llms.txt` and `llms-full.txt`.
@@ -21,7 +21,7 @@ pnpm style:audit    # a style in the browser: contrast and screenshots (needs pn
 
 ## Using it from another project
 
-**Releasing.** A push to the `release` branch runs `.github/workflows/release.yml`: the site and the registry (`/r/{name}.json`) are deployed as a static Cloudflare Worker (`apps/site/wrangler.jsonc`, on the custom domain `ui.bibz-lab.fr`), and `@bibzshop/ui` is published to GitHub Packages and tagged `v<version>` when the version of `packages/ui/package.json` is not published yet. It needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The site is https://ui.bibz-lab.fr and the registry entry is `"@bibz": "https://ui.bibz-lab.fr/r/{name}.json"`.
+**Releasing.** A push to the `release` branch runs `.github/workflows/release.yml`: the site and the registry (`/r/{name}.json`) are deployed as a static Cloudflare Worker (`apps/site/wrangler.jsonc`, on the custom domain `ui.bibz-lab.fr`), and, before them, `@bibzshop/ui` is published to npm (public, with provenance) and tagged `v<version>` when the version of `packages/ui/package.json` is not published yet. A release is a version bump of `packages/ui/package.json`: the registry's items depend on `@bibzshop/ui@^<that version>`. npm trusts the workflow by OIDC (a trusted publisher on the package's npm settings), so no npm token; Cloudflare needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The site is https://ui.bibz-lab.fr and the registry entry is `"@bibz": "https://ui.bibz-lab.fr/r/{name}.json"`.
 
 Two ways also work from a checkout.
 
@@ -36,4 +36,4 @@ The full walkthrough is the site's Docs page (`apps/site/src/pages/docs.tsx`).
 - **MCP**: the shadcn server (`npx shadcn@latest mcp`) lists and searches `@bibz` once it is in `components.json`. `packages/mcp` is a small read-only server that answers by need and returns one component's props and usage; it reads this checkout, so it needs no build: `{ "mcpServers": { "bibz": { "command": "node", "args": ["<this repo>/packages/mcp/src/server.mjs"] } } }`.
 - **Text**: `pnpm llms` writes `apps/site/public/llms.txt` (about 5k tokens) and `llms-full.txt` (about 50k tokens: every component with props and a usage snippet).
 
-Adding a component: `AGENTS.md`. Why these libraries: `docs/foundations.md`. Writing a style: `docs/style-contract.md`. Licences of copied code: `THIRD_PARTY_NOTICES.md`. Remix icons are under the Remix Icon License 1.0, not an open-source licence.
+Adding a component: `AGENTS.md`. Why these libraries: `docs/foundations.md`. Writing a style: `docs/style-contract.md`. Licence: MIT (`LICENSE`). Licences of copied code: `THIRD_PARTY_NOTICES.md`. Remix icons are under the Remix Icon License 1.0, not an open-source licence.
