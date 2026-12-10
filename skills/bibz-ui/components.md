@@ -253,7 +253,7 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 
 ### grids
 
-- dashboard: A draggable, resizable widget grid (react-grid-layout) with seven data-driven tile kinds: stat, list, progress, chart, heatmap, timeline, spotlight.
+- dashboard: A widget grid (react-grid-layout): static, drag-only, resize-only or free; composable tiles whose content scrolls; seven data kinds (stat, list, progress, chart, heatmap, timeline, spotlight).
 - accordion-gallery: Expanding horizontal or vertical gallery panels with internal image parallax, collapsed 3D tilt, optional grayscale focus, selection and keyboard navigation.
 - media-grid: Four editorial data layouts over one item shape: asymmetric Bento, variable-ratio Masonry, uniform Cards and compact List, with selection and SandAway removal.
 - constellation-grid: Zero-dependency WebGL2 spatial explorer with continuous morphing between a liquid-lens Constellation sheet and a 3D Fibonacci Sphere, velocity stretch and filter dimming.

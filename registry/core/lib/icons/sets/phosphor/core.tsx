@@ -53,6 +53,7 @@ import { RadioButton as PRadioButton } from "@phosphor-icons/react/dist/csr/Radi
 import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { PlusCircle as PPlusCircle } from "@phosphor-icons/react/dist/csr/PlusCircle";
 import { StopCircle as PStopCircle } from "@phosphor-icons/react/dist/csr/StopCircle";
+import { XCircle as PXCircle } from "@phosphor-icons/react/dist/csr/XCircle";
 import { Clipboard as PClipboard } from "@phosphor-icons/react/dist/csr/Clipboard";
 import { ClipboardText as PClipboardText } from "@phosphor-icons/react/dist/csr/ClipboardText";
 import { Clock as PClock } from "@phosphor-icons/react/dist/csr/Clock";
@@ -251,7 +252,6 @@ import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/
 import { ArrowUDownLeft as PArrowUDownLeft } from "@phosphor-icons/react/dist/csr/ArrowUDownLeft";
 import { Wrench as PWrench } from "@phosphor-icons/react/dist/csr/Wrench";
 import { X as PX } from "@phosphor-icons/react/dist/csr/X";
-import { XCircle as PXCircle } from "@phosphor-icons/react/dist/csr/XCircle";
 import { Lightning as PLightning } from "@phosphor-icons/react/dist/csr/Lightning";
 import { MagnifyingGlassMinus as PMagnifyingGlassMinus } from "@phosphor-icons/react/dist/csr/MagnifyingGlassMinus";
 import { MagnifyingGlassPlus as PMagnifyingGlassPlus } from "@phosphor-icons/react/dist/csr/MagnifyingGlassPlus";
@@ -313,6 +313,7 @@ export const icons: Table = {
   CircleHelp: PQuestion,
   CirclePlus: PPlusCircle,
   CircleStop: PStopCircle,
+  CircleX: PXCircle,
   ClipboardCopy: PClipboard,
   ClipboardList: PClipboardText,
   ClipboardPaste: PClipboard,

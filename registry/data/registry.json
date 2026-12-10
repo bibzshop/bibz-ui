@@ -358,14 +358,13 @@
       "name": "dashboard",
       "type": "registry:ui",
       "title": "Dashboard",
-      "description": "A draggable, resizable widget grid (react-grid-layout) with seven data-driven tile kinds: stat, list, progress, chart, heatmap, timeline, spotlight.",
-      "dependencies": ["react-grid-layout@2.4.0", "motion"],
+      "description": "A widget grid (react-grid-layout): static, drag-only, resize-only or free; composable tiles whose content scrolls; seven data kinds (stat, list, progress, chart, heatmap, timeline, spotlight).",
+      "dependencies": ["radix-ui@1.8.4", "react-grid-layout@2.4.0", "motion"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
         "@bibz/motion",
         "@bibz/button",
-        "@bibz/card",
         "@bibz/chart",
         "@bibz/number-roll"
       ],
@@ -374,6 +373,11 @@
           "path": "ui/dashboard/dashboard-grid.tsx",
           "type": "registry:ui",
           "target": "@ui/dashboard/dashboard-grid.tsx"
+        },
+        {
+          "path": "ui/dashboard/dashboard-tile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dashboard/dashboard-tile.tsx"
         },
         {
           "path": "ui/dashboard/widget-tile.tsx",
@@ -435,7 +439,16 @@
       "categories": ["data", "grids"],
       "meta": {
         "tags": ["dashboard", "grid-layout", "widgets", "draggable", "resizable", "tiles"],
-        "useCases": ["customizable drag-and-drop dashboard", "resizable analytics widget grid"]
+        "useCases": [
+          "customizable drag-and-drop dashboard",
+          "resizable analytics widget grid",
+          "read-only KPI board with scrollable tiles"
+        ],
+        "parts": {
+          "dashboard-grid": "DashboardGrid: the grid, its interaction mode and the layout it persists",
+          "dashboard-tile": "DashboardTile and its Header, Title, Description, Actions, Content, Footer parts",
+          "widget-tile": "WidgetTile: a data-driven tile (loading, ready, empty, error) built on the parts"
+        }
       }
     },
     {

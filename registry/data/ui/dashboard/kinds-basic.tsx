@@ -7,7 +7,8 @@
  *
  * v2: they arrive alive — numbers count up, lines draw themselves, bars and
  * rings fill — and they fill whatever tile the user resized them into, shedding detail
- * when it is small (a stat drops its sparkline, a chart its axis, a list its tail).
+ * when it is small (a stat drops its sparkline, a chart its axis); a long list scrolls
+ * inside its tile.
  */
 import * as React from "react";
 import { DashboardLink as Link } from "./link";
@@ -136,7 +137,7 @@ export function StatWidget({ data }: { readonly data: Served<StatData> }) {
                 values={item.trend}
                 pattern={pattern}
                 ink={item.tone && item.tone !== "default" ? TONE_TEXT[item.tone] : "text-chart-1"}
-                className={cn("mt-auto pt-2", one ? "h-14" : "h-9")}
+                className="mt-3 h-auto min-h-8 flex-1 max-h-16"
               />
             ) : null}
           </MaybeLink>
@@ -152,39 +153,21 @@ export function StatWidget({ data }: { readonly data: Served<StatData> }) {
 const URGENT = new Set(["destructive", "warning"]);
 
 export function ListWidget({ data, now }: { readonly data: Served<ListData>; readonly now?: Date | undefined }) {
-  const [ref, size] = useElementSize<HTMLUListElement>();
-  const [clipped, setClipped] = React.useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: size and item count are the re-measure triggers
-  React.useEffect(() => {
-    const el = ref.current;
-    if (el) setClipped(el.scrollHeight > el.clientHeight + 1);
-  }, [ref, size.height, data.items.length]);
-
   const more = data.total !== undefined && data.total > data.items.length ? data.total - data.items.length : 0;
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <ul
-        ref={ref}
-        className={cn(
-          "-mx-2 flex min-h-0 flex-1 flex-col overflow-hidden",
-          // A resized-small tile shows what fits and fades the rest, never a scrollbar.
-          clipped && "mask-b-from-70%",
-        )}
-      >
+    <div className="flex flex-col">
+      <ul className="-mx-2 flex flex-col">
         {data.items.map((item, i) => {
           const tone = item.tone ?? "default";
           return (
             <li key={item.id} className="animate-enter" style={stagger(i)}>
-              <MaybeLink
-                href={item.href}
-                className="group/row flex items-center gap-3 px-2 py-1.5 transition-[translate,background-color] duration-fast ease-standard hover:translate-x-0.5"
-              >
+              <MaybeLink href={item.href} className="flex items-center gap-3 px-2 py-1.5">
                 {item.image ? (
                   <img
                     src={item.image}
                     alt=""
                     loading="lazy"
-                    className="aspect-[2/3] w-8 shrink-0 rounded-sm bg-muted object-cover shadow-raised transition-transform duration-base ease-enter group-hover/row:scale-105"
+                    className="aspect-[2/3] w-8 shrink-0 rounded-sm bg-muted object-cover shadow-raised"
                   />
                 ) : (
                   <span aria-hidden className="relative size-2 shrink-0">
@@ -251,7 +234,7 @@ function partsOf(item: ProgressItem): {
 export function ProgressWidget({ data }: { readonly data: Served<ProgressData> }) {
   const [ref, pattern] = useTrame<HTMLDivElement>();
   return (
-    <div ref={ref} className="flex min-h-0 flex-1 flex-col">
+    <div ref={ref} className="flex flex-1 flex-col">
       {data.display === "ring" ? (
         <ProgressRings data={data} pattern={pattern} />
       ) : (

@@ -72,7 +72,7 @@ export function TrameCell({
   readonly className?: string | undefined;
 }) {
   const l = Math.max(0, Math.min(4, Math.round(level)));
-  const box = cn("relative aspect-square w-full", className);
+  const box = cn("relative block aspect-square w-full", className);
   switch (pattern) {
     case "block":
       return (

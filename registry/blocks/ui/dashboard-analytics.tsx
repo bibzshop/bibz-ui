@@ -3,7 +3,8 @@
  * Dashboard analytics — a web analytics overview on the dashboard grid: four
  * stat tiles with trends, a traffic chart, a channel bar chart (a custom tile
  * built on `chart`), top pages and goals; "Customize" turns on drag and
- * resize. The fixtures at the top are the only data; pass yours through `data`.
+ * resize (or only one of them: `interaction`). The fixtures at the top are the
+ * only data; pass yours through `data`.
  * Needs `dashboard.css` (see the dashboard item).
  *
  *   <DashboardAnalytics data={metrics} channels={byChannel} />
@@ -14,9 +15,9 @@ import { Button } from "@/registry/base/ui/button";
 import { Check, LayoutDashboard } from "@/registry/core/lib/icons";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/registry/data/ui/chart";
-import { DashboardGrid } from "@/registry/data/ui/dashboard/dashboard-grid";
+import { DashboardGrid, type DashboardInteraction } from "@/registry/data/ui/dashboard/dashboard-grid";
 import type { DashboardGridLayout, DashboardWidget, WidgetData } from "@/registry/data/ui/dashboard/types";
-import type { TileState, WidgetTileDensity } from "@/registry/data/ui/dashboard/widget-tile";
+import type { TileState, WidgetTileDensity, WidgetTileVariant } from "@/registry/data/ui/dashboard/widget-tile";
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
@@ -90,10 +91,33 @@ const WIDGETS: DashboardWidget[] = [
   { key: "conversion", title: "Conversion", kind: "stat", size: "sm", accent: "var(--chart-2)" },
   { key: "revenue", title: "Revenue", kind: "stat", size: "sm", accent: "var(--chart-3)" },
   { key: "bounce", title: "Bounce", kind: "stat", size: "sm", accent: "var(--chart-4)" },
-  { key: "traffic", title: "Traffic", kind: "chart", size: "lg" },
-  { key: "channels", title: "Channels", kind: "custom", size: "md" },
-  { key: "pages", title: "Top pages", kind: "list", size: "md", accent: "var(--info)" },
-  { key: "goals", title: "Goals", kind: "progress", size: "md", accent: "var(--success)" },
+  {
+    key: "traffic",
+    title: "Traffic",
+    description: "Visitors and sign-ups per day",
+    kind: "chart",
+    size: "lg",
+    rows: 5,
+  },
+  { key: "channels", title: "Channels", description: "Visits and conversions", kind: "custom", size: "md", rows: 5 },
+  {
+    key: "pages",
+    title: "Top pages",
+    description: "By views",
+    kind: "list",
+    size: "md",
+    rows: 5,
+    accent: "var(--info)",
+  },
+  {
+    key: "goals",
+    title: "Goals",
+    description: "This month",
+    kind: "progress",
+    size: "md",
+    rows: 5,
+    accent: "var(--success)",
+  },
 ];
 
 const channelChart = {
@@ -124,6 +148,10 @@ export interface DashboardAnalyticsProps {
   /** Saved placements; changes go out through `onLayoutChange`. */
   layout?: DashboardGridLayout;
   onLayoutChange?: (layout: DashboardGridLayout) => void;
+  /** What "Customize" unlocks: `free` (default), `reorder` or `resize`; `static` hides the button. */
+  interaction?: DashboardInteraction;
+  /** Tile surface: `card` (default), `elevated`, `inset` or `plain`. */
+  variant?: WidgetTileVariant;
   /** Spacing density for all widget tiles. Default `"comfortable"`. */
   density?: WidgetTileDensity;
   /** Material effect modifier for tiles and charts. Default `"inherit"`. */
@@ -138,6 +166,8 @@ export function DashboardAnalytics({
   channels = CHANNELS,
   layout,
   onLayoutChange,
+  interaction = "free",
+  variant = "card",
   density = "comfortable",
   effect = "inherit",
   className,
@@ -154,9 +184,11 @@ export function DashboardAnalytics({
           <h2 className="type-display m-0 truncate text-lg">{title}</h2>
           <p className="m-0 truncate text-xs text-muted-foreground">{description}</p>
         </div>
-        <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>
-          {editing ? <Check /> : <LayoutDashboard />} {editing ? "Done" : "Customize"}
-        </Button>
+        {interaction === "static" ? null : (
+          <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>
+            {editing ? <Check /> : <LayoutDashboard />} {editing ? "Done" : "Customize"}
+          </Button>
+        )}
       </div>
       <DashboardGrid
         widgets={WIDGETS}
@@ -164,7 +196,9 @@ export function DashboardAnalytics({
         custom={{ channels: <ChannelChart channels={channels} effect={effect} /> }}
         defaultLayout={layout}
         onLayoutChange={onLayoutChange}
+        interaction={interaction}
         editing={editing}
+        variant={variant}
         density={density}
         effect={effect}
       />
