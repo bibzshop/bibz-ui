@@ -28,6 +28,7 @@ export const router = createBrowserRouter([
       { path: "icons", lazy: { Component: async () => (await import("./pages/icons")).IconsPage } },
       { path: "fonts", lazy: { Component: async () => (await import("./pages/fonts")).FontsPage } },
       { path: "docs", Component: DocsPage },
+      { path: "changelog", lazy: { Component: async () => (await import("./pages/changelog")).ChangelogPage } },
       { path: "*", Component: NotFound },
     ],
   },
