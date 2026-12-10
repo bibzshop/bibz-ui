@@ -152,6 +152,26 @@
   "BellRing": {
     "hugeicons": "BellRingIcon"
   },
+  "BetweenHorizontalEnd": {
+    "tabler": "IconRowInsertBottom",
+    "phosphor": "RowsPlusBottom",
+    "remix": "RiInsertRowBottom"
+  },
+  "BetweenHorizontalStart": {
+    "tabler": "IconRowInsertTop",
+    "phosphor": "RowsPlusTop",
+    "remix": "RiInsertRowTop"
+  },
+  "BetweenVerticalEnd": {
+    "tabler": "IconColumnInsertRight",
+    "phosphor": "ColumnsPlusRight",
+    "remix": "RiInsertColumnRight"
+  },
+  "BetweenVerticalStart": {
+    "tabler": "IconColumnInsertLeft",
+    "phosphor": "ColumnsPlusLeft",
+    "remix": "RiInsertColumnLeft"
+  },
   "Bird": {
     "phosphor": "Bird",
     "hugeicons": "BirdIcon"
@@ -1040,6 +1060,24 @@
     "phosphor": "Hash",
     "hugeicons": "HashIcon"
   },
+  "Heading1": {
+    "tabler": "IconH1",
+    "phosphor": "TextHOne",
+    "hugeicons": "Heading01Icon",
+    "remix": "RiH1"
+  },
+  "Heading2": {
+    "tabler": "IconH2",
+    "phosphor": "TextHTwo",
+    "hugeicons": "Heading02Icon",
+    "remix": "RiH2"
+  },
+  "Heading3": {
+    "tabler": "IconH3",
+    "phosphor": "TextHThree",
+    "hugeicons": "Heading03Icon",
+    "remix": "RiH3"
+  },
   "Heart": {
     "tabler": "IconHeart",
     "phosphor": "Heart",
@@ -1051,6 +1089,11 @@
     "phosphor": "Question",
     "hugeicons": "HelpCircleIcon",
     "remix": "RiQuestionLine"
+  },
+  "Highlighter": {
+    "tabler": "IconHighlight",
+    "phosphor": "Highlighter",
+    "remix": "RiMarkPenLine"
   },
   "History": {
     "tabler": "IconHistory",
@@ -1569,6 +1612,11 @@
   "PiggyBank": {
     "hugeicons": "PiggyBankIcon"
   },
+  "Pilcrow": {
+    "tabler": "IconPilcrow",
+    "phosphor": "Paragraph",
+    "remix": "RiParagraph"
+  },
   "Pin": {
     "tabler": "IconPin",
     "phosphor": "PushPin",
@@ -1625,6 +1673,11 @@
     "hugeicons": "PuzzleIcon",
     "remix": "RiPuzzleLine"
   },
+  "Quote": {
+    "tabler": "IconQuote",
+    "phosphor": "Quotes",
+    "remix": "RiDoubleQuotesL"
+  },
   "Radar": {
     "tabler": "IconRadar",
     "hugeicons": "Radar01Icon",
@@ -1650,6 +1703,12 @@
     "phosphor": "Rectangle",
     "hugeicons": "RectangleHorizontalIcon",
     "remix": "RiRectangleLine"
+  },
+  "Redo2": {
+    "tabler": "IconArrowForwardUp",
+    "phosphor": "ArrowUUpRight",
+    "hugeicons": "RedoIcon",
+    "remix": "RiArrowGoForwardLine"
   },
   "RefreshCcw": {
     "tabler": "IconRefresh",
@@ -1960,6 +2019,11 @@
     "hugeicons": "StopCircleIcon",
     "remix": "RiStopCircleLine"
   },
+  "Strikethrough": {
+    "tabler": "IconStrikethrough",
+    "phosphor": "TextStrikethrough",
+    "remix": "RiStrikethrough"
+  },
   "Sun": {
     "tabler": "IconSun",
     "phosphor": "Sun",
@@ -2006,6 +2070,21 @@
     "phosphor": "TerminalWindow",
     "hugeicons": "ComputerTerminal01Icon",
     "remix": "RiTerminalBoxLine"
+  },
+  "TextAlignCenter": {
+    "tabler": "IconAlignCenter",
+    "phosphor": "TextAlignCenter",
+    "remix": "RiAlignCenter"
+  },
+  "TextAlignEnd": {
+    "tabler": "IconAlignRight",
+    "phosphor": "TextAlignRight",
+    "remix": "RiAlignRight"
+  },
+  "TextAlignJustify": {
+    "tabler": "IconAlignJustified",
+    "phosphor": "TextAlignJustify",
+    "remix": "RiAlignJustify"
   },
   "TextAlignStart": {
     "tabler": "IconAlignLeft",

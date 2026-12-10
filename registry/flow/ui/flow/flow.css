@@ -2,9 +2,16 @@
  * Bibz flow: React Flow (@xyflow/react, MIT) on the Bibz roles.
  *
  * React Flow's structural sheet (`base.css`) is pulled into the `components`
- * layer, so a utility on a node or a handle still wins over it; its look
- * (`style.css`) is not imported at all: every colour, radius and timing below
- * comes from the theme, so a skin, a palette or the dark mode carries over.
+ * layer; its look (`style.css`) is not imported at all. Every rule below sits
+ * in `components` too, after it, so a utility passed as `className` still wins,
+ * and every colour, radius, depth and timing comes from the roles: a style, a
+ * palette or the dark mode carries over without a line here naming one.
+ *
+ * What a node does with the roles: at rest it is the style's card
+ * (`--card-shadow`); hovered it takes the overlay depth, dragged the floating
+ * depth; selected it wears `--selected-shadow` (Bitmap's doubled rule,
+ * Neumorphism's pressed well, Tonal's accent bar…) over a primary edge; the
+ * keyboard gets a ring.
  *
  * Import once in your main CSS, after the Bibz stylesheet.
  */
@@ -16,243 +23,548 @@
   inherits: false;
 }
 
-.react-flow {
-  --xy-background-color: transparent;
-  --xy-background-pattern-dots-color: var(--line-strong);
-  --xy-background-pattern-lines-color: var(--line-subtle);
-  --xy-background-pattern-cross-color: var(--line);
-  --xy-edge-stroke: var(--line-strong);
-  --xy-edge-stroke-width: 1.5;
-  --xy-edge-stroke-selected: var(--primary);
-  --xy-connectionline-stroke: var(--primary);
-  --xy-connectionline-stroke-width: 1.5;
-  --xy-selection-background-color: color-mix(in oklab, var(--primary) 8%, transparent);
-  --xy-selection-border: 1px dashed color-mix(in oklab, var(--primary) 70%, transparent);
-  --xy-minimap-background-color: var(--surface-floating);
-  --xy-minimap-mask-background-color: color-mix(in oklab, var(--surface-sunken) 70%, transparent);
-  --xy-minimap-node-background-color: var(--line);
-  --xy-handle-background-color: var(--surface-raised);
-  --xy-handle-border-color: var(--line-strong);
-  --xy-edge-label-background-color: var(--surface-floating);
-  --xy-edge-label-color: var(--text);
-  --xy-resize-background-color: var(--primary);
-  color: var(--text);
-  font-family: inherit;
-}
+@layer components {
+  .react-flow {
+    color-scheme: inherit;
+    --xy-background-color: transparent;
+    --xy-background-pattern-color: var(--line-strong);
+    --xy-edge-stroke: var(--line-strong);
+    --xy-edge-stroke-width: 1.5;
+    --xy-edge-stroke-selected: var(--primary);
+    --xy-connectionline-stroke: var(--primary);
+    --xy-connectionline-stroke-width: 1.5;
+    --xy-selection-background-color: color-mix(in oklab, var(--primary) 8%, transparent);
+    --xy-selection-border: 1px dashed color-mix(in oklab, var(--primary) 70%, transparent);
+    --xy-minimap-background-color: var(--surface-overlay);
+    --xy-minimap-mask-background-color: color-mix(in oklab, var(--surface-sunken) 70%, transparent);
+    --xy-minimap-node-background-color: var(--line);
+    --xy-handle-background-color: var(--surface-raised);
+    --xy-edge-label-background-color: var(--surface-overlay);
+    --xy-edge-label-color: var(--text);
+    --xy-resize-background-color: var(--primary);
+    --xy-node-color: var(--text);
+    --xy-node-border: 1px solid var(--line);
+    --xy-node-border-selected: 1px solid var(--primary);
+    color: var(--text);
+    font-family: inherit;
+  }
 
-/* ── canvas ─────────────────────────────────────────────────────────────── */
+  /* ── ground ───────────────────────────────────────────────────────────── */
 
-.react-flow__pane.draggable::before {
-  cursor: grab;
-}
-.react-flow__pane.dragging::before {
-  cursor: grabbing;
-}
+  .react-flow__pane.draggable::before {
+    cursor: grab;
+  }
+  .react-flow__pane.dragging::before {
+    cursor: grabbing;
+  }
 
-.react-flow__selection {
-  background: var(--xy-selection-background-color);
-  border: var(--xy-selection-border);
-  border-radius: var(--shape-sm);
-}
-.react-flow__nodesselection-rect {
-  background: var(--xy-selection-background-color);
-  border: var(--xy-selection-border);
-  border-radius: var(--card-radius);
-}
+  /* Ground lines are the strong line at a fraction: a faint grey in a soft
+     style, a 50%-grey stand-in where every line is ink (Bitmap, Brutalist). */
+  .react-flow__background-pattern.dots {
+    fill: var(--line-strong);
+  }
+  .react-flow__background-pattern.lines {
+    stroke: color-mix(in oklab, var(--line-strong) 40%, transparent);
+  }
+  .react-flow__background-pattern.cross {
+    stroke: color-mix(in oklab, var(--line-strong) 55%, transparent);
+  }
+  .flow-ground-minor .react-flow__background-pattern.lines {
+    stroke: color-mix(in oklab, var(--line-strong) 22%, transparent);
+  }
+  .flow-ground-major .react-flow__background-pattern.lines {
+    stroke: color-mix(in oklab, var(--line-strong) 50%, transparent);
+  }
 
-.react-flow__node {
-  transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
-}
-.react-flow__node:focus-visible {
-  outline: none;
-}
+  /* The style's trame: dots, square cells (crisp, never resampled), a glyph
+     grid in the code face, or a dot-matrix panel with one lit LED in four. */
+  .flow-texture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--line-strong);
+  }
+  .flow-texture [data-dim] {
+    opacity: 0.4;
+  }
+  .flow-texture[data-trame="block"] {
+    shape-rendering: crispEdges;
+  }
+  .flow-texture[data-trame="ascii"] text {
+    font-family: var(--type-code);
+    fill: var(--text-subtle);
+    opacity: 0.6;
+  }
+  .flow-texture[data-trame="led"] [data-dim] {
+    opacity: 0.25;
+  }
 
-/* ── edges ──────────────────────────────────────────────────────────────── */
+  .react-flow__selection {
+    background: var(--xy-selection-background-color);
+    border: var(--xy-selection-border);
+    border-radius: var(--shape-sm);
+  }
+  .react-flow__nodesselection-rect {
+    background: var(--xy-selection-background-color);
+    border: var(--xy-selection-border);
+    border-radius: var(--card-radius);
+  }
 
-.react-flow__edge-path {
-  stroke-linecap: round;
-  transition:
-    stroke var(--motion-duration-base) var(--motion-ease-standard),
-    stroke-width var(--motion-duration-fast) var(--motion-ease-standard),
-    opacity var(--motion-duration-base) var(--motion-ease-standard);
-}
-.react-flow__edge:hover .react-flow__edge-path {
-  stroke: var(--text-subtle);
-}
-.react-flow__edge.selected .react-flow__edge-path,
-.react-flow__edge.selectable:focus-visible .react-flow__edge-path {
-  stroke: var(--xy-edge-stroke-selected);
-  stroke-width: 2;
-}
-/* React Flow's own `animated` edges: the dash marches at the style's tempo. */
-.react-flow__edge.animated path:not(.react-flow__edge-interaction),
-.react-flow__connection .animated {
-  stroke-dasharray: 6 6;
-  animation: flow-dash calc(var(--motion-duration-slower) * 2) linear infinite;
-}
-.react-flow__connection-path {
-  stroke-dasharray: 6 6;
-  animation: flow-dash calc(var(--motion-duration-slower) * 2) linear infinite;
-}
+  /* React Flow's built-in node types, on the style's card. A custom node
+     registered under one of their names ("input", "output") draws its own. */
+  :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output):not(:has(> .flow-node)) {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--card-radius);
+    background-color: var(--surface-raised);
+    box-shadow: var(--card-shadow);
+    font-size: 0.75rem;
+  }
+  :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output):has(> .flow-node) {
+    border: 0;
+  }
 
-.react-flow__arrowhead polyline {
-  stroke: var(--xy-edge-stroke);
-}
-.react-flow__arrowhead polyline.arrowclosed {
-  fill: var(--xy-edge-stroke);
-}
+  /* ── nodes ────────────────────────────────────────────────────────────── */
 
-/* `FlowEdge`: a status tints the stroke; a new edge draws itself once. */
-.flow-edge[data-status="active"] {
-  --flow-edge-tone: var(--primary);
-}
-.flow-edge[data-status="success"] {
-  --flow-edge-tone: var(--success);
-}
-.flow-edge[data-status="error"] {
-  --flow-edge-tone: var(--destructive);
-}
-.flow-edge[data-status="muted"] {
-  opacity: 0.45;
-}
-.react-flow__edge .flow-edge[data-status]:not([data-status="idle"], [data-status="muted"]) {
-  stroke: var(--flow-edge-tone);
-}
-.flow-edge[data-enter] {
-  animation: flow-edge-draw var(--motion-duration-slower) var(--motion-ease-enter) backwards;
-  animation-delay: calc(var(--motion-stagger) * var(--stagger, 0));
-}
-/* The current: a dashed copy of the path, marching from source to target. */
-.flow-edge-current {
-  fill: none;
-  stroke: var(--flow-edge-tone, var(--primary));
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 2 10;
-  pointer-events: none;
-  animation: flow-current calc(var(--motion-duration-slower) * 2) linear infinite;
-}
-.flow-edge-current[data-direction="reverse"] {
-  animation-direction: reverse;
-}
-/* The pulse: a dot with a halo, riding the path (`<animateMotion>`). */
-.flow-edge-pulse {
-  fill: var(--flow-edge-tone, var(--primary));
-  pointer-events: none;
-}
-.flow-edge-pulse-halo {
-  fill: var(--flow-edge-tone, var(--primary));
-  opacity: 0.25;
-  pointer-events: none;
-}
+  .react-flow__node {
+    transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+  }
+  .react-flow__node:focus-visible {
+    outline: none;
+  }
 
-/* ── handles ────────────────────────────────────────────────────────────── */
+  .flow-node-surface {
+    --flow-node-ring: 0 0 0 0 transparent;
+    border-color: var(--line);
+    box-shadow: var(--flow-node-ring), var(--card-shadow);
+    transition:
+      border-color var(--motion-duration-base) var(--motion-ease-standard),
+      box-shadow var(--motion-duration-base) var(--motion-ease-standard),
+      opacity var(--motion-duration-base) var(--motion-ease-standard);
+  }
+  .react-flow__node:where(:hover) .flow-node-surface {
+    border-color: var(--line-strong);
+    box-shadow: var(--flow-node-ring), var(--surface-overlay-shadow);
+  }
+  .react-flow__node.selected .flow-node-surface {
+    --flow-node-ring: 0 0 0 4px color-mix(in oklab, var(--ring) 28%, transparent);
+    border-color: var(--primary);
+    box-shadow: var(--selected-shadow), var(--flow-node-ring), var(--card-shadow);
+  }
+  .react-flow__node.dragging .flow-node-surface {
+    box-shadow: var(--flow-node-ring), var(--surface-floating-shadow);
+  }
+  .react-flow__node:focus-visible .flow-node-surface {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
 
-.react-flow__handle {
-  width: 10px;
-  height: 10px;
-  border-width: 1.5px;
-  border-style: solid;
-  border-color: var(--xy-handle-border-color);
-  background: var(--xy-handle-background-color);
-  border-radius: var(--flow-handle-radius, 999px);
-  transition:
-    scale var(--motion-duration-fast) var(--motion-ease-spring),
-    background-color var(--motion-duration-fast) var(--motion-ease-standard),
-    border-color var(--motion-duration-fast) var(--motion-ease-standard),
-    box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
-}
-.react-flow__handle.connectionindicator:hover,
-.react-flow__handle.connectingfrom {
-  scale: 1.35;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 18%, transparent);
-}
-.react-flow__handle.connectingto.valid,
-.react-flow__handle.valid {
-  scale: 1.45;
-  border-color: var(--success);
-  background: var(--success);
-  box-shadow: 0 0 0 5px color-mix(in oklab, var(--success) 22%, transparent);
-}
-.react-flow__handle.connectingto:not(.valid) {
-  border-color: var(--destructive);
-}
-.react-flow__node.selected .react-flow__handle {
-  border-color: var(--primary);
-}
+  /* Run state, on whichever element carries the surface (the node itself, or
+     a diamond's rotated shape). */
+  :is([data-status="running"].flow-node-surface, [data-status="running"] > .flow-node-surface) {
+    border-color: color-mix(in oklab, var(--primary) 60%, var(--line));
+  }
+  :is([data-status="success"].flow-node-surface, [data-status="success"] > .flow-node-surface) {
+    --flow-flash: var(--success);
+    border-color: color-mix(in oklab, var(--success) 70%, transparent);
+  }
+  :is([data-status="warning"].flow-node-surface, [data-status="warning"] > .flow-node-surface) {
+    --flow-flash: var(--warning);
+    border-color: color-mix(in oklab, var(--warning) 80%, transparent);
+  }
+  :is([data-status="error"].flow-node-surface, [data-status="error"] > .flow-node-surface) {
+    border-color: color-mix(in oklab, var(--destructive) 70%, transparent);
+  }
+  :is([data-status="pending"].flow-node-surface, [data-status="pending"] > .flow-node-surface) {
+    border-style: dashed;
+    border-color: var(--line-strong);
+  }
+  .flow-node[data-status="disabled"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .flow-node[data-status="disabled"] > :not([role="status"]) {
+    filter: grayscale(1);
+  }
 
-/* ── nodes: the status ring ─────────────────────────────────────────────── */
+  /* Running: a comet of the primary colour circles the border. */
+  :is([data-status="running"].flow-node-surface, [data-status="running"] > .flow-node-surface)::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--flow-angle),
+      transparent 0 55%,
+      color-mix(in oklab, var(--primary) 40%, transparent) 75%,
+      var(--primary) 95%,
+      transparent
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+    animation: flow-spin calc(var(--motion-duration-slower) * 4) linear infinite;
+  }
+  /* Success and warning flash once, then hold a quiet border. */
+  :is([data-status="success"], [data-status="warning"]).flow-node-surface::after,
+  :is([data-status="success"], [data-status="warning"]) > .flow-node-surface::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: flow-flash var(--motion-duration-slower) var(--motion-ease-enter) both;
+  }
+  /* Error shakes the whole node (on React Flow's wrapper, so the entrance
+     animation of the node itself is left alone). */
+  .react-flow__node:has(> .flow-node[data-status="error"]) {
+    animation: flow-shake var(--motion-duration-slower) var(--motion-ease-emphasized);
+  }
 
-/* Running: a comet of the primary colour circles the node's border. */
-.flow-node[data-status="running"]::before {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  padding: 2px;
-  border-radius: inherit;
-  background: conic-gradient(
-    from var(--flow-angle),
-    transparent 0 55%,
-    color-mix(in oklab, var(--primary) 40%, transparent) 75%,
-    var(--primary) 95%,
-    transparent
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  pointer-events: none;
-  animation: flow-spin calc(var(--motion-duration-slower) * 4) linear infinite;
-}
-/* Success and error flash once, then hold a quiet ring. */
-.flow-node[data-status="success"] {
-  border-color: color-mix(in oklab, var(--success) 70%, transparent);
-  animation: flow-flash var(--motion-duration-slower) var(--motion-ease-enter);
-  --flow-flash: var(--success);
-}
-.flow-node[data-status="error"] {
-  border-color: color-mix(in oklab, var(--destructive) 70%, transparent);
-  animation: flow-shake var(--motion-duration-slower) var(--motion-ease-emphasized);
-}
-.flow-node[data-status="pending"] {
-  border-style: dashed;
-}
+  /* ── node resizer ─────────────────────────────────────────────────────── */
 
-/* ── node resizer ───────────────────────────────────────────────────────── */
+  .react-flow__resize-control.line.flow-resizer-line {
+    border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+  .react-flow__resize-control.handle.flow-resizer-handle {
+    width: 9px;
+    height: 9px;
+    border-radius: var(--shape-pill);
+    border: 1.5px solid var(--primary);
+    background: var(--surface-raised);
+    transition:
+      scale var(--motion-duration-fast) var(--motion-ease-spring),
+      background-color var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+  .react-flow__resize-control.handle.flow-resizer-handle:hover {
+    scale: 1.3;
+    background: var(--primary);
+  }
 
-.react-flow__resize-control.line.flow-resizer-line {
-  border-color: color-mix(in oklab, var(--primary) 55%, transparent);
-}
-.react-flow__resize-control.handle.flow-resizer-handle {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  border: 1.5px solid var(--primary);
-  background: var(--surface-raised);
-  transition:
-    scale var(--motion-duration-fast) var(--motion-ease-spring),
-    background-color var(--motion-duration-fast) var(--motion-ease-standard);
-}
-.react-flow__resize-control.handle.flow-resizer-handle:hover {
-  scale: 1.3;
-  background: var(--primary);
-}
+  /* ── handles ──────────────────────────────────────────────────────────── */
 
-/* ── minimap ────────────────────────────────────────────────────────────── */
+  .react-flow__handle {
+    --flow-handle-size: 10px;
+    --flow-handle-tone: var(--line-strong);
+    --flow-handle-fill: var(--surface-raised);
+    --flow-handle-glow: 0 0 0 0 transparent;
+    width: var(--flow-handle-size);
+    height: var(--flow-handle-size);
+    border: 1.5px solid var(--flow-handle-tone);
+    background: var(--flow-handle-fill);
+    border-radius: var(--flow-handle-radius, 999px);
+    box-shadow: var(--flow-handle-glow), var(--badge-shadow);
+    transition:
+      scale var(--motion-duration-fast) var(--motion-ease-spring),
+      background-color var(--motion-duration-fast) var(--motion-ease-standard),
+      border-color var(--motion-duration-fast) var(--motion-ease-standard),
+      box-shadow var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+  .react-flow__handle[data-size="sm"] {
+    --flow-handle-size: 8px;
+  }
+  .react-flow__handle[data-size="lg"] {
+    --flow-handle-size: 13px;
+  }
 
-.react-flow__minimap {
-  backdrop-filter: var(--surface-floating-backdrop);
-  -webkit-backdrop-filter: var(--surface-floating-backdrop);
-}
-.react-flow__minimap-mask {
-  fill: var(--xy-minimap-mask-background-color);
-}
-.react-flow__minimap-node {
-  transition: fill var(--motion-duration-base) var(--motion-ease-standard);
+  /* Typed ports: the tone outlines the port and tints its fill. */
+  .react-flow__handle[data-tone="primary"] {
+    --flow-handle-tone: var(--primary);
+  }
+  .react-flow__handle[data-tone="success"] {
+    --flow-handle-tone: var(--success);
+  }
+  .react-flow__handle[data-tone="warning"] {
+    --flow-handle-tone: var(--warning);
+  }
+  .react-flow__handle[data-tone="info"] {
+    --flow-handle-tone: var(--info);
+  }
+  .react-flow__handle[data-tone="destructive"] {
+    --flow-handle-tone: var(--destructive);
+  }
+  .react-flow__handle[data-tone="muted"] {
+    --flow-handle-tone: var(--text-subtle);
+  }
+  .react-flow__handle[data-tone]:not([data-tone="default"]) {
+    --flow-handle-fill: color-mix(in oklab, var(--flow-handle-tone) 24%, var(--surface-raised));
+  }
+
+  /* Shapes. A square follows the style's smallest corner; a diamond is drawn
+     by a rotated pseudo-element so a label or a hover scale stays upright. */
+  .react-flow__handle[data-shape="square"] {
+    border-radius: min(var(--shape-sm), 3px);
+  }
+  .react-flow__handle[data-shape="diamond"] {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .react-flow__handle[data-shape="diamond"]::before {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    rotate: 45deg;
+    border: 1.5px solid var(--flow-handle-tone);
+    border-radius: min(var(--shape-sm), 2px);
+    background: var(--flow-handle-fill);
+    box-shadow: var(--flow-handle-glow), var(--badge-shadow);
+    transition: inherit;
+    pointer-events: none;
+  }
+  .react-flow__handle[data-shape="bar"] {
+    border-radius: var(--shape-pill);
+  }
+  :is(.react-flow__handle-left, .react-flow__handle-right)[data-shape="bar"] {
+    width: calc(var(--flow-handle-size) * 0.55);
+    height: calc(var(--flow-handle-size) * 2);
+  }
+  :is(.react-flow__handle-top, .react-flow__handle-bottom)[data-shape="bar"] {
+    width: calc(var(--flow-handle-size) * 2);
+    height: calc(var(--flow-handle-size) * 0.55);
+  }
+
+  /* States. */
+  .react-flow__node.selected .react-flow__handle:is(:not([data-tone]), [data-tone="default"]) {
+    --flow-handle-tone: var(--primary);
+  }
+  .react-flow__handle.connectionindicator:hover,
+  .react-flow__handle.connectingfrom {
+    --flow-handle-tone: var(--primary);
+    --flow-handle-glow: 0 0 0 4px color-mix(in oklab, var(--primary) 18%, transparent);
+    scale: 1.35;
+  }
+  .react-flow__handle.connectingto.valid,
+  .react-flow__handle.valid {
+    --flow-handle-tone: var(--success);
+    --flow-handle-fill: var(--success);
+    --flow-handle-glow: 0 0 0 5px color-mix(in oklab, var(--success) 22%, transparent);
+    scale: 1.45;
+  }
+  .react-flow__handle.connectingto:not(.valid) {
+    --flow-handle-tone: var(--destructive);
+  }
+
+  /* The handle's tag, outside the node. */
+  .flow-handle-label {
+    position: absolute;
+    padding: 0.0625rem 0.3125rem;
+    border-radius: var(--badge-radius);
+    background: var(--surface-overlay);
+    color: var(--text-muted);
+    font-family: var(--type-code);
+    font-size: 0.625rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 0;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+  .flow-handle-label[data-side="left"] {
+    right: calc(100% + 0.375rem);
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .flow-handle-label[data-side="right"] {
+    left: calc(100% + 0.375rem);
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .flow-handle-label[data-side="top"] {
+    bottom: calc(100% + 0.25rem);
+    left: 50%;
+    translate: -50% 0;
+  }
+  .flow-handle-label[data-side="bottom"] {
+    top: calc(100% + 0.25rem);
+    left: 50%;
+    translate: -50% 0;
+  }
+  .react-flow__node:hover .flow-handle-label,
+  .react-flow__node.selected .flow-handle-label,
+  .react-flow__handle.connectingfrom .flow-handle-label,
+  .react-flow__handle.connectingto .flow-handle-label {
+    opacity: 1;
+  }
+
+  /* `FlowHandleGroup`: the handles share one side, evenly spread. */
+  .flow-handle-group {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    pointer-events: none;
+  }
+  .flow-handle-group:is([data-side="left"], [data-side="right"]) {
+    inset-block: 0;
+    width: 0;
+    flex-direction: column;
+  }
+  .flow-handle-group[data-side="left"] {
+    left: 0;
+  }
+  .flow-handle-group[data-side="right"] {
+    right: 0;
+  }
+  .flow-handle-group:is([data-side="top"], [data-side="bottom"]) {
+    inset-inline: 0;
+    height: 0;
+  }
+  .flow-handle-group[data-side="top"] {
+    top: 0;
+  }
+  .flow-handle-group[data-side="bottom"] {
+    bottom: 0;
+  }
+  .flow-handle-group > .react-flow__handle {
+    position: relative;
+    inset: auto;
+    transform: none;
+    flex: none;
+  }
+
+  /* ── edges ────────────────────────────────────────────────────────────── */
+
+  .react-flow__edge-path {
+    stroke-linecap: round;
+    transition:
+      stroke var(--motion-duration-base) var(--motion-ease-standard),
+      stroke-width var(--motion-duration-fast) var(--motion-ease-standard),
+      opacity var(--motion-duration-base) var(--motion-ease-standard);
+  }
+  .react-flow__edge:hover .react-flow__edge-path {
+    stroke: var(--text-subtle);
+  }
+  .react-flow__edge.selected .react-flow__edge-path,
+  .react-flow__edge.selectable:focus-visible .react-flow__edge-path {
+    stroke: var(--xy-edge-stroke-selected);
+    stroke-width: 2;
+  }
+  /* React Flow's own `animated` edges: the dash marches at the style's tempo. */
+  .react-flow__edge.animated .react-flow__edge-path,
+  .react-flow__connection-path {
+    stroke-dasharray: 6 6;
+    animation: flow-dash calc(var(--motion-duration-slower) * 2) linear infinite;
+  }
+
+  .react-flow__arrowhead polyline {
+    stroke: var(--xy-edge-stroke);
+  }
+  .react-flow__arrowhead polyline.arrowclosed {
+    fill: var(--xy-edge-stroke);
+  }
+
+  /* `FlowEdge`: one tone per edge, read by the stroke, markers, current and
+     particles alike. */
+  .flow-edge-root {
+    --flow-edge-tone: var(--xy-edge-stroke);
+  }
+  .flow-edge-root[data-status="active"] {
+    --flow-edge-tone: var(--primary);
+  }
+  .flow-edge-root[data-status="success"] {
+    --flow-edge-tone: var(--success);
+  }
+  .flow-edge-root[data-status="warning"] {
+    --flow-edge-tone: var(--warning);
+  }
+  .flow-edge-root[data-status="error"] {
+    --flow-edge-tone: var(--destructive);
+  }
+  .flow-edge-root[data-status="muted"] {
+    opacity: 0.45;
+  }
+  .react-flow__edge:hover .flow-edge-root[data-status="idle"] {
+    --flow-edge-tone: var(--text-subtle);
+  }
+  .react-flow__edge:is(.selected, :focus-visible) .flow-edge-root[data-status="idle"] {
+    --flow-edge-tone: var(--xy-edge-stroke-selected);
+  }
+  .react-flow__edge .flow-edge-root .react-flow__edge-path {
+    stroke: var(--flow-edge-tone);
+  }
+  .react-flow__edge:is(.selected, :focus-visible) .flow-edge-root .react-flow__edge-path {
+    stroke-width: 2.25;
+  }
+  .flow-edge-root[data-dash="dashed"] .react-flow__edge-path {
+    stroke-dasharray: 6 5;
+  }
+  .flow-edge-root[data-dash="dotted"] .react-flow__edge-path {
+    stroke-dasharray: 0 5;
+    stroke-width: 2.25;
+  }
+
+  .flow-edge-marker > * {
+    fill: var(--flow-edge-tone);
+    stroke: var(--flow-edge-tone);
+    stroke-width: 1;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: none;
+    animation: none;
+  }
+  .flow-edge-marker:is([data-kind="arrow-open"], [data-kind="bar"]) > * {
+    fill: none;
+    stroke-width: 1.75;
+  }
+  .flow-edge-marker[data-kind="dot"] > * {
+    fill: var(--surface-raised);
+    stroke-width: 1.5;
+  }
+
+  .flow-edge[data-enter] {
+    animation: flow-edge-draw var(--motion-duration-slower) var(--motion-ease-enter) backwards;
+    animation-delay: calc(var(--motion-stagger) * var(--stagger, 0));
+  }
+  /* The current: a dashed copy of the path, marching from source to target. */
+  .flow-edge-current {
+    fill: none;
+    stroke: var(--flow-edge-tone);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 2 10;
+    pointer-events: none;
+    animation: flow-current calc(var(--motion-duration-slower) * 2) linear infinite;
+  }
+  .flow-edge-current[data-direction="reverse"] {
+    animation-direction: reverse;
+  }
+  /* The particles: a dot with a halo, or a square pixel on a `block` trame. */
+  .flow-edge-pulse {
+    fill: var(--flow-edge-tone);
+    pointer-events: none;
+  }
+  rect.flow-edge-pulse {
+    shape-rendering: crispEdges;
+  }
+  .flow-edge-pulse-halo {
+    fill: var(--flow-edge-tone);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+  .react-flow__edge .flow-edge-root:not([data-status="active"], [data-status="success"], [data-status="warning"], [data-status="error"]) .flow-edge-particles {
+    --flow-edge-tone: var(--primary);
+  }
+
+  /* ── minimap ──────────────────────────────────────────────────────────── */
+
+  .react-flow__minimap {
+    -webkit-backdrop-filter: var(--surface-overlay-backdrop);
+    backdrop-filter: var(--surface-overlay-backdrop);
+  }
+  .react-flow__minimap-mask {
+    fill: var(--xy-minimap-mask-background-color);
+  }
+  .react-flow__minimap-node {
+    transition: fill var(--motion-duration-base) var(--motion-ease-standard);
+  }
 }
 
 /* ── keyframes ──────────────────────────────────────────────────────────── */
@@ -303,32 +615,35 @@
 
 /* ── reduced motion: travel goes, state stays ───────────────────────────── */
 
-@media (prefers-reduced-motion: reduce) {
-  .react-flow__edge.animated path,
-  .react-flow__connection-path,
-  .flow-edge-current,
-  .flow-edge[data-enter],
-  .flow-node[data-status] {
-    animation: none !important;
+@layer components {
+  @media (prefers-reduced-motion: reduce) {
+    .react-flow__edge.animated .react-flow__edge-path,
+    .react-flow__connection-path,
+    .flow-edge-current,
+    .flow-edge[data-enter],
+    .react-flow__node:has(> .flow-node[data-status]),
+    .flow-node-surface::after {
+      animation: none;
+    }
+    .flow-edge-particles {
+      display: none;
+    }
+    .flow-node-surface::before {
+      animation: none;
+      --flow-angle: 120deg;
+    }
   }
-  .flow-edge-pulse,
-  .flow-edge-pulse-halo {
+  :where([data-motion="reduced"], [data-motion="reduced"] *)
+    :is(.react-flow__edge.animated .react-flow__edge-path, .react-flow__connection-path, .flow-edge-current, .flow-edge[data-enter]),
+  :where([data-motion="reduced"], [data-motion="reduced"] *) .flow-node-surface::after,
+  :where([data-motion="reduced"], [data-motion="reduced"] *) .react-flow__node:has(> .flow-node[data-status]) {
+    animation: none;
+  }
+  :where([data-motion="reduced"], [data-motion="reduced"] *) .flow-edge-particles {
     display: none;
   }
-  .flow-node[data-status="running"]::before {
+  :where([data-motion="reduced"], [data-motion="reduced"] *) .flow-node-surface::before {
     animation: none;
     --flow-angle: 120deg;
   }
-}
-:where([data-motion="reduced"], [data-motion="reduced"] *) .react-flow__edge.animated path,
-:where([data-motion="reduced"], [data-motion="reduced"] *) .react-flow__connection-path,
-:where([data-motion="reduced"], [data-motion="reduced"] *) .flow-edge-current,
-:where([data-motion="reduced"], [data-motion="reduced"] *) .flow-edge[data-enter],
-:where([data-motion="reduced"], [data-motion="reduced"] *) .flow-node[data-status],
-:where([data-motion="reduced"], [data-motion="reduced"] *) .flow-node[data-status="running"]::before {
-  animation: none !important;
-}
-:where([data-motion="reduced"], [data-motion="reduced"] *) .flow-edge-pulse,
-:where([data-motion="reduced"], [data-motion="reduced"] *) .flow-edge-pulse-halo {
-  display: none;
 }

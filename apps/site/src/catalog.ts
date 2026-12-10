@@ -99,6 +99,21 @@ export const FAMILIES: readonly { id: string; name: string; blurb: string }[] = 
   { id: "data", name: "Data", blurb: "Tables, grids, kanban, calendar, dashboard, charts, editor." },
   { id: "gantt", name: "Gantt", blurb: "Timelines and schedules." },
   { id: "flow", name: "Flow", blurb: "Node graphs, pipelines and interactive diagrams on React Flow." },
+  {
+    id: "graph",
+    name: "Graph",
+    blurb: "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details, minimap.",
+  },
+  {
+    id: "editor",
+    name: "Editor",
+    blurb: "Rich text on TipTap: toolbar, menus, slash commands, mentions, tables, code, block editor.",
+  },
+  {
+    id: "whiteboard",
+    name: "Whiteboard",
+    blurb: "Hand-drawn canvas on Excalidraw: toolbar, shape library, export, collaborators, static viewer.",
+  },
   { id: "ai", name: "AI", blurb: "Conversation, message, prompt, tool, reasoning, plan." },
   {
     id: "agents",
@@ -294,6 +309,24 @@ export const SHELVES: readonly Shelf[] = [
   family(["agents"], "Agents", "Agent mascot, avatar, card, roster, editor, connectors and sessions.", "AI & Data"),
   family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "AI & Data"),
   family(["flow"], "Flow", "Node graphs, pipelines and interactive diagrams on React Flow.", "AI & Data"),
+  family(
+    ["graph"],
+    "Graph",
+    "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details, minimap.",
+    "AI & Data",
+  ),
+  family(
+    ["editor"],
+    "Editor",
+    "Rich text on TipTap: toolbar, menus, slash commands, mentions, tables, code, block editor.",
+    "AI & Data",
+  ),
+  family(
+    ["whiteboard"],
+    "Whiteboard",
+    "Hand-drawn canvas on Excalidraw: toolbar, shape library, export, collaborators, static viewer.",
+    "AI & Data",
+  ),
   family(["patterns"], "Patterns", "Specialised components composed from primitives.", "Composed"),
   family(
     ["blocks"],
@@ -336,7 +369,7 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
   {
     id: "product",
     label: "Product",
-    slugs: ["product", "marketing", "onboarding", "feedback", "billing", "team", "changelog", "pricing"],
+    slugs: ["product", "marketing", "onboarding", "feedback", "billing", "team", "changelog", "pricing", "whiteboard"],
   },
 ];
 

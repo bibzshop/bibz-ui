@@ -9,7 +9,6 @@ import IconGift from "@tabler/icons-react/icons/IconGift";
 import IconGitBranch from "@tabler/icons-react/icons/IconGitBranch";
 import IconGitCompare from "@tabler/icons-react/icons/IconGitCompare";
 import IconGitFork from "@tabler/icons-react/icons/IconGitFork";
-import IconGitMerge from "@tabler/icons-react/icons/IconGitMerge";
 import IconGitPullRequestClosed from "@tabler/icons-react/icons/IconGitPullRequestClosed";
 import IconGitPullRequest from "@tabler/icons-react/icons/IconGitPullRequest";
 import IconGitPullRequestDraft from "@tabler/icons-react/icons/IconGitPullRequestDraft";
@@ -17,11 +16,9 @@ import IconEyeglass from "@tabler/icons-react/icons/IconEyeglass";
 import IconGlobeOff from "@tabler/icons-react/icons/IconGlobeOff";
 import IconGpu from "@tabler/icons-react/icons/IconGpu";
 import IconGrape from "@tabler/icons-react/icons/IconGrape";
-import IconGrid3x3 from "@tabler/icons-react/icons/IconGrid3x3";
 import IconGripHorizontal from "@tabler/icons-react/icons/IconGripHorizontal";
 import IconMusic from "@tabler/icons-react/icons/IconMusic";
 import IconHammer from "@tabler/icons-react/icons/IconHammer";
-import IconHandStop from "@tabler/icons-react/icons/IconHandStop";
 import IconHandGrab from "@tabler/icons-react/icons/IconHandGrab";
 import IconServer from "@tabler/icons-react/icons/IconServer";
 import IconHaze from "@tabler/icons-react/icons/IconHaze";
@@ -36,7 +33,6 @@ import IconHelpCircle from "@tabler/icons-react/icons/IconHelpCircle";
 import IconHexagon from "@tabler/icons-react/icons/IconHexagon";
 import IconHistory from "@tabler/icons-react/icons/IconHistory";
 import IconHospital from "@tabler/icons-react/icons/IconHospital";
-import IconHourglass from "@tabler/icons-react/icons/IconHourglass";
 import IconHomeCog from "@tabler/icons-react/icons/IconHomeCog";
 import IconHomeHeart from "@tabler/icons-react/icons/IconHomeHeart";
 import IconHomePlus from "@tabler/icons-react/icons/IconHomePlus";
@@ -95,11 +91,9 @@ import IconListCheck from "@tabler/icons-react/icons/IconListCheck";
 import IconFilter from "@tabler/icons-react/icons/IconFilter";
 import IconIndentDecrease from "@tabler/icons-react/icons/IconIndentDecrease";
 import IconIndentIncrease from "@tabler/icons-react/icons/IconIndentIncrease";
-import IconListNumbers from "@tabler/icons-react/icons/IconListNumbers";
 import IconListTree from "@tabler/icons-react/icons/IconListTree";
 import IconLoader from "@tabler/icons-react/icons/IconLoader";
 import IconCurrentLocation from "@tabler/icons-react/icons/IconCurrentLocation";
-import IconLogin from "@tabler/icons-react/icons/IconLogin";
 import IconLogs from "@tabler/icons-react/icons/IconLogs";
 import IconLollipop from "@tabler/icons-react/icons/IconLollipop";
 import IconLuggage from "@tabler/icons-react/icons/IconLuggage";
@@ -114,7 +108,6 @@ export const icons: Table = {
   GitBranchPlus: IconGitBranch,
   GitCompareArrows: IconGitCompare,
   GitFork: IconGitFork,
-  GitMerge: IconGitMerge,
   GitPullRequestClosed: IconGitPullRequestClosed,
   GitPullRequestCreate: IconGitPullRequest,
   GitPullRequestDraft: IconGitPullRequestDraft,
@@ -122,12 +115,10 @@ export const icons: Table = {
   GlobeOff: IconGlobeOff,
   Gpu: IconGpu,
   Grape: IconGrape,
-  Grid3x3: IconGrid3x3,
   Grip: IconGripHorizontal,
   GripHorizontal: IconGripHorizontal,
   HalfNote: IconMusic,
   Hammer: IconHammer,
-  Hand: IconHandStop,
   HandGrab: IconHandGrab,
   HardDrive: IconServer,
   Haze: IconHaze,
@@ -142,7 +133,6 @@ export const icons: Table = {
   Hexagon: IconHexagon,
   History: IconHistory,
   Hospital: IconHospital,
-  Hourglass: IconHourglass,
   HouseCog: IconHomeCog,
   HouseHeart: IconHomeHeart,
   HousePlus: IconHomePlus,
@@ -204,11 +194,9 @@ export const icons: Table = {
   ListFilter: IconFilter,
   ListIndentDecrease: IconIndentDecrease,
   ListIndentIncrease: IconIndentIncrease,
-  ListOrdered: IconListNumbers,
   ListTree: IconListTree,
   Loader: IconLoader,
   Locate: IconCurrentLocation,
-  LogIn: IconLogin,
   Logs: IconLogs,
   Lollipop: IconLollipop,
   Luggage: IconLuggage,

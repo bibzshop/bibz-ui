@@ -1,13 +1,17 @@
 /**
- * Flow — a React Flow canvas (@xyflow/react) dressed in the Bibz theme: a
- * dotted sunken ground, themed edges, handles and selection, and the style's
- * tempo for every move. Import `flow.css` once (it also brings React Flow's
- * structural sheet).
+ * Flow — a React Flow canvas (@xyflow/react) dressed in the active style: a
+ * sunken ground with a pattern drawn in the style's lines (or in its own
+ * trame), themed edges, handles and selection, and the style's tempo for
+ * every move. It follows the light and dark mode of the page by itself.
+ * Import `flow.css` once (it also brings React Flow's structural sheet).
  *
  * Main props: every `ReactFlow` prop, plus `background` ("dots" | "lines" |
- * "cross" | "none"), `controls` and `minimap` (show the themed overlays).
- * Children render inside the canvas, so a `FlowPanel` lands on top of it.
- * Parts: Flow, FlowControls, FlowZoomSlider, FlowMiniMap, FlowPanel.
+ * "cross" | "grid" | "texture" | "none"), `backgroundGap`, `snap` (snap to a
+ * grid, and line the ground up with it), `controls` and `minimap` (`true`, or
+ * the overlay's props). `minZoom` defaults to 0.1 so large graphs fit.
+ * Children render inside the canvas, so a `FlowPanel`
+ * lands on top of it. Parts: Flow, FlowPanel, FlowControls,
+ * FlowControlButton, FlowControlSeparator, FlowZoomSlider, FlowMiniMap.
  */
 "use client";
 
@@ -15,6 +19,7 @@ import {
   Background,
   BackgroundVariant,
   type Edge,
+  type FitViewOptions,
   MiniMap,
   type MiniMapProps,
   type Node,
@@ -27,72 +32,255 @@ import {
   useReactFlowStoreApi,
   useViewportStore,
 } from "@xyflow/react";
+import { cva, type VariantProps } from "class-variance-authority";
 import { AnimatePresence, motion } from "motion/react";
-import type * as React from "react";
+import * as React from "react";
 
 import { Button } from "@/registry/base/ui/button";
 import { Slider } from "@/registry/base/ui/slider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
 import { Lock, LockOpen, Maximize, Minus, Plus } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import type { EffectPattern } from "@/registry/core/lib/roles";
 import { cn } from "@/registry/core/lib/utils";
-import { FlowConnectionLine } from "@/registry/flow/ui/flow/flow-edge";
+import {
+  FlowConnectionLine,
+  FlowRolesContext,
+  useFlowRoles,
+  useFlowRolesProbe,
+} from "@/registry/flow/ui/flow/flow-edge";
 
-export type FlowBackground = "dots" | "lines" | "cross" | "none";
+export type FlowBackground = "dots" | "lines" | "cross" | "grid" | "texture" | "none";
 
 export type FlowProps<N extends Node = Node, E extends Edge = Edge> = ReactFlowProps<N, E> & {
-  /** The ground pattern. Default `"dots"`. */
+  ref?: React.Ref<HTMLDivElement>;
+  /** The ground pattern. `"texture"` draws the style's trame. Default `"dots"`. */
   background?: FlowBackground;
-  /** Show `FlowControls` bottom-left. */
-  controls?: boolean;
-  /** Show `FlowMiniMap` bottom-right. */
-  minimap?: boolean;
+  /** Pattern spacing in flow units. Defaults to the snap step, else the pattern's own. */
+  backgroundGap?: number;
+  /** Snap nodes to a grid: `true` for 16, or the step. */
+  snap?: boolean | number;
+  /** Show `FlowControls` (bottom-left), or pass its props. */
+  controls?: boolean | FlowControlsProps;
+  /** Show `FlowMiniMap` (bottom-right), or pass its props. */
+  minimap?: boolean | MiniMapProps;
 };
 
-const PATTERN = {
-  dots: { variant: BackgroundVariant.Dots, gap: 20, size: 1.5 },
-  lines: { variant: BackgroundVariant.Lines, gap: 32, size: 1 },
-  cross: { variant: BackgroundVariant.Cross, gap: 32, size: 6 },
-} as const;
+const DEFAULT_GAP: Record<Exclude<FlowBackground, "none">, number> = {
+  dots: 20,
+  lines: 32,
+  cross: 32,
+  grid: 16,
+  texture: 16,
+};
+
+const FIT_PADDING = "48px";
+
+const FitContext = React.createContext<FitViewOptions>({ padding: FIT_PADDING });
+
+/** The fit-view options of the canvas, merged with the style's tempo. */
+function useFitOptions(override?: FitViewOptions): FitViewOptions {
+  const m = useMotionPreset();
+  const base = React.useContext(FitContext);
+  return { duration: m.duration.slower * 1000, ...base, ...override };
+}
 
 function Flow<N extends Node = Node, E extends Edge = Edge>({
+  ref,
   background = "dots",
+  backgroundGap,
+  snap,
   controls = false,
   minimap = false,
   className,
   children,
   fitViewOptions,
   proOptions,
+  snapGrid,
+  snapToGrid,
+  minZoom = 0.1,
   connectionLineComponent = FlowConnectionLine,
   ...props
 }: FlowProps<N, E>) {
   const m = useMotionPreset();
-  const pattern = background === "none" ? undefined : PATTERN[background];
+  const container = React.useRef<HTMLDivElement | null>(null);
+  const roles = useFlowRolesProbe(container);
+  const step = snap === true ? 16 : typeof snap === "number" ? snap : undefined;
+  const gap = backgroundGap ?? step ?? (background === "none" ? 0 : DEFAULT_GAP[background]);
+  const fit = React.useMemo<FitViewOptions>(() => ({ padding: FIT_PADDING, ...fitViewOptions }), [fitViewOptions]);
+
+  const setRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      container.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+
   return (
-    <ReactFlow<N, E>
-      data-slot="flow"
-      className={cn("bg-surface-sunken text-foreground", className)}
-      fitViewOptions={{ padding: 48, duration: m.duration.slower * 1000, ...fitViewOptions }}
-      proOptions={{ hideAttribution: true, ...proOptions }}
-      connectionLineComponent={connectionLineComponent}
-      nodeDragThreshold={2}
-      {...props}
-    >
-      {pattern ? <Background variant={pattern.variant} gap={pattern.gap} size={pattern.size} /> : null}
-      {controls ? <FlowControls /> : null}
-      {minimap ? <FlowMiniMap /> : null}
-      {children}
-    </ReactFlow>
+    <FlowRolesContext value={roles}>
+      <FitContext value={fit}>
+        <ReactFlow<N, E>
+          ref={setRef}
+          data-slot="flow"
+          data-background={background}
+          className={cn("bg-surface-sunken text-foreground", className)}
+          fitViewOptions={{ duration: m.duration.slower * 1000, ...fit }}
+          proOptions={{ hideAttribution: true, ...proOptions }}
+          connectionLineComponent={connectionLineComponent}
+          snapToGrid={snapToGrid ?? step !== undefined}
+          snapGrid={snapGrid ?? (step ? [step, step] : undefined)}
+          minZoom={minZoom}
+          nodeDragThreshold={2}
+          {...props}
+        >
+          <FlowGround pattern={background} gap={gap} trame={roles.trame} />
+          {controls ? <FlowControls {...(controls === true ? {} : controls)} /> : null}
+          {minimap ? <FlowMiniMap {...(minimap === true ? {} : minimap)} /> : null}
+          {children}
+        </ReactFlow>
+      </FitContext>
+    </FlowRolesContext>
   );
 }
 
-/** A floating surface pinned to a corner or an edge of the canvas. */
-function FlowPanel({ className, ...props }: PanelProps) {
+/* ── the ground ─────────────────────────────────────────────────────────── */
+
+function FlowGround({ pattern, gap, trame }: { pattern: FlowBackground; gap: number; trame: EffectPattern }) {
+  switch (pattern) {
+    case "none":
+      return null;
+    case "texture":
+      return <FlowTexture gap={gap} trame={trame} />;
+    case "grid":
+      return (
+        <>
+          <Background id="minor" variant={BackgroundVariant.Lines} gap={gap} className="flow-ground-minor" />
+          <Background id="major" variant={BackgroundVariant.Lines} gap={gap * 5} className="flow-ground-major" />
+        </>
+      );
+    case "lines":
+      return <Background variant={BackgroundVariant.Lines} gap={gap} />;
+    case "cross":
+      return <Background variant={BackgroundVariant.Cross} gap={gap} size={6} />;
+    default:
+      return <Background variant={BackgroundVariant.Dots} gap={gap} size={1.5} />;
+  }
+}
+
+/** The style's trame as a ground that pans and zooms with the canvas. */
+function FlowTexture({ gap, trame }: { gap: number; trame: EffectPattern }) {
+  const id = `flow-texture-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const [tx, ty, zoom] = useViewportStore((s) => s.transform);
+  // LED panels light one cell in four, so their tile is two cells wide.
+  const cell = gap * zoom;
+  const tile = trame === "led" ? cell * 2 : cell;
+  const half = cell / 2;
+  const dot = Math.max(0.6, zoom * 1.1);
+
+  return (
+    <svg aria-hidden data-slot="flow-texture" data-trame={trame} className="react-flow__background flow-texture">
+      <pattern
+        id={id}
+        x={tx % tile}
+        y={ty % tile}
+        width={tile}
+        height={tile}
+        patternUnits="userSpaceOnUse"
+        patternTransform={`translate(-${half},-${half})`}
+      >
+        {trame === "block" ? (
+          <>
+            <rect x={half - dot} y={half - dot} width={dot * 2} height={dot * 2} />
+            <rect x={-dot} y={-dot} width={dot * 2} height={dot * 2} data-dim="" />
+          </>
+        ) : trame === "ascii" ? (
+          <text
+            x={half}
+            y={half}
+            fontSize={Math.max(6, gap * 0.6 * zoom)}
+            textAnchor="middle"
+            dominantBaseline="central"
+          >
+            +
+          </text>
+        ) : trame === "led" ? (
+          <>
+            <circle cx={half} cy={half} r={dot * 1.3} />
+            <circle cx={half + cell} cy={half} r={dot * 1.3} data-dim="" />
+            <circle cx={half} cy={half + cell} r={dot * 1.3} data-dim="" />
+            <circle cx={half + cell} cy={half + cell} r={dot * 1.3} data-dim="" />
+          </>
+        ) : (
+          <circle cx={half} cy={half} r={dot} />
+        )}
+      </pattern>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
+/* ── panels ─────────────────────────────────────────────────────────────── */
+
+const panelVariants = cva("m-3 text-sm animate-enter", {
+  variants: {
+    variant: {
+      floating: "rounded-(--overlay-radius) border bg-popover shadow-(--overlay-shadow) surface-overlay",
+      raised: "rounded-(--card-radius) border bg-card shadow-(--card-shadow) surface-card",
+      plain: "",
+    },
+  },
+  defaultVariants: { variant: "floating" },
+});
+
+export type FlowPanelProps = PanelProps & VariantProps<typeof panelVariants>;
+
+/** A surface pinned to a corner or an edge of the canvas: a menu-level overlay by default, or a card. */
+function FlowPanel({ className, variant, ...props }: FlowPanelProps) {
   return (
     <Panel
       data-slot="flow-panel"
+      data-variant={variant ?? "floating"}
+      className={cn(panelVariants({ variant }), className)}
+      {...props}
+    />
+  );
+}
+
+/* ── controls ───────────────────────────────────────────────────────────── */
+
+export type FlowControlButtonProps = React.ComponentProps<typeof Button> & {
+  /** The accessible name, also shown as a tooltip. */
+  label: string;
+  tooltipSide?: React.ComponentProps<typeof TooltipContent>["side"];
+};
+
+/** A ghost icon button with a tooltip, for `FlowControls` or any panel; it brings its own tooltip provider. */
+function FlowControlButton({ label, tooltipSide = "top", children, ...props }: FlowControlButtonProps) {
+  return (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button data-slot="flow-control-button" variant="ghost" size="icon-sm" aria-label={label} {...props}>
+            {children}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side={tooltipSide}>{label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
+function FlowControlSeparator({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      aria-hidden
+      data-slot="flow-control-separator"
       className={cn(
-        "m-3 rounded-(--card-radius) border bg-surface-floating text-sm shadow-(--card-shadow) surface-floating animate-enter",
+        "shrink-0 bg-border",
+        "group-data-[orientation=horizontal]/controls:mx-0.5 group-data-[orientation=horizontal]/controls:h-5 group-data-[orientation=horizontal]/controls:w-px",
+        "group-data-[orientation=vertical]/controls:my-0.5 group-data-[orientation=vertical]/controls:h-px group-data-[orientation=vertical]/controls:w-5",
         className,
       )}
       {...props}
@@ -100,35 +288,44 @@ function FlowPanel({ className, ...props }: PanelProps) {
   );
 }
 
-function ControlButton({ label, children, ...props }: React.ComponentProps<typeof Button> & { label: string }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={label} {...props}>
-          {children}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="top">{label}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-export interface FlowControlsProps extends Omit<PanelProps, "children"> {
+export interface FlowControlsProps extends Omit<PanelProps, "children">, VariantProps<typeof panelVariants> {
+  orientation?: "horizontal" | "vertical";
   /** Show the lock that freezes dragging, connecting and selecting. Default `true`. */
   showLock?: boolean;
   /** Show the zoom readout (click it to go back to 100%). Default `true`. */
   showZoom?: boolean;
+  /** Show the fit-view button. Default `true`. */
+  showFitView?: boolean;
+  /** Overrides the canvas's fit-view options for the fit button. */
+  fitViewOptions?: FitViewOptions;
+  /** Extra buttons (`FlowControlButton`), after the built-in ones. */
+  children?: React.ReactNode;
 }
+
+const sideOf = (position: PanelProps["position"], vertical: boolean) =>
+  vertical
+    ? String(position).includes("right")
+      ? "left"
+      : "right"
+    : String(position).startsWith("top")
+      ? "bottom"
+      : "top";
 
 /** Zoom out, a live zoom readout, zoom in, fit view and lock — themed, animated. */
 function FlowControls({
   position = "bottom-left",
+  orientation = "horizontal",
+  variant,
   showLock = true,
   showZoom = true,
+  showFitView = true,
+  fitViewOptions,
   className,
+  children,
   ...props
 }: FlowControlsProps) {
   const m = useMotionPreset();
+  const fit = useFitOptions(fitViewOptions);
   const { zoomIn, zoomOut, zoomTo, fitView } = useReactFlow();
   const { optionsStore } = useReactFlowStoreApi();
   const zoom = useViewportStore((s) => s.transform[2]);
@@ -137,6 +334,29 @@ function FlowControls({
   const interactive = useOptionsStore((s) => s.nodesDraggable || s.nodesConnectable || s.elementsSelectable);
   const duration = m.duration.slow * 1000;
   const percent = Math.round(zoom * 100);
+  const vertical = orientation === "vertical";
+  const side = sideOf(position, vertical);
+
+  const zoomInButton = (
+    <FlowControlButton
+      label="Zoom in"
+      tooltipSide={side}
+      onClick={() => zoomIn({ duration })}
+      disabled={zoom >= maxZoom}
+    >
+      <Plus />
+    </FlowControlButton>
+  );
+  const zoomOutButton = (
+    <FlowControlButton
+      label="Zoom out"
+      tooltipSide={side}
+      onClick={() => zoomOut({ duration })}
+      disabled={zoom <= minZoom}
+    >
+      <Minus />
+    </FlowControlButton>
+  );
 
   const toggleLock = () =>
     optionsStore.setState({
@@ -148,20 +368,23 @@ function FlowControls({
   return (
     <FlowPanel
       position={position}
-      className={cn("flex items-center gap-0.5 p-1", className)}
+      variant={variant}
+      data-orientation={orientation}
+      className={cn("group/controls flex items-center gap-0.5 p-1", vertical && "flex-col", className)}
       aria-label="Canvas controls"
       {...props}
     >
       <TooltipProvider delayDuration={300}>
-        <ControlButton label="Zoom out" onClick={() => zoomOut({ duration })} disabled={zoom <= minZoom}>
-          <Minus />
-        </ControlButton>
+        {vertical ? zoomInButton : zoomOutButton}
         {showZoom ? (
           <button
             type="button"
             onClick={() => zoomTo(1, { duration })}
-            aria-label="Reset zoom to 100%"
-            className="relative h-8 w-12 overflow-hidden rounded-(--button-radius) font-mono text-xs text-muted-foreground tabular-nums press outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            aria-label={`Zoom ${percent}%, reset to 100%`}
+            className={cn(
+              "relative h-8 overflow-hidden rounded-(--button-radius) font-mono text-xs text-muted-foreground tabular-nums press outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              vertical ? "w-8 text-[0.625rem]" : "w-12",
+            )}
           >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
@@ -176,16 +399,17 @@ function FlowControls({
             </AnimatePresence>
           </button>
         ) : null}
-        <ControlButton label="Zoom in" onClick={() => zoomIn({ duration })} disabled={zoom >= maxZoom}>
-          <Plus />
-        </ControlButton>
-        <span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
-        <ControlButton label="Fit view" onClick={() => fitView({ padding: 48, duration: m.duration.slower * 1000 })}>
-          <Maximize />
-        </ControlButton>
+        {vertical ? zoomOutButton : zoomInButton}
+        {showFitView || showLock || children ? <FlowControlSeparator /> : null}
+        {showFitView ? (
+          <FlowControlButton label="Fit view" tooltipSide={side} onClick={() => fitView(fit)}>
+            <Maximize />
+          </FlowControlButton>
+        ) : null}
         {showLock ? (
-          <ControlButton
+          <FlowControlButton
             label={interactive ? "Lock canvas" : "Unlock canvas"}
+            tooltipSide={side}
             aria-pressed={!interactive}
             onClick={toggleLock}
             className={cn(!interactive && "text-primary")}
@@ -202,25 +426,30 @@ function FlowControls({
                 {interactive ? <LockOpen /> : <Lock />}
               </motion.span>
             </AnimatePresence>
-          </ControlButton>
+          </FlowControlButton>
         ) : null}
+        {children}
       </TooltipProvider>
     </FlowPanel>
   );
 }
 
-export interface FlowZoomSliderProps extends Omit<PanelProps, "children"> {
+export interface FlowZoomSliderProps extends Omit<PanelProps, "children">, VariantProps<typeof panelVariants> {
   orientation?: "horizontal" | "vertical";
+  fitViewOptions?: FitViewOptions;
 }
 
 /** A continuous zoom slider panel with fit-view and reset-to-100% readout. */
 function FlowZoomSlider({
   position = "bottom-left",
   orientation = "horizontal",
+  variant,
+  fitViewOptions,
   className,
   ...props
 }: FlowZoomSliderProps) {
   const m = useMotionPreset();
+  const fit = useFitOptions(fitViewOptions);
   const { zoomIn, zoomOut, zoomTo, fitView } = useReactFlow();
   const zoom = useViewportStore((s) => s.transform[2]);
   const minZoom = useOptionsStore((s) => s.minZoom);
@@ -228,18 +457,39 @@ function FlowZoomSlider({
   const duration = m.duration.slow * 1000;
   const percent = Math.round(zoom * 100);
   const vertical = orientation === "vertical";
+  const side = sideOf(position, vertical);
+  const zoomInButton = (
+    <FlowControlButton
+      label="Zoom in"
+      tooltipSide={side}
+      onClick={() => zoomIn({ duration })}
+      disabled={zoom >= maxZoom}
+    >
+      <Plus />
+    </FlowControlButton>
+  );
+  const zoomOutButton = (
+    <FlowControlButton
+      label="Zoom out"
+      tooltipSide={side}
+      onClick={() => zoomOut({ duration })}
+      disabled={zoom <= minZoom}
+    >
+      <Minus />
+    </FlowControlButton>
+  );
 
   return (
     <FlowPanel
       position={position}
-      className={cn("flex items-center gap-1 p-1", vertical && "flex-col", className)}
+      variant={variant}
+      data-orientation={orientation}
+      className={cn("group/controls flex items-center gap-1 p-1", vertical && "flex-col", className)}
       aria-label="Zoom controls"
       {...props}
     >
       <TooltipProvider delayDuration={300}>
-        <ControlButton label="Zoom out" onClick={() => zoomOut({ duration })} disabled={zoom <= minZoom}>
-          <Minus />
-        </ControlButton>
+        {vertical ? zoomInButton : zoomOutButton}
         <Slider
           aria-label="Zoom level"
           orientation={orientation}
@@ -253,47 +503,64 @@ function FlowZoomSlider({
           }}
           className={cn(vertical ? "my-1 h-24" : "mx-1 w-28")}
         />
-        <ControlButton label="Zoom in" onClick={() => zoomIn({ duration })} disabled={zoom >= maxZoom}>
-          <Plus />
-        </ControlButton>
-        <span aria-hidden className={cn("bg-border", vertical ? "my-0.5 h-px w-5" : "mx-0.5 h-5 w-px")} />
+        {vertical ? zoomOutButton : zoomInButton}
+        <FlowControlSeparator />
         <button
           type="button"
           onClick={() => zoomTo(1, { duration })}
-          aria-label="Reset zoom to 100%"
+          aria-label={`Zoom ${percent}%, reset to 100%`}
           className="h-8 min-w-11 rounded-(--button-radius) px-1.5 font-mono text-xs text-muted-foreground tabular-nums press outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           {percent}%
         </button>
-        <ControlButton label="Fit view" onClick={() => fitView({ padding: 48, duration: m.duration.slower * 1000 })}>
+        <FlowControlButton label="Fit view" tooltipSide={side} onClick={() => fitView(fit)}>
           <Maximize />
-        </ControlButton>
+        </FlowControlButton>
       </TooltipProvider>
     </FlowPanel>
   );
 }
 
+/* ── minimap ────────────────────────────────────────────────────────────── */
+
+const MINIMAP_TONE: Record<string, string> = {
+  running: "var(--primary)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  error: "var(--destructive)",
+  disabled: "var(--line-subtle)",
+};
+
 const statusNodeColor = (node: Node): string => {
   const status = (node.data as { status?: string } | undefined)?.status;
-  if (status === "running") return "var(--primary)";
-  if (status === "success") return "var(--success)";
-  if (status === "error") return "var(--destructive)";
+  if (status && MINIMAP_TONE[status]) return MINIMAP_TONE[status];
   if (node.selected) return "var(--primary)";
   return "var(--line-strong)";
 };
 
-/** React Flow's minimap on a floating surface; nodes take their status tone. */
-function FlowMiniMap({ className, position = "bottom-right", nodeColor = statusNodeColor, ...props }: MiniMapProps) {
+/** React Flow's minimap on an overlay surface; nodes take their status tone and the style's corner. */
+function FlowMiniMap({
+  className,
+  position = "bottom-right",
+  nodeColor = statusNodeColor,
+  nodeBorderRadius,
+  ...props
+}: MiniMapProps) {
+  const roles = useFlowRoles();
   return (
     <MiniMap
       data-slot="flow-minimap"
       position={position}
       pannable
       zoomable
-      nodeBorderRadius={4}
+      nodeBorderRadius={nodeBorderRadius ?? roles.radius}
       nodeColor={nodeColor}
+      nodeStrokeColor="var(--surface-floating)"
+      nodeStrokeWidth={2}
+      maskStrokeColor="var(--primary)"
+      maskStrokeWidth={1.5}
       className={cn(
-        "m-3! overflow-hidden rounded-(--card-radius) border bg-surface-floating shadow-(--card-shadow) animate-enter",
+        "m-3! overflow-hidden rounded-(--overlay-radius) border bg-popover shadow-(--overlay-shadow) surface-overlay animate-enter",
         className,
       )}
       {...props}
@@ -301,4 +568,4 @@ function FlowMiniMap({ className, position = "bottom-right", nodeColor = statusN
   );
 }
 
-export { Flow, FlowControls, FlowMiniMap, FlowPanel, FlowZoomSlider };
+export { Flow, FlowControlButton, FlowControlSeparator, FlowControls, FlowMiniMap, FlowPanel, FlowZoomSlider };

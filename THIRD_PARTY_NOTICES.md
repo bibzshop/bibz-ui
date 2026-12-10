@@ -83,3 +83,18 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 - **@xyflow/react** — https://github.com/xyflow/xyflow (https://reactflow.dev) — MIT License, Copyright (c) 2019–2025 webkid GmbH.
 - Dependency (not copied directly; its structural `base.css` is imported via `@import "@xyflow/react/dist/base.css" layer(components);` in `registry/flow/ui/flow/flow.css`). Component structure (`FlowNode`, `FlowHandle`, `FlowLabeledHandle`, `FlowEdge`, `FlowZoomSlider`, `FlowPlaceholderNode`, `FlowAnnotationNode`, `FlowGroupNode`, `FlowDataNode`) inspired by React Flow UI (MIT) and rebuilt on the Bibz theme roles and Motion presets.
+
+## TipTap (editor family)
+
+- Dependencies, not copied: **TipTap** 3.35.1 (`@tiptap/core`, `react`, `pm`, `starter-kit`, `extensions`, `markdown`, `suggestion`, `extension-*`) and **@tiptap/y-tiptap** 3.3.1 — https://github.com/ueberdosis/tiptap — MIT, Copyright (c) Tiptap GmbH. Only the open-source MIT packages; no Pro or Cloud package, no account or key.
+- **lowlight** 3.3.0 — https://github.com/wooorm/lowlight — MIT, Copyright (c) Titus Wormer. **highlight.js** 11.11.1 — https://github.com/highlightjs/highlight.js — BSD-3-Clause, Copyright (c) 2006 Ivan Sagalaev and contributors (grammars for `editor-code-block`).
+- **yjs** 13.6.33 and **y-protocols** 1.0.7 — https://github.com/yjs — MIT, Copyright (c) Kevin Jahns. Required peers of TipTap's drag handle (`editor-drag-handle`); no collaboration server is used.
+
+## Excalidraw (whiteboard family)
+
+- **@excalidraw/excalidraw** 0.18.1 — https://github.com/excalidraw/excalidraw — MIT License, Copyright (c) 2020 Excalidraw. A dependency: its stylesheet is imported via `@import "@excalidraw/excalidraw/index.css" layer(components);` in `registry/whiteboard/ui/whiteboard/whiteboard.css`, whose rules only rewrite Excalidraw's CSS variables. Copied: the three-line colour-from-id formula of its `getClientColor` (`collaboratorColor` in `registry/whiteboard/ui/whiteboard-collaborators.tsx`), so an avatar's ring matches the cursor Excalidraw draws.
+
+## Sigma.js and graphology (graph family)
+
+- Dependencies, not copied: **sigma** 4.0.6 — https://github.com/jacomyal/sigma.js — MIT, Copyright (C) 2012-2026 Alexis Jacomy, Guillaume Plique, Benoît Simard. The React wrapper is Bibz's own (thin context and hooks); `@react-sigma/core` is not used.
+- **graphology** 0.26.0, **graphology-types** 0.24.8, **graphology-layout** 0.6.1, **graphology-layout-forceatlas2** 0.10.1, **graphology-communities-louvain** 2.0.2 — https://github.com/graphology/graphology — MIT, Copyright (c) 2016-2021 Guillaume Plique (Yomguithereal).

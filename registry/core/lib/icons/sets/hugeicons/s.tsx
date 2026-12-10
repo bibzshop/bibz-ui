@@ -12,7 +12,6 @@ import SaveAllIcon from "@hugeicons/core-free-icons/SaveAllIcon";
 import SaveOffIcon from "@hugeicons/core-free-icons/SaveOffIcon";
 import ScaleIcon from "@hugeicons/core-free-icons/ScaleIcon";
 import ScalingIcon from "@hugeicons/core-free-icons/ScalingIcon";
-import ScanIcon from "@hugeicons/core-free-icons/ScanIcon";
 import BarcodeScanIcon from "@hugeicons/core-free-icons/BarcodeScanIcon";
 import ScanEyeIcon from "@hugeicons/core-free-icons/ScanEyeIcon";
 import ScanFaceIcon from "@hugeicons/core-free-icons/ScanFaceIcon";
@@ -20,7 +19,6 @@ import ScanHeartIcon from "@hugeicons/core-free-icons/ScanHeartIcon";
 import ScanLineIcon from "@hugeicons/core-free-icons/ScanLineIcon";
 import ScanTextIcon from "@hugeicons/core-free-icons/ScanTextIcon";
 import SchoolIcon from "@hugeicons/core-free-icons/SchoolIcon";
-import ScissorIcon from "@hugeicons/core-free-icons/ScissorIcon";
 import ScissorsLineDashedIcon from "@hugeicons/core-free-icons/ScissorsLineDashedIcon";
 import Scooter01Icon from "@hugeicons/core-free-icons/Scooter01Icon";
 import ScreenShareIcon from "@hugeicons/core-free-icons/ScreenShareIcon";
@@ -41,8 +39,6 @@ import ServerCrashIcon from "@hugeicons/core-free-icons/ServerCrashIcon";
 import ServerOffIcon from "@hugeicons/core-free-icons/ServerOffIcon";
 import Settings05Icon from "@hugeicons/core-free-icons/Settings05Icon";
 import ShapesIcon from "@hugeicons/core-free-icons/ShapesIcon";
-import Share03Icon from "@hugeicons/core-free-icons/Share03Icon";
-import Share02Icon from "@hugeicons/core-free-icons/Share02Icon";
 import SheetIcon from "@hugeicons/core-free-icons/SheetIcon";
 import ShellIcon from "@hugeicons/core-free-icons/ShellIcon";
 import ShelvingUnitIcon from "@hugeicons/core-free-icons/ShelvingUnitIcon";
@@ -61,7 +57,6 @@ import ShieldXIcon from "@hugeicons/core-free-icons/ShieldXIcon";
 import ShipIcon from "@hugeicons/core-free-icons/ShipIcon";
 import ShipWheelIcon from "@hugeicons/core-free-icons/ShipWheelIcon";
 import Shirt01Icon from "@hugeicons/core-free-icons/Shirt01Icon";
-import ShoppingBag01Icon from "@hugeicons/core-free-icons/ShoppingBag01Icon";
 import ShoppingBasket01Icon from "@hugeicons/core-free-icons/ShoppingBasket01Icon";
 import ShoppingCartAdd01Icon from "@hugeicons/core-free-icons/ShoppingCartAdd01Icon";
 import ShovelIcon from "@hugeicons/core-free-icons/ShovelIcon";
@@ -70,7 +65,6 @@ import ShredderIcon from "@hugeicons/core-free-icons/ShredderIcon";
 import ShrimpIcon from "@hugeicons/core-free-icons/ShrimpIcon";
 import ShrinkIcon from "@hugeicons/core-free-icons/ShrinkIcon";
 import ShrubIcon from "@hugeicons/core-free-icons/ShrubIcon";
-import ShuffleIcon from "@hugeicons/core-free-icons/ShuffleIcon";
 import SigmaIcon from "@hugeicons/core-free-icons/SigmaIcon";
 import SignalIcon from "@hugeicons/core-free-icons/SignalIcon";
 import SignalHighIcon from "@hugeicons/core-free-icons/SignalHighIcon";
@@ -102,7 +96,6 @@ import SpeechIcon from "@hugeicons/core-free-icons/SpeechIcon";
 import SpellCheckIcon from "@hugeicons/core-free-icons/SpellCheckIcon";
 import SplineIcon from "@hugeicons/core-free-icons/SplineIcon";
 import SplinePointerIcon from "@hugeicons/core-free-icons/SplinePointerIcon";
-import SplitIcon from "@hugeicons/core-free-icons/SplitIcon";
 import SpoolIcon from "@hugeicons/core-free-icons/SpoolIcon";
 import SportShoeIcon from "@hugeicons/core-free-icons/SportShoeIcon";
 import SpotlightIcon from "@hugeicons/core-free-icons/SpotlightIcon";
@@ -142,7 +135,6 @@ import SquareDashedIcon from "@hugeicons/core-free-icons/SquareDashedIcon";
 import SquareDashedBottomIcon from "@hugeicons/core-free-icons/SquareDashedBottomIcon";
 import SquareDashedBottomCodeIcon from "@hugeicons/core-free-icons/SquareDashedBottomCodeIcon";
 import SquareDashedKanbanIcon from "@hugeicons/core-free-icons/SquareDashedKanbanIcon";
-import SquareDashedMousePointerIcon from "@hugeicons/core-free-icons/SquareDashedMousePointerIcon";
 import TextSelectIcon from "@hugeicons/core-free-icons/TextSelectIcon";
 import SquareDashedTopSolidIcon from "@hugeicons/core-free-icons/SquareDashedTopSolidIcon";
 import SquareDivideIcon from "@hugeicons/core-free-icons/SquareDivideIcon";
@@ -162,7 +154,6 @@ import SquarePauseIcon from "@hugeicons/core-free-icons/SquarePauseIcon";
 import PercentSquareIcon from "@hugeicons/core-free-icons/PercentSquareIcon";
 import PiSquareIcon from "@hugeicons/core-free-icons/PiSquareIcon";
 import SquarePilcrowIcon from "@hugeicons/core-free-icons/SquarePilcrowIcon";
-import PlayCircleIcon from "@hugeicons/core-free-icons/PlayCircleIcon";
 import SquarePlusIcon from "@hugeicons/core-free-icons/SquarePlusIcon";
 import SquarePowerIcon from "@hugeicons/core-free-icons/SquarePowerIcon";
 import SquareRadicalIcon from "@hugeicons/core-free-icons/SquareRadicalIcon";
@@ -190,13 +181,11 @@ import StepBackIcon from "@hugeicons/core-free-icons/StepBackIcon";
 import StepForwardIcon from "@hugeicons/core-free-icons/StepForwardIcon";
 import StethoscopeIcon from "@hugeicons/core-free-icons/StethoscopeIcon";
 import StickerIcon from "@hugeicons/core-free-icons/StickerIcon";
-import StickyNote01Icon from "@hugeicons/core-free-icons/StickyNote01Icon";
 import StoneIcon from "@hugeicons/core-free-icons/StoneIcon";
 import StopCircleIcon from "@hugeicons/core-free-icons/StopCircleIcon";
 import Store01Icon from "@hugeicons/core-free-icons/Store01Icon";
 import StretchHorizontalIcon from "@hugeicons/core-free-icons/StretchHorizontalIcon";
 import StretchVerticalIcon from "@hugeicons/core-free-icons/StretchVerticalIcon";
-import StrikethroughIcon from "@hugeicons/core-free-icons/StrikethroughIcon";
 import SubscriptIcon from "@hugeicons/core-free-icons/SubscriptIcon";
 import SunDimIcon from "@hugeicons/core-free-icons/SunDimIcon";
 import SunMediumIcon from "@hugeicons/core-free-icons/SunMediumIcon";
@@ -222,7 +211,6 @@ export const icons: Table = {
   SaveOff: hi(SaveOffIcon),
   Scale: hi(ScaleIcon),
   Scaling: hi(ScalingIcon),
-  Scan: hi(ScanIcon),
   ScanBarcode: hi(BarcodeScanIcon),
   ScanEye: hi(ScanEyeIcon),
   ScanFace: hi(ScanFaceIcon),
@@ -230,7 +218,6 @@ export const icons: Table = {
   ScanLine: hi(ScanLineIcon),
   ScanText: hi(ScanTextIcon),
   School: hi(SchoolIcon),
-  Scissors: hi(ScissorIcon),
   ScissorsLineDashed: hi(ScissorsLineDashedIcon),
   Scooter: hi(Scooter01Icon),
   ScreenShare: hi(ScreenShareIcon),
@@ -251,8 +238,6 @@ export const icons: Table = {
   ServerOff: hi(ServerOffIcon),
   Settings2: hi(Settings05Icon),
   Shapes: hi(ShapesIcon),
-  Share: hi(Share03Icon),
-  Share2: hi(Share02Icon),
   Sheet: hi(SheetIcon),
   Shell: hi(ShellIcon),
   ShelvingUnit: hi(ShelvingUnitIcon),
@@ -272,7 +257,6 @@ export const icons: Table = {
   Ship: hi(ShipIcon),
   ShipWheel: hi(ShipWheelIcon),
   Shirt: hi(Shirt01Icon),
-  ShoppingBag: hi(ShoppingBag01Icon),
   ShoppingBasket: hi(ShoppingBasket01Icon),
   ShoppingCartPlus: hi(ShoppingCartAdd01Icon),
   Shovel: hi(ShovelIcon),
@@ -281,7 +265,6 @@ export const icons: Table = {
   Shrimp: hi(ShrimpIcon),
   Shrink: hi(ShrinkIcon),
   Shrub: hi(ShrubIcon),
-  Shuffle: hi(ShuffleIcon),
   Sigma: hi(SigmaIcon),
   Signal: hi(SignalIcon),
   SignalHigh: hi(SignalHighIcon),
@@ -314,7 +297,6 @@ export const icons: Table = {
   SpellCheck2: hi(SpellCheckIcon),
   Spline: hi(SplineIcon),
   SplinePointer: hi(SplinePointerIcon),
-  Split: hi(SplitIcon),
   Spool: hi(SpoolIcon),
   SportShoe: hi(SportShoeIcon),
   Spotlight: hi(SpotlightIcon),
@@ -355,7 +337,6 @@ export const icons: Table = {
   SquareDashedBottom: hi(SquareDashedBottomIcon),
   SquareDashedBottomCode: hi(SquareDashedBottomCodeIcon),
   SquareDashedKanban: hi(SquareDashedKanbanIcon),
-  SquareDashedMousePointer: hi(SquareDashedMousePointerIcon),
   SquareDashedText: hi(TextSelectIcon),
   SquareDashedTopSolid: hi(SquareDashedTopSolidIcon),
   SquareDivide: hi(SquareDivideIcon),
@@ -375,7 +356,6 @@ export const icons: Table = {
   SquarePercent: hi(PercentSquareIcon),
   SquarePi: hi(PiSquareIcon),
   SquarePilcrow: hi(SquarePilcrowIcon),
-  SquarePlay: hi(PlayCircleIcon),
   SquarePlus: hi(SquarePlusIcon),
   SquarePower: hi(SquarePowerIcon),
   SquareRadical: hi(SquareRadicalIcon),
@@ -404,13 +384,11 @@ export const icons: Table = {
   StepForward: hi(StepForwardIcon),
   Stethoscope: hi(StethoscopeIcon),
   Sticker: hi(StickerIcon),
-  StickyNote: hi(StickyNote01Icon),
   Stone: hi(StoneIcon),
   StopCircle: hi(StopCircleIcon),
   Store: hi(Store01Icon),
   StretchHorizontal: hi(StretchHorizontalIcon),
   StretchVertical: hi(StretchVerticalIcon),
-  Strikethrough: hi(StrikethroughIcon),
   Subscript: hi(SubscriptIcon),
   SunDim: hi(SunDimIcon),
   SunMedium: hi(SunMediumIcon),

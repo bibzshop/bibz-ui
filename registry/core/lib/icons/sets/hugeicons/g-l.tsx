@@ -18,7 +18,6 @@ import GitCommitVerticalIcon from "@hugeicons/core-free-icons/GitCommitVerticalI
 import GitCompareArrowsIcon from "@hugeicons/core-free-icons/GitCompareArrowsIcon";
 import GitForkIcon from "@hugeicons/core-free-icons/GitForkIcon";
 import GitGraphIcon from "@hugeicons/core-free-icons/GitGraphIcon";
-import GitMergeIcon from "@hugeicons/core-free-icons/GitMergeIcon";
 import GitMergeConflictIcon from "@hugeicons/core-free-icons/GitMergeConflictIcon";
 import GitPullRequestArrowIcon from "@hugeicons/core-free-icons/GitPullRequestArrowIcon";
 import GitPullRequestClosedIcon from "@hugeicons/core-free-icons/GitPullRequestClosedIcon";
@@ -38,7 +37,6 @@ import Grid2x2CheckIcon from "@hugeicons/core-free-icons/Grid2x2CheckIcon";
 import Grid2x2PlusIcon from "@hugeicons/core-free-icons/Grid2x2PlusIcon";
 import Grid2x2XIcon from "@hugeicons/core-free-icons/Grid2x2XIcon";
 import Grid3x2Icon from "@hugeicons/core-free-icons/Grid3x2Icon";
-import Grid3x3Icon from "@hugeicons/core-free-icons/Grid3x3Icon";
 import GripIcon from "@hugeicons/core-free-icons/GripIcon";
 import GripHorizontalIcon from "@hugeicons/core-free-icons/GripHorizontalIcon";
 import GroupIcon from "@hugeicons/core-free-icons/GroupIcon";
@@ -47,7 +45,6 @@ import MusicNote03Icon from "@hugeicons/core-free-icons/MusicNote03Icon";
 import HamIcon from "@hugeicons/core-free-icons/HamIcon";
 import Hamburger01Icon from "@hugeicons/core-free-icons/Hamburger01Icon";
 import HammerIcon from "@hugeicons/core-free-icons/HammerIcon";
-import HandIcon from "@hugeicons/core-free-icons/HandIcon";
 import HandCoinsIcon from "@hugeicons/core-free-icons/HandCoinsIcon";
 import HandFistIcon from "@hugeicons/core-free-icons/HandFistIcon";
 import HandGrabIcon from "@hugeicons/core-free-icons/HandGrabIcon";
@@ -65,9 +62,6 @@ import HatGlassesIcon from "@hugeicons/core-free-icons/HatGlassesIcon";
 import HazeIcon from "@hugeicons/core-free-icons/HazeIcon";
 import HdIcon from "@hugeicons/core-free-icons/HdIcon";
 import HdmiPortIcon from "@hugeicons/core-free-icons/HdmiPortIcon";
-import Heading01Icon from "@hugeicons/core-free-icons/Heading01Icon";
-import Heading02Icon from "@hugeicons/core-free-icons/Heading02Icon";
-import Heading03Icon from "@hugeicons/core-free-icons/Heading03Icon";
 import Heading04Icon from "@hugeicons/core-free-icons/Heading04Icon";
 import Heading05Icon from "@hugeicons/core-free-icons/Heading05Icon";
 import Heading06Icon from "@hugeicons/core-free-icons/Heading06Icon";
@@ -83,7 +77,6 @@ import HeaterIcon from "@hugeicons/core-free-icons/HeaterIcon";
 import HelicopterIcon from "@hugeicons/core-free-icons/HelicopterIcon";
 import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon";
 import HexagonIcon from "@hugeicons/core-free-icons/HexagonIcon";
-import HighlighterIcon from "@hugeicons/core-free-icons/HighlighterIcon";
 import HistoryIcon from "@hugeicons/core-free-icons/HistoryIcon";
 import IceHockeyIcon from "@hugeicons/core-free-icons/IceHockeyIcon";
 import HopIcon from "@hugeicons/core-free-icons/HopIcon";
@@ -91,7 +84,6 @@ import HopOffIcon from "@hugeicons/core-free-icons/HopOffIcon";
 import Hospital01Icon from "@hugeicons/core-free-icons/Hospital01Icon";
 import HotAirBalloonIcon from "@hugeicons/core-free-icons/HotAirBalloonIcon";
 import Hotel01Icon from "@hugeicons/core-free-icons/Hotel01Icon";
-import HourglassIcon from "@hugeicons/core-free-icons/HourglassIcon";
 import HouseHeartIcon from "@hugeicons/core-free-icons/HouseHeartIcon";
 import HousePlugIcon from "@hugeicons/core-free-icons/HousePlugIcon";
 import HousePlusIcon from "@hugeicons/core-free-icons/HousePlusIcon";
@@ -136,7 +128,6 @@ import Layout01Icon from "@hugeicons/core-free-icons/Layout01Icon";
 import LayoutListIcon from "@hugeicons/core-free-icons/LayoutListIcon";
 import LayoutPanelLeftIcon from "@hugeicons/core-free-icons/LayoutPanelLeftIcon";
 import LayoutPanelTopIcon from "@hugeicons/core-free-icons/LayoutPanelTopIcon";
-import LayoutTemplateIcon from "@hugeicons/core-free-icons/LayoutTemplateIcon";
 import LeafyGreenIcon from "@hugeicons/core-free-icons/LeafyGreenIcon";
 import LecternIcon from "@hugeicons/core-free-icons/LecternIcon";
 import LensConcaveIcon from "@hugeicons/core-free-icons/LensConcaveIcon";
@@ -164,7 +155,6 @@ import ListIndentDecreaseIcon from "@hugeicons/core-free-icons/ListIndentDecreas
 import ListIndentIncreaseIcon from "@hugeicons/core-free-icons/ListIndentIncreaseIcon";
 import ListMinusIcon from "@hugeicons/core-free-icons/ListMinusIcon";
 import ListMusicIcon from "@hugeicons/core-free-icons/ListMusicIcon";
-import ListOrderedIcon from "@hugeicons/core-free-icons/ListOrderedIcon";
 import ListPlusIcon from "@hugeicons/core-free-icons/ListPlusIcon";
 import ListRestartIcon from "@hugeicons/core-free-icons/ListRestartIcon";
 import ListStartIcon from "@hugeicons/core-free-icons/ListStartIcon";
@@ -177,7 +167,6 @@ import LocateIcon from "@hugeicons/core-free-icons/LocateIcon";
 import LocateFixedIcon from "@hugeicons/core-free-icons/LocateFixedIcon";
 import LocateOffIcon from "@hugeicons/core-free-icons/LocateOffIcon";
 import LockKeyholeOpenIcon from "@hugeicons/core-free-icons/LockKeyholeOpenIcon";
-import LogInIcon from "@hugeicons/core-free-icons/LogInIcon";
 import LogsIcon from "@hugeicons/core-free-icons/LogsIcon";
 import LollipopIcon from "@hugeicons/core-free-icons/LollipopIcon";
 import Luggage01Icon from "@hugeicons/core-free-icons/Luggage01Icon";
@@ -200,7 +189,6 @@ export const icons: Table = {
   GitCompareArrows: hi(GitCompareArrowsIcon),
   GitFork: hi(GitForkIcon),
   GitGraph: hi(GitGraphIcon),
-  GitMerge: hi(GitMergeIcon),
   GitMergeConflict: hi(GitMergeConflictIcon),
   GitPullRequestArrow: hi(GitPullRequestArrowIcon),
   GitPullRequestClosed: hi(GitPullRequestClosedIcon),
@@ -220,7 +208,6 @@ export const icons: Table = {
   Grid2x2Plus: hi(Grid2x2PlusIcon),
   Grid2x2X: hi(Grid2x2XIcon),
   Grid3x2: hi(Grid3x2Icon),
-  Grid3x3: hi(Grid3x3Icon),
   Grip: hi(GripIcon),
   GripHorizontal: hi(GripHorizontalIcon),
   Group: hi(GroupIcon),
@@ -229,7 +216,6 @@ export const icons: Table = {
   Ham: hi(HamIcon),
   Hamburger: hi(Hamburger01Icon),
   Hammer: hi(HammerIcon),
-  Hand: hi(HandIcon),
   HandCoins: hi(HandCoinsIcon),
   HandFist: hi(HandFistIcon),
   HandGrab: hi(HandGrabIcon),
@@ -247,9 +233,6 @@ export const icons: Table = {
   Haze: hi(HazeIcon),
   Hd: hi(HdIcon),
   HdmiPort: hi(HdmiPortIcon),
-  Heading1: hi(Heading01Icon),
-  Heading2: hi(Heading02Icon),
-  Heading3: hi(Heading03Icon),
   Heading4: hi(Heading04Icon),
   Heading5: hi(Heading05Icon),
   Heading6: hi(Heading06Icon),
@@ -265,7 +248,6 @@ export const icons: Table = {
   Helicopter: hi(HelicopterIcon),
   HelpCircle: hi(HelpCircleIcon),
   Hexagon: hi(HexagonIcon),
-  Highlighter: hi(HighlighterIcon),
   History: hi(HistoryIcon),
   HockeyStick: hi(IceHockeyIcon),
   Hop: hi(HopIcon),
@@ -273,7 +255,6 @@ export const icons: Table = {
   Hospital: hi(Hospital01Icon),
   HotAirBalloon: hi(HotAirBalloonIcon),
   Hotel: hi(Hotel01Icon),
-  Hourglass: hi(HourglassIcon),
   HouseHeart: hi(HouseHeartIcon),
   HousePlug: hi(HousePlugIcon),
   HousePlus: hi(HousePlusIcon),
@@ -318,7 +299,6 @@ export const icons: Table = {
   LayoutList: hi(LayoutListIcon),
   LayoutPanelLeft: hi(LayoutPanelLeftIcon),
   LayoutPanelTop: hi(LayoutPanelTopIcon),
-  LayoutTemplate: hi(LayoutTemplateIcon),
   LeafyGreen: hi(LeafyGreenIcon),
   Lectern: hi(LecternIcon),
   LensConcave: hi(LensConcaveIcon),
@@ -347,7 +327,6 @@ export const icons: Table = {
   ListIndentIncrease: hi(ListIndentIncreaseIcon),
   ListMinus: hi(ListMinusIcon),
   ListMusic: hi(ListMusicIcon),
-  ListOrdered: hi(ListOrderedIcon),
   ListPlus: hi(ListPlusIcon),
   ListRestart: hi(ListRestartIcon),
   ListStart: hi(ListStartIcon),
@@ -360,7 +339,6 @@ export const icons: Table = {
   LocateFixed: hi(LocateFixedIcon),
   LocateOff: hi(LocateOffIcon),
   LockKeyholeOpen: hi(LockKeyholeOpenIcon),
-  LogIn: hi(LogInIcon),
   Logs: hi(LogsIcon),
   Lollipop: hi(LollipopIcon),
   Luggage: hi(Luggage01Icon),

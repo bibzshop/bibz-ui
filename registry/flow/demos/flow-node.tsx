@@ -14,42 +14,57 @@ import {
 } from "@xyflow/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import {
   Bell,
   Bot,
   Check,
+  Clock,
   Copy,
   Database,
+  Ellipsis,
   Filter,
+  Flag,
   Globe,
   Layers,
+  Mail,
   Play,
+  RefreshCw,
   RotateCcw,
   ShieldAlert,
   Sparkles,
   Webhook,
   Zap,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
 import { Flow, FlowPanel } from "@/registry/flow/ui/flow/flow";
 import { FlowEdge, type FlowEdgeData } from "@/registry/flow/ui/flow/flow-edge";
 import { FlowHandle } from "@/registry/flow/ui/flow/flow-handle";
 import {
   FlowNode,
   FlowNodeAction,
+  FlowNodeBadge,
   FlowNodeContent,
   FlowNodeDescription,
   FlowNodeFooter,
   FlowNodeHeader,
   FlowNodeIcon,
+  type FlowNodeSize,
   type FlowNodeStatus,
   FlowNodeTitle,
   FlowNodeToolbar,
+  type FlowNodeVariant,
 } from "@/registry/flow/ui/flow/flow-node";
 
+export const layout = "padded";
+
 type IconTone = NonNullable<React.ComponentProps<typeof FlowNodeIcon>["tone"]>;
+type IconComponent = React.ComponentType<React.SVGProps<SVGSVGElement>>;
+type FlowEdgeItem = Edge<FlowEdgeData, "flow">;
+
+const EDGE_TYPES: EdgeTypes = { flow: FlowEdge };
+
+/* ── default: an interactive pipeline ───────────────────────────────────── */
+
 type IconKey = "webhook" | "sparkles" | "filter" | "database" | "bell";
 
 type PipelineNodeData = {
@@ -70,9 +85,8 @@ type PipelineNodeData = {
 };
 
 type PipelineNodeType = Node<PipelineNodeData, "pipeline">;
-type PipelineEdgeType = Edge<FlowEdgeData, "flow">;
 
-const ICONS: Record<IconKey, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
+const ICONS: Record<IconKey, IconComponent> = {
   webhook: Webhook,
   sparkles: Sparkles,
   filter: Filter,
@@ -85,20 +99,24 @@ const STATUSES: { value: FlowNodeStatus; label: string }[] = [
   { value: "pending", label: "Pending" },
   { value: "running", label: "Running" },
   { value: "success", label: "Success" },
+  { value: "warning", label: "Warning" },
   { value: "error", label: "Error" },
+  { value: "disabled", label: "Disabled" },
 ];
 
-const STATUS_BADGE: Record<FlowNodeStatus, { label: string; className: string }> = {
-  idle: { label: "Idle", className: "bg-muted text-muted-foreground" },
-  pending: { label: "Queued", className: "bg-warning/15 text-warning-ink" },
-  running: { label: "Running", className: "bg-primary/15 text-primary" },
-  success: { label: "Done", className: "bg-success/15 text-success" },
-  error: { label: "Failed", className: "bg-destructive/15 text-destructive" },
+const STATUS_BADGE: Record<FlowNodeStatus, { label: string; tone: IconTone }> = {
+  idle: { label: "Idle", tone: "muted" },
+  pending: { label: "Queued", tone: "warning" },
+  running: { label: "Running", tone: "primary" },
+  success: { label: "Done", tone: "success" },
+  warning: { label: "Slow", tone: "warning" },
+  error: { label: "Failed", tone: "destructive" },
+  disabled: { label: "Off", tone: "muted" },
 };
 
 function PipelineNode({ id, data }: NodeProps<PipelineNodeType>) {
   const Icon = ICONS[data.icon];
-  const statusPill = STATUS_BADGE[data.status];
+  const pill = STATUS_BADGE[data.status];
 
   return (
     <>
@@ -117,7 +135,7 @@ function PipelineNode({ id, data }: NodeProps<PipelineNodeType>) {
         </Button>
       </FlowNodeToolbar>
 
-      <FlowNode status={data.status} index={data.index} className="w-56">
+      <FlowNode status={data.status} index={data.index} className="w-60">
         {data.hasInput ? <FlowHandle type="target" position={Position.Left} /> : null}
         <FlowNodeHeader>
           <FlowNodeIcon tone={data.tone}>
@@ -127,14 +145,7 @@ function PipelineNode({ id, data }: NodeProps<PipelineNodeType>) {
             <FlowNodeTitle>{data.title}</FlowNodeTitle>
             <FlowNodeDescription>{data.description}</FlowNodeDescription>
           </div>
-          <FlowNodeAction>
-            <Badge
-              variant="outline"
-              className={cn("border-transparent font-mono text-[0.625rem]", statusPill.className)}
-            >
-              {statusPill.label}
-            </Badge>
-          </FlowNodeAction>
+          <FlowNodeBadge tone={pill.tone}>{pill.label}</FlowNodeBadge>
         </FlowNodeHeader>
         <FlowNodeContent>
           <p className="text-xs leading-relaxed text-muted-foreground">{data.detail}</p>
@@ -149,8 +160,7 @@ function PipelineNode({ id, data }: NodeProps<PipelineNodeType>) {
   );
 }
 
-const NODE_TYPES: NodeTypes = { pipeline: PipelineNode };
-const EDGE_TYPES: EdgeTypes = { flow: FlowEdge };
+const PIPELINE_TYPES: NodeTypes = { pipeline: PipelineNode };
 
 const FEATURED_ID = "enricher";
 
@@ -176,11 +186,11 @@ const INITIAL_NODES: PipelineNodeType[] = [
     id: FEATURED_ID,
     type: "pipeline",
     selected: true,
-    position: { x: 300, y: 110 },
+    position: { x: 320, y: 110 },
     data: {
       title: "AI Enricher",
       description: "Classify & score lead",
-      detail: "Select this node or switch status above to inspect every ring state.",
+      detail: "Select this node or switch status above to inspect every state.",
       badge: "featured",
       meta: "420 tok",
       icon: "sparkles",
@@ -194,7 +204,7 @@ const INITIAL_NODES: PipelineNodeType[] = [
   {
     id: "filter",
     type: "pipeline",
-    position: { x: 590, y: 16 },
+    position: { x: 630, y: 0 },
     data: {
       title: "Segment Router",
       description: "score >= 0.8",
@@ -211,7 +221,7 @@ const INITIAL_NODES: PipelineNodeType[] = [
   {
     id: "warehouse",
     type: "pipeline",
-    position: { x: 590, y: 168 },
+    position: { x: 630, y: 168 },
     data: {
       title: "Warehouse Sync",
       description: "analytics.leads",
@@ -228,7 +238,7 @@ const INITIAL_NODES: PipelineNodeType[] = [
   {
     id: "alerts",
     type: "pipeline",
-    position: { x: 590, y: 320 },
+    position: { x: 630, y: 336 },
     data: {
       title: "Pager Alert",
       description: "Fallback webhook",
@@ -244,14 +254,8 @@ const INITIAL_NODES: PipelineNodeType[] = [
   },
 ];
 
-const INITIAL_EDGES: PipelineEdgeType[] = [
-  {
-    id: "e-trigger-enricher",
-    source: "trigger",
-    target: FEATURED_ID,
-    type: "flow",
-    data: { status: "success" },
-  },
+const INITIAL_EDGES: FlowEdgeItem[] = [
+  { id: "e-trigger-enricher", source: "trigger", target: FEATURED_ID, type: "flow", data: { status: "success" } },
   {
     id: "e-enricher-filter",
     source: FEATURED_ID,
@@ -259,26 +263,22 @@ const INITIAL_EDGES: PipelineEdgeType[] = [
     type: "flow",
     data: { status: "active", pulse: true },
   },
-  {
-    id: "e-enricher-warehouse",
-    source: FEATURED_ID,
-    target: "warehouse",
-    type: "flow",
-    data: { status: "idle" },
-  },
-  {
-    id: "e-enricher-alerts",
-    source: FEATURED_ID,
-    target: "alerts",
-    type: "flow",
-    data: { status: "error" },
-  },
+  { id: "e-enricher-warehouse", source: FEATURED_ID, target: "warehouse", type: "flow", data: { status: "idle" } },
+  { id: "e-enricher-alerts", source: FEATURED_ID, target: "alerts", type: "flow", data: { status: "error" } },
 ];
+
+const EDGE_STATUS: Partial<Record<FlowNodeStatus, FlowEdgeData["status"]>> = {
+  running: "active",
+  success: "success",
+  warning: "warning",
+  error: "error",
+  disabled: "muted",
+};
 
 export default function FlowNodeDemo() {
   const [featuredStatus, setFeaturedStatus] = useState<FlowNodeStatus>("running");
   const [nodes, setNodes, onNodesChange] = useNodesState<PipelineNodeType>(INITIAL_NODES);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<PipelineEdgeType>(INITIAL_EDGES);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<FlowEdgeItem>(INITIAL_EDGES);
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   const copyCountRef = useRef(0);
 
@@ -298,21 +298,14 @@ export default function FlowNodeDemo() {
       );
       if (nodeId === FEATURED_ID) {
         setEdges((current) =>
-          current.map((edge) => {
-            if (edge.id !== "e-enricher-filter") return edge;
-            const edgeStatus =
-              status === "running"
-                ? "active"
-                : status === "success"
-                  ? "success"
-                  : status === "error"
-                    ? "error"
-                    : "idle";
-            return {
-              ...edge,
-              data: { ...edge.data, status: edgeStatus, pulse: status === "running" },
-            };
-          }),
+          current.map((edge) =>
+            edge.id === "e-enricher-filter"
+              ? {
+                  ...edge,
+                  data: { ...edge.data, status: EDGE_STATUS[status] ?? "idle", pulse: status === "running" },
+                }
+              : edge,
+          ),
         );
       }
     },
@@ -343,24 +336,12 @@ export default function FlowNodeDemo() {
           id: `${source.id}-copy-${suffix}`,
           selected: false,
           position: { x: source.position.x + 32, y: source.position.y + 32 },
-          data: {
-            ...source.data,
-            title: `${source.data.title} (${suffix})`,
-            status: "idle",
-            index: 0,
-          },
+          data: { ...source.data, title: `${source.data.title} (${suffix})`, status: "idle", index: 0 },
         };
         return [...current, clone];
       });
     },
     [setNodes],
-  );
-
-  const handleReset = useCallback(
-    (nodeId: string) => {
-      setNodeStatus(nodeId, "idle");
-    },
-    [setNodeStatus],
   );
 
   const interactiveNodes = nodes.map((node) => ({
@@ -369,29 +350,31 @@ export default function FlowNodeDemo() {
       ...node.data,
       onRun: handleRun,
       onDuplicate: handleDuplicate,
-      onReset: handleReset,
+      onReset: (id: string) => setNodeStatus(id, "idle"),
     },
   }));
 
   return (
-    <div className="h-[460px] w-full overflow-hidden rounded-(--card-radius) border">
+    <div className="h-[480px] w-full overflow-hidden rounded-(--card-radius) border">
       <Flow
+        id="flow-node-pipeline"
         nodes={interactiveNodes}
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
-        nodeTypes={NODE_TYPES}
+        nodeTypes={PIPELINE_TYPES}
         edgeTypes={EDGE_TYPES}
         fitView
         controls
       >
-        <FlowPanel position="top-left" className="flex flex-wrap items-center gap-1 p-1.5">
+        <FlowPanel position="top-left" className="flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1 p-1.5">
           <span className="px-1.5 text-xs font-medium text-muted-foreground">AI Enricher</span>
           {STATUSES.map((item) => (
             <Button
               key={item.value}
               size="xs"
               variant={featuredStatus === item.value ? "default" : "ghost"}
+              aria-pressed={featuredStatus === item.value}
               onClick={() => setNodeStatus(FEATURED_ID, item.value)}
             >
               {item.label}
@@ -403,20 +386,378 @@ export default function FlowNodeDemo() {
   );
 }
 
-export const layout = "padded";
+/* ── shapes: a flowchart with every variant ─────────────────────────────── */
 
-const ICON_TONES: {
-  tone: IconTone;
+type ShapeData = {
+  variant: FlowNodeVariant;
+  size?: FlowNodeSize;
   title: string;
-  description: string;
-  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
-}[] = [
-  { tone: "primary", title: "Agent", description: 'tone="primary"', icon: Bot },
-  { tone: "muted", title: "Cache", description: 'tone="muted"', icon: Layers },
-  { tone: "success", title: "Verified", description: 'tone="success"', icon: Check },
-  { tone: "warning", title: "Trigger", description: 'tone="warning"', icon: Zap },
-  { tone: "info", title: "HTTP", description: 'tone="info"', icon: Globe },
-  { tone: "destructive", title: "Guard", description: 'tone="destructive"', icon: ShieldAlert },
+  description?: string;
+  icon?: IconComponent;
+  tone?: IconTone;
+  /** Sides with a target, then sides with a source. */
+  in?: Position[];
+  out?: { side: Position; id?: string }[];
+  index: number;
+};
+
+type ShapeNode = Node<ShapeData, "shape">;
+
+function ShapeNodeView({ data }: NodeProps<ShapeNode>) {
+  const Icon = data.icon;
+  return (
+    <FlowNode
+      variant={data.variant}
+      size={data.size}
+      index={data.index}
+      className={data.variant === "note" ? "w-52" : undefined}
+    >
+      {data.in?.map((side) => (
+        <FlowHandle key={`in-${side}`} type="target" position={side} />
+      ))}
+      <FlowNodeHeader>
+        {Icon ? (
+          <FlowNodeIcon tone={data.tone ?? "primary"}>
+            <Icon />
+          </FlowNodeIcon>
+        ) : null}
+        <div className="min-w-0">
+          <FlowNodeTitle>{data.title}</FlowNodeTitle>
+          {data.description ? <FlowNodeDescription>{data.description}</FlowNodeDescription> : null}
+        </div>
+      </FlowNodeHeader>
+      {data.out?.map((port) => (
+        <FlowHandle key={`out-${port.side}`} id={port.id} type="source" position={port.side} />
+      ))}
+    </FlowNode>
+  );
+}
+
+const SHAPE_TYPES: NodeTypes = { shape: ShapeNodeView };
+
+const SHAPE_NODES: ShapeNode[] = [
+  {
+    id: "start",
+    type: "shape",
+    position: { x: 160, y: 0 },
+    data: { variant: "start", title: "Order placed", icon: Play, out: [{ side: Position.Bottom }], index: 0 },
+  },
+  {
+    id: "fetch",
+    type: "shape",
+    position: { x: 112, y: 90 },
+    data: {
+      variant: "card",
+      title: "Fetch order",
+      description: "orders.get(id)",
+      icon: Database,
+      tone: "info",
+      in: [Position.Top],
+      out: [{ side: Position.Bottom }],
+      index: 1,
+    },
+  },
+  {
+    id: "stock",
+    type: "shape",
+    position: { x: 152, y: 200 },
+    data: {
+      variant: "diamond",
+      title: "In stock?",
+      in: [Position.Top],
+      out: [
+        { side: Position.Bottom, id: "yes" },
+        { side: Position.Right, id: "no" },
+      ],
+      index: 2,
+    },
+  },
+  {
+    id: "retry",
+    type: "shape",
+    position: { x: 420, y: 216 },
+    data: {
+      variant: "circle",
+      title: "Restock",
+      icon: RefreshCw,
+      tone: "warning",
+      in: [Position.Left],
+      out: [{ side: Position.Top }],
+      index: 3,
+    },
+  },
+  {
+    id: "reserve",
+    type: "shape",
+    position: { x: 136, y: 410 },
+    data: {
+      variant: "compact",
+      title: "Reserve items",
+      icon: Layers,
+      tone: "success",
+      in: [Position.Top],
+      out: [{ side: Position.Bottom }],
+      index: 4,
+    },
+  },
+  {
+    id: "notify",
+    type: "shape",
+    position: { x: 150, y: 500 },
+    data: {
+      variant: "pill",
+      title: "Email buyer",
+      icon: Mail,
+      in: [Position.Top],
+      out: [{ side: Position.Bottom }],
+      index: 5,
+    },
+  },
+  {
+    id: "end",
+    type: "shape",
+    position: { x: 172, y: 580 },
+    data: { variant: "end", title: "Done", icon: Flag, in: [Position.Top], index: 6 },
+  },
+  {
+    id: "note",
+    type: "shape",
+    position: { x: 400, y: 420 },
+    data: {
+      variant: "note",
+      title: "Restock loops back to the fetch once the supplier confirms.",
+      index: 7,
+    },
+  },
+];
+
+const step = (id: string, source: string, target: string, data: FlowEdgeData = {}, sourceHandle?: string) => ({
+  id,
+  source,
+  target,
+  sourceHandle,
+  type: "flow" as const,
+  data: { path: "smoothstep" as const, markerEnd: "arrow" as const, ...data },
+});
+
+const SHAPE_EDGES: FlowEdgeItem[] = [
+  step("s1", "start", "fetch"),
+  step("s2", "fetch", "stock"),
+  step("s3", "stock", "reserve", { label: "yes", status: "success" }, "yes"),
+  step("s4", "stock", "retry", { label: "no", status: "warning" }, "no"),
+  step("s5", "retry", "fetch", { dash: "dashed" }),
+  step("s6", "reserve", "notify"),
+  step("s7", "notify", "end"),
+];
+
+function ShapesVariant() {
+  return (
+    <div className="h-[520px] w-full overflow-hidden rounded-(--card-radius) border">
+      <Flow<ShapeNode, FlowEdgeItem>
+        id="flow-node-shapes"
+        defaultNodes={SHAPE_NODES}
+        defaultEdges={SHAPE_EDGES}
+        nodeTypes={SHAPE_TYPES}
+        edgeTypes={EDGE_TYPES}
+        fitView
+        fitViewOptions={{ padding: "24px" }}
+      />
+    </div>
+  );
+}
+
+/* ── sizes ──────────────────────────────────────────────────────────────── */
+
+const SIZES: readonly FlowNodeSize[] = ["sm", "md", "lg"];
+
+const SIZE_NODES: ShapeNode[] = SIZES.flatMap((size, i) => [
+  {
+    id: `card-${size}`,
+    type: "shape",
+    position: { x: i * 290, y: 0 },
+    data: {
+      variant: "card",
+      size,
+      title: `size="${size}"`,
+      description: "Card",
+      icon: Bot,
+      in: [Position.Left],
+      out: [{ side: Position.Right }],
+      index: i,
+    },
+  },
+  {
+    id: `circle-${size}`,
+    type: "shape",
+    position: { x: i * 290 + 40, y: 130 },
+    data: { variant: "circle", size, title: size, icon: Zap, tone: "info", in: [Position.Left], index: i + 3 },
+  },
+  {
+    id: `pill-${size}`,
+    type: "shape",
+    position: { x: i * 290, y: 300 },
+    data: { variant: "pill", size, title: `Pill ${size}`, icon: Clock, tone: "muted", index: i + 6 },
+  },
+]);
+
+function SizesVariant() {
+  return (
+    <div className="h-[420px] w-full overflow-hidden rounded-(--card-radius) border">
+      <Flow<ShapeNode, FlowEdgeItem>
+        id="flow-node-sizes"
+        defaultNodes={SIZE_NODES}
+        defaultEdges={[]}
+        nodeTypes={SHAPE_TYPES}
+        edgeTypes={EDGE_TYPES}
+        fitView
+        fitViewOptions={{ padding: "24px" }}
+      />
+    </div>
+  );
+}
+
+/* ── statuses ───────────────────────────────────────────────────────────── */
+
+type StatusNode = Node<{ status: FlowNodeStatus; index: number }, "status">;
+
+function StatusNodeView({ data }: NodeProps<StatusNode>) {
+  const pill = STATUS_BADGE[data.status];
+  return (
+    <FlowNode status={data.status} index={data.index} className="w-52">
+      <FlowHandle type="target" position={Position.Left} />
+      <FlowNodeHeader>
+        <FlowNodeIcon tone={pill.tone}>
+          <Sparkles />
+        </FlowNodeIcon>
+        <div className="min-w-0 flex-1">
+          <FlowNodeTitle className="font-mono">{data.status}</FlowNodeTitle>
+          <FlowNodeDescription>{pill.label}</FlowNodeDescription>
+        </div>
+      </FlowNodeHeader>
+      <FlowHandle type="source" position={Position.Right} />
+    </FlowNode>
+  );
+}
+
+const STATUS_TYPES: NodeTypes = { status: StatusNodeView };
+
+const STATUS_NODES: StatusNode[] = STATUSES.map(({ value }, i) => ({
+  id: `st-${value}`,
+  type: "status",
+  selected: value === "idle",
+  position: { x: (i % 2) * 250, y: Math.floor(i / 2) * 90 },
+  data: { status: value, index: i },
+}));
+
+function StatusesVariant() {
+  return (
+    <div className="h-[400px] w-full overflow-hidden rounded-(--card-radius) border">
+      <Flow<StatusNode, FlowEdgeItem>
+        id="flow-node-statuses"
+        defaultNodes={STATUS_NODES}
+        defaultEdges={[]}
+        nodeTypes={STATUS_TYPES}
+        edgeTypes={EDGE_TYPES}
+        fitView
+        fitViewOptions={{ padding: "32px" }}
+      >
+        <FlowPanel position="top-left" variant="plain" className="text-xs text-muted-foreground">
+          <code className="font-mono">idle</code> is selected · Tab to a node for the focus ring.
+        </FlowPanel>
+      </Flow>
+    </div>
+  );
+}
+
+/* ── slots ──────────────────────────────────────────────────────────────── */
+
+type SlotsNode = Node<Record<string, never>, "slots">;
+
+function SlotsNodeView() {
+  return (
+    <>
+      <FlowNodeToolbar>
+        <Button variant="ghost" size="xs">
+          <Play />
+          Test
+        </Button>
+        <Button variant="ghost" size="xs">
+          <Copy />
+          Copy
+        </Button>
+      </FlowNodeToolbar>
+      <FlowNode status="success" className="w-72">
+        <FlowHandle type="target" position={Position.Left} />
+        <FlowNodeHeader>
+          <FlowNodeIcon tone="info">
+            <Globe />
+          </FlowNodeIcon>
+          <div className="min-w-0 flex-1">
+            <FlowNodeTitle>HTTP request</FlowNodeTitle>
+            <FlowNodeDescription>api.example.com</FlowNodeDescription>
+          </div>
+          <FlowNodeBadge tone="info">GET</FlowNodeBadge>
+          <FlowNodeAction>
+            <Button variant="ghost" size="icon-xs" aria-label="More actions">
+              <Ellipsis />
+            </Button>
+          </FlowNodeAction>
+        </FlowNodeHeader>
+        <FlowNodeContent className="gap-1.5 text-xs">
+          {[
+            ["url", "/v1/orders/{id}"],
+            ["timeout", "10 s"],
+            ["retries", "3"],
+          ].map(([key, value]) => (
+            <div key={key} className="flex justify-between gap-4">
+              <span className="text-muted-foreground">{key}</span>
+              <span className="truncate font-mono">{value}</span>
+            </div>
+          ))}
+        </FlowNodeContent>
+        <FlowNodeFooter className="justify-between">
+          <div className="flex gap-1">
+            <FlowNodeBadge tone="success">
+              <Check />
+              200
+            </FlowNodeBadge>
+            <FlowNodeBadge>json</FlowNodeBadge>
+          </div>
+          <span className="font-mono text-[0.6875rem]">84 ms</span>
+        </FlowNodeFooter>
+        <FlowHandle type="source" position={Position.Right} />
+      </FlowNode>
+    </>
+  );
+}
+
+const SLOTS_TYPES: NodeTypes = { slots: SlotsNodeView };
+
+function SlotsVariant() {
+  return (
+    <div className="h-[340px] w-full overflow-hidden rounded-(--card-radius) border">
+      <Flow<SlotsNode, FlowEdgeItem>
+        id="flow-node-slots"
+        defaultNodes={[{ id: "slots", type: "slots", position: { x: 0, y: 0 }, data: {}, selected: true }]}
+        defaultEdges={[]}
+        nodeTypes={SLOTS_TYPES}
+        edgeTypes={EDGE_TYPES}
+        fitView
+        fitViewOptions={{ padding: "72px", maxZoom: 1.1 }}
+      />
+    </div>
+  );
+}
+
+/* ── icon tones, outside a canvas ───────────────────────────────────────── */
+
+const ICON_TONES: { tone: IconTone; title: string; icon: IconComponent }[] = [
+  { tone: "primary", title: "Agent", icon: Bot },
+  { tone: "muted", title: "Cache", icon: Layers },
+  { tone: "success", title: "Verified", icon: Check },
+  { tone: "warning", title: "Trigger", icon: Zap },
+  { tone: "info", title: "HTTP", icon: Globe },
+  { tone: "destructive", title: "Guard", icon: ShieldAlert },
 ];
 
 function IconTones() {
@@ -430,7 +771,7 @@ function IconTones() {
             </FlowNodeIcon>
             <div className="min-w-0 flex-1">
               <FlowNodeTitle>{item.title}</FlowNodeTitle>
-              <FlowNodeDescription className="font-mono">{item.description}</FlowNodeDescription>
+              <FlowNodeDescription className="font-mono">tone="{item.tone}"</FlowNodeDescription>
             </div>
           </FlowNodeHeader>
         </FlowNode>
@@ -440,15 +781,38 @@ function IconTones() {
 }
 
 export const variants = {
+  "Shapes (flowchart)": ShapesVariant,
+  Sizes: SizesVariant,
+  Statuses: StatusesVariant,
+  Slots: SlotsVariant,
   "Icon tones": IconTones,
 };
 
 export const props = [
   {
+    name: "variant",
+    type: '"card" | "compact" | "pill" | "circle" | "diamond" | "note" | "start" | "end"',
+    default: '"card"',
+    description:
+      "FlowNode: the shape. Diamond is a decision (handles land on its vertices), note a sticky note, start/end the terminals.",
+  },
+  {
+    name: "size",
+    type: '"sm" | "md" | "lg"',
+    default: '"md"',
+    description: "FlowNode: density, type size, icon size and the extent of circles and diamonds.",
+  },
+  {
     name: "status",
-    type: '"idle" | "pending" | "running" | "success" | "error"',
+    type: '"idle" | "pending" | "running" | "success" | "warning" | "error" | "disabled"',
     default: '"idle"',
-    description: "FlowNode: drives the running comet ring, success flash, error shake and corner badge.",
+    description: "FlowNode: running comet, success/warning flash, error shake, pending dashed border, disabled fade.",
+  },
+  {
+    name: "statusBadge",
+    type: "boolean",
+    default: "true",
+    description: "FlowNode: show the corner badge for running, success, warning, error and disabled.",
   },
   {
     name: "index",
@@ -459,8 +823,14 @@ export const props = [
   {
     name: "tone",
     type: '"primary" | "muted" | "success" | "warning" | "info" | "destructive"',
-    default: '"primary"',
-    description: "FlowNodeIcon: semantic surface and foreground tint for the node glyph.",
+    default: '"primary" (icon) / "muted" (badge)',
+    description: "FlowNodeIcon, FlowNodeBadge: semantic tint.",
+  },
+  {
+    name: "asChild",
+    type: "boolean",
+    default: "false",
+    description: "FlowNodeIcon, FlowNodeTitle, FlowNodeDescription, FlowNodeBadge: render as the child element.",
   },
   {
     name: "position / offset",

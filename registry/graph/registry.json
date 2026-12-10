@@ -1,0 +1,170 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "graph",
+      "type": "registry:ui",
+      "title": "Graph",
+      "description": "Network graph on Sigma.js (WebGL) and graphology, coloured from the style's roles, with neighbour highlight, size mapping and an SVG fallback.",
+      "dependencies": [
+        "sigma@4.0.6",
+        "graphology@0.26.0",
+        "graphology-types@0.24.8",
+        "class-variance-authority@0.7.1",
+        "radix-ui@1.8.4"
+      ],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/graph/graph.tsx",
+          "type": "registry:ui",
+          "target": "@ui/graph/graph.tsx"
+        },
+        {
+          "path": "ui/graph/graph-model.ts",
+          "type": "registry:ui",
+          "target": "@ui/graph/graph-model.ts"
+        },
+        {
+          "path": "ui/graph/graph-theme.ts",
+          "type": "registry:ui",
+          "target": "@ui/graph/graph-theme.ts"
+        },
+        {
+          "path": "ui/graph/graph-static.tsx",
+          "type": "registry:ui",
+          "target": "@ui/graph/graph-static.tsx"
+        }
+      ],
+      "meta": {
+        "parts": {
+          "graph": "Graph root, WebGL renderer, context (useGraph, useGraphEvent) and GraphPanel",
+          "graph-model": "toGraph, category slots, size mappings, seeded random",
+          "graph-theme": "reads the style's colours for WebGL and watches theme changes",
+          "graph-static": "SVG fallback without WebGL"
+        }
+      },
+      "categories": ["graph"]
+    },
+    {
+      "name": "graph-layout",
+      "type": "registry:ui",
+      "title": "Graph layout",
+      "description": "ForceAtlas2 in a web worker (start/stop, paused off screen), circular, random and circle-pack layouts, and Louvain communities for a Graph.",
+      "dependencies": [
+        "graphology-layout-forceatlas2@0.10.1",
+        "graphology-layout@0.6.1",
+        "graphology-communities-louvain@2.0.2",
+        "graphology-types@0.24.8"
+      ],
+      "registryDependencies": ["@bibz/graph", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/graph/graph-layout.tsx",
+          "type": "registry:ui",
+          "target": "@ui/graph/graph-layout.tsx"
+        }
+      ],
+      "categories": ["graph"]
+    },
+    {
+      "name": "graph-controls",
+      "type": "registry:ui",
+      "title": "Graph controls",
+      "description": "Zoom, fit, fullscreen and layout play/pause and switch for a Graph, as a themed panel of icon buttons.",
+      "registryDependencies": [
+        "@bibz/graph",
+        "@bibz/button",
+        "@bibz/tooltip",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/graph/graph-controls.tsx",
+          "type": "registry:ui",
+          "target": "@ui/graph/graph-controls.tsx"
+        }
+      ],
+      "categories": ["graph"]
+    },
+    {
+      "name": "graph-search",
+      "type": "registry:ui",
+      "title": "Graph search",
+      "description": "Find a node of a Graph by label, pick it with the keyboard, and fly the camera to it.",
+      "registryDependencies": ["@bibz/graph", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/graph/graph-search.tsx",
+          "type": "registry:ui",
+          "target": "@ui/graph/graph-search.tsx"
+        }
+      ],
+      "categories": ["graph"]
+    },
+    {
+      "name": "graph-legend",
+      "type": "registry:ui",
+      "title": "Graph legend",
+      "description": "The categories of a Graph with their colour and count; a click hides or shows a category.",
+      "registryDependencies": ["@bibz/graph", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/graph/graph-legend.tsx",
+          "type": "registry:ui",
+          "target": "@ui/graph/graph-legend.tsx"
+        }
+      ],
+      "categories": ["graph"]
+    },
+    {
+      "name": "graph-tooltip",
+      "type": "registry:ui",
+      "title": "Graph tooltip",
+      "description": "An overlay next to the hovered node of a Graph: colour, label, category and links, or your own content.",
+      "dependencies": ["graphology-types@0.24.8"],
+      "registryDependencies": ["@bibz/graph", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/graph/graph-tooltip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/graph/graph-tooltip.tsx"
+        }
+      ],
+      "categories": ["graph"]
+    },
+    {
+      "name": "graph-node-details",
+      "type": "registry:ui",
+      "title": "Graph node details",
+      "description": "Side panel for the selected node of a Graph: header, attributes and clickable neighbours, composable from parts.",
+      "dependencies": ["graphology-types@0.24.8"],
+      "registryDependencies": ["@bibz/graph", "@bibz/icons", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/graph/graph-node-details.tsx",
+          "type": "registry:ui",
+          "target": "@ui/graph/graph-node-details.tsx"
+        }
+      ],
+      "categories": ["graph"]
+    },
+    {
+      "name": "graph-minimap",
+      "type": "registry:ui",
+      "title": "Graph minimap",
+      "description": "The whole Graph in miniature with the camera's frame; click or drag to move there.",
+      "registryDependencies": ["@bibz/graph", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/graph/graph-minimap.tsx",
+          "type": "registry:ui",
+          "target": "@ui/graph/graph-minimap.tsx"
+        }
+      ],
+      "categories": ["graph"]
+    }
+  ]
+}

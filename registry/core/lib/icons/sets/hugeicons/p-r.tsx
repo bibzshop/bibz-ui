@@ -55,7 +55,6 @@ import PiIcon from "@hugeicons/core-free-icons/PiIcon";
 import PickaxeIcon from "@hugeicons/core-free-icons/PickaxeIcon";
 import PictureInPictureIcon from "@hugeicons/core-free-icons/PictureInPictureIcon";
 import PieChartIcon from "@hugeicons/core-free-icons/PieChartIcon";
-import PilcrowIcon from "@hugeicons/core-free-icons/PilcrowIcon";
 import PilcrowLeftIcon from "@hugeicons/core-free-icons/PilcrowLeftIcon";
 import PilcrowRightIcon from "@hugeicons/core-free-icons/PilcrowRightIcon";
 import PillIcon from "@hugeicons/core-free-icons/PillIcon";
@@ -74,7 +73,6 @@ import PointerOffIcon from "@hugeicons/core-free-icons/PointerOffIcon";
 import PopcornIcon from "@hugeicons/core-free-icons/PopcornIcon";
 import PopsicleIcon from "@hugeicons/core-free-icons/PopsicleIcon";
 import PoundSterlingIcon from "@hugeicons/core-free-icons/PoundSterlingIcon";
-import PowerIcon from "@hugeicons/core-free-icons/PowerIcon";
 import PowerOffIcon from "@hugeicons/core-free-icons/PowerOffIcon";
 import Presentation01Icon from "@hugeicons/core-free-icons/Presentation01Icon";
 import PrinterIcon from "@hugeicons/core-free-icons/PrinterIcon";
@@ -84,12 +82,10 @@ import ProjectorIcon from "@hugeicons/core-free-icons/ProjectorIcon";
 import ProportionsIcon from "@hugeicons/core-free-icons/ProportionsIcon";
 import PyramidIcon from "@hugeicons/core-free-icons/PyramidIcon";
 import QrCodeIcon from "@hugeicons/core-free-icons/QrCodeIcon";
-import QuoteIcon from "@hugeicons/core-free-icons/QuoteIcon";
 import RabbitIcon from "@hugeicons/core-free-icons/RabbitIcon";
 import Radar01Icon from "@hugeicons/core-free-icons/Radar01Icon";
 import RadiationIcon from "@hugeicons/core-free-icons/RadiationIcon";
 import RadicalIcon from "@hugeicons/core-free-icons/RadicalIcon";
-import RecordIcon from "@hugeicons/core-free-icons/RecordIcon";
 import RadioOffIcon from "@hugeicons/core-free-icons/RadioOffIcon";
 import RadioReceiverIcon from "@hugeicons/core-free-icons/RadioReceiverIcon";
 import RadioTowerIcon from "@hugeicons/core-free-icons/RadioTowerIcon";
@@ -113,7 +109,6 @@ import RectangleGogglesIcon from "@hugeicons/core-free-icons/RectangleGogglesIco
 import RectangleHorizontalIcon from "@hugeicons/core-free-icons/RectangleHorizontalIcon";
 import Recycle01Icon from "@hugeicons/core-free-icons/Recycle01Icon";
 import RedoIcon from "@hugeicons/core-free-icons/RedoIcon";
-import Redo02Icon from "@hugeicons/core-free-icons/Redo02Icon";
 import RedoDotIcon from "@hugeicons/core-free-icons/RedoDotIcon";
 import ReloadIcon from "@hugeicons/core-free-icons/ReloadIcon";
 import RefreshCcwDotIcon from "@hugeicons/core-free-icons/RefreshCcwDotIcon";
@@ -137,7 +132,6 @@ import HistoryIcon from "@hugeicons/core-free-icons/HistoryIcon";
 import RotateCcwKeyIcon from "@hugeicons/core-free-icons/RotateCcwKeyIcon";
 import RotateCcwSquareIcon from "@hugeicons/core-free-icons/RotateCcwSquareIcon";
 import RotateCwSquareIcon from "@hugeicons/core-free-icons/RotateCwSquareIcon";
-import Route01Icon from "@hugeicons/core-free-icons/Route01Icon";
 import RouteOffIcon from "@hugeicons/core-free-icons/RouteOffIcon";
 import RouterIcon from "@hugeicons/core-free-icons/RouterIcon";
 import RssIcon from "@hugeicons/core-free-icons/RssIcon";
@@ -201,7 +195,6 @@ export const icons: Table = {
   Pickaxe: hi(PickaxeIcon),
   PictureInPicture: hi(PictureInPictureIcon),
   PieChart: hi(PieChartIcon),
-  Pilcrow: hi(PilcrowIcon),
   PilcrowLeft: hi(PilcrowLeftIcon),
   PilcrowRight: hi(PilcrowRightIcon),
   Pill: hi(PillIcon),
@@ -220,7 +213,6 @@ export const icons: Table = {
   Popcorn: hi(PopcornIcon),
   Popsicle: hi(PopsicleIcon),
   PoundSterling: hi(PoundSterlingIcon),
-  Power: hi(PowerIcon),
   PowerOff: hi(PowerOffIcon),
   Presentation: hi(Presentation01Icon),
   Printer: hi(PrinterIcon),
@@ -230,12 +222,10 @@ export const icons: Table = {
   Proportions: hi(ProportionsIcon),
   Pyramid: hi(PyramidIcon),
   QrCode: hi(QrCodeIcon),
-  Quote: hi(QuoteIcon),
   Rabbit: hi(RabbitIcon),
   Radar: hi(Radar01Icon),
   Radiation: hi(RadiationIcon),
   Radical: hi(RadicalIcon),
-  Radio: hi(RecordIcon),
   RadioOff: hi(RadioOffIcon),
   RadioReceiver: hi(RadioReceiverIcon),
   RadioTower: hi(RadioTowerIcon),
@@ -259,7 +249,6 @@ export const icons: Table = {
   RectangleHorizontal: hi(RectangleHorizontalIcon),
   Recycle: hi(Recycle01Icon),
   Redo: hi(RedoIcon),
-  Redo2: hi(Redo02Icon),
   RedoDot: hi(RedoDotIcon),
   RefreshCcw: hi(ReloadIcon),
   RefreshCcwDot: hi(RefreshCcwDotIcon),
@@ -283,7 +272,6 @@ export const icons: Table = {
   RotateCcwKey: hi(RotateCcwKeyIcon),
   RotateCcwSquare: hi(RotateCcwSquareIcon),
   RotateCwSquare: hi(RotateCwSquareIcon),
-  Route: hi(Route01Icon),
   RouteOff: hi(RouteOffIcon),
   Router: hi(RouterIcon),
   Rss: hi(RssIcon),
