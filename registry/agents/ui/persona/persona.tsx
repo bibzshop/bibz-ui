@@ -36,6 +36,7 @@ import { LineDesign } from "./design-line";
 import { LowpolyDesign } from "./design-lowpoly";
 import { MorphDesign } from "./design-morph";
 import { PaperDesign } from "./design-paper";
+import { PIXEL_SUPPORT, PixelDesign } from "./design-pixel";
 import { personaExpression } from "./expression";
 import { personaPaletteVars } from "./palette";
 import type { PersonaDesignProps } from "./scene";
@@ -86,9 +87,8 @@ type DesignEntry =
     }
   | { type: "own"; Component: React.ComponentType<PersonaOwnDesignProps> };
 
-// `pixel` (Myne's renderer) lands with its own design file; until then it draws as lowpoly.
 const DESIGNS: Record<PersonaDesign, DesignEntry> = {
-  pixel: { type: "svg", Component: LowpolyDesign },
+  pixel: { type: "own", Component: PixelDesign },
   lowpoly: { type: "svg", Component: LowpolyDesign },
   morph: { type: "svg", Component: MorphDesign },
   clay: { type: "svg", Component: ClayDesign },
@@ -106,7 +106,7 @@ const LEGACY_SUPPORT: PersonaSupport = {
 
 /** The parts each design draws; the creator offers only these. */
 export const PERSONA_SUPPORT: Record<PersonaDesign, PersonaSupport> = {
-  pixel: PERSONA_PARTS,
+  pixel: PIXEL_SUPPORT,
   lowpoly: LEGACY_SUPPORT,
   morph: LEGACY_SUPPORT,
   clay: LEGACY_SUPPORT,

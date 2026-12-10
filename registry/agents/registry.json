@@ -255,6 +255,56 @@
           "path": "ui/persona/design-bitmap.tsx",
           "type": "registry:component",
           "target": "@components/persona/design-bitmap.tsx"
+        },
+        {
+          "path": "ui/persona/design-pixel.tsx",
+          "type": "registry:component",
+          "target": "@components/persona/design-pixel.tsx"
+        },
+        {
+          "path": "ui/persona/pixel/pixel-render.ts",
+          "type": "registry:component",
+          "target": "@components/persona/pixel/pixel-render.ts"
+        },
+        {
+          "path": "ui/persona/pixel/pixel-raster.ts",
+          "type": "registry:component",
+          "target": "@components/persona/pixel/pixel-raster.ts"
+        },
+        {
+          "path": "ui/persona/pixel/pixel-frame.ts",
+          "type": "registry:component",
+          "target": "@components/persona/pixel/pixel-frame.ts"
+        },
+        {
+          "path": "ui/persona/pixel/pixel-color.ts",
+          "type": "registry:component",
+          "target": "@components/persona/pixel/pixel-color.ts"
+        },
+        {
+          "path": "ui/persona/pixel/pixel-body.ts",
+          "type": "registry:component",
+          "target": "@components/persona/pixel/pixel-body.ts"
+        },
+        {
+          "path": "ui/persona/pixel/pixel-face.ts",
+          "type": "registry:component",
+          "target": "@components/persona/pixel/pixel-face.ts"
+        },
+        {
+          "path": "ui/persona/pixel/pixel-wear.ts",
+          "type": "registry:component",
+          "target": "@components/persona/pixel/pixel-wear.ts"
+        },
+        {
+          "path": "ui/persona/pixel/pixel-kind.ts",
+          "type": "registry:component",
+          "target": "@components/persona/pixel/pixel-kind.ts"
+        },
+        {
+          "path": "ui/persona/pixel/pixel-acts.ts",
+          "type": "registry:component",
+          "target": "@components/persona/pixel/pixel-acts.ts"
         }
       ],
       "categories": [
@@ -279,7 +329,17 @@
           "design-clay": "Clay: inflated parts lit by gradients, contact shadows, glossy bead eyes, blush.",
           "design-paper": "Paper: hand-cut layered pieces with offset shadows, pinned swinging arms, grain, stop motion.",
           "design-line": "Line: monoline ink that draws itself, hatching, an off-register spot colour.",
-          "design-bitmap": "Bitmap: the AgentMascot adapter, and the mapping between mascot looks and personas."
+          "design-bitmap": "Bitmap: the AgentMascot adapter, and the mapping between mascot looks and personas.",
+          "design-pixel": "Pixel: Myne's dithered sprite on a canvas, the persona's moods mapped onto Myne's states and moods; PIXEL_SUPPORT.",
+          "pixel-render": "Pixel renderer (from Myne): frame layout, paint order, palette painting, the head crop.",
+          "pixel-raster": "Pixel renderer (from Myne): the 72×72 role grid, Bayer dithering, drawing primitives, outline.",
+          "pixel-frame": "Pixel renderer (from Myne): the per-frame anchors every part reads, states, moods, blink and talk.",
+          "pixel-color": "Pixel renderer (from Myne): the role → RGB table, from the persona palette.",
+          "pixel-body": "Pixel renderer (from Myne): body shapes as distance fields, patterns, feet, shadow, listen and think effects.",
+          "pixel-face": "Pixel renderer (from Myne): face plates, eyes, mouths, face accessories, mood faces and effects.",
+          "pixel-wear": "Pixel renderer (from Myne): hats, neck pieces, hands and held items.",
+          "pixel-kind": "Pixel: each kind in Myne's idiom (robot bolts and seam, creature ears, fur and tail, spirit wisp and aura, orb ring, humanoid hair and ears).",
+          "pixel-acts": "Pixel: typing on a laptop, eating a cookie, cheering with confetti."
         },
         "tags": [
           "persona",
