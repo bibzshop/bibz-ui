@@ -60,12 +60,64 @@ export default function ChoiceCardsDemo() {
   const [plan, setPlan] = React.useState("pro");
   return (
     <div className="w-full max-w-2xl">
-      <ChoiceCards aria-label="Choose a plan" value={plan} onValueChange={setPlan} columns={3} items={planItems} />
+      <ChoiceCards
+        aria-label="Choose a plan"
+        value={plan}
+        onValueChange={setPlan}
+        columns={3}
+        items={planItems}
+        indicator="notch"
+      />
     </div>
   );
 }
 
 export const variants = {
+  NotchLeftMultiple: () => {
+    const [selected, setSelected] = React.useState<string[]>(["themes"]);
+    return (
+      <div className="w-full max-w-2xl">
+        <ChoiceCards
+          type="multiple"
+          aria-label="Select capabilities"
+          value={selected}
+          onValueChange={setSelected}
+          columns={2}
+          items={stackItems}
+          indicator="notch"
+          indicatorPosition="top-left"
+        />
+      </div>
+    );
+  },
+  NotchTextOnly: () => (
+    <div className="w-full max-w-2xl">
+      <ChoiceCards
+        aria-label="Billing period"
+        defaultValue="yearly"
+        columns={2}
+        indicator="notch"
+        items={[
+          { value: "monthly", title: "Monthly", description: "Pay as you go, cancel any time.", meta: "$29" },
+          {
+            value: "yearly",
+            title: "Yearly",
+            description: "Two months free, billed once.",
+            badge: "-17%",
+            meta: "$290",
+          },
+        ]}
+      />
+    </div>
+  ),
+  CheckInline: () => {
+    const [plan, setPlan] = React.useState("pro");
+    return (
+      <div className="w-full max-w-2xl">
+        <ChoiceCards aria-label="Choose a plan" value={plan} onValueChange={setPlan} columns={3} items={planItems} />
+      </div>
+    );
+  },
   MultiSelect: () => {
     const [selected, setSelected] = React.useState<string[]>(["motion", "themes"]);
     return (
@@ -156,6 +208,18 @@ export const props = [
     description: "Data-driven cards; omit to compose ChoiceCard children directly.",
   },
   { name: "columns", type: "1 | 2 | 3 | 4", default: "2", description: "Responsive grid column count." },
+  {
+    name: "indicator",
+    type: '"check" | "notch"',
+    default: '"check"',
+    description: "A box in the header row, or a ball carved into a corner with the outline wrapping around it.",
+  },
+  {
+    name: "indicatorPosition",
+    type: '"top-left" | "top-right"',
+    default: '"top-right"',
+    description: 'The corner the notch carves (indicator="notch").',
+  },
   {
     name: "effect",
     type: '"none" | "glass" | "afterglow" | "shimmer"',

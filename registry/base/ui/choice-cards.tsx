@@ -9,7 +9,9 @@
  *
  * Props: `type` (`"single"` | `"multiple"`), `value` / `defaultValue` /
  * `onValueChange`, `items` (`ChoiceCardItem[]`), `columns` (`1 | 2 | 3 | 4`),
- * `effect` (`ComponentEffect`), `disabled`, `name`.
+ * `indicator` (`"check"` inline, or `"notch"`: a ball carved into a corner, the
+ * card's outline wrapping around it), `indicatorPosition` (`"top-left"` |
+ * `"top-right"`), `effect` (`ComponentEffect`), `disabled`, `name`.
  *
  * Parts: `ChoiceCards`, `ChoiceCard`, `useChoiceCards()`. Use `items` for quick
  * data-driven grids or compose `<ChoiceCard>` children directly.
@@ -20,11 +22,19 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import {
+  SelectNotchEdge,
+  SelectNotchIndicator,
+  type SelectNotchPosition,
+  SelectNotchShadow,
+  selectNotchMask,
+} from "@/registry/base/lib/select-notch";
 import { Check } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type ChoiceCardsColumns = 1 | 2 | 3 | 4;
+export type ChoiceCardsIndicator = "check" | "notch";
 
 const COLUMNS_CLASS: Record<ChoiceCardsColumns, string> = {
   1: "grid-cols-1",
@@ -51,6 +61,10 @@ interface ChoiceCardsCommon extends Omit<React.ComponentProps<"div">, "defaultVa
   items?: readonly ChoiceCardItem[];
   /** Responsive grid column count. Default `2`. */
   columns?: ChoiceCardsColumns;
+  /** `"check"`: a box in the header row; `"notch"`: a ball carved into a corner. Default `"check"`. */
+  indicator?: ChoiceCardsIndicator;
+  /** The corner the notch carves. Default `"top-right"`. */
+  indicatorPosition?: SelectNotchPosition;
   /** Material surface modifier applied to each card. */
   effect?: ComponentEffect;
   disabled?: boolean;
@@ -83,6 +97,8 @@ interface ChoiceCardsContextValue {
   firstValue: string | undefined;
   disabled: boolean;
   effect?: ComponentEffect;
+  indicator: ChoiceCardsIndicator;
+  indicatorPosition: SelectNotchPosition;
   highlightLayoutId: string;
   moveFocus(currentEl: HTMLButtonElement, key: string): void;
 }
@@ -100,6 +116,8 @@ function ChoiceCards(props: ChoiceCardsProps) {
     type = "single",
     items,
     columns = 2,
+    indicator = "check",
+    indicatorPosition = "top-right",
     effect,
     disabled = false,
     name,
@@ -208,6 +226,8 @@ function ChoiceCards(props: ChoiceCardsProps) {
         firstValue,
         disabled,
         effect,
+        indicator,
+        indicatorPosition,
         highlightLayoutId,
         moveFocus,
       }}
@@ -277,6 +297,8 @@ function ChoiceCard({
   const disabled = ctx.disabled || disabledProp;
   const effect = effectProp ?? ctx.effect;
   const isRadio = ctx.type === "single";
+  const notch = ctx.indicator === "notch";
+  const position = ctx.indicatorPosition;
 
   const tabIndex = disabled
     ? -1
@@ -286,15 +308,21 @@ function ChoiceCard({
         : -1
       : 0;
 
-  const cardClassName = cn(
-    "group/choice relative flex w-full flex-col justify-between gap-3 rounded-(--card-radius) border border-border bg-card p-4 text-start text-card-foreground shadow-(--card-shadow) outline-none transition-[border-color,background-color,box-shadow,transform]",
-    "hover:border-primary/40 hover:bg-accent/35 active:scale-[0.99]",
-    "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-    selected && "border-primary/40 bg-primary/[0.03]",
-    disabled && "pointer-events-none cursor-not-allowed opacity-50",
-    effectClass(effect),
-    className,
-  );
+  const cardClassName = notch
+    ? cn(
+        "group/choice relative flex w-full text-start text-card-foreground outline-none transition-transform active:scale-[0.99]",
+        disabled && "pointer-events-none cursor-not-allowed opacity-50",
+        className,
+      )
+    : cn(
+        "group/choice relative flex w-full flex-col justify-between gap-3 rounded-(--card-radius) border border-border bg-card p-4 text-start text-card-foreground shadow-(--card-shadow) outline-none transition-[border-color,background-color,box-shadow,transform]",
+        "hover:border-primary/40 hover:bg-accent/35 active:scale-[0.99]",
+        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        selected && "border-primary/40 bg-primary/[0.03]",
+        disabled && "pointer-events-none cursor-not-allowed opacity-50",
+        effectClass(effect),
+        className,
+      );
 
   const sharedCardProps = {
     type: "button" as const,
@@ -304,7 +332,8 @@ function ChoiceCard({
     "data-value": value,
     "data-state": selected ? "checked" : "unchecked",
     "data-disabled": disabled ? "true" : undefined,
-    ...effectProps(effect),
+    "data-indicator": ctx.indicator,
+    ...(notch ? {} : effectProps(effect)),
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
       onClick?.(event);
       if (!event.defaultPrevented && !disabled) {
@@ -323,7 +352,111 @@ function ChoiceCard({
     ...rest,
   };
 
-  const innerContent = (
+  const indicator = notch ? null : <ChoiceCardIndicator selected={selected} isRadio={isRadio} />;
+  /* The first row keeps clear of the notch. */
+  const clearance = notch ? (position === "top-left" ? "ps-5" : "pe-5") : undefined;
+
+  const body = children ? (
+    <div className="relative z-10 flex w-full flex-col gap-2">
+      <div className={cn("flex items-start justify-between gap-2", clearance)}>
+        <div className="min-w-0 flex-1">{children}</div>
+        {indicator}
+      </div>
+    </div>
+  ) : (
+    <div className="relative z-10 flex w-full flex-col gap-3">
+      {/* Header row: Icon slot + Meta/Checkmark indicator */}
+      <div className={cn("flex items-start justify-between gap-2", clearance)}>
+        {icon ? (
+          <div
+            data-slot="choice-card-icon"
+            className={cn(
+              "inline-flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors [&_svg]:size-4",
+              selected
+                ? "border-primary/35 bg-primary/12 text-primary"
+                : "border-border/70 bg-muted/50 text-muted-foreground group-hover/choice:text-foreground",
+            )}
+          >
+            {icon}
+          </div>
+        ) : (
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            {title ? <span className="text-sm font-semibold leading-snug text-foreground">{title}</span> : null}
+            {badge ? (
+              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary">
+                {badge}
+              </span>
+            ) : null}
+          </div>
+        )}
+
+        <div className="ms-auto flex shrink-0 items-center gap-2">
+          {meta ? (
+            <span data-slot="choice-card-meta" className="font-mono text-xs font-semibold text-foreground tabular-nums">
+              {meta}
+            </span>
+          ) : null}
+          {indicator}
+        </div>
+      </div>
+
+      {/* Body: Title (when icon was rendered above) + Description */}
+      <div className="flex flex-col gap-1">
+        {icon && title ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-sm font-semibold leading-snug text-foreground">{title}</span>
+            {badge ? (
+              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary">
+                {badge}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+        {description ? <p className="text-xs leading-relaxed text-muted-foreground">{description}</p> : null}
+      </div>
+    </div>
+  );
+
+  const innerContent = notch ? (
+    <>
+      <SelectNotchShadow position={position} className="rounded-(--card-radius) shadow-(--card-shadow)" />
+      <div
+        data-slot="choice-card-surface"
+        {...effectProps(effect)}
+        style={selectNotchMask(position)}
+        className={cn(
+          "relative flex w-full flex-col justify-between gap-3 rounded-(--card-radius) border-border bg-card p-4 shadow-(--card-shadow) transition-[border-color,background-color]",
+          "group-hover/choice:border-primary/40 group-hover/choice:bg-accent/35 group-focus-visible/choice:border-ring",
+          selected && "border-primary/40 bg-[color-mix(in_oklab,var(--primary)_3%,var(--card))]",
+          effectClass(effect),
+        )}
+      >
+        {body}
+        <SelectNotchEdge position={position} className="group-focus-visible/choice:[--notch-w:2px]" />
+        <AnimatePresence initial={false}>
+          {selected ? (
+            <motion.span
+              key="highlight"
+              aria-hidden
+              data-slot="choice-card-highlight"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={m.transition.fast}
+              className="pointer-events-none absolute inset-0 z-30 rounded-[inherit]"
+            >
+              <SelectNotchEdge position={position} className="border-primary [--notch-w:2px]" />
+            </motion.span>
+          ) : null}
+        </AnimatePresence>
+      </div>
+      <SelectNotchIndicator
+        position={position}
+        selected={selected}
+        className="group-hover/choice:border-primary/60 group-focus-visible/choice:ring-2 group-focus-visible/choice:ring-ring/50"
+      />
+    </>
+  ) : (
     <>
       {/* Animated spring border highlight */}
       {isRadio ? (
@@ -352,70 +485,7 @@ function ChoiceCard({
           ) : null}
         </AnimatePresence>
       )}
-
-      {children ? (
-        <div className="relative z-10 flex w-full flex-col gap-2">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 flex-1">{children}</div>
-            <ChoiceCardIndicator selected={selected} isRadio={isRadio} />
-          </div>
-        </div>
-      ) : (
-        <div className="relative z-10 flex w-full flex-col gap-3">
-          {/* Header row: Icon slot + Meta/Checkmark indicator */}
-          <div className="flex items-start justify-between gap-2">
-            {icon ? (
-              <div
-                data-slot="choice-card-icon"
-                className={cn(
-                  "inline-flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors [&_svg]:size-4",
-                  selected
-                    ? "border-primary/35 bg-primary/12 text-primary"
-                    : "border-border/70 bg-muted/50 text-muted-foreground group-hover/choice:text-foreground",
-                )}
-              >
-                {icon}
-              </div>
-            ) : (
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                {title ? <span className="text-sm font-semibold leading-snug text-foreground">{title}</span> : null}
-                {badge ? (
-                  <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary">
-                    {badge}
-                  </span>
-                ) : null}
-              </div>
-            )}
-
-            <div className="ms-auto flex shrink-0 items-center gap-2">
-              {meta ? (
-                <span
-                  data-slot="choice-card-meta"
-                  className="font-mono text-xs font-semibold text-foreground tabular-nums"
-                >
-                  {meta}
-                </span>
-              ) : null}
-              <ChoiceCardIndicator selected={selected} isRadio={isRadio} />
-            </div>
-          </div>
-
-          {/* Body: Title (when icon was rendered above) + Description */}
-          <div className="flex flex-col gap-1">
-            {icon && title ? (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-sm font-semibold leading-snug text-foreground">{title}</span>
-                {badge ? (
-                  <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary">
-                    {badge}
-                  </span>
-                ) : null}
-              </div>
-            ) : null}
-            {description ? <p className="text-xs leading-relaxed text-muted-foreground">{description}</p> : null}
-          </div>
-        </div>
-      )}
+      {body}
     </>
   );
 
