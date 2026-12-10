@@ -26,8 +26,11 @@ export interface MentionUser {
   avatar?: string;
 }
 
+/** A list, or a getter read at each keystroke (for a list that loads or changes after mount). */
+export type MentionUsersSource = readonly MentionUser[] | (() => readonly MentionUser[]);
+
 export interface MentionExtensionOptions {
-  users?: readonly MentionUser[];
+  users?: MentionUsersSource;
   /** Replaces the local filter: return the matches for a query. */
   onSearch?: (query: string) => MentionUser[] | Promise<MentionUser[]>;
   /** How many users the menu lists. Default 8. */
@@ -75,7 +78,8 @@ function mentionExtension({ users = [], onSearch, limit = 8, char = "@" }: Menti
       items: async ({ query }: { query: string }) => {
         if (onSearch) return (await onSearch(query)).slice(0, limit);
         const q = query.toLowerCase();
-        return users
+        const list = typeof users === "function" ? users() : users;
+        return list
           .filter((u) => u.name.toLowerCase().includes(q) || u.hint?.toLowerCase().includes(q))
           .slice(0, limit);
       },

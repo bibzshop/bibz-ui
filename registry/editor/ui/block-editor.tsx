@@ -12,6 +12,7 @@
  *   <BlockEditor defaultValue={doc} users={team} onValueChange={save} />
  */
 import type { AnyExtension } from "@tiptap/react";
+import * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
 import { EditorBubbleMenu } from "@/registry/editor/ui/editor-bubble-menu";
@@ -20,7 +21,7 @@ import { codeBlockExtension } from "@/registry/editor/ui/editor-code-block";
 import { EditorDragHandle } from "@/registry/editor/ui/editor-drag-handle";
 import { emojiExtension } from "@/registry/editor/ui/editor-emoji";
 import { mediaActions, mediaExtensions } from "@/registry/editor/ui/editor-media";
-import { type MentionUser, mentionExtension } from "@/registry/editor/ui/editor-mention";
+import { type MentionUser, type MentionUsersSource, mentionExtension } from "@/registry/editor/ui/editor-mention";
 import { SlashCommand } from "@/registry/editor/ui/editor-slash-command";
 import { EditorTableMenu, tableActions, tableExtensions } from "@/registry/editor/ui/editor-table";
 import { taskListActions, taskListExtensions } from "@/registry/editor/ui/editor-task-list";
@@ -42,7 +43,7 @@ export const blockEditorActions: EditorAction[] = [
 ];
 
 export interface BlockEditorExtensionsOptions {
-  users?: readonly MentionUser[];
+  users?: MentionUsersSource;
   actions?: EditorAction[];
 }
 
@@ -85,12 +86,15 @@ function BlockEditor({
   children,
   ...props
 }: BlockEditorProps) {
+  // The kit is built once; the mention menu reads the latest `users` (they may load later).
+  const usersRef = React.useRef(users);
+  usersRef.current = users;
   return (
     <RichTextEditor
       variant="ghost"
       data-slot="block-editor"
       placeholder={placeholder}
-      extensions={[...blockEditorExtensions({ users, actions }), ...extensions]}
+      extensions={[...blockEditorExtensions({ users: () => usersRef.current ?? [], actions }), ...extensions]}
       className={cn("w-full", className)}
       {...props}
     >

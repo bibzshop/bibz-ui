@@ -72,6 +72,8 @@ function EditorComposer({
   const submitRef = React.useRef<SubmitFn>(() => false);
   const enterRef = React.useRef(submitOnEnter);
   enterRef.current = submitOnEnter;
+  const usersRef = React.useRef(users);
+  usersRef.current = users;
   // Extensions are created once: the keymap reads the latest options through refs.
   // It runs before the core keymap (which would split the line) but yields to an open mention or emoji menu.
   const keymap = React.useMemo(
@@ -94,7 +96,7 @@ function EditorComposer({
       placeholder={placeholder}
       editable={!disabled}
       starterKit={{ heading: false, horizontalRule: false, ...starterKit }}
-      extensions={[mentionExtension({ users }), emojiExtension(), keymap, ...extensions]}
+      extensions={[mentionExtension({ users: () => usersRef.current ?? [] }), emojiExtension(), keymap, ...extensions]}
       className={cn("gap-0", className)}
       {...props}
     >

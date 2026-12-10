@@ -97,12 +97,15 @@ function RichCommentThread({
   // The viewers know mentions and code; they are read-only, so the users list is not needed.
   const viewerExtensions = React.useMemo(() => [mentionExtension(), codeBlockExtension()], []);
 
-  const update = (fn: (c: RichComment[]) => RichComment[]) =>
-    setComments((prev) => {
-      const next = fn(prev);
-      onCommentsChange?.(next);
-      return next;
-    });
+  // `next` is computed outside the state updater, so onCommentsChange runs once (StrictMode calls updaters twice).
+  const latest = React.useRef(comments);
+  latest.current = comments;
+  const update = (fn: (c: RichComment[]) => RichComment[]) => {
+    const next = fn(latest.current);
+    latest.current = next;
+    setComments(next);
+    onCommentsChange?.(next);
+  };
 
   const make = (body: string): RichComment => ({ id: nextId(), author: currentUser, body, createdAt: "Just now" });
 

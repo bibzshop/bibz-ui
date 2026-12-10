@@ -1,8 +1,10 @@
 "use client";
 
 /**
- * Editor media — images (resizable from their corners) and embeds (YouTube,
- * Vimeo, Loom, or any https page in a sandboxed iframe).
+ * Editor media — images (resizable from their corners) and embeds in a
+ * sandboxed iframe, limited to an allowlist of players (YouTube, Vimeo, Loom;
+ * `mediaExtensions({ allowedEmbedHosts })` adds more). Any other URL is refused
+ * when pasted, parsed, rendered or inserted.
  * `mediaExtensions()` gives the Image and Embed nodes; `mediaActions` insert
  * them from the slash menu (asking for a URL). Parts: EditorMediaForm (URL
  * field and upload), EditorMediaPopover (a toolbar button around the form).
@@ -52,21 +54,52 @@ function toEmbedUrl(url: string): string | null {
   return u.toString();
 }
 
-/** Stored or pasted HTML may carry any src: keep only https, never javascript: or data:. */
-function safeEmbedSrc(src: unknown): string | null {
+/**
+ * Where an embed may point: `host/path-prefix` entries. An iframe runs the
+ * page's scripts, so only known players are embedded; extend the list with
+ * `mediaExtensions({ allowedEmbedHosts })`.
+ */
+const DEFAULT_EMBED_HOSTS: readonly string[] = [
+  "www.youtube-nocookie.com/embed/",
+  "youtube-nocookie.com/embed/",
+  "player.vimeo.com/video/",
+  "www.loom.com/embed/",
+  "loom.com/embed/",
+];
+
+/** The src if it is https and starts with an allowed `host/path-prefix`, else null. */
+function safeEmbedSrc(src: unknown, allowed: readonly string[] = DEFAULT_EMBED_HOSTS): string | null {
   if (typeof src !== "string") return null;
+  let u: URL;
   try {
-    return new URL(src).protocol === "https:" ? src : null;
+    u = new URL(src);
   } catch {
     return null;
   }
+  if (u.protocol !== "https:" || u.username || u.password || u.port) return null;
+  const ok = allowed.some((entry) => {
+    const slash = entry.indexOf("/");
+    const host = (slash < 0 ? entry : entry.slice(0, slash)).toLowerCase();
+    const path = slash < 0 ? "/" : entry.slice(slash);
+    return u.hostname === host && u.pathname.startsWith(path);
+  });
+  return ok ? u.toString() : null;
 }
 
-const Embed = Node.create({
+export interface EmbedOptions {
+  /** `host/path-prefix` entries an embed may load. Default: YouTube (nocookie), Vimeo, Loom players. */
+  allowedEmbedHosts: readonly string[];
+}
+
+const Embed = Node.create<EmbedOptions>({
   name: "embed",
   group: "block",
   atom: true,
   draggable: true,
+
+  addOptions() {
+    return { allowedEmbedHosts: DEFAULT_EMBED_HOSTS };
+  },
 
   addAttributes() {
     return {
@@ -80,7 +113,7 @@ const Embed = Node.create({
       {
         tag: "div[data-embed] iframe",
         getAttrs: (el) => {
-          const src = safeEmbedSrc(el.getAttribute("src"));
+          const src = safeEmbedSrc(el.getAttribute("src"), this.options.allowedEmbedHosts);
           return src ? { src, title: el.getAttribute("title") } : false;
         },
       },
@@ -94,7 +127,7 @@ const Embed = Node.create({
       [
         "iframe",
         mergeAttributes(HTMLAttributes, {
-          src: safeEmbedSrc(HTMLAttributes.src),
+          src: safeEmbedSrc(HTMLAttributes.src, this.options.allowedEmbedHosts),
           loading: "lazy",
           allowfullscreen: "true",
           referrerpolicy: "strict-origin-when-cross-origin",
@@ -111,7 +144,7 @@ const Embed = Node.create({
       setEmbed:
         ({ src, title }) =>
         ({ commands }) => {
-          const url = toEmbedUrl(src);
+          const url = safeEmbedSrc(toEmbedUrl(src), this.options.allowedEmbedHosts);
           return url ? commands.insertContent({ type: this.name, attrs: { src: url, title: title ?? null } }) : false;
         },
     };
@@ -123,9 +156,11 @@ export interface MediaExtensionsOptions {
   resize?: boolean;
   /** Accept `data:` image URLs (pasted or read from a file). Default true. */
   allowBase64?: boolean;
+  /** Extra `host/path-prefix` entries embeds may load, added to the default players. */
+  allowedEmbedHosts?: readonly string[];
 }
 
-function mediaExtensions({ resize = true, allowBase64 = true }: MediaExtensionsOptions = {}) {
+function mediaExtensions({ resize = true, allowBase64 = true, allowedEmbedHosts = [] }: MediaExtensionsOptions = {}) {
   return [
     Image.configure({
       allowBase64,
@@ -134,7 +169,7 @@ function mediaExtensions({ resize = true, allowBase64 = true }: MediaExtensionsO
         ? { enabled: true, directions: ["bottom-left", "bottom-right"], minWidth: 80, alwaysPreserveAspectRatio: true }
         : false,
     }),
-    Embed,
+    Embed.configure({ allowedEmbedHosts: [...DEFAULT_EMBED_HOSTS, ...allowedEmbedHosts] }),
   ];
 }
 
@@ -167,7 +202,12 @@ function EditorMediaForm({ kind = "image", onUpload, onDone, className, ...props
       kind === "embed"
         ? editor.chain().focus().setEmbed({ src }).run()
         : editor.chain().focus().setImage({ src }).run();
-    if (!ok) return setError(kind === "embed" ? "Use an https link." : "This image cannot be inserted.");
+    if (!ok)
+      return setError(
+        kind === "embed"
+          ? "This link cannot be embedded: only YouTube, Vimeo, Loom and allowed sites are."
+          : "This image cannot be inserted.",
+      );
     setUrl("");
     setError(null);
     onDone?.();
@@ -215,7 +255,11 @@ function EditorMediaForm({ kind = "image", onUpload, onDone, className, ...props
           </Button>
         </>
       )}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -272,7 +316,7 @@ export const mediaActions: EditorAction[] = [
   {
     id: "embed",
     label: "Embed",
-    description: "YouTube, Vimeo, Loom or a page",
+    description: "YouTube, Vimeo or Loom",
     icon: SquarePlay,
     keywords: ["video", "youtube", "iframe", "vimeo", "loom"],
     group: "Media",
@@ -281,4 +325,4 @@ export const mediaActions: EditorAction[] = [
   },
 ];
 
-export { mediaExtensions, Embed, EditorMediaForm, EditorMediaPopover, toEmbedUrl };
+export { mediaExtensions, Embed, EditorMediaForm, EditorMediaPopover, toEmbedUrl, safeEmbedSrc, DEFAULT_EMBED_HOSTS };

@@ -45,7 +45,7 @@ export const CALLOUT_KINDS: Record<CalloutKind, { label: string; icon: IconCompo
   danger: { label: "Danger", icon: OctagonAlert, alert: "CAUTION" },
 };
 
-const isKind = (v: unknown): v is CalloutKind => typeof v === "string" && v in CALLOUT_KINDS;
+const isKind = (v: unknown): v is CalloutKind => typeof v === "string" && Object.hasOwn(CALLOUT_KINDS, v);
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -175,4 +175,4 @@ export const calloutActions: EditorAction[] = [
   },
 ];
 
-export { Callout, CalloutView };
+export { Callout, CalloutView, isKind as isCalloutKind };
