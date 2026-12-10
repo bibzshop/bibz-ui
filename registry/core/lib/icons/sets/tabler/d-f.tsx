@@ -37,7 +37,6 @@ import IconElevator from "@tabler/icons-react/icons/IconElevator";
 import IconDotsVertical from "@tabler/icons-react/icons/IconDotsVertical";
 import IconEngine from "@tabler/icons-react/icons/IconEngine";
 import IconEqualNot from "@tabler/icons-react/icons/IconEqualNot";
-import IconEraser from "@tabler/icons-react/icons/IconEraser";
 import IconExclamationMark from "@tabler/icons-react/icons/IconExclamationMark";
 import IconEyeClosed from "@tabler/icons-react/icons/IconEyeClosed";
 import IconMoodSmile from "@tabler/icons-react/icons/IconMoodSmile";
@@ -136,7 +135,6 @@ export const icons: Table = {
   EllipsisVertical: IconDotsVertical,
   Engine: IconEngine,
   EqualNot: IconEqualNot,
-  Eraser: IconEraser,
   ExclamationMark: IconExclamationMark,
   EyeClosed: IconEyeClosed,
   FaceSlightlySmiling: IconMoodSmile,

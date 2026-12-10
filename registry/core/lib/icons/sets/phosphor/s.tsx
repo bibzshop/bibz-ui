@@ -30,7 +30,6 @@ import { Snowflake as PSnowflake } from "@phosphor-icons/react/dist/csr/Snowflak
 import { SolarPanel as PSolarPanel } from "@phosphor-icons/react/dist/csr/SolarPanel";
 import { Spade as PSpade } from "@phosphor-icons/react/dist/csr/Spade";
 import { Sparkle as PSparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
-import { ArrowsSplit as PArrowsSplit } from "@phosphor-icons/react/dist/csr/ArrowsSplit";
 import { ArrowSquareOut as PArrowSquareOut } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { ArrowsVertical as PArrowsVertical } from "@phosphor-icons/react/dist/csr/ArrowsVertical";
 import { ArrowsHorizontal as PArrowsHorizontal } from "@phosphor-icons/react/dist/csr/ArrowsHorizontal";
@@ -39,7 +38,6 @@ import { SquareSplitHorizontal as PSquareSplitHorizontal } from "@phosphor-icons
 import { ChartBarHorizontal as PChartBarHorizontal } from "@phosphor-icons/react/dist/csr/ChartBarHorizontal";
 import { CheckSquare as PCheckSquare } from "@phosphor-icons/react/dist/csr/CheckSquare";
 import { MinusSquare as PMinusSquare } from "@phosphor-icons/react/dist/csr/MinusSquare";
-import { PlayCircle as PPlayCircle } from "@phosphor-icons/react/dist/csr/PlayCircle";
 import { PlusSquare as PPlusSquare } from "@phosphor-icons/react/dist/csr/PlusSquare";
 import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
 import { UserSquare as PUserSquare } from "@phosphor-icons/react/dist/csr/UserSquare";
@@ -66,7 +64,6 @@ export const icons: Table = {
   Settings2: PSlidersHorizontal,
   Shapes: PShapes,
   Share: PShare,
-  Share2: PShare,
   ShieldExclamationPoint: PShieldWarning,
   ShieldOff: PShieldSlash,
   ShieldPlus: PShieldPlus,
@@ -89,7 +86,6 @@ export const icons: Table = {
   SolarPanel: PSolarPanel,
   Spade: PSpade,
   Sparkle: PSparkle,
-  Split: PArrowsSplit,
   SquareArrowOutUpRight: PArrowSquareOut,
   SquareArrowUpRightExit: PArrowSquareOut,
   SquareAxisDashedHorizontal: PArrowsVertical,
@@ -100,7 +96,6 @@ export const icons: Table = {
   SquareCheck: PCheckSquare,
   SquareCheckBig: PCheckSquare,
   SquareMinus: PMinusSquare,
-  SquarePlay: PPlayCircle,
   SquarePlus: PPlusSquare,
   SquareStack: PStack,
   SquareUser: PUserSquare,

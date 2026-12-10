@@ -1,0 +1,104 @@
+"use client";
+
+/**
+ * Editor bubble menu — a small bar that floats over a text selection.
+ * Parts: EditorBubbleMenu (`shouldShow`, `placement`; default content: the
+ * marks and a link button), EditorBubbleMenuLink (swaps the bar for the link
+ * form). Any toolbar part works inside it.
+ *
+ *   <EditorBubbleMenu />
+ *   <EditorBubbleMenu><EditorToolbarActions actions={markActions} /></EditorBubbleMenu>
+ */
+import type { Editor } from "@tiptap/react";
+import { BubbleMenu, type BubbleMenuProps } from "@tiptap/react/menus";
+import * as React from "react";
+
+import { Link } from "@/registry/core/lib/icons";
+import { cn } from "@/registry/core/lib/utils";
+import { EditorLinkEditor } from "@/registry/editor/ui/editor-link";
+import { EditorToolbarActions, EditorToolbarButton, EditorToolbarSeparator } from "@/registry/editor/ui/editor-toolbar";
+import { markActions } from "@/registry/editor/ui/rich-text-editor/actions";
+import { useEditorSelector, useRichTextEditor } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
+
+const BubbleLinkContext = React.createContext<(open: boolean) => void>(() => {});
+
+/** Shows on a non-empty text selection, outside code blocks and selected nodes (images, embeds). */
+function defaultShouldShow({ editor, from, to }: { editor: Editor; from: number; to: number }) {
+  if (!editor.isEditable || from === to || editor.isActive("codeBlock")) return false;
+  const { selection } = editor.state;
+  if ("node" in selection) return false;
+  return editor.state.doc.textBetween(from, to).trim().length > 0;
+}
+
+export interface EditorBubbleMenuProps
+  extends Omit<React.ComponentProps<"div">, "ref">,
+    Pick<BubbleMenuProps, "shouldShow" | "pluginKey" | "getReferencedVirtualElement" | "updateDelay"> {
+  placement?: NonNullable<BubbleMenuProps["options"]>["placement"];
+}
+
+function EditorBubbleMenu({
+  shouldShow = defaultShouldShow,
+  pluginKey,
+  getReferencedVirtualElement,
+  updateDelay,
+  placement = "top",
+  className,
+  children,
+  ...props
+}: EditorBubbleMenuProps) {
+  const editor = useRichTextEditor();
+  const [linkOpen, setLinkOpen] = React.useState(false);
+  if (!editor) return null;
+  return (
+    <BubbleMenu
+      editor={editor}
+      pluginKey={pluginKey}
+      shouldShow={shouldShow}
+      getReferencedVirtualElement={getReferencedVirtualElement}
+      updateDelay={updateDelay}
+      options={{ placement, offset: 8, flip: true, shift: { padding: 8 }, onHide: () => setLinkOpen(false) }}
+      className="z-50"
+    >
+      <div
+        data-slot="editor-bubble-menu"
+        className={cn(
+          "flex items-center gap-0.5 rounded-(--overlay-radius) border bg-popover p-1 text-popover-foreground shadow-(--overlay-shadow) surface-overlay animate-in fade-in-0 zoom-in-95 duration-fast ease-enter",
+          className,
+        )}
+        {...props}
+      >
+        <BubbleLinkContext.Provider value={setLinkOpen}>
+          {linkOpen ? (
+            <EditorLinkEditor onDone={() => setLinkOpen(false)} />
+          ) : (
+            (children ?? (
+              <>
+                <EditorToolbarActions actions={markActions} />
+                <EditorToolbarSeparator />
+                <EditorBubbleMenuLink />
+              </>
+            ))
+          )}
+        </BubbleLinkContext.Provider>
+      </div>
+    </BubbleMenu>
+  );
+}
+
+function EditorBubbleMenuLink(props: React.ComponentProps<typeof EditorToolbarButton>) {
+  const setLinkOpen = React.useContext(BubbleLinkContext);
+  const active = useEditorSelector((e) => e.isActive("link"), false);
+  return (
+    <EditorToolbarButton
+      tooltip="Link"
+      data-active={active || undefined}
+      className="data-active:bg-accent data-active:text-accent-foreground"
+      onClick={() => setLinkOpen(true)}
+      {...props}
+    >
+      <Link />
+    </EditorToolbarButton>
+  );
+}
+
+export { EditorBubbleMenu, EditorBubbleMenuLink };

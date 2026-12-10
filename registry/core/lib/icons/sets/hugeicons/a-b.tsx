@@ -147,10 +147,6 @@ import BellElectricIcon from "@hugeicons/core-free-icons/BellElectricIcon";
 import BellMinusIcon from "@hugeicons/core-free-icons/BellMinusIcon";
 import BellPlusIcon from "@hugeicons/core-free-icons/BellPlusIcon";
 import BellRingIcon from "@hugeicons/core-free-icons/BellRingIcon";
-import BetweenHorizontalEndIcon from "@hugeicons/core-free-icons/BetweenHorizontalEndIcon";
-import BetweenHorizontalStartIcon from "@hugeicons/core-free-icons/BetweenHorizontalStartIcon";
-import BetweenVerticalEndIcon from "@hugeicons/core-free-icons/BetweenVerticalEndIcon";
-import BetweenVerticalStartIcon from "@hugeicons/core-free-icons/BetweenVerticalStartIcon";
 import BicepsFlexedIcon from "@hugeicons/core-free-icons/BicepsFlexedIcon";
 import BinaryIcon from "@hugeicons/core-free-icons/BinaryIcon";
 import BinocularsIcon from "@hugeicons/core-free-icons/BinocularsIcon";
@@ -371,10 +367,6 @@ export const icons: Table = {
   BellMinus: hi(BellMinusIcon),
   BellPlus: hi(BellPlusIcon),
   BellRing: hi(BellRingIcon),
-  BetweenHorizontalEnd: hi(BetweenHorizontalEndIcon),
-  BetweenHorizontalStart: hi(BetweenHorizontalStartIcon),
-  BetweenVerticalEnd: hi(BetweenVerticalEndIcon),
-  BetweenVerticalStart: hi(BetweenVerticalStartIcon),
   BicepsFlexed: hi(BicepsFlexedIcon),
   Binary: hi(BinaryIcon),
   Binoculars: hi(BinocularsIcon),

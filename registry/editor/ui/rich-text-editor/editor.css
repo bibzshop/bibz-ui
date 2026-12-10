@@ -1,0 +1,425 @@
+/*
+ * Bibz editor: the prose of the rich text editor family (TipTap, MIT), on the
+ * Bibz roles. Every colour, radius and face comes from the theme, so a style,
+ * a palette or the dark mode carries over. `.bibz-prose` also styles static
+ * HTML written by the editor (an e-mail preview, a server-rendered comment).
+ *
+ * Import once in your main CSS, after the Bibz stylesheet. Everything sits in
+ * the `components` layer: a utility passed in `className` still wins.
+ */
+@layer components {
+  .bibz-prose {
+    color: var(--text);
+    line-height: 1.7;
+    overflow-wrap: break-word;
+    font-variant-ligatures: none;
+  }
+  .bibz-prose > * + * {
+    margin-top: 0.75em;
+  }
+  .bibz-prose > :first-child {
+    margin-top: 0;
+  }
+
+  /* ── headings ─────────────────────────────────────────────────────────── */
+  .bibz-prose :where(h1, h2, h3, h4) {
+    font-family: var(--type-display);
+    letter-spacing: var(--type-tracking-display);
+    text-transform: var(--type-case-display);
+    font-weight: var(--type-weight-display, 600);
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .bibz-prose > :where(h1, h2, h3, h4):not(:first-child) {
+    margin-top: 1.5em;
+  }
+  .bibz-prose h1 {
+    font-size: 1.875em;
+  }
+  .bibz-prose h2 {
+    font-size: 1.5em;
+  }
+  .bibz-prose h3 {
+    font-size: 1.25em;
+  }
+  .bibz-prose h4 {
+    font-size: 1.05em;
+  }
+
+  /* ── inline ───────────────────────────────────────────────────────────── */
+  .bibz-prose a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--primary) 45%, transparent);
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .bibz-prose a:hover {
+    text-decoration-color: var(--primary);
+  }
+  .bibz-prose :not(pre) > code {
+    font-family: var(--type-code);
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--shape-sm);
+    background: var(--fill-muted);
+  }
+  .bibz-prose mark {
+    color: inherit;
+    background: color-mix(in oklab, var(--warning) 38%, transparent);
+    border-radius: 2px;
+    padding: 0 0.1em;
+    box-decoration-break: clone;
+  }
+  .bibz-prose strong {
+    font-weight: 600;
+  }
+
+  /* ── blocks ───────────────────────────────────────────────────────────── */
+  .bibz-prose blockquote {
+    border-left: 3px solid var(--line-strong);
+    padding-left: 1em;
+    color: var(--text-muted);
+  }
+  .bibz-prose :where(ul, ol) {
+    padding-left: 1.5em;
+  }
+  .bibz-prose ul {
+    list-style: disc;
+  }
+  .bibz-prose ol {
+    list-style: decimal;
+  }
+  .bibz-prose li + li {
+    margin-top: 0.2em;
+  }
+  .bibz-prose li > :where(p, ul, ol) {
+    margin: 0;
+  }
+  .bibz-prose li::marker {
+    color: var(--text-muted);
+  }
+  .bibz-prose hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 1.5em 0;
+  }
+  .bibz-prose pre {
+    font-family: var(--type-code);
+    font-size: 0.85em;
+    line-height: 1.6;
+    tab-size: 2;
+    white-space: pre;
+    overflow-x: auto;
+    padding: 0.75em 1em;
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--shape-md);
+    background: var(--surface-sunken);
+  }
+  .bibz-prose pre code {
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  /* ── editing ──────────────────────────────────────────────────────────── */
+  .bibz-prose :where(p, h1, h2, h3, h4).is-empty::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--text-subtle);
+    pointer-events: none;
+  }
+  .bibz-prose .ProseMirror-selectednode {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--shape-sm);
+  }
+  .bibz-prose .suggestion {
+    border-radius: var(--shape-sm);
+    background: var(--fill-muted);
+    padding: 0 0.15em;
+  }
+  .bibz-prose .ProseMirror-gapcursor::after {
+    border-top-color: var(--text);
+  }
+
+  /* ── mentions and emoji ───────────────────────────────────────────────── */
+  .bibz-prose .bibz-mention {
+    color: var(--primary);
+    background: color-mix(in oklab, var(--primary) 10%, transparent);
+    border-radius: var(--shape-sm);
+    padding: 0.05em 0.25em;
+    font-weight: 500;
+    box-decoration-break: clone;
+  }
+  .bibz-prose .bibz-emoji img {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    vertical-align: -0.15em;
+  }
+
+  /* ── task list ────────────────────────────────────────────────────────── */
+  .bibz-prose ul[data-type="taskList"] {
+    list-style: none;
+    padding-left: 0.1em;
+  }
+  .bibz-prose ul[data-type="taskList"] li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55em;
+  }
+  .bibz-prose ul[data-type="taskList"] li > label {
+    flex: none;
+    display: flex;
+    height: 1.7em;
+    align-items: center;
+    user-select: none;
+  }
+  .bibz-prose ul[data-type="taskList"] li > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .bibz-prose ul[data-type="taskList"] input[type="checkbox"] {
+    appearance: none;
+    display: grid;
+    place-content: center;
+    width: 1em;
+    height: 1em;
+    margin: 0;
+    border: 1px solid var(--line-control);
+    border-radius: var(--shape-sm);
+    background: var(--field-fill);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+  .bibz-prose ul[data-type="taskList"] input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .bibz-prose ul[data-type="taskList"] input[type="checkbox"]:checked {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .bibz-prose ul[data-type="taskList"] input[type="checkbox"]:checked::after {
+    content: "";
+    width: 0.55em;
+    height: 0.3em;
+    border-left: 2px solid var(--primary-foreground);
+    border-bottom: 2px solid var(--primary-foreground);
+    transform: translateY(-0.06em) rotate(-45deg);
+  }
+  .bibz-prose li[data-checked="true"] > div {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--text-subtle);
+  }
+
+  /* ── table ────────────────────────────────────────────────────────────── */
+  .bibz-prose .tableWrapper {
+    overflow-x: auto;
+    margin: 1em 0;
+  }
+  .bibz-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    overflow: hidden;
+  }
+  .bibz-prose :where(td, th) {
+    position: relative;
+    min-width: 4em;
+    padding: 0.4em 0.65em;
+    border: 1px solid var(--line);
+    vertical-align: top;
+    text-align: left;
+  }
+  .bibz-prose th {
+    background: var(--fill-muted);
+    font-weight: 600;
+  }
+  .bibz-prose :where(td, th) > * {
+    margin: 0;
+  }
+  .bibz-prose .selectedCell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
+    pointer-events: none;
+  }
+  .bibz-prose .column-resize-handle {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    bottom: -2px;
+    width: 3px;
+    background: var(--primary);
+    pointer-events: none;
+  }
+  .bibz-prose.resize-cursor,
+  .resize-cursor .bibz-prose {
+    cursor: col-resize;
+  }
+
+  /* ── code block (node view) and highlighting ──────────────────────────── */
+  .bibz-prose .bibz-code-block {
+    overflow: hidden;
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--shape-md);
+    background: var(--surface-sunken);
+  }
+  .bibz-prose .bibz-code-block pre {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  /* Token inks: a categorical hue pulled toward the text colour, so it keeps
+     its contrast on the sunken surface in light and dark. */
+  .bibz-prose pre {
+    --hl: 62%;
+  }
+  .bibz-prose .hljs-comment,
+  .bibz-prose .hljs-quote {
+    color: var(--text-subtle);
+    font-style: italic;
+  }
+  .bibz-prose :is(.hljs-keyword, .hljs-selector-tag, .hljs-doctag, .hljs-meta .hljs-keyword) {
+    color: color-mix(in oklab, var(--cat-7) var(--hl), var(--text));
+  }
+  .bibz-prose :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-meta .hljs-string) {
+    color: color-mix(in oklab, var(--cat-6) var(--hl), var(--text));
+  }
+  .bibz-prose :is(.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet) {
+    color: color-mix(in oklab, var(--cat-2) var(--hl), var(--text));
+  }
+  .bibz-prose :is(.hljs-title, .hljs-section, .hljs-title.function_) {
+    color: color-mix(in oklab, var(--cat-1) var(--hl), var(--text));
+  }
+  .bibz-prose :is(.hljs-type, .hljs-built_in, .hljs-title.class_, .hljs-class .hljs-title) {
+    color: color-mix(in oklab, var(--cat-3) var(--hl), var(--text));
+  }
+  .bibz-prose :is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable, .hljs-template-variable) {
+    color: color-mix(in oklab, var(--cat-5) var(--hl), var(--text));
+  }
+  .bibz-prose :is(.hljs-tag, .hljs-name, .hljs-selector-id, .hljs-selector-class, .hljs-deletion) {
+    color: color-mix(in oklab, var(--cat-8) var(--hl), var(--text));
+  }
+  .bibz-prose :is(.hljs-meta, .hljs-punctuation) {
+    color: var(--text-muted);
+  }
+  .bibz-prose .hljs-emphasis {
+    font-style: italic;
+  }
+  .bibz-prose .hljs-strong {
+    font-weight: 600;
+  }
+
+  /* ── callout ──────────────────────────────────────────────────────────── */
+  [data-callout] {
+    --callout-ink: var(--info);
+  }
+  [data-callout="note"] {
+    --callout-ink: var(--text-muted);
+  }
+  [data-callout="tip"] {
+    --callout-ink: var(--primary);
+  }
+  [data-callout="success"] {
+    --callout-ink: var(--success);
+  }
+  [data-callout="warning"] {
+    --callout-ink: var(--warning-ink);
+  }
+  [data-callout="danger"] {
+    --callout-ink: var(--destructive);
+  }
+  .bibz-prose .bibz-callout {
+    display: flex;
+    gap: 0.5em;
+    padding: 0.7em 1em 0.7em 0.7em;
+    border: 1px solid color-mix(in oklab, var(--callout-ink) 22%, transparent);
+    border-radius: var(--shape-md);
+    background: color-mix(in oklab, var(--callout-ink) 7%, transparent);
+  }
+  .bibz-prose div.bibz-callout:not([data-node-view-wrapper]) {
+    display: block;
+    padding-left: 1em;
+  }
+  .bibz-prose .bibz-callout-icon {
+    flex: none;
+    color: var(--callout-ink);
+    height: 1.7em;
+    display: flex;
+    align-items: center;
+  }
+  .bibz-prose .bibz-callout-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .bibz-prose .bibz-callout-content > * + * {
+    margin-top: 0.5em;
+  }
+
+  /* ── images and embeds ────────────────────────────────────────────────── */
+  .bibz-prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--shape-md);
+  }
+  .bibz-prose [data-resize-container] {
+    margin: 1em 0;
+  }
+  .bibz-prose [data-resize-container].ProseMirror-selectednode {
+    outline: 0;
+  }
+  .bibz-prose [data-resize-container].ProseMirror-selectednode img {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .bibz-prose [data-resize-handle] {
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface-raised);
+    box-shadow: var(--surface-raised-shadow);
+    opacity: 0;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+    z-index: 1;
+  }
+  .bibz-prose [data-resize-container]:hover [data-resize-handle],
+  .bibz-prose [data-resize-state="true"] [data-resize-handle] {
+    opacity: 1;
+  }
+  .bibz-prose [data-resize-handle="bottom-right"] {
+    transform: translate(50%, 50%);
+    cursor: nwse-resize;
+  }
+  .bibz-prose [data-resize-handle="bottom-left"] {
+    transform: translate(-50%, 50%);
+    cursor: nesw-resize;
+  }
+  .bibz-prose .bibz-embed {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--shape-md);
+    background: var(--surface-sunken);
+  }
+  .bibz-prose .bibz-embed iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .bibz-prose .ProseMirror-selectednode.bibz-embed,
+  .bibz-prose .ProseMirror-selectednode .bibz-embed {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}

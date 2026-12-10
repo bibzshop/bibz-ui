@@ -20,7 +20,6 @@ import IconServerCog from "@tabler/icons-react/icons/IconServerCog";
 import IconServerOff from "@tabler/icons-react/icons/IconServerOff";
 import IconSettings2 from "@tabler/icons-react/icons/IconSettings2";
 import IconShare from "@tabler/icons-react/icons/IconShare";
-import IconShare2 from "@tabler/icons-react/icons/IconShare2";
 import IconShieldCog from "@tabler/icons-react/icons/IconShieldCog";
 import IconShieldExclamation from "@tabler/icons-react/icons/IconShieldExclamation";
 import IconShieldHalf from "@tabler/icons-react/icons/IconShieldHalf";
@@ -52,7 +51,6 @@ import IconSpace from "@tabler/icons-react/icons/IconSpace";
 import IconSpade from "@tabler/icons-react/icons/IconSpade";
 import IconSparkle from "@tabler/icons-react/icons/IconSparkle";
 import IconDeviceSpeaker from "@tabler/icons-react/icons/IconDeviceSpeaker";
-import IconArrowsSplit from "@tabler/icons-react/icons/IconArrowsSplit";
 import IconSquareArrowDown from "@tabler/icons-react/icons/IconSquareArrowDown";
 import IconSquareArrowLeft from "@tabler/icons-react/icons/IconSquareArrowLeft";
 import IconExternalLink from "@tabler/icons-react/icons/IconExternalLink";
@@ -104,7 +102,6 @@ import IconSquareLetterY from "@tabler/icons-react/icons/IconSquareLetterY";
 import IconSquareLetterZ from "@tabler/icons-react/icons/IconSquareLetterZ";
 import IconSquareMinus from "@tabler/icons-react/icons/IconSquareMinus";
 import IconSquareOff from "@tabler/icons-react/icons/IconSquareOff";
-import IconPlayerPlay from "@tabler/icons-react/icons/IconPlayerPlay";
 import IconSquarePlus from "@tabler/icons-react/icons/IconSquarePlus";
 import IconStack2 from "@tabler/icons-react/icons/IconStack2";
 import IconUserSquare from "@tabler/icons-react/icons/IconUserSquare";
@@ -115,7 +112,6 @@ import IconSteeringWheel from "@tabler/icons-react/icons/IconSteeringWheel";
 import IconStethoscope from "@tabler/icons-react/icons/IconStethoscope";
 import IconSticker from "@tabler/icons-react/icons/IconSticker";
 import IconPlayerStop from "@tabler/icons-react/icons/IconPlayerStop";
-import IconStrikethrough from "@tabler/icons-react/icons/IconStrikethrough";
 import IconSubscript from "@tabler/icons-react/icons/IconSubscript";
 import IconSunrise from "@tabler/icons-react/icons/IconSunrise";
 import IconSunset from "@tabler/icons-react/icons/IconSunset";
@@ -143,7 +139,6 @@ export const icons: Table = {
   ServerOff: IconServerOff,
   Settings2: IconSettings2,
   Share: IconShare,
-  Share2: IconShare2,
   ShieldCog: IconShieldCog,
   ShieldExclamationPoint: IconShieldExclamation,
   ShieldHalf: IconShieldHalf,
@@ -176,7 +171,6 @@ export const icons: Table = {
   Spade: IconSpade,
   Sparkle: IconSparkle,
   Speaker: IconDeviceSpeaker,
-  Split: IconArrowsSplit,
   SquareArrowDown: IconSquareArrowDown,
   SquareArrowLeft: IconSquareArrowLeft,
   SquareArrowOutUpRight: IconExternalLink,
@@ -229,7 +223,6 @@ export const icons: Table = {
   SquareLetterZ: IconSquareLetterZ,
   SquareMinus: IconSquareMinus,
   SquareOff: IconSquareOff,
-  SquarePlay: IconPlayerPlay,
   SquarePlus: IconSquarePlus,
   SquareStack: IconStack2,
   SquareUser: IconUserSquare,
@@ -241,7 +234,6 @@ export const icons: Table = {
   Stethoscope: IconStethoscope,
   Sticker: IconSticker,
   StopCircle: IconPlayerStop,
-  Strikethrough: IconStrikethrough,
   Subscript: IconSubscript,
   Sunrise: IconSunrise,
   Sunset: IconSunset,

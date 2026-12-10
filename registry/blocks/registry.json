@@ -799,6 +799,80 @@
         }
       ],
       "categories": ["blocks", "data"]
+    },
+    {
+      "name": "document-page",
+      "type": "registry:block",
+      "title": "Document page",
+      "description": "Notion-like page: breadcrumb, icon, editable title, authors and tags, block editor body, live heading outline and autosave status.",
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/block-editor",
+        "@bibz/button",
+        "@bibz/editor-mention",
+        "@bibz/icons",
+        "@bibz/rich-text-editor",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/document-page.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/document-page.tsx"
+        }
+      ],
+      "categories": ["blocks", "product"]
+    },
+    {
+      "name": "rich-comment-thread",
+      "type": "registry:block",
+      "title": "Rich comment thread",
+      "description": "Discussion with rich text comments: mentions and code rendered read-only, reactions, inline replies in a composer, resolve and reopen.",
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/editor-code-block",
+        "@bibz/editor-composer",
+        "@bibz/editor-mention",
+        "@bibz/icons",
+        "@bibz/rich-text-viewer",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/rich-comment-thread.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/rich-comment-thread.tsx"
+        }
+      ],
+      "categories": ["blocks", "product"]
+    },
+    {
+      "name": "email-composer",
+      "type": "registry:block",
+      "title": "Email composer",
+      "description": "New-message window: To with Cc/Bcc on demand and address checks, subject, rich text body with toolbar and signature, attachments, send and discard.",
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/editor-emoji",
+        "@bibz/editor-link",
+        "@bibz/editor-toolbar",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/rich-text-editor",
+        "@bibz/tags-input",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/email-composer.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/email-composer.tsx"
+        }
+      ],
+      "categories": ["blocks", "product"]
     }
   ]
 }

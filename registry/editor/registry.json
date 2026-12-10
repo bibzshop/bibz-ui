@@ -1,0 +1,440 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "Rich text editor",
+      "description": "TipTap editor root and prose: controlled or uncontrolled HTML, JSON or markdown, placeholder, character limit and count, styled by the active style.",
+      "dependencies": [
+        "@tiptap/core@3.35.1",
+        "@tiptap/pm@3.35.1",
+        "@tiptap/react@3.35.1",
+        "@tiptap/starter-kit@3.35.1",
+        "@tiptap/extensions@3.35.1",
+        "@tiptap/extension-highlight@3.35.1",
+        "@tiptap/extension-text-align@3.35.1",
+        "@tiptap/markdown@3.35.1",
+        "radix-ui@1.8.4"
+      ],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "files": [
+        {
+          "path": "ui/rich-text-editor/rich-text-editor.tsx",
+          "type": "registry:ui",
+          "target": "@ui/rich-text-editor/rich-text-editor.tsx"
+        },
+        {
+          "path": "ui/rich-text-editor/actions.ts",
+          "type": "registry:ui",
+          "target": "@ui/rich-text-editor/actions.ts"
+        },
+        {
+          "path": "ui/rich-text-editor/editor.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/editor.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/editor.css\";` to your main CSS, after the Bibz stylesheet.",
+      "meta": {
+        "parts": {
+          "rich-text-editor": "RichTextEditor, RichTextEditorContent, RichTextEditorFooter, RichTextEditorCharacterCount, useRichTextEditor, useEditorSelector, richTextKit",
+          "actions": "EditorAction and the shared actions: marks, blocks, alignment, history, divider",
+          "editor": "Prose styles for every editor part (tables, tasks, callouts, code highlighting, media)"
+        }
+      },
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-toolbar",
+      "type": "registry:ui",
+      "title": "Editor toolbar",
+      "description": "Fixed formatting bar for the rich text editor: groups, separators, toggle buttons with tooltips and shortcuts, action buttons, block type menu.",
+      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1", "radix-ui@1.8.4"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/dropdown-menu",
+        "@bibz/toggle",
+        "@bibz/tooltip",
+        "@bibz/rich-text-editor"
+      ],
+      "files": [
+        {
+          "path": "ui/editor-toolbar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-toolbar.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-suggestion",
+      "type": "registry:lib",
+      "title": "Editor suggestion",
+      "description": "Shared render and keyboard list for TipTap suggestion menus (slash, mention, emoji).",
+      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1", "@tiptap/suggestion@3.35.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/command"],
+      "files": [
+        {
+          "path": "lib/editor-suggestion.tsx",
+          "type": "registry:lib",
+          "target": "@lib/editor-suggestion.tsx"
+        }
+      ],
+      "meta": {
+        "internal": true
+      },
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-bubble-menu",
+      "type": "registry:ui",
+      "title": "Editor bubble menu",
+      "description": "Formatting bar floating over a text selection: marks and an inline link form by default, any toolbar part inside.",
+      "dependencies": [
+        "@tiptap/core@3.35.1",
+        "@tiptap/pm@3.35.1",
+        "@tiptap/react@3.35.1",
+        "@tiptap/extension-bubble-menu@3.35.1"
+      ],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/rich-text-editor",
+        "@bibz/editor-toolbar",
+        "@bibz/editor-link"
+      ],
+      "files": [
+        {
+          "path": "ui/editor-bubble-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-bubble-menu.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-floating-menu",
+      "type": "registry:ui",
+      "title": "Editor floating menu",
+      "description": "Quick-insert buttons beside an empty line: headings, lists, quote, code block, or any actions.",
+      "dependencies": [
+        "@tiptap/core@3.35.1",
+        "@tiptap/pm@3.35.1",
+        "@tiptap/react@3.35.1",
+        "@tiptap/extension-floating-menu@3.35.1"
+      ],
+      "registryDependencies": ["@bibz/utils", "@bibz/rich-text-editor", "@bibz/editor-toolbar"],
+      "files": [
+        {
+          "path": "ui/editor-floating-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-floating-menu.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-slash-command",
+      "type": "registry:ui",
+      "title": "Editor slash command",
+      "description": "Type / to insert a block: a filtered, grouped, keyboard-driven menu of editor actions, installed as a TipTap extension.",
+      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1", "@tiptap/suggestion@3.35.1"],
+      "registryDependencies": ["@bibz/rich-text-editor", "@bibz/editor-suggestion"],
+      "files": [
+        {
+          "path": "ui/editor-slash-command.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-slash-command.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-mention",
+      "type": "registry:ui",
+      "title": "Editor mention",
+      "description": "Type @ to mention someone: users from props or an async search, shown with avatars, inserted as chips.",
+      "dependencies": [
+        "@tiptap/core@3.35.1",
+        "@tiptap/pm@3.35.1",
+        "@tiptap/react@3.35.1",
+        "@tiptap/extension-mention@3.35.1",
+        "@tiptap/suggestion@3.35.1"
+      ],
+      "registryDependencies": ["@bibz/avatar", "@bibz/editor-suggestion"],
+      "files": [
+        {
+          "path": "ui/editor-mention.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-mention.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-emoji",
+      "type": "registry:ui",
+      "title": "Editor emoji",
+      "description": "Emoji for the editor: :shortcode suggestions, emoticon conversion and a searchable picker button.",
+      "dependencies": [
+        "@tiptap/core@3.35.1",
+        "@tiptap/pm@3.35.1",
+        "@tiptap/react@3.35.1",
+        "@tiptap/extension-emoji@3.35.1",
+        "@tiptap/suggestion@3.35.1"
+      ],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/popover",
+        "@bibz/editor-suggestion",
+        "@bibz/editor-toolbar",
+        "@bibz/rich-text-editor"
+      ],
+      "files": [
+        {
+          "path": "ui/editor-emoji.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-emoji.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-link",
+      "type": "registry:ui",
+      "title": "Editor link",
+      "description": "Add, edit, open or remove a link: an inline form, and a toolbar popover around it.",
+      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/input",
+        "@bibz/popover",
+        "@bibz/editor-toolbar",
+        "@bibz/rich-text-editor"
+      ],
+      "files": [
+        {
+          "path": "ui/editor-link.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-link.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-table",
+      "type": "registry:ui",
+      "title": "Editor table",
+      "description": "Tables in the editor: header rows, resizable columns, merge and split, with row and column controls floating under the table.",
+      "dependencies": [
+        "@tiptap/core@3.35.1",
+        "@tiptap/pm@3.35.1",
+        "@tiptap/react@3.35.1",
+        "@tiptap/extension-table@3.35.1",
+        "@tiptap/extension-bubble-menu@3.35.1"
+      ],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/rich-text-editor", "@bibz/editor-toolbar"],
+      "files": [
+        {
+          "path": "ui/editor-table.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-table.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-media",
+      "type": "registry:ui",
+      "title": "Editor media",
+      "description": "Resizable images and sandboxed embeds (YouTube, Vimeo, Loom) with a URL or upload popover.",
+      "dependencies": [
+        "@tiptap/core@3.35.1",
+        "@tiptap/pm@3.35.1",
+        "@tiptap/react@3.35.1",
+        "@tiptap/extension-image@3.35.1"
+      ],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/input",
+        "@bibz/popover",
+        "@bibz/editor-toolbar",
+        "@bibz/rich-text-editor"
+      ],
+      "files": [
+        {
+          "path": "ui/editor-media.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-media.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-code-block",
+      "type": "registry:ui",
+      "title": "Editor code block",
+      "description": "Code blocks highlighted by lowlight, with a language picker and copy button; token colours follow the style.",
+      "dependencies": [
+        "@tiptap/core@3.35.1",
+        "@tiptap/pm@3.35.1",
+        "@tiptap/react@3.35.1",
+        "@tiptap/extension-code-block@3.35.1",
+        "@tiptap/extension-code-block-lowlight@3.35.1",
+        "lowlight@3.3.0",
+        "highlight.js@11.11.1"
+      ],
+      "registryDependencies": ["@bibz/copy-button", "@bibz/native-select", "@bibz/rich-text-editor"],
+      "files": [
+        {
+          "path": "ui/editor-code-block.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-code-block.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-task-list",
+      "type": "registry:ui",
+      "title": "Editor task list",
+      "description": "Checklists with nested items, typed with [ ] and toggled from the toolbar or slash menu.",
+      "dependencies": [
+        "@tiptap/core@3.35.1",
+        "@tiptap/pm@3.35.1",
+        "@tiptap/react@3.35.1",
+        "@tiptap/extension-list@3.35.1"
+      ],
+      "registryDependencies": ["@bibz/icons", "@bibz/rich-text-editor"],
+      "files": [
+        {
+          "path": "ui/editor-task-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-task-list.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-callout",
+      "type": "registry:ui",
+      "title": "Editor callout",
+      "description": "Callout blocks (note, info, tip, success, warning, danger) holding any blocks; markdown as GitHub alerts.",
+      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
+      "registryDependencies": ["@bibz/icons", "@bibz/dropdown-menu", "@bibz/rich-text-editor"],
+      "files": [
+        {
+          "path": "ui/editor-callout.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-callout.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-drag-handle",
+      "type": "registry:ui",
+      "title": "Editor drag handle",
+      "description": "Grip beside the hovered block: drag to move, click for a block menu (turn into, duplicate, delete), + to add a block.",
+      "dependencies": [
+        "@tiptap/core@3.35.1",
+        "@tiptap/pm@3.35.1",
+        "@tiptap/react@3.35.1",
+        "@tiptap/extension-drag-handle@3.35.1",
+        "@tiptap/extension-drag-handle-react@3.35.1",
+        "@tiptap/extension-node-range@3.35.1",
+        "@tiptap/extension-collaboration@3.35.1",
+        "@tiptap/y-tiptap@3.3.1",
+        "yjs@13.6.33",
+        "y-protocols@1.0.7"
+      ],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/dropdown-menu", "@bibz/rich-text-editor"],
+      "files": [
+        {
+          "path": "ui/editor-drag-handle.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-drag-handle.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "block-editor",
+      "type": "registry:ui",
+      "title": "Block editor",
+      "description": "Notion-like document editor: slash menu, drag handle, bubble menu, mentions, emoji, callouts, to-dos, tables, code and media.",
+      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/rich-text-editor",
+        "@bibz/editor-bubble-menu",
+        "@bibz/editor-callout",
+        "@bibz/editor-code-block",
+        "@bibz/editor-drag-handle",
+        "@bibz/editor-emoji",
+        "@bibz/editor-media",
+        "@bibz/editor-mention",
+        "@bibz/editor-slash-command",
+        "@bibz/editor-table",
+        "@bibz/editor-task-list"
+      ],
+      "files": [
+        {
+          "path": "ui/block-editor.tsx",
+          "type": "registry:ui",
+          "target": "@ui/block-editor.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "editor-composer",
+      "type": "registry:ui",
+      "title": "Editor composer",
+      "description": "Compact rich text field for comments and chat: Enter sends, @ mentions, emoji, a few marks, a send button.",
+      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/rich-text-editor",
+        "@bibz/editor-toolbar",
+        "@bibz/editor-emoji",
+        "@bibz/editor-link",
+        "@bibz/editor-mention"
+      ],
+      "files": [
+        {
+          "path": "ui/editor-composer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editor-composer.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    },
+    {
+      "name": "rich-text-viewer",
+      "type": "registry:ui",
+      "title": "Rich text viewer",
+      "description": "Read-only renderer for HTML, JSON or markdown written by the editor, with the same prose styles and node views.",
+      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/rich-text-editor"],
+      "files": [
+        {
+          "path": "ui/rich-text-viewer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/rich-text-viewer.tsx"
+        }
+      ],
+      "categories": ["editor"]
+    }
+  ]
+}

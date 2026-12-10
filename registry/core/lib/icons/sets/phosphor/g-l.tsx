@@ -27,7 +27,6 @@ import { HardHat as PHardHat } from "@phosphor-icons/react/dist/csr/HardHat";
 import { Headset as PHeadset } from "@phosphor-icons/react/dist/csr/Headset";
 import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { Hexagon as PHexagon } from "@phosphor-icons/react/dist/csr/Hexagon";
-import { Highlighter as PHighlighter } from "@phosphor-icons/react/dist/csr/Highlighter";
 import { ClockCounterClockwise as PClockCounterClockwise } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
 import { Hospital as PHospital } from "@phosphor-icons/react/dist/csr/Hospital";
 import { Hourglass as PHourglass } from "@phosphor-icons/react/dist/csr/Hourglass";
@@ -48,7 +47,6 @@ import { Lighthouse as PLighthouse } from "@phosphor-icons/react/dist/csr/Lighth
 import { LinkSimple as PLinkSimple } from "@phosphor-icons/react/dist/csr/LinkSimple";
 import { LinkBreak as PLinkBreak } from "@phosphor-icons/react/dist/csr/LinkBreak";
 import { FunnelSimple as PFunnelSimple } from "@phosphor-icons/react/dist/csr/FunnelSimple";
-import { ListNumbers as PListNumbers } from "@phosphor-icons/react/dist/csr/ListNumbers";
 import { ListPlus as PListPlus } from "@phosphor-icons/react/dist/csr/ListPlus";
 import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
 import { Spinner as PSpinner } from "@phosphor-icons/react/dist/csr/Spinner";
@@ -86,7 +84,6 @@ export const icons: Table = {
   Headset: PHeadset,
   HelpCircle: PQuestion,
   Hexagon: PHexagon,
-  Highlighter: PHighlighter,
   History: PClockCounterClockwise,
   Hospital: PHospital,
   Hourglass: PHourglass,
@@ -111,7 +108,6 @@ export const icons: Table = {
   LinkBroken: PLinkBreak,
   LinkHorizontal: PLinkSimple,
   ListFilter: PFunnelSimple,
-  ListOrdered: PListNumbers,
   ListPlus: PListPlus,
   ListTree: PTreeStructure,
   Loader: PSpinner,
