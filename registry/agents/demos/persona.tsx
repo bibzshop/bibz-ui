@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import {
+  DEFAULT_PERSONA_LOOK,
   PERSONA_DESIGNS,
   PERSONA_KINDS,
   PERSONA_MOODS,
@@ -14,6 +15,7 @@ import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 
 const DESIGN_LABELS: Record<PersonaDesign, string> = {
+  pixel: "Pixel",
   lowpoly: "Low poly",
   morph: "Morph",
   clay: "Clay",
@@ -39,7 +41,7 @@ export default function PersonaDemo() {
   return (
     <div className="flex flex-col items-center gap-5">
       <Persona
-        look={{ design, kind, eyes: "round", accessory: "antenna", color: "accent" }}
+        look={{ ...DEFAULT_PERSONA_LOOK, design, kind, eyes: "round", hat: "antenna", color: "accent" }}
         mood={mood}
         size={200}
         label={`${KIND_LABELS[kind]}, ${DESIGN_LABELS[design]}, ${mood}`}
@@ -92,7 +94,7 @@ export const variants = {
           {PERSONA_KINDS.map((k, col) => (
             <div key={k} className="grid place-items-center">
               <Persona
-                look={{ design: d, kind: k, eyes: "round", accessory: "none", color: "accent" }}
+                look={{ ...DEFAULT_PERSONA_LOOK, design: d, kind: k, eyes: "round", hat: "none", color: "accent" }}
                 size={84}
                 seed={row * 5 + col}
               />
@@ -106,16 +108,7 @@ export const variants = {
     <div className="flex flex-wrap justify-center gap-4">
       {PERSONA_MOODS.map((m, i) => (
         <figure key={m} className="m-0 flex flex-col items-center gap-1">
-          <Persona
-            design="clay"
-            kind="creature"
-            eyes="wide"
-            accessory="leaf"
-            color="ember"
-            mood={m}
-            size={96}
-            seed={i}
-          />
+          <Persona design="clay" kind="creature" eyes="wide" hat="sprout" color="ember" mood={m} size={96} seed={i} />
           <figcaption className="text-muted-foreground text-xs capitalize">{m}</figcaption>
         </figure>
       ))}
@@ -135,7 +128,7 @@ export const variants = {
     <div className="flex flex-wrap items-center justify-center gap-3">
       {PERSONA_DESIGNS.map((d, i) => (
         <span key={d} className="grid size-14 place-items-center overflow-hidden rounded-full bg-muted">
-          <Persona design={d} kind="humanoid" accessory="headphones" color="cobalt" framing="head" size={56} seed={i} />
+          <Persona design={d} kind="humanoid" hat="headphones" color="cobalt" framing="head" size={56} seed={i} />
         </span>
       ))}
     </div>
@@ -147,9 +140,9 @@ export const props = [
     name: "look",
     type: "PersonaLook",
     default: "DEFAULT_PERSONA_LOOK",
-    description: "design, kind, eyes, accessory, color (plain JSON).",
+    description: "design, kind, eyes, hat, color (plain JSON).",
   },
-  { name: "design | kind | eyes | accessory | color", type: "…", default: "—", description: "One field over `look`." },
+  { name: "design | kind | eyes | hat | color", type: "…", default: "—", description: "One field over `look`." },
   {
     name: "mood",
     type: "PersonaMood",

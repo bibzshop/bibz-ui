@@ -182,6 +182,11 @@
           "target": "@components/persona/types.ts"
         },
         {
+          "path": "ui/persona/palette.ts",
+          "type": "registry:component",
+          "target": "@components/persona/palette.ts"
+        },
+        {
           "path": "ui/persona/anatomy.ts",
           "type": "registry:component",
           "target": "@components/persona/anatomy.ts"
@@ -259,7 +264,8 @@
       "meta": {
         "parts": {
           "persona": "The Persona component: picks the design, framing, colours and motion; the item's public API.",
-          "types": "PersonaLook, designs, kinds, eyes, accessories, colours, presets, readPersonaLook and randomPersonaLook.",
+          "types": "PersonaLook (design, kind, Myne's wardrobe of parts, three colours), presets, readPersonaLook and randomPersonaLook.",
+          "palette": "The three colours and their shades as --persona-* custom properties; RGB for canvas designs.",
           "anatomy": "Each kind as shared shapes (head, body, limbs, details, accessory, eye slots) every design interprets.",
           "geometry": "Seeded generator, outlines and smooth, rounded or straight SVG paths.",
           "expression": "What each mood does: eyes, mouth, body motion, tint and sign.",

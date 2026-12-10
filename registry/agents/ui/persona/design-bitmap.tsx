@@ -9,7 +9,7 @@ import {
   DEFAULT_BOT_LOOK,
 } from "@/registry/agents/ui/agent-mascot/agent-mascot";
 
-import type { PersonaAccessory, PersonaEyes, PersonaKind, PersonaLook } from "./types";
+import { DEFAULT_PERSONA_LOOK, type PersonaEyes, type PersonaHat, type PersonaKind, type PersonaLook } from "./types";
 
 const KIND: Record<PersonaKind, Partial<BotLook>> = {
   robot: { head: "classic", ears: "classic", body: "classic" },
@@ -19,7 +19,7 @@ const KIND: Record<PersonaKind, Partial<BotLook>> = {
   humanoid: { head: "capsule", ears: "round", body: "classic" },
 };
 
-const EYES: Record<PersonaEyes, BotLook["eyes"]> = {
+const EYES: Partial<Record<PersonaEyes, BotLook["eyes"]>> = {
   round: "classic",
   dots: "dots",
   wide: "anime",
@@ -27,13 +27,13 @@ const EYES: Record<PersonaEyes, BotLook["eyes"]> = {
   cyclops: "cyclops",
 };
 
-const ACCESSORY: Record<PersonaAccessory, Partial<BotLook>> = {
+const ACCESSORY: Partial<Record<PersonaHat, Partial<BotLook>>> = {
   none: { antenna: "none", hat: "none" },
   antenna: { antenna: "ball", hat: "none" },
   horns: { antenna: "none", hat: "viking" },
   halo: { antenna: "none", hat: "halo" },
   crown: { antenna: "none", hat: "crown" },
-  leaf: { antenna: "sprout", hat: "none" },
+  sprout: { antenna: "sprout", hat: "none" },
   headphones: { antenna: "none", hat: "none", ears: "bolts" },
 };
 
@@ -43,8 +43,8 @@ export function personaBotLook(look: PersonaLook): BotLook {
   return {
     ...DEFAULT_BOT_LOOK,
     ...KIND[look.kind],
-    eyes: EYES[look.eyes],
-    ...ACCESSORY[look.accessory],
+    eyes: EYES[look.eyes] ?? "classic",
+    ...ACCESSORY[look.hat],
     color: look.color,
   };
 }
@@ -54,13 +54,14 @@ export function personaFromBotLook(look: BotLook, render?: BotRender): PersonaLo
   const kind: PersonaKind =
     look.ears === "cat" ? "creature" : look.head === "dome" ? "spirit" : look.body === "float" ? "orb" : "robot";
   const eyes = (Object.entries(EYES).find(([, v]) => v === look.eyes)?.[0] ?? "round") as PersonaEyes;
-  const accessory: PersonaAccessory =
+  const hat: PersonaHat =
     look.hat === "halo" ? "halo" : look.hat === "crown" ? "crown" : look.antenna === "none" ? "none" : "antenna";
   return {
+    ...DEFAULT_PERSONA_LOOK,
     design: "bitmap",
     kind,
     eyes,
-    accessory,
+    hat,
     color: look.color,
     bitmap: { look, ...(render ? { render } : {}) },
   };

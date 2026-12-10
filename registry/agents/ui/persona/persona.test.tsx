@@ -6,6 +6,7 @@ import { DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-mascot/agent-mascot
 import { personaAnatomy } from "./anatomy";
 import { buildPersonaMesh, projectPersonaMesh } from "./mesh";
 import {
+  DEFAULT_PERSONA_LOOK,
   PERSONA_DESIGNS,
   PERSONA_KINDS,
   PERSONA_MOODS,
@@ -19,10 +20,11 @@ import {
 afterEach(cleanup);
 
 const look = (patch: Partial<PersonaLook> = {}): PersonaLook => ({
+  ...DEFAULT_PERSONA_LOOK,
   design: "lowpoly",
   kind: "robot",
   eyes: "round",
-  accessory: "antenna",
+  hat: "antenna",
   color: "cobalt",
   ...patch,
 });
@@ -112,7 +114,8 @@ describe("looks", () => {
       kind: "robot",
       color: "jade",
     });
-    expect(readPersonaLook(null).design).toBe("lowpoly");
+    expect(readPersonaLook(null).design).toBe("pixel");
+    expect(readPersonaLook({ accessory: "leaf", item: "nope" })).toMatchObject({ hat: "sprout", item: "none" });
   });
 
   it("turns an old mascot look into a bitmap persona that draws the same mascot", () => {

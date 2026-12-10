@@ -7,13 +7,13 @@
  * motion), `line` (an ink drawing that draws itself, with a spot colour) and `bitmap` (the
  * dot-matrix `AgentMascot`). Each design is its own renderer: its own geometry, light and motion.
  *
- *   <Persona look={{ design: "lowpoly", kind: "robot", eyes: "round", accessory: "antenna", color: "accent" }}
+ *   <Persona look={{ design: "lowpoly", kind: "robot", eyes: "round", hat: "antenna", color: "accent" }}
  *     mood="working" size={160} />
  *   <Persona design="morph" kind="spirit" mood="celebrating" />
  *
  * Props: `look` (a serialisable `PersonaLook`: design, kind — robot, creature, spirit, orb,
- * humanoid —, eyes, accessory, color), or the same fields one by one (`design`, `kind`, `eyes`,
- * `accessory`, `color`) over it; `mood` (the mascot's eight: idle, sleeping, working, attention,
+ * humanoid —, eyes, hat, color), or the same fields one by one (`design`, `kind`, `eyes`,
+ * `hat`, `color`) over it; `mood` (the mascot's eight: idle, sleeping, working, attention,
  * celebrating, listening, eating, error), `work` (thinking | typing), `size` (px, square),
  * `framing` (`full` | `head`), `frozen` (one still frame), `seed` (desynchronises neighbours),
  * `accent` (a CSS colour over the look's), `label` (accessible name; without it, decorative).
@@ -42,10 +42,10 @@ import { PersonaStyles } from "./stylesheet";
 import {
   DEFAULT_PERSONA_LOOK,
   PERSONA_COLOR_VAR,
-  type PersonaAccessory,
   type PersonaColor,
   type PersonaDesign,
   type PersonaEyes,
+  type PersonaHat,
   type PersonaKind,
   type PersonaLook,
   type PersonaMood,
@@ -58,7 +58,9 @@ export { personaExpression } from "./expression";
 export { PERSONA_CSS, PersonaStyles } from "./stylesheet";
 export * from "./types";
 
+// `pixel` (Myne's renderer) lands with its own design file; until then it draws as lowpoly.
 const DRAWN: Record<Exclude<PersonaDesign, "bitmap">, React.ComponentType<PersonaDesignProps>> = {
+  pixel: LowpolyDesign,
   lowpoly: LowpolyDesign,
   morph: MorphDesign,
   clay: ClayDesign,
@@ -73,7 +75,7 @@ export interface PersonaProps extends Omit<React.ComponentProps<"span">, "childr
   design?: PersonaDesign;
   kind?: PersonaKind;
   eyes?: PersonaEyes;
-  accessory?: PersonaAccessory;
+  hat?: PersonaHat;
   color?: PersonaColor;
   mood?: PersonaMood;
   /** Sub-mode of `working`: a thought (`thinking`) or keys (`typing`). */
@@ -96,7 +98,7 @@ function Persona({
   design,
   kind,
   eyes,
-  accessory,
+  hat,
   color,
   mood = "idle",
   work = "typing",
@@ -115,7 +117,7 @@ function Persona({
     ...(design ? { design } : {}),
     ...(kind ? { kind } : {}),
     ...(eyes ? { eyes } : {}),
-    ...(accessory ? { accessory } : {}),
+    ...(hat ? { hat } : {}),
     ...(color ? { color } : {}),
   };
   const ref = React.useRef<HTMLSpanElement>(null);
@@ -124,10 +126,7 @@ function Persona({
   const visible = usePersonaVisible(ref, animate);
   const rawId = React.useId();
   const uid = `pz${rawId.replace(/[^a-zA-Z0-9]/g, "")}`;
-  const anatomy = React.useMemo(
-    () => personaAnatomy(look.kind, look.eyes, look.accessory),
-    [look.kind, look.eyes, look.accessory],
-  );
+  const anatomy = React.useMemo(() => personaAnatomy(look.kind, look.eyes, look.hat), [look.kind, look.eyes, look.hat]);
   const expr = personaExpression(mood, work);
   const Drawn = look.design === "bitmap" ? null : DRAWN[look.design];
   const vb = personaViewBox(anatomy, framing);

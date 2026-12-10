@@ -3,8 +3,9 @@
 // and the persona's colour is printed as a flat spot slightly off register inside the outlines,
 // like a two-colour riso print; details stay paper white. The face is a few strokes; the floor,
 // three dashes.
-import type { Shape } from "./anatomy";
+
 import type * as React from "react";
+import type { Shape } from "./anatomy";
 
 import { shapePath } from "./geometry";
 import { type PersonaDesignProps, PersonaScene } from "./scene";

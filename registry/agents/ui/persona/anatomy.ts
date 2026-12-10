@@ -1,10 +1,10 @@
 // The shared description of a persona's body, in a 120×120 box (floor at y 112): each kind is a
 // list of plain shapes (ellipses, rounded rects, polygons, thick lines, arcs) with a tone and a
-// role, the head box, where the eyes and the mouth sit and where the accessory goes. Every design
+// role, the head box, where the eyes and the mouth sit and where the hat goes. Every design
 // interprets the same list in its own idiom (inflated clay, cut paper, ink line, a faceted mesh),
 // so switching design keeps the persona recognisable. Pure.
 import type { Pt } from "./geometry";
-import type { PersonaAccessory, PersonaEyes, PersonaKind } from "./types";
+import type { PersonaEyes, PersonaHat, PersonaKind } from "./types";
 
 /** Colour roles; each design maps them to its own colours. */
 export type Tone =
@@ -312,14 +312,19 @@ function eyesOf(eyes: PersonaEyes, a: Omit<Anatomy, "eyes" | "kind">, kind: Pers
       return [{ cx, cy: y, rx: gap + 7, ry: 3.6, bar: true }];
     case "cyclops":
       return [{ cx, cy: y, rx: 7.5, ry: 8 }];
+    default:
+      return [
+        { cx: cx - gap, cy: y, rx: 4.2, ry: 5 },
+        { cx: cx + gap, cy: y, rx: 4.2, ry: 5 },
+      ];
   }
 }
 
-/** The accessory as shapes, sitting on the head. */
-function accessoryOf(accessory: PersonaAccessory, a: Omit<Anatomy, "eyes" | "kind">, kind: PersonaKind): Shape[] {
+/** The hat as shapes, sitting on the head. */
+function hatOf(hat: PersonaHat, a: Omit<Anatomy, "eyes" | "kind">, kind: PersonaKind): Shape[] {
   const { cx, cy, rx, ry } = a.head;
   const top = kind === "robot" ? cy - 24 : kind === "humanoid" ? cy - 26 : cy - ry;
-  switch (accessory) {
+  switch (hat) {
     case "none":
       return [];
     case "antenna":
@@ -387,7 +392,7 @@ function accessoryOf(accessory: PersonaAccessory, a: Omit<Anatomy, "eyes" | "kin
           z: 6,
         },
       ];
-    case "leaf":
+    case "sprout":
       return [
         {
           id: "stem",
@@ -442,18 +447,20 @@ function accessoryOf(accessory: PersonaAccessory, a: Omit<Anatomy, "eyes" | "kin
         { id: "cup-r", kind: "rect", cx: cx + side, cy: cupY, w: 9, h: 16, r: 4.5, tone: "deep", role: "acc", z: 6 },
       ];
     }
+    default:
+      return [];
   }
 }
 
-/** The anatomy of a kind with its eyes and accessory. Pure. */
-export function personaAnatomy(kind: PersonaKind, eyes: PersonaEyes, accessory: PersonaAccessory): Anatomy {
+/** The anatomy of a kind with its eyes and hat. Pure. */
+export function personaAnatomy(kind: PersonaKind, eyes: PersonaEyes, hat: PersonaHat): Anatomy {
   const body = bodyOf(kind);
-  // Robots hide their ears under headphones; a hat-like accessory sits in front of the head.
-  const shapes = accessory === "headphones" ? body.shapes.filter((s) => s.role !== "ear") : body.shapes;
+  // Robots hide their ears under headphones; a hat-like hat sits in front of the head.
+  const shapes = hat === "headphones" ? body.shapes.filter((s) => s.role !== "ear") : body.shapes;
   return {
     ...body,
     kind,
-    shapes: [...shapes, ...accessoryOf(accessory, body, kind)],
+    shapes: [...shapes, ...hatOf(hat, body, kind)],
     eyes: eyesOf(eyes, body, kind),
   };
 }

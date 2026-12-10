@@ -5,8 +5,8 @@ import {
   AgentEditor,
   type AgentEditorOptions,
   AgentLookPicker,
-  AgentPermissionPicker,
   type AgentPermissionMode,
+  AgentPermissionPicker,
   AgentStage,
   type AgentStageMood,
   AgentToolsPicker,
@@ -14,6 +14,7 @@ import {
   EMPTY_AGENT_DRAFT,
 } from "@/registry/agents/ui/agent-editor/agent-editor";
 import { type BotLook, DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import { DEFAULT_PERSONA_LOOK } from "@/registry/agents/ui/persona/persona";
 import { Button } from "@/registry/base/ui/button";
 
 const OPTIONS: AgentEditorOptions = {
@@ -63,7 +64,14 @@ const OPTIONS: AgentEditorOptions = {
       name: "Reviewer",
       description: "Reads diffs and comments, changes nothing.",
       look: { ...DEFAULT_BOT_LOOK, head: "tv", eyes: "visor", hat: "crown", color: "cobalt" },
-      persona: { design: "lowpoly", kind: "robot", eyes: "visor", accessory: "crown", color: "cobalt" },
+      persona: {
+        ...DEFAULT_PERSONA_LOOK,
+        design: "lowpoly",
+        kind: "robot",
+        eyes: "visor",
+        hat: "crown",
+        color: "cobalt",
+      },
       draft: {
         tools: ["Read", "Grep", "Glob"],
         skills: ["code-review"],
@@ -77,7 +85,14 @@ const OPTIONS: AgentEditorOptions = {
       name: "Builder",
       description: "Implements a ticket end to end, tests first.",
       look: DEFAULT_BOT_LOOK,
-      persona: { design: "clay", kind: "creature", eyes: "wide", accessory: "leaf", color: "ember" },
+      persona: {
+        ...DEFAULT_PERSONA_LOOK,
+        design: "clay",
+        kind: "creature",
+        eyes: "wide",
+        hat: "sprout",
+        color: "ember",
+      },
       draft: {
         tools: ["Read", "Grep", "Glob", "Edit", "Write", "Bash"],
         skills: ["tdd"],
@@ -90,7 +105,14 @@ const OPTIONS: AgentEditorOptions = {
       name: "Docs writer",
       description: "Keeps the README and the changelog true.",
       look: { ...DEFAULT_BOT_LOOK, head: "round", ears: "cat", face: "glasses", color: "flamingo" },
-      persona: { design: "paper", kind: "humanoid", eyes: "dots", accessory: "headphones", color: "flamingo" },
+      persona: {
+        ...DEFAULT_PERSONA_LOOK,
+        design: "paper",
+        kind: "humanoid",
+        eyes: "dots",
+        hat: "headphones",
+        color: "flamingo",
+      },
       draft: { tools: ["Read", "Edit"], skills: ["release-notes"], effort: "low", model: "sonnet-5.5" },
     },
   ],
@@ -101,7 +123,7 @@ const REVIEWER: AgentDraft = {
   name: "Reviewer",
   description: "Reads every diff before it merges.",
   look: { ...DEFAULT_BOT_LOOK, head: "tv", eyes: "visor", hat: "crown", color: "cobalt" },
-  persona: { design: "lowpoly", kind: "robot", eyes: "visor", accessory: "crown", color: "cobalt" },
+  persona: { ...DEFAULT_PERSONA_LOOK, design: "lowpoly", kind: "robot", eyes: "visor", hat: "crown", color: "cobalt" },
   render: "dots",
   harness: "claude",
   model: "opus-5.5",

@@ -5,7 +5,6 @@
  */
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { PersonaCreator } from "@/registry/agents/ui/persona-creator";
 import {
   DEFAULT_PERSONA_LOOK,
   PERSONA_DESIGNS,
@@ -18,6 +17,7 @@ import {
   type PersonaMood,
   readPersonaLook,
 } from "@/registry/agents/ui/persona/persona";
+import { PersonaCreator } from "@/registry/agents/ui/persona-creator";
 import { Badge } from "@/registry/base/ui/badge";
 import { cn } from "@/registry/core/lib/utils";
 import { CodeBlock } from "../code-block";
@@ -35,7 +35,7 @@ const DESIGN: Record<PersonaDesign, { name: string; blurb: string }> = {
 const KIND_NAME = { robot: "Robot", creature: "Creature", spirit: "Spirit", orb: "Orb", humanoid: "Humanoid" };
 
 function snippet(look: PersonaLook, mood: PersonaMood): string {
-  const fields = `design: "${look.design}", kind: "${look.kind}", eyes: "${look.eyes}", accessory: "${look.accessory}", color: "${look.color}"`;
+  const fields = `design: "${look.design}", kind: "${look.kind}", eyes: "${look.eyes}", hat: "${look.hat}", color: "${look.color}"`;
   return `import { Persona, type PersonaLook } from "@/components/persona/persona";
 
 const look: PersonaLook = { ${fields} };
@@ -100,7 +100,7 @@ export function PersonasPage() {
           <div>
             <h2 className="text-xl font-semibold tracking-tight type-display">Every design, every kind</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Same eyes, accessory, colour and mood; pick any cell to make it yours.
+              Same eyes, hat, colour and mood; pick any cell to make it yours.
             </p>
           </div>
           <Badge variant="soft" size="md">

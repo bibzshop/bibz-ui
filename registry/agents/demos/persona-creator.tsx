@@ -1,7 +1,6 @@
 import { useState } from "react";
-
-import { PersonaCreator, PersonaDesignPicker, PersonaPreview } from "@/registry/agents/ui/persona-creator";
 import { DEFAULT_PERSONA_LOOK, type PersonaLook, type PersonaMood } from "@/registry/agents/ui/persona/persona";
+import { PersonaCreator, PersonaDesignPicker, PersonaPreview } from "@/registry/agents/ui/persona-creator";
 
 export const layout = "padded";
 

@@ -2,7 +2,7 @@
 
 /**
  * PersonaCreator — pick an agent's character: its design (six art directions, each a real
- * preview), its kind (robot, creature, spirit, orb, humanoid), its eyes and accessory, its
+ * preview), its kind (robot, creature, spirit, orb, humanoid), its eyes and hat, its
  * colour, with a live stage that plays every mood. Controlled or not; the value is a plain,
  * serialisable `PersonaLook`, ready for `<Persona look={…} />`.
  *
@@ -10,7 +10,7 @@
  *   <PersonaCreator value={look} onValueChange={setLook} />
  *
  * Every part works alone with `value` / `onValueChange`: `PersonaPreview` (the stage and its mood
- * row), `PersonaDesignPicker`, `PersonaKindPicker`, `PersonaEyesPicker`, `PersonaAccessoryPicker`,
+ * row), `PersonaDesignPicker`, `PersonaKindPicker`, `PersonaEyesPicker`, `PersonaHatPicker`,
  * `PersonaColorPicker`.
  *
  * Props: `value` / `defaultValue` / `onValueChange`, `preview` (the stage, default true; turn it
@@ -22,18 +22,17 @@ import * as React from "react";
 
 import {
   DEFAULT_PERSONA_LOOK,
-  PERSONA_ACCESSORIES,
   PERSONA_COLOR_VAR,
   PERSONA_COLORS,
   PERSONA_DESIGNS,
-  PERSONA_EYES,
   PERSONA_KINDS,
   PERSONA_MOODS,
+  PERSONA_PARTS,
   Persona,
-  type PersonaAccessory,
   type PersonaColor,
   type PersonaDesign,
   type PersonaEyes,
+  type PersonaHat,
   type PersonaKind,
   type PersonaLook,
   type PersonaMood,
@@ -48,7 +47,7 @@ export const DEFAULT_PERSONA_CREATOR_LABELS = {
   designHint: "Each one is drawn its own way.",
   kind: "Kind",
   eyes: "Eyes",
-  accessory: "Accessory",
+  hat: "Accessory",
   color: "Colour",
   random: "Random",
   stage: "Mood",
@@ -75,9 +74,8 @@ export const DEFAULT_PERSONA_CREATOR_LABELS = {
     orb: "Orb",
     humanoid: "Humanoid",
   } as Record<PersonaKind, string>,
-  eyeNames: { round: "Round", dots: "Dots", wide: "Wide", visor: "Visor", cyclops: "Cyclops" } as Record<
-    PersonaEyes,
-    string
+  eyeNames: { round: "Round", dots: "Dots", wide: "Wide", visor: "Visor", cyclops: "Cyclops" } as Partial<
+    Record<PersonaEyes, string>
   >,
   accessories: {
     none: "None",
@@ -85,9 +83,9 @@ export const DEFAULT_PERSONA_CREATOR_LABELS = {
     horns: "Horns",
     halo: "Halo",
     crown: "Crown",
-    leaf: "Sprout",
+    sprout: "Sprout",
     headphones: "Headphones",
-  } as Record<PersonaAccessory, string>,
+  } as Partial<Record<PersonaHat, string>>,
   moods: {
     idle: "Idle",
     sleeping: "Sleeping",
@@ -248,7 +246,7 @@ function PersonaEyesPicker({ value, onValueChange, labels, className }: PersonaP
     <TileGroup
       value={value.eyes}
       onValueChange={(eyes) => onValueChange({ ...value, eyes })}
-      options={PERSONA_EYES}
+      options={PERSONA_PARTS.eyes}
       label={l.eyes}
       min="4.25rem"
       className={className}
@@ -258,17 +256,17 @@ function PersonaEyesPicker({ value, onValueChange, labels, className }: PersonaP
   );
 }
 
-function PersonaAccessoryPicker({ value, onValueChange, labels, className }: PersonaPickerProps) {
+function PersonaHatPicker({ value, onValueChange, labels, className }: PersonaPickerProps) {
   const l = { ...L, ...labels };
   return (
     <TileGroup
-      value={value.accessory}
-      onValueChange={(accessory) => onValueChange({ ...value, accessory })}
-      options={PERSONA_ACCESSORIES}
-      label={l.accessory}
+      value={value.hat}
+      onValueChange={(hat) => onValueChange({ ...value, hat })}
+      options={PERSONA_PARTS.hat}
+      label={l.hat}
       min="4.25rem"
       className={className}
-      render={(accessory) => <Persona look={{ ...value, accessory }} size={46} framing="head" frozen />}
+      render={(hat) => <Persona look={{ ...value, hat }} size={46} framing="head" frozen />}
       caption={(a) => l.accessories[a]}
     />
   );
@@ -476,8 +474,8 @@ function PersonaCreator({
             <PersonaCreatorGroup title={l.eyes}>
               <PersonaEyesPicker {...pickers} />
             </PersonaCreatorGroup>
-            <PersonaCreatorGroup title={l.accessory}>
-              <PersonaAccessoryPicker {...pickers} />
+            <PersonaCreatorGroup title={l.hat}>
+              <PersonaHatPicker {...pickers} />
             </PersonaCreatorGroup>
           </div>
           <PersonaCreatorGroup title={l.color} hint={titleCase(look.color)}>
@@ -490,12 +488,12 @@ function PersonaCreator({
 }
 
 export {
-  PersonaAccessoryPicker,
   PersonaColorPicker,
   PersonaCreator,
   PersonaCreatorGroup,
   PersonaDesignPicker,
   PersonaEyesPicker,
+  PersonaHatPicker,
   PersonaKindPicker,
   PersonaPreview,
 };

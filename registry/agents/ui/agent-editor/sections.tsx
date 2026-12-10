@@ -11,8 +11,8 @@ import * as React from "react";
 import { AgentCardSummary, AgentCardTools, type AgentSummary } from "@/registry/agents/ui/agent-card";
 import { AgentIcon, agentIconDefinition } from "@/registry/agents/ui/agent-icon";
 import { AgentMascot, DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-mascot/agent-mascot";
-import { DEFAULT_PERSONA_CREATOR_LABELS, PersonaCreator } from "@/registry/agents/ui/persona-creator";
 import { DEFAULT_PERSONA_LOOK, Persona, type PersonaLook, personaBotLook } from "@/registry/agents/ui/persona/persona";
+import { DEFAULT_PERSONA_CREATOR_LABELS, PersonaCreator } from "@/registry/agents/ui/persona-creator";
 import { ModelSelector } from "@/registry/ai/ui/model-selector";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/registry/base/ui/field";
 import { Input } from "@/registry/base/ui/input";
@@ -39,9 +39,9 @@ import {
   AGENT_TEAM_ROLES,
   type AgentDraft,
   type AgentEditorSection,
-  approximateTokens,
   type AgentTemplate,
   applyAgentTemplate,
+  approximateTokens,
   draftColor,
   draftPersona,
 } from "./types";
@@ -116,7 +116,7 @@ function AgentEditorAppearance({ className, ...props }: SectionProps) {
   const persona: PersonaLook = draftPersona(draft) ?? { ...DEFAULT_PERSONA_LOOK, color: look.color };
   const bitmap = persona.design === "bitmap";
   const setPersona = (next: PersonaLook) => {
-    const reshaped = next.kind !== persona.kind || next.eyes !== persona.eyes || next.accessory !== persona.accessory;
+    const reshaped = next.kind !== persona.kind || next.eyes !== persona.eyes || next.hat !== persona.hat;
     const out: PersonaLook =
       reshaped && next.bitmap?.look
         ? { ...next, bitmap: next.bitmap.render ? { render: next.bitmap.render } : {} }
@@ -744,16 +744,16 @@ function AgentEditorInventory({
 }
 
 export {
-  AgentEditorIdentity,
   AgentEditorAppearance,
   AgentEditorBrain,
+  AgentEditorIdentity,
   AgentEditorInventory,
-  AgentEditorPrompt,
   AgentEditorModel,
-  AgentEditorTools,
   AgentEditorPermissions,
+  AgentEditorPreview,
+  AgentEditorPrompt,
+  AgentEditorReview,
   AgentEditorTeam,
   AgentEditorTemplates,
-  AgentEditorPreview,
-  AgentEditorReview,
+  AgentEditorTools,
 };
