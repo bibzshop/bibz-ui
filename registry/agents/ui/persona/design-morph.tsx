@@ -163,8 +163,8 @@ function morphFrame(anatomy: Anatomy, expr: Expression, t: number, wave: Wave): 
   const shinePts: Pt[] = [];
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2;
-    const r = head.r(a, t) * 0.34 + 0.8 * Math.sin(3 * a + 2 * ts);
-    shinePts.push(place([head.c[0] - 9 + Math.cos(a) * r * 1.25, head.c[1] - 12 + Math.sin(a) * r * 0.6]));
+    const r = head.r(a, t) * 0.2 + 0.6 * Math.sin(3 * a + 2 * ts);
+    shinePts.push(place([head.c[0] - 13 + Math.cos(a) * r * 1.1, head.c[1] - 17 + Math.sin(a) * r * 0.62]));
   }
   const drift: Pt = [1.6 * Math.sin(t * 0.9) * wave.amp * 0.5, 1.2 * Math.sin(t * 1.3 + 1) * wave.amp * 0.5];
   const [fx, fy] = place([anatomy.head.cx + drift[0], anatomy.head.cy + drift[1]]);

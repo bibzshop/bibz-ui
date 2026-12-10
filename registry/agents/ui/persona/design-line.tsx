@@ -1,15 +1,17 @@
 // Line: an ink drawing that draws itself. Every part is a single monoline stroke in the page's ink
 // with a faint second pass (a pencil under the pen), dark parts are hatched instead of coloured,
-// and one flat spot of the persona's colour is printed slightly off register behind the head and
-// the body, like a two-colour riso print. The face is a few strokes; the floor, three dashes.
+// and the persona's colour is printed as a flat spot slightly off register inside the outlines,
+// like a two-colour riso print; details stay paper white. The face is a few strokes; the floor,
+// three dashes.
 import type { Shape } from "./anatomy";
 import type * as React from "react";
 
 import { shapePath } from "./geometry";
 import { type PersonaDesignProps, PersonaScene } from "./scene";
 
-const INK = "var(--t-fg)";
-const SPOT = new Set(["head", "body"]);
+const INK = "color-mix(in oklab, var(--foreground) 90%, transparent)";
+/** The sheet the drawing is on: each part hides what is behind it. */
+const PAPER = "color-mix(in oklab, var(--background) 94%, var(--pb))";
 
 export function LineDesign({ anatomy, expr, uid }: PersonaDesignProps) {
   const id = (n: string) => `${uid}-${n}`;
@@ -22,12 +24,14 @@ export function LineDesign({ anatomy, expr, uid }: PersonaDesignProps) {
       style: { ...style, "--i": `${Math.min(1.1, order * 0.035 + extra).toFixed(2)}s` } as React.CSSProperties,
     };
   };
-  const spotFill = (s: Shape) =>
-    s.tone === "gold" || s.tone === "leaf" || s.tone === "alert"
-      ? `var(--t-${s.tone})`
-      : s.tone === "light" || s.tone === "paper" || s.tone === "glow"
-        ? "color-mix(in oklab, var(--pb) 38%, transparent)"
-        : "color-mix(in oklab, var(--pb) 70%, transparent)";
+  /** The spot colour a shape is printed with, or none (left paper white). */
+  const spotOf = (s: Shape): string | null => {
+    if (s.role === "sign" || s.role === "detail") return null;
+    if (s.tone === "gold" || s.tone === "leaf" || s.tone === "alert") return `var(--t-${s.tone})`;
+    if (s.tone === "light" || s.tone === "paper" || s.tone === "glow")
+      return "color-mix(in oklab, var(--pb) 45%, var(--background))";
+    return "color-mix(in oklab, var(--pb) 85%, var(--background))";
+  };
   return (
     <>
       <defs>
@@ -35,13 +39,6 @@ export function LineDesign({ anatomy, expr, uid }: PersonaDesignProps) {
           <line x1="0" y1="0" x2="0" y2="3" style={{ stroke: INK }} strokeWidth="0.7" />
         </pattern>
       </defs>
-      <g transform="translate(2.6 2.2)">
-        {anatomy.shapes
-          .filter((s) => SPOT.has(s.role) || (s.role === "acc" && s.kind !== "line" && s.kind !== "arc"))
-          .map((s) => (
-            <path key={s.id} d={shapePath(s)} data-tone style={{ fill: spotFill(s) }} />
-          ))}
-      </g>
       <PersonaScene
         anatomy={anatomy}
         expr={expr}
@@ -58,29 +55,22 @@ export function LineDesign({ anatomy, expr, uid }: PersonaDesignProps) {
             const stroke = s.kind === "line" || s.kind === "arc";
             const hatched =
               !stroke && (s.tone === "dark" || s.tone === "deep" || s.tone === "screen" || s.tone === "ink");
+            const spot = stroke ? null : spotOf(s);
             return (
               <>
+                {stroke ? null : <path d={d} style={{ fill: PAPER }} />}
+                {spot ? <path d={d} data-tone style={{ fill: spot }} transform="translate(2.4 2)" /> : null}
                 {hatched ? (
-                  <path d={d} fill={`url(#${id("hatch")})`} opacity={s.tone === "screen" ? 0.9 : 0.55} />
+                  <path d={d} fill={`url(#${id("hatch")})`} opacity={s.tone === "screen" ? 0.9 : 0.6} />
                 ) : null}
-                {stroke && s.role !== "sign" ? (
-                  <path
-                    d={d}
-                    fill="none"
-                    strokeWidth={Math.max(1.6, s.w * 0.55)}
-                    strokeLinecap="round"
-                    {...draw({ stroke: INK })}
-                  />
-                ) : (
-                  <path
-                    d={d}
-                    fill="none"
-                    strokeWidth={s.role === "sign" ? 1.4 : 1.7}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    {...draw({ stroke: INK })}
-                  />
-                )}
+                <path
+                  d={d}
+                  fill="none"
+                  strokeWidth={stroke && s.role !== "sign" ? Math.max(1.6, s.w * 0.55) : s.role === "sign" ? 1.4 : 1.7}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  {...draw({ stroke: INK })}
+                />
                 {s.role === "head" || s.role === "body" ? (
                   <path
                     d={d}

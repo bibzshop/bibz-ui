@@ -16,6 +16,7 @@ import {
   type PersonaDesign,
   type PersonaLook,
   type PersonaMood,
+  readPersonaLook,
 } from "@/registry/agents/ui/persona/persona";
 import { Badge } from "@/registry/base/ui/badge";
 import { cn } from "@/registry/core/lib/utils";
@@ -45,8 +46,10 @@ const look: PersonaLook = { ${fields} };
 }
 
 export function PersonasPage() {
-  const [look, setLook] = useState<PersonaLook>(PERSONA_PRESETS[0]?.look ?? DEFAULT_PERSONA_LOOK);
   const [params] = useSearchParams();
+  const [look, setLook] = useState<PersonaLook>(() =>
+    readPersonaLook(Object.fromEntries(params), PERSONA_PRESETS[0]?.look ?? DEFAULT_PERSONA_LOOK),
+  );
   const [mood, setMood] = useState<PersonaMood>(() => {
     const m = params.get("mood");
     return (PERSONA_MOODS as readonly string[]).includes(m ?? "") ? (m as PersonaMood) : "idle";
@@ -126,7 +129,13 @@ export function PersonasPage() {
                         on && "border-primary bg-[color-mix(in_oklab,var(--primary)_8%,var(--card))]",
                       )}
                     >
-                      <Persona look={{ ...look, design: d, kind: k }} mood={mood} size={150} seed={row * 5 + col} />
+                      <Persona
+                        look={{ ...look, design: d, kind: k }}
+                        mood={mood}
+                        size={150}
+                        seed={row * 5 + col}
+                        className="!size-[88%]"
+                      />
                     </button>
                   );
                 })}

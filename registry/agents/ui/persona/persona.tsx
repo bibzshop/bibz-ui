@@ -159,8 +159,8 @@ function Persona({
         <svg
           key={look.design === "line" ? `line-${mood}` : look.design}
           viewBox={vb.map((n) => n.toFixed(1)).join(" ")}
-          width={size}
-          height={size}
+          width="100%"
+          height="100%"
           overflow={framing === "head" ? "hidden" : "visible"}
           aria-hidden="true"
           className="block"

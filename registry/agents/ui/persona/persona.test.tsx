@@ -123,3 +123,20 @@ describe("looks", () => {
     expect(persona.bitmap?.render).toBe("pixel");
   });
 });
+
+describe("in the agent editor", () => {
+  it("shows a saved mascot as a bitmap persona, and stores the design picked", async () => {
+    const { fireEvent, screen } = await import("@testing-library/react");
+    const { AgentEditor, EMPTY_AGENT_DRAFT } = await import("@/registry/agents/ui/agent-editor/agent-editor");
+    const onChange = vi.fn();
+    const old = { ...EMPTY_AGENT_DRAFT, name: "Old", look: { ...DEFAULT_BOT_LOOK, color: "jade" as const } };
+    render(<AgentEditor value={old} onChange={onChange} tabs={["appearance"]} inventory={false} />);
+    const bitmap = screen.getByRole("radio", { name: /Bitmap/ });
+    expect(bitmap.getAttribute("aria-checked")).toBe("true");
+    expect(document.querySelector("[data-slot=agent-look-picker]")).not.toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: /Clay/ }));
+    const next = onChange.mock.calls.at(-1)?.[0];
+    expect(next.persona).toMatchObject({ design: "clay", color: "jade" });
+    expect(next.look.color).toBe("jade");
+  });
+});
