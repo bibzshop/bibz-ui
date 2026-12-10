@@ -1,0 +1,106 @@
+/*
+ * Bibz whiteboard: Excalidraw (@excalidraw/excalidraw, MIT) on the Bibz roles.
+ *
+ * Excalidraw's sheet is pulled into the `components` layer and its CSS variables
+ * are rewritten from the roles, in light and dark alike (the roles already
+ * switch with `.dark`): islands are the overlay surface, the accent is the
+ * palette's primary, the UI font is the style's body font, the radii are the
+ * style's shapes. The canvas is transparent by default, so the whiteboard's own
+ * background (the style's) shows through.
+ *
+ * Import once in your main CSS, after the Bibz stylesheet.
+ */
+@import "@excalidraw/excalidraw/index.css" layer(components);
+
+@layer components {
+  [data-slot="whiteboard"] .excalidraw,
+  [data-slot="whiteboard"] .excalidraw.theme--dark {
+    --ui-font: var(--type-body, var(--font-sans));
+    --text-primary-color: var(--foreground);
+    --color-on-surface: var(--foreground);
+    --icon-fill-color: var(--foreground);
+    --keybinding-color: var(--muted-foreground);
+    --input-label-color: var(--muted-foreground);
+    --popup-text-color: var(--popover-foreground);
+    --popup-text-inverted-color: var(--background);
+    --link-color: var(--primary);
+
+    --default-bg-color: var(--background);
+    --island-bg-color: var(--surface-overlay);
+    --popup-bg-color: var(--popover);
+    --popup-secondary-bg-color: var(--muted);
+    --sidebar-bg-color: var(--surface-overlay);
+    --input-bg-color: var(--background);
+    --input-hover-bg-color: var(--fill-hover);
+    --overlay-bg-color: color-mix(in oklab, var(--background) 80%, transparent);
+    --color-surface-lowest: var(--background);
+    --color-surface-low: var(--muted);
+    --color-surface-mid: var(--muted);
+    --color-surface-high: var(--fill-hover);
+    --button-hover-bg: var(--fill-hover);
+    --button-active-bg: var(--fill-selected);
+
+    --default-border-color: var(--line);
+    --dialog-border-color: var(--line);
+    --sidebar-border-color: var(--line);
+    --input-border-color: var(--input);
+    --avatar-border-color: var(--background);
+    --color-border-outline: var(--line-strong);
+    --color-border-outline-variant: var(--line);
+    --scrollbar-thumb: var(--line-strong);
+    --scrollbar-thumb-hover: var(--muted-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-hover: color-mix(in oklab, var(--primary) 88%, var(--foreground));
+    --color-primary-darker: color-mix(in oklab, var(--primary) 85%, var(--foreground));
+    --color-primary-darkest: color-mix(in oklab, var(--primary) 75%, var(--foreground));
+    --color-primary-light: color-mix(in oklab, var(--primary) 16%, var(--surface-overlay));
+    --color-primary-light-darker: color-mix(in oklab, var(--primary) 24%, var(--surface-overlay));
+    --color-surface-primary-container: var(--fill-selected);
+    --color-on-primary-container: var(--fill-selected-text);
+    --color-brand-hover: var(--color-primary-hover);
+    --color-brand-active: var(--color-primary-darker);
+    --button-active-border: var(--primary);
+    --color-selection: var(--primary);
+    --select-highlight-color: var(--primary);
+    --focus-highlight-color: var(--ring);
+    --color-logo-icon: var(--primary);
+    --color-promo: var(--primary);
+    --color-danger: var(--destructive);
+
+    --border-radius-md: var(--shape-sm);
+    --border-radius-lg: var(--shape-md);
+    --shadow-island: var(--overlay-shadow);
+    --modal-shadow: var(--overlay-shadow);
+    --sidebar-shadow: var(--overlay-shadow);
+    --library-dropdown-shadow: var(--overlay-shadow);
+
+    font-family: var(--ui-font);
+  }
+
+  /* The ground is the style's: a transparent scene shows the whiteboard's background. */
+  [data-slot="whiteboard"] .excalidraw.theme--dark.theme--dark-background-none,
+  [data-slot="whiteboard"] .excalidraw-container {
+    background: none;
+  }
+
+  [data-slot="whiteboard"] .excalidraw .Island {
+    border-radius: var(--overlay-radius);
+  }
+
+  [data-slot="whiteboard"] .excalidraw .dropdown-menu-container,
+  [data-slot="whiteboard"] .excalidraw .Modal__content {
+    border-radius: var(--overlay-radius);
+  }
+
+  /* Presence is WhiteboardCollaborators': Excalidraw's own avatar list stays hidden. */
+  [data-slot="whiteboard"] .excalidraw .layer-ui__wrapper .UserList__wrapper {
+    display: none;
+  }
+
+  /* `nativeToolbar={false}`: the shape toolbar gives way to WhiteboardToolbar. */
+  [data-slot="whiteboard"][data-native-toolbar="false"] .excalidraw .App-toolbar-container,
+  [data-slot="whiteboard"][data-native-toolbar="false"] .excalidraw .App-toolbar--mobile {
+    display: none;
+  }
+}

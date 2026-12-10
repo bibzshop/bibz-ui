@@ -2,22 +2,17 @@
 import type { IconTable as Table } from "../../store";
 import { Sailboat as PSailboat } from "@phosphor-icons/react/dist/csr/Sailboat";
 import { FloppyDisk as PFloppyDisk } from "@phosphor-icons/react/dist/csr/FloppyDisk";
-import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
-import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { Scooter as PScooter } from "@phosphor-icons/react/dist/csr/Scooter";
 import { Screwdriver as PScrewdriver } from "@phosphor-icons/react/dist/csr/Screwdriver";
 import { Scroll as PScroll } from "@phosphor-icons/react/dist/csr/Scroll";
 import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { Shapes as PShapes } from "@phosphor-icons/react/dist/csr/Shapes";
-import { Share as PShare } from "@phosphor-icons/react/dist/csr/Share";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
 import { ShieldSlash as PShieldSlash } from "@phosphor-icons/react/dist/csr/ShieldSlash";
 import { ShieldPlus as PShieldPlus } from "@phosphor-icons/react/dist/csr/ShieldPlus";
 import { TShirt as PTShirt } from "@phosphor-icons/react/dist/csr/TShirt";
-import { Bag as PBag } from "@phosphor-icons/react/dist/csr/Bag";
 import { Shovel as PShovel } from "@phosphor-icons/react/dist/csr/Shovel";
 import { Shrimp as PShrimp } from "@phosphor-icons/react/dist/csr/Shrimp";
-import { Shuffle as PShuffle } from "@phosphor-icons/react/dist/csr/Shuffle";
 import { Sigma as PSigma } from "@phosphor-icons/react/dist/csr/Sigma";
 import { Signature as PSignature } from "@phosphor-icons/react/dist/csr/Signature";
 import { Signpost as PSignpost } from "@phosphor-icons/react/dist/csr/Signpost";
@@ -30,7 +25,6 @@ import { Snowflake as PSnowflake } from "@phosphor-icons/react/dist/csr/Snowflak
 import { SolarPanel as PSolarPanel } from "@phosphor-icons/react/dist/csr/SolarPanel";
 import { Spade as PSpade } from "@phosphor-icons/react/dist/csr/Spade";
 import { Sparkle as PSparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
-import { ArrowsSplit as PArrowsSplit } from "@phosphor-icons/react/dist/csr/ArrowsSplit";
 import { ArrowSquareOut as PArrowSquareOut } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { ArrowsVertical as PArrowsVertical } from "@phosphor-icons/react/dist/csr/ArrowsVertical";
 import { ArrowsHorizontal as PArrowsHorizontal } from "@phosphor-icons/react/dist/csr/ArrowsHorizontal";
@@ -39,7 +33,6 @@ import { SquareSplitHorizontal as PSquareSplitHorizontal } from "@phosphor-icons
 import { ChartBarHorizontal as PChartBarHorizontal } from "@phosphor-icons/react/dist/csr/ChartBarHorizontal";
 import { CheckSquare as PCheckSquare } from "@phosphor-icons/react/dist/csr/CheckSquare";
 import { MinusSquare as PMinusSquare } from "@phosphor-icons/react/dist/csr/MinusSquare";
-import { PlayCircle as PPlayCircle } from "@phosphor-icons/react/dist/csr/PlayCircle";
 import { PlusSquare as PPlusSquare } from "@phosphor-icons/react/dist/csr/PlusSquare";
 import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
 import { UserSquare as PUserSquare } from "@phosphor-icons/react/dist/csr/UserSquare";
@@ -57,26 +50,20 @@ import { Syringe as PSyringe } from "@phosphor-icons/react/dist/csr/Syringe";
 export const icons: Table = {
   Sailboat: PSailboat,
   Save: PFloppyDisk,
-  Scan: PScan,
-  Scissors: PScissors,
   Scooter: PScooter,
   Screwdriver: PScrewdriver,
   Scroll: PScroll,
   ScrollText: PScroll,
   Settings2: PSlidersHorizontal,
   Shapes: PShapes,
-  Share: PShare,
-  Share2: PShare,
   ShieldExclamationPoint: PShieldWarning,
   ShieldOff: PShieldSlash,
   ShieldPlus: PShieldPlus,
   ShieldQuestion: PShieldWarning,
   ShieldQuestionMark: PShieldWarning,
   Shirt: PTShirt,
-  ShoppingBag: PBag,
   Shovel: PShovel,
   Shrimp: PShrimp,
-  Shuffle: PShuffle,
   Sigma: PSigma,
   Signature: PSignature,
   Signpost: PSignpost,
@@ -89,7 +76,6 @@ export const icons: Table = {
   SolarPanel: PSolarPanel,
   Spade: PSpade,
   Sparkle: PSparkle,
-  Split: PArrowsSplit,
   SquareArrowOutUpRight: PArrowSquareOut,
   SquareArrowUpRightExit: PArrowSquareOut,
   SquareAxisDashedHorizontal: PArrowsVertical,
@@ -100,7 +86,6 @@ export const icons: Table = {
   SquareCheck: PCheckSquare,
   SquareCheckBig: PCheckSquare,
   SquareMinus: PMinusSquare,
-  SquarePlay: PPlayCircle,
   SquarePlus: PPlusSquare,
   SquareStack: PStack,
   SquareUser: PUserSquare,

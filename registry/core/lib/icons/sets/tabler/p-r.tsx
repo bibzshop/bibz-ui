@@ -22,7 +22,6 @@ import IconPhoneOutgoing from "@tabler/icons-react/icons/IconPhoneOutgoing";
 import IconPiano from "@tabler/icons-react/icons/IconPiano";
 import IconPictureInPicture from "@tabler/icons-react/icons/IconPictureInPicture";
 import IconChartPie from "@tabler/icons-react/icons/IconChartPie";
-import IconPilcrow from "@tabler/icons-react/icons/IconPilcrow";
 import IconPilcrowLeft from "@tabler/icons-react/icons/IconPilcrowLeft";
 import IconPilcrowRight from "@tabler/icons-react/icons/IconPilcrowRight";
 import IconPill from "@tabler/icons-react/icons/IconPill";
@@ -35,15 +34,12 @@ import IconCirclePlus from "@tabler/icons-react/icons/IconCirclePlus";
 import IconPodium from "@tabler/icons-react/icons/IconPodium";
 import IconPointer from "@tabler/icons-react/icons/IconPointer";
 import IconPointerOff from "@tabler/icons-react/icons/IconPointerOff";
-import IconPower from "@tabler/icons-react/icons/IconPower";
 import IconPresentation from "@tabler/icons-react/icons/IconPresentation";
 import IconPrinter from "@tabler/icons-react/icons/IconPrinter";
 import IconPyramid from "@tabler/icons-react/icons/IconPyramid";
 import IconQrcode from "@tabler/icons-react/icons/IconQrcode";
 import IconQuestionMark from "@tabler/icons-react/icons/IconQuestionMark";
-import IconQuote from "@tabler/icons-react/icons/IconQuote";
 import IconRadar from "@tabler/icons-react/icons/IconRadar";
-import IconRadio from "@tabler/icons-react/icons/IconRadio";
 import IconRadioOff from "@tabler/icons-react/icons/IconRadioOff";
 import IconAntenna from "@tabler/icons-react/icons/IconAntenna";
 import IconRainbow from "@tabler/icons-react/icons/IconRainbow";
@@ -63,7 +59,6 @@ import IconRockingChair from "@tabler/icons-react/icons/IconRockingChair";
 import IconRollercoaster from "@tabler/icons-react/icons/IconRollercoaster";
 import IconRotate3d from "@tabler/icons-react/icons/IconRotate3d";
 import IconHistory from "@tabler/icons-react/icons/IconHistory";
-import IconRoute from "@tabler/icons-react/icons/IconRoute";
 import IconRouteOff from "@tabler/icons-react/icons/IconRouteOff";
 import IconRouter from "@tabler/icons-react/icons/IconRouter";
 import IconRss from "@tabler/icons-react/icons/IconRss";
@@ -93,7 +88,6 @@ export const icons: Table = {
   Piano: IconPiano,
   PictureInPicture: IconPictureInPicture,
   PieChart: IconChartPie,
-  Pilcrow: IconPilcrow,
   PilcrowLeft: IconPilcrowLeft,
   PilcrowRight: IconPilcrowRight,
   Pill: IconPill,
@@ -106,15 +100,12 @@ export const icons: Table = {
   Podium: IconPodium,
   Pointer: IconPointer,
   PointerOff: IconPointerOff,
-  Power: IconPower,
   Presentation: IconPresentation,
   Printer: IconPrinter,
   Pyramid: IconPyramid,
   QrCode: IconQrcode,
   QuestionMark: IconQuestionMark,
-  Quote: IconQuote,
   Radar: IconRadar,
-  Radio: IconRadio,
   RadioOff: IconRadioOff,
   RadioTower: IconAntenna,
   Rainbow: IconRainbow,
@@ -134,7 +125,6 @@ export const icons: Table = {
   RollerCoaster: IconRollercoaster,
   Rotate3d: IconRotate3d,
   RotateCcwClock: IconHistory,
-  Route: IconRoute,
   RouteOff: IconRouteOff,
   Router: IconRouter,
   Rss: IconRss,

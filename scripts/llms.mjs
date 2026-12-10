@@ -11,7 +11,20 @@ import { fileURLToPath } from "node:url";
 import { describeItem, loadCatalog, RULES, renderIndex, SETUP, tokens } from "../packages/mcp/src/catalog.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const COMPONENT_SHELVES = ["Primitives", "Patterns", "Templates", "Data", "AI", "Agents", "Motion", "Effects"];
+const COMPONENT_SHELVES = [
+  "Primitives",
+  "Patterns",
+  "Templates",
+  "Data",
+  "Flow",
+  "Graph",
+  "Editor",
+  "Whiteboard",
+  "AI",
+  "Agents",
+  "Motion",
+  "Effects",
+];
 
 const intro = (catalog) => `# Bibz UI
 

@@ -7,16 +7,13 @@ import { Gift as PGift } from "@phosphor-icons/react/dist/csr/Gift";
 import { GitBranch as PGitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
 import { GitDiff as PGitDiff } from "@phosphor-icons/react/dist/csr/GitDiff";
 import { GitFork as PGitFork } from "@phosphor-icons/react/dist/csr/GitFork";
-import { GitMerge as PGitMerge } from "@phosphor-icons/react/dist/csr/GitMerge";
 import { GitPullRequest as PGitPullRequest } from "@phosphor-icons/react/dist/csr/GitPullRequest";
 import { Eyeglasses as PEyeglasses } from "@phosphor-icons/react/dist/csr/Eyeglasses";
 import { GlobeX as PGlobeX } from "@phosphor-icons/react/dist/csr/GlobeX";
-import { GridNine as PGridNine } from "@phosphor-icons/react/dist/csr/GridNine";
 import { DotsSixVertical as PDotsSixVertical } from "@phosphor-icons/react/dist/csr/DotsSixVertical";
 import { Guitar as PGuitar } from "@phosphor-icons/react/dist/csr/Guitar";
 import { Hamburger as PHamburger } from "@phosphor-icons/react/dist/csr/Hamburger";
 import { Hammer as PHammer } from "@phosphor-icons/react/dist/csr/Hammer";
-import { Hand as PHand } from "@phosphor-icons/react/dist/csr/Hand";
 import { HandCoins as PHandCoins } from "@phosphor-icons/react/dist/csr/HandCoins";
 import { HandFist as PHandFist } from "@phosphor-icons/react/dist/csr/HandFist";
 import { HandHeart as PHandHeart } from "@phosphor-icons/react/dist/csr/HandHeart";
@@ -27,10 +24,8 @@ import { HardHat as PHardHat } from "@phosphor-icons/react/dist/csr/HardHat";
 import { Headset as PHeadset } from "@phosphor-icons/react/dist/csr/Headset";
 import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { Hexagon as PHexagon } from "@phosphor-icons/react/dist/csr/Hexagon";
-import { Highlighter as PHighlighter } from "@phosphor-icons/react/dist/csr/Highlighter";
 import { ClockCounterClockwise as PClockCounterClockwise } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
 import { Hospital as PHospital } from "@phosphor-icons/react/dist/csr/Hospital";
-import { Hourglass as PHourglass } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { IceCream as PIceCream } from "@phosphor-icons/react/dist/csr/IceCream";
 import { ImageBroken as PImageBroken } from "@phosphor-icons/react/dist/csr/ImageBroken";
 import { Images as PImages } from "@phosphor-icons/react/dist/csr/Images";
@@ -48,12 +43,10 @@ import { Lighthouse as PLighthouse } from "@phosphor-icons/react/dist/csr/Lighth
 import { LinkSimple as PLinkSimple } from "@phosphor-icons/react/dist/csr/LinkSimple";
 import { LinkBreak as PLinkBreak } from "@phosphor-icons/react/dist/csr/LinkBreak";
 import { FunnelSimple as PFunnelSimple } from "@phosphor-icons/react/dist/csr/FunnelSimple";
-import { ListNumbers as PListNumbers } from "@phosphor-icons/react/dist/csr/ListNumbers";
 import { ListPlus as PListPlus } from "@phosphor-icons/react/dist/csr/ListPlus";
 import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
 import { Spinner as PSpinner } from "@phosphor-icons/react/dist/csr/Spinner";
 import { GpsFix as PGpsFix } from "@phosphor-icons/react/dist/csr/GpsFix";
-import { SignIn as PSignIn } from "@phosphor-icons/react/dist/csr/SignIn";
 
 export const icons: Table = {
   GalleryVerticalEnd: PRows,
@@ -63,18 +56,15 @@ export const icons: Table = {
   GitBranchPlus: PGitBranch,
   GitCompareArrows: PGitDiff,
   GitFork: PGitFork,
-  GitMerge: PGitMerge,
   GitPullRequestClosed: PGitPullRequest,
   GitPullRequestCreate: PGitPullRequest,
   GitPullRequestDraft: PGitPullRequest,
   Glasses: PEyeglasses,
   GlobeX: PGlobeX,
-  Grid3x3: PGridNine,
   Grip: PDotsSixVertical,
   Guitar: PGuitar,
   Hamburger: PHamburger,
   Hammer: PHammer,
-  Hand: PHand,
   HandCoins: PHandCoins,
   HandFist: PHandFist,
   HandHeart: PHandHeart,
@@ -86,10 +76,8 @@ export const icons: Table = {
   Headset: PHeadset,
   HelpCircle: PQuestion,
   Hexagon: PHexagon,
-  Highlighter: PHighlighter,
   History: PClockCounterClockwise,
   Hospital: PHospital,
-  Hourglass: PHourglass,
   IceCreamBowl: PIceCream,
   IceCreamCone: PIceCream,
   ImageOff: PImageBroken,
@@ -111,10 +99,8 @@ export const icons: Table = {
   LinkBroken: PLinkBreak,
   LinkHorizontal: PLinkSimple,
   ListFilter: PFunnelSimple,
-  ListOrdered: PListNumbers,
   ListPlus: PListPlus,
   ListTree: PTreeStructure,
   Loader: PSpinner,
   Locate: PGpsFix,
-  LogIn: PSignIn,
 };

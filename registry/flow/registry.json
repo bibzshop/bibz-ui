@@ -5,8 +5,8 @@
       "name": "flow",
       "type": "registry:ui",
       "title": "Flow",
-      "description": "Themed React Flow canvas (@xyflow/react) with dotted ground, animated controls, zoom slider, minimap and floating panels.",
-      "dependencies": ["@xyflow/react@13.0.3", "motion@15.0.2"],
+      "description": "Themed React Flow canvas: dots, lines, cross, grid or the style's trame as ground, snap grid, fit-view options, controls, zoom slider, minimap and panels.",
+      "dependencies": ["@xyflow/react@13.0.3", "motion@15.0.2", "class-variance-authority@0.7.1"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -35,8 +35,8 @@
       "name": "flow-node",
       "type": "registry:ui",
       "title": "Flow node",
-      "description": "Card-surface shell for React Flow nodes: entrance motion, selection ring, status comet/flash/shake and floating toolbar.",
-      "dependencies": ["@xyflow/react@13.0.3", "class-variance-authority@0.7.1", "motion@15.0.2"],
+      "description": "Composable React Flow node on the style's surfaces: card, compact, pill, circle, diamond, note and start/end shapes, three sizes and seven run states.",
+      "dependencies": ["@xyflow/react@13.0.3", "class-variance-authority@0.7.1", "motion@15.0.2", "radix-ui@1.8.4"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [
         {
@@ -51,7 +51,7 @@
       "name": "flow-handle",
       "type": "registry:ui",
       "title": "Flow handle",
-      "description": "Themed React Flow connection handles with spring hover glow, valid/invalid feedback and labeled port variants.",
+      "description": "Themed React Flow handles: dot, square, diamond and bar shapes, typed tones, sizes, hover labels, evenly spread port groups and labeled ports, with valid/invalid connection feedback.",
       "dependencies": ["@xyflow/react@13.0.3"],
       "registryDependencies": ["@bibz/utils"],
       "files": [
@@ -67,7 +67,7 @@
       "name": "flow-edge",
       "type": "registry:ui",
       "title": "Flow edge",
-      "description": "Animated React Flow edge with status tones, marching current, SVG pulse particles, draw-in entrance, label pill and connection line.",
+      "description": "Themed React Flow edge: five paths plus floating ends, tone-aware markers, dashes, gradients, particles, current, editable labels and hover delete.",
       "dependencies": ["@xyflow/react@13.0.3", "motion@15.0.2"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [
@@ -93,6 +93,178 @@
           "target": "@ui/flow/flow-nodes.tsx"
         }
       ],
+      "categories": ["flow"]
+    },
+    {
+      "name": "flow-layout",
+      "type": "registry:ui",
+      "title": "Flow layout",
+      "description": "Auto-layout for React Flow with Dagre or ELK (lazy, optional web worker): measured nodes, animated moves, groups as sub-flows, a toolbar.",
+      "dependencies": ["@xyflow/react@13.0.3", "@dagrejs/dagre@3.1.4", "elkjs@0.12.2", "motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/button",
+        "@bibz/select",
+        "@bibz/toggle-group",
+        "@bibz/flow"
+      ],
+      "files": [
+        {
+          "path": "ui/flow/flow-layout.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/flow-layout.tsx"
+        }
+      ],
+      "docs": "ELK runs on the main thread by default (a lazy chunk). To move it to a web worker, pass `elkWorkerUrl` the URL of `elkjs/lib/elk-worker.min.js` (with Vite: `import url from \"elkjs/lib/elk-worker.min.js?url\"`).",
+      "categories": ["flow"]
+    },
+    {
+      "name": "flow-node-kinds",
+      "type": "registry:ui",
+      "title": "Flow node kinds",
+      "description": "Workflow node kinds from one spec each: trigger, HTTP, if/else, switch, loop, wait, merge, code, database, AI agent and its model/tools, approval, sub-flow; typed ports.",
+      "dependencies": ["@xyflow/react@13.0.3"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/select",
+        "@bibz/switch",
+        "@bibz/tags-input",
+        "@bibz/textarea",
+        "@bibz/flow-node",
+        "@bibz/flow-handle"
+      ],
+      "files": [
+        {
+          "path": "ui/flow/kinds/flow-ports.ts",
+          "type": "registry:ui",
+          "target": "@ui/flow/kinds/flow-ports.ts"
+        },
+        {
+          "path": "ui/flow/kinds/flow-kinds.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/kinds/flow-kinds.tsx"
+        },
+        {
+          "path": "ui/flow/kinds/flow-node-params.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/kinds/flow-node-params.tsx"
+        },
+        {
+          "path": "ui/flow/kinds/flow-kind-node.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/kinds/flow-kind-node.tsx"
+        }
+      ],
+      "meta": {
+        "parts": {
+          "flow-ports": "Port types, their tone and shape, and which may connect.",
+          "flow-kinds": "The catalogue of kinds (FLOW_KINDS, defineFlowKind), the FlowKinds context, createFlowKindNode and the run-state context.",
+          "flow-node-params": "Parameter rows inside a node and the form control for one param.",
+          "flow-kind-node": "The node that draws any kind, its port strip and branch rows, and the nodeTypes map."
+        }
+      },
+      "categories": ["flow"]
+    },
+    {
+      "name": "flow-editor",
+      "type": "registry:ui",
+      "title": "Flow editor",
+      "description": "Workflow builder tooling: drag-in palette, inspector, right-click menu, undo/redo, copy/paste, shortcuts, typed connections and a run animated along the edges.",
+      "dependencies": ["@xyflow/react@13.0.3"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/context-menu",
+        "@bibz/field",
+        "@bibz/input",
+        "@bibz/kbd",
+        "@bibz/scroll-area",
+        "@bibz/search-input",
+        "@bibz/switch",
+        "@bibz/tooltip",
+        "@bibz/flow",
+        "@bibz/flow-edge",
+        "@bibz/flow-node",
+        "@bibz/flow-node-kinds"
+      ],
+      "files": [
+        {
+          "path": "ui/flow/editor/flow-editor-context.ts",
+          "type": "registry:ui",
+          "target": "@ui/flow/editor/flow-editor-context.ts"
+        },
+        {
+          "path": "ui/flow/editor/use-flow-history.ts",
+          "type": "registry:ui",
+          "target": "@ui/flow/editor/use-flow-history.ts"
+        },
+        {
+          "path": "ui/flow/editor/use-flow-clipboard.ts",
+          "type": "registry:ui",
+          "target": "@ui/flow/editor/use-flow-clipboard.ts"
+        },
+        {
+          "path": "ui/flow/editor/use-flow-connection.ts",
+          "type": "registry:ui",
+          "target": "@ui/flow/editor/use-flow-connection.ts"
+        },
+        {
+          "path": "ui/flow/editor/use-flow-shortcuts.ts",
+          "type": "registry:ui",
+          "target": "@ui/flow/editor/use-flow-shortcuts.ts"
+        },
+        {
+          "path": "ui/flow/editor/use-flow-run.ts",
+          "type": "registry:ui",
+          "target": "@ui/flow/editor/use-flow-run.ts"
+        },
+        {
+          "path": "ui/flow/editor/flow-editor-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/editor/flow-editor-menu.tsx"
+        },
+        {
+          "path": "ui/flow/editor/flow-editor.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/editor/flow-editor.tsx"
+        },
+        {
+          "path": "ui/flow/editor/flow-palette.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/editor/flow-palette.tsx"
+        },
+        {
+          "path": "ui/flow/editor/flow-inspector.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/editor/flow-inspector.tsx"
+        },
+        {
+          "path": "ui/flow/editor/flow-run-panel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/flow/editor/flow-run-panel.tsx"
+        }
+      ],
+      "meta": {
+        "parts": {
+          "flow-editor-context": "The shared editor state (useFlowEditor) and the run's edge states.",
+          "use-flow-history": "Undo and redo that record the graph when it rests.",
+          "use-flow-clipboard": "Copy, cut, paste, duplicate, delete, disable, select all.",
+          "use-flow-connection": "Typed isValidConnection and the matching onConnect.",
+          "use-flow-shortcuts": "The editor's keyboard and the shortcut list.",
+          "use-flow-run": "The run engine and simulateFlowNode.",
+          "flow-editor-menu": "The canvas's right-click menu.",
+          "flow-editor": "FlowEditor, FlowEditorCanvas, FlowEditorToolbar, FlowRunEdge, useFlowDrop.",
+          "flow-palette": "The draggable node library.",
+          "flow-inspector": "The properties panel of the selection.",
+          "flow-run-panel": "Run controls, progress and the step log."
+        }
+      },
+      "docs": "Needs `flow.css` (see the `flow` item). Nodes come from `flow-node-kinds`; pass your own catalogue with `<FlowEditor kinds={{ ...FLOW_KINDS, mine }}>` and your runner with `execute`.",
       "categories": ["flow"]
     }
   ]

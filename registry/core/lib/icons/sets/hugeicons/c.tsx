@@ -129,7 +129,6 @@ import CircleSlashIcon from "@hugeicons/core-free-icons/CircleSlashIcon";
 import CircleSlash2Icon from "@hugeicons/core-free-icons/CircleSlash2Icon";
 import CircleSmallIcon from "@hugeicons/core-free-icons/CircleSmallIcon";
 import StarCircleIcon from "@hugeicons/core-free-icons/StarCircleIcon";
-import StopCircleIcon from "@hugeicons/core-free-icons/StopCircleIcon";
 import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon";
 import UserCircle02Icon from "@hugeicons/core-free-icons/UserCircle02Icon";
 import CircleXIcon from "@hugeicons/core-free-icons/CircleXIcon";
@@ -177,7 +176,6 @@ import CloudSyncIcon from "@hugeicons/core-free-icons/CloudSyncIcon";
 import CloudyIcon from "@hugeicons/core-free-icons/CloudyIcon";
 import CloverIcon from "@hugeicons/core-free-icons/CloverIcon";
 import ClubIcon from "@hugeicons/core-free-icons/ClubIcon";
-import CodeXmlIcon from "@hugeicons/core-free-icons/CodeXmlIcon";
 import CogIcon from "@hugeicons/core-free-icons/CogIcon";
 import Coins01Icon from "@hugeicons/core-free-icons/Coins01Icon";
 import Columns3CogIcon from "@hugeicons/core-free-icons/Columns3CogIcon";
@@ -196,7 +194,6 @@ import CookieIcon from "@hugeicons/core-free-icons/CookieIcon";
 import CookingPotIcon from "@hugeicons/core-free-icons/CookingPotIcon";
 import CopyCheckIcon from "@hugeicons/core-free-icons/CopyCheckIcon";
 import CopyMinusIcon from "@hugeicons/core-free-icons/CopyMinusIcon";
-import CopyPlusIcon from "@hugeicons/core-free-icons/CopyPlusIcon";
 import CopySlashIcon from "@hugeicons/core-free-icons/CopySlashIcon";
 import CopyXIcon from "@hugeicons/core-free-icons/CopyXIcon";
 import CopyleftIcon from "@hugeicons/core-free-icons/CopyleftIcon";
@@ -349,7 +346,6 @@ export const icons: Table = {
   CircleSlash2: hi(CircleSlash2Icon),
   CircleSmall: hi(CircleSmallIcon),
   CircleStar: hi(StarCircleIcon),
-  CircleStop: hi(StopCircleIcon),
   CircleUser: hi(UserCircleIcon),
   CircleUserRound: hi(UserCircle02Icon),
   CircleX: hi(CircleXIcon),
@@ -400,7 +396,6 @@ export const icons: Table = {
   Cloudy: hi(CloudyIcon),
   Clover: hi(CloverIcon),
   Club: hi(ClubIcon),
-  CodeXml: hi(CodeXmlIcon),
   Cog: hi(CogIcon),
   Coins: hi(Coins01Icon),
   Columns3Cog: hi(Columns3CogIcon),
@@ -419,7 +414,6 @@ export const icons: Table = {
   CookingPot: hi(CookingPotIcon),
   CopyCheck: hi(CopyCheckIcon),
   CopyMinus: hi(CopyMinusIcon),
-  CopyPlus: hi(CopyPlusIcon),
   CopySlash: hi(CopySlashIcon),
   CopyX: hi(CopyXIcon),
   Copyleft: hi(CopyleftIcon),

@@ -42,7 +42,6 @@ import AngleIcon from "@hugeicons/core-free-icons/AngleIcon";
 import AntennaIcon from "@hugeicons/core-free-icons/AntennaIcon";
 import AnvilIcon from "@hugeicons/core-free-icons/AnvilIcon";
 import ApertureIcon from "@hugeicons/core-free-icons/ApertureIcon";
-import CursorInWindowIcon from "@hugeicons/core-free-icons/CursorInWindowIcon";
 import AppWindowMacIcon from "@hugeicons/core-free-icons/AppWindowMacIcon";
 import AppleIcon from "@hugeicons/core-free-icons/AppleIcon";
 import ArchiveArrowDownIcon from "@hugeicons/core-free-icons/ArchiveArrowDownIcon";
@@ -147,10 +146,6 @@ import BellElectricIcon from "@hugeicons/core-free-icons/BellElectricIcon";
 import BellMinusIcon from "@hugeicons/core-free-icons/BellMinusIcon";
 import BellPlusIcon from "@hugeicons/core-free-icons/BellPlusIcon";
 import BellRingIcon from "@hugeicons/core-free-icons/BellRingIcon";
-import BetweenHorizontalEndIcon from "@hugeicons/core-free-icons/BetweenHorizontalEndIcon";
-import BetweenHorizontalStartIcon from "@hugeicons/core-free-icons/BetweenHorizontalStartIcon";
-import BetweenVerticalEndIcon from "@hugeicons/core-free-icons/BetweenVerticalEndIcon";
-import BetweenVerticalStartIcon from "@hugeicons/core-free-icons/BetweenVerticalStartIcon";
 import BicepsFlexedIcon from "@hugeicons/core-free-icons/BicepsFlexedIcon";
 import BinaryIcon from "@hugeicons/core-free-icons/BinaryIcon";
 import BinocularsIcon from "@hugeicons/core-free-icons/BinocularsIcon";
@@ -201,7 +196,6 @@ import BotMessageSquareIcon from "@hugeicons/core-free-icons/BotMessageSquareIco
 import BotOffIcon from "@hugeicons/core-free-icons/BotOffIcon";
 import BowArrowIcon from "@hugeicons/core-free-icons/BowArrowIcon";
 import BowlingIcon from "@hugeicons/core-free-icons/BowlingIcon";
-import BoxesIcon from "@hugeicons/core-free-icons/BoxesIcon";
 import BoxingGloveIcon from "@hugeicons/core-free-icons/BoxingGloveIcon";
 import BracketsIcon from "@hugeicons/core-free-icons/BracketsIcon";
 import BrainCircuitIcon from "@hugeicons/core-free-icons/BrainCircuitIcon";
@@ -266,7 +260,6 @@ export const icons: Table = {
   Antenna: hi(AntennaIcon),
   Anvil: hi(AnvilIcon),
   Aperture: hi(ApertureIcon),
-  AppWindow: hi(CursorInWindowIcon),
   AppWindowMac: hi(AppWindowMacIcon),
   Apple: hi(AppleIcon),
   ArchiveArrowDown: hi(ArchiveArrowDownIcon),
@@ -371,10 +364,6 @@ export const icons: Table = {
   BellMinus: hi(BellMinusIcon),
   BellPlus: hi(BellPlusIcon),
   BellRing: hi(BellRingIcon),
-  BetweenHorizontalEnd: hi(BetweenHorizontalEndIcon),
-  BetweenHorizontalStart: hi(BetweenHorizontalStartIcon),
-  BetweenVerticalEnd: hi(BetweenVerticalEndIcon),
-  BetweenVerticalStart: hi(BetweenVerticalStartIcon),
   BicepsFlexed: hi(BicepsFlexedIcon),
   Binary: hi(BinaryIcon),
   Binoculars: hi(BinocularsIcon),
@@ -425,7 +414,6 @@ export const icons: Table = {
   BotOff: hi(BotOffIcon),
   BowArrow: hi(BowArrowIcon),
   Bowling: hi(BowlingIcon),
-  Boxes: hi(BoxesIcon),
   BoxingGlove: hi(BoxingGloveIcon),
   Brackets: hi(BracketsIcon),
   BrainCircuit: hi(BrainCircuitIcon),
