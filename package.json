@@ -109,6 +109,7 @@
     "yjs": "13.6.33"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.17",
     "@biomejs/biome": "2.6.10",
     "@testing-library/react": "16.3.3",
     "@types/node": "24.19.4",
