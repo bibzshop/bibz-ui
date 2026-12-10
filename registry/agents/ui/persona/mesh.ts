@@ -9,8 +9,8 @@ import {
   centroid,
   densify,
   ellipsePoints,
-  personaRng,
   type Pt,
+  personaRng,
   roundRectPoints,
   shapeOutline,
 } from "./geometry";

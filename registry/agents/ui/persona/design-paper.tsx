@@ -2,7 +2,7 @@
 // layered over the one below with a crisp offset shadow and a pale cut edge, arms pinned on with a
 // brass brad and swinging, the whole thing grained like card stock and moving in stop motion.
 import type { Shape } from "./anatomy";
-import { centroid, densify, personaRng, polyPath, type Pt, shapeOutline, shapePath } from "./geometry";
+import { centroid, densify, type Pt, personaRng, polyPath, shapeOutline, shapePath } from "./geometry";
 import { type PersonaDesignProps, PersonaScene, personaTone } from "./scene";
 
 /** A hand-cut outline: sampled, each point nudged, the piece turned a little. */

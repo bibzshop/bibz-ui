@@ -2,12 +2,17 @@
 // the CSS motion moves — the floor shadow, the floating wrapper, the body (squash, sway), the face
 // (blinks) and the mood's sign. Each design passes its own painters for shapes, eyes and mouth.
 import type * as React from "react";
-
 import type { Anatomy, Shape } from "./anatomy";
 import { type Expression, signAnchor } from "./expression";
 import { eyeMarks, type FaceMark, mouthMarks, type SignPart, signParts } from "./face";
+import type { PersonaLook, PersonaMood } from "./types";
 
 export interface PersonaDesignProps {
+  /** The whole look: every part, kind and colour. Colours are read as `var(--persona-*)` (see palette.ts). */
+  look: PersonaLook;
+  mood: PersonaMood;
+  framing: "full" | "head";
+  /** The shared silhouette helper; a design may ignore it and build its own geometry from `look`. */
   anatomy: Anatomy;
   expr: Expression;
   /** A unique prefix for ids of gradients, filters and patterns. */
