@@ -9,7 +9,7 @@
  *   <AgentAvatar name="Ada Lovelace" src="/ada.png" size="lg" />
  *
  * Props: `name` (accessible name, and the initials), `look` (a mascot look; without it `src`, then
- * the initials), `src`, `size` (`sm` 24 | `default` 32 | `lg` 40 | `xl` 56 | `2xl` 96 px),
+ * the initials), `persona` (a `PersonaLook`: drawn in its own design, over `look`), `src`, `size` (`sm` 24 | `default` 32 | `lg` 40 | `xl` 56 | `2xl` 96 px),
  * `status`, `indicator` (`ring` | `dot` | `none`), `mood` (the mascot's; follows `status` by
  * default), `animate` (`hover` | `always` | `never`), `awake` (a parent's hover: wakes it up),
  * `render` (the mascot's paint style), `seed`, `colors` (the mascot's colours), `color` (the
@@ -26,6 +26,7 @@ import {
   type BotMood,
   type BotRender,
 } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import { Persona, type PersonaLook, personaColorOf } from "@/registry/agents/ui/persona/persona";
 import { Avatar, AvatarFallback, AvatarImage } from "@/registry/base/ui/avatar";
 import { type Status, StatusIndicator } from "@/registry/base/ui/status-indicator";
 import { useMotionPreset } from "@/registry/core/lib/motion";
@@ -151,6 +152,8 @@ function AgentAvatarRing({ status, size }: { status: Status; size: AgentAvatarSi
 export interface AgentAvatarProps extends Omit<React.ComponentProps<"span">, "children" | "color"> {
   name: string;
   look?: BotLook;
+  /** A persona: the face is drawn in its design (low poly, clay…) instead of the mascot. */
+  persona?: PersonaLook;
   src?: string;
   size?: AgentAvatarSize;
   status?: Status;
@@ -183,6 +186,7 @@ const STATUS_WORDS: Record<Status, string> = {
 function AgentAvatar({
   name,
   look,
+  persona,
   src,
   size = "default",
   status,
@@ -219,7 +223,12 @@ function AgentAvatar({
       data-status={status}
       data-awake={woken || undefined}
       className={cn("relative inline-grid shrink-0 place-items-center", className)}
-      style={{ "--agent-color": agentColorOf(look, color), ...style } as React.CSSProperties}
+      style={
+        {
+          "--agent-color": color ?? (persona ? personaColorOf(persona) : agentColorOf(look)),
+          ...style,
+        } as React.CSSProperties
+      }
       initial={false}
       animate={shake ? { x: [0, -2.5, 2.5, -1.5, 1.5, 0] } : { x: 0 }}
       transition={{ duration: preset.duration.slower, ease: preset.ease.standard }}
@@ -250,7 +259,24 @@ function AgentAvatar({
             "radial-gradient(circle at 50% 26%, color-mix(in oklab, var(--agent-color) 28%, var(--card)), color-mix(in oklab, var(--agent-color) 9%, var(--muted)) 74%)",
         }}
       >
-        {look ? (
+        {persona ? (
+          <span
+            data-slot="agent-avatar-persona"
+            className={cn(
+              "grid size-full place-items-center transition-transform duration-slow ease-enter",
+              woken && "scale-[1.08]",
+            )}
+          >
+            <Persona
+              look={persona}
+              mood={mood ?? (status ? MOOD_OF_STATUS[status] : "idle")}
+              framing="head"
+              size={px}
+              frozen={!moving}
+              seed={seed ?? name.length}
+            />
+          </span>
+        ) : look ? (
           <span
             data-slot="agent-avatar-mascot"
             className={cn(

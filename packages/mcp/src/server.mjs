@@ -188,6 +188,8 @@ const ALIASES = {
   // AI & Agents
   assistant: "chatbot chat",
   bot: "agent-mascot agent-card",
+  character: "persona persona-creator",
+  persona: "persona persona-creator",
   llm: "model-selector",
   voice: "voice-pill speech-input",
   voix: "voice-pill speech-input",

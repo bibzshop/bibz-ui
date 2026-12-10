@@ -63,6 +63,7 @@ const OPTIONS: AgentEditorOptions = {
       name: "Reviewer",
       description: "Reads diffs and comments, changes nothing.",
       look: { ...DEFAULT_BOT_LOOK, head: "tv", eyes: "visor", hat: "crown", color: "cobalt" },
+      persona: { design: "lowpoly", kind: "robot", eyes: "visor", accessory: "crown", color: "cobalt" },
       draft: {
         tools: ["Read", "Grep", "Glob"],
         skills: ["code-review"],
@@ -76,6 +77,7 @@ const OPTIONS: AgentEditorOptions = {
       name: "Builder",
       description: "Implements a ticket end to end, tests first.",
       look: DEFAULT_BOT_LOOK,
+      persona: { design: "clay", kind: "creature", eyes: "wide", accessory: "leaf", color: "ember" },
       draft: {
         tools: ["Read", "Grep", "Glob", "Edit", "Write", "Bash"],
         skills: ["tdd"],
@@ -88,6 +90,7 @@ const OPTIONS: AgentEditorOptions = {
       name: "Docs writer",
       description: "Keeps the README and the changelog true.",
       look: { ...DEFAULT_BOT_LOOK, head: "round", ears: "cat", face: "glasses", color: "flamingo" },
+      persona: { design: "paper", kind: "humanoid", eyes: "dots", accessory: "headphones", color: "flamingo" },
       draft: { tools: ["Read", "Edit"], skills: ["release-notes"], effort: "low", model: "sonnet-5.5" },
     },
   ],
@@ -98,6 +101,7 @@ const REVIEWER: AgentDraft = {
   name: "Reviewer",
   description: "Reads every diff before it merges.",
   look: { ...DEFAULT_BOT_LOOK, head: "tv", eyes: "visor", hat: "crown", color: "cobalt" },
+  persona: { design: "lowpoly", kind: "robot", eyes: "visor", accessory: "crown", color: "cobalt" },
   render: "dots",
   harness: "claude",
   model: "opus-5.5",
@@ -178,6 +182,14 @@ function StageOnly() {
   );
 }
 
+function LegacyMascot() {
+  const [draft, setDraft] = React.useState<AgentDraft>(() => {
+    const { persona: _persona, ...rest } = REVIEWER;
+    return rest;
+  });
+  return <AgentEditor value={draft} onChange={setDraft} options={OPTIONS} tabs={["appearance"]} inventory={false} />;
+}
+
 function PermissionsOnly() {
   const [mode, setMode] = React.useState<AgentPermissionMode>("normal");
   return <AgentPermissionPicker value={mode} onValueChange={setMode} className="w-full max-w-xl" />;
@@ -197,6 +209,7 @@ export const variants = {
     />
   ),
   "Only the stage": StageOnly,
+  "A saved mascot look, no persona yet": LegacyMascot,
 };
 
 export const props = [
