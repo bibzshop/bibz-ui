@@ -5,14 +5,17 @@ import { BrainstormBoard } from "@/registry/blocks/ui/brainstorm-board";
 export const layout = "padded";
 
 export default function BrainstormBoardDemo() {
-  return <BrainstormBoard />;
+  return <BrainstormBoard assetPath="/excalidraw/" />;
 }
 
 export const variants = {
-  "Another topic, alone": () => <BrainstormBoard topic="Names for the new app" collaborators={[]} />,
+  "Another topic, alone": () => (
+    <BrainstormBoard assetPath="/excalidraw/" topic="Names for the new app" collaborators={[]} />
+  ),
 };
 
 export const props = [
+  { name: "assetPath", type: "string", description: "Where Excalidraw's fonts are served (self-hosting)." },
   {
     name: "topic",
     type: "string",

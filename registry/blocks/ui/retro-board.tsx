@@ -135,6 +135,8 @@ const SAMPLE_TEAM: WhiteboardPresence[] = [
 ];
 
 export interface RetroBoardProps extends React.ComponentProps<"section"> {
+  /** Where Excalidraw's `fonts/` folder is served (see `whiteboard`); otherwise a CDN. */
+  assetPath?: string;
   title?: string;
   columns?: readonly RetroColumn[];
   team?: readonly WhiteboardPresence[];
@@ -142,6 +144,7 @@ export interface RetroBoardProps extends React.ComponentProps<"section"> {
 }
 
 function RetroBoard({
+  assetPath,
   title = "Sprint 24 retro",
   columns = sampleColumns,
   team = SAMPLE_TEAM,
@@ -160,6 +163,7 @@ function RetroBoard({
       {...props}
     >
       <Whiteboard
+        assetPath={assetPath}
         defaultScene={scene}
         onSceneChange={onSceneChange}
         nativeToolbar={false}

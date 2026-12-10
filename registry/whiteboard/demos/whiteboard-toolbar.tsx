@@ -17,6 +17,9 @@ import {
 
 export const layout = "padded";
 
+/** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
+const ASSETS = "/excalidraw/";
+
 function ClearButton() {
   const { api } = useWhiteboard();
   return (
@@ -28,7 +31,7 @@ function ClearButton() {
 
 export default function WhiteboardToolbarDemo() {
   return (
-    <Whiteboard nativeToolbar={false} className="h-[480px]">
+    <Whiteboard assetPath={ASSETS} nativeToolbar={false} className="h-[480px]">
       <WhiteboardCanvas />
       <WhiteboardOverlay position="top">
         <WhiteboardToolbar>
@@ -45,7 +48,7 @@ const SKETCH = whiteboardTools.filter((t) => ["selection", "hand", "freedraw", "
 
 export const variants = {
   "Vertical, a few tools": () => (
-    <Whiteboard nativeToolbar={false} className="h-[420px]">
+    <Whiteboard assetPath={ASSETS} nativeToolbar={false} className="h-[420px]">
       <WhiteboardCanvas />
       <WhiteboardOverlay position="left">
         <WhiteboardToolbar orientation="vertical">

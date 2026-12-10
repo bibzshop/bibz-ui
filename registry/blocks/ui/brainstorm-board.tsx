@@ -106,6 +106,8 @@ const SAMPLE_PEOPLE: WhiteboardPresence[] = [
 ];
 
 export interface BrainstormBoardProps extends React.ComponentProps<"section"> {
+  /** Where Excalidraw's `fonts/` folder is served (see `whiteboard`); otherwise a CDN. */
+  assetPath?: string;
   topic?: string;
   scene?: WhiteboardScene;
   collaborators?: readonly WhiteboardPresence[];
@@ -113,6 +115,7 @@ export interface BrainstormBoardProps extends React.ComponentProps<"section"> {
 }
 
 function BrainstormBoard({
+  assetPath,
   topic = "Q3 growth ideas",
   scene,
   collaborators = SAMPLE_PEOPLE,
@@ -146,6 +149,7 @@ function BrainstormBoard({
         </div>
       </header>
       <Whiteboard
+        assetPath={assetPath}
         defaultScene={initial}
         nativeToolbar={false}
         name={topic}

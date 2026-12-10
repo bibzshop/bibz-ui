@@ -7,6 +7,9 @@ import { WhiteboardExportMenu } from "@/registry/whiteboard/ui/whiteboard-export
 
 export const layout = "padded";
 
+/** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
+const ASSETS = "/excalidraw/";
+
 const SCENE = {
   skeleton: [
     { type: "ellipse" as const, x: 0, y: 0, width: 160, height: 100, label: { text: "Export me" } },
@@ -16,7 +19,7 @@ const SCENE = {
 
 export default function WhiteboardExportMenuDemo() {
   return (
-    <Whiteboard defaultScene={SCENE} name="export-demo" className="h-[420px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={SCENE} name="export-demo" className="h-[420px]">
       <WhiteboardCanvas topRight={<WhiteboardExportMenu />} />
     </Whiteboard>
   );
@@ -24,7 +27,7 @@ export default function WhiteboardExportMenuDemo() {
 
 export const variants = {
   "Custom trigger, dark images": () => (
-    <Whiteboard defaultScene={SCENE} className="h-[420px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={SCENE} className="h-[420px]">
       <WhiteboardCanvas
         topRight={
           <WhiteboardExportMenu formats={["png", "svg"]} dark fileName="sketch">

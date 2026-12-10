@@ -5,9 +5,12 @@ import { type WhiteboardLibraryEntry, WhiteboardLibrary } from "@/registry/white
 
 export const layout = "padded";
 
+/** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
+const ASSETS = "/excalidraw/";
+
 export default function WhiteboardLibraryDemo() {
   return (
-    <Whiteboard className="h-[520px]">
+    <Whiteboard assetPath={ASSETS} className="h-[520px]">
       <WhiteboardCanvas />
       <WhiteboardOverlay position="right">
         <WhiteboardLibrary />
@@ -41,7 +44,7 @@ const UI_KIT: WhiteboardLibraryEntry[] = [
 
 export const variants = {
   "Custom items, one column": () => (
-    <Whiteboard className="h-[420px]">
+    <Whiteboard assetPath={ASSETS} className="h-[420px]">
       <WhiteboardCanvas />
       <WhiteboardOverlay position="right">
         <WhiteboardLibrary title="UI kit" items={UI_KIT} columns={1} className="w-40" />

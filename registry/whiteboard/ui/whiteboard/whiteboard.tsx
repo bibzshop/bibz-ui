@@ -104,9 +104,19 @@ function Whiteboard({
   fit = true,
   asChild,
   className,
+  ref: forwardedRef,
   ...props
 }: WhiteboardProps) {
   const ref = React.useRef<HTMLDivElement>(null);
+  // The consumer's ref and ours (useDarkMode reads it): both get the element.
+  const setRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      ref.current = node;
+      if (typeof forwardedRef === "function") return forwardedRef(node);
+      if (forwardedRef) forwardedRef.current = node;
+    },
+    [forwardedRef],
+  );
   const { module, status } = useExcalidraw(assetPath);
   const dark = useDarkMode(ref, theme);
   const [api, setApi] = React.useState<ExcalidrawImperativeAPI | null>(null);
@@ -164,7 +174,8 @@ function Whiteboard({
   return (
     <WhiteboardContext.Provider value={value}>
       <Comp
-        ref={ref}
+        {...props}
+        ref={setRef}
         data-slot="whiteboard"
         data-status={status}
         data-theme={dark ? "dark" : "light"}
@@ -174,7 +185,6 @@ function Whiteboard({
           "relative isolate min-h-80 overflow-hidden rounded-(--card-radius) border border-line bg-background text-foreground",
           className,
         )}
-        {...props}
       />
     </WhiteboardContext.Provider>
   );
@@ -271,25 +281,26 @@ function WhiteboardCanvas({
     });
   }, [controlled, api, module, scene]);
 
-  // Skeleton text is measured when converted, often before Excalidraw's fonts have loaded:
-  // measure it again once they have.
+  // Skeleton text is measured when converted, often before Excalidraw's fonts have loaded.
+  // Excalidraw starts loading the scene's fonts as it lays the scene out (its first change):
+  // once they are ready, measure the text again, once.
   React.useEffect(() => {
     if (!api || !module || !initialData?.elements.some((el) => el.type === "text")) return;
-    const fonts = document.fonts;
     let live = true;
-    const refresh = () => {
-      if (!live) return;
-      const elements = module.restoreElements(api.getSceneElementsIncludingDeleted(), null, {
-        refreshDimensions: true,
-        repairBindings: true,
+    const off = api.onChange(() => {
+      off();
+      void document.fonts.ready.then(() => {
+        if (!live) return;
+        const elements = module.restoreElements(api.getSceneElementsIncludingDeleted(), null, {
+          refreshDimensions: true,
+          repairBindings: true,
+        });
+        api.updateScene({ elements, captureUpdate: module.CaptureUpdateAction.NEVER });
       });
-      api.updateScene({ elements, captureUpdate: module.CaptureUpdateAction.NEVER });
-    };
-    fonts.addEventListener("loadingdone", refresh);
-    void fonts.ready.then(refresh);
+    });
     return () => {
       live = false;
-      fonts.removeEventListener("loadingdone", refresh);
+      off();
     };
   }, [api, module, initialData]);
 

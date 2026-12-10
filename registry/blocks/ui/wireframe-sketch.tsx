@@ -167,6 +167,8 @@ function SketchStyleSwitch() {
 }
 
 export interface WireframeSketchProps extends React.ComponentProps<"section"> {
+  /** Where Excalidraw's `fonts/` folder is served (see `whiteboard`); otherwise a CDN. */
+  assetPath?: string;
   title?: string;
   scene?: WhiteboardScene;
   kit?: readonly WhiteboardLibraryEntry[];
@@ -174,6 +176,7 @@ export interface WireframeSketchProps extends React.ComponentProps<"section"> {
 }
 
 function WireframeSketch({
+  assetPath,
   title = "Landing page",
   scene = landing,
   kit = wireframeKit,
@@ -191,6 +194,7 @@ function WireframeSketch({
       {...props}
     >
       <Whiteboard
+        assetPath={assetPath}
         defaultScene={scene}
         onSceneChange={onSceneChange}
         name={title}
