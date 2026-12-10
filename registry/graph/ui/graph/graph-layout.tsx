@@ -145,7 +145,11 @@ function GraphLayout({
   const [typeState, setTypeState] = React.useState(defaultType);
   const type = typeProp ?? typeState;
   const [running, setRunning] = React.useState(false);
-  const worker = React.useRef<FA2LayoutSupervisor | null>(null);
+  // The worker belongs to one graph: a new graph gets a new worker.
+  const worker = React.useRef<{ graph: GraphInstance; supervisor: FA2LayoutSupervisor } | null>(null);
+  // ms of ForceAtlas2 left before it stops by itself; counted only while it really runs.
+  const remaining = React.useRef<number | null>(null);
+  const resumedAt = React.useRef(0);
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const tween = React.useRef(0);
   const options = { seed, groupBy: groupBy ?? colorBy, iterations, settings };
@@ -154,12 +158,37 @@ function GraphLayout({
   const liveRef = React.useRef(live);
   liveRef.current = live;
   const disposed = React.useRef(false);
+  const graphRef = React.useRef(graph);
+  graphRef.current = graph;
   const placed = React.useRef(false);
 
   const stop = React.useCallback(() => {
     clearTimeout(timer.current);
-    worker.current?.stop();
+    timer.current = undefined;
+    remaining.current = null;
+    worker.current?.supervisor.stop();
     setRunning(false);
+  }, []);
+
+  /** Runs the worker now, and arms the auto-stop for the time still left. */
+  const resume = React.useCallback(() => {
+    const w = worker.current?.supervisor;
+    if (!w) return;
+    if (!w.isRunning()) w.start();
+    clearTimeout(timer.current);
+    resumedAt.current = performance.now();
+    if (remaining.current !== null) timer.current = setTimeout(stop, remaining.current);
+  }, [stop]);
+
+  /** Off screen: stops the worker and keeps the time left. */
+  const pause = React.useCallback(() => {
+    const w = worker.current?.supervisor;
+    if (w?.isRunning()) w.stop();
+    if (timer.current !== undefined && remaining.current !== null) {
+      remaining.current = Math.max(0, remaining.current - (performance.now() - resumedAt.current));
+    }
+    clearTimeout(timer.current);
+    timer.current = undefined;
   }, []);
 
   const start = React.useCallback(async () => {
@@ -170,23 +199,25 @@ function GraphLayout({
       invalidate();
       return;
     }
+    if (worker.current && worker.current.graph !== graph) {
+      worker.current.supervisor.kill();
+      worker.current = null;
+    }
     if (!worker.current) {
       const { default: Supervisor } = await import("graphology-layout-forceatlas2/worker");
-      if (disposed.current) return;
-      worker.current = new Supervisor(graph, {
-        getEdgeWeight: weightOf,
-        settings: { ...forceAtlas2.inferSettings(graph), ...optionsRef.current.settings },
-      });
+      if (disposed.current || graphRef.current !== graph) return;
+      worker.current = {
+        graph,
+        supervisor: new Supervisor(graph, {
+          getEdgeWeight: weightOf,
+          settings: { ...forceAtlas2.inferSettings(graph), ...optionsRef.current.settings },
+        }),
+      };
     }
-    if (!liveRef.current) {
-      setRunning(true);
-      return;
-    }
-    worker.current.start();
+    remaining.current = duration;
     setRunning(true);
-    clearTimeout(timer.current);
-    if (duration !== null) timer.current = setTimeout(stop, duration);
-  }, [graph, reduced, duration, invalidate, stop]);
+    if (liveRef.current) resume();
+  }, [graph, reduced, duration, invalidate, resume]);
 
   const moveTo = React.useCallback(
     (next: GraphLayoutType) => {
@@ -233,11 +264,10 @@ function GraphLayout({
 
   // Off screen or hidden tab: pause the worker, resume when back.
   React.useEffect(() => {
-    const w = worker.current;
-    if (!w || !running) return;
-    if (live && !w.isRunning()) w.start();
-    if (!live && w.isRunning()) w.stop();
-  }, [live, running]);
+    if (!worker.current || !running) return;
+    if (live) resume();
+    else pause();
+  }, [live, running, resume, pause]);
 
   React.useEffect(() => {
     disposed.current = false;
@@ -245,15 +275,10 @@ function GraphLayout({
       disposed.current = true;
       clearTimeout(timer.current);
       cancelAnimationFrame(tween.current);
-      worker.current?.kill();
+      worker.current?.supervisor.kill();
       worker.current = null;
     };
   }, []);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the worker belongs to one graph.
-  React.useEffect(() => {
-    worker.current?.kill();
-    worker.current = null;
-  }, [graph]);
 
   const setType = React.useCallback(
     (next: GraphLayoutType) => {
