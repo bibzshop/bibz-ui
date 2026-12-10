@@ -28,7 +28,7 @@ import { Button } from "@/registry/base/ui/button";
 import { Progress } from "@/registry/base/ui/progress";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { CircleAlert, CircleCheck, File as FileIcon, Upload, X } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type FileUploadStatus = "idle" | "uploading" | "done" | "error";
 
@@ -58,6 +58,8 @@ export interface FileUploadProps extends Omit<React.ComponentProps<"div">, "defa
   multiple?: boolean;
   disabled?: boolean;
   messages?: FileUploadMessages;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   name?: string;
 }
 
@@ -132,6 +134,7 @@ function FileUpload({
   multiple = true,
   disabled = false,
   messages,
+  effect,
   name,
   className,
   children,
@@ -185,7 +188,7 @@ function FileUpload({
     },
     dragging,
     setDragging,
-    props: { accept, maxSize, maxFiles, multiple, disabled, messages },
+    props: { accept, maxSize, maxFiles, multiple, disabled, messages, effect },
     inputId,
   };
 
@@ -254,6 +257,8 @@ function FileUploadDropzone({ className, children, ...props }: React.ComponentPr
       aria-disabled={root.disabled || undefined}
       data-slot="file-upload-dropzone"
       data-dragging={dragging || undefined}
+      data-fx-surface=""
+      {...effectProps(root.effect)}
       onClick={openDialog}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -282,6 +287,7 @@ function FileUploadDropzone({ className, children, ...props }: React.ComponentPr
         "hover:border-line-strong hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "data-[dragging]:scale-[1.01] data-[dragging]:border-primary data-[dragging]:bg-primary/5 data-[dragging]:ring-4 data-[dragging]:ring-primary/15",
         "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+        effectClass(root.effect),
         className,
       )}
       {...props}

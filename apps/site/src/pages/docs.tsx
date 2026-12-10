@@ -26,6 +26,8 @@ const A = ({ href, children }: { href: string; children: ReactNode }) => (
 );
 
 const palettes = PALETTES.filter((p) => p.id !== "default" && p.id !== "custom");
+const aestheticSkins = SKINS.filter((s) => s.kind === "aesthetic");
+const brandSkins = SKINS.filter((s) => s.kind === "brand");
 
 export function DocsPage() {
   return (
@@ -139,8 +141,18 @@ export function DocsPage() {
           <p>
             Components are flat and neutral; they only read roles (<C>bg-surface-raised</C>, <C>border-line</C>,{" "}
             <C>rounded-(--card-radius)</C>). A style is one CSS file that gives the roles other values, so picking one
-            changes every component without touching any: {SKINS.map((s) => s.id).join(", ")}. Try them in the{" "}
-            <A href="/lab">style lab</A>.
+            changes every component without touching any. Styles are split into two groups:
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              <strong>Design styles</strong> ({aestheticSkins.length}): {aestheticSkins.map((s) => s.id).join(", ")}.
+            </li>
+            <li>
+              <strong>Brands</strong> ({brandSkins.length}): {brandSkins.map((s) => s.id).join(", ")}.
+            </li>
+          </ul>
+          <p>
+            Try them in the <A href="/lab">style lab</A>.
           </p>
           <CodeBlock
             file="sh"

@@ -1,14 +1,25 @@
-import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { Button } from "@/registry/base/ui/button";
+import { Kbd } from "@/registry/base/ui/kbd";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/base/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import {
   ArrowLeft,
   ArrowRight,
+  Keyboard,
   Maximize,
   Monitor,
   Moon,
@@ -25,7 +36,7 @@ import {
   useTheme,
   withStyle,
 } from "@/registry/core/lib/theme";
-import { SKINS, type SkinId } from "@/registry/core/lib/theme-options";
+import type { SkinId } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
 import {
   COMPONENTS,
@@ -45,9 +56,10 @@ import { CodeBlock, CopyButton } from "../code-block";
 import { DemoBoundary, Preview, useAsync } from "../demo";
 import { Anatomy } from "../exploded/anatomy";
 import { PANEL, Page, Panel } from "../page";
-import { packageManager } from "../stores";
+import { STYLE_GROUPS } from "../signal/style-switch";
+import { browseMode, packageManager, palette } from "../stores";
 import { usageOf } from "../usage";
-import { type ViewportWidth, ViewportFrame } from "../viewport-frame";
+import { ViewportFrame, type ViewportWidth } from "../viewport-frame";
 import { NotFound } from "./not-found";
 
 const TABS = ["preview", "anatomy", "parts", "variants", "props", "code", "dependencies"] as const;
@@ -256,10 +268,16 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="site">Site style</SelectItem>
-            {SKINS.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                {s.name}
-              </SelectItem>
+            {STYLE_GROUPS.map((group) => (
+              <SelectGroup key={group.kind}>
+                <SelectSeparator />
+                <SelectLabel className="font-mono text-[11px] tracking-wider uppercase">{group.label}</SelectLabel>
+                {group.skins.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             ))}
           </SelectContent>
         </Select>
@@ -311,7 +329,7 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
         </Button>
       </div>
       <ViewportFrame name={item.name} width={width} theme={scopedTheme} run={run} glassBackdrop={hasGlassBackdrop}>
-        <div ref={scope} className="mx-auto bg-background text-foreground">
+        <div ref={scope} data-demo-stage className="mx-auto bg-background text-foreground">
           {demo ? (
             hasGlassBackdrop ? (
               <div
@@ -482,14 +500,174 @@ function Neighbour({ item, side }: { item: Entry | undefined; side: "previous" |
   );
 }
 
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+}
+
+function isInteractiveArrowTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.closest("[data-demo-stage]")) return true;
+  if (
+    target.closest(
+      '[role="dialog"], [role="menu"], [role="listbox"], [role="tablist"], [role="slider"], [role="radiogroup"], [role="separator"]',
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function BrowseControls({
+  at,
+  total,
+  prev,
+  next,
+  browsing,
+  onToggleBrowse,
+}: {
+  at: number;
+  total: number;
+  prev: Entry | undefined;
+  next: Entry | undefined;
+  browsing: boolean;
+  onToggleBrowse: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <button
+        type="button"
+        aria-pressed={browsing}
+        onClick={onToggleBrowse}
+        title={
+          browsing
+            ? "Keyboard browse mode active (← / → or ↑ / ↓ step components, Esc to exit)"
+            : "Enable keyboard browse mode (← / → or ↑ / ↓ step components anywhere)"
+        }
+        className={cn(
+          "inline-flex h-7 items-center gap-1.5 rounded-md border px-2 font-mono text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          browsing
+            ? "border-primary/40 bg-primary/12 text-primary"
+            : "border-line bg-surface-sunken text-muted-foreground hover:text-foreground",
+        )}
+      >
+        <Keyboard className="size-3.5" />
+        <span>Browse</span>
+        {browsing && <span className="size-1.5 rounded-full bg-primary" />}
+      </button>
+      <div className="inline-flex h-7 items-center overflow-hidden rounded-md border border-line bg-surface-sunken font-mono text-xs">
+        {prev ? (
+          <Link
+            to={`/components/${prev.name}`}
+            aria-label={`Previous component: ${prev.title ?? prev.name}`}
+            title={`Previous: ${prev.title ?? prev.name} (←)`}
+            className="inline-flex h-full items-center px-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" />
+          </Link>
+        ) : (
+          <span className="inline-flex h-full items-center px-1.5 text-muted-foreground/35">
+            <ArrowLeft className="size-3.5" />
+          </span>
+        )}
+        <span className="border-x border-line px-2 text-[11px] text-muted-foreground tabular-nums">
+          {at + 1}/{total}
+        </span>
+        {next ? (
+          <Link
+            to={`/components/${next.name}`}
+            aria-label={`Next component: ${next.title ?? next.name}`}
+            title={`Next: ${next.title ?? next.name} (→)`}
+            className="inline-flex h-full items-center px-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <ArrowRight className="size-3.5" />
+          </Link>
+        ) : (
+          <span className="inline-flex h-full items-center px-1.5 text-muted-foreground/35">
+            <ArrowRight className="size-3.5" />
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function ComponentPage() {
   const { name = "" } = useParams();
+  const navigate = useNavigate();
   const item = entry(name);
   const demo = useAsync(() => (item ? loadDemo(item) : undefined), [name]);
   const demoCode = useAsync(() => (item ? loadDemoSource(item) : undefined), [name]);
   const [params, setParams] = useSearchParams();
+  const browsing = browseMode.use();
   const asked = params.get("tab") as Tab | null;
   const tab: Tab = asked && TABS.includes(asked) ? asked : "preview";
+  const at = item ? COMPONENTS.findIndex((e) => e.name === item.name) : -1;
+  const prevItem = at > 0 ? COMPONENTS[at - 1] : undefined;
+  const nextItem = at >= 0 && at < COMPONENTS.length - 1 ? COMPONENTS[at + 1] : undefined;
+
+  const stepComponent = useCallback(
+    (dir: -1 | 1) => {
+      const target = dir < 0 ? prevItem : nextItem;
+      if (!target) return;
+      const keepTab = params.get("tab");
+      const search = keepTab && keepTab !== "preview" ? `?tab=${encodeURIComponent(keepTab)}` : "";
+      navigate(`/components/${target.name}${search}`);
+    },
+    [prevItem, nextItem, navigate, params],
+  );
+
+  // Keyboard component browsing:
+  // - Browse mode ON: ← / ↑ = previous, → / ↓ = next anywhere (except text inputs / command palette), Esc exits.
+  // - Browse mode OFF: ← / → navigate when not in an input/demo/widget; ↑ / ↓ also work when focus is in the sidebar list.
+  useEffect(() => {
+    if (at < 0) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (palette.get()) return;
+      if (isEditableTarget(e.target)) return;
+
+      if (browsing && e.key === "Escape") {
+        e.preventDefault();
+        browseMode.set(false);
+        return;
+      }
+
+      const inSidebarNav = e.target instanceof HTMLElement && Boolean(e.target.closest("[data-component-nav]"));
+
+      if (browsing) {
+        if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          e.preventDefault();
+          stepComponent(-1);
+        } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          e.preventDefault();
+          stepComponent(1);
+        }
+        return;
+      }
+
+      if (inSidebarNav && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        e.preventDefault();
+        stepComponent(e.key === "ArrowDown" ? 1 : -1);
+        return;
+      }
+
+      if (isInteractiveArrowTarget(e.target)) return;
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepComponent(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepComponent(1);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [at, browsing, stepComponent]);
+
   if (!item) return <NotFound />;
 
   const shelf = shelfOf(item);
@@ -499,7 +677,6 @@ export function ComponentPage() {
   const variants = Object.entries(demo?.variants ?? {});
   const props = demo?.props ?? [];
   const files = (item.files?.length ?? 0) + (item.hasDemo ? 1 : 0);
-  const at = COMPONENTS.findIndex((e) => e.name === item.name);
   const stage =
     demo?.layout === "fullscreen"
       ? "h-[34rem] w-[60rem]"
@@ -539,8 +716,41 @@ export function ComponentPage() {
             </h1>
             <p className="mt-1 max-w-[72ch] text-sm text-pretty text-muted-foreground">{item.description}</p>
           </div>
-          <QuickInstall name={item.name} />
+          <div className="flex flex-wrap items-center gap-2">
+            {at >= 0 && (
+              <BrowseControls
+                at={at}
+                total={COMPONENTS.length}
+                prev={prevItem}
+                next={nextItem}
+                browsing={browsing}
+                onToggleBrowse={() => browseMode.set((on) => !on)}
+              />
+            )}
+            <QuickInstall name={item.name} />
+          </div>
         </header>
+        {browsing && at >= 0 && (
+          <div className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/25 bg-primary/6 px-3 py-1.5 font-mono text-xs text-muted-foreground sm:mx-6">
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="font-medium text-foreground">Keyboard browse</span>
+              <span>·</span>
+              <Kbd>←</Kbd>
+              <Kbd>→</Kbd>
+              <span>or</span>
+              <Kbd>↑</Kbd>
+              <Kbd>↓</Kbd>
+              <span>to step components</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => browseMode.set(false)}
+              className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+            >
+              Exit <Kbd>Esc</Kbd>
+            </button>
+          </div>
+        )}
         <Tabs
           value={tab}
           onValueChange={(v) =>

@@ -15,7 +15,7 @@
 import * as React from "react";
 import { ArrowUp, Flame } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
 import { effectFill, type FillMode, resolveFillMode } from "@/registry/data/lib/effect-fill";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
@@ -35,6 +35,8 @@ export interface ActivityHeatmapProps extends Omit<React.ComponentProps<"div">, 
   shape?: "square" | "dot";
   /** Cell fill: flat, dot matrix or dither screen. Follows the active effect when omitted. */
   mode?: FillMode;
+  /** Material effect modifier (drives `mode` when `mode` is omitted). Default `"inherit"`. */
+  effect?: EffectProp;
   /** CSS colour the levels are mixed from. Default `var(--chart-1)`. */
   color?: string;
   /** Minimum cell pitch, px, used to decide how many weeks fit. Default 12. */
@@ -151,10 +153,11 @@ function ActivityHeatmap({
   legendLabels,
   label = "Activity calendar",
   onSelectDate,
+  effect = "inherit",
   className,
   ...props
 }: ActivityHeatmapProps) {
-  const mode = resolveFillMode(modeProp, useActiveEffect());
+  const mode = resolveFillMode(modeProp, useActiveEffect(effect));
   const { reduced } = useMotionPreset();
   const rootRef = React.useRef<HTMLDivElement>(null);
   const bodyRef = React.useRef<HTMLDivElement>(null);

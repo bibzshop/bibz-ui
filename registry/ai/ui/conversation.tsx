@@ -19,7 +19,7 @@ import type { MessageLike } from "@/registry/ai/lib/ai-types";
 import { Button } from "@/registry/base/ui/button";
 import { Empty } from "@/registry/base/ui/empty";
 import { ArrowDownIcon, DownloadIcon } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 interface ComposerState {
   height: number;
@@ -313,6 +313,8 @@ export type ConversationScrollButtonProps = ComponentProps<typeof Button> & {
   /** An answer is streaming: a pulsing dot. */
   streaming?: boolean;
   newLabel?: (count: number) => string;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
 };
 
 export const ConversationScrollButton = ({
@@ -321,6 +323,7 @@ export const ConversationScrollButton = ({
   count: countProp,
   streaming = false,
   newLabel = (n) => (n === 1 ? "1 new message" : `${n} new messages`),
+  effect = "inherit",
   ...props
 }: ConversationScrollButtonProps) => {
   const { isAtBottom, scrollToBottom, contentRef } = useStickToBottomContext();
@@ -348,11 +351,13 @@ export const ConversationScrollButton = ({
   // Always mounted, so it can fade and drop out instead of vanishing.
   return (
     <Button
+      {...effectProps(effect)}
       className={cn(
         "absolute bottom-[calc(var(--conversation-composer-h,0px)+0.75rem)] left-[50%] z-30 translate-x-[-50%] rounded-full bg-surface-floating text-foreground shadow-floating surface-floating hover:bg-accent pointer-coarse:size-11",
         "transition-[opacity,translate,scale,bottom] duration-base ease-standard",
         text && "w-auto gap-1.5 px-3 pointer-coarse:w-auto",
         isAtBottom && "pointer-events-none translate-y-2 scale-90 opacity-0",
+        effectClass(effect),
         className,
       )}
       onClick={handleScrollToBottom}
@@ -389,6 +394,8 @@ export type ConversationDownloadProps = Omit<ComponentProps<typeof Button>, "onC
   filename?: string;
   label?: string;
   formatMessage?: (message: MessageLike, index: number) => string;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
 };
 
 const defaultFormatMessage = (message: MessageLike): string => {
@@ -406,6 +413,7 @@ export const ConversationDownload = ({
   filename = "conversation.md",
   label = "Download the conversation",
   formatMessage = defaultFormatMessage,
+  effect = "inherit",
   className,
   children,
   ...props
@@ -425,7 +433,12 @@ export const ConversationDownload = ({
 
   return (
     <Button
-      className={cn("absolute top-4 right-4 rounded-full dark:bg-background dark:hover:bg-muted", className)}
+      {...effectProps(effect)}
+      className={cn(
+        "absolute top-4 right-4 rounded-full dark:bg-background dark:hover:bg-muted",
+        effectClass(effect),
+        className,
+      )}
       onClick={handleDownload}
       size="icon"
       type="button"

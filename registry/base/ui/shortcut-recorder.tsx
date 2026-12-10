@@ -32,7 +32,7 @@ import { IconButton } from "@/registry/base/ui/icon-button";
 import { detectPlatform, type KbdPlatform, KeyChord } from "@/registry/base/ui/kbd";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { RotateCcw, TriangleAlert, X } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const MODIFIER_CODES = new Set([
   "ControlLeft",
@@ -101,6 +101,8 @@ export interface ShortcutRecorderProps extends Omit<React.ComponentProps<"div">,
   platform?: KbdPlatform;
   labels?: Partial<ShortcutRecorderLabels>;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 interface ShortcutRecorderContextValue {
@@ -143,6 +145,7 @@ function ShortcutRecorder(props: ShortcutRecorderProps) {
     defaultChord: _defaultChord,
     conflict: _conflict,
     disabled: _disabled,
+    effect: _effect,
     ...rest
   } = props;
   const [chord, setChord] = useControllableState({ value, defaultValue, onChange: onValueChange });
@@ -280,11 +283,13 @@ function ShortcutRecorderTrigger({ className, onClick, onBlur, ...props }: React
         onBlur?.(event);
         if (recording) setRecording(false);
       }}
+      {...effectProps(root.effect)}
       className={cn(
-        "inline-flex h-9 min-w-32 items-center justify-center gap-2 rounded-(--field-radius) border border-input bg-field px-3 text-sm shadow-(--field-shadow) outline-none transition-[color,box-shadow]",
+        "inline-flex h-9 min-w-32 cursor-pointer items-center justify-center gap-2 rounded-(--field-radius) border border-input bg-field px-3 text-sm shadow-(--field-shadow) outline-none transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard hover:border-line-strong",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
         "data-recording:border-ring data-recording:ring-[3px] data-recording:ring-ring/30",
         "aria-invalid:border-destructive",
+        effectClass(root.effect),
         className,
       )}
       {...props}

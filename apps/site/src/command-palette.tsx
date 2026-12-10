@@ -46,7 +46,7 @@ export function CommandPalette() {
               {items.map((e) => (
                 <CommandItem
                   key={e.name}
-                  value={`${e.name} ${e.title ?? ""} ${shelf.name}`}
+                  value={`${e.name} ${e.title ?? ""} ${shelf.name} ${(e.categories ?? []).join(" ")} ${(e.meta?.tags ?? []).join(" ")} ${(e.meta?.useCases ?? []).join(" ")}`}
                   onSelect={() => go(`/components/${e.name}`)}
                 >
                   <span>{e.title ?? e.name}</span>

@@ -17,7 +17,16 @@ import { type ComponentType, lazy, Suspense, useEffect, useMemo, useState } from
 import { Link, useSearchParams } from "react-router";
 import { Button } from "@/registry/base/ui/button";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/base/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import {
   AppWindow,
@@ -57,8 +66,9 @@ import { CopyButton } from "../code-block";
 import { Preview, useAsync } from "../demo";
 import { IconSetHint } from "../icon-set-hint";
 import { Page, PageHeader, Panel } from "../page";
+import { STYLE_GROUPS } from "../signal/style-switch";
 import { packageManager } from "../stores";
-import { type ViewportWidth, ViewportFrame } from "../viewport-frame";
+import { ViewportFrame, type ViewportWidth } from "../viewport-frame";
 
 type LabView = "examples" | "primitives";
 type TramePattern = "dot" | "block" | "led" | "ascii";
@@ -531,13 +541,19 @@ function AppExamplesView() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {SKINS.map((s) => (
-                  <SelectItem key={s.id} value={s.id}>
-                    <span className="inline-flex items-center gap-2">
-                      <SwatchDots swatch={s.swatch} />
-                      <span>{s.name}</span>
-                    </span>
-                  </SelectItem>
+                {STYLE_GROUPS.map((group, gi) => (
+                  <SelectGroup key={group.kind}>
+                    {gi > 0 && <SelectSeparator />}
+                    <SelectLabel className="font-mono text-[11px] tracking-wider uppercase">{group.label}</SelectLabel>
+                    {group.skins.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        <span className="inline-flex items-center gap-2">
+                          <SwatchDots swatch={s.swatch} />
+                          <span>{s.name}</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 ))}
               </SelectContent>
             </Select>
@@ -869,23 +885,28 @@ function PrimitivesAuditView({ only }: { only: string | null }) {
 
   return (
     <>
-      <Panel className="py-4 sm:py-4">
-        <div className="flex flex-wrap gap-1.5">
-          {SKINS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              title={s.description}
-              onClick={() => setTheme((t) => withStyle(t, s.id))}
-              className={cn(
-                "rounded-pill border border-line px-3 py-1 text-sm hover:bg-accent",
-                theme.skin === s.id && "border-primary bg-primary text-primary-foreground hover:bg-primary",
-              )}
-            >
-              {s.name}
-            </button>
-          ))}
-        </div>
+      <Panel className="space-y-3 py-4 sm:py-4">
+        {STYLE_GROUPS.map((group) => (
+          <div key={group.kind} className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+              {group.label}
+            </span>
+            {group.skins.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                title={s.description}
+                onClick={() => setTheme((t) => withStyle(t, s.id))}
+                className={cn(
+                  "rounded-pill border border-line px-3 py-1 text-sm hover:bg-accent",
+                  theme.skin === s.id && "border-primary bg-primary text-primary-foreground hover:bg-primary",
+                )}
+              >
+                {s.name}
+              </button>
+            ))}
+          </div>
+        ))}
       </Panel>
       {shelves.map((shelf) => {
         const items = ENTRIES.filter((e) => isComponent(e) && e.hasDemo && shelf.has(e));

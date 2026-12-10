@@ -1,444 +1,302 @@
 /**
- * The theme builder: the five axes (colours, design, effect style, icons,
- * fonts) plus mode and motion change live on the whole site; the result
- * exports as CSS, as a theme JSON (registry/themes/presets/) and as a
- * registry item.
+ * Bibz UI Theme Studio: configure all five theme axes (design style, global
+ * effect, colour palette / OKLCH, icons, typography) plus mode and motion,
+ * preview live or scoped across realistic interactive scenes, and export as
+ * CLI install command, CSS tokens, Theme JSON, or shadcn Registry Item.
  */
-
-import { type ReactNode, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
-import { FONT_GENRES, fontsFor } from "@/registry/core/lib/fonts";
+import { Switch } from "@/registry/base/ui/switch";
 import {
-  Bell,
+  AlignLeft,
   Check,
+  Dices,
   Download,
-  Heart,
-  type IconSet,
-  type IconStroke,
-  Search,
-  Settings,
+  Layers,
+  Moon,
+  Palette,
+  RotateCcw,
   Sparkles,
-  Trash2,
-  User,
+  Sun,
+  Wand2,
 } from "@/registry/core/lib/icons";
-import {
-  CHROMA_RANGE,
-  EFFECT_STYLES,
-  resolveThemeEffect,
-  slug,
-  TEXTURE_RANGE,
-  type Theme,
-  type ThemeMode,
-  themeToCss,
-  themeToRegistryItem,
-  useTheme,
-  withStyle,
-} from "@/registry/core/lib/theme";
+import { DEFAULT_THEME, resolveThemeEffect, type Theme, useTheme } from "@/registry/core/lib/theme";
 import { PALETTES, SKINS } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
-import { CodeBlock } from "../code-block";
-import { IconSetHint } from "../icon-set-hint";
-import { Page, Panel } from "../page";
+import { CopyButton } from "../code-block";
+import { PANEL, Page } from "../page";
 import { PRESETS } from "../presets";
+import { buildCliCommand, createRandomTheme, themesEqual, type WorkbenchTab } from "../theme-builder/theme-utils";
+import { ColorTab, ExportTab, PresetsTab, StyleEffectTab, TypeIconsTab } from "../theme-builder/workbench-controls";
 import { ThemePreview } from "../theme-preview";
 
-const ICON_SET_LABELS: Record<IconSet, string> = {
-  lucide: "Lucide",
-  tabler: "Tabler",
-  phosphor: "Phosphor",
-  hugeicons: "Hugeicons",
-  remix: "Remix",
-};
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="border-b border-line py-5 last:border-b-0">
-      <h2 className="mb-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">{title}</h2>
-      <div className="space-y-3">{children}</div>
-    </section>
-  );
-}
-
-function Segmented<T extends string>({
-  value,
-  options,
-  onChange,
-}: {
-  value: T;
-  options: readonly { value: T; label: string }[];
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div className="flex rounded-md border border-line bg-surface-sunken p-0.5">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "flex-1 rounded-[calc(var(--radius)-2px)] px-2 py-1 text-sm text-muted-foreground transition-colors",
-            value === o.value && "bg-background text-foreground shadow-sm",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Range({
-  label,
-  value,
-  min,
-  max,
-  step,
-  onChange,
-  format = (v) => v.toFixed(2),
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  onChange: (v: number) => void;
-  format?: (v: number) => string;
-}) {
-  return (
-    <label className="block text-sm">
-      <span className="flex justify-between">
-        {label} <span className="font-mono text-xs text-muted-foreground">{format(value)}</span>
-      </span>
-      <input
-        type="range"
-        className="mt-1 w-full accent-(--primary)"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-      />
-    </label>
-  );
-}
-
-function FontSelect({
-  label,
-  fontRole,
-  value,
-  onChange,
-}: {
-  label: string;
-  fontRole: "body" | "display" | "code";
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <label className="flex items-center justify-between gap-3 text-sm">
-      {label}
-      <select
-        className="h-8 w-44 rounded-md border border-input bg-field px-2 text-sm"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="style">Style's own</option>
-        {FONT_GENRES.map((g) => {
-          const fonts = fontsFor(fontRole).filter((f) => f.genre === g.id);
-          return (
-            fonts.length > 0 && (
-              <optgroup key={g.id} label={g.name}>
-                {fonts.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name}
-                  </option>
-                ))}
-              </optgroup>
-            )
-          );
-        })}
-      </select>
-    </label>
-  );
-}
-
-function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-function Export({ theme }: { theme: Theme }) {
-  const [format, setFormat] = useState<"json" | "css" | "registry">("json");
-  const id = slug(theme.name);
-  const { name: _n, ...rest } = theme;
-  const outputs = {
-    json: {
-      file: `${id}.json`,
-      type: "application/json",
-      text: `${JSON.stringify({ name: theme.name, ...rest }, null, 2)}\n`,
-    },
-    css: { file: `${id}.css`, type: "text/css", text: themeToCss(theme) },
-    registry: {
-      file: `preset-${id}.json`,
-      type: "application/json",
-      text: `${JSON.stringify(themeToRegistryItem(theme), null, 2)}\n`,
-    },
-  } as const;
-  const out = outputs[format];
-  return (
-    <div className="space-y-3">
-      <Segmented
-        value={format}
-        onChange={setFormat}
-        options={[
-          { value: "json", label: "Theme JSON" },
-          { value: "css", label: "CSS" },
-          { value: "registry", label: "Registry item" },
-        ]}
-      />
-      <CodeBlock code={out.text} file={out.file} className="[&>div]:max-h-72" />
-      <Button className="w-full" onClick={() => download(out.file, out.text, out.type)}>
-        <Download /> Download {out.file}
-      </Button>
-      <p className="text-xs text-muted-foreground">
-        To ship it as a preset, save the JSON in <code className="font-mono">registry/themes/presets/</code> and run{" "}
-        <code className="font-mono">pnpm registry:gen</code>: it becomes{" "}
-        <code className="font-mono">@bibz/preset-{id}</code>.
-      </p>
-    </div>
-  );
-}
+const WORKBENCH_TABS: readonly {
+  readonly id: WorkbenchTab;
+  readonly label: string;
+  readonly icon: typeof Sparkles;
+}[] = [
+  { id: "presets", label: "Presets", icon: Sparkles },
+  { id: "style", label: "Style", icon: Layers },
+  { id: "color", label: "Color", icon: Palette },
+  { id: "type", label: "Type", icon: AlignLeft },
+  { id: "export", label: "Export", icon: Download },
+];
 
 export function ThemeBuilderPage() {
-  const { theme, setTheme } = useTheme();
-  const set = (patch: Partial<Theme>) => setTheme((t) => ({ ...t, ...patch }));
-  const resolvedEffect = resolveThemeEffect(theme);
-  const skinName = SKINS.find((s) => s.id === theme.skin)?.name ?? theme.skin;
+  const { theme: siteTheme, setTheme: setSiteTheme } = useTheme();
+  const [liveSync, setLiveSync] = useState(true);
+  const [draft, setDraft] = useState<Theme>(siteTheme);
+  const [tab, setTab] = useState<WorkbenchTab>("style");
+
+  // Keep draft aligned with siteTheme whenever liveSync is enabled (e.g. if user changes style from top bar).
+  useEffect(() => {
+    if (liveSync) setDraft(siteTheme);
+  }, [liveSync, siteTheme]);
+
+  const activeTheme = liveSync ? siteTheme : draft;
+  const hasUnsavedDraft = !liveSync && !themesEqual(draft, siteTheme);
+
+  const updateTheme = useCallback(
+    (next: Theme | ((current: Theme) => Theme)) => {
+      if (liveSync) {
+        setSiteTheme(next);
+      } else {
+        setDraft((current) => (typeof next === "function" ? next(current) : next));
+      }
+    },
+    [liveSync, setSiteTheme],
+  );
+
+  const handleToggleLiveSync = (nextLive: boolean) => {
+    setLiveSync(nextLive);
+    if (nextLive) {
+      setSiteTheme(draft);
+    } else {
+      setDraft(siteTheme);
+    }
+  };
+
+  const handleApplyToSite = () => {
+    setSiteTheme(draft);
+  };
+
+  const handleRandomize = useCallback(() => {
+    updateTheme((current) => createRandomTheme(current));
+  }, [updateTheme]);
+
+  const handleReset = useCallback(() => {
+    updateTheme(DEFAULT_THEME);
+  }, [updateTheme]);
+
+  const isDark =
+    activeTheme.mode === "dark" ||
+    (activeTheme.mode === "system" &&
+      typeof document !== "undefined" &&
+      document.documentElement.classList.contains("dark"));
+
+  const resolvedEffect = resolveThemeEffect(activeTheme);
+  const skinMeta = SKINS.find((s) => s.id === activeTheme.skin);
+  const paletteMeta = PALETTES.find((p) => p.id === activeTheme.palette);
+  const cliCommand = buildCliCommand(activeTheme);
+
   return (
-    <Page className="lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start">
-      <aside className="border border-line bg-background p-6 lg:sticky lg:top-14 lg:max-h-[calc(100svh-4rem)] lg:overflow-y-auto">
-        <h1 className="text-[clamp(2rem,3vw,2.75rem)] leading-[0.95] font-semibold type-display">Theme builder</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Five axes, live on the whole site. Then export.</p>
-
-        <Section title="Start from">
-          <div className="grid grid-cols-2 gap-2">
-            {PRESETS.map(({ id, theme: preset }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setTheme(preset)}
-                className={cn(
-                  "rounded-md border border-line px-3 py-2 text-left text-sm hover:bg-accent",
-                  theme.name === preset.name && "border-primary",
-                )}
-              >
-                {preset.name}
-                <div className="text-xs text-muted-foreground">
-                  {preset.skin} · {preset.palette}
-                </div>
-              </button>
-            ))}
+    <Page width="wide" className="gap-3">
+      {/* Studio Top Bar + Quick Presets Rail */}
+      <header className={cn(PANEL, "overflow-hidden")}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl leading-none font-semibold tracking-tight sm:text-2xl type-display">
+                Theme Studio
+              </h1>
+              <Badge variant="soft" size="sm" className="font-mono">
+                {skinMeta?.name ?? activeTheme.skin}
+              </Badge>
+              <Badge variant="outline" size="sm" className="hidden font-mono sm:inline-flex">
+                {paletteMeta?.name ?? activeTheme.palette}
+              </Badge>
+              {resolvedEffect !== "none" && (
+                <Badge variant="outline" size="sm" className="hidden font-mono md:inline-flex">
+                  <Sparkles className="size-2.5 text-primary" /> {resolvedEffect}
+                </Badge>
+              )}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+              19 design styles, global effects, OKLCH palettes, 5 icon sets, and 54 self-hosted fonts.
+            </p>
           </div>
-          <label className="block text-sm">
-            Name
-            <input
-              className="mt-1 h-8 w-full rounded-md border border-input bg-field px-2"
-              value={theme.name}
-              onChange={(e) => set({ name: e.target.value })}
-            />
-          </label>
-        </Section>
 
-        <Section title="Colours">
-          <div className="grid grid-cols-5 gap-2">
-            {PALETTES.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                title={`${p.name} — ${p.description}`}
-                aria-label={p.name}
-                aria-pressed={theme.palette === p.id}
-                onClick={() => set({ palette: p.id })}
-                className={cn(
-                  "flex h-10 overflow-hidden rounded-md border-2 border-transparent ring-1 ring-line",
-                  theme.palette === p.id && "border-foreground",
-                )}
-              >
-                {p.id === "custom" ? (
-                  <span className="flex-1 bg-[conic-gradient(oklch(0.65_0.17_0),oklch(0.65_0.17_120),oklch(0.65_0.17_240),oklch(0.65_0.17_360))]" />
-                ) : (
-                  p.swatch.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)
-                )}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              onClick={() => updateTheme((t) => ({ ...t, mode: isDark ? "light" : "dark" }))}
+            >
+              {isDark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
+            </Button>
+
+            <Button type="button" variant="outline" size="sm" onClick={handleRandomize}>
+              <Dices className="size-3.5" />
+              <span className="hidden sm:inline">Randomize</span>
+            </Button>
+
+            <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
+              <RotateCcw className="size-3.5" />
+              <span className="hidden sm:inline">Reset</span>
+            </Button>
+
+            <div
+              className="flex items-center gap-2 rounded-(--button-radius) border border-line bg-surface-sunken px-2.5 py-1.5 text-xs font-medium text-foreground"
+              title="When enabled, edits apply live to the entire site; disable to draft inside the scoped preview canvas."
+            >
+              <label htmlFor="studio-live-sync" className="cursor-pointer">
+                <span className="hidden sm:inline">{liveSync ? "Live on site" : "Scoped draft"}</span>
+                <span className="sm:hidden">{liveSync ? "Live" : "Draft"}</span>
+              </label>
+              <Switch id="studio-live-sync" checked={liveSync} onCheckedChange={handleToggleLiveSync} />
+            </div>
+
+            {hasUnsavedDraft && (
+              <Button type="button" size="sm" onClick={handleApplyToSite}>
+                <Wand2 className="size-3.5" /> Apply to site
+              </Button>
+            )}
           </div>
-          <div className="text-sm text-muted-foreground">{PALETTES.find((p) => p.id === theme.palette)?.name}</div>
-          {theme.palette === "custom" && (
-            <>
-              <Range
-                label="Hue"
-                value={theme.hue}
-                min={0}
-                max={360}
-                step={1}
-                onChange={(hue) => set({ hue })}
-                format={(v) => `${v}°`}
-              />
-              <Range label="Chroma" value={theme.chroma} {...CHROMA_RANGE} onChange={(chroma) => set({ chroma })} />
-            </>
-          )}
-          <Segmented<ThemeMode>
-            value={theme.mode}
-            onChange={(mode) => set({ mode })}
-            options={[
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-              { value: "system", label: "System" },
-            ]}
-          />
-        </Section>
+        </div>
 
-        <Section title="Design">
-          <div className="grid grid-cols-2 gap-2">
-            {SKINS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                title={s.description}
-                onClick={() => setTheme((t) => withStyle(t, s.id))}
-                className={cn(
-                  "rounded-md border border-line px-3 py-2 text-left text-sm hover:bg-accent",
-                  theme.skin === s.id && "border-primary bg-selected text-selected-foreground",
-                )}
-              >
-                {s.name}
-              </button>
-            ))}
-          </div>
-          <Range label="Texture" value={theme.texture} {...TEXTURE_RANGE} onChange={(texture) => set({ texture })} />
-          <Segmented
-            value={theme.motion}
-            onChange={(motion) => set({ motion })}
-            options={[
-              { value: "full", label: "Full motion" },
-              { value: "reduced", label: "Reduced" },
-            ]}
-          />
-        </Section>
-
-        <Section title="Effect style">
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Shapes animations, reveals, media dither, chart modes, and subtle interaction edges — never paints over
-            control backgrounds.
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {EFFECT_STYLES.map((fx) => {
-              const selected = theme.effect === fx.id;
+        {/* Clickable Visual Presets Rail */}
+        <div className="flex items-center gap-2 overflow-x-auto bg-surface-sunken/60 px-4 py-2.5 sm:px-6">
+          <span className="shrink-0 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">Presets</span>
+          <div className="flex items-center gap-1.5">
+            {PRESETS.map(({ id, theme: preset }) => {
+              const pSkin = SKINS.find((s) => s.id === preset.skin);
+              const pPalette = PALETTES.find((p) => p.id === preset.palette);
+              const active =
+                activeTheme.skin === preset.skin &&
+                activeTheme.palette === preset.palette &&
+                activeTheme.name === preset.name;
+              const chips = [...(pSkin?.swatch.slice(0, 2) ?? []), ...(pPalette?.swatch.slice(0, 1) ?? [])];
               return (
                 <button
-                  key={fx.id}
+                  key={id}
                   type="button"
-                  aria-pressed={selected}
-                  onClick={() => setTheme((t) => ({ ...t, effect: fx.id }))}
+                  aria-pressed={active}
+                  onClick={() => updateTheme(preset)}
                   className={cn(
-                    "flex flex-col rounded-md border border-line px-3 py-2 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
-                    selected && "border-primary bg-selected text-selected-foreground",
+                    "group flex shrink-0 items-center gap-2 rounded-(--button-radius) border border-line bg-card px-2.5 py-1.5 text-left transition-[border-color,background-color] duration-fast hover:border-line-strong hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring",
+                    active && "border-primary bg-selected/70 ring-1 ring-primary/35",
                   )}
                 >
-                  <span className="flex items-baseline justify-between gap-1 text-sm font-medium">
-                    <span>{fx.name}</span>
-                    {fx.id === "auto" && (
-                      <span className="font-mono text-[11px] font-normal text-muted-foreground">
-                        → {resolvedEffect}
-                      </span>
-                    )}
+                  <span className="flex h-4 w-6 overflow-hidden rounded-xs border border-line/70">
+                    {chips.map((c, idx) => (
+                      <span key={`${id}-c-${idx}`} className="flex-1" style={{ backgroundColor: c }} />
+                    ))}
                   </span>
-                  <span className="mt-0.5 text-xs leading-snug text-muted-foreground">{fx.description}</span>
+                  <span className="text-xs font-medium text-foreground">{preset.name}</span>
+                  {active && <Check className="size-3 text-primary" />}
                 </button>
               );
             })}
           </div>
-          {theme.effect === "auto" && (
-            <p className="rounded-md border border-line bg-surface-sunken px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
-              Auto → <span className="font-medium text-foreground">{resolvedEffect}</span> ({skinName})
-            </p>
-          )}
-        </Section>
+        </div>
+      </header>
 
-        <Section title="Icons">
-          <div className="flex flex-wrap gap-1.5">
-            {(Object.keys(ICON_SET_LABELS) as IconSet[]).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => set({ icons: { ...theme.icons, set: s } })}
-                className={cn(
-                  "rounded-pill border border-line px-3 py-1 text-sm hover:bg-accent",
-                  theme.icons.set === s && "border-primary bg-primary text-primary-foreground hover:bg-primary",
-                )}
-              >
-                {ICON_SET_LABELS[s]}
-              </button>
-            ))}
-            <IconSetHint />
-          </div>
-          <div className="flex justify-between rounded-md border border-line bg-surface-sunken px-3 py-2 text-foreground">
-            {[Search, Bell, Heart, Settings, User, Trash2, Sparkles, Check].map((Icon, i) => (
-              <Icon key={i} className="size-5" />
-            ))}
-          </div>
-          <Segmented<IconStroke>
-            value={theme.icons.stroke}
-            onChange={(stroke) => set({ icons: { ...theme.icons, stroke } })}
-            options={[
-              { value: "light", label: "Light" },
-              { value: "regular", label: "Regular" },
-              { value: "bold", label: "Bold" },
-            ]}
-          />
-          {theme.icons.set === "phosphor" && (
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={theme.icons.duotone}
-                onChange={(e) => set({ icons: { ...theme.icons, duotone: e.target.checked } })}
+      {/* Main Split Studio: Left Sticky Workbench + Right Live Preview Canvas */}
+      <div className="grid items-start gap-3 lg:grid-cols-[24.5rem_minmax(0,1fr)] xl:grid-cols-[26.5rem_minmax(0,1fr)]">
+        {/* Left Control Workbench */}
+        <aside
+          aria-label="Theme controls"
+          className={cn(PANEL, "flex flex-col overflow-hidden lg:sticky lg:top-15 lg:max-h-[calc(100svh-4.75rem)]")}
+        >
+          {/* Workbench Tabs */}
+          <nav
+            aria-label="Theme builder sections"
+            className="grid grid-cols-5 border-b border-line bg-surface-sunken/70 p-1"
+          >
+            {WORKBENCH_TABS.map(({ id, label, icon: Icon }) => {
+              const active = tab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setTab(id)}
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-1 rounded-[calc(var(--radius)-2px)] px-1 py-2 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                    active && "bg-background text-foreground shadow-control",
+                  )}
+                >
+                  <Icon className={cn("size-3.5", active && "text-primary")} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Scrollable Tab Body */}
+          <div className="flex-1 overflow-y-auto px-4 py-3">
+            {tab === "presets" && (
+              <PresetsTab
+                theme={activeTheme}
+                onChange={updateTheme}
+                onRandomize={handleRandomize}
+                onReset={handleReset}
               />
-              Duotone
-            </label>
-          )}
-        </Section>
+            )}
+            {tab === "style" && (
+              <StyleEffectTab
+                theme={activeTheme}
+                onChange={updateTheme}
+                onRandomize={handleRandomize}
+                onReset={handleReset}
+              />
+            )}
+            {tab === "color" && (
+              <ColorTab
+                theme={activeTheme}
+                onChange={updateTheme}
+                onRandomize={handleRandomize}
+                onReset={handleReset}
+              />
+            )}
+            {tab === "type" && (
+              <TypeIconsTab
+                theme={activeTheme}
+                onChange={updateTheme}
+                onRandomize={handleRandomize}
+                onReset={handleReset}
+              />
+            )}
+            {tab === "export" && <ExportTab theme={activeTheme} />}
+          </div>
 
-        <Section title="Fonts">
-          <FontSelect
-            label="Body"
-            fontRole="body"
-            value={theme.fonts.body}
-            onChange={(v) => set({ fonts: { ...theme.fonts, body: v as Theme["fonts"]["body"] } })}
-          />
-          <FontSelect
-            label="Headings"
-            fontRole="display"
-            value={theme.fonts.display}
-            onChange={(v) => set({ fonts: { ...theme.fonts, display: v as Theme["fonts"]["display"] } })}
-          />
-          <FontSelect
-            label="Code"
-            fontRole="code"
-            value={theme.fonts.code}
-            onChange={(v) => set({ fonts: { ...theme.fonts, code: v as Theme["fonts"]["code"] } })}
-          />
-        </Section>
+          {/* Persistent Workbench Footer */}
+          <div className="flex items-center justify-between gap-2 border-t border-line bg-surface-sunken/70 px-3.5 py-2">
+            <div className="min-w-0 flex-1">
+              <div className="truncate font-mono text-[11px] text-muted-foreground" title={cliCommand}>
+                {cliCommand}
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <CopyButton text={cliCommand} />
+              {tab !== "export" && (
+                <Button type="button" variant="soft" size="xs" onClick={() => setTab("export")}>
+                  Export
+                </Button>
+              )}
+            </div>
+          </div>
+        </aside>
 
-        <Section title="Export">
-          <Export theme={theme} />
-        </Section>
-      </aside>
-      <Panel className="min-w-0">
-        <ThemePreview />
-      </Panel>
+        {/* Right Live Preview Canvas */}
+        <section aria-label="Live theme preview" className={cn(PANEL, "min-w-0 overflow-hidden")}>
+          <ThemePreview theme={activeTheme} scoped={!liveSync} />
+        </section>
+      </div>
     </Page>
   );
 }

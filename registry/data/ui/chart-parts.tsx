@@ -30,18 +30,25 @@ import * as RechartsPrimitive from "recharts";
 
 import { ArrowUp, Minus } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { CHART_EASE, CHART_TIMING } from "@/registry/data/ui/chart";
 import { NumberRoll, type NumberRollProps } from "@/registry/motion/ui/number-roll";
 
 /* ── card ──────────────────────────────────────────────────────────────── */
 
-function ChartCard({ className, children, ...props }: React.ComponentProps<"div">) {
+function ChartCard({
+  effect = "inherit",
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & { effect?: EffectProp }) {
   return (
     <div
       data-slot="chart-card"
+      {...effectProps(effect)}
       className={cn(
-        "@container/chart-card min-w-0 rounded-(--card-radius) bg-surface-raised text-foreground shadow-[0_0_0_1px_var(--color-line)]",
+        "@container/chart-card min-w-0 rounded-(--card-radius) bg-surface-raised text-foreground shadow-[0_0_0_1px_var(--color-line)] transition-[border-color,box-shadow] duration-base ease-standard",
+        effectClass(effect),
         className,
       )}
       {...props}

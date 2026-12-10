@@ -1,0 +1,12 @@
+{
+  "name": "Perplexity",
+  "palette": "ocean",
+  "hue": 205,
+  "chroma": 1,
+  "skin": "perplexity",
+  "texture": 0,
+  "icons": { "set": "lucide", "stroke": "regular", "duotone": false },
+  "fonts": { "body": "inter", "display": "newsreader", "code": "jetbrains-mono" },
+  "mode": "light",
+  "motion": "full"
+}

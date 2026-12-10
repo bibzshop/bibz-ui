@@ -9,6 +9,12 @@ import {
   nearestCell,
   orbitForPoint,
   projectSheet,
+  QUAT_IDENTITY,
+  quatAlignToFront,
+  quatFromAxisAngle,
+  quatMultiply,
+  quatRotateVec3,
+  quatSlerp,
   rotateOrbit,
   tileAt,
 } from "./math";
@@ -39,16 +45,32 @@ describe("constellation-grid math", () => {
     }
   });
 
-  it("places Fibonacci points on the unit sphere and orbits any point to +Z", () => {
-    const pts = fibonacciSphere(24);
-    expect(pts).toHaveLength(24);
+  it("places Fibonacci points on the unit sphere without polar pinching and aligns any point to +Z pole-free", () => {
+    const pts = fibonacciSphere(48);
+    expect(pts).toHaveLength(48);
     for (const p of pts) {
       expect(Math.hypot(p.x, p.y, p.z)).toBeCloseTo(1, 5);
+      // No exact poles at y === ±1
+      expect(Math.abs(p.y)).toBeLessThan(0.995);
+
+      // Legacy Euler helper
       const { theta, phi } = orbitForPoint(p);
       const front = rotateOrbit(p, theta, phi);
       expect(front.z).toBeGreaterThan(0.999);
-      expect(Math.abs(front.x)).toBeLessThan(0.001);
-      expect(Math.abs(front.y)).toBeLessThan(0.001);
+
+      // Pole-free quaternion alignment
+      const q = quatAlignToFront(p);
+      const aligned = quatRotateVec3(p, q);
+      expect(aligned.z).toBeGreaterThan(0.999);
+      expect(Math.abs(aligned.x)).toBeLessThan(0.001);
+      expect(Math.abs(aligned.y)).toBeLessThan(0.001);
     }
+
+    // Quaternion SLERP mid-point stays unit length and rotates smoothly past the top
+    const rotOverTop = quatFromAxisAngle(1, 0, 0, Math.PI * 0.75);
+    const mid = quatSlerp(QUAT_IDENTITY, rotOverTop, 0.5);
+    expect(Math.hypot(mid[0], mid[1], mid[2], mid[3])).toBeCloseTo(1, 5);
+    const composed = quatMultiply(rotOverTop, QUAT_IDENTITY);
+    expect(quatRotateVec3({ x: 0, y: 0, z: 1 }, composed).z).toBeCloseTo(Math.cos(Math.PI * 0.75), 4);
   });
 });

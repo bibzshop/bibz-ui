@@ -34,7 +34,11 @@
           "target": "@ui/text-reveal.tsx"
         }
       ],
-      "categories": ["motion", "text"]
+      "categories": ["motion", "text"],
+      "meta": {
+        "tags": ["text-reveal", "typography", "entrance", "stagger", "hero", "animejs"],
+        "useCases": ["animated hero headline entrance", "staggered word or char reveal"]
+      }
     },
     {
       "name": "text-scramble",
@@ -50,7 +54,11 @@
           "target": "@ui/text-scramble.tsx"
         }
       ],
-      "categories": ["motion", "text"]
+      "categories": ["motion", "text"],
+      "meta": {
+        "tags": ["scramble", "decode", "cipher", "glitch", "cyber", "text"],
+        "useCases": ["decoding headline effect", "hover glyph scramble animation"]
+      }
     },
     {
       "name": "text-typewriter",
@@ -66,7 +74,11 @@
           "target": "@ui/text-typewriter.tsx"
         }
       ],
-      "categories": ["motion", "text"]
+      "categories": ["motion", "text"],
+      "meta": {
+        "tags": ["typewriter", "typing", "caret", "cycle", "terminal", "text"],
+        "useCases": ["cycling hero value proposition", "typed terminal prompt effect"]
+      }
     },
     {
       "name": "text-shimmer",
@@ -82,7 +94,11 @@
           "target": "@ui/text-shimmer.tsx"
         }
       ],
-      "categories": ["motion", "text"]
+      "categories": ["motion", "text"],
+      "meta": {
+        "tags": ["shimmer", "gradient-text", "shine", "highlight", "metallic"],
+        "useCases": ["shimmering feature badge text", "animated accent gradient headline"]
+      }
     },
     {
       "name": "number-roll",
@@ -97,7 +113,11 @@
           "target": "@ui/number-roll.tsx"
         }
       ],
-      "categories": ["motion", "text"]
+      "categories": ["motion", "text"],
+      "meta": {
+        "tags": ["odometer", "rolling-number", "counter", "digits", "readout", "price"],
+        "useCases": ["smooth odometer metric readout", "rolling price or chart counter"]
+      }
     },
     {
       "name": "number-ticker",
@@ -113,7 +133,11 @@
           "target": "@ui/number-ticker.tsx"
         }
       ],
-      "categories": ["motion", "text"]
+      "categories": ["motion", "text"],
+      "meta": {
+        "tags": ["counter", "count-up", "kpi", "stats", "metrics", "number"],
+        "useCases": ["count-up dashboard kpi", "animated landing page stat"]
+      }
     },
     {
       "name": "text-rotate",
@@ -129,7 +153,11 @@
           "target": "@ui/text-rotate.tsx"
         }
       ],
-      "categories": ["motion", "text"]
+      "categories": ["motion", "text"],
+      "meta": {
+        "tags": ["rotate-words", "cycling-text", "morph-width", "headline", "hero"],
+        "useCases": ["rotating hero tagline words", "inline animated word switcher"]
+      }
     },
     {
       "name": "reveal",
@@ -145,7 +173,11 @@
           "target": "@ui/reveal.tsx"
         }
       ],
-      "categories": ["motion", "reveal"]
+      "categories": ["motion", "reveal"],
+      "meta": {
+        "tags": ["reveal", "scroll-reveal", "fade-in", "entrance", "in-view"],
+        "useCases": ["scroll-triggered section entrance", "fade or clip reveal on mount"]
+      }
     },
     {
       "name": "stagger",
@@ -161,7 +193,11 @@
           "target": "@ui/stagger.tsx"
         }
       ],
-      "categories": ["motion", "reveal"]
+      "categories": ["motion", "reveal"],
+      "meta": {
+        "tags": ["stagger", "cascade", "wave", "grid-entrance", "list-animation"],
+        "useCases": ["staggered card grid entrance", "cascading feature list"]
+      }
     },
     {
       "name": "marquee",
@@ -177,7 +213,11 @@
           "target": "@ui/marquee.tsx"
         }
       ],
-      "categories": ["motion", "reveal"]
+      "categories": ["motion", "reveal"],
+      "meta": {
+        "tags": ["marquee", "ticker", "logo-strip", "infinite-scroll", "loop"],
+        "useCases": ["partner logo infinite strip", "continuous testimonial ticker"]
+      }
     },
     {
       "name": "parallax",
@@ -193,7 +233,11 @@
           "target": "@ui/parallax.tsx"
         }
       ],
-      "categories": ["motion", "reveal"]
+      "categories": ["motion", "reveal"],
+      "meta": {
+        "tags": ["parallax", "scroll", "depth", "drift", "hero"],
+        "useCases": ["scroll-linked depth parallax", "editorial layered image scroll"]
+      }
     },
     {
       "name": "scroll-progress",
@@ -209,7 +253,11 @@
           "target": "@ui/scroll-progress.tsx"
         }
       ],
-      "categories": ["motion", "reveal"]
+      "categories": ["motion", "reveal"],
+      "meta": {
+        "tags": ["scroll-progress", "reading-bar", "indicator", "progress"],
+        "useCases": ["article reading progress bar", "page scroll position indicator"]
+      }
     },
     {
       "name": "magnetic",
@@ -225,7 +273,11 @@
           "target": "@ui/magnetic.tsx"
         }
       ],
-      "categories": ["motion", "interaction"]
+      "categories": ["motion", "interaction"],
+      "meta": {
+        "tags": ["magnetic", "cursor", "attract", "spring", "button", "hover"],
+        "useCases": ["magnetic hero cta button", "playful pointer-attracted control"]
+      }
     },
     {
       "name": "tilt",
@@ -241,7 +293,11 @@
           "target": "@ui/tilt.tsx"
         }
       ],
-      "categories": ["motion", "interaction"]
+      "categories": ["motion", "interaction"],
+      "meta": {
+        "tags": ["tilt", "3d-card", "glare", "perspective", "hover"],
+        "useCases": ["interactive 3d product card", "glare-tracking showcase tile"]
+      }
     },
     {
       "name": "spotlight",
@@ -257,7 +313,11 @@
           "target": "@ui/spotlight.tsx"
         }
       ],
-      "categories": ["motion", "interaction"]
+      "categories": ["motion", "interaction"],
+      "meta": {
+        "tags": ["spotlight", "glow", "cursor-light", "border-glow", "hover"],
+        "useCases": ["pointer-tracking bento card glow", "highlighted feature surface"]
+      }
     },
     {
       "name": "ripple",
@@ -273,7 +333,11 @@
           "target": "@ui/ripple.tsx"
         }
       ],
-      "categories": ["motion", "interaction"]
+      "categories": ["motion", "interaction"],
+      "meta": {
+        "tags": ["ripple", "tap", "wave", "material", "press", "feedback"],
+        "useCases": ["tactile press ripple feedback", "interactive card click wave"]
+      }
     },
     {
       "name": "draw",
@@ -289,7 +353,11 @@
           "target": "@ui/draw.tsx"
         }
       ],
-      "categories": ["motion", "svg"]
+      "categories": ["motion", "svg"],
+      "meta": {
+        "tags": ["svg-draw", "stroke", "line-art", "signature", "path-animation"],
+        "useCases": ["hand-drawn svg illustration reveal", "animated icon stroke entrance"]
+      }
     },
     {
       "name": "morph",
@@ -305,7 +373,11 @@
           "target": "@ui/morph.tsx"
         }
       ],
-      "categories": ["motion", "svg"]
+      "categories": ["motion", "svg"],
+      "meta": {
+        "tags": ["morph", "svg-shape", "blob", "transition", "path"],
+        "useCases": ["smooth svg icon shape morph", "ambient morphing hero emblem"]
+      }
     },
     {
       "name": "animated-icon",
@@ -321,7 +393,11 @@
           "target": "@ui/animated-icon.tsx"
         }
       ],
-      "categories": ["motion", "svg"]
+      "categories": ["motion", "svg"],
+      "meta": {
+        "tags": ["status-icon", "spinner-to-check", "draw", "feedback", "svg"],
+        "useCases": ["submit button loading-to-check icon", "animated success or error mark"]
+      }
     },
     {
       "name": "timeline",
@@ -337,7 +413,11 @@
           "target": "@ui/timeline.tsx"
         }
       ],
-      "categories": ["motion", "reveal"]
+      "categories": ["motion", "reveal"],
+      "meta": {
+        "tags": ["timeline", "sequence", "choreography", "orchestration", "steps"],
+        "useCases": ["orchestrated hero entrance sequence", "chained multi-element reveal"]
+      }
     },
     {
       "name": "animated-icons",
@@ -353,7 +433,11 @@
           "target": "@ui/animated-icons.tsx"
         }
       ],
-      "categories": ["motion", "svg"]
+      "categories": ["motion", "svg"],
+      "meta": {
+        "tags": ["animated-icons", "glyphs", "micro-animation", "icon-pack", "svg"],
+        "useCases": ["animated navigation or action icons", "expressive micro-animated glyphs"]
+      }
     },
     {
       "name": "stamp",
@@ -369,7 +453,11 @@
           "target": "@ui/stamp.tsx"
         }
       ],
-      "categories": ["motion", "reveal"]
+      "categories": ["motion", "reveal"],
+      "meta": {
+        "tags": ["stamp", "seal", "approved", "badge", "slam", "audit"],
+        "useCases": ["approved or verified document seal", "dramatic completion stamp overlay"]
+      }
     },
     {
       "name": "refine-frame",
@@ -385,7 +473,11 @@
           "target": "@ui/refine-frame.tsx"
         }
       ],
-      "categories": ["motion", "reveal"]
+      "categories": ["motion", "reveal"],
+      "meta": {
+        "tags": ["ai-generation", "progressive", "refining", "media-loading", "stages"],
+        "useCases": ["ai image generation progress frame", "staged media refinement preview"]
+      }
     },
     {
       "name": "sand-away",
@@ -400,7 +492,11 @@
           "target": "@ui/sand-away.tsx"
         }
       ],
-      "categories": ["motion", "reveal"]
+      "categories": ["motion", "reveal"],
+      "meta": {
+        "tags": ["sand", "dissolve", "particles", "disintegrate", "archive", "canvas"],
+        "useCases": ["particle dissolve card removal", "dramatic image reveal or archive"]
+      }
     },
     {
       "name": "image-reveal",
@@ -416,7 +512,11 @@
           "target": "@ui/image-reveal.tsx"
         }
       ],
-      "categories": ["motion", "reveal"]
+      "categories": ["motion", "reveal"],
+      "meta": {
+        "tags": ["image-reveal", "curtain", "dither-reveal", "glass-reveal", "media"],
+        "useCases": ["choreographed hero image entrance", "effect-aware photo reveal"]
+      }
     }
   ]
 }

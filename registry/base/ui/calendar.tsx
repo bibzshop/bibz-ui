@@ -8,7 +8,7 @@ import * as React from "react";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "@/registry/core/lib/icons";
 import { DayPicker, getDefaultClassNames, type DayButton, type Locale } from "react-day-picker";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass } from "@/registry/core/lib/utils";
 import { Button, buttonVariants } from "@/registry/base/ui/button";
 
 function Calendar({
@@ -17,12 +17,15 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = "label",
   buttonVariant = "ghost",
+  effect,
   locale,
   formatters,
   components,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }) {
   const defaultClassNames = getDefaultClassNames();
 
@@ -33,6 +36,7 @@ function Calendar({
         "group/calendar bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
+        effectClass(effect),
         className,
       )}
       captionLayout={captionLayout}

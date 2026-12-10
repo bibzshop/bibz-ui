@@ -13,10 +13,16 @@ import * as React from "react";
 import { type Layout, ReactGridLayout, useContainerWidth } from "react-grid-layout";
 import { Button } from "@/registry/base/ui/button";
 import { GripVertical, X } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { type Breakpoint, breakpointFor, COLS, GAP, placeAll, ROW_HEIGHT, strip } from "./layout";
 import type { DashboardGridItem, DashboardGridLayout, DashboardWidget } from "./types";
-import { type TileState, WidgetTile, type WidgetTileLabels } from "./widget-tile";
+import {
+  type TileState,
+  WidgetTile,
+  type WidgetTileDensity,
+  type WidgetTileLabels,
+  type WidgetTileVariant,
+} from "./widget-tile";
 
 export interface DashboardGridProps {
   readonly widgets: readonly DashboardWidget[];
@@ -35,6 +41,12 @@ export interface DashboardGridProps {
   readonly onReroll?: (key: string) => void;
   /** Pinned clock for relative times (tests, previews). */
   readonly now?: Date;
+  /** Material effect applied to every widget tile. Default `"inherit"`. */
+  readonly effect?: EffectProp;
+  /** Surface variant applied to every widget tile. Default `"default"`. */
+  readonly variant?: WidgetTileVariant;
+  /** Spacing density applied to every widget tile. Default `"comfortable"`. */
+  readonly density?: WidgetTileDensity;
   readonly labels?: Partial<WidgetTileLabels & { remove: (title: string) => string; move: (title: string) => string }>;
   readonly className?: string;
 }
@@ -71,6 +83,9 @@ export function DashboardGrid({
   onRetry,
   onReroll,
   now,
+  effect = "inherit",
+  variant = "default",
+  density = "comfortable",
   labels,
   className,
 }: DashboardGridProps) {
@@ -94,7 +109,13 @@ export function DashboardGrid({
   };
 
   return (
-    <div ref={containerRef} className={cn("min-w-0", className)}>
+    <div
+      ref={containerRef}
+      data-slot="dashboard-grid"
+      data-density={density}
+      data-variant={variant}
+      className={cn("min-w-0", className)}
+    >
       {mounted ? (
         <ReactGridLayout
           width={width}
@@ -124,6 +145,9 @@ export function DashboardGrid({
                     now={now}
                     state={tiles[w.key]}
                     editing={editing}
+                    effect={effect}
+                    variant={variant}
+                    density={density}
                     labels={labels}
                     onRetry={onRetry ? () => onRetry(w.key) : undefined}
                     onReroll={onReroll ? () => onReroll(w.key) : undefined}
@@ -134,7 +158,7 @@ export function DashboardGrid({
                             <Button
                               variant="ghost"
                               size="icon-xs"
-                              className="dash-grip"
+                              className="dash-grip cursor-grab text-muted-foreground hover:text-foreground active:cursor-grabbing"
                               aria-label={moveLabel(w.title)}
                             >
                               <GripVertical />

@@ -12,10 +12,11 @@ import * as React from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Button } from "@/registry/base/ui/button";
 import { Check, LayoutDashboard } from "@/registry/core/lib/icons";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/registry/data/ui/chart";
 import { DashboardGrid } from "@/registry/data/ui/dashboard/dashboard-grid";
 import type { DashboardGridLayout, DashboardWidget, WidgetData } from "@/registry/data/ui/dashboard/types";
-import type { TileState } from "@/registry/data/ui/dashboard/widget-tile";
+import type { TileState, WidgetTileDensity } from "@/registry/data/ui/dashboard/widget-tile";
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
@@ -100,9 +101,9 @@ const channelChart = {
   conversions: { label: "Conversions", color: "var(--chart-4)" },
 } satisfies ChartConfig;
 
-function ChannelChart({ channels }: { channels: AnalyticsChannel[] }) {
+function ChannelChart({ channels, effect }: { channels: AnalyticsChannel[]; effect?: EffectProp }) {
   return (
-    <ChartContainer config={channelChart} className="aspect-auto h-full min-h-40 w-full">
+    <ChartContainer config={channelChart} effect={effect} className="aspect-auto h-full min-h-40 w-full">
       <BarChart data={channels} layout="vertical" margin={{ left: 4, right: 8 }}>
         <CartesianGrid horizontal={false} />
         <YAxis dataKey="channel" type="category" tickLine={false} axisLine={false} width={64} />
@@ -116,18 +117,30 @@ function ChannelChart({ channels }: { channels: AnalyticsChannel[] }) {
 }
 
 export interface DashboardAnalyticsProps {
+  title?: React.ReactNode;
+  description?: React.ReactNode;
   data?: Record<string, WidgetData>;
   channels?: AnalyticsChannel[];
   /** Saved placements; changes go out through `onLayoutChange`. */
   layout?: DashboardGridLayout;
   onLayoutChange?: (layout: DashboardGridLayout) => void;
+  /** Spacing density for all widget tiles. Default `"comfortable"`. */
+  density?: WidgetTileDensity;
+  /** Material effect modifier for tiles and charts. Default `"inherit"`. */
+  effect?: EffectProp;
+  className?: string;
 }
 
 export function DashboardAnalytics({
+  title = "Analytics",
+  description = "Last 7 days, all sites",
   data = DATA,
   channels = CHANNELS,
   layout,
   onLayoutChange,
+  density = "comfortable",
+  effect = "inherit",
+  className,
 }: DashboardAnalyticsProps) {
   const [editing, setEditing] = React.useState(false);
   const tiles = React.useMemo<Record<string, TileState>>(
@@ -135,11 +148,11 @@ export function DashboardAnalytics({
     [data],
   );
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="type-display m-0 text-lg">Analytics</h2>
-          <p className="m-0 text-xs text-muted-foreground">Last 7 days, all sites</p>
+    <div data-slot="dashboard-analytics" className={cn("flex min-w-0 flex-col gap-4", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="type-display m-0 truncate text-lg">{title}</h2>
+          <p className="m-0 truncate text-xs text-muted-foreground">{description}</p>
         </div>
         <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>
           {editing ? <Check /> : <LayoutDashboard />} {editing ? "Done" : "Customize"}
@@ -148,10 +161,12 @@ export function DashboardAnalytics({
       <DashboardGrid
         widgets={WIDGETS}
         tiles={tiles}
-        custom={{ channels: <ChannelChart channels={channels} /> }}
+        custom={{ channels: <ChannelChart channels={channels} effect={effect} /> }}
         defaultLayout={layout}
         onLayoutChange={onLayoutChange}
         editing={editing}
+        density={density}
+        effect={effect}
       />
     </div>
   );

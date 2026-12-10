@@ -5,7 +5,7 @@
  * Props: `orientation`, `opts`, `plugins`, `setApi`. Parts: Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext.
  */
 import * as React from "react";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
 import { ArrowLeft, ArrowRight } from "@/registry/core/lib/icons";
 
@@ -21,6 +21,8 @@ type CarouselProps = {
   plugins?: CarouselPlugin;
   orientation?: "horizontal" | "vertical";
   setApi?: (api: CarouselApi) => void;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 };
 
 type CarouselContextProps = {
@@ -49,6 +51,7 @@ function Carousel({
   opts,
   setApi,
   plugins,
+  effect,
   className,
   children,
   ...props
@@ -121,7 +124,8 @@ function Carousel({
     >
       <div
         onKeyDownCapture={handleKeyDown}
-        className={cn("relative", className)}
+        {...effectProps(effect)}
+        className={cn("relative", effectClass(effect), className)}
         role="region"
         aria-roledescription="carousel"
         data-slot="carousel"

@@ -15,16 +15,25 @@
  */
 import type * as React from "react";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
-function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
+function Kbd({
+  className,
+  effect,
+  ...props
+}: React.ComponentProps<"kbd"> & {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
   return (
     <kbd
       data-slot="kbd"
+      {...effectProps(effect)}
       className={cn(
         "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none",
         "[&_svg:not([class*='size-'])]:size-3",
         "[[data-slot=tooltip-content]_&]:bg-inverse-foreground/20 [[data-slot=tooltip-content]_&]:text-inverse-foreground",
+        effectClass(effect),
         className,
       )}
       {...props}

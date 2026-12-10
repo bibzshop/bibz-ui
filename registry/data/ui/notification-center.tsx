@@ -26,7 +26,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popo
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/registry/base/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
 import { Bell, BellOff, CheckCheck, MoreHorizontal } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /* ── data ──────────────────────────────────────────────────────────────── */
 
@@ -167,17 +167,20 @@ export interface NotificationBellProps extends React.ComponentProps<typeof Butto
   unread: number;
   /** Read aloud; default "Notifications, N unread". */
   label?: string;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
 }
 
 /** The trigger: a bell and a count badge (99+ past 99). */
-function NotificationBell({ unread, label, className, ...props }: NotificationBellProps) {
+function NotificationBell({ unread, label, effect = "inherit", className, ...props }: NotificationBellProps) {
   return (
     <Button
       variant="ghost"
       size="icon"
       data-slot="notification-bell"
       aria-label={label ?? NOTIFICATION_LABELS.trigger(unread)}
-      className={cn("relative", className)}
+      {...effectProps(effect)}
+      className={cn("relative", effectClass(effect), className)}
       {...props}
     >
       <Bell />
@@ -204,6 +207,8 @@ export interface NotificationRowProps extends Omit<React.ComponentProps<"li">, "
   onMarkRead?: (ids: string[]) => void;
   onMarkUnread?: (ids: string[]) => void;
   onDismiss?: (id: string) => void;
+  /** Tighter vertical spacing for dense notification trays. Default `false`. */
+  compact?: boolean;
   labels?: Partial<NotificationLabels>;
 }
 
@@ -214,6 +219,7 @@ function NotificationRow({
   onMarkRead,
   onMarkUnread,
   onDismiss,
+  compact = false,
   labels,
   className,
   ...props
@@ -226,7 +232,8 @@ function NotificationRow({
       data-slot="notification-row"
       data-read={n.read || undefined}
       className={cn(
-        "group/row relative flex items-start gap-3 px-4 py-3 transition-colors hover:bg-accent/50",
+        "group/row relative flex items-start gap-3 transition-colors duration-fast ease-standard hover:bg-accent/50",
+        compact ? "px-3 py-2" : "px-4 py-3",
         className,
       )}
       {...props}
@@ -338,6 +345,12 @@ export interface NotificationPanelProps extends Omit<React.ComponentProps<"div">
   empty?: React.ReactNode;
   /** Under the list: a "View all" link, a settings button. */
   footer?: React.ReactNode;
+  /** Tighter row padding. Default `false`. */
+  compact?: boolean;
+  /** Custom max height for the scrollable notification list. */
+  maxHeight?: number | string;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   labels?: Partial<NotificationLabels>;
 }
 
@@ -356,6 +369,9 @@ function NotificationPanel({
   now: nowProp,
   empty,
   footer,
+  compact = false,
+  maxHeight,
+  effect = "inherit",
   labels,
   className,
   ...props
@@ -365,7 +381,7 @@ function NotificationPanel({
   const tab = tabProp ?? innerTab;
   const now = nowProp ?? new Date();
   const unread = notifications.filter((n) => !n.read);
-  const rowProps = { now, onActivate, onMarkRead, onMarkUnread, onDismiss, labels };
+  const rowProps = { now, onActivate, onMarkRead, onMarkUnread, onDismiss, compact, labels };
 
   const list = (items: readonly Notification[], which: NotificationTab) => {
     if (items.length === 0) {
@@ -404,12 +420,14 @@ function NotificationPanel({
   return (
     <Tabs
       data-slot="notification-panel"
+      data-compact={compact || undefined}
+      {...effectProps(effect)}
       value={tab}
       onValueChange={(v) => {
         setInnerTab(v as NotificationTab);
         onTabChange?.(v as NotificationTab);
       }}
-      className={cn("flex min-h-0 w-full flex-col gap-0", className)}
+      className={cn("flex min-h-0 w-full flex-col gap-0", effectClass(effect), className)}
       {...props}
     >
       <div data-slot="notification-panel-header" className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
@@ -435,10 +453,20 @@ function NotificationPanel({
           </TabsTrigger>
         </TabsList>
       </div>
-      <TabsContent value="all" data-slot="notification-list" className="max-h-[26rem] overflow-y-auto">
+      <TabsContent
+        value="all"
+        data-slot="notification-list"
+        className="max-h-[26rem] overflow-y-auto"
+        style={maxHeight ? { maxHeight } : undefined}
+      >
         {list(notifications, "all")}
       </TabsContent>
-      <TabsContent value="unread" data-slot="notification-list" className="max-h-[26rem] overflow-y-auto">
+      <TabsContent
+        value="unread"
+        data-slot="notification-list"
+        className="max-h-[26rem] overflow-y-auto"
+        style={maxHeight ? { maxHeight } : undefined}
+      >
         {list(unread, "unread")}
       </TabsContent>
       {footer && (
@@ -485,7 +513,9 @@ function NotificationCenter({
   };
   const t = { ...NOTIFICATION_LABELS, ...panel.labels };
   const unread = panel.notifications.filter((n) => !n.read).length;
-  const bell = trigger ?? <NotificationBell unread={unread} label={t.trigger(unread)} className={className} />;
+  const bell = trigger ?? (
+    <NotificationBell unread={unread} label={t.trigger(unread)} effect={panel.effect} className={className} />
+  );
   if (variant === "sheet") {
     return (
       <Sheet open={open} onOpenChange={setOpen}>

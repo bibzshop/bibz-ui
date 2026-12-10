@@ -12,7 +12,7 @@ import { DashboardLink as Link } from "./link";
 import { ArrowUpRightIcon, DicesIcon, RotateCwIcon } from "@/registry/core/lib/icons";
 import type { DashboardWidget, WidgetData, WidgetKind } from "./types";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Button } from "@/registry/base/ui/button";
 import { Card } from "@/registry/base/ui/card";
 import { ChartWidget, ListWidget, ProgressWidget, StatWidget } from "./kinds-basic";
@@ -43,6 +43,9 @@ export const WIDGET_TILE_LABELS: WidgetTileLabels = {
   loading: "Loading",
 };
 
+export type WidgetTileVariant = "default" | "elevated" | "flat";
+export type WidgetTileDensity = "compact" | "comfortable";
+
 export interface WidgetTileProps {
   readonly widget: DashboardWidget;
   /** Entry cascade position. */
@@ -53,6 +56,12 @@ export interface WidgetTileProps {
   readonly onReroll?: (() => void) | undefined;
   /** Editing the layout: no lift, no header link. */
   readonly editing?: boolean | undefined;
+  /** Material effect modifier. Default `"inherit"`. */
+  readonly effect?: EffectProp | undefined;
+  /** Card surface style. Default `"default"`. */
+  readonly variant?: WidgetTileVariant | undefined;
+  /** Internal spacing density. Default `"comfortable"`. */
+  readonly density?: WidgetTileDensity | undefined;
   /** Header actions (shown instead of the reroll button). */
   readonly actions?: React.ReactNode;
   /** A `custom` tile's body. */
@@ -70,6 +79,9 @@ export function WidgetTile({
   onRetry,
   onReroll,
   editing = false,
+  effect = "inherit",
+  variant = "default",
+  density = "comfortable",
   actions,
   children,
   now,
@@ -78,14 +90,23 @@ export function WidgetTile({
 }: WidgetTileProps) {
   const t = { ...WIDGET_TILE_LABELS, ...labels };
   const titleId = `widget-${widget.key.replace(/\W/g, "-")}`;
+  const isCompact = density === "compact";
 
   return (
     <Card
       aria-labelledby={titleId}
+      data-slot="widget-tile"
       data-widget={widget.key}
+      data-variant={variant}
+      data-density={density}
+      {...effectProps(effect)}
       className={cn(
-        "group/tile relative h-full gap-4 overflow-hidden py-5 animate-enter",
+        "group/tile relative h-full overflow-hidden transition-[border-color,box-shadow,transform] duration-base ease-standard animate-enter",
+        isCompact ? "gap-2.5 py-3.5" : "gap-4 py-5",
+        variant === "elevated" && "shadow-overlay border-line/70",
+        variant === "flat" && "shadow-none bg-surface-sunken/40 border-line/80",
         !editing && "lift",
+        effectClass(effect),
         className,
       )}
       style={{ "--dash-accent": widget.accent, "--stagger": index } as React.CSSProperties}
@@ -95,7 +116,7 @@ export function WidgetTile({
         aria-hidden
         className="pointer-events-none absolute inset-x-6 top-0 h-px bg-[color-mix(in_oklab,var(--dash-accent,var(--primary))_28%,transparent)] opacity-0 transition-opacity duration-base ease-standard group-hover/tile:opacity-100"
       />
-      <header className="relative flex items-center gap-2 px-5">
+      <header className={cn("relative flex items-center gap-2", isCompact ? "px-3.5" : "px-5")}>
         <span aria-hidden className="relative size-2 shrink-0">
           <span className="absolute -inset-1 rounded-xs bg-[color-mix(in_oklab,var(--dash-accent,var(--primary))_16%,transparent)] opacity-0 transition-[opacity,scale] duration-base ease-enter group-hover/tile:scale-125 group-hover/tile:opacity-100" />
           <span className="absolute inset-0 rounded-xs bg-[color:var(--dash-accent,var(--primary))] transition-[scale] duration-base ease-spring group-hover/tile:scale-125" />
@@ -123,7 +144,7 @@ export function WidgetTile({
             </Button>
           ) : null)}
       </header>
-      <div className="relative flex min-h-0 flex-1 flex-col px-5 @container">
+      <div className={cn("relative flex min-h-0 flex-1 flex-col @container", isCompact ? "px-3.5" : "px-5")}>
         {widget.kind === "custom" ? (
           children
         ) : !state || state.status === "loading" ? (

@@ -167,7 +167,15 @@
           "target": "@ui/data-table/types.ts"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "tables"],
+      "meta": {
+        "tags": ["table", "datagrid", "tanstack", "sort", "filter", "virtual", "inline-edit", "tree-rows"],
+        "useCases": [
+          "enterprise crud data table",
+          "10k virtualized rows grid",
+          "faceted filtered table with saved views"
+        ]
+      }
     },
     {
       "name": "sortable",
@@ -183,7 +191,11 @@
           "target": "@ui/sortable.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "boards"],
+      "meta": {
+        "tags": ["sortable", "drag-and-drop", "dnd", "reorder", "list", "grid"],
+        "useCases": ["drag-to-reorder list", "sortable card or column grid"]
+      }
     },
     {
       "name": "kanban",
@@ -199,7 +211,11 @@
           "target": "@ui/kanban.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "boards"],
+      "meta": {
+        "tags": ["kanban", "board", "columns", "swimlanes", "drag-and-drop", "workflow"],
+        "useCases": ["issue tracker board", "crm deal pipeline", "sprint swimlane board"]
+      }
     },
     {
       "name": "big-calendar",
@@ -222,7 +238,11 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/big-calendar.css\";` to your main CSS, after the Bibz stylesheet.",
-      "categories": ["data"]
+      "categories": ["data", "calendars"],
+      "meta": {
+        "tags": ["calendar", "schedule", "events", "week-view", "month-view", "drag-and-drop"],
+        "useCases": ["team scheduling calendar", "drag-and-drop event planner"]
+      }
     },
     {
       "name": "chart",
@@ -247,9 +267,11 @@
         "parts": {
           "chart": "The Recharts kit: container, modes, pattern and wash defs, tooltip, legend, motion props.",
           "chart-parts": "The hairline shell: card, readout, delta, switch, key, scrub and gliding cursor."
-        }
+        },
+        "tags": ["chart", "recharts", "line", "bar", "area", "pie", "dither", "dot", "analytics"],
+        "useCases": ["interactive analytics chart", "time-series chart with hover readout"]
       },
-      "categories": ["data"]
+      "categories": ["data", "charts"]
     },
     {
       "name": "micro-chart",
@@ -264,14 +286,26 @@
           "target": "@ui/micro-chart.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "charts"],
+      "meta": {
+        "tags": ["sparkline", "mini-chart", "ring", "donut", "inline-svg", "meter"],
+        "useCases": ["inline table sparkline", "compact kpi progress ring"]
+      }
     },
     {
       "name": "data-cells",
       "type": "registry:ui",
       "title": "Data cells",
       "description": "Rich table cells on raw values: progress, sparkline, bars, delta, badge, user, avatar stack, rating, money, number, date, relative time, tags, link, image.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/avatar", "@bibz/badge", "@bibz/micro-chart", "@bibz/effect-fill", "@bibz/number-roll"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/micro-chart",
+        "@bibz/effect-fill",
+        "@bibz/number-roll"
+      ],
       "dependencies": ["radix-ui"],
       "files": [
         {
@@ -280,7 +314,11 @@
           "target": "@ui/data-cells.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "tables"],
+      "meta": {
+        "tags": ["cells", "formatters", "sparkline", "progress", "money", "avatars", "badges"],
+        "useCases": ["rich formatted table cells", "inline KPI and user cells"]
+      }
     },
     {
       "name": "markdown-editor",
@@ -308,9 +346,13 @@
           "target": "@ui/markdown-editor/slash-command.ts"
         }
       ],
-      "categories": ["data"],
+      "categories": ["data", "editors"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/segmented-control", "@bibz/highlighter"],
-      "docs": "The preview is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS."
+      "docs": "The preview is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS.",
+      "meta": {
+        "tags": ["markdown", "editor", "codemirror", "slash-command", "preview", "gfm"],
+        "useCases": ["rich markdown document editor", "split write and preview composer"]
+      }
     },
     {
       "name": "dashboard",
@@ -390,7 +432,11 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/dashboard.css\";` to your main CSS, after the Bibz stylesheet. Wrap in `DashboardLinkContext.Provider` to route links through your router.",
-      "categories": ["data"]
+      "categories": ["data", "grids"],
+      "meta": {
+        "tags": ["dashboard", "grid-layout", "widgets", "draggable", "resizable", "tiles"],
+        "useCases": ["customizable drag-and-drop dashboard", "resizable analytics widget grid"]
+      }
     },
     {
       "name": "notification-center",
@@ -414,7 +460,11 @@
           "target": "@ui/notification-center.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "collaboration"],
+      "meta": {
+        "tags": ["notifications", "inbox", "bell", "unread", "alerts", "popover"],
+        "useCases": ["in-app notification inbox", "header bell popover with unread tabs"]
+      }
     },
     {
       "name": "comment-thread",
@@ -437,7 +487,11 @@
           "target": "@ui/comment-thread.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "collaboration"],
+      "meta": {
+        "tags": ["comments", "discussions", "replies", "reactions", "mentions", "collaboration"],
+        "useCases": ["document or issue comment thread", "collaborative review discussion"]
+      }
     },
     {
       "name": "sankey-chart",
@@ -452,7 +506,11 @@
           "target": "@ui/sankey-chart.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "charts"],
+      "meta": {
+        "tags": ["sankey", "flow-diagram", "funnel", "attribution", "conversion", "svg"],
+        "useCases": ["traffic source flow diagram", "budget or funnel allocation chart"]
+      }
     },
     {
       "name": "activity-heatmap",
@@ -467,7 +525,11 @@
           "target": "@ui/activity-heatmap.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "charts"],
+      "meta": {
+        "tags": ["heatmap", "contributions", "github-grid", "streaks", "calendar-chart"],
+        "useCases": ["daily contribution calendar", "usage streak heatmap"]
+      }
     },
     {
       "name": "status-bars",
@@ -482,7 +544,11 @@
           "target": "@ui/status-bars.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "charts"],
+      "meta": {
+        "tags": ["uptime", "status-page", "incidents", "monitoring", "sla", "bars"],
+        "useCases": ["90-day service uptime monitor", "api health history bars"]
+      }
     },
     {
       "name": "ratio-balancer",
@@ -497,7 +563,11 @@
           "target": "@ui/ratio-balancer.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "charts"],
+      "meta": {
+        "tags": ["allocation", "budget-split", "percentage", "balancer", "weights", "draggable"],
+        "useCases": ["portfolio or budget allocation", "traffic split weight control"]
+      }
     },
     {
       "name": "json-inspector",
@@ -512,7 +582,11 @@
           "target": "@ui/json-inspector.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "editors"],
+      "meta": {
+        "tags": ["json", "tree-viewer", "payload", "diff", "debug", "jsonpath"],
+        "useCases": ["inspect api json payloads", "compare json config diffs"]
+      }
     },
     {
       "name": "spatial-atlas",
@@ -545,7 +619,11 @@
           "target": "@ui/accordion-gallery.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "grids"],
+      "meta": {
+        "tags": ["gallery", "accordion", "parallax", "showcase", "images", "panels"],
+        "useCases": ["expanding showcase gallery", "interactive portfolio image strip"]
+      }
     },
     {
       "name": "media-grid",
@@ -560,7 +638,11 @@
           "target": "@ui/media-grid.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "grids"],
+      "meta": {
+        "tags": ["bento", "masonry", "cards", "list", "gallery", "editorial", "layout"],
+        "useCases": ["bento or masonry media gallery", "switchable card and list catalog"]
+      }
     },
     {
       "name": "constellation-grid",
@@ -585,13 +667,15 @@
           "target": "@ui/constellation-grid/webgl.ts"
         }
       ],
-      "categories": ["data"],
+      "categories": ["data", "grids"],
       "meta": {
         "parts": {
           "constellation-grid": "Interactive spatial stage, morph pill, random spin and preview HUD",
           "math": "Pure lens bulge, brick grid and Fibonacci sphere projection math",
           "webgl": "Zero-dependency WebGL2 instanced quad-bending shader renderer"
-        }
+        },
+        "tags": ["webgl", "3d", "sphere", "constellation", "spatial", "canvas", "explorer"],
+        "useCases": ["interactive 3d media explorer", "visual inspiration wall"]
       }
     },
     {
@@ -612,12 +696,14 @@
           "target": "@ui/flex-carousel/webgl.ts"
         }
       ],
-      "categories": ["data"],
+      "categories": ["data", "grids"],
       "meta": {
         "parts": {
           "flex-carousel": "Infinite ribbon interaction, wheel/drag inertia, autoplay and controls",
           "webgl": "Zero-dependency WebGL2 liquid-glass edge curvature and dispersion shader"
-        }
+        },
+        "tags": ["carousel", "webgl", "liquid-glass", "ribbon", "infinite", "media"],
+        "useCases": ["infinite visual showcase ribbon", "editorial hero media carousel"]
       }
     },
     {
@@ -644,7 +730,11 @@
           "target": "@ui/data-view.tsx"
         }
       ],
-      "categories": ["data"]
+      "categories": ["data", "views"],
+      "meta": {
+        "tags": ["multi-view", "notion-database", "switcher", "facets", "filters", "detail-sheet"],
+        "useCases": ["notion-style multi-view database", "shared filters across table and board"]
+      }
     }
   ]
 }

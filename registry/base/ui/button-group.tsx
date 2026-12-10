@@ -5,7 +5,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Separator } from "@/registry/base/ui/separator";
 
 const buttonGroupVariants = cva(
@@ -28,14 +28,16 @@ const buttonGroupVariants = cva(
 function ButtonGroup({
   className,
   orientation,
+  effect,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
+}: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants> & { effect?: EffectProp }) {
   return (
     <div
       role="group"
       data-slot="button-group"
       data-orientation={orientation}
-      className={cn(buttonGroupVariants({ orientation }), className)}
+      {...effectProps(effect)}
+      className={cn(buttonGroupVariants({ orientation }), effectClass(effect), className)}
       {...props}
     />
   );
@@ -52,6 +54,7 @@ function ButtonGroupText({
 
   return (
     <Comp
+      data-slot="button-group-text"
       className={cn(
         "flex items-center gap-2 rounded-md border bg-muted px-4 text-sm font-medium shadow-xs [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className,

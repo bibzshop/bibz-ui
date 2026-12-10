@@ -72,6 +72,7 @@ export default function RatioBalancerDemo() {
 }
 
 export const variants = {
+  Compact: () => <RatioBalancer defaultSegments={INITIAL_BUDGET} compact />,
   DitherMode: () => <RatioBalancer defaultSegments={INITIAL_BUDGET} mode="dither" />,
   DotMode: () => <RatioBalancer defaultSegments={INITIAL_BUDGET} mode="dot" />,
   CustomTotalHours: () => (
@@ -134,5 +135,17 @@ export const props = [
     type: "boolean",
     default: "true",
     description: "Enables per-segment lock buttons to pin values during rebalancing.",
+  },
+  {
+    name: "showEqualize",
+    type: "boolean",
+    default: "true",
+    description: "Shows a quick Equalize button to evenly distribute unlocked segments.",
+  },
+  {
+    name: "compact",
+    type: "boolean",
+    default: "false",
+    description: "Renders a compact inline pill legend instead of stacked input rows.",
   },
 ];

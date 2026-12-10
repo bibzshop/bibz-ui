@@ -62,7 +62,7 @@ import {
   Server,
   Sparkles,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
 import { EffectSurface, type EffectSurfaceKind } from "@/registry/fx/ui/effect-surface";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -122,6 +122,8 @@ export interface PageShellProps extends Omit<React.ComponentProps<"div">, "title
   readonly emptyAction?: React.ReactNode;
   /** Default sample items rendered when `children` is omitted. */
   readonly items?: readonly PageShellItem[];
+  /** Visual material & interaction effect applied to cards and panels in the page shell. */
+  readonly effect?: EffectProp;
   readonly children?: React.ReactNode;
 }
 
@@ -235,10 +237,12 @@ export function PageShell({
   emptyDescription = "Try clearing your search query or switching to a different environment filter.",
   emptyAction,
   items = DEFAULT_ITEMS,
+  effect,
   children,
   className,
   ...props
 }: PageShellProps) {
+  const scopedEffect = effect && effect !== "inherit" ? effect : undefined;
   const [innerTab, setInnerTab] = React.useState(tabs[0]?.id ?? "all");
   const currentTab = activeTabProp ?? innerTab;
   const setTab = (next: string) => {
@@ -281,7 +285,7 @@ export function PageShell({
 
   const defaultAside = (
     <div className="flex flex-col gap-4">
-      <Card>
+      <Card {...effectProps(effect)} className={effectClass(effect)}>
         <CardHeader className="pb-3">
           <CardTitle className="text-sm">Cluster summary</CardTitle>
           <CardDescription>Live edge fleet snapshot</CardDescription>
@@ -306,7 +310,7 @@ export function PageShell({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card {...effectProps(effect)} className={effectClass(effect)}>
         <CardHeader className="pb-3">
           <CardTitle className="text-sm">Quick links</CardTitle>
         </CardHeader>
@@ -315,7 +319,7 @@ export function PageShell({
             <button
               key={label}
               type="button"
-              className="flex items-center justify-between rounded-(--nav-radius) px-2 py-1.5 text-left text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="flex items-center justify-between rounded-(--nav-radius) px-2 py-1.5 text-left text-muted-foreground transition-colors duration-base ease-standard hover:bg-accent hover:text-foreground"
             >
               <span>{label}</span>
               <ArrowUpRight className="size-3.5" />
@@ -332,6 +336,7 @@ export function PageShell({
   return (
     <div
       data-slot="page-shell"
+      data-effect={scopedEffect}
       className={cn("@container/page flex min-h-full w-full flex-col bg-background text-foreground", className)}
       {...props}
     >
@@ -532,7 +537,10 @@ export function PageShell({
 
           <main data-slot="page-shell-main" className="min-w-0">
             {showEmpty ? (
-              <Empty className="border border-line bg-surface-raised/50">
+              <Empty
+                {...effectProps(effect)}
+                className={cn("border border-line bg-surface-raised/50", effectClass(effect))}
+              >
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
                     <Inbox />
@@ -554,7 +562,11 @@ export function PageShell({
             ) : viewMode === "grid" ? (
               <div className="grid gap-3 @xl/page:grid-cols-2">
                 {filteredItems.map((item) => (
-                  <Card key={item.id} className="gap-3">
+                  <Card
+                    key={item.id}
+                    {...effectProps(effect)}
+                    className={cn("min-w-0 gap-3 transition-shadow duration-base ease-standard", effectClass(effect))}
+                  >
                     <CardHeader className="pb-0">
                       <div className="flex items-start justify-between gap-2">
                         <StatusMark
@@ -581,12 +593,19 @@ export function PageShell({
                 ))}
               </div>
             ) : (
-              <div className="overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card">
+              <div
+                data-fx-surface=""
+                {...effectProps(effect)}
+                className={cn(
+                  "overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card",
+                  effectClass(effect),
+                )}
+              >
                 <ul className="m-0 divide-y divide-line p-0 list-none">
                   {filteredItems.map((item) => (
                     <li
                       key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-accent/40"
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors duration-base ease-standard hover:bg-accent/40"
                     >
                       <div className="flex min-w-48 flex-1 flex-col gap-1">
                         <div className="flex flex-wrap items-center gap-2">

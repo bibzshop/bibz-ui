@@ -119,15 +119,24 @@ export const layout = "padded";
 
 export const variants = {
   Vertical: () => <AccordionGallery items={ITEMS.slice(0, 4)} orientation="vertical" trigger="click" height={440} />,
-  NoGrayscale: () => <AccordionGallery items={ITEMS} grayscale={false} tilt={6} height={360} />,
+  WithTilt: () => <AccordionGallery items={ITEMS} grayscale={false} tilt={6} height={360} />,
 };
 
 export const props = [
-  { name: "items", type: "AccordionGalleryItem[]", description: "Panels with id, title, image, subtitle, badge, meta." },
+  {
+    name: "items",
+    type: "AccordionGalleryItem[]",
+    description: "Panels with id, title, image, subtitle, badge, meta.",
+  },
   { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Expansion axis." },
   { name: "trigger", type: '"hover" | "click"', default: '"hover"', description: "Interaction that opens a panel." },
   { name: "expandRatio", type: "number", default: "4.2", description: "Flex-grow ratio of the expanded panel." },
-  { name: "parallax", type: "boolean", default: "true", description: "Internal image drift & zoom while panels resize." },
-  { name: "tilt", type: "number", default: "10", description: "3D tilt angle (deg) on collapsed panels." },
+  {
+    name: "parallax",
+    type: "boolean",
+    default: "true",
+    description: "Internal image drift & zoom while panels resize.",
+  },
+  { name: "tilt", type: "number", default: "0", description: "Optional 3D tilt angle (deg) on collapsed panels." },
   { name: "grayscale", type: "boolean", default: "true", description: "Desaturate collapsed panels until focused." },
 ];

@@ -49,6 +49,7 @@ import {
   Sun,
   User,
 } from "@/registry/core/lib/icons";
+import type { EffectProp } from "@/registry/core/lib/utils";
 import {
   SettingsDangerZone,
   SettingsHeader,
@@ -153,6 +154,10 @@ export interface SettingsPageProps {
   onThemeChange?: (mode: "light" | "dark" | "system") => void;
   onRevokeSession?: (id: string) => void;
   onDeleteAccount?: () => void;
+  /** Optional title above the settings nav rail. */
+  title?: React.ReactNode;
+  /** Visual material & interaction effect scoped to settings controls and cards. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -175,8 +180,11 @@ export function SettingsPage({
   onThemeChange,
   onRevokeSession,
   onDeleteAccount,
+  title,
+  effect,
   className,
 }: SettingsPageProps) {
+  const scopedEffect = effect && effect !== "inherit" ? effect : undefined;
   const [inner, setInner] = React.useState<SettingsPageSection>(defaultSection);
   const active = section ?? inner;
   const go = (id: string) => {
@@ -187,8 +195,10 @@ export function SettingsPage({
   return (
     <SettingsShell
       sections={SECTIONS}
+      title={title}
       value={active}
       onValueChange={go}
+      data-effect={scopedEffect}
       className={className}
       data-slot="settings-page"
     >

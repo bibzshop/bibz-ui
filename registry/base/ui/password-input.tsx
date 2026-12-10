@@ -20,7 +20,7 @@ import type * as React from "react";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/registry/base/ui/input-group";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Check, Eye, EyeOff, X } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export interface PasswordInputProps extends Omit<React.ComponentProps<"input">, "type"> {
   visible?: boolean;
@@ -28,6 +28,8 @@ export interface PasswordInputProps extends Omit<React.ComponentProps<"input">, 
   onVisibleChange?(visible: boolean): void;
   showLabel?: string;
   hideLabel?: string;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 function PasswordInput({
@@ -36,6 +38,7 @@ function PasswordInput({
   onVisibleChange,
   showLabel = "Show password",
   hideLabel = "Hide password",
+  effect,
   className,
   disabled,
   ...props
@@ -46,7 +49,7 @@ function PasswordInput({
     onChange: onVisibleChange,
   });
   return (
-    <InputGroup data-slot="password-input" data-disabled={disabled} className={className}>
+    <InputGroup data-slot="password-input" data-disabled={disabled} effect={effect} className={className}>
       <InputGroupInput
         type={visible ? "text" : "password"}
         autoComplete="current-password"

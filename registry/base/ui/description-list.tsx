@@ -11,7 +11,7 @@ import { Slot } from "radix-ui";
 import * as React from "react";
 
 import { CopyButton } from "@/registry/base/ui/copy-button";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const listVariants = cva("group/dl grid text-sm", {
   variants: {
@@ -43,12 +43,15 @@ function DescriptionList({
   divided = false,
   size = "default",
   columns = 2,
+  effect,
   style,
   ...props
 }: React.ComponentProps<"dl"> &
   VariantProps<typeof listVariants> & {
     /** Columns of the `grid` layout, from the `sm` breakpoint. */
     columns?: 2 | 3 | 4;
+    /** Material surface effect modifier. */
+    effect?: EffectProp;
   }) {
   return (
     <dl
@@ -56,7 +59,8 @@ function DescriptionList({
       data-layout={layout}
       data-divided={divided || undefined}
       data-size={size}
-      className={cn(listVariants({ layout, divided, size }), className)}
+      {...effectProps(effect)}
+      className={cn(listVariants({ layout, divided, size }), effectClass(effect), className)}
       style={{ "--dl-columns": `repeat(${columns}, minmax(0, 1fr))`, ...style } as React.CSSProperties}
       {...props}
     />

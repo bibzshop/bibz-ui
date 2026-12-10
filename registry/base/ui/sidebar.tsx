@@ -55,7 +55,7 @@ import {
   PanelRightIcon,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -712,6 +712,8 @@ export interface SidebarProps extends React.ComponentProps<"div"> {
   maxWidth?: number;
   /** Called while/after the user drags the resize rail. */
   onWidthChange?: (widthPx: number) => void;
+  /** Material surface effect modifier applied to the sidebar surface. */
+  effect?: EffectProp;
 }
 
 const ORGANIC_SURFACE_STYLE = {
@@ -736,6 +738,7 @@ function Sidebar({
   minWidth = 196,
   maxWidth = 420,
   onWidthChange,
+  effect,
   className,
   style,
   onPointerEnter,
@@ -951,6 +954,8 @@ function Sidebar({
           data-variant={variant}
           data-side={side}
           data-state="expanded"
+          data-fx-surface=""
+          {...effectProps(effect)}
           style={widthStyle}
           className={cn(
             "group relative flex h-full w-(--sidebar-width) shrink-0 flex-col bg-sidebar text-sidebar-foreground",
@@ -959,6 +964,7 @@ function Sidebar({
               "m-2 h-[calc(100%-1rem)] rounded-(--rail-radius) border border-sidebar-border shadow-raised",
             design === "organic" &&
               "m-2.5 h-[calc(100%-1.25rem)] rounded-[24px] border border-line/60 bg-(--sb-organic-bg) text-foreground shadow-raised",
+            effectClass(effect),
             className,
           )}
           {...props}
@@ -1269,7 +1275,14 @@ function Sidebar({
       )}
       {...props}
     >
-      <div ref={innerRef} data-sidebar="sidebar" data-slot="sidebar-inner" className={innerSurfaceClass}>
+      <div
+        ref={innerRef}
+        data-sidebar="sidebar"
+        data-slot="sidebar-inner"
+        data-fx-surface=""
+        {...effectProps(effect)}
+        className={cn(innerSurfaceClass, effectClass(effect))}
+      >
         {organicCollapsed ? <OrganicEdgeBulge activeY={organicActiveY} side={side} /> : null}
         {children}
       </div>

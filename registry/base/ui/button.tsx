@@ -8,7 +8,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type * as React from "react";
 
-import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const buttonVariants = cva(
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-(--button-radius) text-sm font-medium tracking-[-0.005em] whitespace-nowrap press transition-[transform,scale,box-shadow,background-color,border-color,color] duration-fast ease-standard active:scale-[0.98] active:duration-instant motion-reduced:active:scale-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -59,14 +59,14 @@ const BUTTON_EFFECT_POLISH: Record<ButtonEffect, string> = {
     "after:bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,currentColor_16%,transparent)_50%,transparent)]!",
 };
 
-function isButtonEffect(effect?: ComponentEffect): effect is ButtonEffect {
+function isButtonEffect(effect?: EffectProp): effect is ButtonEffect {
   return effect === "glass" || effect === "afterglow" || effect === "shimmer";
 }
 
 export interface ButtonProps extends React.ComponentProps<"button">, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
-  /** Interaction & material effect modifier tailored for buttons (`glass`, `afterglow`, `shimmer`). */
-  effect?: ComponentEffect;
+  /** Interaction & material effect modifier tailored for buttons (`glass`, `afterglow`, `shimmer`, etc.). */
+  effect?: EffectProp;
   /** Disables interaction and displays a spinning ring inline. */
   loading?: boolean;
   /** Optional label displayed beside the spinner while `loading` is true. */

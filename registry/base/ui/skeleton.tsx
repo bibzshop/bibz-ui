@@ -1,10 +1,26 @@
 /**
  * Skeleton — a placeholder while content loads.
  */
-import { cn } from "@/registry/core/lib/utils";
+import type * as React from "react";
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="skeleton" className={cn("animate-pulse rounded-md bg-accent", className)} {...props} />;
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+
+function Skeleton({
+  className,
+  effect,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
+  return (
+    <div
+      data-slot="skeleton"
+      {...effectProps(effect)}
+      className={cn("animate-pulse rounded-md bg-accent motion-reduced:animate-none", effectClass(effect), className)}
+      {...props}
+    />
+  );
 }
 
 export { Skeleton };

@@ -26,7 +26,7 @@ import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Check, Pencil, X } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 interface EditableContextValue {
   value: string;
@@ -39,6 +39,7 @@ interface EditableContextValue {
   placeholder: string;
   submitOnBlur: boolean;
   disabled: boolean;
+  effect?: EffectProp;
   label?: string;
   root: React.RefObject<HTMLDivElement | null>;
   preview: React.RefObject<HTMLElement | null>;
@@ -63,6 +64,8 @@ export interface EditableProps extends Omit<React.ComponentProps<"div">, "defaul
   placeholder?: string;
   submitOnBlur?: boolean;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   label?: string;
 }
 
@@ -77,6 +80,7 @@ function Editable({
   placeholder = "Click to edit",
   submitOnBlur = true,
   disabled = false,
+  effect,
   label,
   className,
   children,
@@ -120,6 +124,7 @@ function Editable({
     placeholder,
     submitOnBlur,
     disabled,
+    effect,
     label,
     root,
     preview,
@@ -152,7 +157,7 @@ function EditablePreview({
   children,
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
-  const { value, placeholder, editing, edit, disabled, label, preview } = useEditable();
+  const { value, placeholder, editing, edit, disabled, effect, label, preview } = useEditable();
   if (editing) return null;
   const Comp = asChild ? Slot.Root : "button";
   return (
@@ -164,8 +169,10 @@ function EditablePreview({
       aria-label={label ? `${label}, ${value || placeholder}` : undefined}
       disabled={disabled}
       onClick={edit}
+      {...effectProps(effect)}
       className={cn(
-        "flex h-9 min-w-0 flex-1 cursor-text items-center truncate rounded-(--field-radius) border border-transparent px-3 text-start text-base outline-none hover:bg-accent/60 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[empty]:text-muted-foreground md:text-sm",
+        "flex h-9 min-w-0 flex-1 cursor-text items-center truncate rounded-(--field-radius) border border-transparent px-3 text-start text-base transition-[background-color,border-color,box-shadow] duration-fast ease-standard outline-none hover:bg-accent/60 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[empty]:text-muted-foreground md:text-sm",
+        effectClass(effect),
         className,
       )}
       {...props}
@@ -180,7 +187,7 @@ function EditableInput({
   className,
   ...props
 }: React.ComponentProps<"input"> & { asChild?: boolean }) {
-  const { draft, setDraft, editing, submit, cancel, submitOnBlur, label, root } = useEditable();
+  const { draft, setDraft, editing, submit, cancel, submitOnBlur, effect, label, root } = useEditable();
   const focusOnMount = React.useCallback((node: HTMLInputElement | null) => node?.focus(), []);
   if (!editing) return null;
   const Comp: React.ElementType = asChild ? Slot.Root : Input;
@@ -189,6 +196,7 @@ function EditableInput({
       data-slot="editable-input"
       ref={focusOnMount}
       aria-label={label}
+      {...(!asChild ? { effect } : {})}
       value={draft}
       onFocus={(event: React.FocusEvent<HTMLInputElement>) => event.currentTarget.select()}
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => setDraft(event.target.value)}

@@ -74,7 +74,7 @@ import type {
 import type { Locale } from "date-fns";
 import { Slot } from "radix-ui";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const DEFAULT_INTERACTIONS: GanttInteractions = {
   drag: true,
@@ -1324,6 +1324,8 @@ interface GanttViewConfig<TData = unknown> {
    * live effect (`useActiveEffect()`).
    */
   mode?: "default" | "dot" | "dither";
+  /** Material effect modifier (also propagates to bar fills when `mode` is unset). Default `"inherit"`. */
+  effect?: EffectProp;
   /** Edge chips that scroll to bars outside the visible timeline. Default true. */
   offscreenIndicators: boolean;
   /**
@@ -1515,6 +1517,7 @@ const VIEW_CONFIG_KEYS: Array<keyof GanttViewConfig> = [
   "timelineLines",
   "barLabel",
   "mode",
+  "effect",
   "offscreenIndicators",
   "infiniteScroll",
   "zoomRange",
@@ -1683,12 +1686,14 @@ function Gantt<TData = unknown>({
   }, [apiRef, instance]);
 
   const Comp = asChild ? Slot.Root : "div";
+  const resolvedEffect = stableViewConfig.effect ?? "inherit";
 
   return (
     <GanttContext.Provider value={instance}>
       <GanttViewConfigContext.Provider value={stableViewConfig}>
         <Comp
           data-slot="gantt"
+          {...effectProps(resolvedEffect)}
           // own the foreground (previews and consumer shells may not set body
           // color) and the type scale: every gantt label inherits the root's
           // text size, so one class here (or on the consumer's className)
@@ -1698,6 +1703,7 @@ function Gantt<TData = unknown>({
           // card the gantt sits on, overridable when it sits on another plane
           className={cn(
             "text-foreground @container/gantt flex min-h-0 min-w-0 flex-col text-xs [--gantt-surface:var(--color-surface-raised)]",
+            effectClass(resolvedEffect),
             className,
           )}
           {...rest}

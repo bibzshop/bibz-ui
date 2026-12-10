@@ -44,7 +44,7 @@ import {
   UserPlus,
   Users,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { DotMeter, DotMeterGrid, DotMeterHeader, DotMeterReadout } from "@/registry/fx/ui/dot-meter";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -73,6 +73,8 @@ export interface TeamInvite {
 }
 
 export interface TeamMembersProps extends Omit<React.ComponentProps<"section">, "title"> {
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   readonly initialMembers?: readonly TeamMember[];
   readonly initialInvites?: readonly TeamInvite[];
   /** Total billable seat quota on the current plan. Default `12`. */
@@ -203,6 +205,7 @@ export function TeamMembers({
   onRemoveMember,
   onRevokeInvite,
   onResendInvite,
+  effect = "inherit",
   className,
   ...props
 }: TeamMembersProps) {
@@ -322,7 +325,8 @@ export function TeamMembers({
   return (
     <section
       data-slot="team-members"
-      className={cn("@container/team mx-auto flex w-full max-w-5xl flex-col gap-5", className)}
+      {...effectProps(effect)}
+      className={cn("@container/team mx-auto flex w-full max-w-5xl flex-col gap-5", effectClass(effect), className)}
       {...props}
     >
       {/* ── Top Header + Seat Allocation Meter ────────────────────────── */}

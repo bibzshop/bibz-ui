@@ -15,6 +15,7 @@ import * as React from "react";
 
 import { Button } from "@/registry/base/ui/button";
 import { Calendar, ChartGantt, Kanban as KanbanIcon, Table2 } from "@/registry/core/lib/icons";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { DragAndDropCalendar } from "@/registry/data/ui/big-calendar/big-calendar";
 import { DataTable } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
@@ -240,14 +241,20 @@ const TABLE_PROFILE = defineGrid<RoadmapTask>({
 
 export interface ViewsRoadmapProps {
   tasks?: RoadmapTask[];
+  title?: React.ReactNode;
+  description?: React.ReactNode;
   defaultView?: "table" | "kanban" | "gantt" | "calendar";
+  effect?: EffectProp;
   onTasksChange?: (tasks: RoadmapTask[]) => void;
   className?: string;
 }
 
 export function ViewsRoadmap({
   tasks: initialTasks,
+  title = "Product roadmap",
+  description = "Switch seamlessly between Table, Kanban, Gantt, and Calendar over one live dataset.",
   defaultView = "table",
+  effect = "inherit",
   onTasksChange,
   className,
 }: ViewsRoadmapProps) {
@@ -285,6 +292,7 @@ export function ViewsRoadmap({
             getRowId={(r) => r.id}
             searchable={false}
             pagination={ctx.items.length > 10}
+            effect={ctx.effect}
             onRowClick={(row) => ctx.openDetail(row)}
             onUpdate={async (id, field, value) => {
               updateTask(id, { [field]: value } as Partial<RoadmapTask>);
@@ -318,6 +326,7 @@ export function ViewsRoadmap({
           return (
             <Kanban
               value={boardValue}
+              effect={ctx.effect}
               onValueChange={(nextBoard) => {
                 commit((prev) => {
                   const statusById = new Map<string, RoadmapStatus>();
@@ -408,12 +417,19 @@ export function ViewsRoadmap({
             progress: t.progress,
           }));
           return (
-            <div className="overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)">
+            <div
+              {...effectProps(ctx.effect)}
+              className={cn(
+                "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+                effectClass(ctx.effect),
+              )}
+            >
               <Gantt
                 key={`${ctx.items.length}-${ctx.items.map((i) => i.id).join(",")}`}
                 defaultEvents={events}
                 resources={resources}
                 defaultScale="month"
+                effect={ctx.effect}
                 treePanel={{ width: 220 }}
                 onEventsChange={(nextEvents) => {
                   const byId = new Map(nextEvents.map((e) => [e.id, e]));
@@ -439,12 +455,19 @@ export function ViewsRoadmap({
         icon: <Calendar className="size-3.5" />,
         kind: "stream",
         render: (ctx) => (
-          <div className="overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised p-2 shadow-(--card-shadow)">
+          <div
+            {...effectProps(ctx.effect)}
+            className={cn(
+              "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised p-2 shadow-(--card-shadow)",
+              effectClass(ctx.effect),
+            )}
+          >
             <DragAndDropCalendar<RoadmapTask>
               events={[...ctx.items]}
               defaultView="month"
               views={["month", "week", "day"]}
               resizable
+              effect={ctx.effect}
               onSelectEvent={(e) => ctx.openDetail(e)}
               onEventDrop={({ event, start, end }) =>
                 updateTask(event.id, { start: new Date(start), end: new Date(end) })
@@ -452,9 +475,7 @@ export function ViewsRoadmap({
               onEventResize={({ event, start, end }) =>
                 updateTask(event.id, { start: new Date(start), end: new Date(end) })
               }
-              eventPropGetter={(e) => ({
-                style: { background: AREA_META[e.area].token, borderColor: "transparent", color: "white" },
-              })}
+              getEventColor={(e) => AREA_META[e.area].token}
               style={{ height: 520 }}
             />
           </div>
@@ -466,8 +487,10 @@ export function ViewsRoadmap({
 
   return (
     <DataViews
-      title="Product roadmap"
-      description="Switch seamlessly between Table, Kanban, Gantt, and Calendar over one live dataset."
+      data-slot="views-roadmap"
+      title={title}
+      description={description}
+      effect={effect}
       data={tasks}
       getRowId={(t) => t.id}
       views={views}

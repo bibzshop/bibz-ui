@@ -23,6 +23,7 @@ import {
   Table2,
   Wind,
 } from "@/registry/core/lib/icons";
+import type { EffectProp } from "@/registry/core/lib/utils";
 import { AccordionGallery } from "@/registry/data/ui/accordion-gallery";
 import { ConstellationGrid } from "@/registry/data/ui/constellation-grid/constellation-grid";
 import { DataTable } from "@/registry/data/ui/data-table/data-table";
@@ -261,13 +262,22 @@ const CATALOG_PROFILE = defineGrid<CatalogEntry>({
 
 export interface ViewsCatalogProps {
   items?: readonly CatalogEntry[];
+  title?: React.ReactNode;
+  description?: React.ReactNode;
   defaultView?: "constellation" | "bento" | "accordion" | "carousel" | "masonry" | "table";
+  effect?: EffectProp;
   className?: string;
 }
 
+const SCRIM_ACTION_CLASS =
+  "flex size-6 items-center justify-center rounded-full border border-inverse-foreground/25 bg-inverse/55 text-inverse-foreground/90 backdrop-blur-md transition-colors duration-fast press hover:bg-inverse/75 dark:border-foreground/25 dark:bg-background/60 dark:text-foreground/90 dark:hover:bg-background/80";
+
 export function ViewsCatalog({
   items: initialItems = DEFAULT_CATALOG,
+  title = "Curated archive",
+  description = "Explore one collection through Constellation ↔ Sphere, Bento, Accordion Gallery, Flex Carousel, Masonry, or Table.",
   defaultView = "constellation",
+  effect = "inherit",
   className,
 }: ViewsCatalogProps) {
   const [archivedIds, setArchivedIds] = React.useState<Set<string>>(() => new Set());
@@ -323,6 +333,7 @@ export function ViewsCatalog({
               const found = ctx.allItems.find((i) => i.id === tile.id);
               if (found) ctx.openDetail(found);
             }}
+            effect={ctx.effect}
             height={520}
           />
         ),
@@ -346,13 +357,14 @@ export function ViewsCatalog({
             onItemClick={(item) => ctx.openDetail(item)}
             dissolvingIds={dissolvingIds}
             onDissolveComplete={finishArchive}
+            effect={ctx.effect}
             renderActions={(item) => (
               <button
                 type="button"
                 title="Sand away archive"
                 aria-label={`Archive ${item.title}`}
                 onClick={() => triggerSandArchive([item.id])}
-                className="flex size-6 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white/85 backdrop-blur-md transition-colors press hover:bg-black/70"
+                className={SCRIM_ACTION_CLASS}
               >
                 <Wind className="size-3" />
               </button>
@@ -381,6 +393,7 @@ export function ViewsCatalog({
               const found = ctx.items.find((i) => i.id === panel.id);
               if (found) ctx.openDetail(found);
             }}
+            effect={ctx.effect}
             height={430}
           />
         ),
@@ -405,6 +418,7 @@ export function ViewsCatalog({
               const found = ctx.items.find((i) => i.id === card.id);
               if (found) ctx.openDetail(found);
             }}
+            effect={ctx.effect}
             height={440}
           />
         ),
@@ -429,13 +443,14 @@ export function ViewsCatalog({
             onItemClick={(item) => ctx.openDetail(item)}
             dissolvingIds={dissolvingIds}
             onDissolveComplete={finishArchive}
+            effect={ctx.effect}
             renderActions={(item) => (
               <button
                 type="button"
                 title="Sand away archive"
                 aria-label={`Archive ${item.title}`}
                 onClick={() => triggerSandArchive([item.id])}
-                className="flex size-6 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white/85 backdrop-blur-md transition-colors press hover:bg-black/70"
+                className={SCRIM_ACTION_CLASS}
               >
                 <Wind className="size-3" />
               </button>
@@ -455,6 +470,7 @@ export function ViewsCatalog({
             getRowId={(r) => r.id}
             searchable={false}
             pagination={ctx.items.length > 12}
+            effect={ctx.effect}
             onRowClick={(row) => ctx.openDetail(row)}
           />
         ),
@@ -465,8 +481,10 @@ export function ViewsCatalog({
 
   return (
     <DataViews
-      title="Curated archive"
-      description="Explore one collection through Constellation ↔ Sphere, Bento, Accordion Gallery, Flex Carousel, Masonry, or Table."
+      data-slot="views-catalog"
+      title={title}
+      description={description}
+      effect={effect}
       data={liveItems}
       getRowId={(item) => item.id}
       views={views}

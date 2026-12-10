@@ -2,12 +2,20 @@
    or import only the styles you use (./skins/<id>.css). */
 @import "./flat.css";
 @import "./modern.css";
-@import "./notion.css";
 @import "./tonal.css";
 @import "./glass.css";
 @import "./neumorph.css";
 @import "./clay.css";
 @import "./brutalist.css";
-@import "./myne.css";
 @import "./bitmap.css";
+@import "./apple.css";
+@import "./claude.css";
+@import "./perplexity.css";
+@import "./linear.css";
+@import "./vercel.css";
+@import "./stripe.css";
+@import "./raycast.css";
+@import "./supabase.css";
+@import "./notion.css";
 @import "./nothing.css";
+@import "./myne.css";

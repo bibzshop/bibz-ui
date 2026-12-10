@@ -100,7 +100,11 @@
           "target": "@ui/effect/engines/liquid-glass.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "surfaces"],
+      "meta": {
+        "tags": ["effect", "slot", "style-aware", "decoration", "adaptive"],
+        "useCases": ["style-driven decorative slot", "adaptive card or hero accent"]
+      }
     },
     {
       "name": "dither",
@@ -115,7 +119,11 @@
           "target": "@ui/dither.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "backgrounds"],
+      "meta": {
+        "tags": ["dither", "bayer", "halftone", "led", "artwork", "texture"],
+        "useCases": ["halftone dithered hero visual", "styled bitmap background panel"]
+      }
     },
     {
       "name": "ascii",
@@ -130,7 +138,11 @@
           "target": "@ui/ascii.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "backgrounds"],
+      "meta": {
+        "tags": ["ascii", "text-art", "monospace", "terminal", "matrix", "retro"],
+        "useCases": ["ascii art hero backdrop", "developer-themed generative texture"]
+      }
     },
     {
       "name": "mesh-gradient",
@@ -145,7 +157,11 @@
           "target": "@ui/mesh-gradient.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "backgrounds"],
+      "meta": {
+        "tags": ["mesh-gradient", "aurora", "css-gradient", "ambient", "backdrop"],
+        "useCases": ["lightweight css gradient backdrop", "palette-synced soft mesh background"]
+      }
     },
     {
       "name": "liquid-glass",
@@ -160,7 +176,11 @@
           "target": "@ui/liquid-glass.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "surfaces"],
+      "meta": {
+        "tags": ["liquid-glass", "refraction", "frosted", "apple", "displacement", "glass"],
+        "useCases": ["refractive glass navbar or card", "frosted floating overlay surface"]
+      }
     },
     {
       "name": "dot-matrix",
@@ -175,7 +195,11 @@
           "target": "@ui/dot-matrix.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "meters"],
+      "meta": {
+        "tags": ["dot-matrix", "led", "digits", "gauge", "heatmap", "nothing-os"],
+        "useCases": ["dot-matrix numeric display", "hardware-style metric gauges"]
+      }
     },
     {
       "name": "dither-kit",
@@ -273,7 +297,11 @@
           "target": "@ui/dither-field/cadence.ts"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "backgrounds"],
+      "meta": {
+        "tags": ["dither", "webgl", "gpu", "procedural", "noise", "particles", "retro"],
+        "useCases": ["procedural gpu dither backdrop", "animated retro halftone canvas"]
+      }
     },
     {
       "name": "ambient-background",
@@ -288,7 +316,11 @@
           "target": "@ui/ambient-background.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "backgrounds"],
+      "meta": {
+        "tags": ["ambient", "embers", "edges", "dither", "status-glow", "background"],
+        "useCases": ["ai workspace edge activity glow", "subtle animated dithered backdrop"]
+      }
     },
     {
       "name": "dither-gauge",
@@ -303,7 +335,11 @@
           "target": "@ui/dither-gauge.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "meters"],
+      "meta": {
+        "tags": ["dither-gauge", "meter", "bar", "dots", "telemetry", "progress"],
+        "useCases": ["dithered telemetry bar gauge", "smooth gliding progress strip"]
+      }
     },
     {
       "name": "dither-logo",
@@ -318,7 +354,11 @@
           "target": "@ui/dither-logo.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "media"],
+      "meta": {
+        "tags": ["logo", "wordmark", "dot-matrix", "dither", "brand", "retro"],
+        "useCases": ["dot-matrix brand wordmark", "retro dithered header logo"]
+      }
     },
     {
       "name": "dither-empty-state",
@@ -333,7 +373,11 @@
           "target": "@ui/dither-empty-state.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "media"],
+      "meta": {
+        "tags": ["empty-state", "dither", "illustration", "placeholder", "zero-state"],
+        "useCases": ["stylized dithered empty screen", "retro-flavored zero-state panel"]
+      }
     },
     {
       "name": "grainient",
@@ -348,7 +392,11 @@
           "target": "@ui/grainient.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "backgrounds"],
+      "meta": {
+        "tags": ["grainient", "gradient", "film-grain", "webgl", "mesh", "hero-bg"],
+        "useCases": ["textured animated hero background", "flowing grainy mesh backdrop"]
+      }
     },
     {
       "name": "dither-veil",
@@ -364,7 +412,11 @@
           "target": "@ui/dither-veil.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "privacy"],
+      "meta": {
+        "tags": ["privacy", "secret", "mask", "redact", "spoiler", "api-key", "reveal"],
+        "useCases": ["mask api keys and secrets", "hold-to-reveal sensitive data"]
+      }
     },
     {
       "name": "afterglow",
@@ -380,7 +432,11 @@
           "target": "@ui/afterglow.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "surfaces"],
+      "meta": {
+        "tags": ["afterglow", "aura", "halo", "light-ribbon", "glow", "completion"],
+        "useCases": ["luminous active button or card aura", "completion halo feedback"]
+      }
     },
     {
       "name": "dot-meter",
@@ -396,7 +452,11 @@
           "target": "@ui/dot-meter.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "meters"],
+      "meta": {
+        "tags": ["dot-meter", "quota", "capacity", "seats", "progress", "dots"],
+        "useCases": ["seat or storage quota meter", "multi-goal dot progress tracker"]
+      }
     },
     {
       "name": "effect-surface",
@@ -420,7 +480,11 @@
           "target": "@ui/effect-surface.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "surfaces"],
+      "meta": {
+        "tags": ["effect-surface", "material", "wrapper", "glass", "dither", "afterglow"],
+        "useCases": ["wrap any surface in glass or dither", "composable fx container"]
+      }
     },
     {
       "name": "dither-image",
@@ -435,7 +499,11 @@
           "target": "@ui/dither-image.tsx"
         }
       ],
-      "categories": ["fx"]
+      "categories": ["fx", "media"],
+      "meta": {
+        "tags": ["dither-image", "bayer", "halftone", "photo", "retro", "canvas"],
+        "useCases": ["theme-tinted dithered photography", "hover-to-reveal retro artwork"]
+      }
     }
   ]
 }

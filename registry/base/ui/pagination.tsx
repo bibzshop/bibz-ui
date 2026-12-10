@@ -3,17 +3,25 @@
  * Parts: Pagination, PaginationContent, PaginationItem, PaginationLink (`isActive`), PaginationPrevious, PaginationNext, PaginationEllipsis.
  */
 import type * as React from "react";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "@/registry/core/lib/icons";
 
 import { buttonVariants, type Button } from "@/registry/base/ui/button";
 
-function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+function Pagination({
+  className,
+  effect,
+  ...props
+}: React.ComponentProps<"nav"> & {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
   return (
     <nav
       aria-label="pagination"
       data-slot="pagination"
-      className={cn("mx-auto flex w-full justify-center", className)}
+      {...effectProps(effect)}
+      className={cn("mx-auto flex w-full justify-center", effectClass(effect), className)}
       {...props}
     />
   );
@@ -29,20 +37,24 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = {
   isActive?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
   React.ComponentProps<"a">;
 
-function PaginationLink({ className, isActive, size = "icon", ...props }: PaginationLinkProps) {
+function PaginationLink({ className, isActive, size = "icon", effect, ...props }: PaginationLinkProps) {
   return (
     <a
       aria-current={isActive ? "page" : undefined}
       data-slot="pagination-link"
       data-active={isActive}
+      {...effectProps(effect)}
       className={cn(
         buttonVariants({
           variant: isActive ? "outline" : "ghost",
           size,
         }),
+        effectClass(effect),
         className,
       )}
       {...props}

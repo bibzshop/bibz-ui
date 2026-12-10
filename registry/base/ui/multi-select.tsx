@@ -16,7 +16,7 @@ import { Command, CommandEmpty, CommandItem, CommandList } from "@/registry/base
 import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popover";
 import { ToggleChip } from "@/registry/base/ui/toggle-chip";
 import { Check, X } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export interface MultiSelectOption {
   value: string;
@@ -36,6 +36,8 @@ export interface MultiSelectProps {
   addLabel?: (value: string) => string;
   removeLabel?: (label: string) => string;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -60,7 +62,7 @@ export const filterOptions = <T extends MultiSelectOption>(options: readonly T[]
 
 /** The field frame of the search modes (multi-select, combobox, tags-input): an input's look around chips and a search. */
 export const searchFieldFrameClassName = cn(
-  "flex min-h-9 w-full flex-wrap items-center gap-1 rounded-(--field-radius) border border-input bg-field px-1.5 py-1 shadow-(--field-shadow) transition-[color,box-shadow]",
+  "flex min-h-9 w-full flex-wrap items-center gap-1 rounded-(--field-radius) border border-input bg-field px-1.5 py-1 shadow-(--field-shadow) transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard hover:border-line-strong",
   "focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
   "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40",
 );
@@ -151,7 +153,15 @@ function MultiSelectItem({
   );
 }
 
-function ChipsMultiSelect({ label, options, value, onValueChange, disabled = false, className }: MultiSelectProps) {
+function ChipsMultiSelect({
+  label,
+  options,
+  value,
+  onValueChange,
+  disabled = false,
+  effect,
+  className,
+}: MultiSelectProps) {
   const known = new Set(options.map((option) => option.value));
   const all = [...options, ...value.filter((v) => !known.has(v)).map((v) => ({ value: v, label: v, disabled: false }))];
   const toggle = (entry: string) =>
@@ -163,6 +173,7 @@ function ChipsMultiSelect({ label, options, value, onValueChange, disabled = fal
           key={option.value}
           pressed={value.includes(option.value)}
           tone="accent"
+          effect={effect}
           disabled={disabled || option.disabled === true}
           data-value={option.value}
           onClick={() => toggle(option.value)}
@@ -185,6 +196,7 @@ function ComboboxMultiSelect({
   addLabel = (entry) => `Press Enter to add "${entry}"`,
   removeLabel = (entry) => `Remove ${entry}`,
   disabled = false,
+  effect,
   className,
 }: MultiSelectProps) {
   const anchor = React.useRef<HTMLDivElement>(null);
@@ -215,7 +227,13 @@ function ComboboxMultiSelect({
           <div
             ref={anchor}
             data-slot="multi-select"
-            className={cn(searchFieldFrameClassName, disabled && "pointer-events-none opacity-50", className)}
+            {...effectProps(effect)}
+            className={cn(
+              searchFieldFrameClassName,
+              disabled && "pointer-events-none opacity-50",
+              effectClass(effect),
+              className,
+            )}
           >
             {value.map((entry) => (
               <MultiSelectChip
@@ -254,6 +272,7 @@ function ComboboxMultiSelect({
         </PopoverAnchor>
         <PopoverContent
           align="start"
+          effect={effect}
           className="w-(--radix-popover-trigger-width) p-1"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onInteractOutside={(event) => {

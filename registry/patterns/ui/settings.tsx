@@ -30,7 +30,7 @@
  * (`title`, `description`), SettingsSaveBar (`dirty`, `saving`, `onSave`,
  * `onDiscard`).
  */
-import type * as React from "react";
+import * as React from "react";
 
 import { Button } from "@/registry/base/ui/button";
 import {
@@ -45,7 +45,13 @@ import {
 import { Spinner } from "@/registry/base/ui/spinner";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { TriangleAlert } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+
+export type SettingsDensity = "comfortable" | "compact";
+
+const SettingsContext = React.createContext<{ density: SettingsDensity; effect?: EffectProp }>({
+  density: "comfortable",
+});
 
 /* ── shell ─────────────────────────────────────────────────────────────── */
 
@@ -80,6 +86,10 @@ export interface SettingsShellProps extends Omit<React.ComponentProps<"div">, "t
   title?: React.ReactNode;
   /** Accessible name of the nav and of the narrow-screen select. */
   navLabel?: string;
+  /** Row & section spacing density (`comfortable` | `compact`). */
+  density?: SettingsDensity;
+  /** Material surface effect modifier propagated to section cards and save bar. */
+  effect?: EffectProp;
 }
 
 function SettingsShell({
@@ -89,6 +99,8 @@ function SettingsShell({
   onValueChange,
   title = "Settings",
   navLabel = "Settings sections",
+  density = "comfortable",
+  effect,
   className,
   children,
   ...props
@@ -101,73 +113,88 @@ function SettingsShell({
   const groups = grouped(sections);
 
   return (
-    <div data-slot="settings-shell" className={cn("@container/settings w-full", className)} {...props}>
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 @3xl/settings:flex-row @3xl/settings:items-start @3xl/settings:gap-10 @3xl/settings:px-8 @3xl/settings:py-10">
-        {/* Narrow: one select, grouped like the rail. */}
-        <div data-slot="settings-switcher" className="flex flex-col gap-3 @3xl/settings:hidden">
-          {title ? <h1 className="type-display text-xl font-semibold tracking-tight">{title}</h1> : null}
-          <Select value={active} onValueChange={setActive}>
-            <SelectTrigger aria-label={navLabel} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {groups.map(({ group, items }) => (
-                <SelectGroup key={group || "_"}>
-                  {group ? <SelectLabel>{group}</SelectLabel> : null}
-                  {items.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.icon ? <s.icon className="text-muted-foreground" /> : null}
-                      {s.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Wide: a sticky rail. */}
-        <nav
-          data-slot="settings-nav"
-          aria-label={navLabel}
-          className="sticky top-6 hidden w-52 shrink-0 flex-col gap-5 @3xl/settings:flex"
+    <SettingsContext.Provider value={{ density, effect }}>
+      <div
+        data-slot="settings-shell"
+        data-density={density}
+        className={cn("@container/settings w-full", className)}
+        {...props}
+      >
+        <div
+          className={cn(
+            "mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 @3xl/settings:flex-row @3xl/settings:items-start @3xl/settings:gap-10 @3xl/settings:px-8 @3xl/settings:py-10",
+            density === "compact" && "py-4 @3xl/settings:gap-8 @3xl/settings:py-6",
+          )}
         >
-          {title ? <h1 className="type-display px-3 text-xl font-semibold tracking-tight">{title}</h1> : null}
-          {groups.map(({ group, items }) => (
-            <div key={group || "_"} className="flex flex-col gap-0.5">
-              {group ? <p className="mb-1 px-3 text-xs font-medium text-muted-foreground">{group}</p> : null}
-              {items.map((s) => {
-                const on = s.id === active;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    data-slot="settings-nav-item"
-                    data-active={on || undefined}
-                    aria-current={on ? "page" : undefined}
-                    onClick={() => setActive(s.id)}
-                    className={cn(
-                      "flex w-full items-center gap-2.5 rounded-(--nav-radius) px-3 py-1.5 text-start text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                      on
-                        ? "bg-selected font-medium text-selected-foreground shadow-(--nav-shadow-active)"
-                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                    )}
-                  >
-                    {s.icon ? <s.icon className={cn("size-4 shrink-0", on && "text-primary")} /> : null}
-                    <span className="min-w-0 flex-1 truncate">{s.label}</span>
-                    {s.badge != null ? <span className="text-xs text-muted-foreground">{s.badge}</span> : null}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
+          {/* Narrow: one select, grouped like the rail. */}
+          <div data-slot="settings-switcher" className="flex flex-col gap-3 @3xl/settings:hidden">
+            {title ? <h1 className="type-display text-xl font-semibold tracking-tight">{title}</h1> : null}
+            <Select value={active} onValueChange={setActive}>
+              <SelectTrigger aria-label={navLabel} effect={effect} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent effect={effect}>
+                {groups.map(({ group, items }) => (
+                  <SelectGroup key={group || "_"}>
+                    {group ? <SelectLabel>{group}</SelectLabel> : null}
+                    {items.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.icon ? <s.icon className="text-muted-foreground" /> : null}
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        <div data-slot="settings-panel" className="flex min-w-0 flex-1 flex-col gap-8">
-          {children}
+          {/* Wide: a sticky rail. */}
+          <nav
+            data-slot="settings-nav"
+            aria-label={navLabel}
+            className="sticky top-6 hidden w-52 shrink-0 flex-col gap-5 @3xl/settings:flex"
+          >
+            {title ? <h1 className="type-display px-3 text-xl font-semibold tracking-tight">{title}</h1> : null}
+            {groups.map(({ group, items }) => (
+              <div key={group || "_"} className="flex flex-col gap-0.5">
+                {group ? <p className="mb-1 px-3 text-xs font-medium text-muted-foreground">{group}</p> : null}
+                {items.map((s) => {
+                  const on = s.id === active;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      data-slot="settings-nav-item"
+                      data-active={on || undefined}
+                      aria-current={on ? "page" : undefined}
+                      onClick={() => setActive(s.id)}
+                      className={cn(
+                        "flex w-full cursor-pointer items-center gap-2.5 rounded-(--nav-radius) px-3 py-1.5 text-start text-sm transition-colors duration-fast ease-standard outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                        on
+                          ? "bg-selected font-medium text-selected-foreground shadow-(--nav-shadow-active)"
+                          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                      )}
+                    >
+                      {s.icon ? <s.icon className={cn("size-4 shrink-0", on && "text-primary")} /> : null}
+                      <span className="min-w-0 flex-1 truncate">{s.label}</span>
+                      {s.badge != null ? <span className="text-xs text-muted-foreground">{s.badge}</span> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+
+          <div
+            data-slot="settings-panel"
+            className={cn("flex min-w-0 flex-1 flex-col", density === "compact" ? "gap-5" : "gap-8")}
+          >
+            {children}
+          </div>
         </div>
       </div>
-    </div>
+    </SettingsContext.Provider>
   );
 }
 
@@ -208,10 +235,23 @@ export interface SettingsSectionProps extends Omit<React.ComponentProps<"section
   actions?: React.ReactNode;
   /** Small print under the card. */
   note?: React.ReactNode;
+  /** Override the shell's material surface effect on this card. */
+  effect?: EffectProp;
 }
 
 /** A titled card of rows; rows are separated by a hairline. */
-function SettingsSection({ title, description, actions, note, className, children, ...props }: SettingsSectionProps) {
+function SettingsSection({
+  title,
+  description,
+  actions,
+  note,
+  effect: effectProp,
+  className,
+  children,
+  ...props
+}: SettingsSectionProps) {
+  const ctx = React.useContext(SettingsContext);
+  const effect = effectProp ?? ctx.effect;
   return (
     <section data-slot="settings-section" className={cn("flex flex-col gap-3", className)} {...props}>
       {title || actions ? (
@@ -225,7 +265,12 @@ function SettingsSection({ title, description, actions, note, className, childre
       ) : null}
       <div
         data-slot="settings-section-card"
-        className="surface-card flex flex-col rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-(--card-shadow)"
+        data-fx-surface=""
+        {...effectProps(effect)}
+        className={cn(
+          "surface-card flex flex-col rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-(--card-shadow) transition-[border-color,box-shadow] duration-base ease-standard",
+          effectClass(effect),
+        )}
       >
         {children}
       </div>
@@ -257,13 +302,15 @@ function SettingsRow({
   children,
   ...props
 }: SettingsRowProps) {
+  const { density } = React.useContext(SettingsContext);
   const Label = htmlFor ? "label" : "div";
   return (
     <div
       data-slot="settings-row"
       data-orientation={orientation}
       className={cn(
-        "flex gap-x-6 gap-y-3 border-t border-line px-4 py-4 first:border-t-0 @xl/settings:px-5",
+        "flex gap-x-6 gap-y-3 border-t border-line first:border-t-0",
+        density === "compact" ? "px-3.5 py-2.5 @xl/settings:px-4" : "px-4 py-4 @xl/settings:px-5",
         orientation === "horizontal" ? "flex-wrap items-center" : "flex-col",
         className,
       )}
@@ -297,10 +344,17 @@ function SettingsRow({
 function SettingsDangerZone({
   title = "Danger zone",
   description,
+  effect: effectProp,
   className,
   children,
   ...props
-}: Omit<React.ComponentProps<"section">, "title"> & { title?: React.ReactNode; description?: React.ReactNode }) {
+}: Omit<React.ComponentProps<"section">, "title"> & {
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  effect?: EffectProp;
+}) {
+  const ctx = React.useContext(SettingsContext);
+  const effect = effectProp ?? ctx.effect;
   return (
     <section data-slot="settings-danger-zone" className={cn("flex flex-col gap-3", className)} {...props}>
       <div className="flex flex-col gap-0.5">
@@ -310,7 +364,14 @@ function SettingsDangerZone({
         </h3>
         {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
       </div>
-      <div className="flex flex-col rounded-(--card-radius) border border-destructive/40 bg-destructive/5">
+      <div
+        data-fx-surface=""
+        {...effectProps(effect)}
+        className={cn(
+          "flex flex-col rounded-(--card-radius) border border-destructive/40 bg-destructive/5",
+          effectClass(effect),
+        )}
+      >
         {children}
       </div>
     </section>
@@ -328,6 +389,7 @@ function SettingsSaveBar({
   message = "You have unsaved changes.",
   saveLabel = "Save changes",
   discardLabel = "Discard",
+  effect: effectProp,
   className,
   ...props
 }: React.ComponentProps<"div"> & {
@@ -338,14 +400,20 @@ function SettingsSaveBar({
   message?: React.ReactNode;
   saveLabel?: string;
   discardLabel?: string;
+  effect?: EffectProp;
 }) {
+  const ctx = React.useContext(SettingsContext);
+  const effect = effectProp ?? ctx.effect;
   if (!dirty && !saving) return null;
   return (
     <div
       data-slot="settings-save-bar"
+      data-fx-surface=""
       role="status"
+      {...effectProps(effect)}
       className={cn(
         "surface-floating sticky bottom-4 z-10 flex animate-enter flex-wrap items-center justify-between gap-3 rounded-(--card-radius) border border-line bg-popover px-4 py-3 text-popover-foreground shadow-(--overlay-shadow)",
+        effectClass(effect),
         className,
       )}
       {...props}

@@ -28,7 +28,7 @@
 import { DragDropProvider } from "@dnd-kit/react";
 import * as React from "react";
 import { Table } from "@/registry/base/ui/table";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { accessibilityPlugins, reorder } from "@/registry/data/ui/sortable";
 import { type GridOverrides, gridConfig } from "./grid-config";
 import { BulkBar } from "./internal/bulk-bar";
@@ -51,6 +51,8 @@ import type {
   Paginated,
 } from "./types";
 import { DataTableDensity, DataTableViews } from "./view-options";
+
+export type DataTableVariant = "default" | "bordered" | "striped" | "minimal";
 
 export interface DataTableProps<T> {
   profile: GridProfile<T>;
@@ -112,6 +114,10 @@ export interface DataTableProps<T> {
   activeView?: string | null;
   defaultActiveView?: string | null;
   onActiveViewChange?: (id: string | null) => void;
+  /** Visual framing and row styling variant. Default `"default"`. */
+  variant?: DataTableVariant;
+  /** Material effect modifier applied to the table frame, bulk bar, and saved views pill. Default `"inherit"`. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -156,6 +162,8 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
     defaultExpanded,
     onViewsChange,
     onActiveViewChange,
+    variant = "default",
+    effect = "inherit",
     className,
   } = props;
 
@@ -506,7 +514,7 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
   );
 
   return (
-    <div className={cn("flex w-full grow flex-col gap-3", className)}>
+    <div data-slot="data-table" data-variant={variant} className={cn("flex w-full grow flex-col gap-3", className)}>
       <GridToolbar
         table={engine.table}
         columns={config.columns}
@@ -523,6 +531,7 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
               views={views}
               activeId={activeView}
               modified={viewModified}
+              effect={effect}
               onSelect={selectView}
               onSave={(name) => {
                 const id = `view-${Date.now().toString(36)}`;
@@ -553,6 +562,7 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
       {selectable && (
         <BulkBar
           count={selected.length}
+          effect={effect}
           onDelete={() => void handleBulkDelete()}
           canDelete={!!onDelete && !!profile.ops?.delete}
           onClear={() => engine.table.resetRowSelection()}
@@ -561,7 +571,20 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
         </BulkBar>
       )}
 
-      <div className="relative overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-raised surface-card">
+      <div
+        data-slot="data-table-frame"
+        {...effectProps(effect)}
+        className={cn(
+          "relative overflow-hidden text-card-foreground transition-[border-color,box-shadow] duration-base ease-standard",
+          variant === "minimal"
+            ? "rounded-none border-0 bg-transparent shadow-none"
+            : "rounded-(--card-radius) border border-line bg-card shadow-raised surface-card",
+          variant === "bordered" &&
+            "[&_th]:border-r [&_th]:border-line/70 [&_th:last-child]:border-r-0 [&_td]:border-r [&_td]:border-line/70 [&_td:last-child]:border-r-0",
+          variant === "striped" && "[&_tbody_tr:nth-child(even)]:bg-surface-sunken/45",
+          effectClass(effect),
+        )}
+      >
         {reorderableColumns ? (
           <DragDropProvider
             plugins={columnPlugins}

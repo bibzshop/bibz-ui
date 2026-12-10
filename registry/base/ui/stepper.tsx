@@ -13,7 +13,7 @@ import { IconButton } from "@/registry/base/ui/icon-button";
 import { Input } from "@/registry/base/ui/input";
 import { addExact, clamp, decimalsOf, normalizeNumber, parseDecimal } from "@/registry/base/lib/number-math";
 import { Minus, Plus } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export interface StepperProps {
   label: string;
@@ -28,6 +28,8 @@ export interface StepperProps {
   decreaseLabel?: string;
   increaseLabel?: string;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   id?: string;
   className?: string;
   ref?: React.Ref<HTMLInputElement>;
@@ -46,6 +48,7 @@ function Stepper({
   decreaseLabel = "Decrease",
   increaseLabel = "Increase",
   disabled = false,
+  effect,
   id,
   className,
   ref,
@@ -94,6 +97,7 @@ function Stepper({
         label={decreaseLabel}
         variant="outline"
         size="sm"
+        effect={effect}
         disabled={disabled || (min !== undefined && value <= min)}
         tabIndex={-1}
         onClick={() => nudge(-1)}
@@ -105,6 +109,7 @@ function Stepper({
         id={id}
         type="text"
         role="spinbutton"
+        effect={effect}
         inputMode={decimals > 0 ? "decimal" : "numeric"}
         autoComplete="off"
         aria-label={label}
@@ -124,6 +129,7 @@ function Stepper({
         label={increaseLabel}
         variant="outline"
         size="sm"
+        effect={effect}
         disabled={disabled || (max !== undefined && value >= max)}
         tabIndex={-1}
         onClick={() => nudge(1)}

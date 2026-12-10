@@ -24,20 +24,52 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const rootReg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
 const errors = [];
-const BASE_USAGES = ["actions", "forms", "overlays", "navigation", "display", "feedback", "layout", "utilities"];
+const FAMILY_CATEGORIES = {
+  "registry/base/registry.json": [
+    "actions",
+    "forms",
+    "overlays",
+    "navigation",
+    "display",
+    "feedback",
+    "layout",
+    "utilities",
+  ],
+  "registry/patterns/registry.json": ["auth", "cards", "navigation", "settings"],
+  "registry/data/registry.json": [
+    "tables",
+    "boards",
+    "calendars",
+    "charts",
+    "grids",
+    "views",
+    "collaboration",
+    "editors",
+  ],
+  "registry/gantt/registry.json": ["calendars"],
+  "registry/flow/registry.json": ["canvas", "nodes", "edges"],
+  "registry/ai/registry.json": ["chat", "inputs", "activity", "citations", "developer"],
+  "registry/agents/registry.json": ["identity", "workspace", "management"],
+  "registry/motion/registry.json": ["text", "reveal", "interaction", "svg"],
+  "registry/fx/registry.json": ["backgrounds", "surfaces", "media", "meters", "privacy"],
+  "registry/blocks/registry.json": ["shells", "auth", "ai", "data", "ops", "product"],
+};
 const items = new Map();
 const fileOwner = new Map();
 
 for (const inc of rootReg.include) {
   const dir = dirname(join(root, inc));
   const reg = JSON.parse(readFileSync(join(root, inc), "utf8"));
+  const allowedCats = FAMILY_CATEGORIES[inc];
   for (const item of reg.items) {
     const where = `${inc} › ${item.name}`;
     if (items.has(item.name)) errors.push(`${where}: duplicate name`);
     if (!item.type) errors.push(`${where}: no type`);
     if (!item.description || item.description.length > 200) errors.push(`${where}: needs a one-line description`);
-    if (inc === "registry/base/registry.json" && !BASE_USAGES.includes(item.categories?.[1])) {
-      errors.push(`${where}: categories must be ["base", one of ${BASE_USAGES.join(" | ")}]`);
+    if (allowedCats && (!item.meta?.internal || inc === "registry/base/registry.json")) {
+      if (!allowedCats.includes(item.categories?.[1])) {
+        errors.push(`${where}: categories[1] must be one of ${allowedCats.join(" | ")}`);
+      }
     }
     items.set(item.name, { ...item, dir, inc });
     for (const f of item.files ?? []) {

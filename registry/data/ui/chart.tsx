@@ -25,7 +25,7 @@ import * as RechartsPrimitive from "recharts";
 import type { TooltipValueType } from "recharts";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
 
 /** The chart family's two curves: `out` lands, `throw` overshoots a hair (cursor, switch). */
 export const CHART_EASE = {
@@ -167,8 +167,8 @@ function resolveIndicatorColor(rawColor: string | undefined, key: string, config
 }
 
 /** The mode a chart draws in: `mode` when given, else the active effect (`dot`, `dither`) or `default`. */
-function useChartMode(mode?: ChartMode): ChartMode {
-  const activeEffect = useActiveEffect();
+function useChartMode(mode?: ChartMode, effect?: EffectProp): ChartMode {
+  const activeEffect = useActiveEffect(effect);
   return mode ?? (activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default");
 }
 
@@ -178,6 +178,7 @@ function ChartContainer({
   children,
   config,
   mode: modeProp,
+  effect = "inherit",
   reveal = false,
   initialDimension = INITIAL_DIMENSION,
   style,
@@ -186,6 +187,8 @@ function ChartContainer({
 }: React.ComponentProps<"div"> & {
   config: ChartConfig;
   mode?: ChartMode;
+  /** Material effect modifier (also resolves `dot`/`dither` mode when `mode` is omitted). Default `"inherit"`. */
+  effect?: EffectProp;
   /** Draw the chart in on first view: `wipe` left to right, `rise` from the baseline. Default off. */
   reveal?: ChartReveal;
   children: React.ComponentProps<typeof RechartsPrimitive.ResponsiveContainer>["children"];
@@ -196,7 +199,7 @@ function ChartContainer({
 }) {
   const uniqueId = React.useId();
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`;
-  const mode = useChartMode(modeProp);
+  const mode = useChartMode(modeProp, effect);
   const [revealRef, revealStyle, revealPhase] = useReveal(reveal);
 
   return (

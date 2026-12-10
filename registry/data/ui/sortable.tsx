@@ -33,7 +33,7 @@ import { Slot } from "radix-ui";
 import * as React from "react";
 import { GripVertical } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type SortableId = string | number;
 
@@ -121,6 +121,8 @@ export interface SortableItemProps extends Omit<React.ComponentProps<"div">, "id
   disabled?: boolean;
   /** Render the child element instead of a `div`. */
   asChild?: boolean;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
 }
 
 /** A sortable element: any child, any layout. Add a `SortableHandle` to drag by a grip only. */
@@ -132,6 +134,7 @@ export function SortableItem({
   accept,
   disabled,
   asChild,
+  effect = "inherit",
   ref,
   className,
   ...rest
@@ -147,9 +150,14 @@ export function SortableItem({
         data-slot="sortable-item"
         data-dragging={isDragging || undefined}
         data-dropping={isDropping || undefined}
+        {...effectProps(effect)}
         {...rest}
         ref={mergeRefs(sortable.ref, ref)}
-        className={cn("select-none outline-none focus-visible:ring-2 focus-visible:ring-ring/50", className)}
+        className={cn(
+          "select-none outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+          effectClass(effect),
+          className,
+        )}
       />
     </ItemContext.Provider>
   );

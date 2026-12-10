@@ -54,7 +54,7 @@ type GanttMode = "default" | "dot" | "dither";
 /** The bar fill treatment: the view's `mode`, else the theme's live effect. */
 function useGanttMode(): GanttMode {
   const viewConfig = useGanttViewConfig();
-  const effect = useActiveEffect();
+  const effect = useActiveEffect(viewConfig.effect);
   return viewConfig.mode ?? (effect === "dot" ? "dot" : effect === "dither" ? "dither" : "default");
 }
 

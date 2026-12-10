@@ -54,7 +54,7 @@ import {
 } from "@/registry/base/lib/swipe-model";
 import { Ellipsis } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type SwipeActionTone = "neutral" | "primary" | "info" | "success" | "warning" | "danger";
 
@@ -546,6 +546,7 @@ export interface SwipeActionsProps extends Omit<React.ComponentProps<"div">, "on
   menu?: boolean;
   labels?: Partial<SwipeActionsLabels>;
   disabled?: boolean;
+  effect?: EffectProp;
   asChild?: boolean;
 }
 
@@ -555,6 +556,7 @@ function SwipeActions({
   menu = true,
   labels: labelsProp,
   disabled = false,
+  effect,
   asChild = false,
   className,
   children,
@@ -584,10 +586,12 @@ function SwipeActions({
     "data-slot": "swipe-actions",
     "data-open": swipe.offset !== 0 || undefined,
     "data-dragging": swipe.dragging || undefined,
+    ...effectProps(effect),
     tabIndex: 0,
     className: cn(
       "group/swipe relative isolate touch-pan-y select-none overflow-hidden outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
       swipe.dragging && "select-none",
+      effectClass(effect),
       className,
     ),
     onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {

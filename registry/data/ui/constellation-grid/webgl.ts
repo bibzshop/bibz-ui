@@ -1,17 +1,30 @@
 /**
  * Zero-dependency WebGL2 instanced renderer for ConstellationGrid.
  *
- * Renders subdivided quads (8x10) so every tile physically bends over the
- * liquid lens bulge, morphs continuously onto a Fibonacci 3D sphere, stretches
- * subtly with drag velocity, and refracts with liquid-glass chromatic
- * dispersion near viewport edges (melting away on focus).
+ * Renders subdivided quads (8x10) so every tile conforms smoothly to the
+ * configurable optical lens (from flat rigid grid to pronounced dome) or wraps
+ * onto a pole-free 3D Fibonacci sphere (using a shortest-arc tangent frame so
+ * tiles never twist or bunch at any pole). Supports exact anti-aliased SDF tile
+ * shapes (rounded, square, circle, hexagon, squircle, organic, morph).
  */
+
+export type TileShape = "rounded" | "square" | "circle" | "hexagon" | "squircle" | "organic" | "morph";
+
+export const TILE_SHAPE_INDEX: Readonly<Record<TileShape, number>> = {
+  rounded: 0,
+  square: 1,
+  circle: 2,
+  hexagon: 3,
+  squircle: 4,
+  organic: 5,
+  morph: 6,
+};
 
 export interface InstancePayload {
   /** Sheet grid offset (dx, dy) relative to lens center, in CSS px. */
   sheetX: number;
   sheetY: number;
-  /** Fibonacci sphere unit point (sx, sy, sz), already orbited into view space. */
+  /** Fibonacci sphere unit point (sx, sy, sz), already rotated by the trackball quaternion. */
   sphereX: number;
   sphereY: number;
   sphereZ: number;
@@ -23,6 +36,8 @@ export interface InstancePayload {
   selected: number;
   focused: number;
   hover: number;
+  /** Deterministic per-tile phase seed for organic/morph shapes. */
+  seed: number;
 }
 
 export interface FrameUniforms {
@@ -40,6 +55,13 @@ export interface FrameUniforms {
   velX: number;
   velY: number;
   focusBlend: number;
+  elasticity: number;
+  edgeCurl: number;
+  dispersion: number;
+  lighting: number;
+  cornerRadius: number;
+  shapeMode: number;
+  time: number;
   ditherMode: number;
   glassMode: number;
   uvCellW: number;
@@ -54,98 +76,131 @@ precision highp float;
 layout(location = 0) in vec2 aPos;
 layout(location = 1) in vec2 aUv;
 
-// Per-instance attributes (11 floats packed across 3 vec4s)
+// Per-instance attributes (12 floats packed across 3 vec4s)
 layout(location = 2) in vec4 iSheetSphereA; // (sheetX, sheetY, sphereX, sphereY)
 layout(location = 3) in vec4 iSphereUv;     // (sphereZ, uvX, uvY, dim)
-layout(location = 4) in vec4 iFlags;        // (selected, focused, hover, unused)
+layout(location = 4) in vec4 iFlags;        // (selected, focused, hover, seed)
 
 uniform vec2 uViewport;
 uniform vec3 uLens;         // (a, s, b)
 uniform vec2 uCellSize;
-uniform float uMorph;       // 0 = constellation liquid sheet, 1 = Fibonacci sphere
+uniform float uMorph;       // 0 = constellation sheet, 1 = pole-free Fibonacci sphere
 uniform float uSphereR;
 uniform vec2 uSphereTile;
-uniform vec2 uVelocity;
+uniform vec2 uVelocity;     // pre-smoothed velocity (CSS px / s)
 uniform float uFocusBlend;
+uniform float uElasticity;  // 0 = rigid, 1 = liquid stretch
+uniform float uEdgeCurl;    // 0 = flat edges, 1 = barrel curve
 
 out vec2 vUv;
 out vec2 vAtlasUv;
 out float vDim;
 out float vSelected;
+out float vFocused;
+out float vHover;
+out float vSeed;
 out float vHeight;
 out float vEdgeBend;
 out vec2 vBendDir;
 out vec3 vNormal;
 out float vVisibility;
+out float vTileAspect;
 
 float lensRadius(float r) {
+  if (uLens.x <= 1e-5) return uLens.z * r;
   float x = r / uLens.y;
   return uLens.x * sqrt(1.0 - exp(-x * x)) + uLens.z * r;
 }
 
 void main() {
-  // ── 1. Constellation liquid sheet pose ───────────────────────────────────
-  vec2 g = iSheetSphereA.xy + vec2(aPos.x, -aPos.y) * uCellSize;
+  // ── 1. Constellation sheet pose ──────────────────────────────────────────
+  float hoverBoost = 1.0 + iFlags.z * 0.04 + iFlags.y * 0.06;
+  vec2 g = iSheetSphereA.xy + vec2(aPos.x, -aPos.y) * (uCellSize * hoverBoost);
   float r = length(g);
   vec2 dir = r > 1e-4 ? g / r : vec2(0.0);
 
   // Focus parting: neighbors gently slide outward when a tile is expanded.
-  float partBoost = uFocusBlend * (1.0 - iFlags.y) * 28.0 * smoothstep(20.0, 180.0, r);
+  float partBoost = uFocusBlend * (1.0 - iFlags.y) * 26.0 * smoothstep(20.0, 180.0, r);
   float dispR = lensRadius(r) + partBoost;
   vec2 sheetDisp = dir * dispR;
 
-  // Flex-carousel inspired liquid velocity stretch & edge curl.
-  float speed = clamp(length(uVelocity) / 900.0, 0.0, 1.0);
-  vec2 vDir = speed > 1e-3 ? normalize(uVelocity) : vec2(1.0, 0.0);
-  float along = dot(sheetDisp, vDir);
-  sheetDisp += vDir * along * speed * 0.085 * (1.0 - uFocusBlend * 0.7);
-  // Subtle barrel edge curl near viewport perimeter.
+  // Continuous, jitter-free velocity shear & stretch (0 when uElasticity == 0).
+  vec2 vScaled = uVelocity / 1400.0;
+  float vMag = length(vScaled);
+  vec2 vSoft = vMag > 1e-4 ? vScaled * (tanh(vMag) / vMag) : vec2(0.0);
+  float speed = length(vSoft);
+
+  if (uElasticity > 1e-4) {
+    float eff = uElasticity * (1.0 - uFocusBlend * 0.75);
+    float radialFactor = smoothstep(0.0, 1.15, length(sheetDisp / (uViewport * 0.5)));
+    sheetDisp += vSoft * (radialFactor * 16.0 * eff);
+    sheetDisp += vec2(aPos.y * vSoft.x, -aPos.x * vSoft.y) * (10.0 * eff);
+  }
+
+  // Configurable barrel edge curl near viewport perimeter.
   vec2 ndcSheetPre = sheetDisp / (uViewport * 0.5);
   float edgeDist = length(ndcSheetPre);
-  float sheetCurl = smoothstep(0.42, 1.35, edgeDist) * (1.0 - uFocusBlend * 0.65);
-  sheetDisp *= 1.0 - sheetCurl * 0.065;
+  float sheetCurl = smoothstep(0.48, 1.38, edgeDist) * (1.0 - uFocusBlend * 0.65) * uEdgeCurl;
+  sheetDisp *= 1.0 - clamp(sheetCurl * 0.055, 0.0, 0.14);
 
-  float x = r / uLens.y;
-  float h = exp(-x * x);
-  float steep = -2.0 * x * h * 1.65;
+  float hasDome = step(1e-4, uLens.x);
+  float x = r / max(1.0, uLens.y);
+  float h = mix(1.0, exp(-x * x), hasDome);
+  float steep = -2.0 * x * exp(-x * x) * 1.15 * hasDome;
   vec3 sheetNormal = normalize(vec3(-dir.x * steep, dir.y * steep, 1.0));
-  vec3 sheetPos = vec3(sheetDisp.x, -sheetDisp.y, h * 0.4 + iFlags.y * 0.15);
+  vec3 sheetPos = vec3(sheetDisp.x, -sheetDisp.y, h * 0.35 + iFlags.y * 0.18 + iFlags.z * 0.05);
 
-  // ── 2. Fibonacci 3D sphere pose ──────────────────────────────────────────
-  vec3 sCenter = vec3(iSheetSphereA.zw, iSphereUv.x);
-  vec3 sNorm = normalize(sCenter);
-  vec3 upRef = abs(sNorm.y) > 0.94 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
-  vec3 tangent = normalize(cross(upRef, sNorm));
-  vec3 bitangent = normalize(cross(sNorm, tangent));
+  // ── 2. Pole-free 3D Fibonacci sphere pose ────────────────────────────────
+  vec3 sNorm = normalize(vec3(iSheetSphereA.zw, iSphereUv.x));
 
-  float focusScale = 1.0 + iFlags.y * 0.16 + iFlags.z * 0.06;
-  // Slightly bend the subdivided tile onto the sphere shell.
-  vec3 worldOnSphere = sNorm * uSphereR
+  // Focus parting on the sphere: neighbors gently open around the front (+Z) focused tile.
+  float frontProx = smoothstep(0.35, 0.98, sNorm.z);
+  vec2 xyDir = length(sNorm.xy) > 1e-4 ? normalize(sNorm.xy) : vec2(1.0, 0.0);
+  float spherePart = uFocusBlend * (1.0 - iFlags.y) * 0.14 * frontProx;
+  vec3 partedNorm = normalize(vec3(sNorm.xy + xyDir * spherePart, sNorm.z));
+
+  // Mathematically pole-free shortest-arc tangent frame rotating +Z -> partedNorm.
+  // Singularity sits strictly at (0, 0, -1) on the culled back side — zero twist anywhere visible!
+  float k = 1.0 / (1.0 + max(-0.96, partedNorm.z));
+  vec3 tangent   = vec3(1.0 - partedNorm.x * partedNorm.x * k, -partedNorm.x * partedNorm.y * k, -partedNorm.x);
+  vec3 bitangent = vec3(-partedNorm.x * partedNorm.y * k, 1.0 - partedNorm.y * partedNorm.y * k, -partedNorm.y);
+
+  // Subtle velocity drag lean in sphere mode when elasticity > 0
+  float focusScale = 1.0 + iFlags.y * 0.22 + iFlags.z * 0.08;
+  float radialLift = iFlags.y * 28.0 + iFlags.z * 11.0;
+
+  // Subdivided vertices curve smoothly onto the sphere shell
+  vec3 worldOnSphere = partedNorm * uSphereR
     + tangent * (aPos.x * uSphereTile.x * focusScale)
     + bitangent * (aPos.y * uSphereTile.y * focusScale);
-  worldOnSphere = normalize(worldOnSphere) * (uSphereR + iFlags.y * 22.0 + iFlags.z * 8.0);
+  worldOnSphere = normalize(worldOnSphere) * (uSphereR + radialLift);
 
-  // Perspective camera at +Z looking at origin
-  float camZ = uSphereR * 2.75;
-  float focal = uSphereR * 2.25;
+  // Sculpted perspective camera at +Z looking at origin
+  float camZ = uSphereR * 3.1;
+  float focal = uSphereR * 2.55;
   float denom = max(40.0, camZ - worldOnSphere.z);
   float persp = focal / denom;
   vec2 sphereScreen = worldOnSphere.xy * persp;
-  float sphereDepth = (worldOnSphere.z / uSphereR); // -1..1
-  vec3 spherePos = vec3(sphereScreen.x, sphereScreen.y, sphereDepth * 0.45);
+  float sphereDepth = clamp(worldOnSphere.z / max(1.0, uSphereR + 30.0), -1.0, 1.0);
+  vec3 spherePos = vec3(sphereScreen.x, sphereScreen.y, sphereDepth * 0.45 + iFlags.y * 0.14 + iFlags.z * 0.04);
 
   // ── 3. Continuous morph ──────────────────────────────────────────────────
   float m = clamp(uMorph, 0.0, 1.0);
   vec3 pos = mix(sheetPos, spherePos, m);
-  vNormal = normalize(mix(sheetNormal, normalize(worldOnSphere), m));
-  vHeight = mix(h, clamp(sphereDepth * 0.55 + 0.5, 0.0, 1.0), m);
+  vec3 sphereNormal = normalize(worldOnSphere);
+  vNormal = normalize(mix(sheetNormal, sphereNormal, m));
+  vHeight = mix(h, clamp(sphereDepth * 0.62 + 0.52, 0.0, 1.0), m);
 
-  // Fade back hemisphere cleanly in sphere mode, full visibility in sheet mode.
-  float sphereVis = smoothstep(-0.28, 0.18, sNorm.z);
+  // Smooth hemisphere visibility: crisp front, gentle grazing wrap, clean back fade.
+  float sphereVis = smoothstep(-0.34, 0.2, partedNorm.z);
   vVisibility = mix(1.0, sphereVis, m);
 
   vec2 ndc = vec2(pos.x / (uViewport.x * 0.5), pos.y / (uViewport.y * 0.5));
-  float edgeMetric = mix(sheetCurl + speed * 0.35, smoothstep(0.35, 1.05, length(ndc)) * (1.0 - max(0.0, sNorm.z) * 0.5), m);
+  float edgeMetric = mix(
+    sheetCurl + speed * 0.25 * uElasticity,
+    smoothstep(0.45, 1.05, length(ndc)) * (1.0 - max(0.0, partedNorm.z) * 0.65),
+    m
+  );
   vEdgeBend = clamp(edgeMetric * (1.0 - iFlags.y * 0.85), 0.0, 1.0);
   vBendDir = length(ndc) > 1e-4 ? normalize(ndc) : vec2(1.0, 0.0);
 
@@ -153,8 +208,13 @@ void main() {
   vAtlasUv = iSphereUv.yz;
   vDim = iSphereUv.w;
   vSelected = max(iFlags.x, iFlags.y);
+  vFocused = iFlags.y;
+  vHover = iFlags.z;
+  vSeed = iFlags.w;
+  float sheetAspect = uCellSize.x / max(1.0, uCellSize.y);
+  float sphereAspect = uSphereTile.x / max(1.0, uSphereTile.y);
+  vTileAspect = mix(sheetAspect, sphereAspect, m);
 
-  // Depth in [-0.95, 0.95] so front tiles occlude back tiles cleanly.
   gl_Position = vec4(ndc, -pos.z, 1.0);
 }
 `;
@@ -166,6 +226,11 @@ uniform sampler2D uAtlas;
 uniform vec2 uUvCell;
 uniform vec3 uBackground;
 uniform vec3 uAccent;
+uniform float uDispersion;
+uniform float uLighting;
+uniform float uCornerRadius;
+uniform float uShapeMode;
+uniform float uTime;
 uniform float uDitherMode;
 uniform float uGlassMode;
 
@@ -173,11 +238,15 @@ in vec2 vUv;
 in vec2 vAtlasUv;
 in float vDim;
 in float vSelected;
+in float vFocused;
+in float vHover;
+in float vSeed;
 in float vHeight;
 in float vEdgeBend;
 in vec2 vBendDir;
 in vec3 vNormal;
 in float vVisibility;
+in float vTileAspect;
 
 out vec4 fragColor;
 
@@ -191,23 +260,104 @@ float bayer8(vec2 p) {
   return (m1 * 16.0 + m2 * 4.0 + m3) / 64.0;
 }
 
-float roundedMask(vec2 uv) {
-  vec2 p = abs(uv - 0.5) * 2.0;
-  vec2 rad = vec2(0.16, 0.12);
-  float d = length(max(p - (1.0 - rad), 0.0) / rad);
-  float aa = fwidth(d) * 1.4 + 0.02;
-  return 1.0 - smoothstep(1.0 - aa, 1.0 + aa, d);
+// Signed distance functions (negative inside, 0 on boundary, positive outside)
+float sdRoundedBox(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + vec2(r);
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+float sdCircle(vec2 p, float r) {
+  return length(p) - r;
+}
+
+// Regular pointy-top hexagon (Inigo Quilez) with slight corner softening
+float sdHexagon(vec2 p, float r) {
+  const vec3 k = vec3(-0.866025404, 0.5, 0.577350269);
+  vec2 q = abs(p);
+  q -= 2.0 * min(dot(k.xy, q), 0.0) * k.xy;
+  q -= vec2(clamp(q.x, -k.z * r, k.z * r), r);
+  return length(q) * sign(q.y) - 0.045;
+}
+
+// L4 superellipse (squircle)
+float sdSquircle(vec2 p, vec2 b) {
+  vec2 q = abs(p) / max(b, vec2(0.01));
+  float m = pow(pow(q.x, 4.0) + pow(q.y, 4.0), 0.25);
+  return (m - 1.0) * min(b.x, b.y);
+}
+
+// Organic pebble / living blob contour unique per tile
+float sdOrganic(vec2 p, float r, float seed, float t) {
+  float a = atan(p.y, p.x);
+  float phase = seed * 6.2831853;
+  float wobble =
+    0.085 * sin(3.0 * a + phase + t * 0.55) +
+    0.055 * cos(5.0 * a - phase * 1.37 - t * 0.42) +
+    0.040 * sin(2.0 * a + phase * 0.71 + t * 0.31);
+  return length(p) - r * (0.90 + wobble);
+}
+
+float tileSdf(vec2 uv) {
+  float aspect = clamp(vTileAspect, 0.45, 2.2);
+  // Half-extents in isotropic coordinates so circles & hexagons are geometrically true
+  vec2 bounds = aspect >= 1.0 ? vec2(aspect, 1.0) : vec2(1.0, 1.0 / aspect);
+  vec2 p = (uv - 0.5) * 2.0 * bounds;
+  float minHalf = min(bounds.x, bounds.y);
+  float r = clamp(uCornerRadius, 0.01, 0.48) * minHalf * 2.0;
+
+  int mode = int(uShapeMode + 0.5);
+  if (mode == 0) {
+    // Rounded card
+    return sdRoundedBox(p, bounds * 0.985, r);
+  }
+  if (mode == 1) {
+    // Crisp square / rectangle
+    return sdRoundedBox(p, bounds * 0.985, 0.025);
+  }
+  if (mode == 2) {
+    // True circle
+    return sdCircle(p, minHalf * 0.96);
+  }
+  if (mode == 3) {
+    // Regular hexagon
+    return sdHexagon(p, minHalf * 0.87);
+  }
+  if (mode == 4) {
+    // Squircle
+    return sdSquircle(p, bounds * 0.97);
+  }
+  if (mode == 5) {
+    // Organic pebble
+    return sdOrganic(p, minHalf * 0.96, vSeed, uTime);
+  }
+  // Mode 6: Morph — continuously cycles smoothly between organic, hexagon, circle, and squircle,
+  // and gently clarifies toward squircle on focus/hover.
+  float cyc = fract(uTime * 0.14 + vSeed);
+  float seg = cyc * 4.0;
+  float f = smoothstep(0.15, 0.85, fract(seg));
+  float d0 = sdOrganic(p, minHalf * 0.96, vSeed, uTime);
+  float d1 = sdHexagon(p, minHalf * 0.87);
+  float d2 = sdCircle(p, minHalf * 0.96);
+  float d3 = sdSquircle(p, bounds * 0.96);
+  float dMorph = d0;
+  if (seg < 1.0) dMorph = mix(d0, d1, f);
+  else if (seg < 2.0) dMorph = mix(d1, d2, f);
+  else if (seg < 3.0) dMorph = mix(d2, d3, f);
+  else dMorph = mix(d3, d0, f);
+  float clarify = clamp(vFocused * 0.85 + vHover * 0.45, 0.0, 1.0);
+  return mix(dMorph, d3, clarify);
 }
 
 void main() {
   if (vVisibility < 0.02) discard;
 
-  float shape = roundedMask(vUv);
+  float d = tileSdf(vUv);
+  float aa = max(fwidth(d) * 1.25, 0.008);
+  float shape = 1.0 - smoothstep(-aa, aa, d);
   if (shape < 0.01) discard;
 
-  // Liquid-glass chromatic refraction & dispersion near viewport edges / speed.
   vec2 uvFlipped = vec2(vUv.x, 1.0 - vUv.y);
-  vec2 dispOffset = vBendDir * vEdgeBend * 0.018;
+  vec2 dispOffset = vBendDir * vEdgeBend * uDispersion * 0.014;
   vec2 uvR = clamp(uvFlipped + dispOffset, 0.01, 0.99);
   vec2 uvG = clamp(uvFlipped, 0.01, 0.99);
   vec2 uvB = clamp(uvFlipped - dispOffset, 0.01, 0.99);
@@ -226,23 +376,23 @@ void main() {
     color = mix(mono, color, reveal);
   }
 
-  // Directional studio lighting + liquid glass rim sheen.
+  // Controllable directional studio lighting & depth shading.
   vec3 n = normalize(vNormal);
   vec3 L = normalize(vec3(-0.32, 0.52, 0.78));
   float diff = max(dot(n, L), 0.0);
   float spec = pow(max(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0), 26.0);
-  float depthShade = mix(0.62, 1.0, smoothstep(0.05, 0.75, vHeight));
-  color = color * (0.52 + 0.58 * diff) * depthShade + vec3(spec * (0.28 + uGlassMode * 0.22) * smoothstep(0.15, 0.8, vHeight));
+  float depthShade = mix(1.0 - 0.34 * uLighting, 1.0, smoothstep(0.05, 0.78, vHeight));
+  float shadeMix = mix(1.0, (0.58 + 0.52 * diff) * depthShade, clamp(uLighting, 0.0, 1.2));
+  color = color * shadeMix + vec3(spec * (0.24 * uLighting + uGlassMode * 0.22) * smoothstep(0.15, 0.82, vHeight));
 
-  // Edge glass rim highlight during bend.
-  vec2 edgeDist = min(vUv, 1.0 - vUv);
-  float rim = 1.0 - smoothstep(0.0, 0.06, min(edgeDist.x, edgeDist.y));
-  color += mix(vec3(1.0), uAccent, 0.35) * rim * (0.09 + vEdgeBend * 0.2 + uGlassMode * 0.14);
+  // Shape-accurate SDF rim highlight (follows circle, hexagon, organic, morph edges perfectly).
+  float rim = 1.0 - smoothstep(0.0, 0.075, -d);
+  color += mix(vec3(1.0), uAccent, 0.3) * rim * (0.07 + vEdgeBend * 0.16 + vHover * 0.14 + uGlassMode * 0.14);
 
-  // Selected / focused accent ring.
+  // Selected / focused accent contour ring.
   if (vSelected > 0.5) {
-    float ring = 1.0 - smoothstep(0.0, 0.045, min(edgeDist.x, edgeDist.y));
-    color = mix(color, uAccent, ring * 0.9);
+    float ring = 1.0 - smoothstep(0.0, 0.068, -d);
+    color = mix(color, uAccent, ring * 0.92);
   }
 
   // Filter dimming (filterMode = dim).
@@ -387,6 +537,13 @@ export function createConstellationWebgl(canvas: HTMLCanvasElement): Constellati
     uSphereTile: gl.getUniformLocation(prog, "uSphereTile"),
     uVelocity: gl.getUniformLocation(prog, "uVelocity"),
     uFocusBlend: gl.getUniformLocation(prog, "uFocusBlend"),
+    uElasticity: gl.getUniformLocation(prog, "uElasticity"),
+    uEdgeCurl: gl.getUniformLocation(prog, "uEdgeCurl"),
+    uDispersion: gl.getUniformLocation(prog, "uDispersion"),
+    uLighting: gl.getUniformLocation(prog, "uLighting"),
+    uCornerRadius: gl.getUniformLocation(prog, "uCornerRadius"),
+    uShapeMode: gl.getUniformLocation(prog, "uShapeMode"),
+    uTime: gl.getUniformLocation(prog, "uTime"),
     uAtlas: gl.getUniformLocation(prog, "uAtlas"),
     uUvCell: gl.getUniformLocation(prog, "uUvCell"),
     uBackground: gl.getUniformLocation(prog, "uBackground"),
@@ -418,7 +575,7 @@ export function createConstellationWebgl(canvas: HTMLCanvasElement): Constellati
         instanceData[o + 8] = it.selected;
         instanceData[o + 9] = it.focused;
         instanceData[o + 10] = it.hover;
-        instanceData[o + 11] = 0;
+        instanceData[o + 11] = it.seed;
       }
 
       ctx.viewport(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -439,6 +596,13 @@ export function createConstellationWebgl(canvas: HTMLCanvasElement): Constellati
       ctx.uniform2f(uLoc.uSphereTile, u.sphereTileW, u.sphereTileH);
       ctx.uniform2f(uLoc.uVelocity, u.velX, u.velY);
       ctx.uniform1f(uLoc.uFocusBlend, u.focusBlend);
+      ctx.uniform1f(uLoc.uElasticity, u.elasticity);
+      ctx.uniform1f(uLoc.uEdgeCurl, u.edgeCurl);
+      ctx.uniform1f(uLoc.uDispersion, u.dispersion);
+      ctx.uniform1f(uLoc.uLighting, u.lighting);
+      ctx.uniform1f(uLoc.uCornerRadius, u.cornerRadius);
+      ctx.uniform1f(uLoc.uShapeMode, u.shapeMode);
+      ctx.uniform1f(uLoc.uTime, u.time);
       ctx.uniform2f(uLoc.uUvCell, u.uvCellW, u.uvCellH);
       ctx.uniform3f(uLoc.uBackground, u.bg[0], u.bg[1], u.bg[2]);
       ctx.uniform3f(uLoc.uAccent, u.accent[0], u.accent[1], u.accent[2]);

@@ -1,0 +1,215 @@
+/*
+ * @id linear
+ * @name Linear
+ * @description Precision engineering workspace — taut 6px/10px geometry, razor-crisp 1px hairlines, top-edge specular sheen and deep obsidian dark mode.
+ * @swatch oklch(0.125 0.008 265) oklch(0.165 0.01 265) oklch(0.955 0.004 265)
+ * @kind brand
+ * @palette violet
+ * @icons lucide regular
+ * @font-body inter
+ * @font-display inter
+ * @font-code jetbrains-mono
+ * @texture 0
+ *
+ * Linear product craft:
+ *
+ *  - Precision engineering workspace: luminous cool-grey light mode and
+ *    signature deep obsidian dark mode (`oklch(0.125 0.008 265)` page /
+ *    `oklch(0.165 0.01 265)` raised / `oklch(0.205 0.012 265)` overlay).
+ *  - Tight, exact radii (6px controls, 10px cards, 12px modals) and razor-crisp
+ *    1px hairlines. Raised dark panes and filled controls catch a fine 1px
+ *    top-edge specular sheen so every surface reads as machined metal.
+ *  - Fast, taut motion (120ms base) built for keyboard-first speed.
+ */
+[data-skin="linear"][data-skin] {
+  --linear-shade: oklch(0.15 0.01 265);
+
+  --surface-page: oklch(0.978 0.003 265);
+  --surface-sunken: oklch(0.955 0.004 265);
+  --surface-base: oklch(0.968 0.004 265);
+  --surface-raised: oklch(1 0 0);
+  --surface-overlay: oklch(1 0 0);
+  --surface-floating: oklch(1 0 0);
+
+  --surface-sunken-shadow: inset 0 1px 1px 0 color-mix(in oklab, var(--linear-shade) 4%, transparent);
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.8),
+    0 1px 2px 0 color-mix(in oklab, var(--linear-shade) 5%, transparent);
+  --surface-raised-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.7) 0%, transparent 45%);
+  --surface-raised-backdrop: none;
+  --surface-overlay-shadow:
+    0 0 0 1px color-mix(in oklab, var(--linear-shade) 6%, transparent),
+    0 4px 12px -2px color-mix(in oklab, var(--linear-shade) 9%, transparent),
+    0 14px 30px -8px color-mix(in oklab, var(--linear-shade) 12%, transparent);
+  --surface-overlay-sheen: none;
+  --surface-overlay-backdrop: none;
+  --surface-floating-shadow:
+    0 0 0 1px color-mix(in oklab, var(--linear-shade) 7%, transparent),
+    0 8px 20px -4px color-mix(in oklab, var(--linear-shade) 10%, transparent),
+    0 24px 52px -14px color-mix(in oklab, var(--linear-shade) 18%, transparent);
+  --surface-floating-sheen: none;
+  --surface-floating-backdrop: none;
+
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+  --scrim: oklch(0.125 0.008 265 / 0.36);
+  --scrim-backdrop: none;
+  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line) calc(100% - 1px));
+
+  --text: oklch(0.175 0.009 265);
+  --text-muted: oklch(0.46 0.012 265);
+  --text-subtle: oklch(0.58 0.011 265);
+
+  --line-subtle: color-mix(in oklab, var(--text) 6%, transparent);
+  --line: color-mix(in oklab, var(--text) 10%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 20%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 15%, transparent);
+
+  --fill-secondary: oklch(0.948 0.005 265);
+  --fill-muted: oklch(0.945 0.005 265);
+  --fill-hover: color-mix(in oklab, var(--text) 5.5%, transparent);
+  --fill-hover-text: var(--text);
+  --fill-selected: color-mix(in oklab, var(--text) 8%, transparent);
+  --fill-selected-text: var(--text);
+  --fill-thumb: oklch(1 0 0);
+  --field-fill: oklch(1 0 0);
+  --control-fill-outline: oklch(1 0 0);
+  --control-fill-outline-hover: oklch(0.962 0.004 265);
+  --fill-destructive: var(--destructive);
+
+  --surface-inverse: oklch(0.18 0.009 265);
+  --text-inverse: oklch(0.975 0.003 265);
+
+  --shape-sm: 4px;
+  --shape-md: 6px;
+  --shape-lg: 8px;
+  --shape-xl: 10px;
+  --shape-2xl: 12px;
+  --shape-pill: 9999px;
+
+  --card-radius: 10px;
+  --overlay-radius: 10px;
+  --button-radius: 6px;
+  --field-radius: 6px;
+  --badge-radius: 5px;
+  --nav-radius: 6px;
+
+  --control-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.22),
+    0 1px 2px 0 color-mix(in oklab, var(--linear-shade) 12%, transparent);
+  --control-shadow-pressed: inset 0 1px 2px 0 color-mix(in oklab, var(--linear-shade) 20%, transparent);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --selected-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 8%, transparent);
+  --badge-shadow: 0 0 0 0 transparent;
+  --field-shadow: 0 1px 1px 0 color-mix(in oklab, var(--linear-shade) 4%, transparent);
+  --rail-shadow: 0 0 0 0 transparent;
+
+  --type-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --type-tracking: -0.008em;
+  --type-tracking-display: -0.026em;
+  --type-case-display: none;
+  --type-weight-display: 600;
+}
+
+/* Dark: signature Linear obsidian surfaces with machined top-edge specular sheen. */
+:is(.dark, .dark *)[data-skin="linear"][data-skin] {
+  --linear-shade: oklch(0.03 0.006 265);
+
+  --surface-page: oklch(0.125 0.008 265);
+  --surface-sunken: oklch(0.105 0.007 265);
+  --surface-base: oklch(0.14 0.008 265);
+  --surface-raised: oklch(0.165 0.01 265);
+  --surface-overlay: oklch(0.205 0.012 265);
+  --surface-floating: oklch(0.2 0.012 265);
+
+  --text: oklch(0.96 0.004 265);
+  --text-muted: oklch(0.72 0.011 265);
+  --text-subtle: oklch(0.58 0.011 265);
+
+  --line-subtle: oklch(1 0 0 / 0.06);
+  --line: oklch(1 0 0 / 0.095);
+  --line-strong: oklch(1 0 0 / 0.19);
+  --line-control: oklch(1 0 0 / 0.14);
+
+  --fill-secondary: oklch(0.225 0.011 265);
+  --fill-muted: oklch(0.21 0.01 265);
+  --fill-hover: oklch(1 0 0 / 0.065);
+  --fill-hover-text: var(--text);
+  --fill-selected: oklch(1 0 0 / 0.1);
+  --fill-selected-text: var(--text);
+  --fill-thumb: oklch(0.26 0.012 265);
+  --field-fill: oklch(0.145 0.009 265);
+  --control-fill-outline: oklch(0.175 0.01 265);
+  --control-fill-outline-hover: oklch(0.215 0.011 265);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 70%, black);
+
+  --surface-inverse: oklch(0.95 0.004 265);
+  --text-inverse: oklch(0.13 0.008 265);
+
+  --surface-raised-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.075),
+    0 1px 2px 0 oklch(0 0 0 / 0.35);
+  --surface-raised-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.03) 0%, transparent 45%);
+  --surface-overlay-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.1),
+    0 0 0 1px oklch(0 0 0 / 0.5),
+    0 12px 28px -6px oklch(0 0 0 / 0.62);
+  --surface-overlay-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.035) 0%, transparent 40%);
+  --surface-floating-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.12),
+    0 0 0 1px oklch(0 0 0 / 0.58),
+    0 24px 56px -12px oklch(0 0 0 / 0.78);
+  --surface-floating-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.04) 0%, transparent 40%);
+  --scrim: oklch(0.05 0.006 265 / 0.66);
+
+  --control-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.13),
+    0 1px 2px 0 oklch(0 0 0 / 0.42);
+  --control-shadow-pressed: inset 0 1px 2px 0 oklch(0 0 0 / 0.5);
+  --selected-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.06),
+    inset 0 0 0 1px oklch(1 0 0 / 0.07);
+  --field-shadow: 0 0 0 0 transparent;
+}
+
+/* Motion — fast, taut 120ms engineering cadence. */
+[data-skin="linear"][data-skin] {
+  --motion-duration-instant: 50ms;
+  --motion-duration-fast: 85ms;
+  --motion-duration-base: 120ms;
+  --motion-duration-slow: 180ms;
+  --motion-duration-slower: 260ms;
+  --motion-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-bounce: 0.1;
+  --motion-distance: 0.25rem;
+  --motion-scale-enter: 0.98;
+  --motion-press-scale: 0.975;
+  --motion-lift: 0px;
+  --motion-stagger: 20ms;
+}
+
+[data-skin="linear"][data-skin] {
+  --fx-pattern: dot;
+  --fx-ink: auto;
+  --fx-page: none;
+  --fx-header: none;
+  --fx-hero: gradient;
+  --fx-hero-gain: 0.55;
+  --fx-chat-backdrop: none;
+  --fx-card-corner: none;
+  --fx-empty-state: none;
+  --fx-dialog: none;
+  --fx-activity: solid;
+  --fx-activity-gain: 0.45;
+}

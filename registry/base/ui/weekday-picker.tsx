@@ -9,7 +9,7 @@
 import * as React from "react";
 
 import { ToggleChip } from "@/registry/base/ui/toggle-chip";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
@@ -20,6 +20,8 @@ export interface WeekdayPickerProps {
   onValueChange(value: Weekday[]): void;
   locale?: string;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -64,6 +66,7 @@ function WeekdayPicker({
   onValueChange,
   locale = "en-US",
   disabled = false,
+  effect,
   className,
 }: WeekdayPickerProps) {
   const group = React.useRef<HTMLDivElement>(null);
@@ -105,6 +108,7 @@ function WeekdayPicker({
           key={day}
           pressed={selected.has(day)}
           tone="accent"
+          effect={effect}
           disabled={disabled}
           aria-label={dayName(day, locale, "long")}
           data-value={day}

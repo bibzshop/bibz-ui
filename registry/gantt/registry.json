@@ -68,7 +68,7 @@
           "target": "@ui/gantt/gantt-types.tsx"
         }
       ],
-      "categories": ["gantt"],
+      "categories": ["gantt", "calendars"],
       "meta": {
         "replaces": [
           "gantt-view",
@@ -90,7 +90,9 @@
           "gantt-recurrence": "RRULE expansion for recurring gantt events, time-zone aware.",
           "gantt-i18n": "Labels and date formats of the gantt, with overrides per locale.",
           "gantt-types": "The gantt's public TypeScript contract: events, occurrences, segments, state and callbacks."
-        }
+        },
+        "tags": ["gantt", "timeline", "roadmap", "schedule", "milestones", "resources", "rrule"],
+        "useCases": ["product roadmap timeline", "resource and project scheduling"]
       }
     }
   ]

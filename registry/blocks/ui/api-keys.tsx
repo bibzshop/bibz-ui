@@ -41,7 +41,7 @@ import {
   Trash2,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { DitherVeil, DitherVeilContent, DitherVeilCopy, DitherVeilTrigger } from "@/registry/fx/ui/dither-veil";
 
 export type ApiKeyStatus = "active" | "revoked" | "expired";
@@ -73,6 +73,8 @@ export interface MintedApiKey {
 }
 
 export interface ApiKeysProps extends Omit<React.ComponentProps<"section">, "onChange"> {
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   /** Controlled API keys list. */
   keys?: ApiKeyRecord[];
   /** Uncontrolled initial keys. */
@@ -208,6 +210,7 @@ export function ApiKeys({
   defaultMinted = null,
   title = "API keys",
   description = "Programmatic credentials scoped by capability. Secrets are shown only once when minted.",
+  effect = "inherit",
   className,
   ...props
 }: ApiKeysProps) {
@@ -325,8 +328,10 @@ export function ApiKeys({
   return (
     <section
       data-slot="api-keys"
+      {...effectProps(effect)}
       className={cn(
         "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        effectClass(effect),
         className,
       )}
       {...props}

@@ -3,7 +3,7 @@
  * @name Tonal
  * @description Material-like tonal planes: tone does the separating, the accent comes in solid blocks, zero depth.
  * @swatch oklch(0.948 0.004 58) oklch(1 0 0) oklch(0.66 0.16 58)
- * @kind classic
+ * @kind aesthetic
  *
  * A style sets ROLES (theme/roles.css) — surface, line, fill, shape, depth,
  * type — and only the ones it changes: every `[data-skin]` element already

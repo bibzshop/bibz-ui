@@ -16,7 +16,7 @@ import * as React from "react";
 
 import { Button } from "@/registry/base/ui/button";
 import { ArrowLeft, ArrowRight, Check } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 import {
   type AgentEditorLabels,
@@ -80,6 +80,8 @@ export interface AgentWizardProps extends Omit<React.ComponentProps<"div">, "onC
   onComplete?: (draft: AgentDraft) => void;
   /** Shows a Cancel button on the first step. */
   onCancel?: () => void;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
 }
 
 function AgentWizard({ value, defaultValue, onChange, options, labels, ...props }: AgentWizardProps) {
@@ -103,6 +105,7 @@ function WizardBody({
   onStepChange,
   onComplete,
   onCancel,
+  effect = "inherit",
   className,
   ...props
 }: Omit<AgentWizardProps, "value" | "defaultValue" | "onChange" | "options" | "labels">) {
@@ -138,7 +141,12 @@ function WizardBody({
   const Body = BODY[current];
   const last = index === steps.length - 1;
   return (
-    <div data-slot="agent-wizard" className={cn("@container/wizard flex min-w-0 flex-col gap-5", className)} {...props}>
+    <div
+      data-slot="agent-wizard"
+      {...effectProps(effect)}
+      className={cn("@container/wizard flex min-w-0 flex-col gap-5", effectClass(effect), className)}
+      {...props}
+    >
       <AgentWizardSteps
         steps={steps}
         current={current}

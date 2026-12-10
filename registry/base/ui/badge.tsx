@@ -1,15 +1,16 @@
 /**
- * Badge — a small label.
- * Props: `variant` (default | secondary | destructive | outline), `asChild`.
+ * Badge — a compact status or metadata label with semantic tones, sizes, live dot, and material effects.
+ * Props: `variant` (default | secondary | destructive | outline | ghost | link | soft | success | warning | info),
+ * `size` (sm | md | lg), `dot`, `effect`, `asChild`.
  */
 import type * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-(--badge-radius) border border-transparent px-2 py-0.5 shadow-(--badge-shadow) text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-(--badge-radius) border border-transparent shadow-(--badge-shadow) font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none",
   {
     variants: {
       variant: {
@@ -20,24 +21,63 @@ const badgeVariants = cva(
         outline: "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
+        soft: "border-primary/15 bg-primary/10 text-primary [a&]:hover:bg-primary/15",
+        success: "border-success/25 bg-success/12 text-success [a&]:hover:bg-success/18",
+        warning: "border-warning/30 bg-warning/15 text-warning-ink dark:text-warning [a&]:hover:bg-warning/22",
+        info: "border-info/25 bg-info/12 text-info [a&]:hover:bg-info/18",
+      },
+      size: {
+        sm: "px-1.5 py-0 text-[11px] leading-4 [&>svg]:size-2.5",
+        md: "px-2 py-0.5 text-xs [&>svg]:size-3",
+        lg: "px-2.5 py-1 text-xs [&>svg]:size-3.5",
       },
     },
     defaultVariants: {
       variant: "default",
+      size: "md",
     },
   },
 );
 
+export interface BadgeProps extends React.ComponentProps<"span">, VariantProps<typeof badgeVariants> {
+  asChild?: boolean;
+  /** Shows a subtle inline status dot before the label. */
+  dot?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}
+
 function Badge({
   className,
   variant = "default",
+  size = "md",
+  dot = false,
+  effect,
   asChild = false,
+  children,
   ...props
-}: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+}: BadgeProps) {
   const Comp = asChild ? Slot.Root : "span";
 
   return (
-    <Comp data-slot="badge" data-variant={variant} className={cn(badgeVariants({ variant }), className)} {...props} />
+    <Comp
+      data-slot="badge"
+      data-variant={variant}
+      data-size={size}
+      {...effectProps(effect)}
+      className={cn(
+        badgeVariants({ variant, size }),
+        effect === "glass" && "text-foreground",
+        effectClass(effect),
+        className,
+      )}
+      {...props}
+    >
+      {dot && !asChild ? (
+        <span aria-hidden="true" data-slot="badge-dot" className="size-1.5 shrink-0 rounded-full bg-current" />
+      ) : null}
+      {children}
+    </Comp>
   );
 }
 

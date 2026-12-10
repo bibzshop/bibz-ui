@@ -21,7 +21,7 @@ import {
   Search,
   X,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type JsonDiffKind = "unchanged" | "added" | "removed" | "changed";
 
@@ -40,6 +40,12 @@ export interface JsonInspectorProps extends Omit<React.ComponentProps<"div">, "c
   rootName?: string;
   /** Optional max height for the scrollable tree body. */
   maxHeight?: number | string;
+  /** Tighter vertical rhythm for dense inspection panels. Default `false`. */
+  compact?: boolean;
+  /** Container framing variant. Default `"default"`. */
+  variant?: "default" | "flat" | "bordered";
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   /** Called whenever a user copies a JSONPath or formatted value. */
   onCopy?: (text: string, kind: "path" | "value") => void;
 }
@@ -282,6 +288,9 @@ function JsonInspector({
   showToolbar = true,
   rootName = "$",
   maxHeight,
+  compact = false,
+  variant = "default",
+  effect = "inherit",
   onCopy,
   className,
   ...props
@@ -429,10 +438,11 @@ function JsonInspector({
       >
         <div
           className={cn(
-            "group flex items-start gap-1 rounded-xs px-1.5 py-0.5 font-mono text-xs leading-5 transition-colors hover:bg-muted/60",
+            "group flex items-start gap-1 rounded-xs px-1.5 font-mono text-xs transition-colors duration-fast ease-standard hover:bg-muted/60",
+            compact ? "py-0 leading-4" : "py-0.5 leading-5",
             diffRowClass,
           )}
-          style={{ paddingLeft: `${node.depth * 16 + 6}px` }}
+          style={{ paddingLeft: `${node.depth * (compact ? 12 : 16) + 6}px` }}
         >
           {/* Diff marker gutter */}
           {diffMode && (
@@ -565,8 +575,17 @@ function JsonInspector({
     <div
       data-slot="json-inspector"
       data-diff-mode={diffMode ? "true" : undefined}
+      data-variant={variant}
+      data-compact={compact || undefined}
+      {...effectProps(effect)}
       className={cn(
-        "flex w-full flex-col overflow-hidden @container rounded-(--card-radius) bg-surface-raised text-card-foreground shadow-[0_0_0_1px_var(--color-line)]",
+        "flex w-full flex-col overflow-hidden @container rounded-(--card-radius) text-card-foreground transition-[border-color,box-shadow] duration-base ease-standard",
+        variant === "flat"
+          ? "bg-surface-sunken/50 shadow-none"
+          : variant === "bordered"
+            ? "border border-line-strong bg-surface-raised shadow-none"
+            : "bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]",
+        effectClass(effect),
         className,
       )}
       {...props}

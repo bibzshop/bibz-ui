@@ -8,7 +8,8 @@
  *   <TableVirtual logs={entries} height="32rem" />
  */
 import * as React from "react";
-import { DataTable } from "@/registry/data/ui/data-table/data-table";
+import type { EffectProp } from "@/registry/core/lib/utils";
+import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
 
 // ── Data ────────────────────────────────────────────────────────────────────
@@ -87,9 +88,20 @@ export interface TableVirtualProps {
   logs?: LogEntry[];
   /** The scroll box's max height. */
   height?: string | number;
+  /** Table framing variant. Default `"default"`. */
+  variant?: DataTableVariant;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
+  className?: string;
 }
 
-export function TableVirtual({ logs, height = "32rem" }: TableVirtualProps) {
+export function TableVirtual({
+  logs,
+  height = "32rem",
+  variant = "default",
+  effect = "inherit",
+  className,
+}: TableVirtualProps) {
   const rows = React.useMemo(() => logs ?? generateLogs(10_000), [logs]);
   return (
     <DataTable
@@ -100,6 +112,9 @@ export function TableVirtual({ logs, height = "32rem" }: TableVirtualProps) {
       searchable
       selectable
       enableRowColor={false}
+      variant={variant}
+      effect={effect}
+      className={className}
       labels={{ search: "Search services or routes…" }}
     />
   );

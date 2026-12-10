@@ -4,21 +4,46 @@
  * RadioGroup — one choice among options.
  * Parts: RadioGroup (`value`, `onValueChange`), RadioGroupItem (`value`).
  */
-import type * as React from "react";
-import { cn } from "@/registry/core/lib/utils";
-import { CircleIcon } from "@/registry/core/lib/icons";
+import * as React from "react";
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 
-function RadioGroup({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
-  return <RadioGroupPrimitive.Root data-slot="radio-group" className={cn("grid gap-3", className)} {...props} />;
+import { CircleIcon } from "@/registry/core/lib/icons";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+
+const RadioGroupEffectContext = React.createContext<EffectProp | undefined>(undefined);
+
+function RadioGroup({
+  className,
+  effect,
+  ...props
+}: React.ComponentProps<typeof RadioGroupPrimitive.Root> & {
+  /** Material surface effect modifier propagated to items. */
+  effect?: EffectProp;
+}) {
+  return (
+    <RadioGroupEffectContext.Provider value={effect}>
+      <RadioGroupPrimitive.Root data-slot="radio-group" className={cn("grid gap-3", className)} {...props} />
+    </RadioGroupEffectContext.Provider>
+  );
 }
 
-function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive.Item>) {
+function RadioGroupItem({
+  className,
+  effect: effectProp,
+  ...props
+}: React.ComponentProps<typeof RadioGroupPrimitive.Item> & {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
+  const groupEffect = React.useContext(RadioGroupEffectContext);
+  const effect = effectProp ?? groupEffect;
   return (
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
+      {...effectProps(effect)}
       className={cn(
-        "aspect-square size-4 shrink-0 rounded-full border border-input bg-field text-primary shadow-(--field-shadow) transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
+        "aspect-square size-4 shrink-0 cursor-pointer rounded-full border border-input bg-field text-primary shadow-(--field-shadow) transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard outline-none hover:border-line-strong focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
+        effectClass(effect),
         className,
       )}
       {...props}

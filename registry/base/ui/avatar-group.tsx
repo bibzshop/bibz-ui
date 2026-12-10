@@ -17,7 +17,7 @@ import {
   type AvatarSize,
 } from "@/registry/base/ui/avatar";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export interface AvatarPerson {
   /** Unique key; defaults to `name`. */
@@ -105,9 +105,11 @@ export interface AvatarStackProps extends Omit<React.ComponentProps<typeof Avata
   size?: AvatarSize;
   /** A tooltip with each name, and the hidden names on the "+N". */
   tooltip?: boolean;
+  /** Material surface effect modifier applied to each avatar. */
+  effect?: EffectProp;
 }
 
-function AvatarStack({ people, max = 4, size, tooltip = true, className, ...props }: AvatarStackProps) {
+function AvatarStack({ people, max = 4, size, tooltip = true, effect, className, ...props }: AvatarStackProps) {
   // "+1" would take the place of the one avatar it hides: show it instead.
   const shown = people.length > max + 1 ? people.slice(0, max) : people;
   const hidden = people.slice(shown.length);
@@ -121,6 +123,7 @@ function AvatarStack({ people, max = 4, size, tooltip = true, className, ...prop
             src={person.src}
             fallback={person.fallback}
             tooltip={tooltip}
+            effect={effect}
           />
         ))}
         {hidden.length > 0 ? (

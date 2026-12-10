@@ -116,7 +116,7 @@ import {
   X,
   Zap,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export interface IconPickerItem {
   /** The stored id (kebab-case Lucide name by convention). */
@@ -283,6 +283,8 @@ export interface IconPickerProps {
   onOpenChange?(open: boolean): void;
   labels?: Partial<IconPickerLabels>;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   children?: React.ReactNode;
 }
 
@@ -397,6 +399,7 @@ function IconPickerTrigger({
         data-slot="icon-picker-trigger"
         variant="outline"
         size="icon"
+        effect={root.effect}
         aria-label={value.icon ? `${labels.trigger}: ${value.icon}` : labels.trigger}
         disabled={root.disabled}
         className={className}
@@ -417,13 +420,14 @@ function IconPickerTrigger({
 
 /** The popover: a header with reset, the colours, the search and the grid. */
 function IconPickerContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
-  const { value, setValue, setOpen, labels } = useIconPicker();
+  const { value, setValue, setOpen, labels, props: root } = useIconPicker();
   const search = React.useRef<HTMLInputElement>(null);
   return (
     <PopoverContent
       align="start"
       sideOffset={6}
       collisionPadding={8}
+      effect={root.effect}
       data-slot="icon-picker-content"
       className={cn("grid w-80 max-w-[calc(100vw-1rem)] gap-2.5 p-3", className)}
       onOpenAutoFocus={(event) => {

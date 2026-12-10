@@ -10,7 +10,7 @@
 import { Slot } from "radix-ui";
 import type * as React from "react";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export interface PageHeaderProps extends React.ComponentProps<"header"> {
   /** Crisp hairline bottom divider. */
@@ -19,17 +19,29 @@ export interface PageHeaderProps extends React.ComponentProps<"header"> {
   padded?: boolean;
   /** Pin the header to the top of its scroll container. */
   sticky?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
-function PageHeader({ bordered = true, padded = true, sticky = false, className, ...props }: PageHeaderProps) {
+function PageHeader({
+  bordered = true,
+  padded = true,
+  sticky = false,
+  effect,
+  className,
+  ...props
+}: PageHeaderProps) {
   return (
     <header
       data-slot="page-header"
+      data-fx-surface=""
+      {...effectProps(effect)}
       className={cn(
         "animate-enter flex w-full flex-col gap-3 bg-surface-raised/60 surface-raised",
         bordered && "border-b border-line",
         padded && "px-4 pt-5 pb-4 sm:px-6 has-[[data-slot=page-header-tabs]]:pb-0",
         sticky && "sticky top-0 z-30",
+        effectClass(effect),
         className,
       )}
       {...props}

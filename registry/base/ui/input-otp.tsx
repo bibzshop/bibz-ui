@@ -12,13 +12,14 @@ import * as React from "react";
 
 import { MinusIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type InputOTPStatus = "default" | "success" | "error";
 
 interface InputOTPVisualContextValue {
   animated: boolean;
   status: InputOTPStatus;
+  effect?: EffectProp;
 }
 
 const InputOTPVisualContext = React.createContext<InputOTPVisualContextValue>({
@@ -31,15 +32,18 @@ function InputOTP({
   containerClassName,
   animated = true,
   status = "default",
+  effect,
   ...props
 }: React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string;
   /** Spring character pop, error shake, and success highlight. */
   animated?: boolean;
   status?: InputOTPStatus;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }) {
   const m = useMotionPreset();
-  const visual = React.useMemo(() => ({ animated, status }), [animated, status]);
+  const visual = React.useMemo(() => ({ animated, status, effect }), [animated, status, effect]);
   const shouldShake = animated && !m.reduced && status === "error";
 
   return (
@@ -73,7 +77,7 @@ function InputOTPSlot({
   index: number;
 }) {
   const inputOTPContext = React.useContext(OTPInputContext);
-  const { animated, status } = React.useContext(InputOTPVisualContext);
+  const { animated, status, effect } = React.useContext(InputOTPVisualContext);
   const m = useMotionPreset();
   const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {};
   const motionEnabled = animated && !m.reduced;
@@ -84,10 +88,12 @@ function InputOTPSlot({
       data-active={isActive}
       data-status={status}
       data-filled={Boolean(char) || undefined}
+      {...effectProps(effect)}
       className={cn(
-        "relative flex h-9 w-9 items-center justify-center border-y border-r border-input bg-field text-sm shadow-(--field-shadow) transition-all outline-none first:rounded-l-(--field-radius) first:border-l last:rounded-r-(--field-radius) aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[3px] data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:data-[active=true]:aria-invalid:ring-destructive/40",
+        "relative flex h-9 w-9 items-center justify-center border-y border-r border-input bg-field text-sm shadow-(--field-shadow) transition-all duration-fast ease-standard outline-none first:rounded-l-(--field-radius) first:border-l last:rounded-r-(--field-radius) aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[3px] data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:data-[active=true]:aria-invalid:ring-destructive/40",
         "data-[status=error]:border-destructive data-[status=error]:data-[active=true]:border-destructive data-[status=error]:data-[active=true]:ring-destructive/20 dark:data-[status=error]:data-[active=true]:ring-destructive/40",
         "data-[status=success]:border-success data-[status=success]:bg-success/5 data-[status=success]:data-[active=true]:border-success data-[status=success]:data-[active=true]:ring-success/25",
+        effectClass(effect),
         className,
       )}
       {...props}

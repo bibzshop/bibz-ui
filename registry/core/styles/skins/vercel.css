@@ -1,0 +1,191 @@
+/*
+ * @id vercel
+ * @name Vercel
+ * @description Geist architectural monochrome — stark pure white or pitch-black OLED, 1px gallery borders, tight Geist typography and zero excess depth.
+ * @swatch oklch(1 0 0) oklch(0.92 0 0) oklch(0.06 0 0)
+ * @kind brand
+ * @palette default
+ * @icons lucide regular
+ * @font-body geist
+ * @font-display geist
+ * @font-code geist-mono
+ * @texture 0
+ *
+ * Vercel Geist Design System:
+ *
+ *  - Architectural high-contrast monochrome: pure white (`oklch(1 0 0)`) and
+ *    faint gallery grey (`oklch(0.98 0 0)`) in light mode; true pitch-black
+ *    OLED (`oklch(0.06 0 0)`) with elevated carbon cards (`oklch(0.115 0 0)`)
+ *    in dark mode.
+ *  - Stark 1px neutral borders define every plane; zero shadow in flow, with
+ *    tight crisp border + drop separation strictly on popovers and modals.
+ *  - Geist Sans + Geist Mono typography with tight negative display tracking
+ *    (`-0.03em`) and crisp 6px / 8px architectural corners.
+ */
+[data-skin="vercel"][data-skin] {
+  --surface-page: oklch(1 0 0);
+  --surface-sunken: oklch(0.975 0 0);
+  --surface-base: oklch(0.98 0 0);
+  --surface-raised: oklch(1 0 0);
+  --surface-overlay: oklch(1 0 0);
+  --surface-floating: oklch(1 0 0);
+
+  --surface-sunken-shadow: 0 0 0 0 transparent;
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-shadow: 0 0 0 0 transparent;
+  --surface-raised-sheen: none;
+  --surface-raised-backdrop: none;
+  --surface-overlay-shadow:
+    0 0 0 1px oklch(0 0 0 / 0.08),
+    0 4px 12px -2px oklch(0 0 0 / 0.08),
+    0 12px 24px -6px oklch(0 0 0 / 0.08);
+  --surface-overlay-sheen: none;
+  --surface-overlay-backdrop: none;
+  --surface-floating-shadow:
+    0 0 0 1px oklch(0 0 0 / 0.1),
+    0 12px 32px -8px oklch(0 0 0 / 0.16),
+    0 24px 56px -16px oklch(0 0 0 / 0.14);
+  --surface-floating-sheen: none;
+  --surface-floating-backdrop: none;
+
+  --page-backdrop: none;
+  --page-backdrop-size: auto;
+  --scrim: oklch(0 0 0 / 0.45);
+  --scrim-backdrop: none;
+  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line) calc(100% - 1px));
+
+  --text: oklch(0.11 0 0);
+  --text-muted: oklch(0.45 0 0);
+  --text-subtle: oklch(0.58 0 0);
+
+  --line-subtle: oklch(0.94 0 0);
+  --line: oklch(0.9 0 0);
+  --line-strong: oklch(0.74 0 0);
+  --line-control: oklch(0.86 0 0);
+
+  --fill-secondary: oklch(0.96 0 0);
+  --fill-muted: oklch(0.965 0 0);
+  --fill-hover: oklch(0.955 0 0);
+  --fill-hover-text: var(--text);
+  --fill-selected: oklch(0.94 0 0);
+  --fill-selected-text: var(--text);
+  --fill-thumb: oklch(1 0 0);
+  --field-fill: oklch(1 0 0);
+  --control-fill-outline: oklch(1 0 0);
+  --control-fill-outline-hover: oklch(0.96 0 0);
+  --fill-destructive: var(--destructive);
+
+  --surface-inverse: oklch(0.11 0 0);
+  --text-inverse: oklch(1 0 0);
+
+  --shape-sm: 4px;
+  --shape-md: 6px;
+  --shape-lg: 8px;
+  --shape-xl: 8px;
+  --shape-2xl: 12px;
+  --shape-pill: 9999px;
+
+  --card-radius: 8px;
+  --overlay-radius: 8px;
+  --button-radius: 6px;
+  --field-radius: 6px;
+  --badge-radius: 9999px;
+  --nav-radius: 6px;
+
+  --control-shadow: 0 0 0 0 transparent;
+  --control-shadow-pressed: inset 0 0 0 999px oklch(0 0 0 / 0.06);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --selected-shadow: 0 0 0 0 transparent;
+  --badge-shadow: 0 0 0 0 transparent;
+  --field-shadow: 0 0 0 0 transparent;
+  --rail-shadow: 0 0 0 0 transparent;
+
+  --type-body: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-display: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-code: "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --type-tracking: -0.006em;
+  --type-tracking-display: -0.03em;
+  --type-case-display: none;
+  --type-weight-display: 600;
+}
+
+/* Dark: true pitch-black OLED with crisp hairline elevation. */
+:is(.dark, .dark *)[data-skin="vercel"][data-skin] {
+  --surface-page: oklch(0.06 0 0);
+  --surface-sunken: oklch(0.09 0 0);
+  --surface-base: oklch(0.08 0 0);
+  --surface-raised: oklch(0.115 0 0);
+  --surface-overlay: oklch(0.14 0 0);
+  --surface-floating: oklch(0.14 0 0);
+
+  --text: oklch(0.98 0 0);
+  --text-muted: oklch(0.71 0 0);
+  --text-subtle: oklch(0.57 0 0);
+
+  --line-subtle: oklch(1 0 0 / 0.08);
+  --line: oklch(1 0 0 / 0.14);
+  --line-strong: oklch(1 0 0 / 0.28);
+  --line-control: oklch(1 0 0 / 0.18);
+
+  --fill-secondary: oklch(0.19 0 0);
+  --fill-muted: oklch(0.165 0 0);
+  --fill-hover: oklch(0.2 0 0);
+  --fill-hover-text: var(--text);
+  --fill-selected: oklch(0.22 0 0);
+  --fill-selected-text: var(--text);
+  --fill-thumb: oklch(0.24 0 0);
+  --field-fill: oklch(0.085 0 0);
+  --control-fill-outline: oklch(0.115 0 0);
+  --control-fill-outline-hover: oklch(0.185 0 0);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 68%, black);
+
+  --surface-inverse: oklch(0.98 0 0);
+  --text-inverse: oklch(0.06 0 0);
+
+  --surface-overlay-shadow:
+    0 0 0 1px oklch(1 0 0 / 0.14),
+    0 12px 32px -8px oklch(0 0 0 / 0.78);
+  --surface-floating-shadow:
+    0 0 0 1px oklch(1 0 0 / 0.18),
+    0 24px 56px -14px oklch(0 0 0 / 0.88);
+  --scrim: oklch(0 0 0 / 0.72);
+  --control-shadow-pressed: inset 0 0 0 999px oklch(1 0 0 / 0.08);
+}
+
+/* Motion — architectural, crisp, zero bounce. */
+[data-skin="vercel"][data-skin] {
+  --motion-duration-instant: 50ms;
+  --motion-duration-fast: 100ms;
+  --motion-duration-base: 140ms;
+  --motion-duration-slow: 200ms;
+  --motion-duration-slower: 280ms;
+  --motion-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-spring: cubic-bezier(0.2, 0, 0, 1);
+  --motion-bounce: 0;
+  --motion-distance: 0.25rem;
+  --motion-scale-enter: 0.98;
+  --motion-press-scale: 0.98;
+  --motion-lift: 0px;
+  --motion-stagger: 20ms;
+}
+
+[data-skin="vercel"][data-skin] {
+  --fx-pattern: dot;
+  --fx-ink: auto;
+  --fx-page: none;
+  --fx-header: none;
+  --fx-hero: none;
+  --fx-chat-backdrop: none;
+  --fx-card-corner: none;
+  --fx-empty-state: none;
+  --fx-dialog: none;
+  --fx-activity: solid;
+  --fx-activity-gain: 0.4;
+}

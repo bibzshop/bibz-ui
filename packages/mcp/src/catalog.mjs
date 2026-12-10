@@ -39,7 +39,146 @@ const SHELVES = [
   "Agent skills",
   "Internal",
 ];
-const USAGES = ["actions", "forms", "overlays", "navigation", "display", "feedback", "layout", "utilities"];
+
+const COMPONENT_SHELVES = new Set([
+  "Primitives",
+  "Patterns",
+  "Templates",
+  "Data",
+  "Flow",
+  "Graph",
+  "Editor",
+  "Whiteboard",
+  "AI",
+  "Agents",
+  "Motion",
+  "Effects",
+]);
+
+const GROUP_ORDER = {
+  Primitives: ["actions", "forms", "overlays", "navigation", "display", "feedback", "layout", "utilities"],
+  Patterns: ["cards", "auth", "navigation", "settings"],
+  Templates: ["shells", "auth", "ai", "data", "ops", "product"],
+  Data: ["tables", "boards", "calendars", "charts", "grids", "views", "collaboration", "editors"],
+  Flow: ["canvas", "nodes", "edges"],
+  AI: ["chat", "inputs", "activity", "citations", "developer"],
+  Agents: ["identity", "workspace", "management"],
+  Motion: ["text", "reveal", "interaction", "svg"],
+  Effects: ["backgrounds", "surfaces", "media", "meters", "privacy"],
+};
+
+export const CATEGORY_DESCRIPTIONS = {
+  // Shelves
+  Primitives: "Foundational UI building blocks: buttons, forms, overlays, navigation, display, feedback and layout.",
+  Patterns: "Reusable composed patterns built from primitives: auth shells, settings kits, cards and workspace menus.",
+  Templates: "Ready-made full screens and feature blocks with realistic fixtures ready to wire to real data.",
+  Data: "Rich data experiences: tables, boards, calendars, Gantt timelines, charts, visual grids, multi-views and editors.",
+  Flow: "Interactive node graphs, workflow builders, pipelines and diagrams built on React Flow.",
+  Graph: "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details and minimap.",
+  Editor: "Rich text editor on TipTap: toolbar, bubble menus, slash commands, mentions, tables, code and blocks.",
+  Whiteboard: "Hand-drawn canvas on Excalidraw: toolbar, shape library, export, collaborators and static viewer.",
+  AI: "Conversational and agentic UI primitives: chat, prompt inputs, reasoning traces, tool calls, citations and dev viewers.",
+  Agents:
+    "Multi-agent identity, workspaces and management: animated mascots, avatars, cards, rosters, sessions and editors.",
+  Motion:
+    "Choreographed typography, scroll reveals, pointer interactions and animated SVGs powered by Anime.js and Motion.",
+  Effects:
+    "Procedural GPU/CSS backgrounds, material surfaces (glass, dither, afterglow), dithered media, meters and privacy masks.",
+  Core: "Theme engine, swappable icon module, motion presets and utility helpers.",
+  Styles: "Installable design systems and brand styles that transform the entire library.",
+  Fonts: "Self-hosted Fontsource font packages wired directly into the theme axes.",
+  Presets: "Curated ready-made theme combinations (style + palette + icons + fonts).",
+  "Agent skills": "Documentation skills and rules shipped into projects for coding agents.",
+  Internal: "Shared internal libraries and hooks automatically pulled in by components.",
+
+  // Primitives groups
+  "Primitives/actions": "Buttons, icon buttons, copy buttons, toggles, segmented controls and swipe gestures.",
+  "Primitives/forms":
+    "Text inputs, typed fields (money, duration, time, OTP), selectors, date pickers, uploads and validation.",
+  "Primitives/overlays":
+    "Dialogs, confirmation prompts, sheets, drawers, popovers, menus, command palette, tooltips and tours.",
+  "Primitives/navigation":
+    "Sidebars, mobile docks, page/view headers, tabs, breadcrumbs, pagination and branched menus.",
+  "Primitives/display":
+    "Cards, stat KPIs, tables, avatars, badges, media players, image viewers/compare, QR codes and trees.",
+  "Primitives/feedback":
+    "Alerts, banners, toasts (Sonner), spinners, skeletons, progress/pace bars, status marks and empty states.",
+  "Primitives/layout": "Resizable split panels, styled scroll areas and hairline separators.",
+  "Primitives/utilities": "Shared primitive helper hooks and utilities.",
+
+  // Patterns groups
+  "Patterns/cards": "Specialised editorial and media cards composed from base card primitives.",
+  "Patterns/auth": "Reusable authentication frame and OAuth/split-screen layout parts.",
+  "Patterns/navigation": "Account dropdowns and multi-tenant workspace switchers for app chrome.",
+  "Patterns/settings": "Structured settings page layout with grouped nav, sections, danger zone and save bar.",
+
+  // Templates (blocks) groups
+  "Templates/shells": "Complete application, page and analytics dashboard frames ready to populate.",
+  "Templates/auth": "Drop-in login, sign-up, OTP verification and password reset screens.",
+  "Templates/ai": "Drop-in AI chatbot workspace combining sessions, tools, approvals, citations and voice.",
+  "Templates/data":
+    "Ready-made data tables, kanban boards, calendars, Gantt roadmaps, multi-view databases and CSV import.",
+  "Templates/ops":
+    "Developer & admin console blocks: env secrets, API keys, IP allowlist, job queue, integrations, team and settings.",
+  "Templates/product":
+    "Product and growth screens: pricing, onboarding wizard, changelog timeline, swipe duel and error pages.",
+
+  // Data groups
+  "Data/tables":
+    "Enterprise TanStack DataTable (sort, filter, virtual, inline edit, tree rows) and rich formatted DataCells.",
+  "Data/boards": "Drag-and-drop Kanban boards with swimlanes and composable Sortable lists/grids.",
+  "Data/calendars": "Event scheduling BigCalendar (month/week/day/agenda) and multi-scale resource Gantt timeline.",
+  "Data/charts":
+    "Recharts kit (default/dot/dither), inline sparklines, Sankey flows, heatmaps, uptime bars and ratio balancers.",
+  "Data/grids":
+    "Visual editorial layouts: Bento/Masonry media grid, accordion gallery, 3D constellation sphere, flex carousel and widget dashboard.",
+  "Data/views":
+    "Notion-style multi-view orchestrator unifying tabs, search, faceted filters, pagination and detail sheets.",
+  "Data/collaboration": "In-app notification center inbox and threaded comment discussions with replies and reactions.",
+  "Data/editors": "CodeMirror 6 Markdown editor with slash commands and collapsible JSON tree/diff inspector.",
+
+  // Flow groups
+  "Flow/canvas": "Themed React Flow canvas with dotted ground, zoom controls, minimap and floating panels.",
+  "Flow/nodes":
+    "Card-surface flow nodes with status states, typed handles and ready-made schema/group/annotation nodes.",
+  "Flow/edges": "Animated flow edges with status tones, marching current, pulse particles and label pills.",
+
+  // AI groups
+  "AI/chat":
+    "Full chat screens, auto-scrolling conversations, streaming markdown messages, turn scrollers, actions and suggestions.",
+  "AI/inputs":
+    "Prompt composer with @mentions and /commands, speech dictation, live voice waveform pill and LLM model selector.",
+  "AI/activity":
+    "Live agent traces, thinking/action loaders, reasoning traces, tool calls, tasks, plans, approval cards and context gauges.",
+  "AI/citations": "RAG source cards, favicon strips and inline numbered citation pills with hover previews.",
+  "AI/developer":
+    "Syntax-highlighted code blocks, unified/split diff viewers, ANSI log terminals, structured log streams and file trees.",
+
+  // Agents groups
+  "Agents/identity": "Animated pixel-bot mascots, provider icons, state-ring avatars and live agent profile cards.",
+  "Agents/workspace": "Team agent rosters, date-grouped session lists and MCP/skill/plugin connector cards.",
+  "Agents/management": "Character-sheet agent editor/wizard and quick-launch task dispatch dialog.",
+
+  // Motion groups
+  "Motion/text": "Animated headlines, scramble decode, typewriter, shimmer, word rotation and rolling/ticking numbers.",
+  "Motion/reveal":
+    "Scroll and mount entrances, stagger waves, marquees, parallax, timelines, stamps, image reveals and sand dissolve.",
+  "Motion/interaction":
+    "Pointer-reactive surfaces: magnetic attraction, 3D tilt glare, cursor spotlight and press ripples.",
+  "Motion/svg": "SVG stroke drawing, shape morphing, self-drawing status icons and 36 micro-animated glyphs.",
+
+  // Effects groups
+  "Effects/backgrounds":
+    "WebGL2 and CSS backdrops: film-grain gradients, soft mesh gradients, ambient embers, GPU dither fields and ASCII.",
+  "Effects/surfaces":
+    "Composable material wrappers: universal EffectSurface, style-driven Effect slots, liquid glass and luminous afterglow.",
+  "Effects/media": "8×8 Bayer dithered photography, dot-matrix wordmark logos and dithered empty-state motifs.",
+  "Effects/meters": "Dot-matrix LED displays, animated quota dot meters and gliding dithered telemetry gauges.",
+  "Effects/privacy":
+    "Optical 8×8 Bayer privacy veil for masking secrets, API keys and sensitive values with click/hold reveal.",
+};
+
+const EFFECT_AWARE_RE = /\b(?:effectProps|useActiveEffect|EffectSurface)\b|data-fx-aware/;
 
 function shelfOf(family, item) {
   const cats = item.categories ?? [];
@@ -53,23 +192,23 @@ function shelfOf(family, item) {
       return ["Templates", cats[1]];
     case "data":
     case "gantt":
-      return ["Data", family === "gantt" ? "gantt" : undefined];
+      return ["Data", cats[1]];
     case "flow":
-      return ["Flow"];
+      return ["Flow", cats[1]];
     case "graph":
-      return ["Graph"];
+      return ["Graph", cats[1]];
     case "editor":
-      return ["Editor"];
+      return ["Editor", cats[1]];
     case "whiteboard":
-      return ["Whiteboard"];
+      return ["Whiteboard", cats[1]];
     case "ai":
-      return ["AI"];
+      return ["AI", cats[1]];
     case "agents":
-      return ["Agents"];
+      return ["Agents", cats[1]];
     case "motion":
       return ["Motion", cats[1]];
     case "fx":
-      return ["Effects"];
+      return ["Effects", cats[1]];
     case "themes":
       return [cats.includes("font") ? "Fonts" : "Presets"];
     case "core":
@@ -77,6 +216,13 @@ function shelfOf(family, item) {
     default:
       return ["Agent skills"];
   }
+}
+
+function groupRank(shelf, group) {
+  const order = GROUP_ORDER[shelf];
+  if (!order || !group) return 999;
+  const idx = order.indexOf(group);
+  return idx === -1 ? 999 : idx;
 }
 
 /** `@ui/kanban.tsx` → `@/components/ui/kanban`: the import path in a project with shadcn's default aliases. */
@@ -99,6 +245,18 @@ const plainComment = (comment) =>
     .join("\n")
     .trim();
 
+function detectEffectAware(root, shelf, files) {
+  if (!COMPONENT_SHELVES.has(shelf)) return false;
+  for (const f of files) {
+    if (!/\.(tsx?|mjs)$/.test(f.source)) continue;
+    const abs = join(root, f.source);
+    if (!existsSync(abs)) continue;
+    const src = readFileSync(abs, "utf8");
+    if (EFFECT_AWARE_RE.test(src)) return true;
+  }
+  return false;
+}
+
 export function loadCatalog(root) {
   const rootReg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
   const items = [];
@@ -114,11 +272,16 @@ export function loadCatalog(root) {
         if (/\/index\.tsx?$/.test(f.source))
           importPaths.set(`@/${f.source.replace(/\/index\.tsx?$/, "")}`, importPathOf(f.target));
       }
+      const effectAware = detectEffectAware(root, shelf, files);
       items.push({
         name: raw.name,
         family,
         shelf,
         group,
+        categories: raw.categories ?? [],
+        tags: raw.meta?.tags ?? [],
+        useCases: raw.meta?.useCases ?? [],
+        effectAware,
         type: raw.type,
         title: raw.title ?? raw.name,
         description: raw.description ?? "",
@@ -140,7 +303,7 @@ export function loadCatalog(root) {
   items.sort(
     (a, b) =>
       SHELVES.indexOf(a.shelf) - SHELVES.indexOf(b.shelf) ||
-      USAGES.indexOf(a.group) - USAGES.indexOf(b.group) ||
+      groupRank(a.shelf, a.group) - groupRank(b.shelf, b.group) ||
       (a.group ?? "").localeCompare(b.group ?? ""),
   );
 
@@ -182,6 +345,36 @@ export function loadCatalog(root) {
   return { root, items, shelves: SHELVES, rewriteImports, usageOf, byName, resolve };
 }
 
+/** Structured summary of shelves and their sub-categories: `{ shelf, group, count, description, examples }`. */
+export function listCategories(catalog, shelfFilter) {
+  const summaries = [];
+  const shelves = shelfFilter
+    ? catalog.shelves.filter((s) => s === shelfFilter)
+    : catalog.shelves.filter((s) => COMPONENT_SHELVES.has(s));
+
+  for (const shelf of shelves) {
+    const shelfItems = catalog.items.filter((i) => i.shelf === shelf && !i.internal);
+    if (!shelfItems.length) continue;
+    const grouped = new Map();
+    for (const item of shelfItems) {
+      const key = item.group ?? "";
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(item);
+    }
+    for (const [group, list] of grouped) {
+      const descKey = group ? `${shelf}/${group}` : shelf;
+      summaries.push({
+        shelf,
+        group: group || undefined,
+        count: list.length,
+        description: CATEGORY_DESCRIPTIONS[descKey] ?? CATEGORY_DESCRIPTIONS[shelf] ?? "",
+        examples: list.slice(0, 4).map((i) => i.name),
+      });
+    }
+  }
+  return summaries;
+}
+
 /** Styles, palettes and presets, from the generated theme options and the preset files. */
 export async function loadTheme(root) {
   const { SKINS, PALETTES } = await import(join(root, "registry/core/lib/theme-options.ts"));
@@ -198,6 +391,10 @@ export function describeItem(catalog, item, options) {
   const { header, props, snippet } = catalog.usageOf(item, options);
   const out = [`## ${item.name}`, "", item.description, "", `Install: \`${item.install} -y -o\``];
   if (!options?.compact) {
+    const catPath = [item.shelf, item.group, item.categories?.[2]].filter(Boolean).join(" / ");
+    if (catPath) out.push(`Category: ${catPath}`);
+    if (item.tags?.length) out.push(`Tags: ${item.tags.join(", ")}`);
+    if (item.effectAware) out.push("Effects: supports `effect` prop and global `data-effect`");
     const targets = item.files.map((f) => f.target);
     if (targets.length)
       out.push(`Files: ${targets.slice(0, 4).join(", ")}${targets.length > 4 ? `, … (${targets.length})` : ""}`);
@@ -241,7 +438,7 @@ export function renderIndex(catalog) {
     }
     let group;
     for (const item of items) {
-      if (item.group !== group && ["Primitives", "Motion"].includes(shelf)) {
+      if (item.group && item.group !== group && COMPONENT_SHELVES.has(shelf)) {
         group = item.group;
         out.push("", `### ${group}`, "");
       } else if (group === undefined) {

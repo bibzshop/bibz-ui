@@ -31,11 +31,12 @@ import { Slot } from "radix-ui";
 import { Card } from "@/registry/base/ui/card";
 import { Switch } from "@/registry/base/ui/switch";
 import { ArrowDownToLine, Plug, Plus, ShieldCheck } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export const CONNECTOR_STATUSES = ["connected", "needs-auth", "error", "disconnected", "available"] as const;
 export type ConnectorStatus = (typeof CONNECTOR_STATUSES)[number];
 export type ConnectorCardVariant = "grid" | "row";
+export type ConnectorCardSize = "sm" | "default" | "lg";
 
 export interface ConnectorCardLabels {
   status: Record<ConnectorStatus, string>;
@@ -68,12 +69,14 @@ const STATUS_TONE: Record<ConnectorStatus, string> = {
 
 interface ConnectorCardContextValue {
   variant: ConnectorCardVariant;
+  size: ConnectorCardSize;
   status: ConnectorStatus | undefined;
   labels: ConnectorCardLabels;
 }
 
 const ConnectorCardContext = React.createContext<ConnectorCardContextValue>({
   variant: "grid",
+  size: "default",
   status: undefined,
   labels: DEFAULT_LABELS,
 });
@@ -83,9 +86,13 @@ const useConnectorCard = () => React.useContext(ConnectorCardContext);
 export interface ConnectorCardProps extends React.ComponentProps<"div"> {
   /** `grid`: a centred tile; `row`: one line in a list. */
   variant?: ConnectorCardVariant;
+  /** Spacing and logo scale. Default `"default"`. */
+  size?: ConnectorCardSize;
   status?: ConnectorStatus;
   /** Highlighted as the current choice (`aria-current` is the trigger's job). */
   selected?: boolean;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
   /** Partial: the status words, "Verified", "Community", the installs count. */
   labels?: Partial<Omit<ConnectorCardLabels, "status">> & { status?: Partial<Record<ConnectorStatus, string>> };
   asChild?: boolean;
@@ -93,8 +100,10 @@ export interface ConnectorCardProps extends React.ComponentProps<"div"> {
 
 function ConnectorCard({
   variant = "grid",
+  size = "default",
   status,
   selected = false,
+  effect = "inherit",
   labels,
   asChild = false,
   className,
@@ -103,10 +112,11 @@ function ConnectorCard({
   const value = React.useMemo(
     () => ({
       variant,
+      size,
       status,
       labels: { ...DEFAULT_LABELS, ...labels, status: { ...DEFAULT_LABELS.status, ...labels?.status } },
     }),
-    [variant, status, labels],
+    [variant, size, status, labels],
   );
   const muted = status === "disconnected" || status === "available";
   return (
@@ -115,16 +125,25 @@ function ConnectorCard({
         asChild={asChild}
         data-slot="connector-card"
         data-variant={variant}
+        data-size={size}
         data-status={status}
         data-selected={selected || undefined}
+        {...effectProps(effect)}
         className={cn(
-          "group/connector relative gap-0 p-0 transition-colors duration-fast ease-standard hover:bg-accent/50",
+          "group/connector relative gap-0 p-0 transition-[background-color,border-color,box-shadow,transform] duration-base ease-standard hover:bg-accent/50",
           "focus-within:ring-[3px] focus-within:ring-ring/50 has-[[data-slot=connector-card-trigger]:focus-visible]:border-ring",
           "data-selected:border-primary data-selected:bg-selected",
           variant === "grid"
-            ? "flex-col items-center gap-2 px-3 pt-4 pb-3 text-center"
-            : "flex-row items-center gap-3 px-3 py-2.5 text-start",
+            ? cn(
+                "flex-col items-center gap-2 text-center lift",
+                size === "sm" ? "px-2.5 pt-3 pb-2.5" : size === "lg" ? "px-4 pt-5 pb-4" : "px-3 pt-4 pb-3",
+              )
+            : cn(
+                "flex-row items-center text-start",
+                size === "sm" ? "gap-2.5 px-2.5 py-2" : size === "lg" ? "gap-3.5 px-4 py-3" : "gap-3 px-3 py-2.5",
+              ),
           muted && "[&>[data-slot=connector-card-logo]]:opacity-60",
+          effectClass(effect),
           className,
         )}
         {...props}
@@ -155,7 +174,7 @@ function ConnectorCardTrigger({
 }
 
 function ConnectorCardLogo({ className, children, ...props }: React.ComponentProps<"div">) {
-  const { variant } = useConnectorCard();
+  const { variant, size } = useConnectorCard();
   return (
     <div
       data-slot="connector-card-logo"
@@ -163,8 +182,16 @@ function ConnectorCardLogo({ className, children, ...props }: React.ComponentPro
       className={cn(
         "pointer-events-none relative grid shrink-0 place-items-center overflow-hidden rounded-(--field-radius) border border-line bg-muted text-muted-foreground transition-opacity",
         variant === "grid"
-          ? "size-14 [&_svg:not([class*='size-'])]:size-6"
-          : "size-9 [&_svg:not([class*='size-'])]:size-4",
+          ? size === "sm"
+            ? "size-11 [&_svg:not([class*='size-'])]:size-5"
+            : size === "lg"
+              ? "size-16 [&_svg:not([class*='size-'])]:size-7"
+              : "size-14 [&_svg:not([class*='size-'])]:size-6"
+          : size === "sm"
+            ? "size-8 [&_svg:not([class*='size-'])]:size-3.5"
+            : size === "lg"
+              ? "size-11 [&_svg:not([class*='size-'])]:size-5"
+              : "size-9 [&_svg:not([class*='size-'])]:size-4",
         "[&>img]:size-full [&>img]:object-contain [&>img]:p-1.5",
         className,
       )}
@@ -350,20 +377,24 @@ function ConnectorCardAdd({
   title = "Add a server",
   description,
   icon,
+  effect = "inherit",
   type = "button",
   ...props
 }: Omit<React.ComponentProps<"button">, "title"> & {
   title?: React.ReactNode;
   description?: React.ReactNode;
   icon?: React.ReactNode;
+  effect?: EffectProp;
 }) {
   return (
     <button
       data-slot="connector-card-add"
       type={type}
+      {...effectProps(effect)}
       className={cn(
         "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-(--card-radius) border border-dashed border-line bg-transparent px-3 pt-4 pb-3 text-center outline-none",
         "transition-colors duration-fast ease-standard hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        effectClass(effect),
         className,
       )}
       {...props}

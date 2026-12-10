@@ -86,6 +86,7 @@ function GridRow<T>({
           : undefined
       }
       className={cn(
+        "transition-colors duration-fast ease-standard",
         onRowClick &&
           "cursor-pointer outline-none focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
         tint && gridColorClasses(tint).row,

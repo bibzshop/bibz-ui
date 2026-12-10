@@ -451,7 +451,7 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/skins/flat.css\";` after bibz.css, then set `skin: \"flat\"` in your theme.",
-      "categories": ["core", "style", "classic"]
+      "categories": ["core", "style", "aesthetic"]
     },
     {
       "name": "style-modern",
@@ -467,23 +467,7 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/skins/modern.css\";` after bibz.css, then set `skin: \"modern\"` in your theme.",
-      "categories": ["core", "style", "classic"]
-    },
-    {
-      "name": "style-notion",
-      "type": "registry:item",
-      "title": "Style: Notion",
-      "description": "A page, not an app: warm paper, soft ink, vanishing hairlines, quiet controls and serif titles — writing in a notebook.",
-      "registryDependencies": ["@bibz/theme"],
-      "files": [
-        {
-          "path": "styles/skins/notion.css",
-          "type": "registry:file",
-          "target": "~/src/styles/bibz/skins/notion.css"
-        }
-      ],
-      "docs": "Add `@import \"./styles/bibz/skins/notion.css\";` after bibz.css, then set `skin: \"notion\"` in your theme.",
-      "categories": ["core", "style", "classic"]
+      "categories": ["core", "style", "aesthetic"]
     },
     {
       "name": "style-tonal",
@@ -499,7 +483,7 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/skins/tonal.css\";` after bibz.css, then set `skin: \"tonal\"` in your theme.",
-      "categories": ["core", "style", "classic"]
+      "categories": ["core", "style", "aesthetic"]
     },
     {
       "name": "style-glass",
@@ -515,7 +499,7 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/skins/glass.css\";` after bibz.css, then set `skin: \"glass\"` in your theme.",
-      "categories": ["core", "style", "classic"]
+      "categories": ["core", "style", "aesthetic"]
     },
     {
       "name": "style-neumorph",
@@ -531,13 +515,13 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/skins/neumorph.css\";` after bibz.css, then set `skin: \"neumorph\"` in your theme.",
-      "categories": ["core", "style", "classic"]
+      "categories": ["core", "style", "aesthetic"]
     },
     {
       "name": "style-clay",
       "type": "registry:item",
       "title": "Style: Claymorphism",
-      "description": "Soft clay objects on a calm grey table — a lit top, a shaded underside, a drop that lifts them off the ground.",
+      "description": "Soft spatial clay — airy neutral canvas, smooth sculpted pillows with gentle inner highlights, crisp hairlines and clean drops.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -547,13 +531,13 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/skins/clay.css\";` after bibz.css, then set `skin: \"clay\"` in your theme.",
-      "categories": ["core", "style", "classic"]
+      "categories": ["core", "style", "aesthetic"]
     },
     {
       "name": "style-brutalist",
       "type": "registry:item",
       "title": "Style: Brutalist",
-      "description": "Neo-brutalism — thick ink outlines, hard offset shadows, flat accent fills, capital grotesque titles.",
+      "description": "Editorial neo-brutalism — crisp bone-white paper, refined architectural ink frames, disciplined hard offset shadows and bold grotesque type.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -563,7 +547,183 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/skins/brutalist.css\";` after bibz.css, then set `skin: \"brutalist\"` in your theme.",
-      "categories": ["core", "style", "classic"]
+      "categories": ["core", "style", "aesthetic"]
+    },
+    {
+      "name": "style-bitmap",
+      "type": "registry:item",
+      "title": "Style: Bitmap",
+      "description": "Retro-modern 1-bit interface — crisp ink on paper, sharp 1px rules, legible monospace body, pixel display headings and inverse-video selection.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/bitmap.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/bitmap.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/bitmap.css\";` after bibz.css, then set `skin: \"bitmap\"` in your theme.",
+      "categories": ["core", "style", "aesthetic"]
+    },
+    {
+      "name": "style-apple",
+      "type": "registry:item",
+      "title": "Style: Apple",
+      "description": "macOS & iOS Human Interface — luminous platinum surfaces, frosted translucent overlays, squircle-like radii and refined ambient depth.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/apple.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/apple.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/apple.css\";` after bibz.css, then set `skin: \"apple\"` in your theme.",
+      "categories": ["core", "style", "brand"]
+    },
+    {
+      "name": "style-claude",
+      "type": "registry:item",
+      "title": "Style: Claude",
+      "description": "Anthropic editorial craft — warm alabaster parchment, warm charcoal ink, humanist serif headings, soft taupe hairlines and calm radii.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/claude.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/claude.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/claude.css\";` after bibz.css, then set `skin: \"claude\"` in your theme.",
+      "categories": ["core", "style", "brand"]
+    },
+    {
+      "name": "style-perplexity",
+      "type": "registry:item",
+      "title": "Style: Perplexity",
+      "description": "Scholarly research workspace — crisp cool-white canvas, pure white answer cards, razor-thin slate hairlines and refined serif headings.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/perplexity.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/perplexity.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/perplexity.css\";` after bibz.css, then set `skin: \"perplexity\"` in your theme.",
+      "categories": ["core", "style", "brand"]
+    },
+    {
+      "name": "style-linear",
+      "type": "registry:item",
+      "title": "Style: Linear",
+      "description": "Precision engineering workspace — taut 6px/10px geometry, razor-crisp 1px hairlines, top-edge specular sheen and deep obsidian dark mode.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/linear.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/linear.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/linear.css\";` after bibz.css, then set `skin: \"linear\"` in your theme.",
+      "categories": ["core", "style", "brand"]
+    },
+    {
+      "name": "style-vercel",
+      "type": "registry:item",
+      "title": "Style: Vercel",
+      "description": "Geist architectural monochrome — stark pure white or pitch-black OLED, 1px gallery borders, tight Geist typography and zero excess depth.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/vercel.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/vercel.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/vercel.css\";` after bibz.css, then set `skin: \"vercel\"` in your theme.",
+      "categories": ["core", "style", "brand"]
+    },
+    {
+      "name": "style-stripe",
+      "type": "registry:item",
+      "title": "Style: Stripe",
+      "description": "Stripe Dashboard & Docs — cool pearl-slate ground, crisp white cards lifted by silky indigo-tinted ambient shadows and Plus Jakarta Sans.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/stripe.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/stripe.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/stripe.css\";` after bibz.css, then set `skin: \"stripe\"` in your theme.",
+      "categories": ["core", "style", "brand"]
+    },
+    {
+      "name": "style-raycast",
+      "type": "registry:item",
+      "title": "Style: Raycast",
+      "description": "Sleek command-launcher craft — frosted obsidian surfaces, 1px specular top rims, tactile 8px/12px panels and snappy 100ms keyboard motion.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/raycast.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/raycast.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/raycast.css\";` after bibz.css, then set `skin: \"raycast\"` in your theme.",
+      "categories": ["core", "style", "brand"]
+    },
+    {
+      "name": "style-supabase",
+      "type": "registry:item",
+      "title": "Style: Supabase",
+      "description": "Supabase Studio console — low-glare studio canvas, deep charcoal dark mode, sharp 1px technical borders and disciplined 6px/8px geometry.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/supabase.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/supabase.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/supabase.css\";` after bibz.css, then set `skin: \"supabase\"` in your theme.",
+      "categories": ["core", "style", "brand"]
+    },
+    {
+      "name": "style-notion",
+      "type": "registry:item",
+      "title": "Style: Notion",
+      "description": "A page, not an app: warm paper, soft ink, vanishing hairlines, quiet controls and serif titles — writing in a notebook.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/notion.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/notion.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/notion.css\";` after bibz.css, then set `skin: \"notion\"` in your theme.",
+      "categories": ["core", "style", "brand"]
+    },
+    {
+      "name": "style-nothing",
+      "type": "registry:item",
+      "title": "Style: Nothing",
+      "description": "Nothing OS — pure OLED black or crisp white, restrained dot-matrix display type, pill buttons and clean 1px hairlines.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/nothing.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/nothing.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/nothing.css\";` after bibz.css, then set `skin: \"nothing\"` in your theme.",
+      "categories": ["core", "style", "brand"]
     },
     {
       "name": "style-myne",
@@ -579,39 +739,7 @@
         }
       ],
       "docs": "Add `@import \"./styles/bibz/skins/myne.css\";` after bibz.css, then set `skin: \"myne\"` in your theme.",
-      "categories": ["core", "style", "myne"]
-    },
-    {
-      "name": "style-bitmap",
-      "type": "registry:item",
-      "title": "Style: Bitmap",
-      "description": "1-bit desktop — black ink on white, 1px rules, pixel type, a hard drop only under what floats.",
-      "registryDependencies": ["@bibz/theme"],
-      "files": [
-        {
-          "path": "styles/skins/bitmap.css",
-          "type": "registry:file",
-          "target": "~/src/styles/bibz/skins/bitmap.css"
-        }
-      ],
-      "docs": "Add `@import \"./styles/bibz/skins/bitmap.css\";` after bibz.css, then set `skin: \"bitmap\"` in your theme.",
-      "categories": ["core", "style", "myne"]
-    },
-    {
-      "name": "style-nothing",
-      "type": "registry:item",
-      "title": "Style: Nothing",
-      "description": "Nothing OS — black space, dot-matrix display type, large-radius tiles, hairlines and one signal red.",
-      "registryDependencies": ["@bibz/theme"],
-      "files": [
-        {
-          "path": "styles/skins/nothing.css",
-          "type": "registry:file",
-          "target": "~/src/styles/bibz/skins/nothing.css"
-        }
-      ],
-      "docs": "Add `@import \"./styles/bibz/skins/nothing.css\";` after bibz.css, then set `skin: \"nothing\"` in your theme.",
-      "categories": ["core", "style", "myne"]
+      "categories": ["core", "style", "brand"]
     },
     {
       "name": "styles-all",
@@ -621,15 +749,23 @@
       "registryDependencies": [
         "@bibz/style-flat",
         "@bibz/style-modern",
-        "@bibz/style-notion",
         "@bibz/style-tonal",
         "@bibz/style-glass",
         "@bibz/style-neumorph",
         "@bibz/style-clay",
         "@bibz/style-brutalist",
-        "@bibz/style-myne",
         "@bibz/style-bitmap",
-        "@bibz/style-nothing"
+        "@bibz/style-apple",
+        "@bibz/style-claude",
+        "@bibz/style-perplexity",
+        "@bibz/style-linear",
+        "@bibz/style-vercel",
+        "@bibz/style-stripe",
+        "@bibz/style-raycast",
+        "@bibz/style-supabase",
+        "@bibz/style-notion",
+        "@bibz/style-nothing",
+        "@bibz/style-myne"
       ],
       "files": [
         {

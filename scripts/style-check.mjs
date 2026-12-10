@@ -80,7 +80,7 @@ function check(id) {
   else if (description.length > 180) err("@description must be one line, 180 characters at most");
   const swatch = (field("swatch") ?? "").match(/(oklch|rgb|hsl)\([^)]*\)|#[0-9a-fA-F]{3,8}/g) ?? [];
   if (swatch.length < 2 || swatch.length > 3) err("@swatch needs 2 or 3 colours");
-  if (!["classic", "myne"].includes(field("kind") ?? "")) err("@kind must be classic or myne");
+  if (!["brand", "aesthetic"].includes(field("kind") ?? "")) err("@kind must be brand or aesthetic");
   if (field("palette") && !PALETTE_IDS.has(field("palette"))) err(`@palette "${field("palette")}" is not a palette`);
   if (field("icons")) {
     const [set, stroke = "regular"] = field("icons").split(/\s+/);

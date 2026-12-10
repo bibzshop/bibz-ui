@@ -33,7 +33,7 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popov
 import { Spinner } from "@/registry/base/ui/spinner";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { ChevronsUpDown, Plus, X } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type ComboboxOption = MultiSelectOption;
 
@@ -56,6 +56,8 @@ export interface ComboboxProps {
   clearable?: boolean;
   clearLabel?: string;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   name?: string;
   id?: string;
   "aria-invalid"?: boolean | "true" | "false";
@@ -175,8 +177,9 @@ function Combobox(props: ComboboxProps) {
   );
 }
 
-function ComboboxInput({ className, ...props }: React.ComponentProps<"div">) {
+function ComboboxInput({ className, effect: effectProp, ...props }: React.ComponentProps<"div"> & { effect?: EffectProp }) {
   const ctx = useCombobox();
+  const effect = effectProp ?? ctx.effect;
   const {
     label,
     placeholder = "Search…",
@@ -201,10 +204,12 @@ function ComboboxInput({ className, ...props }: React.ComponentProps<"div">) {
         ref={anchor}
         data-slot="combobox-input"
         data-state={open ? "open" : "closed"}
+        {...effectProps(effect)}
         className={cn(
           searchFieldFrameClassName,
           "h-9 flex-nowrap pe-1",
           disabled && "pointer-events-none opacity-50",
+          effectClass(effect),
           className,
         )}
         {...props}
@@ -258,10 +263,11 @@ function ComboboxInput({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function ComboboxContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
-  const { matches, value, select, anchor, list } = useCombobox();
+  const { matches, value, select, anchor, list, effect } = useCombobox();
   return (
     <PopoverContent
       align="start"
+      effect={effect}
       className={cn("w-(--radix-popover-trigger-width) p-1", className)}
       onOpenAutoFocus={(event) => event.preventDefault()}
       onInteractOutside={(event) => {

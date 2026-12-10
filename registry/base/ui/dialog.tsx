@@ -8,7 +8,7 @@ import type * as React from "react";
 import { XIcon } from "@/registry/core/lib/icons";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Button } from "@/registry/base/ui/button";
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -45,17 +45,22 @@ function DialogContent({
   overlayClassName,
   children,
   showCloseButton = true,
+  effect,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
   /** Restyle the scrim — a panel-shaped dialog wants a lighter one than a modal. */
   overlayClassName?: string;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }) {
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        data-fx-surface=""
+        {...effectProps(effect)}
         className={cn(
           // Size caps, not just a width: a dialog is `sm:max-w-lg` (upstream
           // shadcn's default — override with `sm:max-w-*`, NOT `max-w-*`, or
@@ -63,6 +68,7 @@ function DialogContent({
           // viewport. Past that cap the content scrolls inside the panel
           // instead of bleeding off-screen with an unreachable footer.
           "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto rounded-(--overlay-radius) border bg-surface-floating p-6 shadow-floating surface-floating outline-none sm:max-w-lg data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          effectClass(effect),
           className,
         )}
         {...props}

@@ -3,12 +3,27 @@
  * Parts: Breadcrumb, List, Item, Link (`asChild`), Page, Separator, Ellipsis.
  */
 import type * as React from "react";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { ChevronRight, MoreHorizontal } from "@/registry/core/lib/icons";
 import { Slot } from "radix-ui";
 
-function Breadcrumb({ ...props }: React.ComponentProps<"nav">) {
-  return <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props} />;
+function Breadcrumb({
+  className,
+  effect,
+  ...props
+}: React.ComponentProps<"nav"> & {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
+  return (
+    <nav
+      aria-label="breadcrumb"
+      data-slot="breadcrumb"
+      {...effectProps(effect)}
+      className={cn(effectClass(effect), className)}
+      {...props}
+    />
+  );
 }
 
 function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {

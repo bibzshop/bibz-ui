@@ -37,7 +37,7 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
 import { ChevronsUpDown, LogOut, Monitor, Moon, Settings, Sun, SunMoon, User } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export interface UserMenuUser {
   name: string;
@@ -103,6 +103,8 @@ export interface UserMenuProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   labels?: Partial<UserMenuLabels>;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   className?: string;
 }
 
@@ -120,6 +122,7 @@ function UserMenu({
   open,
   onOpenChange,
   labels: labelsProp,
+  effect,
   className,
 }: UserMenuProps) {
   const l = { ...USER_MENU_LABELS, ...labelsProp };
@@ -132,12 +135,14 @@ function UserMenu({
         type="button"
         data-slot="user-menu-trigger"
         aria-label={l.trigger}
+        {...effectProps(effect)}
         className={cn(
-          "rounded-full outline-none transition-opacity hover:opacity-90 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "cursor-pointer rounded-full outline-none transition-opacity duration-fast ease-standard hover:opacity-90 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          effectClass(effect),
           className,
         )}
       >
-        <UserAvatar user={user} />
+        <UserAvatar user={user} effect={effect} />
       </button>
     );
   } else if (trigger === "row") {
@@ -146,12 +151,14 @@ function UserMenu({
         type="button"
         data-slot="user-menu-trigger"
         aria-label={l.trigger}
+        {...effectProps(effect)}
         className={cn(
-          "flex w-full min-w-0 items-center gap-2.5 rounded-(--nav-radius) p-2 text-start text-sm outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0",
+          "flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-(--nav-radius) p-2 text-start text-sm outline-none transition-colors duration-fast ease-standard hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0",
+          effectClass(effect),
           className,
         )}
       >
-        <UserAvatar user={user} className="group-data-[collapsible=icon]:size-8" />
+        <UserAvatar user={user} effect={effect} className="group-data-[collapsible=icon]:size-8" />
         <span className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
           <span className="truncate font-medium">{user.name}</span>
           {user.email ? <span className="truncate text-xs text-muted-foreground">{user.email}</span> : null}
@@ -170,6 +177,7 @@ function UserMenu({
         data-slot="user-menu-content"
         side={side ?? (trigger === "row" ? "top" : "bottom")}
         align={align}
+        effect={effect}
         className="w-64"
       >
         <DropdownMenuLabel className="flex items-center gap-2.5 font-normal">
@@ -203,7 +211,7 @@ function UserMenu({
                 <ThemeIcon aria-hidden />
                 {l.theme}
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
+              <DropdownMenuSubContent effect={effect}>
                 <DropdownMenuRadioGroup value={theme} onValueChange={(v) => onThemeChange(v as UserMenuTheme)}>
                   <DropdownMenuRadioItem value="light">
                     <Sun aria-hidden />

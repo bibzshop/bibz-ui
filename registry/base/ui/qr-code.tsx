@@ -33,7 +33,7 @@ import { encode } from "uqr";
 import { Button } from "@/registry/base/ui/button";
 import { Download } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type QrLevel = "L" | "M" | "Q" | "H";
 
@@ -71,6 +71,8 @@ export interface QrCodeProps extends Omit<React.ComponentProps<"figure">, "child
   onRefresh?: () => void;
   /** Subtle animated scan line sweeping across the QR plate. Defaults to `live`. */
   scanLine?: boolean;
+  /** Material surface effect modifier applied to the QR plate. */
+  effect?: EffectProp;
   children?: React.ReactNode;
 }
 
@@ -86,6 +88,7 @@ function QrCode({
   refreshInterval,
   onRefresh,
   scanLine,
+  effect,
   className,
   style,
   children,
@@ -142,9 +145,12 @@ function QrCode({
       >
         <div
           data-slot="qr-code-plate"
+          data-fx-surface=""
+          {...effectProps(effect)}
           className={cn(
             "relative overflow-hidden rounded-(--card-radius) bg-background text-foreground",
             live && "ring-1 ring-line",
+            effectClass(effect),
           )}
           style={{ width: size, height: size }}
         >

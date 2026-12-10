@@ -11,7 +11,8 @@ import * as React from "react";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
 import { Button } from "@/registry/base/ui/button";
 import { Ban, Send, UserPlus } from "@/registry/core/lib/icons";
-import { DataTable } from "@/registry/data/ui/data-table/data-table";
+import type { EffectProp } from "@/registry/core/lib/utils";
+import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
 
 // ── Data ────────────────────────────────────────────────────────────────────
@@ -129,9 +130,22 @@ export interface TableUsersProps {
   onRoleChange?: (id: string, role: MemberRole) => Promise<void>;
   onRemove?: (ids: string[]) => Promise<void>;
   onInvite?: () => void;
+  /** Table framing variant. Default `"default"`. */
+  variant?: DataTableVariant;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
+  className?: string;
 }
 
-export function TableUsers({ users = MEMBERS, onRoleChange, onRemove, onInvite }: TableUsersProps) {
+export function TableUsers({
+  users = MEMBERS,
+  onRoleChange,
+  onRemove,
+  onInvite,
+  variant = "default",
+  effect = "inherit",
+  className,
+}: TableUsersProps) {
   const [rows, setRows] = React.useState(users);
   const setStatus = (ids: string[], status: MemberStatus) =>
     setRows((all) => all.map((u) => (ids.includes(u.id) && u.role !== "owner" ? { ...u, status } : u)));
@@ -142,6 +156,9 @@ export function TableUsers({ users = MEMBERS, onRoleChange, onRemove, onInvite }
       searchable
       selectable
       enableColumnVisibility
+      variant={variant}
+      effect={effect}
+      className={className}
       labels={{ search: "Search members…", empty: "No members yet." }}
       actions={
         <Button size="sm" onClick={onInvite}>

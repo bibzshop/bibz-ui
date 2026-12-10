@@ -29,6 +29,7 @@ export interface CarouselUniforms {
   height: number;
   velocity: number;
   edgeBend: number;
+  velocitySkew: number;
   dispersion: number;
   focusGlobal: number;
   uvCellW: number;
@@ -48,6 +49,7 @@ layout(location = 3) in vec4 iMeta;   // (uvX, uvY, focused, selected)
 uniform vec2 uViewport;
 uniform float uVelocity;
 uniform float uEdgeBend;
+uniform float uVelocitySkew;
 uniform float uFocusGlobal;
 
 out vec2 vUv;
@@ -74,21 +76,23 @@ void main() {
   float edge = smoothstep(0.42, 1.08, absNx);
 
   // Liquid-glass edge lens: compress horizontally and curve vertically toward glass rim
-  float squeeze = 1.0 - edge * edge * 0.28 * bendStrength;
-  float curvedY = px.y * (1.0 + edge * edge * 0.22 * bendStrength * (0.6 + abs(aPos.y)));
+  float squeeze = 1.0 - edge * edge * 0.24 * bendStrength;
+  float curvedY = px.y * (1.0 + edge * edge * 0.18 * bendStrength * (0.6 + abs(aPos.y)));
   float curvedX = px.x * squeeze;
 
-  // Velocity-reactive liquid stretch / slant along motion
-  float vNorm = clamp(uVelocity / 1400.0, -1.0, 1.0);
-  curvedX += aPos.y * vNorm * 24.0 * (1.0 - uFocusGlobal);
-  curvedY *= 1.0 - abs(vNorm) * 0.065 * (1.0 - iMeta.z);
+  // Smooth, bounded velocity-reactive slant along motion (0 when uVelocitySkew == 0)
+  float vRaw = uVelocity / 1600.0;
+  float vNorm = tanh(vRaw);
+  float skewAmt = uVelocitySkew * (1.0 - uFocusGlobal);
+  curvedX += aPos.y * vNorm * 16.0 * skewAmt;
+  curvedY *= 1.0 - abs(vNorm) * 0.04 * skewAmt * (1.0 - iMeta.z);
 
   // Subtle Z lift for focused card
   float z = iMeta.z * 0.25 - edge * 0.15;
 
   vUv = aUv;
   vAtlasUv = iMeta.xy;
-  vEdgeAmount = clamp(edge * bendStrength + abs(vNorm) * 0.32 * (1.0 - uFocusGlobal), 0.0, 1.0);
+  vEdgeAmount = clamp(edge * bendStrength + abs(vNorm) * 0.22 * skewAmt, 0.0, 1.0);
   vEdgeSign = nx >= 0.0 ? 1.0 : -1.0;
   vFocused = iMeta.z;
   vSelected = iMeta.w;
@@ -292,6 +296,7 @@ export function createFlexCarouselWebgl(canvas: HTMLCanvasElement): FlexCarousel
     uViewport: gl.getUniformLocation(prog, "uViewport"),
     uVelocity: gl.getUniformLocation(prog, "uVelocity"),
     uEdgeBend: gl.getUniformLocation(prog, "uEdgeBend"),
+    uVelocitySkew: gl.getUniformLocation(prog, "uVelocitySkew"),
     uFocusGlobal: gl.getUniformLocation(prog, "uFocusGlobal"),
     uAtlas: gl.getUniformLocation(prog, "uAtlas"),
     uUvCell: gl.getUniformLocation(prog, "uUvCell"),
@@ -334,6 +339,7 @@ export function createFlexCarouselWebgl(canvas: HTMLCanvasElement): FlexCarousel
       ctx.uniform2f(loc.uViewport, u.width, u.height);
       ctx.uniform1f(loc.uVelocity, u.velocity);
       ctx.uniform1f(loc.uEdgeBend, u.edgeBend);
+      ctx.uniform1f(loc.uVelocitySkew, u.velocitySkew);
       ctx.uniform1f(loc.uFocusGlobal, u.focusGlobal);
       ctx.uniform2f(loc.uUvCell, u.uvCellW, u.uvCellH);
       ctx.uniform1f(loc.uDispersion, u.dispersion);

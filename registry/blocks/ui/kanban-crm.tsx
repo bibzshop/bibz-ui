@@ -8,7 +8,7 @@
  */
 import * as React from "react";
 import { Building2, CalendarClock, Trophy } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import {
   Kanban,
   KanbanBoard,
@@ -16,6 +16,7 @@ import {
   KanbanColumn,
   KanbanColumnContent,
   KanbanColumnHeader,
+  type KanbanDensity,
   type KanbanMove,
   KanbanOverlay,
   type KanbanValue,
@@ -98,16 +99,24 @@ function DealTile({ deal }: { deal: Deal }) {
 export interface KanbanCrmProps {
   deals?: KanbanValue<Deal>;
   onDealMove?: (move: KanbanMove<Deal>) => void;
+  density?: KanbanDensity;
+  effect?: EffectProp;
   className?: string;
 }
 
-export function KanbanCrm({ deals = DEALS, onDealMove, className }: KanbanCrmProps) {
+export function KanbanCrm({
+  deals = DEALS,
+  onDealMove,
+  density = "default",
+  effect = "inherit",
+  className,
+}: KanbanCrmProps) {
   const [value, setValue] = React.useState(deals);
   const title = (s: string) => STAGES[s as DealStage]?.title ?? s;
   const open = Object.entries(value).filter(([s]) => s !== "won");
   const forecast = open.reduce((n, [s, list]) => n + sum(list) * (STAGES[s as DealStage]?.probability ?? 0), 0);
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div data-slot="kanban-crm" className={cn("flex min-w-0 flex-col gap-3", className)}>
       <dl className="m-0 flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <div>
           <dt className="text-xs text-muted-foreground">Open pipeline</dt>
@@ -130,6 +139,8 @@ export function KanbanCrm({ deals = DEALS, onDealMove, className }: KanbanCrmPro
         onValueChange={setValue}
         onCardMove={onDealMove}
         canMove={(_, from) => from !== "won"}
+        density={density}
+        effect={effect}
         getItemLabel={(d) => `${d.company}, ${money.format(d.amount)}`}
         getColumnLabel={title}
       >

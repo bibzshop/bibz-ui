@@ -8,7 +8,7 @@ import type * as React from "react";
 import { XIcon } from "@/registry/core/lib/icons";
 import { Dialog as SheetPrimitive } from "radix-ui";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -44,16 +44,21 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  effect,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }) {
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
+        data-fx-surface=""
+        {...effectProps(effect)}
         className={cn(
           "fixed z-50 flex flex-col gap-4 bg-surface-floating shadow-floating surface-floating transition ease-emphasized data-[state=closed]:animate-out data-[state=closed]:duration-slow data-[state=closed]:ease-exit data-[state=open]:animate-in data-[state=open]:duration-slower data-[state=open]:ease-emphasized",
           side === "right" &&
@@ -64,6 +69,7 @@ function SheetContent({
             "inset-x-0 top-0 h-auto border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
           side === "bottom" &&
             "inset-x-0 bottom-0 h-auto border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+          effectClass(effect),
           className,
         )}
         {...props}

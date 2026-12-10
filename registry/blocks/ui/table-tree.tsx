@@ -14,8 +14,9 @@
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Download } from "@/registry/core/lib/icons";
+import type { EffectProp } from "@/registry/core/lib/utils";
 import { BadgeCell, DeltaCell, MoneyCell, ProgressCell, SparklineCell } from "@/registry/data/ui/data-cells";
-import { DataTable } from "@/registry/data/ui/data-table/data-table";
+import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
 
 // ── Data ────────────────────────────────────────────────────────────────────
@@ -209,9 +210,21 @@ export interface TableTreeProps {
   /** Rows open at mount; default the departments. */
   defaultExpanded?: true | Record<string, boolean>;
   onExport?: () => void;
+  /** Table framing variant. Default `"default"`. */
+  variant?: DataTableVariant;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
+  className?: string;
 }
 
-export function TableTree({ lines = BUDGET, defaultExpanded, onExport }: TableTreeProps) {
+export function TableTree({
+  lines = BUDGET,
+  defaultExpanded,
+  onExport,
+  variant = "default",
+  effect = "inherit",
+  className,
+}: TableTreeProps) {
   const open = React.useMemo(
     () => defaultExpanded ?? Object.fromEntries(lines.map((l) => [l.id, true])),
     [defaultExpanded, lines],
@@ -229,6 +242,9 @@ export function TableTree({ lines = BUDGET, defaultExpanded, onExport }: TableTr
       selectable
       enableColumnVisibility
       enableRowColor={false}
+      variant={variant}
+      effect={effect}
+      className={className}
       labels={{ search: "Search lines or owners…" }}
       actions={
         <Button size="sm" variant="outline" onClick={onExport}>

@@ -4,7 +4,7 @@
  */
 import type * as React from "react";
 import { cva } from "class-variance-authority";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { ChevronDownIcon } from "@/registry/core/lib/icons";
 import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui";
 
@@ -12,19 +12,27 @@ function NavigationMenu({
   className,
   children,
   viewport = true,
+  effect,
   ...props
 }: React.ComponentProps<typeof NavigationMenuPrimitive.Root> & {
   viewport?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }) {
   return (
     <NavigationMenuPrimitive.Root
       data-slot="navigation-menu"
       data-viewport={viewport}
-      className={cn("group/navigation-menu relative flex max-w-max flex-1 items-center justify-center", className)}
+      {...effectProps(effect)}
+      className={cn(
+        "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
+        effectClass(effect),
+        className,
+      )}
       {...props}
     >
       {children}
-      {viewport && <NavigationMenuViewport />}
+      {viewport && <NavigationMenuViewport effect={effect} />}
     </NavigationMenuPrimitive.Root>
   );
 }
@@ -85,14 +93,21 @@ function NavigationMenuContent({ className, ...props }: React.ComponentProps<typ
 
 function NavigationMenuViewport({
   className,
+  effect,
   ...props
-}: React.ComponentProps<typeof NavigationMenuPrimitive.Viewport>) {
+}: React.ComponentProps<typeof NavigationMenuPrimitive.Viewport> & {
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
   return (
     <div className={cn("absolute top-full left-0 isolate z-50 flex justify-center")}>
       <NavigationMenuPrimitive.Viewport
         data-slot="navigation-menu-viewport"
+        data-fx-surface=""
+        {...effectProps(effect)}
         className={cn(
           "origin-top-center relative mt-1.5 h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-(--overlay-radius) border bg-popover text-popover-foreground shadow-(--overlay-shadow) surface-overlay data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:zoom-in-90 md:w-[var(--radix-navigation-menu-viewport-width)]",
+          effectClass(effect),
           className,
         )}
         {...props}

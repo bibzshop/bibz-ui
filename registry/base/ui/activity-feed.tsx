@@ -11,7 +11,7 @@
 import { Slot } from "radix-ui";
 import type * as React from "react";
 
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 type Tone = "default" | "primary" | "info" | "success" | "warning" | "danger";
 
@@ -35,6 +35,8 @@ export interface ActivityFeedProps extends React.ComponentProps<"ol"> {
   groupByDay?: boolean;
   formatDay?: (day: Date) => string;
   formatTime?: (time: Date) => string;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 const sameDay = (a: Date, b: Date) =>
@@ -64,6 +66,7 @@ function ActivityFeed({
   groupByDay = false,
   formatDay = defaultFormatDay,
   formatTime = defaultFormatTime,
+  effect,
   children,
   ...props
 }: ActivityFeedProps) {
@@ -110,8 +113,10 @@ function ActivityFeed({
     <ol
       data-slot="activity-feed"
       data-variant={variant}
+      {...effectProps(effect)}
       className={cn(
         "group/feed flex flex-col text-sm [--rail:2rem] data-[variant=compact]:text-xs data-[variant=compact]:[--rail:1.25rem]",
+        effectClass(effect),
         className,
       )}
       {...props}

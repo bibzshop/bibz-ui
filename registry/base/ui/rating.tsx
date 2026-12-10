@@ -18,7 +18,7 @@ import * as React from "react";
 
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Star } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const SIZES = { sm: "size-4", default: "size-5", lg: "size-7" } as const;
 
@@ -35,6 +35,8 @@ export interface RatingProps extends Omit<React.ComponentProps<"div">, "defaultV
   size?: keyof typeof SIZES;
   label?: string;
   getValueLabel?(value: number, max: number): string;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   name?: string;
 }
 
@@ -53,6 +55,7 @@ function Rating({
   size = "default",
   label = "Rating",
   getValueLabel = defaultValueLabel,
+  effect,
   name,
   className,
   ...props
@@ -100,14 +103,28 @@ function Rating({
       aria-disabled={disabled || undefined}
       onKeyDown={interactive ? onKeyDown : undefined}
       onPointerLeave={() => setHover(null)}
-      className={cn("inline-flex items-center gap-0.5", disabled && "opacity-50", className)}
+      {...effectProps(effect)}
+      className={cn(
+        "inline-flex items-center gap-0.5 rounded-(--field-radius) px-1 py-0.5 transition-[border-color,box-shadow] duration-fast ease-standard",
+        disabled && "opacity-50",
+        effectClass(effect),
+        className,
+      )}
       {...props}
     >
       {Array.from({ length: max }, (_, index) => {
         const star = index + 1;
         const fill = shown >= star ? 100 : shown >= star - 0.5 ? 50 : 0;
         return (
-          <span key={star} data-slot="rating-star" className={cn("relative inline-flex shrink-0", SIZES[size])}>
+          <span
+            key={star}
+            data-slot="rating-star"
+            className={cn(
+              "relative inline-flex shrink-0 transition-transform duration-fast ease-standard",
+              interactive && "hover:scale-110 motion-reduced:hover:scale-100",
+              SIZES[size],
+            )}
+          >
             <Icon aria-hidden className={cn("text-muted-foreground/40", SIZES[size])} />
             <span
               data-slot="rating-fill"

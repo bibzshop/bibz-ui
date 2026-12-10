@@ -11,7 +11,7 @@ import * as React from "react";
 
 import { Input } from "@/registry/base/ui/input";
 import { addExact, clamp, decimalsOf, normalizeNumber, parseDecimal } from "@/registry/base/lib/number-math";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export interface MoneyFieldProps {
   label: string;
@@ -24,6 +24,8 @@ export interface MoneyFieldProps {
   max?: number;
   zeroLabel?: string;
   disabled?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
   id?: string;
   className?: string;
   ref?: React.Ref<HTMLInputElement>;
@@ -40,6 +42,7 @@ function MoneyField({
   max,
   zeroLabel,
   disabled = false,
+  effect,
   id,
   className,
   ref,
@@ -104,6 +107,7 @@ function MoneyField({
         setFocused(false);
       }}
       onKeyDown={onKeyDown}
+      effect={effect}
       data-slot="money-field"
       className={cn("w-32 text-right tabular-nums", className)}
     />

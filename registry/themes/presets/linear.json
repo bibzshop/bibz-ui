@@ -1,0 +1,12 @@
+{
+  "name": "Linear",
+  "palette": "violet",
+  "hue": 275,
+  "chroma": 1,
+  "skin": "linear",
+  "texture": 0,
+  "icons": { "set": "lucide", "stroke": "regular", "duotone": false },
+  "fonts": { "body": "inter", "display": "inter", "code": "jetbrains-mono" },
+  "mode": "dark",
+  "motion": "full"
+}

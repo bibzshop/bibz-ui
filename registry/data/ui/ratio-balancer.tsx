@@ -12,7 +12,7 @@
 import * as React from "react";
 import { GripVertical, Lock, LockOpen } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
 import { effectFill, type FillMode, resolveFillMode } from "@/registry/data/lib/effect-fill";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
@@ -75,11 +75,17 @@ export interface RatioBalancerProps extends Omit<React.ComponentProps<"div">, "c
   unit?: string;
   /** Track fill: solid, dot matrix or dither. Follows the active effect when omitted. */
   mode?: FillMode;
+  /** Material effect modifier (drives `mode` when `mode` is omitted). Default `"inherit"`. */
+  effect?: EffectProp;
   /** Show inline numeric inputs in the legend. Default true. */
   showInputs?: boolean;
   /** Allow toggling per-segment lock buttons. Default true. */
   allowLock?: boolean;
-  /** Track height in px. Default 36. */
+  /** Show a quick "Equalize" button in the footer to distribute unlocked segments evenly. Default true. */
+  showEqualize?: boolean;
+  /** Render a compact inline chip legend instead of the stacked input rows. Default false. */
+  compact?: boolean;
+  /** Track height in px. Default 40. */
   trackHeight?: number;
   /** Accessible name for the balancer region. */
   label?: string;
@@ -235,6 +241,61 @@ function setSegmentValue(
   return segments.map((seg, i) => (nextValues.has(i) ? { ...seg, value: nextValues.get(i)! } : seg));
 }
 
+/**
+ * Distributes the remaining unlocked pool evenly across all unlocked segments
+ * while respecting each segment's `min`/`max` bounds and preserving `total`.
+ */
+function equalizeSegments(segments: readonly RatioSegment[], total: number, precision: number): RatioSegment[] {
+  const unlocked = segments
+    .map((seg, index) => ({
+      seg,
+      index,
+      val: segMin(seg),
+      min: segMin(seg),
+      max: segMax(seg, total),
+    }))
+    .filter((entry) => !entry.seg.locked);
+
+  if (unlocked.length <= 1) return [...segments];
+
+  const lockedSum = segments.reduce((acc, s) => (s.locked ? acc + s.value : acc), 0);
+  const targetPool = Math.max(0, total - lockedSum);
+  let remaining = targetPool - unlocked.reduce((acc, u) => acc + u.min, 0);
+
+  for (let pass = 0; pass < 6 && Math.abs(remaining) > 1e-6; pass += 1) {
+    const active = unlocked.filter((u) => (remaining > 0 ? u.val < u.max - 1e-6 : u.val > u.min + 1e-6));
+    if (!active.length) break;
+    const share = remaining / active.length;
+    let spent = 0;
+    for (const u of active) {
+      const next = Math.max(u.min, Math.min(u.max, u.val + share));
+      spent += next - u.val;
+      u.val = next;
+    }
+    remaining -= spent;
+    if (Math.abs(spent) < 1e-6) break;
+  }
+
+  const nextValues = new Map<number, number>();
+  for (const u of unlocked) {
+    nextValues.set(u.index, roundTo(u.val, precision));
+  }
+
+  const currentSum = segments.reduce((acc, s, i) => acc + (nextValues.get(i) ?? s.value), 0);
+  const drift = roundTo(total - currentSum, precision);
+  if (Math.abs(drift) > 0 && unlocked.length) {
+    const absorber = unlocked.find((u) => {
+      const candidate = roundTo((nextValues.get(u.index) ?? u.val) + drift, precision);
+      return candidate >= u.min && candidate <= u.max;
+    });
+    if (absorber) {
+      nextValues.set(absorber.index, roundTo((nextValues.get(absorber.index) ?? absorber.val) + drift, precision));
+    }
+  }
+
+  return segments.map((seg, i) => (nextValues.has(i) ? { ...seg, value: nextValues.get(i)! } : seg));
+}
+
 function RatioBalancer({
   segments: controlledSegments,
   defaultSegments,
@@ -245,9 +306,12 @@ function RatioBalancer({
   precision = 0,
   unit = "%",
   mode: modeProp,
+  effect = "inherit",
   showInputs = true,
   allowLock = true,
-  trackHeight = 36,
+  showEqualize = true,
+  compact = false,
+  trackHeight = 40,
   label = "Ratio balancer",
   className,
   ...props
@@ -258,7 +322,7 @@ function RatioBalancer({
   const segments = controlledSegments ?? internalSegments;
   const resolvedCoarseStep = coarseStep ?? Math.max(step * 5, step);
 
-  const mode = resolveFillMode(modeProp, useActiveEffect());
+  const mode = resolveFillMode(modeProp, useActiveEffect(effect));
   const { reduced } = useMotionPreset();
   const rootRef = React.useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = React.useState(false);
@@ -291,6 +355,7 @@ function RatioBalancer({
 
   const trackRef = React.useRef<HTMLDivElement>(null);
   const [draggingDivider, setDraggingDivider] = React.useState<number | null>(null);
+  const [hoveredIndex, setHoveredIndex] = React.useState<number | null>(null);
   const dragOriginRef = React.useRef<{
     dividerIndex: number;
     startX: number;
@@ -376,6 +441,9 @@ function RatioBalancer({
 
   const sum = segments.reduce((acc, s) => acc + s.value, 0);
   const lockedCount = segments.filter((s) => s.locked).length;
+  const canEqualize = segments.length - lockedCount > 1;
+  const activeLeftIdx = draggingDivider !== null ? findUnlockedLeft(segments, draggingDivider) : -1;
+  const activeRightIdx = draggingDivider !== null ? findUnlockedRight(segments, draggingDivider + 1) : -1;
 
   // Cumulative boundary percentages for placing divider handles without layout shift.
   const boundaries: number[] = [];
@@ -392,6 +460,7 @@ function RatioBalancer({
       aria-label={label}
       data-slot="ratio-balancer"
       data-mode={mode}
+      data-compact={compact ? "true" : undefined}
       className={cn(
         "@container flex w-full flex-col gap-4 rounded-(--card-radius) bg-surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
         className,
@@ -399,7 +468,7 @@ function RatioBalancer({
       {...props}
     >
       {/* Allocation track */}
-      <div className="relative select-none">
+      <div className="relative pt-1 select-none">
         <div
           ref={trackRef}
           data-slot="ratio-balancer-track"
@@ -409,6 +478,10 @@ function RatioBalancer({
           {segments.map((seg, i) => {
             const color = toneVar(seg.tone ?? DEFAULT_TONES[i % DEFAULT_TONES.length]!);
             const pct = total > 0 ? Math.max(0, (seg.value / total) * 100) : 0;
+            const isHighlighted = hoveredIndex === i || i === activeLeftIdx || i === activeRightIdx;
+            const isDimmed =
+              (draggingDivider !== null && i !== activeLeftIdx && i !== activeRightIdx) ||
+              (hoveredIndex !== null && hoveredIndex !== i && draggingDivider === null);
             const segmentStyle: React.CSSProperties = {
               ...effectFill(color, mode),
               width: revealed ? `${pct}%` : "0%",
@@ -419,26 +492,32 @@ function RatioBalancer({
                 key={seg.id}
                 data-slot="ratio-balancer-segment"
                 data-locked={seg.locked ? "true" : undefined}
+                data-active={isHighlighted ? "true" : undefined}
+                onMouseEnter={() => setHoveredIndex(i)}
+                onMouseLeave={() => setHoveredIndex((cur) => (cur === i ? null : cur))}
                 style={segmentStyle}
                 className={cn(
-                  "relative flex h-full min-w-0 items-center justify-center overflow-hidden transition-[width,opacity] motion-reduced:transition-none",
+                  "relative flex h-full min-w-0 items-center justify-center overflow-hidden transition-[width,opacity,filter] motion-reduced:transition-none",
                   !settled
                     ? "duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
                     : draggingDivider !== null
                       ? "duration-0"
                       : "duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)]",
-                  i > 0 && "border-l border-surface-raised",
-                  seg.locked && "opacity-75",
+                  i > 0 && "border-l-2 border-surface-raised",
+                  seg.locked && "opacity-70",
+                  isDimmed && !seg.locked && "opacity-75",
+                  isHighlighted && "brightness-105",
                 )}
               >
-                {pct >= 12 && (
+                {pct >= 11 && (
                   <span
                     className={cn(
-                      "pointer-events-none truncate rounded-xs bg-surface-raised/90 px-1.5 py-0.5 text-[11px] font-medium text-foreground tabular-nums",
+                      "pointer-events-none flex items-center gap-1 truncate rounded-full bg-surface-raised/92 px-2 py-0.5 text-[11px] font-medium text-foreground shadow-xs tabular-nums",
                       mode === "default" && "backdrop-blur-[2px]",
                     )}
                   >
-                    {figure(seg.value, 250)}
+                    {seg.locked && <Lock className="size-2.5 shrink-0 text-muted-foreground" />}
+                    {figure(seg.value, 220)}
                   </span>
                 )}
               </div>
@@ -454,6 +533,8 @@ function RatioBalancer({
           const rightUnlocked = findUnlockedRight(segments, dividerIndex + 1);
           const canDrag = leftUnlocked !== -1 && rightUnlocked !== -1;
           const isDragging = draggingDivider === dividerIndex;
+          const activeL = leftUnlocked >= 0 ? segments[leftUnlocked] : leftSeg;
+          const activeR = rightUnlocked >= 0 ? segments[rightUnlocked] : rightSeg;
 
           return (
             <button
@@ -469,10 +550,10 @@ function RatioBalancer({
               disabled={!canDrag}
               data-slot="ratio-balancer-handle"
               data-dragging={isDragging ? "true" : undefined}
-              style={{ left: `${pct}%`, height: trackHeight + 8 }}
+              style={{ left: `${pct}%`, height: trackHeight + 10 }}
               className={cn(
-                "group absolute top-1/2 z-10 flex w-8 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                canDrag ? "cursor-col-resize" : "cursor-not-allowed opacity-40",
+                "group absolute top-[calc(50%+2px)] z-10 flex w-7 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                canDrag ? "cursor-col-resize" : "cursor-not-allowed opacity-35",
               )}
               onPointerDown={(e) => handlePointerDown(e, dividerIndex)}
               onPointerMove={handlePointerMove}
@@ -480,12 +561,23 @@ function RatioBalancer({
               onPointerCancel={endDrag}
               onKeyDown={(e) => handleDividerKeyDown(e, dividerIndex)}
             >
+              {isDragging && activeL && activeR && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded-full border border-line bg-surface-floating px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-foreground shadow-md tabular-nums"
+                >
+                  {activeL.value.toFixed(precision)}
+                  {unit} / {activeR.value.toFixed(precision)}
+                  {unit}
+                </span>
+              )}
               <span
                 className={cn(
-                  "flex h-6 w-2.5 items-center justify-center rounded-xs border border-line-strong bg-surface-raised text-muted-foreground shadow-xs transition-transform duration-100 motion-reduced:transition-none",
-                  canDrag && "group-hover:scale-110 group-hover:border-foreground/50 group-hover:text-foreground",
-                  isDragging && "scale-115 border-primary text-primary",
+                  "flex w-3 items-center justify-center rounded-full border border-line-strong bg-surface-raised text-muted-foreground shadow-sm transition-all duration-150 motion-reduced:transition-none",
+                  canDrag && "group-hover:scale-x-110 group-hover:border-foreground/50 group-hover:text-foreground",
+                  isDragging && "scale-110 border-primary bg-primary text-primary-foreground shadow-md",
                 )}
+                style={{ height: Math.max(24, trackHeight - 6) }}
               >
                 <GripVertical className="size-2.5" />
               </span>
@@ -495,61 +587,34 @@ function RatioBalancer({
       </div>
 
       {/* Legend + inline numeric inputs + lock controls */}
-      <div data-slot="ratio-balancer-legend" className="grid gap-2">
-        {segments.map((seg, i) => {
-          const color = toneVar(seg.tone ?? DEFAULT_TONES[i % DEFAULT_TONES.length]!);
-          const sharePct = total > 0 ? (seg.value / total) * 100 : 0;
-          const canEditInput = !seg.locked && segments.length - lockedCount > 1;
-
-          return (
-            <div
-              key={seg.id}
-              data-slot="ratio-balancer-item"
-              data-locked={seg.locked ? "true" : undefined}
-              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-(--radius) bg-surface-base px-3 py-2 text-xs shadow-[0_0_0_1px_var(--color-line-subtle)]"
-            >
-              <div className="flex min-w-0 items-center gap-2.5">
+      {compact ? (
+        <div data-slot="ratio-balancer-legend" className="flex flex-wrap items-center gap-2">
+          {segments.map((seg, i) => {
+            const color = toneVar(seg.tone ?? DEFAULT_TONES[i % DEFAULT_TONES.length]!);
+            const isHighlighted = hoveredIndex === i || i === activeLeftIdx || i === activeRightIdx;
+            return (
+              <div
+                key={seg.id}
+                data-slot="ratio-balancer-item"
+                data-locked={seg.locked ? "true" : undefined}
+                onMouseEnter={() => setHoveredIndex(i)}
+                onMouseLeave={() => setHoveredIndex((cur) => (cur === i ? null : cur))}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors",
+                  isHighlighted
+                    ? "border-primary/40 bg-accent/60 text-foreground"
+                    : "border-line-subtle bg-surface-base text-foreground",
+                )}
+              >
                 <span
                   aria-hidden="true"
-                  className="size-3 shrink-0 rounded-xs shadow-[0_0_0_1px_var(--color-line)]"
+                  className="size-2.5 shrink-0 rounded-full shadow-[0_0_0_1px_var(--color-line)]"
                   style={effectFill(color, mode)}
                 />
-                <span className="truncate font-medium text-foreground">{seg.label}</span>
-                {seg.locked && <span className="text-[10px] text-muted-foreground">Locked</span>}
-              </div>
-
-              <div className="flex shrink-0 items-center gap-2">
-                {showInputs ? (
-                  <label className="inline-flex items-center gap-1">
-                    <span className="sr-only">{seg.label} value</span>
-                    <input
-                      type="number"
-                      min={segMin(seg)}
-                      max={segMax(seg, total)}
-                      step={step}
-                      disabled={!canEditInput}
-                      value={Number(seg.value.toFixed(precision))}
-                      onChange={(e) => {
-                        const raw = Number.parseFloat(e.target.value);
-                        if (!Number.isFinite(raw)) return;
-                        commit(setSegmentValue(segments, i, raw, total, precision));
-                      }}
-                      className="h-7 w-16 rounded-(--field-radius) border border-input bg-field px-2 text-right font-mono text-xs text-foreground tabular-nums outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50"
-                    />
-                    <span className="w-5 text-left font-mono text-[11px] text-muted-foreground">{unit}</span>
-                  </label>
-                ) : (
-                  <span className="w-16 text-right font-medium text-foreground tabular-nums">
-                    {figure(seg.value, 400)}
-                  </span>
-                )}
-
-                {unit !== "%" && (
-                  <span className="w-11 text-right text-[11px] text-muted-foreground tabular-nums">
-                    <NumberRoll value={sharePct} format={{ maximumFractionDigits: 0 }} suffix="%" duration={400} />
-                  </span>
-                )}
-
+                <span className="font-medium">{seg.label}</span>
+                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                  {figure(seg.value, 250)}
+                </span>
                 {allowLock && (
                   <button
                     type="button"
@@ -557,26 +622,125 @@ function RatioBalancer({
                     aria-label={seg.locked ? `Unlock ${seg.label}` : `Lock ${seg.label}`}
                     onClick={() => toggleLock(i)}
                     className={cn(
-                      "inline-flex size-7 items-center justify-center rounded-(--button-radius) border text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                      seg.locked ? "border-primary/40 bg-primary/10 text-primary" : "border-transparent",
+                      "ml-0.5 inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:text-foreground",
+                      seg.locked && "text-primary",
                     )}
                   >
-                    {seg.locked ? <Lock className="size-3.5" /> : <LockOpen className="size-3.5" />}
+                    {seg.locked ? <Lock className="size-2.5" /> : <LockOpen className="size-2.5 opacity-60" />}
                   </button>
                 )}
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div data-slot="ratio-balancer-legend" className="grid gap-1.5">
+          {segments.map((seg, i) => {
+            const color = toneVar(seg.tone ?? DEFAULT_TONES[i % DEFAULT_TONES.length]!);
+            const sharePct = total > 0 ? (seg.value / total) * 100 : 0;
+            const canEditInput = !seg.locked && segments.length - lockedCount > 1;
+            const isHighlighted = hoveredIndex === i || i === activeLeftIdx || i === activeRightIdx;
+
+            return (
+              <div
+                key={seg.id}
+                data-slot="ratio-balancer-item"
+                data-locked={seg.locked ? "true" : undefined}
+                data-active={isHighlighted ? "true" : undefined}
+                onMouseEnter={() => setHoveredIndex(i)}
+                onMouseLeave={() => setHoveredIndex((cur) => (cur === i ? null : cur))}
+                className={cn(
+                  "flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-(--radius) px-3 py-2 text-xs transition-colors",
+                  isHighlighted
+                    ? "bg-accent/55 shadow-[0_0_0_1px_var(--color-line-strong)]"
+                    : "bg-surface-base shadow-[0_0_0_1px_var(--color-line-subtle)]",
+                )}
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="size-3 shrink-0 rounded-xs shadow-[0_0_0_1px_var(--color-line)]"
+                    style={effectFill(color, mode)}
+                  />
+                  <span className="truncate font-medium text-foreground">{seg.label}</span>
+                  {seg.locked && (
+                    <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.25 text-[10px] font-medium text-primary">
+                      Pinned
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  {showInputs ? (
+                    <label className="inline-flex items-center gap-1">
+                      <span className="sr-only">{seg.label} value</span>
+                      <input
+                        type="number"
+                        min={segMin(seg)}
+                        max={segMax(seg, total)}
+                        step={step}
+                        disabled={!canEditInput}
+                        value={Number(seg.value.toFixed(precision))}
+                        onChange={(e) => {
+                          const raw = Number.parseFloat(e.target.value);
+                          if (!Number.isFinite(raw)) return;
+                          commit(setSegmentValue(segments, i, raw, total, precision));
+                        }}
+                        className="h-7 w-16 rounded-(--field-radius) border border-input bg-field px-2 text-right font-mono text-xs text-foreground tabular-nums outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50"
+                      />
+                      <span className="w-5 text-left font-mono text-[11px] text-muted-foreground">{unit}</span>
+                    </label>
+                  ) : (
+                    <span className="w-16 text-right font-medium text-foreground tabular-nums">
+                      {figure(seg.value, 400)}
+                    </span>
+                  )}
+
+                  {unit !== "%" && (
+                    <span className="w-11 text-right text-[11px] text-muted-foreground tabular-nums">
+                      <NumberRoll value={sharePct} format={{ maximumFractionDigits: 0 }} suffix="%" duration={400} />
+                    </span>
+                  )}
+
+                  {allowLock && (
+                    <button
+                      type="button"
+                      aria-pressed={Boolean(seg.locked)}
+                      aria-label={seg.locked ? `Unlock ${seg.label}` : `Lock ${seg.label}`}
+                      onClick={() => toggleLock(i)}
+                      className={cn(
+                        "inline-flex size-7 items-center justify-center rounded-(--button-radius) border text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                        seg.locked ? "border-primary/40 bg-primary/10 text-primary" : "border-transparent",
+                      )}
+                    >
+                      {seg.locked ? <Lock className="size-3.5" /> : <LockOpen className="size-3.5" />}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Footer invariant readout */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle pt-3 text-[11px] text-muted-foreground">
         <span>Drag dividers or press ← / → (Shift for fine step)</span>
-        <span className="font-medium text-foreground tabular-nums">
-          Total: {figure(sum, 300)} / {total.toFixed(precision)}
-          {unit}
-        </span>
+        <div className="flex items-center gap-3">
+          {showEqualize && canEqualize && (
+            <button
+              type="button"
+              onClick={() => commit(equalizeSegments(segments, total, precision))}
+              className="rounded-(--button-radius) border border-line bg-surface-base px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:bg-accent"
+            >
+              Equalize
+            </button>
+          )}
+          <span className="font-medium text-foreground tabular-nums">
+            Total: {figure(sum, 300)} / {total.toFixed(precision)}
+            {unit}
+          </span>
+        </div>
       </div>
     </div>
   );

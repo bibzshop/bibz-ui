@@ -27,7 +27,7 @@ import {
   LoaderCircleIcon,
   MinusIcon,
 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export interface TreeNode {
   id: string;
@@ -146,6 +146,8 @@ export interface TreeProps extends Omit<React.ComponentProps<"div">, "onSelect" 
   guides?: boolean;
   /** Folder and file icons for nodes without an icon. */
   defaultIcons?: boolean;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
 }
 
 function Tree({
@@ -166,6 +168,7 @@ function Tree({
   onAction,
   guides = true,
   defaultIcons = false,
+  effect,
   className,
   children,
   onKeyDown,
@@ -414,7 +417,8 @@ function Tree({
         role="tree"
         data-slot="tree"
         aria-multiselectable={selectionMode === "multiple" || undefined}
-        className={cn("flex flex-col text-sm outline-none [--tree-indent:1.25rem]", className)}
+        {...effectProps(effect)}
+        className={cn("flex flex-col text-sm outline-none [--tree-indent:1.25rem]", effectClass(effect), className)}
         onKeyDown={handleKeyDown}
         {...props}
       >

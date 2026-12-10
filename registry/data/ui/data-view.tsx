@@ -32,7 +32,7 @@ import {
   X,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export interface DataViewFacetOption {
   readonly value: string;
@@ -71,6 +71,8 @@ export interface DataViewRenderContext<T> {
   readonly search: string;
   readonly filters: Readonly<Record<string, readonly string[]>>;
   readonly sortId: string | null;
+  /** Material effect passed to the parent `<DataViews>`. */
+  readonly effect: EffectProp;
 }
 
 export interface DataViewDefinition<T> {
@@ -86,6 +88,8 @@ export interface DataViewDefinition<T> {
   readonly kind?: "paged" | "stream";
   readonly render: (ctx: DataViewRenderContext<T>) => React.ReactNode;
 }
+
+export type DataViewVariant = "default" | "card" | "minimal";
 
 export interface DataViewProps<T> extends Omit<React.ComponentPropsWithoutRef<"section">, "title"> {
   data: readonly T[];
@@ -122,6 +126,10 @@ export interface DataViewProps<T> extends Omit<React.ComponentPropsWithoutRef<"s
   renderDetail?: (item: T, close: () => void) => React.ReactNode;
   /** Optional title extractor for the detail sheet header. */
   getDetailTitle?: (item: T) => string;
+  /** Surface framing treatment. Default `"default"`. */
+  variant?: DataViewVariant;
+  /** Material effect modifier. Default `"inherit"`. */
+  effect?: EffectProp;
 }
 
 const DEFAULT_PAGE_SIZES = [6, 8, 12, 24] as const;
@@ -161,6 +169,8 @@ export function DataViews<T>({
   actions,
   renderDetail,
   getDetailTitle,
+  variant = "default",
+  effect = "inherit",
   className,
   ...props
 }: DataViewProps<T>) {
@@ -313,6 +323,7 @@ export function DataViews<T>({
     search,
     filters,
     sortId,
+    effect,
   };
 
   const rangeStart = filtered.length === 0 ? 0 : safePageIndex * pageSize + 1;
@@ -322,7 +333,17 @@ export function DataViews<T>({
     <section
       data-slot="data-view"
       data-active-view={activeView?.id ?? ""}
-      className={cn("flex w-full flex-col gap-3", className)}
+      data-variant={variant}
+      {...(variant === "card" ? effectProps(effect) : {})}
+      className={cn(
+        "flex w-full min-w-0 flex-col gap-3",
+        variant === "card" &&
+          cn(
+            "rounded-(--card-radius) border border-line bg-surface-raised p-4 shadow-(--card-shadow) transition-[border-color,box-shadow] duration-base ease-standard",
+            effectClass(effect),
+          ),
+        className,
+      )}
       {...props}
     >
       {/* Optional collection header */}
@@ -338,7 +359,10 @@ export function DataViews<T>({
       {/* Notion-style view tabs bar + right-aligned actions */}
       <div
         data-slot="data-view-header"
-        className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2"
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-2 pb-2",
+          variant !== "minimal" && "border-b border-line",
+        )}
       >
         <div
           role="tablist"
@@ -519,7 +543,11 @@ export function DataViews<T>({
       {selectable && selectedItems.length > 0 ? (
         <div
           data-slot="data-view-bulk"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-(--card-radius) border border-primary/35 bg-primary/8 px-3 py-2 text-xs"
+          {...effectProps(effect)}
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-2 rounded-(--card-radius) border border-primary/35 bg-primary/8 px-3 py-2 text-xs animate-enter",
+            effectClass(effect),
+          )}
         >
           <span className="font-medium text-foreground">
             {selectedItems.length} selected
@@ -534,9 +562,16 @@ export function DataViews<T>({
       ) : null}
 
       {/* Active view canvas */}
-      <div data-slot="data-view-content" className="min-h-0 w-full">
+      <motion.div
+        key={activeView?.id ?? "empty"}
+        data-slot="data-view-content"
+        initial={m.reduced ? false : { opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: m.reduced ? 0 : m.duration.fast, ease: m.ease.enter }}
+        className="min-h-0 min-w-0 w-full"
+      >
         {activeView ? activeView.render(ctx) : null}
-      </div>
+      </motion.div>
 
       {/* Pagination footer for paged views */}
       {isPaged && filtered.length > 0 ? (
