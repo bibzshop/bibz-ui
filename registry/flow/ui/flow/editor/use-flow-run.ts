@@ -1,7 +1,8 @@
 /**
  * useFlowRun — runs the graph on the canvas, step by step, and reports a live
- * state per node and per edge without touching the graph itself (nodes read
- * it through `FlowRunStateContext`, edges through `FlowRunEdge`).
+ * state per node and per edge without touching the graph itself: two
+ * subscribable stores (`nodeStore` for `FlowRunStateContext`, `edgeStore` for
+ * `FlowRunEdge`), so a step re-renders only what it changes.
  *
  * The run starts at the nodes no main edge leads to. A node runs once every
  * main edge into it is settled and at least one carried the run; its
@@ -22,10 +23,13 @@ import * as React from "react";
 import type { FlowEdgeStatus } from "@/registry/flow/ui/flow/flow-edge";
 import type { FlowNodeStatus } from "@/registry/flow/ui/flow/flow-node";
 import {
+  createFlowStore,
   type FlowKindData,
   type FlowKindSpec,
   type FlowNodeRunState,
   type FlowParams,
+  type FlowRunStore,
+  type FlowStore,
   getFlowPort,
   paramsOf,
 } from "@/registry/flow/ui/flow/kinds/flow-kinds";
@@ -86,8 +90,10 @@ export interface FlowRun {
   running: boolean;
   /** `"idle"` before a run, then how the last one ended. */
   outcome: "idle" | "running" | "success" | "error" | "stopped";
-  nodes: Readonly<Record<string, FlowNodeRunState>>;
-  edges: Readonly<Record<string, FlowRunEdgeState>>;
+  /** Per node id, the live state (provide it as `FlowRunStateContext`). */
+  nodeStore: FlowRunStore;
+  /** Per edge id, the live state (read by `FlowRunEdge`). */
+  edgeStore: FlowStore<FlowRunEdgeState>;
   log: readonly FlowRunLogEntry[];
   /** Nodes settled / nodes in the run. */
   progress: { done: number; total: number };
@@ -205,8 +211,10 @@ function backEdges(roots: string[], out: Map<string, Edge[]>): Set<string> {
 
 function useFlowRun({ kinds, execute = simulateFlowNode, speed = 1, travel = 420 }: UseFlowRunOptions): FlowRun {
   const { getNodes, getEdges } = useReactFlow();
-  const [nodes, setNodeStates] = React.useState<Record<string, FlowNodeRunState>>({});
-  const [edges, setEdgeStates] = React.useState<Record<string, FlowRunEdgeState>>({});
+  const [nodeStore] = React.useState(() => createFlowStore<FlowNodeRunState>());
+  const [edgeStore] = React.useState(() => createFlowStore<FlowRunEdgeState>());
+  const setNodeStates = nodeStore.set;
+  const setEdgeStates = edgeStore.set;
   const [log, setLog] = React.useState<FlowRunLogEntry[]>([]);
   const [outcome, setOutcome] = React.useState<FlowRun["outcome"]>("idle");
   const [progress, setProgress] = React.useState({ done: 0, total: 0 });
@@ -224,7 +232,7 @@ function useFlowRun({ kinds, execute = simulateFlowNode, speed = 1, travel = 420
     setLog([]);
     setOutcome("idle");
     setProgress({ done: 0, total: 0 });
-  }, []);
+  }, [setNodeStates, setEdgeStates]);
 
   const stop = React.useCallback(() => {
     if (!controller.current) return;
@@ -246,7 +254,7 @@ function useFlowRun({ kinds, execute = simulateFlowNode, speed = 1, travel = 420
       ),
     );
     setOutcome("stopped");
-  }, []);
+  }, [setNodeStates, setEdgeStates]);
 
   const start = React.useCallback(() => {
     controller.current?.abort();
@@ -255,6 +263,8 @@ function useFlowRun({ kinds, execute = simulateFlowNode, speed = 1, travel = 420
     const { signal } = ctrl;
     const { kinds, execute, speed, travel } = options.current;
     const wait = (ms: number) => sleep(ms / Math.max(0.1, speed), signal);
+    // Once stopped, reset, unmounted or replaced by a newer run, this run writes nothing.
+    const live = () => !signal.aborted && controller.current === ctrl;
 
     const all = getNodes();
     const byId = new Map(all.map((n) => [n.id, n]));
@@ -280,10 +290,14 @@ function useFlowRun({ kinds, execute = simulateFlowNode, speed = 1, travel = 420
     let failed = false;
     const outputs = new Map<string, unknown>();
 
-    const setNode = (id: string, st: Partial<FlowNodeRunState>) =>
-      setNodeStates((s) => ({ ...s, [id]: { ...s[id], status: s[id]?.status ?? "idle", ...st } }));
-    const setEdge = (id: string, st: FlowRunEdgeState) => setEdgeStates((s) => ({ ...s, [id]: st }));
+    const setNode = (id: string, st: Partial<FlowNodeRunState>) => {
+      if (live()) setNodeStates((s) => ({ ...s, [id]: { ...s[id], status: s[id]?.status ?? "idle", ...st } }));
+    };
+    const setEdge = (id: string, st: FlowRunEdgeState) => {
+      if (live()) setEdgeStates((s) => ({ ...s, [id]: st }));
+    };
     const finish = (entry: FlowRunLogEntry) => {
+      if (!live()) return;
       done += 1;
       setProgress({ done, total: steps.length });
       setLog((l) => [...l, entry]);
@@ -298,7 +312,7 @@ function useFlowRun({ kinds, execute = simulateFlowNode, speed = 1, travel = 420
     // The run is over when no step is running or travelling; what never started stays idle.
     let inflight = 0;
     const close = () => {
-      if (signal.aborted || controller.current !== ctrl) return;
+      if (!live()) return;
       controller.current = null;
       setNodeStates((s) =>
         Object.fromEntries(
@@ -309,14 +323,18 @@ function useFlowRun({ kinds, execute = simulateFlowNode, speed = 1, travel = 420
     };
     const track = (work: Promise<unknown>) => {
       inflight += 1;
-      void work.finally(() => {
-        inflight -= 1;
-        if (inflight === 0) close();
-      });
+      void work
+        .catch((error: unknown) => {
+          if (!(error instanceof Stopped)) throw error;
+        })
+        .finally(() => {
+          inflight -= 1;
+          if (inflight === 0) close();
+        });
     };
 
     const skip = (id: string) => {
-      if (started.has(id)) return;
+      if (started.has(id) || !live()) return;
       started.add(id);
       setNode(id, { status: "idle" });
       done += 1;
@@ -334,7 +352,7 @@ function useFlowRun({ kinds, execute = simulateFlowNode, speed = 1, travel = 420
     };
 
     const runNode = async (id: string, taken: Edge[]) => {
-      if (started.has(id) || signal.aborted) return;
+      if (started.has(id) || !live()) return;
       started.add(id);
       const node = byId.get(id);
       if (!node) return;
@@ -355,7 +373,12 @@ function useFlowRun({ kinds, execute = simulateFlowNode, speed = 1, travel = 420
               return;
             }
             setEdge(e.id, { status: "active", pulse: true, current: true });
-            await wait(travel);
+            try {
+              await wait(travel);
+            } catch (error) {
+              if (error instanceof Stopped) return;
+              throw error;
+            }
             setEdge(e.id, { status: "success" });
             settle(e, [outputs.get(id)]);
           }),
@@ -384,18 +407,20 @@ function useFlowRun({ kinds, execute = simulateFlowNode, speed = 1, travel = 420
             input: taken.map((e) => outputs.get(e.source)),
             signal,
             wait,
-            stream: (text) =>
+            stream: (text) => {
+              if (!live()) return;
               setNodeStates((s) => ({
                 ...s,
                 [id]: { ...s[id], status: "running", stream: (s[id]?.stream ?? "") + text },
-              })),
+              }));
+            },
             report: (st) => setNode(id, st),
           })) ?? {};
       } catch (error) {
         if (error instanceof Stopped || signal.aborted) return;
         result = { status: "error", note: error instanceof Error ? error.message : String(error) };
       }
-      if (signal.aborted) return;
+      if (!live()) return;
       const status = result.status ?? "success";
       const ms = Math.round(performance.now() - begin);
       outputs.set(id, result.output);
@@ -419,9 +444,12 @@ function useFlowRun({ kinds, execute = simulateFlowNode, speed = 1, travel = 420
 
     for (const r of roots) track(runNode(r, []));
     if (!roots.length) close();
-  }, [getEdges, getNodes]);
+  }, [getEdges, getNodes, setNodeStates, setEdgeStates]);
 
-  return { start, stop, reset, running: outcome === "running", outcome, nodes, edges, log, progress };
+  return React.useMemo(
+    () => ({ start, stop, reset, running: outcome === "running", outcome, nodeStore, edgeStore, log, progress }),
+    [start, stop, reset, outcome, nodeStore, edgeStore, log, progress],
+  );
 }
 
 export { simulateFlowNode, useFlowRun };

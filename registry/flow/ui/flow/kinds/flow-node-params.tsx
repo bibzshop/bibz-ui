@@ -8,7 +8,7 @@
  */
 "use client";
 
-import type * as React from "react";
+import * as React from "react";
 
 import { Input } from "@/registry/base/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
@@ -52,6 +52,52 @@ function FlowNodeParam({
 }
 
 const optionOf = (o: FlowParamOption) => (typeof o === "string" ? { value: o, label: o } : o);
+
+/**
+ * A number field that keeps what is typed as text, so it can be emptied and
+ * retyped; the param only takes valid numbers, and an empty field snaps back
+ * to it on blur.
+ */
+function NumberParam({
+  field,
+  value,
+  onValueChange,
+  ...props
+}: Omit<React.ComponentProps<typeof Input>, "value" | "onChange"> & {
+  field: FlowParamField;
+  value: number | undefined;
+  onValueChange: (value: number) => void;
+}) {
+  const shown = value === undefined ? "" : String(value);
+  const [draft, setDraft] = React.useState(shown);
+  // A change from elsewhere (undo, the inspector) replaces the draft unless it already says that number.
+  const [synced, setSynced] = React.useState(shown);
+  if (synced !== shown) {
+    setSynced(shown);
+    if (draft.trim() === "" || Number(draft) !== value) setDraft(shown);
+  }
+  return (
+    <Input
+      {...props}
+      type="number"
+      inputMode="decimal"
+      value={draft}
+      min={field.min}
+      max={field.max}
+      step={field.step}
+      placeholder={field.placeholder}
+      onChange={(event) => {
+        setDraft(event.target.value);
+        const n = event.target.valueAsNumber;
+        if (!Number.isNaN(n)) onValueChange(n);
+      }}
+      onBlur={(event) => {
+        if (Number.isNaN(event.target.valueAsNumber)) setDraft(shown);
+        props.onBlur?.(event);
+      }}
+    />
+  );
+}
 
 export interface FlowParamControlProps {
   field: FlowParamField;
@@ -137,19 +183,11 @@ function FlowParamControl({
       );
     case "number":
       return (
-        <Input
+        <NumberParam
           {...common}
-          type="number"
-          inputMode="decimal"
-          value={value === undefined ? "" : String(value)}
-          min={field.min}
-          max={field.max}
-          step={field.step}
-          placeholder={field.placeholder}
-          onChange={(event) => {
-            const n = event.target.valueAsNumber;
-            if (!Number.isNaN(n)) onValueChange(n);
-          }}
+          field={field}
+          value={typeof value === "number" ? value : undefined}
+          onValueChange={onValueChange}
           className={cn("tabular-nums", sm && "h-7 px-2 text-xs", className)}
         />
       );

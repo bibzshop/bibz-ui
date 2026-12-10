@@ -251,10 +251,15 @@ function useFlowLayout(options: UseFlowLayoutOptions = {}) {
   latest.current = { options, m };
   const runId = React.useRef(0);
   const motion = React.useRef<AnimationPlaybackControls | null>(null);
+  const frame = React.useRef(0);
 
   const run = React.useCallback(async () => {
     const id = ++runId.current;
     const { options: opts, m: preset } = latest.current;
+    // The previous move stops now, not after the layout below resolves.
+    motion.current?.stop();
+    motion.current = null;
+    cancelAnimationFrame(frame.current);
     setRunning(true);
     try {
       const current = getNodes();
@@ -286,12 +291,11 @@ function useFlowLayout(options: UseFlowLayoutOptions = {}) {
       const done = () => {
         if (id !== runId.current) return;
         setRunning(false);
-        requestAnimationFrame(() => {
+        frame.current = requestAnimationFrame(() => {
           updateNodeInternals([...targets.keys()]);
           if (opts.fitView ?? true) void fitView({ padding: "48px", duration: preset.duration.slower * 1000 });
         });
       };
-      motion.current?.stop();
       if ((opts.animate ?? true) && !preset.reduced) {
         motion.current = animate(0, 1, {
           duration: preset.duration.slower,
@@ -320,6 +324,7 @@ function useFlowLayout(options: UseFlowLayoutOptions = {}) {
     () => () => {
       runId.current++;
       motion.current?.stop();
+      cancelAnimationFrame(frame.current);
     },
     [],
   );
@@ -352,13 +357,16 @@ export interface FlowLayoutProps extends UseFlowLayoutOptions {
 function FlowLayout({ onOptionsChange, children, ...initial }: FlowLayoutProps) {
   const [options, setState] = React.useState<UseFlowLayoutOptions>(initial);
   const { run, running } = useFlowLayout(options);
+  const latest = React.useRef(options);
+  latest.current = options;
+  // The callback runs once, outside the state updater (which React may call twice).
   const setOptions = React.useCallback(
-    (patch: Partial<UseFlowLayoutOptions>) =>
-      setState((prev) => {
-        const next = { ...prev, ...patch };
-        onOptionsChange?.(next);
-        return next;
-      }),
+    (patch: Partial<UseFlowLayoutOptions>) => {
+      const next = { ...latest.current, ...patch };
+      latest.current = next;
+      setState(next);
+      onOptionsChange?.(next);
+    },
     [onOptionsChange],
   );
   const value = React.useMemo(() => ({ options, setOptions, run, running }), [options, setOptions, run, running]);

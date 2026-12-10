@@ -10,7 +10,6 @@
  *   <FlowEtlPipeline nodes={job.nodes} edges={job.edges} execute={runStep} />
  */
 import { type Node, type NodeProps, type NodeTypes, useNodesStore } from "@xyflow/react";
-import * as React from "react";
 
 import { Badge } from "@/registry/base/ui/badge";
 import { CalendarClock, Database } from "@/registry/core/lib/icons";
@@ -24,7 +23,7 @@ import type { FlowEdgeType } from "@/registry/flow/ui/flow/flow-edge";
 import type { FlowNodeStatus } from "@/registry/flow/ui/flow/flow-node";
 import { FlowGroupNode } from "@/registry/flow/ui/flow/flow-nodes";
 import { FLOW_KIND_NODE_TYPES } from "@/registry/flow/ui/flow/kinds/flow-kind-node";
-import { FlowRunStateContext, type FlowKindNodeType } from "@/registry/flow/ui/flow/kinds/flow-kinds";
+import { type FlowKindNodeType, useFlowRunStates } from "@/registry/flow/ui/flow/kinds/flow-kinds";
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
@@ -140,7 +139,7 @@ const RANK: FlowNodeStatus[] = ["error", "running", "warning", "pending", "succe
 
 /** A stage frame that wears the most telling state of its steps. */
 function Stage({ id, data, selected }: NodeProps<StageNode>) {
-  const run = React.useContext(FlowRunStateContext);
+  const run = useFlowRunStates();
   const children = useNodesStore((s) =>
     s.nodes
       .filter((c) => c.parentId === id)

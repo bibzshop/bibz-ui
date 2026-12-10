@@ -43,7 +43,14 @@ function useFlowHistory({ limit = 100, debounce = 300 }: UseFlowHistoryOptions =
   const past = React.useRef<Snapshot[]>([]);
   const future = React.useRef<Snapshot[]>([]);
   const current = React.useRef<{ snapshot: Snapshot; key: string } | null>(null);
-  const [, bump] = React.useReducer((n: number) => n + 1, 0);
+  /** Records a pending change now (set by the watcher below). */
+  const flush = React.useRef<() => void>(() => {});
+  const [canUndo, setCanUndo] = React.useState(false);
+  const [canRedo, setCanRedo] = React.useState(false);
+  const sync = React.useCallback(() => {
+    setCanUndo(past.current.length > 0);
+    setCanRedo(future.current.length > 0);
+  }, []);
 
   const take = React.useCallback((): { snapshot: Snapshot; key: string } | null => {
     const nodes = api.nodesStore.getState().nodes;
@@ -67,11 +74,15 @@ function useFlowHistory({ limit = 100, debounce = 300 }: UseFlowHistoryOptions =
         future.current = [];
       }
       current.current = next;
-      bump();
+      sync();
     };
     const schedule = () => {
       clearTimeout(timer);
       timer = setTimeout(record, debounce);
+    };
+    flush.current = () => {
+      clearTimeout(timer);
+      record();
     };
     schedule();
     const offNodes = api.nodesStore.subscribe(schedule);
@@ -80,20 +91,23 @@ function useFlowHistory({ limit = 100, debounce = 300 }: UseFlowHistoryOptions =
       offNodes();
       offEdges();
       clearTimeout(timer);
+      flush.current = () => {};
     };
-  }, [api, debounce, limit, take]);
+  }, [api, debounce, limit, sync, take]);
 
   const go = React.useCallback(
     (from: React.RefObject<Snapshot[]>, to: React.RefObject<Snapshot[]>) => {
+      // A change still inside the debounce becomes a step first, so undo takes it back instead of losing it.
+      flush.current();
       const target = from.current.pop();
       if (!target || !current.current) return;
       to.current.push(current.current.snapshot);
       current.current = { snapshot: target, key: keyOf(target) };
       setNodes(target.nodes);
       setEdges(target.edges);
-      bump();
+      sync();
     },
-    [setEdges, setNodes],
+    [setEdges, setNodes, sync],
   );
 
   const undo = React.useCallback(() => go(past, future), [go]);
@@ -102,10 +116,10 @@ function useFlowHistory({ limit = 100, debounce = 300 }: UseFlowHistoryOptions =
     past.current = [];
     future.current = [];
     current.current = take();
-    bump();
-  }, [take]);
+    sync();
+  }, [sync, take]);
 
-  return { undo, redo, canUndo: past.current.length > 0, canRedo: future.current.length > 0, clear };
+  return React.useMemo(() => ({ undo, redo, canUndo, canRedo, clear }), [undo, redo, canUndo, canRedo, clear]);
 }
 
 export { useFlowHistory };
