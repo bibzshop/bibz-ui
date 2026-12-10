@@ -1,6 +1,8 @@
 # A push to `release` is a release: the showcase and the @bibz registry go to
-# Cloudflare (apps/site/wrangler.jsonc), and @bibzshop/ui goes to GitHub Packages
-# when the version of packages/ui/package.json is not published yet.
+# Cloudflare (apps/site/wrangler.jsonc), and @bibzshop/ui goes to npm (public, with
+# provenance) when the version of packages/ui/package.json is not published yet.
+# npm trusts this workflow by OIDC (a trusted publisher set on the package's npm
+# settings): no token. The registry's @bibz/<name> items depend on that version.
 name: release
 
 on:
@@ -19,6 +21,8 @@ jobs:
   site:
     # A manual run from another branch would overwrite what the site serves.
     if: github.ref == 'refs/heads/release'
+    # The registry's items depend on @bibzshop/ui@^<version>: publish it first.
+    needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -51,7 +55,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write # the version tag
-      packages: write
+      id-token: write # npm trusted publishing and provenance
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -59,12 +63,8 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          registry-url: https://npm.pkg.github.com
-          scope: "@bibzshop"
       - name: version
         id: version
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           version=$(node -p "require('./packages/ui/package.json').version")
@@ -81,9 +81,11 @@ jobs:
         run: pnpm --filter @bibzshop/ui build
       - if: steps.version.outputs.publish == 'true'
         working-directory: packages/ui
-        run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Trusted publishing needs npm 11.5.1 or later.
+        run: |
+          set -euo pipefail
+          npm install -g npm@11
+          npm publish --provenance --access public
       - if: steps.version.outputs.publish == 'true'
         run: |
           set -euo pipefail

@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+/**
+ * Splits every built item of apps/site/public/r into the two ways of taking it,
+ * after `shadcn build` (run by `pnpm registry:build`):
+ *
+ *   @bibz/<name>       follows the library: each file is a one-line re-export of
+ *                      @bibzshop/ui at the same place in the project, and the item
+ *                      depends on @bibzshop/ui@^<version>. A new version of the
+ *                      library reaches the project with `pnpm update @bibzshop/ui`.
+ *   @bibz/<name>-src   the code itself, as shadcn copies it: the project owns it and
+ *                      it stops following the library. Its own dependencies on other
+ *                      items stay on the following ones.
+ *
+ * Only items whose files all come from a family of the package are split; the others
+ * (fonts and presets, the skill, the agents' rules) are files a project keeps either way.
+ * The re-exports sit where the copies would, so code importing `@/components/ui/button`
+ * works the same in both, and an item can be swapped from one way to the other.
+ */
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const out = join(root, "apps/site/public/r");
+const PKG = "@bibzshop/ui";
+const { version } = JSON.parse(readFileSync(join(root, "packages/ui/package.json"), "utf8"));
+// The families @bibzshop/ui builds (packages/ui/scripts/build.mjs).
+const buildScript = readFileSync(join(root, "packages/ui/scripts/build.mjs"), "utf8");
+const FAMILIES = new Set(
+  [...buildScript.match(/const FAMILIES = \[([^\]]+)\]/)[1].matchAll(/"([a-z-]+)"/g)].map((m) => m[1]),
+);
+export const SRC = "-src";
+
+const familyOf = (path) => /^registry\/([^/]+)\//.exec(path)?.[1];
+const inPackage = (item) =>
+  (item.files ?? []).length > 0 && item.files.every((f) => FAMILIES.has(familyOf(f.path) ?? ""));
+
+/** The re-export that stands in for one file of the package. */
+function thinFile(file, name) {
+  const family = familyOf(file.path);
+  const rel = file.path.slice(`registry/${family}/`.length);
+  const head = `Bibz UI: follows ${PKG}. To own this code instead: npx shadcn@latest add @bibz/${name}${SRC} -o`;
+  if (/\.tsx?$/.test(rel)) {
+    const client = /^\s*["']use client["']/.test(file.content ?? "") ? `"use client";\n\n` : "";
+    return `${client}// ${head}\nexport * from "${PKG}/${family}/${rel.replace(/\.tsx?$/, "")}";\n`;
+  }
+  if (rel.endsWith(".css")) {
+    // The theme's entry stylesheet brings the package's whole sheet: tokens, palettes,
+    // every style, and the @source that lets Tailwind see the components' classes.
+    if (family === "core" && rel === "styles/bibz.css") return `/* ${head} */\n@import "${PKG}/styles.css";\n`;
+    // The rest of the theme's sheets come with it.
+    if (family === "core" && rel.startsWith("styles/"))
+      return `/* ${head}. Imported by bibz.css from the package: nothing to add here. */\n`;
+    return `/* ${head} */\n@import "${PKG}/css/${family}/${rel}";\n`;
+  }
+  return file.content;
+}
+
+const index = JSON.parse(readFileSync(join(out, "registry.json"), "utf8"));
+const names = new Set(index.items.map((i) => i.name));
+const added = [];
+let split = 0;
+
+for (const entry of index.items) {
+  if (entry.name.endsWith(SRC)) throw new Error(`${entry.name}: the suffix ${SRC} is reserved for the copies`);
+  if (names.has(`${entry.name}${SRC}`)) throw new Error(`${entry.name}${SRC} already exists`);
+  const file = join(out, `${entry.name}.json`);
+  const item = JSON.parse(readFileSync(file, "utf8"));
+  if (!inPackage(item)) continue;
+  split++;
+
+  const src = {
+    ...item,
+    name: `${item.name}${SRC}`,
+    title: `${item.title ?? item.name} (source)`,
+    description: [
+      item.description ?? "",
+      `The code itself, to own and change: it no longer follows ${PKG}.`,
+      // A copied provider is not the one the package's components read.
+      item.files.some((f) => familyOf(f.path) === "core")
+        ? "Shared by every component: copy it only with the components that use it."
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+  writeFileSync(join(out, `${src.name}.json`), `${JSON.stringify(src, null, 2)}\n`);
+
+  const { devDependencies: _dev, ...rest } = item;
+  const thin = {
+    ...rest,
+    dependencies: [`${PKG}@^${version}`],
+    files: item.files.map((f) => ({ ...f, content: thinFile(f, item.name) })),
+  };
+  writeFileSync(file, `${JSON.stringify(thin, null, 2)}\n`);
+
+  const { files, ...meta } = entry;
+  added.push({
+    ...meta,
+    name: src.name,
+    title: src.title,
+    description: src.description,
+    ...(files ? { files } : {}),
+  });
+  Object.assign(entry, { dependencies: thin.dependencies });
+  delete entry.devDependencies;
+}
+
+index.items.push(...added);
+writeFileSync(join(out, "registry.json"), `${JSON.stringify(index, null, 2)}\n`);
+const written = readdirSync(out).filter((f) => f.endsWith(".json")).length;
+console.log(`registry: ${split} items follow ${PKG}@^${version}, each with its ${SRC} copy (${written} files)`);

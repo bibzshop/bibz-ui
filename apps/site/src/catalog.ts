@@ -264,6 +264,9 @@ const RUNNERS: Record<PackageManager, string> = {
 
 export const installCommand = (name: string, pm: PackageManager = "npm") => `${RUNNERS[pm]} add @bibz/${name}`;
 
+/** Items with a `-src` twin (scripts/registry-split.mjs): those of the package's families. */
+export const followsPackage = (e: Pick<Entry, "family">) => !["themes", "skills"].includes(e.family);
+
 export const installManyCommand = (names: readonly string[], pm: PackageManager = "npm", flags?: string) =>
   `${RUNNERS[pm]} add ${names.map((n) => `@bibz/${n}`).join(" ")}${flags ? ` ${flags}` : ""}`;
 

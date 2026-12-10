@@ -4,7 +4,7 @@
   "private": true,
   "description": "Read-only MCP server for Bibz UI: search components, get one with its props and usage, list styles, get the theme setup.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "bin": {
     "bibz-ui-mcp": "./src/server.mjs"
   },

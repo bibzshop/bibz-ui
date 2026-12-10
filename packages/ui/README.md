@@ -1,0 +1,35 @@
+# @bibzshop/ui
+
+The components, theme engine and styles of [Bibz UI](https://ui.bibz-lab.fr) (React 19, Tailwind 4, Radix, TypeScript), by import.
+
+## Through the shadcn registry (recommended)
+
+```json
+// components.json
+{ "registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" } }
+```
+
+```sh
+npx shadcn@latest add @bibz/theme @bibz/style-notion @bibz/button -y -o
+```
+
+- `@bibz/<name>` writes a one-line re-export of this package where the component sits (`@/components/ui/button`). It follows the library: `pnpm update @bibzshop/ui` brings each new version.
+- `@bibz/<name>-src` copies the source instead: yours to change, it no longer follows.
+
+pnpm waits a day before taking a new version (`minimumReleaseAge`); add `@bibzshop/ui` to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` to take it at once.
+
+## Directly
+
+```css
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@bibzshop/ui/styles.css";
+```
+
+```tsx
+import { ThemeProvider } from "@bibzshop/ui/core";
+import { Button } from "@bibzshop/ui/base";
+// also /patterns /data /gantt /ai /agents /motion /fx /blocks /flow /editor /whiteboard /graph
+```
+
+MIT. Code from other projects keeps its licence: see `THIRD_PARTY_NOTICES.md` in the repository.
