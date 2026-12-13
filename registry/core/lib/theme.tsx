@@ -1,12 +1,18 @@
 "use client";
 /**
- * The Bibz UI theme: four axes that compose, plus the light/dark mode.
+ * The Bibz UI theme: independent axes that compose, plus the light/dark mode.
  *
- *   colours  palette (`data-palette`), or `custom` with a hue and a chroma
- *   design   the style (`data-skin`: a whole design language) and the texture
- *            loudness (`--texture-gain`)
- *   icons    the icon set and its stroke (lib/icons)
- *   fonts    body, display and code faces (`--type-*`)
+ *   style       the design language (`data-skin`), with `tweaks` over it
+ *               (radius, shadow, colours) and the effect level (`texture`)
+ *   material    what surfaces are made of and how overlays materialise
+ *   animation   how things move (a preset or an `AnimationSpec`)
+ *   atmosphere  backdrop and shaders, under, inside or over the UI
+ *   colours     palette (`data-palette`), or `custom` with a hue and a chroma
+ *   icons       the icon set and its stroke (lib/icons)
+ *   fonts       body, display and code faces (`--type-*`)
+ *
+ * Material, animation, atmosphere and tweaks are compiled by `lib/engine`
+ * into custom properties and `data-*` attributes (`styles/engine.css`).
  *
  * A theme is plain data (`Theme`), kept in a JSON file or in localStorage.
  * `applyTheme` writes it onto an element (<html>, or a preview tile);
@@ -14,6 +20,25 @@
  * `themeToRegistryItem` export it. Adapted from Myne's `theme/appearance.ts`.
  */
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  type AnimationChoice,
+  ANIMATIONS,
+  type Atmosphere,
+  DEFAULT_ATMOSPHERE,
+  ENGINE_ATTRS,
+  type EngineRuntime,
+  engineOutput,
+  MATERIALS,
+  type MaterialChoice,
+  mountEngine,
+  parseAnimation,
+  parseAtmosphere,
+  parseTweaks,
+  REVEALS,
+  resolveMaterial,
+  resolveReveal,
+  type Tweaks,
+} from "./engine";
 import { type FontChoice, fontFamily } from "./fonts";
 import { type IconSet, type IconSetLoader, type IconStroke, registerIconSets, setIconAppearance } from "./icons";
 import { PALETTES, type PaletteId, SKINS, type SkinId, type StyleDefaults } from "./theme-options";
@@ -78,6 +103,13 @@ export interface Theme {
   readonly fonts: { readonly body: FontChoice; readonly display: FontChoice; readonly code: FontChoice };
   readonly mode: ThemeMode;
   readonly motion: "full" | "reduced";
+  /** How things move: `auto` (the style's own motion), a preset id, or an `AnimationSpec`. */
+  readonly animation: AnimationChoice;
+  /** What surfaces are made of (`auto` = the style as designed) and how overlays appear. */
+  readonly material: MaterialChoice;
+  readonly atmosphere: Atmosphere;
+  /** Radius, shadow and colours laid over the style. */
+  readonly tweaks: Tweaks;
 }
 
 export const TEXTURE_RANGE = { min: 0, max: 2.2, step: 0.05 } as const;
@@ -95,7 +127,30 @@ export const DEFAULT_THEME: Theme = {
   fonts: { body: "style", display: "style", code: "style" },
   mode: "system",
   motion: "full",
+  animation: "auto",
+  material: { id: "auto", params: {}, reveal: "auto" },
+  atmosphere: DEFAULT_ATMOSPHERE,
+  tweaks: {},
 };
+
+function parseAnimationChoice(x: unknown): AnimationChoice {
+  if (x === "auto" || x == null) return "auto";
+  if (typeof x === "string") return ANIMATIONS.some((a) => a.id === x) ? (x as AnimationChoice) : "auto";
+  return typeof x === "object" ? parseAnimation(x) : "auto";
+}
+
+function parseMaterialChoice(x: unknown): MaterialChoice {
+  const v = (typeof x === "string" ? { id: x } : typeof x === "object" && x !== null ? x : {}) as Record<
+    string,
+    unknown
+  >;
+  const id = MATERIALS.some((m) => m.id === v.id) ? (v.id as MaterialChoice["id"]) : "auto";
+  const params: Record<string, number | string> = {};
+  if (typeof v.params === "object" && v.params !== null)
+    for (const [k, p] of Object.entries(v.params)) if (typeof p === "number" || typeof p === "string") params[k] = p;
+  const reveal = REVEALS.some((r) => r.id === v.reveal) ? (v.reveal as MaterialChoice["reveal"]) : "auto";
+  return { id, params, reveal };
+}
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
@@ -136,6 +191,10 @@ export function parseTheme(value: unknown): Theme {
     },
     mode: pick(v.mode, ["light", "dark", "system"] as ThemeMode[], d.mode),
     motion: pick(v.motion, ["full", "reduced"] as const, d.motion),
+    animation: parseAnimationChoice(v.animation),
+    material: parseMaterialChoice(v.material),
+    atmosphere: parseAtmosphere(v.atmosphere),
+    tweaks: parseTweaks(v.tweaks),
   };
 }
 
@@ -162,6 +221,14 @@ export function themeVars(theme: Theme): Record<string, string> {
 
 const FONT_VARS = ["--type-body", "--type-display", "--type-code"];
 
+/** The engine's vars last written on each element, so a re-apply removes the stale ones. */
+const engineVarsOf = new WeakMap<HTMLElement, readonly string[]>();
+
+const isDark = (theme: Theme) => theme.mode === "dark" || (theme.mode === "system" && systemDark());
+
+/** The engine's half of a theme (material, animation, atmosphere, tweaks). */
+export const themeEngine = (theme: Theme, dark = isDark(theme)) => engineOutput(theme, dark);
+
 /**
  * Write a theme onto an element. On <html> it also switches the icon set and
  * the mode; on a nested element (a preview tile) it scopes skin, palette,
@@ -178,7 +245,16 @@ export function applyTheme(element: HTMLElement, theme: Theme): void {
   else element.removeAttribute("data-motion");
   for (const prop of FONT_VARS) element.style.removeProperty(prop);
   for (const [prop, value] of Object.entries(themeVars(theme))) element.style.setProperty(prop, value);
-  const dark = theme.mode === "dark" || (theme.mode === "system" && systemDark());
+  const dark = isDark(theme);
+  const engine = themeEngine(theme, dark);
+  for (const prop of engineVarsOf.get(element) ?? []) element.style.removeProperty(prop);
+  for (const [prop, value] of Object.entries(engine.vars)) element.style.setProperty(prop, value);
+  engineVarsOf.set(element, Object.keys(engine.vars));
+  for (const name of ENGINE_ATTRS) {
+    const value = engine.attrs[name];
+    if (value == null) element.removeAttribute(name);
+    else element.setAttribute(name, value);
+  }
   element.classList.toggle("dark", dark);
   element.style.colorScheme = dark ? "dark" : "light";
   if (element === element.ownerDocument.documentElement) {
@@ -218,16 +294,40 @@ export const slug = (name: string) =>
 
 /** A stylesheet that reproduces the theme without any JavaScript. */
 export function themeToCss(theme: Theme): string {
-  const vars = Object.entries(themeVars(theme))
-    .map(([k, v]) => `  ${k}: ${v};`)
-    .join("\n");
+  const block = (vars: Record<string, string>) =>
+    Object.entries(vars)
+      .map(([k, v]) => `  ${k}: ${v};`)
+      .join("\n");
+  const light = themeEngine(theme, false);
+  const dark = themeEngine(theme, true);
+  const darkOnly = Object.fromEntries(Object.entries(dark.vars).filter(([k, v]) => light.vars[k] !== v));
+  const attrs = Object.entries(light.attrs)
+    .filter(([, v]) => v != null)
+    .map(([k, v]) => ` ${k}="${v}"`)
+    .join("");
+  // The engine's roles must outrank a style's `[data-skin="x"][data-skin]` and its dark block.
   return `/* Bibz UI theme "${theme.name}". Needs bibz.css; set the attributes on <html>:
-   <html data-skin="${theme.skin}"${theme.palette === "default" ? "" : ` data-palette="${theme.palette}"`}${theme.mode === "dark" ? ' class="dark"' : ""}>
-   Icons: ${theme.icons.set} (${theme.icons.stroke}${theme.icons.duotone ? ", duotone" : ""}). */
+   <html data-skin="${theme.skin}"${theme.palette === "default" ? "" : ` data-palette="${theme.palette}"`}${attrs}${theme.mode === "dark" ? ' class="dark"' : ""}>
+   Icons: ${theme.icons.set} (${theme.icons.stroke}${theme.icons.duotone ? ", duotone" : ""}).
+   Overlay reveals and the liquid refraction need the runtime: mountEngine() from lib/engine. */
 :root {
-${vars}
+${block(themeVars(theme))}
 }
-`;
+${
+  Object.keys(light.vars).length
+    ? `:root:root:root:root {
+${block(light.vars)}
+}
+`
+    : ""
+}${
+  Object.keys(darkOnly).length
+    ? `:root:root:root:root.dark {
+${block(darkOnly)}
+}
+`
+    : ""
+}`;
 }
 
 /**
@@ -249,7 +349,11 @@ export function themeToRegistryItem(theme: Theme) {
       ...[...new Set(fonts)].map((f) => `@bibz/font-${f}`),
     ],
     meta: { bibzTheme: theme },
-    cssVars: { theme: themeVars(theme) },
+    cssVars: {
+      theme: themeVars(theme),
+      light: themeEngine(theme, false).vars,
+      dark: themeEngine(theme, true).vars,
+    },
   };
 }
 
@@ -285,6 +389,19 @@ export function ThemeProvider({ children, defaultTheme, iconSets, storageKey = S
       return base;
     }
   });
+
+  const [runtime, setRuntime] = useState<EngineRuntime | null>(null);
+  useEffect(() => {
+    const engine = mountEngine(document);
+    setRuntime(engine);
+    return () => engine.destroy();
+  }, []);
+  useEffect(() => {
+    runtime?.update(
+      { id: resolveMaterial(theme.material), params: theme.material.params },
+      resolveReveal(theme.material),
+    );
+  }, [runtime, theme.material]);
 
   useEffect(() => {
     applyTheme(document.documentElement, theme);

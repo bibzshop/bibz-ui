@@ -1,0 +1,16 @@
+{
+  "name": "Holo",
+  "palette": "violet",
+  "hue": 280,
+  "chroma": 1,
+  "skin": "modern",
+  "texture": 1,
+  "icons": { "set": "hugeicons", "stroke": "regular", "duotone": false },
+  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "mode": "light",
+  "motion": "full",
+  "animation": "origami",
+  "material": { "id": "holo", "params": { "iris": 65 } },
+  "atmosphere": { "backdrop": "mesh", "shaders": { "glow": 0.5 } },
+  "tweaks": { "radius": 18, "shadow": "soft" }
+}

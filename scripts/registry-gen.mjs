@@ -119,14 +119,21 @@ const core = {
       type: "registry:item",
       title: "Theme",
       description:
-        "The neutral base (roles, palettes, motion) and the theme engine (ThemeProvider, applyTheme, export). Add styles with @bibz/style-<id>.",
+        "Roles, palettes, ThemeProvider and the procedural engine (materials, animation presets, atmosphere, tweaks). Styles: @bibz/style-<id>.",
       dependencies: [v("tw-animate-css")],
       registryDependencies: ["@bibz/utils", "@bibz/icons"],
       files: [
         lib("lib/theme.tsx"),
         lib("lib/theme-options.ts"),
         lib("lib/fonts.ts"),
-        ...["styles/bibz.css", "styles/roles.css", "styles/roles.motion.css", "styles/roles.effects.css"].map(
+        ...ls("registry/core/lib/engine").map((f) => lib(`lib/engine/${f}`)),
+        ...[
+          "styles/bibz.css",
+          "styles/roles.css",
+          "styles/roles.motion.css",
+          "styles/roles.effects.css",
+          "styles/engine.css",
+        ].map(
           styleFile,
         ),
         ...ls("registry/core/styles/palettes").map((f) => styleFile(`styles/palettes/${f}`)),
@@ -184,7 +191,14 @@ const themes = {
         name: `preset-${id}`,
         type: "registry:item",
         title: `Theme: ${theme.name}`,
-        description: `${theme.skin} style, ${theme.palette} palette, ${theme.icons.set} icons.`,
+        description: [
+          `${theme.skin} style`,
+          theme.material?.id && theme.material.id !== "auto" && `${theme.material.id} material`,
+          theme.animation && typeof theme.animation === "string" && theme.animation !== "auto" && `${theme.animation} motion`,
+          `${theme.palette} palette, ${theme.icons.set} icons.`,
+        ]
+          .filter(Boolean)
+          .join(", "),
         registryDependencies: [
           "@bibz/theme",
           ...(theme.icons.set === "lucide" ? [] : [`@bibz/icons-${theme.icons.set}`]),

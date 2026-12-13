@@ -1,0 +1,26 @@
+{
+  "name": "Editorial",
+  "palette": "ink",
+  "hue": 30,
+  "chroma": 1,
+  "skin": "notion",
+  "texture": 1,
+  "icons": { "set": "lucide", "stroke": "light", "duotone": false },
+  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "mode": "light",
+  "motion": "full",
+  "animation": "typewriter",
+  "material": { "id": "paper", "params": { "grain": 45 } },
+  "atmosphere": { "backdrop": "plain", "shaders": { "paper": 0.5, "vignette": 0.25 } },
+  "tweaks": {
+    "radius": 0,
+    "shadow": "none",
+    "colors": {
+      "page": "#fbfaf6",
+      "surface": "#fbfaf6",
+      "text": "#141414",
+      "accent": "#c8102e",
+      "accentText": "#fbfaf6"
+    }
+  }
+}

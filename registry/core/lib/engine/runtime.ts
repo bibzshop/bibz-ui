@@ -1,0 +1,442 @@
+/**
+ * The engine runtime: what CSS alone cannot do. Mounted once by
+ * `ThemeProvider` (or by hand with `mountEngine(document)`), it
+ *
+ *   - injects the SVG filters (the liquid refraction, the goo that merges drops),
+ *   - feeds the pointer to the surfaces (`--mx`/`--my` on the hovered surface,
+ *     `--pointer-x`/`--pointer-y` on <html>) for liquid, holo and glow,
+ *   - plays the material's reveal when an overlay opens or closes: it watches
+ *     every `*-content` part that animates on `data-state`, finds the trigger
+ *     it came from, and grows it out of that trigger (a drop, pixels, ink…).
+ *     The closing reveal runs while a CSS hold animation keeps the part
+ *     mounted, so Radix, Base UI and UI SDK all wait for it.
+ *
+ * Nothing here is required: without it, overlays fall back on the animation
+ * preset and liquid surfaces on a plain blur.
+ */
+import { type MaterialParams, materialParams, type RevealId } from "./material";
+
+export interface EngineRuntime {
+  /** Reconfigure after a theme change. */
+  update(material: { readonly id: string; readonly params: MaterialParams }, reveal: RevealId): void;
+  destroy(): void;
+}
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const OVERLAY =
+  '[data-slot$="-content"][class*="animate-in"]:not([data-slot="sheet-content"]):not([data-slot="drawer-content"])';
+const OPEN_STATES = new Set(["open", "delayed-open", "instant-open"]);
+const SURFACE =
+  ".surface-raised, .surface-card, .surface-overlay, .surface-floating, .surface-base, [data-slot='button']";
+
+const ORGANIC = ["0.008 0.012", 3, 1] as const;
+const LIQUID_VARIANTS: Record<string, readonly [string, number, number]> = {
+  organic: ["0.008 0.012", 3, 1],
+  crystal: ["0.0022 0.003", 1, 1.35],
+  mercury: ["0.005 0.007", 2, 0.9],
+};
+
+function hash(s: string): number {
+  let h = 2166136261;
+  for (const ch of s) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function rng(seed: string): () => number {
+  let a = hash(seed);
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function ms(value: string, fallback: number): number {
+  const v = value.trim();
+  if (!v) return fallback;
+  const n = Number.parseFloat(v);
+  if (!Number.isFinite(n)) return fallback;
+  return v.endsWith("ms") ? n : v.endsWith("s") ? n * 1000 : n;
+}
+
+interface Rect {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+const rectOf = (el: Element): Rect => {
+  const r = el.getBoundingClientRect();
+  return { x: r.left, y: r.top, w: r.width, h: r.height };
+};
+
+export function mountEngine(doc: Document = document): EngineRuntime {
+  const root = doc.documentElement;
+  const win = doc.defaultView ?? window;
+  let reveal: RevealId = "none";
+  let params: Record<string, number | string> = {};
+
+  // ── SVG filters ────────────────────────────────────────────────────────
+  const svg = doc.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("width", "0");
+  svg.setAttribute("height", "0");
+  svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+  svg.innerHTML = `<defs>
+<filter id="bibz-liquid" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feTurbulence data-k="turb" type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="3" seed="7" result="n"/>
+<feDisplacementMap data-k="r" in="SourceGraphic" in2="n" scale="40" xChannelSelector="R" yChannelSelector="G" result="dr"/>
+<feColorMatrix in="dr" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/>
+<feDisplacementMap data-k="g" in="SourceGraphic" in2="n" scale="48" xChannelSelector="R" yChannelSelector="G" result="dg"/>
+<feColorMatrix in="dg" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/>
+<feDisplacementMap data-k="b" in="SourceGraphic" in2="n" scale="56" xChannelSelector="R" yChannelSelector="G" result="db"/>
+<feColorMatrix in="db" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/>
+<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>
+</filter>
+<filter id="bibz-goo"><feGaussianBlur data-k="goo" in="SourceGraphic" stdDeviation="10" result="blur"/>
+<feColorMatrix in="blur" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 -10"/></filter>
+</defs>`;
+  doc.body.append(svg);
+  const node = (k: string) => svg.querySelector(`[data-k="${k}"]`) as SVGElement;
+
+  const goo = doc.createElement("div");
+  goo.setAttribute("aria-hidden", "true");
+  goo.dataset.slot = "engine-goo";
+  goo.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:49;filter:url(#bibz-goo);opacity:0.7";
+  doc.body.append(goo);
+  root.setAttribute("data-engine", "");
+
+  function tuneLiquid() {
+    const [freq, octaves, k] = LIQUID_VARIANTS[String(params.variant)] ?? ORGANIC;
+    const liquidity = Number(params.liquidity ?? 60);
+    const chroma = Number(params.chroma ?? 45);
+    node("turb").setAttribute("baseFrequency", freq);
+    node("turb").setAttribute("numOctaves", String(octaves));
+    const scale = liquidity * 0.8 * k;
+    const spread = (chroma / 100) * 18;
+    node("r").setAttribute("scale", String(Math.max(0, scale - spread)));
+    node("g").setAttribute("scale", String(scale));
+    node("b").setAttribute("scale", String(scale + spread));
+    node("goo").setAttribute("stdDeviation", String(6 + liquidity / 12));
+  }
+
+  // ── pointer ────────────────────────────────────────────────────────────
+  let frame = 0;
+  let last: PointerEvent | null = null;
+  const onMove = (e: PointerEvent) => {
+    last = e;
+    if (frame) return;
+    frame = win.requestAnimationFrame(() => {
+      frame = 0;
+      if (!last) return;
+      root.style.setProperty("--pointer-x", `${last.clientX}px`);
+      root.style.setProperty("--pointer-y", `${last.clientY}px`);
+      const surface = (last.target as Element | null)?.closest?.(SURFACE) as HTMLElement | null;
+      if (!surface) return;
+      const r = surface.getBoundingClientRect();
+      surface.style.setProperty("--mx", `${(((last.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+      surface.style.setProperty("--my", `${(((last.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    });
+  };
+
+  // The trigger an overlay grows from: the last pressed control, else the focused one.
+  let pressed: Element | null = null;
+  const onDown = (e: Event) => {
+    pressed =
+      (e.target as Element | null)?.closest?.("button, [role='button'], [role='combobox'], a, [data-slot]") ?? null;
+  };
+
+  function triggerOf(el: HTMLElement): Element | null {
+    const byId = el.id ? doc.querySelector(`[aria-controls="${CSS.escape(el.id)}"]`) : null;
+    if (byId) return byId;
+    if (pressed?.isConnected) return pressed;
+    const active = doc.activeElement;
+    return active && active !== doc.body && !el.contains(active) ? active : null;
+  }
+
+  const reduced = () =>
+    root.getAttribute("data-motion") === "reduced" || win.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  // ── reveals ────────────────────────────────────────────────────────────
+  interface Play {
+    readonly el: HTMLElement;
+    readonly from: Rect;
+    readonly to: Rect;
+    readonly open: boolean;
+    readonly duration: number;
+    readonly ease: string;
+  }
+
+  const origin = (p: Play) => `${p.from.x + p.from.w / 2 - p.to.x}px ${p.from.y + p.from.h / 2 - p.to.y}px`;
+  const dir = (p: Play): PlaybackDirection => (p.open ? "normal" : "reverse");
+
+  const PLAYERS: Record<Exclude<RevealId, "none">, (p: Play) => Promise<unknown>> = {
+    drop(p) {
+      const { from: o, to: t } = p;
+      // The goo filter thresholds alpha: the drop needs the opaque role colour, not the translucent fill.
+      const cs = getComputedStyle(p.el);
+      const base = cs.getPropertyValue("--surface-overlay").trim() || cs.backgroundColor;
+      const fill = `color-mix(in oklab, ${base} 78%, white)`;
+      const radius = Number.parseFloat(cs.borderTopLeftRadius) || 16;
+      const blob = (r: Rect, br: number) => ({
+        left: `${r.x}px`,
+        top: `${r.y}px`,
+        width: `${r.w}px`,
+        height: `${r.h}px`,
+        borderRadius: `${br}px`,
+      });
+      const add = () => {
+        const b = doc.createElement("i");
+        b.style.cssText = `position:absolute;display:block;background:${fill}`;
+        goo.append(b);
+        return b;
+      };
+      const start = blob(o, Math.min(o.w, o.h) / 2);
+      const end = blob(t, Math.min(radius, t.h / 2));
+      const body = add();
+      const anims: Animation[] = [
+        body.animate(
+          p.open
+            ? [
+                { ...start, opacity: 1 },
+                { ...end, opacity: 1, offset: 0.8 },
+                { ...end, opacity: 0 },
+              ]
+            : [
+                { ...end, opacity: 0 },
+                { ...end, opacity: 1, offset: 0.2 },
+                { ...start, opacity: 1 },
+              ],
+          { duration: p.duration * 1.2, easing: p.ease, fill: "both" },
+        ),
+      ];
+      if (p.open) {
+        const r = rng(`drop${Math.round(t.w)}`);
+        for (let i = 0; i < 4; i++) {
+          const s = 8 + r() * 14;
+          const cx = o.x + o.w / 2;
+          const cy = o.y + o.h / 2;
+          const tx = t.x + t.w * (0.15 + r() * 0.7);
+          const ty = t.y + t.h * r();
+          const drop = add();
+          const at = (x: number, y: number) => ({
+            left: `${x - s / 2}px`,
+            top: `${y - s / 2}px`,
+            width: `${s}px`,
+            height: `${s}px`,
+            borderRadius: "50%",
+          });
+          anims.push(
+            drop.animate([at(cx, cy), at(tx, ty)], {
+              duration: p.duration * (0.6 + r() * 0.4),
+              delay: 40 * i,
+              easing: p.ease,
+              fill: "both",
+            }),
+          );
+        }
+      }
+      p.el.style.transformOrigin = origin(p);
+      anims.push(
+        p.el.animate(
+          [
+            { opacity: 0, transform: "scale(0.9)" },
+            { opacity: 0, transform: "scale(0.94)", offset: 0.45 },
+            { opacity: 1, transform: "none" },
+          ],
+          {
+            duration: p.open ? p.duration * 1.2 : p.duration * 0.5,
+            direction: dir(p),
+            easing: "ease-out",
+            fill: "both",
+          },
+        ),
+      );
+      return Promise.all(anims.map((a) => a.finished)).finally(() => {
+        for (const b of [...goo.children]) if (!b.getAnimations().some((a) => a.playState === "running")) b.remove();
+      });
+    },
+
+    pixel(p) {
+      return new Promise<void>((resolve) => {
+        const cell = ms(getComputedStyle(p.el).getPropertyValue("--mat-cell"), Number(params.cell ?? 12));
+        const { w, h } = { w: p.el.offsetWidth, h: p.el.offsetHeight };
+        const ox = (p.from.x + p.from.w / 2 - p.to.x) / cell;
+        const oy = (p.from.y + p.from.h / 2 - p.to.y) / cell;
+        const r = rng(`px${w}x${h}`);
+        const cells: [number, number, number][] = [];
+        let max = 0;
+        for (let y = 0; y < Math.ceil(h / cell); y++)
+          for (let x = 0; x < Math.ceil(w / cell); x++) {
+            const d = Math.hypot(x + 0.5 - ox, y + 0.5 - oy);
+            max = Math.max(max, d);
+            cells.push([x, y, d]);
+          }
+        for (const c of cells) c[2] = (c[2] / (max || 1)) * 0.7 + r() * 0.3;
+        const steps = 12;
+        const mask = (k: number) => {
+          let d = "";
+          for (const [x, y, v] of cells) if (v <= k / steps) d += `M${x * cell} ${y * cell}h${cell}v${cell}h-${cell}z`;
+          return `url("data:image/svg+xml,${encodeURIComponent(
+            `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none' shape-rendering='crispEdges'><path d='${d}'/></svg>`,
+          )}")`;
+        };
+        const frames = Array.from({ length: steps + 1 }, (_, k) => mask(k));
+        if (!p.open) frames.reverse();
+        const s = p.el.style;
+        s.maskSize = "100% 100%";
+        s.maskRepeat = "no-repeat";
+        let i = 0;
+        const tick = () => {
+          if (i >= frames.length || !p.el.isConnected) {
+            if (p.open) s.maskImage = "";
+            resolve();
+            return;
+          }
+          s.maskImage = frames[i++] ?? "";
+          timers.set(p.el, win.setTimeout(tick, (p.open ? p.duration : p.duration * 0.7) / steps));
+        };
+        tick();
+      });
+    },
+
+    ink(p) {
+      const rule = doc.createElement("span");
+      rule.setAttribute("aria-hidden", "true");
+      rule.style.cssText =
+        "position:absolute;z-index:3;left:0;right:0;top:-1px;height:2px;background:currentColor;transform-origin:0 50%;pointer-events:none";
+      p.el.append(rule);
+      const opts = { direction: dir(p), fill: "both" as const, easing: "cubic-bezier(0.65, 0, 0.35, 1)" };
+      rule.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { ...opts, duration: p.duration * 0.5 });
+      return p.el
+        .animate(
+          [
+            { clipPath: "inset(-2px -40px 100% -40px)" },
+            { clipPath: "inset(-2px -40px 100% -40px)", offset: 0.4 },
+            { clipPath: "inset(-2px -40px -40px -40px)" },
+          ],
+          { ...opts, duration: p.open ? p.duration * 1.3 : p.duration * 0.8 },
+        )
+        .finished.finally(() => rule.remove());
+    },
+
+    inflate(p) {
+      p.el.style.transformOrigin = origin(p);
+      return p.el.animate(
+        [
+          { opacity: 0, transform: "scale(0.15)" },
+          { opacity: 1, transform: "scale(1.07, 0.93)", offset: 0.55 },
+          { transform: "scale(0.97, 1.03)", offset: 0.78 },
+          { opacity: 1, transform: "none" },
+        ],
+        {
+          duration: p.open ? p.duration * 1.2 : p.duration * 0.6,
+          direction: dir(p),
+          easing: "cubic-bezier(0.3, 0.7, 0.4, 1)",
+          fill: "both",
+        },
+      ).finished;
+    },
+
+    print(p) {
+      // Web Animations keyframes take no var(): resolve the inks first.
+      const cs = getComputedStyle(p.el);
+      const ink1 = cs.getPropertyValue("--primary").trim() || "currentColor";
+      const ink2 = cs.getPropertyValue("--chart-2").trim() || ink1;
+      const rest = cs.boxShadow === "none" ? "0 0 0 transparent" : cs.boxShadow;
+      return p.el.animate(
+        [
+          {
+            opacity: 0,
+            boxShadow: `-26px 18px 0 color-mix(in oklab, ${ink1} 80%, transparent), 24px -16px 0 color-mix(in oklab, ${ink2} 80%, transparent)`,
+          },
+          { opacity: 1, offset: 0.3 },
+          { opacity: 1, boxShadow: `${rest}, 0 0 0 transparent` },
+        ],
+        { duration: p.open ? p.duration * 1.3 : p.duration * 0.7, direction: dir(p), easing: p.ease, fill: "both" },
+      ).finished;
+    },
+  };
+
+  const timers = new WeakMap<HTMLElement, number>();
+  const states = new WeakMap<HTMLElement, boolean>();
+
+  function cancel(el: HTMLElement) {
+    for (const a of el.getAnimations()) if (!("animationName" in a)) a.cancel();
+    win.clearTimeout(timers.get(el));
+    el.style.maskImage = "";
+  }
+
+  function play(el: HTMLElement, open: boolean) {
+    if (states.get(el) === open) return;
+    states.set(el, open);
+    if (reveal === "none" || reduced()) {
+      el.removeAttribute("data-reveal-active");
+      return;
+    }
+    const kind = reveal;
+    const trigger = triggerOf(el);
+    cancel(el);
+    el.setAttribute("data-reveal-active", kind);
+    const start = () => {
+      const cs = getComputedStyle(el);
+      const duration = Math.max(120, ms(cs.getPropertyValue("--motion-duration-base"), 240) * 1.15);
+      const ease = cs.getPropertyValue("--motion-ease-enter").trim() || "ease-out";
+      const to = rectOf(el);
+      const from = trigger ? rectOf(trigger) : { x: to.x + to.w / 2, y: to.y, w: 0, h: 0 };
+      el.style.setProperty("--reveal-out", `${Math.round(duration * (kind === "drop" ? 1.2 : 0.8))}ms`);
+      void PLAYERS[kind]({ el, from, to, open, duration, ease }).catch(() => undefined);
+    };
+    if (!open) return start();
+    // A popper is placed after mount (Floating UI measures first): hide the part
+    // for two frames, then measure where it really is.
+    el.style.opacity = "0";
+    win.requestAnimationFrame(() =>
+      win.requestAnimationFrame(() => {
+        el.style.opacity = "";
+        if (el.isConnected && states.get(el)) start();
+      }),
+    );
+  }
+
+  const scan = (n: Node) => {
+    if (!(n instanceof HTMLElement)) return;
+    const found = n.matches(OVERLAY) ? [n] : [...n.querySelectorAll<HTMLElement>(OVERLAY)];
+    for (const el of found) if (OPEN_STATES.has(el.dataset.state ?? "")) play(el, true);
+  };
+
+  const observer = new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === "childList") r.addedNodes.forEach(scan);
+      else if (r.target instanceof HTMLElement && r.target.matches(OVERLAY)) {
+        const open = OPEN_STATES.has(r.target.dataset.state ?? "");
+        if (open || r.target.dataset.state === "closed") play(r.target, open);
+      }
+    }
+  });
+  observer.observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state"] });
+  doc.addEventListener("pointermove", onMove, { passive: true });
+  doc.addEventListener("pointerdown", onDown, { capture: true, passive: true });
+
+  return {
+    update(material, next) {
+      params = materialParams(material.id, material.params);
+      reveal = next;
+      if (material.id === "liquid") tuneLiquid();
+    },
+    destroy() {
+      observer.disconnect();
+      doc.removeEventListener("pointermove", onMove);
+      doc.removeEventListener("pointerdown", onDown, { capture: true });
+      if (frame) win.cancelAnimationFrame(frame);
+      svg.remove();
+      goo.remove();
+      root.removeAttribute("data-engine");
+    },
+  };
+}

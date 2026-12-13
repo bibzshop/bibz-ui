@@ -1,0 +1,26 @@
+{
+  "name": "Riso",
+  "palette": "rose",
+  "hue": 340,
+  "chroma": 1,
+  "skin": "flat",
+  "texture": 1,
+  "icons": { "set": "phosphor", "stroke": "bold", "duotone": true },
+  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "mode": "light",
+  "motion": "full",
+  "animation": "punk",
+  "material": { "id": "riso", "params": { "misregister": 3, "grain": 55 } },
+  "atmosphere": { "backdrop": "plain", "shaders": { "paper": 0.6 }, "layer": "surfaces" },
+  "tweaks": {
+    "radius": 6,
+    "shadow": "none",
+    "colors": {
+      "page": "#f3f1ee",
+      "surface": "#f7f5f2",
+      "text": "#0b2f6b",
+      "accent": "#ff48b0",
+      "accentText": "#0b2f6b"
+    }
+  }
+}

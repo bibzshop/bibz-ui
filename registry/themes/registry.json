@@ -557,6 +557,22 @@
       "categories": ["theme", "preset"]
     },
     {
+      "name": "preset-editorial",
+      "type": "registry:item",
+      "title": "Theme: Editorial",
+      "description": "notion style, paper material, typewriter motion, ink palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "presets/editorial.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/editorial.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/editorial.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
       "name": "preset-frost",
       "type": "registry:item",
       "title": "Theme: Frost",
@@ -573,6 +589,22 @@
       "categories": ["theme", "preset"]
     },
     {
+      "name": "preset-holo",
+      "type": "registry:item",
+      "title": "Theme: Holo",
+      "description": "modern style, holo material, origami motion, violet palette, hugeicons icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/icons-hugeicons"],
+      "files": [
+        {
+          "path": "presets/holo.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/holo.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/holo.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
       "name": "preset-linear",
       "type": "registry:item",
       "title": "Theme: Linear",
@@ -586,6 +618,22 @@
         }
       ],
       "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/linear.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-liquid",
+      "type": "registry:item",
+      "title": "Theme: Liquid",
+      "description": "modern style, liquid material, spring motion, ocean palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/font-inter", "@bibz/font-jetbrains-mono"],
+      "files": [
+        {
+          "path": "presets/liquid.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/liquid.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/liquid.json).",
       "categories": ["theme", "preset"]
     },
     {
@@ -637,6 +685,22 @@
       "categories": ["theme", "preset"]
     },
     {
+      "name": "preset-pixel",
+      "type": "registry:item",
+      "title": "Theme: Pixel",
+      "description": "bitmap style, pixel material, glitch motion, graphite palette, tabler icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/icons-tabler"],
+      "files": [
+        {
+          "path": "presets/pixel.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/pixel.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/pixel.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
       "name": "preset-poster",
       "type": "registry:item",
       "title": "Theme: Poster",
@@ -650,6 +714,22 @@
         }
       ],
       "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/poster.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-riso",
+      "type": "registry:item",
+      "title": "Theme: Riso",
+      "description": "flat style, riso material, punk motion, rose palette, phosphor icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/icons-phosphor"],
+      "files": [
+        {
+          "path": "presets/riso.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/riso.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/riso.json).",
       "categories": ["theme", "preset"]
     },
     {
