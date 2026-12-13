@@ -6,7 +6,7 @@ description: Build React UI with Bibz UI, the `@bibz` shadcn registry (also the 
 
 # Building with Bibz UI
 
-Bibz UI is about 140 React components (React 19, Tailwind 4, Radix, TypeScript strict) served as a shadcn registry named `@bibz` backed by the npm package `@bibzshop/ui`: `shadcn add @bibz/<name>` writes a one-line re-export of the package where the component would sit (it follows the library: `pnpm update @bibzshop/ui` brings new versions), and `@bibz/<name>-src` copies the source instead (to change it from the inside; it stops following). Import from `@/components/...` either way. Prefer the plain name; take `-src` only when a component must change inside, never for the theme, the icons or a provider alone. A theme with four axes (style, colours, icons, fonts) gives them their look. Your job is to **find the component that exists, install it, compose it** — not to write one.
+Bibz UI is about 140 React components (React 19, Tailwind 4, TypeScript strict, on Radix, Base UI or UI SDK) served as a shadcn registry named `@bibz` backed by the npm package `@bibzshop/ui`: `shadcn add @bibz/<name>` writes a one-line re-export of the package where the component would sit (it follows the library: `pnpm update @bibzshop/ui` brings new versions), and `@bibz/<name>-src` copies the source instead (to change it from the inside; it stops following). Import from `@/components/...` either way. Prefer the plain name; take `-src` only when a component must change inside, never for the theme, the icons or a provider alone. A theme with four axes (style, colours, icons, fonts) gives them their look. Your job is to **find the component that exists, install it, compose it** — not to write one.
 
 Next to this file: `components.md` (every item, one line each: grep it) and `recipes.md` (ten worked screens: theme root, app shell, settings form, CRUD table, kanban, chat, dashboard, landing, agents, app with login and settings).
 
@@ -20,8 +20,8 @@ Next to this file: `components.md` (every item, one line each: grep it) and `rec
 
 Already done if `components.json` declares `@bibz` and `src/lib/theme.tsx` exists. Otherwise:
 
-1. `npx shadcn@latest init -b radix` (Bibz is built on Radix; needs the `@/` alias on `src/`).
-2. In `components.json`: `"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }`.
+1. `npx shadcn@latest init` (needs the `@/` alias on `src/`).
+2. In `components.json`: `"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }`. That is Radix, the default; for Base UI use `https://ui.bibz-lab.fr/r/base-ui/{name}.json`, for UI SDK (beta) `https://ui.bibz-lab.fr/r/ui-sdk/{name}.json`. Same items, names, props (`asChild`, `onOpenChange`…) and look on all three: keep the URL the project already has, and never mix two libraries. With the package: `@bibzshop/ui/base-ui/<family>`, `@bibzshop/ui/ui-sdk/<family>`.
 3. `npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o < /dev/null` — styles: flat, modern, notion, tonal, glass, neumorph, clay, brutalist, myne, bitmap, nothing (`@bibz/styles-all` for all). `-o` is required: `-y` alone stops at "file already exists".
 4. Main CSS: keep exactly these lines and delete what `shadcn init` wrote (`@import "shadcn/tailwind.css"`, the `@theme inline`, `:root`, `.dark` and `@layer base` blocks). Bibz defines every token; shadcn's copies would override the theme.
 

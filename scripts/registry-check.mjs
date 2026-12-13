@@ -155,7 +155,11 @@ const exportedNames = (src) => {
     names.add(m[1]);
   for (const m of src.matchAll(/^export\s+(?:type\s+)?\{([^}]*)\}/gm))
     for (const raw of m[1].split(",")) {
-      const n = raw.replace(/^\s*type\s+/, "").split(/\s+as\s+/).at(-1)?.trim();
+      const n = raw
+        .replace(/^\s*type\s+/, "")
+        .split(/\s+as\s+/)
+        .at(-1)
+        ?.trim();
       if (n) names.add(n);
     }
   return names;

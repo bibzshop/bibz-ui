@@ -127,22 +127,28 @@ function PrimitivesNote() {
 /** Which headless library the preview runs on; remembered for the whole site. */
 function PrimitivesSelect({ item }: { item: Entry }) {
   const lib = primitives.use();
-  const twins = twinsOf(item);
+  const own = lib !== "radix" && twinsOf(item).includes(lib);
   return (
-    <Select value={lib} onValueChange={(v) => primitives.set(v as PrimitivesId)}>
-      <SelectTrigger size="sm" aria-label="Primitive library" className="w-36 sm:w-40">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {PRIMITIVES.map((p) => (
-          <SelectItem key={p.id} value={p.id}>
-            {p.title}
-            {p.beta ? " (beta)" : ""}
-            {p.id !== "radix" && twins.includes(p.id) ? " ·" : ""}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <>
+      <Select value={lib} onValueChange={(v) => primitives.set(v as PrimitivesId)}>
+        <SelectTrigger size="sm" aria-label="Primitive library" className="w-36 sm:w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {PRIMITIVES.map((p) => (
+            <SelectItem key={p.id} value={p.id}>
+              {p.title}
+              {p.beta ? " (beta)" : ""}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {lib !== "radix" && (
+        <span className="text-xs text-muted-foreground">
+          {own ? `Own ${primitivesOf(lib).title} code` : "Built on primitives that switch"}
+        </span>
+      )}
+    </>
   );
 }
 

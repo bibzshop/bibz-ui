@@ -62,7 +62,8 @@ const core = {
       name: "slot",
       type: "registry:lib",
       title: "Slot",
-      description: "What `asChild` renders: props, handlers, classes and ref merged into the child (docs/primitives.md).",
+      description:
+        "What `asChild` renders: props, handlers, classes and ref merged into the child (docs/primitives.md).",
       dependencies: [v("radix-ui")],
       files: [lib("lib/slot.tsx")],
       categories: ["core"],
@@ -71,7 +72,8 @@ const core = {
       name: "render-part",
       type: "registry:lib",
       title: "renderPart",
-      description: "How the Base UI and UI SDK twins render a part: own tag or `asChild` child, plus Radix's `data-state`.",
+      description:
+        "How the Base UI and UI SDK twins render a part: own tag or `asChild` child, plus Radix's `data-state`.",
       registryDependencies: ["@bibz/slot"],
       files: [lib("lib/render-part.tsx")],
       categories: ["core"],
