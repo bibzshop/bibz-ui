@@ -107,7 +107,7 @@ function Autocomplete(props: AutocompleteProps) {
           data-slot="autocomplete"
           data-fx-surface=""
           className={cn(
-            "flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground",
+            "flex h-full w-full flex-col overflow-hidden rounded-md bg-popover surface-overlay text-popover-foreground",
             "h-auto overflow-visible bg-transparent",
           )}
         >

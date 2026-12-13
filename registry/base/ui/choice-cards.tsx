@@ -287,7 +287,7 @@ function ChoiceCard({
       : 0;
 
   const cardClassName = cn(
-    "group/choice relative flex w-full flex-col justify-between gap-3 rounded-(--card-radius) border border-border bg-card p-4 text-start text-card-foreground shadow-(--card-shadow) outline-none transition-[border-color,background-color,box-shadow,transform]",
+    "group/choice relative flex w-full flex-col justify-between gap-3 rounded-(--card-radius) border border-border bg-card surface-card p-4 text-start text-card-foreground shadow-(--card-shadow) outline-none transition-[border-color,background-color,box-shadow,transform]",
     "hover:border-primary/40 hover:bg-accent/35 active:scale-[0.99]",
     "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
     selected && "border-primary/40 bg-primary/[0.03]",

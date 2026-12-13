@@ -33,12 +33,16 @@ const bannerVariants = cva(
       variant: {
         soft: "text-foreground",
         subtle: "text-foreground",
-        outline: "border bg-card text-foreground shadow-(--card-shadow)",
+        outline: "border bg-card surface-card text-foreground shadow-(--card-shadow)",
         solid: "border-transparent",
       },
     },
     compoundVariants: [
-      { variant: "soft", tone: "neutral", className: "border-line bg-surface-raised [&>svg]:text-muted-foreground" },
+      {
+        variant: "soft",
+        tone: "neutral",
+        className: "border-line bg-surface-raised surface-raised [&>svg]:text-muted-foreground",
+      },
       { variant: "soft", tone: "info", className: "border-info/25 bg-info/10 [&>svg]:text-info" },
       { variant: "soft", tone: "success", className: "border-success/25 bg-success/10 [&>svg]:text-success" },
       {
@@ -51,7 +55,11 @@ const bannerVariants = cva(
         tone: "danger",
         className: "border-destructive/25 bg-destructive/10 [&>svg]:text-destructive",
       },
-      { variant: "subtle", tone: "neutral", className: "border-line-subtle bg-surface-sunken/70 [&>svg]:text-muted-foreground" },
+      {
+        variant: "subtle",
+        tone: "neutral",
+        className: "border-line-subtle bg-surface-sunken/70 surface-sunken [&>svg]:text-muted-foreground",
+      },
       { variant: "subtle", tone: "info", className: "border-info/20 bg-info/6 [&>svg]:text-info" },
       { variant: "subtle", tone: "success", className: "border-success/20 bg-success/6 [&>svg]:text-success" },
       {
@@ -59,7 +67,11 @@ const bannerVariants = cva(
         tone: "warning",
         className: "border-warning/25 bg-warning/10 [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
       },
-      { variant: "subtle", tone: "danger", className: "border-destructive/20 bg-destructive/6 [&>svg]:text-destructive" },
+      {
+        variant: "subtle",
+        tone: "danger",
+        className: "border-destructive/20 bg-destructive/6 [&>svg]:text-destructive",
+      },
       { variant: "outline", tone: "neutral", className: "border-line [&>svg]:text-muted-foreground" },
       { variant: "outline", tone: "info", className: "border-info/40 [&>svg]:text-info" },
       { variant: "outline", tone: "success", className: "border-success/40 [&>svg]:text-success" },
