@@ -179,7 +179,7 @@ function RichCommentThread({
     <section
       data-slot="rich-comment-thread"
       className={cn(
-        "mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-(--card-radius) border border-line bg-card p-5 text-card-foreground shadow-(--card-shadow)",
+        "mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-(--card-radius) border border-line bg-card surface-card p-5 text-card-foreground shadow-(--card-shadow)",
         className,
       )}
       {...props}

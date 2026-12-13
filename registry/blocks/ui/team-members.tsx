@@ -422,7 +422,7 @@ export function TeamMembers({
       {/* ── Roster Panel: Tabs + Search/Role Filter + Rows ────────────── */}
       <Card className="gap-0 overflow-hidden py-0">
         <Tabs value={tab} onValueChange={(v) => setTab(v as "members" | "invites")} className="gap-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-sunken/50 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-sunken/50 surface-sunken px-4 py-3">
             <TabsList>
               <TabsTrigger value="members" className="gap-1.5">
                 <UserCheck className="size-3.5" />
@@ -611,7 +611,7 @@ export function TeamMembers({
                       className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-accent/35"
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-line-strong bg-surface-sunken text-muted-foreground">
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-line-strong bg-surface-sunken surface-sunken text-muted-foreground">
                           <Mail className="size-3.5" />
                         </span>
                         <div className="min-w-0 flex-1">

@@ -567,7 +567,7 @@ export function ViewsCatalog({
             {item.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-md border border-line bg-surface-sunken px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                className="rounded-md border border-line bg-surface-sunken surface-sunken px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
               >
                 {tag}
               </span>

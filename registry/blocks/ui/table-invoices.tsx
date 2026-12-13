@@ -154,7 +154,7 @@ export function TableInvoices({
             key={s}
             {...effectProps(effect)}
             className={cn(
-              "rounded-(--card-radius) border border-line bg-surface-sunken/60 px-3 py-2 transition-colors duration-base ease-standard",
+              "rounded-(--card-radius) border border-line bg-surface-sunken/60 surface-sunken px-3 py-2 transition-colors duration-base ease-standard",
               effectClass(effect),
             )}
           >

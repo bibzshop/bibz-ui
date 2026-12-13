@@ -433,7 +433,7 @@ function ActivityHeatmap({
       data-shape={shape}
       data-mode={mode}
       className={cn(
-        "@container flex w-full flex-col gap-4 rounded-(--card-radius) bg-surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
+        "@container flex w-full flex-col gap-4 rounded-(--card-radius) bg-surface-raised surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
         className,
       )}
       {...props}
@@ -463,7 +463,7 @@ function ActivityHeatmap({
                 {inspected && delta !== null ? (
                   <>
                     <ArrowUp
-                      className={cn("size-3 transition-transform duration-300", !up && "rotate-180")}
+                      className={cn("size-3 transition-transform duration-slow", !up && "rotate-180")}
                       aria-hidden="true"
                     />
                     {Math.abs(delta)}%
@@ -566,7 +566,7 @@ function ActivityHeatmap({
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "block transition-[opacity,transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-visible/cell:ring-2 group-focus-visible/cell:ring-ring motion-reduced:transition-none",
+                        "block transition-[opacity,transform,box-shadow] duration-slower ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-visible/cell:ring-2 group-focus-visible/cell:ring-ring motion-reduced:transition-none",
                         shape === "dot" ? "aspect-square h-full max-h-full rounded-full" : "size-full rounded-[3px]",
                         revealed ? "scale-100 opacity-100" : "scale-50 opacity-0",
                         isActive &&

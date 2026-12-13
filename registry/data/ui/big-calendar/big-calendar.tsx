@@ -66,7 +66,8 @@ const fmt = (date: Date, pattern: string, culture: Culture, localizer?: DateLoca
   localizer ? localizer.format(date, pattern, culture as string) : format(date, pattern);
 
 /** Ranges written as a person would ("December 7 – 13"), no zero-padded days. */
-const range = (first: string, sameMonth: string, other: string) =>
+const range =
+  (first: string, sameMonth: string, other: string) =>
   ({ start, end }: DateRange, culture?: Culture, localizer?: DateLocalizer) => {
     const same = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear();
     return `${fmt(start, first, culture, localizer)} – ${fmt(end, same ? sameMonth : other, culture, localizer)}`;
@@ -421,7 +422,7 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
                   tabIndex={active ? 0 : -1}
                   data-active={active || undefined}
                   onClick={() => onView(name)}
-                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-active:text-foreground relative h-6 rounded-full px-2.5 text-[0.71875rem] font-medium transition-colors duration-200 outline-none focus-visible:ring-2"
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-active:text-foreground relative h-6 rounded-full px-2.5 text-[0.71875rem] font-medium transition-colors duration-base outline-none focus-visible:ring-2"
                 >
                   {active && (
                     <motion.span
