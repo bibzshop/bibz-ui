@@ -30,7 +30,12 @@ const DEFAULT_DELAY = 700;
 
 const ProviderContext = React.createContext<{ delay?: number }>({});
 
+/**
+ * The open state lives here and UI SDK is controlled with it, so `data-state="closed"` is written
+ * in the same commit that starts UI SDK's exit: its wait then sees Radix's exit animation.
+ */
 const TooltipContext = React.createContext<{
+  open: boolean;
   instant: boolean;
   blockFocus: React.RefObject<boolean>;
 } | null>(null);
@@ -51,8 +56,8 @@ function TooltipProvider({
 }
 
 function Tooltip({
-  open,
-  defaultOpen,
+  open: openProp,
+  defaultOpen = false,
   onOpenChange,
   delayDuration,
   disableHoverableContent: _disableHoverableContent,
@@ -68,12 +73,13 @@ function Tooltip({
   const provider = React.useContext(ProviderContext);
   const blockFocus = React.useRef(false);
   const [instant, setInstant] = React.useState(false);
-  const context = React.useMemo(() => ({ instant, blockFocus }), [instant]);
+  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
+  const open = openProp ?? uncontrolled;
+  const context = React.useMemo(() => ({ open, instant, blockFocus }), [open, instant]);
   return (
     <TooltipContext.Provider value={context}>
       <TooltipPrimitive
         open={open}
-        defaultOpen={defaultOpen}
         delay={delayDuration ?? provider.delay ?? DEFAULT_DELAY}
         onOpenChange={(next, details) => {
           if (next && details.reason === "trigger-focus" && blockFocus.current) {
@@ -81,6 +87,7 @@ function Tooltip({
             return details.cancel();
           }
           if (next) setInstant(details.reason === "trigger-focus");
+          setUncontrolled(next);
           onOpenChange?.(next);
         }}
       >
@@ -99,8 +106,8 @@ function TooltipTrigger({
   const context = React.useContext(TooltipContext);
   return (
     <TooltipTriggerPrimitive
-      render={renderPart("button", { asChild, children }, (s: { open: boolean }) => ({
-        "data-state": s.open ? (context?.instant ? "instant-open" : "delayed-open") : "closed",
+      render={renderPart("button", { asChild, children }, () => ({
+        "data-state": context?.open ? (context.instant ? "instant-open" : "delayed-open") : "closed",
       }))}
       onFocus={(event) => {
         onFocus?.(event);
@@ -168,8 +175,8 @@ function TooltipContent({
           ...style,
         } as React.CSSProperties
       }
-      render={renderPart("div", {}, (s: { open: boolean; instant: boolean }) => ({
-        "data-state": s.open ? (s.instant || context?.instant ? "instant-open" : "delayed-open") : "closed",
+      render={renderPart("div", {}, (s: { instant: boolean }) => ({
+        "data-state": context?.open ? (s.instant || context.instant ? "instant-open" : "delayed-open") : "closed",
       }))}
       {...props}
     >

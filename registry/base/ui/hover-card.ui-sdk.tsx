@@ -12,7 +12,7 @@ import {
   HoverCard as HoverCardPrimitive,
   HoverCardTrigger as HoverCardTriggerPrimitive,
 } from "@ui-sdk/react/hover-card";
-import type * as React from "react";
+import * as React from "react";
 
 import { openState, renderPart } from "@/registry/core/lib/render-part";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -20,9 +20,15 @@ import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/l
 type Side = "top" | "right" | "bottom" | "left";
 type Align = "start" | "center" | "end";
 
+/**
+ * The open state lives here and UI SDK is controlled with it, so `data-state="closed"` is written
+ * in the same commit that starts UI SDK's exit: its wait then sees Radix's exit animation.
+ */
+const HoverCardContext = React.createContext(false);
+
 function HoverCard({
-  open,
-  defaultOpen,
+  open: openProp,
+  defaultOpen = false,
   onOpenChange,
   openDelay = 700,
   closeDelay = 300,
@@ -35,22 +41,29 @@ function HoverCard({
   closeDelay?: number;
   children?: React.ReactNode;
 }) {
+  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
+  const open = openProp ?? uncontrolled;
   return (
-    <HoverCardPrimitive
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={(next) => onOpenChange?.(next)}
-      delay={openDelay}
-      closeDelay={closeDelay}
-    >
-      {children}
-    </HoverCardPrimitive>
+    <HoverCardContext.Provider value={open}>
+      <HoverCardPrimitive
+        open={open}
+        onOpenChange={(next) => {
+          setUncontrolled(next);
+          onOpenChange?.(next);
+        }}
+        delay={openDelay}
+        closeDelay={closeDelay}
+      >
+        {children}
+      </HoverCardPrimitive>
+    </HoverCardContext.Provider>
   );
 }
 
 function HoverCardTrigger({ asChild, children, ...props }: React.ComponentProps<"a"> & { asChild?: boolean }) {
+  const open = React.useContext(HoverCardContext);
   return (
-    <HoverCardTriggerPrimitive render={renderPart("a", { asChild, children }, openState)} {...props}>
+    <HoverCardTriggerPrimitive render={renderPart("a", { asChild, children }, () => openState({ open }))} {...props}>
       {asChild ? undefined : children}
     </HoverCardTriggerPrimitive>
   );
@@ -79,6 +92,7 @@ function HoverCardContent({
   /** Material surface effect modifier. */
   effect?: EffectProp;
 }) {
+  const open = React.useContext(HoverCardContext);
   return (
     <HoverCardContentPrimitive
       side={side}
@@ -102,7 +116,7 @@ function HoverCardContent({
           ...style,
         } as React.CSSProperties
       }
-      render={renderPart("div", {}, openState)}
+      render={renderPart("div", {}, () => openState({ open }))}
       {...props}
     />
   );

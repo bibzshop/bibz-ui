@@ -107,10 +107,14 @@ function SelectValue({
   ...props
 }: Omit<React.ComponentProps<"span">, "placeholder"> & { placeholder?: React.ReactNode }) {
   const context = React.useContext(SelectContext);
-  const setValueNode = children === undefined ? context?.setValueNode : undefined;
   return (
-    <SelectPrimitive.Value data-slot="select-value" ref={setValueNode} {...props}>
-      {(value: string | null) => (value === null ? placeholder : children)}
+    <SelectPrimitive.Value data-slot="select-value" {...props}>
+      {context?.value
+        ? (children ?? (
+            // The selected item renders its text in here (`SelectItem`), into a node React leaves empty.
+            <span ref={context.setValueNode} style={{ display: "contents" }} />
+          ))
+        : placeholder}
     </SelectPrimitive.Value>
   );
 }

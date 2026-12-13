@@ -75,6 +75,13 @@ const MenuContext = React.createContext<{
   dismiss: React.RefObject<DismissHandlers>;
 } | null>(null);
 
+/**
+ * Whether the nearest Sub is open. Content takes `data-state` from the twin's own open state,
+ * not UI SDK's: UI SDK starts waiting for the exit animation as its state flips, before React
+ * would write `data-state="closed"` from it, and the content would vanish without animating.
+ */
+const SubContext = React.createContext(false);
+
 /** A cancellable stand-in for Radix's custom events: `preventDefault()` keeps the menu open. */
 function dismissEvent(source: Event | undefined): DismissEvent {
   let prevented = false;
@@ -136,10 +143,14 @@ const slot = (name: string) => () => ({ "data-slot": name });
 
 const checkedState = (state: { checked: boolean }) => ({ "data-state": state.checked ? "checked" : "unchecked" });
 
-/** Radix's content style: no focus outline (the content takes focus when opened by pointer). */
+/**
+ * Radix's content style: no focus outline (the content takes focus when opened by pointer). The
+ * exit animation holds its last frame: UI SDK removes the content a frame after it ends.
+ */
 const contentStyle = (style: React.CSSProperties | undefined) =>
   ({
     outline: "none",
+    animationFillMode: "forwards",
     "--radix-menubar-content-transform-origin": "var(--transform-origin)",
     "--radix-menubar-content-available-height": "var(--available-height)",
     "--radix-menubar-content-available-width": "var(--available-width)",
@@ -335,7 +346,7 @@ function MenubarContent({
         className,
       )}
       style={contentStyle(style)}
-      render={renderPart("div", {}, (state: { open: boolean }) => ({ ...openState(state), "data-slot": dataSlot }))}
+      render={renderPart("div", {}, () => ({ ...openState({ open: context?.open }), "data-slot": dataSlot }))}
       {...props}
     />
   );
@@ -532,8 +543,8 @@ function MenubarShortcut({ className, ...props }: React.ComponentProps<"span">) 
 }
 
 function MenubarSub({
-  open,
-  defaultOpen,
+  open: openProp,
+  defaultOpen = false,
   onOpenChange,
   children,
 }: {
@@ -542,10 +553,20 @@ function MenubarSub({
   onOpenChange?: (open: boolean) => void;
   children?: React.ReactNode;
 }) {
+  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
+  const open = openProp ?? uncontrolled;
   return (
-    <MenuSub open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
-      {children}
-    </MenuSub>
+    <SubContext.Provider value={open}>
+      <MenuSub
+        open={open}
+        onOpenChange={(next) => {
+          setUncontrolled(next);
+          onOpenChange?.(next);
+        }}
+      >
+        {children}
+      </MenuSub>
+    </SubContext.Provider>
   );
 }
 
@@ -597,6 +618,7 @@ function MenubarSubContent({
   "data-slot": dataSlot = "menubar-sub-content",
   ...props
 }: Omit<ContentProps, "side" | "align" | "onCloseAutoFocus">) {
+  const subOpen = React.useContext(SubContext);
   return (
     <MenuSubContent
       data-fx-surface=""
@@ -613,7 +635,7 @@ function MenubarSubContent({
         className,
       )}
       style={contentStyle(style)}
-      render={renderPart("div", {}, (state: { open: boolean }) => ({ ...openState(state), "data-slot": dataSlot }))}
+      render={renderPart("div", {}, () => ({ ...openState({ open: subOpen }), "data-slot": dataSlot }))}
       {...props}
     />
   );
