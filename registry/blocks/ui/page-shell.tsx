@@ -433,7 +433,7 @@ export function PageShell({
           <EffectSurface
             effect={bannerEffect}
             opacity={0.28}
-            className="rounded-(--card-radius) border border-line bg-surface-raised"
+            className="rounded-(--card-radius) border border-line bg-surface-raised surface-raised"
           >
             <div
               data-slot="page-shell-banner"
@@ -539,7 +539,7 @@ export function PageShell({
             {showEmpty ? (
               <Empty
                 {...effectProps(effect)}
-                className={cn("border border-line bg-surface-raised/50", effectClass(effect))}
+                className={cn("border border-line bg-surface-raised/50 surface-raised", effectClass(effect))}
               >
                 <EmptyHeader>
                   <EmptyMedia variant="icon">

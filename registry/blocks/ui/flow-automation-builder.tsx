@@ -181,7 +181,7 @@ export function FlowAutomationBuilder({
   const [live, setLive] = React.useState(defaultLive);
   return (
     <FlowEditor direction="TB" className={cn("h-[760px] flex-col rounded-(--card-radius) border", className)}>
-      <header className="flex items-center gap-3 border-b bg-surface-base px-4 py-2.5">
+      <header className="flex items-center gap-3 border-b bg-surface-base surface-base px-4 py-2.5">
         <span
           aria-hidden
           className="grid size-8 place-items-center rounded-(--button-radius) bg-warning/15 text-warning-ink [&_svg]:size-4"

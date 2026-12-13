@@ -58,7 +58,7 @@ import { cn } from "@/registry/core/lib/utils";
 type CardBase = Omit<ApprovalCardProps, "options" | "onResolve" | "children" | "title">;
 
 const previewBox =
-  "max-h-40 overflow-auto overscroll-contain rounded-(--field-radius) border border-line-subtle bg-surface-sunken px-3 py-2 [scrollbar-width:thin]";
+  "max-h-40 overflow-auto overscroll-contain rounded-(--field-radius) border border-line-subtle bg-surface-sunken surface-sunken px-3 py-2 [scrollbar-width:thin]";
 
 /** Footer buttons: 44px on a touch screen. */
 const footerButton = "pointer-coarse:h-11";

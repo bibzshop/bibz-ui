@@ -258,7 +258,7 @@ function confidenceBadgeClass(confidence: CsvMatchConfidence): string {
   if (confidence === "exact") return "border-success/30 bg-success/10 text-success";
   if (confidence === "high") return "border-info/30 bg-info/10 text-info";
   if (confidence === "suggested") return "border-warning/35 bg-warning/15 text-warning-ink dark:text-warning";
-  return "border-line bg-surface-sunken text-muted-foreground";
+  return "border-line bg-surface-sunken surface-sunken text-muted-foreground";
 }
 
 export function CsvImport({
@@ -442,7 +442,7 @@ export function CsvImport({
       data-slot="csv-import"
       {...effectProps(effect)}
       className={cn(
-        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
         effectClass(effect),
         className,
       )}
@@ -477,7 +477,7 @@ export function CsvImport({
                     ? "border-primary/40 bg-primary/10 font-medium text-foreground"
                     : done
                       ? "border-success/30 bg-success/5 text-foreground"
-                      : "border-line bg-surface-sunken/40 text-muted-foreground",
+                      : "border-line bg-surface-sunken/40 surface-sunken text-muted-foreground",
                 )}
               >
                 <span
@@ -521,10 +521,10 @@ export function CsvImport({
                 onDrop={handleDrop}
                 className={cn(
                   "flex flex-col items-center justify-center gap-3 rounded-(--card-radius) border-2 border-dashed px-6 py-8 text-center transition-colors",
-                  dragActive ? "border-primary bg-primary/5" : "border-line bg-surface-sunken/40",
+                  dragActive ? "border-primary bg-primary/5" : "border-line bg-surface-sunken/40 surface-sunken",
                 )}
               >
-                <span className="inline-flex size-10 items-center justify-center rounded-(--button-radius) border border-line bg-surface-raised text-muted-foreground">
+                <span className="inline-flex size-10 items-center justify-center rounded-(--button-radius) border border-line bg-surface-raised surface-raised text-muted-foreground">
                   <Upload className="size-5" />
                 </span>
                 <div className="space-y-1">
@@ -638,7 +638,7 @@ export function CsvImport({
                   return (
                     <div
                       key={match.columnIndex}
-                      className="grid gap-3 bg-surface-raised px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center"
+                      className="grid gap-3 bg-surface-raised surface-raised px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2">
@@ -704,7 +704,7 @@ export function CsvImport({
               transition={m.transition.fast}
               className="space-y-4"
             >
-              <div className="flex flex-col gap-3 rounded-(--field-radius) border border-line bg-surface-sunken/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 rounded-(--field-radius) border border-line bg-surface-sunken/50 surface-sunken px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <Badge variant="outline" className="border-success/30 bg-success/10 text-success tabular-nums">
                     {validRowCount} valid
@@ -742,7 +742,7 @@ export function CsvImport({
               <div className="overflow-x-auto rounded-(--card-radius) border border-line">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-line bg-surface-sunken/60 text-muted-foreground">
+                    <tr className="border-b border-line bg-surface-sunken/60 surface-sunken text-muted-foreground">
                       <th className="px-3 py-2 font-medium">#</th>
                       {fields.map((field) => (
                         <th key={field.key} className="px-3 py-2 font-medium whitespace-nowrap">
@@ -833,7 +833,7 @@ export function CsvImport({
                       tilt={-9}
                     />
                   }
-                  className="rounded-(--card-radius) border border-line bg-surface-sunken/35 p-6"
+                  className="rounded-(--card-radius) border border-line bg-surface-sunken/35 surface-sunken p-6"
                 >
                   <div className="max-w-lg space-y-4">
                     <div className="space-y-1">
@@ -848,19 +848,19 @@ export function CsvImport({
                     </div>
 
                     <div className="grid grid-cols-3 gap-2.5">
-                      <div className="rounded-(--field-radius) border border-line bg-surface-raised p-3">
+                      <div className="rounded-(--field-radius) border border-line bg-surface-raised surface-raised p-3">
                         <p className="text-[11px] text-muted-foreground">Imported</p>
                         <p className="mt-1 font-mono text-lg font-semibold text-success tabular-nums">
                           {summary.imported.length}
                         </p>
                       </div>
-                      <div className="rounded-(--field-radius) border border-line bg-surface-raised p-3">
+                      <div className="rounded-(--field-radius) border border-line bg-surface-raised surface-raised p-3">
                         <p className="text-[11px] text-muted-foreground">Skipped</p>
                         <p className="mt-1 font-mono text-lg font-semibold text-warning-ink dark:text-warning tabular-nums">
                           {summary.skipped}
                         </p>
                       </div>
-                      <div className="rounded-(--field-radius) border border-line bg-surface-raised p-3">
+                      <div className="rounded-(--field-radius) border border-line bg-surface-raised surface-raised p-3">
                         <p className="text-[11px] text-muted-foreground">Columns</p>
                         <p className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums">
                           {matches.filter((cm) => cm.fieldKey !== null).length}

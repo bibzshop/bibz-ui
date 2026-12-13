@@ -159,7 +159,7 @@ export function GanttRoadmap({
       <div
         {...effectProps(effect)}
         className={cn(
-          "w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+          "w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
           effectClass(effect),
         )}
       >

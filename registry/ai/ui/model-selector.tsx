@@ -365,10 +365,7 @@ export function ModelSelector({
       defaultValue={currentModel?.id ?? (defaultOption ? "__default" : undefined)}
     >
       {showSearch ? (
-        <CommandInput
-          placeholder={l.search}
-          className="h-10 text-base sm:text-sm"
-        />
+        <CommandInput placeholder={l.search} className="h-10 text-base sm:text-sm" />
       ) : isMobile ? null : (
         <div className="flex items-center justify-between px-3 pt-2.5 pb-1 text-muted-foreground text-xs">
           <span className="font-medium text-foreground">{l.heading}</span>

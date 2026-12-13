@@ -260,7 +260,7 @@ function DiffViewer({
         data-mode={mode}
         {...effectProps(effect)}
         className={cn(
-          "@container/diff flex w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground",
+          "@container/diff flex w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card text-card-foreground",
           effectClass(fx),
           className,
         )}

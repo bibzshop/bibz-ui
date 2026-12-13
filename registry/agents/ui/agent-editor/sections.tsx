@@ -524,7 +524,7 @@ function InventoryItem({
     <div
       data-slot="agent-editor-inventory-item"
       className={cn(
-        "group/asset relative flex min-w-0 flex-col gap-2 rounded-(--field-radius) border border-line-subtle bg-card px-3 py-2.5",
+        "group/asset relative flex min-w-0 flex-col gap-2 rounded-(--field-radius) border border-line-subtle bg-card surface-card px-3 py-2.5",
         "transition-[border-color,background-color,translate] duration-base ease-enter",
         onOpen && "has-[[data-asset-open]:hover]:-translate-y-px has-[[data-asset-open]:hover]:border-line",
         className,

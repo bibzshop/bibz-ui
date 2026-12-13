@@ -111,7 +111,7 @@ function Header({
   const [published, setPublished] = React.useState(false);
   const dirty = history.canUndo;
   return (
-    <header className="flex items-center gap-3 border-b bg-surface-base px-4 py-2.5">
+    <header className="flex items-center gap-3 border-b bg-surface-base surface-base px-4 py-2.5">
       <span
         aria-hidden
         className="grid size-8 place-items-center rounded-(--button-radius) bg-primary/12 text-primary [&_svg]:size-4"

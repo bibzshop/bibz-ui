@@ -22,15 +22,7 @@ import { Input } from "@/registry/base/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/registry/base/ui/sheet";
-import {
-  ArrowUpDown,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "@/registry/core/lib/icons";
+import { ArrowUpDown, Check, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -339,7 +331,7 @@ export function DataViews<T>({
         "flex w-full min-w-0 flex-col gap-3",
         variant === "card" &&
           cn(
-            "rounded-(--card-radius) border border-line bg-surface-raised p-4 shadow-(--card-shadow) transition-[border-color,box-shadow] duration-base ease-standard",
+            "rounded-(--card-radius) border border-line surface-raised bg-surface-raised p-4 shadow-(--card-shadow) transition-[border-color,box-shadow] duration-base ease-standard",
             effectClass(effect),
           ),
         className,
@@ -549,9 +541,7 @@ export function DataViews<T>({
             effectClass(effect),
           )}
         >
-          <span className="font-medium text-foreground">
-            {selectedItems.length} selected
-          </span>
+          <span className="font-medium text-foreground">{selectedItems.length} selected</span>
           <div className="flex items-center gap-2">
             {bulkActions ? bulkActions(selectedItems, clearSelection) : null}
             <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={clearSelection}>

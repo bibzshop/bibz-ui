@@ -487,12 +487,7 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
       onClick={handleClick}
       onPointerEnter={handleEnter}
       onPointerLeave={handleLeave}
-      className={cn(
-        "relative select-none",
-        trigger === "click" && "cursor-pointer",
-        effectClass(effect),
-        className,
-      )}
+      className={cn("relative select-none", trigger === "click" && "cursor-pointer", effectClass(effect), className)}
       style={style}
       {...props}
     >
@@ -504,7 +499,7 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
       >
         {src ? (
           <div
-            className="relative w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken"
+            className="relative w-full overflow-hidden rounded-(--card-radius) border border-line surface-sunken bg-surface-sunken"
             style={{ aspectRatio }}
           >
             <img src={src} alt={alt} crossOrigin="anonymous" className="size-full object-cover" />

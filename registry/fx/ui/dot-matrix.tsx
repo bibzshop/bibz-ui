@@ -119,7 +119,7 @@ export function StatCard({
   readonly children: React.ReactNode;
 }) {
   return (
-    <section className={cn("relative min-w-0 rounded-xl border bg-card/40 p-4 md:p-5", className)}>
+    <section className={cn("relative min-w-0 rounded-xl border bg-card/40 surface-card p-4 md:p-5", className)}>
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           {kicker ? <p className="text-primary font-mono text-[10px] tracking-[0.18em] uppercase">{kicker}</p> : null}

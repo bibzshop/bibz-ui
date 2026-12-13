@@ -102,7 +102,7 @@ function Idea({ data }: NodeProps<IdeaNode>) {
         "transition-[box-shadow,border-color] duration-base ease-standard in-[.selected]:ring-[3px] in-[.selected]:ring-ring/30",
         data.depth === 0 && "bg-primary px-6 py-3 text-base font-semibold text-primary-foreground type-display",
         data.depth === 1 && cn("px-4 py-2 text-sm font-medium", TONES[data.tone % TONES.length]),
-        data.depth > 1 && "bg-card px-3 py-1.5 text-xs text-card-foreground",
+        data.depth > 1 && "bg-card surface-card px-3 py-1.5 text-xs text-card-foreground",
       )}
     >
       <FlowHandle type="target" position={Position.Top} style={CENTER} isConnectable={false} />

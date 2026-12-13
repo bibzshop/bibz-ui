@@ -620,7 +620,7 @@ function SankeyChart({
       data-slot="sankey-chart"
       data-mode={mode}
       className={cn(
-        "@container relative flex w-full select-none flex-col gap-3 overflow-hidden rounded-(--card-radius) bg-surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
+        "@container relative flex w-full select-none flex-col gap-3 overflow-hidden rounded-(--card-radius) bg-surface-raised surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
         className,
       )}
       onMouseLeave={() => setActive(null)}
@@ -751,7 +751,7 @@ function SankeyChart({
                     d={ll.ribbonPath}
                     fill={fillValue}
                     fillOpacity={baseOpacity}
-                    className="transition-[fill-opacity] duration-150 motion-reduced:transition-none"
+                    className="transition-[fill-opacity] duration-fast motion-reduced:transition-none"
                   />
                   {animated && highlight && isHighlighted && (
                     <path
@@ -773,7 +773,7 @@ function SankeyChart({
           {/* Nodes */}
           <g
             data-slot="sankey-chart-nodes"
-            className="transition-opacity duration-700 motion-reduced:transition-none"
+            className="transition-opacity duration-slower motion-reduced:transition-none"
             style={{ opacity: revealed ? 1 : 0 }}
           >
             {layout.nodes.map((ln) => {
@@ -797,7 +797,7 @@ function SankeyChart({
                   data-slot="sankey-chart-node"
                   data-active={isFocused ? "true" : undefined}
                   className={cn(
-                    "outline-none transition-opacity duration-150 motion-reduced:transition-none",
+                    "outline-none transition-opacity duration-fast motion-reduced:transition-none",
                     onNodeClick && "cursor-pointer",
                     !isHighlighted && "opacity-30",
                   )}

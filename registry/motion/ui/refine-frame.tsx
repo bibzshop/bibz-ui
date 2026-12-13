@@ -101,7 +101,7 @@ export function RefineFrame({
       aria-busy={status === "queued" || status === "generating" || status === "refining"}
       style={{ aspectRatio, ...style }}
       className={cn(
-        "relative isolate w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken",
+        "relative isolate w-full overflow-hidden rounded-(--card-radius) border border-line surface-sunken bg-surface-sunken",
         className,
       )}
       {...props}
@@ -127,9 +127,9 @@ export function RefineFrame({
             exit={{ opacity: 0 }}
             transition={m.transition.base}
             style={QUEUED_GRID_STYLE}
-            className="absolute inset-0 flex items-center justify-center bg-surface-sunken/85"
+            className="absolute inset-0 flex items-center justify-center surface-sunken bg-surface-sunken/85"
           >
-            <div className="inline-flex items-center gap-2 rounded-pill border border-line bg-surface-overlay/90 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 rounded-pill border border-line surface-overlay bg-surface-overlay/90 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur-sm">
               <motion.span
                 aria-hidden
                 className="size-2 rounded-full bg-muted-foreground"
@@ -149,7 +149,7 @@ export function RefineFrame({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={m.transition.base}
-            className="pointer-events-none absolute inset-0 overflow-hidden bg-surface-sunken/35"
+            className="pointer-events-none absolute inset-0 overflow-hidden surface-sunken bg-surface-sunken/35"
           >
             <div style={MOSAIC_VEIL_STYLE} className="absolute inset-0 opacity-80" />
             {!m.reduced ? (
@@ -208,7 +208,7 @@ export function RefineFrame({
             exit={{ opacity: 0 }}
             transition={m.transition.base}
             role="alert"
-            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface-sunken/85 p-4 text-center backdrop-blur-xs"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 surface-sunken bg-surface-sunken/85 p-4 text-center backdrop-blur-xs"
           >
             <div className="flex size-9 items-center justify-center rounded-full border border-destructive/30 bg-destructive/10 text-destructive">
               <AlertCircle className="size-4" aria-hidden />
@@ -238,7 +238,7 @@ export function RefineFrame({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: m.reduced ? 0 : 4 }}
             transition={m.transition.base}
-            className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center justify-between gap-3 rounded-(--radius-md) border border-line bg-surface-overlay/90 px-3 py-2 text-xs text-foreground shadow-xs backdrop-blur-md"
+            className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center justify-between gap-3 rounded-(--radius-md) border border-line surface-overlay bg-surface-overlay/90 px-3 py-2 text-xs text-foreground shadow-xs backdrop-blur-md"
           >
             <div className="flex min-w-0 items-center gap-2">
               <Sparkles aria-hidden className={cn("size-3.5 shrink-0 text-primary", !m.reduced && "animate-pulse")} />
@@ -268,7 +268,7 @@ export function RefineFrame({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: m.reduced ? 0 : -4 }}
             transition={m.transition.base}
-            className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface-overlay/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-xs backdrop-blur-md"
+            className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-pill border border-line surface-overlay bg-surface-overlay/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-xs backdrop-blur-md"
           >
             <Check className="size-3.5 text-success" aria-hidden />
             <span>{displayLabel}</span>

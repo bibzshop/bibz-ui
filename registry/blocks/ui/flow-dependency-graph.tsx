@@ -104,7 +104,7 @@ function PackageChip({
       data-state={data.state}
       style={{ "--stagger": data.index } as React.CSSProperties}
       className={cn(
-        "flex animate-enter items-center gap-2 rounded-(--card-radius) border bg-card py-1.5 pr-3 pl-1.5 text-card-foreground shadow-(--card-shadow)",
+        "flex animate-enter items-center gap-2 rounded-(--card-radius) border bg-card surface-card py-1.5 pr-3 pl-1.5 text-card-foreground shadow-(--card-shadow)",
         "transition-[opacity,border-color,box-shadow] duration-base ease-standard",
         data.state === "focus" && "border-primary ring-[3px] ring-ring/30",
         data.state === "linked" && "border-line-strong",

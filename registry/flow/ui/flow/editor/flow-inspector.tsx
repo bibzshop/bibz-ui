@@ -237,7 +237,7 @@ function FlowInspector({ empty, className, children, ...props }: FlowInspectorPr
     <aside
       data-slot="flow-inspector"
       aria-label="Node properties"
-      className={cn("flex w-80 shrink-0 flex-col border-l bg-surface-base", className)}
+      className={cn("flex w-80 shrink-0 flex-col border-l bg-surface-base surface-base", className)}
       {...props}
     >
       <ScrollArea className="min-h-0 flex-1">

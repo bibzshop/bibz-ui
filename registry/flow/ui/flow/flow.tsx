@@ -125,7 +125,7 @@ function Flow<N extends Node = Node, E extends Edge = Edge>({
           ref={setRef}
           data-slot="flow"
           data-background={background}
-          className={cn("bg-surface-sunken text-foreground", className)}
+          className={cn("bg-surface-sunken surface-sunken text-foreground", className)}
           fitViewOptions={{ duration: m.duration.slower * 1000, ...fit }}
           proOptions={{ hideAttribution: true, ...proOptions }}
           connectionLineComponent={connectionLineComponent}

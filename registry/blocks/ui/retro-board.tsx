@@ -157,7 +157,7 @@ function RetroBoard({
     <section
       data-slot="retro-board"
       className={cn(
-        "overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-(--card-shadow)",
+        "overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card text-card-foreground shadow-(--card-shadow)",
         className,
       )}
       {...props}

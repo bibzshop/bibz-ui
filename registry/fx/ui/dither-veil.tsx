@@ -225,7 +225,7 @@ function BayerVeilCanvas({ animated, cellSize }: { readonly animated: boolean; r
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-surface-raised/85 backdrop-blur-sm"
+      className="pointer-events-none absolute inset-0 overflow-hidden bg-surface-raised/85 surface-raised backdrop-blur-sm"
     >
       {painted ? null : (
         <div
@@ -601,7 +601,7 @@ export function DitherVeil({
         data-state={revealed ? "revealed" : "veiled"}
         data-mode={mode}
         className={cn(
-          "relative flex items-center gap-1.5 rounded-(--card-radius) border border-line bg-surface-raised p-1.5 shadow-(--card-shadow)",
+          "relative flex items-center gap-1.5 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-1.5 shadow-(--card-shadow)",
           className,
         )}
         {...props}

@@ -581,10 +581,10 @@ function JsonInspector({
       className={cn(
         "flex w-full flex-col overflow-hidden @container rounded-(--card-radius) text-card-foreground transition-[border-color,box-shadow] duration-base ease-standard",
         variant === "flat"
-          ? "bg-surface-sunken/50 shadow-none"
+          ? "surface-sunken bg-surface-sunken/50 shadow-none"
           : variant === "bordered"
-            ? "border border-line-strong bg-surface-raised shadow-none"
-            : "bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]",
+            ? "border border-line-strong surface-raised bg-surface-raised shadow-none"
+            : "surface-raised bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]",
         effectClass(effect),
         className,
       )}
@@ -593,7 +593,7 @@ function JsonInspector({
       {showToolbar && (
         <div
           data-slot="json-inspector-toolbar"
-          className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-sunken px-3 py-2"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-line surface-sunken bg-surface-sunken px-3 py-2"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {searchable && (

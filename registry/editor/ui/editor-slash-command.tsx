@@ -55,7 +55,7 @@ function EditorSlashMenu(props: EditorSuggestionMenuProps<EditorAction>) {
       empty="No matching block"
       renderItem={(a) => (
         <>
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-sm border border-line-subtle bg-surface-raised [&_svg]:size-4">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-sm border border-line-subtle bg-surface-raised surface-raised [&_svg]:size-4">
             <a.icon />
           </span>
           <span className="flex min-w-0 flex-col">

@@ -462,7 +462,7 @@ function RatioBalancer({
       data-mode={mode}
       data-compact={compact ? "true" : undefined}
       className={cn(
-        "@container flex w-full flex-col gap-4 rounded-(--card-radius) bg-surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
+        "@container flex w-full flex-col gap-4 rounded-(--card-radius) bg-surface-raised surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
         className,
       )}
       {...props}
@@ -472,7 +472,7 @@ function RatioBalancer({
         <div
           ref={trackRef}
           data-slot="ratio-balancer-track"
-          className="relative flex w-full overflow-hidden rounded-(--radius) bg-surface-sunken shadow-[0_0_0_1px_var(--color-line)]"
+          className="relative flex w-full overflow-hidden rounded-(--radius) bg-surface-sunken surface-sunken shadow-[0_0_0_1px_var(--color-line)]"
           style={{ height: trackHeight }}
         >
           {segments.map((seg, i) => {
@@ -502,7 +502,7 @@ function RatioBalancer({
                     ? "duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
                     : draggingDivider !== null
                       ? "duration-0"
-                      : "duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)]",
+                      : "duration-slow ease-[cubic-bezier(0.34,1.36,0.64,1)]",
                   i > 0 && "border-l-2 border-surface-raised",
                   seg.locked && "opacity-70",
                   isDimmed && !seg.locked && "opacity-75",
@@ -512,7 +512,7 @@ function RatioBalancer({
                 {pct >= 11 && (
                   <span
                     className={cn(
-                      "pointer-events-none flex items-center gap-1 truncate rounded-full bg-surface-raised/92 px-2 py-0.5 text-[11px] font-medium text-foreground shadow-xs tabular-nums",
+                      "pointer-events-none flex items-center gap-1 truncate rounded-full bg-surface-raised/92 surface-raised px-2 py-0.5 text-[11px] font-medium text-foreground shadow-xs tabular-nums",
                       mode === "default" && "backdrop-blur-[2px]",
                     )}
                   >
@@ -564,7 +564,7 @@ function RatioBalancer({
               {isDragging && activeL && activeR && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded-full border border-line bg-surface-floating px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-foreground shadow-md tabular-nums"
+                  className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded-full border border-line bg-surface-floating surface-floating px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-foreground shadow-md tabular-nums"
                 >
                   {activeL.value.toFixed(precision)}
                   {unit} / {activeR.value.toFixed(precision)}
@@ -573,7 +573,7 @@ function RatioBalancer({
               )}
               <span
                 className={cn(
-                  "flex w-3 items-center justify-center rounded-full border border-line-strong bg-surface-raised text-muted-foreground shadow-sm transition-all duration-150 motion-reduced:transition-none",
+                  "flex w-3 items-center justify-center rounded-full border border-line-strong bg-surface-raised text-muted-foreground shadow-sm transition-all duration-fast motion-reduced:transition-none",
                   canDrag && "group-hover:scale-x-110 group-hover:border-foreground/50 group-hover:text-foreground",
                   isDragging && "scale-110 border-primary bg-primary text-primary-foreground shadow-md",
                 )}

@@ -141,7 +141,7 @@ export function KanbanSwimlanes({
               title={title(c)}
               icon={COLUMNS[c]?.icon}
               lineClassName={COLUMNS[c]?.line}
-              className="rounded-(--card-radius) border border-line bg-surface-sunken/60"
+              className="rounded-(--card-radius) border border-line bg-surface-sunken/60 surface-sunken"
             />
           ))}
         </KanbanLaneHeaders>
@@ -179,7 +179,7 @@ export function KanbanSwimlanes({
       </KanbanBoard>
       <KanbanOverlay<Story>>
         {(story) => (
-          <div className="rounded-(--card-radius) border border-line bg-card p-3 text-sm text-card-foreground">
+          <div className="rounded-(--card-radius) border border-line bg-card surface-card p-3 text-sm text-card-foreground">
             <StoryTile story={story} />
           </div>
         )}

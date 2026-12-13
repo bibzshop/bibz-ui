@@ -574,7 +574,7 @@ function VideoPlayer({
   ...props
 }: VideoPlayerProps) {
   return (
-    <MediaPlayer className={cn("border border-line bg-surface-raised", className)} {...props}>
+    <MediaPlayer className={cn("border border-line bg-surface-raised surface-raised", className)} {...props}>
       <MediaPlayerVideo
         src={src}
         poster={poster}
@@ -626,7 +626,7 @@ function AudioPlayer({
   ...props
 }: AudioPlayerProps) {
   return (
-    <MediaPlayer className={cn("border border-line bg-surface-raised", className)} {...props}>
+    <MediaPlayer className={cn("border border-line bg-surface-raised surface-raised", className)} {...props}>
       <MediaPlayerAudio
         src={src}
         autoPlay={autoPlay}

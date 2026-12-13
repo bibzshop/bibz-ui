@@ -564,7 +564,7 @@ export function DuelCard({
   // Under `glass`, ONLY floating overlays + subtle 1px top rim get frosted glass.
   // Under `afterglow`, card stays clean at rest and glows dynamically via `dragIntensity` or `highlighted`.
   const rootClassName = cn(
-    "group relative isolate flex w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-(--card-shadow) select-none",
+    "group relative isolate flex w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card text-card-foreground shadow-(--card-shadow) select-none",
     "transition-[border-color,box-shadow] duration-base ease-standard",
     highlighted && "border-primary/70 ring-1 ring-primary/30",
     isAfterglow && !highlighted && "hover:border-primary/45",
@@ -801,7 +801,7 @@ export function DuelCard({
                     className={cn(
                       "inline-flex items-center rounded-(--badge-radius) border px-2 py-0.5 text-[10px] font-medium tracking-wide",
                       isGlass
-                        ? "border-foreground/15 bg-surface-overlay/70 text-foreground backdrop-blur-md"
+                        ? "border-foreground/15 bg-surface-overlay/70 surface-overlay text-foreground backdrop-blur-md"
                         : "border-line bg-muted/60 text-muted-foreground",
                     )}
                   >
@@ -935,7 +935,7 @@ export function DuelCard({
       )}
 
       {/* Clean typographic footer on 100% solid `bg-card` */}
-      <div className="relative z-10 flex flex-1 flex-col gap-3.5 bg-card p-4 sm:p-5">
+      <div className="relative z-10 flex flex-1 flex-col gap-3.5 bg-card surface-card p-4 sm:p-5">
         <div className="space-y-1">
           {item.meta && item.image ? (
             <p className="font-mono text-[11px] tracking-wide text-muted-foreground">{item.meta}</p>
@@ -1279,8 +1279,8 @@ function VersusMedallion({ leftDragX, rightDragX, resolvedEffect, reduced }: Ver
         className={cn(
           "relative flex size-11 items-center justify-center rounded-full border font-mono text-xs font-black tracking-widest shadow-overlay",
           isGlass
-            ? "border-foreground/18 bg-surface-overlay/72 text-foreground backdrop-blur-xl shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_20%,transparent),var(--surface-overlay-shadow)]"
-            : "border-line bg-card text-foreground",
+            ? "border-foreground/18 bg-surface-overlay/72 surface-overlay text-foreground backdrop-blur-xl shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_20%,transparent),var(--surface-overlay-shadow)]"
+            : "border-line bg-card surface-card text-foreground",
         )}
       >
         {/* Dynamic active winner halo when dragging */}
@@ -1874,8 +1874,8 @@ export function DuelControls({ showShortcuts = true, className, ...props }: Duel
         className={cn(
           "inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 transition-[border-color,box-shadow] duration-base sm:gap-3 sm:px-4",
           isGlass
-            ? "border-foreground/15 bg-surface-overlay/65 backdrop-blur-xl shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_18%,transparent),var(--surface-overlay-shadow)]"
-            : "border-line bg-card shadow-overlay",
+            ? "border-foreground/15 bg-surface-overlay/65 surface-overlay backdrop-blur-xl shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_18%,transparent),var(--surface-overlay-shadow)]"
+            : "border-line bg-card surface-card shadow-overlay",
           isAfterglow &&
             "hover:border-primary/45 hover:shadow-[0_0_24px_-10px_color-mix(in_oklab,var(--primary)_42%,transparent)]",
         )}
@@ -2011,7 +2011,7 @@ export function DuelSummary({
     <section
       data-slot="duel-summary"
       className={cn(
-        "w-full rounded-(--card-radius) border border-line bg-card p-5 text-card-foreground shadow-(--card-shadow) sm:p-6",
+        "w-full rounded-(--card-radius) border border-line bg-card surface-card p-5 text-card-foreground shadow-(--card-shadow) sm:p-6",
         className,
       )}
       {...props}
@@ -2059,7 +2059,7 @@ export function DuelSummary({
                 animate={{ opacity: 1, y: 0 }}
                 transition={m.reduced ? m.transition.fast : { ...m.spring.snappy, delay: m.delay(idx) }}
                 className={cn(
-                  "relative flex flex-col overflow-hidden rounded-(--card-radius) border bg-card",
+                  "relative flex flex-col overflow-hidden rounded-(--card-radius) border bg-card surface-card",
                   isChampion ? "border-primary/65 ring-1 ring-primary/25" : "border-line",
                   isAfterglow &&
                     isChampion &&
@@ -2095,7 +2095,7 @@ export function DuelSummary({
                   </div>
                 ) : null}
 
-                <div className="flex flex-1 flex-col gap-2 bg-card p-3.5">
+                <div className="flex flex-1 flex-col gap-2 bg-card surface-card p-3.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-card-foreground">{entry.item.title}</p>
@@ -2476,7 +2476,7 @@ export function Duel({
               <div data-slot="duel-header" className="flex flex-col gap-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex size-7 items-center justify-center rounded-(--button-radius) border border-line bg-card text-primary">
+                    <span className="inline-flex size-7 items-center justify-center rounded-(--button-radius) border border-line bg-card surface-card text-primary">
                       {layout === "stack" ? <Flame className="size-4" /> : <Swords className="size-4" />}
                     </span>
                     <div className="flex items-baseline gap-2">

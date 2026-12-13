@@ -250,7 +250,7 @@ export function KanbanIssues({
       </KanbanBoard>
       <KanbanOverlay<Issue>>
         {(issue) => (
-          <div className="rounded-(--card-radius) border border-line bg-card p-3 text-sm text-card-foreground">
+          <div className="rounded-(--card-radius) border border-line bg-card surface-card p-3 text-sm text-card-foreground">
             <IssueTile issue={issue} />
           </div>
         )}

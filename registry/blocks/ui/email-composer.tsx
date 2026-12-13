@@ -164,7 +164,7 @@ function EmailComposer({
       <div
         data-slot="email-composer"
         className={cn(
-          "mx-auto flex w-full max-w-2xl flex-col items-center gap-3 rounded-(--card-radius) border border-line bg-card p-10 text-center shadow-(--card-shadow)",
+          "mx-auto flex w-full max-w-2xl flex-col items-center gap-3 rounded-(--card-radius) border border-line bg-card surface-card p-10 text-center shadow-(--card-shadow)",
           className,
         )}
         {...props}
@@ -190,12 +190,12 @@ function EmailComposer({
     <div
       data-slot="email-composer"
       className={cn(
-        "mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-(--card-shadow)",
+        "mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card text-card-foreground shadow-(--card-shadow)",
         className,
       )}
       {...props}
     >
-      <div className="flex items-center justify-between bg-surface-sunken px-4 py-2">
+      <div className="flex items-center justify-between bg-surface-sunken surface-sunken px-4 py-2">
         <span className="text-sm font-medium">New message</span>
         <Button variant="ghost" size="icon-xs" aria-label="Close" onClick={onDiscard}>
           <X />
@@ -256,7 +256,7 @@ function EmailComposer({
             {files.map((f, i) => (
               <li
                 key={`${f.name}-${i}`}
-                className="flex items-center gap-2 rounded-(--shape-md) border border-line bg-surface-sunken py-1 pr-1 pl-2.5 text-xs"
+                className="flex items-center gap-2 rounded-(--shape-md) border border-line bg-surface-sunken surface-sunken py-1 pr-1 pl-2.5 text-xs"
               >
                 <Paperclip className="size-3.5 text-muted-foreground" />
                 <span className="max-w-40 truncate">{f.name}</span>

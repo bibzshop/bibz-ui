@@ -514,7 +514,8 @@ export function MarkdownEditor({
       data-fx-effect={effect !== "inherit" ? effect : undefined}
       className={cn(
         "flex min-h-0 flex-col transition-[border-color,box-shadow] duration-base ease-standard",
-        variant === "bordered" && "rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        variant === "bordered" &&
+          "rounded-(--card-radius) border border-line surface-raised bg-surface-raised shadow-(--card-shadow)",
         variant === "flush" && "border-0 bg-transparent",
         effect !== "shimmer" && effectClass(effect),
         className,
@@ -524,10 +525,7 @@ export function MarkdownEditor({
         <div
           data-slot="markdown-editor-toolbar"
           {...effectProps(effect)}
-          className={cn(
-            "flex shrink-0 items-center gap-2 border-b border-line px-2 py-1.5",
-            effectClass(effect),
-          )}
+          className={cn("flex shrink-0 items-center gap-2 border-b border-line px-2 py-1.5", effectClass(effect))}
         >
           {toolbar}
           <SegmentedControl

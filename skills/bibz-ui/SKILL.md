@@ -6,7 +6,7 @@ description: Build React UI with Bibz UI, the `@bibz` shadcn registry (also the 
 
 # Building with Bibz UI
 
-Bibz UI is about 140 React components (React 19, Tailwind 4, TypeScript strict, on Radix, Base UI or UI SDK) served as a shadcn registry named `@bibz` backed by the npm package `@bibzshop/ui`: `shadcn add @bibz/<name>` writes a one-line re-export of the package where the component would sit (it follows the library: `pnpm update @bibzshop/ui` brings new versions), and `@bibz/<name>-src` copies the source instead (to change it from the inside; it stops following). Import from `@/components/...` either way. Prefer the plain name; take `-src` only when a component must change inside, never for the theme, the icons or a provider alone. A theme with four axes (style, colours, icons, fonts) gives them their look. Your job is to **find the component that exists, install it, compose it** — not to write one.
+Bibz UI is about 140 React components (React 19, Tailwind 4, TypeScript strict, on Radix, Base UI or UI SDK) served as a shadcn registry named `@bibz` backed by the npm package `@bibzshop/ui`: `shadcn add @bibz/<name>` writes a one-line re-export of the package where the component would sit (it follows the library: `pnpm update @bibzshop/ui` brings new versions), and `@bibz/<name>-src` copies the source instead (to change it from the inside; it stops following). Import from `@/components/...` either way. Prefer the plain name; take `-src` only when a component must change inside, never for the theme, the icons or a provider alone. A theme made of independent layers (below) gives them their look. Your job is to **find the component that exists, install it, compose it** — not to write one.
 
 Next to this file: `components.md` (every item, one line each: grep it) and `recipes.md` (ten worked screens: theme root, app shell, settings form, CRUD table, kanban, chat, dashboard, landing, agents, app with login and settings).
 
@@ -81,6 +81,9 @@ By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entr
 | A whiteboard, a sketch, a diagram drawn by hand                                  | `whiteboard` (Excalidraw, `whiteboard.css`) + `whiteboard-toolbar` `whiteboard-library` `whiteboard-export-menu` `whiteboard-collaborators`; static preview: `whiteboard-viewer`; ready-made: `brainstorm-board` `wireframe-sketch` `retro-board` |
 | Animated text, icons or numbers                                                  | `animated-icons` (36 animated glyphs) `stamp` `text-reveal` `text-scramble` `text-typewriter` `text-shimmer` `text-rotate` `number-ticker`                                                                                                                                         |
 | Entrances and scroll                                                             | `reveal` `stagger` `marquee` `parallax` `scroll-progress` `timeline`; pointer: `magnetic` `tilt` `spotlight` `ripple`; SVG: `draw` `morph`                                                                                                                                         |
+| A glass / liquid / pixel / paper look for every surface | a **material** in the theme (`material: { id: "liquid" }`), not component edits |
+| Different motion everywhere (calm, spring, cinema, glitch) | an **animation** preset in the theme (`animation: "spring"`) |
+| A noise, gradient, aurora or grid page background | **atmosphere** in the theme (`atmosphere: { backdrop, shaders }`) |
 | A background, texture or composable effect                                       | `effect-surface` (one-line wrapper for any effect) `grainient` `dither` `dither-veil` (privacy mask) `afterglow` `dot-meter` `mesh-gradient` `ambient-background` `ascii` `dot-matrix` `liquid-glass`                                                                              |
 | A media card (film, book, album)                                                 | `poster-card` (a pattern over `card`)                                                                                                                                                                                                                                              |
 | A login, sign-up, 2FA code, password reset                                       | `auth-login` `auth-signup` `auth-otp` `auth-forgot-password`; your own auth screen: `auth-shell` (centred or split, provider buttons, submit)                                                                                                                                      |
@@ -106,20 +109,46 @@ Not in the table, or preparing a new screen: if a `bibz` MCP server is connected
 
 ## Theme
 
-`Theme` (`@/lib/theme`) is plain data; `useTheme()` returns `{ theme, setTheme }`; it is saved in localStorage.
+`Theme` (`@/lib/theme`) is plain JSON: `useTheme()` returns `{ theme, setTheme }`, saved in localStorage. It is a stack of independent layers, each changing every component at once:
 
-| Axis    | Field                              | Values                                                                                                                                                                         |
-| ------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Style   | `skin`                             | the eleven above; each needs its `@bibz/style-<id>` and its CSS import                                                                                                         |
-| Effect  | `effect`                           | auto (follows style), none, glass, dither, afterglow, grainient, shimmer, dot — transforms effect-aware controls, images, reveals and charts globally (`data-effect`)          |
-| Colours | `palette`, `hue`, `chroma`, `mode` | default, amber, forest, graphite, ink, ocean, rose, sand, signal, violet, or `custom` (+ `hue` 0-360, `chroma` 0-1.6); mode light / dark / system                              |
-| Icons   | `icons.set`, `.stroke`             | lucide, tabler, phosphor, hugeicons, remix; light / regular / bold. Non-Lucide: `add @bibz/icons-all`, then `<ThemeProvider iconSets={allIconSets}>` (`@/lib/icons/icon-sets`) |
-| Fonts   | `fonts.body`, `.display`, `.code`  | `"style"` (the style's own) or a font id: `add @bibz/font-<id>`, import its package once in `main.tsx`                                                                         |
+| Layer | Field | Decides |
+| --- | --- | --- |
+| Primitives | registry URL | Radix, Base UI or UI SDK (install time) |
+| Style | `skin` | the design language: the eleven above, each needs `@bibz/style-<id>` and its CSS import |
+| Tweaks | `tweaks` | `radius`, `shadow`, `colors` / `dark` (page, surface, text, accent) over the style |
+| Material | `material` | what surfaces are made of, and how overlays appear |
+| Animation | `animation` | how things move |
+| Atmosphere | `atmosphere` | backdrop and shaders, under, inside or over the UI |
+| Palette, icons, fonts | `palette` (+ `hue`, `chroma`), `mode`, `icons.set` / `.stroke`, `fonts.body` / `.display` / `.code` | accent, icon set (non-Lucide: `add @bibz/icons-all` + `<ThemeProvider iconSets={allIconSets}>`), faces (`"style"` or `add @bibz/font-<id>`) |
 
-- Change style: `setTheme((t) => withStyle(t, "glass"))` — takes the style's palette, icons, fonts and texture; `withStyle(t, id, ["palette"])` keeps the user's palette. A style may propose fonts (`SKINS` in `@/lib/theme-options`, `defaults.fonts`): install those `@bibz/font-<id>` or the browser falls back to a system face.
-- A ready-made theme: `add @bibz/preset-<name>` (arcade, bibz, frost, myne, paper, poster, soft, studio), then `defaultTheme={preset}` from `@/styles/bibz/presets/<name>.json`.
+`texture` (0-2.2) scales the effects. Every field is optional and parsed tolerantly: an unknown value falls back on its default.
+
+```json
+{
+  "skin": "modern", "palette": "ocean", "mode": "dark", "texture": 1,
+  "animation": "spring",
+  "material": { "id": "liquid", "params": { "variant": "organic", "liquidity": 60 } },
+  "atmosphere": { "backdrop": "aurora", "shaders": { "noise": 0.3 }, "layer": "under" },
+  "tweaks": { "radius": 26, "shadow": "float", "dark": { "page": "#0b1d2c", "accent": "#7fdcff" } }
+}
+```
+
+Ids (params, ranges and the full spec: MCP `get_theme_engine`, `docs/engine.md`):
+- **material**: solid, glass, liquid, pixel, holo, riso, paper, clay; `reveal` auto or none, drop, pixel, ink, inflate, print.
+- **animation**: auto (the style's), calm, spring, cinema, glitch, typewriter, origami, punk, or a spec `{ duration, stagger, easing, enter, overlay… }`.
+- **atmosphere.backdrop**: style, plain, gradient, mesh, aurora, grid; **shaders** (0-1): noise, paper, halftone, scan, vignette, glow; **layer**: under, surfaces, over.
+- **tweaks.shadow**: style, none, soft, float, hard, glow.
+
+Component contract (what gets a component every layer for free):
+- A surface carries its level next to its colour: `bg-card surface-card`, `bg-surface-raised surface-raised`, `bg-popover surface-overlay`.
+- An overlay animates on `data-state` (`data-[state=open]:animate-in data-[state=closed]:animate-out`, `fade-in-0 zoom-in-95`).
+- Content that arrives uses `animate-enter`, with `style={{ "--stagger": index }}` on siblings.
+- Tokens only: roles and shadcn names, motion through `duration-base`, `ease-enter`, `press`, `lift`, `useMotionPreset`.
+
+- Change style: `setTheme((t) => withStyle(t, "glass"))` takes the style's palette, icons, fonts and texture; `withStyle(t, id, ["palette"])` keeps the user's palette. A style may propose fonts (`SKINS` in `@/lib/theme-options`): install those `@bibz/font-<id>`.
+- A ready-made theme: `add @bibz/preset-<name>` (apple, arcade, bibz, claude, editorial, frost, holo, linear, liquid, myne, paper, perplexity, pixel, poster, riso, soft, studio, vercel), then `defaultTheme={preset}` from `@/styles/bibz/presets/<name>.json`.
 - Scope a theme to a subtree: `applyTheme(element, theme)`.
-- A new design language ("make it look like X"): that is a new style file in the bibz-ui repository (its `/new-style` skill), not component edits in the app.
+- A new design language ("make it look like X"): a new style file in the bibz-ui repository (its `/new-style` skill), not component edits in the app.
 
 ## Motion
 

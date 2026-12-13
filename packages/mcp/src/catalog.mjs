@@ -5,6 +5,7 @@
  * agent is given: the skill's index, `llms.txt`, `llms-full.txt`, the MCP server.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { register } from "node:module";
 import { dirname, join, relative } from "node:path";
 import { itemOn, PRIMITIVES } from "../../../scripts/primitives/index.mjs";
 
@@ -396,6 +397,67 @@ export async function loadTheme(root) {
     .sort()
     .map((f) => ({ id: f.replace(/\.json$/, ""), ...JSON.parse(readFileSync(join(dir, f), "utf8")) }));
   return { styles: SKINS, palettes: PALETTES, presets };
+}
+
+/** Lets Node import the engine's TypeScript, whose relative imports have no extension. */
+const tsResolver = `export async function resolve(specifier, context, next) {
+  try { return await next(specifier, context); }
+  catch (error) { if (specifier.startsWith(".") && !/\\.\\w+$/.test(specifier)) return next(specifier + ".ts", context); throw error; }
+}`;
+let tsResolving = false;
+
+/** The theme engine's catalogue (registry/core/lib/engine): every id an agent may write in a `Theme`. */
+export async function loadEngine(root) {
+  if (!tsResolving) {
+    register(`data:text/javascript,${encodeURIComponent(tsResolver)}`);
+    tsResolving = true;
+  }
+  const dir = join(root, "registry/core/lib/engine");
+  const [animation, atmosphere, material, tweaks] = await Promise.all(
+    ["animation", "atmosphere", "material", "tweaks"].map((f) => import(join(dir, `${f}.ts`))),
+  );
+  return {
+    materials: material.MATERIALS,
+    reveals: material.REVEALS,
+    animations: animation.ANIMATIONS,
+    backdrops: atmosphere.BACKDROPS,
+    shaders: atmosphere.SHADERS,
+    shaderLayers: atmosphere.SHADER_LAYERS,
+    shadows: tweaks.SHADOW_KINDS,
+  };
+}
+
+/** The engine guide: the layers, a theme as JSON, the component contract. */
+export function engineGuide(root) {
+  return readFileSync(join(root, "docs/engine.md"), "utf8").trim();
+}
+
+/** The catalogue as markdown, one line per id. */
+export function renderEngine(e) {
+  const params = (m) =>
+    m.params.length
+      ? m.params
+          .map((p) => `\`${p.key}\` ${p.options ? p.options.join("|") : `${p.min}-${p.max}`} (${p.default})`)
+          .join(", ")
+      : "none";
+  return [
+    "## Materials: `material: { id, params, reveal }`, params as `key range (default)`",
+    ...e.materials.map((m) => `- ${m.id}: ${m.description} Reveal \`${m.reveal}\`. Params: ${params(m)}.`),
+    "",
+    "## Reveals: `material.reveal` (\"auto\" = the material's own)",
+    ...e.reveals.map((r) => `- ${r.id}: ${r.description}`),
+    "",
+    '## Animation presets: `animation` ("auto" = the style\'s own, or an AnimationSpec)',
+    ...e.animations.map((a) => `- ${a.id}: ${a.description} (${a.duration} ms, ${a.easing.type})`),
+    "",
+    "## Backdrops: `atmosphere.backdrop`",
+    ...e.backdrops.map((b) => `- ${b.id}: ${b.description}`),
+    "",
+    "## Shaders: `atmosphere.shaders: { <id>: 0-1 }`, `atmosphere.layer` " + e.shaderLayers.map((l) => l.id).join(" | "),
+    ...e.shaders.map((s) => `- ${s.id}: ${s.description}`),
+    "",
+    `## Shadows: \`tweaks.shadow\`: ${e.shadows.map((s) => s.id).join(" | ")}`,
+  ].join("\n");
 }
 
 /** One item as markdown: what an agent needs to install and use it, nothing else. */

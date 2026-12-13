@@ -15,7 +15,7 @@ const emptyVariants = cva(
       variant: {
         default: "border-dashed",
         card: "border border-line bg-card shadow-(--card-shadow) surface-card",
-        dashed: "border border-dashed border-line-strong bg-surface-sunken/40",
+        dashed: "border border-dashed border-line-strong bg-surface-sunken/40 surface-sunken",
       },
       size: {
         sm: "gap-4 p-4 md:p-6",

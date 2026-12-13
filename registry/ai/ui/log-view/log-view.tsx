@@ -272,7 +272,7 @@ function LogView({
         data-wrap={wrap}
         {...effectProps(effect)}
         className={cn(
-          "@container/log-view relative flex min-h-0 w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken text-foreground",
+          "@container/log-view relative flex min-h-0 w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken surface-sunken text-foreground",
           effectClass(fx),
           className,
         )}
@@ -297,7 +297,7 @@ function LogViewToolbar({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="log-view-toolbar"
       className={cn(
-        "flex min-w-0 items-center justify-end gap-1 border-line border-b bg-surface-raised/50 px-1.5 py-1",
+        "flex min-w-0 items-center justify-end gap-1 border-line border-b bg-surface-raised/50 surface-raised px-1.5 py-1",
         className,
       )}
       {...props}

@@ -143,7 +143,7 @@ function FlowPalette({
     <aside
       data-slot="flow-palette"
       aria-label="Node palette"
-      className={cn("flex w-64 shrink-0 flex-col border-r bg-surface-base", className)}
+      className={cn("flex w-64 shrink-0 flex-col border-r bg-surface-base surface-base", className)}
       {...props}
     >
       <div className="flex flex-col gap-2 border-b p-3">

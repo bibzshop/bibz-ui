@@ -2037,7 +2037,9 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                 paddingInlineStart: namePaddingStart,
               }}
             >
-              <span className="text-muted-foreground/80 truncate text-[0.6875rem] font-medium">{settings.i18n.labels.resources}</span>
+              <span className="text-muted-foreground/80 truncate text-[0.6875rem] font-medium">
+                {settings.i18n.labels.resources}
+              </span>
             </div>
             {columns.map((column) => (
               <div
@@ -2378,7 +2380,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
           className={cn(
             "relative h-full shrink-0 overflow-hidden",
             // folds like a drawer; never while the splitter drives the width
-            "transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none [&:has(+[data-resizing])]:transition-none",
+            "transition-[width] duration-slow ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none [&:has(+[data-resizing])]:transition-none",
           )}
           style={{ width: treeOpen ? (liveTreeWidthRef.current ?? clampedTreeWidth) : 0 }}
         >
@@ -2475,7 +2477,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
             <span
               aria-hidden
               data-slot="gantt-splitter-grip"
-              className="bg-primary/60 group-data-resizing/gantt-splitter:bg-primary absolute top-1/2 left-1/2 h-6 w-0.75 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-opacity duration-150 group-hover/gantt-splitter:opacity-100 group-focus-visible/gantt-splitter:opacity-100 group-data-resizing/gantt-splitter:opacity-100"
+              className="bg-primary/60 group-data-resizing/gantt-splitter:bg-primary absolute top-1/2 left-1/2 h-6 w-0.75 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-opacity duration-fast group-hover/gantt-splitter:opacity-100 group-focus-visible/gantt-splitter:opacity-100 group-data-resizing/gantt-splitter:opacity-100"
             />
           </div>
         ) : (
@@ -2490,7 +2492,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                  pass: the control glides inward while a chip occupies its
                  band, because the chips' position IS their meaning and this
                  corner spot is merely a habit */
-              className="bg-(--gantt-surface,var(--color-background)) absolute end-[calc(0.75rem+var(--gantt-zoom-shift,0px))] bottom-5 z-40 flex flex-col rounded-full p-0.5 shadow-[0_0_0_1px_var(--color-line)] transition-[inset-inline-end] duration-200"
+              className="bg-(--gantt-surface,var(--color-background)) absolute end-[calc(0.75rem+var(--gantt-zoom-shift,0px))] bottom-5 z-40 flex flex-col rounded-full p-0.5 shadow-[0_0_0_1px_var(--color-line)] transition-[inset-inline-end] duration-base"
             >
               {/* aria-disabled instead of disabled: the not-allowed cursor
                   must still show at the zoom limits */}
@@ -3716,7 +3718,7 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
                     <div
                       data-slot="gantt-summary-progress"
                       className={cn(
-                        "absolute inset-y-0 start-0 rounded-full bg-(--gantt-event-color)/80 transition-[width] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                        "absolute inset-y-0 start-0 rounded-full bg-(--gantt-event-color)/80 transition-[width] duration-slower ease-[cubic-bezier(0.16,1,0.3,1)]",
                         ganttFillClass(mode),
                       )}
                       style={{ width: `${bars.summary.progress}%` }}

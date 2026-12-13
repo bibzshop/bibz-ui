@@ -104,7 +104,7 @@ export function WidgetTile({
         "group/tile relative h-full overflow-hidden transition-[border-color,box-shadow,transform] duration-base ease-standard animate-enter",
         isCompact ? "gap-2.5 py-3.5" : "gap-4 py-5",
         variant === "elevated" && "shadow-overlay border-line/70",
-        variant === "flat" && "shadow-none bg-surface-sunken/40 border-line/80",
+        variant === "flat" && "shadow-none surface-sunken bg-surface-sunken/40 border-line/80",
         !editing && "lift",
         effectClass(effect),
         className,

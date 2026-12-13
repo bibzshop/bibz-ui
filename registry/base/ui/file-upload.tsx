@@ -362,7 +362,7 @@ function FileUploadItem({
         data-slot="file-upload-item"
         data-status={status}
         className={cn(
-          "animate-enter flex items-center gap-3 rounded-(--card-radius) border bg-card p-2 pe-1 text-sm text-card-foreground transition-[border-color,background-color] duration-base ease-standard motion-reduced:transition-none",
+          "animate-enter flex items-center gap-3 rounded-(--card-radius) border bg-card surface-card p-2 pe-1 text-sm text-card-foreground transition-[border-color,background-color] duration-base ease-standard motion-reduced:transition-none",
           "data-[status=error]:border-destructive/50",
           className,
         )}

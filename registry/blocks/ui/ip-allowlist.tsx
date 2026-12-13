@@ -403,7 +403,7 @@ export function IpAllowlist({
       data-slot="ip-allowlist"
       {...effectProps(effect)}
       className={cn(
-        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
         effectClass(effect),
         className,
       )}
@@ -486,7 +486,10 @@ export function IpAllowlist({
       </AnimatePresence>
 
       {/* Add rule bar with live CIDR parser */}
-      <form onSubmit={handleAddRule} className="space-y-2.5 border-b border-line bg-surface-sunken/40 px-5 py-3.5">
+      <form
+        onSubmit={handleAddRule}
+        className="space-y-2.5 border-b border-line bg-surface-sunken/40 surface-sunken px-5 py-3.5"
+      >
         <div className="grid gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto]">
           <div className="relative min-w-0">
             <Input
@@ -692,7 +695,7 @@ export function IpAllowlist({
             />
 
             {parsedBulk.length > 0 ? (
-              <div className="space-y-2 rounded-(--field-radius) border border-line bg-surface-sunken/50 p-3 text-xs">
+              <div className="space-y-2 rounded-(--field-radius) border border-line bg-surface-sunken/50 surface-sunken p-3 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-foreground tabular-nums">
                     {validBulk.length} valid CIDR{validBulk.length === 1 ? "" : "s"}

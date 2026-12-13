@@ -93,7 +93,7 @@ function WhiteboardLibrary({
     <Comp
       data-slot="whiteboard-library"
       className={cn(
-        "flex w-56 flex-col gap-2 rounded-(--overlay-radius) border border-line bg-surface-overlay p-2 text-foreground shadow-(--overlay-shadow)",
+        "flex w-56 flex-col gap-2 rounded-(--overlay-radius) border border-line surface-overlay bg-surface-overlay p-2 text-foreground shadow-(--overlay-shadow)",
         className,
       )}
       {...props}

@@ -225,7 +225,7 @@ export const CodeBlockContainer = ({
     <div
       data-slot="code-block"
       className={cn(
-        "group @container/code-block relative w-full min-w-0 overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken text-foreground",
+        "group @container/code-block relative w-full min-w-0 overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken surface-sunken text-foreground",
         effectClass(fx),
         className,
       )}
@@ -245,7 +245,7 @@ export const CodeBlockHeader = ({ children, className, ...props }: HTMLAttribute
   <div
     data-slot="code-block-header"
     className={cn(
-      "flex min-w-0 items-center justify-between gap-2 border-line border-b bg-surface-raised/70 px-3 py-1.5 text-muted-foreground text-xs",
+      "flex min-w-0 items-center justify-between gap-2 border-line border-b bg-surface-raised/70 surface-raised px-3 py-1.5 text-muted-foreground text-xs",
       className,
     )}
     {...props}
@@ -279,7 +279,7 @@ export const CodeBlockLanguage = ({ children, className, ...props }: HTMLAttribu
       data-slot="code-block-language"
       data-language={key}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface-base/60 px-2 py-0.5 font-mono text-[11px] text-muted-foreground lowercase",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface-base/60 surface-base px-2 py-0.5 font-mono text-[11px] text-muted-foreground lowercase",
         className,
       )}
       {...props}

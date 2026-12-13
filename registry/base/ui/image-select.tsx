@@ -249,7 +249,7 @@ export function ImageSelect({
             onClick={() => toggleOption(opt)}
             onKeyDown={(event) => handleKeyDown(event, idx, opt)}
             className={cn(
-              "group relative flex w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45",
+              "group relative flex w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45",
               effectClass(resolvedEffect),
               isSelected && "border-primary",
               isAfterglow &&
@@ -275,7 +275,12 @@ export function ImageSelect({
             </AnimatePresence>
 
             {/* Media preview */}
-            <div className={cn("relative w-full overflow-hidden bg-surface-sunken", ASPECT_CLASSES[aspectRatio])}>
+            <div
+              className={cn(
+                "relative w-full overflow-hidden bg-surface-sunken surface-sunken",
+                ASPECT_CLASSES[aspectRatio],
+              )}
+            >
               <div
                 className={cn(
                   "size-full",

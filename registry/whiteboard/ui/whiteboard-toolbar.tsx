@@ -82,7 +82,7 @@ function WhiteboardToolbar({ orientation = "horizontal", asChild, className, ...
         data-slot="whiteboard-toolbar"
         data-orientation={orientation}
         className={cn(
-          "flex items-center gap-0.5 rounded-(--overlay-radius) border border-line bg-surface-overlay p-1 text-foreground shadow-(--overlay-shadow)",
+          "flex items-center gap-0.5 rounded-(--overlay-radius) border border-line surface-overlay bg-surface-overlay p-1 text-foreground shadow-(--overlay-shadow)",
           orientation === "vertical" && "flex-col",
           className,
         )}

@@ -588,7 +588,7 @@ function Graph({
         role="figure"
         aria-label={props["aria-label"] ?? "Network graph"}
         className={cn(
-          "relative isolate min-h-64 overflow-hidden rounded-(--card-radius) border bg-surface-sunken font-sans text-foreground",
+          "relative isolate min-h-64 overflow-hidden rounded-(--card-radius) border bg-surface-sunken surface-sunken font-sans text-foreground",
           className,
         )}
         {...props}

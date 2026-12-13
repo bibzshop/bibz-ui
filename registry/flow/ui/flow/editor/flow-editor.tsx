@@ -153,7 +153,10 @@ function FlowEditorRoot({
           <div
             ref={root}
             data-slot="flow-editor"
-            className={cn("flex min-h-0 w-full overflow-hidden bg-surface-sunken text-foreground", className)}
+            className={cn(
+              "flex min-h-0 w-full overflow-hidden bg-surface-sunken surface-sunken text-foreground",
+              className,
+            )}
             {...props}
           >
             {children}

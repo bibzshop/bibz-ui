@@ -448,7 +448,7 @@ export function DotMeter({
         data-size={size}
         data-mode={isMulti ? "multi" : "single"}
         className={cn(
-          "flex flex-col gap-3 rounded-(--card-radius) border border-line bg-surface-raised p-4 shadow-(--card-shadow)",
+          "flex flex-col gap-3 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-4 shadow-(--card-shadow)",
           className,
         )}
         {...props}

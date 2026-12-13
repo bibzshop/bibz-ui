@@ -78,7 +78,7 @@ function AgentEditorBlock({
       data-slot="agent-editor-block"
       aria-labelledby={id}
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-(--card-radius) border border-line bg-card p-5 text-card-foreground",
+        "flex min-w-0 flex-col gap-4 rounded-(--card-radius) border border-line bg-card surface-card p-5 text-card-foreground",
         className,
       )}
       {...props}
@@ -476,7 +476,7 @@ function AgentStage({
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="flex h-7 max-w-full items-center rounded-full border border-line-subtle bg-card/80 px-3 text-xs shadow-xs backdrop-blur-sm"
+              className="flex h-7 max-w-full items-center rounded-full border border-line-subtle bg-card/80 surface-card px-3 text-xs shadow-xs backdrop-blur-sm"
             >
               {play.action ? (
                 <ActionLoader action={play.action} size="sm" label={activity[mood]} />
@@ -494,7 +494,7 @@ function AgentStage({
         <div
           role="radiogroup"
           aria-label={labels?.stage ?? L.stage}
-          className="flex gap-1 overflow-x-auto border-t border-line-subtle bg-card/60 p-1.5 backdrop-blur-sm [scrollbar-width:none]"
+          className="flex gap-1 overflow-x-auto border-t border-line-subtle bg-card/60 surface-card p-1.5 backdrop-blur-sm [scrollbar-width:none]"
         >
           {AGENT_STAGE_MOODS.map((m) => {
             const Icon = STAGE[m].icon;

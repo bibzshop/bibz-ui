@@ -226,7 +226,7 @@ export function TimelineWidget({ data }: { readonly data: Served<TimelineData> }
         </p>
       ) : null}
       <div
-        className="relative rounded-md bg-surface-sunken shadow-sunken"
+        className="relative rounded-md surface-sunken bg-surface-sunken shadow-sunken"
         style={{ height: `${lanes * 1.75 + 0.5}rem` }}
       >
         {/* Free time: the hatch shows wherever no block covers it. */}
@@ -254,7 +254,7 @@ export function TimelineWidget({ data }: { readonly data: Served<TimelineData> }
             <span
               key={id}
               className={cn(
-                "absolute flex h-6 animate-enter items-center overflow-hidden rounded-sm bg-card text-xs whitespace-nowrap transition-transform duration-fast ease-standard hover:-translate-y-px",
+                "absolute flex h-6 animate-enter items-center overflow-hidden rounded-sm surface-card bg-card text-xs whitespace-nowrap transition-transform duration-fast ease-standard hover:-translate-y-px",
                 live && "z-10 font-medium ring-2 ring-primary",
               )}
               style={

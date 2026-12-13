@@ -585,7 +585,7 @@ function ColumnShell({
         {...rest}
         ref={ref}
         className={cn(
-          "flex min-w-0 flex-col rounded-(--card-radius) bg-surface-sunken/60 shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,border-color,box-shadow,opacity] duration-fast ease-standard",
+          "flex min-w-0 flex-col rounded-(--card-radius) surface-sunken bg-surface-sunken/60 shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,border-color,box-shadow,opacity] duration-fast ease-standard",
           closed
             ? "w-14 shrink-0 snap-start @2xl/kanban:w-12 @2xl/kanban:items-center"
             : narrow
@@ -781,7 +781,7 @@ export function KanbanCard({ id, asChild, effect: effectProp, className, ...rest
         "cursor-grab touch-manipulation select-none transition-[box-shadow,border-color,opacity,transform] duration-fast ease-standard active:cursor-grabbing data-dragging:opacity-40",
         !asChild &&
           cn(
-            "rounded-(--card-radius) border border-line bg-card text-sm text-card-foreground shadow-(--card-shadow) hover:border-line-strong",
+            "rounded-(--card-radius) border border-line surface-card bg-card text-sm text-card-foreground shadow-(--card-shadow) hover:border-line-strong",
             density === "compact" ? "p-2.5" : "p-3",
           ),
         className,

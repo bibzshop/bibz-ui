@@ -591,7 +591,10 @@ export const PromptInput = ({
                 )}
               >
                 <span
-                  className={cn("absolute overflow-hidden rounded-[calc(var(--prompt-radius)+0.5rem)]", GLOW_BY_EFFECT[fx])}
+                  className={cn(
+                    "absolute overflow-hidden rounded-[calc(var(--prompt-radius)+0.5rem)]",
+                    GLOW_BY_EFFECT[fx],
+                  )}
                   style={fx === "grainient" ? { maskImage: GRAIN_MASK, WebkitMaskImage: GRAIN_MASK } : undefined}
                 >
                   <HaloSpinner />
@@ -605,7 +608,7 @@ export const PromptInput = ({
               data-slot="prompt-input-surface"
               {...effectProps(effect)}
               className={cn(
-                "@container/prompt relative flex w-full min-w-0 flex-col rounded-(--prompt-radius) border border-line bg-surface-raised text-foreground shadow-(--card-shadow)",
+                "@container/prompt relative flex w-full min-w-0 flex-col rounded-(--prompt-radius) border border-line bg-surface-raised surface-raised text-foreground shadow-(--card-shadow)",
                 "transition-[border-color,box-shadow,background-color] duration-base ease-standard",
                 lit && "border-transparent shadow-raised",
                 effectClass(fx),
@@ -944,7 +947,10 @@ type ButtonVariant = "ghost" | "outline" | "default" | "secondary";
 export function promptInputButtonClass({
   size = "icon",
   variant = "ghost",
-}: { size?: ButtonSize; variant?: ButtonVariant } = {}): string {
+}: {
+  size?: ButtonSize;
+  variant?: ButtonVariant;
+} = {}): string {
   return cn(
     "relative inline-flex shrink-0 select-none items-center justify-center gap-1.5 rounded-full font-medium text-sm outline-none",
     "transition-[background-color,color,box-shadow,scale] duration-fast ease-standard active:scale-95 motion-reduced:active:scale-100",

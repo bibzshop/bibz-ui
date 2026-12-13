@@ -338,7 +338,11 @@ export function ChangelogTimeline({
     <section
       data-slot="changelog-timeline"
       {...effectProps(effect)}
-      className={cn("@container/changelog mx-auto flex w-full max-w-5xl flex-col gap-6", effectClass(effect), className)}
+      className={cn(
+        "@container/changelog mx-auto flex w-full max-w-5xl flex-col gap-6",
+        effectClass(effect),
+        className,
+      )}
       {...props}
     >
       {/* ── Header & Filters ──────────────────────────────────────────── */}
@@ -454,7 +458,7 @@ export function ChangelogTimeline({
         {/* Releases Stream */}
         <div className="relative min-w-0">
           {filteredReleases.length === 0 ? (
-            <Empty className="border border-line bg-surface-raised/50">
+            <Empty className="border border-line bg-surface-raised/50 surface-raised">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
                   <Hash />
@@ -549,7 +553,7 @@ export function ChangelogTimeline({
 
                       {/* Optional Highlight Callout */}
                       {release.highlight && (
-                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-(--radius) border border-line bg-surface-sunken px-3.5 py-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-(--radius) border border-line bg-surface-sunken surface-sunken px-3.5 py-2.5">
                           <div className="flex items-baseline gap-2.5">
                             <span className="font-mono text-lg font-semibold text-foreground tabular-nums">
                               {release.highlight.metric}
@@ -606,7 +610,7 @@ export function ChangelogTimeline({
                               <ChevronDown className="size-3.5 transition-transform duration-fast group-data-[state=open]/notes:rotate-180" />
                             </CollapsibleTrigger>
                             <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-                              <ul className="m-0 mt-2.5 flex list-disc flex-col gap-1.5 rounded-(--radius) border border-line bg-surface-sunken py-2.5 pr-3 pl-7 font-mono text-xs leading-relaxed text-muted-foreground">
+                              <ul className="m-0 mt-2.5 flex list-disc flex-col gap-1.5 rounded-(--radius) border border-line bg-surface-sunken surface-sunken py-2.5 pr-3 pl-7 font-mono text-xs leading-relaxed text-muted-foreground">
                                 {release.technicalNotes.map((note, idx) => (
                                   <li key={idx}>{note}</li>
                                 ))}

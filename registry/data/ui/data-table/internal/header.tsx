@@ -62,7 +62,7 @@ function HeadCell<T>({
         "relative h-9 select-none text-xs font-medium text-subtle-foreground",
         align === "right" && "text-right [&>button]:flex-row-reverse",
         align === "center" && "text-center",
-        locked && "sticky left-0 z-10 bg-surface-sunken",
+        locked && "sticky left-0 z-10 surface-sunken bg-surface-sunken",
         reorderable && "data-dragging:bg-accent",
       )}
     >
@@ -123,8 +123,8 @@ export function GridHeader<T>({
     <TableHeader
       className={cn(
         sticky
-          ? "sticky top-0 z-20 bg-surface-sunken shadow-[inset_0_-1px_0_var(--color-line)]"
-          : "bg-surface-sunken/70",
+          ? "sticky top-0 z-20 surface-sunken bg-surface-sunken shadow-[inset_0_-1px_0_var(--color-line)]"
+          : "surface-sunken bg-surface-sunken/70",
       )}
     >
       {table.getHeaderGroups().map((hg) => (

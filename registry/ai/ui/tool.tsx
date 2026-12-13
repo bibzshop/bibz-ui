@@ -36,7 +36,7 @@ export const Tool = ({ className, effect, ...props }: ToolProps) => {
       data-slot="tool"
       {...effectProps(effect)}
       className={cn(
-        "group not-prose @container/tool mb-4 w-full min-w-0 rounded-(--card-radius) border border-transparent bg-surface-raised shadow-[0_0_0_1px_var(--color-line)] transition-shadow duration-fast hover:shadow-[0_0_0_1px_var(--color-line-strong)]",
+        "group not-prose @container/tool mb-4 w-full min-w-0 rounded-(--card-radius) border border-transparent bg-surface-raised surface-raised shadow-[0_0_0_1px_var(--color-line)] transition-shadow duration-fast hover:shadow-[0_0_0_1px_var(--color-line-strong)]",
         effectClass(fx),
         className,
       )}

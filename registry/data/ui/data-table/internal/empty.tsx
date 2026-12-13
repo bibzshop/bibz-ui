@@ -71,7 +71,7 @@ export function GridEmpty({
   const Icon = filtered ? SearchX : Inbox;
   return (
     <StateRow colSpan={colSpan}>
-      <span className="grid size-10 place-items-center rounded-full border border-line bg-surface-raised text-subtle-foreground shadow-raised">
+      <span className="grid size-10 place-items-center rounded-full border border-line surface-raised bg-surface-raised text-subtle-foreground shadow-raised">
         <Icon className="size-4" />
       </span>
       <p className="text-sm font-medium text-foreground">{filtered ? labels.noMatch : message}</p>

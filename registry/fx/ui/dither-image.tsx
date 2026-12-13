@@ -387,8 +387,8 @@ export function DitherImage({
       onPointerLeave={handlePointerLeave}
       className={cn(
         "relative isolate overflow-hidden rounded-(--card-radius) border border-line",
-        effectiveMode === "led" ? "bg-card" : "bg-background",
-        !reducedMotion && "transition-[border-color,box-shadow,filter] duration-300",
+        effectiveMode === "led" ? "bg-card surface-card" : "bg-background",
+        !reducedMotion && "transition-[border-color,box-shadow,filter] duration-slow",
         surfaceGlass &&
           "border-foreground/20 shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_26%,transparent),0_12px_28px_-14px_color-mix(in_oklab,var(--foreground)_28%,transparent)]",
         surfaceAfterglow &&
@@ -412,7 +412,7 @@ export function DitherImage({
         data-dither-raw={painted || !effectiveActive ? "true" : undefined}
         className={cn(
           "pointer-events-none block h-full w-full select-none object-cover",
-          !reducedMotion && "transition-[opacity,filter,transform] duration-300",
+          !reducedMotion && "transition-[opacity,filter,transform] duration-slow",
           effectiveActive && painted && "opacity-0",
           effectiveActive && !painted && tone === "foreground" && "grayscale contrast-125",
           effectiveActive && !painted && tone !== "foreground" && tone !== "color" && "contrast-115 saturate-75",
@@ -442,7 +442,7 @@ export function DitherImage({
         aria-hidden="true"
         className={cn(
           "pointer-events-none absolute inset-0 z-10 block h-full w-full",
-          !reducedMotion && "transition-opacity duration-300",
+          !reducedMotion && "transition-opacity duration-slow",
           effectiveActive && painted ? "opacity-100" : "opacity-0",
         )}
         style={
@@ -470,7 +470,7 @@ export function DitherImage({
           data-dither-spotlight="true"
           className={cn(
             "pointer-events-none absolute inset-0 z-20 block h-full w-full select-none object-cover",
-            !reducedMotion && "transition-opacity duration-200",
+            !reducedMotion && "transition-opacity duration-base",
             hovering ? "opacity-100" : "opacity-0",
           )}
           style={{

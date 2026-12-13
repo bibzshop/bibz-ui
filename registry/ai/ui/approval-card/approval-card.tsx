@@ -387,7 +387,7 @@ function ApprovalCard({
           "@container/approval relative grid min-w-0 gap-2.5 rounded-(--card-radius) border border-line bg-card p-3.5 text-card-foreground text-sm shadow-(--card-shadow) surface-card",
           accentVar[accent],
           presentation === "sheet" &&
-            "max-sm:fixed! max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-50 max-sm:max-h-[85dvh] max-sm:overflow-y-auto! max-sm:overscroll-contain max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-4 max-sm:pt-5 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:shadow-overlay max-sm:animate-in max-sm:slide-in-from-bottom-4 max-sm:fade-in-0 max-sm:duration-300 max-sm:before:absolute max-sm:before:top-2 max-sm:before:left-1/2 max-sm:before:h-1 max-sm:before:w-9 max-sm:before:-translate-x-1/2 max-sm:before:rounded-full max-sm:before:bg-line-strong motion-reduced:animate-none",
+            "max-sm:fixed! max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-50 max-sm:max-h-[85dvh] max-sm:overflow-y-auto! max-sm:overscroll-contain max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-4 max-sm:pt-5 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:shadow-overlay max-sm:animate-in max-sm:slide-in-from-bottom-4 max-sm:fade-in-0 max-sm:duration-slow max-sm:before:absolute max-sm:before:top-2 max-sm:before:left-1/2 max-sm:before:h-1 max-sm:before:w-9 max-sm:before:-translate-x-1/2 max-sm:before:rounded-full max-sm:before:bg-line-strong motion-reduced:animate-none",
           effectClass(fx),
           className,
         )}

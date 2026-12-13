@@ -635,7 +635,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
       aria-label="Flex carousel"
       onKeyDown={handleKeyDown}
       className={cn(
-        "relative w-full overflow-hidden rounded-(--card-radius) border bg-surface-sunken/60 outline-none transition-[border-color,box-shadow] duration-base ease-standard focus-visible:ring-2 focus-visible:ring-ring/60 select-none",
+        "relative w-full overflow-hidden rounded-(--card-radius) border surface-sunken bg-surface-sunken/60 outline-none transition-[border-color,box-shadow] duration-base ease-standard focus-visible:ring-2 focus-visible:ring-ring/60 select-none",
         variant === "bordered"
           ? "border-line-strong shadow-none"
           : variant === "elevated"
@@ -658,7 +658,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
       {/* Top right controls */}
       {showControls ? (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
-          <span className="pointer-events-auto rounded-full border border-line bg-surface-raised/85 px-2.5 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur-md">
+          <span className="pointer-events-auto rounded-full border border-line surface-raised bg-surface-raised/85 px-2.5 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur-md">
             {items.length > 0
               ? `${String(activeIndex + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`
               : "0 / 0"}
@@ -710,7 +710,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
         <div aria-live="polite" className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
           <div
             className={cn(
-              "pointer-events-auto flex w-full max-w-lg items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised/90 px-3.5 py-2 shadow-lg backdrop-blur-md transition-all duration-base ease-standard",
+              "pointer-events-auto flex w-full max-w-lg items-center justify-between gap-3 rounded-xl border border-line surface-raised bg-surface-raised/90 px-3.5 py-2 shadow-lg backdrop-blur-md transition-all duration-base ease-standard",
               resolvedEffect === "glass" && "fx-glass",
             )}
           >

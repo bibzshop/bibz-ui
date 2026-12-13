@@ -322,10 +322,42 @@ function Sparkline({
               </pattern>
             ) : (
               <pattern id={`${gradientId}-pat`} width={4} height={4} patternUnits="userSpaceOnUse">
-                <rect x={0} y={0} width={1.5} height={1.5} fill="currentColor" fillOpacity={0.9} shapeRendering="crispEdges" />
-                <rect x={2} y={2} width={1.5} height={1.5} fill="currentColor" fillOpacity={0.9} shapeRendering="crispEdges" />
-                <rect x={2} y={0} width={1.5} height={1.5} fill="currentColor" fillOpacity={0.35} shapeRendering="crispEdges" />
-                <rect x={0} y={2} width={1.5} height={1.5} fill="currentColor" fillOpacity={0.35} shapeRendering="crispEdges" />
+                <rect
+                  x={0}
+                  y={0}
+                  width={1.5}
+                  height={1.5}
+                  fill="currentColor"
+                  fillOpacity={0.9}
+                  shapeRendering="crispEdges"
+                />
+                <rect
+                  x={2}
+                  y={2}
+                  width={1.5}
+                  height={1.5}
+                  fill="currentColor"
+                  fillOpacity={0.9}
+                  shapeRendering="crispEdges"
+                />
+                <rect
+                  x={2}
+                  y={0}
+                  width={1.5}
+                  height={1.5}
+                  fill="currentColor"
+                  fillOpacity={0.35}
+                  shapeRendering="crispEdges"
+                />
+                <rect
+                  x={0}
+                  y={2}
+                  width={1.5}
+                  height={1.5}
+                  fill="currentColor"
+                  fillOpacity={0.35}
+                  shapeRendering="crispEdges"
+                />
               </pattern>
             )}
           </defs>
@@ -425,7 +457,7 @@ function Sparkline({
         <span
           aria-hidden
           data-slot="sparkline-readout"
-          className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-sm bg-surface-raised px-1 py-px text-[10px] leading-tight font-medium whitespace-nowrap text-foreground tabular-nums shadow-[0_0_0_1px_var(--color-line)]"
+          className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-sm bg-surface-raised surface-raised px-1 py-px text-[10px] leading-tight font-medium whitespace-nowrap text-foreground tabular-nums shadow-[0_0_0_1px_var(--color-line)]"
           style={{ left: Math.max(14, Math.min(w - 14, point[0])) }}
         >
           {labels?.[active] ? <span className="text-muted-foreground">{labels[active]} </span> : null}
@@ -1049,7 +1081,11 @@ function Heatmap({
                   onMouseEnter={() => setHover([r, c])}
                   className={cn(
                     "relative aspect-square overflow-hidden bg-muted transition-transform duration-fast",
-                    activeEffect === "dot" ? "rounded-full" : activeEffect === "dither" ? "rounded-none" : "rounded-[2px]",
+                    activeEffect === "dot"
+                      ? "rounded-full"
+                      : activeEffect === "dither"
+                        ? "rounded-none"
+                        : "rounded-[2px]",
                     on && "ring-1 ring-foreground/60",
                   )}
                 >

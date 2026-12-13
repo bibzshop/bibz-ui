@@ -22,10 +22,13 @@ import { PRIMITIVES } from "../../../scripts/primitives/index.mjs";
 import {
   CATEGORY_DESCRIPTIONS,
   describeItem,
+  engineGuide,
   listCategories,
   loadCatalog,
+  loadEngine,
   loadTheme,
   PRIMITIVES_GUIDE,
+  renderEngine,
   RULES,
   SETUP,
 } from "./catalog.mjs";
@@ -558,6 +561,15 @@ server.registerTool(
 );
 
 server.registerTool(
+  "get_theme_engine",
+  {
+    description:
+      "To build or edit a theme: the layers (style, tweaks, material, animation, atmosphere), a Theme JSON example, the component contract, then every id an agent may write: materials with their params (range, default), reveals, animation presets, backdrops, shaders, shadows.",
+  },
+  async () => text([engineGuide(root), "", "# Ids", "", renderEngine(await loadEngine(root))].join("\n")),
+);
+
+server.registerTool(
   "get_theme_setup",
   {
     description:
@@ -575,7 +587,7 @@ server.registerTool(
         "## Rules",
         RULES,
         "",
-        "## Theme axes (`Theme` in @/lib/theme; `useTheme()` → { theme, setTheme })",
+        "## Theme layers (`Theme` in @/lib/theme; `useTheme()` → { theme, setTheme }); material, animation, atmosphere and tweaks: see get_theme_engine",
         "- style: `skin` — see list_styles; each needs `@bibz/style-<id>` and its CSS import (`./styles/bibz/skins/<id>.css`).",
         "- effect: `effect` — auto | none | glass | dither | afterglow | grainient | shimmer | dot (sets `data-effect` for effect-aware components).",
         '- colours: `palette` (+ `hue`, `chroma` when "custom"), `mode` light | dark | system.',
