@@ -87,7 +87,7 @@ function AlertDialogPortal({
   forceMount,
   ...props
 }: { children?: React.ReactNode; container?: HTMLElement | null; forceMount?: true }) {
-  return <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" keepMounted={forceMount} {...props} />;
+  return <AlertDialogPrimitive.Portal keepMounted={forceMount} {...props} />;
 }
 
 function AlertDialogOverlay({ className, ...props }: React.ComponentProps<"div">) {
@@ -96,6 +96,8 @@ function AlertDialogOverlay({ className, ...props }: React.ComponentProps<"div">
       data-slot="alert-dialog-overlay"
       className={cn(
         "fixed inset-0 z-50 bg-scrim surface-scrim data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0",
+        // The scrim stays mounted until the panel has left: it holds its faded-out end.
+        "data-[state=closed]:fill-mode-forwards",
         className,
       )}
       render={renderPart("div", {}, openState)}

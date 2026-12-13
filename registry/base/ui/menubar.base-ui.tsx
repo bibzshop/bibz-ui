@@ -141,8 +141,10 @@ const contentState = (state: { open: boolean; side: string; align: string }) => 
   "data-align": state.align,
 });
 
+/** Radix's content style: no focus outline (the content takes focus when opened by pointer). */
 const contentStyle = (style: React.CSSProperties | undefined) =>
   ({
+    outline: "none",
     "--radix-menubar-content-transform-origin": "var(--transform-origin)",
     "--radix-menubar-content-available-height": "var(--available-height)",
     "--radix-menubar-content-available-width": "var(--available-width)",
@@ -235,13 +237,7 @@ function MenubarMenu({
 }
 
 /** Content already renders in a portal: this part only keeps Radix's composition valid. */
-function MenubarPortal({
-  children,
-}: {
-  children?: React.ReactNode;
-  container?: Element | null;
-  forceMount?: true;
-}) {
+function MenubarPortal({ children }: { children?: React.ReactNode; container?: Element | null; forceMount?: true }) {
   return <>{children}</>;
 }
 
@@ -631,12 +627,12 @@ function MenubarSubContent({
 
 export {
   Menubar,
-  MenubarMenu,
   MenubarCheckboxItem,
   MenubarContent,
   MenubarGroup,
   MenubarItem,
   MenubarLabel,
+  MenubarMenu,
   MenubarPortal,
   MenubarRadioGroup,
   MenubarRadioItem,

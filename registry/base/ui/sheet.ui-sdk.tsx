@@ -193,7 +193,11 @@ function SheetContent({
   return (
     <>
       <SheetBackdropPrimitive
-        className="fixed inset-0 z-50 bg-scrim surface-scrim data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0"
+        className={cn(
+          "fixed inset-0 z-50 bg-scrim surface-scrim data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0",
+          // The scrim stays mounted until the panel has left: it holds its faded-out end.
+          "data-[state=closed]:fill-mode-forwards",
+        )}
         render={renderPart("div", {}, (s: { open: boolean }) => ({
           "data-slot": "sheet-overlay",
           "data-state": state(s),

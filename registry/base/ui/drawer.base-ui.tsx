@@ -78,7 +78,7 @@ function DrawerPortal({
   forceMount,
   ...props
 }: { children?: React.ReactNode; container?: HTMLElement | null; forceMount?: true }) {
-  return <DrawerPrimitive.Portal data-slot="drawer-portal" keepMounted={forceMount} {...props} />;
+  return <DrawerPrimitive.Portal keepMounted={forceMount} {...props} />;
 }
 
 function DrawerClose({ asChild, children, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
@@ -100,6 +100,8 @@ function DrawerOverlay({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="drawer-overlay"
       className={cn(
         "fixed inset-0 z-50 bg-scrim surface-scrim data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0",
+        // The scrim stays mounted until the panel has left: it holds its faded-out end.
+        "data-[state=closed]:fill-mode-forwards",
         className,
       )}
       render={renderPart("div", {}, openState)}

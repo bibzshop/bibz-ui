@@ -8,7 +8,8 @@
  * Radix's `data-state` (`closed`, `delayed-open`, `instant-open`), `--radix-tooltip-*` variables,
  * `delayDuration` and a trigger `onFocus` that calls `preventDefault()` (no opening on focus) are
  * kept. UI SDK groups tooltips on its own (the next one opens at once for 400 ms), so
- * `skipDelayDuration` and `disableHoverableContent` have no effect.
+ * `skipDelayDuration` and `disableHoverableContent` have no effect. The content renders into
+ * the body from the first effect on, so it never sits beside its trigger.
  */
 import {
   TooltipArrow as TooltipArrowPrimitive,
@@ -137,8 +138,14 @@ function TooltipContent({
   effect?: EffectProp;
 }) {
   const context = React.useContext(TooltipContext);
+  // UI SDK keeps a closed tooltip in the page; in place it would be a sibling of the trigger and
+  // shift `:last-child` and `space-*` layouts, so it lives in the body, as Radix's portal does.
+  const [container, setContainer] = React.useState<HTMLElement | null>(null);
+  React.useEffect(() => setContainer(document.body), []);
+  if (!container) return null;
   return (
     <TooltipContentPrimitive
+      container={container}
       side={side}
       align={align}
       // Radix adds the arrow's height to the offset.

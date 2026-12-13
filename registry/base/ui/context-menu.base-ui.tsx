@@ -136,8 +136,10 @@ const contentState = (state: { open: boolean; side: string; align: string }) => 
   "data-align": state.align,
 });
 
+/** Radix's content style: no focus outline (the content takes focus when opened by pointer). */
 const contentStyle = (style: React.CSSProperties | undefined) =>
   ({
+    outline: "none",
     "--radix-context-menu-content-transform-origin": "var(--transform-origin)",
     "--radix-context-menu-content-available-height": "var(--available-height)",
     "--radix-context-menu-content-available-width": "var(--available-width)",
@@ -206,7 +208,7 @@ function ContextMenuTrigger({
   children,
   disabled,
   ...props
-}: React.ComponentProps<"span"> & { asChild?: boolean; disabled?: boolean }) {
+}: React.ComponentProps<"div"> & { asChild?: boolean; disabled?: boolean }) {
   // A disabled area leaves the browser's own menu: it is not wired to the menu at all.
   if (disabled) {
     const Comp = asChild ? Slot : "span";
@@ -282,7 +284,11 @@ function ContextMenuContent({
 
 function ContextMenuGroup({ asChild, children, ...props }: React.ComponentProps<"div"> & { asChild?: boolean }) {
   return (
-    <ContextMenuPrimitive.Group data-slot="context-menu-group" render={renderPart("div", { asChild, children })} {...props}>
+    <ContextMenuPrimitive.Group
+      data-slot="context-menu-group"
+      render={renderPart("div", { asChild, children })}
+      {...props}
+    >
       {asChild ? undefined : children}
     </ContextMenuPrimitive.Group>
   );
@@ -491,7 +497,11 @@ function ContextMenuSub({
   children?: React.ReactNode;
 }) {
   return (
-    <ContextMenuPrimitive.SubmenuRoot open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
+    <ContextMenuPrimitive.SubmenuRoot
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={(next) => onOpenChange?.(next)}
+    >
       {children}
     </ContextMenuPrimitive.SubmenuRoot>
   );

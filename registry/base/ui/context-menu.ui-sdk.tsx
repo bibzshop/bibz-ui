@@ -14,6 +14,7 @@
 import {
   MenuCheckboxItem,
   MenuContent,
+  MenuContextTrigger,
   MenuGroup,
   MenuItem,
   MenuItemIndicator,
@@ -24,7 +25,6 @@ import {
   MenuSub,
   MenuSubContent,
   MenuSubTrigger,
-  MenuContextTrigger,
 } from "@ui-sdk/react/menu";
 import * as React from "react";
 
@@ -97,7 +97,8 @@ function itemSelect(onSelect: ((event: Event) => void) | undefined) {
   if (!onSelect) return undefined;
   return (event: Event) => {
     const item = event.target instanceof Element ? event.target.closest<HTMLElement>("[role^='menuitem']") : null;
-    if (item ? selectEvent(item, event, onSelect) : (onSelect(event), event.defaultPrevented)) event.preventDefault();
+    if (!item) onSelect(event);
+    else if (selectEvent(item, event, onSelect)) event.preventDefault();
   };
 }
 
@@ -129,8 +130,10 @@ const slot = (name: string) => () => ({ "data-slot": name });
 
 const checkedState = (state: { checked: boolean }) => ({ "data-state": state.checked ? "checked" : "unchecked" });
 
+/** Radix's content style: no focus outline (the content takes focus when opened by pointer). */
 const contentStyle = (style: React.CSSProperties | undefined) =>
   ({
+    outline: "none",
     "--radix-context-menu-content-transform-origin": "var(--transform-origin)",
     "--radix-context-menu-content-available-height": "var(--available-height)",
     "--radix-context-menu-content-available-width": "var(--available-width)",
@@ -161,7 +164,8 @@ function ContextMenu({
         open={open}
         modal={modal}
         onOpenChange={(next, details) => {
-          if (next && !open && document.activeElement instanceof HTMLElement) returnFocus.current = document.activeElement;
+          if (next && !open && document.activeElement instanceof HTMLElement)
+            returnFocus.current = document.activeElement;
           if (!next) {
             const { onEscapeKeyDown, onInteractOutside, onPointerDownOutside } = dismiss.current;
             if (details.reason === "item-press" && keepOpen.current) {
@@ -190,7 +194,13 @@ function ContextMenu({
 }
 
 /** Content renders in the top layer: this part only keeps Radix's composition valid. */
-function ContextMenuPortal({ children }: { children?: React.ReactNode; container?: Element | null; forceMount?: true }) {
+function ContextMenuPortal({
+  children,
+}: {
+  children?: React.ReactNode;
+  container?: Element | null;
+  forceMount?: true;
+}) {
   return <>{children}</>;
 }
 
@@ -199,7 +209,7 @@ function ContextMenuTrigger({
   children,
   "data-slot": dataSlot = "context-menu-trigger",
   ...props
-}: React.ComponentProps<"span"> & { asChild?: boolean; disabled?: boolean; "data-slot"?: string }) {
+}: React.ComponentProps<"div"> & { asChild?: boolean; disabled?: boolean; "data-slot"?: string }) {
   return (
     <MenuContextTrigger
       render={renderPart("span", { asChild, children }, (state: { open: boolean }) => ({
@@ -561,18 +571,18 @@ function ContextMenuSubContent({
 
 export {
   ContextMenu,
-  ContextMenuPortal,
-  ContextMenuTrigger,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuGroup,
-  ContextMenuLabel,
   ContextMenuItem,
-  ContextMenuCheckboxItem,
+  ContextMenuLabel,
+  ContextMenuPortal,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
   ContextMenuSub,
-  ContextMenuSubTrigger,
   ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
 };

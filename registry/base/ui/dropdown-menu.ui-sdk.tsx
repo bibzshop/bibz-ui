@@ -100,7 +100,8 @@ function itemSelect(onSelect: ((event: Event) => void) | undefined) {
   if (!onSelect) return undefined;
   return (event: Event) => {
     const item = event.target instanceof Element ? event.target.closest<HTMLElement>("[role^='menuitem']") : null;
-    if (item ? selectEvent(item, event, onSelect) : (onSelect(event), event.defaultPrevented)) event.preventDefault();
+    if (!item) onSelect(event);
+    else if (selectEvent(item, event, onSelect)) event.preventDefault();
   };
 }
 
@@ -132,8 +133,10 @@ const slot = (name: string) => () => ({ "data-slot": name });
 
 const checkedState = (state: { checked: boolean }) => ({ "data-state": state.checked ? "checked" : "unchecked" });
 
+/** Radix's content style: no focus outline (the content takes focus when opened by pointer). */
 const contentStyle = (style: React.CSSProperties | undefined) =>
   ({
+    outline: "none",
     "--radix-dropdown-menu-content-transform-origin": "var(--transform-origin)",
     "--radix-dropdown-menu-content-available-height": "var(--available-height)",
     "--radix-dropdown-menu-content-available-width": "var(--available-width)",
@@ -197,7 +200,13 @@ function DropdownMenu({
 }
 
 /** Content renders in the top layer: this part only keeps Radix's composition valid. */
-function DropdownMenuPortal({ children }: { children?: React.ReactNode; container?: Element | null; forceMount?: true }) {
+function DropdownMenuPortal({
+  children,
+}: {
+  children?: React.ReactNode;
+  container?: Element | null;
+  forceMount?: true;
+}) {
   return <>{children}</>;
 }
 
@@ -576,18 +585,18 @@ function DropdownMenuSubContent({
 
 export {
   DropdownMenu,
-  DropdownMenuPortal,
-  DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuLabel,
   DropdownMenuItem,
-  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
-  DropdownMenuSubTrigger,
   DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
 };

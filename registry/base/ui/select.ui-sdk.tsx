@@ -295,10 +295,23 @@ function SelectSeparator({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function SelectScrollUpButton({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * Laid over the ends of the list, where Radix puts them in the flow: UI SDK measures the list for
+ * `alignItemWithTrigger` before it hides a scroll button it does not need, so one in the flow
+ * would shift the selected item off the trigger. They cover the first or last row while shown.
+ */
+const SCROLL_BUTTON_STYLE: React.CSSProperties = {
+  position: "absolute",
+  insetInline: 0,
+  zIndex: 1,
+  background: "inherit",
+};
+
+function SelectScrollUpButton({ className, style, ...props }: React.ComponentProps<"div">) {
   return (
     <SelectScrollUpArrowPrimitive
       className={cn("flex cursor-default items-center justify-center py-1", className)}
+      style={{ ...SCROLL_BUTTON_STYLE, top: 0, ...style }}
       render={renderPart("div", {}, () => ({ "data-slot": "select-scroll-up-button" }))}
       {...props}
     >
@@ -307,10 +320,11 @@ function SelectScrollUpButton({ className, ...props }: React.ComponentProps<"div
   );
 }
 
-function SelectScrollDownButton({ className, ...props }: React.ComponentProps<"div">) {
+function SelectScrollDownButton({ className, style, ...props }: React.ComponentProps<"div">) {
   return (
     <SelectScrollDownArrowPrimitive
       className={cn("flex cursor-default items-center justify-center py-1", className)}
+      style={{ ...SCROLL_BUTTON_STYLE, bottom: 0, ...style }}
       render={renderPart("div", {}, () => ({ "data-slot": "select-scroll-down-button" }))}
       {...props}
     >

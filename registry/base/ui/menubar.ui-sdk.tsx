@@ -1,14 +1,16 @@
 "use client";
 
 /**
- * Menubar — a menu under a button.
- * Parts: Menubar, Trigger, Content, Item (`variant`, `inset`), CheckboxItem, RadioGroup, RadioItem, Label, Separator, Shortcut, Sub, SubTrigger, SubContent.
+ * Menubar — a row of menus, as in a desktop app.
+ * Parts: Menubar, MenubarMenu, Trigger, Content, Item, CheckboxItem, RadioGroup, RadioItem, Label, Separator, Shortcut, Sub, SubTrigger, SubContent.
  *
  * UI SDK twin of `menubar.tsx` (docs/primitives.md): same parts, props, classes and
  * `data-slot`s. Radix's `data-state`, `--radix-menubar-*` variables, item `onSelect`
  * (`preventDefault()` keeps the menu open), `textValue` and content handlers (`onCloseAutoFocus`,
  * `onEscapeKeyDown`, `onInteractOutside`, `onPointerDownOutside`) are kept. `dir` and
- * `avoidCollisions` are ignored; a per-side `collisionPadding` is not supported.
+ * `avoidCollisions` are ignored; a per-side `collisionPadding` is not supported. The root's
+ * `value`/`defaultValue`/`onValueChange` (which menu is open) are not supported: each
+ * MenubarMenu keeps its own open state.
  */
 import {
   MenuCheckboxItem,
@@ -25,6 +27,7 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "@ui-sdk/react/menu";
+import { Menubar as MenubarPrimitive } from "@ui-sdk/react/menubar";
 import * as React from "react";
 
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "@/registry/core/lib/icons";
@@ -100,7 +103,8 @@ function itemSelect(onSelect: ((event: Event) => void) | undefined) {
   if (!onSelect) return undefined;
   return (event: Event) => {
     const item = event.target instanceof Element ? event.target.closest<HTMLElement>("[role^='menuitem']") : null;
-    if (item ? selectEvent(item, event, onSelect) : (onSelect(event), event.defaultPrevented)) event.preventDefault();
+    if (!item) onSelect(event);
+    else if (selectEvent(item, event, onSelect)) event.preventDefault();
   };
 }
 
@@ -132,8 +136,10 @@ const slot = (name: string) => () => ({ "data-slot": name });
 
 const checkedState = (state: { checked: boolean }) => ({ "data-state": state.checked ? "checked" : "unchecked" });
 
+/** Radix's content style: no focus outline (the content takes focus when opened by pointer). */
 const contentStyle = (style: React.CSSProperties | undefined) =>
   ({
+    outline: "none",
     "--radix-menubar-content-transform-origin": "var(--transform-origin)",
     "--radix-menubar-content-available-height": "var(--available-height)",
     "--radix-menubar-content-available-width": "var(--available-width)",
@@ -142,19 +148,54 @@ const contentStyle = (style: React.CSSProperties | undefined) =>
     ...style,
   }) as React.CSSProperties;
 
+function Menubar({
+  className,
+  effect,
+  loop = true,
+  dir: _dir,
+  value: _value,
+  defaultValue: _defaultValue,
+  onValueChange: _onValueChange,
+  "data-slot": dataSlot = "menubar",
+  ...props
+}: Omit<React.ComponentProps<"div">, "dir" | "defaultValue"> & {
+  "data-slot"?: string;
+  loop?: boolean;
+  dir?: "ltr" | "rtl";
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** Material surface effect modifier. */
+  effect?: EffectProp;
+}) {
+  return (
+    <MenubarPrimitive
+      data-fx-surface=""
+      modal={false}
+      loop={loop}
+      {...effectProps(effect)}
+      className={cn(
+        "flex h-9 items-center gap-1 rounded-(--nav-radius) border bg-surface-raised p-1 shadow-(--nav-shadow) surface-raised",
+        effectClass(effect),
+        className,
+      )}
+      render={renderPart("div", {}, slot(dataSlot))}
+      {...props}
+    />
+  );
+}
+
 function MenubarMenu({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  modal = true,
-  dir: _dir,
+  value: _value,
   children,
 }: {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  modal?: boolean;
-  dir?: "ltr" | "rtl";
+  value?: string;
   children?: React.ReactNode;
 }) {
   const trigger = React.useRef<HTMLElement | null>(null);
@@ -167,7 +208,6 @@ function MenubarMenu({
     <MenuContext.Provider value={context}>
       <MenuPrimitive
         open={open}
-        modal={modal}
         onOpenChange={(next, details) => {
           if (!next) {
             const { onEscapeKeyDown, onInteractOutside, onPointerDownOutside } = dismiss.current;
@@ -202,6 +242,7 @@ function MenubarPortal({ children }: { children?: React.ReactNode; container?: E
 }
 
 function MenubarTrigger({
+  className,
   asChild,
   children,
   ref,
@@ -217,6 +258,10 @@ function MenubarTrigger({
   return (
     <MenuTrigger
       ref={setRef}
+      className={cn(
+        "flex items-center rounded-sm px-2 py-1 text-sm font-medium outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
+        className,
+      )}
       render={renderPart("button", { asChild, children }, (state: { open: boolean }) => ({
         ...openState(state),
         "data-slot": dataSlot,
@@ -250,9 +295,9 @@ function MenubarContent({
   className,
   style,
   side = "bottom",
-  align = "center",
-  sideOffset = 4,
-  alignOffset = 0,
+  align = "start",
+  sideOffset = 8,
+  alignOffset = -4,
   collisionPadding = 0,
   avoidCollisions: _avoidCollisions,
   sticky: _sticky,
@@ -576,18 +621,19 @@ function MenubarSubContent({
 
 export {
   Menubar,
-  MenubarPortal,
-  MenubarTrigger,
+  MenubarCheckboxItem,
   MenubarContent,
   MenubarGroup,
-  MenubarLabel,
   MenubarItem,
-  MenubarCheckboxItem,
+  MenubarLabel,
+  MenubarMenu,
+  MenubarPortal,
   MenubarRadioGroup,
   MenubarRadioItem,
   MenubarSeparator,
   MenubarShortcut,
   MenubarSub,
-  MenubarSubTrigger,
   MenubarSubContent,
+  MenubarSubTrigger,
+  MenubarTrigger,
 };

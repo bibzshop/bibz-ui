@@ -207,6 +207,8 @@ function AccordionTrigger({
       <AccordionTriggerPrimitive
         className={cn(
           "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-[color,box-shadow] duration-fast ease-standard outline-none hover:underline focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180",
+          // A disabled trigger stays focusable here (no native `disabled`): the same look from `data-disabled`.
+          "data-disabled:pointer-events-none data-disabled:opacity-50",
           className,
         )}
         render={renderPart("button", { asChild, children }, () => ({
