@@ -22,6 +22,7 @@
  * Base UI twin of `autocomplete.tsx` (docs/primitives.md): Autocomplete, filtered
  * here (`filterOptions`) so both libraries suggest the same; the look and the
  * `data-slot`s of the `popover` + `command` version, with cmdk's `data-selected`.
+ * Unlike Radix, arrow keys reach a disabled suggestion (Base UI's choice); it still can't be chosen.
  */
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
 import * as React from "react";

@@ -200,7 +200,12 @@ function AutocompleteInput({
   );
 }
 
-function AutocompleteContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
+function AutocompleteContent({
+  className,
+  children,
+  onMouseDown,
+  ...props
+}: React.ComponentProps<typeof PopoverContent>) {
   const { matches, anchor, list, effect } = useAutocomplete();
   return (
     <PopoverContent
@@ -210,6 +215,11 @@ function AutocompleteContent({ className, children, ...props }: React.ComponentP
       onOpenAutoFocus={(event) => event.preventDefault()}
       onInteractOutside={(event) => {
         if (event.target instanceof Node && anchor.current?.contains(event.target)) event.preventDefault();
+      }}
+      onMouseDown={(event) => {
+        onMouseDown?.(event);
+        // Keeps focus in the field while a suggestion is clicked.
+        event.preventDefault();
       }}
       {...props}
     >
