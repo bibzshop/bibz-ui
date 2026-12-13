@@ -217,7 +217,11 @@ function PopoverContent({
         } as React.CSSProperties
       }
       // Our own open state, not UI SDK's: it must flip before UI SDK starts waiting for the exit animation.
-      render={renderPart("div", {}, () => openState({ open }))}
+      render={renderPart("div", {}, () => ({
+        ...openState({ open }),
+        // UI SDK writes its own `data-slot`; a caller's (Tour's `tour`) wins, as on Radix.
+        "data-slot": (props as { "data-slot"?: string })["data-slot"] ?? "popover-content",
+      }))}
       {...props}
     />
   );
