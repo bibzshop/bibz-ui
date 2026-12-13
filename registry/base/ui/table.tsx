@@ -40,7 +40,10 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("border-t border-line bg-surface-sunken font-medium [&>tr]:last:border-b-0", className)}
+      className={cn(
+        "border-t border-line bg-surface-sunken surface-sunken font-medium [&>tr]:last:border-b-0",
+        className,
+      )}
       {...props}
     />
   );

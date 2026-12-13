@@ -132,7 +132,7 @@ function BrainstormBoard({
     <section
       data-slot="brainstorm-board"
       className={cn(
-        "flex flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-(--card-shadow)",
+        "flex flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card text-card-foreground shadow-(--card-shadow)",
         className,
       )}
       {...props}

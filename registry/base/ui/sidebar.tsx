@@ -1616,7 +1616,7 @@ function SidebarGroupLabel({
       data-slot="sidebar-group-label"
       data-sidebar="group-label"
       className={cn(
-        "flex h-8 shrink-0 items-center rounded-(--nav-radius) px-2 text-xs font-medium text-sidebar-foreground/65 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+        "flex h-8 shrink-0 items-center rounded-(--nav-radius) px-2 text-xs font-medium text-sidebar-foreground/65 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-base ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
         "group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
         "group-data-[design=organic]:text-muted-foreground",
         className,
@@ -3045,7 +3045,7 @@ function SidebarCustomizer({
     <div
       data-slot="sidebar-customizer"
       className={cn(
-        "flex flex-col gap-3.5 rounded-(--card-radius) border border-line bg-surface-raised p-4 text-sm",
+        "flex flex-col gap-3.5 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-4 text-sm",
         className,
       )}
       {...props}
