@@ -86,7 +86,11 @@ function AlertDialogTrigger({ asChild, children, ...props }: React.ComponentProp
 function AlertDialogPortal({
   forceMount,
   ...props
-}: { children?: React.ReactNode; container?: HTMLElement | null; forceMount?: true }) {
+}: {
+  children?: React.ReactNode;
+  container?: HTMLElement | null;
+  forceMount?: true;
+}) {
   return <AlertDialogPrimitive.Portal keepMounted={forceMount} {...props} />;
 }
 
@@ -215,7 +219,14 @@ type ButtonPartProps = React.ComponentProps<"button"> & { asChild?: boolean } & 
     "variant" | "size"
   >;
 
-function AlertDialogAction({ className, variant = "default", size = "default", asChild, children, ...props }: ButtonPartProps) {
+function AlertDialogAction({
+  className,
+  variant = "default",
+  size = "default",
+  asChild,
+  children,
+  ...props
+}: ButtonPartProps) {
   return (
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-action"

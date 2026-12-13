@@ -119,6 +119,23 @@ function useLabel(textValue: string | undefined, ref: React.Ref<HTMLDivElement> 
   return { label: textValue ?? text, ref: setRef };
 }
 
+/**
+ * Radix's initial focus: a pointer open focuses the content itself (Base UI would focus its first
+ * tabbable element, like a button inside it), a key open the first item. `initialFocus` is a
+ * Popup prop Base UI does not type yet, so it is spread.
+ */
+function useInitialFocus(ref: React.Ref<HTMLDivElement> | undefined) {
+  const node = React.useRef<HTMLDivElement | null>(null);
+  return {
+    ref: (element: HTMLDivElement | null) => {
+      node.current = element;
+      if (typeof ref === "function") ref(element);
+      else if (ref) ref.current = element;
+    },
+    initialFocus: (type: string) => (type === "keyboard" ? false : node.current),
+  };
+}
+
 /** Radix's menu content swallows Tab: focus stays in the menu. */
 const trapTab = (event: React.KeyboardEvent) => {
   if (event.key === "Tab") event.preventDefault();
@@ -245,9 +262,11 @@ function ContextMenuContent({
   onInteractOutside,
   onPointerDownOutside,
   effect,
+  ref,
   ...props
 }: ContentProps) {
   const context = React.useContext(MenuContext);
+  const focus = useInitialFocus(ref);
   if (context) context.dismiss.current = { onEscapeKeyDown, onInteractOutside, onPointerDownOutside };
   return (
     <ContextMenuPrimitive.Portal keepMounted={forceMount}>
@@ -265,6 +284,7 @@ function ContextMenuContent({
         <ContextMenuPrimitive.Popup
           data-slot="context-menu-content"
           data-fx-surface=""
+          {...focus}
           finalFocus={focusHandler(onCloseAutoFocus)}
           onKeyDownCapture={trapTab}
           {...effectProps(effect)}

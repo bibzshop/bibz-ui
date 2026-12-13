@@ -77,7 +77,11 @@ function DrawerTrigger({ asChild, children, ...props }: React.ComponentProps<"bu
 function DrawerPortal({
   forceMount,
   ...props
-}: { children?: React.ReactNode; container?: HTMLElement | null; forceMount?: true }) {
+}: {
+  children?: React.ReactNode;
+  container?: HTMLElement | null;
+  forceMount?: true;
+}) {
   return <DrawerPrimitive.Portal keepMounted={forceMount} {...props} />;
 }
 
@@ -196,13 +200,13 @@ function DrawerDescription({ className, ...props }: React.ComponentProps<"p">) {
 
 export {
   Drawer,
-  DrawerPortal,
-  DrawerOverlay,
-  DrawerTrigger,
   DrawerClose,
   DrawerContent,
-  DrawerHeader,
-  DrawerFooter,
-  DrawerTitle,
   DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerOverlay,
+  DrawerPortal,
+  DrawerTitle,
+  DrawerTrigger,
 };
