@@ -8,6 +8,41 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-2-0",
+    version: "1.2.0",
+    date: "Dec 13, 2026",
+    title: "A theme is a stack of layers",
+    summary:
+      "The theme gains four procedural layers, each plain JSON and each changing every component at once: a material (glass, liquid, pixel, holo, riso, paper, clay), an animation preset (calm, spring, cinema, glitch, typewriter, origami, punk, or your own spec), an atmosphere (gradient, mesh, aurora or grid backdrop, plus noise, paper, halftone, scanline, vignette and glow shaders) and tweaks (radius, shadow, colours). Overlays now materialise from their trigger: a liquid drop grows out of the button, pixels deploy, ink is drawn. Existing themes render exactly as before.",
+    changes: [
+      {
+        id: "120-1",
+        category: "added",
+        title:
+          "lib/engine and styles/engine.css: materials, animation presets, atmosphere and tweaks compiled to roles and data attributes, exported by themeToCss; a runtime started by ThemeProvider for reveals, the liquid refraction and the pointer",
+        ref: "theme",
+      },
+      {
+        id: "120-2",
+        category: "added",
+        title: "Five themes built on the engine: Liquid, Pixel, Riso, Holo, Editorial",
+        ref: "preset-liquid · preset-pixel · preset-riso · preset-holo · preset-editorial",
+      },
+      {
+        id: "120-3",
+        category: "improved",
+        title:
+          "Every surface carries its surface-<level> utility, every overlay its exit, and timings use the motion roles, so materials and animation presets reach all components (pnpm engine:audit)",
+      },
+      {
+        id: "120-4",
+        category: "added",
+        title:
+          "The studio edits material, animation, atmosphere, tweaks and the theme JSON live; the home explains the layers; the skill, llms.txt and the MCP server (get_theme_engine) describe them for agents",
+      },
+    ],
+  },
+  {
     id: "v1-1-0",
     version: "1.1.0",
     date: "Dec 13, 2026",
