@@ -133,7 +133,7 @@ function Accordion({
         data-orientation={orientation}
         {...(variant === "bordered" ? { "data-fx-surface": "", ...effectProps(effect) } : {})}
         multiple={!single}
-        collapsible={!single || collapsible}
+        collapsible={!single || collapsible === true}
         value={open}
         onValueChange={(next) => {
           setUncontrolled(next);

@@ -2302,6 +2302,32 @@
         "tags": ["number", "numeric-input", "stepper", "spinbutton", "quantity", "scrub"],
         "useCases": ["quantity or guest count input", "bounded numeric setting with units"]
       }
+    },
+    {
+      "name": "autocomplete",
+      "type": "registry:ui",
+      "title": "Autocomplete",
+      "description": "Free text with suggestions: the value is what is typed, a suggestion only fills it in.",
+      "dependencies": ["cmdk@1.1.1"],
+      "registryDependencies": [
+        "@bibz/command",
+        "@bibz/multi-select",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/autocomplete.tsx",
+          "type": "registry:ui",
+          "target": "@ui/autocomplete.tsx"
+        }
+      ],
+      "categories": ["base", "forms"],
+      "meta": {
+        "tags": ["autocomplete", "suggestions", "typeahead", "free-text", "search", "async"],
+        "useCases": ["tag or email input with suggestions", "search box with remote suggestions"]
+      }
     }
   ]
 }
