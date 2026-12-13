@@ -13,6 +13,7 @@ import { cn } from "@/registry/core/lib/utils";
 
 function Label({ className, onMouseDown, ...props }: React.ComponentProps<"label">) {
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the control comes through `htmlFor` or `children`.
     <label
       data-slot="label"
       onMouseDown={(event) => {
