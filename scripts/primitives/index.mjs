@@ -6,7 +6,7 @@
  * A twin of `ui/dialog.tsx` for `base-ui` is `ui/dialog.base-ui.tsx`. Radix is the
  * default: its files are the plain ones.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -92,6 +92,8 @@ export function itemOn(item, familyDir, id) {
       if (owner && owner !== item.name && !regDeps.includes(`@bibz/${owner}`)) regDeps.push(`@bibz/${owner}`);
     }
   }
+  // A library comes whole: UI SDK's React package needs its core as a peer.
+  for (const p of PRIMITIVES) if (p.packages.some((n) => used.has(n))) for (const n of p.packages) used.add(n);
   const kept = (item.dependencies ?? []).filter((d) => !ALL_PACKAGES.has(depName(d)) || used.has(depName(d)));
   const added = [...used].filter((p) => !kept.some((d) => depName(d) === p)).map(pinned);
   const dependencies = [...kept, ...added];
@@ -103,4 +105,37 @@ export function itemOn(item, familyDir, id) {
     files,
     twins: files.filter((f) => f.twin).map((f) => f.path),
   };
+}
+
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+  );
+
+/**
+ * The `core` files that differ on a library: those with a twin and those importing
+ * one (`render-part` imports `slot`). The rest of core (theme, icons, utils) is shared
+ * by the three libraries, so one theme context serves them all. Paths are relative
+ * to `registry/core`, without extension (`lib/slot`).
+ */
+export function coreOn(id) {
+  const core = join(ROOT, "registry/core");
+  const files = walk(core).filter((f) => /\.tsx?$/.test(f) && !twinLibrary(f));
+  const key = (f) => relative(core, f).replace(/\.tsx?$/, "");
+  const imports = new Map(
+    files.map((f) => [
+      key(f),
+      [...readFileSync(f, "utf8").matchAll(/from\s+["']@\/registry\/core\/([^"']+)["']/g)].map((m) => m[1]),
+    ]),
+  );
+  const on = new Set(files.filter((f) => resolveFile(f, id) !== f).map(key));
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const [file, deps] of imports)
+      if (!on.has(file) && deps.some((d) => on.has(d))) {
+        on.add(file);
+        grew = true;
+      }
+  }
+  return on;
 }

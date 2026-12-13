@@ -14,7 +14,7 @@
     "theme:sync": "node scripts/theme-sync.mjs",
     "registry:gen": "node scripts/registry-gen.mjs",
     "registry:check": "node scripts/registry-check.mjs && node scripts/style-check.mjs",
-    "registry:build": "pnpm registry:check && shadcn build --output apps/site/public/r && node scripts/registry-split.mjs",
+    "registry:build": "pnpm registry:check && shadcn build --output apps/site/public/r && node scripts/registry-primitives.mjs && node scripts/registry-split.mjs",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @bibz/site typecheck",

@@ -18,12 +18,14 @@ import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { PRIMITIVES } from "../../../scripts/primitives/index.mjs";
 import {
   CATEGORY_DESCRIPTIONS,
   describeItem,
   listCategories,
   loadCatalog,
   loadTheme,
+  PRIMITIVES_GUIDE,
   RULES,
   SETUP,
 } from "./catalog.mjs";
@@ -492,14 +494,20 @@ server.registerTool(
   {
     description:
       "One Bibz UI item: description, category, tags, effect support, install command, where its files land, what it brings, its header documentation, props table and a usage snippet (imports as in a project).",
-    inputSchema: { name: z.string().describe('The item name, e.g. "kanban" (with or without "@bibz/").') },
+    inputSchema: {
+      name: z.string().describe('The item name, e.g. "kanban" (with or without "@bibz/").'),
+      primitives: z
+        .enum(PRIMITIVES.map((p) => p.id))
+        .optional()
+        .describe("The headless library the project uses: radix (default), base-ui or ui-sdk. See get_theme_setup."),
+    },
   },
-  async ({ name }) => {
+  async ({ name, primitives }) => {
     const wanted = name.replace(/^@bibz\//, "").trim();
     const item = catalog.resolve(wanted);
     if (item)
       return text(
-        `${item.name === wanted ? "" : `"${wanted}" is part of ${item.name} now.\n\n`}${describeItem(catalog, item)}`,
+        `${item.name === wanted ? "" : `"${wanted}" is part of ${item.name} now.\n\n`}${describeItem(catalog, item, { primitives })}`,
       );
     const near = search(name)
       .slice(0, 5)
@@ -553,13 +561,16 @@ server.registerTool(
   "get_theme_setup",
   {
     description:
-      "How to set a project up with Bibz UI (registry, theme, stylesheet, provider), the three rules, and the theme axes.",
+      "How to set a project up with Bibz UI (registry, theme, stylesheet, provider), how to pick the headless library (Radix, Base UI, UI SDK), the three rules, and the theme axes.",
   },
   async () =>
     text(
       [
         "## Setup",
         SETUP,
+        "",
+        "## Primitive libraries",
+        PRIMITIVES_GUIDE,
         "",
         "## Rules",
         RULES,

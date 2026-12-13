@@ -6,14 +6,20 @@
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { itemOn, PRIMITIVES } from "../../../scripts/primitives/index.mjs";
 
-export const SETUP = `1. shadcn on Radix: \`npx shadcn@latest init -b radix\` (React 19, Tailwind 4, the \`@/\` alias on \`src/\`).
-2. Declare the registry in \`components.json\`: \`"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }\`.
+export const SETUP = `1. shadcn: \`npx shadcn@latest init\` (React 19, Tailwind 4, the \`@/\` alias on \`src/\`).
+2. Declare the registry in \`components.json\`: \`"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }\` for Radix (default); \`…/r/base-ui/{name}.json\` for Base UI, \`…/r/ui-sdk/{name}.json\` for UI SDK (see "Primitive libraries").
 3. \`npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o\` (styles: see below; \`-o\` because \`-y\` alone stops on an existing file).
 4. Main CSS, in this order, and nothing else from shadcn's init (delete its \`@theme inline\`, \`:root\` and \`.dark\` blocks: Bibz owns the tokens):
    \`@import "tailwindcss"; @import "tw-animate-css"; @import "./styles/bibz/bibz.css"; @import "./styles/bibz/skins/<id>.css";\`
 5. Wrap the app: \`<ThemeProvider defaultTheme={withStyle(DEFAULT_THEME, "<id>")}>\` from \`@/lib/theme\`.
 6. Add components: \`npx shadcn@latest add @bibz/<name> -y -o\`. Their dependencies (other items, npm packages) come with them.`;
+
+/** How a project picks the headless library under the components (docs/primitives.md). */
+export const PRIMITIVES_GUIDE = `Every component exists on ${PRIMITIVES.map((p) => `${p.title}${p.beta ? " (beta)" : ""}`).join(", ")}: same item names, parts, props (\`asChild\`, \`onOpenChange\`, \`onValueChange\`…), \`data-slot\`s and classes, so code and styles do not change. Pick one per project, by the \`@bibz\` URL in \`components.json\`:
+${PRIMITIVES.map((p) => `- ${p.title}: \`"@bibz": "https://ui.bibz-lab.fr/r/${p.path}{name}.json"\`${p.path ? "" : " (default)"}`).join("\n")}
+By import instead: \`@bibzshop/ui/<family>\` is Radix, \`@bibzshop/ui/base-ui/<family>\` and \`@bibzshop/ui/ui-sdk/<family>\` the others; \`@bibzshop/ui/core\` (theme, icons) is shared. Do not mix libraries in one project.`;
 
 export const RULES = `- Icons come only from \`@/lib/icons\`, under their Lucide names (\`ChevronDown\`, \`Search\`). Never import \`lucide-react\` or another icon package: the theme swaps the set.
 - Colours, radii and shadows come only from tokens and roles (\`bg-background\`, \`text-muted-foreground\`, \`bg-surface-raised\`, \`border-line\`, \`rounded-(--card-radius)\`). Never a raw colour (\`bg-white\`, \`#fff\`, \`text-gray-500\`): it breaks every style, palette and dark mode.
@@ -294,6 +300,11 @@ export function loadCatalog(root) {
         internal: raw.meta?.internal === true,
         /** Former item names now merged into this one (their files are files of this item). */
         replaces: raw.meta?.replaces ?? [],
+        /** The other libraries where the item has code of its own (twins), and its dependencies there. */
+        ownCode: PRIMITIVES.slice(1)
+          .map((p) => ({ id: p.id, on: itemOn(raw, dir, p.id) }))
+          .filter(({ on }) => on.twins.length > 0)
+          .map(({ id, on }) => ({ id, dependencies: on.dependencies ?? [] })),
         demo: existsSync(join(dir, "demos", `${raw.name}.tsx`))
           ? relative(root, join(dir, "demos", `${raw.name}.tsx`))
           : undefined,
@@ -401,6 +412,16 @@ export function describeItem(catalog, item, options) {
     if (item.registryDependencies.length) out.push(`Brings: ${item.registryDependencies.join(", ")}`);
     if (item.docs) out.push(`After install: ${item.docs}`);
     if (item.replaces.length) out.push(`Includes (former items, now files of this one): ${item.replaces.join(", ")}`);
+    const lib = PRIMITIVES.find((p) => p.id === options?.primitives);
+    if (lib?.path) {
+      const own = item.ownCode.find((o) => o.id === lib.id);
+      out.push(
+        `On ${lib.title}: registry \`https://ui.bibz-lab.fr/r/${lib.path}{name}.json\`; ${own ? `its own ${lib.title} code, needs ${own.dependencies.join(", ") || "nothing more"}` : "the same code as on Radix"}.`,
+      );
+    } else if (item.ownCode.length)
+      out.push(
+        `Also on: ${item.ownCode.map((o) => PRIMITIVES.find((p) => p.id === o.id)?.title).join(", ")} (same API; pass \`primitives\` for details).`,
+      );
   }
   if (header) out.push("", header);
   if (props.length) {

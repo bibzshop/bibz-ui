@@ -11,4 +11,4 @@
 import { Slot as SlotPrimitive } from "radix-ui";
 
 export const Slot = SlotPrimitive.Root;
-export const Slottable = SlotPrimitive.Slottable;
+export const Slottable: typeof SlotPrimitive.Slottable = SlotPrimitive.Slottable;

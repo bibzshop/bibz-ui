@@ -39,8 +39,7 @@ export function DocsPage() {
           <C>npx shadcn add @bibz/button</C> puts a one-line file in your project that re-exports the package: the
           component follows the library, and a new version reaches you with <C>pnpm update @bibzshop/ui</C>.{" "}
           <C>npx shadcn add @bibz/button-src</C> copies the code itself: it is yours to change, and it no longer
-          follows. You start from a React 19 + Tailwind 4 project with shadcn on Radix (
-          <C>npx shadcn@latest init -b radix</C>).
+          follows. You start from a React 19 + Tailwind 4 project with shadcn (<C>npx shadcn@latest init</C>).
         </p>
 
         <Step n={1} title="Declare the registry">
@@ -51,6 +50,21 @@ export function DocsPage() {
             file="components.json"
             code={`{\n  "registries": {\n    "@bibz": "https://ui.bibz-lab.fr/r/{name}.json"\n  }\n}`}
           />
+          <p>
+            That URL serves the components on <A href="https://www.radix-ui.com/primitives">Radix</A>, the default. The
+            same components, with the same names, parts, props and classes, also run on{" "}
+            <A href="https://base-ui.com">Base UI</A> and on <A href="https://ui-sdk.dev">UI SDK</A> (beta): pick one per
+            project with its URL, every item and its dependencies then come from that library.
+          </p>
+          <CodeBlock
+            file="components.json"
+            code={`// Base UI\n"@bibz": "https://ui.bibz-lab.fr/r/base-ui/{name}.json"\n// UI SDK\n"@bibz": "https://ui.bibz-lab.fr/r/ui-sdk/{name}.json"`}
+          />
+          <p>
+            The preview of every component page has a switch to see it on each library. By import, the package mirrors
+            it: <C>@bibzshop/ui/base</C> is Radix, <C>@bibzshop/ui/base-ui/base</C> and <C>@bibzshop/ui/ui-sdk/base</C>{" "}
+            the others (same for every family); <C>@bibzshop/ui/core</C> is shared.
+          </p>
           <p>
             To try unreleased work, serve a checkout instead: <C>pnpm dev</C> in <C>bibzshop/bibz-ui</C> gives{" "}
             <C>http://localhost:5175/r/{"{name}"}.json</C>.
