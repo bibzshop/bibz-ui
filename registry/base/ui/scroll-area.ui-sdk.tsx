@@ -30,7 +30,8 @@ const ScrollAreaContext = React.createContext<{
   hideLater: () => void;
 }>({ type: "auto", visible: true, show: () => {}, hideLater: () => {} });
 
-const HIDDEN: React.CSSProperties = { opacity: 0, pointerEvents: "none" };
+// Not `pointer-events`: UI SDK writes and clears that one on the element itself.
+const HIDDEN: React.CSSProperties = { opacity: 0, visibility: "hidden" };
 /** Radix waits this long without a scroll event before it counts a scroll as ended. */
 const SCROLL_END_DELAY = 100;
 
