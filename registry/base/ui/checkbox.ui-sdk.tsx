@@ -28,7 +28,8 @@ const CHECKBOX_EFFECT_POLISH: Record<ComponentEffect, string> = {
 type CheckedState = boolean | "indeterminate";
 
 /** Radix's `data-state` from the library's `checked` / `indeterminate` state. */
-const checkedState = (state: { checked: boolean; indeterminate: boolean }) => ({
+type CheckState = { checked: boolean; indeterminate: boolean };
+const checkedState = (state: CheckState) => ({
   "data-state": state.indeterminate ? "indeterminate" : state.checked ? "checked" : "unchecked",
 });
 
@@ -41,9 +42,18 @@ export interface CheckboxProps extends Omit<React.ComponentProps<"button">, "val
   value?: string;
   /** Surface material effect modifier (`glass`, `dither`, `afterglow`, `grainient`, `shimmer`, `dot`). */
   effect?: ComponentEffect;
+  "data-slot"?: string;
 }
 
-function Checkbox({ className, effect, checked, defaultChecked, onCheckedChange, ...props }: CheckboxProps) {
+function Checkbox({
+  className,
+  effect,
+  checked,
+  defaultChecked,
+  onCheckedChange,
+  "data-slot": slot = "checkbox",
+  ...props
+}: CheckboxProps) {
   const m = useMotionPreset();
   const [innerChecked, setInnerChecked] = React.useState<CheckedState>(defaultChecked ?? false);
   const currentChecked = checked !== undefined ? checked : innerChecked;
@@ -60,7 +70,7 @@ function Checkbox({ className, effect, checked, defaultChecked, onCheckedChange,
     <CheckboxPrimitive
       checked={currentChecked}
       onCheckedChange={(next) => handleCheckedChange(next)}
-      render={renderPart("button", {}, checkedState)}
+      render={renderPart("button", {}, (state: CheckState) => ({ ...checkedState(state), "data-slot": slot }))}
       {...effectProps(effect)}
       className={cn(
         "peer size-4 shrink-0 cursor-pointer rounded-sm border border-input bg-field shadow-(--field-shadow) transition-[border-color,background-color,box-shadow,transform] duration-fast ease-standard outline-none active:scale-[0.94] motion-reduced:active:scale-100 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary",

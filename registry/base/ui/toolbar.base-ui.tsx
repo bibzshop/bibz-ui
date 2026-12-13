@@ -24,6 +24,21 @@ import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/l
 
 type Orientation = "horizontal" | "vertical";
 
+const ITEMS = "button:not(:disabled),a[href],input:not(:disabled)";
+
+/** Home and End, which Base UI's toolbar leaves to the browser: the first or last control (not inside a field). */
+function focusEnd(event: React.KeyboardEvent<HTMLDivElement>) {
+  if ((event.key !== "Home" && event.key !== "End") || event.target instanceof HTMLInputElement) return;
+  const toolbar = event.currentTarget;
+  const items = [...toolbar.querySelectorAll<HTMLElement>(ITEMS)].filter(
+    (item) => item.closest("[data-slot=toolbar]") === toolbar,
+  );
+  const target = event.key === "Home" ? items[0] : items.at(-1);
+  if (!target) return;
+  event.preventDefault();
+  target.focus();
+}
+
 function Toolbar({
   className,
   orientation = "horizontal",
@@ -32,6 +47,7 @@ function Toolbar({
   asChild,
   children,
   effect,
+  onKeyDown,
   ...props
 }: Omit<React.ComponentProps<"div">, "dir"> & {
   orientation?: Orientation;
@@ -53,6 +69,10 @@ function Toolbar({
         effectClass(effect),
         className,
       )}
+      onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(event);
+        if (!event.defaultPrevented) focusEnd(event);
+      }}
       render={renderPart("div", { asChild, children })}
       {...props}
     >

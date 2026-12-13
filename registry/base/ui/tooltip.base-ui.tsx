@@ -136,7 +136,8 @@ function TooltipContent({
         className="z-50"
         side={side}
         align={align}
-        sideOffset={sideOffset}
+        // Radix adds the arrow's height to the offset.
+        sideOffset={sideOffset + 10}
         alignOffset={alignOffset}
         collisionPadding={collisionPadding}
         collisionAvoidance={avoidCollisions ? undefined : { side: "none", align: "none" }}
@@ -160,7 +161,11 @@ function TooltipContent({
             } as React.CSSProperties
           }
           render={renderPart("div", {}, (s: { open: boolean; instant?: string }) => ({
-            "data-state": s.open ? (s.instant === "delay" || s.instant === "focus" ? "instant-open" : "delayed-open") : "closed",
+            "data-state": s.open
+              ? s.instant === "delay" || s.instant === "focus"
+                ? "instant-open"
+                : "delayed-open"
+              : "closed",
           }))}
           {...props}
         >
@@ -188,4 +193,4 @@ function TooltipContent({
 const ARROW =
   "data-[side=top]:bottom-0 data-[side=top]:[transform:translateY(100%)] data-[side=right]:left-0 data-[side=right]:origin-top-left data-[side=right]:[transform:translateY(50%)_rotate(90deg)_translateX(-50%)] data-[side=bottom]:top-0 data-[side=bottom]:origin-top data-[side=bottom]:[transform:rotate(180deg)] data-[side=left]:right-0 data-[side=left]:origin-top-right data-[side=left]:[transform:translateY(50%)_rotate(-90deg)_translateX(50%)]";
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

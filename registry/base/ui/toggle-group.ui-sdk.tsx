@@ -47,6 +47,7 @@ function ToggleGroup({
   onValueChange,
   rovingFocus: _rovingFocus,
   dir: _dir,
+  "data-slot": slot = "toggle-group",
   ...props
 }: Omit<React.ComponentProps<"div">, "defaultValue" | "dir"> &
   ToggleGroupValue &
@@ -58,10 +59,11 @@ function ToggleGroup({
     dir?: "ltr" | "rtl";
     spacing?: number;
     effect?: EffectProp;
+    "data-slot"?: string;
   }) {
   return (
     <ToggleGroupPrimitive
-      data-slot="toggle-group"
+      render={renderPart("div", {}, () => ({ "data-slot": slot }))}
       data-variant={variant}
       data-size={size}
       data-spacing={spacing}
@@ -100,6 +102,7 @@ function ToggleGroupItem({
     value: string;
     asChild?: boolean;
     effect?: EffectProp;
+    "data-slot"?: string;
   }) {
   const context = React.useContext(ToggleGroupContext);
   const effect = effectProp ?? context.effect;

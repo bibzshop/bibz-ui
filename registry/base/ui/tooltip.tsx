@@ -1,11 +1,11 @@
 "use client";
 
+import { Tooltip as TooltipPrimitive } from "radix-ui";
 /**
  * Tooltip — a short label shown on hover or focus.
  * Parts: TooltipProvider, Tooltip, TooltipTrigger, TooltipContent (`side`, `sideOffset`).
  */
 import type * as React from "react";
-import { Tooltip as TooltipPrimitive } from "radix-ui";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -53,4 +53,4 @@ function TooltipContent({
   );
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

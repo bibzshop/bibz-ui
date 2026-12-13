@@ -45,15 +45,26 @@ export interface ToggleProps
   asChild?: boolean;
   /** Material surface effect modifier. */
   effect?: EffectProp;
+  "data-slot"?: string;
 }
 
-function Toggle({ className, variant, size, effect, onPressedChange, asChild, children, ...props }: ToggleProps) {
+function Toggle({
+  className,
+  variant,
+  size,
+  effect,
+  onPressedChange,
+  asChild,
+  children,
+  "data-slot": slot = "toggle",
+  ...props
+}: ToggleProps) {
   return (
     <TogglePrimitive
-      data-slot="toggle"
       onPressedChange={(pressed) => onPressedChange?.(pressed)}
       render={renderPart("button", { asChild, children }, (state: { pressed: boolean }) => ({
         "data-state": state.pressed ? "on" : "off",
+        "data-slot": slot,
       }))}
       {...effectProps(effect)}
       className={cn(toggleVariants({ variant, size }), effectClass(effect), className)}

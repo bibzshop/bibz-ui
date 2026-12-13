@@ -7,7 +7,8 @@
  * UI SDK twin of `dialog.tsx` (docs/primitives.md): same parts, props and classes.
  * Radix's `data-state` and content handlers (`onOpenAutoFocus`, `onCloseAutoFocus`,
  * `onEscapeKeyDown`, `onInteractOutside`, `onPointerDownOutside`) are kept. The content
- * opens in the browser's top layer, so `DialogPortal` only groups its children.
+ * opens in the browser's top layer, rendered into the body; `DialogPortal` only groups
+ * its children.
  */
 import {
   DialogBackdrop as DialogBackdropPrimitive,
@@ -93,6 +94,8 @@ function Dialog({
     <DialogContext.Provider value={context}>
       <DialogPrimitive
         open={open}
+        // Into the body, as Radix's portal: nothing of the page around it is inherited.
+        container={typeof document === "undefined" ? undefined : document.body}
         modal={modal}
         closeOnOutsidePress
         onOpenChange={(next, details) => {
@@ -141,7 +144,10 @@ function DialogPortal({ children }: { children?: React.ReactNode; container?: El
 
 function DialogClose({ asChild, children, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
   return (
-    <DialogClosePrimitive render={renderPart("button", { asChild, children }, () => ({ "data-slot": "dialog-close" }))} {...props}>
+    <DialogClosePrimitive
+      render={renderPart("button", { asChild, children }, () => ({ "data-slot": "dialog-close" }))}
+      {...props}
+    >
       {asChild ? undefined : children}
     </DialogClosePrimitive>
   );
@@ -154,7 +160,10 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<"div">) {
         "fixed inset-0 z-50 bg-scrim surface-scrim data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0",
         className,
       )}
-      render={renderPart("div", {}, (s: { open: boolean }) => ({ "data-slot": "dialog-overlay", "data-state": state(s) }))}
+      render={renderPart("div", {}, (s: { open: boolean }) => ({
+        "data-slot": "dialog-overlay",
+        "data-state": state(s),
+      }))}
       {...props}
     />
   );

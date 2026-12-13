@@ -2264,6 +2264,44 @@
         "tags": ["toolbar", "formatting", "roving-focus", "toggle-group", "editor", "actions"],
         "useCases": ["rich text formatting bar", "canvas tool palette"]
       }
+    },
+    {
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "A reading within a known range (storage, battery, quota), with label and formatted value.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/meter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/meter.tsx"
+        }
+      ],
+      "categories": ["base", "feedback"],
+      "meta": {
+        "tags": ["meter", "gauge", "quota", "usage", "capacity", "level"],
+        "useCases": ["storage or plan quota usage", "battery or score level"]
+      }
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number Field",
+      "description": "A number typed or stepped: spin-button keys, hold-to-repeat − and + buttons, scrub area, Intl formatting.",
+      "registryDependencies": ["@bibz/icons", "@bibz/number-math", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/number-field.tsx",
+          "type": "registry:ui",
+          "target": "@ui/number-field.tsx"
+        }
+      ],
+      "categories": ["base", "forms"],
+      "meta": {
+        "tags": ["number", "numeric-input", "stepper", "spinbutton", "quantity", "scrub"],
+        "useCases": ["quantity or guest count input", "bounded numeric setting with units"]
+      }
     }
   ]
 }

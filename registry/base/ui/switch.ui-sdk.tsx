@@ -36,14 +36,18 @@ export interface SwitchProps
   value?: string;
   /** Surface material effect modifier (`glass`, `dither`, `afterglow`, `grainient`, `shimmer`, `dot`). */
   effect?: ComponentEffect;
+  "data-slot"?: string;
 }
 
 /** An on/off control. The track reads the field roles, the thumb the thumb
  *  role, so a style restyles it like it does a Checkbox. */
-function Switch({ className, effect, onCheckedChange, ...props }: SwitchProps) {
+function Switch({ className, effect, onCheckedChange, "data-slot": slot = "switch", ...props }: SwitchProps) {
   return (
     <SwitchPrimitive
-      render={renderPart("button", {}, checkedState)}
+      render={renderPart("button", {}, (state: { checked: boolean }) => ({
+        ...checkedState(state),
+        "data-slot": slot,
+      }))}
       onCheckedChange={(checked) => onCheckedChange?.(checked)}
       {...effectProps(effect)}
       className={cn(

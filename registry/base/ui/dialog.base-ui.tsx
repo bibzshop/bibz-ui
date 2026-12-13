@@ -113,7 +113,11 @@ function DialogTrigger({ asChild, children, ...props }: React.ComponentProps<"bu
 function DialogPortal({
   forceMount,
   ...props
-}: { children?: React.ReactNode; container?: HTMLElement | null; forceMount?: true }) {
+}: {
+  children?: React.ReactNode;
+  container?: HTMLElement | null;
+  forceMount?: true;
+}) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" keepMounted={forceMount} {...props} />;
 }
 

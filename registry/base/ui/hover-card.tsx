@@ -1,11 +1,11 @@
 "use client";
 
+import { HoverCard as HoverCardPrimitive } from "radix-ui";
 /**
  * HoverCard — a card shown while hovering a link.
  * Parts: HoverCard, HoverCardTrigger, HoverCardContent.
  */
 import type * as React from "react";
-import { HoverCard as HoverCardPrimitive } from "radix-ui";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -46,4 +46,4 @@ function HoverCardContent({
   );
 }
 
-export { HoverCard, HoverCardTrigger, HoverCardContent };
+export { HoverCard, HoverCardContent, HoverCardTrigger };

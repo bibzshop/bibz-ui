@@ -61,9 +61,11 @@ function RadioGroup({
 function RadioGroupItem({
   className,
   effect: effectProp,
+  "data-slot": slot = "radio-group-item",
   ...props
 }: Omit<React.ComponentProps<"button">, "value"> & {
   value: string;
+  "data-slot"?: string;
   /** Material surface effect modifier. */
   effect?: EffectProp;
 }) {
@@ -73,7 +75,7 @@ function RadioGroupItem({
     <Radio
       render={renderPart("button", {}, (state: { checked: boolean }) => ({
         ...checkedState(state),
-        "data-slot": "radio-group-item",
+        "data-slot": slot,
       }))}
       {...effectProps(effect)}
       className={cn(
