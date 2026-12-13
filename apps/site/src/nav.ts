@@ -3,7 +3,7 @@ export const NAV = [
   { to: "/components", label: "Components" },
   { to: "/icons", label: "Icons" },
   { to: "/fonts", label: "Fonts" },
-  { to: "/theme", label: "Theme" },
+  { to: "/theme", label: "Studio" },
   { to: "/docs", label: "Docs" },
   { to: "/changelog", label: "Changelog" },
   { to: "/lab", label: "Lab" },

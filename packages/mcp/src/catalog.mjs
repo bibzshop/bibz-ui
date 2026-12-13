@@ -444,7 +444,7 @@ export function renderEngine(e) {
     "## Materials: `material: { id, params, reveal }`, params as `key range (default)`",
     ...e.materials.map((m) => `- ${m.id}: ${m.description} Reveal \`${m.reveal}\`. Params: ${params(m)}.`),
     "",
-    "## Reveals: `material.reveal` (\"auto\" = the material's own)",
+    '## Reveals: `material.reveal` ("auto" = the material\'s own)',
     ...e.reveals.map((r) => `- ${r.id}: ${r.description}`),
     "",
     '## Animation presets: `animation` ("auto" = the style\'s own, or an AnimationSpec)',
@@ -453,7 +453,8 @@ export function renderEngine(e) {
     "## Backdrops: `atmosphere.backdrop`",
     ...e.backdrops.map((b) => `- ${b.id}: ${b.description}`),
     "",
-    "## Shaders: `atmosphere.shaders: { <id>: 0-1 }`, `atmosphere.layer` " + e.shaderLayers.map((l) => l.id).join(" | "),
+    "## Shaders: `atmosphere.shaders: { <id>: 0-1 }`, `atmosphere.layer` " +
+      e.shaderLayers.map((l) => l.id).join(" | "),
     ...e.shaders.map((s) => `- ${s.id}: ${s.description}`),
     "",
     `## Shadows: \`tweaks.shadow\`: ${e.shadows.map((s) => s.id).join(" | ")}`,

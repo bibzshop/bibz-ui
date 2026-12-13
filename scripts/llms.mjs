@@ -57,7 +57,9 @@ Item JSON: \`/r/<name>.json\` (Base UI: \`/r/base-ui/<name>.json\`, UI SDK: \`/r
 
 const engine = await loadEngine(root);
 const themeEngine = () =>
-  `# Theme engine\n\n${engineGuide(root).replace(/^# .*\n+/, "").replace(/^(#+) /gm, "#$1 ")}\n\n## Ids\n\n${renderEngine(engine).replace(/^(#+) /gm, "#$1 ")}`;
+  `# Theme engine\n\n${engineGuide(root)
+    .replace(/^# .*\n+/, "")
+    .replace(/^(#+) /gm, "#$1 ")}\n\n## Ids\n\n${renderEngine(engine).replace(/^(#+) /gm, "#$1 ")}`;
 
 export function renderLlms(catalog = loadCatalog(root)) {
   return `${intro(catalog)}\n\n${renderIndex(catalog)}\n`;
