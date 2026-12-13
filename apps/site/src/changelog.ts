@@ -8,6 +8,42 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-1-0",
+    version: "1.1.0",
+    date: "Dec 13, 2026",
+    title: "Radix, Base UI or UI SDK underneath",
+    summary:
+      "Every component now runs on three headless libraries with the same names, parts, props, data-slots and look: Radix (still the default), Base UI and UI SDK (beta). A project picks one by its registry URL (`/r/base-ui/{name}.json`, `/r/ui-sdk/{name}.json`) or its import path (`@bibzshop/ui/base-ui/<family>`). Existing installs do not change. Four new components come with it.",
+    changes: [
+      {
+        id: "110-1",
+        category: "added",
+        title:
+          "Base UI and UI SDK versions of every component built on a Radix primitive, emitting Radix's data-state and --radix-* variables so styles and compositions stay identical",
+        ref: "accordion · alert-dialog · aspect-ratio · avatar · checkbox · collapsible · context-menu · dialog · drawer · dropdown-menu · form · hover-card · label · menubar · navigation-menu · popover · progress · radio-group · scroll-area · select · separator · sheet · slider · switch · tabs · toggle · toggle-group · tooltip · tour · prompt-input · agent-editor",
+      },
+      {
+        id: "110-2",
+        category: "added",
+        title: "Toolbar, meter, number field and autocomplete, on all three libraries",
+        ref: "toolbar · meter · number-field · autocomplete",
+      },
+      {
+        id: "110-3",
+        category: "improved",
+        title:
+          "asChild goes through a shared Slot instead of Radix's own, so the 49 components that only used Slot run on every library unchanged",
+        ref: "slot · render-part · button · badge · card · sidebar",
+      },
+      {
+        id: "110-4",
+        category: "added",
+        title:
+          "One registry and one package tree per library; the site's preview, code and install snippets, the MCP server, llms.txt and the skill follow the chosen library",
+      },
+    ],
+  },
+  {
     id: "v1-0-0",
     version: "1.0.0",
     date: "Dec 10, 2026",

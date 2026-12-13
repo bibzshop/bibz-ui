@@ -35,7 +35,7 @@ const checkedState = (state: { checked: boolean; indeterminate: boolean }) => ({
 export interface CheckboxProps extends Omit<React.ComponentProps<"button">, "value" | "defaultChecked" | "onChange"> {
   checked?: CheckedState;
   defaultChecked?: CheckedState;
-  onCheckedChange?: (checked: CheckedState) => void;
+  onCheckedChange?(checked: CheckedState): void;
   required?: boolean;
   name?: string;
   value?: string;

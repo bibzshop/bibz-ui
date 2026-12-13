@@ -28,7 +28,6 @@ import { fileURLToPath } from "node:url";
 import { coreOn, PRIMITIVES } from "./primitives/index.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const out = join(root, "apps/site/public/r");
 const PKG = "@bibzshop/ui";
 const { version } = JSON.parse(readFileSync(join(root, "packages/ui/package.json"), "utf8"));
 // The families @bibzshop/ui builds (packages/ui/scripts/build.mjs).
