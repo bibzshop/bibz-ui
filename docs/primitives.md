@@ -41,23 +41,31 @@ registry/base/ui/dialog.ui-sdk.tsx    UI SDK
 
 UI SDK sets each part's `data-slot` itself (`<component>-<part>`, e.g. `menu-content`). Where that differs from ours (`dropdown-menu-content`, `sheet-content`…), the twin renders the part through a render function that puts our `data-slot` back, so styles and tests find the same names.
 
+## The default is one flag
+
+Two things not to confuse. The **source** library is Radix: its files are the plain ones, the others are twins. The **default** library is the one served at `/r/{name}.json` and imported as `@bibzshop/ui/<family>`: `"default": true` in `scripts/primitives/primitives.json`, Radix today. Everything reads that flag (registry build, package build, site, MCP, `llms.txt`): changing it is the whole switch. The plan is to move it to UI SDK once UI SDK reaches 1.0.
+
+Every library is also served under its own name, the default included (`/r/radix/{name}.json`), so a project can pin one and keep it whatever the default becomes. Existing installs keep working: what they copied does not change, and they pin `/r/radix/` before re-adding items after a default switch.
+
 ## Where a project chooses: the registry URL
 
 Like shadcn's styles (`/r/styles/<style>/…`), each library is a full registry with the same item names:
 
 | Library | `components.json`                                           |
 | ------- | ----------------------------------------------------------- |
-| Radix   | `"@bibz": "https://ui.bibz-lab.fr/r/{name}.json"` (unchanged) |
+| Radix   | `"@bibz": "https://ui.bibz-lab.fr/r/{name}.json"` (unchanged; pinned: `/r/radix/{name}.json`) |
 | Base UI | `"@bibz": "https://ui.bibz-lab.fr/r/base-ui/{name}.json"`     |
 | UI SDK  | `"@bibz": "https://ui.bibz-lab.fr/r/ui-sdk/{name}.json"`      |
 
+On UI SDK, the app's main stylesheet starts with `@import "@ui-sdk/core/layer.css";` (above `tailwindcss`): it declares UI SDK's cascade layer first and hides closed popups before hydration. The site imports it too; it is inert for the other libraries.
+
 Everything else is unchanged: `@bibz/<name>` follows `@bibzshop/ui`, `@bibz/<name>-src` copies the code, `registryDependencies` resolve inside the same library because they go through the same `@bibz` URL.
 
-`pnpm registry:build` runs `shadcn build` once (Radix), then `scripts/registry-primitives.mjs` writes `r/base-ui/` and `r/ui-sdk/` from it: each file whose twin exists gets the twin's content; each item's `dependencies` drop the primitive packages no file imports any more and gain the ones the twins import, at the root `package.json` versions. Then `registry-split.mjs` splits each of the three folders.
+`pnpm registry:build` runs `shadcn build` once (the source, Radix), then `scripts/registry-primitives.mjs` writes `r/radix/`, `r/base-ui/` and `r/ui-sdk/` from it (and copies the default's into `r/` when it is not Radix): each file whose twin exists gets the twin's content; each item's `dependencies` drop the primitive packages no file imports any more and gain the ones the twins import, at the root `package.json` versions. Then `registry-split.mjs` splits each of the three folders.
 
 ## The package
 
-`@bibzshop/ui/<family>` stays Radix. `@bibzshop/ui/base-ui/<family>` and `@bibzshop/ui/ui-sdk/<family>` are the same families built from the twins (`core` is shared: `@bibzshop/ui/core`, so one `ThemeProvider` serves all three). A follow-the-package item of the Base UI registry re-exports `@bibzshop/ui/base-ui/…`.
+`@bibzshop/ui/<family>` is the default library (Radix). `@bibzshop/ui/base-ui/<family>` and `@bibzshop/ui/ui-sdk/<family>` are the same families built from the twins (`core` is shared: `@bibzshop/ui/core`, so one `ThemeProvider` serves all three). A follow-the-package item of the Base UI registry re-exports `@bibzshop/ui/base-ui/…`.
 
 ## The site, the tests, the MCP server, the skill
 

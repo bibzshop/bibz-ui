@@ -6,7 +6,7 @@
  * context for the page) except the files that have twins themselves.
  */
 import { join } from "node:path";
-import { DEFAULT_PRIMITIVES, OTHER_PRIMITIVES, ROOT, resolveFile } from "./index.mjs";
+import { OTHER_PRIMITIVES, ROOT, resolveFile, SOURCE_PRIMITIVES } from "./index.mjs";
 
 const registry = join(ROOT, "registry");
 const core = join(registry, "core");
@@ -18,7 +18,7 @@ export function primitives() {
     enforce: "pre",
     async resolveId(source, importer, options) {
       const id = importer && QUERY.exec(importer)?.[1];
-      if (!id || id === DEFAULT_PRIMITIVES || !OTHER_PRIMITIVES.includes(id) || source.includes("?")) return null;
+      if (!id || id === SOURCE_PRIMITIVES || !OTHER_PRIMITIVES.includes(id) || source.includes("?")) return null;
       const resolved = await this.resolve(source, importer.replace(/\?.*$/, ""), { ...options, skipSelf: true });
       if (!resolved || resolved.external) return resolved;
       const file = resolved.id.replace(/\?.*$/, "");

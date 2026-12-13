@@ -1,3 +1,5 @@
+/* UI SDK's cascade layer, first (docs/primitives.md): inert for Radix and Base UI. */
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "../../../registry/core/styles/bibz.css";

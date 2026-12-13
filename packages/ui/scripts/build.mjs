@@ -10,10 +10,11 @@
  *     optional property of the declarations accept `undefined` (optional-undefined.mjs).
  *
  * Entries: @bibzshop/ui/core, /base, /ai, /data, /fx, /gantt, /motion, /patterns, /agents, /editor, /whiteboard, /blocks, /flow, /graph, /styles.css.
- * Each other primitive library (docs/primitives.md) gets the same families under its
- * own folder, built from the twins: @bibzshop/ui/base-ui/base, @bibzshop/ui/ui-sdk/base…
- * `core` stays shared (one theme for all) except the files that differ per library
- * (`slot`, `render-part`), which each library's tree carries.
+ * The default primitive library (docs/primitives.md) is the unprefixed tree; each
+ * other one gets the same families under its own folder, built from the twins:
+ * @bibzshop/ui/base-ui/base, @bibzshop/ui/ui-sdk/base… `core` stays shared (one
+ * theme for all) except the files that differ per library (`slot`, `render-part`),
+ * which each library's tree carries.
  * The npm dependencies are the union of the registry items' dependencies
  * (checked here against package.json, so a new one is not forgotten).
  */
@@ -97,7 +98,7 @@ function buildFamily(family, lib) {
 }
 
 for (const lib of PRIMITIVES) {
-  const tree = { id: lib.id, path: lib.path, core: lib.path ? coreOn(lib.id) : new Set() };
+  const tree = { id: lib.id, path: lib.path, core: coreOn(lib.id) };
   for (const family of FAMILIES) buildFamily(family, tree);
 }
 

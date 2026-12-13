@@ -18,7 +18,8 @@ export const SETUP = `1. shadcn: \`npx shadcn@latest init\` (React 19, Tailwind 
 
 /** How a project picks the headless library under the components (docs/primitives.md). */
 export const PRIMITIVES_GUIDE = `Every component exists on ${PRIMITIVES.map((p) => `${p.title}${p.beta ? " (beta)" : ""}`).join(", ")}: same item names, parts, props (\`asChild\`, \`onOpenChange\`, \`onValueChange\`…), \`data-slot\`s and classes, so code and styles do not change. Pick one per project, by the \`@bibz\` URL in \`components.json\`:
-${PRIMITIVES.map((p) => `- ${p.title}: \`"@bibz": "https://ui.bibz-lab.fr/r/${p.path}{name}.json"\`${p.path ? "" : " (default)"}`).join("\n")}
+${PRIMITIVES.map((p) => `- ${p.title}: \`"@bibz": "https://ui.bibz-lab.fr/r/${p.path}{name}.json"\`${p.path ? "" : ` (default; to pin it: \`/r/${p.id}/{name}.json\`)`}`).join("\n")}
+On UI SDK, put \`@import "@ui-sdk/core/layer.css";\` first in the main stylesheet, above \`tailwindcss\`.
 By import instead: \`@bibzshop/ui/<family>\` is Radix, \`@bibzshop/ui/base-ui/<family>\` and \`@bibzshop/ui/ui-sdk/<family>\` the others; \`@bibzshop/ui/core\` (theme, icons) is shared. Do not mix libraries in one project.`;
 
 export const RULES = `- Icons come only from \`@/lib/icons\`, under their Lucide names (\`ChevronDown\`, \`Search\`). Never import \`lucide-react\` or another icon package: the theme swaps the set.

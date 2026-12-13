@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 /**
- * Writes the registry of each other primitive library (docs/primitives.md) after
- * `shadcn build` (run by `pnpm registry:build`): apps/site/public/r/base-ui/ and
- * apps/site/public/r/ui-sdk/ hold every item of apps/site/public/r/ under the same
- * name, where each file with a twin carries the twin's code and the dependencies
- * are the ones that code needs (`scripts/primitives/index.mjs`, `itemOn`).
+ * Writes the registry of each primitive library (docs/primitives.md) after `shadcn
+ * build` (run by `pnpm registry:build`), which built the source library (Radix):
+ * apps/site/public/r/<id>/ holds every item under the same name, where each file
+ * with a twin carries the twin's code and the dependencies are the ones that code
+ * needs (`scripts/primitives/index.mjs`, `itemOn`). The default library is also
+ * what apps/site/public/r/ itself serves.
  *
- * A project picks a library by its registry URL:
+ * A project picks a library by its registry URL, or pins one whatever the default:
  *   "@bibz": "https://ui.bibz-lab.fr/r/base-ui/{name}.json"
- * Then `registry-split.mjs` splits each of the three folders.
+ * Then `registry-split.mjs` splits every folder.
  */
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { itemOn, OTHER_PRIMITIVES, PRIMITIVES, ROOT } from "./primitives/index.mjs";
+import { DEFAULT_PRIMITIVES, itemOn, PRIMITIVES, ROOT, SOURCE_PRIMITIVES } from "./primitives/index.mjs";
 
 const out = join(ROOT, "apps/site/public/r");
 const rootReg = JSON.parse(readFileSync(join(ROOT, "registry.json"), "utf8"));
@@ -50,7 +51,7 @@ function onLibrary(built, lib) {
   };
 }
 
-for (const lib of OTHER_PRIMITIVES) {
+for (const { id: lib } of PRIMITIVES) {
   const dir = join(out, lib);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -72,3 +73,6 @@ for (const lib of OTHER_PRIMITIVES) {
   writeFileSync(join(dir, "registry.json"), `${JSON.stringify(libIndex, null, 2)}\n`);
   console.log(`registry: ${lib} — ${index.items.length} items, ${twinned} with their own code`);
 }
+
+// The default library is what /r/{name}.json serves.
+if (DEFAULT_PRIMITIVES !== SOURCE_PRIMITIVES) cpSync(join(out, DEFAULT_PRIMITIVES), out, { recursive: true });

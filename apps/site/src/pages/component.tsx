@@ -40,6 +40,7 @@ import type { SkinId } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
 import {
   COMPONENTS,
+  DEFAULT_PRIMITIVES,
   type DemoModule,
   type Entry,
   entry,
@@ -54,6 +55,7 @@ import {
   type PrimitivesId,
   primitivesOf,
   registryUrl,
+  SOURCE_PRIMITIVES,
   shelfOf,
   twinsOf,
   usedBy,
@@ -114,7 +116,7 @@ function Install({ name, follows = true }: { name: string; follows?: boolean }) 
 /** On Base UI or UI SDK, the one line that differs: the registry URL in `components.json`. */
 function PrimitivesNote() {
   const lib = primitives.use();
-  if (lib === "radix") return null;
+  if (lib === DEFAULT_PRIMITIVES) return null;
   return (
     <p className="mt-2 text-xs text-muted-foreground">
       On {primitivesOf(lib).title}: declare <code className="font-mono">"@bibz": "{registryUrl(lib)}"</code> in{" "}
@@ -127,7 +129,7 @@ function PrimitivesNote() {
 /** Which headless library the preview runs on; remembered for the whole site. */
 function PrimitivesSelect({ item }: { item: Entry }) {
   const lib = primitives.use();
-  const own = lib !== "radix" && twinsOf(item).includes(lib);
+  const own = twinsOf(item).includes(lib);
   return (
     <>
       <Select value={lib} onValueChange={(v) => primitives.set(v as PrimitivesId)}>
@@ -143,7 +145,7 @@ function PrimitivesSelect({ item }: { item: Entry }) {
           ))}
         </SelectContent>
       </Select>
-      {lib !== "radix" && (
+      {lib !== SOURCE_PRIMITIVES && (
         <span className="text-xs text-muted-foreground">
           {own ? `Own ${primitivesOf(lib).title} code` : "Built on primitives that switch"}
         </span>

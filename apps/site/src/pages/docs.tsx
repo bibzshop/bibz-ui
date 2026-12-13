@@ -53,8 +53,10 @@ export function DocsPage() {
           <p>
             That URL serves the components on <A href="https://www.radix-ui.com/primitives">Radix</A>, the default. The
             same components, with the same names, parts, props and classes, also run on{" "}
-            <A href="https://base-ui.com">Base UI</A> and on <A href="https://ui-sdk.dev">UI SDK</A> (beta): pick one per
-            project with its URL, every item and its dependencies then come from that library.
+            <A href="https://base-ui.com">Base UI</A> and on <A href="https://ui-sdk.dev">UI SDK</A> (beta): pick one
+            per project with its URL, every item and its dependencies then come from that library. On UI SDK, start the main
+            stylesheet with <C>@import "@ui-sdk/core/layer.css";</C>. Radix is the default today; it can be pinned with{" "}
+            <C>/r/radix/{"{name}"}.json</C>.
           </p>
           <CodeBlock
             file="components.json"

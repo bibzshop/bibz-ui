@@ -16,13 +16,14 @@
  * The re-exports sit where the copies would, so code importing `@/components/ui/button`
  * works the same in both, and an item can be swapped from one way to the other.
  *
- * Each primitive library's folder (r/, r/base-ui/, r/ui-sdk/, written by
- * registry-primitives.mjs) is split the same way; its re-exports point at the
- * package's tree for that library (`@bibzshop/ui/base-ui/base/ui/dialog`), except the
+ * r/ (the default library) and each library's folder (r/radix/, r/base-ui/,
+ * r/ui-sdk/, written by registry-primitives.mjs) are split the same way; the
+ * re-exports point at the package's tree for that library
+ * (`@bibzshop/ui/base-ui/base/ui/dialog`; the default's has no prefix), except the
  * core files all libraries share (`@bibzshop/ui/core/lib/theme`).
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { coreOn, PRIMITIVES } from "./primitives/index.mjs";
 
@@ -119,9 +120,10 @@ function split(out, lib) {
   writeFileSync(join(out, "registry.json"), `${JSON.stringify(index, null, 2)}\n`);
   const written = readdirSync(out).filter((f) => f.endsWith(".json")).length;
   console.log(
-    `registry${lib.path ? ` ${lib.id}` : ""}: ${count} items follow ${PKG}@^${version}, each with its ${SRC} copy (${written} files)`,
+    `registry ${relative(root, out)} (${lib.id}): ${count} items follow ${PKG}@^${version}, each with its ${SRC} copy (${written} files)`,
   );
 }
 
-for (const p of PRIMITIVES)
-  split(join(root, "apps/site/public/r", p.path), { id: p.id, path: p.path, core: p.path ? coreOn(p.id) : new Set() });
+const libraryOf = (p) => ({ id: p.id, path: p.path, core: coreOn(p.id) });
+split(join(root, "apps/site/public/r"), libraryOf(PRIMITIVES.find((p) => p.default)));
+for (const p of PRIMITIVES) split(join(root, "apps/site/public/r", p.id), libraryOf(p));

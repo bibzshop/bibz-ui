@@ -21,7 +21,7 @@ Next to this file: `components.md` (every item, one line each: grep it) and `rec
 Already done if `components.json` declares `@bibz` and `src/lib/theme.tsx` exists. Otherwise:
 
 1. `npx shadcn@latest init` (needs the `@/` alias on `src/`).
-2. In `components.json`: `"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }`. That is Radix, the default; for Base UI use `https://ui.bibz-lab.fr/r/base-ui/{name}.json`, for UI SDK (beta) `https://ui.bibz-lab.fr/r/ui-sdk/{name}.json`. Same items, names, props (`asChild`, `onOpenChange`…) and look on all three: keep the URL the project already has, and never mix two libraries. With the package: `@bibzshop/ui/base-ui/<family>`, `@bibzshop/ui/ui-sdk/<family>`.
+2. In `components.json`: `"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }`. That is Radix, the default; for Base UI use `https://ui.bibz-lab.fr/r/base-ui/{name}.json`, for UI SDK (beta) `https://ui.bibz-lab.fr/r/ui-sdk/{name}.json` (then `@import "@ui-sdk/core/layer.css";` first in the main CSS). Same items, names, props (`asChild`, `onOpenChange`…) and look on all three: keep the URL the project already has, and never mix two libraries. With the package: `@bibzshop/ui/base-ui/<family>`, `@bibzshop/ui/ui-sdk/<family>`.
 3. `npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o < /dev/null` — styles: flat, modern, notion, tonal, glass, neumorph, clay, brutalist, myne, bitmap, nothing (`@bibz/styles-all` for all). `-o` is required: `-y` alone stops at "file already exists".
 4. Main CSS: keep exactly these lines and delete what `shadcn init` wrote (`@import "shadcn/tailwind.css"`, the `@theme inline`, `:root`, `.dark` and `@layer base` blocks). Bibz defines every token; shadcn's copies would override the theme.
 

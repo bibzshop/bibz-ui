@@ -3,8 +3,13 @@
  * file's twin sits, and what an item becomes on each. Read by the registry check and
  * build, the package build, the Vite plugin (site and tests) and the MCP catalog.
  *
- * A twin of `ui/dialog.tsx` for `base-ui` is `ui/dialog.base-ui.tsx`. Radix is the
- * default: its files are the plain ones.
+ * Two different things:
+ *  - the SOURCE library, Radix: its files are the plain ones, and a twin of
+ *    `ui/dialog.tsx` for `base-ui` is `ui/dialog.base-ui.tsx`;
+ *  - the DEFAULT library, flagged `"default": true` in primitives.json (Radix today):
+ *    the one served at `/r/{name}.json` and imported as `@bibzshop/ui/<family>`.
+ *    Every library is also served at `/r/<id>/{name}.json` and `@bibzshop/ui/<id>/…`
+ *    when it is not the default, so changing the flag is the whole switch.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -12,10 +17,15 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(here, "../..");
-/** `[{ id, title, packages, path, docs, beta? }]`, Radix first. */
-export const PRIMITIVES = JSON.parse(readFileSync(join(here, "primitives.json"), "utf8"));
-export const DEFAULT_PRIMITIVES = PRIMITIVES[0].id;
-export const OTHER_PRIMITIVES = PRIMITIVES.slice(1).map((p) => p.id);
+export const SOURCE_PRIMITIVES = "radix";
+/** `[{ id, title, packages, docs, beta?, default?, path }]`; `path` is `""` for the default, else `<id>/`. */
+export const PRIMITIVES = JSON.parse(readFileSync(join(here, "primitives.json"), "utf8")).map((p) => ({
+  ...p,
+  path: p.default ? "" : `${p.id}/`,
+}));
+export const DEFAULT_PRIMITIVES = PRIMITIVES.find((p) => p.default).id;
+/** The libraries with twins: every one but the source. */
+export const OTHER_PRIMITIVES = PRIMITIVES.filter((p) => p.id !== SOURCE_PRIMITIVES).map((p) => p.id);
 const ALL_PACKAGES = new Set(PRIMITIVES.flatMap((p) => p.packages));
 
 const TWIN = new RegExp(`\\.(${OTHER_PRIMITIVES.join("|")})\\.(tsx?)$`);
@@ -23,7 +33,7 @@ const TWIN = new RegExp(`\\.(${OTHER_PRIMITIVES.join("|")})\\.(tsx?)$`);
 export const twinLibrary = (path) => TWIN.exec(path)?.[1];
 /** The path of a file's twin for a library (the file itself for Radix). */
 export const twinPath = (path, id) =>
-  id === DEFAULT_PRIMITIVES ? path : path.replace(/\.(tsx?)$/, (ext) => `.${id}${ext}`);
+  id === SOURCE_PRIMITIVES ? path : path.replace(/\.(tsx?)$/, (ext) => `.${id}${ext}`);
 /** The file to use on a library: its twin when one exists. */
 export const resolveFile = (abs, id) => {
   const twin = twinPath(abs, id);
@@ -79,7 +89,7 @@ export function itemOn(item, familyDir, id) {
     const abs = resolveFile(plain, id);
     return { ...f, abs, twin: abs !== plain };
   });
-  if (id === DEFAULT_PRIMITIVES || !files.some((f) => f.twin)) return { ...item, files, twins: [] };
+  if (id === SOURCE_PRIMITIVES || !files.some((f) => f.twin)) return { ...item, files, twins: [] };
   const used = new Set();
   const regDeps = [...(item.registryDependencies ?? [])];
   for (const f of files) {
@@ -113,10 +123,11 @@ const walk = (dir) =>
   );
 
 /**
- * The `core` files that differ on a library: those with a twin and those importing
- * one (`render-part` imports `slot`). The rest of core (theme, icons, utils) is shared
- * by the three libraries, so one theme context serves them all. Paths are relative
- * to `registry/core`, without extension (`lib/slot`).
+ * The `core` files that differ on a library from the default library: those whose
+ * code differs (a twin on either side) and those importing one (`render-part` imports
+ * `slot`). The rest of core (theme, icons, utils) is shared by every library, so one
+ * theme context serves them all. Paths are relative to `registry/core`, without
+ * extension (`lib/slot`); empty for the default itself.
  */
 export function coreOn(id) {
   const core = join(ROOT, "registry/core");
@@ -128,7 +139,7 @@ export function coreOn(id) {
       [...readFileSync(f, "utf8").matchAll(/from\s+["']@\/registry\/core\/([^"']+)["']/g)].map((m) => m[1]),
     ]),
   );
-  const on = new Set(files.filter((f) => resolveFile(f, id) !== f).map(key));
+  const on = new Set(files.filter((f) => resolveFile(f, id) !== resolveFile(f, DEFAULT_PRIMITIVES)).map(key));
   for (let grew = true; grew; ) {
     grew = false;
     for (const [file, deps] of imports)

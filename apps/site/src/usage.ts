@@ -4,7 +4,7 @@
  * JSX the default export returns. Returns `null` when the demo is not written
  * in a way this can read; the page then shows the whole demo.
  */
-import { type Entry, importPath, type PrimitivesId, primitivesOf } from "./catalog";
+import { DEFAULT_PRIMITIVES, type Entry, importPath, type PrimitivesId, primitivesOf } from "./catalog";
 
 /** Text between the parenthesis at `open` and its match, strings and templates skipped. */
 function balanced(src: string, open: number): string | null {
@@ -38,7 +38,7 @@ export interface Usage {
   readonly snippet: string;
 }
 
-export function usageOf(item: Entry, demo: string, lib: PrimitivesId = "radix"): Usage | null {
+export function usageOf(item: Entry, demo: string, lib: PrimitivesId = DEFAULT_PRIMITIVES): Usage | null {
   const own = new Map<string, string>();
   for (const f of item.files ?? []) {
     const to = importPath(f.target);
