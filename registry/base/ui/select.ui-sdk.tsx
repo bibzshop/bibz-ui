@@ -39,6 +39,11 @@ const SelectContext = React.createContext<{
   /** The element `SelectValue` renders the selected item's text into, unless it has children of its own. */
   valueNode: HTMLElement | null;
   setValueNode: (node: HTMLElement | null) => void;
+  /**
+   * Held here and passed to UI SDK controlled, so `data-state="closed"` is written in the same
+   * commit that starts UI SDK's exit: its wait then sees Radix's exit animation.
+   */
+  open: boolean;
   dir?: "ltr" | "rtl";
 } | null>(null);
 
@@ -53,8 +58,8 @@ function Select({
   value: valueProp,
   defaultValue,
   onValueChange,
-  open,
-  defaultOpen,
+  open: openProp,
+  defaultOpen = false,
   onOpenChange,
   dir,
   name,
@@ -81,7 +86,9 @@ function Select({
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
   const value = valueProp ?? uncontrolled;
   const [valueNode, setValueNode] = React.useState<HTMLElement | null>(null);
-  const context = React.useMemo(() => ({ value, valueNode, setValueNode, dir }), [value, valueNode, dir]);
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
+  const context = React.useMemo(() => ({ value, valueNode, setValueNode, open, dir }), [value, valueNode, open, dir]);
   return (
     <SelectContext.Provider value={context}>
       <SelectPrimitive
@@ -92,8 +99,10 @@ function Select({
           onValueChange?.(next as string);
         }}
         open={open}
-        defaultOpen={defaultOpen}
-        onOpenChange={(next) => onOpenChange?.(next)}
+        onOpenChange={(next) => {
+          setUncontrolledOpen(next);
+          onOpenChange?.(next);
+        }}
         name={name}
         autoComplete={autoComplete}
         disabled={disabled}
@@ -151,8 +160,8 @@ function SelectTrigger({
         effectClass(effect),
         className,
       )}
-      render={renderPart("button", { asChild, children }, (s: { open: boolean }) => ({
-        ...openState(s),
+      render={renderPart("button", { asChild, children }, () => ({
+        ...openState({ open: context?.open }),
         dir: context?.dir,
       }))}
       {...props}
@@ -226,7 +235,7 @@ function SelectContent({
             ...style,
           } as React.CSSProperties
         }
-        render={renderPart("div", {}, (s: { open: boolean }) => ({ ...openState(s), dir: context?.dir }))}
+        render={renderPart("div", {}, () => ({ ...openState({ open: context?.open }), dir: context?.dir }))}
         {...props}
       >
         <SelectScrollUpButton />
