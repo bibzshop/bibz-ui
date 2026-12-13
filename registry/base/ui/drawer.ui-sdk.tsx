@@ -66,10 +66,18 @@ function Drawer({
   );
 }
 
-function DrawerTrigger({ asChild, children, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
+function DrawerTrigger({
+  asChild,
+  children,
+  "data-slot": slot = "drawer-trigger",
+  ...props
+}: React.ComponentProps<"button"> & { asChild?: boolean; "data-slot"?: string }) {
   return (
     <DrawerTriggerPrimitive
-      render={renderPart("button", { asChild, children }, (s: { open: boolean }) => ({ "data-state": state(s) }))}
+      render={renderPart("button", { asChild, children }, (s: { open: boolean }) => ({
+        "data-slot": slot,
+        "data-state": state(s),
+      }))}
       {...props}
     >
       {asChild ? undefined : children}
@@ -81,9 +89,17 @@ function DrawerPortal({ children }: { children?: React.ReactNode; container?: El
   return <>{children}</>;
 }
 
-function DrawerClose({ asChild, children, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
+function DrawerClose({
+  asChild,
+  children,
+  "data-slot": slot = "drawer-close",
+  ...props
+}: Omit<React.ComponentProps<"button">, "value"> & { asChild?: boolean; "data-slot"?: string }) {
   return (
-    <DrawerClosePrimitive render={renderPart("button", { asChild, children })} {...props}>
+    <DrawerClosePrimitive
+      render={renderPart("button", { asChild, children }, () => ({ "data-slot": slot }))}
+      {...props}
+    >
       {asChild ? undefined : children}
     </DrawerClosePrimitive>
   );
@@ -98,7 +114,10 @@ function DrawerOverlay({ className, ...props }: React.ComponentProps<"div">) {
         "data-[state=closed]:fill-mode-forwards",
         className,
       )}
-      render={renderPart("div", {}, (s: { open: boolean }) => ({ "data-slot": "drawer-overlay", "data-state": state(s) }))}
+      render={renderPart("div", {}, (s: { open: boolean }) => ({
+        "data-slot": "drawer-overlay",
+        "data-state": state(s),
+      }))}
       {...props}
     />
   );
@@ -184,13 +203,13 @@ function DrawerDescription({ className, ...props }: React.ComponentProps<"p">) {
 
 export {
   Drawer,
-  DrawerPortal,
-  DrawerOverlay,
-  DrawerTrigger,
   DrawerClose,
   DrawerContent,
-  DrawerHeader,
-  DrawerFooter,
-  DrawerTitle,
   DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerOverlay,
+  DrawerPortal,
+  DrawerTitle,
+  DrawerTrigger,
 };

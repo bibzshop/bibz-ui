@@ -122,13 +122,19 @@ function Dialog({
   );
 }
 
-function DialogTrigger({ asChild, children, ref, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
+function DialogTrigger({
+  asChild,
+  children,
+  "data-slot": slot = "dialog-trigger",
+  ref,
+  ...props
+}: React.ComponentProps<"button"> & { asChild?: boolean; "data-slot"?: string }) {
   const context = React.useContext(DialogContext);
   return (
     <DialogTriggerPrimitive
       ref={(node: HTMLButtonElement | null) => setRefs(node, ref, context?.trigger)}
       render={renderPart("button", { asChild, children }, (s: { open: boolean }) => ({
-        "data-slot": "dialog-trigger",
+        "data-slot": slot,
         "data-state": state(s),
       }))}
       {...props}
@@ -142,10 +148,15 @@ function DialogPortal({ children }: { children?: React.ReactNode; container?: El
   return <>{children}</>;
 }
 
-function DialogClose({ asChild, children, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
+function DialogClose({
+  asChild,
+  children,
+  "data-slot": slot = "dialog-close",
+  ...props
+}: Omit<React.ComponentProps<"button">, "value"> & { asChild?: boolean; "data-slot"?: string }) {
   return (
     <DialogClosePrimitive
-      render={renderPart("button", { asChild, children }, () => ({ "data-slot": "dialog-close" }))}
+      render={renderPart("button", { asChild, children }, () => ({ "data-slot": slot }))}
       {...props}
     >
       {asChild ? undefined : children}
@@ -204,7 +215,7 @@ function DialogContent({
   const handlers = React.useRef({ onOpenAutoFocus, onCloseAutoFocus });
   handlers.current = { onOpenAutoFocus, onCloseAutoFocus };
   const ownsFocus = Boolean(onOpenAutoFocus || onCloseAutoFocus);
-  const wasOpen = React.useRef(open);
+  const wasOpen = React.useRef(false);
   React.useEffect(() => {
     if (!ownsFocus || open === wasOpen.current) return;
     wasOpen.current = open;

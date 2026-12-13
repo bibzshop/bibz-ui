@@ -120,13 +120,19 @@ function Sheet({
   );
 }
 
-function SheetTrigger({ asChild, children, ref, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
+function SheetTrigger({
+  asChild,
+  children,
+  "data-slot": slot = "sheet-trigger",
+  ref,
+  ...props
+}: React.ComponentProps<"button"> & { asChild?: boolean; "data-slot"?: string }) {
   const context = React.useContext(SheetContext);
   return (
     <SheetTriggerPrimitive
       ref={(node: HTMLButtonElement | null) => setRefs(node, ref, context?.trigger)}
       render={renderPart("button", { asChild, children }, (s: { open: boolean }) => ({
-        "data-slot": "sheet-trigger",
+        "data-slot": slot,
         "data-state": state(s),
       }))}
       {...props}
@@ -136,12 +142,14 @@ function SheetTrigger({ asChild, children, ref, ...props }: React.ComponentProps
   );
 }
 
-function SheetClose({ asChild, children, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
+function SheetClose({
+  asChild,
+  children,
+  "data-slot": slot = "sheet-close",
+  ...props
+}: Omit<React.ComponentProps<"button">, "value"> & { asChild?: boolean; "data-slot"?: string }) {
   return (
-    <SheetClosePrimitive
-      render={renderPart("button", { asChild, children }, () => ({ "data-slot": "sheet-close" }))}
-      {...props}
-    >
+    <SheetClosePrimitive render={renderPart("button", { asChild, children }, () => ({ "data-slot": slot }))} {...props}>
       {asChild ? undefined : children}
     </SheetClosePrimitive>
   );
@@ -179,7 +187,7 @@ function SheetContent({
   const handlers = React.useRef({ onOpenAutoFocus, onCloseAutoFocus });
   handlers.current = { onOpenAutoFocus, onCloseAutoFocus };
   const ownsFocus = Boolean(onOpenAutoFocus || onCloseAutoFocus);
-  const wasOpen = React.useRef(open);
+  const wasOpen = React.useRef(false);
   React.useEffect(() => {
     if (!ownsFocus || open === wasOpen.current) return;
     wasOpen.current = open;

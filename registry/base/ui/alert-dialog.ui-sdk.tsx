@@ -84,13 +84,19 @@ function AlertDialog({
   );
 }
 
-function AlertDialogTrigger({ asChild, children, ref, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
+function AlertDialogTrigger({
+  asChild,
+  children,
+  "data-slot": slot = "alert-dialog-trigger",
+  ref,
+  ...props
+}: React.ComponentProps<"button"> & { asChild?: boolean; "data-slot"?: string }) {
   const context = React.useContext(AlertDialogContext);
   return (
     <AlertDialogTriggerPrimitive
       ref={(node: HTMLButtonElement | null) => setRefs(node, ref, context?.trigger)}
       render={renderPart("button", { asChild, children }, (s: { open: boolean }) => ({
-        "data-slot": "alert-dialog-trigger",
+        "data-slot": slot,
         "data-state": state(s),
       }))}
       {...props}
@@ -100,7 +106,13 @@ function AlertDialogTrigger({ asChild, children, ref, ...props }: React.Componen
   );
 }
 
-function AlertDialogPortal({ children }: { children?: React.ReactNode; container?: Element | null; forceMount?: true }) {
+function AlertDialogPortal({
+  children,
+}: {
+  children?: React.ReactNode;
+  container?: Element | null;
+  forceMount?: true;
+}) {
   return <>{children}</>;
 }
 
@@ -149,7 +161,8 @@ function AlertDialogContent({
   const open = context?.open ?? false;
   const handlers = React.useRef({ onOpenAutoFocus, onCloseAutoFocus });
   handlers.current = { onOpenAutoFocus, onCloseAutoFocus };
-  const wasOpen = React.useRef(open);
+  // Starts closed, so a dialog mounted open (a confirm host) still takes focus.
+  const wasOpen = React.useRef(false);
   // Radix's contract: the handler runs, then focus goes to Cancel (or the first
   // tabbable) at open and back to the trigger at close, unless it was prevented.
   React.useEffect(() => {
@@ -253,10 +266,10 @@ function AlertDialogMedia({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-type ButtonPartProps = React.ComponentProps<"button"> & { asChild?: boolean } & Pick<
-    React.ComponentProps<typeof Button>,
-    "variant" | "size"
-  >;
+type ButtonPartProps = Omit<React.ComponentProps<"button">, "value"> & {
+  asChild?: boolean;
+  "data-slot"?: string;
+} & Pick<React.ComponentProps<typeof Button>, "variant" | "size">;
 
 /** A Close part drawn as our Button, with our `data-slot` back over UI SDK's `alert-dialog-close`. */
 function closeButton(slot: string, { variant, size, asChild, children }: ButtonPartProps) {
@@ -274,10 +287,18 @@ function closeButton(slot: string, { variant, size, asChild, children }: ButtonP
   );
 }
 
-function AlertDialogAction({ className, variant = "default", size = "default", asChild, children, ...props }: ButtonPartProps) {
+function AlertDialogAction({
+  className,
+  variant = "default",
+  size = "default",
+  asChild,
+  children,
+  "data-slot": slot = "alert-dialog-action",
+  ...props
+}: ButtonPartProps) {
   return (
     <AlertDialogClosePrimitive
-      render={closeButton("alert-dialog-action", { variant, size, asChild, children })}
+      render={closeButton(slot, { variant, size, asChild, children })}
       className={cn(className)}
       {...props}
     />
@@ -290,6 +311,7 @@ function AlertDialogCancel({
   size = "default",
   asChild,
   children,
+  "data-slot": slot = "alert-dialog-cancel",
   ref,
   ...props
 }: ButtonPartProps) {
@@ -297,7 +319,7 @@ function AlertDialogCancel({
   return (
     <AlertDialogClosePrimitive
       ref={(node: HTMLButtonElement | null) => setRefs(node, ref, context?.cancel)}
-      render={closeButton("alert-dialog-cancel", { variant, size, asChild, children })}
+      render={closeButton(slot, { variant, size, asChild, children })}
       className={cn(className)}
       {...props}
     />
