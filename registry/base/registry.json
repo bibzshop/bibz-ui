@@ -2244,6 +2244,26 @@
         "tags": ["zoom", "pan", "loupe", "inspector", "gallery", "image"],
         "useCases": ["zoomable media inspector", "product photo viewer"]
       }
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "A row or column of buttons, toggles and links with one tab stop and arrow-key focus.",
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/button", "@bibz/toggle", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/toolbar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/toolbar.tsx"
+        }
+      ],
+      "categories": ["base", "actions"],
+      "meta": {
+        "tags": ["toolbar", "formatting", "roving-focus", "toggle-group", "editor", "actions"],
+        "useCases": ["rich text formatting bar", "canvas tool palette"]
+      }
     }
   ]
 }
