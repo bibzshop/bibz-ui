@@ -8,7 +8,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describeItem, loadCatalog, RULES, renderIndex, SETUP, tokens } from "../packages/mcp/src/catalog.mjs";
+import {
+  describeItem,
+  loadCatalog,
+  PRIMITIVES_GUIDE,
+  RULES,
+  renderIndex,
+  SETUP,
+  tokens,
+} from "../packages/mcp/src/catalog.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const COMPONENT_SHELVES = [
@@ -28,17 +36,21 @@ const COMPONENT_SHELVES = [
 
 const intro = (catalog) => `# Bibz UI
 
-> Leo's React component library, a shadcn registry named \`@bibz\` (React 19, Tailwind 4, Radix, TypeScript strict): ${catalog.items.length} items. \`shadcn add @bibz/<name>\` writes a re-export of the npm package \`@bibzshop/ui\` (it follows the library: \`pnpm update @bibzshop/ui\`), \`@bibz/<name>-src\` copies the source; a theme with four axes (style, colours, icons, fonts) gives the components their look.
+> Leo's React component library, a shadcn registry named \`@bibz\` (React 19, Tailwind 4, Radix, Base UI or UI SDK, TypeScript strict): ${catalog.items.length} items. \`shadcn add @bibz/<name>\` writes a re-export of the npm package \`@bibzshop/ui\` (it follows the library: \`pnpm update @bibzshop/ui\`), \`@bibz/<name>-src\` copies the source; a theme with four axes (style, colours, icons, fonts) gives the components their look.
 
 ## Setup
 
 ${SETUP}
 
+## Primitive libraries
+
+${PRIMITIVES_GUIDE}
+
 ## Rules
 
 ${RULES}
 
-Item JSON: \`/r/<name>.json\`. Index: \`/r/registry.json\`. Usage of each component: \`/llms-full.txt\`.`;
+Item JSON: \`/r/<name>.json\` (Base UI: \`/r/base-ui/<name>.json\`, UI SDK: \`/r/ui-sdk/<name>.json\`). Index: \`/r/registry.json\`. Usage of each component: \`/llms-full.txt\`.`;
 
 export function renderLlms(catalog = loadCatalog(root)) {
   return `${intro(catalog)}\n\n${renderIndex(catalog)}\n`;

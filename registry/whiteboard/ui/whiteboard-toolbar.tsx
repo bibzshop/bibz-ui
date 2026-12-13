@@ -16,7 +16,7 @@
  *     </WhiteboardToolbar>
  *   </WhiteboardOverlay>
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
@@ -72,7 +72,7 @@ export interface WhiteboardToolbarProps extends React.ComponentProps<"div"> {
 }
 
 function WhiteboardToolbar({ orientation = "horizontal", asChild, className, ...props }: WhiteboardToolbarProps) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <TooltipProvider>
       <Comp
@@ -188,7 +188,7 @@ export interface WhiteboardToolbarButtonProps extends React.ComponentProps<"butt
 
 /** An action (clear, fit, add a note): a quiet button with a tooltip. */
 function WhiteboardToolbarButton({ tooltip, shortcut, asChild, className, ...props }: WhiteboardToolbarButtonProps) {
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   return (
     <ToolTooltip label={tooltip} shortcut={shortcut}>
       <Comp

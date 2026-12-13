@@ -19,7 +19,7 @@
  *   </Whiteboard>
  */
 import type { ExcalidrawImperativeAPI, ExcalidrawProps, ToolType } from "@excalidraw/excalidraw/types";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
@@ -170,7 +170,7 @@ function Whiteboard({
     ],
   );
 
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <WhiteboardContext.Provider value={value}>
       <Comp
@@ -439,7 +439,7 @@ export interface WhiteboardOverlayProps extends React.ComponentProps<"div"> {
 
 /** A slot floating over the canvas; only its content takes the pointer. */
 function WhiteboardOverlay({ position = "top", asChild, className, ...props }: WhiteboardOverlayProps) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="whiteboard-overlay"

@@ -20,7 +20,7 @@
  * The list of several files is `DiffFileList` (`diff-file-list.tsx`); the parser and the text diff
  * are in `diff-model.ts` (`parseUnifiedDiff`, `diffTexts`).
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ThemedToken } from "shiki";
@@ -252,7 +252,7 @@ function DiffViewer({
     language: highlight ? languageOf(file) : undefined,
     labels,
   };
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <DiffViewerContext.Provider value={value}>
       <Comp

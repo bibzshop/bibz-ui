@@ -12,7 +12,7 @@
  * MobileDockAction (`icon`, `label`, `actions`), MobileDockDrawer, MobileDockDrawerTrigger.
  */
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useTransform } from "motion/react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
@@ -639,7 +639,7 @@ function MobileDockItem({
 }: MobileDockItemProps) {
   const { id, variant, closeAll } = useMobileDock();
   const m = useMotionPreset();
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   const hasBadge = badge !== undefined && badge !== false && badge !== 0;
 
   const isPill = variant === "pill";

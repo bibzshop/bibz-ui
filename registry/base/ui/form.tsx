@@ -7,7 +7,7 @@
 import * as React from "react";
 import { cn } from "@/registry/core/lib/utils";
 import type { Label as LabelPrimitive } from "radix-ui";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import {
   Controller,
   FormProvider,
@@ -97,11 +97,11 @@ function FormLabel({ className, ...props }: React.ComponentProps<typeof LabelPri
   );
 }
 
-function FormControl({ ...props }: React.ComponentProps<typeof Slot.Root>) {
+function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
 
   return (
-    <Slot.Root
+    <Slot
       data-slot="form-control"
       id={formItemId}
       aria-describedby={!error ? `${formDescriptionId}` : `${formDescriptionId} ${formMessageId}`}

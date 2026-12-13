@@ -25,7 +25,7 @@ import {
   toZoned,
 } from "@/registry/gantt/ui/gantt/gantt-lib";
 import type { GanttOccurrence, GanttSegment } from "@/registry/gantt/ui/gantt/gantt-types";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn, useActiveEffect } from "@/registry/core/lib/utils";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/registry/base/ui/context-menu";
@@ -349,7 +349,7 @@ function GanttBar<TData = unknown>({
     </>
   );
 
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
 
   const barButton = (
     <Comp

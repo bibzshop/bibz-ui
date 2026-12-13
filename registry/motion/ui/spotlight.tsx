@@ -8,7 +8,7 @@
  * (light the edge too), `asChild`. Give it the surface's look as classes
  * (`rounded-(--card-radius) border bg-card`…); its content sits above the light.
  */
-import { Slot } from "radix-ui";
+import { Slot, Slottable } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
@@ -74,7 +74,7 @@ export function Spotlight({
   const light = (strength: number) =>
     `radial-gradient(${size}px circle at var(--spot-x, 50%) var(--spot-y, 50%), color-mix(in oklab, var(--primary) ${Math.round(strength * 100)}%, transparent), transparent 70%)`;
 
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       ref={ref}
@@ -83,7 +83,7 @@ export function Spotlight({
       style={style}
       {...props}
     >
-      <Slot.Slottable>{children}</Slot.Slottable>
+      <Slottable>{children}</Slottable>
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"

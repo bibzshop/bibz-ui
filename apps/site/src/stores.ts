@@ -1,6 +1,6 @@
 /** Small pieces of site state shared across pages: the command palette, the package manager. */
 import { useSyncExternalStore } from "react";
-import type { PackageManager } from "./catalog";
+import { DEFAULT_PRIMITIVES, type PackageManager, type PrimitivesId } from "./catalog";
 
 function store<T>(initial: T, persist?: string) {
   let value = initial;
@@ -38,3 +38,5 @@ export const packageManager = store<PackageManager>("pnpm", "bibz-pm");
 export const openShelves = store<readonly string[]>([], "bibz-shelves");
 /** Keyboard browse mode on `/components/:name` (arrows step through components directly). */
 export const browseMode = store<boolean>(false, "bibz-browse-mode");
+/** The primitive library the demos run on and the install snippets target (docs/primitives.md). */
+export const primitives = store<PrimitivesId>(DEFAULT_PRIMITIVES, "bibz-primitives");

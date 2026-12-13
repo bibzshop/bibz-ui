@@ -8,7 +8,7 @@
  * (px around the element where the pull starts), `asChild` (move the child
  * itself instead of a wrapping span).
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
@@ -56,6 +56,6 @@ export function Magnetic({ strength = 0.35, radius = 64, asChild = false, classN
     },
     [strength, radius],
   );
-  const Comp = asChild ? Slot.Root : "span";
+  const Comp = asChild ? Slot : "span";
   return <Comp ref={ref} data-slot="magnetic" className={cn(!asChild && "inline-block", className)} {...props} />;
 }

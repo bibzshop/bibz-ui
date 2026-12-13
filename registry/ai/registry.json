@@ -189,7 +189,8 @@
         "@bibz/dropdown-menu",
         "@bibz/spinner",
         "@bibz/tooltip",
-        "@bibz/kbd"
+        "@bibz/kbd",
+        "@bibz/slot"
       ],
       "files": [
         {
@@ -561,7 +562,8 @@
         "@bibz/button",
         "@bibz/kbd",
         "@bibz/textarea",
-        "@bibz/motion"
+        "@bibz/motion",
+        "@bibz/slot"
       ],
       "files": [
         {
@@ -602,14 +604,14 @@
         "tags": ["approval", "permission", "human-in-the-loop", "hitl", "guard", "confirm"],
         "useCases": ["approve dangerous tool execution", "human-in-the-loop decision prompt"]
       },
-      "dependencies": ["radix-ui", "motion@15.0.2"]
+      "dependencies": ["motion@15.0.2"]
     },
     {
       "name": "context-gauge",
       "type": "registry:ui",
       "title": "Context Gauge",
       "description": "Context-window usage as a bar or ring with threshold tones, a 12k / 200k readout, segments by kind, and a token and cost meter.",
-      "registryDependencies": ["@bibz/utils", "@bibz/dither-gauge"],
+      "registryDependencies": ["@bibz/utils", "@bibz/dither-gauge", "@bibz/slot"],
       "files": [
         {
           "path": "ui/context-gauge.tsx",
@@ -618,7 +620,6 @@
         }
       ],
       "categories": ["ai", "activity"],
-      "dependencies": ["radix-ui"],
       "meta": {
         "tags": ["context-window", "tokens", "cost", "usage", "meter", "quota"],
         "useCases": ["llm context window token meter", "session token and cost breakdown"]
@@ -629,8 +630,8 @@
       "type": "registry:ui",
       "title": "Diff Viewer",
       "description": "A file diff, unified or side by side, highlighted, with line numbers, folded unchanged runs, a file header and a list of changed files.",
-      "dependencies": ["radix-ui", "shiki@4.6.1"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/highlighter", "@bibz/button"],
+      "dependencies": ["shiki@4.6.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/highlighter", "@bibz/button", "@bibz/slot"],
       "files": [
         {
           "path": "ui/diff-viewer/diff-viewer.tsx",
@@ -664,8 +665,8 @@
       "type": "registry:ui",
       "title": "Log View",
       "description": "Terminal-like output without a terminal: ANSI colours in theme roles, virtualised lines, follow with jump to bottom, search, copy, wrap and a status bar.",
-      "dependencies": ["@tanstack/react-virtual@3.14.28", "radix-ui"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button", "@bibz/copy-button"],
+      "dependencies": ["@tanstack/react-virtual@3.14.28"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button", "@bibz/copy-button", "@bibz/slot"],
       "files": [
         {
           "path": "ui/log-view/log-view.tsx",

@@ -14,7 +14,7 @@
  * `asChild`. Steps are read on mount: replay the timeline after changing them.
  */
 import { utils } from "animejs";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
@@ -70,7 +70,7 @@ export function Timeline({
     },
     [trigger, once, delay, gap],
   );
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return <Comp ref={ref} data-slot="timeline" className={cn(className)} {...props} />;
 }
 
@@ -91,7 +91,7 @@ export function TimelineStep({
   className,
   ...props
 }: TimelineStepProps) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="timeline-step"

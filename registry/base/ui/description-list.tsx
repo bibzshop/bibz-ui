@@ -7,7 +7,7 @@
  * Parts: DescriptionList, DescriptionItem, DescriptionTerm, DescriptionDetails (`copyable`, `copyValue`).
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 
 import { CopyButton } from "@/registry/base/ui/copy-button";
@@ -73,7 +73,7 @@ function DescriptionItem({
   asChild = false,
   ...props
 }: React.ComponentProps<"div"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="description-item"

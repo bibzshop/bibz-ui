@@ -1,6 +1,6 @@
 # Bibz UI — rules for every agent
 
-Read `docs/foundations.md` first (the library choices, one page). Then this.
+Read `docs/foundations.md` first (the library choices, one page), and `docs/primitives.md` before touching a component that uses Radix. Then this.
 
 ## Layout
 
@@ -9,6 +9,7 @@ registry.json              root registry: includes one registry.json per family,
 registry/
   core/                    theme engine, icon module, motion preset, cn, stylesheet
     lib/icons/             THE icon module (generated icons.tsx + sets/)
+    lib/slot*.tsx          Slot for `asChild`, one twin per primitive library
     styles/                bibz.css, roles*.css, skins/, palettes/
   base/ patterns/ data/ gantt/ ai/ motion/ fx/ blocks/
     registry.json          this family's items (hand-written)
@@ -22,7 +23,7 @@ apps/site/                 the showcase (Vite + React Router), reads the registr
 packages/ui/               @bibzshop/ui, built from the registry sources
 packages/mcp/              read-only MCP server; src/catalog.mjs is the one reader of the registry
                            for the skill, llms.txt and the server
-scripts/                   generators and checks
+scripts/                   generators and checks; primitives/ knows the primitive libraries (Radix, Base UI, UI SDK)
 tests/                     demo render test, icon test, recipes/ (the skill's worked examples), agent test
 ```
 
@@ -35,6 +36,8 @@ tests/                     demo render test, icon test, recipes/ (the skill's wo
    - icons: **only** `@/registry/core/lib/icons` (Lucide names: `ChevronDown` or `ChevronDownIcon`). Never `lucide-react` or another icon package. Missing icon → add it to `scripts/icons/map.json` with its Tabler, Phosphor, Hugeicons and Remix names, run `pnpm icons`.
    - motion: CSS first for micro-interactions (`animate-enter`, `press`, `lift`, `duration-base`); `motion/react` for a component's life (open, close, layout, gestures), with timings from `@/registry/core/lib/motion` (`useMotionPreset`); `animejs` for choreography (text, stagger, SVG, scroll) in the `motion` family. Nothing else.
    - never `@myne/*`, `@maestro/*`, Better Auth, an API client, a session, a router: anything app-specific comes in through props.
+   - `asChild`: `Slot` from `@/registry/core/lib/slot`, never from `radix-ui`.
+   - a Radix primitive (`radix-ui`): write the file's twins too, `<name>.base-ui.tsx` and `<name>.ui-sdk.tsx`, same exports, parts, `data-slot`s and classes (`docs/primitives.md`). `pnpm registry:check` compares them; the demo test renders every demo on the three libraries.
 4. Start the file with a short header: what it is for, its main props.
 5. Add the item to `registry/<family>/registry.json`:
 

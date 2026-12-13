@@ -24,7 +24,7 @@
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
@@ -1609,7 +1609,7 @@ function SidebarGroupLabel({
   asChild = false,
   ...props
 }: React.ComponentProps<"div"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
 
   return (
     <Comp
@@ -1631,7 +1631,7 @@ function SidebarGroupAction({
   asChild = false,
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
 
   return (
     <Comp
@@ -1724,7 +1724,7 @@ function SidebarMenuButton({
   isActive?: boolean;
   tooltip?: string | React.ComponentProps<typeof TooltipContent>;
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   const { isMobile } = useSidebar();
   const instance = React.useContext(SidebarInstanceContext);
   const m = useMotionPreset();
@@ -1905,7 +1905,7 @@ function SidebarMenuAction({
   asChild?: boolean;
   showOnHover?: boolean;
 }) {
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
 
   return (
     <Comp
@@ -2402,7 +2402,7 @@ function SidebarBranchItem({
   const id = React.useId();
   const branch = React.useContext(SidebarBranchListContext);
   const itemRef = React.useRef<HTMLElement | null>(null);
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
 
   const setItemRef = React.useCallback(
     (node: HTMLElement | null) => {
@@ -2553,7 +2553,7 @@ function SidebarMenuSubButton({
   size?: "sm" | "md";
   isActive?: boolean;
 }) {
-  const Comp = asChild ? Slot.Root : "a";
+  const Comp = asChild ? Slot : "a";
   const id = React.useId();
   const branch = React.useContext(SidebarBranchListContext);
   const elRef = React.useRef<HTMLElement | null>(null);

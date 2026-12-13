@@ -26,7 +26,7 @@
  * (the "No account? Sign up" line), AuthAside (`eyebrow`, `headline`,
  * `tagline`, `meta`, `children` as the artwork), AuthFooter.
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/registry/base/ui/alert";
@@ -118,7 +118,7 @@ function AuthBrand({
   children,
   ...props
 }: React.ComponentProps<"div"> & { logo?: React.ReactNode; name?: React.ReactNode; asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="auth-brand"
@@ -336,7 +336,7 @@ function AuthSwitch({ className, ...props }: React.ComponentProps<"p">) {
 
 /** A quiet text button: "Forgot password?", "Use a backup code", "Resend". */
 function AuthLink({ className, asChild = false, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   return (
     <Comp
       data-slot="auth-link"

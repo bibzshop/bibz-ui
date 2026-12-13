@@ -7,7 +7,7 @@
  * PageHeaderHeading, PageHeaderEyebrow (`asChild`), PageHeaderTitle (`asChild`),
  * PageHeaderDescription, PageHeaderActions, PageHeaderMeta, PageHeaderTabs.
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -75,7 +75,7 @@ function PageHeaderEyebrow({
   className,
   ...props
 }: React.ComponentProps<"p"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "p";
+  const Comp = asChild ? Slot : "p";
   return (
     <Comp
       data-slot="page-header-eyebrow"
@@ -86,7 +86,7 @@ function PageHeaderEyebrow({
 }
 
 function PageHeaderTitle({ asChild = false, className, ...props }: React.ComponentProps<"h1"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h1";
+  const Comp = asChild ? Slot : "h1";
   return (
     <Comp
       data-slot="page-header-title"

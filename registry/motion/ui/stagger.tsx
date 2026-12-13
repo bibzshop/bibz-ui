@@ -8,7 +8,7 @@
  * ([columns, rows] for a 2D wave), `trigger`, `once`, `delay`, `duration`,
  * `distance`, `asChild`.
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
@@ -61,6 +61,6 @@ export function Stagger({
     },
     [effect, gap, from, cols, rows, trigger, once, delay, duration, distance],
   );
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return <Comp ref={ref} data-slot="stagger" className={cn(className)} {...props} />;
 }

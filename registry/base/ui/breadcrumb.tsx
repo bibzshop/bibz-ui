@@ -5,7 +5,7 @@
 import type * as React from "react";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { ChevronRight, MoreHorizontal } from "@/registry/core/lib/icons";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 
 function Breadcrumb({
   className,
@@ -50,7 +50,7 @@ function BreadcrumbLink({
 }: React.ComponentProps<"a"> & {
   asChild?: boolean;
 }) {
-  const Comp = asChild ? Slot.Root : "a";
+  const Comp = asChild ? Slot : "a";
 
   return (
     <Comp data-slot="breadcrumb-link" className={cn("transition-colors hover:text-foreground", className)} {...props} />

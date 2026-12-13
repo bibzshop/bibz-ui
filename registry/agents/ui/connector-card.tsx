@@ -26,7 +26,7 @@
  * Switch), ConnectorCardAdd (the dashed "add" tile).
  */
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { Card } from "@/registry/base/ui/card";
 import { Switch } from "@/registry/base/ui/switch";
@@ -159,7 +159,7 @@ function ConnectorCardTrigger({
   type = "button",
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   return (
     <Comp
       data-slot="connector-card-trigger"

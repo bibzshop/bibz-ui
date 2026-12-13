@@ -28,7 +28,7 @@ import { toZoned } from "@/registry/gantt/ui/gantt/gantt-lib";
 import type { GanttEvent, GanttScale } from "@/registry/gantt/ui/gantt/gantt-types";
 import { differenceInCalendarDays, format } from "date-fns";
 import { motion } from "motion/react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
@@ -173,7 +173,7 @@ interface GanttTitleProps extends HTMLAttributes<HTMLDivElement> {
 
 function GanttTitle({ className, asChild = false, children, format: formatTitle, ...props }: GanttTitleProps) {
   const { title } = useGanttNavigation();
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="gantt-title"
@@ -617,7 +617,7 @@ interface GanttToolbarProps extends HTMLAttributes<HTMLDivElement> {
 /** Free slot for consumer toolbar buttons; pure layout shell. */
 function GanttToolbar({ className, asChild = false, children, ...props }: GanttToolbarProps) {
   const viewConfig = useGanttViewConfig();
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="gantt-toolbar"
@@ -642,7 +642,7 @@ interface GanttNavProps extends HTMLAttributes<HTMLDivElement> {
  */
 function GanttNav({ className, asChild = false, children, ...props }: GanttNavProps) {
   const viewConfig = useGanttViewConfig();
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="gantt-nav"

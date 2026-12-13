@@ -27,7 +27,7 @@
  * confirmation, store and i18n are left out; several actions per side are new.
  */
 import { cva } from "class-variance-authority";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 
 import {
@@ -616,7 +616,7 @@ function SwipeActions({
     <SwipeActionsContext.Provider value={{ actions, run, perform, swipe, labels, menu, disabled }}>
       {asChild && React.isValidElement<{ children?: React.ReactNode }>(children) ? (
         // The child is the root; its own children slide.
-        <Slot.Root {...rootProps}>{React.cloneElement(children, undefined, inner(children.props.children))}</Slot.Root>
+        <Slot {...rootProps}>{React.cloneElement(children, undefined, inner(children.props.children))}</Slot>
       ) : (
         <div {...rootProps}>{inner(children)}</div>
       )}

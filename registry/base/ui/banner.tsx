@@ -10,7 +10,7 @@
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import { AnimatePresence, motion } from "motion/react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, XIcon } from "@/registry/core/lib/icons";
@@ -138,7 +138,7 @@ function Banner({
 
   const DefaultIcon = TONE_ICON[tone ?? "neutral"];
   const leading = icon === false ? null : (icon ?? (DefaultIcon ? <DefaultIcon aria-hidden /> : null));
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   const urgent = tone === "warning" || tone === "danger";
 
   return (

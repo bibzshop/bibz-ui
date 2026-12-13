@@ -26,7 +26,7 @@
  * live refresh and scan sweep are extensions.
  */
 import { motion } from "motion/react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 import { encode } from "uqr";
 
@@ -310,7 +310,7 @@ function QrCodeDownload({
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 0);
   };
-  const Comp = asChild ? Slot.Root : Button;
+  const Comp = asChild ? Slot : Button;
   return (
     <Comp
       data-slot="qr-code-download"

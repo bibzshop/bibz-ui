@@ -6,7 +6,7 @@
       "type": "registry:ui",
       "title": "Gantt",
       "description": "Resource timeline with day-to-year scales: the root store, the rendered view, the toolbar, bars, drag and drop, recurrence and i18n.",
-      "dependencies": ["@date-fns/tz@1.5.0", "date-fns@4.4.0", "radix-ui", "motion"],
+      "dependencies": ["@date-fns/tz@1.5.0", "date-fns@4.4.0", "motion"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -19,7 +19,8 @@
         "@bibz/dropdown-menu",
         "@bibz/popover",
         "@bibz/motion",
-        "@bibz/number-roll"
+        "@bibz/number-roll",
+        "@bibz/slot"
       ],
       "files": [
         {

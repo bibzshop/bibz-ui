@@ -164,8 +164,8 @@
       "type": "registry:ui",
       "title": "Reveal",
       "description": "Content that enters on view or mount: fade, rise, scale, blur, clip wipe or slide.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/reveal.tsx",
@@ -184,8 +184,8 @@
       "type": "registry:ui",
       "title": "Stagger",
       "description": "Its children enter one after another, in a line or a 2D wave.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal", "@bibz/slot"],
       "files": [
         {
           "path": "ui/stagger.tsx",
@@ -224,8 +224,8 @@
       "type": "registry:ui",
       "title": "Parallax",
       "description": "Content drifting against the scroll while it crosses the viewport.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/parallax.tsx",
@@ -264,8 +264,8 @@
       "type": "registry:ui",
       "title": "Magnetic",
       "description": "Pulls its content toward a nearby pointer, springing back when it leaves.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/magnetic.tsx",
@@ -284,8 +284,8 @@
       "type": "registry:ui",
       "title": "Tilt",
       "description": "A surface leaning toward the pointer in 3D, with a following glare.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/tilt.tsx",
@@ -304,8 +304,8 @@
       "type": "registry:ui",
       "title": "Spotlight",
       "description": "A soft accent light following the pointer over a surface and along its border.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/spotlight.tsx",
@@ -324,8 +324,8 @@
       "type": "registry:ui",
       "title": "Ripple",
       "description": "A wave spreading from where a surface is pressed.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/ripple.tsx",
@@ -404,8 +404,8 @@
       "type": "registry:ui",
       "title": "Timeline",
       "description": "A declarative entrance sequence: steps entering in order on one timeline.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal", "@bibz/slot"],
       "files": [
         {
           "path": "ui/timeline.tsx",

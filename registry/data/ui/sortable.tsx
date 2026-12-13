@@ -29,7 +29,7 @@ import {
 import { arrayMove } from "@dnd-kit/helpers";
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 import { GripVertical } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
@@ -142,7 +142,7 @@ export function SortableItem({
   const transition = useSortableTransition();
   const sortable = useSortable({ id, index, group, type, accept, disabled, transition });
   const { isDragging, isDropping, handleRef } = sortable;
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   const context = React.useMemo(() => ({ handleRef, isDragging }), [handleRef, isDragging]);
   return (
     <ItemContext.Provider value={context}>
@@ -170,7 +170,7 @@ export interface SortableHandleProps extends React.ComponentProps<"button"> {
 /** The grip that drags its `SortableItem`; with one, the rest of the item no longer starts a drag. */
 export function SortableHandle({ asChild, className, children, ref, ...rest }: SortableHandleProps) {
   const item = useSortableItem();
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   return (
     <Comp
       type={asChild ? undefined : "button"}

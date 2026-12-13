@@ -40,8 +40,8 @@
       "type": "registry:ui",
       "title": "Flow node",
       "description": "Composable React Flow node on the style's surfaces: card, compact, pill, circle, diamond, note and start/end shapes, three sizes and seven run states.",
-      "dependencies": ["@xyflow/react@13.0.3", "class-variance-authority@0.7.1", "motion@15.0.2", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
+      "dependencies": ["@xyflow/react@13.0.3", "class-variance-authority@0.7.1", "motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/slot"],
       "files": [
         {
           "path": "ui/flow/flow-node.tsx",
