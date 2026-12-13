@@ -50,7 +50,12 @@ import {
   loadParts,
   loadSource,
   PACKAGE_MANAGERS,
+  PRIMITIVES,
+  type PrimitivesId,
+  primitivesOf,
+  registryUrl,
   shelfOf,
+  twinsOf,
   usedBy,
 } from "../catalog";
 import { CodeBlock, CopyButton } from "../code-block";
@@ -58,7 +63,7 @@ import { DemoBoundary, Preview, useAsync } from "../demo";
 import { Anatomy } from "../exploded/anatomy";
 import { PANEL, Page, Panel } from "../page";
 import { STYLE_GROUPS } from "../signal/style-switch";
-import { browseMode, packageManager, palette } from "../stores";
+import { browseMode, packageManager, palette, primitives } from "../stores";
 import { usageOf } from "../usage";
 import { ViewportFrame, type ViewportWidth } from "../viewport-frame";
 import { NotFound } from "./not-found";
@@ -94,6 +99,7 @@ function Install({ name, follows = true }: { name: string; follows?: boolean }) 
         <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">{cmd}</code>
         <CopyButton text={cmd} />
       </div>
+      <PrimitivesNote />
       {follows ? (
         <p className="mt-2 text-xs text-muted-foreground">
           Follows <code className="font-mono">@bibzshop/ui</code>: a new version arrives with{" "}
@@ -102,6 +108,41 @@ function Install({ name, follows = true }: { name: string; follows?: boolean }) 
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** On Base UI or UI SDK, the one line that differs: the registry URL in `components.json`. */
+function PrimitivesNote() {
+  const lib = primitives.use();
+  if (lib === "radix") return null;
+  return (
+    <p className="mt-2 text-xs text-muted-foreground">
+      On {primitivesOf(lib).title}: declare <code className="font-mono">"@bibz": "{registryUrl(lib)}"</code> in{" "}
+      <code className="font-mono">components.json</code> <CopyButton text={`"@bibz": "${registryUrl(lib)}"`} />. Same
+      command, same components.
+    </p>
+  );
+}
+
+/** Which headless library the preview runs on; remembered for the whole site. */
+function PrimitivesSelect({ item }: { item: Entry }) {
+  const lib = primitives.use();
+  const twins = twinsOf(item);
+  return (
+    <Select value={lib} onValueChange={(v) => primitives.set(v as PrimitivesId)}>
+      <SelectTrigger size="sm" aria-label="Primitive library" className="w-36 sm:w-40">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {PRIMITIVES.map((p) => (
+          <SelectItem key={p.id} value={p.id}>
+            {p.title}
+            {p.beta ? " (beta)" : ""}
+            {p.id !== "radix" && twins.includes(p.id) ? " ·" : ""}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -124,7 +165,8 @@ function QuickInstall({ name }: { name: string }) {
  * every block is `min-w-0` and scrolls its own long lines.
  */
 function Getting({ item, demoCode }: { item: Entry; demoCode: string | undefined }) {
-  const usage = useMemo(() => (demoCode ? usageOf(item, demoCode) : null), [item, demoCode]);
+  const lib = primitives.use();
+  const usage = useMemo(() => (demoCode ? usageOf(item, demoCode, lib) : null), [item, demoCode, lib]);
   const [from, setFrom] = useState<"copy" | "package">("copy");
   return (
     <div className="grid min-w-0 grid-cols-1 content-start gap-6">
@@ -270,6 +312,7 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-2">
+        <PrimitivesSelect item={item} />
         <Select value={skin} onValueChange={(v) => setSkin(v as SkinId | "site")}>
           <SelectTrigger size="sm" aria-label="Preview style" className="w-36 sm:w-44">
             <SelectValue />
@@ -378,7 +421,8 @@ function Files({ item, demoCode }: { item: Entry; demoCode: string | undefined }
   const tabs = [...files.map((f) => f.path), ...(demoCode !== undefined ? ["demo.tsx"] : [])];
   const [active, setActive] = useState(0);
   const file = files[active];
-  const source = useAsync(() => (file ? loadSource(item, file) : undefined), [item.name, active]);
+  const lib = primitives.use();
+  const source = useAsync(() => (file ? loadSource(item, file, lib) : undefined), [item.name, active, lib]);
   const code = file ? source : demoCode;
   if (tabs.length === 0) return <p className="text-sm text-muted-foreground">This item has no file.</p>;
   return (
@@ -608,7 +652,8 @@ export function ComponentPage() {
   const { name = "" } = useParams();
   const navigate = useNavigate();
   const item = entry(name);
-  const demo = useAsync(() => (item ? loadDemo(item) : undefined), [name]);
+  const lib = primitives.use();
+  const demo = useAsync(() => (item ? loadDemo(item, lib) : undefined), [name, lib]);
   const demoCode = useAsync(() => (item ? loadDemoSource(item) : undefined), [name]);
   const [params, setParams] = useSearchParams();
   const browsing = browseMode.use();

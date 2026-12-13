@@ -68,6 +68,15 @@ const core = {
       categories: ["core"],
     },
     {
+      name: "render-part",
+      type: "registry:lib",
+      title: "renderPart",
+      description: "How the Base UI and UI SDK twins render a part: own tag or `asChild` child, plus Radix's `data-state`.",
+      registryDependencies: ["@bibz/slot"],
+      files: [lib("lib/render-part.tsx")],
+      categories: ["core"],
+    },
+    {
       name: "icons",
       type: "registry:lib",
       title: "Icons",

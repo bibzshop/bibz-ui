@@ -4,6 +4,7 @@
  * file of each item, and the item's source files. Nothing is written twice.
  */
 import type { ComponentType } from "react";
+import PRIMITIVES_JSON from "../../../scripts/primitives/primitives.json";
 
 export interface RegistryFile {
   readonly path: string;
@@ -140,6 +141,12 @@ const registries = import.meta.glob<{ items: RegistryItem[] }>("../../../registr
   import: "default",
 });
 const demos = import.meta.glob<DemoModule>("../../../registry/*/demos/*.tsx");
+// The same demos with every registry import resolved to its twin (scripts/primitives/vite-plugin.mjs).
+const demosOn: Record<PrimitivesId, typeof demos> = {
+  radix: demos,
+  "base-ui": import.meta.glob<DemoModule>("../../../registry/*/demos/*.tsx", { query: "?primitives=base-ui" }),
+  "ui-sdk": import.meta.glob<DemoModule>("../../../registry/*/demos/*.tsx", { query: "?primitives=ui-sdk" }),
+};
 const sources = import.meta.glob<string>("../../../registry/**/*.{ts,tsx,css,json}", {
   query: "?raw",
   import: "default",
@@ -240,17 +247,44 @@ export function entriesOf(family: string): readonly Entry[] {
   return ENTRIES.filter((e) => e.family === family);
 }
 
-export function loadDemo(e: Entry): Promise<DemoModule> | undefined {
-  return demos[demoKey(e.family, e.name)]?.();
+export function loadDemo(e: Entry, lib: PrimitivesId = "radix"): Promise<DemoModule> | undefined {
+  return demosOn[lib][demoKey(e.family, e.name)]?.();
 }
 
-export function loadSource(e: Entry, file: RegistryFile): Promise<string> | undefined {
-  return sources[`../../../registry/${e.family}/${file.path}`]?.();
+/** A file's source on a library: its twin (`x.base-ui.tsx`) when it has one. */
+export function loadSource(e: Entry, file: RegistryFile, lib: PrimitivesId = "radix"): Promise<string> | undefined {
+  return sources[sourceKey(e, file, lib)]?.() ?? sources[sourceKey(e, file, "radix")]?.();
 }
+
+const sourceKey = (e: Entry, file: RegistryFile, lib: PrimitivesId) =>
+  `../../../registry/${e.family}/${lib === "radix" ? file.path : file.path.replace(/\.(tsx?)$/, `.${lib}$&`)}`;
+
+/** The libraries an item has its own code for (twins), beside Radix. */
+export const twinsOf = (e: Entry): PrimitivesId[] =>
+  PRIMITIVES.filter((p) => p.id !== "radix" && (e.files ?? []).some((f) => sourceKey(e, f, p.id) in sources)).map(
+    (p) => p.id,
+  );
 
 export function loadDemoSource(e: Entry): Promise<string> | undefined {
   return sources[demoKey(e.family, e.name)]?.();
 }
+
+/** The primitive libraries (docs/primitives.md): Radix (default), Base UI, UI SDK. */
+export type PrimitivesId = "radix" | "base-ui" | "ui-sdk";
+export interface Primitives {
+  readonly id: PrimitivesId;
+  readonly title: string;
+  readonly packages: readonly string[];
+  /** Segment of the registry URL: `""` for Radix, `base-ui/`… */
+  readonly path: string;
+  readonly docs: string;
+  readonly beta?: boolean;
+}
+export const PRIMITIVES = PRIMITIVES_JSON as readonly Primitives[];
+export const primitivesOf = (id: PrimitivesId) => PRIMITIVES.find((p) => p.id === id) ?? PRIMITIVES[0]!;
+/** The `@bibz` registry URL a project declares in `components.json` for a library. */
+export const registryUrl = (id: PrimitivesId, origin = "https://ui.bibz-lab.fr") =>
+  `${origin}/r/${primitivesOf(id).path}{name}.json`;
 
 export const PACKAGE_MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const;
 export type PackageManager = (typeof PACKAGE_MANAGERS)[number];

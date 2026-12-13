@@ -4,7 +4,7 @@
  * JSX the default export returns. Returns `null` when the demo is not written
  * in a way this can read; the page then shows the whole demo.
  */
-import { type Entry, importPath } from "./catalog";
+import { type Entry, importPath, type PrimitivesId, primitivesOf } from "./catalog";
 
 /** Text between the parenthesis at `open` and its match, strings and templates skipped. */
 function balanced(src: string, open: number): string | null {
@@ -38,7 +38,7 @@ export interface Usage {
   readonly snippet: string;
 }
 
-export function usageOf(item: Entry, demo: string): Usage | null {
+export function usageOf(item: Entry, demo: string, lib: PrimitivesId = "radix"): Usage | null {
   const own = new Map<string, string>();
   for (const f of item.files ?? []) {
     const to = importPath(f.target);
@@ -48,7 +48,9 @@ export function usageOf(item: Entry, demo: string): Usage | null {
   const rewrite = (to: (from: string) => string) =>
     lines.map((m) => m[0].replace(m[1] ?? "", to(m[1] ?? ""))).join("\n");
   const imports = rewrite((from) => own.get(from) ?? from);
-  const packageImports = rewrite(() => `@bibzshop/ui/${item.family}`);
+  const packageImports = rewrite(
+    () => `@bibzshop/ui/${item.family === "core" ? "" : primitivesOf(lib).path}${item.family}`,
+  );
   if (!imports) return null;
 
   const start = demo.search(/export default function\s+\w+\s*\(/);

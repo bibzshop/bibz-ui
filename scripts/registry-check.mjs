@@ -95,7 +95,7 @@ function checkItem(name, item, lib) {
   const label = lib ? `${name} (${lib})` : name;
   const on = (it) => (lib ? itemOn(it, it.dir, lib) : it);
   const deps = new Set((on(item).dependencies ?? []).map(depName));
-  const regDeps = new Set((item.registryDependencies ?? []).map((d) => d.replace(/^@bibz\//, "")));
+  const regDeps = new Set((on(item).registryDependencies ?? []).map((d) => d.replace(/^@bibz\//, "")));
   // Registry deps are transitive for npm packages: a dep's packages are installed too.
   const reachable = new Set([name]);
   const queue = [...regDeps];
@@ -103,8 +103,8 @@ function checkItem(name, item, lib) {
     const n = queue.shift();
     if (reachable.has(n)) continue;
     reachable.add(n);
-    for (const d of items.get(n)?.registryDependencies ?? []) queue.push(d.replace(/^@bibz\//, ""));
     const dep = items.get(n);
+    for (const d of (dep ? on(dep).registryDependencies : undefined) ?? []) queue.push(d.replace(/^@bibz\//, ""));
     for (const d of (dep ? on(dep).dependencies : undefined) ?? []) deps.add(depName(d));
   }
   if (!lib)

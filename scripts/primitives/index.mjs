@@ -7,7 +7,7 @@
  * default: its files are the plain ones.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -49,10 +49,29 @@ export const importedPackages = (src) =>
 const rootPkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const pinned = (name) => `${name}@${rootPkg.dependencies[name]}`;
 
+let owners;
+/** `base/ui/dialog` → the item that ships it, over every registry of the root registry.json. */
+function ownerOf(spec) {
+  if (!owners) {
+    owners = new Map();
+    for (const inc of JSON.parse(readFileSync(join(ROOT, "registry.json"), "utf8")).include) {
+      if (!inc.startsWith("registry/")) continue;
+      for (const item of JSON.parse(readFileSync(join(ROOT, inc), "utf8")).items)
+        for (const f of item.files ?? [])
+          owners.set(
+            relative(join(ROOT, "registry"), join(ROOT, dirname(inc), f.path)).replace(/\.(tsx?|css)$/, ""),
+            item.name,
+          );
+    }
+  }
+  return owners.get(spec) ?? owners.get(`${spec}/index`);
+}
+
 /**
  * An item of `registry/<family>/registry.json` on a library: each file with the
- * source to read (`abs`, the twin when one exists) and the item's dependencies,
- * where the primitive packages are the ones its files actually import.
+ * source to read (`abs`, the twin when one exists), and its dependencies as its
+ * files actually need them: the primitive packages the twins import replace the
+ * Radix one, and items only a twin imports (`render-part`) join `registryDependencies`.
  */
 export function itemOn(item, familyDir, id) {
   const files = (item.files ?? []).map((f) => {
@@ -62,16 +81,25 @@ export function itemOn(item, familyDir, id) {
   });
   if (id === DEFAULT_PRIMITIVES || !files.some((f) => f.twin)) return { ...item, files, twins: [] };
   const used = new Set();
-  for (const f of files)
-    if (/\.(tsx?)$/.test(f.abs) && existsSync(f.abs))
-      for (const p of importedPackages(readFileSync(f.abs, "utf8"))) if (ALL_PACKAGES.has(p)) used.add(p);
+  const regDeps = [...(item.registryDependencies ?? [])];
+  for (const f of files) {
+    if (!/\.(tsx?)$/.test(f.abs) || !existsSync(f.abs)) continue;
+    const src = readFileSync(f.abs, "utf8");
+    for (const p of importedPackages(src)) if (ALL_PACKAGES.has(p)) used.add(p);
+    if (!f.twin) continue;
+    for (const m of src.matchAll(/from\s+["']@\/registry\/([^"']+)["']/g)) {
+      const owner = ownerOf(m[1]);
+      if (owner && owner !== item.name && !regDeps.includes(`@bibz/${owner}`)) regDeps.push(`@bibz/${owner}`);
+    }
+  }
   const kept = (item.dependencies ?? []).filter((d) => !ALL_PACKAGES.has(depName(d)) || used.has(depName(d)));
   const added = [...used].filter((p) => !kept.some((d) => depName(d) === p)).map(pinned);
   const dependencies = [...kept, ...added];
-  const { dependencies: _, ...rest } = item;
+  const { dependencies: _, registryDependencies: __, ...rest } = item;
   return {
     ...rest,
     ...(dependencies.length ? { dependencies } : {}),
+    ...(regDeps.length ? { registryDependencies: regDeps } : {}),
     files,
     twins: files.filter((f) => f.twin).map((f) => f.path),
   };
