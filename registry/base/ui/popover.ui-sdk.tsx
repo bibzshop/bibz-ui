@@ -120,7 +120,11 @@ function PopoverTrigger({ asChild, children, ref, ...props }: React.ComponentPro
     else if (ref) ref.current = node;
   };
   return (
-    <PopoverTriggerPrimitive ref={setRef} render={renderPart("button", { asChild, children }, openState)} {...props}>
+    <PopoverTriggerPrimitive
+      ref={setRef}
+      render={renderPart("button", { asChild, children }, () => openState({ open: context?.open }))}
+      {...props}
+    >
       {asChild ? undefined : children}
     </PopoverTriggerPrimitive>
   );
@@ -212,7 +216,8 @@ function PopoverContent({
           ...style,
         } as React.CSSProperties
       }
-      render={renderPart("div", {}, openState)}
+      // Our own open state, not UI SDK's: it must flip before UI SDK starts waiting for the exit animation.
+      render={renderPart("div", {}, () => openState({ open }))}
       {...props}
     />
   );
