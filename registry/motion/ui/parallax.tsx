@@ -10,7 +10,7 @@
  * scroll, up to 1 = lagging), `asChild`.
  */
 import { onScroll } from "animejs";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
@@ -62,6 +62,6 @@ export function Parallax({
       }),
     [offset, rotate, scale, container, smooth],
   );
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return <Comp ref={ref} data-slot="parallax" className={cn(className)} {...props} />;
 }

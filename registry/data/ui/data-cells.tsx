@@ -14,7 +14,7 @@
  *
  * Texts are English; pass `locale` for numbers and dates, `labels` where a cell writes words.
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from "@/registry/base/ui/avatar";
 import { Badge } from "@/registry/base/ui/badge";
@@ -683,7 +683,7 @@ export interface LinkCellProps extends React.ComponentProps<"a"> {
 /** A link that never triggers the row's own click. */
 function LinkCell({ asChild = false, external, href, className, children, onClick, ...props }: LinkCellProps) {
   const ext = external ?? /^https?:\/\//.test(href ?? "");
-  const Comp = asChild ? Slot.Root : "a";
+  const Comp = asChild ? Slot : "a";
   return (
     <Comp
       data-slot="data-cell-link"

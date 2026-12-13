@@ -17,7 +17,7 @@
  */
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Slot } from "radix-ui";
+import { Slot, Slottable } from "@/registry/core/lib/slot";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
@@ -217,7 +217,7 @@ export function Afterglow({
     ...style,
   };
 
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
 
   return (
     <Comp
@@ -234,7 +234,7 @@ export function Afterglow({
       style={rootStyle}
       {...props}
     >
-      <Slot.Slottable>{children}</Slot.Slottable>
+      <Slottable>{children}</Slottable>
       {overlays}
     </Comp>
   );

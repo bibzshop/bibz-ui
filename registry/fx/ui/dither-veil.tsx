@@ -20,7 +20,7 @@
  */
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { Check, Copy, Eye, EyeOff } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
@@ -364,7 +364,7 @@ export function DitherVeilTrigger({
   ...props
 }: DitherVeilTriggerProps) {
   const { revealed, mode, setRevealed, toggle } = useDitherVeil();
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
 
   const handleClick = (e: React.MouseEvent<HTMLElement>) => {
     onClick?.(e as React.MouseEvent<HTMLButtonElement>);
@@ -477,7 +477,7 @@ export function DitherVeilCopy({
     timerRef.current = setTimeout(() => setCopied(false), copiedDurationMs);
   };
 
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
 
   return (
     <Comp

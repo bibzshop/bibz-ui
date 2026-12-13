@@ -15,11 +15,15 @@
  *  - one entry per component (AGENTS.md, "What is an item"): outside core and
  *    themes, a component item has a demo; a lib or hook is `meta.internal`, and
  *    an internal lib serves at least two items (one parent: make it a file of it);
- *    `meta.replaces` (old names merged into an item) names no live item.
+ *    `meta.replaces` (old names merged into an item) names no live item;
+ *  - primitive libraries (docs/primitives.md): every twin (`x.base-ui.tsx`) belongs
+ *    to a file of an item, exports the same names, and its imports are checked like
+ *    the plain file's against the item's dependencies on that library.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { itemOn, OTHER_PRIMITIVES, twinLibrary } from "./primitives/index.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const rootReg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
@@ -87,8 +91,10 @@ const BUILTIN = new Set(["react", "react-dom"]);
 const pkgName = (spec) => (spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
 const depName = (d) => (d.startsWith("@") ? `@${d.slice(1).split("@")[0]}` : d.split("@")[0]);
 
-for (const [name, item] of items) {
-  const deps = new Set((item.dependencies ?? []).map(depName));
+function checkItem(name, item, lib) {
+  const label = lib ? `${name} (${lib})` : name;
+  const on = (it) => (lib ? itemOn(it, it.dir, lib) : it);
+  const deps = new Set((on(item).dependencies ?? []).map(depName));
   const regDeps = new Set((item.registryDependencies ?? []).map((d) => d.replace(/^@bibz\//, "")));
   // Registry deps are transitive for npm packages: a dep's packages are installed too.
   const reachable = new Set([name]);
@@ -98,12 +104,15 @@ for (const [name, item] of items) {
     if (reachable.has(n)) continue;
     reachable.add(n);
     for (const d of items.get(n)?.registryDependencies ?? []) queue.push(d.replace(/^@bibz\//, ""));
-    for (const d of items.get(n)?.dependencies ?? []) deps.add(depName(d));
+    const dep = items.get(n);
+    for (const d of (dep ? on(dep).dependencies : undefined) ?? []) deps.add(depName(d));
   }
-  for (const d of regDeps)
-    if (!items.has(d) && !d.startsWith("@")) errors.push(`${name}: unknown registry dependency ${d}`);
-  for (const f of item.files ?? []) {
-    const abs = join(item.dir, f.path);
+  if (!lib)
+    for (const d of regDeps)
+      if (!items.has(d) && !d.startsWith("@")) errors.push(`${name}: unknown registry dependency ${d}`);
+  for (const f of lib ? on(item).files.filter((f) => f.twin) : (item.files ?? [])) {
+    const abs = f.abs ?? join(item.dir, f.path);
+    const fpath = relative(item.dir, abs);
     if (!existsSync(abs) || !/\.(tsx?|mjs)$/.test(f.path)) continue;
     const src = readFileSync(abs, "utf8")
       .replace(/\/\*[\s\S]*?\*\//g, "")
@@ -117,25 +126,70 @@ for (const [name, item] of items) {
       if (spec.startsWith("@/registry/")) {
         const owner =
           fileOwner.get(spec.replace("@/registry/", "")) ?? fileOwner.get(`${spec.replace("@/registry/", "")}/index`);
-        if (!owner) errors.push(`${name}: ${f.path} imports ${spec}, which no item ships`);
+        if (!owner) errors.push(`${label}: ${fpath} imports ${spec}, which no item ships`);
         else if (!reachable.has(owner))
           errors.push(
-            `${name}: ${f.path} imports ${spec} (item "${owner}") — add "@bibz/${owner}" to registryDependencies`,
+            `${label}: ${fpath} imports ${spec} (item "${owner}") — add "@bibz/${owner}" to registryDependencies`,
           );
         continue;
       }
       if (spec.startsWith("@/")) {
-        errors.push(`${name}: ${f.path} imports ${spec} — use @/registry/<family>/… paths`);
+        errors.push(`${label}: ${fpath} imports ${spec} — use @/registry/<family>/… paths`);
         continue;
       }
-      if (FORBIDDEN.test(spec)) errors.push(`${name}: ${f.path} imports ${spec} — app code stays out of the library`);
+      if (FORBIDDEN.test(spec)) errors.push(`${label}: ${fpath} imports ${spec} — app code stays out of the library`);
       if (ICON_LIBS.test(spec) && !isIconModule)
-        errors.push(`${name}: ${f.path} imports ${spec} — import icons from @/registry/core/lib/icons`);
+        errors.push(`${label}: ${fpath} imports ${spec} — import icons from @/registry/core/lib/icons`);
       const pkg = pkgName(spec);
       if (!BUILTIN.has(pkg) && !deps.has(pkg))
-        errors.push(`${name}: ${f.path} imports ${pkg}, missing from dependencies`);
+        errors.push(`${label}: ${fpath} imports ${pkg}, missing from dependencies`);
     }
   }
+}
+
+const exportedNames = (src) => {
+  const names = new Set();
+  for (const m of src.matchAll(
+    /^export\s+(?:default\s+)?(?:declare\s+)?(?:async\s+)?(?:function\*?|const|let|class|interface|type|enum)\s+([A-Za-z_$][\w$]*)/gm,
+  ))
+    names.add(m[1]);
+  for (const m of src.matchAll(/^export\s+(?:type\s+)?\{([^}]*)\}/gm))
+    for (const raw of m[1].split(",")) {
+      const n = raw.replace(/^\s*type\s+/, "").split(/\s+as\s+/).at(-1)?.trim();
+      if (n) names.add(n);
+    }
+  return names;
+};
+
+for (const [name, item] of items) {
+  checkItem(name, item);
+  for (const lib of OTHER_PRIMITIVES) {
+    const twins = itemOn(item, item.dir, lib).files.filter((f) => f.twin);
+    if (!twins.length) continue;
+    checkItem(name, item, lib);
+    for (const f of twins) {
+      const plain = exportedNames(readFileSync(join(item.dir, f.path), "utf8"));
+      const twin = exportedNames(readFileSync(f.abs, "utf8"));
+      const missing = [...plain].filter((n) => !twin.has(n));
+      const extra = [...twin].filter((n) => !plain.has(n));
+      if (missing.length || extra.length)
+        errors.push(
+          `${name} (${lib}): ${relative(item.dir, f.abs)} must export what ${f.path} exports${missing.length ? ` — missing ${missing.join(", ")}` : ""}${extra.length ? ` — extra ${extra.join(", ")}` : ""}`,
+        );
+    }
+  }
+}
+
+// A twin always stands for a file of an item.
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+  );
+for (const abs of walk(join(root, "registry"))) {
+  const lib = twinLibrary(abs);
+  if (!lib) continue;
+  const plain = relative(join(root, "registry"), abs.replace(`.${lib}.`, ".")).replace(/\.(tsx?|css)$/, "");
+  if (!fileOwner.has(plain)) errors.push(`${relative(root, abs)}: a ${lib} twin of no item's file`);
 }
 
 const INFRA = ["registry/core/registry.json", "registry/themes/registry.json", "skills/registry.json"];

@@ -22,7 +22,7 @@
  * Parts: ContextGaugeHeader, ContextGaugeValue, ContextGaugePercent, ContextGaugeBar (`dither`),
  * ContextGaugeRing (`size`, `thickness`), ContextGaugeLegend. Helpers: `formatTokens`, `formatCost`.
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 import { createContext, useContext } from "react";
 
@@ -162,7 +162,7 @@ function ContextGauge({
   const used = usedProp ?? (segments.length > 0 ? segments.reduce((a, s) => a + s.tokens, 0) : undefined);
   const ratio = used !== undefined && total ? Math.min(1, Math.max(0, used / total)) : undefined;
   const tone = ratio === undefined ? "ok" : contextTone(ratio, warnAt, dangerAt);
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <ContextGaugeContext.Provider value={{ used, total, ratio, tone, segments, labels, effect }}>
       <Comp

@@ -37,7 +37,7 @@
  * AgentCardFooter, AgentCardSummary. Reduced motion: no lift, no slide, no spin; fades stay.
  */
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 
 import { AgentAvatar, type AgentAvatarProps, agentColorOf, MOOD_OF_STATUS } from "@/registry/agents/ui/agent-avatar";
@@ -198,7 +198,7 @@ function AgentCard({
     ) : null;
 
   if (asChild) {
-    const Root = compact ? Slot.Root : Card;
+    const Root = compact ? Slot : Card;
     return (
       <AgentCardContext.Provider value={value}>
         <Root asChild {...data} className={classes} style={cssVars} {...hover} {...props}>
@@ -264,7 +264,7 @@ function AgentCardTrigger({
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
   const { selected } = useAgentCard();
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   return (
     <Comp
       data-slot="agent-card-trigger"

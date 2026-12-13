@@ -17,6 +17,21 @@
       "categories": ["core"]
     },
     {
+      "name": "slot",
+      "type": "registry:lib",
+      "title": "Slot",
+      "description": "What `asChild` renders: props, handlers, classes and ref merged into the child (docs/primitives.md).",
+      "dependencies": ["radix-ui@1.8.4"],
+      "files": [
+        {
+          "path": "lib/slot.tsx",
+          "type": "registry:lib",
+          "target": "@lib/slot.tsx"
+        }
+      ],
+      "categories": ["core"]
+    },
+    {
       "name": "icons",
       "type": "registry:lib",
       "title": "Icons",

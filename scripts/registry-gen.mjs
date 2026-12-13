@@ -59,6 +59,15 @@ const core = {
       categories: ["core"],
     },
     {
+      name: "slot",
+      type: "registry:lib",
+      title: "Slot",
+      description: "What `asChild` renders: props, handlers, classes and ref merged into the child (docs/primitives.md).",
+      dependencies: [v("radix-ui")],
+      files: [lib("lib/slot.tsx")],
+      categories: ["core"],
+    },
+    {
       name: "icons",
       type: "registry:lib",
       title: "Icons",

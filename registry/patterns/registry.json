@@ -32,7 +32,8 @@
         "@bibz/badge",
         "@bibz/button",
         "@bibz/card",
-        "@bibz/spinner"
+        "@bibz/spinner",
+        "@bibz/slot"
       ],
       "files": [
         {

@@ -8,7 +8,7 @@
  * (put the ripple on the child itself; it needs to be able to hold an
  * absolutely-positioned layer).
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
@@ -64,7 +64,7 @@ export function Ripple({ opacity = 0.22, duration, asChild = false, className, .
     },
     [opacity, duration],
   );
-  const Comp = asChild ? Slot.Root : "span";
+  const Comp = asChild ? Slot : "span";
   return (
     <Comp
       ref={ref}

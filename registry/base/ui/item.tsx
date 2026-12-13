@@ -5,7 +5,7 @@
 import type * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { Separator } from "@/registry/base/ui/separator";
 
@@ -48,7 +48,7 @@ function Item({
   asChild = false,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof itemVariants> & { asChild?: boolean; effect?: EffectProp }) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="item"

@@ -72,7 +72,7 @@ import type {
   GanttUpdateResult,
 } from "@/registry/gantt/ui/gantt/gantt-types";
 import type { Locale } from "date-fns";
-import { Slot } from "radix-ui";
+import { Slot, Slottable } from "@/registry/core/lib/slot";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -1685,7 +1685,7 @@ function Gantt<TData = unknown>({
     if (apiRef) apiRef.current = instance.api;
   }, [apiRef, instance]);
 
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   const resolvedEffect = stableViewConfig.effect ?? "inherit";
 
   return (
@@ -1709,8 +1709,8 @@ function Gantt<TData = unknown>({
           {...rest}
         >
           {/* Slottable keeps the announcer sibling legal when asChild slots
-              the consumer element (Slot.Root allows one non-Slottable child). */}
-          <Slot.Slottable>{children}</Slot.Slottable>
+              the consumer element (Slot allows one non-Slottable child). */}
+          <Slottable>{children}</Slottable>
           <div data-slot="gantt-announcer" aria-live="polite" className="sr-only" />
         </Comp>
       </GanttViewConfigContext.Provider>

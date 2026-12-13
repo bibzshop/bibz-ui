@@ -26,7 +26,7 @@
  * ApprovalCardContent, ApprovalCardActions, ApprovalCardOption, ApprovalCardHint.
  * Ready-made bodies: `approval-variants.tsx`; several pending decisions: `approval-stack.tsx`.
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 
@@ -371,7 +371,7 @@ function ApprovalCard({
     [armed, resolved, epoch, barStartedFor, delay, options, pointerOnly, labels, titleId, checkContent, optionHandlers],
   );
 
-  const Comp = asChild ? Slot.Root : "section";
+  const Comp = asChild ? Slot : "section";
   return (
     <ApprovalCardContext.Provider value={value}>
       <Comp

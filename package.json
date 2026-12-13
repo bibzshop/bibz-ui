@@ -25,6 +25,7 @@
     "llms": "node scripts/llms.mjs"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.11.2",
     "@codemirror/lang-markdown": "6.5.3",
@@ -67,6 +68,8 @@
     "@tiptap/starter-kit": "3.35.1",
     "@tiptap/suggestion": "3.35.1",
     "@tiptap/y-tiptap": "3.3.1",
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "@ui-sdk/react": "0.1.0-beta.25",
     "@xyflow/react": "13.0.3",
     "animejs": "4.5.0",
     "class-variance-authority": "0.7.1",

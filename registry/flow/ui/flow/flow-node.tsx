@@ -20,7 +20,7 @@
 import { NodeToolbar, type NodeToolbarProps, Position } from "@xyflow/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { AnimatePresence, motion } from "motion/react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { Ban, Check, LoaderCircle, TriangleAlert, X } from "@/registry/core/lib/icons";
@@ -200,12 +200,12 @@ function FlowNodeIcon({
   asChild = false,
   ...props
 }: React.ComponentProps<"span"> & VariantProps<typeof iconVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "span";
+  const Comp = asChild ? Slot : "span";
   return <Comp data-slot="flow-node-icon" aria-hidden className={cn(iconVariants({ tone }), className)} {...props} />;
 }
 
 function FlowNodeTitle({ className, asChild = false, ...props }: React.ComponentProps<"h3"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h3";
+  const Comp = asChild ? Slot : "h3";
   return (
     <Comp
       data-slot="flow-node-title"
@@ -224,7 +224,7 @@ function FlowNodeDescription({
   asChild = false,
   ...props
 }: React.ComponentProps<"p"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "p";
+  const Comp = asChild ? Slot : "p";
   return (
     <Comp
       data-slot="flow-node-description"
@@ -250,7 +250,7 @@ function FlowNodeBadge({
   asChild = false,
   ...props
 }: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "span";
+  const Comp = asChild ? Slot : "span";
   return <Comp data-slot="flow-node-badge" className={cn(badgeVariants({ tone }), className)} {...props} />;
 }
 

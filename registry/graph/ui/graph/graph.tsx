@@ -20,7 +20,7 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import type { AttributeUpdatePayload, Attributes } from "graphology-types";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type Sigma from "sigma";
 import type { SigmaEvents } from "sigma/types";
 import * as React from "react";
@@ -628,7 +628,7 @@ export interface GraphPanelProps extends React.ComponentProps<"div">, VariantPro
 
 /** A surface pinned to a corner or an edge of the graph: a menu-level overlay by default, or a card. */
 function GraphPanel({ className, position, variant, asChild, ...props }: GraphPanelProps) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="graph-panel"

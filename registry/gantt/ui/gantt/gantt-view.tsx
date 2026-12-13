@@ -82,7 +82,7 @@ import {
   type Locale,
 } from "date-fns";
 import { motion, useInView } from "motion/react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
@@ -2357,7 +2357,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
     />
   );
 
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
 
   return (
     <Comp

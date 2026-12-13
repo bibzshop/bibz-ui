@@ -15,7 +15,7 @@
  *   </EditorToolbar>
  */
 import type { Editor } from "@tiptap/react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import {
@@ -57,7 +57,7 @@ export interface EditorToolbarProps extends React.ComponentProps<"div"> {
 
 function EditorToolbar({ sticky, asChild, className, ...props }: EditorToolbarProps) {
   const { variant } = useRichTextEditorContext();
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       role="toolbar"

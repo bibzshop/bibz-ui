@@ -3,7 +3,7 @@
  * Parts: Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter.
  * Props on Card: `variant`, `padding`, `effect`, `interactive`, `asChild`.
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -47,7 +47,7 @@ function Card({
   interactive = false,
   ...props
 }: CardProps) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   const isInteractive = interactive || variant === "interactive";
   return (
     <Comp

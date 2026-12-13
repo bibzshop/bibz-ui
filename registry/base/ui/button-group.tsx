@@ -3,7 +3,7 @@
  * Props: `orientation` (horizontal | vertical). Parts: ButtonGroup, ButtonGroupText, ButtonGroupSeparator.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Separator } from "@/registry/base/ui/separator";
@@ -50,7 +50,7 @@ function ButtonGroupText({
 }: React.ComponentProps<"div"> & {
   asChild?: boolean;
 }) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
 
   return (
     <Comp

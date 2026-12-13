@@ -17,7 +17,7 @@
  * ring), `PromptInputSubmit` (`status`, `onStop`: send turns into stop with a pop; empty → disabled).
  */
 import { nanoid } from "nanoid";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type {
   ChangeEventHandler,
   ClipboardEventHandler,
@@ -985,7 +985,7 @@ export const PromptInputButton = ({
   const count = Children.count(props.children);
   const resolved: ButtonSize =
     size === undefined ? (count > 1 ? "label" : "icon") : size.startsWith("icon") ? "icon" : "label";
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   const { children, ...rest } = props;
   // Text children get a span, so a narrow composer can keep only the icon.
   const content =

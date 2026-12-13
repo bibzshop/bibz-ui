@@ -24,7 +24,7 @@
  * (log-view-status.tsx).
  */
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
@@ -261,7 +261,7 @@ function LogView({
     unseen: follow ? 0 : Math.max(0, lines.length - seen),
     scrollRef,
   };
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <LogViewContext.Provider value={value}>
       <Comp

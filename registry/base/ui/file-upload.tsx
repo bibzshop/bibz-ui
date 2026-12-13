@@ -22,7 +22,7 @@
  *   <FileUpload accept="image/*" maxSize={5_000_000} files={files} onFilesChange={setFiles} onFilesAdd={upload} />
  */
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { Button } from "@/registry/base/ui/button";
 import { Progress } from "@/registry/base/ui/progress";
@@ -315,7 +315,7 @@ function FileUploadTrigger({
   ...props
 }: React.ComponentProps<typeof Button> & { asChild?: boolean }) {
   const { openDialog, props: root } = useFileUpload();
-  const Comp = asChild ? Slot.Root : Button;
+  const Comp = asChild ? Slot : Button;
   return (
     <Comp
       // A Button keeps its own `button` slot (styles key on it).

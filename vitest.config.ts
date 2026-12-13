@@ -1,7 +1,9 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { primitives } from "./scripts/primitives/vite-plugin.mjs";
 
 export default defineConfig({
+  plugins: [primitives()],
   resolve: { alias: { "@/registry": fileURLToPath(new URL("./registry", import.meta.url)) } },
   test: {
     environment: "happy-dom",

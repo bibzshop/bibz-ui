@@ -8,7 +8,7 @@
  * style's travel), `amount` (share visible before it plays), `asChild`.
  * Also exports `revealKeyframes`, which Stagger and Timeline reuse.
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
@@ -77,6 +77,6 @@ export function Reveal({
     },
     [effect, trigger, once, delay, duration, distance, amount],
   );
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return <Comp ref={ref} data-slot="reveal" className={cn(className)} {...props} />;
 }

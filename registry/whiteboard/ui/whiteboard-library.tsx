@@ -10,7 +10,7 @@
  *
  *   <WhiteboardOverlay position="right"><WhiteboardLibrary items={whiteboardShapes} /></WhiteboardOverlay>
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
@@ -88,7 +88,7 @@ function WhiteboardLibrary({
   children,
   ...props
 }: WhiteboardLibraryProps) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="whiteboard-library"
