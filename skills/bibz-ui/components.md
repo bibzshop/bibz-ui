@@ -421,10 +421,10 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - parallax: Content drifting against the scroll while it crosses the viewport.
 - scroll-progress: A bar that fills as the page or a container is scrolled.
 - timeline: A declarative entrance sequence: steps entering in order on one timeline.
-- stamp: An animated physical rubber stamp and audit seal with spring slam-down entrance, preset tones, and StampFrame overlay.
-- refine-frame: A progressive visual generation frame transitioning media smoothly through queued, generating, refining, complete, and failed stages.
-- sand-away: Bidirectional Canvas2D sand-grain dissolve and reform transition for images (pixel-sampled) and arbitrary DOM cards.
-- image-reveal: Choreographed image entrances (reeded glass, mist, Bayer dither, film develop, curtain wipe, mosaic dissolve, sand) adapting to the active theme effect.
+- stamp: A rubber stamp that slams onto a document (approved, paid, void, confidential…), with date and code.
+- refine-frame: A frame that shows an AI image or video being made: queued, generating, refining, then done or failed.
+- sand-away: Dissolves an image or a card into drifting sand grains, and rebuilds it on the way back.
+- image-reveal: Shows an image with a styled entrance: reeded glass, mist, dither, film develop, curtain, mosaic or sand.
 
 ### interaction
 
@@ -438,7 +438,7 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - draw: The strokes of an SVG or icon drawn as if by hand, one after another.
 - morph: One SVG shape flowing into the next, cycling or driven by an index.
 - animated-icon: A status icon that draws itself: spinner, then a check or a cross.
-- animated-icons: 36 animated SVG icons with tailored micro-animations, named exports, and a unified AnimatedGlyph component.
+- animated-icons: 36 icons that animate on hover or on demand: a bell rings, a heart beats, a gear turns.
 
 ## Effects (17)
 
@@ -449,30 +449,30 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - mesh-gradient: A slowly drifting mesh of five soft pools from the live palette, or from one hue. CSS only.
 - dither-field: A procedural dither on the GPU (WebGL2, canvas 2D fallback): noise, embers, scan or ambient, in dots, squares, crosses or ascii.
 - ambient-background: Dithered embers rising from a view's edges, empty behind the content, quickening with work and pulsing with attention.
-- grainient: Flowing domain-warped mesh gradient with procedural film grain on WebGL2, with Canvas 2D and CSS fallbacks.
+- grainient: A flowing gradient with film grain as a living background, on the GPU with a CSS fallback.
 
 ### surfaces
 
 - effect: One decorated place (hero, card corner, activity…) painted by whichever engine the style assigns to its slot.
 - liquid-glass: A pane that refracts what is behind it through a curved rim (SVG displacement); frosted glass elsewhere.
-- afterglow: Composable luminous trailing aura, sweeping light-ribbon and fading completion halo for any surface or control.
-- effect-surface: Universal material and FX wrapper (glass, dither, afterglow, grainient, shimmer, dot, mesh, liquid-glass, ascii) with ComponentEffectContext.
+- afterglow: A glowing aura that trails the pointer, a light ribbon that sweeps, and a halo that fades when a task completes.
+- effect-surface: Wraps any block in a material or effect (glass, dither, grain, glow, mesh, ascii…) chosen by one prop.
 
 ### media
 
 - dither-logo: A wordmark in a 5×7 dot-matrix font, in the accent, with a dithered fade from top to bottom.
 - dither-empty-state: An empty state: a small dithered motif in the accent, a title, a description and actions.
-- dither-image: Renders any image through 8×8 Bayer ordered dithering on canvas in live theme tokens, with dot/block/LED modes and radial hover reveal.
+- dither-image: Redraws any image as dithered dots, blocks or LEDs in the theme's colours, revealed under the pointer.
 
 ### meters
 
 - dot-matrix: Figures and charts on a dot grid: digits, a bar gauge, columns, a calendar heatmap and its legend.
 - dither-gauge: A meter drawn as a strip of dithered dots, with a hot leading edge that glides to the new value.
-- dot-meter: Animated dot-matrix quota and multi-goal meter where dots pour in with staggered spring timing and hover readouts.
+- dot-meter: A quota meter made of dots that pour in to the value, one or several goals, with a hover readout.
 
 ### privacy
 
-- dither-veil: An 8×8 Bayer optical privacy shield over sensitive content with click or hold reveal, copy-while-veiled and auto-lock.
+- dither-veil: Hides sensitive content behind a dithered veil: click or hold to reveal, auto-locks again.
 
 ## Core (11)
 

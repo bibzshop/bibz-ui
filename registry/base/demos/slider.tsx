@@ -32,6 +32,12 @@ export default function SliderDemo() {
   );
 }
 
+const EFFECT_SLIDERS = [
+  { effect: "dot", label: "Dot matrix track", value: [68] },
+  { effect: "glass", label: "Glass", value: [54] },
+  { effect: "afterglow", label: "Afterglow", value: [78] },
+] as const;
+
 export const variants = {
   "Value Pill": () => (
     <div className="grid w-72 gap-8 pt-6">
