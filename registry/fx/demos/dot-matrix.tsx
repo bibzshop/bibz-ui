@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react";
 
 import {
-  type DotColumn,
   DotBar,
+  type DotColumn,
   DotColumns,
   DotDigits,
   DotHeatmap,

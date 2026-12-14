@@ -30,7 +30,7 @@ import {
   WifiOff,
   Wrench,
 } from "@/registry/core/lib/icons";
-import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { DitherEmptyState } from "@/registry/fx/ui/dither-empty-state";
 
 // ── Data ────────────────────────────────────────────────────────────────────

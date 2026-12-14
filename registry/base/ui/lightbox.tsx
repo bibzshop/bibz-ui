@@ -426,4 +426,4 @@ function Gallery({
   );
 }
 
-export { Lightbox, LightboxTrigger, LightboxContent, LightboxClose, Gallery };
+export { Gallery, Lightbox, LightboxClose, LightboxContent, LightboxTrigger };

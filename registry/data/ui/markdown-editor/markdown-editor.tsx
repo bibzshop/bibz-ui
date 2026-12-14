@@ -1,4 +1,5 @@
 "use client";
+
 /**
  * MarkdownEditor — CodeMirror 6 on markdown source (GFM): syntax highlighting,
  * folding, history, a `/` slash-command menu (`MARKDOWN_SLASH_COMMANDS`, extend
@@ -13,38 +14,38 @@
  *   <MarkdownEditor initialValue={note} onChange={save} className="h-96 rounded-md border" />
  */
 
-import * as React from "react";
-import { Streamdown } from "streamdown";
-import { Compartment, EditorState } from "@codemirror/state";
-import {
-  EditorView,
-  keymap,
-  lineNumbers,
-  highlightActiveLine,
-  placeholder as placeholderExtension,
-  type ViewUpdate,
-} from "@codemirror/view";
+import { autocompletion, type Completion, type CompletionSource, startCompletion } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import {
-  syntaxHighlighting,
-  defaultHighlightStyle,
   bracketMatching,
-  indentOnInput,
+  defaultHighlightStyle,
   foldGutter,
   foldKeymap,
+  indentOnInput,
+  syntaxHighlighting,
 } from "@codemirror/language";
-import { autocompletion, type Completion, type CompletionSource, startCompletion } from "@codemirror/autocomplete";
+import { Compartment, EditorState } from "@codemirror/state";
 import {
-  MARKDOWN_SLASH_COMMANDS,
-  createSlashCommandSource,
-  type SlashCommand,
-  type SlashCompletion,
-} from "./slash-command";
+  EditorView,
+  highlightActiveLine,
+  keymap,
+  lineNumbers,
+  placeholder as placeholderExtension,
+  type ViewUpdate,
+} from "@codemirror/view";
+import * as React from "react";
+import { Streamdown } from "streamdown";
 import { streamdownCode } from "@/registry/ai/lib/streamdown-code";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Columns2, Eye, PenLine } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import {
+  createSlashCommandSource,
+  MARKDOWN_SLASH_COMMANDS,
+  type SlashCommand,
+  type SlashCompletion,
+} from "./slash-command";
 
 /** What the editor shows: the source, the formatted text, or both. */
 export type MarkdownEditorMode = "write" | "preview" | "split";

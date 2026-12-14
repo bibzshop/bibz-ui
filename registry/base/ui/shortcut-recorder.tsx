@@ -27,10 +27,9 @@
  * layout map and i18n are left out: the conflict is a slot the app fills.
  */
 import * as React from "react";
-
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { IconButton } from "@/registry/base/ui/icon-button";
 import { detectPlatform, type KbdPlatform, KeyChord } from "@/registry/base/ui/kbd";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { RotateCcw, TriangleAlert, X } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -370,11 +369,11 @@ function ShortcutRecorderMessage({ className, children, ...props }: React.Compon
 }
 
 export {
+  chordFromEvent,
   ShortcutRecorder,
   ShortcutRecorderClear,
   ShortcutRecorderMessage,
   ShortcutRecorderReset,
   ShortcutRecorderTrigger,
-  chordFromEvent,
   useShortcutRecorder,
 };

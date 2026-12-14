@@ -5,8 +5,8 @@
  * Props: `direction` (top | bottom | left | right). Parts: Drawer, Trigger, Content, Header, Footer, Title, Description, Close.
  */
 import type * as React from "react";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Drawer as DrawerPrimitive } from "vaul";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function Drawer({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
   return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
@@ -110,13 +110,13 @@ function DrawerDescription({ className, ...props }: React.ComponentProps<typeof 
 
 export {
   Drawer,
-  DrawerPortal,
-  DrawerOverlay,
-  DrawerTrigger,
   DrawerClose,
   DrawerContent,
-  DrawerHeader,
-  DrawerFooter,
-  DrawerTitle,
   DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerOverlay,
+  DrawerPortal,
+  DrawerTitle,
+  DrawerTrigger,
 };

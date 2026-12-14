@@ -26,13 +26,12 @@
  * live refresh and scan sweep are extensions.
  */
 import { motion } from "motion/react";
-import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 import { encode } from "uqr";
-
 import { Button } from "@/registry/base/ui/button";
 import { Download } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type QrLevel = "L" | "M" | "Q" | "H";

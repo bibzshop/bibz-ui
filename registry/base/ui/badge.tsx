@@ -3,8 +3,9 @@
  * Props: `variant` (default | secondary | destructive | outline | ghost | link | soft | success | warning | info),
  * `size` (sm | md | lg), `dot`, `effect`, `asChild`.
  */
-import type * as React from "react";
+
 import { cva, type VariantProps } from "class-variance-authority";
+import type * as React from "react";
 import { Slot } from "@/registry/core/lib/slot";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";

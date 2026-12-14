@@ -25,17 +25,16 @@
  * fallbacks removed; grid arrow keys are new.
  */
 import * as React from "react";
-
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Button } from "@/registry/base/ui/button";
 import { ColorPicker, ColorPickerSwatches } from "@/registry/base/ui/color-picker";
 import { Input } from "@/registry/base/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import {
   Archive,
   Book,
-  BookOpen,
   Bookmark,
+  BookOpen,
   Bot,
   Box,
   Brain,
@@ -45,8 +44,8 @@ import {
   Car,
   ChartColumn,
   ChartLine,
-  ClipboardList,
   Clapperboard,
+  ClipboardList,
   Code,
   Coffee,
   Compass,
@@ -54,12 +53,12 @@ import {
   Database,
   Dumbbell,
   Feather,
-  FileText,
   Files,
+  FileText,
   Film,
   Flag,
-  FlaskConical,
   Flame,
+  FlaskConical,
   Folder,
   Gamepad2,
   Gem,

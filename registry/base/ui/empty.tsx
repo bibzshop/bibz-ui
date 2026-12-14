@@ -3,8 +3,9 @@
  * Parts: Empty (`size` sm | md | lg, `variant` default | card | dashed, `effect`),
  * EmptyHeader, EmptyMedia (`variant` default | icon), EmptyTitle, EmptyDescription, EmptyContent.
  */
-import type * as React from "react";
+
 import { cva, type VariantProps } from "class-variance-authority";
+import type * as React from "react";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -122,4 +123,4 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-export { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia, emptyVariants };
+export { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, emptyVariants };

@@ -6,6 +6,7 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
+  CardMedia,
   CardTitle,
 } from "@/registry/base/ui/card";
 import { Input } from "@/registry/base/ui/input";
@@ -42,6 +43,26 @@ const EFFECT_CARDS = [
 ] as const;
 
 export const variants = {
+  "With media": () => (
+    <Card className="w-full max-w-sm">
+      <CardMedia>
+        <div className="aspect-[16/9] bg-[radial-gradient(120%_120%_at_20%_10%,var(--color-primary),transparent_60%),linear-gradient(135deg,var(--color-muted),var(--color-accent))]" />
+      </CardMedia>
+      <CardHeader>
+        <CardTitle>Lisbon in October</CardTitle>
+        <CardDescription>Seven days, three neighbourhoods, one very good pastel de nata.</CardDescription>
+        <CardAction>
+          <Button variant="outline" size="sm">
+            Save
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <CardFooter className="justify-between text-sm text-muted-foreground">
+        <span>7 days</span>
+        <span className="tabular-nums">from $1,240</span>
+      </CardFooter>
+    </Card>
+  ),
   Effects: () => (
     <div className="w-full max-w-3xl rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
       <div className="grid gap-4 sm:grid-cols-3">

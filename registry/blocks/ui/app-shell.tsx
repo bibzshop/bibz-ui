@@ -20,7 +20,7 @@
  */
 import * as React from "react";
 
-import { ActivityFeed, type ActivityEvent } from "@/registry/base/ui/activity-feed";
+import { type ActivityEvent, ActivityFeed } from "@/registry/base/ui/activity-feed";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
 import { Badge } from "@/registry/base/ui/badge";
 import {
@@ -87,7 +87,7 @@ import {
   Sun,
   UserPlus,
 } from "@/registry/core/lib/icons";
-import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { type Notification, NotificationCenter } from "@/registry/data/ui/notification-center";
 import { UserMenu, type UserMenuTheme, type UserMenuUser } from "@/registry/patterns/ui/user-menu";
 import { type Workspace, type WorkspaceInvitation, WorkspaceSwitcher } from "@/registry/patterns/ui/workspace-switcher";

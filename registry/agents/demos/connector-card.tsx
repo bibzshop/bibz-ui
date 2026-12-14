@@ -1,6 +1,4 @@
 import * as React from "react";
-
-import { Button } from "@/registry/base/ui/button";
 import {
   ConnectorCard,
   ConnectorCardActions,
@@ -11,13 +9,14 @@ import {
   ConnectorCardInstalls,
   ConnectorCardLogo,
   ConnectorCardMeta,
-  type ConnectorStatus,
   ConnectorCardStatus,
   ConnectorCardTitle,
   ConnectorCardToggle,
   ConnectorCardTrigger,
   ConnectorCardTrust,
+  type ConnectorStatus,
 } from "@/registry/agents/ui/connector-card";
+import { Button } from "@/registry/base/ui/button";
 import { BookOpen, Database, FileText, GitBranch, Globe, Puzzle } from "@/registry/core/lib/icons";
 
 const SERVERS: { id: string; name: string; kind: string; status: ConnectorStatus; icon: React.ReactNode }[] = [

@@ -1,6 +1,6 @@
 import type { AgentSummary } from "@/registry/agents/ui/agent-card";
-import { AgentRoster, type AgentRosterTeamData } from "@/registry/agents/ui/agent-roster";
 import { type BotLook, DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import { AgentRoster, type AgentRosterTeamData } from "@/registry/agents/ui/agent-roster";
 import {
   DropdownMenu,
   DropdownMenuContent,

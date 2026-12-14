@@ -181,7 +181,12 @@ export const variants = {
 
 export const props = [
   { name: "items", type: "MediaGridItem[]", description: "Items to display across Bento, Masonry, Cards, or List." },
-  { name: "layout", type: '"bento" | "masonry" | "cards" | "list"', default: '"bento"', description: "Editorial layout mode." },
+  {
+    name: "layout",
+    type: '"bento" | "masonry" | "cards" | "list"',
+    default: '"bento"',
+    description: "Editorial layout mode.",
+  },
   { name: "columns", type: "2 | 3 | 4", default: "4", description: "Column count for cards & masonry." },
   { name: "selectable", type: "boolean", default: "false", description: "Show selection toggle per item." },
   { name: "dissolvingIds", type: "ReadonlySet<string>", description: "Ids currently dissolving with SandAway." },

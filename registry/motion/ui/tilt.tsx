@@ -9,8 +9,8 @@
  * The glare is white light (`--tilt-glare` to change it). Give it the surface's shape (`rounded-(--card-radius)`) so the glare clips.
  */
 import { utils } from "animejs";
-import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
 import { useAnime } from "@/registry/motion/lib/anime";

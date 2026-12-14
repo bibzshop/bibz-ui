@@ -1,6 +1,6 @@
+import { Badge } from "@/registry/base/ui/badge";
 import { Input } from "@/registry/base/ui/input";
 import { Blank, INLINE_EDITOR } from "./shared";
-import { Badge } from "@/registry/base/ui/badge";
 
 interface GraphTypeProps {
   value: unknown;

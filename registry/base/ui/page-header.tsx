@@ -7,8 +7,9 @@
  * PageHeaderHeading, PageHeaderEyebrow (`asChild`), PageHeaderTitle (`asChild`),
  * PageHeaderDescription, PageHeaderActions, PageHeaderMeta, PageHeaderTabs.
  */
-import { Slot } from "@/registry/core/lib/slot";
+
 import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -23,14 +24,7 @@ export interface PageHeaderProps extends React.ComponentProps<"header"> {
   effect?: EffectProp;
 }
 
-function PageHeader({
-  bordered = true,
-  padded = true,
-  sticky = false,
-  effect,
-  className,
-  ...props
-}: PageHeaderProps) {
+function PageHeader({ bordered = true, padded = true, sticky = false, effect, className, ...props }: PageHeaderProps) {
   return (
     <header
       data-slot="page-header"

@@ -1,5 +1,6 @@
 "use client";
 
+import { PluginKey } from "@tiptap/pm/state";
 /**
  * Editor slash command — type `/` to open a menu of blocks to insert, filtered
  * as you type. An extension: pass `SlashCommand.configure({ items })` to the
@@ -9,15 +10,13 @@
  *   <RichTextEditor extensions={[SlashCommand.configure({ items: [...insertActions, ...tableActions] })]}>
  */
 import { Extension } from "@tiptap/react";
-import { PluginKey } from "@tiptap/pm/state";
 import { Suggestion } from "@tiptap/suggestion";
-
-import { type EditorAction, insertActions, isActionAvailable } from "@/registry/editor/ui/rich-text-editor/actions";
 import {
   EditorSuggestionList,
   type EditorSuggestionMenuProps,
   suggestionRender,
 } from "@/registry/editor/lib/editor-suggestion";
+import { type EditorAction, insertActions, isActionAvailable } from "@/registry/editor/ui/rich-text-editor/actions";
 
 export interface SlashCommandOptions {
   items: EditorAction[];
@@ -100,4 +99,4 @@ const SlashCommand = Extension.create<SlashCommandOptions>({
   },
 });
 
-export { SlashCommand, SlashCommandPluginKey, EditorSlashMenu, filterActions };
+export { EditorSlashMenu, filterActions, SlashCommand, SlashCommandPluginKey };

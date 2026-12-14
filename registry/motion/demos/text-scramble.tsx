@@ -5,9 +5,17 @@ import { Replay } from "./shared/replay";
 export default function TextScrambleDemo() {
   return (
     <Replay>
-      <TextScramble as="h2" className="font-mono text-4xl font-semibold tracking-tight text-foreground">
-        DECRYPTING SIGNAL
-      </TextScramble>
+      <div className="grid w-full max-w-md gap-3 rounded-(--card-radius) border border-line bg-surface-raised p-6 font-mono">
+        <TextScramble as="span" className="text-xs uppercase tracking-widest text-muted-foreground" delay={100}>
+          Incoming transmission
+        </TextScramble>
+        <TextScramble as="h2" className="text-3xl font-semibold tracking-tight text-foreground" delay={400}>
+          DECRYPTING SIGNAL
+        </TextScramble>
+        <TextScramble as="p" cursor className="text-sm text-primary" from="random" delay={1000}>
+          Relay 7 online. 42 nodes answering.
+        </TextScramble>
+      </div>
     </Replay>
   );
 }

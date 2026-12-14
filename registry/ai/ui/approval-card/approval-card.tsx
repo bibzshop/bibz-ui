@@ -1,5 +1,16 @@
 "use client";
 
+import type * as React from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  DEFAULT_ARM_DELAY_MS,
+  isEditableTarget,
+  isTrustedEvent,
+  MAX_CLICK_SPAN_MS,
+  POINTER_TYPES,
+} from "@/registry/ai/ui/approval-card/gesture";
+import { Button } from "@/registry/base/ui/button";
+import { Kbd } from "@/registry/base/ui/kbd";
 /**
  * Approval card — the prompt that asks a person to decide on something an agent wants to do (run a
  * tool, apply a plan, answer a question), guarded against misclicks. Copied from Maestro
@@ -27,18 +38,6 @@
  * Ready-made bodies: `approval-variants.tsx`; several pending decisions: `approval-stack.tsx`.
  */
 import { Slot } from "@/registry/core/lib/slot";
-import type * as React from "react";
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
-
-import {
-  DEFAULT_ARM_DELAY_MS,
-  isEditableTarget,
-  isTrustedEvent,
-  MAX_CLICK_SPAN_MS,
-  POINTER_TYPES,
-} from "@/registry/ai/ui/approval-card/gesture";
-import { Button } from "@/registry/base/ui/button";
-import { Kbd } from "@/registry/base/ui/kbd";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export type ApprovalTone = "primary" | "neutral" | "danger";

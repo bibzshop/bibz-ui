@@ -3,9 +3,9 @@
  * Parts: Breadcrumb, List, Item, Link (`asChild`), Page, Separator, Ellipsis.
  */
 import type * as React from "react";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { ChevronRight, MoreHorizontal } from "@/registry/core/lib/icons";
 import { Slot } from "@/registry/core/lib/slot";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function Breadcrumb({
   className,
@@ -102,10 +102,10 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span"
 
 export {
   Breadcrumb,
-  BreadcrumbList,
+  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbLink,
+  BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-  BreadcrumbEllipsis,
 };

@@ -36,14 +36,14 @@ import * as React from "react";
 import { ChevronDown, ChevronRight, Inbox } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
+  accessibilityPlugins,
+  reorder,
   SORTABLE_INSTRUCTIONS,
   SortableHandle,
   type SortableHandleProps,
   SortableItem,
   type SortableItemProps,
   SortableOverlay,
-  accessibilityPlugins,
-  reorder,
   sortableSensors,
   useSortableTransition,
 } from "@/registry/data/ui/sortable";

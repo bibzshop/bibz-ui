@@ -18,17 +18,18 @@
  *
  * This is the event grid; the day / range picker is the base `calendar`.
  */
-import * as React from "react";
-import { format, getDay, parse, startOfWeek } from "date-fns";
+
 import type { Locale } from "date-fns";
+import { format, getDay, parse, startOfWeek } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
 import { motion } from "motion/react";
+import * as React from "react";
 import {
   Calendar,
   type CalendarProps,
-  dateFnsLocalizer,
   type DateLocalizer,
   type DateRange,
+  dateFnsLocalizer,
   type Event,
   type Formats,
   type NavigateAction,

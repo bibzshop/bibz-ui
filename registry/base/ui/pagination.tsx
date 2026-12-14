@@ -3,10 +3,9 @@
  * Parts: Pagination, PaginationContent, PaginationItem, PaginationLink (`isActive`), PaginationPrevious, PaginationNext, PaginationEllipsis.
  */
 import type * as React from "react";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { type Button, buttonVariants } from "@/registry/base/ui/button";
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "@/registry/core/lib/icons";
-
-import { buttonVariants, type Button } from "@/registry/base/ui/button";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function Pagination({
   className,
@@ -107,9 +106,9 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
 export {
   Pagination,
   PaginationContent,
-  PaginationLink,
-  PaginationItem,
-  PaginationPrevious,
-  PaginationNext,
   PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
 };

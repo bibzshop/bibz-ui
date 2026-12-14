@@ -22,12 +22,12 @@
  *   <FileUpload accept="image/*" maxSize={5_000_000} files={files} onFilesChange={setFiles} onFilesAdd={upload} />
  */
 import * as React from "react";
-import { Slot } from "@/registry/core/lib/slot";
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 
 import { Button } from "@/registry/base/ui/button";
 import { Progress } from "@/registry/base/ui/progress";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { CircleAlert, CircleCheck, File as FileIcon, Upload, X } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type FileUploadStatus = "idle" | "uploading" | "done" | "error";
@@ -471,13 +471,13 @@ function FileUploadItemRemove({ className, children, ...props }: React.Component
 export {
   FileUpload,
   FileUploadDropzone,
-  FileUploadTrigger,
-  FileUploadList,
   FileUploadItem,
-  FileUploadItemPreview,
   FileUploadItemMetadata,
+  FileUploadItemPreview,
   FileUploadItemProgress,
   FileUploadItemRemove,
+  FileUploadList,
+  FileUploadTrigger,
   formatBytes,
   useFileUpload,
   useFileUploadItem,

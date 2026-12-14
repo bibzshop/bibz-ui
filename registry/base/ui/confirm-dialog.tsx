@@ -26,7 +26,7 @@
  * typed confirmation are new).
  */
 import * as React from "react";
-
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -41,7 +41,6 @@ import {
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
 import { Spinner } from "@/registry/base/ui/spinner";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { CircleHelpIcon, TriangleAlertIcon } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 

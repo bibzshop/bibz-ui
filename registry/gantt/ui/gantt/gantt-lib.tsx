@@ -4,19 +4,6 @@
 // Title: Gantt Lib
 // Description: Pure, React-free calendar math: view ranges, zoned day keys, multi-day segmentation, overlap packing, lane packing, and the event index.
 
-import { expandRecurrence } from "@/registry/gantt/ui/gantt/gantt-recurrence";
-import type {
-  GanttBaseline,
-  GanttBaselineVariance,
-  GanttDateRange,
-  GanttEvent,
-  GanttOccurrence,
-  GanttOffDaysConfig,
-  GanttRecurrenceRule,
-  GanttResource,
-  GanttScale,
-  GanttSegment,
-} from "@/registry/gantt/ui/gantt/gantt-types";
 import { TZDate } from "@date-fns/tz";
 import {
   addDays,
@@ -31,6 +18,19 @@ import {
   startOfWeek,
   startOfYear,
 } from "date-fns";
+import { expandRecurrence } from "@/registry/gantt/ui/gantt/gantt-recurrence";
+import type {
+  GanttBaseline,
+  GanttBaselineVariance,
+  GanttDateRange,
+  GanttEvent,
+  GanttOccurrence,
+  GanttOffDaysConfig,
+  GanttRecurrenceRule,
+  GanttResource,
+  GanttScale,
+  GanttSegment,
+} from "@/registry/gantt/ui/gantt/gantt-types";
 
 type WeekStartsOn = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -675,6 +675,16 @@ function resolveOffDay(day: Date, timeZone: string, config: boolean | GanttOffDa
   return resolved.isOffDay?.(day) ?? false;
 }
 
+export type {
+  BuildIndexOptions,
+  GanttDependencyGeometry,
+  GanttIndex,
+  GanttLaneMemo,
+  PackOptions,
+  ViewDateRanges,
+  ViewRangeOptions,
+  WeekStartsOn,
+};
 export {
   buildDependencyPath,
   buildEventIndex,
@@ -700,14 +710,4 @@ export {
   stepGanttDate,
   toZoned,
   zonedStartOfDay,
-};
-export type {
-  BuildIndexOptions,
-  GanttDependencyGeometry,
-  GanttIndex,
-  GanttLaneMemo,
-  PackOptions,
-  ViewDateRanges,
-  ViewRangeOptions,
-  WeekStartsOn,
 };

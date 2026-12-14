@@ -17,7 +17,6 @@
  * ring), `PromptInputSubmit` (`status`, `onStop`: send turns into stop with a pop; empty → disabled).
  */
 import { nanoid } from "nanoid";
-import { Slot } from "@/registry/core/lib/slot";
 import type {
   ChangeEventHandler,
   ClipboardEventHandler,
@@ -32,7 +31,6 @@ import type {
   RefObject,
 } from "react";
 import { Children, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-
 import type { ChatStatus, FileUIPart } from "@/registry/ai/lib/ai-types";
 import type { PromptMentionItem } from "@/registry/ai/lib/prompt-mentions";
 import {
@@ -60,6 +58,7 @@ import {
   VideoIcon,
   XIcon,
 } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import {
   type ComponentEffect,
   cn,

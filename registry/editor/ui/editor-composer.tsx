@@ -23,11 +23,11 @@ import { type MentionUser, mentionExtension } from "@/registry/editor/ui/editor-
 import { EditorToolbarAction, EditorToolbarButton } from "@/registry/editor/ui/editor-toolbar";
 import { markActions } from "@/registry/editor/ui/rich-text-editor/actions";
 import {
-  type RichTextValue,
-  readRichTextValue,
   RichTextEditor,
   RichTextEditorContent,
   type RichTextEditorProps,
+  type RichTextValue,
+  readRichTextValue,
   useEditorSelector,
   useRichTextEditor,
   useRichTextEditorContext,
@@ -204,9 +204,9 @@ function EditorComposerSubmit({ className, children, ...props }: React.Component
 
 export {
   EditorComposer,
+  EditorComposerActions,
   EditorComposerContent,
   EditorComposerFooter,
-  EditorComposerActions,
   EditorComposerMentionButton,
   EditorComposerSubmit,
 };

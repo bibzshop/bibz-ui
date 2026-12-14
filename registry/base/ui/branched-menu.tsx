@@ -14,12 +14,11 @@
  * or returns from a branch item to its trigger.
  */
 import { AnimatePresence, motion } from "motion/react";
-import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
-
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { ChevronRightIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const TRUNK_X = 10;

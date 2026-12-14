@@ -19,7 +19,7 @@ import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/l
 import { DragAndDropCalendar } from "@/registry/data/ui/big-calendar/big-calendar";
 import { DataTable } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
-import { DataViews, type DataViewDefinition } from "@/registry/data/ui/data-view";
+import { type DataViewDefinition, DataViews } from "@/registry/data/ui/data-view";
 import {
   Kanban,
   KanbanBoard,

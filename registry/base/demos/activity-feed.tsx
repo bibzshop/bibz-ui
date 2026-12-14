@@ -1,4 +1,5 @@
 import {
+  type ActivityEvent,
   ActivityFeed,
   ActivityFeedBody,
   ActivityFeedContent,
@@ -7,7 +8,6 @@ import {
   ActivityFeedItem,
   ActivityFeedTime,
   ActivityFeedTitle,
-  type ActivityEvent,
 } from "@/registry/base/ui/activity-feed";
 import { Avatar, AvatarFallback, AvatarImage } from "@/registry/base/ui/avatar";
 import { Badge } from "@/registry/base/ui/badge";

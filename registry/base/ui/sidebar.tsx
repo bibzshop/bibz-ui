@@ -24,9 +24,7 @@
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
-
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { Button } from "@/registry/base/ui/button";
@@ -55,6 +53,7 @@ import {
   PanelRightIcon,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";

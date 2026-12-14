@@ -84,9 +84,7 @@ export default function ConversationDemo() {
           </Message>
         ))}
       </ConversationContent>
-      <ConversationDownload
-        messages={rows.map((m) => ({ role: m.role, parts: [{ type: "text", text: m.text }] }))}
-      />
+      <ConversationDownload messages={rows.map((m) => ({ role: m.role, parts: [{ type: "text", text: m.text }] }))} />
       <ConversationScrollButton streaming={status === "streaming"} />
       <ConversationComposer>
         <div className="mx-auto w-full max-w-3xl px-3">

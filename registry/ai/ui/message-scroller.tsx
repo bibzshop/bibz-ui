@@ -30,7 +30,14 @@ import { Button } from "@/registry/base/ui/button";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { ArrowDownIcon, ArrowUpIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { type ComponentEffect, cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
+import {
+  type ComponentEffect,
+  cn,
+  type EffectProp,
+  effectClass,
+  effectProps,
+  useActiveEffect,
+} from "@/registry/core/lib/utils";
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 

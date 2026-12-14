@@ -15,14 +15,14 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
-import { LogOut, Settings, User } from "@/registry/core/lib/icons";
+import { LogOut, Settings, User, UserPlus } from "@/registry/core/lib/icons";
 
 export default function DropdownMenuDemo() {
   const [compact, setCompact] = React.useState(true);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline">Open menu</Button>
+        <Button variant="outline">Account</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="start">
         <DropdownMenuLabel>My account</DropdownMenuLabel>
@@ -34,10 +34,12 @@ export default function DropdownMenuDemo() {
             <Settings /> Settings <DropdownMenuShortcut>⌘,</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger>Invite users</DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger>
+              <UserPlus /> Invite teammates
+            </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
-              <DropdownMenuItem>Email</DropdownMenuItem>
-              <DropdownMenuItem>Message</DropdownMenuItem>
+              <DropdownMenuItem>Invite by email</DropdownMenuItem>
+              <DropdownMenuItem>Copy invite link</DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         </DropdownMenuGroup>

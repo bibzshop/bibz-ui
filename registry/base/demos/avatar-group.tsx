@@ -1,5 +1,5 @@
-import { AvatarGroupItem, AvatarGroupOverflow, AvatarStack } from "@/registry/base/ui/avatar-group";
 import { AvatarGroup } from "@/registry/base/ui/avatar";
+import { AvatarGroupItem, AvatarGroupOverflow, AvatarStack } from "@/registry/base/ui/avatar-group";
 import { TooltipProvider } from "@/registry/base/ui/tooltip";
 
 const TEAM = [

@@ -30,19 +30,10 @@ import { TooltipProvider } from "@/registry/base/ui/tooltip";
 import { CopyPlus, Power, Redo2, Trash2, Undo2 } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import {
-  Flow,
-  FlowControlButton,
-  FlowControlSeparator,
-  FlowPanel,
-  type FlowPanelProps,
-  type FlowProps,
-} from "@/registry/flow/ui/flow/flow";
-import { FlowEdge, type FlowEdgeType } from "@/registry/flow/ui/flow/flow-edge";
-import {
   FLOW_DRAG_TYPE,
   FlowEditorContext,
-  FlowRunEdgeContext,
   type FlowEditorValue,
+  FlowRunEdgeContext,
   useFlowEditor,
 } from "@/registry/flow/ui/flow/editor/flow-editor-context";
 import { FlowEditorMenu } from "@/registry/flow/ui/flow/editor/flow-editor-menu";
@@ -51,6 +42,15 @@ import { useFlowConnect, useFlowConnectionValidator } from "@/registry/flow/ui/f
 import { useFlowHistory } from "@/registry/flow/ui/flow/editor/use-flow-history";
 import { type FlowExecutor, useFlowRun } from "@/registry/flow/ui/flow/editor/use-flow-run";
 import { type FlowEditorCommand, useFlowShortcuts } from "@/registry/flow/ui/flow/editor/use-flow-shortcuts";
+import {
+  Flow,
+  FlowControlButton,
+  FlowControlSeparator,
+  FlowPanel,
+  type FlowPanelProps,
+  type FlowProps,
+} from "@/registry/flow/ui/flow/flow";
+import { FlowEdge, type FlowEdgeType } from "@/registry/flow/ui/flow/flow-edge";
 import { flowKindNodeTypes } from "@/registry/flow/ui/flow/kinds/flow-kind-node";
 import {
   createFlowKindNode,

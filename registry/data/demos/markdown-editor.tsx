@@ -1,5 +1,5 @@
-import * as React from "react";
 import type { CompletionSource } from "@codemirror/autocomplete";
+import * as React from "react";
 import { MarkdownEditor, type MarkdownEditorMode } from "@/registry/data/ui/markdown-editor/markdown-editor";
 import { MARKDOWN_SLASH_COMMANDS, type SlashCommand } from "@/registry/data/ui/markdown-editor/slash-command";
 

@@ -5,11 +5,11 @@
 
 "use client";
 
+import { addDays, differenceInCalendarDays } from "date-fns";
 import { useCallback, useEffect } from "react";
-import { resolveScheduleMode, useGantt, useGanttViewConfig, type GanttInstance } from "@/registry/gantt/ui/gantt/gantt";
+import { type GanttInstance, resolveScheduleMode, useGantt, useGanttViewConfig } from "@/registry/gantt/ui/gantt/gantt";
 import { findResource, snapMinutes, toZoned, zonedStartOfDay } from "@/registry/gantt/ui/gantt/gantt-lib";
 import type { GanttProposedUpdate, GanttScheduleMode, GanttSegment } from "@/registry/gantt/ui/gantt/gantt-types";
-import { addDays, differenceInCalendarDays } from "date-fns";
 
 /**
  * Activation policy (dnd-kit parity where proven):

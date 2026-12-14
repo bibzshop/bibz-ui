@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 /**
  * DotMeter — an animated dot-matrix quota and multi-goal meter where dots pour
  * in like grains with staggered spring/opacity timing.
@@ -20,7 +21,6 @@
  * Uses `motion/react` with `useMotionPreset()` and pure theme tokens.
  */
 import * as React from "react";
-import { motion } from "motion/react";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";

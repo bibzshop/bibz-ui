@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 /**
  * DitherVeil — an 8×8 Bayer-matrix optical privacy shield over sensitive
  * content (API keys, signing secrets, balances).
@@ -19,11 +20,9 @@
  * auto-lock countdown with an edge-condensing progress indicator.
  */
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { Slot } from "@/registry/core/lib/slot";
-
 import { Check, Copy, Eye, EyeOff } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn } from "@/registry/core/lib/utils";
 import { parseCssColor } from "@/registry/fx/lib/dither-kit/colors";
 import { watchTheme } from "@/registry/fx/lib/dither-kit/theme-watch";

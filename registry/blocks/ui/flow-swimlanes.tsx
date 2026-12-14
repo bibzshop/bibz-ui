@@ -18,8 +18,8 @@ import {
   LifeBuoy,
   Package,
   RotateCcw,
-  ShoppingCart,
   ShoppingBag,
+  ShoppingCart,
   User,
 } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";

@@ -396,7 +396,7 @@ function ContextMenuCheckboxItem({
       render={renderPart("div", {}, checkedState)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
+      <span className="pointer-events-none absolute left-2 flex size-4 items-center justify-center">
         <ContextMenuPrimitive.CheckboxItemIndicator render={renderPart("span", {}, checkedState)}>
           <CheckIcon className="size-4" />
         </ContextMenuPrimitive.CheckboxItemIndicator>
@@ -457,7 +457,7 @@ function ContextMenuRadioItem({
       render={renderPart("div", {}, checkedState)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
+      <span className="pointer-events-none absolute left-2 flex size-4 items-center justify-center">
         <ContextMenuPrimitive.RadioItemIndicator render={renderPart("span", {}, checkedState)}>
           <CircleIcon className="size-2 fill-current" />
         </ContextMenuPrimitive.RadioItemIndicator>

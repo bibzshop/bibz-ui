@@ -5,34 +5,19 @@
 
 "use client";
 
+import { differenceInCalendarDays, format } from "date-fns";
+import { motion } from "motion/react";
 import {
+  type ButtonHTMLAttributes,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
   useEffect,
   useId,
   useMemo,
   useRef,
   useState,
-  type ButtonHTMLAttributes,
-  type HTMLAttributes,
-  type KeyboardEvent,
-  type ReactNode,
 } from "react";
-import {
-  useGanttNavigation,
-  useGanttScale,
-  useGanttSelector,
-  useGanttSettings,
-  useGanttViewConfig,
-} from "@/registry/gantt/ui/gantt/gantt";
-import { useGanttHovered, useGanttUi, useGanttUiStore } from "@/registry/gantt/ui/gantt/gantt-bar";
-import { toZoned } from "@/registry/gantt/ui/gantt/gantt-lib";
-import type { GanttEvent, GanttScale } from "@/registry/gantt/ui/gantt/gantt-types";
-import { differenceInCalendarDays, format } from "date-fns";
-import { motion } from "motion/react";
-import { Slot } from "@/registry/core/lib/slot";
-
-import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
-import { NumberRoll } from "@/registry/motion/ui/number-roll";
 import { Button } from "@/registry/base/ui/button";
 import { Calendar } from "@/registry/base/ui/calendar";
 import {
@@ -53,6 +38,20 @@ import {
   ChevronRightIcon,
   PanelLeftIcon,
 } from "@/registry/core/lib/icons";
+import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
+import { cn } from "@/registry/core/lib/utils";
+import {
+  useGanttNavigation,
+  useGanttScale,
+  useGanttSelector,
+  useGanttSettings,
+  useGanttViewConfig,
+} from "@/registry/gantt/ui/gantt/gantt";
+import { useGanttHovered, useGanttUi, useGanttUiStore } from "@/registry/gantt/ui/gantt/gantt-bar";
+import { toZoned } from "@/registry/gantt/ui/gantt/gantt-lib";
+import type { GanttEvent, GanttScale } from "@/registry/gantt/ui/gantt/gantt-types";
+import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 const GANTT_SCALES: GanttScale[] = ["day", "week", "month", "quarter", "year"];
 
@@ -675,6 +674,15 @@ function GanttNav({ className, asChild = false, children, ...props }: GanttNavPr
   );
 }
 
+export type {
+  GanttNavProps,
+  GanttPlanSummary,
+  GanttReadoutProps,
+  GanttScaleSwitcherProps,
+  GanttScaleTabsProps,
+  GanttTitleProps,
+  GanttToolbarProps,
+};
 export {
   GANTT_SCALES,
   GanttDatePicker,
@@ -689,13 +697,4 @@ export {
   GanttToolbar,
   GanttTreeToggle,
   summarizePlan,
-};
-export type {
-  GanttNavProps,
-  GanttPlanSummary,
-  GanttReadoutProps,
-  GanttScaleSwitcherProps,
-  GanttScaleTabsProps,
-  GanttTitleProps,
-  GanttToolbarProps,
 };

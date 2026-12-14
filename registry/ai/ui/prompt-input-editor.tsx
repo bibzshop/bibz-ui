@@ -69,7 +69,7 @@ import {
   SlashIcon,
   UserIcon,
 } from "@/registry/core/lib/icons";
-import { type EffectProp, cn, effectClass, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, useActiveEffect } from "@/registry/core/lib/utils";
 
 type Source<T> = readonly T[] | ((query: string) => Promise<readonly T[]>);
 

@@ -1,4 +1,5 @@
 "use client";
+import type * as React from "react";
 /**
  * Ripple — a wave that spreads from where a surface is pressed (pointer, or
  * the centre for Enter/Space), in the current text colour. Wrap a button or
@@ -9,7 +10,6 @@
  * absolutely-positioned layer).
  */
 import { Slot } from "@/registry/core/lib/slot";
-import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
 import { useAnime } from "@/registry/motion/lib/anime";

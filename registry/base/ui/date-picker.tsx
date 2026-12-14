@@ -536,10 +536,10 @@ function DatePickerCalendar({ className }: { className?: string }) {
 
 export {
   DatePicker,
-  DatePickerTrigger,
+  DatePickerCalendar,
   DatePickerContent,
   DatePickerPresets,
-  DatePickerCalendar,
+  DatePickerTrigger,
   datePickerPresets,
   formatSelection as formatDateSelection,
   useDatePicker,

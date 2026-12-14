@@ -14,8 +14,8 @@
  * `asChild`. Steps are read on mount: replay the timeline after changing them.
  */
 import { utils } from "animejs";
-import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
 import { type Trigger, useAnime } from "@/registry/motion/lib/anime";

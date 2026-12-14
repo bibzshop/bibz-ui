@@ -1,13 +1,13 @@
 "use client";
 
+import { Menubar as MenubarPrimitive } from "radix-ui";
 /**
  * Menubar — a row of menus, as in a desktop app.
  * Parts: Menubar, MenubarMenu, Trigger, Content, Item, CheckboxItem, RadioGroup, RadioItem, Label, Separator, Shortcut, Sub, SubTrigger, SubContent.
  */
 import type * as React from "react";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "@/registry/core/lib/icons";
-import { Menubar as MenubarPrimitive } from "radix-ui";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function Menubar({
   className,
@@ -251,19 +251,19 @@ function MenubarSubContent({
 
 export {
   Menubar,
-  MenubarPortal,
-  MenubarMenu,
-  MenubarTrigger,
+  MenubarCheckboxItem,
   MenubarContent,
   MenubarGroup,
-  MenubarSeparator,
-  MenubarLabel,
   MenubarItem,
-  MenubarShortcut,
-  MenubarCheckboxItem,
+  MenubarLabel,
+  MenubarMenu,
+  MenubarPortal,
   MenubarRadioGroup,
   MenubarRadioItem,
+  MenubarSeparator,
+  MenubarShortcut,
   MenubarSub,
-  MenubarSubTrigger,
   MenubarSubContent,
+  MenubarSubTrigger,
+  MenubarTrigger,
 };

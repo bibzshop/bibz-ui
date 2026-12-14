@@ -10,8 +10,8 @@
  * scroll, up to 1 = lagging), `asChild`.
  */
 import { onScroll } from "animejs";
-import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
 import { useAnime } from "@/registry/motion/lib/anime";

@@ -62,7 +62,7 @@ import {
   Server,
   Sparkles,
 } from "@/registry/core/lib/icons";
-import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { EffectSurface, type EffectSurfaceKind } from "@/registry/fx/ui/effect-surface";
 
 // ── Types ────────────────────────────────────────────────────────────────────

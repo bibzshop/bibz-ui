@@ -660,6 +660,7 @@ function AudioPlayer({
 
 export {
   AudioPlayer,
+  formatMediaTime,
   MediaPlayer,
   MediaPlayerAudio,
   MediaPlayerCaptions,
@@ -672,7 +673,6 @@ export {
   MediaPlayerTime,
   MediaPlayerVideo,
   MediaPlayerVolume,
-  VideoPlayer,
-  formatMediaTime,
   useMediaPlayer,
+  VideoPlayer,
 };

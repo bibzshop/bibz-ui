@@ -197,8 +197,16 @@ function SessionListItem({
   className,
   ...props
 }: Omit<React.ComponentProps<"li">, "children"> & { session: SessionSummary; effect?: EffectProp }) {
-  const { selected, select, onRename, onDelete, now, labels, compact, effect: listEffect } =
-    React.useContext(SessionListContext);
+  const {
+    selected,
+    select,
+    onRename,
+    onDelete,
+    now,
+    labels,
+    compact,
+    effect: listEffect,
+  } = React.useContext(SessionListContext);
   const resolvedEffect = effectProp ?? listEffect;
   const [renaming, setRenaming] = React.useState(false);
   const title = session.title.trim() || labels.untitled;
@@ -480,5 +488,5 @@ function SessionList({
   );
 }
 
-export { SessionList, SessionListSearch, SessionListGroup, SessionListItem, SessionListEmpty };
 export { ElapsedText, formatElapsed, useTicker } from "./elapsed-text";
+export { SessionList, SessionListEmpty, SessionListGroup, SessionListItem, SessionListSearch };

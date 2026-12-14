@@ -28,7 +28,7 @@ import { AccordionGallery } from "@/registry/data/ui/accordion-gallery";
 import { ConstellationGrid } from "@/registry/data/ui/constellation-grid/constellation-grid";
 import { DataTable } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
-import { DataViews, type DataViewDefinition } from "@/registry/data/ui/data-view";
+import { type DataViewDefinition, DataViews } from "@/registry/data/ui/data-view";
 import { FlexCarousel } from "@/registry/data/ui/flex-carousel/flex-carousel";
 import { type BentoSpan, MediaGrid } from "@/registry/data/ui/media-grid";
 import { SandAway } from "@/registry/motion/ui/sand-away";

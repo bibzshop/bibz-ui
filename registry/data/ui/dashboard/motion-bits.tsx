@@ -1,5 +1,6 @@
 "use client";
 
+import { animate } from "motion/react";
 /**
  * The dashboard's small motion kit: numbers that count up, a "has it
  * landed yet" flag for CSS transitions that grow from zero, and the size of a tile body
@@ -9,7 +10,6 @@
  * (OS or the in-app switch) renders the final state at once.
  */
 import * as React from "react";
-import { animate } from "motion/react";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
 

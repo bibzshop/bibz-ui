@@ -675,12 +675,12 @@ function AgentEffortPicker({
 }
 
 export {
-  AgentEditorBlock,
   AgentColorSwatches,
+  AgentEditorBlock,
+  AgentEffortPicker,
   AgentLookPicker,
+  AgentPermissionPicker,
   AgentRenderPicker,
   AgentStage,
   AgentToolsPicker,
-  AgentPermissionPicker,
-  AgentEffortPicker,
 };

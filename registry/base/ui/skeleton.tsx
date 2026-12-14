@@ -17,7 +17,11 @@ function Skeleton({
     <div
       data-slot="skeleton"
       {...effectProps(effect)}
-      className={cn("animate-pulse rounded-md bg-accent motion-reduced:animate-none", effectClass(effect), className)}
+      className={cn(
+        "relative isolate overflow-hidden rounded-md bg-foreground/8 after:absolute after:inset-0 after:animate-shimmer after:bg-linear-to-r after:from-transparent after:via-foreground/8 after:to-transparent",
+        effectClass(effect),
+        className,
+      )}
       {...props}
     />
   );

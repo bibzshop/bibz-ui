@@ -8,8 +8,9 @@
  * ActivityFeedTime, ActivityFeedBody.
  * (Not `timeline`: that name is the scroll animation of the motion family.)
  */
-import { Slot } from "@/registry/core/lib/slot";
+
 import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -268,12 +269,12 @@ function ActivityFeedBody({ className, ...props }: React.ComponentProps<"div">) 
 
 export {
   ActivityFeed,
-  ActivityFeedGroup,
-  ActivityFeedItem,
-  ActivityFeedIndicator,
-  ActivityFeedContent,
-  ActivityFeedHeader,
-  ActivityFeedTitle,
-  ActivityFeedTime,
   ActivityFeedBody,
+  ActivityFeedContent,
+  ActivityFeedGroup,
+  ActivityFeedHeader,
+  ActivityFeedIndicator,
+  ActivityFeedItem,
+  ActivityFeedTime,
+  ActivityFeedTitle,
 };

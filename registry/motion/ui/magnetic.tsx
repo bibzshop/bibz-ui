@@ -1,4 +1,5 @@
 "use client";
+import type * as React from "react";
 /**
  * Magnetic — pulls its content toward the pointer when it comes near, and
  * springs back when it leaves. For a call-to-action, an icon button, a logo.
@@ -9,7 +10,6 @@
  * itself instead of a wrapping span).
  */
 import { Slot } from "@/registry/core/lib/slot";
-import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
 import { useAnime } from "@/registry/motion/lib/anime";

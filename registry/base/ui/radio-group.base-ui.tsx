@@ -85,7 +85,7 @@ function RadioGroupItem({
     >
       <Radio.Indicator
         data-slot="radio-group-indicator"
-        className="relative flex items-center justify-center"
+        className="relative flex items-center justify-center animate-in fade-in-0 zoom-in-60 duration-base ease-spring motion-reduced:animate-none"
         render={renderPart("span", {}, checkedState)}
       >
         <CircleIcon className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 fill-primary" />

@@ -19,7 +19,7 @@ import { Input } from "@/registry/base/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/registry/base/ui/input-otp";
 import { Label } from "@/registry/base/ui/label";
 import { ArrowLeft, NotebookPen, ShieldCheck } from "@/registry/core/lib/icons";
-import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
   AuthBrand,

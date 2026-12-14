@@ -1,4 +1,5 @@
 "use client";
+import type * as React from "react";
 /**
  * Stagger — its direct children enter one after another (a list, a grid of
  * cards, a row of logos), on mount or when scrolled into view.
@@ -9,7 +10,6 @@
  * `distance`, `asChild`.
  */
 import { Slot } from "@/registry/core/lib/slot";
-import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
 import { type Trigger, useAnime } from "@/registry/motion/lib/anime";

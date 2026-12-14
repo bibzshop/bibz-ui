@@ -20,15 +20,15 @@ const stats = [
 export default function NumberTickerDemo() {
   return (
     <Replay>
-      <div className="grid gap-8 sm:grid-cols-3">
+      <div className="grid w-full max-w-3xl gap-3 sm:grid-cols-3">
         {stats.map((s) => (
-          <div key={s.label} className="text-center">
+          <div key={s.label} className="rounded-(--card-radius) border border-line bg-surface-raised p-5">
+            <div className="text-sm text-muted-foreground">{s.label}</div>
             <NumberTicker
               value={s.value * (s.scale ?? 1)}
               format={s.format}
-              className="text-4xl font-semibold tracking-tight text-foreground"
+              className="mt-2 block text-3xl font-semibold tracking-tight text-foreground tabular-nums"
             />
-            <div className="mt-1 text-sm text-muted-foreground">{s.label}</div>
           </div>
         ))}
       </div>

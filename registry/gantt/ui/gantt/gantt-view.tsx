@@ -8,27 +8,49 @@
 "use client";
 
 import {
+  addDays,
+  addMinutes,
+  addMonths,
+  format,
+  getWeek,
+  type Locale,
+  startOfMonth,
+  startOfQuarter,
+  startOfWeek,
+} from "date-fns";
+import { motion, useInView } from "motion/react";
+import {
+  type CSSProperties,
+  type HTMLAttributes,
   memo,
+  type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
-  type HTMLAttributes,
-  type ReactNode,
-  type RefObject,
 } from "react";
+import { Button } from "@/registry/base/ui/button";
+import { Checkbox } from "@/registry/base/ui/checkbox";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/registry/base/ui/context-menu";
+import { ScrollArea, ScrollBar } from "@/registry/base/ui/scroll-area";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
+import { ChevronLeftIcon, ChevronRightIcon, GripVerticalIcon, MinusIcon, PlusIcon } from "@/registry/core/lib/icons";
+
+import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
+import { cn } from "@/registry/core/lib/utils";
 import {
   DEFAULT_ROW_ALIGN,
+  type GanttColumn,
   resolveScheduleMode,
   resolveTimelineLines,
   useGantt,
   useGanttSelector,
   useGanttSettings,
   useGanttViewConfig,
-  type GanttColumn,
 } from "@/registry/gantt/ui/gantt/gantt";
 import {
   GanttBar,
@@ -46,6 +68,8 @@ import {
 } from "@/registry/gantt/ui/gantt/gantt-dnd";
 import {
   buildDependencyPath,
+  type GanttDependencyGeometry,
+  type GanttLaneMemo,
   getBaselineVariance,
   getDayKey,
   getLaneKey,
@@ -57,8 +81,6 @@ import {
   resolveOffDay,
   toZoned,
   zonedStartOfDay,
-  type GanttDependencyGeometry,
-  type GanttLaneMemo,
 } from "@/registry/gantt/ui/gantt/gantt-lib";
 import type {
   GanttBaseline,
@@ -70,28 +92,6 @@ import type {
   GanttResourceReorder,
   GanttSegment,
 } from "@/registry/gantt/ui/gantt/gantt-types";
-import {
-  addDays,
-  addMinutes,
-  addMonths,
-  format,
-  getWeek,
-  startOfMonth,
-  startOfQuarter,
-  startOfWeek,
-  type Locale,
-} from "date-fns";
-import { motion, useInView } from "motion/react";
-import { Slot } from "@/registry/core/lib/slot";
-
-import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
-import { Button } from "@/registry/base/ui/button";
-import { Checkbox } from "@/registry/base/ui/checkbox";
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/registry/base/ui/context-menu";
-import { ScrollArea, ScrollBar } from "@/registry/base/ui/scroll-area";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
-import { ChevronLeftIcon, ChevronRightIcon, GripVerticalIcon, MinusIcon, PlusIcon } from "@/registry/core/lib/icons";
 
 /** Current time, refreshed on an interval and on tab focus. */
 function useNow(intervalMs = 30_000): Date {
@@ -3376,7 +3376,7 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
           // the bare track, or the hint tile that spawns under the cursor -
           // a sub-threshold press still ends as the tile's own click
           (e.target === e.currentTarget || !!(e.target as HTMLElement).closest?.("[data-slot=gantt-schedule-hint]")) &&
-          !!settings.onSelectSlot
+          settings.onSelectSlot
         ) {
           // validate BEFORE claiming the press: on a vetoed slot (e.g. the
           // one-schedule-per-task rule) the press falls through to the pan
@@ -4144,5 +4144,5 @@ function GanttOffscreenChips({
   );
 }
 
-export { GanttView };
 export type { GanttViewProps };
+export { GanttView };

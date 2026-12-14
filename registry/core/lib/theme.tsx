@@ -21,8 +21,8 @@
  */
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
-  type AnimationChoice,
   ANIMATIONS,
+  type AnimationChoice,
   type Atmosphere,
   DEFAULT_ATMOSPHERE,
   ENGINE_ATTRS,

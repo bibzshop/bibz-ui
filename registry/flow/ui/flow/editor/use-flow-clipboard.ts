@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { type Edge, type Node, type XYPosition, useReactFlow } from "@xyflow/react";
+import { type Edge, type Node, useReactFlow, type XYPosition } from "@xyflow/react";
 import * as React from "react";
 
 import { flowId } from "@/registry/flow/ui/flow/kinds/flow-kinds";

@@ -3,8 +3,9 @@
  * `reorderable` a grip per column that drags it (the same dnd-kit sortable as
  * the kanban; locked columns stay put). `sticky` pins it over a scrolling body.
  */
-import type * as React from "react";
+
 import { flexRender, type Header, type Table } from "@tanstack/react-table";
+import type * as React from "react";
 import { Checkbox } from "@/registry/base/ui/checkbox";
 import { TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
 import { ArrowDown, ArrowUp, ChevronsDownUp, ChevronsUpDown } from "@/registry/core/lib/icons";

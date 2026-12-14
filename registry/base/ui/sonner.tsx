@@ -1,11 +1,11 @@
 "use client";
 
+import { Toaster as Sonner, type ToasterProps } from "sonner";
 /**
  * Toaster — the host of toast notifications (Sonner); call `toast()` from "sonner".
  * Props: Sonner's Toaster props (`theme`, `position`, `richColors`…).
  */
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from "@/registry/core/lib/icons";
-import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 const Toaster = ({ theme = "system", ...props }: ToasterProps) => {
   return (

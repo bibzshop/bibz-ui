@@ -144,7 +144,11 @@ export const props = [
   { name: "resources", type: "GanttResource[]", description: "The tree of rows: groups with children, or flat lanes." },
   { name: "events / defaultEvents", type: "GanttEvent[]", description: "Controlled or uncontrolled bars." },
   { name: "defaultScale", type: '"day" | "week" | "month" | "quarter" | "year"', description: "The initial zoom." },
-  { name: "treePanel", type: "{ width?: number }", description: "The resource tree on the left; folds away on a narrow gantt." },
+  {
+    name: "treePanel",
+    type: "{ width?: number }",
+    description: "The resource tree on the left; folds away on a narrow gantt.",
+  },
   {
     name: "mode",
     type: '"default" | "dot" | "dither"',

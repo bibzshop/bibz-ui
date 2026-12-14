@@ -1,12 +1,12 @@
 "use client";
 
+import * as ResizablePrimitive from "react-resizable-panels";
+import { GripVerticalIcon } from "@/registry/core/lib/icons";
 /**
  * Resizable — panels separated by draggable handles (react-resizable-panels).
  * Parts: ResizablePanelGroup (`orientation`), ResizablePanel (`defaultSize`, `minSize`), ResizableHandle (`withHandle`).
  */
 import { cn } from "@/registry/core/lib/utils";
-import { GripVerticalIcon } from "@/registry/core/lib/icons";
-import * as ResizablePrimitive from "react-resizable-panels";
 
 function ResizablePanelGroup({ className, ...props }: ResizablePrimitive.GroupProps) {
   return (

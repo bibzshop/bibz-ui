@@ -1,12 +1,12 @@
 "use client";
 
+import { Select as SelectPrimitive } from "radix-ui";
 /**
  * Select — pick one value from a list.
  * Parts: Select, SelectTrigger (`size`), SelectValue, SelectContent, SelectGroup, SelectLabel, SelectItem, SelectSeparator.
  */
 import type * as React from "react";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "@/registry/core/lib/icons";
-import { Select as SelectPrimitive } from "radix-ui";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 

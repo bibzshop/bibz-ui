@@ -24,14 +24,13 @@
  * (log-view-status.tsx).
  */
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-
 import { type AnsiColor, type AnsiSegment, type AnsiStyle, parseAnsi, stripAnsi } from "@/registry/ai/ui/log-view/ansi";
 import { Button } from "@/registry/base/ui/button";
 import { useCopy } from "@/registry/base/ui/copy-button";
 import { ArrowDownToLineIcon, CheckIcon, CopyIcon, WrapTextIcon } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export interface LogViewLabels {

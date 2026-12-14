@@ -1,5 +1,5 @@
 import { Button } from "@/registry/base/ui/button";
-import { Gallery, Lightbox, LightboxContent, LightboxTrigger, type LightboxImage } from "@/registry/base/ui/lightbox";
+import { Gallery, Lightbox, LightboxContent, type LightboxImage, LightboxTrigger } from "@/registry/base/ui/lightbox";
 import { ImageIcon } from "@/registry/core/lib/icons";
 
 /** Inline landscapes, so the demo needs no network. */

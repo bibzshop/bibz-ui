@@ -10,11 +10,10 @@
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import { AnimatePresence, motion } from "motion/react";
-import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
-
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, XIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 // The status inks are the ones `status-indicator` uses; the solid fills pair each
@@ -249,4 +248,4 @@ function BannerClose({
   );
 }
 
-export { Banner, BannerContent, BannerTitle, BannerDescription, BannerActions, BannerClose, bannerVariants };
+export { Banner, BannerActions, BannerClose, BannerContent, BannerDescription, BannerTitle, bannerVariants };

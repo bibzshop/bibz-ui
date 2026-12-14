@@ -6,16 +6,21 @@
 "use client";
 
 import {
+  type ButtonHTMLAttributes,
+  type CSSProperties,
   createContext,
+  type ReactNode,
   useContext,
   useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
-  type ButtonHTMLAttributes,
-  type CSSProperties,
-  type ReactNode,
 } from "react";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/registry/base/ui/context-menu";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
+import { CheckIcon, RepeatIcon } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
+import { cn, useActiveEffect } from "@/registry/core/lib/utils";
 import { useGantt, useGanttSelector, useGanttViewConfig } from "@/registry/gantt/ui/gantt/gantt";
 import { useGanttGestures, wasRecentDrag } from "@/registry/gantt/ui/gantt/gantt-dnd";
 import {
@@ -25,12 +30,6 @@ import {
   toZoned,
 } from "@/registry/gantt/ui/gantt/gantt-lib";
 import type { GanttOccurrence, GanttSegment } from "@/registry/gantt/ui/gantt/gantt-types";
-import { Slot } from "@/registry/core/lib/slot";
-
-import { cn, useActiveEffect } from "@/registry/core/lib/utils";
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/registry/base/ui/context-menu";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
-import { CheckIcon, RepeatIcon } from "@/registry/core/lib/icons";
 
 /**
  * Bar colour presets: the theme's accent, then its eight categorical slots
@@ -538,6 +537,7 @@ function GanttBar<TData = unknown>({
   );
 }
 
+export type { GanttBarContextValue, GanttBarProps, GanttMode, GanttUiState, GanttUiStore };
 export {
   GANTT_COLORS,
   GanttBar,
@@ -548,4 +548,3 @@ export {
   useGanttUi,
   useGanttUiStore,
 };
-export type { GanttBarContextValue, GanttBarProps, GanttMode, GanttUiState, GanttUiStore };

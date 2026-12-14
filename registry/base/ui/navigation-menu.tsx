@@ -2,11 +2,12 @@
  * NavigationMenu — site navigation with dropdown panels.
  * Props: `viewport`. Parts: NavigationMenu, List, Item, Trigger, Content, Link, Indicator, Viewport.
  */
-import type * as React from "react";
+
 import { cva } from "class-variance-authority";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
-import { ChevronDownIcon } from "@/registry/core/lib/icons";
 import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui";
+import type * as React from "react";
+import { ChevronDownIcon } from "@/registry/core/lib/icons";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function NavigationMenu({
   className,
@@ -149,12 +150,12 @@ function NavigationMenuIndicator({
 
 export {
   NavigationMenu,
-  NavigationMenuList,
-  NavigationMenuItem,
   NavigationMenuContent,
-  NavigationMenuTrigger,
-  NavigationMenuLink,
   NavigationMenuIndicator,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
   NavigationMenuViewport,
   navigationMenuTriggerStyle,
 };

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { GitStatusMark, type GitStatus } from "@/registry/ai/ui/file-tree/file-icons";
+import { type GitStatus, GitStatusMark } from "@/registry/ai/ui/file-tree/file-icons";
 import { buildFileTree, FileTree } from "@/registry/ai/ui/file-tree/file-tree";
 
 const START = [

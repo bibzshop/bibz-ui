@@ -1,5 +1,27 @@
 "use client";
 
+import type * as React from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import type { ThemedToken } from "shiki";
+import { highlightCached, resolveLanguage } from "@/registry/ai/lib/highlighter";
+import {
+  countLines,
+  type DiffFile,
+  type DiffFileStatus,
+  type DiffHunk,
+  diffTexts,
+  type FoldRow,
+  gutterDigits,
+  type SplitRow,
+  type SplitSide,
+  STATUS_LABELS,
+  splitPath,
+  splitRows,
+  type UnifiedRow,
+  unifiedRows,
+} from "@/registry/ai/ui/diff-viewer/diff-model";
+import { Button } from "@/registry/base/ui/button";
+import { ChevronsUpDownIcon, Columns2Icon, Rows2Icon } from "@/registry/core/lib/icons";
 /**
  * Diff viewer — a file's changes, unified or side by side: line numbers, added and removed lines in
  * the success and destructive roles, syntax highlighting through the shared highlighter, long
@@ -21,29 +43,6 @@
  * are in `diff-model.ts` (`parseUnifiedDiff`, `diffTexts`).
  */
 import { Slot } from "@/registry/core/lib/slot";
-import type * as React from "react";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import type { ThemedToken } from "shiki";
-
-import { highlightCached, resolveLanguage } from "@/registry/ai/lib/highlighter";
-import {
-  countLines,
-  type DiffFile,
-  type DiffFileStatus,
-  type DiffHunk,
-  diffTexts,
-  type FoldRow,
-  gutterDigits,
-  type SplitRow,
-  type SplitSide,
-  STATUS_LABELS,
-  splitPath,
-  splitRows,
-  type UnifiedRow,
-  unifiedRows,
-} from "@/registry/ai/ui/diff-viewer/diff-model";
-import { Button } from "@/registry/base/ui/button";
-import { ChevronsUpDownIcon, Columns2Icon, Rows2Icon } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export type DiffMode = "unified" | "split";

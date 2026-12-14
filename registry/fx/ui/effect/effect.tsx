@@ -14,9 +14,8 @@
  * Each engine is its own lazy chunk; nothing renders on the server.
  */
 import * as React from "react";
-
-import { cn } from "@/registry/core/lib/utils";
 import type { EffectEngine, EffectPattern, EffectSlot } from "@/registry/core/lib/roles";
+import { cn } from "@/registry/core/lib/utils";
 import { inked, patternRecipe } from "@/registry/fx/lib/fx-core/pattern";
 import { isRendered, type ResolvedEffect, resolveEffect } from "@/registry/fx/lib/fx-core/resolve";
 import { EFFECT_MASKS, type EffectShape } from "@/registry/fx/lib/fx-core/shapes";

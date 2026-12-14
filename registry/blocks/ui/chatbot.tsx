@@ -15,9 +15,8 @@
  * `onApprovalResolve`, `className`.
  */
 import * as React from "react";
-
-import { citationIndex, type Source } from "@/registry/ai/lib/source-utils";
 import type { ChatStatus, ToolState } from "@/registry/ai/lib/ai-types";
+import { citationIndex, type Source } from "@/registry/ai/lib/source-utils";
 import { Action, Actions, CopyAction } from "@/registry/ai/ui/actions";
 import type { ApprovalResolution } from "@/registry/ai/ui/approval-card/approval-card";
 import { PermissionApproval } from "@/registry/ai/ui/approval-card/approval-variants";

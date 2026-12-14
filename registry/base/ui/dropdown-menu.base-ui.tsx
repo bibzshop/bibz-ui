@@ -397,7 +397,7 @@ function DropdownMenuCheckboxItem({
       render={renderPart("div", {}, checkedState)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
+      <span className="pointer-events-none absolute left-2 flex size-4 items-center justify-center">
         <MenuPrimitive.CheckboxItemIndicator render={renderPart("span", {}, checkedState)}>
           <CheckIcon className="size-4" />
         </MenuPrimitive.CheckboxItemIndicator>
@@ -458,7 +458,7 @@ function DropdownMenuRadioItem({
       render={renderPart("div", {}, checkedState)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
+      <span className="pointer-events-none absolute left-2 flex size-4 items-center justify-center">
         <MenuPrimitive.RadioItemIndicator render={renderPart("span", {}, checkedState)}>
           <CircleIcon className="size-2 fill-current" />
         </MenuPrimitive.RadioItemIndicator>

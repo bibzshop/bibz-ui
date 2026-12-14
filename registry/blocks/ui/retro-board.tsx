@@ -20,7 +20,7 @@ import {
   WhiteboardOverlay,
   type WhiteboardScene,
 } from "@/registry/whiteboard/ui/whiteboard/whiteboard";
-import { type WhiteboardPresence, WhiteboardCollaborators } from "@/registry/whiteboard/ui/whiteboard-collaborators";
+import { WhiteboardCollaborators, type WhiteboardPresence } from "@/registry/whiteboard/ui/whiteboard-collaborators";
 import { WhiteboardExportMenu } from "@/registry/whiteboard/ui/whiteboard-export-menu";
 import {
   WhiteboardToolbar,

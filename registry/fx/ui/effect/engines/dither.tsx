@@ -1,7 +1,7 @@
 "use client";
 
-import { DitherCanvas } from "@/registry/fx/ui/dither";
 import type { EngineProps } from "@/registry/fx/lib/fx-core/types";
+import { DitherCanvas } from "@/registry/fx/ui/dither";
 
 /**
  * The default texture: `DitherCanvas`, in the slot's trame. `dot`, `block` and

@@ -1,12 +1,12 @@
 "use client";
 
+import { cva, type VariantProps } from "class-variance-authority";
 /**
  * Alert — a callout with an icon, a title, a description, semantic variants, optional dismiss action, and effects.
  * Props: `variant` (default | destructive | info | success | warning), `dismissible`, `onDismiss`, `effect`.
  * Parts: Alert, AlertTitle, AlertDescription.
  */
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -120,4 +120,4 @@ function AlertDescription({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-export { Alert, AlertTitle, AlertDescription, alertVariants };
+export { Alert, AlertDescription, AlertTitle, alertVariants };

@@ -1,8 +1,8 @@
 import type * as React from "react";
-import { AlertTriangle, Inbox, SearchX } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
 import { Button } from "@/registry/base/ui/button";
 import { Skeleton } from "@/registry/base/ui/skeleton";
+import { AlertTriangle, Inbox, SearchX } from "@/registry/core/lib/icons";
+import { cn } from "@/registry/core/lib/utils";
 
 /** Widths cycled per column so a loading table reads as text, not a grid of bars. */
 const SKELETON_WIDTHS = ["w-2/3", "w-1/2", "w-3/4", "w-1/3", "w-2/5"] as const;

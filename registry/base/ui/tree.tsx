@@ -733,4 +733,4 @@ function TreeGroup({ className, children, ...props }: React.ComponentProps<"div"
   );
 }
 
-export { Tree, TreeItem, TreeItemRow, TreeItemToggle, TreeItemCheckbox, TreeItemIcon, TreeItemLabel, TreeGroup };
+export { Tree, TreeGroup, TreeItem, TreeItemCheckbox, TreeItemIcon, TreeItemLabel, TreeItemRow, TreeItemToggle };

@@ -21,7 +21,6 @@ import { MousePointerClick } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { FLOW_EDITOR_SHORTCUTS } from "@/registry/flow/ui/flow/editor/use-flow-shortcuts";
 import { FlowNodeBadge, type FlowNodeStatus } from "@/registry/flow/ui/flow/flow-node";
-import { FlowParamControl } from "@/registry/flow/ui/flow/kinds/flow-node-params";
 import {
   FLOW_KIND_CATEGORIES,
   type FlowKindData,
@@ -32,6 +31,7 @@ import {
   useFlowKinds,
   useFlowNodeRunState,
 } from "@/registry/flow/ui/flow/kinds/flow-kinds";
+import { FlowParamControl } from "@/registry/flow/ui/flow/kinds/flow-node-params";
 import { FLOW_PORT_TONE, type FlowPortSpec } from "@/registry/flow/ui/flow/kinds/flow-ports";
 
 const STATUS_TONE: Record<FlowNodeStatus, React.ComponentProps<typeof FlowNodeBadge>["tone"]> = {

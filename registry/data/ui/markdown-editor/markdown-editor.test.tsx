@@ -8,7 +8,9 @@ const slot = (container: HTMLElement, name: string) => container.querySelector(`
 
 describe("MarkdownEditor mode switch", () => {
   it("starts on the source and switches to the formatted text, keeping the editor mounted", () => {
-    const { container } = render(<MarkdownEditor initialValue={"# Title\n\nSome **bold** text."} onChange={() => {}} />);
+    const { container } = render(
+      <MarkdownEditor initialValue={"# Title\n\nSome **bold** text."} onChange={() => {}} />,
+    );
     expect(slot(container, "markdown-editor")?.getAttribute("data-mode")).toBe("write");
     expect(slot(container, "markdown-editor-preview")).toBeNull();
 

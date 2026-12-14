@@ -26,7 +26,7 @@ import {
   passwordRequirements,
 } from "@/registry/base/ui/password-input";
 import { Fingerprint, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
-import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
   AuthAside,
@@ -36,8 +36,8 @@ import {
   AuthFooter,
   AuthHeader,
   AuthLink,
-  type AuthProviderOption,
   AuthProviderButton,
+  type AuthProviderOption,
   AuthProviders,
   AuthShell,
   AuthStep,

@@ -466,4 +466,4 @@ function ChoiceCardIndicator({ selected, isRadio }: { selected: boolean; isRadio
   );
 }
 
-export { ChoiceCards, ChoiceCard, useChoiceCards };
+export { ChoiceCard, ChoiceCards, useChoiceCards };

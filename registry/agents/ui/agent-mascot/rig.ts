@@ -1,7 +1,7 @@
 // The mascot's body in dots: screen head, antenna, ears, torso, arms. Coordinates in cells,
 // origin at the head's centre, y down.
 // Copied from Maestro (packages/ui/src/bot/rig.ts), Leo's own code.
-import type { BotLook } from "./types";
+
 import {
   type BotGrid,
   bClamp,
@@ -18,6 +18,7 @@ import {
   sdEllipse,
   T,
 } from "./grid";
+import type { BotLook } from "./types";
 
 export type EyesPose = "normal" | "happy" | "closed" | "wide" | "cross" | "heart" | "focus" | "squint";
 export type MouthPose = "line" | "open" | "smile" | "frown" | "o" | "wave" | "zigzag" | "none";

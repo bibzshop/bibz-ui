@@ -1,15 +1,14 @@
 "use client";
 
+import { Command as CommandPrimitive } from "cmdk";
 /**
  * Command — a searchable list of commands (cmdk), inline or in a dialog.
  * Parts: Command, CommandDialog, Input, List, Empty, Group, Item, Separator, Shortcut.
  */
 import type * as React from "react";
-import { Command as CommandPrimitive } from "cmdk";
-import { SearchIcon } from "@/registry/core/lib/icons";
-
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/registry/base/ui/dialog";
+import { SearchIcon } from "@/registry/core/lib/icons";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function Command({
   className,
@@ -147,11 +146,11 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) 
 export {
   Command,
   CommandDialog,
-  CommandInput,
-  CommandList,
   CommandEmpty,
   CommandGroup,
+  CommandInput,
   CommandItem,
-  CommandShortcut,
+  CommandList,
   CommandSeparator,
+  CommandShortcut,
 };

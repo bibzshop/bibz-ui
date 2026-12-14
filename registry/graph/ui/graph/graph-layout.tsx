@@ -16,12 +16,12 @@
  */
 "use client";
 
-import forceAtlas2, { type ForceAtlas2Settings } from "graphology-layout-forceatlas2";
-import type FA2LayoutSupervisor from "graphology-layout-forceatlas2/worker";
 import louvain from "graphology-communities-louvain";
 import circlepack from "graphology-layout/circlepack";
 import circular from "graphology-layout/circular";
 import random from "graphology-layout/random";
+import forceAtlas2, { type ForceAtlas2Settings } from "graphology-layout-forceatlas2";
+import type FA2LayoutSupervisor from "graphology-layout-forceatlas2/worker";
 import type { Attributes } from "graphology-types";
 import * as React from "react";
 

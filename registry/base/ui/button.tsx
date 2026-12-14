@@ -5,8 +5,8 @@
  * Props: `variant`, `size`, `effect`, `loading`, `loadingText`, `asChild`, plus native `<button>` props.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 

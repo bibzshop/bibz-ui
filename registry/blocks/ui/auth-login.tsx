@@ -23,7 +23,7 @@ import { Input } from "@/registry/base/ui/input";
 import { Label } from "@/registry/base/ui/label";
 import { PasswordInput } from "@/registry/base/ui/password-input";
 import { Fingerprint, KeyRound, Mail, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
-import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
   AuthAside,
@@ -33,8 +33,8 @@ import {
   AuthFooter,
   AuthHeader,
   AuthLink,
-  type AuthProviderOption,
   AuthProviderButton,
+  type AuthProviderOption,
   AuthProviders,
   AuthShell,
   AuthStep,

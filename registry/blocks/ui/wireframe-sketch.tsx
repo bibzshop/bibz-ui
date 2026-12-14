@@ -21,7 +21,7 @@ import {
   type WhiteboardScene,
 } from "@/registry/whiteboard/ui/whiteboard/whiteboard";
 import { WhiteboardExportMenu } from "@/registry/whiteboard/ui/whiteboard-export-menu";
-import { type WhiteboardLibraryEntry, WhiteboardLibrary } from "@/registry/whiteboard/ui/whiteboard-library";
+import { WhiteboardLibrary, type WhiteboardLibraryEntry } from "@/registry/whiteboard/ui/whiteboard-library";
 
 const MUTED = "#868e96";
 

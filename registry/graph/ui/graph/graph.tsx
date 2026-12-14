@@ -19,13 +19,12 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import type { AttributeUpdatePayload, Attributes } from "graphology-types";
-import { Slot } from "@/registry/core/lib/slot";
+import type { Attributes, AttributeUpdatePayload } from "graphology-types";
+import * as React from "react";
 import type Sigma from "sigma";
 import type { SigmaEvents } from "sigma/types";
-import * as React from "react";
-
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn } from "@/registry/core/lib/utils";
 import {
   categoriesOf,

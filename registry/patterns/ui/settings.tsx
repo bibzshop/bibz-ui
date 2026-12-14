@@ -31,7 +31,7 @@
  * `onDiscard`).
  */
 import * as React from "react";
-
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Button } from "@/registry/base/ui/button";
 import {
   Select,
@@ -43,7 +43,6 @@ import {
   SelectValue,
 } from "@/registry/base/ui/select";
 import { Spinner } from "@/registry/base/ui/spinner";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { TriangleAlert } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -432,4 +431,4 @@ function SettingsSaveBar({
   );
 }
 
-export { SettingsShell, SettingsHeader, SettingsSection, SettingsRow, SettingsDangerZone, SettingsSaveBar };
+export { SettingsDangerZone, SettingsHeader, SettingsRow, SettingsSaveBar, SettingsSection, SettingsShell };

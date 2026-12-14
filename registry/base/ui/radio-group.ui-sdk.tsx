@@ -86,7 +86,7 @@ function RadioGroupItem({
       {...props}
     >
       <RadioIndicator
-        className="relative flex items-center justify-center"
+        className="relative flex items-center justify-center animate-in fade-in-0 zoom-in-60 duration-base ease-spring motion-reduced:animate-none"
         render={renderPart("span", {}, (state: { checked: boolean }) => ({
           ...checkedState(state),
           "data-slot": "radio-group-indicator",

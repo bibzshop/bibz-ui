@@ -25,9 +25,9 @@ import {
 } from "@/registry/base/ui/dropdown-menu";
 import {
   CircleCheck,
+  type IconComponent,
   Info,
   Lightbulb,
-  type IconComponent,
   OctagonAlert,
   StickyNote,
   TriangleAlert,

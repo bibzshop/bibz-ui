@@ -1,9 +1,9 @@
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
-import { DataTable } from "@/registry/data/ui/data-table/data-table";
-import { defineGrid, type DataTableView, type GridQuery, type Paginated } from "@/registry/data/ui/data-table/types";
-import { BadgeCell, MoneyCell, ProgressCell, SparklineCell, UserCell } from "@/registry/data/ui/data-cells";
 import { Archive, Plus } from "@/registry/core/lib/icons";
+import { BadgeCell, MoneyCell, ProgressCell, SparklineCell, UserCell } from "@/registry/data/ui/data-cells";
+import { DataTable } from "@/registry/data/ui/data-table/data-table";
+import { type DataTableView, defineGrid, type GridQuery, type Paginated } from "@/registry/data/ui/data-table/types";
 
 export const layout = "padded";
 

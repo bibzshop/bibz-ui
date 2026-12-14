@@ -11,15 +11,15 @@
  * All of it settles to its final frame under reduced motion.
  */
 import * as React from "react";
-import { DashboardLink as Link } from "./link";
-import type { HeatmapData, SpotlightData, TimelineData } from "./types";
+import { Button } from "@/registry/base/ui/button";
+import { useMotionPreset } from "@/registry/core/lib/motion";
 
 import { cn } from "@/registry/core/lib/utils";
-import { useMotionPreset } from "@/registry/core/lib/motion";
-import { Button } from "@/registry/base/ui/button";
-import { TONE_FILL, TONE_TINT, clockHour, clockTime, shortDay } from "./format";
+import { clockHour, clockTime, shortDay, TONE_FILL, TONE_TINT } from "./format";
+import { DashboardLink as Link } from "./link";
 import { useElementSize } from "./motion-bits";
 import { TrameCell, useTrame } from "./trame";
+import type { HeatmapData, SpotlightData, TimelineData } from "./types";
 
 type Served<T> = T;
 
