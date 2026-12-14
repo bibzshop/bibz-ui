@@ -65,7 +65,11 @@ A reveal is how an overlay appears from its trigger: `drop` (a liquid drop grows
 
 ### Atmosphere
 
-`{ "backdrop": "style" | "plain" | "gradient" | "mesh" | "aurora" | "grid", "colors": [up to 3 CSS colours], "shaders": { "noise": 0-1, "paper", "halftone", "scan", "vignette", "glow" }, "layer": "under" | "surfaces" | "over" }`. Shaders are a mode, not a style: noise works on flat, Notion, glass alike. `under` paints the page ground, `surfaces` adds them inside every surface's sheen, `over` lays a fixed layer over everything. Without `colors` the backdrop uses the accent and the chart colours.
+`{ "backdrop": "style" | "plain" | "gradient" | "mesh" | "aurora" | "grid" | "orbs" | "shapes", "colors": [up to 3 CSS colours], "shaders": { "noise": 0-1, "paper", "halftone", "scan", "vignette", "glow" }, "layer": "under" | "surfaces" | "over" }`. Shaders are a mode, not a style: noise works on flat, Notion, glass alike. `under` paints the page ground, `surfaces` adds them inside every surface's sheen, `over` lays a fixed layer over everything. Without `colors` the backdrop uses the accent and the chart colours. Glass and liquid need something to refract: `orbs` (three large saturated orbs) and `shapes` (flat poster shapes) are made for them.
+
+### A theme from a word
+
+`seedTheme(seed)` draws a whole coherent theme from any string (a name, a mood): a material, a style that suits it, a hue, fonts, an animation, an atmosphere, shaders and a radius. Same seed, same theme. The site's design switcher uses it ("Draw").
 
 ### Tweaks
 
@@ -73,7 +77,15 @@ A reveal is how an overlay appears from its trigger: `drop` (a liquid drop grows
 
 ## How it applies
 
-`applyTheme(element, theme)` writes the engine's output on the element like every other axis: custom properties inline (the roles: `--surface-<level>-sheen|backdrop|shadow`, the motion roles, `--shape-*`…) and `data-*` attributes. `engineOutput(config, dark)` is pure, so the export (`themeToCss`, `themeToRegistryItem`) produces the same values without JavaScript. Only three things need the runtime (`mountEngine`, started by `ThemeProvider`): the overlay reveals, the liquid refraction filter (without it liquid falls back on a blur) and the pointer (`--mx`/`--my` on the hovered surface, `--pointer-x`/`--pointer-y` on `<html>`).
+`applyTheme(element, theme)` writes the engine's output on the element like every other axis: custom properties inline (the roles: `--surface-<level>-sheen|backdrop|shadow`, the motion roles, `--shape-*`…) and `data-*` attributes. `engineOutput(config, dark)` is pure, so the export (`themeToCss`, `themeToRegistryItem`) produces the same values without JavaScript. Only three things need the runtime (`mountEngine`, started by `ThemeProvider`): the overlay reveals, the liquid refraction filter (without it liquid falls back on a blur) the pointer (`--mx`/`--my` on the hovered surface, `--pointer-x`/`--pointer-y` on `<html>`) and the entrance cascade below. Past 14 raised surfaces on a page, liquid swaps its live refraction for a frosted blur (`data-liquid-lite`); `prefers-reduced-transparency` makes every translucent surface solid.
+
+### Motion the engine plays for you
+
+- **Entrances.** Any container with `data-enter` cascades its items in (the preset's pose, staggered) when it mounts or when the attribute's value changes: set it on a page, a panel, a demo. A lone wrapper is walked through to its children.
+- **Fields.** A focused input, textarea or select trigger lands its focus ring; `aria-invalid="true"` shakes once; a checkbox draws its check.
+- **Progress and meters** grow in from zero.
+- **Page transitions.** With an animation preset, `document.startViewTransition` (React Router: `viewTransition` on `Link`/`NavLink`) crossfades with the preset's timing.
+- **Controls follow the material.** Liquid buttons swell and squash on press, clay ones lift and sink, pixel ones snap in steps, holo primaries shimmer: no prop, only `data-slot` and the material.
 
 ## The component contract
 
