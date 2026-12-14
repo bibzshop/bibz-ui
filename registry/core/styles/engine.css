@@ -304,13 +304,11 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
   & :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating) {
     text-shadow: var(--mat-text-shadow);
   }
-  &[data-engine] :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating) {
+  /* Live refraction only on what floats: few at a time, short-lived. On large
+     resting panes it costs a filter pass per frame and tears at the edges. */
+  &[data-engine] :is(.surface-overlay, .surface-floating) {
     -webkit-backdrop-filter: var(--mat-backdrop-live);
     backdrop-filter: var(--mat-backdrop-live);
-  }
-  &[data-liquid-lite] :is(.surface-raised, .surface-card) {
-    -webkit-backdrop-filter: var(--mat-backdrop);
-    backdrop-filter: var(--mat-backdrop);
   }
   /* Controls are small lenses: frosted, rimmed, they swell under the pointer
      and squash when pressed. */

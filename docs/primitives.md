@@ -47,11 +47,11 @@ Every library is also served under its own name, the default included (`/r/radix
 
 Like shadcn's styles (`/r/styles/<style>/…`), each library is a full registry with the same item names:
 
-| Library | `components.json`                                           |
-| ------- | ----------------------------------------------------------- |
+| Library | `components.json`                                                                             |
+| ------- | --------------------------------------------------------------------------------------------- |
 | Radix   | `"@bibz": "https://ui.bibz-lab.fr/r/{name}.json"` (unchanged; pinned: `/r/radix/{name}.json`) |
-| Base UI | `"@bibz": "https://ui.bibz-lab.fr/r/base-ui/{name}.json"`     |
-| UI SDK  | `"@bibz": "https://ui.bibz-lab.fr/r/ui-sdk/{name}.json"`      |
+| Base UI | `"@bibz": "https://ui.bibz-lab.fr/r/base-ui/{name}.json"`                                     |
+| UI SDK  | `"@bibz": "https://ui.bibz-lab.fr/r/ui-sdk/{name}.json"`                                      |
 
 On UI SDK, the app's main stylesheet starts with `@import "@ui-sdk/core/layer.css";` (above `tailwindcss`): it declares UI SDK's cascade layer first and hides closed popups before hydration. The site imports it too; it is inert for the other libraries.
 

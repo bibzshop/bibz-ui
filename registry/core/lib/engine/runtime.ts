@@ -15,9 +15,6 @@
  *     that holds several elements) arrive one after another, in the pose of
  *     the animation preset (`data-entering` + `--enter-i`, see engine.css).
  *
- *   - keeps liquid affordable: past a handful of raised surfaces on the page,
- *     `data-liquid-lite` swaps the live refraction for a frosted blur.
- *
  * Nothing here is required: without it, overlays fall back on the animation
  * preset and liquid surfaces on a plain blur.
  */
@@ -472,31 +469,14 @@ export function mountEngine(doc: Document = document): EngineRuntime {
   doc.addEventListener("pointermove", onMove, { passive: true });
   doc.addEventListener("pointerdown", onDown, { capture: true, passive: true });
 
-  // Live refraction re-filters the backdrop of every liquid surface each frame:
-  // past a handful on the page, the surfaces fall back to a plain frosted blur.
-  const LIVE_LIMIT = 14;
-  let liteTimer = 0;
-  const checkLite = () => {
-    const many = doc.querySelectorAll(".surface-raised, .surface-card").length > LIVE_LIMIT;
-    root.toggleAttribute("data-liquid-lite", many);
-  };
-
   return {
     update(material, next) {
       params = materialParams(material.id, material.params);
       reveal = next;
-      win.clearInterval(liteTimer);
-      root.removeAttribute("data-liquid-lite");
-      if (material.id === "liquid") {
-        tuneLiquid();
-        checkLite();
-        liteTimer = win.setInterval(checkLite, 1500);
-      }
+      if (material.id === "liquid") tuneLiquid();
     },
     destroy() {
       observer.disconnect();
-      win.clearInterval(liteTimer);
-      root.removeAttribute("data-liquid-lite");
       doc.removeEventListener("pointermove", onMove);
       doc.removeEventListener("pointerdown", onDown, { capture: true });
       doc.removeEventListener("animationend", onAnimationEnd, true);
