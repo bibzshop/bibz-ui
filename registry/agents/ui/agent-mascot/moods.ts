@@ -45,7 +45,6 @@ export interface BotFrameInput {
   tic: boolean;
 }
 
-
 export function composeBot(input: BotFrameInput): BotGrid {
   // A look stored before a part existed gets that part's default.
   const f = { ...input, look: { ...DEFAULT_BOT_LOOK, ...input.look } };

@@ -185,7 +185,14 @@ export function drawArm(r: BotGrid, look: BotLook, g: HeadGeometry, side: number
       limb();
       r.disc(h.x, h.y, 1.6, lit(T.HOT, 0.5));
       r.dot(h.x - side * 1.3, h.y - 1.5, dim(0.95, T.HOT));
-      r.seg(h.x - ux * 1.9 - uy * 1.1, h.y - uy * 1.9 + ux * 1.1, h.x - ux * 1.9 + uy * 1.1, h.y - uy * 1.9 - ux * 1.1, 0.6, CLEAR);
+      r.seg(
+        h.x - ux * 1.9 - uy * 1.1,
+        h.y - uy * 1.9 + ux * 1.1,
+        h.x - ux * 1.9 + uy * 1.1,
+        h.y - uy * 1.9 - ux * 1.1,
+        0.6,
+        CLEAR,
+      );
       return h;
     case "robot": {
       r.seg(sx, sy, mx, my, 1, dim(0.7));
@@ -197,7 +204,14 @@ export function drawArm(r: BotGrid, look: BotLook, g: HeadGeometry, side: number
         const jx = h.x + Math.cos(a + s * 1.2) * 1.1;
         const jy = h.y + Math.sin(a + s * 1.2) * 1.1;
         r.seg(h.x, h.y, jx, jy, 0.7, lit(T.HOT, 0.4));
-        r.seg(jx, jy, jx + Math.cos(a + s * grip * 0.4) * 1.3, jy + Math.sin(a + s * grip * 0.4) * 1.3, 0.7, lit(T.HOT, 0.4));
+        r.seg(
+          jx,
+          jy,
+          jx + Math.cos(a + s * grip * 0.4) * 1.3,
+          jy + Math.sin(a + s * grip * 0.4) * 1.3,
+          0.7,
+          lit(T.HOT, 0.4),
+        );
       }
       return h;
     }
@@ -254,7 +268,11 @@ export function drawItem(r: BotGrid, item: BotLook["item"], x: number, y: number
       r.arc(x + 3.6, y - 1.8, 1.1, -1.2, 1.2, 0.6, dim(0.8));
       for (let k = 0; k < 2; k++) {
         const ph = bMod(t * 0.6 + k * 0.5, 1);
-        r.dot(x + 1 + k * 1.2 + Math.sin(ph * 6 + k) * 0.6, y - 4.4 - ph * 2.6, ink({ level: 0.7 * (1 - ph), tint: T.SMOKE, additive: true }));
+        r.dot(
+          x + 1 + k * 1.2 + Math.sin(ph * 6 + k) * 0.6,
+          y - 4.4 - ph * 2.6,
+          ink({ level: 0.7 * (1 - ph), tint: T.SMOKE, additive: true }),
+        );
       }
       break;
     case "book":
@@ -271,10 +289,19 @@ export function drawItem(r: BotGrid, item: BotLook["item"], x: number, y: number
     case "wand": {
       r.seg(x - 0.4, y + 0.6, x + 2.6, y - 4.4, 0.8, lit(T.HOT, 0));
       const tw = 0.6 + 0.4 * Math.sin(t * 5);
-      r.sprite(["..#..", ".###.", "#####", ".###.", "..#.."], x + 3.2, y - 6, ink({ level: 1, tint: T.AMBER, halo: 1.6 * tw, haloLevel: 0.4 }));
+      r.sprite(
+        ["..#..", ".###.", "#####", ".###.", "..#.."],
+        x + 3.2,
+        y - 6,
+        ink({ level: 1, tint: T.AMBER, halo: 1.6 * tw, haloLevel: 0.4 }),
+      );
       for (let k = 0; k < 3; k++) {
         const n = Math.trunc(t * 5) + k * 11;
-        r.dot(x + 3.2 + (bHash(n) * 2 - 1) * 4, y - 6 + (bHash(n + 4) * 2 - 1) * 4, ink({ level: 0.75, tint: T.HOT, additive: true }));
+        r.dot(
+          x + 3.2 + (bHash(n) * 2 - 1) * 4,
+          y - 6 + (bHash(n + 4) * 2 - 1) * 4,
+          ink({ level: 0.75, tint: T.HOT, additive: true }),
+        );
       }
       break;
     }
@@ -303,7 +330,14 @@ export function drawItem(r: BotGrid, item: BotLook["item"], x: number, y: number
       break;
     case "popcorn": {
       for (let i = -2; i <= 2; i++) {
-        r.seg(x + 1.6 + i * 0.8, y - 2.6, x + 1.6 + i * 0.65, y + 0.6, 0.7, i % 2 === 0 ? lit(T.RED, 0) : dim(0.95, T.HOT));
+        r.seg(
+          x + 1.6 + i * 0.8,
+          y - 2.6,
+          x + 1.6 + i * 0.65,
+          y + 0.6,
+          0.7,
+          i % 2 === 0 ? lit(T.RED, 0) : dim(0.95, T.HOT),
+        );
       }
       for (const [dx, dy] of [
         [-1.2, -3.6],
@@ -330,7 +364,15 @@ export function drawItem(r: BotGrid, item: BotLook["item"], x: number, y: number
     case "coin": {
       const w = Math.abs(Math.cos(t * 2.2));
       r.ellipse(x + 1.6, y - 3 - Math.abs(Math.sin(t * 2.2)) * 1.2, 0.5 + 1.8 * w, 2.3, lit(T.AMBER, 1.1));
-      if (w > 0.6) r.seg(x + 1.6, y - 4 - Math.abs(Math.sin(t * 2.2)) * 1.2, x + 1.6, y - 2 - Math.abs(Math.sin(t * 2.2)) * 1.2, 0.5, CLEAR);
+      if (w > 0.6)
+        r.seg(
+          x + 1.6,
+          y - 4 - Math.abs(Math.sin(t * 2.2)) * 1.2,
+          x + 1.6,
+          y - 2 - Math.abs(Math.sin(t * 2.2)) * 1.2,
+          0.5,
+          CLEAR,
+        );
       break;
     }
     case "letter":
@@ -345,7 +387,9 @@ export function drawItem(r: BotGrid, item: BotLook["item"], x: number, y: number
       r.frame(x + 2, y - 2.6, 5.4, 5.4, 0.6, 0.7, dim(0.85));
       r.seg(x - 0.2, y - 4.4, x + 4.2, y - 4.4, 1.2, lit(T.RED, 0));
       for (const dx of [0.6, 3.4]) r.dot(x + dx, y - 5.6, hot);
-      for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) r.dot(x + 0.6 + i * 1.4, y - 2.6 + j * 1.5, i + j === 2 ? lit(T.HOT, 0.4) : dim(0.5));
+      for (let j = 0; j < 2; j++)
+        for (let i = 0; i < 3; i++)
+          r.dot(x + 0.6 + i * 1.4, y - 2.6 + j * 1.5, i + j === 2 ? lit(T.HOT, 0.4) : dim(0.5));
       break;
     case "flower": {
       const sway = Math.sin(t * 1.3) * 0.4;
@@ -417,7 +461,14 @@ export function drawBack(r: BotGrid, look: BotLook, g: HeadGeometry, t: number):
         const x = side * (float ? halfAt(look.head, g, 0) : g.halfWidth);
         const y = float ? 0.5 : 1;
         for (let k = 0; k < 3; k++) {
-          r.seg(x - side, y - 1 + k * 1.4, x + side * (3.6 - k * 0.8), y - 3.4 + k * 2.6 + flap, 0.9, dim(k === 1 ? 0.6 : 0.92, T.HOT));
+          r.seg(
+            x - side,
+            y - 1 + k * 1.4,
+            x + side * (3.6 - k * 0.8),
+            y - 3.4 + k * 2.6 + flap,
+            0.9,
+            dim(k === 1 ? 0.6 : 0.92, T.HOT),
+          );
         }
       }
       r.seg(-2.6, g.top + 0.4, 0.6, g.top - 3.4, 1, dim(0.92, T.HOT));
@@ -430,7 +481,14 @@ export function drawBack(r: BotGrid, look: BotLook, g: HeadGeometry, t: number):
       const rx = float ? g.halfWidth + 2.6 : 8;
       const ry = float ? (g.bottom - g.top) / 2 + 2 : 4;
       r.ellipse(0, cy, rx, ry, dim(0.34, T.LEAF));
-      r.shape(-rx - 1, cy - ry - 1, rx + 1, cy + ry + 1, dim(0.9, T.LEAF), (x, y) => Math.abs(sdEllipse(x, y - cy, rx, ry)) - 0.4);
+      r.shape(
+        -rx - 1,
+        cy - ry - 1,
+        rx + 1,
+        cy + ry + 1,
+        dim(0.9, T.LEAF),
+        (x, y) => Math.abs(sdEllipse(x, y - cy, rx, ry)) - 0.4,
+      );
       for (let k = 0; k < 10; k++) {
         const a = (k / 10) * 2 * Math.PI + 0.3;
         r.dot(Math.cos(a) * (rx - 1.6), cy + Math.sin(a) * (ry - 1.4), dim(0.95, T.HOT));
@@ -448,7 +506,11 @@ export function drawBack(r: BotGrid, look: BotLook, g: HeadGeometry, t: number):
       r.seg(-edge - 1.6, ay - 7.5, -edge + 0.4, ay - 8.6, 0.6, lit(T.HOT, 0));
       for (let k = 0; k < 2; k++) {
         const ph = bMod(t * 0.5 + k * 0.5, 1);
-        r.dot(x - 2 - k * 0.8 + Math.sin(ph * 7) * 0.5, ay - 5 - ph * 5, ink({ level: 0.8 * (1 - ph), tint: T.WATER, additive: true }));
+        r.dot(
+          x - 2 - k * 0.8 + Math.sin(ph * 7) * 0.5,
+          ay - 5 - ph * 5,
+          ink({ level: 0.8 * (1 - ph), tint: T.WATER, additive: true }),
+        );
       }
       break;
     }
@@ -516,7 +578,9 @@ export function drawPattern(r: BotGrid, look: BotLook, g: HeadGeometry, t: numbe
         [1, -3.4, 0.9],
         [6, -2.4, 0.9],
       ] as const) {
-        r.shape(x - 2, y - 2, x + 2, y + 2, soft(0.62), (px, py) => Math.max(Math.hypot(px - x, py - y) - rad, headSdf(look.head, px, py) + 2.2));
+        r.shape(x - 2, y - 2, x + 2, y + 2, soft(0.62), (px, py) =>
+          Math.max(Math.hypot(px - x, py - y) - rad, headSdf(look.head, px, py) + 2.2),
+        );
       }
       break;
     case "belly":
@@ -552,11 +616,23 @@ export function drawPattern(r: BotGrid, look: BotLook, g: HeadGeometry, t: numbe
         if (!(headSdf(look.head, x, y) + 2.6 < 0)) continue;
         const tw = 0.5 + 0.5 * Math.sin(t * 2 + k * 1.9);
         r.dot(x, y, ink({ level: 0.5 + 0.5 * tw, tint: T.AMBER, additive: true }));
-        if (k % 3 === 0 && tw > 0.5) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) r.dot(x + dx, y + dy, soft(0.55, T.AMBER));
+        if (k % 3 === 0 && tw > 0.5)
+          for (const [dx, dy] of [
+            [-1, 0],
+            [1, 0],
+            [0, -1],
+            [0, 1],
+          ] as const)
+            r.dot(x + dx, y + dy, soft(0.55, T.AMBER));
       }
       break;
     case "heart":
-      r.sprite([".#.#.", "#####", ".###.", "..#.."], cheek - 0.2, low + 0.4, ink({ level: 0.9, tint: T.RED, additive: true }));
+      r.sprite(
+        [".#.#.", "#####", ".###.", "..#.."],
+        cheek - 0.2,
+        low + 0.4,
+        ink({ level: 0.9, tint: T.RED, additive: true }),
+      );
       break;
     case "number":
       r.text("7", -cheek, low, ink({ level: 0.9, tint: T.HOT, additive: true }));
@@ -587,9 +663,17 @@ export function drawPlate(r: BotGrid, look: BotLook, g: HeadGeometry, cy: number
       break;
     }
     case "screen":
-      r.shape(-g.halfWidth, g.top, g.halfWidth, g.bottom, dim(0.62, T.HOT), (x, y) => Math.abs(headSdf(h, x, y) + 3.1) - 0.3);
+      r.shape(
+        -g.halfWidth,
+        g.top,
+        g.halfWidth,
+        g.bottom,
+        dim(0.62, T.HOT),
+        (x, y) => Math.abs(headSdf(h, x, y) + 3.1) - 0.3,
+      );
       eachScreenCell(look, g, (i, j) => {
-        if (headSdf(h, i, j) + 3.9 < 0 && bMod(j + Math.trunc(t * 3), 2) === 0) r.dot(i, j, ink({ level: 0.2, additive: true }));
+        if (headSdf(h, i, j) + 3.9 < 0 && bMod(j + Math.trunc(t * 3), 2) === 0)
+          r.dot(i, j, ink({ level: 0.2, additive: true }));
       });
       r.dot(g.halfWidth * 0.5, topEdge(h, g, g.halfWidth * 0.5) + 2.2, lit(bMod(t, 1.6) < 0.8 ? T.LEAF : T.AMBER, 0));
       break;
@@ -620,7 +704,8 @@ function girdle(r: BotGrid, look: BotLook, g: HeadGeometry, t: number, front: bo
       Math.max(Math.abs(sdEllipse(x, y - cy, rx, 2.6)) - 0.4, front ? cy - y : y - cy),
     );
     const a = t * 1.3;
-    if (Math.sin(a) > 0 === front) r.disc(Math.cos(a) * rx, cy + Math.sin(a) * 2.6, 1, front ? lit(T.AMBER, 1) : dim(0.5, T.AMBER));
+    if (Math.sin(a) > 0 === front)
+      r.disc(Math.cos(a) * rx, cy + Math.sin(a) * 2.6, 1, front ? lit(T.AMBER, 1) : dim(0.5, T.AMBER));
     return;
   }
   for (let k = 0; k < 80; k++) {
@@ -631,7 +716,17 @@ function girdle(r: BotGrid, look: BotLook, g: HeadGeometry, t: number, front: bo
     const y = cy - 1 + Math.sin(a) * 3.2 * d - x * 0.16;
     const tw = 0.5 + 0.5 * Math.sin(t * (2 + bHash(k * 3) * 3) + k);
     const level = (front ? 0.6 : 0.4) + 0.4 * tw;
-    r.dot(x, y, ink({ level, tint: k % 5 === 0 ? T.AMBER : k % 3 === 0 ? T.WATER : T.HOT, additive: true, halo: k % 6 === 0 && front ? 0.9 : 0, haloLevel: 0.3 }));
+    r.dot(
+      x,
+      y,
+      ink({
+        level,
+        tint: k % 5 === 0 ? T.AMBER : k % 3 === 0 ? T.WATER : T.HOT,
+        additive: true,
+        halo: k % 6 === 0 && front ? 0.9 : 0,
+        haloLevel: 0.3,
+      }),
+    );
   }
 }
 
@@ -690,7 +785,11 @@ export function drawKindTrail(r: BotGrid, look: BotLook, g: HeadGeometry, t: num
       for (let k = 0; k < 6; k++) {
         const ph = bMod(t * 0.4 + bHash(k * 3), 1);
         const x = (bHash(k * 11) * 2 - 1) * 4 * (1 - ph * 0.6);
-        r.dot(x, g.bottom + 1 + ph * 5, ink({ level: 0.9 * (1 - ph), tint: k % 2 === 0 ? T.HOT : T.WATER, additive: true }));
+        r.dot(
+          x,
+          g.bottom + 1 + ph * 5,
+          ink({ level: 0.9 * (1 - ph), tint: k % 2 === 0 ? T.HOT : T.WATER, additive: true }),
+        );
       }
       break;
     case "orb":
@@ -702,4 +801,17 @@ export function drawKindTrail(r: BotGrid, look: BotLook, g: HeadGeometry, t: num
 /** In front of everything: the near half of the ring or of the dust. */
 export function drawKindFront(r: BotGrid, look: BotLook, g: HeadGeometry, t: number): void {
   if (look.kind === "orb" || look.kind === "entity") girdle(r, look, g, t, true);
+  if (look.kind !== "spirit") return;
+  // Will-o'-the-wisps drifting up along a spirit's sides.
+  for (let k = 0; k < 6; k++) {
+    const ph = bMod(t * 0.22 + bHash(k * 5) + k / 6, 1);
+    const side = k % 2 === 0 ? -1 : 1;
+    const x = side * (g.halfWidth + 2.4 + bHash(k * 9) * 2.6) + Math.sin(ph * 7 + k) * 0.9;
+    const level = Math.sin(ph * Math.PI);
+    r.dot(
+      x,
+      g.bottom - ph * (g.bottom - g.top + 3),
+      ink({ level, tint: T.HOT, additive: true, halo: level > 0.8 ? 1 : 0, haloLevel: 0.3 }),
+    );
+  }
 }

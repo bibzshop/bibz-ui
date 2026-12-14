@@ -172,7 +172,7 @@ export function shadeGoo(
       // The reflection of a soft window, up and to the left.
       const rx = 2 * nz * nx;
       const ry = 2 * nz * ny;
-      const win = smooth(0.26, 0.14, Math.abs(rx + 0.5)) * smooth(0.2, 0.1, Math.abs(ry + 0.62));
+      const win = smooth(0.3, 0.12, Math.abs(rx + 0.5)) * smooth(0.24, 0.08, Math.abs(ry + 0.62));
       const bounce = smooth(0.5, 0.9, ry) * 0.12;
       const grazing = 1 - nz;
       const fresnel = grazing * grazing * (0.55 + 0.45 * grazing);
@@ -195,19 +195,26 @@ export function shadeGoo(
       }
       const lit = (0.3 + 0.9 * ndl) * ao;
       const bleed = (thin * 0.55 + fresnel * 0.3) * (0.35 + 0.65 * ndl) * (1 - m);
-      const rim = fresnel * 0.95 + kick * kick * grazing * 1.1;
+      const rim = (fresnel * 0.95 + kick * kick * grazing * 1.1) * (1 - 0.6 * m);
       const wet = sharp * 1.25 + win * 0.6 + bounce;
       let r = (p.base[0] + (p.second[0] - p.base[0]) * m) * lit + p.sub[0] * bleed + p.rim[0] * rim + p.spec[0] * wet;
       let g = (p.base[1] + (p.second[1] - p.base[1]) * m) * lit + p.sub[1] * bleed + p.rim[1] * rim + p.spec[1] * wet;
       let b = (p.base[2] + (p.second[2] - p.base[2]) * m) * lit + p.sub[2] * bleed + p.rim[2] * rim + p.spec[2] * wet;
       if (p.nebula > 0) {
-        // Wisps of three colours drifting inside, brightest where two clouds cross.
-        const n1 = noise(x * 0.34 + t * 0.3, y * 0.34 - t * 0.18);
-        const n2 = noise(x * 0.19 - t * 0.22 + 17, y * 0.19 + t * 0.26 + 5);
-        const ridge = 1 - Math.abs(n1 - 0.5) * 2;
-        const cloud = (smooth(0.55, 0.95, ridge) * 0.75 + smooth(0.5, 0.8, n1) * 0.45) * p.nebula * nz * nz * (1 - m);
-        const ca = smooth(0.52, 0.32, n2);
-        const cc = smooth(0.52, 0.72, n2);
+        // A galaxy inside: a tilted band of light, torn by noise, running through three colours.
+        const ux = (x - p.px) / p.pr;
+        const uy = (y - p.py) / p.pr;
+        const tilt = -0.55 + Math.sin(t * 0.21) * 0.25;
+        const along = ux * Math.cos(tilt) - uy * Math.sin(tilt);
+        const n1 = noise(x * 0.36 + t * 0.3, y * 0.36 - t * 0.18);
+        const n2 = noise(x * 0.15 - t * 0.2 + 17, y * 0.15 + t * 0.24 + 5);
+        const across = ux * Math.sin(tilt) + uy * Math.cos(tilt) + (n2 - 0.5) * 0.7;
+        const deep = smooth(7, 16, thick[idx] as number) * smooth(0, -7, d);
+        const band = Math.exp(-across * across * 9) * (0.35 + 1.1 * n1 * n1) + smooth(0.62, 0.9, n1) * 0.25;
+        const cloud = band * p.nebula * nz * (1 - m) * deep;
+        const hue = along * 0.6 + 0.5 + (n1 - 0.5) * 0.5;
+        const ca = smooth(0.5, 0.2, hue);
+        const cc = smooth(0.55, 0.9, hue);
         const cb = 1 - ca - cc;
         r += (p.nebulaA[0] * ca + p.nebulaB[0] * cb + p.nebulaC[0] * cc) * cloud;
         g += (p.nebulaA[1] * ca + p.nebulaB[1] * cb + p.nebulaC[1] * cc) * cloud;

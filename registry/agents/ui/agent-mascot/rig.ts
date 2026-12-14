@@ -551,7 +551,14 @@ function styleHat(r: BotGrid, look: BotLook, g: HeadGeometry, t: number, lift: n
       break;
     case "beret":
       r.ellipse(-1.4, top - 1.3, 8, 2.1, felt);
-      r.shape(-10, top - 4, 8, top + 1, dim(0.85), (x, y) => Math.abs(sdEllipse(x + 1.4, y - top + 1.3, 8, 2.1)) - 0.35);
+      r.shape(
+        -10,
+        top - 4,
+        8,
+        top + 1,
+        dim(0.85),
+        (x, y) => Math.abs(sdEllipse(x + 1.4, y - top + 1.3, 8, 2.1)) - 0.35,
+      );
       r.seg(-6.4, top + 0.2, 6.2, top + 0.2, 0.9, rim);
       r.seg(-1.4, top - 3.4, -0.6, top - 4.6, 0.7, rim);
       break;

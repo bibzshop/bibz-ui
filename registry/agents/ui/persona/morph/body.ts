@@ -302,8 +302,8 @@ export function buildGoo(
         return [sx + sd * 4, sy + 6];
       }
       case "tentacles": {
-        const a = Math.atan2(hy - sy, hx - sx);
-        return tentacle(g, sx - sd * 2, sy, a - sd * 0.3, 27, 4.4, 1, sd * 0.13, t * 2.4 + sd, 4);
+        const a = Math.atan2(hy - sy, sd * (hx - sx)) * 0.5 - 0.1;
+        return tentacle(g, sx - sd * 2, sy, sd > 0 ? a : Math.PI - a, 22, 3.8, 0.9, -sd * 0.12, t * 2.4 + sd, 3);
       }
     }
   };
@@ -328,8 +328,8 @@ export function buildGoo(
     case "tentacles":
       for (const sd of [-1, 1]) {
         for (let i = 0; i < 2; i += 1) {
-          const a = Math.PI / 2 - sd * (0.5 + i * 0.5);
-          tentacle(g, cx + sd * (5 + i * 9), bottom - 5, a, 22 + i * 7, 4.6, 1.1, -sd * 0.16, t * 2 + i * 2 + sd, 4);
+          const a = Math.PI / 2 - sd * (0.75 + i * 0.45);
+          tentacle(g, cx + sd * (6 + i * 8), bottom - 4, a, 15 + i * 7, 4, 0.9, -sd * 0.13, t * 2 + i * 2 + sd, 3);
         }
       }
       break;
@@ -399,7 +399,7 @@ export function buildGoo(
           const bx = cx + sd * hw * (0.55 + i * 0.3);
           const by = cy - hh * (0.55 - i * 0.45);
           const a = -Math.PI / 2 + sd * (0.55 + i * 0.6);
-          tentacle(g, bx, by, a, 30 - i * 3, 3.8, 0.7, sd * (0.1 - i * 0.22), t * 2.6 + i * 1.7 + sd * 2, 4);
+          tentacle(g, bx, by, a, 26 - i * 4, 3, 0.5, sd * (0.12 - i * 0.24), t * 2.6 + i * 1.7 + sd * 2, 3);
         }
       }
       break;

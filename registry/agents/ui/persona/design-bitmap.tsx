@@ -66,8 +66,7 @@ export function personaBotLook(look: PersonaLook): BotLook {
   const kind = KIND[look.kind];
   const floats = kind.body === "float";
   // A floating kind trails off unless it is given real feet; a unicycle is the mascot's wheel body.
-  const legs: BotLook["legs"] =
-    look.feet === "unicycle" || (floats && look.feet === "stubs") ? "none" : look.feet;
+  const legs: BotLook["legs"] = look.feet === "unicycle" || (floats && look.feet === "stubs") ? "none" : look.feet;
   return {
     ...DEFAULT_BOT_LOOK,
     kind: look.kind,
@@ -164,7 +163,7 @@ export function BitmapDesign({
       mood={mood}
       work={work}
       framing={framing === "head" ? "head" : "stage"}
-      size={Math.max(8, Math.round(framing === "head" ? size / 1.3 : size / 2.25))}
+      size={Math.max(8, Math.round(framing === "head" ? size / 1.3 : size / 1.9))}
       seed={seed}
       {...(still ? { frozen: true } : {})}
       {...(look.bitmap?.look ? {} : { colors: COLORS })}

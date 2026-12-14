@@ -86,7 +86,7 @@ export interface MorphPainter {
 export function createMorph(look: PersonaLook, size: number, framing: "full" | "head", colors: MorphColors): MorphPainter {
   const rig = morphRig(look);
   const small = size < 64;
-  const n = Math.max(40, Math.min(176, Math.round((size * 0.8) / 8) * 8));
+  const n = Math.max(40, Math.min(224, Math.round(size / 8) * 8));
   const view = viewOf(rig, framing);
   let pose: Pose | null = null;
 
@@ -101,7 +101,7 @@ export function createMorph(look: PersonaLook, size: number, framing: "full" | "
       // The mood's tint, mixed into the main colour as the stylesheet does for the other designs.
       const tint = (c: Rgb): Rgb => {
         const p = pose as Pose;
-        return mix(mix(mix(c, unit(colors.warning), 0.42 * p.warning), unit(colors.destructive), 0.62 * p.destructive), unit(colors.info), 0.3 * p.info);
+        return mix(mix(mix(c, unit(colors.warning), 0.36 * p.warning), unit(colors.destructive), 0.55 * p.destructive), unit(colors.info), 0.3 * p.info);
       };
       const rgb = {} as Record<PersonaPaletteName, Rgb>;
       const inks = {} as Inks;
@@ -128,16 +128,16 @@ export function createMorph(look: PersonaLook, size: number, framing: "full" | "
         second: scale(rgb.second, 0.82),
         rim: scale(rim, look.kind === "spirit" ? 0.8 : 0.62),
         spec: rgb.white,
-        nebulaA: mix(rgb.main, rgb["main-light"], 0.4),
+        nebulaA: mix(rgb.main, rgb["main-light"], 0.5),
         nebulaB: rgb["second-light"],
         nebulaC: rgb.glow,
-        nebula: entity ? 0.75 : look.kind === "orb" ? 0.3 : 0,
+        nebula: entity ? 0.8 : look.kind === "orb" ? 0.3 : 0,
         alpha: look.kind === "spirit" ? 0.5 : 1,
         fadeY: rig.bottom - 6 - lift,
         fadeH: rig.wisp ? 26 : 0,
         pattern: look.pattern === "stripes" || look.pattern === "spots" || look.pattern === "belly" || look.pattern === "checker" ? look.pattern : "plain",
         px: rig.cx,
-        py: rig.chestY - lift - (rig.torsoY === null ? rig.chestR * 0.2 : 0),
+        py: (entity ? rig.cy : rig.chestY - (rig.torsoY === null ? rig.chestR * 0.2 : 0)) - lift,
         pr: rig.chestR,
         ripple: pose.ripple * (look.kind === "robot" ? 0.5 : 1) * (small ? 0.5 : 1),
         t,
@@ -186,7 +186,7 @@ export function createMorph(look: PersonaLook, size: number, framing: "full" | "
 
 /** The square of the scene a framing shows: everything, or the head. */
 function viewOf(rig: Rig, framing: "full" | "head"): View {
-  if (framing === "full") return { x: 11, y: 15, s: 98 };
+  if (framing === "full") return { x: 8, y: 10, s: 104 };
   const s = Math.max(rig.hw, rig.hh) * 2 + 12;
   const y = Math.min(rig.cy - rig.hover - s / 2, FLOOR + 4 - s);
   return { x: rig.cx - s / 2, y, s };

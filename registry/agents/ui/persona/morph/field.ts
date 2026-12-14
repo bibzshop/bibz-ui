@@ -41,7 +41,7 @@ export class Goo {
       grown.set(this.data);
       this.data = grown;
     }
-    const m = k + 1.5;
+    const m = k * 2 + 3;
     this.data.set([type, ax, ay, bx, by, ra, rb, k, mat, x0 - m, y0 - m, x1 + m, y1 + m], this.count * STRIDE);
     this.count += 1;
   }
@@ -197,6 +197,14 @@ export function evalField(
           let rad = 1;
           for (let l = 0; l < listed; l += 1) {
             const o = tileList[l] as number;
+            if (
+              qx < (P[o + 9] as number) ||
+              qx > (P[o + 11] as number) ||
+              qy < (P[o + 10] as number) ||
+              qy > (P[o + 12] as number)
+            ) {
+              continue;
+            }
             const ax = P[o + 1] as number;
             const ay = P[o + 2] as number;
             const dx = qx - ax;

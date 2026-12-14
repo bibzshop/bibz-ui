@@ -119,7 +119,8 @@ function flames(t: number, bx: number): Layer {
   return (r) => {
     for (let x = -15; x <= 15; x++) {
       const wide = Math.abs(x) / 15;
-      const tongue = 3.2 * Math.sin(x * 0.9 + t * 6) + 2.2 * Math.sin(x * 0.37 - t * 3.7) + 1.6 * Math.sin(x * 2.1 + t * 9);
+      const tongue =
+        3.2 * Math.sin(x * 0.9 + t * 6) + 2.2 * Math.sin(x * 0.37 - t * 3.7) + 1.6 * Math.sin(x * 2.1 + t * 9);
       const h = (3 + 8 * Math.min(1, wide * 1.6) + tongue) * (1 - wide ** 4);
       for (let k = 0; k <= h; k++) {
         const q = k / Math.max(h, 1);
@@ -143,7 +144,8 @@ function bubbles(t: number, seed: number): Layer {
       const y = 12 - ph * 24;
       const rad = 0.7 + bHash(k * 7) * 1.3;
       if (ph > 0.93) {
-        for (let n = 0; n < 4; n++) r.dot(x + Math.cos(n * 1.57 + 0.8) * (rad + 1), y + Math.sin(n * 1.57 + 0.8) * (rad + 1), dim(0.8, T.WATER));
+        for (let n = 0; n < 4; n++)
+          r.dot(x + Math.cos(n * 1.57 + 0.8) * (rad + 1), y + Math.sin(n * 1.57 + 0.8) * (rad + 1), dim(0.8, T.WATER));
         continue;
       }
       if (rad < 1) r.dot(x, y, lit(T.WATER, 0.7));
@@ -175,7 +177,14 @@ function rings(t: number, bx: number, by: number): Layer {
       const ph = bMod(t * 0.42 + k / 3, 1);
       const rad = 9 + ph * 11;
       const o = ink({ level: 0.95 * (1 - ph) ** 0.8, tint: k % 2 === 0 ? T.HOT : T.EMBER, additive: true });
-      r.shape(bx - 24, by - 16, bx + 24, by + 16, o, (x, y) => Math.abs(sdEllipse(x - bx, y - by - 1, rad * 1.3, rad * 0.78)) - 0.3);
+      r.shape(
+        bx - 24,
+        by - 16,
+        bx + 24,
+        by + 16,
+        o,
+        (x, y) => Math.abs(sdEllipse(x - bx, y - by - 1, rad * 1.3, rad * 0.78)) - 0.3,
+      );
     }
   };
 }
@@ -231,7 +240,12 @@ export function addAura(
       const path = (near: boolean) => (r: BotGrid) => {
         for (let k = 0; k < 28; k++) {
           const a = (k / 28) * 2 * Math.PI;
-          if (Math.sin(a) > 0 === near) r.dot(Math.cos(a) * 13.5 + x, Math.sin(a) * 3.2 - 1.5 + y, ink({ level: 0.3, tint: T.HOT, additive: true }));
+          if (Math.sin(a) > 0 === near)
+            r.dot(
+              Math.cos(a) * 13.5 + x,
+              Math.sin(a) * 3.2 - 1.5 + y,
+              ink({ level: 0.3, tint: T.HOT, additive: true }),
+            );
         }
       };
       back.push(path(false));
