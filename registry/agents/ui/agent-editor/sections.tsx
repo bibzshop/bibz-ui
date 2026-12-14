@@ -11,7 +11,13 @@ import * as React from "react";
 import { AgentCardSummary, AgentCardTools, type AgentSummary } from "@/registry/agents/ui/agent-card";
 import { AgentIcon, agentIconDefinition } from "@/registry/agents/ui/agent-icon";
 import { AgentMascot, DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-mascot/agent-mascot";
-import { DEFAULT_PERSONA_LOOK, Persona, type PersonaLook, personaBotLook } from "@/registry/agents/ui/persona/persona";
+import {
+  DEFAULT_PERSONA_LOOK,
+  PERSONA_PART_KEYS,
+  Persona,
+  type PersonaLook,
+  personaBotLook,
+} from "@/registry/agents/ui/persona/persona";
 import { DEFAULT_PERSONA_CREATOR_LABELS, PersonaCreator } from "@/registry/agents/ui/persona-creator";
 import { ModelSelector } from "@/registry/ai/ui/model-selector";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/registry/base/ui/field";
@@ -116,7 +122,7 @@ function AgentEditorAppearance({ className, ...props }: SectionProps) {
   const persona: PersonaLook = draftPersona(draft) ?? { ...DEFAULT_PERSONA_LOOK, color: look.color };
   const bitmap = persona.design === "bitmap";
   const setPersona = (next: PersonaLook) => {
-    const reshaped = next.kind !== persona.kind || next.eyes !== persona.eyes || next.hat !== persona.hat;
+    const reshaped = next.kind !== persona.kind || PERSONA_PART_KEYS.some((k) => next[k] !== persona[k]);
     const out: PersonaLook =
       reshaped && next.bitmap?.look
         ? { ...next, bitmap: next.bitmap.render ? { render: next.bitmap.render } : {} }

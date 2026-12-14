@@ -39,7 +39,7 @@ export interface AgentDraft {
   /** One line: what the agent is for. */
   description: string;
   /**
-   * The agent's character: a design (low poly, morph, clay, paper, line, bitmap), a kind and a
+   * The agent's character: a design (pixel, bitmap, morph, paper, line), a kind and a
    * few traits. Every preview of the agent draws it. Without it, the mascot `look` is used.
    */
   persona?: PersonaLook;

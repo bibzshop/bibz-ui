@@ -8,6 +8,44 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-12-0",
+    version: "1.12.0",
+    date: "Dec 15, 2026",
+    title: "Personas, the full kit",
+    summary:
+      "Every persona design now draws the whole wardrobe: thirteen parts, from the body shape to the legs, the arms, what is worn on the back and an aura around. Morph is rebuilt as a living mass of glossy goo, paper and line are redrawn, pixel and bitmap gain everything they lacked, and a fifth kind arrives, the entity: a presence made of night sky. The Persona Creator becomes a real character configurator. Low poly and clay are gone, and so is the creature.",
+    changes: [
+      {
+        id: "1120-1",
+        category: "improved",
+        title:
+          "Persona: every design (pixel, bitmap, morph, paper, line) draws all thirteen parts — shape, face, eyes, mouth, hat, hands, item, feet, pattern, faceAcc, neck and the new `back` and `aura`",
+        ref: "persona · agent-mascot",
+      },
+      {
+        id: "1120-2",
+        category: "added",
+        title:
+          "Persona: the `entity` kind, new hats (helmet, hood), tentacle hands and feet, hover feet; morph is a shaded mass of goo",
+        ref: "persona",
+      },
+      {
+        id: "1120-3",
+        category: "improved",
+        title:
+          "PersonaCreator: a picker for every part, by category, tone, second colour and glow, presets, random and reset",
+        ref: "persona-creator · agent-editor",
+      },
+      {
+        id: "1120-4",
+        category: "breaking",
+        title:
+          "Persona: the `lowpoly` and `clay` designs and the `creature` kind; `readPersonaLook` reads them as `morph` and `entity`",
+        ref: "persona",
+      },
+    ],
+  },
+  {
     id: "v1-11-0",
     version: "1.11.0",
     date: "Dec 15, 2026",
@@ -74,7 +112,8 @@ export const RELEASES: readonly ChangelogRelease[] = [
       {
         id: "1100-2",
         category: "improved",
-        title: "dial: without a button the rings start closer to the corner or side; a floating dial keeps room for its first ring",
+        title:
+          "dial: without a button the rings start closer to the corner or side; a floating dial keeps room for its first ring",
         ref: "dial",
       },
     ],

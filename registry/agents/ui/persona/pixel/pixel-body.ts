@@ -2,7 +2,7 @@
 import type { PersonaPart as PersonaPartId } from "../types";
 
 import type { Frame, PixelShape } from "./pixel-frame";
-import { BODY, GRID, Role, SEC } from "./pixel-raster";
+import { BODY, GRID, METAL, Role, SEC, taper } from "./pixel-raster";
 
 const sdfRoundRect = (x: number, y: number, hw: number, hh: number, rad: number) => {
   const qx = Math.abs(x) - hw + rad;
@@ -234,6 +234,8 @@ export const FEET_DEPTH: Record<PersonaPartId<"feet">, number> = {
   legs: 6,
   spring: 8,
   tracks: 5,
+  tentacles: 8,
+  hover: 9,
 };
 
 export const FEET: Record<PersonaPartId<"feet">, (f: Frame) => void> = {
@@ -309,7 +311,63 @@ export const FEET: Record<PersonaPartId<"feet">, (f: Frame) => void> = {
     }
     for (const ox of [-8, 0, 8]) r.disc(cx + ox, y0 + 1, 1, Role.MetalLight);
   },
+  tentacles: ({ r, cx, bottom, t }) => {
+    // Four of them, the outer pair splayed, each swaying on its own beat and curling at the tip.
+    for (const [ox, lean, len] of [
+      [-8, -5, 7],
+      [-3, -1.5, 9],
+      [3, 1.5, 9],
+      [8, 5, 7],
+    ] as const) {
+      const beat = t * 3 + ox;
+      taper(
+        r,
+        (q) => [
+          cx + ox + lean * q * q + Math.sin(beat + q * 3.5) * 1.6 * q,
+          bottom - 2 + q * (len + 1) - Math.max(0, q - 0.8) * 6,
+        ],
+        2,
+        0.7,
+        BODY,
+      );
+      r.put(cx + ox + Math.sign(ox), bottom + 2, Role.SecLight);
+      r.put(cx + ox + Math.sign(ox) + Math.round(lean * 0.2), bottom + 5, Role.SecLight);
+    }
+  },
+  hover: ({ r, cx, bottom, t }) => {
+    // An anti-gravity ring: a metal hoop seen from above, its core glowing, three lights running round it.
+    const y0 = bottom + 4;
+    const pulse = 0.55 + 0.35 * Math.sin(t * 5);
+    for (let y = y0 - 2; y <= y0 + 2; y += 1) {
+      for (let x = cx - 10; x <= cx + 10; x += 1) {
+        const d = ((x - cx) / 10.4) ** 2 + ((y - y0) / 2.6) ** 2;
+        if (d > 1) continue;
+        if (d > 0.52) r.put(x, y, y < y0 ? Role.MetalDark : r.dith(x, y, 0.75 - (x - cx) * 0.05, METAL));
+        else r.put(x, y, r.th(x, y) < pulse ? Role.Eye : Role.EyeDark);
+      }
+    }
+    for (let i = 0; i < 3; i += 1) {
+      const a = t * 4 + (i * Math.PI * 2) / 3;
+      if (Math.sin(a) > -0.2) r.put(cx + Math.cos(a) * 9.4, y0 + Math.sin(a) * 2.2, Role.White);
+    }
+  },
 };
+
+/** After the outline: the rings of force a hover disc pushes down, narrowing and thinning as they fall. */
+export function drawFeetFx(f: Frame): void {
+  if (f.look.feet !== "hover") return;
+  const { r, cx, bottom, t } = f;
+  for (let k = 0; k < 2; k += 1) {
+    const q = (t * 1.1 + k / 2) % 1;
+    const rx = 9 - q * 5;
+    const y0 = bottom + 8 + q * 6;
+    for (let a = 0; a < Math.PI * 2; a += 0.12) {
+      const x = Math.round(cx + Math.cos(a) * rx);
+      const y = Math.round(y0 + Math.sin(a) * 1.2);
+      if (r.th(x, y) < 1 - q) r.putEmpty(x, y, q < 0.4 ? Role.Eye : Role.Fx);
+    }
+  }
+}
 
 export function drawShadow(f: Frame): void {
   const { r, cx, cy, cy0, shape, look } = f;

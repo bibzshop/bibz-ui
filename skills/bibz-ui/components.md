@@ -387,8 +387,8 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 ### identity
 
 - agent-mascot: An animated pixel bot for an AI agent: eight moods, a hundred looks, six render styles, head or stage framing, theme colours.
-- persona: An agent's character in six art directions (low poly, morph, clay, paper, line, bitmap) × five kinds, playing the mascot's eight moods.
-- persona-creator: Pick an agent's character: design, kind, eyes, accessory and colour, each previewed live, with a stage that plays every mood.
+- persona: An agent's character in five art directions (pixel, bitmap, morph, paper, line) × five kinds × thirteen parts, playing the mascot's eight moods.
+- persona-creator: Build an agent's character: design, kind, a picker for each of the thirteen parts by category, three colours, presets and random, with a stage that plays every mood.
 - agent-icon: The mark of an agent's provider or harness, tinted by a theme role, from a map the app can extend.
 - agent-avatar: An agent's face: its persona or mascot head on a disc tinted by its colour, woken on hover, with an animated state ring (working, waiting, error, done).
 - agent-card: An AI agent at a glance: face with a state ring, name and role, a live activity strip, description, tool chips, harness and model; default, compact row or feature stage.
