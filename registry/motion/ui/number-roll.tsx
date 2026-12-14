@@ -142,7 +142,6 @@ function DigitColumn({
         }}
       >
         {Array.from({ length: COPIES * 10 }, (_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the strip is static.
           <span key={i} className="h-[1lh]">
             {i % 10}
           </span>

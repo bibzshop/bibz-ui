@@ -154,7 +154,9 @@ function SettingsShell({
             aria-label={navLabel}
             className="sticky top-6 hidden w-52 shrink-0 flex-col gap-5 @3xl/settings:flex"
           >
-            {title ? <h1 className="type-display px-3 text-xl font-semibold tracking-tight">{title}</h1> : null}
+            {title ? (
+              <h1 className="type-display px-3 text-xl leading-8 font-semibold tracking-tight">{title}</h1>
+            ) : null}
             {groups.map(({ group, items }) => (
               <div key={group || "_"} className="flex flex-col gap-0.5">
                 {group ? <p className="mb-1 px-3 text-xs font-medium text-muted-foreground">{group}</p> : null}
