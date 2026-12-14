@@ -462,6 +462,38 @@ function DialLayer({ on = "tap", className, children }: DialLayerProps) {
   const outer = geo.bands.at(-1)?.outer ?? 120;
   const box = React.useRef<HTMLDivElement>(null);
 
+  // A wheel or a swipe over the rings turns them, never the page behind; past the rings the
+  // page still scrolls. Native listeners: React's wheel and touch handlers are passive.
+  const { stage } = ctx;
+  const shown = ctx.layer === on;
+  React.useEffect(() => {
+    const el = stage.current;
+    if (!shown || !el) return;
+    const over = (x: number, y: number) => {
+      const r = el.getBoundingClientRect();
+      return Math.hypot(x - r.left - geo.cx, y - r.top - geo.cy) <= outer + GAP * 2;
+    };
+    let held = false;
+    const onWheel = (e: WheelEvent) => {
+      if (over(e.clientX, e.clientY)) e.preventDefault();
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      held = !!t && over(t.clientX, t.clientY);
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (held && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+    };
+  }, [shown, stage, geo.cx, geo.cy, outer]);
+
   // Opened from the keyboard: hand focus to the first ring.
   React.useEffect(() => {
     if (ctx.layer !== on) return;

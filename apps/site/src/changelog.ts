@@ -8,6 +8,22 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-7-1",
+    version: "1.7.1",
+    date: "Dec 15, 2026",
+    title: "Turn the Dial, not the page",
+    summary:
+      "A swipe or a scroll over the Dial's rings turns the ring instead of scrolling the page behind; past the rings the page scrolls as usual.",
+    changes: [
+      {
+        id: "171-1",
+        category: "fixed",
+        title: "dial: a touch swipe or a mouse wheel over the rings no longer scrolls the page under the open dial",
+        ref: "dial",
+      },
+    ],
+  },
+  {
     id: "v1-7-0",
     version: "1.7.0",
     date: "Dec 15, 2026",
