@@ -394,6 +394,46 @@
           "target": "@lib/fonts.ts"
         },
         {
+          "path": "lib/engine/animation.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/animation.ts"
+        },
+        {
+          "path": "lib/engine/atmosphere.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/atmosphere.ts"
+        },
+        {
+          "path": "lib/engine/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/index.ts"
+        },
+        {
+          "path": "lib/engine/material.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/material.ts"
+        },
+        {
+          "path": "lib/engine/runtime.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/runtime.ts"
+        },
+        {
+          "path": "lib/engine/seed.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/seed.ts"
+        },
+        {
+          "path": "lib/engine/textures.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/textures.ts"
+        },
+        {
+          "path": "lib/engine/tweaks.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/tweaks.ts"
+        },
+        {
           "path": "styles/bibz.css",
           "type": "registry:file",
           "target": "~/src/styles/bibz/bibz.css"

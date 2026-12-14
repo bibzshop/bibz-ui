@@ -20,9 +20,9 @@ const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const v = (name) => `${name}@${pkg.dependencies[name] ?? pkg.devDependencies[name]}`;
 const SCHEMA = "https://ui.shadcn.com/schema/registry.json";
 
-const ls = (dir) =>
+const ls = (dir, ext = ".css") =>
   readdirSync(join(root, dir))
-    .filter((f) => f.endsWith(".css"))
+    .filter((f) => f.endsWith(ext))
     .sort();
 
 // ── core ─────────────────────────────────────────────────────────────────
@@ -126,7 +126,7 @@ const core = {
         lib("lib/theme.tsx"),
         lib("lib/theme-options.ts"),
         lib("lib/fonts.ts"),
-        ...ls("registry/core/lib/engine").map((f) => lib(`lib/engine/${f}`)),
+        ...ls("registry/core/lib/engine", ".ts").map((f) => lib(`lib/engine/${f}`)),
         ...[
           "styles/bibz.css",
           "styles/roles.css",
