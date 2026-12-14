@@ -593,16 +593,18 @@ export function ApiKeys({
                         )}
                       </AnimatePresence>
                     ) : (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => handleRemoveKey(record.id)}
-                        aria-label={`Remove ${record.name}`}
-                        className="text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
+                      <div className="flex min-w-[3.25rem] justify-end">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => handleRemoveKey(record.id)}
+                          aria-label={`Remove ${record.name}`}
+                          className="text-muted-foreground hover:text-destructive"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </div>
                     )}
                   </div>
                 </div>

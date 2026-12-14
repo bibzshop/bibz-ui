@@ -360,7 +360,7 @@ export function ChangelogTimeline({
           {searchable && (
             <SearchInput
               aria-label="Search changelog"
-              placeholder="Search versions or changes…"
+              placeholder="Search releases…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="w-full sm:w-64"

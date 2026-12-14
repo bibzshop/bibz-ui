@@ -63,7 +63,7 @@ function Recipients({
 }) {
   return (
     <div className="flex items-center gap-2 border-b border-line-subtle px-4 py-1.5">
-      <span className="w-12 shrink-0 text-sm text-muted-foreground">{label}</span>
+      <span className="w-16 shrink-0 text-sm text-muted-foreground">{label}</span>
       <TagsInput
         value={value}
         onValueChange={onValueChange}
@@ -224,7 +224,7 @@ function EmailComposer({
         </>
       )}
       <div className="flex items-center gap-2 border-b border-line-subtle px-4 py-1.5">
-        <span className="w-12 shrink-0 text-sm text-muted-foreground">Subject</span>
+        <span className="w-16 shrink-0 text-sm text-muted-foreground">Subject</span>
         <Input
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
@@ -235,7 +235,7 @@ function EmailComposer({
       <RichTextEditor
         key={key}
         variant="ghost"
-        defaultValue={`<p>Hi Grace,</p><p></p>${signature}`}
+        defaultValue={`<p>Hi Grace,</p><p>Can we move the launch review to Thursday at 10:00? Hugo needs the pricing page copy signed off first, and the staging build is green as of this morning.</p><p>I will send the agenda tonight. Shout if the new time clashes with anything.</p>${signature}`}
         extensions={[emojiExtension()]}
         placeholder="Write your message"
         className="min-h-0"

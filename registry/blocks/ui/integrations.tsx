@@ -199,6 +199,20 @@ export const DEFAULT_INTEGRATIONS: IntegrationItem[] = [
     autoSync: true,
     iconKey: "cpu",
   },
+  {
+    id: "audit-stream",
+    name: "Audit Log Stream",
+    category: "Data",
+    description: "Ship tamper-evident audit events to your SIEM with batching and signed payloads.",
+    scopes: ["audit:read", "export:write"],
+    connected: true,
+    status: "connected",
+    endpoint: "https://siem.halden.io/ingest/audit",
+    webhookSecret: "whsec_au_4c8e1a07d3f9b256e0a4c8d2f7b1e593",
+    autoSync: true,
+    lastSyncAt: "2m ago",
+    iconKey: "database",
+  },
 ];
 
 function IntegrationMark({ iconKey, connected }: { iconKey: IntegrationIconKey; connected: boolean }) {

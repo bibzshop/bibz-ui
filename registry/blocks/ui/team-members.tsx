@@ -449,7 +449,7 @@ export function TeamMembers({
                 className="w-full sm:w-56"
               />
               <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger size="sm" aria-label="Filter by role" className="w-34">
+                <SelectTrigger size="sm" aria-label="Filter by role" className="w-36">
                   <Filter className="size-3.5 text-muted-foreground" />
                   <SelectValue />
                 </SelectTrigger>
@@ -486,7 +486,7 @@ export function TeamMembers({
                       data-slot="team-member-row"
                       className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-accent/35"
                     >
-                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto sm:flex-1">
                         <Avatar size="default">
                           <AvatarFallback>{initialsOf(member.name)}</AvatarFallback>
                         </Avatar>
@@ -537,7 +537,7 @@ export function TeamMembers({
                           disabled={isSoleOwner}
                           onValueChange={(v) => handleRoleChange(member.id, v as TeamRole)}
                         >
-                          <SelectTrigger size="sm" aria-label={`Role for ${member.name}`} className="w-28 text-xs">
+                          <SelectTrigger size="sm" aria-label={`Role for ${member.name}`} className="w-32 text-xs">
                             <Shield className="size-3 text-muted-foreground" />
                             <SelectValue />
                           </SelectTrigger>

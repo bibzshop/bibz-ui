@@ -483,7 +483,7 @@ export function DashboardShell({
               />
 
               <Select value={period} onValueChange={(v) => setPeriod(v as DashboardPeriod)}>
-                <SelectTrigger size="sm" aria-label="Reporting period" className="h-7 w-32 text-xs">
+                <SelectTrigger size="sm" aria-label="Reporting period" className="h-7 w-40 text-xs">
                   <Calendar className="size-3.5 text-muted-foreground" />
                   <SelectValue />
                 </SelectTrigger>
@@ -527,7 +527,7 @@ export function DashboardShell({
 
                 <StatCard {...effectProps(effect)} className={effectClass(effect)}>
                   <StatCardHeader>
-                    <StatCardLabel>Active Workspaces</StatCardLabel>
+                    <StatCardLabel>Workspaces</StatCardLabel>
                     <StatCardDelta value={snapshot.activeUsersDelta} />
                   </StatCardHeader>
                   <StatCardValue>

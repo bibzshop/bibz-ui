@@ -475,7 +475,7 @@ export function PageShell({
                     className="w-full sm:w-72"
                   />
                   <Select value={envFilter} onValueChange={setEnvFilter}>
-                    <SelectTrigger size="sm" aria-label="Filter by environment" className="w-40">
+                    <SelectTrigger size="sm" aria-label="Filter by environment" className="w-48">
                       <Filter className="size-3.5 text-muted-foreground" />
                       <SelectValue placeholder="Environment" />
                     </SelectTrigger>

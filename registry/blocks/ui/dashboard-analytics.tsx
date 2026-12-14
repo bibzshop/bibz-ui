@@ -88,7 +88,6 @@ const DATA: Record<string, WidgetData> = {
     items: [
       { label: "Monthly sign-ups", value: 2_140, max: 3_000 },
       { label: "Trials converted", value: 182, max: 250, tone: "success" },
-      { label: "Churn budget", value: 2.6, max: 4, tone: "warning", hint: "2.6% of 4%" },
     ],
   },
 };
@@ -120,8 +119,8 @@ const channelChart = {
 
 function ChannelChart({ channels, effect }: { channels: AnalyticsChannel[]; effect?: EffectProp }) {
   return (
-    <ChartContainer config={channelChart} effect={effect} className="aspect-auto h-full min-h-40 w-full">
-      <BarChart data={channels} layout="vertical" margin={{ left: 4, right: 8 }}>
+    <ChartContainer config={channelChart} effect={effect} className="aspect-auto h-full min-h-0 w-full">
+      <BarChart data={channels} layout="vertical" margin={{ left: 4, right: 8 }} barCategoryGap="22%">
         <CartesianGrid horizontal={false} />
         <YAxis dataKey="channel" type="category" tickLine={false} axisLine={false} width={64} />
         <XAxis type="number" hide />
