@@ -41,6 +41,10 @@ const CAPTIONS = `data:text/vtt;charset=utf-8,${encodeURIComponent(
   "WEBVTT\n\n00:00.000 --> 00:06.000\nA silent clip, generated in the browser.\n\n00:06.000 --> 00:20.000\nPress C to hide the captions.\n",
 )}`;
 
+const POSTER = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><circle cx="470" cy="120" r="70" fill="#fbbf24" opacity=".85"/><path d="M0 360V250l120-70 110 60 130-90 280 120v90z" fill="#0f172a" opacity=".7"/></svg>`,
+)}`;
+
 function useClip(seconds: number) {
   return React.useMemo(() => silentWav(seconds), [seconds]);
 }
@@ -51,6 +55,7 @@ export default function MediaPlayerDemo() {
     <VideoPlayer
       className="w-full max-w-xl"
       src={src}
+      poster={POSTER}
       tracks={[{ src: CAPTIONS, srclang: "en", label: "English", default: true }]}
     />
   );

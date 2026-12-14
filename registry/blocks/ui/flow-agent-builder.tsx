@@ -122,10 +122,12 @@ function Header({
         <h2 className="truncate text-sm font-medium type-display">{name}</h2>
         <p className="truncate text-xs text-muted-foreground">Chat agent · 3 agents · 3 tools</p>
       </div>
-      <Badge variant={published && !dirty ? "default" : "outline"}>{published && !dirty ? "Live" : "Draft"}</Badge>
+      <Badge variant={published && !dirty ? "default" : "outline"} className="max-sm:hidden">
+        {published && !dirty ? "Live" : "Draft"}
+      </Badge>
       <Button variant="outline" size="sm" onClick={run.running ? run.stop : run.start}>
         {run.running ? <Square /> : <Play />}
-        {run.running ? "Stop" : "Test run"}
+        <span className="max-sm:sr-only">{run.running ? "Stop" : "Test run"}</span>
       </Button>
       <Button
         size="sm"
@@ -163,11 +165,14 @@ export function FlowAgentBuilder({
   className,
 }: FlowAgentBuilderProps) {
   return (
-    <FlowEditor execute={execute} className={cn("h-[720px] flex-col rounded-(--card-radius) border", className)}>
+    <FlowEditor
+      execute={execute}
+      className={cn("h-[clamp(30rem,calc(100dvh-6rem),56rem)] flex-col rounded-(--card-radius) border", className)}
+    >
       <Header name={name} onPublish={onPublish} />
       <div className="flex min-h-0 flex-1">
         <FlowPalette categories={["ai", "trigger", "logic", "action", "human", "io"]} compact className="w-56" />
-        <FlowEditorCanvas defaultNodes={nodes} defaultEdges={edges} fitView minimap>
+        <FlowEditorCanvas defaultNodes={nodes} defaultEdges={edges} fitView minimap={{ className: "max-sm:hidden" }}>
           <FlowEditorToolbar />
           <FlowRunPanel />
         </FlowEditorCanvas>

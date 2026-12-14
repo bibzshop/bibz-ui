@@ -150,7 +150,7 @@ export default function MobileDockDemo() {
   const [tabCount, setTabCount] = React.useState<4 | 5>(4);
 
   return (
-    <div className="flex w-full flex-col items-center gap-3 py-2">
+    <div className="flex w-full flex-col items-center gap-4 py-2">
       <SegmentedControl
         label="Mobile dock style"
         value={variant}
@@ -169,7 +169,7 @@ export default function MobileDockDemo() {
           aria-pressed={withAction}
           onClick={() => setWithAction((v) => !v)}
           className={cn(
-            "rounded-(--button-radius) border px-2.5 py-1 font-medium transition-colors",
+            "cursor-pointer rounded-(--button-radius) border px-3 py-1.5 font-medium outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
             withAction
               ? "border-primary bg-primary text-primary-foreground"
               : "border-line bg-background text-muted-foreground hover:text-foreground",
@@ -181,7 +181,7 @@ export default function MobileDockDemo() {
           <button
             type="button"
             onClick={() => setTabCount((n) => (n === 4 ? 5 : 4))}
-            className="rounded-(--button-radius) border border-line bg-background px-2.5 py-1 font-medium text-muted-foreground hover:text-foreground"
+            className="cursor-pointer rounded-(--button-radius) border border-line bg-background px-3 py-1.5 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             Tabs: {tabCount}
           </button>

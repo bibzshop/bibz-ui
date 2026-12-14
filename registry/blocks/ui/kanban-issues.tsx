@@ -68,6 +68,23 @@ const ISSUES: KanbanValue<Issue> = {
       assignees: ["Mei Lin"],
       points: 3,
     },
+    {
+      id: "i10",
+      key: "WEB-155",
+      title: "Dark mode for the public changelog",
+      priority: "low",
+      labels: ["Design"],
+      assignees: ["Lea Martin"],
+    },
+    {
+      id: "i11",
+      key: "API-95",
+      title: "Bulk-archive endpoint for projects",
+      priority: "medium",
+      labels: ["API"],
+      assignees: [],
+      points: 3,
+    },
   ],
   todo: [
     {
@@ -96,6 +113,15 @@ const ISSUES: KanbanValue<Issue> = {
       labels: ["Mobile"],
       assignees: ["Tom Becker"],
     },
+    {
+      id: "i12",
+      key: "WEB-158",
+      title: "Duplicate a page into another workspace",
+      priority: "medium",
+      labels: ["Feature"],
+      assignees: ["Mei Lin"],
+      points: 3,
+    },
   ],
   "in-progress": [
     {
@@ -116,6 +142,24 @@ const ISSUES: KanbanValue<Issue> = {
       assignees: ["Lea Martin"],
       points: 2,
     },
+    {
+      id: "i13",
+      key: "MOB-19",
+      title: "Offline queue for comments",
+      priority: "high",
+      labels: ["Mobile", "Bug"],
+      assignees: ["Tom Becker"],
+      points: 5,
+    },
+    {
+      id: "i14",
+      key: "WEB-149",
+      title: "Slow search on workspaces over 5k pages",
+      priority: "urgent",
+      labels: ["Bug", "Performance"],
+      assignees: ["Sam Okafor", "Ana Ruiz"],
+      points: 5,
+    },
   ],
   review: [
     {
@@ -127,6 +171,24 @@ const ISSUES: KanbanValue<Issue> = {
       assignees: ["Tom Becker", "Ana Ruiz"],
       points: 8,
     },
+    {
+      id: "i15",
+      key: "API-93",
+      title: "Return 429 with Retry-After on rate limit",
+      priority: "medium",
+      labels: ["API"],
+      assignees: ["Sam Okafor"],
+      points: 2,
+    },
+    {
+      id: "i16",
+      key: "WEB-137",
+      title: "Tooltip delay on the toolbar",
+      priority: "low",
+      labels: ["Design"],
+      assignees: ["Lea Martin"],
+      points: 1,
+    },
   ],
   done: [
     {
@@ -136,6 +198,33 @@ const ISSUES: KanbanValue<Issue> = {
       priority: "high",
       labels: ["API"],
       assignees: ["Sam Okafor"],
+      points: 5,
+    },
+    {
+      id: "i17",
+      key: "WEB-130",
+      title: "Export a page as Markdown",
+      priority: "medium",
+      labels: ["Feature"],
+      assignees: ["Mei Lin"],
+      points: 3,
+    },
+    {
+      id: "i18",
+      key: "MOB-17",
+      title: "Fix crash when opening a deleted link",
+      priority: "urgent",
+      labels: ["Bug", "Mobile"],
+      assignees: ["Tom Becker"],
+      points: 2,
+    },
+    {
+      id: "i19",
+      key: "API-77",
+      title: "Webhook retries with backoff",
+      priority: "high",
+      labels: ["API"],
+      assignees: ["Ana Ruiz"],
       points: 5,
     },
   ],
@@ -231,7 +320,7 @@ export function KanbanIssues({
       getItemLabel={(i) => `${i.key} ${i.title}`}
       getColumnLabel={title}
     >
-      <KanbanBoard data-slot="kanban-issues" label="Issues" className={cn("min-h-[28rem]", className)}>
+      <KanbanBoard data-slot="kanban-issues" label="Issues" className={cn("min-h-[36rem]", className)}>
         {Object.entries(value).map(([status, items]) => {
           const column = COLUMNS[status as IssueStatus];
           return (

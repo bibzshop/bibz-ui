@@ -245,7 +245,7 @@ export function ImageCompare({
               y: duckBefore && !m.reduced ? -4 : 0,
             }}
             transition={m.transition.fast}
-            className="fx-glass pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center rounded-pill border border-line px-2.5 py-1 text-[11px] font-medium text-foreground shadow-xs"
+            className="fx-glass pointer-events-none absolute! top-3 left-3 z-20 inline-flex items-center rounded-pill border border-line px-2.5 py-1 text-[11px] font-medium text-foreground shadow-xs"
           >
             {resolvedBeforeLabel}
           </motion.span>
@@ -260,7 +260,7 @@ export function ImageCompare({
             }}
             transition={m.transition.fast}
             className={cn(
-              "fx-glass pointer-events-none absolute z-20 inline-flex items-center rounded-pill border border-line px-2.5 py-1 text-[11px] font-medium text-foreground shadow-xs",
+              "fx-glass pointer-events-none absolute! z-20 inline-flex items-center rounded-pill border border-line px-2.5 py-1 text-[11px] font-medium text-foreground shadow-xs",
               isVertical ? "bottom-3 left-3" : "top-3 right-3",
             )}
           >
@@ -298,7 +298,7 @@ export function ImageCompare({
             }}
             transition={m.spring.snappy}
             className={cn(
-              "fx-glass absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill border border-line-strong text-foreground shadow-floating",
+              "fx-glass absolute! top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill border border-line-strong text-foreground shadow-floating",
               isVertical ? "h-7 w-11" : "h-11 w-7",
               dragging && "border-primary text-primary ring-2 ring-primary/30",
             )}
@@ -315,7 +315,7 @@ export function ImageCompare({
             <span
               aria-hidden="true"
               className={cn(
-                "fx-glass pointer-events-none absolute rounded-pill border border-line px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-foreground shadow-xs",
+                "fx-glass pointer-events-none absolute! rounded-pill border border-line px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-foreground shadow-xs",
                 isVertical ? "right-3 -top-7" : "bottom-3 left-1/2 -translate-x-1/2",
               )}
             >

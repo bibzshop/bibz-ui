@@ -359,7 +359,10 @@ function DateTimePicker({
         align="start"
         collisionPadding={8}
         {...effectProps(effect)}
-        className={cn("w-auto max-w-[calc(100vw-1rem)] overflow-hidden p-0", effectClass(effect))}
+        className={cn(
+          "max-h-(--radix-popover-content-available-height) w-auto max-w-[calc(100vw-1rem)] overflow-x-hidden overflow-y-auto p-0",
+          effectClass(effect),
+        )}
       >
         <motion.div
           data-slot="date-time-picker-content"

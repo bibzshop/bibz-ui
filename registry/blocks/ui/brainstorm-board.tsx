@@ -157,7 +157,7 @@ function BrainstormBoard({
           setIdeas(next.elements?.filter((el) => !el.isDeleted && el.customData?.kind === "note").length ?? 0);
           onSceneChange?.(next);
         }}
-        className="h-[560px] rounded-none border-0"
+        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)] rounded-none border-0"
       >
         <WhiteboardCanvas
           topRight={

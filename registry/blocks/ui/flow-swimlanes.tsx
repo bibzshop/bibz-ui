@@ -239,7 +239,12 @@ export function FlowSwimlanes({ lanes = LANES, steps = STEPS, links = LINKS, cla
   }, [lanes, steps, links]);
 
   return (
-    <div className={cn("h-[620px] w-full overflow-hidden rounded-(--card-radius) border", className)}>
+    <div
+      className={cn(
+        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        className,
+      )}
+    >
       <Flow
         id="flow-swimlanes"
         defaultNodes={nodes}

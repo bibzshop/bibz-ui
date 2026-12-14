@@ -411,7 +411,7 @@ function ViewerStage({
           <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-primary/55" />
           <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-primary/55" />
           <div className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary bg-background/40" />
-          <span className="fx-glass absolute bottom-2 left-1/2 -translate-x-1/2 rounded-pill border border-line px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-foreground">
+          <span className="fx-glass absolute! bottom-2 left-1/2 -translate-x-1/2 rounded-pill border border-line px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-foreground">
             {loupeZoom.toFixed(1)}×
           </span>
         </div>
@@ -473,7 +473,7 @@ function ViewerStage({
             data-viewer-hud="true"
             aria-label="Previous image"
             onClick={onPrev}
-            className="fx-glass absolute top-1/2 left-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-line text-foreground press outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="fx-glass absolute! top-1/2 left-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-line text-foreground press outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -482,7 +482,7 @@ function ViewerStage({
             data-viewer-hud="true"
             aria-label="Next image"
             onClick={onNext}
-            className="fx-glass absolute top-1/2 right-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-line text-foreground press outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="fx-glass absolute! top-1/2 right-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-line text-foreground press outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronRight className="size-4" />
           </button>

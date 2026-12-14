@@ -31,7 +31,16 @@ const DATA: Record<string, WidgetData> = {
     items: [{ label: "Last 7 days", value: 48_920, delta: 8.1, trend: [5.9, 6.4, 7.1, 6.8, 7.6, 7.3, 7.8] }],
   },
   conversion: {
-    items: [{ label: "Sign-up rate", value: 0.043, format: "percent", delta: 0.4, tone: "success" }],
+    items: [
+      {
+        label: "Sign-up rate",
+        value: 0.043,
+        format: "percent",
+        delta: 0.4,
+        tone: "success",
+        trend: [3.9, 4.0, 3.8, 4.1, 4.2, 4.1, 4.3],
+      },
+    ],
   },
   revenue: {
     items: [
@@ -46,14 +55,23 @@ const DATA: Record<string, WidgetData> = {
     ],
   },
   bounce: {
-    items: [{ label: "Bounce rate", value: 0.382, format: "percent", delta: -2.1, tone: "warning" }],
+    items: [
+      {
+        label: "Bounce rate",
+        value: 0.382,
+        format: "percent",
+        delta: -2.1,
+        tone: "warning",
+        trend: [41, 40.5, 41.2, 39.8, 39.1, 38.6, 38.2],
+      },
+    ],
   },
   traffic: {
     type: "area",
     x: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     series: [
       { label: "Visitors", values: [6900, 7400, 8100, 7800, 8600, 5100, 4900] },
-      { label: "Sign-ups", values: [290, 330, 360, 310, 390, 180, 160] },
+      { label: "Returning", values: [2100, 2300, 2600, 2400, 2900, 1700, 1500] },
     ],
   },
   pages: {
@@ -98,7 +116,6 @@ const WIDGETS: DashboardWidget[] = [
 
 const channelChart = {
   visits: { label: "Visits", color: "var(--chart-1)" },
-  conversions: { label: "Conversions", color: "var(--chart-4)" },
 } satisfies ChartConfig;
 
 function ChannelChart({ channels, effect }: { channels: AnalyticsChannel[]; effect?: EffectProp }) {
@@ -110,7 +127,6 @@ function ChannelChart({ channels, effect }: { channels: AnalyticsChannel[]; effe
         <XAxis type="number" hide />
         <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
         <Bar dataKey="visits" fill="var(--color-visits)" radius={4} />
-        <Bar dataKey="conversions" fill="var(--color-conversions)" radius={4} />
       </BarChart>
     </ChartContainer>
   );

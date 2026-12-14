@@ -180,7 +180,10 @@ export function FlowAutomationBuilder({
   const graph = React.useMemo(() => withAddSlots(steps, links), [steps, links]);
   const [live, setLive] = React.useState(defaultLive);
   return (
-    <FlowEditor direction="TB" className={cn("h-[760px] flex-col rounded-(--card-radius) border", className)}>
+    <FlowEditor
+      direction="TB"
+      className={cn("h-[clamp(30rem,calc(100dvh-6rem),56rem)] flex-col rounded-(--card-radius) border", className)}
+    >
       <header className="flex items-center gap-3 border-b bg-surface-base surface-base px-4 py-2.5">
         <span
           aria-hidden

@@ -167,7 +167,12 @@ export function FlowOrgChart({ people = PEOPLE, direction = "TB", className }: F
   }, [people]);
 
   return (
-    <div className={cn("h-[640px] w-full overflow-hidden rounded-(--card-radius) border", className)}>
+    <div
+      className={cn(
+        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        className,
+      )}
+    >
       <Flow
         id="flow-org-chart"
         defaultNodes={nodes}

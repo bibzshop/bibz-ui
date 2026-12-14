@@ -268,7 +268,10 @@ function ColorPickerContent({ className, children, ...props }: React.ComponentPr
       align="start"
       collisionPadding={8}
       effect={root.effect}
-      className={cn("w-72 max-w-[calc(100vw-1rem)] p-3", className)}
+      className={cn(
+        "max-h-(--radix-popover-content-available-height) w-72 max-w-[calc(100vw-1rem)] overflow-y-auto p-3",
+        className,
+      )}
       {...props}
     >
       <ColorPickerPanel>{children}</ColorPickerPanel>

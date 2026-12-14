@@ -3,7 +3,11 @@ import { AppShell } from "@/registry/blocks/ui/app-shell";
 export const layout = "fullscreen";
 
 export default function AppShellDemo() {
-  return <AppShell contained />;
+  return (
+    <div className="h-svh">
+      <AppShell contained />
+    </div>
+  );
 }
 
 export const variants = {

@@ -198,20 +198,20 @@ function WireframeSketch({
         defaultScene={scene}
         onSceneChange={onSceneChange}
         name={title}
-        className="flex h-[620px] flex-col rounded-none border-0"
+        className="flex h-[clamp(28rem,calc(100dvh-9rem),52rem)] flex-col rounded-none border-0"
       >
-        <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-2.5">
+        <header className="flex items-center gap-3 sm:flex-wrap border-b border-line px-4 py-2.5">
           <LayoutTemplate className="size-4 text-muted-foreground" />
           <div className="min-w-0 flex-1">
             <h2 className="truncate font-display text-sm font-semibold">{title}</h2>
-            <p className="text-xs text-muted-foreground">Wireframe · drop blocks from the kit</p>
+            <p className="text-xs text-muted-foreground max-sm:hidden">Wireframe · drop blocks from the kit</p>
           </div>
           <SketchStyleSwitch />
           <WhiteboardExportMenu fileName={`wireframe-${title.toLowerCase().replace(/\s+/g, "-")}`} />
         </header>
         <div className="relative flex-1">
           <WhiteboardCanvas />
-          <WhiteboardOverlay position="right">
+          <WhiteboardOverlay position="right" className="max-sm:hidden">
             <WhiteboardLibrary title="UI kit" items={kit} />
           </WhiteboardOverlay>
         </div>
