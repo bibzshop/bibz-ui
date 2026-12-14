@@ -8,6 +8,50 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-4-0",
+    version: "1.4.0",
+    date: "Dec 15, 2026",
+    title: "Every corner, and a phone that swipes",
+    summary:
+      "A second polish pass reaches the components and templates the first one missed, looked at in four themes and on phones. On a phone the site is now the component alone: its variants stack as full-screen cards as you scroll, the docs follow, and a swipe brings the next component.",
+    changes: [
+      {
+        id: "140-1",
+        category: "fixed",
+        title:
+          "Glass, afterglow and shimmer effects no longer override a component's positioning; big-calendar time-grid events sit at their times again; tooltips read on translucent materials",
+        ref: "theme · big-calendar · tooltip · image-compare · image-viewer",
+      },
+      {
+        id: "140-2",
+        category: "improved",
+        title:
+          "Data table keeps locked columns pinned on phones, Gantt opens readable on phones, flow graphs never fit below 45%, flow and graph templates fill the stage",
+        ref: "data-table · gantt · flow · flow-layout · dashboard",
+      },
+      {
+        id: "140-3",
+        category: "improved",
+        title:
+          "Templates: app-shell, onboarding and error pages fill the stage, pricing aligns with subgrid, richer dashboard, kanban, tables, team members and email composer",
+        ref: "app-shell · onboarding · error-pages · pricing · dashboard-analytics · kanban-issues · table-users · team-members · email-composer · calendar-planning",
+      },
+      {
+        id: "140-4",
+        category: "improved",
+        title:
+          "Components: realistic demos and state fixes for menubar, navigation-menu, scroll-area, carousel, media-player, tree, choice-cards, time-field, date and colour pickers; denser floating panes in liquid",
+        ref: "menubar · navigation-menu · scroll-area · carousel · media-player · tree · choice-cards · time-field · date-picker · color-picker",
+      },
+      {
+        id: "140-5",
+        category: "added",
+        title: "AlignCenter and AlignRight icons",
+        ref: "icons",
+      },
+    ],
+  },
+  {
     id: "v1-3-0",
     version: "1.3.0",
     date: "Dec 15, 2026",
