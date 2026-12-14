@@ -198,6 +198,7 @@ import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
 import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { PaperPlaneRight as PPaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
 import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDrives";
+import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { Share as PShare } from "@phosphor-icons/react/dist/csr/Share";
 import { Shield as PShield } from "@phosphor-icons/react/dist/csr/Shield";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
@@ -205,7 +206,6 @@ import { ShieldCheck as PShieldCheck } from "@phosphor-icons/react/dist/csr/Shie
 import { Bag as PBag } from "@phosphor-icons/react/dist/csr/Bag";
 import { ShoppingCart as PShoppingCart } from "@phosphor-icons/react/dist/csr/ShoppingCart";
 import { Shuffle as PShuffle } from "@phosphor-icons/react/dist/csr/Shuffle";
-import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { DeviceMobile as PDeviceMobile } from "@phosphor-icons/react/dist/csr/DeviceMobile";
 import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
 import { Sparkle as PSparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
@@ -484,6 +484,7 @@ export const icons: Table = {
   Send: PPaperPlaneRight,
   Server: PHardDrives,
   Settings: PGear,
+  Settings2: PSlidersHorizontal,
   Share: PShare,
   Share2: PShare,
   Shield: PShield,

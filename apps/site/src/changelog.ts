@@ -8,6 +8,37 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-9-0",
+    version: "1.9.0",
+    date: "Dec 15, 2026",
+    title: "A Dial that spins",
+    summary:
+      "The Dial's rings now spin: a scroll turns them as far as you go and a fling coasts on, then both land on the nearest notch, picking every name they pass. An oval's rings keep their thickness all the way round, every name takes the same room on every ring (a short list loops instead of stretching), and a new veil backdrop fades the page out like a dialog while each pick can show its own block.",
+    changes: [
+      {
+        id: "190-1",
+        category: "added",
+        title:
+          "dial: backdrop (scrim, veil, none); content on a ring's items, a block shown in the free corner while that name is picked",
+        ref: "dial",
+      },
+      {
+        id: "190-2",
+        category: "improved",
+        title:
+          "dial: a scroll turns a ring freely and a fling coasts with inertia, both snapping to a notch; a tap still moves one notch; DialSlider scrolls smoothly too",
+        ref: "dial",
+      },
+      {
+        id: "190-3",
+        category: "fixed",
+        title:
+          "dial: oval rings were stretched (thick at the ends, thin at the sides); every ring now has the same tile size, and the pick's chip no longer covers the lens on a phone",
+        ref: "dial",
+      },
+    ],
+  },
+  {
     id: "v1-8-0",
     version: "1.8.0",
     date: "Dec 15, 2026",

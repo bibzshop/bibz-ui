@@ -213,6 +213,7 @@ import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import IconSearchOff from "@tabler/icons-react/icons/IconSearchOff";
 import IconSend from "@tabler/icons-react/icons/IconSend";
 import IconServer from "@tabler/icons-react/icons/IconServer";
+import IconSettings2 from "@tabler/icons-react/icons/IconSettings2";
 import IconShare from "@tabler/icons-react/icons/IconShare";
 import IconShare2 from "@tabler/icons-react/icons/IconShare2";
 import IconShield from "@tabler/icons-react/icons/IconShield";
@@ -505,6 +506,7 @@ export const icons: Table = {
   Send: IconSend,
   Server: IconServer,
   Settings: IconSettings,
+  Settings2: IconSettings2,
   Share: IconShare,
   Share2: IconShare2,
   Shield: IconShield,

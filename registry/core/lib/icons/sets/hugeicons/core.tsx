@@ -241,6 +241,7 @@ import ScissorIcon from "@hugeicons/core-free-icons/ScissorIcon";
 import SearchXIcon from "@hugeicons/core-free-icons/SearchXIcon";
 import SentIcon from "@hugeicons/core-free-icons/SentIcon";
 import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon";
+import Settings05Icon from "@hugeicons/core-free-icons/Settings05Icon";
 import Share03Icon from "@hugeicons/core-free-icons/Share03Icon";
 import Share02Icon from "@hugeicons/core-free-icons/Share02Icon";
 import Shield01Icon from "@hugeicons/core-free-icons/Shield01Icon";
@@ -566,6 +567,7 @@ export const icons: Table = {
   Send: hi(SentIcon),
   Server: hi(ServerStack01Icon),
   Settings: hi(Settings01Icon),
+  Settings2: hi(Settings05Icon),
   Share: hi(Share03Icon),
   Share2: hi(Share02Icon),
   Shield: hi(Shield01Icon),

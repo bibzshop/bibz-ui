@@ -1,8 +1,10 @@
 import * as React from "react";
 
+import { Button } from "@/registry/base/ui/button";
 import {
   Dial,
   type DialAppearance,
+  type DialBackdrop,
   type DialItem,
   DialLayer,
   type DialProps,
@@ -24,9 +26,11 @@ import {
   Italic,
   Monitor,
   Moon,
+  Settings2,
   SlidersHorizontal,
   Sun,
   Underline,
+  X,
 } from "@/registry/core/lib/icons";
 
 const ACCENTS: DialItem[] = [
@@ -114,16 +118,16 @@ function Card({ look, hint }: { look: ReturnType<typeof useLook>; hint: string }
 function Stage({
   hold = true,
   hint,
-  backdrop = false,
+  busy = false,
   tall = false,
   ...dial
-}: Omit<DialProps, "children"> & { hold?: boolean; hint: string; backdrop?: boolean; tall?: boolean }) {
+}: Omit<DialProps, "children"> & { hold?: boolean; hint: string; busy?: boolean; tall?: boolean }) {
   const look = useLook();
   return (
     <div
-      className={`relative w-full overflow-hidden ${tall ? "h-[600px]" : "h-[460px]"} rounded-(--card-radius) border border-line bg-muted/40`}
+      className={`relative w-full overflow-hidden ${tall ? "h-[min(600px,82svh)]" : "h-[min(460px,72svh)]"} rounded-(--card-radius) border border-line bg-muted/40`}
     >
-      {backdrop ? (
+      {busy ? (
         <div aria-hidden className="absolute inset-0">
           <div
             className="absolute -top-16 -left-10 size-72 rounded-full blur-2xl"
@@ -199,12 +203,14 @@ function Setting({
   );
 }
 
-/** Every setting of the Dial on one panel, the rings kept open to watch them change. */
+/** Every setting of the Dial on one panel, the rings kept open to watch them change. Above the
+ *  stage when there is room; on a phone, a button folds it out over the stage. */
 function Playground() {
   const [variant, setVariant] = React.useState<DialVariant>("corner");
   const [shape, setShape] = React.useState<DialShape>("arc");
   const [appearance, setAppearance] = React.useState<DialAppearance>("segments");
   const [size, setSize] = React.useState<DialSize>("md");
+  const [backdrop, setBackdrop] = React.useState<DialBackdrop>("scrim");
   const [span, setSpan] = React.useState(0);
   const [rotate, setRotate] = React.useState(0);
   const [thickness, setThickness] = React.useState(0);
@@ -212,89 +218,170 @@ function Playground() {
   const [itemSize, setItemSize] = React.useState(88);
   const [squash, setSquash] = React.useState(0.62);
   const [open, setOpen] = React.useState<"tap" | "hold" | null>("tap");
+  const [panel, setPanel] = React.useState(false);
   return (
-    <div className="@container grid w-full gap-4">
-      <div className="grid content-start gap-4 rounded-(--card-radius) border border-line bg-card p-4 @lg:grid-cols-2">
-        <SegmentedControl
-          label="Variant"
+    <div className="@container w-full">
+      <div className="relative grid gap-4">
+        <Button
+          variant="secondary"
           size="sm"
-          value={variant}
-          onValueChange={setVariant}
-          options={[
-            { value: "corner", label: "Corner" },
-            { value: "edge", label: "Edge" },
-            { value: "fullscreen", label: "Full" },
-            { value: "floating", label: "Float" },
-          ]}
+          className="absolute top-3 left-3 z-[60] shadow-sm @xl:hidden"
+          aria-expanded={panel}
+          onClick={() => setPanel((p) => !p)}
+        >
+          {panel ? <X /> : <Settings2 />}
+          {panel ? "Close" : "Settings"}
+        </Button>
+        <div
+          className={`${panel ? "grid" : "hidden"} absolute inset-x-3 top-14 z-[60] max-h-[calc(100%-4.5rem)] content-start gap-3 overflow-auto rounded-(--card-radius) border border-line bg-card p-3 shadow-(--card-shadow) @xl:static @xl:grid @xl:max-h-none @xl:grid-cols-2 @xl:gap-4 @xl:p-4 @xl:shadow-none`}
+        >
+          <SegmentedControl
+            label="Variant"
+            size="sm"
+            value={variant}
+            onValueChange={setVariant}
+            options={[
+              { value: "corner", label: "Corner" },
+              { value: "edge", label: "Edge" },
+              { value: "fullscreen", label: "Full" },
+              { value: "floating", label: "Float" },
+            ]}
+          />
+          <SegmentedControl
+            label="Shape"
+            size="sm"
+            value={shape}
+            onValueChange={setShape}
+            options={[
+              { value: "arc", label: "Arc" },
+              { value: "oval", label: "Oval" },
+              { value: "line", label: "Line" },
+            ]}
+          />
+          <SegmentedControl
+            label="Appearance"
+            size="sm"
+            value={appearance}
+            onValueChange={setAppearance}
+            options={[
+              { value: "segments", label: "Tiles" },
+              { value: "track", label: "Track" },
+              { value: "glass", label: "Glass" },
+              { value: "minimal", label: "Min" },
+            ]}
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <SegmentedControl
+              label="Size"
+              size="sm"
+              value={size}
+              onValueChange={setSize}
+              options={[
+                { value: "sm", label: "S" },
+                { value: "md", label: "M" },
+                { value: "lg", label: "L" },
+              ]}
+            />
+            <SegmentedControl
+              label="Backdrop"
+              size="sm"
+              value={backdrop}
+              onValueChange={setBackdrop}
+              options={[
+                { value: "scrim", label: "Halo" },
+                { value: "veil", label: "Veil" },
+                { value: "none", label: "—" },
+              ]}
+            />
+          </div>
+          <Setting
+            label={shape === "line" ? "Length (0: auto)" : "Span (0: auto)"}
+            value={span}
+            min={0}
+            max={shape === "line" ? 720 : 360}
+            step={shape === "line" ? 10 : 5}
+            unit={shape === "line" ? "px" : "°"}
+            onChange={setSpan}
+          />
+          <Setting label="Rotate" value={rotate} min={-90} max={90} step={5} unit="°" onChange={setRotate} />
+          <Setting label="Thickness (0: auto)" value={thickness} min={0} max={96} unit="px" onChange={setThickness} />
+          <Setting label="Gap" value={gap} min={0} max={24} unit="px" onChange={setGap} />
+          <Setting label="Item size" value={itemSize} min={48} max={160} unit="px" onChange={setItemSize} />
+          {shape === "oval" ? (
+            <Setting label="Squash" value={squash} min={0.3} max={1} step={0.02} onChange={setSquash} />
+          ) : null}
+        </div>
+        <Stage
+          tall
+          hint="Change a setting, the rings follow"
+          variant={variant}
+          anchor={variant === "edge" ? "right" : "bottom-right"}
+          shape={shape}
+          appearance={appearance}
+          size={size}
+          backdrop={backdrop}
+          span={span || undefined}
+          rotate={rotate}
+          thickness={thickness || undefined}
+          gap={gap}
+          itemSize={itemSize}
+          squash={squash}
+          open={open}
+          onOpenChange={setOpen}
         />
-        <SegmentedControl
-          label="Shape"
-          size="sm"
-          value={shape}
-          onValueChange={setShape}
-          options={[
-            { value: "arc", label: "Arc" },
-            { value: "oval", label: "Oval" },
-            { value: "line", label: "Line" },
-          ]}
-        />
-        <SegmentedControl
-          label="Appearance"
-          size="sm"
-          value={appearance}
-          onValueChange={setAppearance}
-          options={[
-            { value: "segments", label: "Tiles" },
-            { value: "track", label: "Track" },
-            { value: "glass", label: "Glass" },
-            { value: "minimal", label: "Min" },
-          ]}
-        />
-        <SegmentedControl
-          label="Size"
-          size="sm"
-          value={size}
-          onValueChange={setSize}
-          options={[
-            { value: "sm", label: "S" },
-            { value: "md", label: "M" },
-            { value: "lg", label: "L" },
-          ]}
-        />
-        <Setting
-          label={shape === "line" ? "Length (0: auto)" : "Span (0: auto)"}
-          value={span}
-          min={0}
-          max={shape === "line" ? 720 : 360}
-          step={shape === "line" ? 10 : 5}
-          unit={shape === "line" ? "px" : "°"}
-          onChange={setSpan}
-        />
-        <Setting label="Rotate" value={rotate} min={-90} max={90} step={5} unit="°" onChange={setRotate} />
-        <Setting label="Thickness (0: auto)" value={thickness} min={0} max={96} unit="px" onChange={setThickness} />
-        <Setting label="Gap" value={gap} min={0} max={24} unit="px" onChange={setGap} />
-        <Setting label="Item size" value={itemSize} min={48} max={160} unit="px" onChange={setItemSize} />
-        {shape === "oval" ? (
-          <Setting label="Squash" value={squash} min={0.3} max={1} step={0.02} onChange={setSquash} />
-        ) : null}
       </div>
-      <Stage
-        tall
-        hint="Change a setting, the rings follow"
-        variant={variant}
-        anchor={variant === "edge" ? "right" : "bottom-right"}
-        shape={shape}
-        appearance={appearance}
-        size={size}
-        span={span || undefined}
-        rotate={rotate}
-        thickness={thickness || undefined}
-        gap={gap}
-        itemSize={itemSize}
-        squash={squash}
-        open={open}
-        onOpenChange={setOpen}
-      />
+    </div>
+  );
+}
+
+const PLANS: DialItem[] = [
+  {
+    value: "free",
+    label: "Free",
+    content: "One project, community support. Everything you need to try it out.",
+  },
+  {
+    value: "pro",
+    label: "Pro",
+    content: "Unlimited projects, priority support and version history for 90 days.",
+  },
+  {
+    value: "team",
+    label: "Team",
+    content: "Shared workspaces, roles and a single bill. Up to 50 seats.",
+  },
+  {
+    value: "scale",
+    label: "Scale",
+    content: "SSO, audit logs and an uptime SLA. Volume pricing past 50 seats.",
+  },
+];
+const BILLING: DialItem[] = [
+  { value: "monthly", label: "Monthly", content: "Pay as you go, cancel at any time." },
+  { value: "yearly", label: "Yearly", content: "Two months free, billed once a year." },
+];
+
+/** The page veiled like a dialog; each pick shows its own block in the free corner. */
+function VeilDemo() {
+  const [plan, setPlan] = React.useState("pro");
+  const [billing, setBilling] = React.useState("yearly");
+  return (
+    <div className="relative h-[min(460px,72svh)] w-full overflow-hidden rounded-(--card-radius) border border-line bg-muted/40">
+      <div className="grid h-full place-items-center p-6 text-center">
+        <div>
+          <p className="text-sm text-muted-foreground">Your plan</p>
+          <p className="text-2xl font-semibold text-foreground">
+            {PLANS.find((p) => p.value === plan)?.label} · {billing}
+          </p>
+        </div>
+      </div>
+      <Dial strategy="absolute" backdrop="veil" appearance="track">
+        <DialTrigger />
+        <DialLayer>
+          <DialRing label="Billing" items={BILLING} value={billing} onValueChange={setBilling} />
+          <DialRing label="Plan" items={PLANS} value={plan} onValueChange={setPlan} />
+        </DialLayer>
+      </Dial>
     </div>
   );
 }
@@ -305,6 +392,7 @@ export default function DialDemo() {
 
 export const variants = {
   "Playground: every setting": Playground,
+  "Veil: each pick shows its block": VeilDemo,
   "Straight rows from a corner": () => (
     <Stage variant="corner" shape="line" appearance="segments" hint="Rows you slide, like rulers" />
   ),
@@ -315,7 +403,7 @@ export const variants = {
     <Stage variant="edge" anchor="right" appearance="track" hint="Half a wheel on the right edge" tall />
   ),
   "Glass over a busy page": () => (
-    <Stage variant="corner" anchor="bottom-left" appearance="glass" hint="Frosted rings" backdrop />
+    <Stage variant="corner" anchor="bottom-left" appearance="glass" hint="Frosted rings" busy />
   ),
   "Fullscreen: the wheels take the page": () => (
     <Stage variant="fullscreen" appearance="segments" hint="The pick is named in the middle" />
@@ -386,6 +474,12 @@ export const props = [
   },
   { name: "squash", type: "number", default: "0.62", description: "Dial: an oval's flatness, 0.3 to 1." },
   {
+    name: "backdrop",
+    type: '"scrim" | "veil" | "none"',
+    default: '"scrim"',
+    description: "Dial: a halo behind the rings, the whole page veiled like a dialog, or nothing.",
+  },
+  {
     name: "anchor",
     type: "corner or side",
     default: '"bottom-right"',
@@ -401,9 +495,9 @@ export const props = [
   { name: "on", type: '"tap" | "hold"', default: '"tap"', description: "DialLayer: what opens it." },
   {
     name: "items",
-    type: "{ value, label, icon?, color? }[]",
+    type: "{ value, label, icon?, color?, content? }[]",
     default: "—",
-    description: "DialRing: the names round the ring; it loops.",
+    description: "DialRing: the names round the ring; it loops. `content`: a block shown while picked.",
   },
   {
     name: "value / onValueChange",

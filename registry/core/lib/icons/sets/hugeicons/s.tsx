@@ -37,7 +37,6 @@ import SeparatorVerticalIcon from "@hugeicons/core-free-icons/SeparatorVerticalI
 import ServerCogIcon from "@hugeicons/core-free-icons/ServerCogIcon";
 import ServerCrashIcon from "@hugeicons/core-free-icons/ServerCrashIcon";
 import ServerOffIcon from "@hugeicons/core-free-icons/ServerOffIcon";
-import Settings05Icon from "@hugeicons/core-free-icons/Settings05Icon";
 import ShapesIcon from "@hugeicons/core-free-icons/ShapesIcon";
 import SheetIcon from "@hugeicons/core-free-icons/SheetIcon";
 import ShellIcon from "@hugeicons/core-free-icons/ShellIcon";
@@ -236,7 +235,6 @@ export const icons: Table = {
   ServerCog: hi(ServerCogIcon),
   ServerCrash: hi(ServerCrashIcon),
   ServerOff: hi(ServerOffIcon),
-  Settings2: hi(Settings05Icon),
   Shapes: hi(ShapesIcon),
   Sheet: hi(SheetIcon),
   Shell: hi(ShellIcon),

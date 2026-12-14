@@ -425,28 +425,59 @@ function useSwipe(ref: RefObject<HTMLElement | null>, go: (dir: -1 | 1) => boole
   }, [ref, go]);
 }
 
-/** One full-screen card of the phone deck: the demo centred on the theme's ground. */
+/** Which card of the deck covers the screen: 0 for the main one, then one per variant. */
+function useDeckPosition(ref: RefObject<HTMLElement | null>) {
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const el = ref.current;
+      const card = el?.querySelector<HTMLElement>("[data-deck-card]");
+      if (!el || !card) return;
+      setAt(Math.max(0, Math.floor((1 - el.getBoundingClientRect().top) / card.offsetHeight)));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [ref]);
+  return at;
+}
+
+/**
+ * One full-screen card of the phone deck: the demo centred on the theme's ground. The next card
+ * slides over it and covers it whole; a covered card or one still out of sight is not drawn
+ * (`shown`), and one farther than that is not even mounted (`live`), so a long deck stays light.
+ */
 function DeckCard({
   label,
   full,
   depth,
+  shown,
+  live,
   children,
 }: {
   label?: string;
   full: boolean;
   depth: number;
+  shown: boolean;
+  live: boolean;
   children: ReactNode;
 }) {
   return (
     <section
       aria-label={label}
       data-deck-card
-      style={{ top: depth ? `${Math.min(depth, 4) * 6}px` : 0, zIndex: depth }}
-      className={cn(
-        "sticky flex h-svh flex-col",
-        depth > 0 &&
-          "rounded-t-[28px] border-t border-line bg-background/65 shadow-[0_-12px_40px_-12px_oklch(0_0_0/0.35)] backdrop-blur-2xl",
-      )}
+      style={{ zIndex: depth }}
+      className={cn("sticky top-0 flex h-svh flex-col bg-background", !shown && "invisible")}
     >
       {label ? (
         <p className="pt-[calc(env(safe-area-inset-top)+1.05rem)] pl-16 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
@@ -461,7 +492,7 @@ function DeckCard({
         )}
       >
         <div className={cn(full ? "h-full" : "m-auto flex min-w-full justify-center")}>
-          <DemoBoundary>{children}</DemoBoundary>
+          {live ? <DemoBoundary>{children}</DemoBoundary> : null}
         </div>
       </div>
     </section>
@@ -503,6 +534,7 @@ function MobileStage({
     [prev, next, navigate],
   );
   useSwipe(deck, go);
+  const at = useDeckPosition(deck);
   const full = demo?.layout === "fullscreen";
   const variants = Object.entries(demo?.variants ?? {});
   const Main = demo?.default;
@@ -518,7 +550,7 @@ function MobileStage({
         </span>
       </div>
       {Main ? (
-        <DeckCard full={full} depth={0}>
+        <DeckCard full={full} depth={0} shown={at === 0} live={at <= 1}>
           <Main />
         </DeckCard>
       ) : (
@@ -531,7 +563,14 @@ function MobileStage({
         </section>
       )}
       {variants.map(([label, Variant], i) => (
-        <DeckCard key={label} label={label} full={full} depth={i + 1}>
+        <DeckCard
+          key={label}
+          label={label}
+          full={full}
+          depth={i + 1}
+          shown={i + 1 - at === 0 || i + 1 - at === 1}
+          live={Math.abs(i + 1 - at) <= 1 || i + 1 - at === 2}
+        >
           <Variant />
         </DeckCard>
       ))}
