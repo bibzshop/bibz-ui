@@ -106,4 +106,4 @@ function codeBlockExtension({ languages = common, defaultLanguage = "plaintext" 
   });
 }
 
-export { codeBlockExtension, CodeBlockView };
+export { CodeBlockView, codeBlockExtension };

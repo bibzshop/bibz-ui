@@ -5,11 +5,10 @@
  * Props: DayPicker's (`mode`, `selected`, `onSelect`…), `buttonVariant`, `captionLayout`.
  */
 import * as React from "react";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "@/registry/core/lib/icons";
-import { DayPicker, getDefaultClassNames, type DayButton, type Locale } from "react-day-picker";
-
-import { cn, type EffectProp, effectClass } from "@/registry/core/lib/utils";
+import { type DayButton, DayPicker, getDefaultClassNames, type Locale } from "react-day-picker";
 import { Button, buttonVariants } from "@/registry/base/ui/button";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "@/registry/core/lib/icons";
+import { cn, type EffectProp, effectClass } from "@/registry/core/lib/utils";
 
 function Calendar({
   className,

@@ -15,7 +15,7 @@ const plate = (h1: number, h2: number, accent: number) =>
     </defs>
     <rect width="640" height="480" fill="url(#g)"/>
     <circle cx="420" cy="180" r="110" fill="hsl(${accent} 86% 70%)" opacity="0.82"/>
-    <rect x="70" y="290" width="260" height="120" rx="12" fill="hsl(${h1} 42% 10%)" opacity="0.65"/>
+    <path d="M0 360 Q170 280 330 345 T640 315 L640 480 L0 480 Z" fill="hsl(${h1} 42% 10%)" opacity="0.8"/>
   </svg>`);
 
 const INITIAL: readonly MediaGridItem[] = [
@@ -181,7 +181,12 @@ export const variants = {
 
 export const props = [
   { name: "items", type: "MediaGridItem[]", description: "Items to display across Bento, Masonry, Cards, or List." },
-  { name: "layout", type: '"bento" | "masonry" | "cards" | "list"', default: '"bento"', description: "Editorial layout mode." },
+  {
+    name: "layout",
+    type: '"bento" | "masonry" | "cards" | "list"',
+    default: '"bento"',
+    description: "Editorial layout mode.",
+  },
   { name: "columns", type: "2 | 3 | 4", default: "4", description: "Column count for cards & masonry." },
   { name: "selectable", type: "boolean", default: "false", description: "Show selection toggle per item." },
   { name: "dissolvingIds", type: "ReadonlySet<string>", description: "Ids currently dissolving with SandAway." },

@@ -4,7 +4,6 @@ import { Airplay as PAirplay } from "@phosphor-icons/react/dist/csr/Airplay";
 import { Alarm as PAlarm } from "@phosphor-icons/react/dist/csr/Alarm";
 import { AlignCenterHorizontal as PAlignCenterHorizontal } from "@phosphor-icons/react/dist/csr/AlignCenterHorizontal";
 import { AlignCenterVertical as PAlignCenterVertical } from "@phosphor-icons/react/dist/csr/AlignCenterVertical";
-import { AlignLeft as PAlignLeft } from "@phosphor-icons/react/dist/csr/AlignLeft";
 import { Ambulance as PAmbulance } from "@phosphor-icons/react/dist/csr/Ambulance";
 import { Anchor as PAnchor } from "@phosphor-icons/react/dist/csr/Anchor";
 import { Angle as PAngle } from "@phosphor-icons/react/dist/csr/Angle";
@@ -64,7 +63,6 @@ export const icons: Table = {
   AlarmClock: PAlarm,
   AlignCenterHorizontal: PAlignCenterHorizontal,
   AlignCenterVertical: PAlignCenterVertical,
-  AlignLeft: PAlignLeft,
   Ambulance: PAmbulance,
   Anchor: PAnchor,
   Angle: PAngle,

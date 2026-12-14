@@ -26,7 +26,7 @@ export function Task({
       data-slot="task"
       {...effectProps(effect)}
       className={cn(
-        "flex min-w-0 flex-col rounded-(--card-radius) border border-transparent bg-surface-raised shadow-[0_0_0_1px_var(--color-line)] transition-shadow duration-fast ease-standard hover:shadow-[0_0_0_1px_var(--color-line-strong)]",
+        "flex min-w-0 flex-col rounded-(--card-radius) border border-transparent bg-surface-raised surface-raised shadow-[0_0_0_1px_var(--color-line)] transition-shadow duration-fast ease-standard hover:shadow-[0_0_0_1px_var(--color-line-strong)]",
         effectClass(fx),
         className,
       )}

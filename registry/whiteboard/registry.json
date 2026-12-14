@@ -6,8 +6,8 @@
       "type": "registry:ui",
       "title": "Whiteboard",
       "description": "Excalidraw canvas loaded on the client only, themed by the active style: controlled or uncontrolled scene, read-only, grid and zen modes, overlays and a static fallback.",
-      "dependencies": ["@excalidraw/excalidraw@0.18.1", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/whiteboard-core"],
+      "dependencies": ["@excalidraw/excalidraw@0.18.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/whiteboard-core", "@bibz/slot"],
       "files": [
         {
           "path": "ui/whiteboard/whiteboard.tsx",
@@ -33,14 +33,15 @@
       "type": "registry:ui",
       "title": "Whiteboard toolbar",
       "description": "Shape tools in Bibz primitives bound to the canvas's active tool, with tooltips and shortcuts, action buttons and separators; replaces or extends Excalidraw's bar.",
-      "dependencies": ["@excalidraw/excalidraw@0.18.1", "radix-ui@1.8.4"],
+      "dependencies": ["@excalidraw/excalidraw@0.18.1"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
         "@bibz/toggle",
         "@bibz/toggle-group",
         "@bibz/tooltip",
-        "@bibz/whiteboard"
+        "@bibz/whiteboard",
+        "@bibz/slot"
       ],
       "files": [
         {
@@ -56,8 +57,14 @@
       "type": "registry:ui",
       "title": "Whiteboard library",
       "description": "Panel of ready-made shapes drawn as previews; a click drops one at the centre of the view, selected. Ships a starter set.",
-      "dependencies": ["@excalidraw/excalidraw@0.18.1", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/whiteboard", "@bibz/whiteboard-viewer", "@bibz/whiteboard-core"],
+      "dependencies": ["@excalidraw/excalidraw@0.18.1"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/whiteboard",
+        "@bibz/whiteboard-viewer",
+        "@bibz/whiteboard-core",
+        "@bibz/slot"
+      ],
       "files": [
         {
           "path": "ui/whiteboard-library.tsx",
@@ -136,7 +143,9 @@
           "target": "@lib/whiteboard-core.ts"
         }
       ],
-      "meta": { "internal": true },
+      "meta": {
+        "internal": true
+      },
       "categories": ["whiteboard"]
     }
   ]

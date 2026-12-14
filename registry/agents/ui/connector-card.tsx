@@ -26,11 +26,10 @@
  * Switch), ConnectorCardAdd (the dashed "add" tile).
  */
 import * as React from "react";
-import { Slot } from "radix-ui";
-
 import { Card } from "@/registry/base/ui/card";
 import { Switch } from "@/registry/base/ui/switch";
 import { ArrowDownToLine, Plug, Plus, ShieldCheck } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export const CONNECTOR_STATUSES = ["connected", "needs-auth", "error", "disconnected", "available"] as const;
@@ -159,7 +158,7 @@ function ConnectorCardTrigger({
   type = "button",
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   return (
     <Comp
       data-slot="connector-card-trigger"
@@ -413,17 +412,17 @@ function ConnectorCardAdd({
 
 export {
   ConnectorCard,
-  ConnectorCardTrigger,
-  ConnectorCardLogo,
-  ConnectorCardContent,
-  ConnectorCardCaption,
-  ConnectorCardTitle,
-  ConnectorCardDescription,
-  ConnectorCardStatus,
-  ConnectorCardMeta,
-  ConnectorCardInstalls,
-  ConnectorCardTrust,
   ConnectorCardActions,
-  ConnectorCardToggle,
   ConnectorCardAdd,
+  ConnectorCardCaption,
+  ConnectorCardContent,
+  ConnectorCardDescription,
+  ConnectorCardInstalls,
+  ConnectorCardLogo,
+  ConnectorCardMeta,
+  ConnectorCardStatus,
+  ConnectorCardTitle,
+  ConnectorCardToggle,
+  ConnectorCardTrigger,
+  ConnectorCardTrust,
 };

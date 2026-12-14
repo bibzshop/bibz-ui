@@ -135,7 +135,10 @@ export function DotWave({ bars = 5, level, className, ...props }: DotWaveProps) 
             style={
               live
                 ? { transform: `scaleY(${height})` }
-                : { animation: `bibz-loader-bob 1s ${i * 110}ms ease-in-out infinite`, transform: "scaleY(0.35)" }
+                : {
+                    animation: `bibz-loader-bob 1s ${i * 110}ms var(--motion-ease-standard, ease-in-out) infinite`,
+                    transform: "scaleY(0.35)",
+                  }
             }
           />
         );

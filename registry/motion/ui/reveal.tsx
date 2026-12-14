@@ -1,4 +1,5 @@
 "use client";
+import type * as React from "react";
 /**
  * Reveal — content that enters when it scrolls into view (or on mount):
  * fade, rise, scale, blur, a clip wipe, or a slide from a side.
@@ -8,8 +9,7 @@
  * style's travel), `amount` (share visible before it plays), `asChild`.
  * Also exports `revealKeyframes`, which Stagger and Timeline reuse.
  */
-import { Slot } from "radix-ui";
-import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
 import { type MotionRoles, type Trigger, useAnime } from "@/registry/motion/lib/anime";
@@ -77,6 +77,6 @@ export function Reveal({
     },
     [effect, trigger, once, delay, duration, distance, amount],
   );
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return <Comp ref={ref} data-slot="reveal" className={cn(className)} {...props} />;
 }

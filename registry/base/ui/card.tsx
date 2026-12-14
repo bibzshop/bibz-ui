@@ -1,10 +1,11 @@
 /**
  * Card — a raised panel with surface variants, padding presets, optional material effects, and interactive hover lift.
- * Parts: Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter.
+ * Parts: Card, CardHeader, CardTitle, CardDescription, CardAction, CardMedia, CardContent, CardFooter.
  * Props on Card: `variant`, `padding`, `effect`, `interactive`, `asChild`.
  */
-import { Slot } from "radix-ui";
+
 import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -20,10 +21,10 @@ const CARD_VARIANT_CLASS: Record<CardVariant, string> = {
 };
 
 const CARD_PADDING_CLASS: Record<CardPadding, string> = {
-  none: "gap-0 py-0 [&>[data-slot=card-header]]:px-0 [&>[data-slot=card-content]]:px-0 [&>[data-slot=card-footer]]:px-0",
-  sm: "gap-3 py-3 [&>[data-slot=card-header]]:px-4 [&>[data-slot=card-content]]:px-4 [&>[data-slot=card-footer]]:px-4",
-  md: "gap-6 py-6",
-  lg: "gap-8 py-8 [&>[data-slot=card-header]]:px-8 [&>[data-slot=card-content]]:px-8 [&>[data-slot=card-footer]]:px-8",
+  none: "gap-0 py-0 [--card-py:0px] [&>[data-slot=card-header]]:px-0 [&>[data-slot=card-content]]:px-0 [&>[data-slot=card-footer]]:px-0",
+  sm: "gap-3 py-3 [--card-py:--spacing(3)] [&>[data-slot=card-header]]:px-4 [&>[data-slot=card-content]]:px-4 [&>[data-slot=card-footer]]:px-4",
+  md: "gap-6 py-6 [--card-py:--spacing(6)]",
+  lg: "gap-8 py-8 [--card-py:--spacing(8)] [&>[data-slot=card-header]]:px-8 [&>[data-slot=card-content]]:px-8 [&>[data-slot=card-footer]]:px-8",
 };
 
 export interface CardProps extends React.ComponentProps<"div"> {
@@ -47,7 +48,7 @@ function Card({
   interactive = false,
   ...props
 }: CardProps) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   const isInteractive = interactive || variant === "interactive";
   return (
     <Comp
@@ -96,7 +97,20 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-action"
-      className={cn("col-start-2 row-span-2 row-start-1 self-start justify-self-end", className)}
+      className={cn("col-start-2 row-start-1 -mt-2.5 -mb-1.5 self-start justify-self-end", className)}
+      {...props}
+    />
+  );
+}
+
+function CardMedia({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="card-media"
+      className={cn(
+        "overflow-hidden first:-mt-(--card-py) first:rounded-t-[calc(var(--card-radius)-1px)] [&_img]:block [&_img]:w-full [&_img]:object-cover",
+        className,
+      )}
       {...props}
     />
   );
@@ -112,4 +126,4 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-export { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };
+export { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardMedia, CardTitle };

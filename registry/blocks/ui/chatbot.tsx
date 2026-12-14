@@ -15,9 +15,8 @@
  * `onApprovalResolve`, `className`.
  */
 import * as React from "react";
-
-import { citationIndex, type Source } from "@/registry/ai/lib/source-utils";
 import type { ChatStatus, ToolState } from "@/registry/ai/lib/ai-types";
+import { citationIndex, type Source } from "@/registry/ai/lib/source-utils";
 import { Action, Actions, CopyAction } from "@/registry/ai/ui/actions";
 import type { ApprovalResolution } from "@/registry/ai/ui/approval-card/approval-card";
 import { PermissionApproval } from "@/registry/ai/ui/approval-card/approval-variants";
@@ -742,7 +741,7 @@ export function Chatbot({
           <aside
             aria-label="Conversation history"
             data-slot="chatbot-sidebar"
-            className="absolute inset-y-0 left-0 z-30 flex w-64 max-w-[82%] shrink-0 flex-col border-r border-line bg-surface-sunken shadow-floating @2xl/chatbot:static @2xl/chatbot:z-auto @2xl/chatbot:max-w-none @2xl/chatbot:bg-surface-sunken/70 @2xl/chatbot:shadow-none"
+            className="absolute inset-y-0 left-0 z-30 flex w-64 max-w-[82%] shrink-0 flex-col border-r border-line bg-surface-sunken surface-sunken shadow-floating @2xl/chatbot:static @2xl/chatbot:z-auto @2xl/chatbot:max-w-none @2xl/chatbot:bg-surface-sunken/70 @2xl/chatbot:shadow-none"
           >
             <div className="flex h-13 items-center justify-between gap-2 border-b border-line px-3">
               <div className="flex items-center gap-2 text-sm font-medium">
@@ -841,7 +840,7 @@ export function Chatbot({
           effect={defaultEffect}
           opacity={0.18}
           interactive={false}
-          className="shrink-0 border-b border-line bg-surface-raised/70"
+          className="shrink-0 border-b border-line bg-surface-raised/70 surface-raised"
         >
           <header
             data-slot="chatbot-header"
@@ -917,7 +916,7 @@ export function Chatbot({
               <EffectSurface
                 effect={defaultEffect}
                 opacity={0.25}
-                className="my-auto rounded-(--card-radius) border border-line bg-surface-raised/60 p-6 sm:p-8"
+                className="my-auto rounded-(--card-radius) border border-line bg-surface-raised/60 surface-raised p-6 sm:p-8"
               >
                 <div className="flex flex-col items-center gap-5 text-center">
                   <div className="flex size-11 items-center justify-center rounded-xl border border-line bg-background text-primary shadow-xs">
@@ -967,7 +966,7 @@ export function Chatbot({
                         </div>
                       ) : (
                         <div className="flex items-start gap-3">
-                          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised text-primary">
+                          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised surface-raised text-primary">
                             <Bot className="size-3.5" />
                           </span>
                           <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -1053,7 +1052,7 @@ export function Chatbot({
                             {turn.approval && (
                               <div data-slot="chatbot-approval">
                                 {turn.approval.decision ? (
-                                  <div className="flex items-center justify-between gap-3 rounded-(--card-radius) border border-line bg-surface-raised px-3.5 py-2.5 text-xs">
+                                  <div className="flex items-center justify-between gap-3 rounded-(--card-radius) border border-line bg-surface-raised surface-raised px-3.5 py-2.5 text-xs">
                                     <div className="flex items-center gap-2">
                                       <StatusMark
                                         status={turn.approval.decision === "deny" ? "cancelled" : "done"}
@@ -1152,7 +1151,7 @@ export function Chatbot({
         {/* Bottom Composer */}
         <div
           data-slot="chatbot-composer"
-          className="shrink-0 border-t border-line bg-surface-raised/60 px-3 py-3 sm:px-4"
+          className="shrink-0 border-t border-line bg-surface-raised/60 surface-raised px-3 py-3 sm:px-4"
         >
           <div className="mx-auto w-full max-w-3xl">
             <PromptInput onSubmit={handlePromptSubmit}>

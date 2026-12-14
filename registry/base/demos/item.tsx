@@ -17,12 +17,12 @@ export default function ItemDemo() {
     <div className="flex w-full max-w-md flex-col gap-4">
       <Item variant="outline">
         <ItemContent>
-          <ItemTitle>Basic item</ItemTitle>
-          <ItemDescription>A simple item with a title and a description.</ItemDescription>
+          <ItemTitle>Invoice INV-2048</ItemTitle>
+          <ItemDescription>Due March 28 · $1,240.00 · Acme Studio</ItemDescription>
         </ItemContent>
         <ItemActions>
           <Button variant="outline" size="sm">
-            Action
+            Pay now
           </Button>
         </ItemActions>
       </Item>
@@ -32,7 +32,7 @@ export default function ItemDemo() {
             <BadgeCheck className="size-5" />
           </ItemMedia>
           <ItemContent>
-            <ItemTitle>Your profile has been verified.</ItemTitle>
+            <ItemTitle>Your identity has been verified</ItemTitle>
           </ItemContent>
           <ItemActions>
             <ChevronRight className="size-4" />
@@ -46,18 +46,27 @@ export default function ItemDemo() {
 export const variants = {
   Group: () => (
     <ItemGroup className="w-full max-w-md rounded-(--card-radius) border">
-      {["Ada", "Grace"].map((name, i) => (
+      {[
+        { name: "Ada Lovelace", email: "ada@analytical.dev" },
+        { name: "Grace Hopper", email: "grace@cobol.org" },
+        { name: "Katherine Johnson", email: "kj@nasa.example" },
+      ].map(({ name, email }, i) => (
         <div key={name}>
           {i > 0 && <ItemSeparator />}
           <Item>
             <ItemMedia>
               <Avatar>
-                <AvatarFallback>{name.slice(0, 2)}</AvatarFallback>
+                <AvatarFallback>
+                  {name
+                    .split(" ")
+                    .map((w) => w[0])
+                    .join("")}
+                </AvatarFallback>
               </Avatar>
             </ItemMedia>
             <ItemContent>
               <ItemTitle>{name}</ItemTitle>
-              <ItemDescription>{name.toLowerCase()}@example.com</ItemDescription>
+              <ItemDescription>{email}</ItemDescription>
             </ItemContent>
           </Item>
         </div>

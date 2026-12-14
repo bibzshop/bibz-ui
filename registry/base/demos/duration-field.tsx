@@ -5,9 +5,10 @@ import { DurationField } from "@/registry/base/ui/duration-field";
 export default function DurationFieldDemo() {
   const [ms, setMs] = React.useState(900_000);
   return (
-    <div className="flex flex-col items-center gap-2">
-      <DurationField label="Timeout" value={ms} onValueChange={setMs} storage="ms" units={["s", "min", "h"]} />
-      <span className="text-xs text-muted-foreground tabular-nums">Stored: {ms} ms</span>
+    <div className="grid w-fit gap-2">
+      <span className="text-sm leading-none font-medium">Request timeout</span>
+      <DurationField label="Request timeout" value={ms} onValueChange={setMs} storage="ms" units={["s", "min", "h"]} />
+      <span className="text-sm text-muted-foreground tabular-nums">Stored as {ms.toLocaleString("en-US")} ms.</span>
     </div>
   );
 }

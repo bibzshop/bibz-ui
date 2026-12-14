@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 /**
  * DotMeter — an animated dot-matrix quota and multi-goal meter where dots pour
  * in like grains with staggered spring/opacity timing.
@@ -20,7 +21,6 @@
  * Uses `motion/react` with `useMotionPreset()` and pure theme tokens.
  */
 import * as React from "react";
-import { motion } from "motion/react";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
@@ -448,7 +448,7 @@ export function DotMeter({
         data-size={size}
         data-mode={isMulti ? "multi" : "single"}
         className={cn(
-          "flex flex-col gap-3 rounded-(--card-radius) border border-line bg-surface-raised p-4 shadow-(--card-shadow)",
+          "flex flex-col gap-3 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-4 shadow-(--card-shadow)",
           className,
         )}
         {...props}

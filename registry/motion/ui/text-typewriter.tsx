@@ -47,7 +47,7 @@ export function TextTypewriter({
       if (!out) return;
       const initial = out.textContent;
       const cycling = lines.length > 1 && loop;
-      const tl = ctx.timeline({ loop: cycling, delay }, { reduced: "skip" });
+      const tl = ctx.timeline({ loop: cycling, delay }, { reduced: "skip", whileVisible: cycling });
       const state = { n: 0 };
       lines.forEach((line, i) => {
         const show = () => {

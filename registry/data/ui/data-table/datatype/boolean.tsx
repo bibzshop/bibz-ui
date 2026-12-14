@@ -1,5 +1,5 @@
-import { Check } from "@/registry/core/lib/icons";
 import { Checkbox } from "@/registry/base/ui/checkbox";
+import { Check } from "@/registry/core/lib/icons";
 import { Blank } from "./shared";
 
 interface BooleanTypeProps {

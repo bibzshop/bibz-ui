@@ -13,7 +13,20 @@ export const variants = {
 };
 
 export const props = [
-  { name: "tasks", type: "RoadmapTask[]", description: "Initial tasks shared across Table, Kanban, Gantt, and Calendar." },
-  { name: "defaultView", type: '"table" | "kanban" | "gantt" | "calendar"', default: '"table"', description: "Opening view tab." },
-  { name: "onTasksChange", type: "(tasks: RoadmapTask[]) => void", description: "Fires whenever any view edits or reschedules a task." },
+  {
+    name: "tasks",
+    type: "RoadmapTask[]",
+    description: "Initial tasks shared across Table, Kanban, Gantt, and Calendar.",
+  },
+  {
+    name: "defaultView",
+    type: '"table" | "kanban" | "gantt" | "calendar"',
+    default: '"table"',
+    description: "Opening view tab.",
+  },
+  {
+    name: "onTasksChange",
+    type: "(tasks: RoadmapTask[]) => void",
+    description: "Fires whenever any view edits or reschedules a task.",
+  },
 ];

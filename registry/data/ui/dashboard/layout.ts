@@ -70,6 +70,7 @@ const KIND_SHAPE: Readonly<Record<string, Shape>> = {
   heatmap: { h: 4, minH: 3, minW: 4 },
   timeline: { h: 3, minH: 2, minW: 4 },
   spotlight: { h: 5, minH: 3, minW: 3 },
+  custom: { h: 4, minH: 3, minW: 3 },
 };
 
 const FALLBACK_SHAPE: Shape = { h: 3, minH: 2, minW: 3 };
@@ -79,7 +80,7 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 
 /** The default cell size and its bounds for `widget` on `bp`. */
 export function sizeOf(
-  widget: Pick<DashboardWidget, "key" | "kind" | "size">,
+  widget: Pick<DashboardWidget, "key" | "kind" | "size" | "rows">,
   bp: Breakpoint,
 ): Omit<Cell, "i" | "x" | "y"> {
   const cols = COLS[bp];
@@ -87,7 +88,7 @@ export function sizeOf(
   const minW = clamp(Math.round((shape.minW * cols) / 12), 1, cols);
   return {
     w: clamp(WIDTH[bp][widget.size], minW, cols),
-    h: shape.h,
+    h: clamp(widget.rows ?? shape.h, shape.minH, MAX_H),
     minW,
     minH: shape.minH,
     maxW: cols,

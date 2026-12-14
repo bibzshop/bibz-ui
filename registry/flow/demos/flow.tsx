@@ -139,7 +139,7 @@ const INITIAL_NODES: PipelineNode[] = [
     index: 0,
     hasSource: true,
   }),
-  node("router", 300, 150, {
+  node("router", 330, 150, {
     title: "Prompt Router",
     description: "Intent classifier",
     metric: "99.2% conf",
@@ -149,7 +149,7 @@ const INITIAL_NODES: PipelineNode[] = [
     hasTarget: true,
     hasSource: true,
   }),
-  node("llm", 600, 40, {
+  node("llm", 640, 40, {
     title: "LLM Agent",
     description: "sonnet-4 · temp 0.2",
     metric: "68 tok/s",
@@ -159,7 +159,7 @@ const INITIAL_NODES: PipelineNode[] = [
     hasTarget: true,
     hasSource: true,
   }),
-  node("vector", 600, 260, {
+  node("vector", 640, 260, {
     title: "Vector Lookup",
     description: "pgvector · top-6",
     metric: "6 chunks",
@@ -169,7 +169,7 @@ const INITIAL_NODES: PipelineNode[] = [
     hasTarget: true,
     hasSource: true,
   }),
-  node("dispatch", 900, 150, {
+  node("dispatch", 950, 150, {
     title: "Dispatch Output",
     description: "Slack + webhook sink",
     metric: "200 OK",
@@ -306,7 +306,7 @@ export default function FlowDemo() {
   );
 
   return (
-    <div className="h-[540px] w-full overflow-hidden rounded-(--card-radius) border">
+    <div className="h-[calc(100dvh-4rem)] max-h-[720px] min-h-[420px] w-full overflow-hidden rounded-(--card-radius) border">
       <Flow<PipelineNode, FlowEdgeType>
         id="flow-pipeline"
         nodes={nodes}

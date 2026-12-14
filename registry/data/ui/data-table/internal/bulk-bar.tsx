@@ -1,6 +1,6 @@
 import type * as React from "react";
-import { Trash2, X } from "@/registry/core/lib/icons";
 import { Button } from "@/registry/base/ui/button";
+import { Trash2, X } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { useDataTableLabels } from "../labels";
 

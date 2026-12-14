@@ -11,7 +11,7 @@ const sources: Source[] = [
   { url: "https://developer.mozilla.org/en-US/docs/Web/API/setTimeout", title: "setTimeout() – MDN" },
 ];
 
-const answer = `An effect's cleanup runs before the next effect and on unmount ([1](https://react.dev/reference/react/useEffect)), so clearing the timer there cancels the pending call (https://developer.mozilla.org/en-US/docs/Web/API/setTimeout). There is also a [handy playground](https://example.com/playground) — not one of the pages read, so it asks first.`;
+const answer = `An effect's cleanup runs before the next effect and on unmount [1](https://react.dev/reference/react/useEffect), so clearing the timer there cancels the pending call [2](https://developer.mozilla.org/en-US/docs/Web/API/setTimeout). There is also a [handy playground](https://example.com/playground) — not one of the pages read, so it asks first.`;
 
 export default function CitationsDemo() {
   return (

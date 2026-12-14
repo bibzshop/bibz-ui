@@ -1,5 +1,6 @@
 "use client";
 
+import { type Editor, ReactRenderer } from "@tiptap/react";
 /**
  * Editor suggestion — what the slash, mention and emoji menus share: a
  * `render` for TipTap's suggestion utility (mounted and positioned by the
@@ -9,7 +10,6 @@
  *   function MyMenu(props) { return <EditorSuggestionList {...props} getKey={(i) => i.id} renderItem={…} /> }
  */
 import type { SuggestionKeyDownProps, SuggestionProps } from "@tiptap/suggestion";
-import { type Editor, ReactRenderer } from "@tiptap/react";
 import * as React from "react";
 
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/registry/base/ui/command";
@@ -156,4 +156,4 @@ function EditorSuggestionList<I>({
   );
 }
 
-export { suggestionRender, EditorSuggestionList };
+export { EditorSuggestionList, suggestionRender };

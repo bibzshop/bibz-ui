@@ -2,10 +2,10 @@ import "@/registry/whiteboard/ui/whiteboard/whiteboard.css";
 
 import { Trash2 } from "@/registry/core/lib/icons";
 import {
+  useWhiteboard,
   Whiteboard,
   WhiteboardCanvas,
   WhiteboardOverlay,
-  useWhiteboard,
 } from "@/registry/whiteboard/ui/whiteboard/whiteboard";
 import {
   WhiteboardToolbar,

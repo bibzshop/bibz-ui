@@ -1,4 +1,8 @@
 "use client";
+import * as React from "react";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from "@/registry/base/ui/avatar";
+import { Badge } from "@/registry/base/ui/badge";
+import { Check, ExternalLink, Minus, Star } from "@/registry/core/lib/icons";
 /**
  * Data cells — small renderers for one table cell, usable in a `data-table`
  * (`overrides.cell`), a plain `table`, a list or a card: progress, sparkline,
@@ -14,25 +18,21 @@
  *
  * Texts are English; pass `locale` for numbers and dates, `labels` where a cell writes words.
  */
-import { Slot } from "radix-ui";
-import * as React from "react";
-import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from "@/registry/base/ui/avatar";
-import { Badge } from "@/registry/base/ui/badge";
-import { Check, ExternalLink, Minus, Star } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, useActiveEffect } from "@/registry/core/lib/utils";
 import { effectFill, type FillMode, resolveFillMode } from "@/registry/data/lib/effect-fill";
-import { NumberRoll } from "@/registry/motion/ui/number-roll";
 import {
   DeltaChip,
   type DeltaChipProps,
-  MICRO_TONE,
   type MeterThresholds,
+  MICRO_TONE,
   type MicroTone,
   ProgressRing,
   SparkBars,
   Sparkline,
   thresholdTone,
 } from "@/registry/data/ui/micro-chart";
+import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 /* ── shared ────────────────────────────────────────────────────────────── */
 
@@ -683,7 +683,7 @@ export interface LinkCellProps extends React.ComponentProps<"a"> {
 /** A link that never triggers the row's own click. */
 function LinkCell({ asChild = false, external, href, className, children, onClick, ...props }: LinkCellProps) {
   const ext = external ?? /^https?:\/\//.test(href ?? "");
-  const Comp = asChild ? Slot.Root : "a";
+  const Comp = asChild ? Slot : "a";
   return (
     <Comp
       data-slot="data-cell-link"

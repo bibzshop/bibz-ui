@@ -5,8 +5,17 @@
   "chroma": 1,
   "skin": "linear",
   "texture": 0,
-  "icons": { "set": "lucide", "stroke": "regular", "duotone": false },
-  "fonts": { "body": "inter", "display": "inter", "code": "jetbrains-mono" },
+  "icons": {
+    "set": "lucide",
+    "stroke": "regular",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "inter",
+    "display": "inter",
+    "code": "jetbrains-mono"
+  },
   "mode": "dark",
-  "motion": "full"
+  "motion": "full",
+  "animation": "calm"
 }

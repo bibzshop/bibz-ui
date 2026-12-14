@@ -1,12 +1,12 @@
 "use client";
 
+import { ScrollArea as ScrollAreaPrimitive } from "radix-ui";
 /**
  * ScrollArea — a scroll container with a styled scrollbar.
  * Parts: ScrollArea, ScrollBar (`orientation`).
  */
 import type * as React from "react";
 import { cn } from "@/registry/core/lib/utils";
-import { ScrollArea as ScrollAreaPrimitive } from "radix-ui";
 
 function ScrollArea({ className, children, ...props }: React.ComponentProps<typeof ScrollAreaPrimitive.Root>) {
   return (

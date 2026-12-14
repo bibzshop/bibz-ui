@@ -330,7 +330,7 @@ export function ApiKeys({
       data-slot="api-keys"
       {...effectProps(effect)}
       className={cn(
-        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
         effectClass(effect),
         className,
       )}
@@ -436,7 +436,7 @@ export function ApiKeys({
       </AnimatePresence>
 
       {/* Filter bar */}
-      <div className="flex flex-col gap-2.5 border-b border-line bg-surface-sunken/50 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2.5 border-b border-line bg-surface-sunken/50 surface-sunken px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter API keys by status">
           {(
             [
@@ -509,7 +509,7 @@ export function ApiKeys({
                     <Badge variant="outline" className={cn("capitalize", statusBadgeClass(record.status))}>
                       {record.status}
                     </Badge>
-                    <code className="inline-flex items-center gap-1 rounded-(--badge-radius) border border-line bg-surface-sunken px-2 py-0.5 font-mono text-[11px] text-foreground">
+                    <code className="inline-flex items-center gap-1 rounded-(--badge-radius) border border-line bg-surface-sunken surface-sunken px-2 py-0.5 font-mono text-[11px] text-foreground">
                       {maskedToken}
                     </code>
                     <CopyButton
@@ -593,16 +593,18 @@ export function ApiKeys({
                         )}
                       </AnimatePresence>
                     ) : (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => handleRemoveKey(record.id)}
-                        aria-label={`Remove ${record.name}`}
-                        className="text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
+                      <div className="flex min-w-[3.25rem] justify-end">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => handleRemoveKey(record.id)}
+                          aria-label={`Remove ${record.name}`}
+                          className="text-muted-foreground hover:text-destructive"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </div>
                     )}
                   </div>
                 </div>

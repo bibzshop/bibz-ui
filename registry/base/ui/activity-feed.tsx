@@ -8,8 +8,9 @@
  * ActivityFeedTime, ActivityFeedBody.
  * (Not `timeline`: that name is the scroll animation of the motion family.)
  */
-import { Slot } from "radix-ui";
+
 import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -151,7 +152,7 @@ function ActivityFeedItem({
   asChild = false,
   ...props
 }: React.ComponentProps<"li"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "li";
+  const Comp = asChild ? Slot : "li";
   return (
     <Comp
       data-slot="activity-feed-item"
@@ -268,12 +269,12 @@ function ActivityFeedBody({ className, ...props }: React.ComponentProps<"div">) 
 
 export {
   ActivityFeed,
-  ActivityFeedGroup,
-  ActivityFeedItem,
-  ActivityFeedIndicator,
-  ActivityFeedContent,
-  ActivityFeedHeader,
-  ActivityFeedTitle,
-  ActivityFeedTime,
   ActivityFeedBody,
+  ActivityFeedContent,
+  ActivityFeedGroup,
+  ActivityFeedHeader,
+  ActivityFeedIndicator,
+  ActivityFeedItem,
+  ActivityFeedTime,
+  ActivityFeedTitle,
 };

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
 import type { Source } from "@/registry/ai/lib/source-utils";
-import { Button } from "@/registry/base/ui/button";
 import { SourceCards, SourcesSheet, SourcesStrip } from "@/registry/ai/ui/sources";
+import { Button } from "@/registry/base/ui/button";
 import { RotateCcw } from "@/registry/core/lib/icons";
 
 const sources: Source[] = [

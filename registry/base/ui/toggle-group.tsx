@@ -1,12 +1,12 @@
 "use client";
 
+import type { VariantProps } from "class-variance-authority";
+import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
 /**
  * ToggleGroup — a set of toggles, single or multiple choice.
  * Props: `type`, `variant`, `size`, `spacing`. Parts: ToggleGroup, ToggleGroupItem.
  */
 import * as React from "react";
-import type { VariantProps } from "class-variance-authority";
-import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
 
 import { toggleVariants } from "@/registry/base/ui/toggle";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";

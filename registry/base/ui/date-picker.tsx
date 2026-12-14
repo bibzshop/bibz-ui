@@ -369,7 +369,11 @@ function DatePickerContent({ className, children, onKeyDown, ...props }: React.C
       collisionPadding={8}
       {...effectProps(root.effect)}
       onKeyDown={handleKeyDown}
-      className={cn("w-auto max-w-[calc(100vw-1rem)] overflow-hidden p-0", effectClass(root.effect), className)}
+      className={cn(
+        "max-h-(--radix-popover-content-available-height) w-auto max-w-[calc(100vw-1rem)] overflow-x-hidden overflow-y-auto p-0",
+        effectClass(root.effect),
+        className,
+      )}
       {...props}
     >
       <motion.div
@@ -536,10 +540,10 @@ function DatePickerCalendar({ className }: { className?: string }) {
 
 export {
   DatePicker,
-  DatePickerTrigger,
+  DatePickerCalendar,
   DatePickerContent,
   DatePickerPresets,
-  DatePickerCalendar,
+  DatePickerTrigger,
   datePickerPresets,
   formatSelection as formatDateSelection,
   useDatePicker,

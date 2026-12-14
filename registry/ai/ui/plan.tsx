@@ -26,7 +26,7 @@ export function Plan({
       data-slot="plan"
       {...effectProps(effect)}
       className={cn(
-        "flex min-w-0 flex-col overflow-hidden rounded-(--card-radius) border border-transparent bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]",
+        "flex min-w-0 flex-col overflow-hidden rounded-(--card-radius) border border-transparent bg-surface-raised surface-raised shadow-[0_0_0_1px_var(--color-line)]",
         effectClass(fx),
         className,
       )}

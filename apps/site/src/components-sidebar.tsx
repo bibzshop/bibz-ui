@@ -1,6 +1,6 @@
 /**
  * The components menu, built on the library's own Sidebar: the four section
- * headings (Primitives, Effects & Motion, AI & Data, Composed), their shelves
+ * headings (Primitives, Motion & effects, Apps & kits, Templates), their shelves
  * as collapsible groups (the height animates, the items come in one after the
  * other), and a filter at the top. On a phone it is the Sidebar's sheet, opened
  * from the top bar.
@@ -107,7 +107,12 @@ function ShelfGroup({
             {items.map((e) => (
               <SidebarMenuSubItem key={e.name} data-row>
                 <SidebarMenuSubButton asChild isActive={e.name === current}>
-                  <NavLink to={`/components/${e.name}`} data-component-item={e.name} onClick={onNavigate}>
+                  <NavLink
+                    viewTransition
+                    to={`/components/${e.name}`}
+                    data-component-item={e.name}
+                    onClick={onNavigate}
+                  >
                     <span>{e.title ?? e.name}</span>
                   </NavLink>
                 </SidebarMenuSubButton>
@@ -175,7 +180,7 @@ export function ComponentsSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild isActive={!name}>
-              <NavLink to="/components" end onClick={close}>
+              <NavLink viewTransition to="/components" end onClick={close}>
                 <LayoutGrid />
                 <span>All components</span>
               </NavLink>

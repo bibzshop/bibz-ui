@@ -69,7 +69,7 @@ import {
   SlashIcon,
   UserIcon,
 } from "@/registry/core/lib/icons";
-import { type EffectProp, cn, effectClass, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, useActiveEffect } from "@/registry/core/lib/utils";
 
 type Source<T> = readonly T[] | ((query: string) => Promise<readonly T[]>);
 
@@ -167,9 +167,7 @@ function sameDraft(a: PromptDraft, b: PromptDraft): boolean {
 
 /** The active trigger's rows: a static list ranked by the query, or the async source's answer. */
 function useTriggerItems(trigger: PromptInputTrigger | undefined, query: string | undefined) {
-  const [result, setResult] = useState<{ key: string; char: string; items: readonly PromptTriggerItem[] } | null>(
-    null,
-  );
+  const [result, setResult] = useState<{ key: string; char: string; items: readonly PromptTriggerItem[] } | null>(null);
   const source = trigger?.items;
   const char = trigger?.char ?? "";
   const key = trigger && query !== undefined ? `${char}\u0000${query}` : "";
@@ -541,8 +539,7 @@ function PromptInputEditor({
   }, [trigger, items, kindIcons, iconFor, query]);
 
   // A query with spaces that finds nothing is prose, not a search: the menu steps aside.
-  const open =
-    trigger !== undefined && !(query?.includes(" ") && options.length === 0 && !searching);
+  const open = trigger !== undefined && !(query?.includes(" ") && options.length === 0 && !searching);
   const triggerKey = live ? `${live.char}:${live.start}:${live.query}` : "";
   // biome-ignore lint/correctness/useExhaustiveDependencies: back to the first row when the query changes.
   useEffect(() => setActive(0), [triggerKey]);
@@ -776,7 +773,7 @@ function PromptInputEditor({
             className={cn(
               "z-50 w-[min(22rem,calc(100vw-1rem))] overflow-hidden rounded-[calc(var(--overlay-radius)+0.25rem)] border border-line bg-popover text-popover-foreground shadow-(--overlay-shadow) surface-overlay outline-hidden",
               "max-sm:w-(--radix-popper-anchor-width)",
-              "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-1 data-[state=open]:duration-fast motion-reduced:data-[state=open]:slide-in-from-bottom-0",
+              "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-1 data-[state=open]:duration-fast motion-reduced:data-[state=open]:slide-in-from-bottom-0 data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0",
               fx === "glass" && effectClass("glass"),
               menuClassName,
             )}

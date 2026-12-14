@@ -9,8 +9,9 @@
  * auto = chips up to 8 options), `allowCustom` (Enter adds a typed value),
  * `placeholder`, `emptyLabel`, `addLabel(value)`, `removeLabel(label)`.
  */
-import * as React from "react";
+
 import { Command as CommandPrimitive, useCommandState } from "cmdk";
+import * as React from "react";
 
 import { Command, CommandEmpty, CommandItem, CommandList } from "@/registry/base/ui/command";
 import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popover";

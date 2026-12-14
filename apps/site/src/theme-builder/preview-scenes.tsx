@@ -28,9 +28,34 @@ import {
 } from "@/registry/base/ui/card";
 import { Checkbox } from "@/registry/base/ui/checkbox";
 import { type ChoiceCardItem, ChoiceCards } from "@/registry/base/ui/choice-cards";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/registry/base/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/registry/base/ui/dropdown-menu";
 import { Input } from "@/registry/base/ui/input";
 import { Kbd, KbdGroup } from "@/registry/base/ui/kbd";
 import { PaceBar } from "@/registry/base/ui/pace-bar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/registry/base/ui/popover";
 import { Progress } from "@/registry/base/ui/progress";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Slider } from "@/registry/base/ui/slider";
@@ -720,6 +745,53 @@ export function ComponentsScene() {
         </CardHeader>
         <CardContent>
           <ChoiceCards value={plan} onValueChange={setPlan} columns={3} items={PLAN_ITEMS} />
+        </CardContent>
+      </Card>
+
+      {/* Overlays: the material's reveal plays from each trigger */}
+      <Card padding="sm">
+        <CardHeader>
+          <CardTitle className="text-base">Overlays</CardTitle>
+          <CardDescription>Open each one to see the material and its reveal.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline">Menu</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuLabel>Workspace</DropdownMenuLabel>
+              <DropdownMenuItem>Profile</DropdownMenuItem>
+              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>Sign out</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline">Popover</Button>
+            </PopoverTrigger>
+            <PopoverContent>
+              <PopoverHeader>
+                <PopoverTitle>Quick note</PopoverTitle>
+                <PopoverDescription>A popover on the same surface level as menus.</PopoverDescription>
+              </PopoverHeader>
+            </PopoverContent>
+          </Popover>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button>Dialog</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Publish theme</DialogTitle>
+                <DialogDescription>A floating surface with its own reveal.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button>Publish</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </CardContent>
       </Card>
 

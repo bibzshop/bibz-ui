@@ -2,18 +2,25 @@ import { Stagger } from "@/registry/motion/ui/stagger";
 
 import { Replay } from "./shared/replay";
 
-const features = ["Themes", "Icons", "Motion", "Effects", "Data", "AI", "Blocks", "Patterns"];
+const features = [
+  { name: "Themes", note: "11 styles" },
+  { name: "Icons", note: "5 sets" },
+  { name: "Motion", note: "7 presets" },
+  { name: "Effects", note: "Canvas, WebGL" },
+  { name: "Data", note: "Tables, charts" },
+  { name: "AI", note: "Chat, agents" },
+  { name: "Blocks", note: "Full pages" },
+  { name: "Patterns", note: "Ready cards" },
+];
 
 export default function StaggerDemo() {
   return (
     <Replay>
-      <Stagger trigger="mount" className="grid w-full max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+      <Stagger trigger="mount" className="grid w-full max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
         {features.map((f) => (
-          <div
-            key={f}
-            className="rounded-(--card-radius) border border-line bg-surface-raised px-4 py-6 text-center text-sm font-medium text-foreground"
-          >
-            {f}
+          <div key={f.name} className="rounded-(--card-radius) border border-line bg-surface-raised p-4">
+            <div className="text-sm font-semibold text-foreground">{f.name}</div>
+            <div className="mt-1 text-xs text-muted-foreground">{f.note}</div>
           </div>
         ))}
       </Stagger>

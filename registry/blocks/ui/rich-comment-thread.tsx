@@ -16,8 +16,8 @@ import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { CircleCheck, MessageSquareReply, Smile } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
-import { EditorComposer } from "@/registry/editor/ui/editor-composer";
 import { codeBlockExtension } from "@/registry/editor/ui/editor-code-block";
+import { EditorComposer } from "@/registry/editor/ui/editor-composer";
 import type { MentionUser } from "@/registry/editor/ui/editor-mention";
 import { mentionExtension } from "@/registry/editor/ui/editor-mention";
 import { RichTextViewer } from "@/registry/editor/ui/rich-text-viewer";
@@ -179,7 +179,7 @@ function RichCommentThread({
     <section
       data-slot="rich-comment-thread"
       className={cn(
-        "mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-(--card-radius) border border-line bg-card p-5 text-card-foreground shadow-(--card-shadow)",
+        "mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-(--card-radius) border border-line bg-card surface-card p-5 text-card-foreground shadow-(--card-shadow)",
         className,
       )}
       {...props}

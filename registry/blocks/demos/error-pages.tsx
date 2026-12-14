@@ -6,7 +6,7 @@ const noop = () => {};
 
 export default function ErrorPagesDemo() {
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-svh overflow-y-auto">
       <ErrorPage kind="not-found" onHome={noop} onBack={noop} onSearch={noop} />
     </div>
   );

@@ -485,4 +485,4 @@ function TagsInputError({
   );
 }
 
-export { TagsInput, TagsInputField, TagsInputItem, TagsInputInput, TagsInputError, useTagsInput };
+export { TagsInput, TagsInputError, TagsInputField, TagsInputInput, TagsInputItem, useTagsInput };

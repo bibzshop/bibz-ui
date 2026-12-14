@@ -5,15 +5,23 @@
  * agent is given: the skill's index, `llms.txt`, `llms-full.txt`, the MCP server.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { register } from "node:module";
 import { dirname, join, relative } from "node:path";
+import { itemOn, PRIMITIVES } from "../../../scripts/primitives/index.mjs";
 
-export const SETUP = `1. shadcn on Radix: \`npx shadcn@latest init -b radix\` (React 19, Tailwind 4, the \`@/\` alias on \`src/\`).
-2. Declare the registry in \`components.json\`: \`"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }\`.
+export const SETUP = `1. shadcn: \`npx shadcn@latest init\` (React 19, Tailwind 4, the \`@/\` alias on \`src/\`).
+2. Declare the registry in \`components.json\`: \`"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }\` for Radix (default); \`…/r/base-ui/{name}.json\` for Base UI, \`…/r/ui-sdk/{name}.json\` for UI SDK (see "Primitive libraries").
 3. \`npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o\` (styles: see below; \`-o\` because \`-y\` alone stops on an existing file).
 4. Main CSS, in this order, and nothing else from shadcn's init (delete its \`@theme inline\`, \`:root\` and \`.dark\` blocks: Bibz owns the tokens):
    \`@import "tailwindcss"; @import "tw-animate-css"; @import "./styles/bibz/bibz.css"; @import "./styles/bibz/skins/<id>.css";\`
 5. Wrap the app: \`<ThemeProvider defaultTheme={withStyle(DEFAULT_THEME, "<id>")}>\` from \`@/lib/theme\`.
 6. Add components: \`npx shadcn@latest add @bibz/<name> -y -o\`. Their dependencies (other items, npm packages) come with them.`;
+
+/** How a project picks the headless library under the components (docs/primitives.md). */
+export const PRIMITIVES_GUIDE = `Every component exists on ${PRIMITIVES.map((p) => `${p.title}${p.beta ? " (beta)" : ""}`).join(", ")}: same item names, parts, props (\`asChild\`, \`onOpenChange\`, \`onValueChange\`…), \`data-slot\`s and classes, so code and styles do not change. Pick one per project, by the \`@bibz\` URL in \`components.json\`:
+${PRIMITIVES.map((p) => `- ${p.title}: \`"@bibz": "https://ui.bibz-lab.fr/r/${p.path}{name}.json"\`${p.path ? "" : ` (default; to pin it: \`/r/${p.id}/{name}.json\`)`}`).join("\n")}
+On UI SDK, put \`@import "@ui-sdk/core/layer.css";\` first in the main stylesheet, above \`tailwindcss\`.
+By import instead: \`@bibzshop/ui/<family>\` is Radix, \`@bibzshop/ui/base-ui/<family>\` and \`@bibzshop/ui/ui-sdk/<family>\` the others; \`@bibzshop/ui/core\` (theme, icons) is shared. Do not mix libraries in one project.`;
 
 export const RULES = `- Icons come only from \`@/lib/icons\`, under their Lucide names (\`ChevronDown\`, \`Search\`). Never import \`lucide-react\` or another icon package: the theme swaps the set.
 - Colours, radii and shadows come only from tokens and roles (\`bg-background\`, \`text-muted-foreground\`, \`bg-surface-raised\`, \`border-line\`, \`rounded-(--card-radius)\`). Never a raw colour (\`bg-white\`, \`#fff\`, \`text-gray-500\`): it breaks every style, palette and dark mode.
@@ -294,6 +302,11 @@ export function loadCatalog(root) {
         internal: raw.meta?.internal === true,
         /** Former item names now merged into this one (their files are files of this item). */
         replaces: raw.meta?.replaces ?? [],
+        /** The other libraries where the item has code of its own (twins), and its dependencies there. */
+        ownCode: PRIMITIVES.slice(1)
+          .map((p) => ({ id: p.id, on: itemOn(raw, dir, p.id) }))
+          .filter(({ on }) => on.twins.length > 0)
+          .map(({ id, on }) => ({ id, dependencies: on.dependencies ?? [] })),
         demo: existsSync(join(dir, "demos", `${raw.name}.tsx`))
           ? relative(root, join(dir, "demos", `${raw.name}.tsx`))
           : undefined,
@@ -386,6 +399,68 @@ export async function loadTheme(root) {
   return { styles: SKINS, palettes: PALETTES, presets };
 }
 
+/** Lets Node import the engine's TypeScript, whose relative imports have no extension. */
+const tsResolver = `export async function resolve(specifier, context, next) {
+  try { return await next(specifier, context); }
+  catch (error) { if (specifier.startsWith(".") && !/\\.\\w+$/.test(specifier)) return next(specifier + ".ts", context); throw error; }
+}`;
+let tsResolving = false;
+
+/** The theme engine's catalogue (registry/core/lib/engine): every id an agent may write in a `Theme`. */
+export async function loadEngine(root) {
+  if (!tsResolving) {
+    register(`data:text/javascript,${encodeURIComponent(tsResolver)}`);
+    tsResolving = true;
+  }
+  const dir = join(root, "registry/core/lib/engine");
+  const [animation, atmosphere, material, tweaks] = await Promise.all(
+    ["animation", "atmosphere", "material", "tweaks"].map((f) => import(join(dir, `${f}.ts`))),
+  );
+  return {
+    materials: material.MATERIALS,
+    reveals: material.REVEALS,
+    animations: animation.ANIMATIONS,
+    backdrops: atmosphere.BACKDROPS,
+    shaders: atmosphere.SHADERS,
+    shaderLayers: atmosphere.SHADER_LAYERS,
+    shadows: tweaks.SHADOW_KINDS,
+  };
+}
+
+/** The engine guide: the layers, a theme as JSON, the component contract. */
+export function engineGuide(root) {
+  return readFileSync(join(root, "docs/engine.md"), "utf8").trim();
+}
+
+/** The catalogue as markdown, one line per id. */
+export function renderEngine(e) {
+  const params = (m) =>
+    m.params.length
+      ? m.params
+          .map((p) => `\`${p.key}\` ${p.options ? p.options.join("|") : `${p.min}-${p.max}`} (${p.default})`)
+          .join(", ")
+      : "none";
+  return [
+    "## Materials: `material: { id, params, reveal }`, params as `key range (default)`",
+    ...e.materials.map((m) => `- ${m.id}: ${m.description} Reveal \`${m.reveal}\`. Params: ${params(m)}.`),
+    "",
+    '## Reveals: `material.reveal` ("auto" = the material\'s own)',
+    ...e.reveals.map((r) => `- ${r.id}: ${r.description}`),
+    "",
+    '## Animation presets: `animation` ("auto" = the style\'s own, or an AnimationSpec)',
+    ...e.animations.map((a) => `- ${a.id}: ${a.description} (${a.duration} ms, ${a.easing.type})`),
+    "",
+    "## Backdrops: `atmosphere.backdrop`",
+    ...e.backdrops.map((b) => `- ${b.id}: ${b.description}`),
+    "",
+    "## Shaders: `atmosphere.shaders: { <id>: 0-1 }`, `atmosphere.layer` " +
+      e.shaderLayers.map((l) => l.id).join(" | "),
+    ...e.shaders.map((s) => `- ${s.id}: ${s.description}`),
+    "",
+    `## Shadows: \`tweaks.shadow\`: ${e.shadows.map((s) => s.id).join(" | ")}`,
+  ].join("\n");
+}
+
 /** One item as markdown: what an agent needs to install and use it, nothing else. */
 export function describeItem(catalog, item, options) {
   const { header, props, snippet } = catalog.usageOf(item, options);
@@ -401,6 +476,16 @@ export function describeItem(catalog, item, options) {
     if (item.registryDependencies.length) out.push(`Brings: ${item.registryDependencies.join(", ")}`);
     if (item.docs) out.push(`After install: ${item.docs}`);
     if (item.replaces.length) out.push(`Includes (former items, now files of this one): ${item.replaces.join(", ")}`);
+    const lib = PRIMITIVES.find((p) => p.id === options?.primitives);
+    if (lib?.path) {
+      const own = item.ownCode.find((o) => o.id === lib.id);
+      out.push(
+        `On ${lib.title}: registry \`https://ui.bibz-lab.fr/r/${lib.path}{name}.json\`; ${own ? `its own ${lib.title} code, needs ${own.dependencies.join(", ") || "nothing more"}` : "the same code as on Radix"}.`,
+      );
+    } else if (item.ownCode.length)
+      out.push(
+        `Also on: ${item.ownCode.map((o) => PRIMITIVES.find((p) => p.id === o.id)?.title).join(", ")} (same API; pass \`primitives\` for details).`,
+      );
   }
   if (header) out.push("", header);
   if (props.length) {

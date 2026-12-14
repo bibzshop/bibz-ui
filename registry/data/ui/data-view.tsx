@@ -22,15 +22,7 @@ import { Input } from "@/registry/base/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/registry/base/ui/sheet";
-import {
-  ArrowUpDown,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "@/registry/core/lib/icons";
+import { ArrowUpDown, Check, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -339,7 +331,7 @@ export function DataViews<T>({
         "flex w-full min-w-0 flex-col gap-3",
         variant === "card" &&
           cn(
-            "rounded-(--card-radius) border border-line bg-surface-raised p-4 shadow-(--card-shadow) transition-[border-color,box-shadow] duration-base ease-standard",
+            "rounded-(--card-radius) border border-line surface-raised bg-surface-raised p-4 shadow-(--card-shadow) transition-[border-color,box-shadow] duration-base ease-standard",
             effectClass(effect),
           ),
         className,
@@ -388,7 +380,7 @@ export function DataViews<T>({
                   <motion.span
                     layoutId={`dv-tab-${tabLayoutId}`}
                     transition={m.reduced ? { duration: 0.1 } : { type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-(--button-radius) border border-line bg-surface-raised shadow-xs"
+                    className="absolute inset-0 -z-10 rounded-(--button-radius) border border-line bg-surface-raised surface-raised shadow-xs"
                   />
                 ) : null}
                 {v.icon ? <span className="shrink-0 opacity-85">{v.icon}</span> : null}
@@ -522,7 +514,7 @@ export function DataViews<T>({
               key={`${chip.facetId}-${chip.value}`}
               type="button"
               onClick={() => toggleFacetValue(chip.facetId, chip.value)}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised px-2.5 py-0.5 text-xs text-foreground transition-colors hover:bg-accent"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised surface-raised px-2.5 py-0.5 text-xs text-foreground transition-colors hover:bg-accent"
             >
               <span className="text-muted-foreground">{chip.facetLabel}:</span>
               <span className="font-medium">{chip.label}</span>
@@ -549,9 +541,7 @@ export function DataViews<T>({
             effectClass(effect),
           )}
         >
-          <span className="font-medium text-foreground">
-            {selectedItems.length} selected
-          </span>
+          <span className="font-medium text-foreground">{selectedItems.length} selected</span>
           <div className="flex items-center gap-2">
             {bulkActions ? bulkActions(selectedItems, clearSelection) : null}
             <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={clearSelection}>

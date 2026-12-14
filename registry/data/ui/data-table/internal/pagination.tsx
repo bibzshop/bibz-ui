@@ -1,7 +1,7 @@
 import type { Table } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight } from "@/registry/core/lib/icons";
 import { Button } from "@/registry/base/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
+import { ChevronLeft, ChevronRight } from "@/registry/core/lib/icons";
 import { useDataTableLabels } from "../labels";
 
 export function GridPagination<T>({

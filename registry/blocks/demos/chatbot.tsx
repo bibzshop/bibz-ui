@@ -4,7 +4,7 @@ export const layout = "fullscreen";
 
 export default function ChatbotDemo() {
   return (
-    <div className="h-[46rem] w-full p-2 sm:p-4">
+    <div className="h-svh max-h-[60rem] min-h-[42rem] w-full p-2 sm:p-4">
       <Chatbot className="h-full" />
     </div>
   );

@@ -28,10 +28,17 @@
     text-transform: var(--type-case-display);
     font-weight: var(--type-weight-display, 600);
     line-height: 1.25;
+    text-wrap: balance;
     color: var(--text);
+  }
+  .bibz-prose :where(p, li) {
+    text-wrap: pretty;
   }
   .bibz-prose > :where(h1, h2, h3, h4):not(:first-child) {
     margin-top: 1.5em;
+  }
+  .bibz-prose > :where(h1, h2, h3, h4) + * {
+    margin-top: 0.5em;
   }
   .bibz-prose h1 {
     font-size: 1.875em;
@@ -79,8 +86,13 @@
   /* ── blocks ───────────────────────────────────────────────────────────── */
   .bibz-prose blockquote {
     border-left: 3px solid var(--line-strong);
+    border-radius: 1px;
+    padding-block: 0.1em;
     padding-left: 1em;
     color: var(--text-muted);
+  }
+  .bibz-prose blockquote > * + * {
+    margin-top: 0.5em;
   }
   .bibz-prose :where(ul, ol) {
     padding-left: 1.5em;

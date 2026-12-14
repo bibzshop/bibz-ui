@@ -75,7 +75,7 @@ const MEMBERS: Member[] = Array.from({ length: 48 }, (_, i) => {
     role: i === 0 ? "owner" : ROLES[i % ROLES.length]!,
     status,
     lastSeen: status === "invited" ? "" : new Date(Date.UTC(2026, 11, 8 - ((i * 7) % 40), 8 + (i % 9))).toISOString(),
-    twoFactor: i % 4 !== 1,
+    twoFactor: status !== "invited" && i % 4 !== 1,
   };
 });
 
@@ -114,7 +114,7 @@ const profile = defineGrid<Member>({
     twoFactor: { type: "boolean", label: "2FA", align: "center", width: 70 },
   },
   ops: { update: true, delete: true },
-  defaultSort: { id: "name", desc: false },
+  defaultSort: { id: "lastSeen", desc: true },
   rowColor: (u) => (u.status === "suspended" ? "red" : null),
   pageSize: 10,
 });

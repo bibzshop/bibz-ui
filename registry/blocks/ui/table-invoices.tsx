@@ -41,12 +41,14 @@ const CYCLE: InvoiceStatus[] = ["paid", "paid", "open", "paid", "overdue", "paid
 
 const INVOICES: Invoice[] = Array.from({ length: 236 }, (_, i) => {
   const issued = new Date(Date.UTC(2026, 11, 8 - i * 2));
+  const planned = i < 2 ? "draft" : CYCLE[i % CYCLE.length]!;
+  const status = planned === "overdue" && i < 11 ? "open" : planned;
   return {
     id: `inv-${i + 1}`,
     number: `INV-${String(2400 - i).padStart(5, "0")}`,
     customer: CUSTOMERS[(i * 3) % CUSTOMERS.length]!,
     amount: 180 + ((i * 7919) % 12_000) + (i % 3) * 0.5,
-    status: i < 4 ? "draft" : CYCLE[i % CYCLE.length]!,
+    status,
     issuedAt: issued.toISOString(),
     dueAt: new Date(issued.getTime() + 30 * 86_400_000).toISOString(),
   };
@@ -154,7 +156,7 @@ export function TableInvoices({
             key={s}
             {...effectProps(effect)}
             className={cn(
-              "rounded-(--card-radius) border border-line bg-surface-sunken/60 px-3 py-2 transition-colors duration-base ease-standard",
+              "rounded-(--card-radius) border border-line bg-surface-sunken/60 surface-sunken px-3 py-2 transition-colors duration-base ease-standard",
               effectClass(effect),
             )}
           >

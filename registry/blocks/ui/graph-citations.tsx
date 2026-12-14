@@ -191,17 +191,17 @@ export function GraphCitations({ nodes, edges, title = "Citation graph", classNa
         categories={fields}
         nodeSize={{ by: "citations", range: [2.5, 18] }}
         labels="auto"
-        className="h-[560px]"
+        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)]"
       >
         <GraphLayout autoStart={false} types={["force", "circlepack"]} iterations={160} />
         <GraphPanel position="top-left" variant="plain">
           <GraphSearch placeholder="Search titles…" />
         </GraphPanel>
-        <GraphPanel position="top-right">
+        <GraphPanel position="top-right" className="max-sm:hidden">
           <GraphLegend title="Fields" />
         </GraphPanel>
         <GraphControls />
-        <GraphMinimap />
+        <GraphMinimap className="max-sm:hidden" />
         <GraphTooltip />
         <GraphNodeDetails
           side="left"

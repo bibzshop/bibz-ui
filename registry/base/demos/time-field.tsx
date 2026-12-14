@@ -8,13 +8,14 @@ const quickPresets = ["09:00", "12:30", "14:00", "18:00"];
 export default function TimeFieldDemo() {
   const [value, setValue] = React.useState("09:30");
   return (
-    <div className="flex flex-col items-start gap-2 text-sm">
+    <div className="grid w-full max-w-xs gap-1.5">
+      <span className="text-sm font-medium">Standup starts</span>
       <div className="flex items-center gap-3">
-        <TimeField value={value} onChange={setValue} label="Start time" presets={quickPresets} />
+        <TimeField value={value} onChange={setValue} label="Standup starts" presets={quickPresets} />
         <span className="font-mono text-xs text-muted-foreground tabular-nums">{value || "No time"}</span>
       </div>
-      <span className="text-xs text-muted-foreground">
-        Scroll wheel or Arrow Up/Down on a segment, type digits, or pick from the dial.
+      <span className="text-xs text-muted-foreground text-pretty">
+        Scroll or press Arrow Up/Down on a segment, type digits, or pick from the dial.
       </span>
     </div>
   );

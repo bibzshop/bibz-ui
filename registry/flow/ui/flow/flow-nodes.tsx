@@ -83,9 +83,9 @@ function FlowPlaceholderNode({
         type="button"
         aria-label={round ? label : undefined}
         className={cn(
-          "nodrag group flex cursor-pointer items-center justify-center border border-dashed border-line-strong bg-surface-base/70 font-medium text-muted-foreground press",
+          "nodrag group flex cursor-pointer items-center justify-center border border-dashed border-line-strong bg-surface-base/70 surface-base font-medium text-muted-foreground press",
           "transition-[border-color,background-color,color,box-shadow] duration-base ease-standard",
-          "hover:border-primary hover:bg-surface-raised hover:text-foreground hover:shadow-(--card-shadow)",
+          "hover:border-primary hover:bg-surface-raised hover:surface-raised hover:text-foreground hover:shadow-(--card-shadow)",
           "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
           "disabled:pointer-events-none disabled:opacity-50",
           round ? cn("rounded-full", dims.round) : dims.box,
@@ -171,7 +171,7 @@ function FlowAnnotationNode({
       {...props}
     >
       {head}
-      <div className="rounded-(--card-radius) border border-dashed border-line bg-surface-floating/80 px-3 py-2 text-foreground/90 backdrop-blur-xs">
+      <div className="rounded-(--card-radius) border border-dashed border-line bg-surface-floating/80 surface-floating px-3 py-2 text-foreground/90 backdrop-blur-xs">
         {children}
       </div>
     </div>
@@ -219,7 +219,7 @@ function FlowGroupNode({
       data-slot="flow-group-node"
       data-status={status}
       className={cn(
-        "relative flex h-full w-full flex-col rounded-(--card-radius) border border-dashed border-line-strong/80 bg-surface-base/45",
+        "relative flex h-full w-full flex-col rounded-(--card-radius) border border-dashed border-line-strong/80 bg-surface-base/45 surface-base",
         "transition-[border-color,background-color,opacity] duration-base ease-standard",
         "in-[.selected]:border-primary/70 in-[.selected]:bg-primary/[0.03]",
         "data-[status=running]:border-primary/60 data-[status=running]:bg-primary/[0.04]",

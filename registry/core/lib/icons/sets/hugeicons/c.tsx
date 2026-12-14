@@ -131,7 +131,6 @@ import CircleSmallIcon from "@hugeicons/core-free-icons/CircleSmallIcon";
 import StarCircleIcon from "@hugeicons/core-free-icons/StarCircleIcon";
 import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon";
 import UserCircle02Icon from "@hugeicons/core-free-icons/UserCircle02Icon";
-import CircleXIcon from "@hugeicons/core-free-icons/CircleXIcon";
 import CircuitBoardIcon from "@hugeicons/core-free-icons/CircuitBoardIcon";
 import CitrusIcon from "@hugeicons/core-free-icons/CitrusIcon";
 import ClipboardIcon from "@hugeicons/core-free-icons/ClipboardIcon";
@@ -176,7 +175,6 @@ import CloudSyncIcon from "@hugeicons/core-free-icons/CloudSyncIcon";
 import CloudyIcon from "@hugeicons/core-free-icons/CloudyIcon";
 import CloverIcon from "@hugeicons/core-free-icons/CloverIcon";
 import ClubIcon from "@hugeicons/core-free-icons/ClubIcon";
-import CogIcon from "@hugeicons/core-free-icons/CogIcon";
 import Coins01Icon from "@hugeicons/core-free-icons/Coins01Icon";
 import Columns3CogIcon from "@hugeicons/core-free-icons/Columns3CogIcon";
 import CombineIcon from "@hugeicons/core-free-icons/CombineIcon";
@@ -348,7 +346,6 @@ export const icons: Table = {
   CircleStar: hi(StarCircleIcon),
   CircleUser: hi(UserCircleIcon),
   CircleUserRound: hi(UserCircle02Icon),
-  CircleX: hi(CircleXIcon),
   CircuitBoard: hi(CircuitBoardIcon),
   Citrus: hi(CitrusIcon),
   Clipboard: hi(ClipboardIcon),
@@ -396,7 +393,6 @@ export const icons: Table = {
   Cloudy: hi(CloudyIcon),
   Clover: hi(CloverIcon),
   Club: hi(ClubIcon),
-  Cog: hi(CogIcon),
   Coins: hi(Coins01Icon),
   Columns3Cog: hi(Columns3CogIcon),
   Combine: hi(CombineIcon),

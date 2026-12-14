@@ -1,0 +1,521 @@
+/*
+ * The procedural engine's static half (lib/engine reads the theme and writes
+ * custom properties and `data-*` attributes; this file turns them into
+ * pixels). Every rule here is keyed by an attribute the engine sets, so a
+ * theme without animation, material or atmosphere renders exactly as before.
+ *
+ *   data-animation      a motion preset: overlays and `animate-enter` content
+ *                       play the var-driven keyframes below (`--anim-*`)
+ *   data-material       glass | liquid | pixel | holo | riso | paper | clay
+ *   data-mat-fill       translucent material: every `surface-*` element's
+ *                       fill is mixed with transparency (`--mat-fill`)
+ *   data-reveal         the overlay materialisation the runtime plays;
+ *                       `data-reveal-active` on the overlay while it does
+ *   data-backdrop       atmosphere: `--atmosphere-under` paints the ground
+ *   data-shade="over"   atmosphere: `--atmosphere-over` covers everything
+ *   data-engine         the runtime is mounted (SVG filters exist)
+ *
+ * The contract for components: a surface carries its `surface-<level>`
+ * utility; an overlay part is `data-slot="<name>-content"` with
+ * `data-[state=open]:animate-in` / `data-[state=closed]:animate-out`.
+ */
+
+/* ── animation presets ───────────────────────────────────────────────────
+   One pair of keyframes for every preset: the pose is read from variables on
+   the animated element. Overlays travel away from their side (a menu below
+   its trigger drops from it); content rises. A backdrop material zeroes the
+   blur, which would otherwise kill its backdrop-filter. */
+@keyframes bibz-pose-in {
+  from {
+    opacity: var(--anim-o, 0);
+    transform: perspective(900px) rotateX(var(--anim-rx, 0deg))
+      translate(calc(var(--anim-dx, 0) * var(--anim-d, 0px)), calc(var(--anim-dy, 1) * var(--anim-d, 0px)))
+      scale(var(--anim-s, 1)) rotate(var(--anim-r, 0deg)) skewX(var(--anim-k, 0deg));
+    filter: blur(calc(var(--anim-b, 0px) * var(--anim-blur-ok, 1)));
+    clip-path: var(--anim-clip-from, none);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translate(0px, 0px) scale(1) rotate(0deg) skewX(0deg);
+    filter: blur(0px);
+    clip-path: var(--anim-clip-to, none);
+  }
+}
+@keyframes bibz-pose-out {
+  from {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translate(0px, 0px) scale(1) rotate(0deg) skewX(0deg);
+    filter: blur(0px);
+    clip-path: var(--anim-clip-to, none);
+  }
+  to {
+    opacity: var(--anim-o, 0);
+    transform: perspective(900px) rotateX(var(--anim-rx, 0deg))
+      translate(calc(var(--anim-dx, 0) * var(--anim-d, 0px) * 0.5), calc(var(--anim-dy, 1) * var(--anim-d, 0px) * 0.5))
+      scale(var(--anim-s, 1)) rotate(calc(var(--anim-r, 0deg) * 0.5)) skewX(var(--anim-k, 0deg));
+    filter: blur(calc(var(--anim-b, 0px) * var(--anim-blur-ok, 1) * 0.5));
+    clip-path: var(--anim-clip-from, none);
+  }
+}
+/* Seeded jitter: the same four slices for every element, scaled by `--anim-glitch`. */
+@keyframes bibz-glitch-in {
+  from {
+    opacity: var(--anim-o, 0);
+    transform: translate(calc(var(--anim-dx, 0) * var(--anim-d, 0px)), calc(var(--anim-dy, 1) * var(--anim-d, 0px)))
+      scale(var(--anim-s, 1)) rotate(var(--anim-r, 0deg)) skewX(var(--anim-k, 0deg));
+    clip-path: inset(0 -80px 0 -80px);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(calc(var(--anim-glitch) * -9px), calc(var(--anim-glitch) * 3px)) scale(1) rotate(0deg)
+      skewX(calc(var(--anim-glitch) * 9deg));
+    clip-path: inset(12% -80px 30% -80px);
+  }
+  40% {
+    transform: translate(calc(var(--anim-glitch) * 7px), calc(var(--anim-glitch) * -2px)) scale(1) rotate(0deg)
+      skewX(calc(var(--anim-glitch) * -6deg));
+    clip-path: inset(48% -80px 6% -80px);
+  }
+  60% {
+    transform: translate(calc(var(--anim-glitch) * -4px), calc(var(--anim-glitch) * 1px)) scale(1) rotate(0deg)
+      skewX(calc(var(--anim-glitch) * 4deg));
+    clip-path: inset(4% -80px 62% -80px);
+  }
+  80% {
+    transform: translate(calc(var(--anim-glitch) * 2px), 0px) scale(1) rotate(0deg) skewX(calc(var(--anim-glitch) * -2deg));
+    clip-path: inset(22% -80px 14% -80px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0px, 0px) scale(1) rotate(0deg) skewX(0deg);
+    clip-path: inset(-80px -80px -80px -80px);
+  }
+}
+@keyframes bibz-hold {
+  to {
+    --bibz-hold: 1;
+  }
+}
+
+[data-animation] .animate-enter {
+  animation-name: bibz-pose-in;
+  transform-origin: var(--anim-origin-fold, 50% 50%);
+  --anim-o: var(--anim-enter-opacity);
+  --anim-d: var(--anim-enter-distance);
+  --anim-s: var(--anim-enter-scale);
+  --anim-r: var(--anim-enter-rotate);
+  --anim-rx: var(--anim-enter-rotate-x);
+  --anim-k: var(--anim-enter-skew);
+  --anim-b: var(--anim-enter-blur);
+}
+[data-animation-kind="glitch"] .animate-enter {
+  animation-name: bibz-glitch-in;
+}
+
+[data-animation]
+  [data-slot$="-content"]:not([data-slot="sheet-content"], [data-slot="drawer-content"]):is(
+    [class*="animate-in"],
+    [class*="animate-out"]
+  ) {
+  --anim-o: var(--anim-overlay-opacity);
+  --anim-d: var(--anim-overlay-distance);
+  --anim-s: var(--anim-overlay-scale);
+  --anim-r: var(--anim-overlay-rotate);
+  --anim-rx: var(--anim-overlay-rotate-x);
+  --anim-k: var(--anim-overlay-skew);
+  --anim-b: var(--anim-overlay-blur);
+  &[data-side="bottom"] {
+    --anim-dx: 0;
+    --anim-dy: -1;
+  }
+  &[data-side="top"] {
+    --anim-dx: 0;
+    --anim-dy: 1;
+  }
+  &[data-side="left"] {
+    --anim-dx: 1;
+    --anim-dy: 0;
+  }
+  &[data-side="right"] {
+    --anim-dx: -1;
+    --anim-dy: 0;
+  }
+  &[class*="animate-in"]:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) {
+    animation-name: bibz-pose-in;
+  }
+  &[class*="animate-out"][data-state="closed"] {
+    animation-name: bibz-pose-out;
+  }
+}
+[data-animation-kind="glitch"]
+  [data-slot$="-content"]:not([data-slot="sheet-content"], [data-slot="drawer-content"])[class*="animate-in"]:is(
+    [data-state="open"],
+    [data-state="delayed-open"],
+    [data-state="instant-open"]
+  ) {
+  animation-name: bibz-glitch-in;
+}
+
+/* Entrance cascade: the runtime marks the items of a `[data-enter]` container. */
+[data-animation] [data-entering] {
+  animation: bibz-pose-in var(--motion-duration-base) var(--motion-ease-enter) both;
+  animation-delay: calc(var(--motion-stagger) * var(--enter-i, 0));
+  transform-origin: var(--anim-origin-fold, 50% 50%);
+  --anim-o: var(--anim-enter-opacity);
+  --anim-d: var(--anim-enter-distance);
+  --anim-s: var(--anim-enter-scale);
+  --anim-r: var(--anim-enter-rotate);
+  --anim-rx: var(--anim-enter-rotate-x);
+  --anim-k: var(--anim-enter-skew);
+  --anim-b: var(--anim-enter-blur);
+}
+[data-animation-kind="glitch"] [data-entering] {
+  animation-name: bibz-glitch-in;
+}
+
+/* Things that carry a quantity arrive by growing to it. The individual
+   `scale` property composes with the component's own `transform`. */
+@keyframes bibz-grow-x {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes bibz-grow-y {
+  from {
+    scale: 1 0;
+  }
+}
+[data-animation] :is([data-slot="progress-indicator"], [data-slot="meter-indicator"]) {
+  transform-origin: left center;
+  animation: bibz-grow-x var(--motion-duration-slow) var(--motion-ease-enter) both;
+  animation-delay: calc(var(--motion-stagger) * 2);
+}
+
+/* Fields: the focus ring lands on the field instead of appearing; a field
+   turning invalid shakes once; a check is drawn. */
+@keyframes bibz-focus {
+  from {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--ring) 0%, transparent);
+  }
+}
+@keyframes bibz-shake {
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
+  }
+}
+@keyframes bibz-draw {
+  from {
+    stroke-dashoffset: 30;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+[data-animation]
+  :is(
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"],
+    [data-slot="input-group"],
+    [data-slot="combobox-trigger"]
+  ):is(:focus-visible, :has(:focus-visible)) {
+  animation: bibz-focus var(--motion-duration-base) var(--motion-ease-spring);
+}
+[data-animation] :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"])[aria-invalid="true"] {
+  animation: bibz-shake 360ms var(--motion-ease-standard, ease) 1;
+}
+[data-animation] [data-slot="checkbox-indicator"] svg :is(path, polyline, line) {
+  stroke-dasharray: 30;
+  animation: bibz-draw var(--motion-duration-base) var(--motion-ease-enter) both;
+}
+
+/* Page transitions (View Transitions API): the old page leaves in the exit
+   pose, the new one arrives in the entrance pose of the preset. */
+html[data-animation]::view-transition-old(root) {
+  animation: bibz-pose-out var(--motion-duration-fast) var(--motion-ease-exit) both;
+  --anim-o: 0;
+  --anim-d: calc(var(--anim-enter-distance) * -0.6);
+  --anim-s: 1;
+  --anim-b: 0px;
+}
+html[data-animation]::view-transition-new(root) {
+  animation: bibz-pose-in var(--motion-duration-base) var(--motion-ease-enter) both;
+  animation-delay: calc(var(--motion-duration-fast) * 0.5);
+  --anim-o: var(--anim-enter-opacity);
+  --anim-d: var(--anim-enter-distance);
+  --anim-s: var(--anim-enter-scale);
+  --anim-r: var(--anim-enter-rotate);
+  --anim-k: var(--anim-enter-skew);
+  --anim-b: var(--anim-enter-blur);
+}
+html[data-animation-kind="glitch"]::view-transition-new(root) {
+  animation-name: bibz-glitch-in;
+}
+
+/* Pressed controls follow the preset (`press` utility reads the scale). */
+[data-animation] [data-slot="button"]:active:not(:disabled) {
+  translate: 0 var(--anim-press-y, 0px);
+  rotate: var(--anim-press-rotate, 0deg);
+}
+
+/* ── reveals: the runtime animates, CSS only holds the part mounted ─────── */
+[data-reveal-active][class*="animate-in"]:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) {
+  animation: none !important;
+}
+[data-reveal-active][class*="animate-out"][data-state="closed"] {
+  animation: bibz-hold var(--reveal-out, 300ms) linear forwards !important;
+}
+
+/* ── materials ───────────────────────────────────────────────────────────
+   The roles (sheen, backdrop, shadow) arrive as inline custom properties;
+   what a role cannot carry lives here. */
+[data-mat-fill] {
+  --anim-blur-ok: 0;
+  & :is(.surface-raised, .surface-card) {
+    background-color: color-mix(in oklab, var(--surface-raised) var(--mat-fill, 100%), transparent);
+    /* Secondary text sits over whatever the pane lets through: closer to the text colour. */
+    --muted-foreground: color-mix(in oklab, var(--foreground) 72%, var(--surface-raised));
+  }
+  & .surface-overlay {
+    background-color: color-mix(
+      in oklab,
+      var(--surface-overlay) var(--mat-fill-overlay, var(--mat-fill, 100%)),
+      transparent
+    );
+  }
+  & .surface-floating {
+    background-color: color-mix(
+      in oklab,
+      var(--surface-floating) var(--mat-fill-floating, var(--mat-fill-overlay, var(--mat-fill, 100%))),
+      transparent
+    );
+  }
+  & .surface-base {
+    background-color: color-mix(in oklab, var(--surface-base) var(--mat-fill, 100%), transparent);
+  }
+}
+
+[data-material="liquid"] {
+  & :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating) {
+    text-shadow: var(--mat-text-shadow);
+  }
+  /* Live refraction only on what floats: few at a time, short-lived. On large
+     resting panes it costs a filter pass per frame and tears at the edges. */
+  &[data-engine] :is(.surface-overlay, .surface-floating) {
+    -webkit-backdrop-filter: var(--mat-backdrop-live);
+    backdrop-filter: var(--mat-backdrop-live);
+  }
+  /* Controls are small lenses: frosted, rimmed, they swell under the pointer
+     and squash when pressed. */
+  &
+    :is(
+      [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]),
+      [data-slot="input"],
+      [data-slot="textarea"],
+      [data-slot="select-trigger"],
+      [data-slot="tabs-list"][data-variant="default"],
+      [data-slot="switch"],
+      [data-slot="toggle-group"],
+      [data-slot="input-group"]
+    ) {
+    -webkit-backdrop-filter: var(--mat-backdrop);
+    backdrop-filter: var(--mat-backdrop);
+    box-shadow: var(--mat-rim-control, none);
+  }
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    background-color: color-mix(in oklab, var(--background) 22%, transparent);
+  }
+  & [data-slot="button"] {
+    transition-property: color, background-color, border-color, box-shadow, scale, translate;
+    transition-timing-function: var(--motion-ease-spring);
+    transition-duration: var(--motion-duration-base);
+  }
+  & [data-slot="button"]:hover:not(:disabled) {
+    scale: 1.04;
+  }
+  & [data-slot="button"]:active:not(:disabled) {
+    scale: 1.08 0.9;
+  }
+  & [data-slot="switch-thumb"] {
+    box-shadow: var(--mat-rim-control, none), 0 2px 6px oklch(0 0 0 / 0.25);
+  }
+  /* The selection is a lens sliding inside the bar: clear, rimmed, lit from above. */
+  & :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"], [data-slot="segmented-control-indicator"]) {
+    border-color: transparent;
+    background: linear-gradient(to bottom, oklch(1 0 0 / 0.28), oklch(1 0 0 / 0.08));
+    -webkit-backdrop-filter: var(--mat-backdrop);
+    backdrop-filter: var(--mat-backdrop);
+    box-shadow: var(--mat-rim-control, none), 0 4px 14px oklch(0 0 0 / 0.22);
+  }
+}
+
+[data-material="glass"] {
+  &
+    :is(
+      [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"], [data-variant="default"]),
+      [data-slot="input"],
+      [data-slot="select-trigger"],
+      [data-slot="tabs-list"][data-variant="default"]
+    ) {
+    -webkit-backdrop-filter: var(--mat-backdrop);
+    backdrop-filter: var(--mat-backdrop);
+    background-color: color-mix(in oklab, var(--background) 30%, transparent);
+    box-shadow: var(--mat-rim-control, none);
+  }
+}
+
+[data-material="clay"] {
+  & [data-slot="button"] {
+    transition-property: color, background-color, box-shadow, scale, translate;
+    transition-timing-function: var(--motion-ease-spring);
+    transition-duration: var(--motion-duration-base);
+  }
+  & [data-slot="button"]:hover:not(:disabled) {
+    translate: 0 -2px;
+  }
+  & [data-slot="button"]:active:not(:disabled) {
+    scale: 0.94;
+    translate: 0 1px;
+  }
+  & :is([data-slot="switch"], [data-slot="progress"], [data-slot="tabs-list"][data-variant="default"], [data-slot="slider-track"], [data-slot="input"]) {
+    box-shadow: var(--mat-inset, none);
+  }
+}
+
+[data-material="pixel"] {
+  & [data-slot="button"],
+  & [data-slot="switch-thumb"],
+  & [data-slot="tabs-trigger"] {
+    transition-timing-function: steps(3, end);
+  }
+  & [data-slot="button"]:hover:not(:disabled) {
+    box-shadow: 3px 3px 0 0 var(--foreground);
+    translate: -1px -1px;
+  }
+  & [data-slot="button"]:active:not(:disabled) {
+    box-shadow: 0 0 0 0 var(--foreground);
+    translate: 2px 2px;
+    scale: 1;
+  }
+}
+
+[data-material="holo"] [data-slot="button"][data-variant="default"] {
+  background-image: linear-gradient(120deg, var(--primary), var(--chart-2, var(--primary)));
+}
+
+[data-material="riso"] [data-slot="button"][data-variant="default"] {
+  box-shadow: var(--mat-offset, 3px) var(--mat-offset, 3px) 0 0 var(--chart-2, var(--foreground));
+  &:active:not(:disabled) {
+    box-shadow: 0 0 0 0 transparent;
+    translate: var(--mat-offset, 3px) var(--mat-offset, 3px);
+  }
+}
+
+[data-material="paper"] :is([data-slot$="-item"]:hover, [data-slot$="-item"][data-highlighted]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[data-material="pixel"] :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating, .surface-base) {
+  image-rendering: pixelated;
+}
+
+[data-material="riso"] :is(h1, h2, h3, [data-slot$="-title"]) {
+  text-shadow: var(--mat-offset, 3px) calc(var(--mat-offset, 3px) * 0.6) 0
+    color-mix(in oklab, var(--primary) 70%, transparent);
+}
+
+/* ── atmosphere ──────────────────────────────────────────────────────────
+   On <html> the ground is painted on <body> (the canvas); on a nested
+   element (a preview tile) on the element itself. */
+html[data-backdrop] > body,
+[data-backdrop]:not(html) {
+  background-image: var(--atmosphere-under);
+  background-size: var(--atmosphere-under-size, auto);
+  background-attachment: fixed;
+}
+[data-backdrop]:not(html) {
+  background-attachment: local;
+}
+/* The aurora drifts on its own layer: a transform runs on the compositor,
+   where animating background-position repainted the whole ground (and
+   re-read every backdrop-filter above it) on the main thread each frame.
+   The ground is `--atmosphere-drift`; the ground element keeps the shaders. */
+html[data-backdrop="aurora"] > body,
+[data-backdrop="aurora"]:not(html) {
+  background-image: var(--atmosphere-under-still, var(--atmosphere-under));
+  background-size: var(--atmosphere-under-still-size, var(--atmosphere-under-size, auto));
+}
+html[data-backdrop="aurora"]::before,
+[data-backdrop="aurora"]:not(html)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 160%;
+  height: 160%;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--atmosphere-drift, none);
+  will-change: transform;
+  animation: bibz-aurora 24s ease-in-out infinite alternate;
+}
+html[data-backdrop="aurora"]::before {
+  position: fixed;
+}
+:where([data-backdrop="aurora"]:not(html)) {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+@keyframes bibz-aurora {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-37.5%, -22.5%, 0);
+  }
+}
+
+html[data-shade="over"]::after,
+[data-shade="over"]:not(html)::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  background-image: var(--atmosphere-over);
+}
+[data-shade="over"]:not(html) {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    position: absolute;
+  }
+}
+
+/* Reduced transparency: translucent materials become solid panes. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-mat-fill] :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating, .surface-base) {
+    background-color: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Reduced motion: reveals are skipped by the runtime; loops stop here. */
+@media (prefers-reduced-motion: reduce) {
+  [data-backdrop="aurora"]::before {
+    animation: none;
+    will-change: auto;
+  }
+}
+[data-motion="reduced"][data-backdrop="aurora"]::before {
+  animation: none;
+  will-change: auto;
+}

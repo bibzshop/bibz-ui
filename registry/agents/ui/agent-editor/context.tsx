@@ -4,7 +4,7 @@
  * section used on its own takes an `AgentEditorProvider` around it.
  */
 import * as React from "react";
-
+import type { BotPartName, BotRender } from "@/registry/agents/ui/agent-mascot/agent-mascot";
 import type { ModelOption } from "@/registry/ai/ui/model-selector";
 import {
   type AgentDraft,
@@ -22,7 +22,6 @@ import {
   EMPTY_AGENT_DRAFT,
   validateAgentDraft,
 } from "./types";
-import type { BotPartName, BotRender } from "@/registry/agents/ui/agent-mascot/agent-mascot";
 
 /** The lists the form picks from; each is optional, a section without its list says so. */
 export interface AgentEditorOptions {
@@ -58,6 +57,8 @@ export interface AgentEditorLabels {
   descriptionPlaceholder: string;
   look: string;
   lookHint: string;
+  persona: string;
+  personaHint: string;
   /** The stage's mood buttons. */
   stage: string;
   moods: Record<AgentStageMood, string>;
@@ -147,7 +148,9 @@ export const DEFAULT_AGENT_EDITOR_LABELS: AgentEditorLabels = {
   description: "Role",
   descriptionPlaceholder: "What this agent is for, in one line",
   look: "Mascot",
-  lookHint: "Its face in lists and cards.",
+  lookHint: "The bitmap design's parts.",
+  persona: "Persona",
+  personaHint: "A design and a kind: the agent takes this style wherever it appears.",
   stage: "Play a mood",
   moods: {
     idle: "Idle",

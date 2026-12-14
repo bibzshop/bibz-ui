@@ -21,29 +21,32 @@
 
 "use client";
 
+import type { Locale } from "date-fns";
 import {
   createContext,
+  type HTMLAttributes,
+  type ReactNode,
+  type RefObject,
   useContext,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
-  type HTMLAttributes,
-  type ReactNode,
-  type RefObject,
 } from "react";
-import { mergeGanttI18n, type GanttI18nConfig, type GanttI18nOverrides } from "@/registry/gantt/ui/gantt/gantt-i18n";
+import { Slot, Slottable } from "@/registry/core/lib/slot";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { type GanttI18nConfig, type GanttI18nOverrides, mergeGanttI18n } from "@/registry/gantt/ui/gantt/gantt-i18n";
 import {
   buildEventIndex,
   defaultEventOrder,
   eventsOverlap,
   findResource,
+  type GanttIndex,
   getGanttDateRange,
   getRangeKey,
   stepGanttDate,
   toZoned,
-  type GanttIndex,
   type WeekStartsOn,
 } from "@/registry/gantt/ui/gantt/gantt-lib";
 import type {
@@ -71,10 +74,6 @@ import type {
   GanttState,
   GanttUpdateResult,
 } from "@/registry/gantt/ui/gantt/gantt-types";
-import type { Locale } from "date-fns";
-import { Slot } from "radix-ui";
-
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const DEFAULT_INTERACTIONS: GanttInteractions = {
   drag: true,
@@ -1685,7 +1684,7 @@ function Gantt<TData = unknown>({
     if (apiRef) apiRef.current = instance.api;
   }, [apiRef, instance]);
 
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   const resolvedEffect = stableViewConfig.effect ?? "inherit";
 
   return (
@@ -1709,8 +1708,8 @@ function Gantt<TData = unknown>({
           {...rest}
         >
           {/* Slottable keeps the announcer sibling legal when asChild slots
-              the consumer element (Slot.Root allows one non-Slottable child). */}
-          <Slot.Slottable>{children}</Slot.Slottable>
+              the consumer element (Slot allows one non-Slottable child). */}
+          <Slottable>{children}</Slottable>
           <div data-slot="gantt-announcer" aria-live="polite" className="sr-only" />
         </Comp>
       </GanttViewConfigContext.Provider>
@@ -1718,28 +1717,6 @@ function Gantt<TData = unknown>({
   );
 }
 
-export {
-  DEFAULT_ROW_ALIGN,
-  DEFAULT_SCHEDULE_MODE,
-  DEFAULT_VIEW_CONFIG,
-  Gantt,
-  GanttContext,
-  GanttViewConfigContext,
-  resolveScheduleMode,
-  resolveTimelineLines,
-  useGantt,
-  useGanttInteractions,
-  useGanttNavigation,
-  useGanttNodeSchedules,
-  useGanttOccurrences,
-  useGanttScale,
-  useGanttSelection,
-  useGanttSelector,
-  useGanttSettings,
-  useGanttSettingsVersion,
-  useGanttState,
-  useGanttViewConfig,
-};
 export type {
   GanttActivationConfig,
   GanttApi,
@@ -1765,4 +1742,26 @@ export type {
   GanttTreePanelConfig,
   GanttViewConfig,
   UseGanttStateOptions,
+};
+export {
+  DEFAULT_ROW_ALIGN,
+  DEFAULT_SCHEDULE_MODE,
+  DEFAULT_VIEW_CONFIG,
+  Gantt,
+  GanttContext,
+  GanttViewConfigContext,
+  resolveScheduleMode,
+  resolveTimelineLines,
+  useGantt,
+  useGanttInteractions,
+  useGanttNavigation,
+  useGanttNodeSchedules,
+  useGanttOccurrences,
+  useGanttScale,
+  useGanttSelection,
+  useGanttSelector,
+  useGanttSettings,
+  useGanttSettingsVersion,
+  useGanttState,
+  useGanttViewConfig,
 };

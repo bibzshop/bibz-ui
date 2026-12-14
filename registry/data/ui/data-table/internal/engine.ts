@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   type ColumnDef,
   type ColumnFiltersState,
@@ -6,10 +5,6 @@ import {
   type ColumnSizingState,
   type ExpandedState,
   type FilterFn,
-  type PaginationState,
-  type RowSelectionState,
-  type SortingState,
-  type VisibilityState,
   getCoreRowModel,
   getExpandedRowModel,
   getFacetedMinMaxValues,
@@ -18,10 +13,15 @@ import {
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
+  type PaginationState,
+  type RowSelectionState,
+  type SortingState,
   useReactTable,
+  type VisibilityState,
 } from "@tanstack/react-table";
-import type { DataTableState, GridDensity, GridQuery } from "../types";
+import * as React from "react";
 import type { InternalColumn, InternalGridConfig } from "../grid-config";
+import type { DataTableState, GridDensity, GridQuery } from "../types";
 
 export interface UseGridEngineOpts<T> {
   config: InternalGridConfig<T>;

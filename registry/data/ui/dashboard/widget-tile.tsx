@@ -1,22 +1,31 @@
 "use client";
 
 /**
- * WidgetTile — one dashboard tile: a `Card`, the title in the style's display
- * face, an accent mark (`widget.accent`, default the primary), and one of four
- * bodies — loading (a skeleton shaped like its kind), ready, empty or error
- * (with Retry). Every state keeps the same size, so a failing widget never
- * reflows the page. The tile fills its grid cell and lifts under the pointer.
+ * WidgetTile — a data-driven dashboard tile, composed from the `DashboardTile` parts:
+ * the widget's title (and description) in the header, and one of four bodies —
+ * loading (a skeleton shaped like its kind), ready, empty or error (with Retry).
+ * Every state keeps the same size, so a failing widget never reflows the page.
+ * Lists, progress, timelines and spotlights scroll inside the tile when they
+ * overflow; stats, charts and heatmaps fit it.
  */
 import type * as React from "react";
-import { DashboardLink as Link } from "./link";
-import { ArrowUpRightIcon, DicesIcon, RotateCwIcon } from "@/registry/core/lib/icons";
-import type { DashboardWidget, WidgetData, WidgetKind } from "./types";
-
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Button } from "@/registry/base/ui/button";
-import { Card } from "@/registry/base/ui/card";
+import { ArrowUpRightIcon, DicesIcon, RotateCwIcon } from "@/registry/core/lib/icons";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
+import {
+  DashboardTile,
+  DashboardTileActions,
+  DashboardTileContent,
+  type DashboardTileDensity,
+  DashboardTileDescription,
+  DashboardTileHeader,
+  DashboardTileTitle,
+  type DashboardTileVariant,
+} from "./dashboard-tile";
 import { ChartWidget, ListWidget, ProgressWidget, StatWidget } from "./kinds-basic";
 import { HeatmapWidget, SpotlightWidget, TimelineWidget } from "./kinds-rich";
+import { DashboardLink as Link } from "./link";
+import type { DashboardWidget, WidgetData, WidgetKind } from "./types";
 
 /** What a tile is showing. `custom` tiles render their own body (`children`). */
 export type TileState =
@@ -43,8 +52,15 @@ export const WIDGET_TILE_LABELS: WidgetTileLabels = {
   loading: "Loading",
 };
 
-export type WidgetTileVariant = "default" | "elevated" | "flat";
-export type WidgetTileDensity = "compact" | "comfortable";
+/** The tile surfaces; `default` (= `card`) and `flat` (= `inset`) are the former names. */
+export type WidgetTileVariant = DashboardTileVariant | "default" | "flat";
+export type WidgetTileDensity = DashboardTileDensity;
+
+export const tileVariant = (v: WidgetTileVariant): DashboardTileVariant =>
+  v === "default" ? "card" : v === "flat" ? "inset" : v;
+
+/** Kinds that size themselves to the tile; the others scroll when they overflow. */
+const FITS: ReadonlySet<string> = new Set(["stat", "chart", "heatmap"]);
 
 export interface WidgetTileProps {
   readonly widget: DashboardWidget;
@@ -54,13 +70,13 @@ export interface WidgetTileProps {
   readonly onRetry?: (() => void) | undefined;
   /** Shows a dice button in the header. */
   readonly onReroll?: (() => void) | undefined;
-  /** Editing the layout: no lift, no header link. */
+  /** Editing the layout: the title is not a link. */
   readonly editing?: boolean | undefined;
   /** Material effect modifier. Default `"inherit"`. */
   readonly effect?: EffectProp | undefined;
-  /** Card surface style. Default `"default"`. */
+  /** Tile surface. Default `"card"`. */
   readonly variant?: WidgetTileVariant | undefined;
-  /** Internal spacing density. Default `"comfortable"`. */
+  /** Inner spacing. Default `"comfortable"`. */
   readonly density?: WidgetTileDensity | undefined;
   /** Header actions (shown instead of the reroll button). */
   readonly actions?: React.ReactNode;
@@ -68,7 +84,6 @@ export interface WidgetTileProps {
   readonly children?: React.ReactNode;
   readonly labels?: Partial<WidgetTileLabels> | undefined;
   readonly now?: Date | undefined;
-  /** Extra classes for the grid's item wrapper needs (span, height). */
   readonly className?: string | undefined;
 }
 
@@ -80,7 +95,7 @@ export function WidgetTile({
   onReroll,
   editing = false,
   effect = "inherit",
-  variant = "default",
+  variant = "card",
   density = "comfortable",
   actions,
   children,
@@ -90,61 +105,45 @@ export function WidgetTile({
 }: WidgetTileProps) {
   const t = { ...WIDGET_TILE_LABELS, ...labels };
   const titleId = `widget-${widget.key.replace(/\W/g, "-")}`;
-  const isCompact = density === "compact";
+  const action =
+    actions ??
+    (onReroll ? (
+      <Button variant="ghost" size="icon-xs" onClick={onReroll} aria-label={t.reroll} title={t.reroll}>
+        <DicesIcon />
+      </Button>
+    ) : null);
 
   return (
-    <Card
+    <DashboardTile
+      role="group"
       aria-labelledby={titleId}
-      data-slot="widget-tile"
       data-widget={widget.key}
-      data-variant={variant}
-      data-density={density}
-      {...effectProps(effect)}
-      className={cn(
-        "group/tile relative h-full overflow-hidden transition-[border-color,box-shadow,transform] duration-base ease-standard animate-enter",
-        isCompact ? "gap-2.5 py-3.5" : "gap-4 py-5",
-        variant === "elevated" && "shadow-overlay border-line/70",
-        variant === "flat" && "shadow-none bg-surface-sunken/40 border-line/80",
-        !editing && "lift",
-        effectClass(effect),
-        className,
-      )}
-      style={{ "--dash-accent": widget.accent, "--stagger": index } as React.CSSProperties}
+      data-kind={widget.kind}
+      variant={tileVariant(variant)}
+      density={density}
+      effect={effect}
+      accent={widget.accent}
+      className={cn("animate-enter", className)}
+      style={{ "--stagger": index } as React.CSSProperties}
     >
-      {/* The app's light along the top edge, brighter while the tile is under the pointer. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-6 top-0 h-px bg-[color-mix(in_oklab,var(--dash-accent,var(--primary))_28%,transparent)] opacity-0 transition-opacity duration-base ease-standard group-hover/tile:opacity-100"
-      />
-      <header className={cn("relative flex items-center gap-2", isCompact ? "px-3.5" : "px-5")}>
-        <span aria-hidden className="relative size-2 shrink-0">
-          <span className="absolute -inset-1 rounded-xs bg-[color-mix(in_oklab,var(--dash-accent,var(--primary))_16%,transparent)] opacity-0 transition-[opacity,scale] duration-base ease-enter group-hover/tile:scale-125 group-hover/tile:opacity-100" />
-          <span className="absolute inset-0 rounded-xs bg-[color:var(--dash-accent,var(--primary))] transition-[scale] duration-base ease-spring group-hover/tile:scale-125" />
-        </span>
-        <h2 id={titleId} className="type-display min-w-0 flex-1 truncate text-sm">
+      <DashboardTileHeader>
+        <DashboardTileTitle id={titleId}>
           {widget.href && !editing ? (
             <Link
               href={widget.href}
-              className="group inline-flex items-center gap-1 hover:underline underline-offset-4"
+              className="dash-no-drag inline-flex max-w-full cursor-pointer items-center gap-1 underline-offset-4 hover:underline"
             >
-              {widget.title}
-              <ArrowUpRightIcon
-                aria-hidden
-                className="size-3.5 text-muted-foreground transition-opacity duration-fast ease-standard group-hover:opacity-100 md:opacity-0"
-              />
+              <span className="truncate">{widget.title}</span>
+              <ArrowUpRightIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
             </Link>
           ) : (
             widget.title
           )}
-        </h2>
-        {actions ??
-          (onReroll ? (
-            <Button variant="ghost" size="icon-xs" onClick={onReroll} aria-label={t.reroll} title={t.reroll}>
-              <DicesIcon />
-            </Button>
-          ) : null)}
-      </header>
-      <div className={cn("relative flex min-h-0 flex-1 flex-col @container", isCompact ? "px-3.5" : "px-5")}>
+        </DashboardTileTitle>
+        {widget.description ? <DashboardTileDescription>{widget.description}</DashboardTileDescription> : null}
+        {action ? <DashboardTileActions>{action}</DashboardTileActions> : null}
+      </DashboardTileHeader>
+      <DashboardTileContent scroll={!FITS.has(widget.kind)}>
         {widget.kind === "custom" ? (
           children
         ) : !state || state.status === "loading" ? (
@@ -156,8 +155,8 @@ export function WidgetTile({
         ) : (
           <WidgetBody kind={widget.kind} data={state.data} now={now} emptyMessage={t.empty} />
         )}
-      </div>
-    </Card>
+      </DashboardTileContent>
+    </DashboardTile>
   );
 }
 

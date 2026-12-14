@@ -1,5 +1,7 @@
 "use client";
 
+import type * as React from "react";
+import { createContext, useContext } from "react";
 /**
  * Context gauge — how full a model's context window is: a bar or a ring whose tone turns to
  * warning from 60 % and to danger from 85 %, a "12k / 200k" readout, and optional segments by kind
@@ -22,9 +24,7 @@
  * Parts: ContextGaugeHeader, ContextGaugeValue, ContextGaugePercent, ContextGaugeBar (`dither`),
  * ContextGaugeRing (`size`, `thickness`), ContextGaugeLegend. Helpers: `formatTokens`, `formatCost`.
  */
-import { Slot } from "radix-ui";
-import type * as React from "react";
-import { createContext, useContext } from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { type ComponentEffect, cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
 import { DitherGauge } from "@/registry/fx/ui/dither-gauge";
@@ -162,7 +162,7 @@ function ContextGauge({
   const used = usedProp ?? (segments.length > 0 ? segments.reduce((a, s) => a + s.tokens, 0) : undefined);
   const ratio = used !== undefined && total ? Math.min(1, Math.max(0, used / total)) : undefined;
   const tone = ratio === undefined ? "ok" : contextTone(ratio, warnAt, dangerAt);
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <ContextGaugeContext.Provider value={{ used, total, ratio, tone, segments, labels, effect }}>
       <Comp

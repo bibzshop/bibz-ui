@@ -14,12 +14,11 @@
  * or returns from a branch item to its trigger.
  */
 import { AnimatePresence, motion } from "motion/react";
-import { Slot } from "radix-ui";
 import * as React from "react";
-
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { ChevronRightIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const TRUNK_X = 10;
@@ -156,7 +155,7 @@ function BranchedMenuTrigger({
   ...props
 }: BranchedMenuTriggerProps) {
   const { open, setOpen, branchId, triggerRef } = useBranchedMenuGroup();
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
@@ -423,7 +422,7 @@ function BranchedMenuItem({
   const branch = React.useContext(BranchedMenuBranchContext);
   const group = React.useContext(BranchedMenuGroupContext);
   const itemRef = React.useRef<HTMLElement | null>(null);
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
 
   React.useLayoutEffect(() => {
     branch?.registerItem(id, itemRef.current, active);

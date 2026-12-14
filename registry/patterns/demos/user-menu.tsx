@@ -10,23 +10,38 @@ const USER = { name: "Camille Durand", email: "camille@halden.io" };
 export default function UserMenuDemo() {
   const [theme, setTheme] = React.useState<UserMenuTheme>("system");
   return (
-    <UserMenu
-      user={USER}
-      theme={theme}
-      onThemeChange={setTheme}
-      onProfile={() => {}}
-      onSettings={() => {}}
-      onSignOut={() => {}}
-    >
-      <DropdownMenuItem>
-        <Keyboard aria-hidden />
-        Keyboard shortcuts
-      </DropdownMenuItem>
-      <DropdownMenuItem>
-        <LifeBuoy aria-hidden />
-        Help centre
-      </DropdownMenuItem>
-    </UserMenu>
+    <div className="flex w-full max-w-3xl flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised">
+      <header className="flex h-14 items-center gap-3 border-b border-line px-4">
+        <span className="text-sm font-semibold tracking-tight">Halden</span>
+        <nav aria-label="Primary" className="hidden gap-1 text-sm text-muted-foreground sm:flex">
+          <span className="rounded-md px-2.5 py-1 text-foreground">Projects</span>
+          <span className="rounded-md px-2.5 py-1">Billing</span>
+          <span className="rounded-md px-2.5 py-1">Members</span>
+        </nav>
+        <div className="ms-auto">
+          <UserMenu
+            user={USER}
+            theme={theme}
+            onThemeChange={setTheme}
+            onProfile={() => {}}
+            onSettings={() => {}}
+            onSignOut={() => {}}
+          >
+            <DropdownMenuItem>
+              <Keyboard aria-hidden />
+              Keyboard shortcuts
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <LifeBuoy aria-hidden />
+              Help centre
+            </DropdownMenuItem>
+          </UserMenu>
+        </div>
+      </header>
+      <div className="grid h-48 place-items-center px-6 text-center text-sm text-muted-foreground text-pretty">
+        Open the avatar to see the account menu: profile, settings, theme and sign out.
+      </div>
+    </div>
   );
 }
 

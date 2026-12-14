@@ -1,11 +1,11 @@
 "use client";
 
+import { Label as LabelPrimitive } from "radix-ui";
 /**
  * Label — the name of a form control.
  * Props: Radix Label's (`htmlFor`).
  */
 import type * as React from "react";
-import { Label as LabelPrimitive } from "radix-ui";
 
 import { cn } from "@/registry/core/lib/utils";
 

@@ -1,12 +1,12 @@
 "use client";
 
+import { Progress as ProgressPrimitive } from "radix-ui";
 /**
  * Progress — a horizontal progress bar with sizes, semantic tones, indeterminate mode, optional readout, and effects.
  * Props: `value` (0–100), `size` (sm | md | lg), `tone` (default | success | warning | destructive | info),
  * `indeterminate`, `showValue`, `effect`, `indicatorClassName`.
  */
 import type * as React from "react";
-import { Progress as ProgressPrimitive } from "radix-ui";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -100,10 +100,7 @@ function Progress({
   return (
     <div data-slot="progress-wrapper" className={cn("flex w-full items-center gap-2.5", className)}>
       {bar}
-      <span
-        data-slot="progress-value"
-        className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums"
-      >
+      <span data-slot="progress-value" className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
         {indeterminate ? "…" : `${pct}%`}
       </span>
     </div>

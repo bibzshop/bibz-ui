@@ -19,7 +19,7 @@ import {
   PromptInputTools,
   PromptInputUsage,
 } from "@/registry/ai/ui/prompt-input";
-import { type PromptInputTrigger, PromptInputEditor } from "@/registry/ai/ui/prompt-input-editor";
+import { PromptInputEditor, type PromptInputTrigger } from "@/registry/ai/ui/prompt-input-editor";
 import { SpeechInput } from "@/registry/ai/ui/speech-input";
 import { BugIcon, Globe, ImagePlusIcon, Paperclip, TelescopeIcon, ZapIcon } from "@/registry/core/lib/icons";
 

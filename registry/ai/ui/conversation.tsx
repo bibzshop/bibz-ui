@@ -146,9 +146,11 @@ export const ConversationComposer = ({
   const reveal = useCallback((focus?: boolean) => {
     setHidden(false);
     if (focus) {
-      ref.current?.querySelector<HTMLElement>("[data-slot=prompt-input-control], textarea, [contenteditable=true]")?.focus({
-        preventScroll: true,
-      });
+      ref.current
+        ?.querySelector<HTMLElement>("[data-slot=prompt-input-control], textarea, [contenteditable=true]")
+        ?.focus({
+          preventScroll: true,
+        });
     }
   }, []);
 
@@ -297,7 +299,8 @@ export const ConversationComposer = ({
         data-slot="conversation-composer-panel"
         className={cn(
           "relative transition-[translate,opacity] duration-slow ease-enter motion-reduced:transition-opacity",
-          hidden && "pointer-events-none translate-y-[calc(100%+1.5rem)] opacity-0 ease-exit motion-reduced:translate-y-0",
+          hidden &&
+            "pointer-events-none translate-y-[calc(100%+1.5rem)] opacity-0 ease-exit motion-reduced:translate-y-0",
         )}
       >
         {children}

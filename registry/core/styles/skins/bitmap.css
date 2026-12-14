@@ -175,3 +175,17 @@
   --motion-lift: 0px;
   --motion-stagger: 30ms;
 }
+
+@layer bibz-recipes {
+  /* Inverse-video rows: muted cells flip with the row instead of keeping the light grey. */
+  [data-skin="bitmap"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] {
+    color: inherit;
+  }
+
+  /* Soft variants: ink on the secondary fill, not an accent tint on a tinted ground. */
+  [data-skin="bitmap"] :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
+    background: var(--fill-secondary);
+    color: var(--text);
+    border-color: var(--line);
+  }
+}

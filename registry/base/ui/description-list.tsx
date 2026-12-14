@@ -7,10 +7,9 @@
  * Parts: DescriptionList, DescriptionItem, DescriptionTerm, DescriptionDetails (`copyable`, `copyValue`).
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
 import * as React from "react";
-
 import { CopyButton } from "@/registry/base/ui/copy-button";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const listVariants = cva("group/dl grid text-sm", {
@@ -73,7 +72,7 @@ function DescriptionItem({
   asChild = false,
   ...props
 }: React.ComponentProps<"div"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="description-item"
@@ -136,4 +135,4 @@ function DescriptionDetails({
   );
 }
 
-export { DescriptionList, DescriptionItem, DescriptionTerm, DescriptionDetails };
+export { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm };

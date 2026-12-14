@@ -639,8 +639,24 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
 
     let rafId = 0;
     let lastTime = performance.now();
+    let visible = true;
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(([entry]) => {
+            visible = entry?.isIntersecting ?? true;
+            if (visible && !rafId) {
+              lastTime = performance.now();
+              rafId = requestAnimationFrame(frame);
+            }
+          })
+        : null;
+    io?.observe(stage);
 
     const frame = (now: number) => {
+      if (!visible) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(frame);
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
@@ -1020,6 +1036,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
 
     return () => {
       cancelAnimationFrame(rafId);
+      io?.disconnect();
       ro?.disconnect();
       webgl?.dispose();
       webglRef.current = null;
@@ -1294,7 +1311,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       aria-label={`Spatial ${mode} explorer`}
       onKeyDown={handleKeyDown}
       className={cn(
-        "relative w-full overflow-hidden rounded-(--card-radius) border bg-surface-sunken/70 outline-none transition-[border-color,box-shadow] duration-base ease-standard focus-visible:ring-2 focus-visible:ring-ring/60 select-none",
+        "relative w-full overflow-hidden rounded-(--card-radius) border surface-sunken bg-surface-sunken/70 outline-none transition-[border-color,box-shadow] duration-base ease-standard focus-visible:ring-2 focus-visible:ring-ring/60 select-none",
         variant === "bordered"
           ? "border-line-strong shadow-none"
           : variant === "elevated"
@@ -1318,7 +1335,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       {showControls || showRandomButton ? (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
           {showControls ? (
-            <div className="pointer-events-auto inline-flex items-center gap-0.5 rounded-full border border-line bg-surface-raised/85 p-0.5 shadow-sm backdrop-blur-md">
+            <div className="pointer-events-auto inline-flex items-center gap-0.5 rounded-full border border-line surface-raised bg-surface-raised/85 p-0.5 shadow-sm backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setMode("constellation")}
@@ -1357,7 +1374,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
               type="button"
               disabled={spinning}
               onClick={() => void spinRandom()}
-              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-raised/85 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-md transition-colors press hover:bg-accent disabled:opacity-60"
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-raised/85 surface-raised px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-md transition-colors press hover:bg-accent disabled:opacity-60"
             >
               <Dices className="size-3.5 text-primary" />
               {spinning ? "Spinning..." : "Random"}
@@ -1374,7 +1391,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
               {renderHud(hudItem, { index: hudIdx, open: () => onSelect?.(hudItem, hudIdx) })}
             </div>
           ) : (
-            <div className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border border-line bg-surface-raised/90 p-2 shadow-lg backdrop-blur-md">
+            <div className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border border-line surface-raised bg-surface-raised/90 p-2 shadow-lg backdrop-blur-md">
               {hudItem.image ? (
                 <img
                   src={hudItem.image}

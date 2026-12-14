@@ -325,4 +325,4 @@ export const mediaActions: EditorAction[] = [
   },
 ];
 
-export { mediaExtensions, Embed, EditorMediaForm, EditorMediaPopover, toEmbedUrl, safeEmbedSrc, DEFAULT_EMBED_HOSTS };
+export { DEFAULT_EMBED_HOSTS, EditorMediaForm, EditorMediaPopover, Embed, mediaExtensions, safeEmbedSrc, toEmbedUrl };

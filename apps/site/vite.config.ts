@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+import { primitives } from "../../scripts/primitives/vite-plugin.mjs";
 
 const registry = fileURLToPath(new URL("../../registry", import.meta.url));
 
@@ -39,7 +40,7 @@ function excalidrawFonts(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), excalidrawFonts()],
+  plugins: [primitives(), react(), tailwindcss(), excalidrawFonts()],
   resolve: {
     alias: {
       "@/registry": registry,

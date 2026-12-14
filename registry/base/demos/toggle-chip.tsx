@@ -15,7 +15,7 @@ export default function ToggleChipDemo() {
   return (
     <div className="flex flex-wrap gap-1.5">
       {filters.map((f) => (
-        <ToggleChip key={f.id} pressed={on.includes(f.id)} count={f.count} onClick={() => toggle(f.id)}>
+        <ToggleChip key={f.id} size="md" pressed={on.includes(f.id)} count={f.count} onClick={() => toggle(f.id)}>
           {f.label}
         </ToggleChip>
       ))}

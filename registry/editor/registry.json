@@ -14,10 +14,9 @@
         "@tiptap/extensions@3.35.1",
         "@tiptap/extension-highlight@3.35.1",
         "@tiptap/extension-text-align@3.35.1",
-        "@tiptap/markdown@3.35.1",
-        "radix-ui@1.8.4"
+        "@tiptap/markdown@3.35.1"
       ],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/slot"],
       "files": [
         {
           "path": "ui/rich-text-editor/rich-text-editor.tsx",
@@ -50,14 +49,15 @@
       "type": "registry:ui",
       "title": "Editor toolbar",
       "description": "Fixed formatting bar for the rich text editor: groups, separators, toggle buttons with tooltips and shortcuts, action buttons, block type menu.",
-      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1", "radix-ui@1.8.4"],
+      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
         "@bibz/dropdown-menu",
         "@bibz/toggle",
         "@bibz/tooltip",
-        "@bibz/rich-text-editor"
+        "@bibz/rich-text-editor",
+        "@bibz/slot"
       ],
       "files": [
         {

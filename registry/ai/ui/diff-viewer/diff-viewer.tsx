@@ -1,5 +1,27 @@
 "use client";
 
+import type * as React from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import type { ThemedToken } from "shiki";
+import { highlightCached, resolveLanguage } from "@/registry/ai/lib/highlighter";
+import {
+  countLines,
+  type DiffFile,
+  type DiffFileStatus,
+  type DiffHunk,
+  diffTexts,
+  type FoldRow,
+  gutterDigits,
+  type SplitRow,
+  type SplitSide,
+  STATUS_LABELS,
+  splitPath,
+  splitRows,
+  type UnifiedRow,
+  unifiedRows,
+} from "@/registry/ai/ui/diff-viewer/diff-model";
+import { Button } from "@/registry/base/ui/button";
+import { ChevronsUpDownIcon, Columns2Icon, Rows2Icon } from "@/registry/core/lib/icons";
 /**
  * Diff viewer — a file's changes, unified or side by side: line numbers, added and removed lines in
  * the success and destructive roles, syntax highlighting through the shared highlighter, long
@@ -20,30 +42,7 @@
  * The list of several files is `DiffFileList` (`diff-file-list.tsx`); the parser and the text diff
  * are in `diff-model.ts` (`parseUnifiedDiff`, `diffTexts`).
  */
-import { Slot } from "radix-ui";
-import type * as React from "react";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import type { ThemedToken } from "shiki";
-
-import { highlightCached, resolveLanguage } from "@/registry/ai/lib/highlighter";
-import {
-  countLines,
-  type DiffFile,
-  type DiffFileStatus,
-  type DiffHunk,
-  diffTexts,
-  type FoldRow,
-  gutterDigits,
-  type SplitRow,
-  type SplitSide,
-  STATUS_LABELS,
-  splitPath,
-  splitRows,
-  type UnifiedRow,
-  unifiedRows,
-} from "@/registry/ai/ui/diff-viewer/diff-model";
-import { Button } from "@/registry/base/ui/button";
-import { ChevronsUpDownIcon, Columns2Icon, Rows2Icon } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export type DiffMode = "unified" | "split";
@@ -252,7 +251,7 @@ function DiffViewer({
     language: highlight ? languageOf(file) : undefined,
     labels,
   };
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <DiffViewerContext.Provider value={value}>
       <Comp
@@ -260,7 +259,7 @@ function DiffViewer({
         data-mode={mode}
         {...effectProps(effect)}
         className={cn(
-          "@container/diff flex w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground",
+          "@container/diff flex w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card text-card-foreground",
           effectClass(fx),
           className,
         )}

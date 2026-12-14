@@ -491,7 +491,7 @@
       "name": "preset-apple",
       "type": "registry:item",
       "title": "Theme: Apple",
-      "description": "apple style, ocean palette, lucide icons.",
+      "description": "apple style, spring motion, ocean palette, lucide icons.",
       "registryDependencies": ["@bibz/theme", "@bibz/font-inter", "@bibz/font-jetbrains-mono"],
       "files": [
         {
@@ -507,7 +507,7 @@
       "name": "preset-arcade",
       "type": "registry:item",
       "title": "Theme: Arcade",
-      "description": "bitmap style, signal palette, tabler icons.",
+      "description": "bitmap style, pixel material, glitch motion, signal palette, tabler icons.",
       "registryDependencies": ["@bibz/theme", "@bibz/icons-tabler"],
       "files": [
         {
@@ -557,10 +557,74 @@
       "categories": ["theme", "preset"]
     },
     {
+      "name": "preset-clay",
+      "type": "registry:item",
+      "title": "Theme: Clay",
+      "description": "clay style, clay material, spring motion, sand palette, phosphor icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/icons-phosphor", "@bibz/font-fraunces"],
+      "files": [
+        {
+          "path": "presets/clay.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/clay.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/clay.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-crystal",
+      "type": "registry:item",
+      "title": "Theme: Crystal",
+      "description": "modern style, liquid material, calm motion, ocean palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/font-inter"],
+      "files": [
+        {
+          "path": "presets/crystal.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/crystal.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/crystal.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-editorial",
+      "type": "registry:item",
+      "title": "Theme: Editorial",
+      "description": "notion style, paper material, typewriter motion, ink palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "presets/editorial.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/editorial.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/editorial.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-fanzine",
+      "type": "registry:item",
+      "title": "Theme: Fanzine",
+      "description": "brutalist style, solid material, glitch motion, amber palette, tabler icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/icons-tabler"],
+      "files": [
+        {
+          "path": "presets/fanzine.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/fanzine.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/fanzine.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
       "name": "preset-frost",
       "type": "registry:item",
       "title": "Theme: Frost",
-      "description": "glass style, ocean palette, phosphor icons.",
+      "description": "glass style, glass material, cinema motion, ocean palette, phosphor icons.",
       "registryDependencies": ["@bibz/theme", "@bibz/icons-phosphor", "@bibz/font-inter", "@bibz/font-jetbrains-mono"],
       "files": [
         {
@@ -573,10 +637,26 @@
       "categories": ["theme", "preset"]
     },
     {
+      "name": "preset-holo",
+      "type": "registry:item",
+      "title": "Theme: Holo",
+      "description": "modern style, holo material, origami motion, violet palette, hugeicons icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/icons-hugeicons"],
+      "files": [
+        {
+          "path": "presets/holo.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/holo.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/holo.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
       "name": "preset-linear",
       "type": "registry:item",
       "title": "Theme: Linear",
-      "description": "linear style, violet palette, lucide icons.",
+      "description": "linear style, calm motion, violet palette, lucide icons.",
       "registryDependencies": ["@bibz/theme", "@bibz/font-inter", "@bibz/font-jetbrains-mono"],
       "files": [
         {
@@ -586,6 +666,38 @@
         }
       ],
       "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/linear.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-liquid",
+      "type": "registry:item",
+      "title": "Theme: Liquid",
+      "description": "modern style, liquid material, spring motion, ocean palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/font-inter", "@bibz/font-jetbrains-mono"],
+      "files": [
+        {
+          "path": "presets/liquid.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/liquid.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/liquid.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-mercury",
+      "type": "registry:item",
+      "title": "Theme: Mercury",
+      "description": "modern style, liquid material, cinema motion, graphite palette, lucide icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/font-inter"],
+      "files": [
+        {
+          "path": "presets/mercury.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/mercury.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/mercury.json).",
       "categories": ["theme", "preset"]
     },
     {
@@ -637,10 +749,26 @@
       "categories": ["theme", "preset"]
     },
     {
+      "name": "preset-pixel",
+      "type": "registry:item",
+      "title": "Theme: Pixel",
+      "description": "bitmap style, pixel material, glitch motion, graphite palette, tabler icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/icons-tabler"],
+      "files": [
+        {
+          "path": "presets/pixel.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/pixel.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/pixel.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
       "name": "preset-poster",
       "type": "registry:item",
       "title": "Theme: Poster",
-      "description": "brutalist style, violet palette, tabler icons.",
+      "description": "brutalist style, punk motion, violet palette, tabler icons.",
       "registryDependencies": ["@bibz/theme", "@bibz/icons-tabler"],
       "files": [
         {
@@ -653,10 +781,47 @@
       "categories": ["theme", "preset"]
     },
     {
+      "name": "preset-riso",
+      "type": "registry:item",
+      "title": "Theme: Riso",
+      "description": "flat style, riso material, punk motion, rose palette, phosphor icons.",
+      "registryDependencies": ["@bibz/theme", "@bibz/icons-phosphor", "@bibz/font-space-grotesk"],
+      "files": [
+        {
+          "path": "presets/riso.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/riso.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/riso.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
+      "name": "preset-screen",
+      "type": "registry:item",
+      "title": "Theme: Screen",
+      "description": "bitmap style, pixel material, typewriter motion, forest palette, tabler icons.",
+      "registryDependencies": [
+        "@bibz/theme",
+        "@bibz/icons-tabler",
+        "@bibz/font-ibm-plex-mono",
+        "@bibz/font-silkscreen"
+      ],
+      "files": [
+        {
+          "path": "presets/screen.json",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/presets/screen.json"
+        }
+      ],
+      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/screen.json).",
+      "categories": ["theme", "preset"]
+    },
+    {
       "name": "preset-soft",
       "type": "registry:item",
       "title": "Theme: Soft",
-      "description": "neumorph style, rose palette, hugeicons icons.",
+      "description": "neumorph style, clay material, spring motion, rose palette, hugeicons icons.",
       "registryDependencies": [
         "@bibz/theme",
         "@bibz/icons-hugeicons",
@@ -694,7 +859,7 @@
       "name": "preset-vercel",
       "type": "registry:item",
       "title": "Theme: Vercel",
-      "description": "vercel style, default palette, lucide icons.",
+      "description": "vercel style, calm motion, default palette, lucide icons.",
       "registryDependencies": ["@bibz/theme", "@bibz/font-geist", "@bibz/font-geist-mono"],
       "files": [
         {

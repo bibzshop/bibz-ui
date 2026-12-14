@@ -1,9 +1,6 @@
-import * as React from "react";
-import { Palette, Search } from "@/registry/core/lib/icons";
 import type { Table } from "@tanstack/react-table";
-import { Input } from "@/registry/base/ui/input";
+import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,11 +10,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
-import { gridColorDot } from "./color";
+import { Input } from "@/registry/base/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
+import { Palette, Search } from "@/registry/core/lib/icons";
 import { DataTableFacetFilter, DataTableRangeFilter, DataTableTextFilter } from "../filters";
 import type { InternalColumn } from "../grid-config";
 import { useDataTableLabels } from "../labels";
 import { DataTableColumnPicker } from "../view-options";
+import { gridColorDot } from "./color";
 
 /** Debounced global search input. */
 function SearchBox({

@@ -8,6 +8,393 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-11-0",
+    version: "1.11.0",
+    date: "Dec 15, 2026",
+    title: "Personas, a calmer dashboard, carved selection corners",
+    summary:
+      "Agents get personas: six art directions, each drawn its own way, five kinds and the eight moods, picked in a Persona Creator that plugs into the agent editor. The dashboard is rebuilt on composable tiles that scroll, with four interaction modes. Cards can carve a corner around their selection dot, file uploads stack, and shells hide the sidebar trigger with its separator.",
+    changes: [
+      {
+        id: "1110-1",
+        category: "added",
+        title:
+          "Persona: low poly, morph, clay, paper, line and bitmap designs × robot, creature, spirit, orb, humanoid",
+        ref: "persona",
+      },
+      {
+        id: "1110-2",
+        category: "added",
+        title: "PersonaCreator, and the agent editor stores a persona that every avatar and card follows",
+        ref: "persona-creator · agent-editor · agent-avatar · agent-card",
+      },
+      {
+        id: "1110-3",
+        category: "improved",
+        title:
+          'Dashboard: composable tiles (header, content, footer) whose content scrolls; `interaction` static, reorder, resize or free; no hover line; drag from the header (`dragFrom="tile"` for the old way)',
+        ref: "dashboard · dashboard-analytics",
+      },
+      {
+        id: "1110-4",
+        category: "added",
+        title: '`indicator="notch"`: the selection dot carves the card\'s corner and the border wraps around it',
+        ref: "image-select · choice-cards",
+      },
+      {
+        id: "1110-5",
+        category: "added",
+        title: "File upload `layout`: list, a stack of cards or a row of overlapping thumbnails",
+        ref: "file-upload",
+      },
+      {
+        id: "1110-6",
+        category: "fixed",
+        title:
+          "`SidebarTriggerGroup` and `useSidebarLayout()`: the trigger's separator goes with it in flyout design; the effective layout is exposed as a hook and `data-sidebar-*` attributes",
+        ref: "sidebar · app-shell · dashboard-shell",
+      },
+    ],
+  },
+  {
+    id: "v1-10-0",
+    version: "1.10.0",
+    date: "Dec 15, 2026",
+    title: "Open the Dial any way",
+    summary:
+      "The Dial no longer needs its round button. A DialHotspot opens it from a corner or a strip of the side on a tap, a double tap, a held press or a swipe in from the edge, and a handle opens or closes it from any event of your own; a floating dial then opens right where the event happened.",
+    changes: [
+      {
+        id: "1100-1",
+        category: "added",
+        title:
+          "dial: DialHotspot (gesture tap, double-tap, hold or swipe; layer; reach) and handle on Dial (open(layer, at), close(), toggle())",
+        ref: "dial",
+      },
+      {
+        id: "1100-2",
+        category: "improved",
+        title: "dial: without a button the rings start closer to the corner or side; a floating dial keeps room for its first ring",
+        ref: "dial",
+      },
+    ],
+  },
+  {
+    id: "v1-9-0",
+    version: "1.9.0",
+    date: "Dec 15, 2026",
+    title: "A Dial that spins",
+    summary:
+      "The Dial's rings now spin: a scroll turns them as far as you go and a fling coasts on, then both land on the nearest notch, picking every name they pass. An oval's rings keep their thickness all the way round, every name takes the same room on every ring (a short list loops instead of stretching), and a new veil backdrop fades the page out like a dialog while each pick can show its own block.",
+    changes: [
+      {
+        id: "190-1",
+        category: "added",
+        title:
+          "dial: backdrop (scrim, veil, none); content on a ring's items, a block shown in the free corner while that name is picked",
+        ref: "dial",
+      },
+      {
+        id: "190-2",
+        category: "improved",
+        title:
+          "dial: a scroll turns a ring freely and a fling coasts with inertia, both snapping to a notch; a tap still moves one notch; DialSlider scrolls smoothly too",
+        ref: "dial",
+      },
+      {
+        id: "190-3",
+        category: "fixed",
+        title:
+          "dial: oval rings were stretched (thick at the ends, thin at the sides); every ring now has the same tile size, and the pick's chip no longer covers the lens on a phone",
+        ref: "dial",
+      },
+    ],
+  },
+  {
+    id: "v1-8-0",
+    version: "1.8.0",
+    date: "Dec 15, 2026",
+    title: "Shape the Dial",
+    summary:
+      "The Dial takes more settings: its rings can be arcs, ovals or straight rows; turn the whole fan, set how much it covers, how thick each ring is, the gap between rings and the room each name takes. A new DialSlider is a ring you drag a number along. Rings fold in when the dial closes, and holding the button while it is open folds one set away and fans the other out. The site's switcher now picks what to change on an inner ring and its options on the outer one, with radius and effect sliders on hold.",
+    changes: [
+      {
+        id: "180-1",
+        category: "added",
+        title:
+          "dial: shape (arc, oval, line), span, rotate, thickness, gap, itemSize and squash on Dial; thickness and itemSize per ring; DialSlider, a ring for a number",
+        ref: "dial",
+      },
+      {
+        id: "180-2",
+        category: "improved",
+        title:
+          "dial: rings fold in on close, outermost first; a hold while open swaps layers (fold, then fan out); the pick pulses at each notch and names pop in as a ring opens",
+        ref: "dial",
+      },
+    ],
+  },
+  {
+    id: "v1-7-1",
+    version: "1.7.1",
+    date: "Dec 15, 2026",
+    title: "Turn the Dial, not the page",
+    summary:
+      "A swipe or a scroll over the Dial's rings turns the ring instead of scrolling the page behind; past the rings the page scrolls as usual.",
+    changes: [
+      {
+        id: "171-1",
+        category: "fixed",
+        title: "dial: a touch swipe or a mouse wheel over the rings no longer scrolls the page under the open dial",
+        ref: "dial",
+      },
+    ],
+  },
+  {
+    id: "v1-7-0",
+    version: "1.7.0",
+    date: "Dec 15, 2026",
+    title: "A Dial worth turning",
+    summary:
+      "The Dial gets a real design pass. Four appearances (segments, a toothed track under a lens, frosted glass, minimal names on a rail), three sizes, rings that fan out from the lens, a chip or a hub naming the pick, a floating wheel that turns its back to the nearest edge, and a cog that turns into a close button.",
+    changes: [
+      {
+        id: "170-1",
+        category: "added",
+        title:
+          "dial: appearance (segments, track, glass, minimal) and size (sm, md, lg); items take an icon and a colour swatch; a readout chip, or a hub in fullscreen, names the pick",
+        ref: "dial",
+      },
+      {
+        id: "170-2",
+        category: "fixed",
+        title:
+          "dial: names centred on their tiles, the pick kept under the lens when the stage resizes, frosted rings no longer blur a square, a floating wheel near an edge opens as a half or a quarter",
+        ref: "dial",
+      },
+    ],
+  },
+  {
+    id: "v1-6-0",
+    version: "1.6.0",
+    date: "Dec 15, 2026",
+    title: "The Dial turns into a radial menu",
+    summary:
+      "The Dial is now what it was meant to be: a round button that opens rings of options around itself. Tap for one set of rings, hold for another, turn any ring and the pick applies live. It opens as a quarter from a corner, half a wheel along a side, whole wheels over the page, or around a button you drag anywhere. The site's design button is one.",
+    changes: [
+      {
+        id: "160-1",
+        category: "breaking",
+        title:
+          "dial: rebuilt as a radial menu: Dial, DialTrigger, DialLayer (on tap or hold) and DialRing; variants corner, edge, fullscreen and floating; DialMenu and its popover are gone",
+        ref: "dial",
+      },
+    ],
+  },
+  {
+    id: "v1-5-0",
+    version: "1.5.0",
+    date: "Dec 15, 2026",
+    title: "Spin the design",
+    summary:
+      "A new Dial: a cogwheel you spin to pick a value, live. The site's design button is now a round cog that opens one wheel per layer (look, style, material, motion, backdrop, mode). The engine got a performance pass, and the looks a contrast pass.",
+    changes: [
+      {
+        id: "150-1",
+        category: "added",
+        title:
+          "Dial: a looping cogwheel picker (drag, scroll, arrow keys or tap) with live and settled callbacks; DialMenu puts one wheel per category behind a round button",
+        ref: "dial",
+      },
+      {
+        id: "150-2",
+        category: "improved",
+        title:
+          "Performance: the aurora drifts on the compositor instead of repainting the page, the pointer no longer restyles the whole document on every move, entrances cost one reflow per container, the goo layer sleeps until used, dither and ascii stop drawing off screen",
+        ref: "theme · dither · ascii",
+      },
+      {
+        id: "150-3",
+        category: "fixed",
+        title:
+          "Contrast: toast descriptions follow the theme in dark looks; brutalist and bitmap selected rows and soft buttons read; clay, riso, crystal, frost and mercury colours retuned so text over them reads",
+        ref: "sonner · theme",
+      },
+      {
+        id: "150-4",
+        category: "fixed",
+        title: "Site: on a phone, swiping inside a component that drags sideways itself no longer also changes page",
+      },
+    ],
+  },
+  {
+    id: "v1-4-0",
+    version: "1.4.0",
+    date: "Dec 15, 2026",
+    title: "Every corner, and a phone that swipes",
+    summary:
+      "A second polish pass reaches the components and templates the first one missed, looked at in four themes and on phones. On a phone the site is now the component alone: its variants stack as full-screen cards as you scroll, the docs follow, and a swipe brings the next component.",
+    changes: [
+      {
+        id: "140-1",
+        category: "fixed",
+        title:
+          "Glass, afterglow and shimmer effects no longer override a component's positioning; big-calendar time-grid events sit at their times again; tooltips read on translucent materials",
+        ref: "theme · big-calendar · tooltip · image-compare · image-viewer",
+      },
+      {
+        id: "140-2",
+        category: "improved",
+        title:
+          "Data table keeps locked columns pinned on phones, Gantt opens readable on phones, flow graphs never fit below 45%, flow and graph templates fill the stage",
+        ref: "data-table · gantt · flow · flow-layout · dashboard",
+      },
+      {
+        id: "140-3",
+        category: "improved",
+        title:
+          "Templates: app-shell, onboarding and error pages fill the stage, pricing aligns with subgrid, richer dashboard, kanban, tables, team members and email composer",
+        ref: "app-shell · onboarding · error-pages · pricing · dashboard-analytics · kanban-issues · table-users · team-members · email-composer · calendar-planning",
+      },
+      {
+        id: "140-4",
+        category: "improved",
+        title:
+          "Components: realistic demos and state fixes for menubar, navigation-menu, scroll-area, carousel, media-player, tree, choice-cards, time-field, date and colour pickers; denser floating panes in liquid",
+        ref: "menubar · navigation-menu · scroll-area · carousel · media-player · tree · choice-cards · time-field · date-picker · color-picker",
+      },
+      {
+        id: "140-5",
+        category: "added",
+        title: "AlignCenter and AlignRight icons",
+        ref: "icons",
+      },
+    ],
+  },
+  {
+    id: "v1-3-0",
+    version: "1.3.0",
+    date: "Dec 15, 2026",
+    title: "Layers you can feel",
+    summary:
+      "The engine gets its punch: glass and liquid now refract colourful orbs or poster shapes, controls react in the material's own way (liquid swells and squashes, clay lifts and sinks, pixel snaps), pages and panels cascade in, fields land their focus and shake when invalid, pages cross-fade with the animation preset, and seedTheme draws a whole theme from a word. Every family got a polish pass.",
+    changes: [
+      {
+        id: "130-1",
+        category: "added",
+        title:
+          "Engine: orbs and shapes backdrops, data-enter entrance cascade, field motion (focus, invalid shake, check draw), progress grow-in, view transitions, per-material control interactions, seedTheme; liquid refracts live only on floating panes",
+        ref: "theme",
+      },
+      {
+        id: "130-2",
+        category: "added",
+        title:
+          "Five themes: Crystal, Mercury, Fanzine, Clay, Screen; Liquid, Holo, Riso, Frost, Poster, Soft and Arcade retuned",
+        ref: "preset-crystal · preset-mercury · preset-fanzine · preset-clay · preset-screen · preset-liquid · preset-holo · preset-riso",
+      },
+      {
+        id: "130-3",
+        category: "improved",
+        title:
+          "Tabs slide a stretching indicator (a lens in liquid); the segmented control thumb stretches the same way; card gains CardMedia and an aligned CardAction; table gains numeric and sticky options",
+        ref: "tabs · segmented-control · card · table",
+      },
+      {
+        id: "130-4",
+        category: "improved",
+        title:
+          "Overlays and feedback: opaque alert and banner tints, larger dialog and sheet close targets, aligned menu indicators, shimmer skeleton, coloured toast icons; the mobile sidebar no longer pops the keyboard",
+        ref: "alert · banner · dialog · sheet · dropdown-menu · context-menu · skeleton · sonner · empty · sidebar",
+      },
+      {
+        id: "130-5",
+        category: "improved",
+        title:
+          "Forms: radio indicator pops in, native-select stretches, every demo with labels and hints; collapsible animates; resizable grip, breadcrumb ellipsis and loading buttons fixed",
+        ref: "radio-group · native-select · recurrence-picker · shortcut-recorder · collapsible · resizable · breadcrumb · button",
+      },
+      {
+        id: "130-6",
+        category: "improved",
+        title:
+          "Motion, data and AI: number-roll follows the motion roles, text-rotate and typewriter and canvas loops pause offscreen, flow editor usable on phones, editor prose balanced, missing surface utilities added",
+        ref: "number-roll · text-rotate · text-typewriter · constellation-grid · flex-carousel · flow-editor · rich-text-editor · whiteboard-toolbar · status-capsule · settings",
+      },
+    ],
+  },
+  {
+    id: "v1-2-0",
+    version: "1.2.0",
+    date: "Dec 13, 2026",
+    title: "A theme is a stack of layers",
+    summary:
+      "The theme gains four procedural layers, each plain JSON and each changing every component at once: a material (glass, liquid, pixel, holo, riso, paper, clay), an animation preset (calm, spring, cinema, glitch, typewriter, origami, punk, or your own spec), an atmosphere (gradient, mesh, aurora or grid backdrop, plus noise, paper, halftone, scanline, vignette and glow shaders) and tweaks (radius, shadow, colours). Overlays now materialise from their trigger: a liquid drop grows out of the button, pixels deploy, ink is drawn. Existing themes render exactly as before.",
+    changes: [
+      {
+        id: "120-1",
+        category: "added",
+        title:
+          "lib/engine and styles/engine.css: materials, animation presets, atmosphere and tweaks compiled to roles and data attributes, exported by themeToCss; a runtime started by ThemeProvider for reveals, the liquid refraction and the pointer",
+        ref: "theme",
+      },
+      {
+        id: "120-2",
+        category: "added",
+        title: "Five themes built on the engine: Liquid, Pixel, Riso, Holo, Editorial",
+        ref: "preset-liquid · preset-pixel · preset-riso · preset-holo · preset-editorial",
+      },
+      {
+        id: "120-3",
+        category: "improved",
+        title:
+          "Every surface carries its surface-<level> utility, every overlay its exit, and timings use the motion roles, so materials and animation presets reach all components (pnpm engine:audit)",
+      },
+      {
+        id: "120-4",
+        category: "added",
+        title:
+          "The studio edits material, animation, atmosphere, tweaks and the theme JSON live; the home explains the layers; the skill, llms.txt and the MCP server (get_theme_engine) describe them for agents",
+      },
+    ],
+  },
+  {
+    id: "v1-1-0",
+    version: "1.1.0",
+    date: "Dec 13, 2026",
+    title: "Radix, Base UI or UI SDK underneath",
+    summary:
+      "Every component now runs on three headless libraries with the same names, parts, props, data-slots and look: Radix (still the default), Base UI and UI SDK (beta). A project picks one by its registry URL (`/r/base-ui/{name}.json`, `/r/ui-sdk/{name}.json`) or its import path (`@bibzshop/ui/base-ui/<family>`). Existing installs do not change. Four new components come with it.",
+    changes: [
+      {
+        id: "110-1",
+        category: "added",
+        title:
+          "Base UI and UI SDK versions of every component built on a Radix primitive, emitting Radix's data-state and --radix-* variables so styles and compositions stay identical",
+        ref: "accordion · alert-dialog · aspect-ratio · avatar · checkbox · collapsible · context-menu · dialog · drawer · dropdown-menu · form · hover-card · label · menubar · navigation-menu · popover · progress · radio-group · scroll-area · select · separator · sheet · slider · switch · tabs · toggle · toggle-group · tooltip · tour · prompt-input · agent-editor",
+      },
+      {
+        id: "110-2",
+        category: "added",
+        title: "Toolbar, meter, number field and autocomplete, on all three libraries",
+        ref: "toolbar · meter · number-field · autocomplete",
+      },
+      {
+        id: "110-3",
+        category: "improved",
+        title:
+          "asChild goes through a shared Slot instead of Radix's own, so the 49 components that only used Slot run on every library unchanged",
+        ref: "slot · render-part · button · badge · card · sidebar",
+      },
+      {
+        id: "110-4",
+        category: "added",
+        title:
+          "One registry and one package tree per library; the site's preview, code and install snippets, the MCP server, llms.txt and the skill follow the chosen library",
+      },
+    ],
+  },
+  {
     id: "v1-0-0",
     version: "1.0.0",
     date: "Dec 10, 2026",

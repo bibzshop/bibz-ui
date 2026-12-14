@@ -28,14 +28,15 @@
  * where the stylesheet is not loaded. Call sites keep their
  * `MotionConfig reducedMotion="user"` as a third net for hand-written values.
  */
-import { useSyncExternalStore } from "react";
+
 import {
-  stagger as motionStagger,
   type Easing,
   type EasingFunction,
+  stagger as motionStagger,
   type Transition,
   type Variants,
 } from "motion/react";
+import { useSyncExternalStore } from "react";
 
 import { MOTION_ROLES, type MotionRole } from "./roles";
 

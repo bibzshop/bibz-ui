@@ -20,7 +20,14 @@ const models: ModelOption[] = [
     vision: true,
     contextTokens: 200_000,
   },
-  { id: "haiku", name: "Haiku", provider: "Anthropic", description: "Quick replies", fast: true, contextTokens: 200_000 },
+  {
+    id: "haiku",
+    name: "Haiku",
+    provider: "Anthropic",
+    description: "Quick replies",
+    fast: true,
+    contextTokens: 200_000,
+  },
   {
     id: "large",
     name: "Large",
@@ -30,7 +37,14 @@ const models: ModelOption[] = [
     contextTokens: 400_000,
     badges: ["New"],
   },
-  { id: "flash", name: "Flash", provider: "Google", description: "Cheap and fast", fast: true, contextTokens: 1_000_000 },
+  {
+    id: "flash",
+    name: "Flash",
+    provider: "Google",
+    description: "Cheap and fast",
+    fast: true,
+    contextTokens: 1_000_000,
+  },
   { id: "local", name: "Local 8B", provider: "Local", description: "On this machine", contextTokens: 32_000 },
 ];
 

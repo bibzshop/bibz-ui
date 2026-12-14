@@ -8,9 +8,8 @@
  * `min`, `max`, `zeroLabel` (a word shown instead of 0).
  */
 import * as React from "react";
-
-import { Input } from "@/registry/base/ui/input";
 import { addExact, clamp, decimalsOf, normalizeNumber, parseDecimal } from "@/registry/base/lib/number-math";
+import { Input } from "@/registry/base/ui/input";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export interface MoneyFieldProps {

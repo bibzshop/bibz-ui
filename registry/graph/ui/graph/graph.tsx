@@ -19,13 +19,12 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import type { AttributeUpdatePayload, Attributes } from "graphology-types";
-import { Slot } from "radix-ui";
+import type { Attributes, AttributeUpdatePayload } from "graphology-types";
+import * as React from "react";
 import type Sigma from "sigma";
 import type { SigmaEvents } from "sigma/types";
-import * as React from "react";
-
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn } from "@/registry/core/lib/utils";
 import {
   categoriesOf,
@@ -588,7 +587,7 @@ function Graph({
         role="figure"
         aria-label={props["aria-label"] ?? "Network graph"}
         className={cn(
-          "relative isolate min-h-64 overflow-hidden rounded-(--card-radius) border bg-surface-sunken font-sans text-foreground",
+          "relative isolate min-h-64 overflow-hidden rounded-(--card-radius) border bg-surface-sunken surface-sunken font-sans text-foreground",
           className,
         )}
         {...props}
@@ -628,7 +627,7 @@ export interface GraphPanelProps extends React.ComponentProps<"div">, VariantPro
 
 /** A surface pinned to a corner or an edge of the graph: a menu-level overlay by default, or a card. */
 function GraphPanel({ className, position, variant, asChild, ...props }: GraphPanelProps) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="graph-panel"

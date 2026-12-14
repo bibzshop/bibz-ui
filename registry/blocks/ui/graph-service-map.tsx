@@ -172,7 +172,7 @@ export function GraphServiceMap({
         categories={TIERS}
         nodeSize={{ by: "dependents", range: [4, 18] }}
         edgeSize={{ by: "weight", range: [0.4, 3.5] }}
-        className="h-[560px]"
+        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)]"
       >
         <GraphLayout
           autoStart={false}
@@ -183,7 +183,7 @@ export function GraphServiceMap({
         <GraphPanel position="top-left" variant="plain">
           <GraphSearch placeholder="Find a service…" />
         </GraphPanel>
-        <GraphPanel position="bottom-right">
+        <GraphPanel position="bottom-right" className="max-sm:hidden">
           <GraphLegend title="Tiers" />
         </GraphPanel>
         <GraphControls />

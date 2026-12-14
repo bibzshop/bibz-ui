@@ -125,6 +125,7 @@ describe("the MCP server", () => {
       expect(tools.sort()).toEqual([
         "browse_category",
         "get_component",
+        "get_theme_engine",
         "get_theme_setup",
         "list_categories",
         "list_styles",
@@ -185,6 +186,11 @@ describe("the MCP server", () => {
       expect(stylesOut).toContain("### Design styles");
       expect(stylesOut).toContain("- notion (@bibz/style-notion)");
       expect((await call("get_theme_setup")).content[0]!.text).toContain("ThemeProvider");
+      const engine = (await call("get_theme_engine")).content[0]!.text;
+      expect(engine).toContain("## The component contract");
+      expect(engine).toMatch(/- liquid: .*`variant` organic\|crystal\|mercury/);
+      expect(engine).toContain("- aurora:");
+      expect(engine).toContain("- cinema:");
     } finally {
       child.kill();
     }

@@ -11,6 +11,9 @@
  * or missing equivalent? Add it to `scripts/icons/map.json` (hand-checked
  * overrides), then run `pnpm icons` (see AGENTS.md).
  */
+
+/** Lucide's own type names, so copied shadcn code keeps compiling. */
+export type { LucideIcon, LucideProps } from "lucide-react";
 export * from "./icons";
 export {
   getIconAppearance,
@@ -33,5 +36,3 @@ export {
   useIconSetStatus,
 } from "./store";
 export { drawIcon, type IconComponent, type IconProps, lucideIcon, strokeWidthOf, swappable } from "./swappable";
-/** Lucide's own type names, so copied shadcn code keeps compiling. */
-export type { LucideIcon, LucideProps } from "lucide-react";

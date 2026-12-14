@@ -92,7 +92,18 @@ export default function PageHeaderDemo() {
           </Tabs>
         </PageHeaderTabs>
       </PageHeader>
-      <div className="h-20 bg-background" />
+      <div className="grid gap-3 bg-background p-4 sm:grid-cols-3 sm:p-6">
+        {[
+          ["Components", "184"],
+          ["Tokens", "1,260"],
+          ["Open issues", "7"],
+        ].map(([label, value]) => (
+          <div key={label} className="rounded-(--card-radius) border border-line bg-surface-raised p-4">
+            <p className="text-xs text-muted-foreground">{label}</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

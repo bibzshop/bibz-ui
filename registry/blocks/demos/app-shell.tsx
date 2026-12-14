@@ -3,7 +3,11 @@ import { AppShell } from "@/registry/blocks/ui/app-shell";
 export const layout = "fullscreen";
 
 export default function AppShellDemo() {
-  return <AppShell contained />;
+  return (
+    <div className="h-svh">
+      <AppShell contained />
+    </div>
+  );
 }
 
 export const variants = {
@@ -12,6 +16,11 @@ export const variants = {
       <AppShell contained active="tasks" breadcrumb={["My tasks", "This week"]}>
         <div className="p-6 text-sm text-muted-foreground">Your page renders here, under the top bar.</div>
       </AppShell>
+    </div>
+  ),
+  "Flyout sidebar": () => (
+    <div className="h-[30rem]">
+      <AppShell contained sidebarAppearance={{ design: "flyout", variant: "floating" }} />
     </div>
   ),
 };
@@ -51,5 +60,11 @@ export const props = [
     type: "boolean",
     default: "false",
     description: "Keep the sidebar inside the shell's box rather than the viewport.",
+  },
+  {
+    name: "sidebarAppearance / onSidebarAppearanceChange",
+    type: "Partial<SidebarAppearance> / (appearance) => void",
+    default: '{ collapsible: "icon" }',
+    description: "The sidebar's design, collapse, hover and mobile modes; the toggle and its separator hide when it cannot fold.",
   },
 ];

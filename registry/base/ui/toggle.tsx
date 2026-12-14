@@ -1,12 +1,12 @@
 "use client";
 
+import { cva, type VariantProps } from "class-variance-authority";
+import { Toggle as TogglePrimitive } from "radix-ui";
 /**
  * Toggle — a two-state button.
  * Props: `pressed`, `onPressedChange`, `variant` (default | outline), `size`.
  */
 import type * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-import { Toggle as TogglePrimitive } from "radix-ui";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 

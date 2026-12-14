@@ -9,7 +9,12 @@ export const layout = "padded";
 export default function GraphLayoutDemo() {
   const { nodes, edges, teams } = teamNetwork();
   return (
-    <Graph nodes={nodes} edges={edges} categories={teams} className="h-[480px] w-full">
+    <Graph
+      nodes={nodes}
+      edges={edges}
+      categories={teams}
+      className="h-[calc(100dvh-4rem)] max-h-[720px] min-h-[420px] w-full"
+    >
       <GraphLayout defaultType="force" duration={5000} />
       <GraphControls />
     </Graph>
@@ -20,7 +25,12 @@ export const variants = {
   "Louvain communities": () => {
     const { nodes, edges } = teamNetwork();
     return (
-      <Graph nodes={nodes} edges={edges} colorBy="community" className="h-[420px] w-full">
+      <Graph
+        nodes={nodes}
+        edges={edges}
+        colorBy="community"
+        className="h-[calc(100dvh-4rem)] max-h-[720px] min-h-[420px] w-full"
+      >
         <GraphCommunities resolution={1.1} />
         <GraphLayout defaultType="circlepack" types={["circlepack", "force", "circular"]} />
         <GraphControls showFullscreen={false} />

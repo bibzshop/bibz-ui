@@ -3,12 +3,13 @@ import { Tilt } from "@/registry/motion/ui/tilt";
 
 export default function TiltDemo() {
   return (
-    <Tilt className="w-full max-w-72 rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)">
-      <div className="aspect-[4/3] rounded-t-[inherit] bg-gradient-to-br from-primary/70 to-primary/10" />
+    <Tilt className="w-full max-w-72 overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)">
+      <div className="aspect-[4/3] bg-gradient-to-br from-primary/70 via-primary/30 to-primary/5" />
       <div className="space-y-2 p-5">
         <Badge variant="secondary">New</Badge>
-        <h3 className="text-lg font-semibold text-foreground">Aurora headphones</h3>
-        <p className="text-sm text-muted-foreground">Move the pointer over the card.</p>
+        <h3 className="text-lg font-semibold tracking-tight text-foreground">Aurora headphones</h3>
+        <p className="text-sm text-muted-foreground">40 h battery, adaptive noise cancelling.</p>
+        <div className="pt-1 text-lg font-semibold tabular-nums text-foreground">$249</div>
       </div>
     </Tilt>
   );

@@ -155,8 +155,12 @@ export type WidgetData = WidgetDataByKind[WidgetKind];
 export interface DashboardWidget {
   readonly key: string;
   readonly title: string;
+  /** A short line under the title ("Last 7 days"). */
+  readonly description?: string;
   readonly kind: WidgetKind | "custom";
   readonly size: WidgetSize;
+  /** Default height in grid rows (56 px each); default by kind (3 to 5). */
+  readonly rows?: number;
   /** "Open" link on the tile header. */
   readonly href?: string;
   /** Any CSS colour for the tile's accent; default the primary. */

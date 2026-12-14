@@ -244,4 +244,4 @@ function UserMenu({
   );
 }
 
-export { UserMenu, UserAvatar };
+export { UserAvatar, UserMenu };

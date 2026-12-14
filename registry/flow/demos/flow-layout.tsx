@@ -8,15 +8,15 @@ import type * as React from "react";
 
 import {
   Bell,
+  Boxes,
   ChartLine,
   CreditCard,
   Database,
   Mail,
   Package,
+  Route,
   ShieldCheck,
   ShoppingCart,
-  Route,
-  Boxes,
 } from "@/registry/core/lib/icons";
 import { Flow, FlowControls } from "@/registry/flow/ui/flow/flow";
 import { FlowEdge, type FlowEdgeType } from "@/registry/flow/ui/flow/flow-edge";

@@ -125,7 +125,7 @@ export default function MicroChartDemo() {
       </Tile>
       <div className="sm:col-span-2 lg:col-span-3">
         <Tile title="Requests per hour · last 7 days">
-          <Heatmap values={HEAT} />
+          <Heatmap values={HEAT} className="[--heatmap-cell:1.75rem]" />
         </Tile>
       </div>
     </div>

@@ -14,8 +14,10 @@ import { Textarea } from "@/registry/base/ui/textarea";
 export default function EditableDemo() {
   const [title, setTitle] = React.useState("Quarterly roadmap");
   return (
-    <div className="w-full max-w-72">
+    <div className="grid w-full max-w-72 gap-2">
+      <span className="text-sm leading-none font-medium">Document title</span>
       <Editable label="Title" value={title} onValueChange={setTitle} />
+      <p className="text-sm text-muted-foreground">Click or press Enter to rename. Escape cancels.</p>
     </div>
   );
 }

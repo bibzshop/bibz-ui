@@ -20,12 +20,12 @@
  *   </Editable>
  */
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Check, Pencil, X } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 interface EditableContextValue {
@@ -159,7 +159,7 @@ function EditablePreview({
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
   const { value, placeholder, editing, edit, disabled, effect, label, preview } = useEditable();
   if (editing) return null;
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   return (
     <Comp
       ref={preview as React.Ref<HTMLButtonElement>}
@@ -190,7 +190,7 @@ function EditableInput({
   const { draft, setDraft, editing, submit, cancel, submitOnBlur, effect, label, root } = useEditable();
   const focusOnMount = React.useCallback((node: HTMLInputElement | null) => node?.focus(), []);
   if (!editing) return null;
-  const Comp: React.ElementType = asChild ? Slot.Root : Input;
+  const Comp: React.ElementType = asChild ? Slot : Input;
   return (
     <Comp
       data-slot="editable-input"
@@ -289,11 +289,11 @@ function EditableCancel({ className, children, ...props }: React.ComponentProps<
 
 export {
   Editable,
-  EditablePreview,
-  EditableInput,
-  EditableTrigger,
-  EditableControls,
-  EditableSubmit,
   EditableCancel,
+  EditableControls,
+  EditableInput,
+  EditablePreview,
+  EditableSubmit,
+  EditableTrigger,
   useEditable,
 };

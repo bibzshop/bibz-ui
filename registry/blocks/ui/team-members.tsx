@@ -422,7 +422,7 @@ export function TeamMembers({
       {/* ── Roster Panel: Tabs + Search/Role Filter + Rows ────────────── */}
       <Card className="gap-0 overflow-hidden py-0">
         <Tabs value={tab} onValueChange={(v) => setTab(v as "members" | "invites")} className="gap-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-sunken/50 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-sunken/50 surface-sunken px-4 py-3">
             <TabsList>
               <TabsTrigger value="members" className="gap-1.5">
                 <UserCheck className="size-3.5" />
@@ -449,7 +449,7 @@ export function TeamMembers({
                 className="w-full sm:w-56"
               />
               <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger size="sm" aria-label="Filter by role" className="w-34">
+                <SelectTrigger size="sm" aria-label="Filter by role" className="w-36">
                   <Filter className="size-3.5 text-muted-foreground" />
                   <SelectValue />
                 </SelectTrigger>
@@ -486,7 +486,7 @@ export function TeamMembers({
                       data-slot="team-member-row"
                       className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-accent/35"
                     >
-                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto sm:flex-1">
                         <Avatar size="default">
                           <AvatarFallback>{initialsOf(member.name)}</AvatarFallback>
                         </Avatar>
@@ -537,7 +537,7 @@ export function TeamMembers({
                           disabled={isSoleOwner}
                           onValueChange={(v) => handleRoleChange(member.id, v as TeamRole)}
                         >
-                          <SelectTrigger size="sm" aria-label={`Role for ${member.name}`} className="w-28 text-xs">
+                          <SelectTrigger size="sm" aria-label={`Role for ${member.name}`} className="w-32 text-xs">
                             <Shield className="size-3 text-muted-foreground" />
                             <SelectValue />
                           </SelectTrigger>
@@ -611,7 +611,7 @@ export function TeamMembers({
                       className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-accent/35"
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-line-strong bg-surface-sunken text-muted-foreground">
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-line-strong bg-surface-sunken surface-sunken text-muted-foreground">
                           <Mail className="size-3.5" />
                         </span>
                         <div className="min-w-0 flex-1">

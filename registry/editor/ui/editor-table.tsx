@@ -192,4 +192,4 @@ function EditorTableMenu({ className, children, ...props }: Omit<React.Component
   );
 }
 
-export { tableExtensions, EditorTableControls, EditorTableMenu };
+export { EditorTableControls, EditorTableMenu, tableExtensions };

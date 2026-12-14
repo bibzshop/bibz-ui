@@ -99,4 +99,4 @@ function mentionExtension({ users = [], onSearch, limit = 8, char = "@" }: Menti
   });
 }
 
-export { mentionExtension, EditorMentionMenu };
+export { EditorMentionMenu, mentionExtension };

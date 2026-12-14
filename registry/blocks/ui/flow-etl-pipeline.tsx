@@ -183,8 +183,11 @@ export function FlowEtlPipeline({
   className,
 }: FlowEtlPipelineProps) {
   return (
-    <FlowEditor execute={execute} className={cn("h-[720px] flex-col rounded-(--card-radius) border", className)}>
-      <header className="flex items-center gap-3 border-b bg-surface-base px-4 py-2.5">
+    <FlowEditor
+      execute={execute}
+      className={cn("h-[clamp(30rem,calc(100dvh-6rem),56rem)] flex-col rounded-(--card-radius) border", className)}
+    >
+      <header className="flex items-center gap-3 border-b bg-surface-base surface-base px-4 py-2.5">
         <span
           aria-hidden
           className="grid size-8 place-items-center rounded-(--button-radius) bg-success/15 text-success [&_svg]:size-4"

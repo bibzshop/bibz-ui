@@ -3,6 +3,9 @@ import type { IconTable as Table } from "../../store";
 import { hi } from "./hi";
 import Activity01Icon from "@hugeicons/core-free-icons/Activity01Icon";
 import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
+import AlignHorizontalCenterIcon from "@hugeicons/core-free-icons/AlignHorizontalCenterIcon";
+import AlignLeftIcon from "@hugeicons/core-free-icons/AlignLeftIcon";
+import AlignRightIcon from "@hugeicons/core-free-icons/AlignRightIcon";
 import CursorInWindowIcon from "@hugeicons/core-free-icons/CursorInWindowIcon";
 import Archive02Icon from "@hugeicons/core-free-icons/Archive02Icon";
 import ArrowDown02Icon from "@hugeicons/core-free-icons/ArrowDown02Icon";
@@ -59,6 +62,7 @@ import CircleDotIcon from "@hugeicons/core-free-icons/CircleDotIcon";
 import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon";
 import PlusSignCircleIcon from "@hugeicons/core-free-icons/PlusSignCircleIcon";
 import StopCircleIcon from "@hugeicons/core-free-icons/StopCircleIcon";
+import CircleXIcon from "@hugeicons/core-free-icons/CircleXIcon";
 import ClapperboardIcon from "@hugeicons/core-free-icons/ClapperboardIcon";
 import ClipboardCopyIcon from "@hugeicons/core-free-icons/ClipboardCopyIcon";
 import ClipboardListIcon from "@hugeicons/core-free-icons/ClipboardListIcon";
@@ -67,6 +71,7 @@ import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import CodeIcon from "@hugeicons/core-free-icons/CodeIcon";
 import CodeXmlIcon from "@hugeicons/core-free-icons/CodeXmlIcon";
 import Coffee01Icon from "@hugeicons/core-free-icons/Coffee01Icon";
+import CogIcon from "@hugeicons/core-free-icons/CogIcon";
 import Layout2ColumnIcon from "@hugeicons/core-free-icons/Layout2ColumnIcon";
 import LeftToRightListBulletIcon from "@hugeicons/core-free-icons/LeftToRightListBulletIcon";
 import CompassIcon from "@hugeicons/core-free-icons/CompassIcon";
@@ -237,6 +242,7 @@ import ScissorIcon from "@hugeicons/core-free-icons/ScissorIcon";
 import SearchXIcon from "@hugeicons/core-free-icons/SearchXIcon";
 import SentIcon from "@hugeicons/core-free-icons/SentIcon";
 import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon";
+import Settings05Icon from "@hugeicons/core-free-icons/Settings05Icon";
 import Share03Icon from "@hugeicons/core-free-icons/Share03Icon";
 import Share02Icon from "@hugeicons/core-free-icons/Share02Icon";
 import Shield01Icon from "@hugeicons/core-free-icons/Shield01Icon";
@@ -300,7 +306,6 @@ import WorkflowIcon from "@hugeicons/core-free-icons/WorkflowIcon";
 import TextWrapIcon from "@hugeicons/core-free-icons/TextWrapIcon";
 import Wrench01Icon from "@hugeicons/core-free-icons/Wrench01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
-import CircleXIcon from "@hugeicons/core-free-icons/CircleXIcon";
 import ZapIcon from "@hugeicons/core-free-icons/ZapIcon";
 import ZoomInAreaIcon from "@hugeicons/core-free-icons/ZoomInAreaIcon";
 import ZoomOutAreaIcon from "@hugeicons/core-free-icons/ZoomOutAreaIcon";
@@ -309,6 +314,9 @@ export const icons: Table = {
   Activity: hi(Activity01Icon),
   AlertCircle: hi(AlertCircleIcon),
   AlertTriangle: hi(AlertCircleIcon),
+  AlignCenter: hi(AlignHorizontalCenterIcon),
+  AlignLeft: hi(AlignLeftIcon),
+  AlignRight: hi(AlignRightIcon),
   AppWindow: hi(CursorInWindowIcon),
   Archive: hi(Archive02Icon),
   ArrowDown: hi(ArrowDown02Icon),
@@ -367,6 +375,7 @@ export const icons: Table = {
   CircleHelp: hi(HelpCircleIcon),
   CirclePlus: hi(PlusSignCircleIcon),
   CircleStop: hi(StopCircleIcon),
+  CircleX: hi(CircleXIcon),
   Clapperboard: hi(ClapperboardIcon),
   ClipboardCopy: hi(ClipboardCopyIcon),
   ClipboardList: hi(ClipboardListIcon),
@@ -376,6 +385,7 @@ export const icons: Table = {
   Code2: hi(CodeIcon),
   CodeXml: hi(CodeXmlIcon),
   Coffee: hi(Coffee01Icon),
+  Cog: hi(CogIcon),
   Columns2: hi(Layout2ColumnIcon),
   Columns3: hi(LeftToRightListBulletIcon),
   Compass: hi(CompassIcon),
@@ -558,6 +568,7 @@ export const icons: Table = {
   Send: hi(SentIcon),
   Server: hi(ServerStack01Icon),
   Settings: hi(Settings01Icon),
+  Settings2: hi(Settings05Icon),
   Share: hi(Share03Icon),
   Share2: hi(Share02Icon),
   Shield: hi(Shield01Icon),

@@ -11,9 +11,8 @@
  * (a level the user turned down must still read) and paints in role colours only.
  */
 import * as React from "react";
-
-import { cn } from "@/registry/core/lib/utils";
 import { EFFECT_PATTERNS, type EffectPattern } from "@/registry/core/lib/roles";
+import { cn } from "@/registry/core/lib/utils";
 import { useLanded } from "./motion-bits";
 
 /** The user's trame (`--fx-pattern-user`), else the style's (`--fx-pattern`), else dots. */
@@ -72,7 +71,7 @@ export function TrameCell({
   readonly className?: string | undefined;
 }) {
   const l = Math.max(0, Math.min(4, Math.round(level)));
-  const box = cn("relative aspect-square w-full", className);
+  const box = cn("relative block aspect-square w-full", className);
   switch (pattern) {
     case "block":
       return (

@@ -1,3 +1,4 @@
+import { Label } from "@/registry/base/ui/label";
 import {
   Select,
   SelectContent,
@@ -11,25 +12,31 @@ import {
 
 export default function SelectDemo() {
   return (
-    <Select defaultValue="banana">
-      <SelectTrigger className="w-48" aria-label="Fruit">
-        <SelectValue placeholder="Select a fruit" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          <SelectLabel>Fruits</SelectLabel>
-          <SelectItem value="apple">Apple</SelectItem>
-          <SelectItem value="banana">Banana</SelectItem>
-          <SelectItem value="blueberry">Blueberry</SelectItem>
-        </SelectGroup>
-        <SelectSeparator />
-        <SelectGroup>
-          <SelectLabel>Vegetables</SelectLabel>
-          <SelectItem value="carrot">Carrot</SelectItem>
-          <SelectItem value="leek">Leek</SelectItem>
-        </SelectGroup>
-      </SelectContent>
-    </Select>
+    <div className="grid w-full max-w-sm gap-2">
+      <Label htmlFor="select-fruit">Favourite fruit</Label>
+      <Select defaultValue="banana">
+        <SelectTrigger id="select-fruit" className="w-full" aria-describedby="select-fruit-hint">
+          <SelectValue placeholder="Select a fruit" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectLabel>Fruits</SelectLabel>
+            <SelectItem value="apple">Apple</SelectItem>
+            <SelectItem value="banana">Banana</SelectItem>
+            <SelectItem value="blueberry">Blueberry</SelectItem>
+          </SelectGroup>
+          <SelectSeparator />
+          <SelectGroup>
+            <SelectLabel>Vegetables</SelectLabel>
+            <SelectItem value="carrot">Carrot</SelectItem>
+            <SelectItem value="leek">Leek</SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+      <p id="select-fruit-hint" className="text-sm text-muted-foreground">
+        Used to personalise your lunch order.
+      </p>
+    </div>
   );
 }
 

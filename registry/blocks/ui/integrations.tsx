@@ -199,6 +199,20 @@ export const DEFAULT_INTEGRATIONS: IntegrationItem[] = [
     autoSync: true,
     iconKey: "cpu",
   },
+  {
+    id: "audit-stream",
+    name: "Audit Log Stream",
+    category: "Data",
+    description: "Ship tamper-evident audit events to your SIEM with batching and signed payloads.",
+    scopes: ["audit:read", "export:write"],
+    connected: true,
+    status: "connected",
+    endpoint: "https://siem.halden.io/ingest/audit",
+    webhookSecret: "whsec_au_4c8e1a07d3f9b256e0a4c8d2f7b1e593",
+    autoSync: true,
+    lastSyncAt: "2m ago",
+    iconKey: "database",
+  },
 ];
 
 function IntegrationMark({ iconKey, connected }: { iconKey: IntegrationIconKey; connected: boolean }) {
@@ -228,7 +242,7 @@ function IntegrationMark({ iconKey, connected }: { iconKey: IntegrationIconKey; 
         "inline-flex size-9 shrink-0 items-center justify-center rounded-(--button-radius) border transition-colors",
         connected
           ? "border-primary/30 bg-primary/10 text-primary"
-          : "border-line bg-surface-sunken text-muted-foreground",
+          : "border-line bg-surface-sunken surface-sunken text-muted-foreground",
       )}
     >
       <Icon className="size-4" />
@@ -454,7 +468,7 @@ export function Integrations({
       data-slot="integrations"
       {...effectProps(effect)}
       className={cn(
-        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
         effectClass(effect),
         className,
       )}
@@ -500,7 +514,7 @@ export function Integrations({
 
       {/* Category filter tabs */}
       <div
-        className="flex flex-wrap items-center gap-1.5 border-b border-line bg-surface-sunken/50 px-5 py-2.5"
+        className="flex flex-wrap items-center gap-1.5 border-b border-line bg-surface-sunken/50 surface-sunken px-5 py-2.5"
         role="tablist"
         aria-label="Filter integrations by category"
       >
@@ -626,7 +640,7 @@ export function Integrations({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: m.reduced ? 0 : 16 }}
               transition={m.transition.base}
-              className="flex flex-col border-t border-line bg-surface-sunken/45 lg:border-t-0 lg:border-l"
+              className="flex flex-col border-t border-line bg-surface-sunken/45 surface-sunken lg:border-t-0 lg:border-l"
             >
               <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-4">
                 <div className="flex min-w-0 items-center gap-2.5">
@@ -649,7 +663,7 @@ export function Integrations({
 
               <div className="flex-1 space-y-5 p-5">
                 {/* Connection status toggle */}
-                <div className="flex items-center justify-between rounded-(--field-radius) border border-line bg-surface-raised px-3.5 py-2.5">
+                <div className="flex items-center justify-between rounded-(--field-radius) border border-line bg-surface-raised surface-raised px-3.5 py-2.5">
                   <div>
                     <p className="text-xs font-medium text-foreground">Connection enabled</p>
                     <p className="text-[11px] text-muted-foreground">
@@ -706,7 +720,7 @@ export function Integrations({
                 </div>
 
                 {/* Auto-sync toggle */}
-                <div className="flex items-center justify-between rounded-(--field-radius) border border-line bg-surface-raised px-3.5 py-2.5">
+                <div className="flex items-center justify-between rounded-(--field-radius) border border-line bg-surface-raised surface-raised px-3.5 py-2.5">
                   <div>
                     <p className="text-xs font-medium text-foreground">Automatic background sync</p>
                     <p className="text-[11px] text-muted-foreground">
@@ -721,7 +735,7 @@ export function Integrations({
                 </div>
 
                 {/* Live test connection block */}
-                <div className="space-y-2.5 rounded-(--field-radius) border border-line bg-surface-raised p-3.5">
+                <div className="space-y-2.5 rounded-(--field-radius) border border-line bg-surface-raised surface-raised p-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-foreground">Connection check</span>
                     <StatusCapsule status={probe.status} label={probe.label} detail={probe.detail} size="sm" />

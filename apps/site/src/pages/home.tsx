@@ -95,6 +95,67 @@ function Hero() {
   );
 }
 
+const LAYERS = [
+  {
+    name: "Primitives",
+    line: "Radix, Base UI or UI SDK under every component: same names, props and look.",
+    to: "/docs",
+  },
+  {
+    name: "Style",
+    line: `One of ${SKINS.length} design languages: colours, lines, shapes, type, depth.`,
+    to: "/theme",
+  },
+  { name: "Material", line: "What surfaces are made of: glass, liquid, pixel, holo, riso, paper, clay.", to: "/theme" },
+  { name: "Animation", line: "How everything moves: calm, spring, cinema, glitch, or your own spec.", to: "/theme" },
+  {
+    name: "Atmosphere",
+    line: "A backdrop and shaders under, inside or over the UI: aurora, grain, halftone.",
+    to: "/theme",
+  },
+  {
+    name: "Components",
+    line: `${COMPONENTS.length} parts you compose; they get every layer above for free.`,
+    to: "/components",
+  },
+] as const;
+
+/** The whole model in one glance: each layer is plain data, and a theme is a JSON of them. */
+function Layers() {
+  const section = useRef<HTMLElement>(null);
+  useFieldSection(section, 1);
+  return (
+    <section ref={section} aria-labelledby="home-layers" className="px-2 py-16 sm:px-8 sm:py-24">
+      <div className="bg-background p-6 sm:p-10 lg:mx-auto lg:max-w-4xl">
+        <h2 id="home-layers" className="text-[clamp(1.8rem,3.2vw,2.75rem)] leading-[1] tracking-tight type-display">
+          A theme is a stack of layers.
+        </h2>
+        <p className="mt-3 max-w-[56ch] text-muted-foreground">
+          Each layer is plain JSON and changes every component at once. Mix them in the studio, or hand the JSON to an
+          agent.
+        </p>
+        <ol className="mt-6 divide-y divide-line border border-line">
+          {LAYERS.map((layer, i) => (
+            <li key={layer.name}>
+              <Link
+                to={layer.to}
+                className="group grid grid-cols-[2rem_8rem_minmax(0,1fr)] items-baseline gap-x-3 px-4 py-3 transition-colors hover:bg-muted sm:grid-cols-[2rem_9rem_minmax(0,1fr)_auto]"
+              >
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">{i + 1}</span>
+                <span className="font-semibold type-display">{layer.name}</span>
+                <span className="text-sm text-muted-foreground">{layer.line}</span>
+                <span className="hidden font-mono text-xs text-muted-foreground group-hover:text-primary sm:block">
+                  {layer.to}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function Catalogue() {
   const section = useRef<HTMLElement>(null);
   useFieldSection(section, 1);
@@ -136,7 +197,7 @@ function Catalogue() {
                       <p className="mt-1.5 text-sm text-muted-foreground">{shelf.blurb}</p>
                     </div>
                     <ul className="flex flex-wrap content-start gap-x-3 gap-y-1 font-mono text-xs leading-5">
-                      {items.map((e) => (
+                      {items.slice(0, 14).map((e) => (
                         <li key={e.name}>
                           <Link
                             to={`/components/${e.name}`}
@@ -146,6 +207,16 @@ function Catalogue() {
                           </Link>
                         </li>
                       ))}
+                      {items.length > 14 && (
+                        <li>
+                          <Link
+                            to={`/components?shelf=${shelf.id}`}
+                            className="text-foreground underline-offset-4 hover:underline"
+                          >
+                            +{items.length - 14} more
+                          </Link>
+                        </li>
+                      )}
                     </ul>
                   </article>
                 );
@@ -335,6 +406,7 @@ export function HomePage() {
   return (
     <main>
       <Hero />
+      <Layers />
       <Catalogue />
       <AnatomySection />
       <Styles />

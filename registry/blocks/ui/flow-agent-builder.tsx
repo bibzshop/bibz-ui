@@ -111,7 +111,7 @@ function Header({
   const [published, setPublished] = React.useState(false);
   const dirty = history.canUndo;
   return (
-    <header className="flex items-center gap-3 border-b bg-surface-base px-4 py-2.5">
+    <header className="flex items-center gap-3 border-b bg-surface-base surface-base px-4 py-2.5">
       <span
         aria-hidden
         className="grid size-8 place-items-center rounded-(--button-radius) bg-primary/12 text-primary [&_svg]:size-4"
@@ -122,10 +122,12 @@ function Header({
         <h2 className="truncate text-sm font-medium type-display">{name}</h2>
         <p className="truncate text-xs text-muted-foreground">Chat agent · 3 agents · 3 tools</p>
       </div>
-      <Badge variant={published && !dirty ? "default" : "outline"}>{published && !dirty ? "Live" : "Draft"}</Badge>
+      <Badge variant={published && !dirty ? "default" : "outline"} className="max-sm:hidden">
+        {published && !dirty ? "Live" : "Draft"}
+      </Badge>
       <Button variant="outline" size="sm" onClick={run.running ? run.stop : run.start}>
         {run.running ? <Square /> : <Play />}
-        {run.running ? "Stop" : "Test run"}
+        <span className="max-sm:sr-only">{run.running ? "Stop" : "Test run"}</span>
       </Button>
       <Button
         size="sm"
@@ -163,11 +165,14 @@ export function FlowAgentBuilder({
   className,
 }: FlowAgentBuilderProps) {
   return (
-    <FlowEditor execute={execute} className={cn("h-[720px] flex-col rounded-(--card-radius) border", className)}>
+    <FlowEditor
+      execute={execute}
+      className={cn("h-[clamp(30rem,calc(100dvh-6rem),56rem)] flex-col rounded-(--card-radius) border", className)}
+    >
       <Header name={name} onPublish={onPublish} />
       <div className="flex min-h-0 flex-1">
         <FlowPalette categories={["ai", "trigger", "logic", "action", "human", "io"]} compact className="w-56" />
-        <FlowEditorCanvas defaultNodes={nodes} defaultEdges={edges} fitView minimap>
+        <FlowEditorCanvas defaultNodes={nodes} defaultEdges={edges} fitView minimap={{ className: "max-sm:hidden" }}>
           <FlowEditorToolbar />
           <FlowRunPanel />
         </FlowEditorCanvas>

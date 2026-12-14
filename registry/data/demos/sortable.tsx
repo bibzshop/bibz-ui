@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Sortable, SortableHandle, SortableItem, SortableList, SortableOverlay } from "@/registry/data/ui/sortable";
 
-export const layout = "padded";
+export const layout = "center";
 
 const STEPS = [
   { id: "brief", name: "Write the brief", owner: "Product" },
@@ -15,13 +15,13 @@ export default function SortableDemo() {
   const [steps, setSteps] = React.useState(STEPS);
   return (
     <Sortable value={steps} onValueChange={setSteps} getItemLabel={(s) => s.name}>
-      <SortableList className="max-w-sm">
+      <SortableList className="w-[min(28rem,calc(100vw-2rem))]">
         {steps.map((step, index) => (
           <SortableItem
             key={step.id}
             id={step.id}
             index={index}
-            className="flex items-center gap-3 rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)] px-3 py-2 text-sm data-dragging:opacity-40"
+            className="flex items-center gap-3 rounded-(--card-radius) bg-surface-raised surface-raised shadow-[0_0_0_1px_var(--color-line)] px-3 py-2.5 text-sm data-dragging:opacity-40"
           >
             <SortableHandle />
             <span className="font-mono text-xs text-muted-foreground tabular-nums">{index + 1}</span>
@@ -32,7 +32,7 @@ export default function SortableDemo() {
       </SortableList>
       <SortableOverlay>
         {(id) => (
-          <div className="w-72 max-w-[calc(100vw-2rem)] rounded-(--card-radius) bg-surface-raised px-3 py-2 text-sm font-medium shadow-[0_0_0_1px_var(--color-line)] shadow-overlay">
+          <div className="w-72 max-w-[calc(100vw-2rem)] rounded-(--card-radius) bg-surface-raised surface-raised px-3 py-2 text-sm font-medium shadow-[0_0_0_1px_var(--color-line)] shadow-overlay">
             {steps.find((s) => s.id === id)?.name}
           </div>
         )}

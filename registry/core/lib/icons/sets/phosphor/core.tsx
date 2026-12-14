@@ -3,6 +3,9 @@ import type { IconTable as Table } from "../../store";
 import { Pulse as PPulse } from "@phosphor-icons/react/dist/csr/Pulse";
 import { WarningCircle as PWarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { Warning as PWarning } from "@phosphor-icons/react/dist/csr/Warning";
+import { AlignCenterHorizontal as PAlignCenterHorizontal } from "@phosphor-icons/react/dist/csr/AlignCenterHorizontal";
+import { AlignLeft as PAlignLeft } from "@phosphor-icons/react/dist/csr/AlignLeft";
+import { AlignRight as PAlignRight } from "@phosphor-icons/react/dist/csr/AlignRight";
 import { AppWindow as PAppWindow } from "@phosphor-icons/react/dist/csr/AppWindow";
 import { Archive as PArchive } from "@phosphor-icons/react/dist/csr/Archive";
 import { ArrowDown as PArrowDown } from "@phosphor-icons/react/dist/csr/ArrowDown";
@@ -53,11 +56,13 @@ import { RadioButton as PRadioButton } from "@phosphor-icons/react/dist/csr/Radi
 import { Question as PQuestion } from "@phosphor-icons/react/dist/csr/Question";
 import { PlusCircle as PPlusCircle } from "@phosphor-icons/react/dist/csr/PlusCircle";
 import { StopCircle as PStopCircle } from "@phosphor-icons/react/dist/csr/StopCircle";
+import { XCircle as PXCircle } from "@phosphor-icons/react/dist/csr/XCircle";
 import { Clipboard as PClipboard } from "@phosphor-icons/react/dist/csr/Clipboard";
 import { ClipboardText as PClipboardText } from "@phosphor-icons/react/dist/csr/ClipboardText";
 import { Clock as PClock } from "@phosphor-icons/react/dist/csr/Clock";
 import { Code as PCode } from "@phosphor-icons/react/dist/csr/Code";
 import { Coffee as PCoffee } from "@phosphor-icons/react/dist/csr/Coffee";
+import { Gear as PGear } from "@phosphor-icons/react/dist/csr/Gear";
 import { Columns as PColumns } from "@phosphor-icons/react/dist/csr/Columns";
 import { Compass as PCompass } from "@phosphor-icons/react/dist/csr/Compass";
 import { Copy as PCopy } from "@phosphor-icons/react/dist/csr/Copy";
@@ -194,7 +199,7 @@ import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
 import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { PaperPlaneRight as PPaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
 import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDrives";
-import { Gear as PGear } from "@phosphor-icons/react/dist/csr/Gear";
+import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { Share as PShare } from "@phosphor-icons/react/dist/csr/Share";
 import { Shield as PShield } from "@phosphor-icons/react/dist/csr/Shield";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
@@ -202,7 +207,6 @@ import { ShieldCheck as PShieldCheck } from "@phosphor-icons/react/dist/csr/Shie
 import { Bag as PBag } from "@phosphor-icons/react/dist/csr/Bag";
 import { ShoppingCart as PShoppingCart } from "@phosphor-icons/react/dist/csr/ShoppingCart";
 import { Shuffle as PShuffle } from "@phosphor-icons/react/dist/csr/Shuffle";
-import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { DeviceMobile as PDeviceMobile } from "@phosphor-icons/react/dist/csr/DeviceMobile";
 import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
 import { Sparkle as PSparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
@@ -251,7 +255,6 @@ import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/
 import { ArrowUDownLeft as PArrowUDownLeft } from "@phosphor-icons/react/dist/csr/ArrowUDownLeft";
 import { Wrench as PWrench } from "@phosphor-icons/react/dist/csr/Wrench";
 import { X as PX } from "@phosphor-icons/react/dist/csr/X";
-import { XCircle as PXCircle } from "@phosphor-icons/react/dist/csr/XCircle";
 import { Lightning as PLightning } from "@phosphor-icons/react/dist/csr/Lightning";
 import { MagnifyingGlassMinus as PMagnifyingGlassMinus } from "@phosphor-icons/react/dist/csr/MagnifyingGlassMinus";
 import { MagnifyingGlassPlus as PMagnifyingGlassPlus } from "@phosphor-icons/react/dist/csr/MagnifyingGlassPlus";
@@ -260,6 +263,9 @@ export const icons: Table = {
   Activity: PPulse,
   AlertCircle: PWarningCircle,
   AlertTriangle: PWarning,
+  AlignCenter: PAlignCenterHorizontal,
+  AlignLeft: PAlignLeft,
+  AlignRight: PAlignRight,
   AppWindow: PAppWindow,
   Archive: PArchive,
   ArrowDown: PArrowDown,
@@ -313,6 +319,7 @@ export const icons: Table = {
   CircleHelp: PQuestion,
   CirclePlus: PPlusCircle,
   CircleStop: PStopCircle,
+  CircleX: PXCircle,
   ClipboardCopy: PClipboard,
   ClipboardList: PClipboardText,
   ClipboardPaste: PClipboard,
@@ -321,6 +328,7 @@ export const icons: Table = {
   Code2: PCode,
   CodeXml: PCode,
   Coffee: PCoffee,
+  Cog: PGear,
   Columns2: PColumns,
   Columns3: PColumns,
   Compass: PCompass,
@@ -477,6 +485,7 @@ export const icons: Table = {
   Send: PPaperPlaneRight,
   Server: PHardDrives,
   Settings: PGear,
+  Settings2: PSlidersHorizontal,
   Share: PShare,
   Share2: PShare,
   Shield: PShield,

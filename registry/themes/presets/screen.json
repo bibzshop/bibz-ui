@@ -1,0 +1,41 @@
+{
+  "name": "Screen",
+  "palette": "forest",
+  "hue": 145,
+  "chroma": 1,
+  "skin": "bitmap",
+  "texture": 1,
+  "icons": {
+    "set": "tabler",
+    "stroke": "regular",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "ibm-plex-mono",
+    "display": "silkscreen",
+    "code": "ibm-plex-mono"
+  },
+  "mode": "dark",
+  "motion": "full",
+  "animation": "typewriter",
+  "material": {
+    "id": "pixel",
+    "params": {
+      "cell": 8,
+      "dither": 80
+    }
+  },
+  "atmosphere": {
+    "backdrop": "grid",
+    "shaders": {
+      "scan": 0.55,
+      "vignette": 0.6,
+      "glow": 0.4
+    },
+    "layer": "over"
+  },
+  "tweaks": {
+    "radius": 0,
+    "shadow": "hard"
+  }
+}

@@ -1,16 +1,26 @@
-import { Kbd, KbdGroup, KbdShortcut } from "@/registry/base/ui/kbd";
+import { Kbd, KbdShortcut } from "@/registry/base/ui/kbd";
+
+const shortcuts: { label: string; keys: string[] }[] = [
+  { label: "Open command palette", keys: ["mod", "K"] },
+  { label: "Quick search", keys: ["mod", "P"] },
+  { label: "New issue", keys: ["C"] },
+  { label: "Toggle sidebar", keys: ["mod", "B"] },
+  { label: "Save and close", keys: ["mod", "enter"] },
+];
 
 export default function KbdDemo() {
   return (
-    <div className="flex flex-col items-center gap-4">
-      <KbdGroup>
-        <Kbd>⌘</Kbd>
-        <Kbd>⇧</Kbd>
-        <Kbd>⌥</Kbd>
-        <Kbd>⌃</Kbd>
-      </KbdGroup>
-      <p className="text-sm text-muted-foreground">
-        Open the palette with <KbdShortcut keys={["mod", "K"]} />
+    <div className="flex w-full max-w-xs flex-col gap-4">
+      <ul className="divide-y divide-border text-sm">
+        {shortcuts.map((s) => (
+          <li key={s.label} className="flex items-center justify-between gap-4 py-2">
+            <span className="min-w-0 truncate">{s.label}</span>
+            <KbdShortcut keys={s.keys} />
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted-foreground text-pretty">
+        Shown as <Kbd>⌘</Kbd> on a Mac and <Kbd>Ctrl</Kbd> everywhere else.
       </p>
     </div>
   );

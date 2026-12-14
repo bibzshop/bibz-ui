@@ -2,7 +2,7 @@ import { Separator } from "@/registry/base/ui/separator";
 
 export default function SeparatorDemo() {
   return (
-    <div className="w-72">
+    <div className="w-80 max-w-full rounded-(--card-radius) border border-line bg-surface-raised p-5 shadow-(--card-shadow) surface-raised">
       <div className="space-y-1">
         <h4 className="text-sm font-medium">Bibz UI</h4>
         <p className="text-sm text-muted-foreground">An open-source component library.</p>

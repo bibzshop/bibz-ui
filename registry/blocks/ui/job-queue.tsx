@@ -371,7 +371,7 @@ export function JobQueue({
       data-slot="job-queue"
       {...effectProps(effect)}
       className={cn(
-        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
         effectClass(effect),
         className,
       )}
@@ -428,7 +428,7 @@ export function JobQueue({
 
       {/* Attention-priority summary tabs */}
       <div
-        className="flex flex-wrap items-center gap-1.5 border-b border-line bg-surface-sunken/50 px-5 py-2.5"
+        className="flex flex-wrap items-center gap-1.5 border-b border-line bg-surface-sunken/50 surface-sunken px-5 py-2.5"
         role="tablist"
         aria-label="Filter jobs by attention group"
       >
@@ -478,7 +478,7 @@ export function JobQueue({
         <div className="divide-y divide-line">
           {visibleGroups.map((group) => (
             <div key={group.id} data-slot="job-queue-group" data-group={group.id}>
-              <div className="flex items-center justify-between bg-surface-sunken/35 px-5 py-2">
+              <div className="flex items-center justify-between bg-surface-sunken/35 surface-sunken px-5 py-2">
                 <span className={cn("text-[11px] font-semibold tracking-wider uppercase", group.toneClass)}>
                   {group.label}
                 </span>
@@ -626,11 +626,11 @@ export function JobQueue({
                             animate={{ height: "auto", opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={m.transition.base}
-                            className="overflow-hidden border-t border-line bg-surface-sunken/50"
+                            className="overflow-hidden border-t border-line bg-surface-sunken/50 surface-sunken"
                           >
                             <div className="space-y-3 px-5 py-4">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="inline-flex items-center gap-1 rounded-(--button-radius) border border-line bg-surface-raised p-0.5">
+                                <div className="inline-flex items-center gap-1 rounded-(--button-radius) border border-line bg-surface-raised surface-raised p-0.5">
                                   <button
                                     type="button"
                                     onClick={() => setInspectorTabByJob((prev) => ({ ...prev, [job.id]: "payload" }))}

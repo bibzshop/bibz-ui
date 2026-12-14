@@ -4,9 +4,23 @@
   "hue": 290,
   "chroma": 1,
   "skin": "brutalist",
-  "texture": 0,
-  "icons": { "set": "tabler", "stroke": "bold", "duotone": false },
-  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "texture": 1,
+  "icons": {
+    "set": "tabler",
+    "stroke": "bold",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "style",
+    "display": "style",
+    "code": "style"
+  },
   "mode": "light",
-  "motion": "full"
+  "motion": "full",
+  "animation": "punk",
+  "atmosphere": {
+    "backdrop": "shapes",
+    "colors": ["#ff3b30", "#1d3fd6", "#000000"],
+    "shaders": {}
+  }
 }

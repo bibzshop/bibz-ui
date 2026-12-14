@@ -164,8 +164,8 @@
       "type": "registry:ui",
       "title": "Reveal",
       "description": "Content that enters on view or mount: fade, rise, scale, blur, clip wipe or slide.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/reveal.tsx",
@@ -184,8 +184,8 @@
       "type": "registry:ui",
       "title": "Stagger",
       "description": "Its children enter one after another, in a line or a 2D wave.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal", "@bibz/slot"],
       "files": [
         {
           "path": "ui/stagger.tsx",
@@ -224,8 +224,8 @@
       "type": "registry:ui",
       "title": "Parallax",
       "description": "Content drifting against the scroll while it crosses the viewport.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/parallax.tsx",
@@ -264,8 +264,8 @@
       "type": "registry:ui",
       "title": "Magnetic",
       "description": "Pulls its content toward a nearby pointer, springing back when it leaves.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/magnetic.tsx",
@@ -284,8 +284,8 @@
       "type": "registry:ui",
       "title": "Tilt",
       "description": "A surface leaning toward the pointer in 3D, with a following glare.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/tilt.tsx",
@@ -304,8 +304,8 @@
       "type": "registry:ui",
       "title": "Spotlight",
       "description": "A soft accent light following the pointer over a surface and along its border.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/spotlight.tsx",
@@ -324,8 +324,8 @@
       "type": "registry:ui",
       "title": "Ripple",
       "description": "A wave spreading from where a surface is pressed.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
           "path": "ui/ripple.tsx",
@@ -404,8 +404,8 @@
       "type": "registry:ui",
       "title": "Timeline",
       "description": "A declarative entrance sequence: steps entering in order on one timeline.",
-      "dependencies": ["animejs@4.5.0", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal"],
+      "dependencies": ["animejs@4.5.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal", "@bibz/slot"],
       "files": [
         {
           "path": "ui/timeline.tsx",
@@ -423,7 +423,7 @@
       "name": "animated-icons",
       "type": "registry:ui",
       "title": "Animated icons",
-      "description": "36 animated SVG icons with tailored micro-animations, named exports, and a unified AnimatedGlyph component.",
+      "description": "36 icons that animate on hover or on demand: a bell rings, a heart beats, a gear turns.",
       "dependencies": ["motion@15.0.2"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [
@@ -443,7 +443,7 @@
       "name": "stamp",
       "type": "registry:ui",
       "title": "Stamp",
-      "description": "An animated physical rubber stamp and audit seal with spring slam-down entrance, preset tones, and StampFrame overlay.",
+      "description": "A rubber stamp that slams onto a document (approved, paid, void, confidential…), with date and code.",
       "dependencies": ["motion@15.0.2"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion"],
       "files": [
@@ -463,7 +463,7 @@
       "name": "refine-frame",
       "type": "registry:ui",
       "title": "Refine frame",
-      "description": "A progressive visual generation frame transitioning media smoothly through queued, generating, refining, complete, and failed stages.",
+      "description": "A frame that shows an AI image or video being made: queued, generating, refining, then done or failed.",
       "dependencies": ["motion@15.0.2"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [
@@ -483,7 +483,7 @@
       "name": "sand-away",
       "type": "registry:ui",
       "title": "Sand away",
-      "description": "Bidirectional Canvas2D sand-grain dissolve and reform transition for images (pixel-sampled) and arbitrary DOM cards.",
+      "description": "Dissolves an image or a card into drifting sand grains, and rebuilds it on the way back.",
       "registryDependencies": ["@bibz/utils", "@bibz/motion"],
       "files": [
         {
@@ -502,7 +502,7 @@
       "name": "image-reveal",
       "type": "registry:ui",
       "title": "Image reveal",
-      "description": "Choreographed image entrances (reeded glass, mist, Bayer dither, film develop, curtain wipe, mosaic dissolve, sand) adapting to the active theme effect.",
+      "description": "Shows an image with a styled entrance: reeded glass, mist, dither, film develop, curtain, mosaic or sand.",
       "dependencies": ["motion@15.0.2"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/dither-image", "@bibz/sand-away"],
       "files": [

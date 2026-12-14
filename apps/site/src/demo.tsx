@@ -68,9 +68,12 @@ export function Preview({
         className,
       )}
     >
-      {stage && !full && <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={STAGE_DOTS} />}
+      {stage && !full && (
+        <div aria-hidden data-stage-dots className="pointer-events-none absolute inset-0 -z-10" style={STAGE_DOTS} />
+      )}
       <div
         data-slot="preview-scroll"
+        data-enter={stage ? "" : undefined}
         className={cn(
           "relative w-full overflow-auto",
           full ? "h-full" : stage ? "min-h-[clamp(20rem,52svh,36rem)] p-4 sm:p-10" : "min-h-56 p-4 sm:p-8",

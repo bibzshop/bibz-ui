@@ -29,10 +29,21 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
+  SidebarTriggerGroup,
+  useSidebarLayout,
 } from "@/registry/base/ui/sidebar";
 import { Home, Inbox, Plus, Settings } from "@/registry/core/lib/icons";
 
 afterEach(cleanup);
+
+function LayoutProbe() {
+  const layout = useSidebarLayout();
+  return (
+    <output aria-label="layout">
+      {`${layout.design}|${layout.collapsible}|${layout.canCollapse}|${layout.state}|${layout.showTrigger}`}
+    </output>
+  );
+}
 
 describe("Sidebar (modular multi-slot, animated designs & mobile dock)", () => {
   it("controls primary, secondary, and inspector slots independently", () => {
@@ -377,5 +388,71 @@ describe("MobileDock standalone", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "More" }));
     expect(screen.getByText("Settings")).toBeTruthy();
+  });
+
+  it("exposes the effective layout and hides the trigger group with its separator in flyout", () => {
+    const { container } = render(
+      <SidebarProvider contained disableShortcut defaultAppearance={{ collapsible: "icon" }}>
+        <Sidebar>
+          <SidebarContent>Nav</SidebarContent>
+        </Sidebar>
+        <SidebarInset>
+          <header>
+            <SidebarTriggerGroup>
+              <SidebarTrigger aria-label="Toggle nav" />
+              <span data-testid="separator" />
+            </SidebarTriggerGroup>
+          </header>
+          <LayoutProbe />
+          <SidebarCustomizer />
+        </SidebarInset>
+      </SidebarProvider>,
+    );
+
+    const wrapper = container.querySelector('[data-slot="sidebar-wrapper"]');
+    expect(screen.getByLabelText("layout").textContent).toBe("classic|icon|true|expanded|true");
+    expect(wrapper?.getAttribute("data-sidebar-can-collapse")).toBe("true");
+    expect(screen.getByLabelText("Toggle nav")).toBeTruthy();
+    expect(screen.getByTestId("separator")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Flyout" }));
+    expect(screen.getByLabelText("layout").textContent).toBe("flyout|icon|false|collapsed|false");
+    expect(wrapper?.getAttribute("data-sidebar-design")).toBe("flyout");
+    expect(wrapper?.getAttribute("data-sidebar-can-collapse")).toBe("false");
+    expect(wrapper?.getAttribute("data-sidebar-state")).toBe("collapsed");
+    expect(screen.queryByLabelText("Toggle nav")).toBeNull();
+    expect(screen.queryByTestId("separator")).toBeNull();
+  });
+
+  it("follows the mounted sidebar's own props and renders a default trigger + separator", () => {
+    const { container } = render(
+      <SidebarProvider contained disableShortcut>
+        <Sidebar collapsible="none">
+          <SidebarContent>Pinned</SidebarContent>
+        </Sidebar>
+        <SidebarInset>
+          <SidebarTriggerGroup />
+          <LayoutProbe />
+        </SidebarInset>
+      </SidebarProvider>,
+    );
+
+    expect(screen.getByLabelText("layout").textContent).toBe("classic|none|false|expanded|false");
+    expect(container.querySelector('[data-slot="sidebar-trigger-group"]')).toBeNull();
+
+    cleanup();
+    const view = render(
+      <SidebarProvider contained disableShortcut>
+        <Sidebar collapsible="icon">
+          <SidebarContent>Nav</SidebarContent>
+        </Sidebar>
+        <SidebarInset>
+          <SidebarTriggerGroup />
+        </SidebarInset>
+      </SidebarProvider>,
+    );
+    const group = view.container.querySelector('[data-slot="sidebar-trigger-group"]');
+    expect(group?.querySelector('[data-slot="sidebar-trigger"]')).toBeTruthy();
+    expect(group?.querySelector('[data-slot="separator"]')).toBeTruthy();
   });
 });

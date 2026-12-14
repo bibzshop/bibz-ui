@@ -3,7 +3,8 @@
  * Dashboard analytics — a web analytics overview on the dashboard grid: four
  * stat tiles with trends, a traffic chart, a channel bar chart (a custom tile
  * built on `chart`), top pages and goals; "Customize" turns on drag and
- * resize. The fixtures at the top are the only data; pass yours through `data`.
+ * resize (or only one of them: `interaction`). The fixtures at the top are the
+ * only data; pass yours through `data`.
  * Needs `dashboard.css` (see the dashboard item).
  *
  *   <DashboardAnalytics data={metrics} channels={byChannel} />
@@ -14,9 +15,9 @@ import { Button } from "@/registry/base/ui/button";
 import { Check, LayoutDashboard } from "@/registry/core/lib/icons";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/registry/data/ui/chart";
-import { DashboardGrid } from "@/registry/data/ui/dashboard/dashboard-grid";
+import { DashboardGrid, type DashboardInteraction } from "@/registry/data/ui/dashboard/dashboard-grid";
 import type { DashboardGridLayout, DashboardWidget, WidgetData } from "@/registry/data/ui/dashboard/types";
-import type { TileState, WidgetTileDensity } from "@/registry/data/ui/dashboard/widget-tile";
+import type { TileState, WidgetTileDensity, WidgetTileVariant } from "@/registry/data/ui/dashboard/widget-tile";
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
@@ -31,7 +32,16 @@ const DATA: Record<string, WidgetData> = {
     items: [{ label: "Last 7 days", value: 48_920, delta: 8.1, trend: [5.9, 6.4, 7.1, 6.8, 7.6, 7.3, 7.8] }],
   },
   conversion: {
-    items: [{ label: "Sign-up rate", value: 0.043, format: "percent", delta: 0.4, tone: "success" }],
+    items: [
+      {
+        label: "Sign-up rate",
+        value: 0.043,
+        format: "percent",
+        delta: 0.4,
+        tone: "success",
+        trend: [3.9, 4.0, 3.8, 4.1, 4.2, 4.1, 4.3],
+      },
+    ],
   },
   revenue: {
     items: [
@@ -46,14 +56,23 @@ const DATA: Record<string, WidgetData> = {
     ],
   },
   bounce: {
-    items: [{ label: "Bounce rate", value: 0.382, format: "percent", delta: -2.1, tone: "warning" }],
+    items: [
+      {
+        label: "Bounce rate",
+        value: 0.382,
+        format: "percent",
+        delta: -2.1,
+        tone: "warning",
+        trend: [41, 40.5, 41.2, 39.8, 39.1, 38.6, 38.2],
+      },
+    ],
   },
   traffic: {
     type: "area",
     x: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     series: [
       { label: "Visitors", values: [6900, 7400, 8100, 7800, 8600, 5100, 4900] },
-      { label: "Sign-ups", values: [290, 330, 360, 310, 390, 180, 160] },
+      { label: "Returning", values: [2100, 2300, 2600, 2400, 2900, 1700, 1500] },
     ],
   },
   pages: {
@@ -70,7 +89,6 @@ const DATA: Record<string, WidgetData> = {
     items: [
       { label: "Monthly sign-ups", value: 2_140, max: 3_000 },
       { label: "Trials converted", value: 182, max: 250, tone: "success" },
-      { label: "Churn budget", value: 2.6, max: 4, tone: "warning", hint: "2.6% of 4%" },
     ],
   },
 };
@@ -90,27 +108,48 @@ const WIDGETS: DashboardWidget[] = [
   { key: "conversion", title: "Conversion", kind: "stat", size: "sm", accent: "var(--chart-2)" },
   { key: "revenue", title: "Revenue", kind: "stat", size: "sm", accent: "var(--chart-3)" },
   { key: "bounce", title: "Bounce", kind: "stat", size: "sm", accent: "var(--chart-4)" },
-  { key: "traffic", title: "Traffic", kind: "chart", size: "lg" },
-  { key: "channels", title: "Channels", kind: "custom", size: "md" },
-  { key: "pages", title: "Top pages", kind: "list", size: "md", accent: "var(--info)" },
-  { key: "goals", title: "Goals", kind: "progress", size: "md", accent: "var(--success)" },
+  {
+    key: "traffic",
+    title: "Traffic",
+    description: "Visitors and sign-ups per day",
+    kind: "chart",
+    size: "lg",
+    rows: 5,
+  },
+  { key: "channels", title: "Channels", description: "Visits and conversions", kind: "custom", size: "md", rows: 5 },
+  {
+    key: "pages",
+    title: "Top pages",
+    description: "By views",
+    kind: "list",
+    size: "md",
+    rows: 5,
+    accent: "var(--info)",
+  },
+  {
+    key: "goals",
+    title: "Goals",
+    description: "This month",
+    kind: "progress",
+    size: "md",
+    rows: 5,
+    accent: "var(--success)",
+  },
 ];
 
 const channelChart = {
   visits: { label: "Visits", color: "var(--chart-1)" },
-  conversions: { label: "Conversions", color: "var(--chart-4)" },
 } satisfies ChartConfig;
 
 function ChannelChart({ channels, effect }: { channels: AnalyticsChannel[]; effect?: EffectProp }) {
   return (
-    <ChartContainer config={channelChart} effect={effect} className="aspect-auto h-full min-h-40 w-full">
-      <BarChart data={channels} layout="vertical" margin={{ left: 4, right: 8 }}>
+    <ChartContainer config={channelChart} effect={effect} className="aspect-auto h-full min-h-0 w-full">
+      <BarChart data={channels} layout="vertical" margin={{ left: 4, right: 8 }} barCategoryGap="22%">
         <CartesianGrid horizontal={false} />
         <YAxis dataKey="channel" type="category" tickLine={false} axisLine={false} width={64} />
         <XAxis type="number" hide />
         <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
         <Bar dataKey="visits" fill="var(--color-visits)" radius={4} />
-        <Bar dataKey="conversions" fill="var(--color-conversions)" radius={4} />
       </BarChart>
     </ChartContainer>
   );
@@ -124,6 +163,10 @@ export interface DashboardAnalyticsProps {
   /** Saved placements; changes go out through `onLayoutChange`. */
   layout?: DashboardGridLayout;
   onLayoutChange?: (layout: DashboardGridLayout) => void;
+  /** What "Customize" unlocks: `free` (default), `reorder` or `resize`; `static` hides the button. */
+  interaction?: DashboardInteraction;
+  /** Tile surface: `card` (default), `elevated`, `inset` or `plain`. */
+  variant?: WidgetTileVariant;
   /** Spacing density for all widget tiles. Default `"comfortable"`. */
   density?: WidgetTileDensity;
   /** Material effect modifier for tiles and charts. Default `"inherit"`. */
@@ -138,6 +181,8 @@ export function DashboardAnalytics({
   channels = CHANNELS,
   layout,
   onLayoutChange,
+  interaction = "free",
+  variant = "card",
   density = "comfortable",
   effect = "inherit",
   className,
@@ -154,9 +199,11 @@ export function DashboardAnalytics({
           <h2 className="type-display m-0 truncate text-lg">{title}</h2>
           <p className="m-0 truncate text-xs text-muted-foreground">{description}</p>
         </div>
-        <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>
-          {editing ? <Check /> : <LayoutDashboard />} {editing ? "Done" : "Customize"}
-        </Button>
+        {interaction === "static" ? null : (
+          <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>
+            {editing ? <Check /> : <LayoutDashboard />} {editing ? "Done" : "Customize"}
+          </Button>
+        )}
       </div>
       <DashboardGrid
         widgets={WIDGETS}
@@ -164,7 +211,9 @@ export function DashboardAnalytics({
         custom={{ channels: <ChannelChart channels={channels} effect={effect} /> }}
         defaultLayout={layout}
         onLayoutChange={onLayoutChange}
+        interaction={interaction}
         editing={editing}
+        variant={variant}
         density={density}
         effect={effect}
       />

@@ -1,5 +1,24 @@
 "use client";
 
+import type * as React from "react";
+import { toggleVariants } from "@/registry/base/ui/toggle";
+
+import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
+import {
+  Circle,
+  Diamond,
+  Eraser,
+  Frame,
+  Hand,
+  Image,
+  Minus,
+  MousePointer2,
+  MoveUpRight,
+  Pencil,
+  Square,
+  Type,
+} from "@/registry/core/lib/icons";
 /**
  * Whiteboard toolbar — the shape tools in Bibz primitives, driving the canvas
  * through Excalidraw's API. Pair with `<Whiteboard nativeToolbar={false}>` to
@@ -16,26 +35,7 @@
  *     </WhiteboardToolbar>
  *   </WhiteboardOverlay>
  */
-import { Slot } from "radix-ui";
-import type * as React from "react";
-
-import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
-import { toggleVariants } from "@/registry/base/ui/toggle";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
-import {
-  Circle,
-  Diamond,
-  Eraser,
-  Frame,
-  Hand,
-  Image,
-  Minus,
-  MousePointer2,
-  MoveUpRight,
-  Pencil,
-  Square,
-  Type,
-} from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn } from "@/registry/core/lib/utils";
 import { useWhiteboard, type WhiteboardTool } from "@/registry/whiteboard/ui/whiteboard/whiteboard";
 
@@ -72,7 +72,7 @@ export interface WhiteboardToolbarProps extends React.ComponentProps<"div"> {
 }
 
 function WhiteboardToolbar({ orientation = "horizontal", asChild, className, ...props }: WhiteboardToolbarProps) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <TooltipProvider>
       <Comp
@@ -82,8 +82,8 @@ function WhiteboardToolbar({ orientation = "horizontal", asChild, className, ...
         data-slot="whiteboard-toolbar"
         data-orientation={orientation}
         className={cn(
-          "flex items-center gap-0.5 rounded-(--overlay-radius) border border-line bg-surface-overlay p-1 text-foreground shadow-(--overlay-shadow)",
-          orientation === "vertical" && "flex-col",
+          "flex items-center gap-0.5 rounded-(--overlay-radius) border border-line surface-overlay bg-surface-overlay p-1 text-foreground shadow-(--overlay-shadow)",
+          orientation === "vertical" ? "flex-col" : "max-w-full overflow-x-auto [scrollbar-width:none]",
           className,
         )}
         {...props}
@@ -188,7 +188,7 @@ export interface WhiteboardToolbarButtonProps extends React.ComponentProps<"butt
 
 /** An action (clear, fit, add a note): a quiet button with a tooltip. */
 function WhiteboardToolbarButton({ tooltip, shortcut, asChild, className, ...props }: WhiteboardToolbarButtonProps) {
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   return (
     <ToolTooltip label={tooltip} shortcut={shortcut}>
       <Comp

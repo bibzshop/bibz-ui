@@ -1,5 +1,5 @@
-import { EFFECT_MASKS, type EffectShape } from "@/registry/fx/lib/fx-core/shapes";
 import { FxLayer } from "@/registry/fx/lib/fx-core/layer";
+import { EFFECT_MASKS, type EffectShape } from "@/registry/fx/lib/fx-core/shapes";
 
 /** The seven masks every effect shares, on a plain accent dot screen. */
 export default function FxCoreDemo() {

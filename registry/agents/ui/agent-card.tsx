@@ -37,12 +37,11 @@
  * AgentCardFooter, AgentCardSummary. Reduced motion: no lift, no slide, no spin; fades stay.
  */
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Slot } from "radix-ui";
 import * as React from "react";
-
 import { AgentAvatar, type AgentAvatarProps, agentColorOf, MOOD_OF_STATUS } from "@/registry/agents/ui/agent-avatar";
 import { AgentIcon, agentIconDefinition } from "@/registry/agents/ui/agent-icon";
 import { AgentMascot, type BotLook, type BotRender } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import { Persona, type PersonaLook, personaColorOf } from "@/registry/agents/ui/persona/persona";
 import { ActionLoader, type LoaderAction, type LoaderVariant } from "@/registry/ai/ui/action-loader";
 import { Card } from "@/registry/base/ui/card";
 import { type Status, StatusIndicator } from "@/registry/base/ui/status-indicator";
@@ -66,6 +65,7 @@ import {
   Wrench,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /** `full` is the former name of `default`, still accepted. */
@@ -198,7 +198,7 @@ function AgentCard({
     ) : null;
 
   if (asChild) {
-    const Root = compact ? Slot.Root : Card;
+    const Root = compact ? Slot : Card;
     return (
       <AgentCardContext.Provider value={value}>
         <Root asChild {...data} className={classes} style={cssVars} {...hover} {...props}>
@@ -264,7 +264,7 @@ function AgentCardTrigger({
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
   const { selected } = useAgentCard();
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   return (
     <Comp
       data-slot="agent-card-trigger"
@@ -504,13 +504,21 @@ function AgentCardActivity({
 /** The feature card's stage: the mascot in full, on a tinted floor. */
 function AgentCardStage({
   look,
+  persona,
   status,
   render,
   seed = 0,
   className,
   children,
   ...props
-}: React.ComponentProps<"div"> & { look?: BotLook; status?: Status; render?: BotRender; seed?: number }) {
+}: React.ComponentProps<"div"> & {
+  look?: BotLook;
+  /** Drawn in its own design instead of the mascot. */
+  persona?: PersonaLook;
+  status?: Status;
+  render?: BotRender;
+  seed?: number;
+}) {
   const { hovered } = useAgentCard();
   return (
     <div
@@ -538,7 +546,15 @@ function AgentCardStage({
             "linear-gradient(90deg, transparent, color-mix(in oklab, var(--agent-color) 35%, transparent), transparent)",
         }}
       />
-      {look ? (
+      {persona ? (
+        <Persona
+          look={persona}
+          mood={status ? MOOD_OF_STATUS[status] : "idle"}
+          size={150}
+          seed={seed}
+          className={cn("relative transition-transform duration-slower ease-enter", hovered && "scale-[1.04]")}
+        />
+      ) : look ? (
         <AgentMascot
           look={look}
           mood={status ? MOOD_OF_STATUS[status] : "idle"}
@@ -846,6 +862,8 @@ export interface AgentSummary {
   role?: string;
   description?: string;
   look?: BotLook;
+  /** The agent's persona: wins over `look` wherever its face is drawn. */
+  persona?: PersonaLook;
   /** How the mascot is painted. */
   render?: BotRender;
   /** The identity colour (a CSS colour); the look's by default. */
@@ -917,6 +935,7 @@ function AgentCardSummary({
     <AgentCardAvatar
       name={agent.name}
       {...(agent.look ? { look: agent.look } : {})}
+      {...(agent.persona ? { persona: agent.persona } : {})}
       {...(agent.avatarSrc ? { src: agent.avatarSrc } : {})}
       {...(agent.status ? { status: agent.status } : {})}
       {...(agent.render ? { render: agent.render } : {})}
@@ -941,7 +960,7 @@ function AgentCardSummary({
       <AgentCard
         variant="compact"
         disabled={agent.disabled ?? false}
-        color={agentColorOf(agent.look, color ?? agent.color)}
+        color={color ?? agent.color ?? (agent.persona ? personaColorOf(agent.persona) : agentColorOf(agent.look))}
         className={className}
         {...props}
       >
@@ -971,7 +990,7 @@ function AgentCardSummary({
     <AgentCard
       variant={variant}
       disabled={agent.disabled ?? false}
-      color={agentColorOf(agent.look, color ?? agent.color)}
+      color={color ?? agent.color ?? (agent.persona ? personaColorOf(agent.persona) : agentColorOf(agent.look))}
       className={className}
       {...props}
     >
@@ -979,6 +998,7 @@ function AgentCardSummary({
       {feature ? (
         <AgentCardStage
           {...(agent.look ? { look: agent.look } : {})}
+          {...(agent.persona ? { persona: agent.persona } : {})}
           {...(agent.status ? { status: agent.status } : {})}
           {...(agent.render ? { render: agent.render } : {})}
           seed={agent.name.length}
@@ -1022,25 +1042,25 @@ function AgentCardSummary({
 
 export {
   AgentCard,
-  AgentCardGroup,
-  AgentCardTrigger,
-  AgentCardHeader,
-  AgentCardAvatar,
-  AgentCardHeading,
-  AgentCardTitle,
-  AgentCardRole,
-  AgentCardDescription,
-  AgentCardStatus,
+  AgentCardActions,
   AgentCardActivity,
-  AgentCardStage,
-  AgentCardTools,
+  AgentCardAvatar,
+  AgentCardChip,
+  AgentCardChips,
+  AgentCardDescription,
+  AgentCardFooter,
+  AgentCardGroup,
+  AgentCardHeader,
+  AgentCardHeading,
   AgentCardMeta,
   AgentCardModel,
-  AgentCardChips,
-  AgentCardChip,
-  AgentCardStats,
+  AgentCardRole,
+  AgentCardStage,
   AgentCardStat,
-  AgentCardActions,
-  AgentCardFooter,
+  AgentCardStats,
+  AgentCardStatus,
   AgentCardSummary,
+  AgentCardTitle,
+  AgentCardTools,
+  AgentCardTrigger,
 };

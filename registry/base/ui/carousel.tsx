@@ -1,15 +1,14 @@
 "use client";
 
+import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
 /**
  * Carousel — a horizontal or vertical slider (Embla).
  * Props: `orientation`, `opts`, `plugins`, `setApi`. Parts: Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext.
  */
 import * as React from "react";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
-import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
-import { ArrowLeft, ArrowRight } from "@/registry/core/lib/icons";
-
 import { Button } from "@/registry/base/ui/button";
+import { ArrowLeft, ArrowRight } from "@/registry/core/lib/icons";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 type CarouselApi = UseEmblaCarouselType[1];
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>;
@@ -221,4 +220,4 @@ function CarouselNext({
   );
 }
 
-export { type CarouselApi, Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext };
+export { Carousel, type CarouselApi, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious };

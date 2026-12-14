@@ -18,11 +18,10 @@
  *   <ColorPicker label="Accent" value={color} onValueChange={setColor} />
  */
 import * as React from "react";
-
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Pipette } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -269,7 +268,10 @@ function ColorPickerContent({ className, children, ...props }: React.ComponentPr
       align="start"
       collisionPadding={8}
       effect={root.effect}
-      className={cn("w-72 max-w-[calc(100vw-1rem)] p-3", className)}
+      className={cn(
+        "max-h-(--radix-popover-content-available-height) w-72 max-w-[calc(100vw-1rem)] overflow-y-auto p-3",
+        className,
+      )}
       {...props}
     >
       <ColorPickerPanel>{children}</ColorPickerPanel>
@@ -530,16 +532,16 @@ function ColorPickerEyeDropper({ className, children, ...props }: React.Componen
 
 export {
   ColorPicker,
-  ColorPickerTrigger,
-  ColorPickerContent,
-  ColorPickerPanel,
   ColorPickerArea,
-  ColorPickerHue,
-  ColorPickerSwatches,
-  ColorPickerInput,
+  ColorPickerContent,
   ColorPickerEyeDropper,
-  parseColor,
+  ColorPickerHue,
+  ColorPickerInput,
+  ColorPickerPanel,
+  ColorPickerSwatches,
+  ColorPickerTrigger,
   hexToOklch,
   oklchToHex,
+  parseColor,
   useColorPicker,
 };

@@ -15,9 +15,7 @@
  *   </EditorToolbar>
  */
 import type { Editor } from "@tiptap/react";
-import { Slot } from "radix-ui";
 import type * as React from "react";
-
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +25,7 @@ import {
 import { Toggle, toggleVariants } from "@/registry/base/ui/toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
 import { Check, ChevronDown } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn } from "@/registry/core/lib/utils";
 import { blockActions, type EditorAction, isActionAvailable } from "@/registry/editor/ui/rich-text-editor/actions";
 import {
@@ -57,7 +56,7 @@ export interface EditorToolbarProps extends React.ComponentProps<"div"> {
 
 function EditorToolbar({ sticky, asChild, className, ...props }: EditorToolbarProps) {
   const { variant } = useRichTextEditorContext();
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       role="toolbar"
@@ -235,12 +234,12 @@ function EditorBlockTypeMenu({ actions = blockActions, className, ...props }: Ed
 }
 
 export {
+  EditorBlockTypeMenu,
   EditorToolbar,
-  EditorToolbarGroup,
-  EditorToolbarSeparator,
-  EditorToolbarButton,
   EditorToolbarAction,
   EditorToolbarActions,
-  EditorBlockTypeMenu,
+  EditorToolbarButton,
+  EditorToolbarGroup,
+  EditorToolbarSeparator,
   formatShortcut,
 };

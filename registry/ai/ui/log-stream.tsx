@@ -534,7 +534,7 @@ function LogStream({
         data-follow={follow}
         {...effectProps(effect)}
         className={cn(
-          "@container/log-stream relative flex min-h-0 w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-base text-foreground shadow-base",
+          "@container/log-stream relative flex min-h-0 w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-base surface-base text-foreground shadow-base",
           effectClass(fx),
           className,
         )}
@@ -581,7 +581,10 @@ function LogStreamTickTape({ maxTicks = 80, className, ...props }: LogStreamTick
       role="region"
       aria-label={labels.tickTapeLabel}
       onMouseLeave={() => setHoveredId(null)}
-      className={cn("flex flex-col gap-1.5 border-line border-b bg-surface-raised/60 px-3 py-2", className)}
+      className={cn(
+        "flex flex-col gap-1.5 border-line border-b bg-surface-raised/60 surface-raised px-3 py-2",
+        className,
+      )}
       {...props}
     >
       <div className="flex min-h-4 items-center justify-between gap-2 text-[11px] text-muted-foreground">
@@ -616,7 +619,7 @@ function LogStreamTickTape({ maxTicks = 80, className, ...props }: LogStreamTick
         </span>
       </div>
 
-      <div className="flex h-7 items-end gap-[2px] overflow-hidden rounded-sm bg-surface-sunken px-1.5 py-1">
+      <div className="flex h-7 items-end gap-[2px] overflow-hidden rounded-sm bg-surface-sunken surface-sunken px-1.5 py-1">
         {ticks.length === 0 ? (
           <div className="flex h-full w-full items-center justify-center text-[10px] text-subtle-foreground">—</div>
         ) : (
@@ -681,7 +684,7 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
     <div
       data-slot="log-stream-toolbar"
       className={cn(
-        "flex flex-wrap items-center justify-between gap-2 border-line border-b bg-surface-base px-3 py-2",
+        "flex flex-wrap items-center justify-between gap-2 border-line border-b bg-surface-base surface-base px-3 py-2",
         className,
       )}
       {...props}
@@ -941,7 +944,7 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={m.transition.fast}
-            className="overflow-hidden border-line-subtle border-t bg-surface-sunken"
+            className="overflow-hidden border-line-subtle border-t bg-surface-sunken surface-sunken"
           >
             <div className="flex items-center justify-between gap-2 border-line-subtle border-b px-3 py-1 text-[11px] text-muted-foreground">
               <span className="font-mono">
