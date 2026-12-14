@@ -81,14 +81,7 @@ function drawFallbackCard(
   }
 }
 
-function drawCover(
-  ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-) {
+function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
   const ir = img.naturalWidth / Math.max(1, img.naturalHeight);
   const tr = w / h;
   let sx = 0;

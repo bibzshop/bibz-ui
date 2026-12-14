@@ -3,22 +3,39 @@ import * as React from "react";
 import { Checkbox } from "@/registry/base/ui/checkbox";
 import { Label } from "@/registry/base/ui/label";
 
+const PREFS = [
+  {
+    id: "cb-releases",
+    label: "Product updates",
+    hint: "New features and releases, about twice a month.",
+    checked: true,
+  },
+  { id: "cb-digest", label: "Weekly digest", hint: "A Monday summary of activity in your workspace.", checked: false },
+  { id: "cb-security", label: "Security alerts", hint: "Required for account safety.", checked: true, disabled: true },
+] as const;
+
 export default function CheckboxDemo() {
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="flex items-center gap-3">
-        <Checkbox id="terms" defaultChecked />
-        <Label htmlFor="terms">Accept terms and conditions</Label>
-      </div>
-      <div className="flex items-center gap-3">
-        <Checkbox id="updates" />
-        <Label htmlFor="updates">Send weekly release notes</Label>
-      </div>
-      <div className="flex items-center gap-3">
-        <Checkbox id="disabled" disabled />
-        <Label htmlFor="disabled">Disabled</Label>
-      </div>
-    </div>
+    <fieldset className="grid w-full max-w-sm gap-4">
+      <legend className="mb-1 text-sm font-medium">Email preferences</legend>
+      {PREFS.map((p) => (
+        <div key={p.id} className="flex items-start gap-3">
+          <Checkbox
+            id={p.id}
+            defaultChecked={p.checked}
+            disabled={"disabled" in p}
+            aria-describedby={`${p.id}-hint`}
+            className="mt-px"
+          />
+          <div className="grid gap-1.5">
+            <Label htmlFor={p.id}>{p.label}</Label>
+            <p id={`${p.id}-hint`} className="text-sm text-pretty text-muted-foreground">
+              {p.hint}
+            </p>
+          </div>
+        </div>
+      ))}
+    </fieldset>
   );
 }
 

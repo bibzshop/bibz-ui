@@ -61,7 +61,7 @@ function FlowPaletteItem({ spec, compact = false, className, onClick, onDragStar
       className={cn(
         "group/item flex w-full cursor-grab items-center gap-2.5 rounded-(--card-radius) border border-transparent px-2 py-1.5 text-left press active:cursor-grabbing",
         "transition-[background-color,border-color,box-shadow] duration-fast ease-standard",
-        "hover:border-line hover:bg-surface-raised hover:shadow-(--card-shadow)",
+        "hover:border-line hover:bg-surface-raised hover:surface-raised hover:shadow-(--card-shadow)",
         "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
         className,
       )}
@@ -143,7 +143,7 @@ function FlowPalette({
     <aside
       data-slot="flow-palette"
       aria-label="Node palette"
-      className={cn("flex w-64 shrink-0 flex-col border-r bg-surface-base", className)}
+      className={cn("flex w-60 shrink-0 flex-col max-md:hidden border-r bg-surface-base surface-base", className)}
       {...props}
     >
       <div className="flex flex-col gap-2 border-b p-3">

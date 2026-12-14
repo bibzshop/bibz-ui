@@ -20,3 +20,60 @@
 .shiki span {
   background-color: transparent !important;
 }
+
+/* An atmosphere is the page's ground: the site's own panels let it through. */
+html[data-backdrop] {
+  & [data-site-frame],
+  & [data-preview-ground],
+  & [data-slot="preview"] {
+    background-color: transparent;
+    /* Captions sit straight on the art: secondary text leans to the text colour. */
+    --muted-foreground: color-mix(in oklab, var(--foreground) 78%, var(--background));
+  }
+  & [data-stage-dots] {
+    display: none;
+  }
+  & [data-site-bar] {
+    background-color: color-mix(in oklab, var(--background) 62%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+}
+
+/* The header stays put while the page changes under it. */
+[data-site-bar] {
+  view-transition-name: site-bar;
+}
+::view-transition-group(site-bar) {
+  animation: none;
+}
+
+/* Phone: a swipe slides the next component in from the side it came from. */
+@keyframes site-swipe-out-left {
+  to { translate: -35% 0; opacity: 0; }
+}
+@keyframes site-swipe-in-right {
+  from { translate: 100% 0; }
+}
+@keyframes site-swipe-out-right {
+  to { translate: 35% 0; opacity: 0; }
+}
+@keyframes site-swipe-in-left {
+  from { translate: -100% 0; }
+}
+html[data-swipe]:is([data-animation], :not([data-animation])) {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation-duration: 340ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation-fill-mode: both;
+  }
+}
+html[data-swipe="next"]:is([data-animation], :not([data-animation])) {
+  &::view-transition-old(root) { animation-name: site-swipe-out-left; }
+  &::view-transition-new(root) { animation-name: site-swipe-in-right; }
+}
+html[data-swipe="prev"]:is([data-animation], :not([data-animation])) {
+  &::view-transition-old(root) { animation-name: site-swipe-out-right; }
+  &::view-transition-new(root) { animation-name: site-swipe-in-left; }
+}

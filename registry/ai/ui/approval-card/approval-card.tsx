@@ -1,5 +1,16 @@
 "use client";
 
+import type * as React from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  DEFAULT_ARM_DELAY_MS,
+  isEditableTarget,
+  isTrustedEvent,
+  MAX_CLICK_SPAN_MS,
+  POINTER_TYPES,
+} from "@/registry/ai/ui/approval-card/gesture";
+import { Button } from "@/registry/base/ui/button";
+import { Kbd } from "@/registry/base/ui/kbd";
 /**
  * Approval card — the prompt that asks a person to decide on something an agent wants to do (run a
  * tool, apply a plan, answer a question), guarded against misclicks. Copied from Maestro
@@ -27,18 +38,6 @@
  * Ready-made bodies: `approval-variants.tsx`; several pending decisions: `approval-stack.tsx`.
  */
 import { Slot } from "@/registry/core/lib/slot";
-import type * as React from "react";
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
-
-import {
-  DEFAULT_ARM_DELAY_MS,
-  isEditableTarget,
-  isTrustedEvent,
-  MAX_CLICK_SPAN_MS,
-  POINTER_TYPES,
-} from "@/registry/ai/ui/approval-card/gesture";
-import { Button } from "@/registry/base/ui/button";
-import { Kbd } from "@/registry/base/ui/kbd";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export type ApprovalTone = "primary" | "neutral" | "danger";
@@ -387,7 +386,7 @@ function ApprovalCard({
           "@container/approval relative grid min-w-0 gap-2.5 rounded-(--card-radius) border border-line bg-card p-3.5 text-card-foreground text-sm shadow-(--card-shadow) surface-card",
           accentVar[accent],
           presentation === "sheet" &&
-            "max-sm:fixed! max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-50 max-sm:max-h-[85dvh] max-sm:overflow-y-auto! max-sm:overscroll-contain max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-4 max-sm:pt-5 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:shadow-overlay max-sm:animate-in max-sm:slide-in-from-bottom-4 max-sm:fade-in-0 max-sm:duration-300 max-sm:before:absolute max-sm:before:top-2 max-sm:before:left-1/2 max-sm:before:h-1 max-sm:before:w-9 max-sm:before:-translate-x-1/2 max-sm:before:rounded-full max-sm:before:bg-line-strong motion-reduced:animate-none",
+            "max-sm:fixed! max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-50 max-sm:max-h-[85dvh] max-sm:overflow-y-auto! max-sm:overscroll-contain max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-4 max-sm:pt-5 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:shadow-overlay max-sm:animate-in max-sm:slide-in-from-bottom-4 max-sm:fade-in-0 max-sm:duration-slow max-sm:before:absolute max-sm:before:top-2 max-sm:before:left-1/2 max-sm:before:h-1 max-sm:before:w-9 max-sm:before:-translate-x-1/2 max-sm:before:rounded-full max-sm:before:bg-line-strong motion-reduced:animate-none",
           effectClass(fx),
           className,
         )}

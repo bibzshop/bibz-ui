@@ -7,7 +7,7 @@ import type { EdgeTypes } from "@xyflow/react";
 import { Flow } from "@/registry/flow/ui/flow/flow";
 import { FlowEdge, type FlowEdgeType } from "@/registry/flow/ui/flow/flow-edge";
 import { FLOW_KIND_NODE_TYPES } from "@/registry/flow/ui/flow/kinds/flow-kind-node";
-import { FlowKinds, type FlowKindNodeType } from "@/registry/flow/ui/flow/kinds/flow-kinds";
+import { type FlowKindNodeType, FlowKinds } from "@/registry/flow/ui/flow/kinds/flow-kinds";
 
 const EDGE_TYPES: EdgeTypes = { flow: FlowEdge };
 

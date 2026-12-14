@@ -335,7 +335,6 @@ function AgentEditorTabs({
   );
 }
 
-export { AgentEditor, AgentEditorTabs };
 export {
   AGENT_WIZARD_STEPS,
   AgentWizard,
@@ -345,11 +344,11 @@ export {
   type AgentWizardStepsProps,
 } from "./agent-wizard";
 export {
-  AgentEditorProvider,
-  type AgentEditorProviderProps,
-  type AgentEditorOptions,
   type AgentEditorLabels,
   type AgentEditorLabelsInput,
+  type AgentEditorOptions,
+  AgentEditorProvider,
+  type AgentEditorProviderProps,
   DEFAULT_AGENT_EDITOR_LABELS,
   useAgentEditor,
 } from "./context";
@@ -380,3 +379,4 @@ export {
   summaryOfDraft,
 } from "./sections";
 export * from "./types";
+export { AgentEditor, AgentEditorTabs };

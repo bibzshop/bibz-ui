@@ -1,5 +1,10 @@
 "use client";
 
+import type { MotionProps, MotionStyle } from "motion/react";
+import { motion } from "motion/react";
+import type { ElementType, JSX } from "react";
+import { memo, useMemo } from "react";
+import { useMotionPreset } from "@/registry/core/lib/motion";
 /**
  * Shimmer — a label with a highlight sweeping across it: "the agent is working".
  * Props: `children` (the text), `as` (element, default `p`), `duration` (s), `spread`,
@@ -8,11 +13,6 @@
  * Reduced motion: the text stays still, in the muted colour.
  */
 import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
-import { useMotionPreset } from "@/registry/core/lib/motion";
-import type { MotionProps, MotionStyle } from "motion/react";
-import { motion } from "motion/react";
-import type { ElementType, JSX } from "react";
-import { memo, useMemo } from "react";
 
 type MotionHTMLProps = MotionProps & Record<string, unknown>;
 

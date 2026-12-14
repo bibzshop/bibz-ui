@@ -22,12 +22,12 @@
  *   <FileUpload accept="image/*" maxSize={5_000_000} files={files} onFilesChange={setFiles} onFilesAdd={upload} />
  */
 import * as React from "react";
-import { Slot } from "@/registry/core/lib/slot";
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 
 import { Button } from "@/registry/base/ui/button";
 import { Progress } from "@/registry/base/ui/progress";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { CircleAlert, CircleCheck, File as FileIcon, Upload, X } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type FileUploadStatus = "idle" | "uploading" | "done" | "error";
@@ -283,7 +283,7 @@ function FileUploadDropzone({ className, children, ...props }: React.ComponentPr
         addFiles(event.dataTransfer.files);
       }}
       className={cn(
-        "group/dropzone flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-(--card-radius) border border-dashed border-input bg-field/50 p-6 text-center text-sm transition-[background-color,border-color,box-shadow,transform] duration-base ease-enter outline-none motion-reduced:transition-none",
+        "group/dropzone flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-(--card-radius) border border-dashed border-line-strong bg-field/50 p-6 text-center text-sm transition-[background-color,border-color,box-shadow,transform] duration-base ease-enter outline-none motion-reduced:transition-none",
         "hover:border-line-strong hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "data-[dragging]:scale-[1.01] data-[dragging]:border-primary data-[dragging]:bg-primary/5 data-[dragging]:ring-4 data-[dragging]:ring-primary/15",
         "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
@@ -362,7 +362,7 @@ function FileUploadItem({
         data-slot="file-upload-item"
         data-status={status}
         className={cn(
-          "animate-enter flex items-center gap-3 rounded-(--card-radius) border bg-card p-2 pe-1 text-sm text-card-foreground transition-[border-color,background-color] duration-base ease-standard motion-reduced:transition-none",
+          "animate-enter flex items-center gap-3 rounded-(--card-radius) border bg-card surface-card p-2 pe-1 text-sm text-card-foreground transition-[border-color,background-color] duration-base ease-standard motion-reduced:transition-none",
           "data-[status=error]:border-destructive/50",
           className,
         )}
@@ -471,13 +471,13 @@ function FileUploadItemRemove({ className, children, ...props }: React.Component
 export {
   FileUpload,
   FileUploadDropzone,
-  FileUploadTrigger,
-  FileUploadList,
   FileUploadItem,
-  FileUploadItemPreview,
   FileUploadItemMetadata,
+  FileUploadItemPreview,
   FileUploadItemProgress,
   FileUploadItemRemove,
+  FileUploadList,
+  FileUploadTrigger,
   formatBytes,
   useFileUpload,
   useFileUploadItem,

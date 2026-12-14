@@ -1,4 +1,5 @@
 "use client";
+import type * as React from "react";
 /**
  * Spotlight — a soft light in the accent colour that follows the pointer
  * over a surface, and lights the surface's border where it passes. It eases
@@ -9,7 +10,6 @@
  * (`rounded-(--card-radius) border bg-card`…); its content sits above the light.
  */
 import { Slot, Slottable } from "@/registry/core/lib/slot";
-import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
 import { useAnime } from "@/registry/motion/lib/anime";

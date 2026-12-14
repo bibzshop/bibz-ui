@@ -11,15 +11,15 @@
  * All of it settles to its final frame under reduced motion.
  */
 import * as React from "react";
-import { DashboardLink as Link } from "./link";
-import type { HeatmapData, SpotlightData, TimelineData } from "./types";
+import { Button } from "@/registry/base/ui/button";
+import { useMotionPreset } from "@/registry/core/lib/motion";
 
 import { cn } from "@/registry/core/lib/utils";
-import { useMotionPreset } from "@/registry/core/lib/motion";
-import { Button } from "@/registry/base/ui/button";
-import { TONE_FILL, TONE_TINT, clockHour, clockTime, shortDay } from "./format";
+import { clockHour, clockTime, shortDay, TONE_FILL, TONE_TINT } from "./format";
+import { DashboardLink as Link } from "./link";
 import { useElementSize } from "./motion-bits";
 import { TrameCell, useTrame } from "./trame";
+import type { HeatmapData, SpotlightData, TimelineData } from "./types";
 
 type Served<T> = T;
 
@@ -226,7 +226,7 @@ export function TimelineWidget({ data }: { readonly data: Served<TimelineData> }
         </p>
       ) : null}
       <div
-        className="relative rounded-md bg-surface-sunken shadow-sunken"
+        className="relative rounded-md surface-sunken bg-surface-sunken shadow-sunken"
         style={{ height: `${lanes * 1.75 + 0.5}rem` }}
       >
         {/* Free time: the hatch shows wherever no block covers it. */}
@@ -254,7 +254,7 @@ export function TimelineWidget({ data }: { readonly data: Served<TimelineData> }
             <span
               key={id}
               className={cn(
-                "absolute flex h-6 animate-enter items-center overflow-hidden rounded-sm bg-card text-xs whitespace-nowrap transition-transform duration-fast ease-standard hover:-translate-y-px",
+                "absolute flex h-6 animate-enter items-center overflow-hidden rounded-sm surface-card bg-card text-xs whitespace-nowrap transition-transform duration-fast ease-standard hover:-translate-y-px",
                 live && "z-10 font-medium ring-2 ring-primary",
               )}
               style={

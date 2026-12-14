@@ -781,7 +781,7 @@ function PromptInputEditor({
           className={cn(
             "z-50 w-[min(22rem,calc(100vw-1rem))] overflow-hidden rounded-[calc(var(--overlay-radius)+0.25rem)] border border-line bg-popover text-popover-foreground shadow-(--overlay-shadow) surface-overlay outline-hidden",
             "max-sm:w-(--radix-popper-anchor-width)",
-            "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-1 data-[state=open]:duration-fast motion-reduced:data-[state=open]:slide-in-from-bottom-0",
+            "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-1 data-[state=open]:duration-fast motion-reduced:data-[state=open]:slide-in-from-bottom-0 data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0",
             fx === "glass" && effectClass("glass"),
             menuClassName,
           )}

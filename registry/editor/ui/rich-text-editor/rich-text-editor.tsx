@@ -1,5 +1,8 @@
 "use client";
 
+import { Highlight } from "@tiptap/extension-highlight";
+import { TextAlign } from "@tiptap/extension-text-align";
+import { CharacterCount, Placeholder, type PlaceholderOptions } from "@tiptap/extensions";
 /**
  * Rich text editor — the root of the TipTap editor family: it owns the editor,
  * shares it with every part below it, and keeps the value in sync.
@@ -28,11 +31,8 @@ import {
   useEditorState,
 } from "@tiptap/react";
 import { StarterKit, type StarterKitOptions } from "@tiptap/starter-kit";
-import { Highlight } from "@tiptap/extension-highlight";
-import { TextAlign } from "@tiptap/extension-text-align";
-import { CharacterCount, Placeholder, type PlaceholderOptions } from "@tiptap/extensions";
-import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
 
@@ -299,13 +299,13 @@ function RichTextEditorCharacterCount({ mode = "characters", className, ...props
 
 export {
   RichTextEditor,
-  RichTextEditorContent,
-  RichTextEditorFooter,
   RichTextEditorCharacterCount,
+  RichTextEditorContent,
   RichTextEditorContext,
-  richTextKit,
+  RichTextEditorFooter,
   readValue as readRichTextValue,
+  richTextKit,
+  useEditorSelector,
   useRichTextEditor,
   useRichTextEditorContext,
-  useEditorSelector,
 };

@@ -263,12 +263,12 @@ function PaceBarCaption({ className, children, ...props }: React.ComponentProps<
 }
 
 export {
+  elapsedPercent,
   PaceBar,
   PaceBarCaption,
   PaceBarHeader,
   PaceBarTrack,
   PaceBarVerdict,
-  elapsedPercent,
   paceVerdict,
   usePaceBar,
 };

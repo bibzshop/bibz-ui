@@ -19,8 +19,8 @@
  *   </Whiteboard>
  */
 import type { ExcalidrawImperativeAPI, ExcalidrawProps, ToolType } from "@excalidraw/excalidraw/types";
-import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
 import {
@@ -454,5 +454,5 @@ function WhiteboardOverlay({ position = "top", asChild, className, ...props }: W
   );
 }
 
-export { Whiteboard, WhiteboardCanvas, WhiteboardFallback, WhiteboardOverlay, useWhiteboard, useWhiteboardInsert };
 export type { ExcalidrawElementSkeleton, WhiteboardScene, WhiteboardStatus, WhiteboardTheme };
+export { useWhiteboard, useWhiteboardInsert, Whiteboard, WhiteboardCanvas, WhiteboardFallback, WhiteboardOverlay };

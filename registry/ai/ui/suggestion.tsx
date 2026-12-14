@@ -45,7 +45,7 @@ export function Suggestion({
         data-slot="suggestion"
         {...effectProps(effect)}
         className={cn(
-          "group/suggestion flex min-h-9 w-full items-center gap-3 rounded-(--card-radius) border border-transparent bg-surface-raised px-3 py-2 text-left leading-snug shadow-[0_0_0_1px_var(--color-line)] outline-none pointer-coarse:min-h-11",
+          "group/suggestion flex min-h-9 w-full items-center gap-3 rounded-(--card-radius) border border-transparent bg-surface-raised surface-raised px-3 py-2 text-left leading-snug shadow-[0_0_0_1px_var(--color-line)] outline-none pointer-coarse:min-h-11",
           "transition-[background-color,box-shadow,scale] duration-fast ease-standard enabled:hover:bg-accent enabled:hover:shadow-[0_0_0_1px_var(--color-line-strong)] enabled:active:scale-[0.99]",
           "focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
           effectClass(fx),

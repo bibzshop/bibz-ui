@@ -8,22 +8,29 @@ import {
   InputOTPSlot,
   type InputOTPStatus,
 } from "@/registry/base/ui/input-otp";
+import { Label } from "@/registry/base/ui/label";
 
 export default function InputOTPDemo() {
   return (
-    <InputOTP maxLength={6} aria-label="One-time code">
-      <InputOTPGroup>
-        <InputOTPSlot index={0} />
-        <InputOTPSlot index={1} />
-        <InputOTPSlot index={2} />
-      </InputOTPGroup>
-      <InputOTPSeparator />
-      <InputOTPGroup>
-        <InputOTPSlot index={3} />
-        <InputOTPSlot index={4} />
-        <InputOTPSlot index={5} />
-      </InputOTPGroup>
-    </InputOTP>
+    <div className="grid w-full max-w-xs gap-2">
+      <Label id="otp-label">Verification code</Label>
+      <InputOTP maxLength={6} aria-labelledby="otp-label" aria-describedby="otp-hint">
+        <InputOTPGroup>
+          <InputOTPSlot index={0} />
+          <InputOTPSlot index={1} />
+          <InputOTPSlot index={2} />
+        </InputOTPGroup>
+        <InputOTPSeparator />
+        <InputOTPGroup>
+          <InputOTPSlot index={3} />
+          <InputOTPSlot index={4} />
+          <InputOTPSlot index={5} />
+        </InputOTPGroup>
+      </InputOTP>
+      <p id="otp-hint" className="text-sm text-muted-foreground">
+        Enter the 6-digit code we sent to a***@example.com.
+      </p>
+    </div>
   );
 }
 

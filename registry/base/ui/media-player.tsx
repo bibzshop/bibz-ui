@@ -574,7 +574,7 @@ function VideoPlayer({
   ...props
 }: VideoPlayerProps) {
   return (
-    <MediaPlayer className={cn("border border-line bg-surface-raised", className)} {...props}>
+    <MediaPlayer className={cn("border border-line bg-surface-raised surface-raised", className)} {...props}>
       <MediaPlayerVideo
         src={src}
         poster={poster}
@@ -587,7 +587,7 @@ function VideoPlayer({
         onEnded={onEnded}
         onError={onError}
       />
-      <div className="grid gap-0.5 border-t border-line px-2 pt-2 pb-1">
+      <div className="grid gap-1 border-t border-line px-2 pt-2 pb-1">
         <MediaPlayerSeek className="px-1" />
         <MediaPlayerControls className="px-0 py-0">
           <MediaPlayerPlay size="sm" />
@@ -626,7 +626,7 @@ function AudioPlayer({
   ...props
 }: AudioPlayerProps) {
   return (
-    <MediaPlayer className={cn("border border-line bg-surface-raised", className)} {...props}>
+    <MediaPlayer className={cn("border border-line bg-surface-raised surface-raised", className)} {...props}>
       <MediaPlayerAudio
         src={src}
         autoPlay={autoPlay}
@@ -660,6 +660,7 @@ function AudioPlayer({
 
 export {
   AudioPlayer,
+  formatMediaTime,
   MediaPlayer,
   MediaPlayerAudio,
   MediaPlayerCaptions,
@@ -672,7 +673,6 @@ export {
   MediaPlayerTime,
   MediaPlayerVideo,
   MediaPlayerVolume,
-  VideoPlayer,
-  formatMediaTime,
   useMediaPlayer,
+  VideoPlayer,
 };

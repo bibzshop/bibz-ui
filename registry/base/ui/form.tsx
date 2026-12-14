@@ -1,24 +1,23 @@
 "use client";
 
+import type { Label as LabelPrimitive } from "radix-ui";
 /**
  * Form — React Hook Form bindings that wire labels, descriptions and errors to a field.
  * Parts: Form, FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage; hook useFormField.
  */
 import * as React from "react";
-import { cn } from "@/registry/core/lib/utils";
-import type { Label as LabelPrimitive } from "radix-ui";
-import { Slot } from "@/registry/core/lib/slot";
 import {
   Controller,
-  FormProvider,
-  useFormContext,
-  useFormState,
   type ControllerProps,
   type FieldPath,
   type FieldValues,
+  FormProvider,
+  useFormContext,
+  useFormState,
 } from "react-hook-form";
-
 import { Label } from "@/registry/base/ui/label";
+import { Slot } from "@/registry/core/lib/slot";
+import { cn } from "@/registry/core/lib/utils";
 
 const Form = FormProvider;
 
@@ -139,4 +138,4 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   );
 }
 
-export { useFormField, Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage, FormField };
+export { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, useFormField };

@@ -26,7 +26,7 @@ import { cn } from "@/registry/core/lib/utils";
 import { Flow, FlowControls, FlowPanel } from "@/registry/flow/ui/flow/flow";
 import { FlowEdge, type FlowEdgeType } from "@/registry/flow/ui/flow/flow-edge";
 import { FlowHandle } from "@/registry/flow/ui/flow/flow-handle";
-import { FlowLayout, FlowLayoutControls } from "@/registry/flow/ui/flow/flow-layout";
+import { FlowLayout, FlowLayoutControls, type FlowLayoutDirection } from "@/registry/flow/ui/flow/flow-layout";
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
@@ -85,7 +85,7 @@ function StateCard({ data, sourcePosition = Position.Right, targetPosition = Pos
       data-current={data.current || undefined}
       style={{ "--stagger": data.index } as React.CSSProperties}
       className={cn(
-        "relative min-w-36 animate-enter rounded-(--card-radius) border bg-card px-4 py-2.5 text-card-foreground shadow-(--card-shadow)",
+        "relative min-w-36 animate-enter rounded-(--card-radius) border bg-card surface-card px-4 py-2.5 text-card-foreground shadow-(--card-shadow)",
         "transition-[border-color,box-shadow,background-color] duration-base ease-standard",
         data.final && "outline-2 outline-offset-2 outline-line-strong outline-double",
         data.current && "border-primary bg-primary/8 ring-[3px] ring-ring/30",
@@ -116,6 +116,8 @@ export interface FlowStateMachineProps {
   states?: MachineState[];
   transitions?: MachineTransition[];
   initial?: string;
+  /** Layout direction. Default "LR". */
+  direction?: FlowLayoutDirection;
   onTransition?: (transition: MachineTransition) => void;
   className?: string;
 }
@@ -126,6 +128,7 @@ export function FlowStateMachine({
   states = STATES,
   transitions = TRANSITIONS,
   initial = "draft",
+  direction = "LR",
   onTransition,
   className,
 }: FlowStateMachineProps) {
@@ -178,7 +181,12 @@ export function FlowStateMachine({
   };
 
   return (
-    <div className={cn("h-[560px] w-full overflow-hidden rounded-(--card-radius) border", className)}>
+    <div
+      className={cn(
+        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        className,
+      )}
+    >
       <Flow
         id="flow-state-machine"
         nodes={nodes}
@@ -193,14 +201,14 @@ export function FlowStateMachine({
       >
         <FlowLayout
           engine="elk"
-          direction="LR"
+          direction={direction}
           spacing={48}
           rankSpacing={96}
           elkOptions={{ "elk.layered.cycleBreaking.strategy": "MODEL_ORDER" }}
         >
           <FlowLayoutControls engines={["elk", "dagre"]} algorithms={[]} directions={["LR", "TB"]} />
         </FlowLayout>
-        <FlowPanel position="top-left" className="flex max-w-sm flex-col gap-2 p-3">
+        <FlowPanel position="top-left" className="flex max-w-sm flex-col gap-2 p-3 max-sm:top-16">
           <p className="text-xs text-muted-foreground">
             State <span className="font-medium text-foreground">{states.find((s) => s.id === current)?.label}</span>
           </p>

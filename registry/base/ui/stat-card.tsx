@@ -19,8 +19,7 @@ export type StatCardVariant = "default" | "compact" | "featured";
 const STAT_CARD_VARIANT_CLASS: Record<StatCardVariant, string> = {
   default: "min-w-0 gap-2 px-5 py-5",
   compact: "min-w-0 gap-1.5 px-4 py-3.5",
-  featured:
-    "min-w-0 gap-2.5 border-primary/25 bg-gradient-to-b from-primary/[0.04] to-card px-5 py-5 shadow-raised",
+  featured: "min-w-0 gap-2.5 border-primary/25 bg-gradient-to-b from-primary/[0.04] to-card px-5 py-5 shadow-raised",
 };
 
 export interface StatCardProps extends Omit<CardProps, "variant"> {
@@ -234,12 +233,12 @@ function StatCardSparkline({
 
 export {
   StatCard,
-  StatCardHeader,
-  StatCardLabel,
-  StatCardIcon,
-  StatCardValue,
-  StatCardDelta,
-  StatCardHelper,
   StatCardChart,
+  StatCardDelta,
+  StatCardHeader,
+  StatCardHelper,
+  StatCardIcon,
+  StatCardLabel,
   StatCardSparkline,
+  StatCardValue,
 };

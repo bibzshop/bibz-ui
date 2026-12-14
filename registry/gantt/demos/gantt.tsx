@@ -1,5 +1,5 @@
 import { addDays, startOfDay, startOfWeek } from "date-fns";
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 import { Gantt } from "@/registry/gantt/ui/gantt/gantt";
 import { GanttNav } from "@/registry/gantt/ui/gantt/gantt-nav";
@@ -97,7 +97,24 @@ function buildSchedule(anchor: Date): GanttEvent[] {
 /** The hairline card the data family sits in: a 1px ring, no heavy shadow. */
 const SHELL = "w-full overflow-hidden rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]";
 
+const PHONE = "(max-width: 639px)";
+const subscribePhone = (cb: () => void) => {
+  const mq = window.matchMedia(PHONE);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const usePhone = () =>
+  useSyncExternalStore(
+    subscribePhone,
+    () => window.matchMedia(PHONE).matches,
+    () => false,
+  );
+
+/** Fills the stage: the viewport minus the demo's padding, never a stub. */
+const HEIGHT = "h-[clamp(480px,calc(100dvh-4rem),780px)] w-full";
+
 export default function GanttDemo() {
+  const phone = usePhone();
   const events = useMemo(() => buildSchedule(new Date()), []);
   return (
     <div className={SHELL}>
@@ -105,9 +122,10 @@ export default function GanttDemo() {
         defaultEvents={events}
         resources={RESOURCES}
         defaultScale="quarter"
-        defaultZoom={0.5}
+        defaultZoom={phone ? 0.25 : 0.5}
+        zoomRange={phone ? { min: 0.25 } : undefined}
         treePanel={{ width: 200 }}
-        className="h-[560px] w-full"
+        className={HEIGHT}
       >
         <GanttNav />
         <GanttView />
@@ -119,6 +137,7 @@ export default function GanttDemo() {
 export const layout = "padded";
 
 function QuarterDither() {
+  const phone = usePhone();
   const events = useMemo(() => buildSchedule(new Date()), []);
   return (
     <div className={SHELL}>
@@ -126,10 +145,11 @@ function QuarterDither() {
         defaultEvents={events}
         resources={RESOURCES}
         defaultScale="quarter"
-        defaultZoom={0.5}
+        defaultZoom={phone ? 0.25 : 0.5}
+        zoomRange={phone ? { min: 0.25 } : undefined}
         treePanel={{ width: 160 }}
         mode="dither"
-        className="h-[560px] w-full"
+        className={HEIGHT}
       >
         <GanttNav />
         <GanttView />
@@ -144,7 +164,11 @@ export const props = [
   { name: "resources", type: "GanttResource[]", description: "The tree of rows: groups with children, or flat lanes." },
   { name: "events / defaultEvents", type: "GanttEvent[]", description: "Controlled or uncontrolled bars." },
   { name: "defaultScale", type: '"day" | "week" | "month" | "quarter" | "year"', description: "The initial zoom." },
-  { name: "treePanel", type: "{ width?: number }", description: "The resource tree on the left; folds away on a narrow gantt." },
+  {
+    name: "treePanel",
+    type: "{ width?: number }",
+    description: "The resource tree on the left; folds away on a narrow gantt.",
+  },
   {
     name: "mode",
     type: '"default" | "dot" | "dither"',

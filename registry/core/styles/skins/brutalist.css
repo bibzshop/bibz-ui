@@ -184,4 +184,16 @@
   [data-skin="brutalist"] [data-slot="button"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"], [data-variant="destructive"]):active:not(:disabled) {
     translate: var(--brutalist-drop) var(--brutalist-drop);
   }
+
+  /* Soft variants stay on the poster ground: a raised tint with the ink, not accent-on-accent. */
+  [data-skin="brutalist"] :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
+    background: color-mix(in oklab, var(--surface-raised) 85%, var(--primary) 15%);
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+
+  /* Selected rows are a solid accent: muted cells take the row's ink. */
+  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] {
+    color: inherit;
+  }
 }

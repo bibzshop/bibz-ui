@@ -1,16 +1,15 @@
 "use client";
 
+import { cva, type VariantProps } from "class-variance-authority";
 /**
  * InputGroup — an input with addons, text and buttons inside its frame.
  * Parts: InputGroup, InputGroupAddon (`align`), InputGroupButton, InputGroupText, InputGroupInput, InputGroupTextarea.
  */
 import type * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
 import { Textarea } from "@/registry/base/ui/textarea";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function InputGroup({
   className,
@@ -159,4 +158,4 @@ function InputGroupTextarea({ className, ...props }: React.ComponentProps<"texta
   );
 }
 
-export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupText, InputGroupInput, InputGroupTextarea };
+export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea };

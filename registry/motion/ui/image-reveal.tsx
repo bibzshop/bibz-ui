@@ -314,7 +314,7 @@ export function ImageReveal({
         {...effectProps(effect)}
         style={{ aspectRatio, ...style }}
         className={cn(
-          "relative isolate w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken",
+          "relative isolate w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken surface-sunken",
           effectClass(resolvedEffect),
           isGlass && "p-1.5",
           isAfterglow &&
@@ -323,7 +323,7 @@ export function ImageReveal({
       >
         <div
           className={cn(
-            "relative size-full overflow-hidden bg-surface-sunken",
+            "relative size-full overflow-hidden bg-surface-sunken surface-sunken",
             isGlass && "rounded-[calc(var(--card-radius)-4px)] border border-line/70",
           )}
         >
@@ -475,7 +475,7 @@ export function ImageReveal({
                     delay: isRevealed ? (cell.wave / MAX_WAVE) * baseDuration * 0.54 : 0,
                     ease: m.ease.enter,
                   }}
-                  className="border border-line/35 bg-surface-sunken"
+                  className="border border-line/35 bg-surface-sunken surface-sunken"
                 />
               ))}
             </div>

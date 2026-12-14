@@ -351,4 +351,4 @@ function AgentRosterProvider({
   return <RosterContext.Provider value={ctx}>{children}</RosterContext.Provider>;
 }
 
-export { AgentRoster, AgentRosterProvider, AgentRosterRoot, AgentRosterTeam, AgentRosterAgent, AgentRosterEmpty };
+export { AgentRoster, AgentRosterAgent, AgentRosterEmpty, AgentRosterProvider, AgentRosterRoot, AgentRosterTeam };

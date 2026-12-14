@@ -85,17 +85,22 @@ function CollapsibleTrigger({
   );
 }
 
+const PANEL =
+  "overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down motion-reduced:animate-none";
+
 function CollapsibleContent({
   asChild,
   children,
   forceMount,
   style,
+  className,
   "data-slot": slot = "collapsible-content",
   ...props
 }: React.ComponentProps<"div"> & SlotProps & { asChild?: boolean; forceMount?: true }) {
   return (
     <CollapsiblePanel
       keepMounted={forceMount}
+      className={className ? `${PANEL} ${className}` : PANEL}
       style={
         {
           "--radix-collapsible-content-height": "var(--collapsible-panel-height)",

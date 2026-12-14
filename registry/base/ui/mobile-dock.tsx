@@ -11,13 +11,12 @@
  * MobileDockBar (`carved`), MobileDockItem (`icon`, `label`, `active`, `badge`, `captioned`, `asChild`),
  * MobileDockAction (`icon`, `label`, `actions`), MobileDockDrawer, MobileDockDrawerTrigger.
  */
-import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useTransform } from "motion/react";
-import { Slot } from "@/registry/core/lib/slot";
+import { AnimatePresence, animate, MotionConfig, motion, useMotionValue, useTransform } from "motion/react";
 import * as React from "react";
-
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { MoreHorizontalIcon, PlusIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type MobileDockVariant = "dock" | "floating" | "pill" | "tab-bar" | "glass-island";

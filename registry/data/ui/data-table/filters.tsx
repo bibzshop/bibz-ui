@@ -178,7 +178,9 @@ const fmtDay = (iso: string) => {
 /** "10 – 50", "≥ 10", "≤ 50" (dates as "Dec 1"). */
 export function formatRange([lo, hi]: Range, kind: "number" | "date" = "number", unit?: string): string {
   const f = (v: number | string) =>
-    kind === "date" ? fmtDay(String(v)) : `${Number(v).toLocaleString()}${unit ? (unit === "%" ? unit : ` ${unit}`) : ""}`;
+    kind === "date"
+      ? fmtDay(String(v))
+      : `${Number(v).toLocaleString()}${unit ? (unit === "%" ? unit : ` ${unit}`) : ""}`;
   if (isSet(lo) && isSet(hi)) return `${f(lo!)} – ${f(hi!)}`;
   if (isSet(lo)) return `≥ ${f(lo!)}`;
   if (isSet(hi)) return `≤ ${f(hi!)}`;
@@ -321,7 +323,7 @@ export function DataTableFilterChips<T>({
     <span
       key={key}
       data-slot="data-table-filter-chip"
-      className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill border border-line bg-surface-raised pr-1 pl-2.5 text-xs shadow-raised animate-enter"
+      className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill border border-line surface-raised bg-surface-raised pr-1 pl-2.5 text-xs shadow-raised animate-enter"
     >
       {color && <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", gridColorDot(color))} />}
       <span className="shrink-0 text-muted-foreground">{name}:</span>

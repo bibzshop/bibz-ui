@@ -1,12 +1,12 @@
 "use client";
 
+import { Avatar as AvatarPrimitive } from "radix-ui";
 /**
  * Avatar — a user picture with a fallback, size scale, live presence status dot, ring, and material effects.
  * Parts: Avatar (`size`, `status`, `ring`, `effect`), AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup (`size`),
  * AvatarGroupCount. A data-driven stack with "+N" and tooltips: `avatar-group`.
  */
 import * as React from "react";
-import { Avatar as AvatarPrimitive } from "radix-ui";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -162,4 +162,4 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-export { Avatar, AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup, AvatarGroupCount, type AvatarSize };
+export { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage, type AvatarSize };

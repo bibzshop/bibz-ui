@@ -54,7 +54,7 @@ function Toolbar({
       loop={loop}
       {...effectProps(effect)}
       className={cn(
-        "group/toolbar flex w-fit items-center gap-1 rounded-(--card-radius) border border-line bg-surface-raised p-1 text-foreground shadow-(--card-shadow) data-[orientation=vertical]:flex-col",
+        "group/toolbar flex w-fit items-center gap-1 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-1 text-foreground shadow-(--card-shadow) data-[orientation=vertical]:flex-col",
         effectClass(effect),
         className,
       )}

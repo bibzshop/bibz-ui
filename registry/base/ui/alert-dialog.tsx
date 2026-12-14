@@ -1,14 +1,13 @@
 "use client";
 
+import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 /**
  * AlertDialog — a modal that asks to confirm or cancel an action.
  * Parts: AlertDialog, Trigger, Content (`size` default | sm), Header, Media, Title, Description, Footer, Action, Cancel.
  */
 import type * as React from "react";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
-import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
-
 import { Button } from "@/registry/base/ui/button";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;

@@ -7,7 +7,13 @@ export const layout = "padded";
 export default function GraphNodeDetailsDemo() {
   const { nodes, edges, teams } = teamNetwork();
   return (
-    <Graph nodes={nodes} edges={edges} categories={teams} defaultSelected="p0" className="h-[480px] w-full">
+    <Graph
+      nodes={nodes}
+      edges={edges}
+      categories={teams}
+      defaultSelected="p0"
+      className="h-[calc(100dvh-4rem)] max-h-[720px] min-h-[420px] w-full"
+    >
       <GraphNodeDetails fields={{ role: "Role", tenure: "Years" }} />
     </Graph>
   );

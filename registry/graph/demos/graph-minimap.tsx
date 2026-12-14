@@ -8,7 +8,12 @@ export const layout = "padded";
 export default function GraphMinimapDemo() {
   const { nodes, edges, teams } = teamNetwork();
   return (
-    <Graph nodes={nodes} edges={edges} categories={teams} className="h-[440px] w-full">
+    <Graph
+      nodes={nodes}
+      edges={edges}
+      categories={teams}
+      className="h-[calc(100dvh-4rem)] max-h-[720px] min-h-[420px] w-full"
+    >
       <GraphControls showLayout={false} />
       <GraphMinimap />
     </Graph>

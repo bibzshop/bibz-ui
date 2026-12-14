@@ -4,7 +4,7 @@ export const layout = "fullscreen";
 
 export default function OnboardingDemo() {
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-svh overflow-y-auto">
       <Onboarding onSkipAll={() => {}} onFinish={() => {}} />
     </div>
   );

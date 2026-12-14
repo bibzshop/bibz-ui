@@ -22,11 +22,12 @@
  */
 import {
   type AnimatableObject,
-  type AnimatableProperty,
   type AnimatableParams,
+  type AnimatableProperty,
   type AnimationParams,
-  createAnimatable,
   animate as animeAnimate,
+  stagger as animeStagger,
+  createAnimatable,
   createScope,
   createTimeline,
   cubicBezier,
@@ -35,7 +36,6 @@ import {
   type Scope,
   type StaggerFunction,
   type StaggerParams,
-  stagger as animeStagger,
   spring,
   type TargetsParam,
   type Timeline,

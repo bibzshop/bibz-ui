@@ -4,10 +4,16 @@ import { Replay } from "./shared/replay";
 
 export default function TextTypewriterDemo() {
   return (
-    <h2 className="text-4xl font-semibold tracking-tight text-foreground">
-      Build{" "}
-      <TextTypewriter className="text-primary" words={["dashboards", "landing pages", "design systems", "anything"]} />
-    </h2>
+    <div className="flex max-w-xl flex-col items-center gap-4 text-center">
+      <h2 className="text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+        Build{" "}
+        <TextTypewriter
+          className="text-primary"
+          words={["dashboards", "landing pages", "design systems", "anything"]}
+        />
+      </h2>
+      <p className="text-pretty text-muted-foreground">Copy a component, keep your style. No lock-in.</p>
+    </div>
   );
 }
 

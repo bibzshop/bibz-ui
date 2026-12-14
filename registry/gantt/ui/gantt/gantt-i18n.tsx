@@ -3,8 +3,8 @@
 // Title: Gantt I18n
 // Description: Default UI texts, date-format strings, and formatter functions for the gantt, fully overridable per key.
 
+import { format, isSameMonth, isSameYear, type Locale, subMilliseconds } from "date-fns";
 import type { GanttDateRange, GanttScale } from "@/registry/gantt/ui/gantt/gantt-types";
-import { format, isSameMonth, isSameYear, subMilliseconds, type Locale } from "date-fns";
 
 interface GanttI18nConfig {
   labels: {
@@ -280,5 +280,5 @@ function mergeGanttI18n(overrides?: GanttI18nOverrides): GanttI18nConfig {
   };
 }
 
-export { DEFAULT_GANTT_I18N, mergeGanttI18n };
 export type { GanttI18nConfig, GanttI18nOverrides };
+export { DEFAULT_GANTT_I18N, mergeGanttI18n };

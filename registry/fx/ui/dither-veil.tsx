@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 /**
  * DitherVeil — an 8×8 Bayer-matrix optical privacy shield over sensitive
  * content (API keys, signing secrets, balances).
@@ -19,11 +20,9 @@
  * auto-lock countdown with an edge-condensing progress indicator.
  */
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { Slot } from "@/registry/core/lib/slot";
-
 import { Check, Copy, Eye, EyeOff } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn } from "@/registry/core/lib/utils";
 import { parseCssColor } from "@/registry/fx/lib/dither-kit/colors";
 import { watchTheme } from "@/registry/fx/lib/dither-kit/theme-watch";
@@ -225,7 +224,7 @@ function BayerVeilCanvas({ animated, cellSize }: { readonly animated: boolean; r
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-surface-raised/85 backdrop-blur-sm"
+      className="pointer-events-none absolute inset-0 overflow-hidden bg-surface-raised/85 surface-raised backdrop-blur-sm"
     >
       {painted ? null : (
         <div
@@ -601,7 +600,7 @@ export function DitherVeil({
         data-state={revealed ? "revealed" : "veiled"}
         data-mode={mode}
         className={cn(
-          "relative flex items-center gap-1.5 rounded-(--card-radius) border border-line bg-surface-raised p-1.5 shadow-(--card-shadow)",
+          "relative flex items-center gap-1.5 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-1.5 shadow-(--card-shadow)",
           className,
         )}
         {...props}

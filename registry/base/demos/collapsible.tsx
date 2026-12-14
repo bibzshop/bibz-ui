@@ -8,7 +8,7 @@ export default function CollapsibleDemo() {
       <div className="flex items-center justify-between gap-4 px-2">
         <span className="text-sm font-semibold">3 starred repositories</span>
         <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="Toggle">
+          <Button variant="ghost" size="icon-sm" aria-label="Show all starred repositories">
             <ChevronsUpDown />
           </Button>
         </CollapsibleTrigger>

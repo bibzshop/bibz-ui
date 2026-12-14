@@ -92,10 +92,11 @@ export function PreviewPage() {
   const stageContent = Demo ? (
     <div
       key={runKey}
+      data-enter
       className={cn("relative isolate w-full", full ? "min-h-dvh" : "min-h-dvh p-4", !full && !padded && "flex")}
     >
       {!full && backdrop === "none" && !glassBackdrop && (
-        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10" style={STAGE_DOTS} />
+        <div aria-hidden data-stage-dots className="pointer-events-none fixed inset-0 -z-10" style={STAGE_DOTS} />
       )}
       {full || padded ? (
         <DemoBoundary>
@@ -158,6 +159,8 @@ export function PreviewPage() {
   }
 
   return (
-    <div className="min-h-dvh w-full overflow-x-auto bg-surface-page text-foreground surface-page">{stageContent}</div>
+    <div data-preview-ground className="min-h-dvh w-full overflow-x-auto bg-surface-page text-foreground surface-page">
+      {stageContent}
+    </div>
   );
 }

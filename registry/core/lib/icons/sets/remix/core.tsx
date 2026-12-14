@@ -389,6 +389,7 @@ export const icons: Table = {
   Send: RiSendPlaneLine,
   Server: RiHardDriveLine,
   Settings: RiSettingsLine,
+  Settings2: RiSettingsLine,
   Share: RiShareLine,
   Share2: RiShare2Line,
   Shield: RiShieldLine,

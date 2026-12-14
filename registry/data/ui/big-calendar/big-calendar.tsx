@@ -18,17 +18,18 @@
  *
  * This is the event grid; the day / range picker is the base `calendar`.
  */
-import * as React from "react";
-import { format, getDay, parse, startOfWeek } from "date-fns";
+
 import type { Locale } from "date-fns";
+import { format, getDay, parse, startOfWeek } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
 import { motion } from "motion/react";
+import * as React from "react";
 import {
   Calendar,
   type CalendarProps,
-  dateFnsLocalizer,
   type DateLocalizer,
   type DateRange,
+  dateFnsLocalizer,
   type Event,
   type Formats,
   type NavigateAction,
@@ -66,7 +67,8 @@ const fmt = (date: Date, pattern: string, culture: Culture, localizer?: DateLoca
   localizer ? localizer.format(date, pattern, culture as string) : format(date, pattern);
 
 /** Ranges written as a person would ("December 7 – 13"), no zero-padded days. */
-const range = (first: string, sameMonth: string, other: string) =>
+const range =
+  (first: string, sameMonth: string, other: string) =>
   ({ start, end }: DateRange, culture?: Culture, localizer?: DateLocalizer) => {
     const same = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear();
     return `${fmt(start, first, culture, localizer)} – ${fmt(end, same ? sameMonth : other, culture, localizer)}`;
@@ -421,13 +423,13 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
                   tabIndex={active ? 0 : -1}
                   data-active={active || undefined}
                   onClick={() => onView(name)}
-                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-active:text-foreground relative h-6 rounded-full px-2.5 text-[0.71875rem] font-medium transition-colors duration-200 outline-none focus-visible:ring-2"
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-active:text-foreground relative h-6 rounded-full px-2.5 text-[0.71875rem] font-medium transition-colors duration-base outline-none focus-visible:ring-2"
                 >
                   {active && (
                     <motion.span
                       aria-hidden
                       layoutId={pill}
-                      className="bg-surface-raised absolute inset-0 rounded-full shadow-[0_0_0_1px_var(--color-line)]"
+                      className="bg-surface-raised surface-raised absolute inset-0 rounded-full shadow-[0_0_0_1px_var(--color-line)]"
                       transition={preset.reduced ? { duration: 0 } : preset.spring.snappy}
                     />
                   )}

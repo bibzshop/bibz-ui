@@ -159,7 +159,7 @@ export function GanttRoadmap({
       <div
         {...effectProps(effect)}
         className={cn(
-          "w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+          "w-full overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
           effectClass(effect),
         )}
       >
@@ -170,7 +170,7 @@ export function GanttRoadmap({
           effect={effect}
           treePanel={{ width: 220 }}
           onEventsChange={onItemsChange}
-          className="h-[480px] w-full"
+          className="h-[40rem] max-h-[calc(100svh-6rem)] w-full"
         >
           <GanttNav />
           <GanttView />

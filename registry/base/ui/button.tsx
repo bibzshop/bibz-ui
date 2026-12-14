@@ -5,13 +5,13 @@
  * Props: `variant`, `size`, `effect`, `loading`, `loadingText`, `asChild`, plus native `<button>` props.
  */
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-(--button-radius) text-sm font-medium tracking-[-0.005em] whitespace-nowrap press transition-[transform,scale,box-shadow,background-color,border-color,color] duration-fast ease-standard active:scale-[0.98] active:duration-instant motion-reduced:active:scale-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-(--button-radius) text-sm font-medium tracking-[-0.005em] whitespace-nowrap press transition-[transform,scale,box-shadow,background-color,border-color,color] duration-fast ease-standard active:scale-[0.98] active:duration-instant motion-reduced:active:scale-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 disabled:data-loading:opacity-100 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

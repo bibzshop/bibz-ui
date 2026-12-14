@@ -134,4 +134,4 @@ function AvatarStack({ people, max = 4, size, tooltip = true, effect, className,
   );
 }
 
-export { AvatarStack, AvatarGroupItem, AvatarGroupOverflow };
+export { AvatarGroupItem, AvatarGroupOverflow, AvatarStack };

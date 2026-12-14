@@ -19,6 +19,7 @@
     "format": "biome format --write .",
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @bibz/site typecheck",
     "test": "vitest run",
+    "engine:audit": "node scripts/engine-audit.mjs",
     "style:check": "node scripts/style-check.mjs",
     "style:audit": "node scripts/style-audit.mjs",
     "skill:gen": "node scripts/skill-gen.mjs",

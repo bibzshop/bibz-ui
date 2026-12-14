@@ -139,7 +139,7 @@ function DrawerContent({
             "data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=right]:sm:max-w-sm",
             "data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=left]:sm:max-w-sm",
             // Vaul's own stylesheet: the slide in and out, and the drag.
-            "touch-none transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] select-none [transform:translate3d(var(--drawer-swipe-movement-x,0),var(--drawer-swipe-movement-y,0),0)] data-swiping:duration-0",
+            "touch-none transition-transform duration-slower ease-[cubic-bezier(0.32,0.72,0,1)] select-none [transform:translate3d(var(--drawer-swipe-movement-x,0),var(--drawer-swipe-movement-y,0),0)] data-swiping:duration-0",
             "data-[vaul-drawer-direction=bottom]:data-starting-style:[transform:translate3d(0,100%,0)] data-[vaul-drawer-direction=bottom]:data-ending-style:[transform:translate3d(0,100%,0)]",
             "data-[vaul-drawer-direction=top]:data-starting-style:[transform:translate3d(0,-100%,0)] data-[vaul-drawer-direction=top]:data-ending-style:[transform:translate3d(0,-100%,0)]",
             "data-[vaul-drawer-direction=left]:data-starting-style:[transform:translate3d(-100%,0,0)] data-[vaul-drawer-direction=left]:data-ending-style:[transform:translate3d(-100%,0,0)]",

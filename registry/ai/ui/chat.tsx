@@ -23,7 +23,7 @@
 import * as React from "react";
 
 import type { ChatStatus } from "@/registry/ai/lib/ai-types";
-import { type AgentTurnData, AgentTurn } from "@/registry/ai/ui/agent-turn";
+import { AgentTurn, type AgentTurnData } from "@/registry/ai/ui/agent-turn";
 import {
   Conversation,
   ConversationComposer,
@@ -53,7 +53,7 @@ import { Suggestion, Suggestions } from "@/registry/ai/ui/suggestion";
 import type { TurnFeedback } from "@/registry/ai/ui/turn-actions";
 import { UserTurn } from "@/registry/ai/ui/user-turn";
 import { Sparkles } from "@/registry/core/lib/icons";
-import { type EffectProp, cn } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 /** One turn of the conversation: a user message, or everything the agent did after it. */
 export type ChatTurn =

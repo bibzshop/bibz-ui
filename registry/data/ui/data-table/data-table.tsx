@@ -30,16 +30,16 @@ import * as React from "react";
 import { Table } from "@/registry/base/ui/table";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { accessibilityPlugins, reorder } from "@/registry/data/ui/sortable";
+import { DataTableFilterChips } from "./filters";
 import { type GridOverrides, gridConfig } from "./grid-config";
+import { GridBody, VirtualGridBody, type VirtualOptions } from "./internal/body";
 import { BulkBar } from "./internal/bulk-bar";
 import { DetailSheet } from "./internal/detail-sheet";
 import { GridEmpty, GridError, GridSkeleton } from "./internal/empty";
 import { useGridEngine } from "./internal/engine";
 import { GridHeader } from "./internal/header";
-import { GridBody, VirtualGridBody, type VirtualOptions } from "./internal/body";
 import { GridPagination } from "./internal/pagination";
 import { GridToolbar } from "./internal/toolbar";
-import { DataTableFilterChips } from "./filters";
 import { DATA_TABLE_LABELS, type DataTableLabels, DataTableLabelsContext } from "./labels";
 import type {
   DataTableState,

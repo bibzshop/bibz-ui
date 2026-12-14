@@ -31,7 +31,7 @@ import {
 export default function ToolbarDemo() {
   const [align, setAlign] = React.useState("start");
   return (
-    <Toolbar aria-label="Formatting">
+    <Toolbar aria-label="Formatting" className="max-w-full overflow-x-auto [&>*]:shrink-0">
       <ToolbarGroup aria-label="History">
         <ToolbarButton size="icon-sm" aria-label="Undo">
           <Undo2 />
@@ -73,7 +73,9 @@ export default function ToolbarDemo() {
         </ToolbarToggleItem>
       </ToolbarToggleGroup>
       <ToolbarSeparator />
-      <ToolbarLink href="#history">Edited 2 min ago</ToolbarLink>
+      <ToolbarLink href="#history" className="whitespace-nowrap">
+        Edited 2 min ago
+      </ToolbarLink>
       <ToolbarButton variant="default" className="ms-1">
         <Share2 />
         Share

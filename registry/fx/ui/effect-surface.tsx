@@ -216,7 +216,7 @@ export function EffectSurface({
           data-fx-glass-sheen="true"
           className={cn(
             "pointer-events-none absolute inset-0 z-20",
-            !reducedMotion && "transition-opacity duration-300",
+            !reducedMotion && "transition-opacity duration-slow",
             (sheenVisible || active) && interactive ? "opacity-100" : "opacity-0",
           )}
           style={{

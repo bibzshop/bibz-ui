@@ -19,7 +19,7 @@ import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/l
 import { DragAndDropCalendar } from "@/registry/data/ui/big-calendar/big-calendar";
 import { DataTable } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
-import { DataViews, type DataViewDefinition } from "@/registry/data/ui/data-view";
+import { type DataViewDefinition, DataViews } from "@/registry/data/ui/data-view";
 import {
   Kanban,
   KanbanBoard,
@@ -62,7 +62,10 @@ const STATUS_META: Record<RoadmapStatus, { label: string; color: "grey" | "sky" 
   done: { label: "Done", color: "green" },
 };
 
-const AREA_META: Record<RoadmapTaskArea, { label: string; token: string; color: "violet" | "blue" | "amber" | "green" }> = {
+const AREA_META: Record<
+  RoadmapTaskArea,
+  { label: string; token: string; color: "violet" | "blue" | "amber" | "green" }
+> = {
   platform: { label: "Platform", token: "var(--cat-1)", color: "blue" },
   design: { label: "Design", token: "var(--cat-7)", color: "violet" },
   ai: { label: "AI", token: "var(--cat-3)", color: "amber" },
@@ -208,7 +211,11 @@ const TABLE_PROFILE = defineGrid<RoadmapTask>({
       width: 132,
       sort: true,
       edit: true,
-      options: STATUS_ORDER.map((value) => ({ value, label: STATUS_META[value].label, color: STATUS_META[value].color })),
+      options: STATUS_ORDER.map((value) => ({
+        value,
+        label: STATUS_META[value].label,
+        color: STATUS_META[value].color,
+      })),
     },
     area: {
       type: "enum",
@@ -382,7 +389,7 @@ export function ViewsRoadmap({
               </KanbanBoard>
               <KanbanOverlay<RoadmapTask>>
                 {(task) => (
-                  <div className="rounded-(--card-radius) border border-primary/40 bg-surface-raised p-3 shadow-lg">
+                  <div className="rounded-(--card-radius) border border-primary/40 bg-surface-raised surface-raised p-3 shadow-lg">
                     <span className="font-mono text-[10px] text-muted-foreground">{task.key}</span>
                     <p className="mt-1 text-xs font-medium text-foreground">{task.title}</p>
                   </div>
@@ -420,7 +427,7 @@ export function ViewsRoadmap({
             <div
               {...effectProps(ctx.effect)}
               className={cn(
-                "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+                "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
                 effectClass(ctx.effect),
               )}
             >
@@ -458,7 +465,7 @@ export function ViewsRoadmap({
           <div
             {...effectProps(ctx.effect)}
             className={cn(
-              "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised p-2 shadow-(--card-shadow)",
+              "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-2 shadow-(--card-shadow)",
               effectClass(ctx.effect),
             )}
           >
@@ -529,7 +536,7 @@ export function ViewsRoadmap({
       renderDetail={(task) => (
         <div className="flex flex-col gap-4 text-sm">
           <p className="text-muted-foreground">{task.summary}</p>
-          <div className="grid grid-cols-2 gap-3 rounded-(--card-radius) border border-line bg-surface-sunken/50 p-3 text-xs">
+          <div className="grid grid-cols-2 gap-3 rounded-(--card-radius) border border-line bg-surface-sunken/50 surface-sunken p-3 text-xs">
             <div>
               <span className="text-muted-foreground">Area</span>
               <p className="mt-0.5 font-medium text-foreground">{AREA_META[task.area].label}</p>

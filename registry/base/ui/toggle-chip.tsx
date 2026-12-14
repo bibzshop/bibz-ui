@@ -5,8 +5,9 @@
  * `tone` (`default` | `neutral` | `primary` | `accent` | `subtle` | `warning`),
  * `size` (`sm` | `md` | `lg`), `icon`, `count` (a tabular counter after the label), `effect`.
  */
-import type * as React from "react";
+
 import { cva, type VariantProps } from "class-variance-authority";
+import type * as React from "react";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 

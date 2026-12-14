@@ -17,8 +17,14 @@ import { useEffect, useRef } from "react";
 
 import { type PromptTone, toneColor } from "@/registry/ai/lib/prompt-mentions";
 import { Kbd } from "@/registry/base/ui/kbd";
-import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon, LoaderCircleIcon, SearchIcon } from "@/registry/core/lib/icons";
-import { type EffectProp, cn, useActiveEffect } from "@/registry/core/lib/utils";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CornerDownLeftIcon,
+  LoaderCircleIcon,
+  SearchIcon,
+} from "@/registry/core/lib/icons";
+import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
 
 export interface PromptMenuOption {
   id: string;

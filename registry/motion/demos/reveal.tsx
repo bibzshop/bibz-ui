@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/registry/base/ui/card";
-import { type RevealEffect, Reveal } from "@/registry/motion/ui/reveal";
+import { Reveal, type RevealEffect } from "@/registry/motion/ui/reveal";
 
 import { Replay } from "./shared/replay";
 
@@ -14,7 +14,7 @@ export default function RevealDemo() {
             <CardTitle>Quarterly report</CardTitle>
             <CardDescription>Revenue grew 24% while costs stayed flat.</CardDescription>
           </CardHeader>
-          <CardContent className="h-24 rounded-(--radius) bg-muted" />
+          <CardContent className="h-24 rounded-(--radius) bg-gradient-to-br from-primary/40 to-primary/5" />
         </Card>
       </Reveal>
     </Replay>
@@ -42,11 +42,16 @@ export const variants = {
   "On scroll": () => (
     <div className="h-80 w-full overflow-auto rounded-(--card-radius) border border-line">
       <div className="grid gap-6 p-6">
-        {Array.from({ length: 6 }, (_, i) => (
-          <Reveal key={i} once={false} effect={i % 2 ? "slide-left" : "slide-right"}>
-            <div className="h-28 rounded-(--card-radius) bg-muted p-4 text-muted-foreground">Section {i + 1}</div>
-          </Reveal>
-        ))}
+        {["Plan the launch", "Design the page", "Write the copy", "Ship to staging", "Collect feedback", "Go live"].map(
+          (step, i) => (
+            <Reveal key={step} once={false} effect={i % 2 ? "slide-left" : "slide-right"}>
+              <div className="rounded-(--card-radius) border border-line bg-surface-raised p-5">
+                <div className="text-xs tabular-nums text-muted-foreground">Step {i + 1} of 6</div>
+                <div className="mt-1 text-lg font-semibold tracking-tight text-foreground">{step}</div>
+              </div>
+            </Reveal>
+          ),
+        )}
       </div>
     </div>
   ),

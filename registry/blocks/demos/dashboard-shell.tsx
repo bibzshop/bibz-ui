@@ -4,7 +4,7 @@ export const layout = "fullscreen";
 
 export default function DashboardShellDemo() {
   return (
-    <div className="h-[48rem] w-full">
+    <div className="h-svh min-h-[44rem] w-full">
       <DashboardShell contained />
     </div>
   );

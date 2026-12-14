@@ -83,7 +83,11 @@ function FlowRunPanel({ position = "top-right", log = true, className, children,
       position={position}
       data-slot="flow-run-panel"
       data-outcome={run.outcome}
-      className={cn("flex w-72 flex-col overflow-hidden p-0", className)}
+      className={cn(
+        "flex w-72 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden p-0",
+        position === "top-right" && "max-sm:translate-y-14",
+        className,
+      )}
       {...props}
     >
       <div className="flex items-center gap-2 p-2">

@@ -185,4 +185,4 @@ function EditorEmojiPicker({ onSelect, emojis = localEmojis, trigger, className,
   );
 }
 
-export { emojiExtension, EditorEmojiPicker, EditorEmojiMenu, localEmojis, searchEmojis };
+export { EditorEmojiMenu, EditorEmojiPicker, emojiExtension, localEmojis, searchEmojis };

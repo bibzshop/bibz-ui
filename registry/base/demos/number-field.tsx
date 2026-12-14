@@ -16,7 +16,7 @@ export default function NumberFieldDemo() {
     <Field className="w-56">
       <FieldLabel htmlFor="number-field-guests">Guests</FieldLabel>
       <NumberField id="number-field-guests" value={value} onValueChange={setValue} min={1} max={12} />
-      <FieldDescription>Arrows step, Shift ×10, Home/End jump to 1 and 12.</FieldDescription>
+      <FieldDescription>Up to 12 guests per booking. Arrows step, Shift ×10.</FieldDescription>
     </Field>
   );
 }

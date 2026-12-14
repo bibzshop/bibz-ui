@@ -10,10 +10,9 @@
  * (storage units), `zeroLabel`, `locale`, `unitLabels`, `unitLabel`.
  */
 import * as React from "react";
-
+import { clamp, parseDecimal } from "@/registry/base/lib/number-math";
 import { Input } from "@/registry/base/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
-import { clamp, parseDecimal } from "@/registry/base/lib/number-math";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export const DURATION_FIELD_UNITS = ["ms", "s", "min", "h", "d"] as const;

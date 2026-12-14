@@ -529,7 +529,7 @@ function JsonInspector({
               title={`Copy path (${node.path})`}
               aria-label={`Copy JSONPath ${node.path}`}
               onClick={() => triggerCopy(pathCopyKey, node.path, "path")}
-              className="inline-flex h-5 items-center gap-1 rounded-xs border border-line/80 bg-surface-raised px-1.5 text-[10px] text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-5 items-center gap-1 rounded-xs border border-line/80 bg-surface-raised surface-raised px-1.5 text-[10px] text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {copiedId === pathCopyKey ? <Check className="size-2.5 text-success" /> : <span>path</span>}
             </button>
@@ -546,7 +546,7 @@ function JsonInspector({
                 }
                 triggerCopy(valueCopyKey, formatted, "value");
               }}
-              className="inline-flex size-5 items-center justify-center rounded-xs border border-line/80 bg-surface-raised text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex size-5 items-center justify-center rounded-xs border border-line/80 bg-surface-raised surface-raised text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {copiedId === valueCopyKey ? <Check className="size-2.5 text-success" /> : <Copy className="size-2.5" />}
             </button>
@@ -581,10 +581,10 @@ function JsonInspector({
       className={cn(
         "flex w-full flex-col overflow-hidden @container rounded-(--card-radius) text-card-foreground transition-[border-color,box-shadow] duration-base ease-standard",
         variant === "flat"
-          ? "bg-surface-sunken/50 shadow-none"
+          ? "surface-sunken bg-surface-sunken/50 shadow-none"
           : variant === "bordered"
-            ? "border border-line-strong bg-surface-raised shadow-none"
-            : "bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]",
+            ? "border border-line-strong surface-raised bg-surface-raised shadow-none"
+            : "surface-raised bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]",
         effectClass(effect),
         className,
       )}
@@ -593,7 +593,7 @@ function JsonInspector({
       {showToolbar && (
         <div
           data-slot="json-inspector-toolbar"
-          className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-sunken px-3 py-2"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-line surface-sunken bg-surface-sunken px-3 py-2"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {searchable && (

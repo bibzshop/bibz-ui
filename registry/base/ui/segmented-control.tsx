@@ -64,7 +64,7 @@ function SegmentedControl<V extends string>({
 }: SegmentedControlProps<V>) {
   const containerRef = React.useRef<HTMLFieldSetElement | null>(null);
   const buttonRefs = React.useRef(new Map<string, HTMLButtonElement>());
-  const [indicator, setIndicator] = React.useState<{ left: number; width: number } | null>(null);
+  const [indicator, setIndicator] = React.useState<{ left: number; right: number; forward: boolean } | null>(null);
 
   const measure = React.useCallback(() => {
     const activeBtn = buttonRefs.current.get(value);
@@ -74,8 +74,13 @@ function SegmentedControl<V extends string>({
     }
     const left = activeBtn.offsetLeft;
     const width = activeBtn.offsetWidth;
-    if (width > 0) {
-      setIndicator({ left, width });
+    const container = containerRef.current;
+    if (width > 0 && container) {
+      setIndicator((previous) => ({
+        left,
+        right: container.clientWidth - left - width,
+        forward: previous !== null && left > previous.left,
+      }));
     }
   }, [value]);
 
@@ -116,13 +121,16 @@ function SegmentedControl<V extends string>({
           aria-hidden="true"
           data-slot="segmented-control-indicator"
           className={cn(
-            "pointer-events-none absolute top-0.5 bottom-0.5 left-0 bg-thumb shadow-(--button-shadow) transition-[transform,width] duration-base ease-standard motion-reduced:transition-none",
+            "pointer-events-none absolute top-0.5 bottom-0.5 bg-thumb shadow-(--button-shadow) transition-[left,right] duration-base ease-spring motion-reduced:transition-none",
             isPills ? "rounded-pill" : "rounded-[calc(var(--button-radius)-2px)]",
             variant === "outline" && "border border-line-strong/50",
           )}
           style={{
-            width: `${indicator.width}px`,
-            transform: `translateX(${indicator.left}px)`,
+            left: `${indicator.left}px`,
+            right: `${indicator.right}px`,
+            transitionDelay: indicator.forward
+              ? "calc(var(--motion-duration-base) * 0.3), 0s"
+              : "0s, calc(var(--motion-duration-base) * 0.3)",
           }}
         />
       ) : null}

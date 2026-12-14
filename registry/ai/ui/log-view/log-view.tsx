@@ -24,14 +24,13 @@
  * (log-view-status.tsx).
  */
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-
 import { type AnsiColor, type AnsiSegment, type AnsiStyle, parseAnsi, stripAnsi } from "@/registry/ai/ui/log-view/ansi";
 import { Button } from "@/registry/base/ui/button";
 import { useCopy } from "@/registry/base/ui/copy-button";
 import { ArrowDownToLineIcon, CheckIcon, CopyIcon, WrapTextIcon } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 export interface LogViewLabels {
@@ -272,7 +271,7 @@ function LogView({
         data-wrap={wrap}
         {...effectProps(effect)}
         className={cn(
-          "@container/log-view relative flex min-h-0 w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken text-foreground",
+          "@container/log-view relative flex min-h-0 w-full min-w-0 max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken surface-sunken text-foreground",
           effectClass(fx),
           className,
         )}
@@ -297,7 +296,7 @@ function LogViewToolbar({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="log-view-toolbar"
       className={cn(
-        "flex min-w-0 items-center justify-end gap-1 border-line border-b bg-surface-raised/50 px-1.5 py-1",
+        "flex min-w-0 items-center justify-end gap-1 border-line border-b bg-surface-raised/50 surface-raised px-1.5 py-1",
         className,
       )}
       {...props}

@@ -1,13 +1,13 @@
 "use client";
 
+import { cva, type VariantProps } from "class-variance-authority";
+import { Tabs as TabsPrimitive } from "radix-ui";
 /**
  * Tabs — switch between panels with visual variants, sizes, and material effects.
  * Parts: Tabs, TabsList (`variant` default | line | underline | pills | ghost, `size` sm | md | lg, `effect`),
  * TabsTrigger (`effect`), TabsContent.
  */
-import type * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-import { Tabs as TabsPrimitive } from "radix-ui";
+import * as React from "react";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -24,7 +24,7 @@ function Tabs({ className, orientation = "horizontal", ...props }: React.Compone
 }
 
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground transition-[background-color,border-color,box-shadow] duration-base ease-standard group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none data-[variant=underline]:rounded-none",
+  "group/tabs-list relative inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground transition-[background-color,border-color,box-shadow] duration-base ease-standard group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none data-[variant=underline]:rounded-none",
   {
     variants: {
       variant: {
@@ -54,7 +54,85 @@ export interface TabsListProps
   effect?: EffectProp;
 }
 
-function TabsList({ className, variant = "default", size = "md", effect, ...props }: TabsListProps) {
+/** The sliding mark under the active tab: measured on the list, the leading edge moves first and the trailing edge follows. */
+function TabsIndicator() {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    const list = el?.parentElement;
+    if (!el || !list) return;
+    const vertical = list.closest("[data-orientation]")?.getAttribute("data-orientation") === "vertical";
+    let previous: number | null = null;
+    const measure = (instant = false) => {
+      const active = list.querySelector<HTMLElement>(
+        '[role="tab"][data-state="active"], [role="tab"][aria-selected="true"]',
+      );
+      if (!active) {
+        el.style.opacity = "0";
+        return;
+      }
+      const start = vertical ? active.offsetTop : active.offsetLeft;
+      const size = vertical ? active.offsetHeight : active.offsetWidth;
+      const end = (vertical ? list.clientHeight : list.clientWidth) - start - size;
+      const forward = previous !== null && start > previous;
+      const still = instant || previous === null || start === previous;
+      const lag = "calc(var(--motion-duration-base) * 0.3)";
+      el.style.transitionProperty = still ? "none" : vertical ? "top, bottom" : "left, right";
+      el.style.transitionDelay = forward ? `${lag}, 0s` : `0s, ${lag}`;
+      if (vertical) {
+        el.style.top = `${start}px`;
+        el.style.bottom = `${end}px`;
+        el.style.left = `${active.offsetLeft}px`;
+        el.style.width = `${active.offsetWidth}px`;
+      } else {
+        el.style.left = `${start}px`;
+        el.style.right = `${end}px`;
+        el.style.top = `${active.offsetTop}px`;
+        el.style.height = `${active.offsetHeight}px`;
+      }
+      el.style.opacity = "1";
+      list.dataset.indicator = "";
+      previous = start;
+    };
+    measure();
+    void el.offsetWidth;
+    el.style.transitionProperty = vertical ? "top, bottom" : "left, right";
+    const resize = new ResizeObserver(() => measure(true));
+    resize.observe(list);
+    for (const tab of list.querySelectorAll('[role="tab"]')) resize.observe(tab);
+    const mutation = new MutationObserver(() => measure());
+    mutation.observe(list, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-state", "aria-selected"],
+    });
+    return () => {
+      resize.disconnect();
+      mutation.disconnect();
+    };
+  }, []);
+  return (
+    <span
+      ref={ref}
+      aria-hidden="true"
+      data-slot="tabs-indicator"
+      className={cn(
+        "pointer-events-none absolute z-0 opacity-0 duration-base ease-spring motion-reduce:transition-none",
+        "group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:bg-thumb group-data-[variant=default]/tabs-list:shadow-selected dark:group-data-[variant=default]/tabs-list:border dark:group-data-[variant=default]/tabs-list:border-input",
+        "group-data-[variant=pills]/tabs-list:rounded-pill group-data-[variant=pills]/tabs-list:bg-primary group-data-[variant=pills]/tabs-list:shadow-(--button-shadow)",
+        "group-data-[variant=ghost]/tabs-list:rounded-md group-data-[variant=ghost]/tabs-list:bg-accent",
+        "group-data-[variant=line]/tabs-list:after:absolute group-data-[variant=line]/tabs-list:after:bg-foreground group-data-[variant=underline]/tabs-list:after:absolute group-data-[variant=underline]/tabs-list:after:bg-primary",
+        "group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:inset-x-0 group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:h-0.5",
+        "group-data-[orientation=horizontal]/tabs:group-data-[variant=underline]/tabs-list:after:inset-x-0 group-data-[orientation=horizontal]/tabs:group-data-[variant=underline]/tabs-list:after:bottom-[-1px] group-data-[orientation=horizontal]/tabs:group-data-[variant=underline]/tabs-list:after:h-0.5",
+        "group-data-[orientation=vertical]/tabs:group-data-[variant=line]/tabs-list:after:inset-y-0 group-data-[orientation=vertical]/tabs:group-data-[variant=line]/tabs-list:after:-right-1 group-data-[orientation=vertical]/tabs:group-data-[variant=line]/tabs-list:after:w-0.5",
+        "group-data-[orientation=vertical]/tabs:group-data-[variant=underline]/tabs-list:after:inset-y-0 group-data-[orientation=vertical]/tabs:group-data-[variant=underline]/tabs-list:after:-right-1 group-data-[orientation=vertical]/tabs:group-data-[variant=underline]/tabs-list:after:w-0.5",
+      )}
+    />
+  );
+}
+
+function TabsList({ className, variant = "default", size = "md", effect, children, ...props }: TabsListProps) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
@@ -64,7 +142,16 @@ function TabsList({ className, variant = "default", size = "md", effect, ...prop
       {...effectProps(effect)}
       className={cn(tabsListVariants({ variant, size }), effectClass(effect), className)}
       {...props}
-    />
+    >
+      {props.asChild ? (
+        children
+      ) : (
+        <>
+          <TabsIndicator />
+          {children}
+        </>
+      )}
+    </TabsPrimitive.List>
   );
 }
 
@@ -84,12 +171,12 @@ function TabsTrigger({ className, effect, ...props }: TabsTriggerProps) {
         "group-data-[size=sm]/tabs-list:px-2 group-data-[size=sm]/tabs-list:py-0.5 group-data-[size=sm]/tabs-list:text-xs group-data-[size=sm]/tabs-list:[&_svg:not([class*='size-'])]:size-3.5",
         "group-data-[size=lg]/tabs-list:px-3.5 group-data-[size=lg]/tabs-list:py-1.5 group-data-[size=lg]/tabs-list:text-sm",
         // Default variant active thumb
-        "group-data-[variant=default]/tabs-list:data-[state=active]:bg-thumb group-data-[variant=default]/tabs-list:data-[state=active]:text-foreground group-data-[variant=default]/tabs-list:data-[state=active]:shadow-selected dark:group-data-[variant=default]/tabs-list:data-[state=active]:border-input",
+        "group-data-[variant=default]/tabs-list:data-[state=active]:bg-thumb group-data-[variant=default]/tabs-list:data-[state=active]:text-foreground group-data-[variant=default]/tabs-list:data-[state=active]:shadow-selected",
         // Line & underline variants
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:text-foreground group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none",
         "group-data-[variant=underline]/tabs-list:rounded-none group-data-[variant=underline]/tabs-list:border-0 group-data-[variant=underline]/tabs-list:bg-transparent group-data-[variant=underline]/tabs-list:px-3 group-data-[variant=underline]/tabs-list:data-[state=active]:bg-transparent group-data-[variant=underline]/tabs-list:data-[state=active]:text-foreground group-data-[variant=underline]/tabs-list:data-[state=active]:shadow-none",
-        "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity after:duration-fast after:ease-standard group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100",
-        "group-data-[variant=underline]/tabs-list:after:bottom-[-1px] group-data-[variant=underline]/tabs-list:after:bg-primary group-data-[variant=underline]/tabs-list:data-[state=active]:after:opacity-100",
+        // The indicator carries the active look once it is measured
+        "group-data-[indicator]/tabs-list:data-[state=active]:bg-transparent! group-data-[indicator]/tabs-list:data-[state=active]:shadow-none!",
         // Pills variant
         "group-data-[variant=pills]/tabs-list:rounded-pill group-data-[variant=pills]/tabs-list:px-3 group-data-[variant=pills]/tabs-list:hover:bg-muted group-data-[variant=pills]/tabs-list:data-[state=active]:bg-primary group-data-[variant=pills]/tabs-list:data-[state=active]:text-primary-foreground group-data-[variant=pills]/tabs-list:data-[state=active]:shadow-(--button-shadow)",
         // Ghost variant
@@ -106,4 +193,4 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
   return <TabsPrimitive.Content data-slot="tabs-content" className={cn("flex-1 outline-none", className)} {...props} />;
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants };
+export { Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants };

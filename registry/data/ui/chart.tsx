@@ -21,8 +21,8 @@
  */
 
 import * as React from "react";
-import * as RechartsPrimitive from "recharts";
 import type { TooltipValueType } from "recharts";
+import * as RechartsPrimitive from "recharts";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
@@ -749,10 +749,10 @@ export {
   ChartStyle,
   ChartTooltip,
   ChartTooltipContent,
-  DotArea,
-  DotBarShape,
   chartFill,
   chartWash,
+  DotArea,
+  DotBarShape,
   useChart,
   useChartMode,
   useChartMotion,

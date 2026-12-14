@@ -259,13 +259,13 @@ interface GanttDataAdapter<TData = unknown> {
 }
 
 export type {
+  GanttBarId,
   GanttBaseline,
   GanttBaselineVariance,
-  GanttEvent,
   GanttDataAdapter,
   GanttDateRange,
   GanttDragState,
-  GanttBarId,
+  GanttEvent,
   GanttInteractions,
   GanttNode,
   GanttOccurrence,
@@ -275,15 +275,15 @@ export type {
   GanttRangeInfo,
   GanttRecurrenceRule,
   GanttResource,
+  GanttResourceReorder,
   GanttRowAlign,
+  GanttScale,
   GanttScheduleMode,
   GanttSegment,
   GanttSelection,
   GanttSlotDraft,
   GanttSlotInfo,
   GanttState,
-  GanttResourceReorder,
-  GanttScale,
   GanttUpdateResult,
   GanttWeekday,
 };

@@ -20,11 +20,10 @@
 import { NodeToolbar, type NodeToolbarProps, Position } from "@xyflow/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { AnimatePresence, motion } from "motion/react";
-import { Slot } from "@/registry/core/lib/slot";
 import type * as React from "react";
-
 import { Ban, Check, LoaderCircle, TriangleAlert, X } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn } from "@/registry/core/lib/utils";
 
 export type FlowNodeStatus = "idle" | "pending" | "running" | "success" | "warning" | "error" | "disabled";

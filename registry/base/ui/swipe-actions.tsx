@@ -27,16 +27,7 @@
  * confirmation, store and i18n are left out; several actions per side are new.
  */
 import { cva } from "class-variance-authority";
-import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
-
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/registry/base/ui/dropdown-menu";
-import { IconButton } from "@/registry/base/ui/icon-button";
 import {
   detectAxis,
   displayOffset,
@@ -52,8 +43,17 @@ import {
   type SwipeSource,
   WHEEL_QUIET_MS,
 } from "@/registry/base/lib/swipe-model";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/registry/base/ui/dropdown-menu";
+import { IconButton } from "@/registry/base/ui/icon-button";
 import { Ellipsis } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type SwipeActionTone = "neutral" | "primary" | "info" | "success" | "warning" | "danger";

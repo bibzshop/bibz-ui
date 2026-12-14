@@ -1,5 +1,24 @@
 "use client";
 
+import type * as React from "react";
+import { toggleVariants } from "@/registry/base/ui/toggle";
+
+import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
+import {
+  Circle,
+  Diamond,
+  Eraser,
+  Frame,
+  Hand,
+  Image,
+  Minus,
+  MousePointer2,
+  MoveUpRight,
+  Pencil,
+  Square,
+  Type,
+} from "@/registry/core/lib/icons";
 /**
  * Whiteboard toolbar — the shape tools in Bibz primitives, driving the canvas
  * through Excalidraw's API. Pair with `<Whiteboard nativeToolbar={false}>` to
@@ -17,25 +36,6 @@
  *   </WhiteboardOverlay>
  */
 import { Slot } from "@/registry/core/lib/slot";
-import type * as React from "react";
-
-import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
-import { toggleVariants } from "@/registry/base/ui/toggle";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
-import {
-  Circle,
-  Diamond,
-  Eraser,
-  Frame,
-  Hand,
-  Image,
-  Minus,
-  MousePointer2,
-  MoveUpRight,
-  Pencil,
-  Square,
-  Type,
-} from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { useWhiteboard, type WhiteboardTool } from "@/registry/whiteboard/ui/whiteboard/whiteboard";
 
@@ -82,8 +82,8 @@ function WhiteboardToolbar({ orientation = "horizontal", asChild, className, ...
         data-slot="whiteboard-toolbar"
         data-orientation={orientation}
         className={cn(
-          "flex items-center gap-0.5 rounded-(--overlay-radius) border border-line bg-surface-overlay p-1 text-foreground shadow-(--overlay-shadow)",
-          orientation === "vertical" && "flex-col",
+          "flex items-center gap-0.5 rounded-(--overlay-radius) border border-line surface-overlay bg-surface-overlay p-1 text-foreground shadow-(--overlay-shadow)",
+          orientation === "vertical" ? "flex-col" : "max-w-full overflow-x-auto [scrollbar-width:none]",
           className,
         )}
         {...props}

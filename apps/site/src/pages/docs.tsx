@@ -29,6 +29,14 @@ const palettes = PALETTES.filter((p) => p.id !== "default" && p.id !== "custom")
 const aestheticSkins = SKINS.filter((s) => s.kind === "aesthetic");
 const brandSkins = SKINS.filter((s) => s.kind === "brand");
 
+const THEME_JSON = `{
+  "skin": "modern", "palette": "ocean", "mode": "dark", "texture": 1,
+  "animation": "spring",
+  "material": { "id": "liquid", "params": { "variant": "organic", "liquidity": 60 } },
+  "atmosphere": { "backdrop": "aurora", "shaders": { "noise": 0.3 }, "layer": "under" },
+  "tweaks": { "radius": 26, "shadow": "float", "dark": { "accent": "#7fdcff" } }
+}`;
+
 export function DocsPage() {
   return (
     <Page width="text">
@@ -54,9 +62,9 @@ export function DocsPage() {
             That URL serves the components on <A href="https://www.radix-ui.com/primitives">Radix</A>, the default. The
             same components, with the same names, parts, props and classes, also run on{" "}
             <A href="https://base-ui.com">Base UI</A> and on <A href="https://ui-sdk.dev">UI SDK</A> (beta): pick one
-            per project with its URL, every item and its dependencies then come from that library. On UI SDK, start the main
-            stylesheet with <C>@import "@ui-sdk/core/layer.css";</C>. Radix is the default today; it can be pinned with{" "}
-            <C>/r/radix/{"{name}"}.json</C>.
+            per project with its URL, every item and its dependencies then come from that library. On UI SDK, start the
+            main stylesheet with <C>@import "@ui-sdk/core/layer.css";</C>. Radix is the default today; it can be pinned
+            with <C>/r/radix/{"{name}"}.json</C>.
           </p>
           <CodeBlock
             file="components.json"
@@ -133,15 +141,30 @@ export function DocsPage() {
           />
         </Step>
 
-        <Step n={5} title="The theme: four axes">
+        <Step n={5} title="The theme: layers">
           <p>
-            A theme is plain data (<C>Theme</C> in <C>@/lib/theme</C>): a style, colours, an icon set, fonts, plus the
-            light/dark mode. <C>useTheme()</C> reads and changes it; it is kept in localStorage. Compose one in the{" "}
-            <A href="/theme">theme builder</A> and export it as JSON, CSS or a registry item.
+            A theme is plain data (<C>Theme</C> in <C>@/lib/theme</C>), a stack of independent layers; each one changes
+            every component at once. <C>useTheme()</C> reads and changes it; it is kept in localStorage. Compose one in
+            the <A href="/theme">theme studio</A> and export it as JSON, CSS or a registry item.
           </p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
               <strong>Style</strong> (<C>skin</C>): a whole design language. See below.
+            </li>
+            <li>
+              <strong>Tweaks</strong> (<C>tweaks</C>): radius, shadow and colours over the style.
+            </li>
+            <li>
+              <strong>Material</strong> (<C>material</C>): what surfaces are made of (glass, liquid, pixel, holo, riso,
+              paper, clay) and how overlays appear.
+            </li>
+            <li>
+              <strong>Animation</strong> (<C>animation</C>): a motion preset (calm, spring, cinema, glitch…) or your own
+              spec.
+            </li>
+            <li>
+              <strong>Atmosphere</strong> (<C>atmosphere</C>): a backdrop (gradient, mesh, aurora, grid) and shaders
+              (noise, halftone, scanlines…).
             </li>
             <li>
               <strong>Colours</strong> (<C>palette</C>): the neutral default, {palettes.length} palettes (
@@ -149,11 +172,8 @@ export function DocsPage() {
               or system.
             </li>
             <li>
-              <strong>Icons</strong> (<C>icons.set</C>, <C>icons.stroke</C>): see below.
-            </li>
-            <li>
-              <strong>Fonts</strong> (<C>fonts.body</C>, <C>.display</C>, <C>.code</C>): the style's own, or a face you
-              pick.
+              <strong>Icons</strong> (<C>icons.set</C>, <C>icons.stroke</C>) and <strong>fonts</strong> (
+              <C>fonts.body</C>, <C>.display</C>, <C>.code</C>): see below.
             </li>
           </ul>
           <CodeBlock
@@ -166,7 +186,17 @@ export function DocsPage() {
           </p>
         </Step>
 
-        <Step n={6} title={`Styles: ${SKINS.length}, and how to add one`}>
+        <Step n={6} title="Themes as JSON">
+          <p>
+            Every layer is data, so a whole look is one object. Every field is optional and parsed tolerantly: an
+            unknown value falls back on its default, so a hand-written or generated theme never breaks the page. Build
+            one by hand or visually in the <A href="/theme">theme studio</A>; agents can read every id with the MCP tool{" "}
+            <C>get_theme_engine</C>.
+          </p>
+          <CodeBlock file="theme.json" code={THEME_JSON} />
+        </Step>
+
+        <Step n={7} title={`Styles: ${SKINS.length}, and how to add one`}>
           <p>
             Components are flat and neutral; they only read roles (<C>bg-surface-raised</C>, <C>border-line</C>,{" "}
             <C>rounded-(--card-radius)</C>). A style is one CSS file that gives the roles other values, so picking one
@@ -196,7 +226,7 @@ export function DocsPage() {
           </p>
         </Step>
 
-        <Step n={7} title="Icons: five sets, every Lucide name">
+        <Step n={8} title="Icons: five sets, every Lucide name">
           <p>
             Components import icons from one module, under their Lucide names, and the theme swaps the set: Lucide,
             Tabler, Phosphor, Hugeicons or Remix, in three strokes. Never import an icon package directly. Browse them
@@ -208,7 +238,7 @@ export function DocsPage() {
           />
         </Step>
 
-        <Step n={8} title={`Fonts: ${FONTS.length}, loaded on demand`}>
+        <Step n={9} title={`Fonts: ${FONTS.length}, loaded on demand`}>
           <p>
             Sans, serif, mono, display and pixel faces, self-hosted through Fontsource: see <A href="/fonts">Fonts</A>.
             Each is an item that installs its package; nothing loads until you import it.
@@ -219,7 +249,7 @@ export function DocsPage() {
           />
         </Step>
 
-        <Step n={9} title="Motion">
+        <Step n={10} title="Motion">
           <p>
             Three layers, all reading the style's motion roles and all obeying reduced motion. CSS utilities for
             micro-interactions (<C>press</C>, <C>lift</C>, <C>animate-enter</C>, <C>duration-base</C>). Motion (
@@ -233,7 +263,7 @@ export function DocsPage() {
           />
         </Step>
 
-        <Step n={10} title="Composition: parts, patterns, templates">
+        <Step n={11} title="Composition: parts, patterns, templates">
           <p>
             Every component is made of small named parts that take <C>className</C>, spread their props, set{" "}
             <C>data-slot</C> and accept <C>asChild</C>. A container renders what you give it: a kanban column takes any
@@ -251,7 +281,7 @@ export function DocsPage() {
           </p>
         </Step>
 
-        <Step n={11} title="For agents">
+        <Step n={12} title="For agents">
           <p>
             <strong>The skill.</strong> One command gives a project's agent the way to use the library — setup, an index
             of every item, the rules, theming, eight worked screens — in <C>.claude/skills/bibz-ui/</C>, where Claude
@@ -264,7 +294,7 @@ export function DocsPage() {
             <C>@bibz</C> declared it lists, searches and gives install commands for Bibz items. Its search is fuzzy on
             names and its examples tool returns whole source files; the Bibz server (run from a checkout, read-only)
             answers by need and returns one component's props and usage: <C>search_components</C>, <C>get_component</C>,{" "}
-            <C>list_styles</C>, <C>get_theme_setup</C>.
+            <C>list_styles</C>, <C>get_theme_setup</C>, <C>get_theme_engine</C>.
           </p>
           <CodeBlock
             file=".mcp.json"

@@ -8,15 +8,15 @@
  * reflows the page. The tile fills its grid cell and lifts under the pointer.
  */
 import type * as React from "react";
-import { DashboardLink as Link } from "./link";
-import { ArrowUpRightIcon, DicesIcon, RotateCwIcon } from "@/registry/core/lib/icons";
-import type { DashboardWidget, WidgetData, WidgetKind } from "./types";
-
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { Button } from "@/registry/base/ui/button";
 import { Card } from "@/registry/base/ui/card";
+import { ArrowUpRightIcon, DicesIcon, RotateCwIcon } from "@/registry/core/lib/icons";
+
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { ChartWidget, ListWidget, ProgressWidget, StatWidget } from "./kinds-basic";
 import { HeatmapWidget, SpotlightWidget, TimelineWidget } from "./kinds-rich";
+import { DashboardLink as Link } from "./link";
+import type { DashboardWidget, WidgetData, WidgetKind } from "./types";
 
 /** What a tile is showing. `custom` tiles render their own body (`children`). */
 export type TileState =
@@ -104,7 +104,7 @@ export function WidgetTile({
         "group/tile relative h-full overflow-hidden transition-[border-color,box-shadow,transform] duration-base ease-standard animate-enter",
         isCompact ? "gap-2.5 py-3.5" : "gap-4 py-5",
         variant === "elevated" && "shadow-overlay border-line/70",
-        variant === "flat" && "shadow-none bg-surface-sunken/40 border-line/80",
+        variant === "flat" && "shadow-none surface-sunken bg-surface-sunken/40 border-line/80",
         !editing && "lift",
         effectClass(effect),
         className,

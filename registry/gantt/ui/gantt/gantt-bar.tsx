@@ -6,16 +6,21 @@
 "use client";
 
 import {
+  type ButtonHTMLAttributes,
+  type CSSProperties,
   createContext,
+  type ReactNode,
   useContext,
   useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
-  type ButtonHTMLAttributes,
-  type CSSProperties,
-  type ReactNode,
 } from "react";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/registry/base/ui/context-menu";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
+import { CheckIcon, RepeatIcon } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
+import { cn, useActiveEffect } from "@/registry/core/lib/utils";
 import { useGantt, useGanttSelector, useGanttViewConfig } from "@/registry/gantt/ui/gantt/gantt";
 import { useGanttGestures, wasRecentDrag } from "@/registry/gantt/ui/gantt/gantt-dnd";
 import {
@@ -25,12 +30,6 @@ import {
   toZoned,
 } from "@/registry/gantt/ui/gantt/gantt-lib";
 import type { GanttOccurrence, GanttSegment } from "@/registry/gantt/ui/gantt/gantt-types";
-import { Slot } from "@/registry/core/lib/slot";
-
-import { cn, useActiveEffect } from "@/registry/core/lib/utils";
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/registry/base/ui/context-menu";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
-import { CheckIcon, RepeatIcon } from "@/registry/core/lib/icons";
 
 /**
  * Bar colour presets: the theme's accent, then its eight categorical slots
@@ -64,7 +63,8 @@ function useGanttMode(): GanttMode {
  * of the chart's `chart-dot-*` / `chart-dither-*` patterns.
  */
 function ganttFillClass(mode: GanttMode): string {
-  if (mode === "dot") return "[mask-image:radial-gradient(circle,currentColor_0.9px,transparent_1.25px)] [mask-size:4px_4px]";
+  if (mode === "dot")
+    return "[mask-image:radial-gradient(circle,currentColor_0.9px,transparent_1.25px)] [mask-size:4px_4px]";
   if (mode === "dither")
     return "[mask-image:conic-gradient(currentColor_25%,transparent_0_50%,currentColor_0_75%,transparent_0)] [mask-size:4px_4px]";
   return "";
@@ -415,7 +415,7 @@ function GanttBar<TData = unknown>({
       }}
       className={cn(
         "group/gantt-bar-group text-foreground @container relative flex w-full min-w-0 cursor-pointer touch-none items-center gap-1.5 overflow-hidden rounded-[0.3125rem] px-1.5 text-start text-[0.6875rem] leading-none font-medium tracking-[-0.005em] select-none",
-        "transition-[background-color,box-shadow] duration-150",
+        "transition-[background-color,box-shadow] duration-fast",
         "focus-visible:ring-ring/50 outline-none focus-visible:ring-2",
         // hairline body: a light tint inside a 1px ring of the series colour,
         // the bar's twin of a chart's area under its stroke
@@ -446,7 +446,7 @@ function GanttBar<TData = unknown>({
           aria-hidden
           data-slot="gantt-bar-milestone"
           className={cn(
-            "size-[0.6875rem] shrink-0 rotate-45 rounded-[2.5px] bg-(--gantt-event-color) shadow-[0_0_0_2px_var(--gantt-surface,var(--color-background))] transition-transform duration-200 ease-[cubic-bezier(0.34,1.36,0.64,1)] group-hover/gantt-bar-group:scale-125",
+            "size-[0.6875rem] shrink-0 rotate-45 rounded-[2.5px] bg-(--gantt-event-color) shadow-[0_0_0_2px_var(--gantt-surface,var(--color-background))] transition-transform duration-base ease-[cubic-bezier(0.34,1.36,0.64,1)] group-hover/gantt-bar-group:scale-125",
             isSelected &&
               "shadow-[0_0_0_2px_var(--gantt-surface,var(--color-background)),0_0_0_3.5px_var(--gantt-event-color)]",
           )}
@@ -537,6 +537,7 @@ function GanttBar<TData = unknown>({
   );
 }
 
+export type { GanttBarContextValue, GanttBarProps, GanttMode, GanttUiState, GanttUiStore };
 export {
   GANTT_COLORS,
   GanttBar,
@@ -547,4 +548,3 @@ export {
   useGanttUi,
   useGanttUiStore,
 };
-export type { GanttBarContextValue, GanttBarProps, GanttMode, GanttUiState, GanttUiStore };

@@ -5,8 +5,17 @@
   "chroma": 1,
   "skin": "apple",
   "texture": 0,
-  "icons": { "set": "lucide", "stroke": "regular", "duotone": false },
-  "fonts": { "body": "inter", "display": "inter", "code": "jetbrains-mono" },
+  "icons": {
+    "set": "lucide",
+    "stroke": "regular",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "inter",
+    "display": "inter",
+    "code": "jetbrains-mono"
+  },
   "mode": "light",
-  "motion": "full"
+  "motion": "full",
+  "animation": "spring"
 }

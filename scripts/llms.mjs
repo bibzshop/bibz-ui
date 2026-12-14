@@ -10,9 +10,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   describeItem,
+  engineGuide,
   loadCatalog,
+  loadEngine,
   PRIMITIVES_GUIDE,
   RULES,
+  renderEngine,
   renderIndex,
   SETUP,
   tokens,
@@ -50,7 +53,13 @@ ${PRIMITIVES_GUIDE}
 
 ${RULES}
 
-Item JSON: \`/r/<name>.json\` (Base UI: \`/r/base-ui/<name>.json\`, UI SDK: \`/r/ui-sdk/<name>.json\`). Index: \`/r/registry.json\`. Usage of each component: \`/llms-full.txt\`.`;
+Item JSON: \`/r/<name>.json\` (Base UI: \`/r/base-ui/<name>.json\`, UI SDK: \`/r/ui-sdk/<name>.json\`). Index: \`/r/registry.json\`. Usage of each component, and the theme engine (layers, Theme JSON, every material, animation, backdrop and shader id): \`/llms-full.txt\`.`;
+
+const engine = await loadEngine(root);
+const themeEngine = () =>
+  `# Theme engine\n\n${engineGuide(root)
+    .replace(/^# .*\n+/, "")
+    .replace(/^(#+) /gm, "#$1 ")}\n\n## Ids\n\n${renderEngine(engine).replace(/^(#+) /gm, "#$1 ")}`;
 
 export function renderLlms(catalog = loadCatalog(root)) {
   return `${intro(catalog)}\n\n${renderIndex(catalog)}\n`;
@@ -64,6 +73,8 @@ export function renderLlmsFull(catalog = loadCatalog(root)) {
 # Components (${components.length})
 
 ${components.map((item) => describeItem(catalog, item, { maxLines: 30, headerLines: 12, compact: true })).join("\n\n")}
+
+${themeEngine()}
 
 # Theme and tooling
 

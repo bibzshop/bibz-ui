@@ -194,16 +194,34 @@ export const variants = {
 };
 
 export const props = [
-  { name: "dissolved", type: "boolean", description: "Controlled dissolved state (true = blown into sand, false = solid)." },
+  {
+    name: "dissolved",
+    type: "boolean",
+    description: "Controlled dissolved state (true = blown into sand, false = solid).",
+  },
   { name: "defaultDissolved", type: "boolean", default: "false", description: "Uncontrolled initial state." },
   { name: "onDissolvedChange", type: "(dissolved: boolean) => void", description: "Fires when trigger toggles state." },
-  { name: "onComplete", type: '(state: "dissolved" | "reformed") => void', description: "Fires once the particle sweep finishes." },
-  { name: "direction", type: '"right" | "left" | "up" | "down" | "scatter"', default: '"right"', description: "Wind sweep direction." },
+  {
+    name: "onComplete",
+    type: '(state: "dissolved" | "reformed") => void',
+    description: "Fires once the particle sweep finishes.",
+  },
+  {
+    name: "direction",
+    type: '"right" | "left" | "up" | "down" | "scatter"',
+    default: '"right"',
+    description: "Wind sweep direction.",
+  },
   { name: "grainSize", type: "number", default: "3", description: "Grain size in CSS pixels." },
   { name: "duration", type: "number", default: "1.15", description: "Animation duration in seconds." },
   { name: "turbulence", type: "number", default: "1", description: "Organic curl drift intensity." },
   { name: "wind", type: "number", default: "1", description: "Wind velocity multiplier." },
-  { name: "trigger", type: '"manual" | "click" | "hover"', default: '"manual"', description: "Built-in interaction trigger." },
+  {
+    name: "trigger",
+    type: '"manual" | "click" | "hover"',
+    default: '"manual"',
+    description: "Built-in interaction trigger.",
+  },
   { name: "src", type: "string", description: "Optional image URL for standalone image mode." },
   { name: "alt", type: "string", description: "Alt text when using src." },
 ];

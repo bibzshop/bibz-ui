@@ -627,7 +627,7 @@ function TreeItemToggle({ className, onClick, ...props }: React.ComponentProps<"
       data-slot="tree-item-toggle"
       aria-hidden
       className={cn(
-        "flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4",
+        "flex size-4 shrink-0 items-center justify-center text-muted-foreground in-data-selected:text-selected-foreground [&_svg]:size-4",
         item.branch && "cursor-pointer",
         className,
       )}
@@ -691,7 +691,10 @@ function TreeItemIcon({ className, children, ...props }: React.ComponentProps<"s
     <span
       data-slot="tree-item-icon"
       aria-hidden
-      className={cn("flex shrink-0 items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4", className)}
+      className={cn(
+        "flex shrink-0 items-center text-muted-foreground in-data-selected:text-selected-foreground [&_svg:not([class*='size-'])]:size-4",
+        className,
+      )}
       {...props}
     >
       {children ?? fallback}
@@ -733,4 +736,4 @@ function TreeGroup({ className, children, ...props }: React.ComponentProps<"div"
   );
 }
 
-export { Tree, TreeItem, TreeItemRow, TreeItemToggle, TreeItemCheckbox, TreeItemIcon, TreeItemLabel, TreeGroup };
+export { Tree, TreeGroup, TreeItem, TreeItemCheckbox, TreeItemIcon, TreeItemLabel, TreeItemRow, TreeItemToggle };

@@ -16,9 +16,8 @@
  *   <PasswordRequirements value={pw} />
  */
 import type * as React from "react";
-
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/registry/base/ui/input-group";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/registry/base/ui/input-group";
 import { Check, Eye, EyeOff, X } from "@/registry/core/lib/icons";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
@@ -191,4 +190,4 @@ function PasswordRequirements({
   );
 }
 
-export { PasswordInput, PasswordStrength, PasswordRequirements, passwordScore, passwordRequirements };
+export { PasswordInput, PasswordRequirements, PasswordStrength, passwordRequirements, passwordScore };

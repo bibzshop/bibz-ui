@@ -23,12 +23,54 @@ interface Specimen {
 }
 
 const DATA: readonly Specimen[] = [
-  { id: "s1", title: "Liquid Lens Sheet", subtitle: "Continuous bulge & velocity stretch", kind: "visual", score: 9.5, image: img(224, 256, 36) },
-  { id: "s2", title: "Fibonacci Globe", subtitle: "Orbital 3D sphere morph target", kind: "visual", score: 9.3, image: img(198, 226, 176) },
-  { id: "s3", title: "Bento Editorial", subtitle: "Dense asymmetric magazine spans", kind: "system", score: 9.0, image: img(278, 310, 336) },
-  { id: "s4", title: "Accordion Strips", subtitle: "Parallax + 3D tilt expansion", kind: "motion", score: 8.9, image: img(26, 40, 50) },
-  { id: "s5", title: "Sand Away Grains", subtitle: "Bidirectional Canvas2D dissolve", kind: "motion", score: 9.4, image: img(152, 178, 90) },
-  { id: "s6", title: "Faceted Collection", subtitle: "Shared chips, search, pagination", kind: "system", score: 9.1, image: img(244, 212, 196) },
+  {
+    id: "s1",
+    title: "Liquid Lens Sheet",
+    subtitle: "Continuous bulge & velocity stretch",
+    kind: "visual",
+    score: 9.5,
+    image: img(224, 256, 36),
+  },
+  {
+    id: "s2",
+    title: "Fibonacci Globe",
+    subtitle: "Orbital 3D sphere morph target",
+    kind: "visual",
+    score: 9.3,
+    image: img(198, 226, 176),
+  },
+  {
+    id: "s3",
+    title: "Bento Editorial",
+    subtitle: "Dense asymmetric magazine spans",
+    kind: "system",
+    score: 9.0,
+    image: img(278, 310, 336),
+  },
+  {
+    id: "s4",
+    title: "Accordion Strips",
+    subtitle: "Parallax + 3D tilt expansion",
+    kind: "motion",
+    score: 8.9,
+    image: img(26, 40, 50),
+  },
+  {
+    id: "s5",
+    title: "Sand Away Grains",
+    subtitle: "Bidirectional Canvas2D dissolve",
+    kind: "motion",
+    score: 9.4,
+    image: img(152, 178, 90),
+  },
+  {
+    id: "s6",
+    title: "Faceted Collection",
+    subtitle: "Shared chips, search, pagination",
+    kind: "system",
+    score: 9.1,
+    image: img(244, 212, 196),
+  },
 ];
 
 export default function DataViewDemo() {
@@ -170,5 +212,9 @@ export const props = [
   { name: "facets", type: "DataViewFacet<T>[]", description: "Faceted multi-select filters with live counts & chips." },
   { name: "sorts", type: "DataViewSort<T>[]", description: "Available sort orders." },
   { name: "selectable", type: "boolean", default: "false", description: "Enable selection & bulk action bar." },
-  { name: "renderDetail", type: "(item: T, close: () => void) => ReactNode", description: "Shared detail sheet renderer." },
+  {
+    name: "renderDetail",
+    type: "(item: T, close: () => void) => ReactNode",
+    description: "Shared detail sheet renderer.",
+  },
 ];

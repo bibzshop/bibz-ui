@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 /**
  * Afterglow — a composable luminous trailing glow and completion halo that
  * wraps any card, button, row or panel.
@@ -16,10 +17,8 @@
  * tokens (`--primary`, `--success`, `--info`, `--warning`, `--destructive`).
  */
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { Slot, Slottable } from "@/registry/core/lib/slot";
-
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot, Slottable } from "@/registry/core/lib/slot";
 import { cn } from "@/registry/core/lib/utils";
 
 export type AfterglowTrigger = "hover" | "click" | "manual";

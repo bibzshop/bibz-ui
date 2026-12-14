@@ -20,12 +20,12 @@
  *   </Editable>
  */
 import * as React from "react";
-import { Slot } from "@/registry/core/lib/slot";
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Check, Pencil, X } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 interface EditableContextValue {
@@ -289,11 +289,11 @@ function EditableCancel({ className, children, ...props }: React.ComponentProps<
 
 export {
   Editable,
-  EditablePreview,
-  EditableInput,
-  EditableTrigger,
-  EditableControls,
-  EditableSubmit,
   EditableCancel,
+  EditableControls,
+  EditableInput,
+  EditablePreview,
+  EditableSubmit,
+  EditableTrigger,
   useEditable,
 };

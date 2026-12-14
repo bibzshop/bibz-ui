@@ -224,13 +224,13 @@ export function GraphKnowledge({ nodes, edges, title = "Knowledge map", classNam
         graph={graph}
         nodeSize={{ by: "degree", range: [3, 16] }}
         edgeSize={{ by: "weight", range: [0.5, 2] }}
-        className="h-[560px]"
+        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)]"
       >
         <GraphLayout autoStart={false} types={["force", "circlepack", "circular"]} iterations={180} />
         <GraphPanel position="top-left" variant="plain">
           <GraphSearch placeholder="Find a concept…" />
         </GraphPanel>
-        <GraphPanel position="top-right" className="max-h-[45%] overflow-auto">
+        <GraphPanel position="top-right" className="max-h-[45%] overflow-auto max-sm:hidden">
           <GraphLegend title="Fields" />
         </GraphPanel>
         <GraphControls />

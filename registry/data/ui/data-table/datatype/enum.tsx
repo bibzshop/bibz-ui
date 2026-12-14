@@ -1,9 +1,9 @@
 import * as React from "react";
-import type { GridEnumOption } from "../types";
 import { Badge } from "@/registry/base/ui/badge";
-import { cn } from "@/registry/core/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/registry/base/ui/select";
+import { cn } from "@/registry/core/lib/utils";
 import { gridColorClasses, gridColorDot } from "../internal/color";
+import type { GridEnumOption } from "../types";
 
 interface EnumTypeProps {
   value: unknown;

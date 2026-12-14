@@ -1,7 +1,15 @@
 import { TextShimmer } from "@/registry/motion/ui/text-shimmer";
 
 export default function TextShimmerDemo() {
-  return <TextShimmer className="text-3xl font-semibold tracking-tight">Generating your report…</TextShimmer>;
+  return (
+    <div className="grid w-full max-w-sm gap-3 rounded-(--card-radius) border border-line bg-surface-raised p-5">
+      <TextShimmer className="text-lg font-semibold tracking-tight">Generating your report…</TextShimmer>
+      <p className="text-sm text-muted-foreground">Reading 1,284 rows across 6 sources</p>
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+        <div className="h-full w-2/3 rounded-full bg-primary" />
+      </div>
+    </div>
+  );
 }
 
 export const variants = {

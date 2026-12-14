@@ -302,7 +302,7 @@ function FollowUps({
               onClick={() => onPick?.(s)}
               {...effectProps(effect)}
               className={cn(
-                "group/sugg flex min-h-11 w-full items-center gap-2.5 rounded-(--card-radius) border border-transparent bg-surface-raised px-3.5 py-2 text-left text-sm shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow,scale] duration-fast hover:bg-accent hover:shadow-[0_0_0_1px_var(--color-line-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] disabled:opacity-60 @lg/turn:w-auto pointer-fine:@lg/turn:min-h-9",
+                "group/sugg flex min-h-11 w-full items-center gap-2.5 rounded-(--card-radius) border border-transparent bg-surface-raised surface-raised px-3.5 py-2 text-left text-sm shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow,scale] duration-fast hover:bg-accent hover:shadow-[0_0_0_1px_var(--color-line-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] disabled:opacity-60 @lg/turn:w-auto pointer-fine:@lg/turn:min-h-9",
                 effectClass(fx),
               )}
             >

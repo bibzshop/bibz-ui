@@ -1,4 +1,5 @@
 "use client";
+import type * as React from "react";
 /**
  * Reveal — content that enters when it scrolls into view (or on mount):
  * fade, rise, scale, blur, a clip wipe, or a slide from a side.
@@ -9,7 +10,6 @@
  * Also exports `revealKeyframes`, which Stagger and Timeline reuse.
  */
 import { Slot } from "@/registry/core/lib/slot";
-import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
 import { type MotionRoles, type Trigger, useAnime } from "@/registry/motion/lib/anime";

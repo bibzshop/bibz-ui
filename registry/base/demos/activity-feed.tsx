@@ -1,4 +1,5 @@
 import {
+  type ActivityEvent,
   ActivityFeed,
   ActivityFeedBody,
   ActivityFeedContent,
@@ -7,9 +8,8 @@ import {
   ActivityFeedItem,
   ActivityFeedTime,
   ActivityFeedTitle,
-  type ActivityEvent,
 } from "@/registry/base/ui/activity-feed";
-import { Avatar, AvatarFallback, AvatarImage } from "@/registry/base/ui/avatar";
+import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
 import { Badge } from "@/registry/base/ui/badge";
 import { GitBranchIcon, GitCommitHorizontalIcon, MessageSquareIcon, RocketIcon } from "@/registry/core/lib/icons";
 
@@ -73,8 +73,7 @@ export const variants = {
       <ActivityFeedItem>
         <ActivityFeedIndicator>
           <Avatar>
-            <AvatarImage src="https://github.com/shadcn.png" alt="" />
-            <AvatarFallback>CN</AvatarFallback>
+            <AvatarFallback>SC</AvatarFallback>
           </Avatar>
         </ActivityFeedIndicator>
         <ActivityFeedContent>

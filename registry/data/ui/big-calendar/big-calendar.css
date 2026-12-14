@@ -1052,11 +1052,15 @@ button.rbc-input::-moz-focus-inner {
   box-shadow: 0 0 0 2px var(--bc-surface);
 }
 
+/* Month and all-day events anchor their accent; time-grid events stay absolute. */
+.bibz-big-calendar .rbc-event:not(.rbc-day-slot .rbc-event) {
+  position: relative;
+}
+
 /* events: a light tint in the series colour inside a 1px ring, a 2px accent
    on the leading edge, the time muted under the title */
 .bibz-big-calendar .rbc-event {
   --event-series: var(--chart-1);
-  position: relative;
   isolation: isolate;
   overflow: hidden;
   padding: 0.1875rem 0.4375rem 0.1875rem 0.5rem;

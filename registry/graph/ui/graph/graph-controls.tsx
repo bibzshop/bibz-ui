@@ -30,7 +30,7 @@ import {
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
-import { GraphPanel, type GraphPanelProps, type GraphLayoutType, useGraph } from "@/registry/graph/ui/graph/graph";
+import { type GraphLayoutType, GraphPanel, type GraphPanelProps, useGraph } from "@/registry/graph/ui/graph/graph";
 
 export type GraphControlButtonProps = React.ComponentProps<typeof Button> & {
   /** The accessible name, also shown as a tooltip. */

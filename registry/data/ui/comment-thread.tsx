@@ -353,7 +353,7 @@ function Comment({
         compact ? "gap-2.5" : "gap-3",
         variant === "card" &&
           cn(
-            "rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+            "rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
             compact ? "p-2.5" : "p-3.5",
             effectClass(effect),
           ),

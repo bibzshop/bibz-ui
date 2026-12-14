@@ -314,7 +314,7 @@ function ViewerStage({
       onKeyDown={handleKeyDown}
       style={isFullscreen ? undefined : { aspectRatio }}
       className={cn(
-        "group relative isolate w-full select-none overflow-hidden bg-surface-sunken outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group relative isolate w-full select-none overflow-hidden bg-surface-sunken surface-sunken outline-none focus-visible:ring-2 focus-visible:ring-ring",
         (zoom > 1 || loupeEnabled) && "touch-none",
         isFullscreen
           ? "h-[68dvh] min-h-80 rounded-(--radius-lg) border border-line"
@@ -327,7 +327,7 @@ function ViewerStage({
     >
       <div
         className={cn(
-          "relative size-full overflow-hidden bg-surface-sunken",
+          "relative size-full overflow-hidden bg-surface-sunken surface-sunken",
           useGlassFrame && "rounded-(--radius-md) border border-foreground/15 shadow-inner",
         )}
       >
@@ -392,7 +392,7 @@ function ViewerStage({
             left: clamp(loupe.x - loupeSize / 2, 8, Math.max(8, loupe.width - loupeSize - 8)),
             top: clamp(loupe.y - loupeSize / 2, 8, Math.max(8, loupe.height - loupeSize - 8)),
           }}
-          className="pointer-events-none absolute z-30 overflow-hidden rounded-full border border-line-strong bg-surface-sunken shadow-floating ring-2 ring-primary/45"
+          className="pointer-events-none absolute z-30 overflow-hidden rounded-full border border-line-strong bg-surface-sunken surface-sunken shadow-floating ring-2 ring-primary/45"
         >
           <img
             src={item.src}
@@ -645,7 +645,7 @@ export function ImageViewer({
       data-zoom={zoom}
       {...effectProps(effect)}
       className={cn(
-        "flex w-full flex-col gap-3 rounded-(--card-radius) border border-line bg-surface-raised p-2 shadow-(--card-shadow)",
+        "flex w-full flex-col gap-3 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-2 shadow-(--card-shadow)",
         effectClass(resolvedEffect),
         className,
       )}
@@ -690,7 +690,7 @@ export function ImageViewer({
               {metaItems.map((entry, idx) => (
                 <span
                   key={entry.key ?? `${entry.value}-${idx}`}
-                  className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface-sunken px-2 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground"
+                  className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface-sunken surface-sunken px-2 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground"
                 >
                   {entry.key ? <span className="text-foreground/70">{entry.key}:</span> : null}
                   <span className="text-foreground">{entry.value}</span>
@@ -732,7 +732,7 @@ export function ImageViewer({
                   data-dither-raw={mediaMode === "original" ? "true" : undefined}
                   className="block size-full object-cover"
                 />
-                <span className="absolute right-1 bottom-1 rounded-xs bg-surface-overlay/85 px-1 font-mono text-[9px] tabular-nums text-foreground">
+                <span className="absolute right-1 bottom-1 rounded-xs bg-surface-overlay/85 surface-overlay px-1 font-mono text-[9px] tabular-nums text-foreground">
                   {String(idx + 1).padStart(2, "0")}
                 </span>
               </button>

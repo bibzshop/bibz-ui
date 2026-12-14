@@ -49,17 +49,21 @@ export function TextRotate({
   const ref = useAnime<HTMLElement>(
     (ctx) => {
       const box = ctx.root.querySelector<HTMLElement>("[data-box]");
-      if (!box || words.length < 2) return;
+      if (!box || words.length < 2 || ctx.reduced) return;
       const { roles } = ctx;
       const initial = [...box.childNodes];
       let index = 0;
       let current = build(words[0] ?? "", by);
       box.replaceChildren(current);
       let timer: ReturnType<typeof setTimeout> | undefined;
+      let visible = false;
+      let swapping = false;
       const d = duration ?? roles.duration.slower * 1.4;
       const gap = stagger ?? roles.stagger * 0.6;
 
       const next = () => {
+        timer = undefined;
+        swapping = true;
         index = (index + 1) % words.length;
         const incoming = build(words[index] ?? "", by);
         const from = box.offsetWidth;
@@ -77,7 +81,8 @@ export function TextRotate({
               outgoing.remove();
               incoming.style.position = "";
               box.style.width = "";
-              timer = setTimeout(next, interval);
+              swapping = false;
+              if (visible) timer = setTimeout(next, interval);
             },
           });
           tl.add(
@@ -106,7 +111,21 @@ export function TextRotate({
         });
       };
 
-      timer = setTimeout(next, interval);
+      ctx.onView(
+        () => {
+          visible = true;
+          if (!swapping && timer === undefined) timer = setTimeout(next, interval);
+        },
+        {
+          once: false,
+          amount: 0,
+          onLeave: () => {
+            visible = false;
+            clearTimeout(timer);
+            timer = undefined;
+          },
+        },
+      );
       return () => {
         clearTimeout(timer);
         box.style.width = "";

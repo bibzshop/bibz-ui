@@ -3,6 +3,9 @@ import type { IconTable as Table } from "../../store";
 import IconActivity from "@tabler/icons-react/icons/IconActivity";
 import IconAlertCircle from "@tabler/icons-react/icons/IconAlertCircle";
 import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
+import IconAlignCenter from "@tabler/icons-react/icons/IconAlignCenter";
+import IconAlignLeft from "@tabler/icons-react/icons/IconAlignLeft";
+import IconAlignRight from "@tabler/icons-react/icons/IconAlignRight";
 import IconAppWindow from "@tabler/icons-react/icons/IconAppWindow";
 import IconArchive from "@tabler/icons-react/icons/IconArchive";
 import IconArrowDown from "@tabler/icons-react/icons/IconArrowDown";
@@ -60,6 +63,7 @@ import IconClipboard from "@tabler/icons-react/icons/IconClipboard";
 import IconClock from "@tabler/icons-react/icons/IconClock";
 import IconCode from "@tabler/icons-react/icons/IconCode";
 import IconCoffee from "@tabler/icons-react/icons/IconCoffee";
+import IconSettings from "@tabler/icons-react/icons/IconSettings";
 import IconColumns2 from "@tabler/icons-react/icons/IconColumns2";
 import IconColumns3 from "@tabler/icons-react/icons/IconColumns3";
 import IconCompass from "@tabler/icons-react/icons/IconCompass";
@@ -209,7 +213,7 @@ import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import IconSearchOff from "@tabler/icons-react/icons/IconSearchOff";
 import IconSend from "@tabler/icons-react/icons/IconSend";
 import IconServer from "@tabler/icons-react/icons/IconServer";
-import IconSettings from "@tabler/icons-react/icons/IconSettings";
+import IconSettings2 from "@tabler/icons-react/icons/IconSettings2";
 import IconShare from "@tabler/icons-react/icons/IconShare";
 import IconShare2 from "@tabler/icons-react/icons/IconShare2";
 import IconShield from "@tabler/icons-react/icons/IconShield";
@@ -237,10 +241,7 @@ import IconTag from "@tabler/icons-react/icons/IconTag";
 import IconTarget from "@tabler/icons-react/icons/IconTarget";
 import IconTelescope from "@tabler/icons-react/icons/IconTelescope";
 import IconTerminal from "@tabler/icons-react/icons/IconTerminal";
-import IconAlignCenter from "@tabler/icons-react/icons/IconAlignCenter";
-import IconAlignRight from "@tabler/icons-react/icons/IconAlignRight";
 import IconAlignJustified from "@tabler/icons-react/icons/IconAlignJustified";
-import IconAlignLeft from "@tabler/icons-react/icons/IconAlignLeft";
 import IconThumbDown from "@tabler/icons-react/icons/IconThumbDown";
 import IconThumbUp from "@tabler/icons-react/icons/IconThumbUp";
 import IconTrash from "@tabler/icons-react/icons/IconTrash";
@@ -275,6 +276,9 @@ export const icons: Table = {
   Activity: IconActivity,
   AlertCircle: IconAlertCircle,
   AlertTriangle: IconAlertTriangle,
+  AlignCenter: IconAlignCenter,
+  AlignLeft: IconAlignLeft,
+  AlignRight: IconAlignRight,
   AppWindow: IconAppWindow,
   Archive: IconArchive,
   ArrowDown: IconArrowDown,
@@ -337,6 +341,7 @@ export const icons: Table = {
   Code2: IconCode,
   CodeXml: IconCode,
   Coffee: IconCoffee,
+  Cog: IconSettings,
   Columns2: IconColumns2,
   Columns3: IconColumns3,
   Compass: IconCompass,
@@ -501,6 +506,7 @@ export const icons: Table = {
   Send: IconSend,
   Server: IconServer,
   Settings: IconSettings,
+  Settings2: IconSettings2,
   Share: IconShare,
   Share2: IconShare2,
   Shield: IconShield,

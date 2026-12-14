@@ -31,7 +31,6 @@ import {
   type FlowNodeStatus,
   FlowNodeTitle,
 } from "@/registry/flow/ui/flow/flow-node";
-import { FlowNodeParam, FlowNodeParams, FlowParamControl } from "@/registry/flow/ui/flow/kinds/flow-node-params";
 import {
   FLOW_KINDS,
   type FlowKindNodeType,
@@ -42,6 +41,7 @@ import {
   useFlowKinds,
   useFlowNodeRunState,
 } from "@/registry/flow/ui/flow/kinds/flow-kinds";
+import { FlowNodeParam, FlowNodeParams, FlowParamControl } from "@/registry/flow/ui/flow/kinds/flow-node-params";
 import { FLOW_PORT_SHAPE, FLOW_PORT_TONE, type FlowPortSpec } from "@/registry/flow/ui/flow/kinds/flow-ports";
 
 const isMain = (p: FlowPortSpec) => (p.side ?? "main") === "main";

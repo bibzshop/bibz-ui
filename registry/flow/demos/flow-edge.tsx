@@ -268,7 +268,7 @@ export default function FlowEdgeDemo() {
   );
 
   return (
-    <div className="h-[480px] w-full overflow-hidden rounded-(--card-radius) border">
+    <div className="h-[calc(100dvh-4rem)] max-h-[720px] min-h-[420px] w-full overflow-hidden rounded-(--card-radius) border">
       <Flow<EndpointNode, FlowEdgeType>
         id="flow-edge-showcase"
         nodes={nodes}

@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { Button } from "@/registry/base/ui/button";
-import { type AnimatedIconState, AnimatedIcon } from "@/registry/motion/ui/animated-icon";
+import { AnimatedIcon, type AnimatedIconState } from "@/registry/motion/ui/animated-icon";
 
 function SubmitButton({ outcome }: { outcome: "success" | "error" }) {
   const [state, setState] = React.useState<AnimatedIconState>("idle");

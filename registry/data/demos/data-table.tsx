@@ -1,9 +1,9 @@
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
-import { DataTable } from "@/registry/data/ui/data-table/data-table";
-import { defineGrid, type DataTableView, type GridQuery, type Paginated } from "@/registry/data/ui/data-table/types";
-import { BadgeCell, MoneyCell, ProgressCell, SparklineCell, UserCell } from "@/registry/data/ui/data-cells";
 import { Archive, Plus } from "@/registry/core/lib/icons";
+import { BadgeCell, MoneyCell, ProgressCell, SparklineCell, UserCell } from "@/registry/data/ui/data-cells";
+import { DataTable } from "@/registry/data/ui/data-table/data-table";
+import { type DataTableView, defineGrid, type GridQuery, type Paginated } from "@/registry/data/ui/data-table/types";
 
 export const layout = "padded";
 
@@ -64,7 +64,7 @@ const SERVICES: Service[] = NAMES.map((name, i) => ({
 const profile = defineGrid<Service>({
   id: "services",
   columns: {
-    name: { type: "text", label: "Service", sort: true, search: true, edit: true, hideable: false },
+    name: { type: "text", label: "Service", sort: true, search: true, edit: true, hideable: false, locked: true },
     owner: { type: "text", label: "Owner", sort: true, search: true },
     status: {
       type: "enum",

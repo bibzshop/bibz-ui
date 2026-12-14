@@ -1,0 +1,44 @@
+{
+  "name": "Fanzine",
+  "palette": "amber",
+  "hue": 60,
+  "chroma": 1,
+  "skin": "brutalist",
+  "texture": 1,
+  "icons": {
+    "set": "tabler",
+    "stroke": "bold",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "style",
+    "display": "style",
+    "code": "style"
+  },
+  "mode": "light",
+  "motion": "full",
+  "animation": "glitch",
+  "material": {
+    "id": "solid",
+    "params": {},
+    "reveal": "print"
+  },
+  "atmosphere": {
+    "backdrop": "shapes",
+    "colors": ["#ff3b30", "#1d3fd6", "#000000"],
+    "shaders": {
+      "halftone": 0.35
+    }
+  },
+  "tweaks": {
+    "radius": 0,
+    "shadow": "hard",
+    "colors": {
+      "page": "#ffd400",
+      "surface": "#ffffff",
+      "text": "#000000",
+      "accent": "#ff3b30",
+      "accentText": "#000000"
+    }
+  }
+}

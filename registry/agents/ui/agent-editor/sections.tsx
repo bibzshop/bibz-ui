@@ -38,9 +38,9 @@ import {
   AGENT_TEAM_ROLES,
   type AgentDraft,
   type AgentEditorSection,
-  approximateTokens,
   type AgentTemplate,
   applyAgentTemplate,
+  approximateTokens,
 } from "./types";
 
 type SectionProps = Omit<React.ComponentProps<"div">, "children">;
@@ -408,7 +408,7 @@ function AgentEditorTemplates({
               data-template={id}
               onClick={() => choose(template)}
               className={cn(
-                "relative flex items-center gap-3 rounded-(--card-radius) border border-line bg-card p-3 text-start text-card-foreground outline-none",
+                "relative flex items-center gap-3 rounded-(--card-radius) border border-line bg-card surface-card p-3 text-start text-card-foreground outline-none",
                 "transition-colors duration-fast ease-standard hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50",
                 "aria-checked:border-primary aria-checked:bg-primary/8",
                 !template && "border-dashed",
@@ -524,7 +524,7 @@ function InventoryItem({
     <div
       data-slot="agent-editor-inventory-item"
       className={cn(
-        "group/asset relative flex min-w-0 flex-col gap-2 rounded-(--field-radius) border border-line-subtle bg-card px-3 py-2.5",
+        "group/asset relative flex min-w-0 flex-col gap-2 rounded-(--field-radius) border border-line-subtle bg-card surface-card px-3 py-2.5",
         "transition-[border-color,background-color,translate] duration-base ease-enter",
         onOpen && "has-[[data-asset-open]:hover]:-translate-y-px has-[[data-asset-open]:hover]:border-line",
         className,
@@ -680,16 +680,16 @@ function AgentEditorInventory({
 }
 
 export {
-  AgentEditorIdentity,
   AgentEditorAppearance,
   AgentEditorBrain,
+  AgentEditorIdentity,
   AgentEditorInventory,
-  AgentEditorPrompt,
   AgentEditorModel,
-  AgentEditorTools,
   AgentEditorPermissions,
+  AgentEditorPreview,
+  AgentEditorPrompt,
+  AgentEditorReview,
   AgentEditorTeam,
   AgentEditorTemplates,
-  AgentEditorPreview,
-  AgentEditorReview,
+  AgentEditorTools,
 };

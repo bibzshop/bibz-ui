@@ -1,7 +1,7 @@
 import "@/registry/whiteboard/ui/whiteboard/whiteboard.css";
 
 import { Whiteboard, WhiteboardCanvas, WhiteboardOverlay } from "@/registry/whiteboard/ui/whiteboard/whiteboard";
-import { type WhiteboardLibraryEntry, WhiteboardLibrary } from "@/registry/whiteboard/ui/whiteboard-library";
+import { WhiteboardLibrary, type WhiteboardLibraryEntry } from "@/registry/whiteboard/ui/whiteboard-library";
 
 export const layout = "padded";
 

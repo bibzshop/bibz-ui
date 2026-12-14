@@ -2,12 +2,12 @@
  * Item — a list row: media, title, description and actions.
  * Props: `variant` (default | outline | muted), `size`, `asChild`. Parts: Item, ItemGroup, ItemSeparator, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions, ItemHeader, ItemFooter.
  */
-import type * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
-import { Slot } from "@/registry/core/lib/slot";
 
+import { cva, type VariantProps } from "class-variance-authority";
+import type * as React from "react";
 import { Separator } from "@/registry/base/ui/separator";
+import { Slot } from "@/registry/core/lib/slot";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -152,13 +152,13 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
 
 export {
   Item,
-  ItemMedia,
-  ItemContent,
   ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemFooter,
   ItemGroup,
+  ItemHeader,
+  ItemMedia,
   ItemSeparator,
   ItemTitle,
-  ItemDescription,
-  ItemHeader,
-  ItemFooter,
 };

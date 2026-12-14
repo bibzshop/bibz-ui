@@ -1,0 +1,16 @@
+{
+  "name": "Pixel",
+  "palette": "graphite",
+  "hue": 0,
+  "chroma": 1,
+  "skin": "bitmap",
+  "texture": 1,
+  "icons": { "set": "tabler", "stroke": "bold", "duotone": false },
+  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "mode": "light",
+  "motion": "full",
+  "animation": "glitch",
+  "material": { "id": "pixel", "params": { "cell": 12, "dither": 60 } },
+  "atmosphere": { "backdrop": "grid", "shaders": { "scan": 0.4 }, "layer": "over" },
+  "tweaks": { "radius": 0, "shadow": "hard" }
+}

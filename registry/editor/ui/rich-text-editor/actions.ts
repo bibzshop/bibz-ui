@@ -14,6 +14,7 @@ import {
   Heading2,
   Heading3,
   Highlighter,
+  type IconComponent,
   Italic,
   List,
   ListOrdered,
@@ -28,7 +29,6 @@ import {
   TextAlignStart,
   Underline,
   Undo2,
-  type IconComponent,
 } from "@/registry/core/lib/icons";
 
 export interface EditorAction {
