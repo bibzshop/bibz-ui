@@ -346,9 +346,26 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
   );
 }
 
-/** What a horizontal swipe must leave alone: controls that are dragged sideways. */
+/** Elements that own a sideways drag of their own: the page swipe leaves them alone. */
 const NO_SWIPE =
-  "input, textarea, select, [role=slider], [contenteditable=true], canvas, [data-slot*=carousel], [data-slot*=scroll-area], [data-no-swipe], .react-flow, .excalidraw";
+  "input, textarea, select, canvas, video, [role=slider], [role=scrollbar], [contenteditable=true], [draggable=true], [data-no-swipe], [data-slot*=swipe], [data-slot*=carousel], [data-slot*=drawer], [data-slot*=kanban], [data-slot*=sortable], [data-slot*=gantt], [data-slot*=image-compare], [data-slot*=duel], .react-flow, .excalidraw, .rbc-calendar";
+
+/**
+ * True when the touch starts on something that may move sideways itself: a
+ * listed control, an element that changed `touch-action` (drag libraries do),
+ * or a container that scrolls horizontally.
+ */
+function ownsSidewaysDrag(target: EventTarget | null, root: HTMLElement) {
+  let el = target instanceof Element ? target : null;
+  if (el?.closest(NO_SWIPE)) return true;
+  while (el && el !== root) {
+    const css = getComputedStyle(el);
+    if (css.touchAction !== "auto" && css.touchAction !== "manipulation") return true;
+    if (/(auto|scroll)/.test(css.overflowX) && el.scrollWidth > el.clientWidth + 2) return true;
+    el = el.parentElement;
+  }
+  return false;
+}
 
 /**
  * Swipe left or right on `ref` to leave for a neighbour. The deck follows the
@@ -369,7 +386,7 @@ function useSwipe(ref: RefObject<HTMLElement | null>, go: (dir: -1 | 1) => boole
       el.style.opacity = v ? String(1 - Math.min(Math.abs(v) / 600, 0.4)) : "";
     };
     const start = (e: TouchEvent) => {
-      live = e.touches.length === 1 && !(e.target as Element | null)?.closest(NO_SWIPE);
+      live = e.touches.length === 1 && !ownsSidewaysDrag(e.target, el);
       if (!live) return;
       const t = e.touches[0];
       if (!t) return;
