@@ -18,6 +18,11 @@ export const variants = {
       </AppShell>
     </div>
   ),
+  "Flyout sidebar": () => (
+    <div className="h-[30rem]">
+      <AppShell contained sidebarAppearance={{ design: "flyout", variant: "floating" }} />
+    </div>
+  ),
 };
 
 export const props = [
@@ -55,5 +60,11 @@ export const props = [
     type: "boolean",
     default: "false",
     description: "Keep the sidebar inside the shell's box rather than the viewport.",
+  },
+  {
+    name: "sidebarAppearance / onSidebarAppearanceChange",
+    type: "Partial<SidebarAppearance> / (appearance) => void",
+    default: '{ collapsible: "icon" }',
+    description: "The sidebar's design, collapse, hover and mobile modes; the toggle and its separator hide when it cannot fold.",
   },
 ];

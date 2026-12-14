@@ -26,6 +26,11 @@ export const variants = {
       <DashboardShell contained defaultTab="uptime" />
     </div>
   ),
+  "Flyout sidebar": () => (
+    <div className="h-[46rem] w-full">
+      <DashboardShell contained sidebarAppearance={{ design: "flyout", variant: "floating" }} />
+    </div>
+  ),
 };
 
 export const props = [
@@ -58,6 +63,12 @@ export const props = [
     type: "boolean",
     default: "false",
     description: "Keeps the collapsible sidebar contained inside its parent box.",
+  },
+  {
+    name: "sidebarAppearance / onSidebarAppearanceChange",
+    type: "Partial<SidebarAppearance> / (appearance) => void",
+    default: '{ collapsible: "icon" }',
+    description: "The sidebar's design, collapse, hover and mobile modes; the toggle and its separator hide when it cannot fold.",
   },
   {
     name: "onChartModeChange",

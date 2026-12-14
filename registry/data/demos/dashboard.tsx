@@ -1,10 +1,21 @@
 import * as React from "react";
 import "@/registry/data/ui/dashboard/dashboard.css";
+import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
-import { Check, LayoutDashboard } from "@/registry/core/lib/icons";
-import { DashboardGrid } from "@/registry/data/ui/dashboard/dashboard-grid";
+import { Check, CircleCheck, CircleX, Ellipsis, GitBranch, LayoutDashboard, Rocket } from "@/registry/core/lib/icons";
+import { cn } from "@/registry/core/lib/utils";
+import { DashboardGrid, type DashboardInteraction } from "@/registry/data/ui/dashboard/dashboard-grid";
+import {
+  DashboardTile,
+  DashboardTileActions,
+  DashboardTileContent,
+  DashboardTileDescription,
+  DashboardTileFooter,
+  DashboardTileHeader,
+  DashboardTileTitle,
+} from "@/registry/data/ui/dashboard/dashboard-tile";
 import type { DashboardGridLayout, DashboardWidget, WidgetData } from "@/registry/data/ui/dashboard/types";
-import { type TileState, WidgetTile } from "@/registry/data/ui/dashboard/widget-tile";
+import { type TileState, WidgetTile, type WidgetTileVariant } from "@/registry/data/ui/dashboard/widget-tile";
 
 export const layout = "fullscreen";
 
@@ -20,13 +31,20 @@ const HEAT_DAYS = Array.from({ length: 16 * 7 }, (_, i) => {
 });
 
 const WIDGETS: DashboardWidget[] = [
-  { key: "revenue", title: "Revenue", kind: "stat", size: "sm", href: "#revenue" },
-  { key: "signups", title: "Sign-ups", kind: "stat", size: "sm", accent: "var(--chart-4)" },
-  { key: "goals", title: "Quarter goals", kind: "progress", size: "md" },
-  { key: "traffic", title: "Traffic", kind: "chart", size: "md" },
-  { key: "inbox", title: "Needs you", kind: "list", size: "md", accent: "var(--info)" },
+  { key: "revenue", title: "Revenue", description: "December, all plans", kind: "stat", size: "sm", href: "#revenue" },
+  { key: "signups", title: "Sign-ups", description: "Week 49", kind: "stat", size: "sm", accent: "var(--chart-4)" },
+  { key: "goals", title: "Quarter goals", description: "Q4 · 23 days left", kind: "progress", size: "md" },
+  { key: "traffic", title: "Traffic", description: "Visitors per day", kind: "chart", size: "md" },
+  { key: "inbox", title: "Needs you", description: "16 open items", kind: "list", size: "md", accent: "var(--info)" },
+  {
+    key: "streak",
+    title: "Commits",
+    description: "Last 16 weeks",
+    kind: "heatmap",
+    size: "md",
+    accent: "var(--success)",
+  },
   { key: "today", title: "Today", kind: "timeline", size: "lg" },
-  { key: "streak", title: "Commits", kind: "heatmap", size: "md", accent: "var(--success)" },
   { key: "quote", title: "Quote of the day", kind: "spotlight", size: "md" },
 ];
 
@@ -86,8 +104,24 @@ const DATA: Record<string, WidgetData> = {
       },
       { id: "3", title: "Mei asked for a design review", subtitle: "Onboarding checklist", at: iso(10, 5) },
       { id: "4", title: "Release 4.2 notes ready", subtitle: "Changelog", tone: "success", at: iso(16, 30, 6) },
+      { id: "5", title: "Renewal call with Globex", subtitle: "Thursday · Sales", tone: "info", at: iso(7, 45) },
+      { id: "6", title: "Security review: SSO rollout", subtitle: "Platform team", tone: "warning", at: iso(18, 5, 7) },
+      { id: "7", title: "Onboarding survey results", subtitle: "Research · 142 answers", at: iso(14, 20, 6) },
+      { id: "8", title: "Refund request #1187", subtitle: "Support · €89", tone: "destructive", at: iso(10, 1) },
+      { id: "9", title: "Pricing page copy review", subtitle: "Marketing", at: iso(11, 30, 5) },
+      { id: "10", title: "Q1 roadmap draft shared", subtitle: "Product", tone: "success", at: iso(9, 0, 5) },
+      { id: "11", title: "Contract redlines from Initech", subtitle: "Legal", tone: "warning", at: iso(16, 10, 4) },
+      { id: "12", title: "New teammate: Sam joins Design", subtitle: "People", at: iso(9, 30, 4) },
+      {
+        id: "13",
+        title: "Status page incident closed",
+        subtitle: "Platform · 14 min",
+        tone: "success",
+        at: iso(22, 5, 3),
+      },
+      { id: "14", title: "Budget sync moved to Friday", subtitle: "Finance", tone: "info", at: iso(12, 0, 3) },
     ],
-    total: 9,
+    total: 16,
   },
   today: {
     from: iso(8),
@@ -116,6 +150,30 @@ const DATA: Record<string, WidgetData> = {
   },
 };
 
+/** The board as first shown; a widget missing from a breakpoint takes the first free spot. */
+const LAYOUT: DashboardGridLayout = {
+  lg: [
+    { i: "revenue", x: 0, y: 0, w: 4, h: 3 },
+    { i: "signups", x: 4, y: 0, w: 4, h: 3 },
+    { i: "quote", x: 8, y: 0, w: 4, h: 3 },
+    { i: "traffic", x: 0, y: 3, w: 8, h: 5 },
+    { i: "inbox", x: 8, y: 3, w: 4, h: 9 },
+    { i: "goals", x: 0, y: 8, w: 4, h: 4 },
+    { i: "streak", x: 4, y: 8, w: 4, h: 4 },
+    { i: "today", x: 0, y: 12, w: 12, h: 3 },
+  ],
+  md: [
+    { i: "revenue", x: 0, y: 0, w: 4, h: 3 },
+    { i: "signups", x: 4, y: 0, w: 4, h: 3 },
+    { i: "traffic", x: 0, y: 3, w: 5, h: 5 },
+    { i: "inbox", x: 5, y: 3, w: 3, h: 9 },
+    { i: "goals", x: 0, y: 8, w: 5, h: 4 },
+    { i: "streak", x: 0, y: 12, w: 4, h: 4 },
+    { i: "quote", x: 4, y: 12, w: 4, h: 4 },
+    { i: "today", x: 0, y: 16, w: 8, h: 3 },
+  ],
+};
+
 const READY: Record<string, TileState> = Object.fromEntries(
   Object.entries(DATA).map(([k, data]) => [k, { status: "ready", data }]),
 );
@@ -123,20 +181,40 @@ const READY: Record<string, TileState> = Object.fromEntries(
 export default function DashboardDemo() {
   const [editing, setEditing] = React.useState(false);
   const [widgets, setWidgets] = React.useState(WIDGETS);
-  const [saved, setSaved] = React.useState<DashboardGridLayout>({});
+  const [saved, setSaved] = React.useState<DashboardGridLayout>(LAYOUT);
+  const [run, setRun] = React.useState(0);
+  const reset = () => {
+    setWidgets(WIDGETS);
+    setSaved(LAYOUT);
+    setRun((r) => r + 1);
+  };
   return (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-6">
-      <div className="flex items-center justify-between">
-        <h2 className="type-display text-lg">Good morning</h2>
-        <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>
-          {editing ? <Check /> : <LayoutDashboard />} {editing ? "Done" : "Customize"}
-        </Button>
+    <div className="flex h-full flex-col gap-5 overflow-y-auto p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="type-display m-0 text-lg">Good morning, Mei</h2>
+          <p className="m-0 text-sm text-muted-foreground">
+            {editing ? "Drag a tile by its header, resize it from its edges." : "Here is what moved since yesterday."}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          {editing ? (
+            <Button variant="ghost" size="sm" onClick={reset}>
+              Reset
+            </Button>
+          ) : null}
+          <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>
+            {editing ? <Check /> : <LayoutDashboard />} {editing ? "Done" : "Customize"}
+          </Button>
+        </div>
       </div>
       <DashboardGrid
+        key={run}
         widgets={widgets}
         tiles={READY}
         defaultLayout={saved}
         onLayoutChange={setSaved}
+        interaction="free"
         editing={editing}
         onRemove={(key) => setWidgets((all) => all.filter((w) => w.key !== key))}
         now={NOW}
@@ -145,15 +223,194 @@ export default function DashboardDemo() {
   );
 }
 
-const tile = (w: DashboardWidget, state: TileState) => (
-  <div className="h-64 w-80">
-    <WidgetTile widget={w} state={state} now={NOW} />
+/** A smaller board for the interaction variants. */
+const SMALL: DashboardWidget[] = [
+  { key: "revenue", title: "Revenue", description: "December", kind: "stat", size: "sm" },
+  { key: "inbox", title: "Needs you", description: "Scroll inside the tile", kind: "list", size: "md" },
+  { key: "goals", title: "Quarter goals", kind: "progress", size: "md" },
+];
+
+function Board({
+  interaction,
+  hint,
+  variant,
+  density,
+}: {
+  readonly interaction: DashboardInteraction;
+  readonly hint: string;
+  readonly variant?: WidgetTileVariant;
+  readonly density?: "compact" | "comfortable";
+}) {
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <p className="m-0 text-sm text-muted-foreground">{hint}</p>
+      <DashboardGrid
+        widgets={SMALL}
+        tiles={READY}
+        interaction={interaction}
+        variant={variant}
+        density={density}
+        now={NOW}
+      />
+    </div>
+  );
+}
+
+/* ── custom content: any children in a tile, built from the parts ─────────── */
+
+const DEPLOYS = Array.from({ length: 24 }, (_, i) => {
+  const services = ["api", "web", "worker", "billing", "search", "auth"];
+  const failed = i % 7 === 3;
+  return {
+    id: `d${i}`,
+    service: services[i % services.length]!,
+    branch: i % 4 === 0 ? "release/4.2" : "main",
+    sha: ((i + 7) * 2_654_435_761).toString(16).slice(-7),
+    ago: i < 2 ? `${(i + 1) * 4} min` : i < 12 ? `${i - 1} h` : `${Math.floor(i / 6)} d`,
+    failed,
+  };
+});
+
+const CUSTOM: DashboardWidget[] = [
+  { key: "deploys", title: "Deploys", kind: "custom", size: "md", rows: 6 },
+  { key: "release", title: "Release 4.2", kind: "custom", size: "sm", rows: 6 },
+  { key: "note", title: "On call", kind: "custom", size: "sm", rows: 4 },
+];
+
+function CustomTile({ widget }: { readonly widget: DashboardWidget }) {
+  if (widget.key === "deploys") {
+    return (
+      <DashboardTile>
+        <DashboardTileHeader>
+          <DashboardTileTitle>Deploys</DashboardTileTitle>
+          <DashboardTileDescription>24 in the last 5 days</DashboardTileDescription>
+          <DashboardTileActions>
+            <Button variant="ghost" size="icon-xs" aria-label="More">
+              <Ellipsis />
+            </Button>
+          </DashboardTileActions>
+        </DashboardTileHeader>
+        <DashboardTileContent>
+          <ul className="-mx-2 flex flex-col">
+            {DEPLOYS.map((d) => (
+              <li key={d.id} className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-accent">
+                {d.failed ? (
+                  <CircleX className="size-4 shrink-0 text-destructive" />
+                ) : (
+                  <CircleCheck className="size-4 shrink-0 text-success" />
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm">{d.service}</span>
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <GitBranch className="size-3" />
+                    <span className="truncate">{d.branch}</span>
+                    <span className="font-mono text-subtle-foreground">{d.sha}</span>
+                  </span>
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{d.ago}</span>
+              </li>
+            ))}
+          </ul>
+        </DashboardTileContent>
+        <DashboardTileFooter>
+          <span className="flex-1">2 failed this week</span>
+          <Button variant="ghost" size="xs" className="-mr-2">
+            View all
+          </Button>
+        </DashboardTileFooter>
+      </DashboardTile>
+    );
+  }
+  if (widget.key === "release") {
+    return (
+      <DashboardTile variant="inset">
+        <DashboardTileHeader>
+          <DashboardTileTitle>Release 4.2</DashboardTileTitle>
+          <DashboardTileDescription>Ships Thursday</DashboardTileDescription>
+          <DashboardTileActions>
+            <Badge variant="success">On track</Badge>
+          </DashboardTileActions>
+        </DashboardTileHeader>
+        <DashboardTileContent>
+          <ol className="m-0 flex list-none flex-col gap-2.5 p-0 text-sm">
+            {[
+              ["Freeze branch", true],
+              ["QA sign-off", true],
+              ["Migration dry run", true],
+              ["Changelog and docs", false],
+              ["Staged rollout 10 %", false],
+              ["Full rollout", false],
+            ].map(([label, done]) => (
+              <li key={label as string} className="flex items-center gap-2.5">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "flex size-4 shrink-0 items-center justify-center rounded-full border",
+                    done ? "border-primary bg-primary text-primary-foreground" : "border-line-strong",
+                  )}
+                >
+                  {done ? <Check className="size-3" /> : null}
+                </span>
+                <span className={done ? "text-muted-foreground line-through" : undefined}>{label}</span>
+              </li>
+            ))}
+          </ol>
+        </DashboardTileContent>
+      </DashboardTile>
+    );
+  }
+  return (
+    <DashboardTile>
+      <DashboardTileHeader>
+        <DashboardTileTitle>On call</DashboardTileTitle>
+        <DashboardTileDescription>Platform rotation</DashboardTileDescription>
+      </DashboardTileHeader>
+      <DashboardTileContent className="justify-center gap-1">
+        <span className="type-display text-2xl">Tom Becker</span>
+        <span className="text-sm text-muted-foreground">Until Friday, 18:00 · then Mei Tanaka</span>
+      </DashboardTileContent>
+      <DashboardTileFooter>
+        <Rocket className="size-3.5" /> No incident for 12 days
+      </DashboardTileFooter>
+    </DashboardTile>
+  );
+}
+
+const tile = (w: DashboardWidget, state: TileState, variant?: WidgetTileVariant) => (
+  <div key={w.key} className="h-64 w-80">
+    <WidgetTile widget={w} state={state} now={NOW} variant={variant} />
   </div>
 );
 
+const GOALS: TileState = { status: "ready", data: DATA.goals! };
+
 export const variants = {
+  Static: () => <Board interaction="static" hint="View only: nothing moves, lists still scroll." />,
+  "Drag only": () => (
+    <Board interaction="reorder" hint="Drag a tile by its header to reorder; sizes stay as they are." />
+  ),
+  Resizable: () => <Board interaction="resize" hint="Resize from the corner or the edges; tiles stay in place." />,
+  Free: () => <Board interaction="free" hint="Drag and resize." />,
+  "Compact, inset": () => (
+    <Board interaction="static" variant="inset" density="compact" hint={'variant="inset" density="compact"'} />
+  ),
+  "Custom content": () => (
+    <div className="flex w-full flex-col gap-3">
+      <p className="m-0 text-sm text-muted-foreground">
+        Any children, composed from the tile parts; the deploy list scrolls inside its tile.
+      </p>
+      <DashboardGrid widgets={CUSTOM} interaction="reorder" renderTile={(w) => <CustomTile widget={w} />} />
+    </div>
+  ),
+  "Tile surfaces": () => (
+    <div className="flex flex-wrap gap-4">
+      {(["card", "elevated", "inset", "plain"] as const).map((v) =>
+        tile({ key: `v-${v}`, title: v, description: `variant="${v}"`, kind: "progress", size: "md" }, GOALS, v),
+      )}
+    </div>
+  ),
   "Tile states": () => (
-    <div className="flex flex-wrap gap-4 p-6">
+    <div className="flex flex-wrap gap-4">
       {tile({ key: "l", title: "Loading", kind: "list", size: "md" }, { status: "loading" })}
       {tile(
         { key: "e", title: "Empty", kind: "list", size: "md" },
@@ -179,16 +436,49 @@ export const variants = {
 };
 
 export const props = [
-  { name: "widgets", type: "DashboardWidget[]", description: "`{ key, title, kind, size, href?, accent? }`." },
+  {
+    name: "widgets",
+    type: "DashboardWidget[]",
+    description: "`{ key, title, description?, kind, size, href?, accent? }`.",
+  },
   {
     name: "tiles",
     type: "Record<key, TileState>",
     description: "`loading`, `ready` with the kind's payload, `empty` with a message, or `error`.",
   },
+  {
+    name: "interaction",
+    type: '"static" | "reorder" | "resize" | "free"',
+    default: '"static"',
+    description: 'View only, drag only, resize only, or both. `"free"` when only `editing` is set.',
+  },
+  {
+    name: "editing",
+    type: "boolean",
+    description: '`false` locks the grid (a Customize toggle); `true` alone means `interaction="free"`.',
+  },
+  {
+    name: "dragFrom",
+    type: '"header" | "tile"',
+    default: '"header"',
+    description: "Where a drag starts. From the header, a tile's body stays scrollable and clickable.",
+  },
+  {
+    name: "variant",
+    type: '"card" | "elevated" | "inset" | "plain"',
+    default: '"card"',
+    description: "Tile surface (`default` and `flat` still accepted).",
+  },
+  { name: "density", type: '"comfortable" | "compact"', default: '"comfortable"', description: "Tile spacing." },
+  {
+    name: "renderTile",
+    type: "(widget, state) => ReactNode",
+    description:
+      "Any tile, from `DashboardTile` + `Header` / `Title` / `Description` / `Actions` / `Content` / `Footer`.",
+  },
   { name: "custom", type: "Record<key, ReactNode>", description: 'Bodies of `kind: "custom"` widgets.' },
   { name: "defaultLayout", type: "DashboardGridLayout", description: "Saved `{ i, x, y, w, h }` per breakpoint." },
   { name: "onLayoutChange", type: "(layout) => void", description: "After a drag or resize, to persist." },
-  { name: "editing", type: "boolean", default: "false", description: "Drag and resize on." },
-  { name: "onRemove / onRetry / onReroll", type: "(key) => void" },
+  { name: "onRemove / onRetry / onReroll", type: "(key) => void", description: "Remove shows while editable." },
   { name: "now", type: "Date", description: "Pinned clock for relative times." },
 ];

@@ -33,7 +33,7 @@
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import * as React from "react";
 
-import { AgentAvatar, agentColorOf } from "@/registry/agents/ui/agent-avatar";
+import { AgentAvatar } from "@/registry/agents/ui/agent-avatar";
 import { Button } from "@/registry/base/ui/button";
 import { Brain, Check, IdCard, Palette, Shield, Users, Wrench } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
@@ -58,6 +58,7 @@ import {
   type AgentSectionState,
   type AgentStageMood,
   agentSectionStates,
+  draftColor,
 } from "./types";
 
 /** The sections, in order. Former names `prompt` and `model` open `brain`. */
@@ -202,7 +203,7 @@ function AgentEditorTabs({
         {...(layoutId ? { layoutId } : {})}
         {...effectProps(effect)}
         className={cn("@container/editor flex min-w-0 flex-col gap-6", effectClass(effect), className)}
-        style={{ "--agent-color": agentColorOf(look), ...style } as React.CSSProperties}
+        style={{ "--agent-color": draftColor(draft), ...style } as React.CSSProperties}
         {...rest}
       >
         <header
@@ -213,6 +214,7 @@ function AgentEditorTabs({
             name={name}
             effect={effect}
             {...(look ? { look } : {})}
+            {...(draft.persona ? { persona: draft.persona } : {})}
             {...(draft.render ? { render: draft.render } : {})}
             {...(draft.avatarSrc ? { src: draft.avatarSrc } : {})}
             size="xl"
@@ -297,6 +299,7 @@ function AgentEditorTabs({
           <div className="flex min-w-0 flex-col gap-5">
             <AgentStage
               {...(look ? { look } : {})}
+              {...(draft.persona ? { persona: draft.persona } : {})}
               {...(draft.render ? { render: draft.render } : {})}
               mood={mood}
               onMoodChange={(m) => setPicked({ section: current, mood: m })}

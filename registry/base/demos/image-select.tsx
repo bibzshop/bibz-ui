@@ -1,6 +1,7 @@
 import { useState } from "react";
 
-import { ImageSelect, type ImageSelectOption } from "@/registry/base/ui/image-select";
+import type { SelectNotchPosition } from "@/registry/base/lib/select-notch";
+import { ImageSelect, type ImageSelectIndicator, type ImageSelectOption } from "@/registry/base/ui/image-select";
 import type { EffectProp } from "@/registry/core/lib/utils";
 
 const svgDataUri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -104,33 +105,56 @@ const MOOD_OPTIONS: ImageSelectOption[] = [
 
 const EFFECTS: readonly EffectProp[] = ["inherit", "none", "glass", "dither", "afterglow"];
 
+const INDICATORS: readonly { label: string; indicator: ImageSelectIndicator; position: SelectNotchPosition }[] = [
+  { label: "notch right", indicator: "notch", position: "top-right" },
+  { label: "notch left", indicator: "notch", position: "top-left" },
+  { label: "check", indicator: "check", position: "top-right" },
+];
+
+function Pick<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly T[];
+  value: T;
+  onChange: (next: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      {options.map((option) => (
+        <button
+          key={option}
+          type="button"
+          onClick={() => onChange(option)}
+          className={
+            value === option
+              ? "rounded-(--button-radius) bg-primary px-2.5 py-1 font-mono text-xs font-medium text-primary-foreground press"
+              : "rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 font-mono text-xs text-muted-foreground press hover:text-foreground"
+          }
+        >
+          {option}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function ImageSelectDemo() {
   const [selected, setSelected] = useState<string>("alpine");
   const [effect, setEffect] = useState<EffectProp>("inherit");
+  const [indicatorLabel, setIndicatorLabel] = useState("notch right");
+  const mode = INDICATORS.find((entry) => entry.label === indicatorLabel) ?? INDICATORS[0];
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1">
-          {EFFECTS.map((fx) => (
-            <button
-              key={fx}
-              type="button"
-              onClick={() => setEffect(fx)}
-              className={
-                effect === fx
-                  ? "rounded-(--button-radius) bg-primary px-2.5 py-1 font-mono text-xs font-medium text-primary-foreground press"
-                  : "rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 font-mono text-xs text-muted-foreground press hover:text-foreground"
-              }
-            >
-              {fx}
-            </button>
-          ))}
-        </div>
+        <Pick options={INDICATORS.map((entry) => entry.label)} value={indicatorLabel} onChange={setIndicatorLabel} />
         <span className="font-mono text-xs text-muted-foreground">
           Selected: <strong className="text-foreground">{selected}</strong>
         </span>
       </div>
+      <Pick options={EFFECTS} value={effect} onChange={setEffect} />
 
       <ImageSelect
         options={TEMPLATE_OPTIONS}
@@ -140,6 +164,8 @@ export default function ImageSelectDemo() {
         }}
         columns={3}
         aspectRatio="video"
+        indicator={mode?.indicator}
+        indicatorPosition={mode?.position}
         effect={effect}
         aria-label="Choose a cover theme"
       />
@@ -162,6 +188,8 @@ function MultiSelectVariant() {
         max={2}
         columns={4}
         aspectRatio="square"
+        indicator="notch"
+        indicatorPosition="top-left"
         value={values}
         onValueChange={(next) => {
           if (Array.isArray(next)) setValues(next);
@@ -175,7 +203,30 @@ function MultiSelectVariant() {
 export const layout = "center";
 
 export const variants = {
-  MultiSelect: MultiSelectVariant,
+  NotchLeftMultiple: MultiSelectVariant,
+  NotchRightPortrait: () => (
+    <div className="w-full max-w-2xl">
+      <ImageSelect
+        options={TEMPLATE_OPTIONS}
+        defaultValue="coast"
+        columns={3}
+        aspectRatio="portrait"
+        indicator="notch"
+        aria-label="Select a portrait cover"
+      />
+    </div>
+  ),
+  CheckPill: () => (
+    <div className="w-full max-w-2xl">
+      <ImageSelect
+        options={TEMPLATE_OPTIONS}
+        defaultValue="alpine"
+        columns={3}
+        aspectRatio="video"
+        aria-label="Select a cover with the check pill"
+      />
+    </div>
+  ),
   GlassCards: () => (
     <div className="w-full max-w-2xl">
       <ImageSelect
@@ -243,6 +294,18 @@ export const props = [
     type: '"square" | "video" | "portrait"',
     default: '"video"',
     description: "Aspect ratio for each media thumbnail.",
+  },
+  {
+    name: "indicator",
+    type: '"check" | "notch"',
+    default: '"check"',
+    description: "A check pill over the image, or a ball carved into a corner with the outline wrapping around it.",
+  },
+  {
+    name: "indicatorPosition",
+    type: '"top-left" | "top-right"',
+    default: '"top-right"',
+    description: 'The corner the notch carves (indicator="notch").',
   },
   {
     name: "effect",

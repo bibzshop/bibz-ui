@@ -4,6 +4,7 @@
  * `packages/contract/src/domains/agents.ts`), Leo's own code.
  */
 import type { BotLook, BotRender } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import { type PersonaLook, personaColorOf, personaFromBotLook } from "@/registry/agents/ui/persona/persona";
 
 export const AGENT_PERMISSION_MODES = ["normal", "plan", "acceptEdits", "bypassPermissions"] as const;
 export type AgentPermissionMode = (typeof AGENT_PERMISSION_MODES)[number];
@@ -37,7 +38,12 @@ export interface AgentDraft {
   name: string;
   /** One line: what the agent is for. */
   description: string;
-  /** The mascot's look; without it the avatar shows `avatarSrc` or initials. */
+  /**
+   * The agent's character: a design (low poly, morph, clay, paper, line, bitmap), a kind and a
+   * few traits. Every preview of the agent draws it. Without it, the mascot `look` is used.
+   */
+  persona?: PersonaLook;
+  /** The mascot's look (the bitmap design); without it or a persona, `avatarSrc` or initials. */
   look?: BotLook;
   /** How the mascot is painted; `dots` by default. */
   render?: BotRender;
@@ -83,6 +89,7 @@ export interface AgentTemplate {
   name: string;
   description: string;
   look?: BotLook;
+  persona?: PersonaLook;
   draft: Partial<AgentDraft>;
 }
 
@@ -142,6 +149,7 @@ export function applyAgentTemplate(draft: AgentDraft, template: AgentTemplate): 
     name: draft.name === "" ? template.name : draft.name,
     description: draft.description === "" ? template.description : draft.description,
     ...(template.look ? { look: template.look } : {}),
+    ...(template.persona ? { persona: template.persona } : {}),
     ...template.draft,
   };
 }
@@ -154,7 +162,7 @@ export function agentSectionStates(
   return {
     identity:
       errors.name || errors.description ? "error" : draft.name.trim() && draft.description.trim() ? "done" : "todo",
-    appearance: draft.look ? "done" : "todo",
+    appearance: draft.persona || draft.look ? "done" : "todo",
     brain: errors.systemPrompt ? "error" : draft.systemPrompt.trim() ? "done" : "todo",
     tools: draft.tools.length + draft.skills.length + draft.mcpServers.length > 0 ? "done" : "todo",
     permissions: "done",
@@ -164,3 +172,13 @@ export function agentSectionStates(
 
 /** A rough token count for a prompt: four characters a token. */
 export const approximateTokens = (text: string) => Math.ceil(text.trim().length / 4);
+
+/** The persona a draft shows: its own, else its mascot look as a bitmap persona. Pure. */
+export function draftPersona(draft: Pick<AgentDraft, "persona" | "look" | "render">): PersonaLook | undefined {
+  return draft.persona ?? (draft.look ? personaFromBotLook(draft.look, draft.render) : undefined);
+}
+
+/** The identity colour of a draft (a theme role). Pure. */
+export function draftColor(draft: Pick<AgentDraft, "persona" | "look">): string {
+  return personaColorOf(draft.persona ?? draft.look);
+}

@@ -57,6 +57,7 @@ import IconCircleDot from "@tabler/icons-react/icons/IconCircleDot";
 import IconHelpCircle from "@tabler/icons-react/icons/IconHelpCircle";
 import IconCirclePlusFilled from "@tabler/icons-react/icons/IconCirclePlusFilled";
 import IconCircleStop from "@tabler/icons-react/icons/IconCircleStop";
+import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
 import IconClipboardCopy from "@tabler/icons-react/icons/IconClipboardCopy";
 import IconClipboardList from "@tabler/icons-react/icons/IconClipboardList";
 import IconClipboard from "@tabler/icons-react/icons/IconClipboard";
@@ -267,7 +268,6 @@ import IconHierarchy from "@tabler/icons-react/icons/IconHierarchy";
 import IconTextWrap from "@tabler/icons-react/icons/IconTextWrap";
 import IconTool from "@tabler/icons-react/icons/IconTool";
 import IconX from "@tabler/icons-react/icons/IconX";
-import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
 import IconBolt from "@tabler/icons-react/icons/IconBolt";
 import IconZoomIn from "@tabler/icons-react/icons/IconZoomIn";
 import IconZoomOut from "@tabler/icons-react/icons/IconZoomOut";
@@ -333,6 +333,7 @@ export const icons: Table = {
   CircleHelp: IconHelpCircle,
   CirclePlus: IconCirclePlusFilled,
   CircleStop: IconCircleStop,
+  CircleX: IconCircleX,
   ClipboardCopy: IconClipboardCopy,
   ClipboardList: IconClipboardList,
   ClipboardPaste: IconClipboard,
