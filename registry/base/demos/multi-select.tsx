@@ -2,13 +2,6 @@ import * as React from "react";
 
 import { MultiSelect } from "@/registry/base/ui/multi-select";
 
-const fruits = [
-  { value: "apple", label: "Apple" },
-  { value: "banana", label: "Banana" },
-  { value: "cherry", label: "Cherry" },
-  { value: "kiwi", label: "Kiwi", disabled: true },
-];
-
 const languages = ["TypeScript", "Rust", "Go", "Python", "Swift", "Kotlin", "Elixir", "Ruby", "Zig", "OCaml"].map(
   (l) => ({ value: l.toLowerCase(), label: l }),
 );
