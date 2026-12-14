@@ -442,18 +442,43 @@ html[data-backdrop] > body,
 [data-backdrop]:not(html) {
   background-attachment: local;
 }
-html[data-backdrop="aurora"] > body {
+/* The aurora drifts on its own layer: a transform runs on the compositor,
+   where animating background-position repainted the whole ground (and
+   re-read every backdrop-filter above it) on the main thread each frame.
+   The ground is `--atmosphere-drift`; the ground element keeps the shaders. */
+html[data-backdrop="aurora"] > body,
+[data-backdrop="aurora"]:not(html) {
+  background-image: var(--atmosphere-under-still, var(--atmosphere-under));
+  background-size: var(--atmosphere-under-still-size, var(--atmosphere-under-size, auto));
+}
+html[data-backdrop="aurora"]::before,
+[data-backdrop="aurora"]:not(html)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 160%;
+  height: 160%;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--atmosphere-drift, none);
+  will-change: transform;
   animation: bibz-aurora 24s ease-in-out infinite alternate;
 }
-[data-backdrop="aurora"]:not(html) {
-  animation: bibz-aurora 24s ease-in-out infinite alternate;
+html[data-backdrop="aurora"]::before {
+  position: fixed;
+}
+:where([data-backdrop="aurora"]:not(html)) {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
 }
 @keyframes bibz-aurora {
   from {
-    background-position: 0% 0%;
+    transform: translate3d(0, 0, 0);
   }
   to {
-    background-position: 100% 60%;
+    transform: translate3d(-37.5%, -22.5%, 0);
   }
 }
 
@@ -485,12 +510,12 @@ html[data-shade="over"]::after,
 
 /* Reduced motion: reveals are skipped by the runtime; loops stop here. */
 @media (prefers-reduced-motion: reduce) {
-  [data-backdrop="aurora"],
-  html[data-backdrop="aurora"] > body {
+  [data-backdrop="aurora"]::before {
     animation: none;
+    will-change: auto;
   }
 }
-[data-motion="reduced"][data-backdrop="aurora"],
-[data-motion="reduced"][data-backdrop="aurora"] > body {
+[data-motion="reduced"][data-backdrop="aurora"]::before {
   animation: none;
+  will-change: auto;
 }

@@ -895,3 +895,8 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Sonner picks its light/dark text from the OS; the toast surface follows the theme, so its description does too. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-description] {
+  color: var(--text-muted);
+}

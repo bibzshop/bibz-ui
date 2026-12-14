@@ -29,7 +29,7 @@
   },
   "atmosphere": {
     "backdrop": "orbs",
-    "colors": ["#7c5cff", "#00d1c1", "#ff9a3d"],
+    "colors": ["#7c5cff", "#00d1c1", "#e0702a"],
     "shaders": {}
   },
   "tweaks": {

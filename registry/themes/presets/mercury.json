@@ -29,7 +29,7 @@
   },
   "atmosphere": {
     "backdrop": "aurora",
-    "colors": ["#9aa7b8", "#e8edf3", "#5b6b80"],
+    "colors": ["#6f7d91", "#8d9aac", "#3f4c5f"],
     "shaders": {
       "noise": 0.3,
       "vignette": 0.4

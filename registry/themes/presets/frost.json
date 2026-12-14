@@ -26,10 +26,10 @@
   },
   "atmosphere": {
     "backdrop": "aurora",
-    "colors": ["#5ad1ff", "#ff7a3d", "#7c5cff"],
+    "colors": ["#5ad1ff", "#d9602d", "#7c5cff"],
     "shaders": {
       "noise": 0.35,
-      "glow": 0.6
+      "glow": 0.4
     }
   }
 }

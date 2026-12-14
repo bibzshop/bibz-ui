@@ -160,6 +160,14 @@ export function atmosphereOutput(atmosphere: Atmosphere, gain = 1) {
     attrs["data-backdrop"] = atmosphere.backdrop;
     vars["--atmosphere-under"] = under.length ? under.join(", ") : "none";
     vars["--atmosphere-under-size"] = sizes.length ? sizes.join(", ") : "auto";
+    if (ground && atmosphere.backdrop === "aurora") {
+      // The page drifts the ground on its own composited layer (engine.css);
+      // the body keeps only the still shaders, so nothing repaints per frame.
+      const shaderCount = under.length - ground.split(/,\s*(?=radial-gradient|linear-gradient|url)/).length;
+      vars["--atmosphere-drift"] = ground;
+      vars["--atmosphere-under-still"] = shaderCount > 0 ? under.slice(0, shaderCount).join(", ") : "none";
+      vars["--atmosphere-under-still-size"] = shaderCount > 0 ? sizes.slice(0, shaderCount).join(", ") : "auto";
+    }
   }
   if (over.length) {
     attrs["data-shade"] = "over";

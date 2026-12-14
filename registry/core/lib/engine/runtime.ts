@@ -111,7 +111,9 @@ export function mountEngine(doc: Document = document): EngineRuntime {
   const goo = doc.createElement("div");
   goo.setAttribute("aria-hidden", "true");
   goo.dataset.slot = "engine-goo";
-  goo.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:49;filter:url(#bibz-goo);opacity:0.7";
+  // A full-viewport filtered layer costs a surface even when empty: shown only while a drop plays.
+  goo.style.cssText =
+    "position:fixed;inset:0;pointer-events:none;z-index:49;filter:url(#bibz-goo);opacity:0.7;display:none";
   doc.body.append(goo);
   root.setAttribute("data-engine", "");
 
@@ -132,19 +134,28 @@ export function mountEngine(doc: Document = document): EngineRuntime {
   // ── pointer ────────────────────────────────────────────────────────────
   let frame = 0;
   let last: PointerEvent | null = null;
+  // `--pointer-x/y` live on <html> and inherit everywhere: writing them restyles the
+  // whole page, so only the glow shader (the one reader) pays for them.
+  const wantsPointer = () =>
+    root.style.getPropertyValue("--atmosphere-over").includes("--pointer-x") ||
+    root.style.getPropertyValue("--atmosphere-under").includes("--pointer-x");
   const onMove = (e: PointerEvent) => {
     last = e;
     if (frame) return;
     frame = win.requestAnimationFrame(() => {
       frame = 0;
       if (!last) return;
-      root.style.setProperty("--pointer-x", `${last.clientX}px`);
-      root.style.setProperty("--pointer-y", `${last.clientY}px`);
+      const { clientX, clientY } = last;
       const surface = (last.target as Element | null)?.closest?.(SURFACE) as HTMLElement | null;
-      if (!surface) return;
-      const r = surface.getBoundingClientRect();
-      surface.style.setProperty("--mx", `${(((last.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-      surface.style.setProperty("--my", `${(((last.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+      // Read the box before any write, so the frame holds one layout, not two.
+      const r = surface?.getBoundingClientRect();
+      if (wantsPointer()) {
+        root.style.setProperty("--pointer-x", `${clientX}px`);
+        root.style.setProperty("--pointer-y", `${clientY}px`);
+      }
+      if (!surface || !r) return;
+      surface.style.setProperty("--mx", `${(((clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+      surface.style.setProperty("--my", `${(((clientY - r.top) / r.height) * 100).toFixed(1)}%`);
     });
   };
 
@@ -195,6 +206,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
         borderRadius: `${br}px`,
       });
       const add = () => {
+        goo.style.display = "";
         const b = doc.createElement("i");
         b.style.cssText = `position:absolute;display:block;background:${fill}`;
         goo.append(b);
@@ -263,6 +275,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
       );
       return Promise.all(anims.map((a) => a.finished)).finally(() => {
         for (const b of [...goo.children]) if (!b.getAnimations().some((a) => a.playState === "running")) b.remove();
+        if (!goo.firstChild) goo.style.display = "none";
       });
     },
 
@@ -384,9 +397,10 @@ export function mountEngine(doc: Document = document): EngineRuntime {
 
   function cascade(container: HTMLElement) {
     if (!root.hasAttribute("data-animation") || reduced()) return;
-    entranceItems(container).forEach((el, i) => {
-      el.removeAttribute("data-entering");
-      void el.offsetWidth;
+    const items = entranceItems(container);
+    for (const el of items) el.removeAttribute("data-entering");
+    if (items.length) void items[0]?.offsetWidth; // one reflow restarts every animation
+    items.forEach((el, i) => {
       el.style.setProperty("--enter-i", String(i));
       el.setAttribute("data-entering", "");
     });
