@@ -5,7 +5,6 @@ import { HomePage } from "./pages/home";
 import { NotFound } from "./pages/not-found";
 
 export const router = createBrowserRouter([
-  { path: "/persona-lab", lazy: { Component: async () => (await import("./pages/persona-lab")).PersonaLabPage } },
   {
     path: "/preview/:name",
     lazy: { Component: async () => (await import("./pages/preview")).PreviewPage },

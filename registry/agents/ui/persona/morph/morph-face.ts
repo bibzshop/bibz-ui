@@ -3,8 +3,8 @@
 // mood does to them (closed, wide, crossed out, chewing…).
 import type { Expression } from "../expression";
 import type { PersonaLook } from "../types";
-import type { Rig } from "./body";
-import { curve, disc, gloss, heart, line, oval, type Pen, poly, ring, rrect, star } from "./draw";
+import type { Rig } from "./morph-body";
+import { curve, disc, gloss, heart, line, oval, type Pen, poly, ring, rrect, star } from "./morph-draw";
 
 interface FaceBox {
   x: number;

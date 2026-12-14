@@ -4,8 +4,8 @@
 // what makes it a liquid: drips that stretch, let go and snap back, a puddle at its foot, strands
 // that tear when it jumps, splashes, a morsel swallowed, thought bubbles.
 import type { PersonaLook, PersonaShape } from "../types";
-import type { Goo, Warp } from "./field";
-import { FLOOR, type Pose } from "./pose";
+import type { Goo, Warp } from "./morph-field";
+import { FLOOR, type Pose } from "./morph-pose";
 
 interface ShapeBox {
   hw: number;

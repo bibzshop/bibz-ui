@@ -17,8 +17,8 @@ import * as React from "react";
 
 import { usePersonaFrame, usePersonaVisible } from "./clock";
 import { personaExpression } from "./expression";
-import { createMorph, type MorphColors, type MorphPainter } from "./morph/render";
-import { poseOf } from "./morph/pose";
+import { createMorph, type MorphColors, type MorphPainter } from "./morph/morph-render";
+import { poseOf } from "./morph/morph-pose";
 import { type PersonaRgb, resolvePersonaPalette } from "./palette";
 import { PERSONA_PARTS, type PersonaLook, type PersonaMood, type PersonaSupport, type PersonaWork } from "./types";
 
@@ -141,7 +141,7 @@ export function MorphDesign({
       height={px}
       data-part="morph"
       className="block"
-      style={{ width: size, height: size }}
+      style={{ width: "100%", height: "100%" }}
     />
   );
 }

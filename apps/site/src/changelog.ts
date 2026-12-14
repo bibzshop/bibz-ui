@@ -112,7 +112,8 @@ export const RELEASES: readonly ChangelogRelease[] = [
       {
         id: "1100-2",
         category: "improved",
-        title: "dial: without a button the rings start closer to the corner or side; a floating dial keeps room for its first ring",
+        title:
+          "dial: without a button the rings start closer to the corner or side; a floating dial keeps room for its first ring",
         ref: "dial",
       },
     ],

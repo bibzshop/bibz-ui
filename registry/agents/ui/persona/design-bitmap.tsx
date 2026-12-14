@@ -137,8 +137,8 @@ export function personaFromBotLook(look: BotLook, render?: BotRender): PersonaLo
   };
 }
 
-/** The persona's second colour paints the mascot's trims, its glow the cold lights. */
-const COLORS = { hot: "var(--persona-second-light)", water: "var(--persona-glow)" };
+/** The persona's main colour (with its tone) is the mascot's accent, its glow the cold lights. */
+const COLORS = { accent: "var(--persona-main)", water: "var(--persona-glow)" };
 
 export function BitmapDesign({
   look,
@@ -157,6 +157,8 @@ export function BitmapDesign({
   still: boolean;
   seed: number;
 }) {
+  // Under ~110 px the round dots thin out to a haze: small personas are painted as solid cells.
+  const render = look.bitmap?.render ?? (framing === "full" && size < 110 ? "pixel" : undefined);
   return (
     <AgentMascot
       look={personaBotLook(look)}
@@ -167,7 +169,7 @@ export function BitmapDesign({
       seed={seed}
       {...(still ? { frozen: true } : {})}
       {...(look.bitmap?.look ? {} : { colors: COLORS })}
-      {...(look.bitmap?.render ? { render: look.bitmap.render } : {})}
+      {...(render ? { render } : {})}
     />
   );
 }

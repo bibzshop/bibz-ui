@@ -3,7 +3,7 @@
 // specular and the reflection of a soft window, a fresnel rim and a kicker light in the glow
 // colour, the main colour bleeding through where the goo is thin, occlusion in the creases, and an
 // antialiased edge from the distance. An entity also carries a nebula inside.
-import type { View } from "./field";
+import type { View } from "./morph-field";
 
 export type Rgb = readonly [number, number, number];
 

@@ -133,7 +133,7 @@ export function PixelDesign({
       height={px}
       data-part="pixel"
       className="block [image-rendering:pixelated]"
-      style={{ width: size, height: size }}
+      style={{ width: "100%", height: "100%" }}
     />
   );
 }

@@ -110,7 +110,10 @@ describe("looks", () => {
   it("reads the designs and the kind that are gone as their successors", () => {
     expect(readPersonaLook({ design: "clay", kind: "creature" })).toMatchObject({ design: "morph", kind: "entity" });
     expect(readPersonaLook({ design: "lowpoly" }).design).toBe("morph");
-    expect(readPersonaLook({}, { ...DEFAULT_PERSONA_LOOK, back: "tail" })).toMatchObject({ back: "tail", aura: "none" });
+    expect(readPersonaLook({}, { ...DEFAULT_PERSONA_LOOK, back: "tail" })).toMatchObject({
+      back: "tail",
+      aura: "none",
+    });
   });
 
   it("turns an old mascot look into a bitmap persona that draws the same mascot", () => {

@@ -4,13 +4,13 @@
 import type { Expression } from "../expression";
 import type { PersonaPaletteName, PersonaRgb } from "../palette";
 import type { PersonaLook } from "../types";
-import { buildGoo, morphRig, type Rig } from "./body";
-import type { Inks, Pen } from "./draw";
-import { drawEyes, drawFaceAcc, drawFacePlate, drawMouth } from "./face";
-import { evalField, Goo, type View } from "./field";
-import { easePose, FLOOR, type Pose, poseWarp } from "./pose";
-import { type GooPaint, type Rgb, shadeGoo } from "./shade";
-import { drawAtop, drawBehind, drawFront, drawShadow } from "./wear";
+import { buildGoo, morphRig, type Rig } from "./morph-body";
+import type { Inks, Pen } from "./morph-draw";
+import { drawEyes, drawFaceAcc, drawFacePlate, drawMouth } from "./morph-face";
+import { evalField, Goo, type View } from "./morph-field";
+import { easePose, FLOOR, type Pose, poseWarp } from "./morph-pose";
+import { type GooPaint, type Rgb, shadeGoo } from "./morph-shade";
+import { drawAtop, drawBehind, drawFront, drawShadow } from "./morph-wear";
 
 /** The colours the design reads from the page: the persona's palette and the three mood tints. */
 export interface MorphColors {

@@ -1,7 +1,7 @@
 // What a mood does to the mass: a handful of numbers (squash, lift, lean, how restless the surface
 // is, spikes, tints…) the renderer eases between, so one mood melts into the next. Pure.
 import type { PersonaMood, PersonaWork } from "../types";
-import type { Warp } from "./field";
+import type { Warp } from "./morph-field";
 
 export const FLOOR = 110;
 

@@ -3,9 +3,9 @@
 // leaves on the chest, the auras, and what a kind adds (a robot's plates and bolts, an entity's
 // stars and dust, an orb's inner light). The mass keeps a glossy grip on what it holds.
 import type { PersonaLook } from "../types";
-import type { GooFrame, Rig } from "./body";
-import { type Ctx, curve, disc, gloss, heart, line, oval, type Pen, poly, ring, rrect, star } from "./draw";
-import { FLOOR, type Pose } from "./pose";
+import type { GooFrame, Rig } from "./morph-body";
+import { type Ctx, curve, disc, gloss, heart, line, oval, type Pen, poly, ring, rrect, star } from "./morph-draw";
+import { FLOOR, type Pose } from "./morph-pose";
 
 /** A stable pseudo-random number in 0–1 for the i-th thing of a set. */
 const rand = (i: number, salt = 0) => {
