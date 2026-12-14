@@ -330,7 +330,7 @@ export interface Shelf {
   readonly name: string;
   readonly blurb: string;
   /** The heading the shelf sits under. */
-  readonly section: "Primitives" | "Effects & Motion" | "AI & Data" | "Composed";
+  readonly section: "Primitives" | "Motion & effects" | "Apps & kits" | "Templates";
   readonly has: (e: Entry) => boolean;
 }
 
@@ -340,6 +340,38 @@ const usage = (id: string, name: string, blurb: string): Shelf => ({
   blurb,
   section: "Primitives",
   has: (e) => e.family === "base" && e.categories?.[1] === id,
+});
+/**
+ * Motion (Anime.js) and effects (canvas, SVG, CSS) are one section, shelved by
+ * what they do for you rather than by how they are drawn: `categories[1]`,
+ * with a few items moved to where people look for them.
+ */
+const MOVED: Record<string, string> = {
+  "number-roll": "numbers",
+  "number-ticker": "numbers",
+  "image-reveal": "images",
+  "sand-away": "images",
+  "refine-frame": "images",
+  "dither-veil": "surfaces",
+};
+const KIND: Record<string, string> = {
+  text: "text",
+  meters: "numbers",
+  reveal: "entrances",
+  interaction: "pointer",
+  svg: "svg",
+  backgrounds: "backgrounds",
+  surfaces: "surfaces",
+  privacy: "surfaces",
+  media: "images",
+};
+const kindOf = (e: Entry) => MOVED[e.name] ?? KIND[e.categories?.[1] ?? ""] ?? "surfaces";
+const effect = (id: string, name: string, blurb: string): Shelf => ({
+  id,
+  name,
+  blurb,
+  section: "Motion & effects",
+  has: (e) => (e.family === "motion" || e.family === "fx") && kindOf(e) === id,
 });
 const family = (ids: string[], name: string, blurb: string, section: Shelf["section"]): Shelf => ({
   id: ids[0] ?? name,
@@ -357,42 +389,48 @@ export const SHELVES: readonly Shelf[] = [
   usage("display", "Display", "Cards, tables, badges, avatars: what shows content."),
   usage("feedback", "Feedback", "Alerts, toasts, progress, loading and empty states."),
   usage("layout", "Layout", "Separators, scroll areas, resizable panels."),
-  family(["fx"], "Effects", "Dither, dot matrix, ascii, gradient mesh, liquid glass.", "Effects & Motion"),
-  family(["motion"], "Motion", "Animated text, reveals, counters and scenes.", "Effects & Motion"),
-  family(["ai"], "AI", "Conversation, message, prompt, tool, reasoning, plan.", "AI & Data"),
-  family(["agents"], "Agents", "Agent mascot, avatar, card, roster, editor, connectors and sessions.", "AI & Data"),
-  family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "AI & Data"),
-  family(["flow"], "Flow", "Node graphs, pipelines and interactive diagrams on React Flow.", "AI & Data"),
+  effect("text", "Text", "Text that reveals, scrambles, types itself or shimmers."),
+  effect("numbers", "Numbers & meters", "Counters, odometers, dot-matrix figures and gauges."),
+  effect("entrances", "Entrances & scroll", "Reveals, staggers, timelines, marquees and parallax."),
+  effect("pointer", "Pointer", "Magnetic, tilt, spotlight and ripple: surfaces that answer the pointer."),
+  effect("svg", "Icons & SVG", "Strokes drawn by hand, shapes that morph, icons that animate."),
+  effect("backgrounds", "Backgrounds", "Dither fields, ascii, mesh gradients, grain and embers."),
+  effect("surfaces", "Surfaces & materials", "Liquid glass, afterglow, privacy veils, effect wrappers."),
+  effect("images", "Images & media", "Image reveals, dissolves, dithered images and logos."),
+  family(["ai"], "AI", "Conversation, message, prompt, tool, reasoning, plan.", "Apps & kits"),
+  family(["agents"], "Agents", "Agent mascot, avatar, card, roster, editor, connectors and sessions.", "Apps & kits"),
+  family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "Apps & kits"),
+  family(["flow"], "Flow", "Node graphs, pipelines and interactive diagrams on React Flow.", "Apps & kits"),
   family(
     ["graph"],
     "Graph",
     "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details, minimap.",
-    "AI & Data",
+    "Apps & kits",
   ),
   family(
     ["editor"],
     "Editor",
     "Rich text on TipTap: toolbar, menus, slash commands, mentions, tables, code, block editor.",
-    "AI & Data",
+    "Apps & kits",
   ),
   family(
     ["whiteboard"],
     "Whiteboard",
     "Hand-drawn canvas on Excalidraw: toolbar, shape library, export, collaborators, static viewer.",
-    "AI & Data",
+    "Apps & kits",
   ),
-  family(["patterns"], "Patterns", "Specialised components composed from primitives.", "Composed"),
+  family(["patterns"], "Patterns", "Specialised components composed from primitives.", "Templates"),
   family(
     ["blocks"],
     "Blocks",
     "Ready-made app shells, auth, AI chatbot, ops/admin, data & product blocks.",
-    "Composed",
+    "Templates",
   ),
 ];
 
 export const shelfOf = (e: Entry): Shelf | undefined => SHELVES.find((s) => s.has(e));
 
-export const SECTIONS: readonly Shelf["section"][] = ["Primitives", "Effects & Motion", "AI & Data", "Composed"];
+export const SECTIONS: readonly Shelf["section"][] = ["Primitives", "Motion & effects", "Apps & kits", "Templates"];
 
 /** Sub-category option for filtering a shelf by `categories[1]`. */
 export interface ShelfCategory {

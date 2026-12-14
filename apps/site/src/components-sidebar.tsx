@@ -1,6 +1,6 @@
 /**
  * The components menu, built on the library's own Sidebar: the four section
- * headings (Primitives, Effects & Motion, AI & Data, Composed), their shelves
+ * headings (Primitives, Motion & effects, Apps & kits, Templates), their shelves
  * as collapsible groups (the height animates, the items come in one after the
  * other), and a filter at the top. On a phone it is the Sidebar's sheet, opened
  * from the top bar.
