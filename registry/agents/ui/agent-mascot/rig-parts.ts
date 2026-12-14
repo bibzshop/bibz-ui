@@ -731,7 +731,7 @@ function girdle(r: BotGrid, look: BotLook, g: HeadGeometry, t: number, front: bo
 }
 
 /** Behind the body. */
-export function drawKindBack(r: BotGrid, look: BotLook, g: HeadGeometry, t: number): void {
+export function drawBotKindBack(r: BotGrid, look: BotLook, g: HeadGeometry, t: number): void {
   if (look.kind === "orb" || look.kind === "entity") girdle(r, look, g, t, false);
 }
 
@@ -799,7 +799,7 @@ export function drawKindTrail(r: BotGrid, look: BotLook, g: HeadGeometry, t: num
 }
 
 /** In front of everything: the near half of the ring or of the dust. */
-export function drawKindFront(r: BotGrid, look: BotLook, g: HeadGeometry, t: number): void {
+export function drawBotKindFront(r: BotGrid, look: BotLook, g: HeadGeometry, t: number): void {
   if (look.kind === "orb" || look.kind === "entity") girdle(r, look, g, t, true);
   if (look.kind !== "spirit") return;
   // Will-o'-the-wisps drifting up along a spirit's sides.

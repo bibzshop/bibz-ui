@@ -3,7 +3,7 @@
 import type { PersonaMood, PersonaWork } from "../types";
 import type { Warp } from "./morph-field";
 
-export const FLOOR = 110;
+export const GOO_FLOOR = 110;
 
 export interface Pose {
   sx: number;
@@ -97,8 +97,8 @@ export function poseWarp(
   const sx = pose.sx * (1 + breath - air * 0.07 + land * 0.12 - chew);
   const lift = air * 12 + hover * (1 + 0.35 * Math.sin(t * 1.9));
   const shear = pose.lean * (1 - pose.sway) + pose.sway * 0.1 * Math.sin(t * 2.6);
-  const e = cx - sx * cx + shear * FLOOR;
-  const f = FLOOR - sy * FLOOR - lift;
+  const e = cx - sx * cx + shear * GOO_FLOOR;
+  const f = GOO_FLOOR - sy * GOO_FLOOR - lift;
   return {
     forward: [sx, 0, -shear, sy, e, f],
     lift,

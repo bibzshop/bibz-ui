@@ -5,7 +5,7 @@
 import type { PersonaLook } from "../types";
 import type { GooFrame, Rig } from "./morph-body";
 import { type Ctx, curve, disc, gloss, heart, line, oval, type Pen, poly, ring, rrect, star } from "./morph-draw";
-import { FLOOR, type Pose } from "./morph-pose";
+import { GOO_FLOOR, type Pose } from "./morph-pose";
 
 /** A stable pseudo-random number in 0–1 for the i-th thing of a set. */
 const rand = (i: number, salt = 0) => {
@@ -49,7 +49,7 @@ function flame(pen: Pen, x: number, y: number, w: number, h: number, phase: numb
   }
 }
 
-export function drawShadow(pen: Pen, rig: Rig, lift: number, spread: number): void {
+export function drawGooShadow(pen: Pen, rig: Rig, lift: number, spread: number): void {
   const { ctx } = pen;
   const fade = 1 / (1 + lift * 0.09);
   const rx = rig.hw * 1.15 * spread * (0.6 + 0.4 * fade);
@@ -58,7 +58,7 @@ export function drawShadow(pen: Pen, rig: Rig, lift: number, spread: number): vo
   g.addColorStop(0.6, `rgb(0 0 0 / ${(0.14 * fade).toFixed(3)})`);
   g.addColorStop(1, "rgb(0 0 0 / 0)");
   ctx.save();
-  ctx.translate(0, FLOOR - 0.5);
+  ctx.translate(0, GOO_FLOOR - 0.5);
   ctx.scale(1, 0.16);
   ctx.fillStyle = g;
   ctx.fillRect(rig.cx - rx, -rx, rx * 2, rx * 2);
@@ -157,7 +157,7 @@ function aura(pen: Pen, look: PersonaLook, rig: Rig, front: boolean): void {
           const cycle = t * (0.16 + rand(i) * 0.1) + rand(i, 1);
           const u = cycle - Math.floor(cycle);
           const x = cx + (rand(i, 2) * 2 - 1) * (reach + 4) + Math.sin(t * 2 + i) * 2;
-          const y = FLOOR - 6 - u * (FLOOR - rig.topY + 6);
+          const y = GOO_FLOOR - 6 - u * (GOO_FLOOR - rig.topY + 6);
           const r = 1.4 + rand(i, 3) * 2.4;
           ctx.globalAlpha = Math.sin(u * Math.PI) * 0.9;
           ring(ctx, x, y, r, r, c.glow, 0.6);
@@ -169,7 +169,7 @@ function aura(pen: Pen, look: PersonaLook, rig: Rig, front: boolean): void {
       if (front) {
         const step = Math.floor(t * 8);
         for (let i = 0; i < 5; i += 1) {
-          const y = rig.topY + rand(i, step) * (FLOOR - rig.topY);
+          const y = rig.topY + rand(i, step) * (GOO_FLOOR - rig.topY);
           const x = cx + (rand(i, step + 1) * 2 - 1) * reach;
           ctx.globalAlpha = 0.75;
           rrect(ctx, x - 7, y, 6 + rand(i, step + 2) * 14, 1.1, 0, i % 2 ? c.glow : c.pink);
@@ -237,10 +237,10 @@ export function drawBehind(pen: Pen, look: PersonaLook, rig: Rig, frame: GooFram
     const sway = Math.sin(t * 1.8) * 2.5;
     ctx.beginPath();
     ctx.moveTo(cx - w, y);
-    ctx.quadraticCurveTo(cx - w - 14, (y + FLOOR) / 2, cx - w - 10 + sway, FLOOR - 3);
-    ctx.quadraticCurveTo(cx - w * 0.3 + sway, FLOOR - 7, cx + sway * 0.5, FLOOR - 3);
-    ctx.quadraticCurveTo(cx + w * 0.4 + sway, FLOOR - 7, cx + w + 10 + sway, FLOOR - 3);
-    ctx.quadraticCurveTo(cx + w + 14, (y + FLOOR) / 2, cx + w, y);
+    ctx.quadraticCurveTo(cx - w - 14, (y + GOO_FLOOR) / 2, cx - w - 10 + sway, GOO_FLOOR - 3);
+    ctx.quadraticCurveTo(cx - w * 0.3 + sway, GOO_FLOOR - 7, cx + sway * 0.5, GOO_FLOOR - 3);
+    ctx.quadraticCurveTo(cx + w * 0.4 + sway, GOO_FLOOR - 7, cx + w + 10 + sway, GOO_FLOOR - 3);
+    ctx.quadraticCurveTo(cx + w + 14, (y + GOO_FLOOR) / 2, cx + w, y);
     ctx.closePath();
     ctx.fillStyle = c["second-dark"];
     ctx.fill();
@@ -321,7 +321,7 @@ export function drawAtop(pen: Pen, look: PersonaLook, rig: Rig): void {
       const drift = t * 0.6 * (0.3 + rand(i, 5));
       const u = rand(i) + drift * 0.012;
       const x = cx + ((u - Math.floor(u)) * 2 - 1) * (hw + 22);
-      const y = FLOOR - rand(i, 1) * (FLOOR - rig.topY + 16);
+      const y = GOO_FLOOR - rand(i, 1) * (GOO_FLOOR - rig.topY + 16);
       const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(t * (0.8 + rand(i, 2) * 2) + i));
       const r = 0.28 + rand(i, 3) ** 3 * 1.1;
       ctx.globalAlpha = twinkle;
@@ -860,22 +860,27 @@ function drawFeet(pen: Pen, look: PersonaLook, rig: Rig): void {
   const { cx, bottom } = rig;
   switch (look.feet) {
     case "wheels":
-      line(ctx, [cx - 12, FLOOR - 5.5, cx + 12, FLOOR - 5.5], c["metal-dark"], 1.6);
+      line(ctx, [cx - 12, GOO_FLOOR - 5.5, cx + 12, GOO_FLOOR - 5.5], c["metal-dark"], 1.6);
       for (const sd of [-1, 1]) {
         const x = cx + sd * 12;
-        disc(ctx, x, FLOOR - 5.5, 5.5, c.ink);
-        disc(ctx, x, FLOOR - 5.5, 2.4, c.metal);
+        disc(ctx, x, GOO_FLOOR - 5.5, 5.5, c.ink);
+        disc(ctx, x, GOO_FLOOR - 5.5, 2.4, c.metal);
         const a = t * 5;
         line(
           ctx,
-          [x - Math.cos(a) * 4, FLOOR - 5.5 - Math.sin(a) * 4, x + Math.cos(a) * 4, FLOOR - 5.5 + Math.sin(a) * 4],
+          [
+            x - Math.cos(a) * 4,
+            GOO_FLOOR - 5.5 - Math.sin(a) * 4,
+            x + Math.cos(a) * 4,
+            GOO_FLOOR - 5.5 + Math.sin(a) * 4,
+          ],
           c.metal,
           0.7,
         );
       }
       return;
     case "unicycle": {
-      const y = FLOOR - 6.6;
+      const y = GOO_FLOOR - 6.6;
       ring(ctx, cx, y, 5.6, 5.6, c.ink, 2);
       for (let i = 0; i < 3; i += 1) {
         const a = t * 5 + (i * Math.PI) / 3;
@@ -891,21 +896,21 @@ function drawFeet(pen: Pen, look: PersonaLook, rig: Rig): void {
       return;
     case "spring": {
       const pts: number[] = [];
-      const h = FLOOR - 3 - bottom + 2;
+      const h = GOO_FLOOR - 3 - bottom + 2;
       for (let i = 0; i <= 6; i += 1)
         pts.push(cx + (i === 0 || i === 6 ? 0 : i % 2 ? 5.5 : -5.5), bottom - 2 + (h * i) / 6);
       line(ctx, pts, c.metal, 1.7);
-      rrect(ctx, cx - 8, FLOOR - 3.4, 16, 3, 1.4, c["metal-dark"]);
+      rrect(ctx, cx - 8, GOO_FLOOR - 3.4, 16, 3, 1.4, c["metal-dark"]);
       return;
     }
     case "tracks":
-      rrect(ctx, cx - 19, FLOOR - 9.5, 38, 9.5, 4.7, c.ink);
-      for (let i = -1; i <= 1; i += 1) disc(ctx, cx + i * 12, FLOOR - 4.75, 2.9, c.metal);
+      rrect(ctx, cx - 19, GOO_FLOOR - 9.5, 38, 9.5, 4.7, c.ink);
+      for (let i = -1; i <= 1; i += 1) disc(ctx, cx + i * 12, GOO_FLOOR - 4.75, 2.9, c.metal);
       ctx.save();
       ctx.setLineDash([1.6, 2.4]);
       ctx.lineDashOffset = -t * 9;
       ctx.beginPath();
-      ctx.roundRect(cx - 18.2, FLOOR - 8.7, 36.4, 7.9, 4);
+      ctx.roundRect(cx - 18.2, GOO_FLOOR - 8.7, 36.4, 7.9, 4);
       ctx.strokeStyle = c["metal-dark"];
       ctx.lineWidth = 1;
       ctx.stroke();

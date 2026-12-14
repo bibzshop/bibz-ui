@@ -23,8 +23,8 @@ import {
   drawArm,
   drawBack,
   drawItem,
-  drawKindBack,
-  drawKindFront,
+  drawBotKindBack,
+  drawBotKindFront,
   drawKindHead,
   drawKindScreen,
   drawKindTrail,
@@ -127,7 +127,7 @@ export function drawRig(r: BotGrid, p: BotPose, t: number, look: BotLook, held?:
   const g = geometry(look.head);
 
   drawBack(r, look, g, t);
-  drawKindBack(r, look, g, t);
+  drawBotKindBack(r, look, g, t);
   antenna(r, p, look, g, t, lift);
   ears(r, p, look, g, lift);
 
@@ -174,7 +174,7 @@ export function drawRig(r: BotGrid, p: BotPose, t: number, look: BotLook, held?:
     if (look.item !== "none" && look.arms !== "none") r.disc(tip.x, tip.y, 0.9, dim(0.9, T.HOT));
     drawArm(r, look, g, -1, p.lHand, t);
   }
-  drawKindFront(r, look, g, t);
+  drawBotKindFront(r, look, g, t);
   r.fade = 1;
 }
 

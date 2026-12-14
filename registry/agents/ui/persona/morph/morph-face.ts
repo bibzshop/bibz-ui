@@ -167,7 +167,7 @@ function eyeShape(pen: Pen, style: PersonaLook["eyes"], r: number, ink: string, 
   }
 }
 
-export function drawEyes(pen: Pen, look: PersonaLook, rig: Rig, expr: Expression, blink: number): void {
+export function drawGooEyes(pen: Pen, look: PersonaLook, rig: Rig, expr: Expression, blink: number): void {
   const { ctx, c, t, k } = pen;
   const f = faceBox(rig, pen.small);
   const onGlass = look.face === "visor" || look.face === "screen";
@@ -233,7 +233,7 @@ export function drawEyes(pen: Pen, look: PersonaLook, rig: Rig, expr: Expression
   ctx.restore();
 }
 
-export function drawMouth(pen: Pen, look: PersonaLook, rig: Rig, expr: Expression): void {
+export function drawGooMouth(pen: Pen, look: PersonaLook, rig: Rig, expr: Expression): void {
   const { ctx, c, t } = pen;
   const f = faceBox(rig, pen.small);
   const onGlass = look.face === "screen";

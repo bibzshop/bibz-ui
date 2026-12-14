@@ -5,7 +5,7 @@
 // that tear when it jumps, splashes, a morsel swallowed, thought bubbles.
 import type { PersonaLook, PersonaShape } from "../types";
 import type { Goo, Warp } from "./morph-field";
-import { FLOOR, type Pose } from "./morph-pose";
+import { GOO_FLOOR, type Pose } from "./morph-pose";
 
 interface ShapeBox {
   hw: number;
@@ -42,7 +42,7 @@ const FEET_HEIGHT: Record<PersonaLook["feet"], number> = {
   hover: 12,
 };
 
-/** Where things are at rest, in the 120-unit space (the floor is at `FLOOR`). */
+/** Where things are at rest, in the 120-unit space (the floor is at `GOO_FLOOR`). */
 export interface Rig {
   cx: number;
   /** Centre, scale and half sizes of the head (the whole body unless humanoid). */
@@ -73,7 +73,7 @@ export function morphRig(look: PersonaLook): Rig {
   const floats = look.kind === "spirit" || look.kind === "orb";
   const wisp = look.kind === "spirit" && (look.feet === "none" || look.feet === "stubs");
   const hover = floats ? 9 : look.feet === "hover" || look.feet === "jet" ? 3 : 0;
-  const bottom = FLOOR - (wisp ? 8 : FEET_HEIGHT[look.feet]) - (floats ? 2 : 0);
+  const bottom = GOO_FLOOR - (wisp ? 8 : FEET_HEIGHT[look.feet]) - (floats ? 2 : 0);
   const cx = 60;
   if (look.kind === "humanoid") {
     const s = 0.7;
@@ -314,15 +314,16 @@ export function buildGoo(
   const standing = rig.hover === 0;
   switch (look.feet) {
     case "stubs":
-      if (!rig.wisp) for (const sd of [-1, 1]) g.circle(cx + sd * 10, FLOOR - 4.2, 5, 5);
+      if (!rig.wisp) for (const sd of [-1, 1]) g.circle(cx + sd * 10, GOO_FLOOR - 4.2, 5, 5);
       break;
     case "boots":
-      for (const sd of [-1, 1]) g.capsule(cx + sd * 9, FLOOR - 4.6, cx + sd * 15, FLOOR - 3.8, 4.8, 3.9, 2.5, 1);
+      for (const sd of [-1, 1])
+        g.capsule(cx + sd * 9, GOO_FLOOR - 4.6, cx + sd * 15, GOO_FLOOR - 3.8, 4.8, 3.9, 2.5, 1);
       break;
     case "legs":
       for (const sd of [-1, 1]) {
-        g.limb([cx + sd * 8, bottom - 3, cx + sd * 9.5, FLOOR - 4], 3.4, 3, 4);
-        g.capsule(cx + sd * 9.5, FLOOR - 3.2, cx + sd * 15, FLOOR - 2.8, 3.2, 2.6, 3);
+        g.limb([cx + sd * 8, bottom - 3, cx + sd * 9.5, GOO_FLOOR - 4], 3.4, 3, 4);
+        g.capsule(cx + sd * 9.5, GOO_FLOOR - 3.2, cx + sd * 15, GOO_FLOOR - 2.8, 3.2, 2.6, 3);
       }
       break;
     case "tentacles":
@@ -334,7 +335,7 @@ export function buildGoo(
       }
       break;
     case "unicycle":
-      g.capsule(cx, bottom - 3, cx, FLOOR - 9, 2.4, 1.8, 3);
+      g.capsule(cx, bottom - 3, cx, GOO_FLOOR - 9, 2.4, 1.8, 3);
       break;
     default:
   }
@@ -440,14 +441,14 @@ export function buildGoo(
 
   // The puddle it stands in, and the strands that tear when it leaves the floor.
   if (standing && look.feet !== "wheels" && look.feet !== "tracks" && look.feet !== "spring") {
-    const [fx, fy] = world(cx, FLOOR - 1.2);
+    const [fx, fy] = world(cx, GOO_FLOOR - 1.2);
     const spread = look.feet === "unicycle" ? 9 : hw * 0.82 + Math.sin(t * 0.8) * 2;
     g.ellipse(fx, fy, spread, 2.6, 4);
     g.circle(fx - spread - 3 + Math.sin(t * 0.6) * 2, fy + 0.6, 1.7, 3.5);
     g.circle(fx + spread + 4 + Math.sin(t * 0.5 + 2) * 2.5, fy + 0.8, 1.3, 3.5);
     if (lift > 0.6 && lift < 11) {
       for (const sd of [-1, 1]) {
-        const [wx, wy] = world(cx + sd * (7 + lift * 0.3), FLOOR - 1.5);
+        const [wx, wy] = world(cx + sd * (7 + lift * 0.3), GOO_FLOOR - 1.5);
         const thick = 2.4 * (1 - lift / 11);
         g.capsule(cx + sd * 9, bottom - 4, wx, wy, thick + 0.8, thick * 0.6, 3);
       }
@@ -456,7 +457,7 @@ export function buildGoo(
 
   // Drips: a strand stretches under a growing bead, the bead lets go, the strand snaps back.
   const drip = (x: number, y: number, phase: number, reach: number) => {
-    const [, floorY] = world(x, FLOOR - 1.5);
+    const [, floorY] = world(x, GOO_FLOOR - 1.5);
     const max = Math.min(reach, floorY - y - 5);
     if (max < 3) return;
     const cycle = t * 0.21 * pose.drip + phase;

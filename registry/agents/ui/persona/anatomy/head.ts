@@ -1,10 +1,10 @@
 // What the head wears: the twenty-six hats (the parts behind the body, such as ears and a hood's
 // back, and the parts in front) and the face accessories, painted over the face.
-import type { Frame } from "./frame";
+import type { BodyFrame } from "./frame";
 import { crownPts } from "./frame";
 import { maker, P, type Shape, starPts, TAU } from "./shape";
 
-export function hatShapes(f: Frame): { back: Shape[]; front: Shape[] } {
+export function hatShapes(f: BodyFrame): { back: Shape[]; front: Shape[] } {
   const { cx, top, ey, look } = f;
   const h = maker("hat");
   /** Half width of the head where a hat sits. */
@@ -323,7 +323,7 @@ export function hatShapes(f: Frame): { back: Shape[]; front: Shape[] } {
   }
 }
 
-export function faceAccShapes(f: Frame): Shape[] {
+export function faceAccShapes(f: BodyFrame): Shape[] {
   const { cx, ey, gap, u, look } = f;
   const a = maker("acc");
   const one = look.eyes === "cyclops" || look.eyes === "visor" || look.eyes === "scan";

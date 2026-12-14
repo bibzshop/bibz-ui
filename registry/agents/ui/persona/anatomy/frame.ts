@@ -94,7 +94,7 @@ const FEET_LIFT: Record<PersonaPart<"feet">, number> = {
   hover: 12,
 };
 
-export interface Frame {
+export interface BodyFrame {
   look: PersonaLook;
   cx: number;
   /** Centre, top and bottom of the body. */
@@ -134,7 +134,7 @@ function bisect(inside: (v: number) => boolean, max: number): number {
   return lo;
 }
 
-export function personaFrame(look: PersonaLook): Frame {
+export function personaFrame(look: PersonaLook): BodyFrame {
   const sil = SILHOUETTES[look.shape];
   const hovers = look.kind === "spirit" || look.kind === "orb";
   const bare = look.feet === "none" || look.feet === "stubs";
@@ -182,7 +182,7 @@ export function personaFrame(look: PersonaLook): Frame {
 }
 
 /** A cap following the top of the body down to `y0`, grown outward by `grow`. */
-export function crownPts(f: Frame, y0: number, grow = 1.5): Pt[] {
+export function crownPts(f: BodyFrame, y0: number, grow = 1.5): Pt[] {
   const left: Pt[] = [];
   const right: Pt[] = [];
   const n = 9;

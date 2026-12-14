@@ -1,10 +1,10 @@
 // What the body wears: nine things round the neck (under the face) and nine on the back, which show
 // behind the body.
-import { FLOOR, type Frame } from "./frame";
+import { FLOOR, type BodyFrame } from "./frame";
 import { maker, P, type Shape, starPts, TAU, wavePts } from "./shape";
 
 /** Neck wear: `back` is a cape's cloth, behind the body. */
-export function neckShapes(f: Frame): { back: Shape[]; front: Shape[] } {
+export function neckShapes(f: BodyFrame): { back: Shape[]; front: Shape[] } {
   const { cx, bot, side, look } = f;
   const w = maker("wear");
   const clip = maker("wear", { clip: "body" });
@@ -114,7 +114,7 @@ export function neckShapes(f: Frame): { back: Shape[]; front: Shape[] } {
 }
 
 /** Back wear, behind the body. */
-export function backShapes(f: Frame): Shape[] {
+export function backShapes(f: BodyFrame): Shape[] {
   const { cx, cy, top, bot, side, look } = f;
   const b = maker("back");
   const mid = (top + bot) / 2;

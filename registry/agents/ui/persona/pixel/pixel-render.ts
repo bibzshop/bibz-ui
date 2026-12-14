@@ -3,7 +3,7 @@
 // spec, the species idiom of `kind` layered in (pixel-kind.ts), and three more activities (pixel-acts.ts).
 import type { PersonaLook } from "../types";
 import { drawActBack, drawActFront, drawActFx, holdsItem } from "./pixel-acts";
-import { AURAS, glitch } from "./pixel-aura";
+import { AURAS, glitchAura } from "./pixel-aura";
 import { BACK, drawBackFront } from "./pixel-back";
 import { drawBody, drawFeetFx, drawShadow, drawStateFx, FEET, PATTERNS, SHAPES } from "./pixel-body";
 import { drawEyes, drawMoodFx, drawMouth, FACE_ACCESSORIES, faceLayout, MOODS, PLATES } from "./pixel-face";
@@ -154,7 +154,7 @@ export function rasterizePixel(input: PixelFrameInput): Raster {
   drawKindFx(f);
   aura.fx?.(f);
   drawMoodFx(f);
-  if (look.aura === "glitch") glitch(f);
+  if (look.aura === "glitch") glitchAura(f);
   return r;
 }
 

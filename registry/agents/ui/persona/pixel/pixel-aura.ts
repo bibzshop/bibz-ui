@@ -1,7 +1,7 @@
 // The effect that lives around a persona, in Myne's idiom (bibz's addition). An aura has up to three
 // layers: `back` behind everything (it gets the ink outline: flames, the far side of an orbit),
 // `front` over the character before the outline (the near side of an orbit) and `fx` after the
-// outline, where it only fills empty cells unless it passes in front. `glitch` works on the finished frame.
+// outline, where it only fills empty cells unless it passes in front. `glitchAura` works on the finished frame.
 import type { PersonaPart as PersonaPartId } from "../types";
 import { type Frame, reach } from "./pixel-frame";
 import { GOLD, GRID, hash, METAL, type Raster, Role, type Rows, SEC } from "./pixel-raster";
@@ -232,7 +232,7 @@ export const AURAS: Record<PersonaPartId<"aura">, Aura> = {
  * A broken signal, applied to the finished frame: red and glow fringes along bands of the outline,
  * stray blocks, and a few times a second some slices of the picture slip sideways.
  */
-export function glitch(f: Frame): void {
+export function glitchAura(f: Frame): void {
   const { r, t } = f;
   const tick = Math.floor(t * 8);
   const src = r.buf.slice();

@@ -1,7 +1,7 @@
 // The limbs: nine kinds of hands (each arm is one motion group pivoting at the shoulder, ids
 // starting with `arm-`), the fifteen items the right hand holds, and the eleven kinds of feet.
 import type { Pt } from "../geometry";
-import { FLOOR, type Frame } from "./frame";
+import { FLOOR, type BodyFrame } from "./frame";
 import { maker, P, type Shape, starPts, TAU, wavePts } from "./shape";
 
 interface Arm {
@@ -11,7 +11,7 @@ interface Arm {
   hand: Pt;
 }
 
-function arm(f: Frame, s: -1 | 1): Arm {
+function arm(f: BodyFrame, s: -1 | 1): Arm {
   const n = s < 0 ? "l" : "r";
   const sy = f.shoulder;
   const sx = f.edge(sy, s) - s * 2.5;
@@ -91,7 +91,7 @@ function arm(f: Frame, s: -1 | 1): Arm {
   }
 }
 
-function wings(f: Frame): Shape[] {
+function wings(f: BodyFrame): Shape[] {
   const sy = f.shoulder - 3;
   return ([-1, 1] as const).flatMap((s) => {
     const x = f.edge(sy, s) - s * 4;
@@ -110,7 +110,7 @@ function wings(f: Frame): Shape[] {
   });
 }
 
-function item(f: Frame, [hx, hy]: Pt): Shape[] {
+function item(f: BodyFrame, [hx, hy]: Pt): Shape[] {
   const m = maker("item", { group: "arm-r" });
   const at = (dx: number, dy: number) => P(hx + dx, hy + dy);
   switch (f.look.item) {
@@ -241,7 +241,7 @@ function item(f: Frame, [hx, hy]: Pt): Shape[] {
 }
 
 /** Arms, hands and the held item; wings go behind the body. */
-export function handShapes(f: Frame): { back: Shape[]; front: Shape[] } {
+export function handShapes(f: BodyFrame): { back: Shape[]; front: Shape[] } {
   const left = arm(f, -1);
   const right = arm(f, 1);
   const held = item(f, right.hand);
@@ -254,7 +254,7 @@ export function handShapes(f: Frame): { back: Shape[]; front: Shape[] } {
 }
 
 /** Feet and legs, behind the body, down to the floor. */
-export function feetShapes(f: Frame): Shape[] {
+export function feetShapes(f: BodyFrame): Shape[] {
   const { cx, bot, look } = f;
   const hovering = look.kind === "spirit" || look.kind === "orb";
   const m = maker("limb");

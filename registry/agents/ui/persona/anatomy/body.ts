@@ -2,7 +2,7 @@
 // orb's ring, a humanoid's hair and ears, an entity's night sky), the face plate, the eye slots and
 // the body's pattern.
 import type { PersonaPart } from "../types";
-import type { Frame } from "./frame";
+import type { BodyFrame } from "./frame";
 import { type EyeSlot, heartPts, maker, P, type Shape, starPts, TAU, type Tone } from "./shape";
 
 /** Hats that leave the top of the head free for a tuft of hair. */
@@ -30,7 +30,7 @@ export interface KindShapes {
   front: Shape[];
 }
 
-export function kindShapes(f: Frame): KindShapes {
+export function kindShapes(f: BodyFrame): KindShapes {
   const { cx, cy, top, bot, side, ey, look } = f;
   const d = maker("detail");
   const clip = maker("detail", { clip: "body" });
@@ -191,7 +191,7 @@ export function kindShapes(f: Frame): KindShapes {
 }
 
 /** The plate behind the face, whether the eyes glow on it, and the mouth's own tone if it is off the plate. */
-export function facePlate(f: Frame): { shapes: Shape[]; screen: boolean; mouth?: Tone } {
+export function facePlate(f: BodyFrame): { shapes: Shape[]; screen: boolean; mouth?: Tone } {
   const { cx, ey, gap, u, look } = f;
   const d = maker("detail", { clip: "body" });
   const dark = f.tone === "deep";
@@ -241,7 +241,7 @@ export function facePlate(f: Frame): { shapes: Shape[]; screen: boolean; mouth?:
 }
 
 /** Where the eyes sit and how large, for each eye style. */
-export function eyeSlots(f: Frame): EyeSlot[] {
+export function eyeSlots(f: BodyFrame): EyeSlot[] {
   const { cx, ey, gap, u, look } = f;
   const style = look.eyes;
   const pair = (rx: number, ry: number, spread = 0): EyeSlot[] =>
@@ -271,7 +271,7 @@ export function eyeSlots(f: Frame): EyeSlot[] {
   }
 }
 
-export function patternShapes(f: Frame): Shape[] {
+export function patternShapes(f: BodyFrame): Shape[] {
   const { cx, cy, top, bot, side, my, look } = f;
   const p = maker("pattern", { clip: "body" });
   /** Below the face. */

@@ -1,12 +1,12 @@
 // The aura: an effect living around the persona, behind and in front of it. Every shape has the
 // role `fx` and a looping motion.
-import type { Frame } from "./frame";
+import type { BodyFrame } from "./frame";
 import { maker, P, type Shape, starPts, TAU, type Tone } from "./shape";
 
 /** The orbit aura's ellipse; the stylesheet's `pz-g-orbit-*` keyframes follow the same one. */
 export const ORBIT = { rx: 45, ry: 12, rot: -0.2 };
 
-export function auraShapes(f: Frame): { back: Shape[]; front: Shape[] } {
+export function auraShapes(f: BodyFrame): { back: Shape[]; front: Shape[] } {
   const { cx, top, bot, side, look } = f;
   const fx = maker("fx");
   const mid = (top + bot) / 2;

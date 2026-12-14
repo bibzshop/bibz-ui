@@ -6,11 +6,11 @@ import type { PersonaPaletteName, PersonaRgb } from "../palette";
 import type { PersonaLook } from "../types";
 import { buildGoo, morphRig, type Rig } from "./morph-body";
 import type { Inks, Pen } from "./morph-draw";
-import { drawEyes, drawFaceAcc, drawFacePlate, drawMouth } from "./morph-face";
+import { drawGooEyes, drawFaceAcc, drawFacePlate, drawGooMouth } from "./morph-face";
 import { evalField, Goo, type View } from "./morph-field";
-import { easePose, FLOOR, type Pose, poseWarp } from "./morph-pose";
+import { easePose, GOO_FLOOR, type Pose, poseWarp } from "./morph-pose";
 import { type GooPaint, type Rgb, shadeGoo } from "./morph-shade";
-import { drawAtop, drawBehind, drawFront, drawShadow } from "./morph-wear";
+import { drawAtop, drawBehind, drawFront, drawGooShadow } from "./morph-wear";
 
 /** The colours the design reads from the page: the persona's palette and the three mood tints. */
 export interface MorphColors {
@@ -197,7 +197,7 @@ export function createMorph(
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, px, px);
       place(ctx, false);
-      drawShadow(pen, rig, lift, pose.sx);
+      drawGooShadow(pen, rig, lift, pose.sx);
       place(ctx, true);
       drawBehind(pen, look, rig, frame);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -205,8 +205,8 @@ export function createMorph(
       place(ctx, true);
       const blink = expr.blink && (t * 0.23 + 0.31) % 1 < 0.03 ? 0.12 : 1;
       if (look.faceAcc === "goggles") drawFaceAcc(pen, look, rig);
-      drawEyes(pen, look, rig, expr, blink);
-      drawMouth(pen, look, rig, expr);
+      drawGooEyes(pen, look, rig, expr, blink);
+      drawGooMouth(pen, look, rig, expr);
       if (look.faceAcc !== "goggles") drawFaceAcc(pen, look, rig);
       drawFront(pen, look, rig, frame, pose);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -218,6 +218,6 @@ export function createMorph(
 function viewOf(rig: Rig, framing: "full" | "head"): View {
   if (framing === "full") return { x: 5, y: 3, s: 110 };
   const s = Math.max(rig.hw, rig.hh) * 2 + 12;
-  const y = Math.min(rig.cy - rig.hover - s / 2, FLOOR + 4 - s);
+  const y = Math.min(rig.cy - rig.hover - s / 2, GOO_FLOOR + 4 - s);
   return { x: rig.cx - s / 2, y, s };
 }
