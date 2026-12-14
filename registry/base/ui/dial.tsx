@@ -6,7 +6,9 @@
  * keys, or tap a name to move one notch) and the name under the lens is picked
  * live, at every notch; once let go it lands on the nearest notch.
  *
- * Parts: Dial (root and stage), DialTrigger (the round button), DialLayer
+ * Parts: Dial (root and stage), DialTrigger (the round button), DialHotspot
+ * (instead of a button, or beside it: the corner or a strip of the side that
+ * opens the rings on a `gesture`: tap, double-tap, hold or swipe in), DialLayer
  * (`on="tap"` or `on="hold"`: the rings that open on a tap or a hold),
  * DialRing (one ring of names: `items` with an optional `icon`, `color`, and
  * `content`, a block shown in the free corner while that name is picked;
@@ -26,7 +28,10 @@
  *   `rotate` (degrees to turn the whole fan), `squash` (an oval's flatness);
  * - `backdrop`: scrim (a halo behind the rings), veil (the page fades out from
  *   them, like a dialog's), none;
- * - `anchor` (corner or side), `strategy` (fixed or absolute), `holdDelay` (ms).
+ * - `anchor` (corner or side), `strategy` (fixed or absolute), `holdDelay` (ms);
+ * - `open` / `onOpenChange` (controlled) or `handle` (`open(layer, at)`,
+ *   `close()`, `toggle()`): open it from any event of your own; a floating
+ *   dial opens where the event happened.
  * Every name takes the same room on every ring (`itemSize`); a short list loops.
  */
 "use client";
@@ -316,6 +321,8 @@ interface LayoutOptions {
   readonly squash: number;
   /** One entry per ring: its own thickness, if it asks for one. */
   readonly rings: readonly (number | undefined)[];
+  /** A round button sits at `at`: the rings keep clear of it. */
+  readonly button: boolean;
 }
 
 /** Lays the rings out from `r0` within `room`: each takes its own thickness, or a share of the room. */
@@ -349,7 +356,7 @@ const BASE = {
 function layout(o: LayoutOptions): Geometry {
   if (o.shape === "line") return lineLayout(o);
   const { variant, anchor, w, h, at: p } = o;
-  const clear = TRIGGER / 2 + 12;
+  const clear = o.button ? TRIGGER / 2 + 12 : 12;
   const side = variant === "edge" ? sideOf(anchor) : null;
   let ax = 1;
   let ay = 1;
@@ -408,6 +415,8 @@ function layout(o: LayoutOptions): Geometry {
       room = nearX && nearY ? roomFor(r0, w, h, 8) : nearX ? roomFor(r0, w, h / 2, 0) : roomFor(r0, w / 2, h, 0);
     }
   }
+  // Without a button in the middle the first ring still needs room for its names.
+  r0 = Math.max(r0, 52);
   const pointer = start + span / 2 + o.rotate;
   const shown = o.span === undefined ? span : clamp(o.span, 20, 360);
   const bands = stack(o, r0, room, band);
@@ -433,7 +442,7 @@ function layout(o: LayoutOptions): Geometry {
 /** Straight rows (or columns on a side), stacked away from the button. */
 function lineLayout(o: LayoutOptions): Geometry {
   const { variant, anchor, w, h, at: p } = o;
-  const clear = TRIGGER / 2 + 12;
+  const clear = o.button ? TRIGGER / 2 + 12 : 12;
   const band = BAND[o.size];
   let nx = 0;
   let ny = -1;
@@ -511,6 +520,7 @@ interface DialContextValue {
   readonly layer: Layer | null;
   readonly setLayer: (next: Layer | null) => void;
   readonly hasHold: boolean;
+  readonly hasTrigger: boolean;
   readonly holdDelay: number;
   readonly stage: React.RefObject<HTMLDivElement | null>;
   readonly moveTo: (p: Point) => void;
@@ -563,7 +573,17 @@ export interface DialProps extends Omit<React.ComponentProps<"div">, "children">
   /** Which layer is open (controlled). */
   open?: Layer | null;
   onOpenChange?: (open: Layer | null) => void;
+  /** Open or close it from any event of your own: a shortcut, a gesture, a double click. */
+  handle?: React.Ref<DialHandle>;
   children?: React.ReactNode;
+}
+
+export interface DialHandle {
+  /** Opens a layer (default the tap one); a floating dial opens at `at`, a point of the window. */
+  open: (layer?: Layer, at?: Point) => void;
+  close: () => void;
+  /** Opens the layer, or closes the dial when that layer is already open. */
+  toggle: (layer?: Layer, at?: Point) => void;
 }
 
 function Dial({
@@ -583,6 +603,7 @@ function Dial({
   holdDelay = 450,
   open,
   onOpenChange,
+  handle,
   className,
   children,
   ...props
@@ -631,15 +652,30 @@ function Dial({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       setLayer(null);
-      stage.current?.querySelector<HTMLElement>('[data-slot="dial-trigger"]')?.focus();
+      stage.current?.querySelector<HTMLElement>('[data-slot="dial-trigger"], [data-slot="dial-hotspot"]')?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [layer, setLayer]);
 
-  const hasHold = React.Children.toArray(children).some(
+  const parts = React.Children.toArray(children);
+  const hasHold = parts.some(
     (c) => React.isValidElement<DialLayerProps>(c) && c.type === DialLayer && c.props.on === "hold",
   );
+  const hasTrigger = parts.some((c) => React.isValidElement(c) && c.type === DialTrigger);
+
+  React.useImperativeHandle(handle, () => {
+    const open = (l: Layer = "tap", p?: Point) => {
+      const r = stage.current?.getBoundingClientRect();
+      if (p && r && variant === "floating") setMoved({ x: p.x - r.left, y: p.y - r.top });
+      setLayer(l);
+    };
+    return {
+      open,
+      close: () => setLayer(null),
+      toggle: (l: Layer = "tap", p?: Point) => (current.current === l ? setLayer(null) : open(l, p)),
+    };
+  }, [setLayer, variant]);
   const at =
     variant === "floating" && moved
       ? { x: clamp(moved.x, TRIGGER / 2, box.w - TRIGGER / 2), y: clamp(moved.y, TRIGGER / 2, box.h - TRIGGER / 2) }
@@ -667,6 +703,7 @@ function Dial({
     layer,
     setLayer,
     hasHold,
+    hasTrigger,
     holdDelay,
     stage,
     moveTo: setMoved,
@@ -801,6 +838,141 @@ function DialTrigger({ className, children, style, ...props }: React.ComponentPr
   );
 }
 
+export type DialGesture = "tap" | "double-tap" | "hold" | "swipe";
+
+export interface DialHotspotProps extends React.ComponentProps<"div"> {
+  /** What opens the dial here: a tap, two quick taps, a press held, or a swipe in from the edge. */
+  gesture?: DialGesture;
+  /** The layer it opens. Default `tap`. */
+  layer?: Layer;
+  /** How far the zone reaches in from the corner or the side, px. Default 56. */
+  reach?: number;
+}
+
+/**
+ * An invisible zone in place of the button (or beside it): the dial's corner, or a strip along
+ * its side, that opens the rings on a gesture. A small mark shows where it is; pass children
+ * to draw your own (or `null` for none).
+ */
+function DialHotspot({
+  gesture = "tap",
+  layer = "tap",
+  reach = 56,
+  className,
+  style,
+  children,
+  ...props
+}: DialHotspotProps) {
+  const ctx = useDial();
+  const press = React.useRef<{ x: number; y: number; done: boolean } | null>(null);
+  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lastTap = React.useRef(0);
+  React.useEffect(() => () => clearTimeout(timer.current), []);
+
+  const edge = ctx.variant === "edge";
+  const side = sideOf(ctx.anchor);
+  const corner = cornerOf(ctx.anchor);
+  // Which way is "in", away from the edge or the corner.
+  const inX = edge ? (side === "left" ? 1 : side === "right" ? -1 : 0) : corner.endsWith("right") ? -1 : 1;
+  const inY = edge ? (side === "top" ? 1 : side === "bottom" ? -1 : 0) : corner.startsWith("bottom") ? -1 : 1;
+  const place: React.CSSProperties = edge
+    ? side === "left" || side === "right"
+      ? { [side]: 0, top: "20%", height: "60%", width: reach }
+      : { [side]: 0, left: "20%", width: "60%", height: reach }
+    : {
+        [corner.endsWith("right") ? "right" : "left"]: 0,
+        [corner.startsWith("bottom") ? "bottom" : "top"]: 0,
+        width: reach,
+        height: reach,
+      };
+  const fire = () => {
+    if (press.current) press.current.done = true;
+    clearTimeout(timer.current);
+    if (typeof navigator !== "undefined") navigator.vibrate?.(8);
+    ctx.setLayer(ctx.layer === layer ? null : layer);
+  };
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label="Open the dial"
+      aria-expanded={ctx.layer === layer}
+      data-slot="dial-hotspot"
+      data-gesture={gesture}
+      className={cn(
+        "group/hotspot pointer-events-auto absolute outline-none select-none focus-visible:bg-ring/20",
+        !ctx.layer && "z-10",
+        gesture === "tap" || gesture === "double-tap" ? "touch-manipulation" : "touch-none",
+        className,
+      )}
+      style={{ ...place, ...style }}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        press.current = { x: e.clientX, y: e.clientY, done: false };
+        if (gesture === "hold") timer.current = setTimeout(fire, ctx.holdDelay);
+      }}
+      onPointerMove={(e) => {
+        const p = press.current;
+        if (!p || p.done) return;
+        const dx = e.clientX - p.x;
+        const dy = e.clientY - p.y;
+        if (gesture === "swipe" && dx * inX + dy * inY > 36) fire();
+        else if (gesture === "hold" && Math.hypot(dx, dy) > 10) clearTimeout(timer.current);
+      }}
+      onPointerUp={() => {
+        const p = press.current;
+        press.current = null;
+        clearTimeout(timer.current);
+        if (!p || p.done) return;
+        if (gesture === "tap") fire();
+        else if (gesture === "double-tap") {
+          const now = performance.now();
+          if (now - lastTap.current < 320) {
+            lastTap.current = 0;
+            fire();
+          } else lastTap.current = now;
+        }
+      }}
+      onPointerCancel={() => {
+        press.current = null;
+        clearTimeout(timer.current);
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        ctx.setLayer(ctx.layer === layer ? null : layer);
+      }}
+      {...props}
+    >
+      {children === undefined ? (
+        <span
+          aria-hidden
+          className={cn(
+            "absolute rounded-full bg-foreground/20 transition-[background-color,scale] duration-fast group-hover/hotspot:bg-foreground/40 group-active/hotspot:scale-125",
+            edge
+              ? side === "left" || side === "right"
+                ? "top-1/2 h-10 w-1 -translate-y-1/2"
+                : "left-1/2 h-1 w-10 -translate-x-1/2"
+              : "size-2.5",
+          )}
+          style={
+            edge
+              ? { [side]: 6 }
+              : {
+                  [corner.endsWith("right") ? "right" : "left"]: 10,
+                  [corner.startsWith("bottom") ? "bottom" : "top"]: 10,
+                }
+          }
+        />
+      ) : (
+        children
+      )}
+    </div>
+  );
+}
+
 export interface DialLayerProps {
   /** Opens on a tap of the button (default) or on a press and hold. */
   on?: Layer;
@@ -827,6 +999,7 @@ function DialLayer({ on = "tap", className, children }: DialLayerProps) {
     gap: ctx.gap,
     squash: ctx.squash,
     rings: rings.map((r) => r.props.thickness),
+    button: ctx.hasTrigger,
   });
   const full = ctx.variant === "fullscreen";
   const first = geo.bands[0] ?? { inner: 60, outer: 110 };
@@ -872,7 +1045,8 @@ function DialLayer({ on = "tap", className, children }: DialLayerProps) {
   React.useEffect(() => {
     if (!shown) return;
     const from = document.activeElement;
-    if (from?.getAttribute("data-slot") !== "dial-trigger" || !from.matches(":focus-visible")) return;
+    const slot = from?.getAttribute("data-slot");
+    if ((slot !== "dial-trigger" && slot !== "dial-hotspot") || !from?.matches(":focus-visible")) return;
     requestAnimationFrame(() => box.current?.querySelector<HTMLElement>('[role="slider"]')?.focus());
   }, [shown]);
 
@@ -1915,4 +2089,4 @@ function DialSlider({
   );
 }
 
-export { Dial, DialLayer, DialRing, DialSlider, DialTrigger };
+export { Dial, DialHotspot, DialLayer, DialRing, DialSlider, DialTrigger };

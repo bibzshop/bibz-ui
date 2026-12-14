@@ -8,6 +8,29 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-10-0",
+    version: "1.10.0",
+    date: "Dec 15, 2026",
+    title: "Open the Dial any way",
+    summary:
+      "The Dial no longer needs its round button. A DialHotspot opens it from a corner or a strip of the side on a tap, a double tap, a held press or a swipe in from the edge, and a handle opens or closes it from any event of your own; a floating dial then opens right where the event happened.",
+    changes: [
+      {
+        id: "1100-1",
+        category: "added",
+        title:
+          "dial: DialHotspot (gesture tap, double-tap, hold or swipe; layer; reach) and handle on Dial (open(layer, at), close(), toggle())",
+        ref: "dial",
+      },
+      {
+        id: "1100-2",
+        category: "improved",
+        title: "dial: without a button the rings start closer to the corner or side; a floating dial keeps room for its first ring",
+        ref: "dial",
+      },
+    ],
+  },
+  {
     id: "v1-9-0",
     version: "1.9.0",
     date: "Dec 15, 2026",

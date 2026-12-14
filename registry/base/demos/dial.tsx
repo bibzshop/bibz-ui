@@ -5,6 +5,9 @@ import {
   Dial,
   type DialAppearance,
   type DialBackdrop,
+  type DialGesture,
+  type DialHandle,
+  DialHotspot,
   type DialItem,
   DialLayer,
   type DialProps,
@@ -120,8 +123,16 @@ function Stage({
   hint,
   busy = false,
   tall = false,
+  opener = <DialTrigger />,
   ...dial
-}: Omit<DialProps, "children"> & { hold?: boolean; hint: string; busy?: boolean; tall?: boolean }) {
+}: Omit<DialProps, "children"> & {
+  hold?: boolean;
+  hint: string;
+  busy?: boolean;
+  tall?: boolean;
+  /** What opens the rings: the round button by default. */
+  opener?: React.ReactNode;
+}) {
   const look = useLook();
   return (
     <div
@@ -147,7 +158,7 @@ function Stage({
         <Card look={look} hint={hint} />
       </div>
       <Dial strategy="absolute" {...dial}>
-        <DialTrigger />
+        {opener}
         <DialLayer>
           <DialRing label="Density" items={DENSITY} value={look.density} onValueChange={look.setDensity} />
           <DialRing label="Font" items={FONTS} value={look.font} onValueChange={look.setFont} />
@@ -219,6 +230,7 @@ function Playground() {
   const [squash, setSquash] = React.useState(0.62);
   const [open, setOpen] = React.useState<"tap" | "hold" | null>("tap");
   const [panel, setPanel] = React.useState(false);
+  const [opener, setOpener] = React.useState<"button" | DialGesture>("button");
   return (
     <div className="@container w-full">
       <div className="relative grid gap-4">
@@ -294,6 +306,19 @@ function Playground() {
               ]}
             />
           </div>
+          <SegmentedControl
+            label="Open with"
+            size="sm"
+            value={opener}
+            onValueChange={setOpener}
+            options={[
+              { value: "button", label: "Button" },
+              { value: "tap", label: "Tap" },
+              { value: "double-tap", label: "2× tap" },
+              { value: "hold", label: "Hold" },
+              { value: "swipe", label: "Swipe" },
+            ]}
+          />
           <Setting
             label={shape === "line" ? "Length (0: auto)" : "Span (0: auto)"}
             value={span}
@@ -313,7 +338,9 @@ function Playground() {
         </div>
         <Stage
           tall
-          hint="Change a setting, the rings follow"
+          hint={opener === "button" ? "Change a setting, the rings follow" : `No button: ${opener} the corner or side`}
+          opener={opener === "button" ? <DialTrigger /> : <DialHotspot gesture={opener} />}
+          hold={opener === "button"}
           variant={variant}
           anchor={variant === "edge" ? "right" : "bottom-right"}
           shape={shape}
@@ -361,6 +388,40 @@ const BILLING: DialItem[] = [
   { value: "yearly", label: "Yearly", content: "Two months free, billed once a year." },
 ];
 
+/** No button at all: any event of the page opens the dial where it happened. */
+function AnyEventDemo() {
+  const dial = React.useRef<DialHandle>(null);
+  const [accent, setAccent] = React.useState("lagoon");
+  const [font, setFont] = React.useState("inter");
+  return (
+    <div
+      className="relative grid h-[min(460px,72svh)] w-full touch-manipulation place-items-center overflow-hidden rounded-(--card-radius) border border-line bg-muted/40 p-6 text-center select-none"
+      onDoubleClick={(e) => dial.current?.open("tap", { x: e.clientX, y: e.clientY })}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        dial.current?.open("tap", { x: e.clientX, y: e.clientY });
+      }}
+    >
+      <div>
+        <div
+          className="mx-auto mb-3 h-1.5 w-14 rounded-full"
+          style={{ background: ACCENTS.find((a) => a.value === accent)?.color }}
+        />
+        <p className="text-sm font-semibold text-foreground">Double-click or right-click anywhere</p>
+        <p className="font-mono text-xs text-muted-foreground">
+          {accent} · {font}
+        </p>
+      </div>
+      <Dial handle={dial} variant="floating" appearance="glass" strategy="absolute">
+        <DialLayer>
+          <DialRing label="Font" items={FONTS} value={font} onValueChange={setFont} />
+          <DialRing label="Accent" items={ACCENTS} value={accent} onValueChange={setAccent} />
+        </DialLayer>
+      </Dial>
+    </div>
+  );
+}
+
 /** The page veiled like a dialog; each pick shows its own block in the free corner. */
 function VeilDemo() {
   const [plan, setPlan] = React.useState("pro");
@@ -393,6 +454,17 @@ export default function DialDemo() {
 export const variants = {
   "Playground: every setting": Playground,
   "Veil: each pick shows its block": VeilDemo,
+  "No button: swipe in from the side": () => (
+    <Stage
+      variant="edge"
+      anchor="right"
+      appearance="track"
+      hint="Swipe in from the right edge"
+      opener={<DialHotspot gesture="swipe" />}
+      hold={false}
+    />
+  ),
+  "Any event: double-click anywhere": AnyEventDemo,
   "Straight rows from a corner": () => (
     <Stage variant="corner" shape="line" appearance="segments" hint="Rows you slide, like rulers" />
   ),
@@ -492,6 +564,18 @@ export const props = [
     description: "Dial: over the window, or over a positioned parent.",
   },
   { name: "holdDelay", type: "number", default: "450", description: "Dial: ms of press before the hold layer opens." },
+  {
+    name: "handle",
+    type: "Ref<{ open(layer?, at?), close(), toggle() }>",
+    default: "—",
+    description: "Dial: open it from any event; a floating dial opens at `at`.",
+  },
+  {
+    name: "gesture / layer / reach",
+    type: '"tap" | "double-tap" | "hold" | "swipe" / layer / number',
+    default: '"tap" / "tap" / 56',
+    description: "DialHotspot: a zone at the corner or side that opens the rings, no button needed.",
+  },
   { name: "on", type: '"tap" | "hold"', default: '"tap"', description: "DialLayer: what opens it." },
   {
     name: "items",
