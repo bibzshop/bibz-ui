@@ -447,7 +447,7 @@ export function EnvEditor({
       data-slot="env-editor"
       {...effectProps(effect)}
       className={cn(
-        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)",
+        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
         effectClass(effect),
         className,
       )}
@@ -507,7 +507,7 @@ export function EnvEditor({
       </div>
 
       {/* Scope filters & search */}
-      <div className="flex flex-col gap-2.5 border-b border-line bg-surface-sunken/50 px-5 py-3 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-2.5 border-b border-line bg-surface-sunken/50 surface-sunken px-5 py-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter by environment scope">
           <button
             type="button"
@@ -915,7 +915,7 @@ export function EnvEditor({
             </div>
 
             {parsedBulk.length > 0 ? (
-              <div className="flex items-center justify-between rounded-(--field-radius) border border-line bg-surface-sunken/60 px-3 py-2 text-xs">
+              <div className="flex items-center justify-between rounded-(--field-radius) border border-line bg-surface-sunken/60 surface-sunken px-3 py-2 text-xs">
                 <span className="text-foreground">
                   Detected <strong className="tabular-nums">{parsedBulk.length}</strong>{" "}
                   {parsedBulk.length === 1 ? "variable" : "variables"} (

@@ -148,4 +148,4 @@ function WhiteboardExportMenuItem({ format, children, ...props }: WhiteboardExpo
   );
 }
 
-export { WhiteboardExportMenu, WhiteboardExportMenuItem, useWhiteboardExport };
+export { useWhiteboardExport, WhiteboardExportMenu, WhiteboardExportMenuItem };

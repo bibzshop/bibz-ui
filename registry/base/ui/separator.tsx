@@ -1,11 +1,11 @@
 "use client";
 
+import { Separator as SeparatorPrimitive } from "radix-ui";
 /**
  * Separator — a thin line between content.
  * Props: `orientation`, `decorative`.
  */
 import type * as React from "react";
-import { Separator as SeparatorPrimitive } from "radix-ui";
 
 import { cn } from "@/registry/core/lib/utils";
 

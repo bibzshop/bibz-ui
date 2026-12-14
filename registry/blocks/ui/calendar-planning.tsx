@@ -146,7 +146,7 @@ export function CalendarPlanning({
       <div
         {...effectProps(effect)}
         className={cn(
-          "min-w-0 flex-1 overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised p-2 shadow-(--card-shadow)",
+          "min-w-0 flex-1 overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-2 shadow-(--card-shadow)",
           effectClass(effect),
         )}
       >

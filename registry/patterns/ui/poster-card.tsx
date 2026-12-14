@@ -50,7 +50,8 @@ function PosterCard({ className, hoverStyle = "zoom", effect, ...props }: Poster
       effect={effect}
       className={cn(
         "group/poster relative gap-0 overflow-hidden p-0 outline-none transition-[transform,border-color,box-shadow] duration-base ease-standard focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        hoverStyle === "lift" && "hover:-translate-y-1 hover:border-line-strong hover:shadow-raised motion-reduced:hover:translate-y-0",
+        hoverStyle === "lift" &&
+          "hover:-translate-y-1 hover:border-line-strong hover:shadow-raised motion-reduced:hover:translate-y-0",
         className,
       )}
       {...props}
@@ -138,10 +139,10 @@ function PosterCardMeta({ className, ...props }: React.ComponentProps<"div">) {
 
 export {
   PosterCard,
-  PosterCardMedia,
-  PosterCardCorner,
-  PosterCardOverlay,
   PosterCardContent,
-  PosterCardTitle,
+  PosterCardCorner,
+  PosterCardMedia,
   PosterCardMeta,
+  PosterCardOverlay,
+  PosterCardTitle,
 };

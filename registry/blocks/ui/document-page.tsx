@@ -232,4 +232,4 @@ function DocumentPage({
   );
 }
 
-export { DocumentPage, DocumentOutline };
+export { DocumentOutline, DocumentPage };

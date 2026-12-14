@@ -41,19 +41,27 @@ const DEALS: KanbanValue<Deal> = {
     { id: "d1", company: "Northwind Foods", contact: "Hana Ito", amount: 12_000, closeDate: "2027-02-27" },
     { id: "d2", company: "Bluebird Clinics", contact: "Omar Haddad", amount: 8_500, closeDate: "2027-03-13" },
     { id: "d3", company: "Kestrel Logistics", contact: "Iris Novak", amount: 21_000, closeDate: "2027-03-31" },
+    { id: "d10", company: "Verdant Grocers", contact: "Sofia Berg", amount: 9_800, closeDate: "2027-04-09" },
   ],
   qualified: [
     { id: "d4", company: "Acme Robotics", contact: "Jonas Weber", amount: 46_000, closeDate: "2027-01-29" },
     { id: "d5", company: "Lumen Studio", contact: "Clara Diaz", amount: 6_200, closeDate: "2027-01-15" },
+    { id: "d11", company: "Quill Publishing", contact: "Tom Reyes", amount: 18_300, closeDate: "2027-02-05" },
   ],
   proposal: [
     { id: "d6", company: "Harbor Bank", contact: "Priya Nair", amount: 88_000, closeDate: "2027-01-22" },
     { id: "d7", company: "Fjord Outdoor", contact: "Erik Lund", amount: 14_750, closeDate: "2026-12-30" },
+    { id: "d12", company: "Meridian Health", contact: "Ana Ruiz", amount: 52_000, closeDate: "2027-01-12" },
   ],
   negotiation: [
     { id: "d8", company: "Atlas Insurance", contact: "Marc Dubois", amount: 120_000, closeDate: "2026-12-19" },
+    { id: "d13", company: "Cobalt Energy", contact: "Lars Holm", amount: 76_500, closeDate: "2026-12-23" },
   ],
-  won: [{ id: "d9", company: "Pine & Co", contact: "Lucy Grant", amount: 32_400, closeDate: "2026-12-02" }],
+  won: [
+    { id: "d9", company: "Pine & Co", contact: "Lucy Grant", amount: 32_400, closeDate: "2026-12-02" },
+    { id: "d14", company: "Orchid Dental", contact: "Mei Chen", amount: 11_900, closeDate: "2026-11-24" },
+    { id: "d15", company: "Brightwave Media", contact: "Noah Fischer", amount: 27_000, closeDate: "2026-11-18" },
+  ],
 };
 
 /** The chance a deal at this stage closes, for the weighted forecast. */
@@ -144,7 +152,7 @@ export function KanbanCrm({
         getItemLabel={(d) => `${d.company}, ${money.format(d.amount)}`}
         getColumnLabel={title}
       >
-        <KanbanBoard label="Sales pipeline" className="min-h-[26rem]">
+        <KanbanBoard label="Sales pipeline" className="min-h-[34rem]">
           {Object.entries(value).map(([stage, items]) => {
             const s = STAGES[stage as DealStage];
             return (
@@ -176,7 +184,7 @@ export function KanbanCrm({
         </KanbanBoard>
         <KanbanOverlay<Deal>>
           {(deal) => (
-            <div className="rounded-(--card-radius) border border-line bg-card p-3 text-sm text-card-foreground">
+            <div className="rounded-(--card-radius) border border-line bg-card surface-card p-3 text-sm text-card-foreground">
               <DealTile deal={deal} />
             </div>
           )}

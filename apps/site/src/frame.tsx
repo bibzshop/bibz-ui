@@ -16,11 +16,12 @@ import { Kbd } from "@/registry/base/ui/kbd";
 import { SidebarProvider, SidebarTrigger } from "@/registry/base/ui/sidebar";
 import { Menu, Search } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
+import { DesignSwitcher } from "./design-switcher";
 import { NAV } from "./nav";
 import { SiteFooter } from "./page";
 import { SignalField, useFieldPage } from "./signal/field";
 import { Readout } from "./signal/readout";
-import { EffectMenu, ModeToggle, StyleMenu } from "./signal/style-switch";
+import { ModeToggle } from "./signal/style-switch";
 import { palette } from "./stores";
 
 const CommandPalette = lazy(async () => ({ default: (await import("./command-palette")).CommandPalette }));
@@ -49,9 +50,12 @@ function Palette() {
 
 const MARK = [1, 0, 1, 1, 1, 0, 1, 0, 1].map((on, i) => ({ on, id: `m${i}` }));
 
-function TopBar({ inComponents, home }: { inComponents: boolean; home: boolean }) {
+function TopBar({ inComponents, home, immersive }: { inComponents: boolean; home: boolean; immersive: boolean }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-30 border-b border-line bg-background">
+    <header
+      data-site-bar
+      className={cn("fixed inset-x-0 top-0 z-30 border-b border-line bg-background", immersive && "max-sm:hidden")}
+    >
       <div className="flex h-12 items-center gap-1.5 px-2.5 font-mono text-[13px] sm:gap-3 sm:px-6 lg:px-8">
         {inComponents && <SidebarTrigger aria-label="Toggle the components menu" className="-ml-1 shrink-0" />}
         <NavLink to="/" className="mr-1 flex shrink-0 items-center gap-2 font-semibold text-foreground sm:mr-2">
@@ -68,6 +72,7 @@ function TopBar({ inComponents, home }: { inComponents: boolean; home: boolean }
             <NavLink
               key={n.to}
               to={n.to}
+              viewTransition
               className={({ isActive }) =>
                 cn(
                   "relative flex h-full items-center px-2.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
@@ -91,8 +96,6 @@ function TopBar({ inComponents, home }: { inComponents: boolean; home: boolean }
           <span className="hidden lg:inline">Search</span>
           <Kbd className="hidden lg:inline-flex">⌘K</Kbd>
         </Button>
-        <StyleMenu />
-        <EffectMenu />
         <ModeToggle />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -123,8 +126,11 @@ export function Frame() {
   const { pathname } = useLocation();
   const home = pathname === "/";
   const inComponents = pathname.startsWith("/components");
+  // A component page on a phone is the component alone: no bar.
+  const immersive = /^\/components\/[^/]+/.test(pathname);
   return (
     <SidebarProvider
+      data-site-frame
       className={cn(
         "relative flex-col overflow-x-clip text-foreground",
         // Off the home page the panels sit on the sunken ground, framed by their own lines.
@@ -132,12 +138,13 @@ export function Frame() {
       )}
     >
       {home && <HomeField />}
-      <TopBar inComponents={inComponents} home={home} />
-      <div className="relative z-10 flex min-h-svh w-full flex-col pt-12">
+      <TopBar inComponents={inComponents} home={home} immersive={immersive} />
+      <div className={cn("relative z-10 flex min-h-svh w-full flex-col pt-12", immersive && "max-sm:pt-0")}>
         <Outlet />
         {!inComponents && <SiteFooter />}
       </div>
       <Palette />
+      <DesignSwitcher />
       <ScrollRestoration />
     </SidebarProvider>
   );

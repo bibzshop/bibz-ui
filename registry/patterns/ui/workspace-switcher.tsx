@@ -19,7 +19,7 @@
  * "compact" | your element), `labels`. Also exported: `WorkspaceLogo`.
  */
 import * as React from "react";
-
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Button } from "@/registry/base/ui/button";
 import {
   Dialog,
@@ -41,7 +41,6 @@ import {
 import { Input } from "@/registry/base/ui/input";
 import { Label } from "@/registry/base/ui/label";
 import { Spinner } from "@/registry/base/ui/spinner";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Check, ChevronsUpDown, MailPlus, Plus } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -425,4 +424,4 @@ function CreateWorkspaceDialog({
   );
 }
 
-export { WorkspaceSwitcher, WorkspaceLogo };
+export { WorkspaceLogo, WorkspaceSwitcher };

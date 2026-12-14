@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 /**
  * Whiteboard library — a panel of ready-made shapes; a click drops one at the
  * centre of the view, selected. Each entry is a list of Excalidraw skeletons,
@@ -10,12 +11,11 @@
  *
  *   <WhiteboardOverlay position="right"><WhiteboardLibrary items={whiteboardShapes} /></WhiteboardOverlay>
  */
-import { Slot } from "radix-ui";
-import * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
-import { useWhiteboard, useWhiteboardInsert } from "@/registry/whiteboard/ui/whiteboard/whiteboard";
 import type { ExcalidrawElementSkeleton } from "@/registry/whiteboard/lib/whiteboard-core";
+import { useWhiteboard, useWhiteboardInsert } from "@/registry/whiteboard/ui/whiteboard/whiteboard";
 import { WhiteboardViewer } from "@/registry/whiteboard/ui/whiteboard-viewer";
 
 export interface WhiteboardLibraryEntry {
@@ -88,12 +88,12 @@ function WhiteboardLibrary({
   children,
   ...props
 }: WhiteboardLibraryProps) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="whiteboard-library"
       className={cn(
-        "flex w-56 flex-col gap-2 rounded-(--overlay-radius) border border-line bg-surface-overlay p-2 text-foreground shadow-(--overlay-shadow)",
+        "flex w-56 flex-col gap-2 rounded-(--overlay-radius) border border-line surface-overlay bg-surface-overlay p-2 text-foreground shadow-(--overlay-shadow)",
         className,
       )}
       {...props}

@@ -40,8 +40,7 @@ export interface MediaGridItem {
   readonly aspectRatio?: string;
 }
 
-export interface MediaGridProps<T extends MediaGridItem = MediaGridItem>
-  extends React.ComponentPropsWithoutRef<"div"> {
+export interface MediaGridProps<T extends MediaGridItem = MediaGridItem> extends React.ComponentPropsWithoutRef<"div"> {
   items: readonly T[];
   /** Visual layout mode. Default `"bento"`. */
   layout?: MediaGridLayout;
@@ -124,9 +123,9 @@ const LIST_GAP: Record<MediaGridGap, string> = {
 };
 
 const VARIANT_SURFACE: Record<MediaGridVariant, string> = {
-  default: "border border-line bg-surface-raised shadow-(--card-shadow)",
-  bordered: "border border-line-strong bg-surface-raised shadow-none",
-  elevated: "border border-line/70 bg-surface-raised shadow-overlay",
+  default: "border border-line surface-raised bg-surface-raised shadow-(--card-shadow)",
+  bordered: "border border-line-strong surface-raised bg-surface-raised shadow-none",
+  elevated: "border border-line/70 surface-raised bg-surface-raised shadow-overlay",
 };
 
 const SCRIM_PILL =
@@ -196,7 +195,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
         data-variant={variant}
         {...effectProps(effect)}
         className={cn(
-          "flex min-h-48 items-center justify-center rounded-(--card-radius) border border-dashed border-line bg-surface-sunken/40 p-8 text-sm text-muted-foreground",
+          "flex min-h-48 items-center justify-center rounded-(--card-radius) border border-dashed border-line surface-sunken bg-surface-sunken/40 p-8 text-sm text-muted-foreground",
           effectClass(effect),
           className,
         )}
@@ -267,7 +266,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
               ) : null}
 
               {item.image ? (
-                <div className="size-12 shrink-0 overflow-hidden rounded-[calc(var(--card-radius)-4px)] border border-line/70 bg-surface-sunken">
+                <div className="size-12 shrink-0 overflow-hidden rounded-[calc(var(--card-radius)-4px)] border border-line/70 surface-sunken bg-surface-sunken">
                   <img
                     src={item.image}
                     alt={item.alt ?? item.title}
@@ -280,14 +279,12 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                 <div className="flex items-center gap-2">
                   <span className="truncate text-sm font-medium text-foreground">{item.title}</span>
                   {item.badge ? (
-                    <span className="shrink-0 rounded-full border border-line bg-surface-sunken px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                    <span className="shrink-0 rounded-full border border-line surface-sunken bg-surface-sunken px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
                       {item.badge}
                     </span>
                   ) : null}
                 </div>
-                {item.subtitle ? (
-                  <p className="truncate text-xs text-muted-foreground">{item.subtitle}</p>
-                ) : null}
+                {item.subtitle ? <p className="truncate text-xs text-muted-foreground">{item.subtitle}</p> : null}
               </div>
 
               {item.tags && item.tags.length > 0 ? (
@@ -304,9 +301,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
               ) : null}
 
               {item.meta ? (
-                <span className="hidden shrink-0 font-mono text-xs text-muted-foreground sm:inline">
-                  {item.meta}
-                </span>
+                <span className="hidden shrink-0 font-mono text-xs text-muted-foreground sm:inline">{item.meta}</span>
               ) : null}
 
               {renderActions ? (
@@ -376,9 +371,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                     <span
                       className={cn(
                         "rounded-full px-2 py-0.5 font-mono text-[10px] font-medium",
-                        item.image
-                          ? SCRIM_PILL
-                          : "border border-line bg-surface-sunken text-foreground",
+                        item.image ? SCRIM_PILL : "border border-line surface-sunken bg-surface-sunken text-foreground",
                       )}
                     >
                       {item.badge}
@@ -467,7 +460,10 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
               )}
             >
               {item.image ? (
-                <div className="relative w-full overflow-hidden bg-surface-sunken" style={{ aspectRatio: ratio }}>
+                <div
+                  className="relative w-full overflow-hidden surface-sunken bg-surface-sunken"
+                  style={{ aspectRatio: ratio }}
+                >
                   <img
                     src={item.image}
                     alt={item.alt ?? item.title}
@@ -502,9 +498,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                     <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{item.meta}</span>
                   ) : null}
                 </div>
-                {item.subtitle ? (
-                  <p className="line-clamp-2 text-xs text-muted-foreground">{item.subtitle}</p>
-                ) : null}
+                {item.subtitle ? <p className="line-clamp-2 text-xs text-muted-foreground">{item.subtitle}</p> : null}
               </div>
             </article>
           );
@@ -542,7 +536,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
           >
             {item.image ? (
               <div
-                className="relative w-full overflow-hidden bg-surface-sunken"
+                className="relative w-full overflow-hidden surface-sunken bg-surface-sunken"
                 style={{ aspectRatio: item.aspectRatio ?? aspectRatio ?? "16 / 10" }}
               >
                 <img
@@ -575,9 +569,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
             <div className="flex flex-1 flex-col justify-between gap-2 p-3.5">
               <div className="flex flex-col gap-1">
                 <h3 className="truncate text-sm font-semibold text-foreground">{item.title}</h3>
-                {item.subtitle ? (
-                  <p className="line-clamp-2 text-xs text-muted-foreground">{item.subtitle}</p>
-                ) : null}
+                {item.subtitle ? <p className="line-clamp-2 text-xs text-muted-foreground">{item.subtitle}</p> : null}
               </div>
               {item.meta || (item.tags && item.tags.length > 0) ? (
                 <div className="flex items-center justify-between gap-2 border-t border-line/60 pt-2">

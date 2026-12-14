@@ -14,18 +14,18 @@ export default function PopoverDemo() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline">Dimensions</Button>
+        <Button variant="outline">Resize layer</Button>
       </PopoverTrigger>
-      <PopoverContent className="w-72">
+      <PopoverContent className="w-72" onOpenAutoFocus={(event) => event.preventDefault()}>
         <PopoverHeader>
           <PopoverTitle>Dimensions</PopoverTitle>
-          <PopoverDescription>Set the dimensions for the layer.</PopoverDescription>
+          <PopoverDescription>Set the size of the selected layer.</PopoverDescription>
         </PopoverHeader>
         <div className="mt-4 grid grid-cols-3 items-center gap-3">
           <Label htmlFor="popover-width">Width</Label>
-          <Input id="popover-width" defaultValue="100%" className="col-span-2 h-8" />
+          <Input id="popover-width" defaultValue="1280 px" className="col-span-2 h-8" />
           <Label htmlFor="popover-height">Height</Label>
-          <Input id="popover-height" defaultValue="25px" className="col-span-2 h-8" />
+          <Input id="popover-height" defaultValue="720 px" className="col-span-2 h-8" />
         </div>
       </PopoverContent>
     </Popover>

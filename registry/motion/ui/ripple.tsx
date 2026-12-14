@@ -1,4 +1,5 @@
 "use client";
+import type * as React from "react";
 /**
  * Ripple — a wave that spreads from where a surface is pressed (pointer, or
  * the centre for Enter/Space), in the current text colour. Wrap a button or
@@ -8,8 +9,7 @@
  * (put the ripple on the child itself; it needs to be able to hold an
  * absolutely-positioned layer).
  */
-import { Slot } from "radix-ui";
-import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
 import { useAnime } from "@/registry/motion/lib/anime";
@@ -64,7 +64,7 @@ export function Ripple({ opacity = 0.22, duration, asChild = false, className, .
     },
     [opacity, duration],
   );
-  const Comp = asChild ? Slot.Root : "span";
+  const Comp = asChild ? Slot : "span";
   return (
     <Comp
       ref={ref}

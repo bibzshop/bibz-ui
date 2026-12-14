@@ -231,6 +231,9 @@ export function AsciiCanvas({
 
     const io = new IntersectionObserver((entries) => {
       visible = entries.some((e) => e.isIntersecting);
+      // Off screen the loop is cancelled, not left spinning on an early return.
+      if (visible && !document.hidden) start();
+      else stop();
     });
     io.observe(canvas);
 

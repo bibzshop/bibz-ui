@@ -31,7 +31,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } f
 import { Kbd } from "@/registry/base/ui/kbd";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { BrainIcon, Check, ChevronDown, EyeIcon, Gauge, Sparkles, ZapIcon } from "@/registry/core/lib/icons";
-import { type EffectProp, cn, effectClass, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, useActiveEffect } from "@/registry/core/lib/utils";
 
 /** A colour role for a provider's dot. */
 export type ModelTone =
@@ -335,7 +335,7 @@ export function ModelSelector({
       className={cn(
         "group/model inline-flex h-8 min-w-0 max-w-full shrink items-center gap-1.5 rounded-full pr-2 pl-2 font-medium text-[0.8125rem] text-foreground/85 outline-none",
         "transition-[background-color,color,box-shadow,scale] duration-fast ease-standard hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97] disabled:opacity-40 data-[state=open]:bg-muted data-[state=open]:text-foreground pointer-coarse:h-10",
-        !compact && "bg-surface-raised pr-2.5 shadow-[inset_0_0_0_1px_var(--color-line)]",
+        !compact && "bg-surface-raised surface-raised pr-2.5 shadow-[inset_0_0_0_1px_var(--color-line)]",
         className,
       )}
       title={keys ? `${l.trigger} (${keys.label})` : l.trigger}
@@ -365,10 +365,7 @@ export function ModelSelector({
       defaultValue={currentModel?.id ?? (defaultOption ? "__default" : undefined)}
     >
       {showSearch ? (
-        <CommandInput
-          placeholder={l.search}
-          className="h-10 text-base sm:text-sm"
-        />
+        <CommandInput placeholder={l.search} className="h-10 text-base sm:text-sm" />
       ) : isMobile ? null : (
         <div className="flex items-center justify-between px-3 pt-2.5 pb-1 text-muted-foreground text-xs">
           <span className="font-medium text-foreground">{l.heading}</span>
@@ -487,7 +484,7 @@ export function ModelSelector({
                   className={cn(
                     "flex h-7 min-w-0 flex-1 items-center justify-center truncate rounded-full px-2 font-medium text-muted-foreground text-xs outline-none transition-[background-color,color,box-shadow] duration-fast ease-standard hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-35 pointer-coarse:h-9",
                     checked &&
-                      "bg-surface-raised text-foreground shadow-[0_1px_2px_color-mix(in_oklab,var(--foreground)_14%,transparent),inset_0_0_0_1px_var(--color-line)]",
+                      "bg-surface-raised surface-raised text-foreground shadow-[0_1px_2px_color-mix(in_oklab,var(--foreground)_14%,transparent),inset_0_0_0_1px_var(--color-line)]",
                   )}
                 >
                   {effort.label}

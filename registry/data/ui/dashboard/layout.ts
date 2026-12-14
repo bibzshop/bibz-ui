@@ -70,6 +70,7 @@ const KIND_SHAPE: Readonly<Record<string, Shape>> = {
   heatmap: { h: 4, minH: 3, minW: 4 },
   timeline: { h: 3, minH: 2, minW: 4 },
   spotlight: { h: 5, minH: 3, minW: 3 },
+  custom: { h: 4, minH: 3, minW: 3 },
 };
 
 const FALLBACK_SHAPE: Shape = { h: 3, minH: 2, minW: 3 };

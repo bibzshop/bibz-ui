@@ -13,7 +13,11 @@ export const variants = {
 };
 
 export const props = [
-  { name: "items", type: "CatalogEntry[]", description: "Catalog items shared across Constellation, Bento, Accordion, Carousel, Masonry, and Table." },
+  {
+    name: "items",
+    type: "CatalogEntry[]",
+    description: "Catalog items shared across Constellation, Bento, Accordion, Carousel, Masonry, and Table.",
+  },
   {
     name: "defaultView",
     type: '"constellation" | "bento" | "accordion" | "carousel" | "masonry" | "table"',

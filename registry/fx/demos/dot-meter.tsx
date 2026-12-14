@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { DotMeter, DotMeterGrid, DotMeterHeader, DotMeterReadout, type DotMeterItem } from "@/registry/fx/ui/dot-meter";
+import { DotMeter, DotMeterGrid, DotMeterHeader, type DotMeterItem, DotMeterReadout } from "@/registry/fx/ui/dot-meter";
 
 const GOALS: readonly DotMeterItem[] = [
   { id: "tokens", label: "Inference tokens", value: 78, max: 100, tone: "chart-1", detail: "7.8M / 10M monthly" },

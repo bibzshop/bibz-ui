@@ -20,7 +20,7 @@ import { cn } from "@/registry/core/lib/utils";
 
 const COPIES = 5;
 const MIDDLE = 2;
-const ROLL_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+const ROLL_EASE = "var(--motion-ease-enter, cubic-bezier(0.16, 1, 0.3, 1))";
 
 type Direction = "auto" | "up" | "down";
 
@@ -33,7 +33,7 @@ export interface NumberRollProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
   /** Rolls from this value the first time the number is shown. */
   from?: number;
   trigger?: "view" | "mount";
-  /** Roll duration, ms. Default 900. */
+  /** Roll duration, ms. Default: the style's slower duration × 2. */
   duration?: number;
   direction?: Direction;
 }
@@ -125,7 +125,10 @@ function DigitColumn({
   }, [digit, direction, animate]);
 
   return (
-    <span className="relative inline-block overflow-clip [mask-image:linear-gradient(transparent,black_18%,black_82%,transparent)]" aria-hidden>
+    <span
+      className="relative inline-block overflow-clip [mask-image:linear-gradient(transparent,black_18%,black_82%,transparent)]"
+      aria-hidden
+    >
       <span className="invisible">0</span>
       <span
         className="absolute inset-x-0 top-0 flex flex-col items-center"
@@ -139,7 +142,6 @@ function DigitColumn({
         }}
       >
         {Array.from({ length: COPIES * 10 }, (_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the strip is static.
           <span key={i} className="h-[1lh]">
             {i % 10}
           </span>
@@ -213,12 +215,13 @@ export function NumberRoll({
   suffix,
   from,
   trigger = "view",
-  duration = 900,
+  duration: durationProp,
   direction = "auto",
   className,
   ...props
 }: NumberRollProps) {
-  const { reduced } = useMotionPreset();
+  const { reduced, duration: roles } = useMotionPreset();
+  const duration = durationProp ?? Math.round(roles.slower * 2000);
   const formatKey = JSON.stringify(format ?? {});
   // biome-ignore lint/correctness/useExhaustiveDependencies: `format` is compared by value.
   const formatter = React.useMemo(() => new Intl.NumberFormat(locale, format), [locale, formatKey]);
@@ -227,8 +230,7 @@ export function NumberRoll({
   const shownValue = from !== undefined && !seen ? from : value;
   const text = formatter.format(shownValue);
   const previous = React.useRef(shownValue);
-  const resolved: "up" | "down" =
-    direction === "auto" ? (shownValue >= previous.current ? "up" : "down") : direction;
+  const resolved: "up" | "down" = direction === "auto" ? (shownValue >= previous.current ? "up" : "down") : direction;
 
   const [glyphs, setGlyphs] = React.useState(() => toGlyphs(text, false));
   const [lastText, setLastText] = React.useState(text);

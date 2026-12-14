@@ -6,7 +6,7 @@ import { Kanban, MoreHorizontal, Plus } from "@/registry/core/lib/icons";
 
 export default function ViewHeaderDemo() {
   return (
-    <div className="w-full overflow-hidden rounded-(--card-radius) border">
+    <div className="w-full overflow-hidden rounded-(--card-radius) border border-line bg-background">
       <ViewHeader
         icon={<Kanban />}
         title="Missions"
@@ -30,7 +30,19 @@ export default function ViewHeaderDemo() {
           </>
         }
       />
-      <div className="h-24 bg-background" />
+      <ul className="divide-y divide-line bg-background text-sm">
+        {[
+          ["MYN-142", "Migrate billing webhooks to the new queue", "In review"],
+          ["MYN-139", "Empty states for the Inbox", "In progress"],
+          ["MYN-131", "Audit focus rings in dark mode", "To do"],
+        ].map(([id, title, status]) => (
+          <li key={id} className="flex items-center gap-3 px-4 py-3">
+            <span className="font-mono text-xs text-muted-foreground tabular-nums">{id}</span>
+            <span className="min-w-0 flex-1 truncate">{title}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">{status}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

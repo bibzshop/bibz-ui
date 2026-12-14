@@ -28,7 +28,7 @@ import { AccordionGallery } from "@/registry/data/ui/accordion-gallery";
 import { ConstellationGrid } from "@/registry/data/ui/constellation-grid/constellation-grid";
 import { DataTable } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
-import { DataViews, type DataViewDefinition } from "@/registry/data/ui/data-view";
+import { type DataViewDefinition, DataViews } from "@/registry/data/ui/data-view";
 import { FlexCarousel } from "@/registry/data/ui/flex-carousel/flex-carousel";
 import { type BentoSpan, MediaGrid } from "@/registry/data/ui/media-grid";
 import { SandAway } from "@/registry/motion/ui/sand-away";
@@ -567,7 +567,7 @@ export function ViewsCatalog({
             {item.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-md border border-line bg-surface-sunken px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                className="rounded-md border border-line bg-surface-sunken surface-sunken px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
               >
                 {tag}
               </span>

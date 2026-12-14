@@ -1,12 +1,12 @@
 "use client";
 
+import { Accordion as AccordionPrimitive } from "radix-ui";
 /**
  * Accordion — stacked sections that open and close with layout variants and material effects.
  * Parts: Accordion (`type` single | multiple, `collapsible`, `variant` default | bordered | separated, `effect`),
  * AccordionItem, AccordionTrigger, AccordionContent.
  */
 import * as React from "react";
-import { Accordion as AccordionPrimitive } from "radix-ui";
 
 import { ChevronDownIcon } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -100,4 +100,4 @@ function AccordionContent({ className, children, ...props }: React.ComponentProp
   );
 }
 
-export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger };

@@ -1,8 +1,8 @@
 import type * as React from "react";
-import { AlertTriangle, Inbox, SearchX } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
 import { Button } from "@/registry/base/ui/button";
 import { Skeleton } from "@/registry/base/ui/skeleton";
+import { AlertTriangle, Inbox, SearchX } from "@/registry/core/lib/icons";
+import { cn } from "@/registry/core/lib/utils";
 
 /** Widths cycled per column so a loading table reads as text, not a grid of bars. */
 const SKELETON_WIDTHS = ["w-2/3", "w-1/2", "w-3/4", "w-1/3", "w-2/5"] as const;
@@ -71,7 +71,7 @@ export function GridEmpty({
   const Icon = filtered ? SearchX : Inbox;
   return (
     <StateRow colSpan={colSpan}>
-      <span className="grid size-10 place-items-center rounded-full border border-line bg-surface-raised text-subtle-foreground shadow-raised">
+      <span className="grid size-10 place-items-center rounded-full border border-line surface-raised bg-surface-raised text-subtle-foreground shadow-raised">
         <Icon className="size-4" />
       </span>
       <p className="text-sm font-medium text-foreground">{filtered ? labels.noMatch : message}</p>

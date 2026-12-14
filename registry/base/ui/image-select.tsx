@@ -250,7 +250,12 @@ export function ImageSelect({
         const content = (
           <>
             {/* Media preview */}
-            <div className={cn("relative w-full overflow-hidden bg-surface-sunken", ASPECT_CLASSES[aspectRatio])}>
+            <div
+              className={cn(
+                "relative w-full overflow-hidden bg-surface-sunken surface-sunken",
+                ASPECT_CLASSES[aspectRatio],
+              )}
+            >
               <div
                 className={cn(
                   "size-full",
@@ -354,7 +359,7 @@ export function ImageSelect({
         );
 
         const surfaceClass = cn(
-          "relative flex w-full flex-col overflow-hidden rounded-(--card-radius) border-line bg-surface-raised text-left transition-colors",
+          "relative flex w-full flex-col overflow-hidden rounded-(--card-radius) border-line bg-surface-raised surface-raised text-left transition-colors",
           effectClass(resolvedEffect),
           isSelected && "border-primary",
           isAfterglow &&

@@ -110,7 +110,9 @@ describe("sprites and fields", () => {
   it("running fields move over time", () => {
     for (const action of ["think", "tool", "write", "search"] as const) {
       const prints = [0, 0.3, 0.9, 1.7].map((t) =>
-        Array.from({ length: 64 }, (_, k) => ditherField(action, (k % 8) / 4 - 0.9, Math.floor(k / 8) / 4 - 0.9, t)).join(),
+        Array.from({ length: 64 }, (_, k) =>
+          ditherField(action, (k % 8) / 4 - 0.9, Math.floor(k / 8) / 4 - 0.9, t),
+        ).join(),
       );
       expect(new Set(prints).size, action).toBeGreaterThan(1);
     }

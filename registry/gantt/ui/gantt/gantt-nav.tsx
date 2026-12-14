@@ -5,34 +5,19 @@
 
 "use client";
 
+import { differenceInCalendarDays, format } from "date-fns";
+import { motion } from "motion/react";
 import {
+  type ButtonHTMLAttributes,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
   useEffect,
   useId,
   useMemo,
   useRef,
   useState,
-  type ButtonHTMLAttributes,
-  type HTMLAttributes,
-  type KeyboardEvent,
-  type ReactNode,
 } from "react";
-import {
-  useGanttNavigation,
-  useGanttScale,
-  useGanttSelector,
-  useGanttSettings,
-  useGanttViewConfig,
-} from "@/registry/gantt/ui/gantt/gantt";
-import { useGanttHovered, useGanttUi, useGanttUiStore } from "@/registry/gantt/ui/gantt/gantt-bar";
-import { toZoned } from "@/registry/gantt/ui/gantt/gantt-lib";
-import type { GanttEvent, GanttScale } from "@/registry/gantt/ui/gantt/gantt-types";
-import { differenceInCalendarDays, format } from "date-fns";
-import { motion } from "motion/react";
-import { Slot } from "radix-ui";
-
-import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn } from "@/registry/core/lib/utils";
-import { NumberRoll } from "@/registry/motion/ui/number-roll";
 import { Button } from "@/registry/base/ui/button";
 import { Calendar } from "@/registry/base/ui/calendar";
 import {
@@ -53,6 +38,20 @@ import {
   ChevronRightIcon,
   PanelLeftIcon,
 } from "@/registry/core/lib/icons";
+import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
+import { cn } from "@/registry/core/lib/utils";
+import {
+  useGanttNavigation,
+  useGanttScale,
+  useGanttSelector,
+  useGanttSettings,
+  useGanttViewConfig,
+} from "@/registry/gantt/ui/gantt/gantt";
+import { useGanttHovered, useGanttUi, useGanttUiStore } from "@/registry/gantt/ui/gantt/gantt-bar";
+import { toZoned } from "@/registry/gantt/ui/gantt/gantt-lib";
+import type { GanttEvent, GanttScale } from "@/registry/gantt/ui/gantt/gantt-types";
+import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 const GANTT_SCALES: GanttScale[] = ["day", "week", "month", "quarter", "year"];
 
@@ -173,7 +172,7 @@ interface GanttTitleProps extends HTMLAttributes<HTMLDivElement> {
 
 function GanttTitle({ className, asChild = false, children, format: formatTitle, ...props }: GanttTitleProps) {
   const { title } = useGanttNavigation();
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="gantt-title"
@@ -275,7 +274,6 @@ function GanttScaleSwitcher({
   );
 }
 
-
 /** Plan totals for the readout: duration-weighted completion, against the calendar. */
 interface GanttPlanSummary {
   tasks: number;
@@ -351,8 +349,7 @@ function GanttReadout({ className, label, ...props }: GanttReadoutProps) {
   let heading: ReactNode = label ?? labels.overallProgress;
   let value = plan.progress ?? 0;
   let suffix = "%";
-  let delta: number | null =
-    plan.progress !== null && plan.expected !== null ? plan.progress - plan.expected : null;
+  let delta: number | null = plan.progress !== null && plan.expected !== null ? plan.progress - plan.expected : null;
   let line: ReactNode = (
     <>
       <span className="text-foreground/80">{title}</span>
@@ -414,7 +411,9 @@ function GanttReadout({ className, label, ...props }: GanttReadoutProps) {
       className={cn("min-w-0", className)}
       {...props}
     >
-      <div className="text-muted-foreground truncate text-[0.75rem] leading-5 @md/gantt:text-[0.8125rem]">{heading}</div>
+      <div className="text-muted-foreground truncate text-[0.75rem] leading-5 @md/gantt:text-[0.8125rem]">
+        {heading}
+      </div>
       <div className="flex items-center gap-2">
         <NumberRoll
           value={value}
@@ -427,14 +426,14 @@ function GanttReadout({ className, label, ...props }: GanttReadoutProps) {
             data-slot="gantt-readout-delta"
             data-trend={delta >= 0 ? "up" : "down"}
             className={cn(
-              "inline-flex h-5 items-center gap-0.5 rounded-full px-1.5 text-[0.6875rem] font-medium tabular-nums transition-colors duration-300",
+              "inline-flex h-5 items-center gap-0.5 rounded-full px-1.5 text-[0.6875rem] font-medium tabular-nums transition-colors duration-slow",
               delta >= 0 ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive",
             )}
           >
             <ArrowUpIcon
               aria-hidden="true"
               className={cn(
-                "size-3 transition-transform duration-500 ease-[cubic-bezier(0.34,1.36,0.64,1)]",
+                "size-3 transition-transform duration-slower ease-[cubic-bezier(0.34,1.36,0.64,1)]",
                 delta < 0 && "rotate-180",
               )}
             />
@@ -517,7 +516,7 @@ function GanttScaleTabs({ className, scales = GANTT_SCALES, ...props }: GanttSca
             data-active={active || undefined}
             onClick={() => setScale(value)}
             className={cn(
-              "text-muted-foreground hover:text-foreground relative h-6 rounded-full px-2.5 text-[0.71875rem] font-medium transition-colors duration-200 outline-none",
+              "text-muted-foreground hover:text-foreground relative h-6 rounded-full px-2.5 text-[0.71875rem] font-medium transition-colors duration-base outline-none",
               "focus-visible:ring-ring/50 focus-visible:ring-2 data-active:text-foreground",
               "pointer-coarse:h-6 pointer-coarse:px-3",
             )}
@@ -617,7 +616,7 @@ interface GanttToolbarProps extends HTMLAttributes<HTMLDivElement> {
 /** Free slot for consumer toolbar buttons; pure layout shell. */
 function GanttToolbar({ className, asChild = false, children, ...props }: GanttToolbarProps) {
   const viewConfig = useGanttViewConfig();
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="gantt-toolbar"
@@ -642,7 +641,7 @@ interface GanttNavProps extends HTMLAttributes<HTMLDivElement> {
  */
 function GanttNav({ className, asChild = false, children, ...props }: GanttNavProps) {
   const viewConfig = useGanttViewConfig();
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="gantt-nav"
@@ -675,6 +674,15 @@ function GanttNav({ className, asChild = false, children, ...props }: GanttNavPr
   );
 }
 
+export type {
+  GanttNavProps,
+  GanttPlanSummary,
+  GanttReadoutProps,
+  GanttScaleSwitcherProps,
+  GanttScaleTabsProps,
+  GanttTitleProps,
+  GanttToolbarProps,
+};
 export {
   GANTT_SCALES,
   GanttDatePicker,
@@ -689,13 +697,4 @@ export {
   GanttToolbar,
   GanttTreeToggle,
   summarizePlan,
-};
-export type {
-  GanttNavProps,
-  GanttPlanSummary,
-  GanttReadoutProps,
-  GanttScaleSwitcherProps,
-  GanttScaleTabsProps,
-  GanttTitleProps,
-  GanttToolbarProps,
 };

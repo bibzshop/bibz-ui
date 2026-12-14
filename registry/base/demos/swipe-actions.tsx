@@ -21,7 +21,7 @@ export default function SwipeActionsDemo() {
   const [rows, setRows] = React.useState(MAIL);
   const [pinned, setPinned] = React.useState<string[]>([]);
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-(--card-radius) border border-line bg-background">
+    <div className="w-full max-w-md overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow) surface-raised">
       <ul className="divide-y divide-line">
         {rows.map((row) => (
           <SwipeActions

@@ -1,5 +1,12 @@
 "use client";
 
+import type * as React from "react";
+import { Alert, AlertDescription, AlertTitle } from "@/registry/base/ui/alert";
+import { Badge } from "@/registry/base/ui/badge";
+import { Button } from "@/registry/base/ui/button";
+import { Card } from "@/registry/base/ui/card";
+import { Spinner } from "@/registry/base/ui/spinner";
+import { ArrowRight, CircleAlert, Info } from "@/registry/core/lib/icons";
 /**
  * Auth shell — the frame and the small parts every sign-in, sign-up and
  * verification screen is made of. Adapted from Myne
@@ -26,15 +33,7 @@
  * (the "No account? Sign up" line), AuthAside (`eyebrow`, `headline`,
  * `tagline`, `meta`, `children` as the artwork), AuthFooter.
  */
-import { Slot } from "radix-ui";
-import type * as React from "react";
-
-import { Alert, AlertDescription, AlertTitle } from "@/registry/base/ui/alert";
-import { Badge } from "@/registry/base/ui/badge";
-import { Button } from "@/registry/base/ui/button";
-import { Card } from "@/registry/base/ui/card";
-import { Spinner } from "@/registry/base/ui/spinner";
-import { ArrowRight, CircleAlert, Info } from "@/registry/core/lib/icons";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /* ── shell ─────────────────────────────────────────────────────────────── */
@@ -51,7 +50,16 @@ export interface AuthShellProps extends React.ComponentProps<"div"> {
   effect?: EffectProp;
 }
 
-function AuthShell({ layout = "centered", brand, aside, footer, effect, className, children, ...props }: AuthShellProps) {
+function AuthShell({
+  layout = "centered",
+  brand,
+  aside,
+  footer,
+  effect,
+  className,
+  children,
+  ...props
+}: AuthShellProps) {
   if (layout === "split") {
     return (
       <div
@@ -118,7 +126,7 @@ function AuthBrand({
   children,
   ...props
 }: React.ComponentProps<"div"> & { logo?: React.ReactNode; name?: React.ReactNode; asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="auth-brand"
@@ -336,7 +344,7 @@ function AuthSwitch({ className, ...props }: React.ComponentProps<"p">) {
 
 /** A quiet text button: "Forgot password?", "Use a backup code", "Resend". */
 function AuthLink({ className, asChild = false, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   return (
     <Comp
       data-slot="auth-link"
@@ -445,19 +453,19 @@ function AuthFooter({ className, ...props }: React.ComponentProps<"footer">) {
 }
 
 export {
-  AuthShell,
-  AuthBrand,
-  AuthHeader,
-  AuthStep,
-  AuthTitle,
-  AuthDescription,
   AuthAlert,
-  AuthProviders,
-  AuthProviderButton,
+  AuthAside,
+  AuthBrand,
+  AuthDescription,
   AuthDivider,
+  AuthFooter,
+  AuthHeader,
+  AuthLink,
+  AuthProviderButton,
+  AuthProviders,
+  AuthShell,
+  AuthStep,
   AuthSubmit,
   AuthSwitch,
-  AuthLink,
-  AuthAside,
-  AuthFooter,
+  AuthTitle,
 };

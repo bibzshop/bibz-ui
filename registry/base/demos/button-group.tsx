@@ -4,30 +4,30 @@ import { Archive, ChevronDown, Copy, Trash2 } from "@/registry/core/lib/icons";
 
 export default function ButtonGroupDemo() {
   return (
-    <ButtonGroup>
-      <Button variant="outline">
-        <Archive /> Archive
-      </Button>
-      <Button variant="outline">
-        <Copy /> Duplicate
-      </Button>
-      <Button variant="outline" size="icon" aria-label="Delete">
-        <Trash2 />
-      </Button>
-    </ButtonGroup>
+    <div className="flex flex-col items-center gap-4">
+      <ButtonGroup>
+        <Button variant="outline">
+          <Archive /> Archive
+        </Button>
+        <Button variant="outline">
+          <Copy /> Duplicate
+        </Button>
+        <Button variant="outline" size="icon" aria-label="Delete">
+          <Trash2 />
+        </Button>
+      </ButtonGroup>
+      <ButtonGroup>
+        <Button>Deploy</Button>
+        <ButtonGroupSeparator />
+        <Button size="icon" aria-label="Deploy options">
+          <ChevronDown />
+        </Button>
+      </ButtonGroup>
+    </div>
   );
 }
 
 export const variants = {
-  Split: () => (
-    <ButtonGroup>
-      <Button>Deploy</Button>
-      <ButtonGroupSeparator />
-      <Button size="icon" aria-label="More">
-        <ChevronDown />
-      </Button>
-    </ButtonGroup>
-  ),
   "With text": () => (
     <ButtonGroup>
       <ButtonGroupText>https://</ButtonGroupText>

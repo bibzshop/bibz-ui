@@ -88,7 +88,6 @@
 
 /* Opt-in frosted glass material — subtle, specular 1px top highlight, crisp edges. */
 .fx-glass {
-  position: relative;
   background-color: color-mix(in oklab, var(--surface-raised) 68%, transparent);
   backdrop-filter: blur(14px) saturate(150%);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
@@ -119,7 +118,6 @@
 
 /* Interaction-only hairline afterglow: completely clean at rest, luminous edge on hover/focus. */
 .fx-afterglow {
-  position: relative;
   transition:
     border-color var(--motion-duration-base, 200ms) var(--motion-ease-standard, ease),
     box-shadow var(--motion-duration-slow, 300ms) var(--motion-ease-enter, ease);
@@ -135,7 +133,6 @@
 
 /* Subtle specular glint sweeping once on hover — never static or washed out. */
 .fx-shimmer {
-  position: relative;
   overflow: hidden;
   isolation: isolate;
 }
@@ -345,4 +342,12 @@
 [data-motion="reduced"] .fx-dot,
 [data-motion="reduced"] .fx-grainient {
   transition-duration: 0ms;
+}
+
+/* The effects anchor their sheens; in a layer so a positioning utility
+   (`absolute`, `fixed`, `sticky`) on the same element still wins. */
+@layer components {
+  :is(.fx-glass, .fx-afterglow, .fx-shimmer) {
+    position: relative;
+  }
 }

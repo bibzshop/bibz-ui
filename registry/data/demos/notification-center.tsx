@@ -3,7 +3,7 @@ import { Button } from "@/registry/base/ui/button";
 import { CreditCard, GitPullRequest, Rocket } from "@/registry/core/lib/icons";
 import { type Notification, NotificationCenter, NotificationPanel } from "@/registry/data/ui/notification-center";
 
-export const layout = "center";
+export const layout = "padded";
 
 const NOW = new Date("2026-12-08T15:30:00");
 const at = (days: number, h: number, m = 0) => {
@@ -81,10 +81,11 @@ function useInbox(initial: Notification[]) {
 export default function NotificationCenterDemo() {
   const inbox = useInbox(ITEMS);
   return (
-    <div className="flex items-center gap-2 rounded-(--card-radius) bg-surface-raised shadow-[0_0_0_1px_var(--color-line)] px-4 py-2 shadow-raised">
-      <span className="mr-6 text-sm font-medium">Northwind</span>
+    <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-2 rounded-(--card-radius) bg-surface-raised surface-raised shadow-[0_0_0_1px_var(--color-line)] px-4 py-2 shadow-raised">
+      <span className="text-sm font-medium">Northwind</span>
       <NotificationCenter
         {...inbox}
+        defaultOpen
         now={NOW}
         footer={
           <Button variant="ghost" size="sm" className="w-full">

@@ -6,7 +6,7 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 
 export default function AuthForgotPasswordDemo() {
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-svh overflow-y-auto">
       <AuthForgotPassword onRequest={() => wait(700)} onBack={() => {}} />
     </div>
   );

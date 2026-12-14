@@ -1,8 +1,8 @@
 import * as React from "react";
 import {
   type CommentAuthor,
-  type CommentData,
   CommentComposer,
+  type CommentData,
   CommentThread,
 } from "@/registry/data/ui/comment-thread";
 

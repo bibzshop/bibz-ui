@@ -7,8 +7,8 @@ import type { Row, Table } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import * as React from "react";
 import { Checkbox } from "@/registry/base/ui/checkbox";
-import { ChevronRight } from "@/registry/core/lib/icons";
 import { TableBody, TableCell, TableRow } from "@/registry/base/ui/table";
+import { ChevronRight } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { evaluateRowColor, type InternalColumn, type InternalGridConfig } from "../grid-config";
 import { useDataTableLabels } from "../labels";
@@ -86,7 +86,7 @@ function GridRow<T>({
           : undefined
       }
       className={cn(
-        "transition-colors duration-fast ease-standard",
+        "transition-colors duration-fast ease-standard hover:[--row-wash:color-mix(in_oklab,var(--color-accent)_60%,transparent)] data-[state=selected]:[--row-wash:var(--color-selected)]",
         onRowClick &&
           "cursor-pointer outline-none focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
         tint && gridColorClasses(tint).row,
@@ -114,7 +114,16 @@ function GridRow<T>({
         );
         return (
           // `row.id` IS getRowId(row.original) — the engine feeds getRowId to useReactTable.
-          <TableCell key={cell.id} className={cn(pad, "max-w-md text-sm", col.align && ALIGN[col.align])}>
+          <TableCell
+            key={cell.id}
+            className={cn(
+              pad,
+              "max-w-md text-sm",
+              col.align && ALIGN[col.align],
+              col.locked &&
+                "sticky left-0 z-[1] bg-card before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-(--row-wash,transparent) before:content-['']",
+            )}
+          >
             {tree && i === 0 ? (
               <div
                 data-slot="data-table-tree-cell"

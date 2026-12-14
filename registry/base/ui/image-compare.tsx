@@ -190,7 +190,7 @@ export function ImageCompare({
       }}
       style={{ aspectRatio, ...style }}
       className={cn(
-        "relative isolate w-full touch-none select-none overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken shadow-(--card-shadow)",
+        "relative isolate w-full touch-none select-none overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken surface-sunken shadow-(--card-shadow)",
         isVertical ? "cursor-ns-resize" : "cursor-ew-resize",
         effectClass(resolvedEffect),
         isGlass && "p-1.5",
@@ -200,7 +200,7 @@ export function ImageCompare({
     >
       <div
         className={cn(
-          "relative size-full overflow-hidden bg-surface-sunken",
+          "relative size-full overflow-hidden bg-surface-sunken surface-sunken",
           isGlass && "rounded-[calc(var(--card-radius)-4px)] border border-foreground/15",
         )}
       >

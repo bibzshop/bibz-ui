@@ -21,7 +21,6 @@ import { MousePointerClick } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { FLOW_EDITOR_SHORTCUTS } from "@/registry/flow/ui/flow/editor/use-flow-shortcuts";
 import { FlowNodeBadge, type FlowNodeStatus } from "@/registry/flow/ui/flow/flow-node";
-import { FlowParamControl } from "@/registry/flow/ui/flow/kinds/flow-node-params";
 import {
   FLOW_KIND_CATEGORIES,
   type FlowKindData,
@@ -32,6 +31,7 @@ import {
   useFlowKinds,
   useFlowNodeRunState,
 } from "@/registry/flow/ui/flow/kinds/flow-kinds";
+import { FlowParamControl } from "@/registry/flow/ui/flow/kinds/flow-node-params";
 import { FLOW_PORT_TONE, type FlowPortSpec } from "@/registry/flow/ui/flow/kinds/flow-ports";
 
 const STATUS_TONE: Record<FlowNodeStatus, React.ComponentProps<typeof FlowNodeBadge>["tone"]> = {
@@ -237,7 +237,7 @@ function FlowInspector({ empty, className, children, ...props }: FlowInspectorPr
     <aside
       data-slot="flow-inspector"
       aria-label="Node properties"
-      className={cn("flex w-80 shrink-0 flex-col border-l bg-surface-base", className)}
+      className={cn("flex w-72 shrink-0 flex-col max-lg:hidden border-l bg-surface-base surface-base", className)}
       {...props}
     >
       <ScrollArea className="min-h-0 flex-1">

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "radix",
+    "title": "Radix",
+    "packages": ["radix-ui"],
+    "docs": "https://www.radix-ui.com/primitives",
+    "default": true
+  },
+  {
+    "id": "base-ui",
+    "title": "Base UI",
+    "packages": ["@base-ui/react"],
+    "docs": "https://base-ui.com"
+  },
+  {
+    "id": "ui-sdk",
+    "title": "UI SDK",
+    "packages": ["@ui-sdk/react", "@ui-sdk/core"],
+    "docs": "https://ui-sdk.dev",
+    "beta": true
+  }
+]

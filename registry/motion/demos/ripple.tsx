@@ -3,15 +3,20 @@ import { Ripple } from "@/registry/motion/ui/ripple";
 
 export default function RippleDemo() {
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <Ripple asChild>
-        <Button size="lg">Press me</Button>
-      </Ripple>
-      <Ripple asChild>
-        <Button size="lg" variant="outline">
-          Or me
-        </Button>
-      </Ripple>
+    <div className="flex max-w-sm flex-col items-center gap-5 text-center">
+      <p className="text-pretty text-muted-foreground">
+        Every press sends a wave out from the exact point you touched.
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Ripple asChild>
+          <Button size="lg">Add to cart</Button>
+        </Ripple>
+        <Ripple asChild>
+          <Button size="lg" variant="outline">
+            Save for later
+          </Button>
+        </Ripple>
+      </div>
     </div>
   );
 }

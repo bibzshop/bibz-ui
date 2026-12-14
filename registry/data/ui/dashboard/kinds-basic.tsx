@@ -11,32 +11,30 @@
  * inside its tile.
  */
 import * as React from "react";
-import { DashboardLink as Link } from "./link";
-import { ChevronRightIcon } from "@/registry/core/lib/icons";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis } from "recharts";
-import type { ChartData, ListData, ProgressData, ProgressItem, StatData, StatItem } from "./types";
-
-import { cn } from "@/registry/core/lib/utils";
+import { ChevronRightIcon } from "@/registry/core/lib/icons";
 import type { EffectPattern } from "@/registry/core/lib/roles";
+import { cn } from "@/registry/core/lib/utils";
 import {
+  type ChartConfig,
   ChartContainer,
   ChartPatternDefs,
   ChartTooltip,
   ChartTooltipContent,
-  DotBarShape,
   chartActiveDot,
   chartFill,
   chartWash,
+  DotBarShape,
   useChartMode,
   useChartMotion,
-  type ChartConfig,
 } from "@/registry/data/ui/chart";
 import { ChartCursor } from "@/registry/data/ui/chart-parts";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
-
-import { LOCALE, TONE_FILL, TONE_TEXT, formatValue, numberFormatOf, relativeTime } from "./format";
+import { formatValue, LOCALE, numberFormatOf, relativeTime, TONE_FILL, TONE_TEXT } from "./format";
+import { DashboardLink as Link } from "./link";
 import { CountUp, useElementSize } from "./motion-bits";
-import { TrameBar, useTrame, type TramePart } from "./trame";
+import { TrameBar, type TramePart, useTrame } from "./trame";
+import type { ChartData, ListData, ProgressData, ProgressItem, StatData, StatItem } from "./types";
 import { DashDeltaChip, DashDonut, DashRings, DashSparkline } from "./viz";
 
 type Served<T> = T;

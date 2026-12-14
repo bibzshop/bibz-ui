@@ -8,10 +8,9 @@
  * (a word shown instead of 0), `locale`, `decreaseLabel` / `increaseLabel`.
  */
 import * as React from "react";
-
+import { addExact, clamp, decimalsOf, normalizeNumber, parseDecimal } from "@/registry/base/lib/number-math";
 import { IconButton } from "@/registry/base/ui/icon-button";
 import { Input } from "@/registry/base/ui/input";
-import { addExact, clamp, decimalsOf, normalizeNumber, parseDecimal } from "@/registry/base/lib/number-math";
 import { Minus, Plus } from "@/registry/core/lib/icons";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 

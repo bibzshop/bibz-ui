@@ -5,9 +5,27 @@ import { Replay } from "./shared/replay";
 export default function TextRevealDemo() {
   return (
     <Replay>
-      <TextReveal as="h2" by="chars" className="text-center text-5xl font-semibold tracking-tight text-foreground">
-        Motion that follows the style
-      </TextReveal>
+      <div className="flex max-w-xl flex-col items-center gap-4 text-center">
+        <TextReveal
+          as="span"
+          by="words"
+          effect="fade"
+          className="text-xs font-medium uppercase tracking-[0.2em] text-primary"
+        >
+          Now in public beta
+        </TextReveal>
+        <TextReveal
+          as="h2"
+          by="chars"
+          delay={200}
+          className="text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl"
+        >
+          Motion that follows the style
+        </TextReveal>
+        <TextReveal as="p" by="words" effect="blur" delay={900} className="text-pretty text-base text-muted-foreground">
+          One animation preset drives every component. Switch the look and the whole page changes tempo.
+        </TextReveal>
+      </div>
     </Replay>
   );
 }

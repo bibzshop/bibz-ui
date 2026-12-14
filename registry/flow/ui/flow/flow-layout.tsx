@@ -293,7 +293,8 @@ function useFlowLayout(options: UseFlowLayoutOptions = {}) {
         setRunning(false);
         frame.current = requestAnimationFrame(() => {
           updateNodeInternals([...targets.keys()]);
-          if (opts.fitView ?? true) void fitView({ padding: "48px", duration: preset.duration.slower * 1000 });
+          if (opts.fitView ?? true)
+            void fitView({ padding: "48px", minZoom: 0.45, duration: preset.duration.slower * 1000 });
         });
       };
       if ((opts.animate ?? true) && !preset.reduced) {

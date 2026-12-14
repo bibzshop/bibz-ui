@@ -185,7 +185,11 @@ export function Onboarding({
       data-slot="onboarding"
       {...effectProps(effect)}
       data-step={step}
-      className={cn("@container/onboarding flex min-h-full w-full flex-col bg-background text-foreground", effectClass(effect), className)}
+      className={cn(
+        "@container/onboarding flex min-h-full w-full flex-col bg-background text-foreground",
+        effectClass(effect),
+        className,
+      )}
       onKeyDown={(e) => {
         if (e.key === "Escape" && skippable && !e.defaultPrevented) {
           e.preventDefault();

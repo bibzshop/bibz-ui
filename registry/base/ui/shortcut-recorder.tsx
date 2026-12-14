@@ -27,10 +27,9 @@
  * layout map and i18n are left out: the conflict is a slot the app fills.
  */
 import * as React from "react";
-
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { IconButton } from "@/registry/base/ui/icon-button";
 import { detectPlatform, type KbdPlatform, KeyChord } from "@/registry/base/ui/kbd";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { RotateCcw, TriangleAlert, X } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -314,6 +313,7 @@ function ShortcutRecorderClear(props: Omit<React.ComponentProps<typeof IconButto
       data-slot="shortcut-recorder-clear"
       label={labels.clear}
       size="sm"
+      className="text-muted-foreground hover:text-foreground"
       onClick={() => setChord("")}
       {...props}
     >
@@ -331,6 +331,7 @@ function ShortcutRecorderReset(props: Omit<React.ComponentProps<typeof IconButto
       data-slot="shortcut-recorder-reset"
       label={labels.reset}
       size="sm"
+      className="text-muted-foreground hover:text-foreground"
       onClick={() => setChord(root.defaultChord ?? "")}
       {...props}
     >
@@ -370,11 +371,11 @@ function ShortcutRecorderMessage({ className, children, ...props }: React.Compon
 }
 
 export {
+  chordFromEvent,
   ShortcutRecorder,
   ShortcutRecorderClear,
   ShortcutRecorderMessage,
   ShortcutRecorderReset,
   ShortcutRecorderTrigger,
-  chordFromEvent,
   useShortcutRecorder,
 };

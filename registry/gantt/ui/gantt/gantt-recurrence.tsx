@@ -3,6 +3,8 @@
 // Title: Gantt Recurrence
 // Description: RFC 5545 subset recurrence expansion for the event calendar - structured rules or raw RRULE strings, with a hard occurrence cap.
 
+import { TZDate } from "@date-fns/tz";
+import { addDays, addMonths, addWeeks, addYears } from "date-fns";
 import type {
   GanttDateRange,
   GanttEvent,
@@ -10,8 +12,6 @@ import type {
   GanttRecurrenceRule,
   GanttWeekday,
 } from "@/registry/gantt/ui/gantt/gantt-types";
-import { TZDate } from "@date-fns/tz";
-import { addDays, addMonths, addWeeks, addYears } from "date-fns";
 
 /** Guard: max occurrences per event per expansion. */
 const MAX_OCCURRENCES = 1000;
@@ -362,4 +362,4 @@ function expandRecurrence<TData>(
   return occurrences;
 }
 
-export { GanttRecurrenceError, expandRecurrence, formatRRuleString, MAX_OCCURRENCES, parseRRuleString };
+export { expandRecurrence, formatRRuleString, GanttRecurrenceError, MAX_OCCURRENCES, parseRRuleString };

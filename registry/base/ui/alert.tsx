@@ -1,12 +1,12 @@
 "use client";
 
+import { cva, type VariantProps } from "class-variance-authority";
 /**
  * Alert — a callout with an icon, a title, a description, semantic variants, optional dismiss action, and effects.
  * Props: `variant` (default | destructive | info | success | warning), `dismissible`, `onDismiss`, `effect`.
  * Parts: Alert, AlertTitle, AlertDescription.
  */
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -18,11 +18,11 @@ const alertVariants = cva(
         default: "bg-card text-card-foreground",
         destructive:
           "border-destructive/30 bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 [&>svg]:text-current",
-        info: "border-info/30 bg-info/8 text-info *:data-[slot=alert-description]:text-foreground/80 [&>svg]:text-info",
+        info: "border-info/30 bg-[color-mix(in_oklab,var(--card)_90%,var(--info))] text-info *:data-[slot=alert-description]:text-foreground/80 [&>svg]:text-info",
         success:
-          "border-success/30 bg-success/8 text-success *:data-[slot=alert-description]:text-foreground/80 [&>svg]:text-success",
+          "border-success/30 bg-[color-mix(in_oklab,var(--card)_90%,var(--success))] text-success *:data-[slot=alert-description]:text-foreground/80 [&>svg]:text-success",
         warning:
-          "border-warning/35 bg-warning/12 text-warning-ink dark:text-warning *:data-[slot=alert-description]:text-foreground/80 [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
+          "border-warning/35 bg-[color-mix(in_oklab,var(--card)_88%,var(--warning))] text-warning-ink dark:text-warning *:data-[slot=alert-description]:text-foreground/80 [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
       },
     },
     defaultVariants: {
@@ -120,4 +120,4 @@ function AlertDescription({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-export { Alert, AlertTitle, AlertDescription, alertVariants };
+export { Alert, AlertDescription, AlertTitle, alertVariants };

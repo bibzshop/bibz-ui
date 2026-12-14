@@ -25,7 +25,7 @@ const statusCapsuleVariants = cva(
   {
     variants: {
       status: {
-        idle: "border-line bg-surface-raised text-muted-foreground",
+        idle: "border-line bg-surface-raised surface-raised text-muted-foreground",
         running: "border-info/30 bg-info/10 text-info",
         success: "border-success/30 bg-success/10 text-success",
         warning: "border-warning/35 bg-warning/15 text-warning-ink dark:text-warning",

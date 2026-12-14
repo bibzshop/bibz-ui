@@ -163,7 +163,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
       <div
         data-slot="accordion-gallery"
         className={cn(
-          "flex items-center justify-center rounded-(--card-radius) border border-dashed border-line bg-surface-sunken/40 p-10 text-sm text-muted-foreground",
+          "flex items-center justify-center rounded-(--card-radius) border border-dashed border-line bg-surface-sunken/40 surface-sunken p-10 text-sm text-muted-foreground",
           className,
         )}
         style={{ height, ...style }}
@@ -241,7 +241,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
               }
             }}
             className={cn(
-              "group/panel isolate relative flex min-h-0 min-w-0 flex-1 basis-0 cursor-pointer overflow-hidden rounded-(--card-radius) border bg-surface-raised select-none transition-[border-color,box-shadow] duration-base ease-standard will-change-[flex-grow]",
+              "group/panel isolate relative flex min-h-0 min-w-0 flex-1 basis-0 cursor-pointer overflow-hidden rounded-(--card-radius) border bg-surface-raised surface-raised select-none transition-[border-color,box-shadow] duration-base ease-standard will-change-[flex-grow]",
               panelFrame,
               isActive ? "border-primary/45" : "hover:border-line-strong",
               isSelected && "ring-2 ring-primary ring-offset-2 ring-offset-background",

@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { SearchInput } from "@/registry/base/ui/search-input";
 
-const fruits = ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Grape", "Kiwi", "Mango", "Peach", "Pear"];
+const fruits = ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Grape", "Kiwi", "Mango"];
 
 export default function SearchInputDemo() {
   const [query, setQuery] = React.useState("");
@@ -11,7 +11,7 @@ export default function SearchInputDemo() {
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   React.useEffect(() => () => clearTimeout(timer.current), []);
   return (
-    <div className="grid w-full max-w-72 gap-3">
+    <div className="grid w-full max-w-xs gap-3">
       <SearchInput
         aria-label="Search fruits"
         shortcut={["/"]}
@@ -26,10 +26,18 @@ export default function SearchInputDemo() {
           }, 400);
         }}
       />
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
         {shown.length} result{shown.length === 1 ? "" : "s"}
-        {query ? ` for "${query}"` : ""}: {shown.join(", ")}
+        {query ? ` for "${query}"` : ""}
       </p>
+      <ul className="divide-y divide-border rounded-(--card-radius) border border-line bg-surface-raised surface-raised text-sm">
+        {shown.map((f) => (
+          <li key={f} className="px-3 py-2">
+            {f}
+          </li>
+        ))}
+        {shown.length === 0 ? <li className="px-3 py-2 text-muted-foreground">Nothing matches.</li> : null}
+      </ul>
     </div>
   );
 }

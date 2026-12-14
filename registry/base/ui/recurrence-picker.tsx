@@ -24,11 +24,6 @@
  * timeline preview); i18n and `@myne/utils/recurrence` removed, presets extended.
  */
 import * as React from "react";
-
-import { DatePicker } from "@/registry/base/ui/date-picker";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
-import { Stepper } from "@/registry/base/ui/stepper";
-import { WeekdayPicker } from "@/registry/base/ui/weekday-picker";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import {
   describeRule,
@@ -40,6 +35,10 @@ import {
   type RuleWeekday,
   weekdayOf,
 } from "@/registry/base/lib/recurrence";
+import { DatePicker } from "@/registry/base/ui/date-picker";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
+import { Stepper } from "@/registry/base/ui/stepper";
+import { WeekdayPicker } from "@/registry/base/ui/weekday-picker";
 import { cn } from "@/registry/core/lib/utils";
 
 export type RecurrencePreset = "daily" | "weekdays" | "weekly" | "monthly" | "yearly" | "custom";
@@ -432,7 +431,7 @@ function RecurrencePickerPreview({ className, ...props }: React.ComponentProps<"
                 ) : null}
                 <span
                   className={cn(
-                    "relative mt-1.5 size-2 shrink-0 self-start rounded-full",
+                    "relative mt-1 size-2 shrink-0 self-start rounded-full",
                     i === 0 ? "bg-primary ring-2 ring-primary/25" : "bg-muted-foreground/35",
                   )}
                 />

@@ -26,7 +26,7 @@ export default function SettingsDemo() {
   const [section, setSection] = React.useState("general");
   return (
     <div className="h-full overflow-y-auto bg-background">
-      <SettingsShell sections={SECTIONS} value={section} onValueChange={setSection} title="Workspace">
+      <SettingsShell sections={SECTIONS} value={section} onValueChange={setSection}>
         <SettingsHeader
           title={SECTIONS.find((s) => s.id === section)?.label}
           description="Settings shared by everyone in the workspace."

@@ -75,6 +75,8 @@ const DEFAULT_GAP: Record<Exclude<FlowBackground, "none">, number> = {
 };
 
 const FIT_PADDING = "48px";
+/** Fitting never shrinks a graph past legible text: a big graph on a phone opens readable and pans. */
+const FIT_MIN_ZOOM = 0.45;
 
 const FitContext = React.createContext<FitViewOptions>({ padding: FIT_PADDING });
 
@@ -107,7 +109,10 @@ function Flow<N extends Node = Node, E extends Edge = Edge>({
   const roles = useFlowRolesProbe(container);
   const step = snap === true ? 16 : typeof snap === "number" ? snap : undefined;
   const gap = backgroundGap ?? step ?? (background === "none" ? 0 : DEFAULT_GAP[background]);
-  const fit = React.useMemo<FitViewOptions>(() => ({ padding: FIT_PADDING, ...fitViewOptions }), [fitViewOptions]);
+  const fit = React.useMemo<FitViewOptions>(
+    () => ({ padding: FIT_PADDING, minZoom: FIT_MIN_ZOOM, ...fitViewOptions }),
+    [fitViewOptions],
+  );
 
   const setRef = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -125,7 +130,7 @@ function Flow<N extends Node = Node, E extends Edge = Edge>({
           ref={setRef}
           data-slot="flow"
           data-background={background}
-          className={cn("bg-surface-sunken text-foreground", className)}
+          className={cn("bg-surface-sunken surface-sunken text-foreground", className)}
           fitViewOptions={{ duration: m.duration.slower * 1000, ...fit }}
           proOptions={{ hideAttribution: true, ...proOptions }}
           connectionLineComponent={connectionLineComponent}

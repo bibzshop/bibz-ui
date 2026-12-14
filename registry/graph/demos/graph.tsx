@@ -4,6 +4,7 @@ import { Button } from "@/registry/base/ui/button";
 import { Graph, GraphPanel } from "@/registry/graph/ui/graph/graph";
 import { GraphControls } from "@/registry/graph/ui/graph/graph-controls";
 import { GraphLayout } from "@/registry/graph/ui/graph/graph-layout";
+import { GraphLegend } from "@/registry/graph/ui/graph/graph-legend";
 import { teamNetwork } from "./fixtures";
 
 export const layout = "padded";
@@ -15,9 +16,14 @@ export default function GraphDemo() {
       nodes={nodes}
       edges={edges}
       categories={teams}
-      className="h-[480px] w-full"
+      className="h-[calc(100dvh-4rem)] max-h-[720px] min-h-[420px] w-full"
       aria-label="Collaboration network"
-    />
+    >
+      <GraphPanel position="top-right">
+        <GraphLegend title="Teams" />
+      </GraphPanel>
+      <GraphControls showFullscreen={false} />
+    </Graph>
   );
 }
 

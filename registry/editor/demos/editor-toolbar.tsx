@@ -1,5 +1,6 @@
 import "@/registry/editor/ui/rich-text-editor/editor.css";
 
+import { Eraser } from "@/registry/core/lib/icons";
 import { EditorEmojiPicker, emojiExtension } from "@/registry/editor/ui/editor-emoji";
 import { EditorLinkPopover } from "@/registry/editor/ui/editor-link";
 import { EditorMediaPopover, mediaExtensions } from "@/registry/editor/ui/editor-media";
@@ -26,7 +27,6 @@ import {
   RichTextEditorContent,
   useRichTextEditor,
 } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
-import { Eraser } from "@/registry/core/lib/icons";
 
 export const layout = "padded";
 

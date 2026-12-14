@@ -209,7 +209,7 @@ function StatusBarsIncidents({
               <li
                 key={inc.id}
                 style={{ animationDelay: `${Math.min(i, 6) * 45}ms`, animationFillMode: "backwards" }}
-                className="flex animate-enter flex-col gap-1 rounded-(--radius) bg-surface-sunken px-3 py-2 text-xs shadow-[0_0_0_1px_var(--color-line-subtle)]"
+                className="flex animate-enter flex-col gap-1 rounded-(--radius) bg-surface-sunken surface-sunken px-3 py-2 text-xs shadow-[0_0_0_1px_var(--color-line-subtle)]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
@@ -397,7 +397,7 @@ function StatusBars({
       className={cn(
         "@container flex w-full flex-col gap-3",
         !isBare &&
-          "rounded-(--card-radius) bg-surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
+          "rounded-(--card-radius) bg-surface-raised surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
         className,
       )}
       {...props}
@@ -475,7 +475,7 @@ function StatusBars({
                 data-status={day.status}
                 data-active={isActive ? "true" : undefined}
                 className={cn(
-                  "h-full min-w-px flex-1 origin-bottom rounded-[2px] outline-none transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduced:transition-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-surface-raised",
+                  "h-full min-w-px flex-1 origin-bottom rounded-[2px] outline-none transition-[transform,opacity] duration-slow ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduced:transition-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-surface-raised",
                   mode === "default" && meta.barClass,
                   !revealed && "scale-y-0",
                   revealed && activeIndex !== null && !isActive && "opacity-45",
@@ -553,13 +553,13 @@ function StatusBarsGroup({
         data-slot="status-bars-group"
         data-status={status}
         className={cn(
-          "@container flex w-full flex-col overflow-hidden rounded-(--card-radius) bg-surface-raised text-card-foreground shadow-[0_0_0_1px_var(--color-line)]",
+          "@container flex w-full flex-col overflow-hidden rounded-(--card-radius) bg-surface-raised surface-raised text-card-foreground shadow-[0_0_0_1px_var(--color-line)]",
           className,
         )}
         {...props}
       >
         {!hideBanner && (
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-line-subtle bg-surface-sunken px-4 py-3 @md:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-line-subtle bg-surface-sunken surface-sunken px-4 py-3 @md:px-5">
             <div className="flex items-center gap-2">
               <StatusIcon status={status} className="size-4" />
               <span className="text-[13px] font-medium text-foreground">{title ?? GROUP_HEADLINES[status]}</span>

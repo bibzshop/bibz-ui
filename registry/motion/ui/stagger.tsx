@@ -1,4 +1,5 @@
 "use client";
+import type * as React from "react";
 /**
  * Stagger — its direct children enter one after another (a list, a grid of
  * cards, a row of logos), on mount or when scrolled into view.
@@ -8,8 +9,7 @@
  * ([columns, rows] for a 2D wave), `trigger`, `once`, `delay`, `duration`,
  * `distance`, `asChild`.
  */
-import { Slot } from "radix-ui";
-import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
 import { type Trigger, useAnime } from "@/registry/motion/lib/anime";
@@ -61,6 +61,6 @@ export function Stagger({
     },
     [effect, gap, from, cols, rows, trigger, once, delay, duration, distance],
   );
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return <Comp ref={ref} data-slot="stagger" className={cn(className)} {...props} />;
 }

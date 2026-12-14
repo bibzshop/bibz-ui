@@ -5,7 +5,6 @@ import { FloppyDisk as PFloppyDisk } from "@phosphor-icons/react/dist/csr/Floppy
 import { Scooter as PScooter } from "@phosphor-icons/react/dist/csr/Scooter";
 import { Screwdriver as PScrewdriver } from "@phosphor-icons/react/dist/csr/Screwdriver";
 import { Scroll as PScroll } from "@phosphor-icons/react/dist/csr/Scroll";
-import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { Shapes as PShapes } from "@phosphor-icons/react/dist/csr/Shapes";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
 import { ShieldSlash as PShieldSlash } from "@phosphor-icons/react/dist/csr/ShieldSlash";
@@ -54,7 +53,6 @@ export const icons: Table = {
   Screwdriver: PScrewdriver,
   Scroll: PScroll,
   ScrollText: PScroll,
-  Settings2: PSlidersHorizontal,
   Shapes: PShapes,
   ShieldExclamationPoint: PShieldWarning,
   ShieldOff: PShieldSlash,

@@ -197,8 +197,16 @@ function SessionListItem({
   className,
   ...props
 }: Omit<React.ComponentProps<"li">, "children"> & { session: SessionSummary; effect?: EffectProp }) {
-  const { selected, select, onRename, onDelete, now, labels, compact, effect: listEffect } =
-    React.useContext(SessionListContext);
+  const {
+    selected,
+    select,
+    onRename,
+    onDelete,
+    now,
+    labels,
+    compact,
+    effect: listEffect,
+  } = React.useContext(SessionListContext);
   const resolvedEffect = effectProp ?? listEffect;
   const [renaming, setRenaming] = React.useState(false);
   const title = session.title.trim() || labels.untitled;
@@ -285,7 +293,7 @@ function SessionListItem({
           <span className={cn("pointer-events-none truncate text-sm", session.unread && "font-semibold")}>{title}</span>
         )}
         <span className="pointer-events-none flex min-w-0 items-center gap-1.5 overflow-hidden text-xs text-muted-foreground">
-          {session.agent ? <span className="min-w-0 truncate">{session.agent.name}</span> : null}
+          {session.agent ? <span className="max-w-28 shrink-0 truncate">{session.agent.name}</span> : null}
           {session.agent ? <span aria-hidden="true">·</span> : null}
           <span data-slot="session-list-item-time" className="shrink-0 tabular-nums">
             {working ? (
@@ -480,5 +488,5 @@ function SessionList({
   );
 }
 
-export { SessionList, SessionListSearch, SessionListGroup, SessionListItem, SessionListEmpty };
 export { ElapsedText, formatElapsed, useTicker } from "./elapsed-text";
+export { SessionList, SessionListEmpty, SessionListGroup, SessionListItem, SessionListSearch };

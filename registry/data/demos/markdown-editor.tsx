@@ -1,5 +1,5 @@
-import * as React from "react";
 import type { CompletionSource } from "@codemirror/autocomplete";
+import * as React from "react";
 import { MarkdownEditor, type MarkdownEditorMode } from "@/registry/data/ui/markdown-editor/markdown-editor";
 import { MARKDOWN_SLASH_COMMANDS, type SlashCommand } from "@/registry/data/ui/markdown-editor/slash-command";
 
@@ -32,9 +32,11 @@ export default function MarkdownEditorDemo() {
         onChange={setText}
         placeholder="Write something…"
         defaultMode="split"
-        className="h-96 overflow-hidden rounded-(--card-radius) border border-line bg-card"
+        className="h-[calc(100dvh-6rem)] max-h-[42rem] min-h-80 overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card"
       />
-      <p className="text-xs text-muted-foreground tabular-nums">{text.split(/\s+/).filter(Boolean).length} words</p>
+      <p className="px-1 text-xs text-muted-foreground tabular-nums">
+        {text.split(/\s+/).filter(Boolean).length} words
+      </p>
     </div>
   );
 }

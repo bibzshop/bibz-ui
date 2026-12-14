@@ -8,13 +8,12 @@
  * a sparkline and a ring's lit stroke wear the style's trame mask.
  */
 import type * as React from "react";
-import type { WidgetTone } from "./types";
-
 import { ArrowUpIcon, MinusIcon } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
 import type { EffectPattern } from "@/registry/core/lib/roles";
+import { cn } from "@/registry/core/lib/utils";
 import { formatDelta, TONE_INK } from "./format";
 import { useLanded } from "./motion-bits";
+import type { WidgetTone } from "./types";
 
 /** The trame mask class for a pattern; ASCII has no mask (it draws glyphs). */
 export const trameMask = (pattern: EffectPattern): string | false => pattern !== "ascii" && `trame-${pattern}`;

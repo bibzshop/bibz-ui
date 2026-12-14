@@ -1,6 +1,6 @@
 // The moods: each one's pose, props and animation, plus the look's tic (`trait`).
 // Copied from Maestro (packages/ui/src/bot/moods.ts), Leo's own code.
-import type { BotLook, BotMood, BotWorkMode } from "./types";
+
 import { BOT_COLS, BOT_HOME_X, BOT_HOME_Y, BOT_ROWS } from "./constants";
 import {
   BotGrid,
@@ -21,6 +21,7 @@ import {
   type TintId,
 } from "./grid";
 import { type BotPose, drawRig, newPose } from "./rig";
+import type { BotLook, BotMood, BotWorkMode } from "./types";
 
 /** What composing one frame takes. */
 export interface BotFrameInput {

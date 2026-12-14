@@ -18,7 +18,7 @@
  * Inside `DashboardGrid` the header is the drag handle and gets the edit controls
  * (grip, remove) while the grid is editable. Every part takes `className` and `asChild`.
  */
-import { Slot } from "radix-ui";
+import { Slot } from "@/registry/core/lib/slot";
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import { GripVertical, X } from "@/registry/core/lib/icons";
@@ -86,7 +86,7 @@ function DashboardTile({
   ...props
 }: DashboardTileProps) {
   const cell = useDashboardCell();
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="dashboard-tile"
@@ -117,7 +117,7 @@ function DashboardTileHeader({
   ...props
 }: React.ComponentProps<"div"> & { readonly asChild?: boolean }) {
   const cell = useDashboardCell();
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="dashboard-tile-header"
@@ -145,7 +145,7 @@ function DashboardTileTitle({
   className,
   ...props
 }: React.ComponentProps<"h3"> & { readonly asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h3";
+  const Comp = asChild ? Slot : "h3";
   return (
     <Comp
       data-slot="dashboard-tile-title"
@@ -163,7 +163,7 @@ function DashboardTileDescription({
   className,
   ...props
 }: React.ComponentProps<"p"> & { readonly asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "p";
+  const Comp = asChild ? Slot : "p";
   return (
     <Comp
       data-slot="dashboard-tile-description"
@@ -179,7 +179,7 @@ function DashboardTileActions({
   className,
   ...props
 }: React.ComponentProps<"div"> & { readonly asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="dashboard-tile-actions"
@@ -199,7 +199,7 @@ function DashboardTileContent({
   className,
   ...props
 }: React.ComponentProps<"div"> & { readonly asChild?: boolean; readonly scroll?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="dashboard-tile-content"
@@ -219,7 +219,7 @@ function DashboardTileFooter({
   className,
   ...props
 }: React.ComponentProps<"div"> & { readonly asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="dashboard-tile-footer"

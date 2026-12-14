@@ -19,19 +19,18 @@
  *   <Combobox label="Framework" options={frameworks} value={value} onValueChange={setValue} />
  */
 import * as React from "react";
-
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Command, CommandEmpty, CommandItem, CommandList } from "@/registry/base/ui/command";
 import {
   filterOptions,
   labelOf,
-  type MultiSelectOption,
   MultiSelectItem,
+  type MultiSelectOption,
   SearchFieldInput,
   searchFieldFrameClassName,
 } from "@/registry/base/ui/multi-select";
 import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popover";
 import { Spinner } from "@/registry/base/ui/spinner";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { ChevronsUpDown, Plus, X } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -177,7 +176,11 @@ function Combobox(props: ComboboxProps) {
   );
 }
 
-function ComboboxInput({ className, effect: effectProp, ...props }: React.ComponentProps<"div"> & { effect?: EffectProp }) {
+function ComboboxInput({
+  className,
+  effect: effectProp,
+  ...props
+}: React.ComponentProps<"div"> & { effect?: EffectProp }) {
   const ctx = useCombobox();
   const effect = effectProp ?? ctx.effect;
   const {
@@ -383,11 +386,11 @@ function ComboboxCreate(props: Omit<React.ComponentProps<typeof CommandItem>, "v
 
 export {
   Combobox,
-  ComboboxInput,
   ComboboxContent,
-  ComboboxItem,
-  ComboboxEmpty,
-  ComboboxLoading,
   ComboboxCreate,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLoading,
   useCombobox,
 };

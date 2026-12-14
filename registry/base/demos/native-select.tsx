@@ -1,12 +1,19 @@
+import { Label } from "@/registry/base/ui/label";
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/registry/base/ui/native-select";
 
 export default function NativeSelectDemo() {
   return (
-    <NativeSelect aria-label="Status" defaultValue="todo" className="w-48">
-      <NativeSelectOption value="todo">To do</NativeSelectOption>
-      <NativeSelectOption value="doing">In progress</NativeSelectOption>
-      <NativeSelectOption value="done">Done</NativeSelectOption>
-    </NativeSelect>
+    <div className="grid w-full max-w-sm gap-2">
+      <Label htmlFor="native-status">Status</Label>
+      <NativeSelect id="native-status" defaultValue="todo" className="w-full" aria-describedby="native-status-hint">
+        <NativeSelectOption value="todo">To do</NativeSelectOption>
+        <NativeSelectOption value="doing">In progress</NativeSelectOption>
+        <NativeSelectOption value="done">Done</NativeSelectOption>
+      </NativeSelect>
+      <p id="native-status-hint" className="text-sm text-muted-foreground">
+        Uses the device picker on phones.
+      </p>
+    </div>
   );
 }
 

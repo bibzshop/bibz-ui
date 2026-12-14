@@ -279,8 +279,24 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
 
     let rafId = 0;
     let last = performance.now();
+    let visible = true;
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(([entry]) => {
+            visible = entry?.isIntersecting ?? true;
+            if (visible && !rafId) {
+              last = performance.now();
+              rafId = requestAnimationFrame(tick);
+            }
+          })
+        : null;
+    io?.observe(stage);
 
     const tick = (now: number) => {
+      if (!visible) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(tick);
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
@@ -456,6 +472,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
 
     return () => {
       cancelAnimationFrame(rafId);
+      io?.disconnect();
       ro?.disconnect();
       webgl?.dispose();
       webglRef.current = null;
@@ -635,7 +652,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
       aria-label="Flex carousel"
       onKeyDown={handleKeyDown}
       className={cn(
-        "relative w-full overflow-hidden rounded-(--card-radius) border bg-surface-sunken/60 outline-none transition-[border-color,box-shadow] duration-base ease-standard focus-visible:ring-2 focus-visible:ring-ring/60 select-none",
+        "relative w-full overflow-hidden rounded-(--card-radius) border surface-sunken bg-surface-sunken/60 outline-none transition-[border-color,box-shadow] duration-base ease-standard focus-visible:ring-2 focus-visible:ring-ring/60 select-none",
         variant === "bordered"
           ? "border-line-strong shadow-none"
           : variant === "elevated"
@@ -658,7 +675,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
       {/* Top right controls */}
       {showControls ? (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
-          <span className="pointer-events-auto rounded-full border border-line bg-surface-raised/85 px-2.5 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur-md">
+          <span className="pointer-events-auto rounded-full border border-line surface-raised bg-surface-raised/85 px-2.5 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur-md">
             {items.length > 0
               ? `${String(activeIndex + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`
               : "0 / 0"}
@@ -669,7 +686,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
               <button
                 type="button"
                 onClick={releaseFocus}
-                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised/85 px-2.5 py-1 text-xs font-medium text-foreground backdrop-blur-md press hover:bg-accent"
+                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised/85 surface-raised px-2.5 py-1 text-xs font-medium text-foreground backdrop-blur-md press hover:bg-accent"
               >
                 <X className="size-3.5" />
                 Close focus
@@ -680,7 +697,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
               type="button"
               onClick={() => setPlaying((p) => !p)}
               aria-label={playing ? "Pause autoplay" : "Start autoplay"}
-              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 text-foreground backdrop-blur-md press hover:bg-accent"
+              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 surface-raised text-foreground backdrop-blur-md press hover:bg-accent"
             >
               {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
             </button>
@@ -689,7 +706,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
               type="button"
               onClick={() => stepBy(-1)}
               aria-label="Previous card"
-              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 text-foreground backdrop-blur-md press hover:bg-accent"
+              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 surface-raised text-foreground backdrop-blur-md press hover:bg-accent"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -697,7 +714,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
               type="button"
               onClick={() => stepBy(1)}
               aria-label="Next card"
-              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 text-foreground backdrop-blur-md press hover:bg-accent"
+              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 surface-raised text-foreground backdrop-blur-md press hover:bg-accent"
             >
               <ChevronRight className="size-4" />
             </button>
@@ -710,7 +727,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
         <div aria-live="polite" className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
           <div
             className={cn(
-              "pointer-events-auto flex w-full max-w-lg items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised/90 px-3.5 py-2 shadow-lg backdrop-blur-md transition-all duration-base ease-standard",
+              "pointer-events-auto flex w-full max-w-lg items-center justify-between gap-3 rounded-xl border border-line surface-raised bg-surface-raised/90 px-3.5 py-2 shadow-lg backdrop-blur-md transition-all duration-base ease-standard",
               resolvedEffect === "glass" && "fx-glass",
             )}
           >

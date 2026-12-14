@@ -157,17 +157,22 @@ export function GraphSocialNetwork({
           {found ? ` · ${found.count} communities · modularity ${found.modularity.toFixed(2)}` : ""}
         </p>
       </header>
-      <Graph graph={graph} colorBy="community" edgeSize={{ by: "weight", range: [0.4, 2] }} className="h-[560px]">
+      <Graph
+        graph={graph}
+        colorBy="community"
+        edgeSize={{ by: "weight", range: [0.4, 2] }}
+        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)]"
+      >
         <GraphCommunities resolution={resolution} onDetect={setFound} />
         <GraphLayout defaultType="circlepack" types={["circlepack", "force", "circular"]} duration={6000} />
         <GraphPanel position="top-left" variant="plain">
           <GraphSearch placeholder="Find someone…" />
         </GraphPanel>
-        <GraphPanel position="top-right" className="max-h-[50%] overflow-auto">
+        <GraphPanel position="top-right" className="max-h-[50%] overflow-auto max-sm:hidden">
           <GraphLegend title="Communities" />
         </GraphPanel>
         <GraphControls />
-        <GraphMinimap />
+        <GraphMinimap className="max-sm:hidden" />
         <GraphTooltip />
         <GraphNodeDetails fields={{ city: "City", joined: "Joined" }} side="left" className="top-14 bottom-14" />
       </Graph>

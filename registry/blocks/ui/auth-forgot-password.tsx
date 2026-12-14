@@ -16,7 +16,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/registry/base/ui/fi
 import { Input } from "@/registry/base/ui/input";
 import { PasswordInput, PasswordStrength } from "@/registry/base/ui/password-input";
 import { ArrowLeft, CircleCheck, KeyRound, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
-import { cn, effectClass, effectProps, type EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
   AuthBrand,

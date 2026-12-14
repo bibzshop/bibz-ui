@@ -315,10 +315,10 @@ function ChoiceCard({
         className,
       )
     : cn(
-        "group/choice relative flex w-full flex-col justify-between gap-3 rounded-(--card-radius) border border-border bg-card p-4 text-start text-card-foreground shadow-(--card-shadow) outline-none transition-[border-color,background-color,box-shadow,transform]",
+        "group/choice relative flex w-full flex-col justify-between gap-3 rounded-(--card-radius) border border-border bg-card surface-card p-4 text-start text-card-foreground shadow-(--card-shadow) outline-none transition-[border-color,background-color,box-shadow,transform]",
         "hover:border-primary/40 hover:bg-accent/35 active:scale-[0.99]",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        selected && "border-primary/40 bg-primary/[0.03]",
+        selected && "border-primary/40 bg-linear-to-b from-primary/[0.04] to-primary/[0.04]",
         disabled && "pointer-events-none cursor-not-allowed opacity-50",
         effectClass(effect),
         className,
@@ -536,4 +536,4 @@ function ChoiceCardIndicator({ selected, isRadio }: { selected: boolean; isRadio
   );
 }
 
-export { ChoiceCards, ChoiceCard, useChoiceCards };
+export { ChoiceCard, ChoiceCards, useChoiceCards };

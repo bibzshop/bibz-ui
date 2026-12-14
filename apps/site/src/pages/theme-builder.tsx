@@ -27,6 +27,7 @@ import { cn } from "@/registry/core/lib/utils";
 import { CopyButton } from "../code-block";
 import { PANEL, Page } from "../page";
 import { PRESETS } from "../presets";
+import { EngineControls } from "../theme-builder/engine-controls";
 import { buildCliCommand, createRandomTheme, themesEqual, type WorkbenchTab } from "../theme-builder/theme-utils";
 import { ColorTab, ExportTab, PresetsTab, StyleEffectTab, TypeIconsTab } from "../theme-builder/workbench-controls";
 import { ThemePreview } from "../theme-preview";
@@ -48,6 +49,7 @@ export function ThemeBuilderPage() {
   const [liveSync, setLiveSync] = useState(true);
   const [draft, setDraft] = useState<Theme>(siteTheme);
   const [tab, setTab] = useState<WorkbenchTab>("style");
+  const [replay, setReplay] = useState(0);
 
   // Keep draft aligned with siteTheme whenever liveSync is enabled (e.g. if user changes style from top bar).
   useEffect(() => {
@@ -253,6 +255,15 @@ export function ThemeBuilderPage() {
                 onChange={updateTheme}
                 onRandomize={handleRandomize}
                 onReset={handleReset}
+                after={
+                  <EngineControls
+                    theme={activeTheme}
+                    onChange={updateTheme}
+                    onRandomize={handleRandomize}
+                    onReset={handleReset}
+                    onReplay={() => setReplay((n) => n + 1)}
+                  />
+                }
               />
             )}
             {tab === "color" && (
@@ -294,7 +305,7 @@ export function ThemeBuilderPage() {
 
         {/* Right Live Preview Canvas */}
         <section aria-label="Live theme preview" className={cn(PANEL, "min-w-0 overflow-hidden")}>
-          <ThemePreview theme={activeTheme} scoped={!liveSync} />
+          <ThemePreview key={replay} theme={activeTheme} scoped={!liveSync} />
         </section>
       </div>
     </Page>

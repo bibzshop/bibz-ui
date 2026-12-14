@@ -6,9 +6,10 @@ import { Heart } from "@/registry/core/lib/icons";
 export default function RatingDemo() {
   const [value, setValue] = React.useState(3);
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="grid gap-2">
+      <span className="text-sm leading-none font-medium">How was your stay at Hotel Lumen?</span>
       <Rating label="Your rating" value={value} onValueChange={setValue} size="lg" />
-      <span className="text-sm text-muted-foreground">{value ? `${value} / 5` : "Not rated"}</span>
+      <span className="text-sm text-muted-foreground tabular-nums">{value ? `${value} / 5` : "Not rated"}</span>
     </div>
   );
 }

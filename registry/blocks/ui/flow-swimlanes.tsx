@@ -18,8 +18,8 @@ import {
   LifeBuoy,
   Package,
   RotateCcw,
-  ShoppingCart,
   ShoppingBag,
+  ShoppingCart,
   User,
 } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
@@ -102,7 +102,10 @@ function Lane({ data }: NodeProps<LaneNode>) {
   return (
     <div
       data-slot="swimlane"
-      className={cn("flex h-full w-full border-y border-line-subtle", data.index % 2 === 1 && "bg-surface-base/50")}
+      className={cn(
+        "flex h-full w-full border-y border-line-subtle",
+        data.index % 2 === 1 && "bg-surface-base/50 surface-base",
+      )}
     >
       <div className="flex w-34 shrink-0 items-center gap-2 border-r border-line-subtle px-4 text-xs font-medium tracking-wide text-muted-foreground uppercase select-none [&_svg]:size-3.5">
         {Icon ? <Icon aria-hidden /> : null}
@@ -121,7 +124,7 @@ function Step({ data, sourcePosition = Position.Right, targetPosition = Position
         data-slot="swimlane-event"
         style={{ "--stagger": data.index } as React.CSSProperties}
         className={cn(
-          "flex animate-enter items-center gap-2 rounded-pill border-2 bg-card px-4 py-2 text-sm font-medium shadow-(--card-shadow) [&_svg]:size-4",
+          "flex animate-enter items-center gap-2 rounded-pill border-2 bg-card surface-card px-4 py-2 text-sm font-medium shadow-(--card-shadow) [&_svg]:size-4",
           kind === "start" ? "border-success text-success" : "border-foreground text-foreground",
         )}
       >
@@ -236,7 +239,12 @@ export function FlowSwimlanes({ lanes = LANES, steps = STEPS, links = LINKS, cla
   }, [lanes, steps, links]);
 
   return (
-    <div className={cn("h-[620px] w-full overflow-hidden rounded-(--card-radius) border", className)}>
+    <div
+      className={cn(
+        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        className,
+      )}
+    >
       <Flow
         id="flow-swimlanes"
         defaultNodes={nodes}

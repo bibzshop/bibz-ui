@@ -37,9 +37,7 @@
  * AgentCardFooter, AgentCardSummary. Reduced motion: no lift, no slide, no spin; fades stay.
  */
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Slot } from "radix-ui";
 import * as React from "react";
-
 import { AgentAvatar, type AgentAvatarProps, agentColorOf, MOOD_OF_STATUS } from "@/registry/agents/ui/agent-avatar";
 import { AgentIcon, agentIconDefinition } from "@/registry/agents/ui/agent-icon";
 import { AgentMascot, type BotLook, type BotRender } from "@/registry/agents/ui/agent-mascot/agent-mascot";
@@ -67,6 +65,7 @@ import {
   Wrench,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /** `full` is the former name of `default`, still accepted. */
@@ -199,7 +198,7 @@ function AgentCard({
     ) : null;
 
   if (asChild) {
-    const Root = compact ? Slot.Root : Card;
+    const Root = compact ? Slot : Card;
     return (
       <AgentCardContext.Provider value={value}>
         <Root asChild {...data} className={classes} style={cssVars} {...hover} {...props}>
@@ -265,7 +264,7 @@ function AgentCardTrigger({
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
   const { selected } = useAgentCard();
-  const Comp = asChild ? Slot.Root : "button";
+  const Comp = asChild ? Slot : "button";
   return (
     <Comp
       data-slot="agent-card-trigger"
@@ -1043,25 +1042,25 @@ function AgentCardSummary({
 
 export {
   AgentCard,
-  AgentCardGroup,
-  AgentCardTrigger,
-  AgentCardHeader,
-  AgentCardAvatar,
-  AgentCardHeading,
-  AgentCardTitle,
-  AgentCardRole,
-  AgentCardDescription,
-  AgentCardStatus,
+  AgentCardActions,
   AgentCardActivity,
-  AgentCardStage,
-  AgentCardTools,
+  AgentCardAvatar,
+  AgentCardChip,
+  AgentCardChips,
+  AgentCardDescription,
+  AgentCardFooter,
+  AgentCardGroup,
+  AgentCardHeader,
+  AgentCardHeading,
   AgentCardMeta,
   AgentCardModel,
-  AgentCardChips,
-  AgentCardChip,
-  AgentCardStats,
+  AgentCardRole,
+  AgentCardStage,
   AgentCardStat,
-  AgentCardActions,
-  AgentCardFooter,
+  AgentCardStats,
+  AgentCardStatus,
   AgentCardSummary,
+  AgentCardTitle,
+  AgentCardTools,
+  AgentCardTrigger,
 };

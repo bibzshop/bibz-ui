@@ -3,26 +3,33 @@ import { Bold, Italic, Underline } from "@/registry/core/lib/icons";
 
 export default function ToggleGroupDemo() {
   return (
-    <ToggleGroup type="multiple" variant="outline" defaultValue={["bold"]}>
-      <ToggleGroupItem value="bold" aria-label="Bold">
-        <Bold />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="italic" aria-label="Italic">
-        <Italic />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="underline" aria-label="Underline">
-        <Underline />
-      </ToggleGroupItem>
-    </ToggleGroup>
+    <div className="flex flex-col items-center gap-5">
+      <ToggleGroup type="multiple" variant="outline" defaultValue={["bold"]} aria-label="Text style">
+        <ToggleGroupItem value="bold" aria-label="Bold">
+          <Bold />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="italic" aria-label="Italic">
+          <Italic />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="underline" aria-label="Underline">
+          <Underline />
+        </ToggleGroupItem>
+      </ToggleGroup>
+      <ToggleGroup type="single" variant="outline" defaultValue="week" aria-label="Range">
+        <ToggleGroupItem value="day">Day</ToggleGroupItem>
+        <ToggleGroupItem value="week">Week</ToggleGroupItem>
+        <ToggleGroupItem value="month">Month</ToggleGroupItem>
+      </ToggleGroup>
+    </div>
   );
 }
 
 export const variants = {
   "Single, spaced": () => (
-    <ToggleGroup type="single" defaultValue="week" spacing={2}>
-      <ToggleGroupItem value="day">Day</ToggleGroupItem>
-      <ToggleGroupItem value="week">Week</ToggleGroupItem>
-      <ToggleGroupItem value="month">Month</ToggleGroupItem>
+    <ToggleGroup type="single" defaultValue="grid" spacing={2} aria-label="Layout">
+      <ToggleGroupItem value="list">List</ToggleGroupItem>
+      <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+      <ToggleGroupItem value="board">Board</ToggleGroupItem>
     </ToggleGroup>
   ),
 };

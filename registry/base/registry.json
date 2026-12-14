@@ -26,8 +26,7 @@
       "type": "registry:ui",
       "title": "Activity Feed",
       "description": "A vertical feed of events on a rail of dots, icons or avatars, grouped by day, with a compact variant.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/activity-feed.tsx",
@@ -144,8 +143,8 @@
       "type": "registry:ui",
       "title": "Badge",
       "description": "A small label.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": ["class-variance-authority@0.7.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/badge.tsx",
@@ -164,8 +163,8 @@
       "type": "registry:ui",
       "title": "Banner",
       "description": "A page-level announcement strip: tones, icon, actions, dismissible, sticky.",
-      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.2", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/utils"],
+      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.2"],
+      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/banner.tsx",
@@ -184,8 +183,14 @@
       "type": "registry:ui",
       "title": "Branched Menu",
       "description": "A collapsible vertical menu whose child items branch off a vertical trunk with an animated elbow tracing the active or hovered item.",
-      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/use-controllable-state", "@bibz/utils"],
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/use-controllable-state",
+        "@bibz/utils",
+        "@bibz/slot"
+      ],
       "files": [
         {
           "path": "ui/branched-menu.tsx",
@@ -204,8 +209,7 @@
       "type": "registry:ui",
       "title": "Breadcrumb",
       "description": "The path to the current page.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/icons", "@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/breadcrumb.tsx",
@@ -224,8 +228,8 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "A button with eight variants, eight sizes, loading state, micro-animations and component material effects.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": ["class-variance-authority@0.7.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/button.tsx",
@@ -244,8 +248,8 @@
       "type": "registry:ui",
       "title": "Button Group",
       "description": "Buttons joined into one control.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/separator", "@bibz/utils"],
+      "dependencies": ["class-variance-authority@0.7.1"],
+      "registryDependencies": ["@bibz/separator", "@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/button-group.tsx",
@@ -284,8 +288,7 @@
       "type": "registry:ui",
       "title": "Card",
       "description": "A raised panel made of parts: header, title, description, action, content, footer.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/card.tsx",
@@ -532,8 +535,8 @@
       "type": "registry:ui",
       "title": "Description List",
       "description": "Term and value pairs: horizontal, vertical or grid, with dividers and copyable values.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/copy-button", "@bibz/utils"],
+      "dependencies": ["class-variance-authority@0.7.1"],
+      "registryDependencies": ["@bibz/copy-button", "@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/description-list.tsx",
@@ -631,13 +634,13 @@
       "type": "registry:ui",
       "title": "Editable",
       "description": "Text that becomes a field in place: Enter or blur to confirm, Escape to cancel.",
-      "dependencies": ["radix-ui@1.8.4"],
       "registryDependencies": [
         "@bibz/button",
         "@bibz/icons",
         "@bibz/input",
         "@bibz/use-controllable-state",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/slot"
       ],
       "files": [
         {
@@ -716,14 +719,15 @@
       "type": "registry:ui",
       "title": "File Upload",
       "description": "A dropzone and the selected files as a list, a stack of cards or a row of thumbnails: drag and drop, browse, type and size checks, per-file progress and remove.",
-      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
+      "dependencies": ["motion@15.0.2"],
       "registryDependencies": [
         "@bibz/button",
         "@bibz/icons",
         "@bibz/motion",
         "@bibz/progress",
         "@bibz/use-controllable-state",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/slot"
       ],
       "files": [
         {
@@ -744,7 +748,7 @@
       "title": "Form",
       "description": "React Hook Form bindings that wire labels, descriptions and errors to a field.",
       "dependencies": ["radix-ui@1.8.4", "react-hook-form@7.93.0"],
-      "registryDependencies": ["@bibz/label", "@bibz/utils"],
+      "registryDependencies": ["@bibz/label", "@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/form.tsx",
@@ -888,8 +892,8 @@
       "type": "registry:ui",
       "title": "Item",
       "description": "A list row: media, title, description and actions.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/separator", "@bibz/utils"],
+      "dependencies": ["class-variance-authority@0.7.1"],
+      "registryDependencies": ["@bibz/separator", "@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/item.tsx",
@@ -1031,8 +1035,14 @@
       "type": "registry:ui",
       "title": "Mobile Dock",
       "description": "Mobile bottom navigation bar with spring active pill, swipe-up overflow drawer, liquid gooey quick-action button, and floating capsule variant.",
-      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/use-controllable-state", "@bibz/utils"],
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": [
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/use-controllable-state",
+        "@bibz/utils",
+        "@bibz/slot"
+      ],
       "files": [
         {
           "path": "ui/mobile-dock.tsx",
@@ -1184,8 +1194,7 @@
       "type": "registry:ui",
       "title": "Page Header",
       "description": "A structured page top header with breadcrumb, eyebrow, display title, description, actions, metadata and tabs over a hairline divider.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/page-header.tsx",
@@ -1257,6 +1266,26 @@
       }
     },
     {
+      "name": "dial",
+      "type": "registry:ui",
+      "title": "Dial",
+      "description": "A radial menu: tap or hold a round button for rings you turn to pick live, or slider rings for numbers. Arc, oval or straight rows; corner, edge, fullscreen or floating.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
+      "files": [
+        {
+          "path": "ui/dial.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dial.tsx"
+        }
+      ],
+      "categories": ["base", "forms", "toggles"],
+      "meta": {
+        "tags": ["wheel", "rotary", "radial menu", "pie menu", "cogwheel", "picker", "switcher", "fab"],
+        "useCases": ["theme or style switcher", "pick one of many with a spin", "settings quick menu"]
+      }
+    },
+    {
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
@@ -1301,8 +1330,8 @@
       "type": "registry:ui",
       "title": "QR Code",
       "description": "An SVG QR code in the theme's ink: size, error-correction level, quiet zone, centre logo, live refresh countdown, scan sweep, and PNG/SVG download.",
-      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4", "uqr@0.1.3"],
-      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/motion", "@bibz/utils"],
+      "dependencies": ["motion@15.0.2", "uqr@0.1.3"],
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/motion", "@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/qr-code.tsx",
@@ -1565,7 +1594,7 @@
       "type": "registry:ui",
       "title": "Sidebar",
       "description": "Modular multi-slot resizable side navigation with 5 animated designs (classic, organic, flyout, branched, bento), hover-expand, appearance customizer, and 6 mobile modes.",
-      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.2", "radix-ui@1.8.4"],
+      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.2"],
       "registryDependencies": [
         "@bibz/button",
         "@bibz/icons",
@@ -1578,7 +1607,8 @@
         "@bibz/tooltip",
         "@bibz/use-controllable-state",
         "@bibz/use-mobile",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/slot"
       ],
       "files": [
         {
@@ -1774,13 +1804,14 @@
       "type": "registry:ui",
       "title": "Swipe Actions",
       "description": "A list row that reveals actions on a horizontal swipe (touch, mouse, trackpad), two steps to fire, with a menu and keyboard fallback and a live announcement.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
+      "dependencies": ["class-variance-authority@0.7.1"],
       "registryDependencies": [
         "@bibz/dropdown-menu",
         "@bibz/icon-button",
         "@bibz/icons",
         "@bibz/motion",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/slot"
       ],
       "files": [
         {
@@ -2265,6 +2296,90 @@
       "meta": {
         "tags": ["zoom", "pan", "loupe", "inspector", "gallery", "image"],
         "useCases": ["zoomable media inspector", "product photo viewer"]
+      }
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "A row or column of buttons, toggles and links with one tab stop and arrow-key focus.",
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
+      "registryDependencies": ["@bibz/button", "@bibz/toggle", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/toolbar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/toolbar.tsx"
+        }
+      ],
+      "categories": ["base", "actions"],
+      "meta": {
+        "tags": ["toolbar", "formatting", "roving-focus", "toggle-group", "editor", "actions"],
+        "useCases": ["rich text formatting bar", "canvas tool palette"]
+      }
+    },
+    {
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "A reading within a known range (storage, battery, quota), with label and formatted value.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/meter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/meter.tsx"
+        }
+      ],
+      "categories": ["base", "feedback"],
+      "meta": {
+        "tags": ["meter", "gauge", "quota", "usage", "capacity", "level"],
+        "useCases": ["storage or plan quota usage", "battery or score level"]
+      }
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number Field",
+      "description": "A number typed or stepped: spin-button keys, hold-to-repeat − and + buttons, scrub area, Intl formatting.",
+      "registryDependencies": ["@bibz/icons", "@bibz/number-math", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/number-field.tsx",
+          "type": "registry:ui",
+          "target": "@ui/number-field.tsx"
+        }
+      ],
+      "categories": ["base", "forms"],
+      "meta": {
+        "tags": ["number", "numeric-input", "stepper", "spinbutton", "quantity", "scrub"],
+        "useCases": ["quantity or guest count input", "bounded numeric setting with units"]
+      }
+    },
+    {
+      "name": "autocomplete",
+      "type": "registry:ui",
+      "title": "Autocomplete",
+      "description": "Free text with suggestions: the value is what is typed, a suggestion only fills it in.",
+      "dependencies": ["cmdk@1.1.1"],
+      "registryDependencies": [
+        "@bibz/command",
+        "@bibz/multi-select",
+        "@bibz/popover",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/autocomplete.tsx",
+          "type": "registry:ui",
+          "target": "@ui/autocomplete.tsx"
+        }
+      ],
+      "categories": ["base", "forms"],
+      "meta": {
+        "tags": ["autocomplete", "suggestions", "typeahead", "free-text", "search", "async"],
+        "useCases": ["tag or email input with suggestions", "search box with remote suggestions"]
       }
     }
   ]

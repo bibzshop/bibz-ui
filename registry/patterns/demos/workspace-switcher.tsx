@@ -16,7 +16,7 @@ export default function WorkspaceSwitcherDemo() {
     { id: "inv-1", name: "Northfield Studio", from: "Yann Lefèvre", role: "editor" },
   ]);
   return (
-    <div className="w-64 rounded-(--card-radius) border border-line bg-sidebar p-2">
+    <div className="w-72 rounded-(--card-radius) border border-line bg-sidebar p-2">
       <WorkspaceSwitcher
         workspaces={workspaces}
         value={active}

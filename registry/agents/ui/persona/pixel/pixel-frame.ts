@@ -20,7 +20,7 @@ export type PixelMood =
   | "yum";
 
 /** A body silhouette as a signed distance in body-local cells (negative = inside). */
-export interface Shape {
+export interface PixelShape {
   readonly sdf: (x: number, y: number, t: number) => number;
   readonly top: number;
   readonly bottom: number;
@@ -41,7 +41,7 @@ export interface Shape {
 export interface Frame {
   readonly r: Raster;
   readonly look: PersonaLook;
-  readonly shape: Shape;
+  readonly shape: PixelShape;
   readonly t: number;
   readonly state: PixelState;
   readonly mood: PixelMood;

@@ -239,7 +239,12 @@ export function FlowCiPipeline({
   };
 
   return (
-    <div className={cn("h-[600px] w-full overflow-hidden rounded-(--card-radius) border", className)}>
+    <div
+      className={cn(
+        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        className,
+      )}
+    >
       <Flow
         id="flow-ci-pipeline"
         nodes={nodes}
@@ -256,7 +261,7 @@ export function FlowCiPipeline({
         <FlowLayout engine="elk" direction="LR" spacing={20} rankSpacing={56} groupPadding={[48, 20, 20, 20]}>
           <FlowLayoutControls engines={[]} algorithms={[]} directions={["LR", "TB"]} />
         </FlowLayout>
-        <FlowPanel position="top-left" className="flex items-center gap-2 p-1.5 pl-3 text-xs">
+        <FlowPanel position="top-left" className="flex items-center gap-2 p-1.5 pl-3 text-xs max-sm:top-16">
           <GitBranch className="size-3.5 text-muted-foreground" aria-hidden />
           <span className="font-mono">{reference}</span>
           <Button size="sm" onClick={run} disabled={running}>

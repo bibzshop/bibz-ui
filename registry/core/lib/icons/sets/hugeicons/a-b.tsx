@@ -22,7 +22,6 @@ import AlignHorizontalJustifyEndIcon from "@hugeicons/core-free-icons/AlignHoriz
 import AlignHorizontalJustifyStartIcon from "@hugeicons/core-free-icons/AlignHorizontalJustifyStartIcon";
 import AlignHorizontalSpaceAroundIcon from "@hugeicons/core-free-icons/AlignHorizontalSpaceAroundIcon";
 import AlignHorizontalSpaceBetweenIcon from "@hugeicons/core-free-icons/AlignHorizontalSpaceBetweenIcon";
-import AlignLeftIcon from "@hugeicons/core-free-icons/AlignLeftIcon";
 import AlignStartHorizontalIcon from "@hugeicons/core-free-icons/AlignStartHorizontalIcon";
 import AlignStartVerticalIcon from "@hugeicons/core-free-icons/AlignStartVerticalIcon";
 import AlignVerticalDistributeCenterIcon from "@hugeicons/core-free-icons/AlignVerticalDistributeCenterIcon";
@@ -240,7 +239,6 @@ export const icons: Table = {
   AlignHorizontalJustifyStart: hi(AlignHorizontalJustifyStartIcon),
   AlignHorizontalSpaceAround: hi(AlignHorizontalSpaceAroundIcon),
   AlignHorizontalSpaceBetween: hi(AlignHorizontalSpaceBetweenIcon),
-  AlignLeft: hi(AlignLeftIcon),
   AlignStartHorizontal: hi(AlignStartHorizontalIcon),
   AlignStartVertical: hi(AlignStartVerticalIcon),
   AlignVerticalDistributeCenter: hi(AlignVerticalDistributeCenterIcon),

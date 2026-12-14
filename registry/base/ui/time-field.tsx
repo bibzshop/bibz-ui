@@ -676,7 +676,7 @@ const TimeDial: React.FC<{
       aria-label={ariaLabel}
       // `py-18` = half the dial minus half a row: the first and last values
       // can reach the centre line too, instead of stopping under the fade.
-      className="animate-rise relative z-10 h-45 w-18 snap-y snap-mandatory overflow-y-auto overscroll-contain px-1.5 py-18"
+      className="animate-rise relative z-10 h-45 min-w-18 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain px-1.5 py-18"
       style={{
         ...DIAL_SCROLLBAR,
         animationDelay: `${delay}ms`,

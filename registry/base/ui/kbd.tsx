@@ -200,4 +200,4 @@ function KeyChord({
   );
 }
 
-export { Kbd, KbdGroup, KbdShortcut, KeyChord, chordKeys, detectPlatform, keyNameForCode };
+export { chordKeys, detectPlatform, Kbd, KbdGroup, KbdShortcut, KeyChord, keyNameForCode };

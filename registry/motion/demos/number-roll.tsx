@@ -68,7 +68,7 @@ export const props = [
   { name: "prefix / suffix", type: "ReactNode" },
   { name: "from", type: "number", description: "Rolls from it the first time the number is shown." },
   { name: "trigger", type: '"view" | "mount"', default: '"view"' },
-  { name: "duration", type: "number", default: "900", description: "Roll duration, ms." },
+  { name: "duration", type: "number", description: "Roll duration, ms. Default: the style's slower duration × 2." },
   { name: "direction", type: '"auto" | "up" | "down"', default: '"auto"' },
 ];
 

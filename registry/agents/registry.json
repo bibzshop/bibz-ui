@@ -437,12 +437,7 @@
       "type": "registry:component",
       "title": "Connector card",
       "description": "The tile or row of an MCP server, skill or plugin: logo slot, name, status, toggle and action.",
-      "registryDependencies": [
-        "@bibz/utils",
-        "@bibz/icons",
-        "@bibz/card",
-        "@bibz/switch"
-      ],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/card", "@bibz/switch", "@bibz/slot"],
       "files": [
         {
           "path": "ui/connector-card.tsx",
@@ -525,7 +520,8 @@
         "@bibz/agent-icon",
         "@bibz/agent-mascot",
         "@bibz/action-loader",
-        "@bibz/persona"
+        "@bibz/persona",
+        "@bibz/slot"
       ],
       "files": [
         {

@@ -76,7 +76,7 @@ export interface WorkbenchControlProps {
   readonly onReset: () => void;
 }
 
-function GroupBlock({
+export function GroupBlock({
   title,
   hint,
   action,
@@ -315,7 +315,7 @@ function EffectPreviewChip({ id }: { id: ThemeEffect }) {
   );
 }
 
-export function StyleEffectTab({ theme, onChange }: WorkbenchControlProps) {
+export function StyleEffectTab({ theme, onChange, after }: WorkbenchControlProps & { readonly after?: ReactNode }) {
   const [kindFilter, setKindFilter] = useState<"all" | StyleKind>("all");
   const [lockCustomAxes, setLockCustomAxes] = useState(false);
 
@@ -436,6 +436,8 @@ export function StyleEffectTab({ theme, onChange }: WorkbenchControlProps) {
         )}
       </GroupBlock>
 
+      {after}
+
       <GroupBlock
         title="Global effect axis"
         hint="Shapes reveals, charts, media, and hover edges across the entire UI."
@@ -477,14 +479,14 @@ export function StyleEffectTab({ theme, onChange }: WorkbenchControlProps) {
         </div>
       </GroupBlock>
 
-      <GroupBlock title="Texture gain & motion">
+      <GroupBlock title="Effect level & motion">
         <div className="space-y-2.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-foreground">Texture intensity</span>
+            <span className="font-medium text-foreground">Effect level</span>
             <span className="font-mono text-muted-foreground tabular-nums">{theme.texture.toFixed(2)}×</span>
           </div>
           <Slider
-            aria-label="Texture intensity"
+            aria-label="Effect level"
             value={[theme.texture]}
             min={TEXTURE_RANGE.min}
             max={TEXTURE_RANGE.max}

@@ -23,6 +23,8 @@ export const layout = "padded";
 const RELEASE_NOTE = `<h2>Release 4.2</h2>
 <p>This release brings <strong>offline drafts</strong>, a faster search and <a href="https://example.com/changelog">a new changelog</a>.</p>
 <ul><li><p>Drafts sync when you are back online</p></li><li><p>Search is <mark>three times faster</mark></p></li></ul>
+<h3>Upgrading</h3>
+<ol><li><p>Update the app to 4.2 from Settings, About</p></li><li><p>Open a draft while offline to try it</p></li></ol>
 <blockquote><p>Ship small, ship often.</p></blockquote>`;
 
 function FullToolbar() {

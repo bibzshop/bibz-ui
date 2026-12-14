@@ -35,7 +35,7 @@ const RUN: { action: LoaderAction; label: string; ms: number }[] = [
   { action: "success", label: "Done in 6.4 s", ms: 2400 },
 ];
 
-export const layout = "padded";
+export const layout = "center";
 
 /** One agent run, looping: think → tool → write → success. */
 function Run({ variant }: { variant: LoaderVariant }) {

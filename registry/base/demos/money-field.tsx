@@ -4,7 +4,13 @@ import { MoneyField } from "@/registry/base/ui/money-field";
 
 export default function MoneyFieldDemo() {
   const [value, setValue] = React.useState(12.5);
-  return <MoneyField label="Monthly budget" value={value} onValueChange={setValue} locale="en-US" />;
+  return (
+    <div className="grid w-full max-w-xs gap-2">
+      <span className="text-sm leading-none font-medium">Monthly budget</span>
+      <MoneyField label="Monthly budget" value={value} onValueChange={setValue} locale="en-US" />
+      <p className="text-sm text-muted-foreground">Arrow keys step by one cent.</p>
+    </div>
+  );
 }
 
 export const variants = {

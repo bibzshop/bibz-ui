@@ -14,7 +14,7 @@ import {
 import { ActivityIcon, UsersIcon, ZapIcon } from "@/registry/core/lib/icons";
 import { type ChartConfig, ChartContainer } from "@/registry/data/ui/chart";
 
-export const layout = "padded";
+export const layout = "center";
 
 export default function StatCardDemo() {
   return (

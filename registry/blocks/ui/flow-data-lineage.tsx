@@ -299,7 +299,12 @@ export function FlowDataLineage({ tables = TABLES, links = LINKS, onSelect, clas
   };
 
   return (
-    <div className={cn("h-[640px] w-full overflow-hidden rounded-(--card-radius) border", className)}>
+    <div
+      className={cn(
+        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        className,
+      )}
+    >
       <Flow
         id="flow-data-lineage"
         nodes={nodes}
@@ -318,7 +323,7 @@ export function FlowDataLineage({ tables = TABLES, links = LINKS, onSelect, clas
           <FlowLayoutControls engines={[]} algorithms={[]} directions={[]} />
         </FlowLayout>
         <FlowControls showLock={false} />
-        <FlowMiniMap />
+        <FlowMiniMap className="max-sm:hidden" />
       </Flow>
     </div>
   );

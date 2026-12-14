@@ -260,7 +260,7 @@ export function Pricing({
         <section
           data-slot="pricing-plans"
           aria-label="Plans"
-          className="grid gap-4 @2xl/pricing:grid-cols-2 @5xl/pricing:grid-cols-4"
+          className="grid gap-x-4 gap-y-4 @2xl/pricing:grid-cols-2 @5xl/pricing:grid-cols-4"
         >
           {plans.map((plan) => {
             const price = billing === "yearly" ? plan.yearly : plan.monthly;
@@ -270,7 +270,10 @@ export function Pricing({
                 key={plan.id}
                 data-slot="pricing-plan"
                 data-highlighted={plan.highlighted || undefined}
-                className={cn("relative gap-5", plan.highlighted && "border-primary ring-1 ring-primary")}
+                className={cn(
+                  "relative row-span-4 grid grid-rows-subgrid gap-y-5",
+                  plan.highlighted && "border-primary ring-1 ring-primary",
+                )}
               >
                 <CardHeader className="gap-2">
                   <div className="flex items-center justify-between gap-2">
@@ -311,7 +314,7 @@ export function Pricing({
                     {current ? "Current plan" : plan.cta}
                   </Button>
                 </CardContent>
-                <CardFooter className="mt-auto flex-col items-start gap-3 border-t border-line pt-5">
+                <CardFooter className="flex-col items-start gap-3 border-t border-line pt-5">
                   {plan.includes ? <p className="text-sm font-medium">{plan.includes}</p> : null}
                   <ul className="flex flex-col gap-2 text-sm">
                     {plan.features.map((f) => (

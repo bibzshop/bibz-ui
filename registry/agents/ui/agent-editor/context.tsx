@@ -4,7 +4,7 @@
  * section used on its own takes an `AgentEditorProvider` around it.
  */
 import * as React from "react";
-
+import type { BotPartName, BotRender } from "@/registry/agents/ui/agent-mascot/agent-mascot";
 import type { ModelOption } from "@/registry/ai/ui/model-selector";
 import {
   type AgentDraft,
@@ -22,7 +22,6 @@ import {
   EMPTY_AGENT_DRAFT,
   validateAgentDraft,
 } from "./types";
-import type { BotPartName, BotRender } from "@/registry/agents/ui/agent-mascot/agent-mascot";
 
 /** The lists the form picks from; each is optional, a section without its list says so. */
 export interface AgentEditorOptions {

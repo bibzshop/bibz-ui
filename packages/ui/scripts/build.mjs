@@ -10,6 +10,11 @@
  *     optional property of the declarations accept `undefined` (optional-undefined.mjs).
  *
  * Entries: @bibzshop/ui/core, /base, /ai, /data, /fx, /gantt, /motion, /patterns, /agents, /editor, /whiteboard, /blocks, /flow, /graph, /styles.css.
+ * The default primitive library (docs/primitives.md) is the unprefixed tree; each
+ * other one gets the same families under its own folder, built from the twins:
+ * @bibzshop/ui/base-ui/base, @bibzshop/ui/ui-sdk/base… `core` stays shared (one
+ * theme for all) except the files that differ per library (`slot`, `render-part`),
+ * which each library's tree carries.
  * The npm dependencies are the union of the registry items' dependencies
  * (checked here against package.json, so a new one is not forgotten).
  */
@@ -17,6 +22,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { coreOn, PRIMITIVES, resolveFile } from "../../../scripts/primitives/index.mjs";
 import { patchDir } from "./optional-undefined.mjs";
 
 const pkgDir = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -45,26 +51,33 @@ rmSync(join(pkgDir, "dist"), { recursive: true, force: true });
 const deps = new Set();
 const entries = [];
 
-for (const family of FAMILIES) {
+/**
+ * Copies one family into `src/generated/<lib.path><family>/`, rewriting `@/registry/…`
+ * imports into relative paths. On another library, each file is its twin when one
+ * exists, and imports of shared core files point at the one shared core tree.
+ */
+function buildFamily(family, lib) {
   const inc = rootReg.include.find((i) => i === `registry/${family}/registry.json`);
-  if (!inc) continue;
+  if (!inc) return;
   const reg = JSON.parse(readFileSync(join(root, inc), "utf8"));
-  if (reg.items.length === 0) continue;
-  mkdirSync(join(out, family), { recursive: true });
+  if (reg.items.length === 0) return;
+  const base = join(out, lib.path);
   const exportsOf = [];
   for (const item of reg.items) {
     for (const d of item.dependencies ?? [])
       deps.add(d.startsWith("@") ? `@${d.slice(1).split("@")[0]}` : d.split("@")[0]);
     for (const f of item.files ?? []) {
-      const src = join(root, "registry", family, f.path);
-      const dest = join(out, family, f.path);
+      if (lib.path && family === "core" && !lib.core.has(f.path.replace(/\.tsx?$/, ""))) continue;
+      const src = resolveFile(join(root, "registry", family, f.path), lib.id);
+      const dest = join(base, family, f.path);
       mkdirSync(dirname(dest), { recursive: true });
       if (!/\.(tsx?)$/.test(f.path)) {
         cpSync(src, dest);
         continue;
       }
       const code = readFileSync(src, "utf8").replace(/(["'])@\/registry\/([^"']+)\1/g, (_, q, spec) => {
-        let rel = relative(dirname(dest), join(out, spec));
+        const shared = spec.startsWith("core/") && !lib.core.has(spec.slice("core/".length));
+        let rel = relative(dirname(dest), join(shared ? out : base, spec));
         if (!rel.startsWith(".")) rel = `./${rel}`;
         return `${q}${rel}${q}`;
       });
@@ -78,8 +91,15 @@ for (const family of FAMILIES) {
   const unique = [...new Set(exportsOf)].filter(
     (p) => !(family === "core" && /\/icons\/(store|swappable|icons)$/.test(p)),
   );
-  writeFileSync(join(out, family, "index.ts"), `${unique.map((p) => `export * from "${p}";`).join("\n")}\n`);
-  entries.push(family);
+  writeFileSync(join(base, family, "index.ts"), `${unique.map((p) => `export * from "${p}";`).join("\n")}\n`);
+  // `@bibzshop/ui/base-ui/base` resolves through the package's "./*" export to `<lib>/base.js`.
+  if (lib.path) writeFileSync(join(base, `${family}.ts`), `export * from "./${family}/index";\n`);
+  entries.push(`${lib.path}${family}`);
+}
+
+for (const lib of PRIMITIVES) {
+  const tree = { id: lib.id, path: lib.path, core: coreOn(lib.id) };
+  for (const family of FAMILIES) buildFamily(family, tree);
 }
 
 // The stylesheet, with a @source so Tailwind sees the package's classes.

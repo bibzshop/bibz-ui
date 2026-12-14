@@ -10,11 +10,10 @@
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import { AnimatePresence, motion } from "motion/react";
-import { Slot } from "radix-ui";
 import * as React from "react";
-
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, XIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
+import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 // The status inks are the ones `status-indicator` uses; the solid fills pair each
@@ -33,33 +32,65 @@ const bannerVariants = cva(
       variant: {
         soft: "text-foreground",
         subtle: "text-foreground",
-        outline: "border bg-card text-foreground shadow-(--card-shadow)",
+        outline: "border bg-card surface-card text-foreground shadow-(--card-shadow)",
         solid: "border-transparent",
       },
     },
     compoundVariants: [
-      { variant: "soft", tone: "neutral", className: "border-line bg-surface-raised [&>svg]:text-muted-foreground" },
-      { variant: "soft", tone: "info", className: "border-info/25 bg-info/10 [&>svg]:text-info" },
-      { variant: "soft", tone: "success", className: "border-success/25 bg-success/10 [&>svg]:text-success" },
+      {
+        variant: "soft",
+        tone: "neutral",
+        className: "border-line bg-surface-raised surface-raised [&>svg]:text-muted-foreground",
+      },
+      {
+        variant: "soft",
+        tone: "info",
+        className: "border-info/25 bg-[color-mix(in_oklab,var(--card)_88%,var(--info))] [&>svg]:text-info",
+      },
+      {
+        variant: "soft",
+        tone: "success",
+        className: "border-success/25 bg-[color-mix(in_oklab,var(--card)_88%,var(--success))] [&>svg]:text-success",
+      },
       {
         variant: "soft",
         tone: "warning",
-        className: "border-warning/30 bg-warning/15 [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
+        className:
+          "border-warning/30 bg-[color-mix(in_oklab,var(--card)_83%,var(--warning))] [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
       },
       {
         variant: "soft",
         tone: "danger",
-        className: "border-destructive/25 bg-destructive/10 [&>svg]:text-destructive",
+        className:
+          "border-destructive/25 bg-[color-mix(in_oklab,var(--card)_88%,var(--destructive))] [&>svg]:text-destructive",
       },
-      { variant: "subtle", tone: "neutral", className: "border-line-subtle bg-surface-sunken/70 [&>svg]:text-muted-foreground" },
-      { variant: "subtle", tone: "info", className: "border-info/20 bg-info/6 [&>svg]:text-info" },
-      { variant: "subtle", tone: "success", className: "border-success/20 bg-success/6 [&>svg]:text-success" },
+      {
+        variant: "subtle",
+        tone: "neutral",
+        className: "border-line-subtle bg-surface-sunken/70 surface-sunken [&>svg]:text-muted-foreground",
+      },
+      {
+        variant: "subtle",
+        tone: "info",
+        className: "border-info/20 bg-[color-mix(in_oklab,var(--card)_92%,var(--info))] [&>svg]:text-info",
+      },
+      {
+        variant: "subtle",
+        tone: "success",
+        className: "border-success/20 bg-[color-mix(in_oklab,var(--card)_92%,var(--success))] [&>svg]:text-success",
+      },
       {
         variant: "subtle",
         tone: "warning",
-        className: "border-warning/25 bg-warning/10 [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
+        className:
+          "border-warning/25 bg-[color-mix(in_oklab,var(--card)_88%,var(--warning))] [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
       },
-      { variant: "subtle", tone: "danger", className: "border-destructive/20 bg-destructive/6 [&>svg]:text-destructive" },
+      {
+        variant: "subtle",
+        tone: "danger",
+        className:
+          "border-destructive/20 bg-[color-mix(in_oklab,var(--card)_92%,var(--destructive))] [&>svg]:text-destructive",
+      },
       { variant: "outline", tone: "neutral", className: "border-line [&>svg]:text-muted-foreground" },
       { variant: "outline", tone: "info", className: "border-info/40 [&>svg]:text-info" },
       { variant: "outline", tone: "success", className: "border-success/40 [&>svg]:text-success" },
@@ -138,7 +169,7 @@ function Banner({
 
   const DefaultIcon = TONE_ICON[tone ?? "neutral"];
   const leading = icon === false ? null : (icon ?? (DefaultIcon ? <DefaultIcon aria-hidden /> : null));
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   const urgent = tone === "warning" || tone === "danger";
 
   return (
@@ -237,4 +268,4 @@ function BannerClose({
   );
 }
 
-export { Banner, BannerContent, BannerTitle, BannerDescription, BannerActions, BannerClose, bannerVariants };
+export { Banner, BannerActions, BannerClose, BannerContent, BannerDescription, BannerTitle, bannerVariants };

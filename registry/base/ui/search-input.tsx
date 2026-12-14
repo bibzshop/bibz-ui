@@ -13,11 +13,10 @@
  *   <SearchInput aria-label="Search issues" shortcut={["mod", "K"]} onSearch={setQuery} loading={isFetching} />
  */
 import * as React from "react";
-
+import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/registry/base/ui/input-group";
 import { detectPlatform, KbdShortcut } from "@/registry/base/ui/kbd";
 import { Spinner } from "@/registry/base/ui/spinner";
-import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 import { Search, X } from "@/registry/core/lib/icons";
 import type { EffectProp } from "@/registry/core/lib/utils";
 

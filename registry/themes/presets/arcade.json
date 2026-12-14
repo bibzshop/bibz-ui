@@ -5,8 +5,32 @@
   "chroma": 1,
   "skin": "bitmap",
   "texture": 2.2,
-  "icons": { "set": "tabler", "stroke": "bold", "duotone": false },
-  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "icons": {
+    "set": "tabler",
+    "stroke": "bold",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "style",
+    "display": "style",
+    "code": "style"
+  },
   "mode": "dark",
-  "motion": "full"
+  "motion": "full",
+  "animation": "glitch",
+  "material": {
+    "id": "pixel",
+    "params": {
+      "cell": 10,
+      "dither": 70
+    }
+  },
+  "atmosphere": {
+    "backdrop": "grid",
+    "shaders": {
+      "scan": 0.5,
+      "vignette": 0.5
+    },
+    "layer": "over"
+  }
 }

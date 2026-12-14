@@ -1,15 +1,14 @@
 "use client";
 
+import { cva, type VariantProps } from "class-variance-authority";
 /**
  * Field — a form field layout: label, control, description and errors.
  * Parts: FieldSet, FieldLegend, FieldGroup, Field (`orientation`), FieldContent, FieldLabel, FieldTitle, FieldDescription, FieldSeparator, FieldError.
  */
 import { useMemo } from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-
-import { cn } from "@/registry/core/lib/utils";
 import { Label } from "@/registry/base/ui/label";
 import { Separator } from "@/registry/base/ui/separator";
+import { cn } from "@/registry/core/lib/utils";
 
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
@@ -218,13 +217,13 @@ function FieldError({
 
 export {
   Field,
-  FieldLabel,
+  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
+  FieldLabel,
   FieldLegend,
   FieldSeparator,
   FieldSet,
-  FieldContent,
   FieldTitle,
 };

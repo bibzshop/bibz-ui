@@ -1,7 +1,14 @@
 import { DitherLogo } from "@/registry/fx/ui/dither-logo";
 
 export default function DitherLogoDemo() {
-  return <DitherLogo text="BIBZ UI" pitch={6} />;
+  return (
+    <div className="flex max-w-md flex-col items-center gap-4 text-center">
+      <DitherLogo text="BIBZ UI" pitch={6} />
+      <p className="text-pretty text-sm text-muted-foreground">
+        A wordmark set in dots, shaded with the theme's own ink and accent.
+      </p>
+    </div>
+  );
 }
 
 export const variants = {

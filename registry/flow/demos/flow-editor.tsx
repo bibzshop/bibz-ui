@@ -13,34 +13,34 @@ const NODES: FlowKindNodeType[] = [
   {
     id: "order",
     type: "trigger",
-    position: { x: 0, y: 40 },
+    position: { x: 180, y: 0 },
     data: { label: "New order", params: { source: "event", event: "order.created" } },
   },
   {
     id: "customer",
     type: "http",
-    position: { x: 340, y: 20 },
+    position: { x: 160, y: 130 },
     data: { label: "Fetch customer", params: { method: "GET", url: "https://api.shop.dev/customers/{{id}}" } },
   },
   {
     id: "vip",
     type: "condition",
-    position: { x: 680, y: 10 },
+    position: { x: 160, y: 320 },
     data: { label: "VIP customer?", params: { expression: "{{ $json.orders }} > 10" } },
   },
   {
     id: "gift",
     type: "code",
-    position: { x: 1020, y: -140 },
+    position: { x: -80, y: 520 },
     data: { label: "Add a gift" },
   },
   {
     id: "wait",
     type: "delay",
-    position: { x: 1020, y: 200 },
+    position: { x: 400, y: 540 },
     data: { label: "Wait a day", params: { amount: 1, unit: "days" } },
   },
-  { id: "done", type: "output", position: { x: 1380, y: 60 }, data: { label: "Done" } },
+  { id: "done", type: "output", position: { x: 190, y: 760 }, data: { label: "Done" } },
 ];
 
 const EDGES: FlowEdgeType[] = [
@@ -54,7 +54,7 @@ const EDGES: FlowEdgeType[] = [
 
 export default function FlowEditorDemo() {
   return (
-    <FlowEditor className="h-[680px] rounded-(--card-radius) border">
+    <FlowEditor direction="TB" className="h-[680px] rounded-(--card-radius) border">
       <FlowPalette />
       <FlowEditorCanvas defaultNodes={NODES} defaultEdges={EDGES} fitView controls snap>
         <FlowEditorToolbar />

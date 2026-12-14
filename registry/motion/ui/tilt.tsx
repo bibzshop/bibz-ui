@@ -9,8 +9,8 @@
  * The glare is white light (`--tilt-glare` to change it). Give it the surface's shape (`rounded-(--card-radius)`) so the glare clips.
  */
 import { utils } from "animejs";
-import { Slot } from "radix-ui";
 import type * as React from "react";
+import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
 import { useAnime } from "@/registry/motion/lib/anime";
@@ -80,7 +80,7 @@ export function Tilt({
     [max, scale, perspective],
   );
 
-  const Comp = asChild ? Slot.Root : "div";
+  const Comp = asChild ? Slot : "div";
   return (
     <Comp ref={ref} data-slot="tilt" className={cn("relative transform-3d", className)} style={style} {...props}>
       {asChild ? (

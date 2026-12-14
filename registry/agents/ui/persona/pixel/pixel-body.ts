@@ -1,7 +1,7 @@
 // Copied from Myne (packages/ui/src/lib/persona/body.ts), Leo's own code.
 import type { PersonaPart as PersonaPartId } from "../types";
 
-import type { Frame, Shape } from "./pixel-frame";
+import type { Frame, PixelShape } from "./pixel-frame";
 import { BODY, GRID, Role, SEC } from "./pixel-raster";
 
 const sdfRoundRect = (x: number, y: number, hw: number, hh: number, rad: number) => {
@@ -12,7 +12,7 @@ const sdfRoundRect = (x: number, y: number, hw: number, hh: number, rad: number)
 const sdfEllipse = (x: number, y: number, rx: number, ry: number) =>
   (Math.hypot(x / rx, y / ry) - 1) * Math.min(rx, ry);
 
-export const SHAPES: Record<PersonaPartId<"shape">, Shape> = {
+export const SHAPES: Record<PersonaPartId<"shape">, PixelShape> = {
   round: {
     sdf: (x, y) => Math.hypot(x, y) - 15,
     top: -15,

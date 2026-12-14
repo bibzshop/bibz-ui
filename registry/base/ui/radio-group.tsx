@@ -1,11 +1,11 @@
 "use client";
 
+import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 /**
  * RadioGroup — one choice among options.
  * Parts: RadioGroup (`value`, `onValueChange`), RadioGroupItem (`value`).
  */
 import * as React from "react";
-import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 
 import { CircleIcon } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -50,7 +50,7 @@ function RadioGroupItem({
     >
       <RadioGroupPrimitive.Indicator
         data-slot="radio-group-indicator"
-        className="relative flex items-center justify-center"
+        className="relative flex items-center justify-center animate-in fade-in-0 zoom-in-60 duration-base ease-spring motion-reduced:animate-none"
       >
         <CircleIcon className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 fill-primary" />
       </RadioGroupPrimitive.Indicator>
