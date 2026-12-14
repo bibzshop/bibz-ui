@@ -64,7 +64,7 @@ const SERVICES: Service[] = NAMES.map((name, i) => ({
 const profile = defineGrid<Service>({
   id: "services",
   columns: {
-    name: { type: "text", label: "Service", sort: true, search: true, edit: true, hideable: false },
+    name: { type: "text", label: "Service", sort: true, search: true, edit: true, hideable: false, locked: true },
     owner: { type: "text", label: "Owner", sort: true, search: true },
     status: {
       type: "enum",
