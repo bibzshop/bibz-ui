@@ -8,6 +8,58 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-3-0",
+    version: "1.3.0",
+    date: "Dec 15, 2026",
+    title: "Layers you can feel",
+    summary:
+      "The engine gets its punch: glass and liquid now refract colourful orbs or poster shapes, controls react in the material's own way (liquid swells and squashes, clay lifts and sinks, pixel snaps), pages and panels cascade in, fields land their focus and shake when invalid, pages cross-fade with the animation preset, and seedTheme draws a whole theme from a word. Every family got a polish pass.",
+    changes: [
+      {
+        id: "130-1",
+        category: "added",
+        title:
+          "Engine: orbs and shapes backdrops, data-enter entrance cascade, field motion (focus, invalid shake, check draw), progress grow-in, view transitions, per-material control interactions, seedTheme; liquid refracts live only on floating panes",
+        ref: "theme",
+      },
+      {
+        id: "130-2",
+        category: "added",
+        title:
+          "Five themes: Crystal, Mercury, Fanzine, Clay, Screen; Liquid, Holo, Riso, Frost, Poster, Soft and Arcade retuned",
+        ref: "preset-crystal · preset-mercury · preset-fanzine · preset-clay · preset-screen · preset-liquid · preset-holo · preset-riso",
+      },
+      {
+        id: "130-3",
+        category: "improved",
+        title:
+          "Tabs slide a stretching indicator (a lens in liquid); the segmented control thumb stretches the same way; card gains CardMedia and an aligned CardAction; table gains numeric and sticky options",
+        ref: "tabs · segmented-control · card · table",
+      },
+      {
+        id: "130-4",
+        category: "improved",
+        title:
+          "Overlays and feedback: opaque alert and banner tints, larger dialog and sheet close targets, aligned menu indicators, shimmer skeleton, coloured toast icons; the mobile sidebar no longer pops the keyboard",
+        ref: "alert · banner · dialog · sheet · dropdown-menu · context-menu · skeleton · sonner · empty · sidebar",
+      },
+      {
+        id: "130-5",
+        category: "improved",
+        title:
+          "Forms: radio indicator pops in, native-select stretches, every demo with labels and hints; collapsible animates; resizable grip, breadcrumb ellipsis and loading buttons fixed",
+        ref: "radio-group · native-select · recurrence-picker · shortcut-recorder · collapsible · resizable · breadcrumb · button",
+      },
+      {
+        id: "130-6",
+        category: "improved",
+        title:
+          "Motion, data and AI: number-roll follows the motion roles, text-rotate and typewriter and canvas loops pause offscreen, flow editor usable on phones, editor prose balanced, missing surface utilities added",
+        ref: "number-roll · text-rotate · text-typewriter · constellation-grid · flex-carousel · flow-editor · rich-text-editor · whiteboard-toolbar · status-capsule · settings",
+      },
+    ],
+  },
+  {
     id: "v1-2-0",
     version: "1.2.0",
     date: "Dec 13, 2026",
