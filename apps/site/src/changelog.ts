@@ -8,6 +8,42 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-5-0",
+    version: "1.5.0",
+    date: "Dec 15, 2026",
+    title: "Spin the design",
+    summary:
+      "A new Dial: a cogwheel you spin to pick a value, live. The site's design button is now a round cog that opens one wheel per layer (look, style, material, motion, backdrop, mode). The engine got a performance pass, and the looks a contrast pass.",
+    changes: [
+      {
+        id: "150-1",
+        category: "added",
+        title:
+          "Dial: a looping cogwheel picker (drag, scroll, arrow keys or tap) with live and settled callbacks; DialMenu puts one wheel per category behind a round button",
+        ref: "dial",
+      },
+      {
+        id: "150-2",
+        category: "improved",
+        title:
+          "Performance: the aurora drifts on the compositor instead of repainting the page, the pointer no longer restyles the whole document on every move, entrances cost one reflow per container, the goo layer sleeps until used, dither and ascii stop drawing off screen",
+        ref: "theme · dither · ascii",
+      },
+      {
+        id: "150-3",
+        category: "fixed",
+        title:
+          "Contrast: toast descriptions follow the theme in dark looks; brutalist and bitmap selected rows and soft buttons read; clay, riso, crystal, frost and mercury colours retuned so text over them reads",
+        ref: "sonner · theme",
+      },
+      {
+        id: "150-4",
+        category: "fixed",
+        title: "Site: on a phone, swiping inside a component that drags sideways itself no longer also changes page",
+      },
+    ],
+  },
+  {
     id: "v1-4-0",
     version: "1.4.0",
     date: "Dec 15, 2026",

@@ -15,7 +15,15 @@ const Toaster = ({ theme = "system", toastOptions, ...props }: ToasterProps) => 
     <Sonner
       theme={theme}
       className={`toaster group ${TYPE_ICON_TONES}`}
-      toastOptions={{ ...toastOptions, classNames: { toast: "surface-floating", ...toastOptions?.classNames } }}
+      toastOptions={{
+        ...toastOptions,
+        classNames: {
+          toast: "surface-floating",
+          // Sonner tints the description from the OS theme; the surface follows ours.
+          description: "text-muted-foreground!",
+          ...toastOptions?.classNames,
+        },
+      }}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,
