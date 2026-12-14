@@ -245,7 +245,7 @@ export function evalField(
           const ey = (P[o + 4] as number) - ay;
           const len2 = ex * ex + ey * ey;
           let h = len2 > 0 ? (dx * ex + dy * ey) / len2 : 0;
-          h = h < 0 ? 0 : h > 1 ? 1 : h;
+          h = h < 0 ? 0 : Math.min(h, 1);
           const cx = dx - ex * h;
           const cy = dy - ey * h;
           const ra = P[o + 5] as number;
@@ -257,8 +257,8 @@ export function evalField(
           const r = P[o + 5] as number;
           const bx = Math.abs(dx) - (P[o + 3] as number) + r;
           const by = Math.abs(dy) - (P[o + 4] as number) + r;
-          const ox = bx > 0 ? bx : 0;
-          const oy = by > 0 ? by : 0;
+          const ox = Math.max(bx, 0);
+          const oy = Math.max(by, 0);
           di = Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(bx, by), 0) - r;
           ri = Math.min(P[o + 3] as number, P[o + 4] as number) * 0.6;
           break;
@@ -307,8 +307,8 @@ export function evalField(
 
   const last = n - 1;
   for (let j = 0; j < n + STEP; j += STEP) {
-    const jj = j > last ? last : j;
-    for (let i = 0; i < n + STEP; i += STEP) sample(i > last ? last : i, jj);
+    const jj = Math.min(j, last);
+    for (let i = 0; i < n + STEP; i += STEP) sample(Math.min(i, last), jj);
   }
   const far = STEP * u * 1.5;
   for (let j = 0; j < n; j += STEP) {

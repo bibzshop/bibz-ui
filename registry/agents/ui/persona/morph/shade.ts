@@ -101,7 +101,7 @@ const KZ = 0.675;
 
 const smooth = (a: number, b: number, x: number) => {
   const v = (x - a) / (b - a);
-  const c = v < 0 ? 0 : v > 1 ? 1 : v;
+  const c = v < 0 ? 0 : Math.min(v, 1);
   return c * c * (3 - 2 * c);
 };
 
@@ -188,12 +188,12 @@ export function shadeGoo(
         const inside = smooth(1.1, 0.92, Math.sqrt(dx * dx + dy * dy));
         let mark = 0;
         if (p.pattern === "stripes") mark = smooth(0.1, 0.45, Math.sin(dy * 10.5 - 1.2)) * smooth(0.28, 0.4, dy);
-        else if (p.pattern === "spots") mark = smooth(0.6, 0.66, noise(x * 0.36 + 9, y * 0.36 + 4));
+        else if (p.pattern === "spots") mark = smooth(0.6, 0.66, noise(x * 0.62 + 9, y * 0.62 + 4));
         else if (p.pattern === "belly") mark = smooth(1, 0.86, Math.hypot(dx / 0.62, (dy - 0.62) / 0.5));
         else mark = smooth(-0.15, 0.15, Math.sin(dx * 7.2) * Math.sin(dy * 7.2)) * smooth(0.3, 0.4, dy);
         m = Math.max(m, mark * inside);
       }
-      const lit = (0.3 + 0.9 * ndl) * ao;
+      const lit = (0.24 + 0.9 * ndl) * ao;
       const bleed = (thin * 0.55 + fresnel * 0.3) * (0.35 + 0.65 * ndl) * (1 - m);
       const rim = (fresnel * 0.95 + kick * kick * grazing * 1.1) * (1 - 0.6 * m);
       const wet = sharp * 1.25 + win * 0.6 + bounce;

@@ -71,9 +71,16 @@ function layerOf(px: number): CanvasRenderingContext2D | null {
   return layer;
 }
 
-const mix = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const mix = (a: Rgb, b: Rgb, k: number): Rgb => [
+  a[0] + (b[0] - a[0]) * k,
+  a[1] + (b[1] - a[1]) * k,
+  a[2] + (b[2] - a[2]) * k,
+];
 const scale = (a: Rgb, k: number): Rgb => [a[0] * k, a[1] * k, a[2] * k];
 const unit = (c: PersonaRgb): Rgb => [c[0] / 255, c[1] / 255, c[2] / 255];
+const luma = (c: Rgb) => c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15;
+/** The colour, darkened until it is no lighter than `max`: the goo stays dark whatever the accent. */
+const capped = (c: Rgb, max: number): Rgb => (luma(c) > max ? scale(c, max / luma(c)) : c);
 const css = (c: Rgb) => `rgb(${Math.round(c[0] * 255)} ${Math.round(c[1] * 255)} ${Math.round(c[2] * 255)})`;
 
 const TINTED: readonly PersonaPaletteName[] = ["main", "main-light", "main-dark", "main-deep"];
@@ -83,10 +90,15 @@ export interface MorphPainter {
   paint(ctx: CanvasRenderingContext2D, px: number, t: number, target: Pose, expr: Expression, dt: number): void;
 }
 
-export function createMorph(look: PersonaLook, size: number, framing: "full" | "head", colors: MorphColors): MorphPainter {
+export function createMorph(
+  look: PersonaLook,
+  size: number,
+  framing: "full" | "head",
+  colors: MorphColors,
+): MorphPainter {
   const rig = morphRig(look);
   const small = size < 64;
-  const n = Math.max(40, Math.min(224, Math.round(size / 8) * 8));
+  const n = Math.max(40, Math.min(192, Math.round((size * 0.9) / 8) * 8));
   const view = viewOf(rig, framing);
   let pose: Pose | null = null;
 
@@ -101,7 +113,11 @@ export function createMorph(look: PersonaLook, size: number, framing: "full" | "
       // The mood's tint, mixed into the main colour as the stylesheet does for the other designs.
       const tint = (c: Rgb): Rgb => {
         const p = pose as Pose;
-        return mix(mix(mix(c, unit(colors.warning), 0.36 * p.warning), unit(colors.destructive), 0.55 * p.destructive), unit(colors.info), 0.3 * p.info);
+        return mix(
+          mix(mix(c, unit(colors.warning), 0.36 * p.warning), unit(colors.destructive), 0.55 * p.destructive),
+          unit(colors.info),
+          0.3 * p.info,
+        );
       };
       const rgb = {} as Record<PersonaPaletteName, Rgb>;
       const inks = {} as Inks;
@@ -111,7 +127,8 @@ export function createMorph(look: PersonaLook, size: number, framing: "full" | "
         inks[name] = css(rgb[name]);
       }
       const alarm = Math.max(pose.warning, pose.destructive, pose.info * 0.6);
-      const alarmColor = pose.destructive > pose.warning ? colors.destructive : pose.warning > 0.01 ? colors.warning : colors.info;
+      const alarmColor =
+        pose.destructive > pose.warning ? colors.destructive : pose.warning > 0.01 ? colors.warning : colors.info;
       const rim = mix(rgb.glow, unit(alarmColor), alarm * 0.75);
 
       const { forward, warp, lift } = poseWarp(pose, t, rig.cx, rig.hover);
@@ -122,9 +139,16 @@ export function createMorph(look: PersonaLook, size: number, framing: "full" | "
       evalField(goo, n, view, warp, grid.dist, grid.mat, grid.thick);
 
       const entity = look.kind === "entity";
+      const depth = look.tone === "light" ? 0.28 : look.tone === "dark" ? 0.08 : 0.12;
       const paint: GooPaint = {
-        base: entity ? scale(rgb["main-deep"], 0.45) : mix(scale(rgb["main-deep"], 0.7), rgb["main-dark"], 0.2),
-        sub: look.kind === "orb" ? mix(rgb.main, rgb.glow, 0.45) : mix(rgb.main, rgb["main-light"], 0.25),
+        base: capped(
+          entity ? scale(rgb["main-deep"], 0.45) : mix(scale(rgb["main-deep"], 0.7), rgb["main-dark"], 0.2),
+          depth,
+        ),
+        sub: capped(
+          look.kind === "orb" ? mix(rgb.main, rgb.glow, 0.45) : mix(rgb.main, rgb["main-light"], 0.25),
+          depth * 4.5,
+        ),
         second: scale(rgb.second, 0.82),
         rim: scale(rim, look.kind === "spirit" ? 0.8 : 0.62),
         spec: rgb.white,
@@ -135,7 +159,13 @@ export function createMorph(look: PersonaLook, size: number, framing: "full" | "
         alpha: look.kind === "spirit" ? 0.68 : 1,
         fadeY: rig.bottom - 6 - lift,
         fadeH: rig.wisp ? 26 : 0,
-        pattern: look.pattern === "stripes" || look.pattern === "spots" || look.pattern === "belly" || look.pattern === "checker" ? look.pattern : "plain",
+        pattern:
+          look.pattern === "stripes" ||
+          look.pattern === "spots" ||
+          look.pattern === "belly" ||
+          look.pattern === "checker"
+            ? look.pattern
+            : "plain",
         px: rig.cx,
         py: (entity ? rig.cy : rig.chestY - (rig.torsoY === null ? rig.chestR * 0.2 : 0)) - lift,
         pr: rig.chestR,
@@ -186,7 +216,7 @@ export function createMorph(look: PersonaLook, size: number, framing: "full" | "
 
 /** The square of the scene a framing shows: everything, or the head. */
 function viewOf(rig: Rig, framing: "full" | "head"): View {
-  if (framing === "full") return { x: 8, y: 10, s: 104 };
+  if (framing === "full") return { x: 5, y: 3, s: 110 };
   const s = Math.max(rig.hw, rig.hh) * 2 + 12;
   const y = Math.min(rig.cy - rig.hover - s / 2, FLOOR + 4 - s);
   return { x: rig.cx - s / 2, y, s };

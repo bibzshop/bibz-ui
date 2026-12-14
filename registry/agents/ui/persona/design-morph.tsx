@@ -114,6 +114,7 @@ export function MorphDesign({
   // The painter lives as long as the look, the theme and the size; a still frame follows its mood,
   // a live one eases into it on the loop.
   const built = React.useRef("");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` and `version` stand for the look and the theme.
   React.useLayoutEffect(() => {
     const root = canvasRef.current?.parentElement;
     if (!root || !canvasRef.current?.getContext("2d")) {
@@ -128,12 +129,19 @@ export function MorphDesign({
     }
     if (still) frame(1.3 + ((seed * 1.7) % 9), true);
     else if (fresh) frame(performance.now() / 1000 + seed * 0.73, true);
-  }, [key, version, size, framing, still, seed, frame, look]);
+  }, [key, version, size, framing, still, seed, frame]);
 
   usePersonaFrame(!still && visible, (t) => frame(t + seed * 0.73, false), 30);
 
   // A fixed 2× backing store (as the pixel design): the same on server and client.
   return (
-    <canvas ref={canvasRef} width={px} height={px} data-part="morph" className="block" style={{ width: size, height: size }} />
+    <canvas
+      ref={canvasRef}
+      width={px}
+      height={px}
+      data-part="morph"
+      className="block"
+      style={{ width: size, height: size }}
+    />
   );
 }

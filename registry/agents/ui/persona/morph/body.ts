@@ -344,7 +344,8 @@ export function buildGoo(
   const crown = rig.eyeW * 0.72;
   switch (look.hat) {
     case "cat":
-      for (const sd of [-1, 1]) g.capsule(cx + sd * crown * 0.72, top + 9 * s, cx + sd * crown * 1.02, top - 6 * s, 7 * s, 0.6, 3);
+      for (const sd of [-1, 1])
+        g.capsule(cx + sd * crown * 0.72, top + 9 * s, cx + sd * crown * 1.02, top - 6 * s, 7 * s, 0.6, 3);
       break;
     case "bunny":
       for (const sd of [-1, 1]) {
@@ -358,7 +359,14 @@ export function buildGoo(
     case "horns":
       for (const sd of [-1, 1]) {
         g.limb(
-          [cx + sd * crown * 0.6, top + 7 * s, cx + sd * crown * 1.05, top - 2 * s, cx + sd * crown * 0.95, top - 13 * s],
+          [
+            cx + sd * crown * 0.6,
+            top + 7 * s,
+            cx + sd * crown * 1.05,
+            top - 2 * s,
+            cx + sd * crown * 0.95,
+            top - 13 * s,
+          ],
           4.4 * s,
           0.4,
           2.5,
@@ -368,7 +376,16 @@ export function buildGoo(
       break;
     case "mohawk":
       for (let i = -2; i <= 2; i += 1) {
-        g.capsule(cx + i * 4.6 * s, top + 4 * s, cx + i * 5.6 * s, top - (10 - Math.abs(i) * 2.2) * s, 3.3 * s, 0.5, 2.5, 1);
+        g.capsule(
+          cx + i * 4.6 * s,
+          top + 4 * s,
+          cx + i * 5.6 * s,
+          top - (10 - Math.abs(i) * 2.2) * s,
+          3.3 * s,
+          0.5,
+          2.5,
+          1,
+        );
       }
       break;
     case "sprout":
@@ -488,7 +505,12 @@ export function buildGoo(
       g.circle(x, mouthY - Math.sin(v * Math.PI) * 14, 3.8 * pose.chew, 3, 1);
     } else {
       const v = (u - 0.6) / 0.4;
-      g.circle(cx + Math.sin(v * 6) * 2, mouthY + 6 + v * (bottom - mouthY - 12), 7 * pose.chew * Math.sin(v * Math.PI), 12);
+      g.circle(
+        cx + Math.sin(v * 6) * 2,
+        mouthY + 6 + v * (bottom - mouthY - 12),
+        7 * pose.chew * Math.sin(v * Math.PI),
+        12,
+      );
     }
   }
 

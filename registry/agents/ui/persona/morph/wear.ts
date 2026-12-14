@@ -1,10 +1,10 @@
 // The hard half of the wardrobe, drawn crisp on the same canvas under, on and over the goo: hats,
 // held items, things worn at the neck and on the back, wheels and springs, the marks a pattern
 // leaves on the chest, the auras, and what a kind adds (a robot's plates and bolts, an entity's
-// stars and dust, an orb's inner light). Goo fingers climb on what the mass holds.
+// stars and dust, an orb's inner light). The mass keeps a glossy grip on what it holds.
 import type { PersonaLook } from "../types";
 import type { GooFrame, Rig } from "./body";
-import { climb, type Ctx, curve, disc, gloss, heart, line, oval, type Pen, poly, ring, rrect, star } from "./draw";
+import { type Ctx, curve, disc, gloss, heart, line, oval, type Pen, poly, ring, rrect, star } from "./draw";
 import { FLOOR, type Pose } from "./pose";
 
 /** A stable pseudo-random number in 0–1 for the i-th thing of a set. */
@@ -93,7 +93,9 @@ function aura(pen: Pen, look: PersonaLook, rig: Rig, front: boolean): void {
           const a = rand(i) * Math.PI * 2;
           const beat = Math.max(0, Math.sin(t * 2.6 + i * 1.9));
           const d = reach + rand(i, 1) * 8;
-          glowing(pen, 2, () => star(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.85, 4.2 * beat, c.glow, 4, 0.22));
+          glowing(pen, 2, () =>
+            star(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.85, 4.2 * beat, c.glow, 4, 0.22),
+          );
         }
       }
       break;
@@ -225,7 +227,9 @@ export function drawBehind(pen: Pen, look: PersonaLook, rig: Rig, frame: GooFram
     }
   }
   for (let i = 0; i < frame.behind.length; i += 3) {
-    disc(ctx, frame.behind[i] as number, frame.behind[i + 1] as number, frame.behind[i + 2] as number, c["main-deep"]);
+    const r = frame.behind[i + 2] as number;
+    disc(ctx, frame.behind[i] as number, frame.behind[i + 1] as number, r, c["main-deep"]);
+    gloss(ctx, (frame.behind[i] as number) - r * 0.3, (frame.behind[i + 1] as number) - r * 0.35, r * 0.3, r * 0.16);
   }
   if (look.neck === "cape") {
     const y = rig.neckY - 3;
@@ -275,7 +279,17 @@ export function drawBehind(pen: Pen, look: PersonaLook, rig: Rig, frame: GooFram
       rrect(ctx, cx + hw - 4, cy - hh * 0.7, 12, hh * 1.35, 6, c.metal);
       rrect(ctx, cx + hw - 4, cy - hh * 0.2, 12, 4, 0, c.second);
       rrect(ctx, cx + hw - 0.5, cy - hh * 0.7 - 4, 5, 5, 1.2, c["metal-dark"]);
-      curve(ctx, cx + hw + 2, cy - hh * 0.7 - 3, cx + hw - 8, cy - hh - 8, cx + hw * 0.3, cy - hh * 0.75, c["metal-dark"], 1.5);
+      curve(
+        ctx,
+        cx + hw + 2,
+        cy - hh * 0.7 - 3,
+        cx + hw - 8,
+        cy - hh - 8,
+        cx + hw * 0.3,
+        cy - hh * 0.75,
+        c["metal-dark"],
+        1.5,
+      );
       gloss(ctx, cx + hw + 5.5, cy - hh * 0.3, 0.9, hh * 0.3, 0);
       break;
     case "sword":
@@ -403,7 +417,17 @@ export function drawAtop(pen: Pen, look: PersonaLook, rig: Rig): void {
   }
   if (look.back === "backpack") {
     for (const sd of [-1, 1]) {
-      curve(ctx, cx + sd * hw * 0.45, cy - hh, cx + sd * hw * 0.95, cy, cx + sd * hw * 0.8, cy + hh * 0.7, c.second, 2.6);
+      curve(
+        ctx,
+        cx + sd * hw * 0.45,
+        cy - hh,
+        cx + sd * hw * 0.95,
+        cy,
+        cx + sd * hw * 0.8,
+        cy + hh * 0.7,
+        c.second,
+        2.6,
+      );
     }
   }
 }
@@ -422,13 +446,29 @@ function drawHat(pen: Pen, look: PersonaLook, rig: Rig): void {
     case "cat":
       for (const sd of [-1, 1]) {
         const x = cx + sd * crown * 0.9;
-        poly(ctx, [x - sd * 3.6 * rig.s, top + 6 * rig.s, x + sd * 1.6 * rig.s, top - 2.5 * rig.s, x + sd * 2.6 * rig.s, top + 6 * rig.s], c.pink);
+        poly(
+          ctx,
+          [
+            x - sd * 3.6 * rig.s,
+            top + 6 * rig.s,
+            x + sd * 1.6 * rig.s,
+            top - 2.5 * rig.s,
+            x + sd * 2.6 * rig.s,
+            top + 6 * rig.s,
+          ],
+          c.pink,
+        );
       }
       return;
     case "bunny":
       for (const sd of [-1, 1]) {
         const sway = Math.sin(t * 2 + sd) * 1.6;
-        line(ctx, [cx + sd * 7.6 * rig.s, top + 1 * rig.s, cx + sd * 9.7 * rig.s + sway * 0.85, top - 16 * rig.s], c.pink, 2.6 * rig.s);
+        line(
+          ctx,
+          [cx + sd * 7.6 * rig.s, top + 1 * rig.s, cx + sd * 9.7 * rig.s + sway * 0.85, top - 16 * rig.s],
+          c.pink,
+          2.6 * rig.s,
+        );
       }
       return;
     case "bear":
@@ -454,7 +494,6 @@ function drawHat(pen: Pen, look: PersonaLook, rig: Rig): void {
         rrect(ctx, x - 3.6, rig.faceY - 9.5, 7.2, 15, 3.4, c.second);
         rrect(ctx, x - 1.2 + sd * 1.6, rig.faceY - 7, 2.4, 10, 1.2, c["second-dark"]);
         gloss(ctx, x - sd * 1.2, rig.faceY - 5.5, 0.7, 2.6, 0);
-        climb(pen, x, rig.faceY + 6, 6, 3.5);
       }
       return;
     case "helmet":
@@ -614,9 +653,10 @@ function drawItem(pen: Pen, look: PersonaLook, x: number, y: number): void {
   ctx.translate(x, y);
   switch (look.item) {
     case "mug":
-      ring(ctx, 6.2, -4.6, 2.5, 2.8, c.white, 1.5);
-      rrect(ctx, -4.5, -9.5, 10, 10.5, 2, c.white);
-      rrect(ctx, -4.5, -5.6, 10, 2.6, 0, c.second);
+      ring(ctx, 6.2, -4.6, 2.5, 2.8, c.second, 1.5);
+      rrect(ctx, -4.5, -9.5, 10, 10.5, 2, c.second);
+      rrect(ctx, -4.5, -5.6, 10, 2.6, 0, c.white);
+      gloss(ctx, -2.6, -6, 0.6, 2.6, 0);
       if (!pen.small) {
         ctx.globalAlpha = 0.55;
         for (const dx of [-1.6, 2.4]) {
@@ -677,7 +717,9 @@ function drawItem(pen: Pen, look: PersonaLook, x: number, y: number): void {
         [3.8, -10.2, 2.5],
         [-1.4, -13.6, 2.1],
         [2.4, -13.4, 1.9],
-      ] as const) disc(ctx, dx, dy, r, r > 2.5 ? c.white : c.gold);
+      ] as const)
+        disc(ctx, dx, dy, r, r > 2.5 ? c.white : c.gold);
+      poly(ctx, [-5.5, 2, -7.2, -10, 7.2, -10, 5.5, 2], c.metal);
       poly(ctx, [-5, 1.5, -6.6, -9.5, 6.6, -9.5, 5, 1.5], c.white);
       for (const dx of [-3.4, 0.9]) poly(ctx, [dx, 1.5, dx - 0.6, -9.5, dx + 2.2, -9.5, dx + 1.8, 1.5], c.second);
       break;
@@ -703,11 +745,13 @@ function drawItem(pen: Pen, look: PersonaLook, x: number, y: number): void {
       gloss(ctx, -2.6, -10.6, 1.6, 0.6, -0.7);
       break;
     case "letter":
+      rrect(ctx, -8, -12, 16, 12, 1.6, c.metal);
       rrect(ctx, -7.5, -11.5, 15, 11, 1.2, c.white);
       line(ctx, [-7, -11, 0, -5.4, 7, -11], c.metal, 0.7);
       heart(ctx, 0, -5, 2, c.pink);
       break;
     case "calendar":
+      rrect(ctx, -7.3, -14, 14.6, 15, 2, c.metal);
       rrect(ctx, -6.8, -13.5, 13.6, 14, 1.6, c.white);
       rrect(ctx, -6.8, -13.5, 13.6, 4.4, 1.6, c.second);
       for (const dx of [-3.4, 3.4]) line(ctx, [dx, -14.8, dx, -12.2], c.metal, 0.9);
@@ -729,7 +773,10 @@ function drawItem(pen: Pen, look: PersonaLook, x: number, y: number): void {
     default:
   }
   ctx.restore();
-  climb(pen, x, y + 2.5, 6.5, 4.2);
+  // The goo's grip on it.
+  disc(ctx, x, y + 1, 3.1, c["main-deep"]);
+  line(ctx, [x - 2.4, y + 0.4, x + 1.2, y - 1.6], c["main-dark"], 1.7);
+  gloss(ctx, x - 1, y - 0.6, 1, 0.45);
 }
 
 function drawNeck(pen: Pen, look: PersonaLook, rig: Rig): void {
@@ -753,13 +800,35 @@ function drawNeck(pen: Pen, look: PersonaLook, rig: Rig): void {
     case "scarf":
       band(c.second, 5.4);
       rrect(ctx, cx + w * 0.42, y - 0.5, 5.4, 12 + Math.sin(t * 2.4) * 0.8, 1.6, c["second-dark"]);
-      for (let i = 0; i < 3; i += 1) line(ctx, [cx - w * 0.5 + i * w * 0.45, y - 2.2 + (i === 1 ? 1.6 : 0.6), cx - w * 0.5 + i * w * 0.45, y + 2.4 + (i === 1 ? 1.6 : 0.6)], c["second-light"], 0.7);
+      for (let i = 0; i < 3; i += 1)
+        line(
+          ctx,
+          [
+            cx - w * 0.5 + i * w * 0.45,
+            y - 2.2 + (i === 1 ? 1.6 : 0.6),
+            cx - w * 0.5 + i * w * 0.45,
+            y + 2.4 + (i === 1 ? 1.6 : 0.6),
+          ],
+          c["second-light"],
+          0.7,
+        );
       return;
     case "collar":
       band(c.ink, 3.6);
       for (let i = -2; i <= 2; i += 1) {
         const u = i / 2.4;
-        poly(ctx, [cx + u * w - 1.3, y + 2.2 - u * u * 5.2, cx + u * w + 1.3, y + 2.2 - u * u * 5.2, cx + u * w, y + 5.6 - u * u * 5.2], c.metal);
+        poly(
+          ctx,
+          [
+            cx + u * w - 1.3,
+            y + 2.2 - u * u * 5.2,
+            cx + u * w + 1.3,
+            y + 2.2 - u * u * 5.2,
+            cx + u * w,
+            y + 5.6 - u * u * 5.2,
+          ],
+          c.metal,
+        );
       }
       return;
     case "medal":
@@ -797,9 +866,13 @@ function drawFeet(pen: Pen, look: PersonaLook, rig: Rig): void {
         disc(ctx, x, FLOOR - 5.5, 5.5, c.ink);
         disc(ctx, x, FLOOR - 5.5, 2.4, c.metal);
         const a = t * 5;
-        line(ctx, [x - Math.cos(a) * 4, FLOOR - 5.5 - Math.sin(a) * 4, x + Math.cos(a) * 4, FLOOR - 5.5 + Math.sin(a) * 4], c.metal, 0.7);
+        line(
+          ctx,
+          [x - Math.cos(a) * 4, FLOOR - 5.5 - Math.sin(a) * 4, x + Math.cos(a) * 4, FLOOR - 5.5 + Math.sin(a) * 4],
+          c.metal,
+          0.7,
+        );
       }
-      climb(pen, cx, bottom + 4.5, 12, 3);
       return;
     case "unicycle": {
       const y = FLOOR - 6.6;
@@ -819,7 +892,8 @@ function drawFeet(pen: Pen, look: PersonaLook, rig: Rig): void {
     case "spring": {
       const pts: number[] = [];
       const h = FLOOR - 3 - bottom + 2;
-      for (let i = 0; i <= 6; i += 1) pts.push(cx + (i === 0 || i === 6 ? 0 : i % 2 ? 5.5 : -5.5), bottom - 2 + (h * i) / 6);
+      for (let i = 0; i <= 6; i += 1)
+        pts.push(cx + (i === 0 || i === 6 ? 0 : i % 2 ? 5.5 : -5.5), bottom - 2 + (h * i) / 6);
       line(ctx, pts, c.metal, 1.7);
       rrect(ctx, cx - 8, FLOOR - 3.4, 16, 3, 1.4, c["metal-dark"]);
       return;
@@ -836,7 +910,6 @@ function drawFeet(pen: Pen, look: PersonaLook, rig: Rig): void {
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.restore();
-      climb(pen, cx - 6, FLOOR - 8.6, 12, 3);
       return;
     case "hover":
       for (let i = 0; i < 3; i += 1) {
@@ -888,7 +961,18 @@ export function drawFront(pen: Pen, look: PersonaLook, rig: Rig, frame: GooFrame
   if (look.hands === "robot") {
     for (const [hx, hy] of [frame.handL, frame.handR]) {
       disc(pen.ctx, hx, hy, 2.6, pen.c.metal);
-      for (const sd of [-1, 1]) curve(pen.ctx, hx + sd * 1.6, hy + 1, hx + sd * 4.4, hy + 3.6, hx + sd * 1.6, hy + 6.4, pen.c["metal-dark"], 1.5);
+      for (const sd of [-1, 1])
+        curve(
+          pen.ctx,
+          hx + sd * 1.6,
+          hy + 1,
+          hx + sd * 4.4,
+          hy + 3.6,
+          hx + sd * 1.6,
+          hy + 6.4,
+          pen.c["metal-dark"],
+          1.5,
+        );
     }
   }
   drawItem(pen, look, frame.handR[0], frame.handR[1]);

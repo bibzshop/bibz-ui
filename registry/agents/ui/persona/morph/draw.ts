@@ -114,15 +114,3 @@ export function gloss(ctx: Ctx, x: number, y: number, w: number, h: number, rot 
   oval(ctx, x, y, w, h, "#fff", rot);
   ctx.restore();
 }
-
-/** Goo climbing on a prop: two glossy fingers reaching up from (x, y) over `w` units. */
-export function climb(pen: Pen, x: number, y: number, w: number, reach = 4): void {
-  if (pen.small) return;
-  const { ctx, c, t } = pen;
-  for (let i = 0; i < 2; i += 1) {
-    const fx = x + (i - 0.5) * w * 0.5;
-    const h = reach * (0.55 + 0.45 * Math.sin(t * 1.1 + i * 2.6 + x));
-    line(ctx, [fx, y + 1, fx + (i - 0.5) * 0.8, y - h], c["main-deep"], w * 0.3);
-    gloss(ctx, fx - w * 0.05, y - h * 0.6, w * 0.05, h * 0.25, 0);
-  }
-}

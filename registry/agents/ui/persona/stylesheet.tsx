@@ -177,6 +177,8 @@ export const PERSONA_CSS = [
   // motion; the main contours boil between two drawings.
   `${R}[data-design=line]{--pz-draw:.42s}`,
   `${R}[data-design=line] [data-role]{opacity:1}`,
+  // The dash ends clear of the path's ends, so a round cap does not show before the stroke is drawn.
+  `${A}[data-design=line] .pz-draw{stroke-dasharray:1 1.2;stroke-dashoffset:1.1}`,
   `@keyframes pz-line-in{from{opacity:0}}`,
   `@keyframes pz-line-boil{0%,49.9%{opacity:1}50%,100%{opacity:0}}`,
   `${A} .pz-line-fill{animation:pz-line-in .3s ease-out both;animation-delay:calc(var(--i,0s) + .2s)}`,

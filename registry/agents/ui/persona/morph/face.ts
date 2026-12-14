@@ -171,12 +171,13 @@ export function drawEyes(pen: Pen, look: PersonaLook, rig: Rig, expr: Expression
   const { ctx, c, t, k } = pen;
   const f = faceBox(rig, pen.small);
   const onGlass = look.face === "visor" || look.face === "screen";
-  const ink = onGlass ? c.glow : look.face === "mask" ? c.ink : c.white;
-  const pupil = look.face === "mask" ? c.white : c.ink;
+  const onCloth = look.face === "mask" || look.face === "band";
+  const ink = onGlass ? c.glow : onCloth ? c.ink : c.white;
+  const pupil = onCloth ? c.white : c.ink;
   const state = expr.eyes;
   const r = f.r * (state === "wide" ? 1.22 : 1);
   const y = f.eyeY - (state === "up" ? 1.6 * f.s : 0);
-  const lit = !pen.small && look.face !== "mask";
+  const lit = !pen.small && !onCloth;
   const glow = () => {
     ctx.shadowColor = c.glow;
     ctx.shadowBlur = lit ? r * k * 0.55 : 0;
@@ -184,7 +185,8 @@ export function drawEyes(pen: Pen, look: PersonaLook, rig: Rig, expr: Expression
   ctx.save();
   glow();
   if (state === "closed") {
-    for (const sd of [-1, 1]) curve(ctx, f.x + sd * f.dx - r, y, f.x + sd * f.dx, y + r * 0.9, f.x + sd * f.dx + r, y, ink, r * 0.42);
+    for (const sd of [-1, 1])
+      curve(ctx, f.x + sd * f.dx - r, y, f.x + sd * f.dx, y + r * 0.9, f.x + sd * f.dx + r, y, ink, r * 0.42);
   } else if (state === "x") {
     for (const sd of [-1, 1]) {
       ctx.save();
@@ -248,7 +250,12 @@ export function drawMouth(pen: Pen, look: PersonaLook, rig: Rig, expr: Expressio
   ctx.save();
   if (state === "zigzag" || (look.mouth === "zigzag" && open < 0.3)) {
     const jit = state === "zigzag" ? Math.sin(t * 30) * 0.5 : 0;
-    line(ctx, [x - w, y + jit, x - w * 0.5, y - 2 * f.s, x, y + 2 * f.s, x + w * 0.5, y - 2 * f.s, x + w, y - jit], ink, lw);
+    line(
+      ctx,
+      [x - w, y + jit, x - w * 0.5, y - 2 * f.s, x, y + 2 * f.s, x + w * 0.5, y - 2 * f.s, x + w, y - jit],
+      ink,
+      lw,
+    );
   } else if (state === "small") {
     line(ctx, [x - w * 0.28, y, x + w * 0.28, y], ink, lw);
   } else if (state === "o" && look.mouth !== "teeth" && look.mouth !== "fang" && look.mouth !== "grill") {
@@ -325,12 +332,24 @@ export function drawMouth(pen: Pen, look: PersonaLook, rig: Rig, expr: Expressio
       case "fang":
         curve(ctx, x - w, y - 1 * f.s, x, y + 4 * f.s, x + w, y - 1 * f.s, ink, lw);
         for (const sd of [-1, 1]) {
-          poly(ctx, [x + sd * w * 0.72, y + 0.2 * f.s, x + sd * w * 0.3, y + 1.9 * f.s, x + sd * w * 0.52, y + (5.6 + open * 2) * f.s], ink);
+          poly(
+            ctx,
+            [
+              x + sd * w * 0.72,
+              y + 0.2 * f.s,
+              x + sd * w * 0.3,
+              y + 1.9 * f.s,
+              x + sd * w * 0.52,
+              y + (5.6 + open * 2) * f.s,
+            ],
+            ink,
+          );
         }
         break;
       case "grill":
         rrect(ctx, x - w, y - 2 * f.s, w * 2, (4.6 + open * 2) * f.s, 1.6 * f.s, ink);
-        for (let i = -2; i <= 2; i += 1) line(ctx, [x + i * w * 0.36, y - 1.2 * f.s, x + i * w * 0.36, y + (1.8 + open * 2) * f.s], maw, lw * 0.55);
+        for (let i = -2; i <= 2; i += 1)
+          line(ctx, [x + i * w * 0.36, y - 1.2 * f.s, x + i * w * 0.36, y + (1.8 + open * 2) * f.s], maw, lw * 0.55);
         break;
       case "tongue":
         curve(ctx, x - w, y - 1 * f.s, x, y + 4 * f.s, x + w, y - 1 * f.s, ink, lw);
@@ -349,7 +368,17 @@ export function drawMouth(pen: Pen, look: PersonaLook, rig: Rig, expr: Expressio
           ctx.fillStyle = c.second;
           ctx.fill();
         }
-        curve(ctx, x - w * 0.4, y + 2.6 * f.s, x, y + (3.8 + open * 2) * f.s, x + w * 0.4, y + 2.6 * f.s, ink, lw * 0.8);
+        curve(
+          ctx,
+          x - w * 0.4,
+          y + 2.6 * f.s,
+          x,
+          y + (3.8 + open * 2) * f.s,
+          x + w * 0.4,
+          y + 2.6 * f.s,
+          ink,
+          lw * 0.8,
+        );
         break;
       case "pout":
         curve(ctx, x - w * 0.55, y + 2.4 * f.s, x, y - 1.6 * f.s, x + w * 0.55, y + 2.4 * f.s, ink, lw);
@@ -372,7 +401,8 @@ export function drawFaceAcc(pen: Pen, look: PersonaLook, rig: Rig): void {
     case "glasses":
       for (const sd of [-1, 1]) ring(ctx, f.x + sd * f.dx, y, r, r, c.gold, 1.2 * f.s);
       line(ctx, [f.x - f.dx + r, y, f.x + f.dx - r, y], c.gold, 1.2 * f.s);
-      for (const sd of [-1, 1]) line(ctx, [f.x + sd * (f.dx + r), y, f.x + sd * rig.eyeW * 0.98, y - 1], c.gold, 1 * f.s);
+      for (const sd of [-1, 1])
+        line(ctx, [f.x + sd * (f.dx + r), y, f.x + sd * rig.eyeW * 0.98, y - 1], c.gold, 1 * f.s);
       return;
     case "sunglasses":
       line(ctx, [f.x - rig.eyeW * 0.98, y - r * 0.5, f.x + rig.eyeW * 0.98, y - r * 0.5], c.ink, 1.3 * f.s);
@@ -384,7 +414,17 @@ export function drawFaceAcc(pen: Pen, look: PersonaLook, rig: Rig): void {
     case "monocle":
       ring(ctx, f.x + f.dx, y, r * 1.05, r * 1.05, c.gold, 1.3 * f.s);
       gloss(ctx, f.x + f.dx - r * 0.4, y - r * 0.4, r * 0.3, r * 0.1, -0.6);
-      curve(ctx, f.x + f.dx + r * 0.6, y + r * 0.85, f.x + f.dx + r * 1.5, y + r * 3, f.x + f.dx + r * 0.9, y + r * 4.2, c.gold, 0.6 * f.s);
+      curve(
+        ctx,
+        f.x + f.dx + r * 0.6,
+        y + r * 0.85,
+        f.x + f.dx + r * 1.5,
+        y + r * 3,
+        f.x + f.dx + r * 0.9,
+        y + r * 4.2,
+        c.gold,
+        0.6 * f.s,
+      );
       return;
     case "eyepatch":
       line(ctx, [f.x - rig.eyeW * 0.95, y - r * 1.2, f.x + rig.eyeW * 0.95, y - r * 0.2], c.ink, 1.1 * f.s);
@@ -400,7 +440,13 @@ export function drawFaceAcc(pen: Pen, look: PersonaLook, rig: Rig): void {
     case "freckles":
       for (const sd of [-1, 1]) {
         for (let i = 0; i < 3; i += 1) {
-          disc(ctx, f.x + sd * (f.dx + r * (0.2 + i * 0.42)), y + r * (1.1 + (i % 2) * 0.35), 0.62 * f.s, c["main-light"]);
+          disc(
+            ctx,
+            f.x + sd * (f.dx + r * (0.2 + i * 0.42)),
+            y + r * (1.1 + (i % 2) * 0.35),
+            0.62 * f.s,
+            c["main-light"],
+          );
         }
       }
       return;

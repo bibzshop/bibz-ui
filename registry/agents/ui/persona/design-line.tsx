@@ -176,18 +176,13 @@ function contour(s: Shape, rng: () => number, amp: number, size: number): string
   }
   const pts =
     s.kind === "ellipse"
-      ? ellipsePoints(
-          s.cx,
-          s.cy,
-          s.rx,
-          s.ry,
-          Math.max(8, Math.min(16, Math.round((s.rx + s.ry) * 0.4))),
-          (s.rot ?? 0) + rng(),
-        )
+      ? ellipsePoints(s.cx, s.cy, s.rx, s.ry, Math.max(8, Math.min(16, Math.round((s.rx + s.ry) * 0.4))), s.rot ?? 0)
       : s.kind === "rect"
         ? densify(roundRectPoints(s.cx, s.cy, s.w, s.h, s.r, 2), 12)
         : s.pts;
-  const w = wobble(pts, rng, amp, true);
+  // The pen lands somewhere else on each loop.
+  const from = Math.floor(rng() * pts.length);
+  const w = wobble([...pts.slice(from), ...pts.slice(0, from)], rng, amp, true);
   if (size < 9) return smoothClosedPath(w);
   // The loop does not close on itself: it runs past its start.
   const [a, b] = [w[0] as Pt, w[1] as Pt];
@@ -198,7 +193,7 @@ function contour(s: Shape, rng: () => number, amp: number, size: number): string
 
 /** The run of outline points facing the light (`dir` -1) or away from it (1), and the shape's centre. */
 function side(s: Shape, dir: 1 | -1, reach: number): { run: Pt[]; c: Pt } {
-  const pts = densify(shapeOutline(s, 0.5), 4);
+  const pts = densify(shapeOutline(s, 0.5), 6);
   const c = centroid(pts);
   const score = pts.map(([x, y]) => ((x - c[0]) * 0.62 + (y - c[1]) * 0.78) * dir);
   let peak = 0;
@@ -312,11 +307,12 @@ export function LineDesign({ anatomy, expr, uid, seed, animate }: PersonaDesignP
     const onNight = night && s.clip === "body";
     const ink = onNight ? "var(--t-glow)" : INK;
     const amp = Math.min(0.95, 0.22 + size * 0.02);
-    const faint = s.opacity !== undefined && s.opacity < 0.8;
     const open = s.kind === "line" || s.kind === "arc";
+    const faint = (s.opacity !== undefined && s.opacity < 0.8) || (open && s.role === "fx");
     const colour = print?.fill ?? (onNight || s.role === "fx" ? "var(--t-white)" : PENCIL);
 
-    if (s.tone === "blush") {
+    // Cheeks are three strokes of the pink pencil.
+    if (s.id.startsWith("blush")) {
       const [x0, y0, x1, y1] = box;
       const d = [0.2, 0.5, 0.8]
         .map((k) => {
@@ -324,7 +320,7 @@ export function LineDesign({ anatomy, expr, uid, seed, animate }: PersonaDesignP
           return `M${f1(x + 1.1)} ${f1(y0 + (y1 - y0) * 0.15)}L${f1(x - 1.1)} ${f1(y1 - (y1 - y0) * 0.15)}`;
         })
         .join("");
-      return stroke(d, 0.9, at, "var(--t-pink)");
+      return stroke(d, 1, at, "var(--t-pink)");
     }
 
     if (faint) {
@@ -361,7 +357,7 @@ export function LineDesign({ anatomy, expr, uid, seed, animate }: PersonaDesignP
         );
       if (!print || print.solid || s.role === "sign")
         return stroke(d, Math.max(s.role === "sign" ? 1.5 : 1.2, s.w), at, ink);
-      if (s.w < 3)
+      if (s.w < 1.9)
         return (
           <>
             {wash(
@@ -380,23 +376,30 @@ export function LineDesign({ anatomy, expr, uid, seed, animate }: PersonaDesignP
           </>
         );
       // A thick stroke is a tube: its two edges in ink, the colour printed inside.
-      const inner = {
-        fill: "none",
-        strokeWidth: f1(s.w - 2.5),
-        strokeLinecap: "round",
-        strokeLinejoin: "round",
-      } as const;
+      const core = Math.max(0.9, s.w - 1.2);
       return (
         <>
-          {stroke(d, s.w, at, ink)}
-          {stroke(d, s.w - 2.5, at, PAPER)}
-          {wash(d, { ...inner, transform: print.plate, style: { stroke: print.fill } }, at)}
-          {print.hatched ? wash(d, { ...inner, stroke: `url(#${id("hatch")})` }, at) : null}
+          {stroke(d, s.w + 1, at, ink)}
+          {stroke(d, core, at, PAPER)}
+          {wash(
+            d,
+            {
+              fill: "none",
+              strokeWidth: f1(core),
+              strokeLinecap: "round",
+              strokeLinejoin: "round",
+              transform: "translate(0.5 0.4)",
+              style: { stroke: print.fill },
+            },
+            at,
+          )}
         </>
       );
     }
 
     const d = shapePath(s);
+    // Stars on a night sky are left white, without a contour.
+    if (onNight && s.role === "fx") return wash(d, { style: { fill: print?.fill ?? "var(--t-white)" } }, at);
     if (size < 3.4)
       return wash(
         d,
@@ -413,12 +416,14 @@ export function LineDesign({ anatomy, expr, uid, seed, animate }: PersonaDesignP
     const silhouette = s.role === "body" || s.role === "head";
     const width = silhouette ? 1.85 : s.role === "sign" ? 1.3 : size >= 14 ? 1.65 : size >= 7 ? 1.3 : 1;
     const dashed = airy && s.role === "body";
+    /** Neither printed pattern, doodle nor effect: it has a volume, hence a shaded side. */
+    const plain = s.role !== "pattern" && s.role !== "sign" && s.role !== "fx";
     const boil = animate && !dashed && size >= 11 && (TIER[s.role] ?? 2) < 2;
     const line = contour(s, rngOf(index), amp, size);
-    const shade = print && !print.solid && size >= 10 && s.role !== "pattern" && s.role !== "sign" ? crescent(s) : "";
+    const shade = print && !print.solid && size >= 10 && plain ? crescent(s) : "";
     return (
       <>
-        {s.role === "pattern" ? null : <path d={d} style={{ fill: PAPER }} />}
+        {s.role === "pattern" ? null : wash(d, { style: { fill: PAPER } }, at)}
         {print
           ? wash(
               d,
@@ -434,7 +439,7 @@ export function LineDesign({ anatomy, expr, uid, seed, animate }: PersonaDesignP
         {print?.hatched ? wash(d, { fill: `url(#${id("hatch")})` }, at + 0.06) : null}
         {shade ? wash(shade, { fill: `url(#${id("dots")})` }, at + 0.1) : null}
         {print?.solid && size >= 10 ? stroke(highlight(s), 0.9, at + 0.15, PAPER) : null}
-        {size >= 14 && !print?.solid
+        {size >= 22 && !print?.solid
           ? stroke(contour(s, rngOf(index, 2), amp * 1.7, size), 0.5, Math.max(0, at - 0.1), PENCIL)
           : null}
         {dashed ? (
@@ -447,7 +452,7 @@ export function LineDesign({ anatomy, expr, uid, seed, animate }: PersonaDesignP
         ) : (
           stroke(line, width, at, ink)
         )}
-        {size >= 12 && !print?.solid && !dashed && s.role !== "pattern" && s.role !== "sign"
+        {size >= 12 && !print?.solid && !dashed && plain
           ? stroke(smoothOpenPath(side(s, 1, 0.5).run), width + 0.75, at + 0.12, ink)
           : null}
       </>
