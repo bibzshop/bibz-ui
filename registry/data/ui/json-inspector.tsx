@@ -529,7 +529,7 @@ function JsonInspector({
               title={`Copy path (${node.path})`}
               aria-label={`Copy JSONPath ${node.path}`}
               onClick={() => triggerCopy(pathCopyKey, node.path, "path")}
-              className="inline-flex h-5 items-center gap-1 rounded-xs border border-line/80 bg-surface-raised px-1.5 text-[10px] text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-5 items-center gap-1 rounded-xs border border-line/80 bg-surface-raised surface-raised px-1.5 text-[10px] text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {copiedId === pathCopyKey ? <Check className="size-2.5 text-success" /> : <span>path</span>}
             </button>
@@ -546,7 +546,7 @@ function JsonInspector({
                 }
                 triggerCopy(valueCopyKey, formatted, "value");
               }}
-              className="inline-flex size-5 items-center justify-center rounded-xs border border-line/80 bg-surface-raised text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex size-5 items-center justify-center rounded-xs border border-line/80 bg-surface-raised surface-raised text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {copiedId === valueCopyKey ? <Check className="size-2.5 text-success" /> : <Copy className="size-2.5" />}
             </button>

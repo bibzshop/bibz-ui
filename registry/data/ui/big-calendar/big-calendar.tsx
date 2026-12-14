@@ -429,7 +429,7 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
                     <motion.span
                       aria-hidden
                       layoutId={pill}
-                      className="bg-surface-raised absolute inset-0 rounded-full shadow-[0_0_0_1px_var(--color-line)]"
+                      className="bg-surface-raised surface-raised absolute inset-0 rounded-full shadow-[0_0_0_1px_var(--color-line)]"
                       transition={preset.reduced ? { duration: 0 } : preset.spring.snappy}
                     />
                   )}

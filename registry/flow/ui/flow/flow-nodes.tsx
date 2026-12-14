@@ -83,9 +83,9 @@ function FlowPlaceholderNode({
         type="button"
         aria-label={round ? label : undefined}
         className={cn(
-          "nodrag group flex cursor-pointer items-center justify-center border border-dashed border-line-strong bg-surface-base/70 font-medium text-muted-foreground press",
+          "nodrag group flex cursor-pointer items-center justify-center border border-dashed border-line-strong bg-surface-base/70 surface-base font-medium text-muted-foreground press",
           "transition-[border-color,background-color,color,box-shadow] duration-base ease-standard",
-          "hover:border-primary hover:bg-surface-raised hover:text-foreground hover:shadow-(--card-shadow)",
+          "hover:border-primary hover:bg-surface-raised hover:surface-raised hover:text-foreground hover:shadow-(--card-shadow)",
           "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
           "disabled:pointer-events-none disabled:opacity-50",
           round ? cn("rounded-full", dims.round) : dims.box,

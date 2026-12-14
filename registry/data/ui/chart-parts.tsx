@@ -326,7 +326,7 @@ function ChartSwitch<T extends string = string>({
         <span
           aria-hidden
           data-slot="chart-switch-indicator"
-          className="absolute inset-y-0.5 left-0 rounded-pill bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]"
+          className="absolute inset-y-0.5 left-0 rounded-pill bg-surface-raised surface-raised shadow-[0_0_0_1px_var(--color-line)]"
           style={{
             width: box.w,
             transform: `translateX(${box.x}px)`,

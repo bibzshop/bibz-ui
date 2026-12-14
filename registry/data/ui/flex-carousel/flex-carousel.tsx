@@ -669,7 +669,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
               <button
                 type="button"
                 onClick={releaseFocus}
-                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised/85 px-2.5 py-1 text-xs font-medium text-foreground backdrop-blur-md press hover:bg-accent"
+                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised/85 surface-raised px-2.5 py-1 text-xs font-medium text-foreground backdrop-blur-md press hover:bg-accent"
               >
                 <X className="size-3.5" />
                 Close focus
@@ -680,7 +680,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
               type="button"
               onClick={() => setPlaying((p) => !p)}
               aria-label={playing ? "Pause autoplay" : "Start autoplay"}
-              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 text-foreground backdrop-blur-md press hover:bg-accent"
+              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 surface-raised text-foreground backdrop-blur-md press hover:bg-accent"
             >
               {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
             </button>
@@ -689,7 +689,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
               type="button"
               onClick={() => stepBy(-1)}
               aria-label="Previous card"
-              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 text-foreground backdrop-blur-md press hover:bg-accent"
+              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 surface-raised text-foreground backdrop-blur-md press hover:bg-accent"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -697,7 +697,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
               type="button"
               onClick={() => stepBy(1)}
               aria-label="Next card"
-              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 text-foreground backdrop-blur-md press hover:bg-accent"
+              className="flex size-7 items-center justify-center rounded-full border border-line bg-surface-raised/85 surface-raised text-foreground backdrop-blur-md press hover:bg-accent"
             >
               <ChevronRight className="size-4" />
             </button>

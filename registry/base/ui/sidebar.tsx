@@ -1089,6 +1089,11 @@ function Sidebar({
           data-slot="sidebar"
           data-mobile="true"
           data-design={design}
+          // Focus the panel, not its first field: a search input would pop the phone's keyboard.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            (event.target as HTMLElement | null)?.focus?.({ preventScroll: true });
+          }}
           className={cn(
             "w-(--sidebar-width) border-0 bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden",
             design === "organic" && "bg-(--sb-organic-bg) text-foreground",

@@ -1357,7 +1357,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
               type="button"
               disabled={spinning}
               onClick={() => void spinRandom()}
-              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-raised/85 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-md transition-colors press hover:bg-accent disabled:opacity-60"
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-raised/85 surface-raised px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-md transition-colors press hover:bg-accent disabled:opacity-60"
             >
               <Dices className="size-3.5 text-primary" />
               {spinning ? "Spinning..." : "Random"}

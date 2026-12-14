@@ -1,20 +1,32 @@
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/registry/base/ui/resizable";
 
+function Pane({ title, meta }: { title: string; meta: string }) {
+  return (
+    <div className="flex h-full min-h-24 flex-col items-center justify-center gap-0.5 p-4 text-center">
+      <span className="text-sm font-semibold">{title}</span>
+      <span className="text-xs text-muted-foreground tabular-nums">{meta}</span>
+    </div>
+  );
+}
+
 export default function ResizableDemo() {
   return (
-    <ResizablePanelGroup orientation="horizontal" className="max-w-md rounded-(--card-radius) border">
-      <ResizablePanel defaultSize="50%">
-        <div className="flex h-48 items-center justify-center p-6 text-sm font-semibold">One</div>
+    <ResizablePanelGroup
+      orientation="horizontal"
+      className="h-72 w-full max-w-2xl rounded-(--card-radius) border border-line"
+    >
+      <ResizablePanel defaultSize="28%" minSize="18%">
+        <Pane title="Explorer" meta="148 files" />
       </ResizablePanel>
       <ResizableHandle withHandle />
-      <ResizablePanel defaultSize="50%">
+      <ResizablePanel defaultSize="72%">
         <ResizablePanelGroup orientation="vertical">
-          <ResizablePanel defaultSize="40%">
-            <div className="flex h-full items-center justify-center p-6 text-sm font-semibold">Two</div>
+          <ResizablePanel defaultSize="65%">
+            <Pane title="Editor" meta="app/routes/checkout.tsx" />
           </ResizablePanel>
-          <ResizableHandle />
-          <ResizablePanel defaultSize="60%">
-            <div className="flex h-full items-center justify-center p-6 text-sm font-semibold">Three</div>
+          <ResizableHandle withHandle />
+          <ResizablePanel defaultSize="35%" minSize="15%">
+            <Pane title="Terminal" meta="pnpm dev, ready in 412 ms" />
           </ResizablePanel>
         </ResizablePanelGroup>
       </ResizablePanel>

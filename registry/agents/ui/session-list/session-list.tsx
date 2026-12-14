@@ -293,7 +293,7 @@ function SessionListItem({
           <span className={cn("pointer-events-none truncate text-sm", session.unread && "font-semibold")}>{title}</span>
         )}
         <span className="pointer-events-none flex min-w-0 items-center gap-1.5 overflow-hidden text-xs text-muted-foreground">
-          {session.agent ? <span className="min-w-0 truncate">{session.agent.name}</span> : null}
+          {session.agent ? <span className="max-w-28 shrink-0 truncate">{session.agent.name}</span> : null}
           {session.agent ? <span aria-hidden="true">·</span> : null}
           <span data-slot="session-list-item-time" className="shrink-0 tabular-nums">
             {working ? (

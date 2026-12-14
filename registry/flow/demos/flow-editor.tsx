@@ -19,28 +19,28 @@ const NODES: FlowKindNodeType[] = [
   {
     id: "customer",
     type: "http",
-    position: { x: 340, y: 20 },
+    position: { x: 300, y: 20 },
     data: { label: "Fetch customer", params: { method: "GET", url: "https://api.shop.dev/customers/{{id}}" } },
   },
   {
     id: "vip",
     type: "condition",
-    position: { x: 680, y: 10 },
+    position: { x: 600, y: 10 },
     data: { label: "VIP customer?", params: { expression: "{{ $json.orders }} > 10" } },
   },
   {
     id: "gift",
     type: "code",
-    position: { x: 1020, y: -140 },
+    position: { x: 900, y: -120 },
     data: { label: "Add a gift" },
   },
   {
     id: "wait",
     type: "delay",
-    position: { x: 1020, y: 200 },
+    position: { x: 900, y: 200 },
     data: { label: "Wait a day", params: { amount: 1, unit: "days" } },
   },
-  { id: "done", type: "output", position: { x: 1380, y: 60 }, data: { label: "Done" } },
+  { id: "done", type: "output", position: { x: 1200, y: 60 }, data: { label: "Done" } },
 ];
 
 const EDGES: FlowEdgeType[] = [

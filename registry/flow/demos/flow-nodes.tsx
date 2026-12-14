@@ -405,7 +405,7 @@ export default function FlowNodesDemo() {
   );
 
   return (
-    <div className="h-[520px] w-full overflow-hidden rounded-(--card-radius) border">
+    <div className="h-[calc(100dvh-4rem)] max-h-[720px] min-h-[420px] w-full overflow-hidden rounded-(--card-radius) border">
       <Flow
         nodes={interactiveNodes}
         edges={edges}

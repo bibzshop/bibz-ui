@@ -380,7 +380,7 @@ export function DataViews<T>({
                   <motion.span
                     layoutId={`dv-tab-${tabLayoutId}`}
                     transition={m.reduced ? { duration: 0.1 } : { type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-(--button-radius) border border-line bg-surface-raised shadow-xs"
+                    className="absolute inset-0 -z-10 rounded-(--button-radius) border border-line bg-surface-raised surface-raised shadow-xs"
                   />
                 ) : null}
                 {v.icon ? <span className="shrink-0 opacity-85">{v.icon}</span> : null}
@@ -514,7 +514,7 @@ export function DataViews<T>({
               key={`${chip.facetId}-${chip.value}`}
               type="button"
               onClick={() => toggleFacetValue(chip.facetId, chip.value)}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised px-2.5 py-0.5 text-xs text-foreground transition-colors hover:bg-accent"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised surface-raised px-2.5 py-0.5 text-xs text-foreground transition-colors hover:bg-accent"
             >
               <span className="text-muted-foreground">{chip.facetLabel}:</span>
               <span className="font-medium">{chip.label}</span>

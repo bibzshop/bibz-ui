@@ -75,7 +75,7 @@ export default function ConversationDemo() {
 
   return (
     <Conversation className="h-full">
-      <ConversationContent className="mx-auto w-full max-w-3xl">
+      <ConversationContent className="mx-auto w-full max-w-3xl pt-14 sm:pt-4">
         {rows.map((m) => (
           <Message from={m.role} key={m.id}>
             <MessageContent>

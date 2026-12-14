@@ -573,7 +573,7 @@ function RatioBalancer({
               )}
               <span
                 className={cn(
-                  "flex w-3 items-center justify-center rounded-full border border-line-strong bg-surface-raised text-muted-foreground shadow-sm transition-all duration-fast motion-reduced:transition-none",
+                  "flex w-3 items-center justify-center rounded-full border border-line-strong bg-surface-raised surface-raised text-muted-foreground shadow-sm transition-all duration-fast motion-reduced:transition-none",
                   canDrag && "group-hover:scale-x-110 group-hover:border-foreground/50 group-hover:text-foreground",
                   isDragging && "scale-110 border-primary bg-primary text-primary-foreground shadow-md",
                 )}
@@ -603,7 +603,7 @@ function RatioBalancer({
                   "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors",
                   isHighlighted
                     ? "border-primary/40 bg-accent/60 text-foreground"
-                    : "border-line-subtle bg-surface-base text-foreground",
+                    : "border-line-subtle bg-surface-base surface-base text-foreground",
                 )}
               >
                 <span
@@ -653,7 +653,7 @@ function RatioBalancer({
                   "flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-(--radius) px-3 py-2 text-xs transition-colors",
                   isHighlighted
                     ? "bg-accent/55 shadow-[0_0_0_1px_var(--color-line-strong)]"
-                    : "bg-surface-base shadow-[0_0_0_1px_var(--color-line-subtle)]",
+                    : "bg-surface-base surface-base shadow-[0_0_0_1px_var(--color-line-subtle)]",
                 )}
               >
                 <div className="flex min-w-0 items-center gap-2.5">
@@ -731,7 +731,7 @@ function RatioBalancer({
             <button
               type="button"
               onClick={() => commit(equalizeSegments(segments, total, precision))}
-              className="rounded-(--button-radius) border border-line bg-surface-base px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:bg-accent"
+              className="rounded-(--button-radius) border border-line bg-surface-base surface-base px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:bg-accent"
             >
               Equalize
             </button>
