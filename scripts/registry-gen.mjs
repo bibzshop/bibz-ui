@@ -133,9 +133,7 @@ const core = {
           "styles/roles.motion.css",
           "styles/roles.effects.css",
           "styles/engine.css",
-        ].map(
-          styleFile,
-        ),
+        ].map(styleFile),
         ...ls("registry/core/styles/palettes").map((f) => styleFile(`styles/palettes/${f}`)),
       ],
       docs: 'Add `@import "./styles/bibz/bibz.css";` after `@import "tailwindcss";` in your main CSS, then wrap the app in <ThemeProvider>.',
@@ -194,7 +192,10 @@ const themes = {
         description: [
           `${theme.skin} style`,
           theme.material?.id && theme.material.id !== "auto" && `${theme.material.id} material`,
-          theme.animation && typeof theme.animation === "string" && theme.animation !== "auto" && `${theme.animation} motion`,
+          theme.animation &&
+            typeof theme.animation === "string" &&
+            theme.animation !== "auto" &&
+            `${theme.animation} motion`,
           `${theme.palette} palette, ${theme.icons.set} icons.`,
         ]
           .filter(Boolean)

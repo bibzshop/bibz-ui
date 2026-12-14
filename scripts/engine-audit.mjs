@@ -22,7 +22,7 @@ const families = args.filter((a) => !a.startsWith("--"));
 const walk = (dir) =>
   readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
-    return statSync(p).isDirectory() ? walk(p) : p.endsWith(".tsx") ? [p] : [];
+    return statSync(p).isDirectory() ? walk(p) : p.endsWith(".tsx") && !p.endsWith(".test.tsx") ? [p] : [];
   });
 
 const registry = join(root, "registry");
