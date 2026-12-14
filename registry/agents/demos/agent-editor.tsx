@@ -66,7 +66,7 @@ const OPTIONS: AgentEditorOptions = {
       look: { ...DEFAULT_BOT_LOOK, head: "tv", eyes: "visor", hat: "crown", color: "cobalt" },
       persona: {
         ...DEFAULT_PERSONA_LOOK,
-        design: "lowpoly",
+        design: "pixel",
         kind: "robot",
         eyes: "visor",
         hat: "crown",
@@ -87,8 +87,8 @@ const OPTIONS: AgentEditorOptions = {
       look: DEFAULT_BOT_LOOK,
       persona: {
         ...DEFAULT_PERSONA_LOOK,
-        design: "clay",
-        kind: "creature",
+        design: "morph",
+        kind: "entity",
         eyes: "wide",
         hat: "sprout",
         color: "ember",
@@ -123,7 +123,7 @@ const REVIEWER: AgentDraft = {
   name: "Reviewer",
   description: "Reads every diff before it merges.",
   look: { ...DEFAULT_BOT_LOOK, head: "tv", eyes: "visor", hat: "crown", color: "cobalt" },
-  persona: { ...DEFAULT_PERSONA_LOOK, design: "lowpoly", kind: "robot", eyes: "visor", hat: "crown", color: "cobalt" },
+  persona: { ...DEFAULT_PERSONA_LOOK, design: "pixel", kind: "robot", eyes: "visor", hat: "crown", color: "cobalt" },
   render: "dots",
   harness: "claude",
   model: "opus-5.5",

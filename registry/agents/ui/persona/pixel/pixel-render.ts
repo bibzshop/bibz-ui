@@ -3,10 +3,12 @@
 // spec, the species idiom of `kind` layered in (pixel-kind.ts), and three more activities (pixel-acts.ts).
 import type { PersonaLook } from "../types";
 import { drawActBack, drawActFront, drawActFx, holdsItem } from "./pixel-acts";
-import { drawBody, drawShadow, drawStateFx, FEET, PATTERNS, SHAPES } from "./pixel-body";
+import { AURAS, glitch } from "./pixel-aura";
+import { BACK, drawBackFront } from "./pixel-back";
+import { drawBody, drawFeetFx, drawShadow, drawStateFx, FEET, PATTERNS, SHAPES } from "./pixel-body";
 import { drawEyes, drawMoodFx, drawMouth, FACE_ACCESSORIES, faceLayout, MOODS, PLATES } from "./pixel-face";
 import type { Frame, PixelMood, PixelState } from "./pixel-frame";
-import { drawKindBack, drawKindFront, drawKindFx, hovers, wisps } from "./pixel-kind";
+import { drawCosmos, drawKindBack, drawKindFront, drawKindFx, glowsFace, hovers, wisps } from "./pixel-kind";
 import { characterBounds, createRaster, GRID, outline, type Raster, Role } from "./pixel-raster";
 import { drawNeckBack, HANDS, HATS, ITEMS, NECK } from "./pixel-wear";
 
@@ -35,7 +37,13 @@ function layout(r: Raster, input: PixelFrameInput): Frame {
   const shape = SHAPES[look.shape];
 
   const hover = hovers(look.kind);
-  const floats = hover || look.feet === "none" || look.feet === "jet" || look.hands === "wings";
+  const floats =
+    hover ||
+    look.feet === "none" ||
+    look.feet === "jet" ||
+    look.feet === "hover" ||
+    look.hands === "wings" ||
+    look.back === "jetpack";
   let bob = Math.round(Math.sin(t * 2.2) * (floats ? 1.6 : 0.7) + (state === "listen" ? -1 : 0));
   if (m.hop) bob -= Math.round(Math.abs(Math.sin(t * 5)) * m.hop);
   if (m.jump && t % 1.6 < 0.25) bob -= 2;
@@ -100,8 +108,8 @@ function layout(r: Raster, input: PixelFrameInput): Frame {
     ey: face.ey,
     my,
     sep: Math.max(4, Math.round(fw * 0.22)),
-    eyeRole: face.eyeRole,
-    mouthRole: face.mouthRole,
+    eyeRole: glowsFace(look) ? Role.Eye : face.eyeRole,
+    mouthRole: glowsFace(look) ? Role.Eye : face.mouthRole,
     handL,
     handR,
     inBody,
@@ -114,12 +122,17 @@ export function rasterizePixel(input: PixelFrameInput): Raster {
   const r = createRaster(GRAIN);
   const f = layout(r, input);
   const { look } = input;
+  const aura = AURAS[look.aura];
   // back → front
+  aura.back?.(f);
   drawNeckBack(f);
+  BACK[look.back](f);
   drawKindBack(f);
   if (!wisps(look)) FEET[look.feet](f);
-  drawBody(f);
+  if (look.kind === "entity") drawCosmos(f);
+  else drawBody(f);
   PATTERNS[look.pattern](f);
+  drawBackFront(f);
   drawKindFront(f);
   if (look.eyes === "visor" && look.face === "mask") PLATES.mask(f);
   PLATES[plateOf(look)](f);
@@ -132,12 +145,16 @@ export function rasterizePixel(input: PixelFrameInput): Raster {
   if (holdsItem(f.state)) ITEMS[look.item](f);
   HANDS[look.hands](f);
   drawActFront(f);
+  aura.front?.(f);
   outline(r);
   drawShadow(f);
+  drawFeetFx(f);
   drawStateFx(f);
   drawActFx(f);
   drawKindFx(f);
+  aura.fx?.(f);
   drawMoodFx(f);
+  if (look.aura === "glitch") glitch(f);
   return r;
 }
 
@@ -173,7 +190,8 @@ export function paintRaster(
 /**
  * Crop square for a look: the union of the character's bounds over a couple of
  * seconds of idle motion. Measuring once (rather than per frame) is what keeps
- * a cropped persona from twitching as it bobs and its antenna sways.
+ * a cropped persona from twitching as it bobs and its antenna sways. The aura is left out: it is
+ * weather around the character, not the character.
  */
 export function stableCrop(look: PersonaLook): readonly [number, number, number] {
   let x0 = GRID;
@@ -181,7 +199,7 @@ export function stableCrop(look: PersonaLook): readonly [number, number, number]
   let x1 = 0;
   let y1 = 0;
   for (let t = 0; t < 3; t += 0.25) {
-    const [x, y, w, h] = characterBounds(rasterizePixel({ look, t }));
+    const [x, y, w, h] = characterBounds(rasterizePixel({ look: { ...look, aura: "none" }, t }));
     x0 = Math.min(x0, x);
     y0 = Math.min(y0, y);
     x1 = Math.max(x1, x + w);

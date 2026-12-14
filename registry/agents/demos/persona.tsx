@@ -8,40 +8,81 @@ import {
   PERSONA_PRESETS,
   Persona,
   type PersonaDesign,
+  PERSONA_SUPPORT,
   type PersonaKind,
+  type PersonaLook,
   type PersonaMood,
+  randomPersonaLook,
 } from "@/registry/agents/ui/persona/persona";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 
 const DESIGN_LABELS: Record<PersonaDesign, string> = {
   pixel: "Pixel",
-  lowpoly: "Low poly",
+  bitmap: "Bitmap",
   morph: "Morph",
-  clay: "Clay",
   paper: "Paper",
   line: "Line",
-  bitmap: "Bitmap",
 };
 
 const KIND_LABELS: Record<PersonaKind, string> = {
   robot: "Robot",
-  creature: "Creature",
   spirit: "Spirit",
   orb: "Orb",
   humanoid: "Humanoid",
+  entity: "Entity",
 };
+
+/** A seeded generator (mulberry32): the same crowd on every render. */
+function seeded(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function crowd(count: number, seed: number): PersonaLook[] {
+  const rng = seeded(seed);
+  return Array.from({ length: count }, (_, i) => {
+    const design = PERSONA_DESIGNS[i % PERSONA_DESIGNS.length] ?? "pixel";
+    return randomPersonaLook(rng, { design }, PERSONA_SUPPORT[design]);
+  });
+}
+
+const OUTFITS: { name: string; parts: Partial<PersonaLook> }[] = [
+  { name: "Bare", parts: { hat: "none" } },
+  { name: "Barista", parts: { hat: "cap", item: "mug", neck: "bowtie", faceAcc: "glasses" } },
+  { name: "Wizard", parts: { hat: "wizard", item: "wand", neck: "cape", aura: "stars", secondary: "deep" } },
+  { name: "Explorer", parts: { hat: "cowboy", back: "backpack", feet: "boots", item: "magnifier", neck: "scarf" } },
+  { name: "Rocketeer", parts: { hat: "helmet", back: "jetpack", feet: "jet", faceAcc: "goggles", aura: "flames" } },
+  { name: "Royal", parts: { hat: "crown", neck: "medal", hands: "gloves", pattern: "stars", secondary: "gold" } },
+];
+
+const WALL = crowd(30, 7);
+const FACES = crowd(20, 21);
 
 export const layout = "padded";
 
 export default function PersonaDemo() {
-  const [design, setDesign] = useState<PersonaDesign>("lowpoly");
+  const [design, setDesign] = useState<PersonaDesign>("pixel");
   const [kind, setKind] = useState<PersonaKind>("robot");
   const [mood, setMood] = useState<PersonaMood>("idle");
   return (
     <div className="flex flex-col items-center gap-5">
       <Persona
-        look={{ ...DEFAULT_PERSONA_LOOK, design, kind, eyes: "round", hat: "antenna", color: "accent" }}
+        look={{
+          ...DEFAULT_PERSONA_LOOK,
+          design,
+          kind,
+          hat: "headphones",
+          item: "mug",
+          neck: "scarf",
+          back: "backpack",
+          color: "lagoon",
+        }}
         mood={mood}
         size={200}
         label={`${KIND_LABELS[kind]}, ${DESIGN_LABELS[design]}, ${mood}`}
@@ -93,13 +134,18 @@ export const variants = {
           <span className="text-muted-foreground text-xs">{DESIGN_LABELS[d]}</span>
           {PERSONA_KINDS.map((k, col) => (
             <div key={k} className="grid place-items-center">
-              <Persona
-                look={{ ...DEFAULT_PERSONA_LOOK, design: d, kind: k, eyes: "round", hat: "none", color: "accent" }}
-                size={84}
-                seed={row * 5 + col}
-              />
+              <Persona look={{ ...DEFAULT_PERSONA_LOOK, design: d, kind: k }} size={84} seed={row * 5 + col} />
             </div>
           ))}
+        </div>
+      ))}
+    </div>
+  ),
+  "A crowd": () => (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-3">
+      {WALL.map((look, i) => (
+        <div key={i} className="grid aspect-square place-items-center rounded-(--card-radius) bg-surface-sunken">
+          <Persona look={look} size={80} seed={i} frozen />
         </div>
       ))}
     </div>
@@ -108,7 +154,19 @@ export const variants = {
     <div className="flex flex-wrap justify-center gap-4">
       {PERSONA_MOODS.map((m, i) => (
         <figure key={m} className="m-0 flex flex-col items-center gap-1">
-          <Persona design="clay" kind="creature" eyes="wide" hat="sprout" color="ember" mood={m} size={96} seed={i} />
+          <Persona
+            look={{
+              ...DEFAULT_PERSONA_LOOK,
+              design: "paper",
+              kind: "spirit",
+              eyes: "wide",
+              hat: "sprout",
+              color: "ember",
+            }}
+            mood={m}
+            size={96}
+            seed={i}
+          />
           <figcaption className="text-muted-foreground text-xs capitalize">{m}</figcaption>
         </figure>
       ))}
@@ -119,16 +177,31 @@ export const variants = {
       {PERSONA_PRESETS.map((p, i) => (
         <figure key={p.name} className="m-0 flex flex-col items-center gap-1">
           <Persona look={p.look} mood={i === 2 ? "celebrating" : "idle"} size={120} seed={i} label={p.name} />
-          <figcaption className="text-xs">{p.name}</figcaption>
+          <figcaption className="text-xs">
+            {p.name} <span className="text-muted-foreground">{DESIGN_LABELS[p.look.design]}</span>
+          </figcaption>
         </figure>
       ))}
     </div>
   ),
-  "Head framing": () => (
+  "One character, dressed": () => (
+    <div className="flex flex-wrap items-end justify-center gap-5">
+      {OUTFITS.map((outfit, i) => (
+        <figure key={outfit.name} className="m-0 flex flex-col items-center gap-1">
+          <Persona look={{ ...DEFAULT_PERSONA_LOOK, color: "cobalt", ...outfit.parts }} size={112} seed={i} />
+          <figcaption className="text-muted-foreground text-xs">{outfit.name}</figcaption>
+        </figure>
+      ))}
+    </div>
+  ),
+  Avatars: () => (
     <div className="flex flex-wrap items-center justify-center gap-3">
-      {PERSONA_DESIGNS.map((d, i) => (
-        <span key={d} className="grid size-14 place-items-center overflow-hidden rounded-full bg-muted">
-          <Persona design={d} kind="humanoid" hat="headphones" color="cobalt" framing="head" size={56} seed={i} />
+      {FACES.map((look, i) => (
+        <span
+          key={i}
+          className="grid size-14 place-items-center overflow-hidden rounded-full border border-line-subtle bg-muted"
+        >
+          <Persona look={look} framing="head" size={56} seed={i} frozen />
         </span>
       ))}
     </div>
@@ -140,7 +213,7 @@ export const props = [
     name: "look",
     type: "PersonaLook",
     default: "DEFAULT_PERSONA_LOOK",
-    description: "design, kind, eyes, hat, color (plain JSON).",
+    description: "design, kind, thirteen parts, color, tone, secondary, glow (plain JSON).",
   },
   { name: "design | kind | eyes | hat | color", type: "…", default: "—", description: "One field over `look`." },
   {

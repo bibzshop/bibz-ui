@@ -58,5 +58,6 @@ export function buildPalette(c: Readonly<Record<PersonaPaletteName, Rgb>>): Read
   pal[Role.Shadow] = K;
   pal[Role.Blue] = [120, 190, 255];
   pal[Role.Red] = [235, 72, 77];
+  pal[Role.Void] = mix(c["main-deep"], [8, 6, 22], 0.55);
   return pal;
 }

@@ -2,7 +2,20 @@
 import type { PersonaPart as PersonaPartId } from "../types";
 
 import type { Frame } from "./pixel-frame";
-import { BODY, EYE_RAMP, GOLD, INK_RAMP, METAL, PINK_RAMP, Role, type RoleMap, SEC, WHITE } from "./pixel-raster";
+import {
+  BODY,
+  EYE_RAMP,
+  GOLD,
+  GRID,
+  INK_RAMP,
+  METAL,
+  PINK_RAMP,
+  Role,
+  type RoleMap,
+  SEC,
+  taper,
+  WHITE,
+} from "./pixel-raster";
 
 /** Fills a dome (half-ellipse) sitting on the head — caps, beanies, helmets. */
 function dome(f: Frame, halfW: number, from: number, to: number, base: number, ramp: typeof SEC, lit = 0.6) {
@@ -241,6 +254,48 @@ export const HATS: Record<PersonaPartId<"hat">, (f: Frame) => void> = {
         r.put(cx + k, top + 1 - j + Math.round(Math.abs(k) * 0.4), j % 3 === 0 ? Role.SecDark : Role.Sec);
     }
   },
+  helmet: (f) => {
+    // A hard shell following the head down to the brow, cheek guards lower, a stripe over the crown.
+    const { r, cx, cy, shape, t } = f;
+    const brow = f.ey - 4;
+    const cheek = Math.round(f.fw * 0.5) - 1;
+    for (let y = f.top - 3; y <= f.ey + 4; y += 1) {
+      for (let x = 0; x < GRID; x += 1) {
+        const dx = x - cx;
+        const d = shape.sdf(dx, y - cy, t);
+        if (d > 1.7 || (y > brow && Math.abs(dx) < cheek)) continue;
+        const edge = d > 0.7 || y === f.ey + 4 || (y === brow && Math.abs(dx) < cheek) || Math.abs(dx) === cheek;
+        if (Math.abs(dx) <= 1 && y <= brow) r.put(x, y, dx === 1 ? Role.MetalLight : Role.White);
+        else if (edge && y >= brow) r.put(x, y, Role.SecDark);
+        else r.put(x, y, r.dith(x, y, 0.62 - (dx / shape.side) * 0.45 - ((y - f.top) / shape.h) * 0.25, SEC));
+      }
+    }
+    for (const s of [-1, 1]) r.put(cx + s * (cheek + 2), f.ey + 2, Role.Gold);
+  },
+  hood: (f) => {
+    // Cloth wrapped round the head and open on the face, its inside in shadow, a peak falling back.
+    const { r, cx, cy, shape, t } = f;
+    const open = (x: number, y: number) => ((x - cx) / (f.fw * 0.5 + 1)) ** 2 + ((y - f.fy - 1) / 8) ** 2;
+    for (let k = 0; k < 6; k += 1) {
+      const w = Math.round((6 - k) / 1.5);
+      for (let i = -w; i <= w; i += 1)
+        r.put(cx + 2 + i + Math.round(k * 0.7), f.top - 2 - k, r.dith(cx + i, f.top - k, 0.5 - i * 0.12, SEC));
+    }
+    for (let y = f.top - 3; y <= f.my + 4; y += 1) {
+      for (let x = 0; x < GRID; x += 1) {
+        const dx = x - cx;
+        if (shape.sdf(dx, y - cy, t) > 2.6) continue;
+        const o = open(x, y);
+        if (o <= 1) continue;
+        const fold = y === f.my + 4 || (x + y * 2) % 9 === 0;
+        r.put(
+          x,
+          y,
+          o < 1.35 ? Role.SecDark : r.dith(x, y, 0.58 - (dx / shape.side) * 0.4 - (fold ? 0.3 : 0), SEC),
+        );
+      }
+    }
+  },
 };
 
 /* ── neck ─────────────────────────────────────────────────────────────── */
@@ -359,6 +414,28 @@ export const HANDS: Record<PersonaPartId<"hands">, (f: Frame) => void> = {
       f.r.sprite(hx, hy - 1, ["##.##", "#...#", "##.##"], {
         "#": Role.MetalDark,
       });
+    }),
+  tentacles: (f) =>
+    eachHand(f, (hx, hy, right, sx, sy) => {
+      // From the shoulder to where the hand would be, bowing out, waving, and curling past it.
+      const s = right ? 1 : -1;
+      const beat = f.t * 3.2 + (right ? 1.7 : 0);
+      const len = Math.hypot(hx - sx, hy - sy) || 1;
+      const nx = -(hy - sy) / len;
+      const ny = (hx - sx) / len;
+      const path = (q: number): readonly [number, number] => {
+        const bow = Math.sin(q * Math.PI) * 2 * s + Math.sin(beat + q * 4) * 1.5 * q;
+        const curl = Math.max(0, q - 0.75) * 4;
+        return [
+          sx + (hx + s * 2 - sx) * q + nx * bow - s * curl * curl * 1.5,
+          sy + (hy + 1 - sy) * q + ny * bow - curl * 2.5,
+        ];
+      };
+      taper(f.r, path, 2.1, 0.8, BODY);
+      for (const q of [0.35, 0.55, 0.75]) {
+        const [px, py] = path(q);
+        f.r.put(px, py + 1, Role.SecLight);
+      }
     }),
 };
 

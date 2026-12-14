@@ -39,9 +39,10 @@ export const Role = {
   Shadow: 21,
   Blue: 22,
   Red: 23,
+  Void: 24,
 } as const;
 export type Role = (typeof Role)[keyof typeof Role];
-export const ROLE_COUNT = 24;
+export const ROLE_COUNT = 25;
 
 /** Three-stop ramps a dithered fill snaps to: [shadow, mid, highlight]. */
 export type Ramp = readonly [Role, Role, Role];
@@ -53,6 +54,12 @@ export const WHITE: Ramp = [Role.MetalLight, Role.White, Role.White];
 export const EYE_RAMP: Ramp = [Role.EyeDark, Role.Eye, Role.White];
 export const PINK_RAMP: Ramp = [Role.Pink, Role.Pink, Role.White];
 export const INK_RAMP: Ramp = [Role.Ink, Role.Ink, Role.MetalDark];
+
+/** A stable pseudo-random 0…1 for an index: where stars, sparks and motes land. */
+export const hash = (n: number): number => {
+  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
 
 function bayer(n: 2 | 4 | 8): (x: number, y: number) => number {
   let m: number[][] = [[0]];
@@ -88,6 +95,8 @@ export interface Raster {
   putEmpty(x: number, y: number, r: Role): void;
   /** Pick a ramp stop for brightness `v` at a cell. */
   dith(x: number, y: number, v: number, ramp: Ramp): Role;
+  /** Pick a stop of a gradient of any length for `v` 0…1 at a cell: a dithered blend between neighbours. */
+  grad(x: number, y: number, v: number, stops: readonly Role[]): Role;
   rect(x: number, y: number, w: number, h: number, r: Role): void;
   /** Rectangle shaded left-lit across its width. */
   rectShaded(x: number, y: number, w: number, h: number, ramp: Ramp): void;
@@ -139,6 +148,11 @@ export function createRaster(grain: 2 | 4 | 8): Raster {
       if (get(x, y) === Role.None) put(x, y, r);
     },
     dith,
+    grad: (x, y, v, stops) => {
+      const pos = Math.min(1, Math.max(0, v)) * (stops.length - 1);
+      const i = Math.floor(pos);
+      return (pos - i > th(Math.round(x), Math.round(y)) ? stops[i + 1] : stops[i]) ?? Role.None;
+    },
     rect: (x, y, w, h, r) => {
       for (let j = 0; j < h; j += 1) for (let i = 0; i < w; i += 1) put(x + i, y + j, r);
     },
@@ -203,6 +217,33 @@ export function createRaster(grain: 2 | 4 | 8): Raster {
     },
   };
   return raster;
+}
+
+/**
+ * A limb: discs along a path, thinning from `from` to `to` cells of radius, lit from the top-left.
+ * Tentacles, tails and tendrils are this with a path that moves.
+ */
+export function taper(
+  r: Raster,
+  path: (q: number) => readonly [number, number],
+  from: number,
+  to: number,
+  ramp: Ramp,
+  steps = 24,
+): void {
+  for (let k = 0; k <= steps; k += 1) {
+    const q = k / steps;
+    const [px, py] = path(q);
+    const rad = from + (to - from) * q;
+    for (let y = Math.floor(py - rad); y <= Math.ceil(py + rad); y += 1) {
+      for (let x = Math.floor(px - rad); x <= Math.ceil(px + rad); x += 1) {
+        const ox = x - px;
+        const oy = y - py;
+        if (ox * ox + oy * oy > rad * rad + 0.25) continue;
+        r.put(x, y, r.dith(x, y, 0.5 - ((ox + oy) / Math.max(1, rad)) * 0.3, ramp));
+      }
+    }
+  }
 }
 
 /** Ink every empty cell touching the character — what keeps it legible at 28px. */

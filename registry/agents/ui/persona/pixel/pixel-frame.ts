@@ -77,3 +77,12 @@ export const blinking = (t: number, seed = 0): boolean => {
 
 /** Mouth opening while speaking, 0…1 — two beating sines read as syllables. */
 export const talk = (t: number): number => Math.abs(Math.sin(t * 14) * Math.sin(t * 5.3 + 1));
+
+/** How far the silhouette reaches from the body centre in the direction `a` (radians), in cells. */
+export function reach(f: Frame, a: number): number {
+  const ux = Math.cos(a);
+  const uy = Math.sin(a);
+  let d = 0;
+  while (d < 30 && f.shape.sdf(ux * (d + 1), uy * (d + 1), f.t) <= 0) d += 1;
+  return d;
+}
