@@ -27,6 +27,8 @@ html[data-backdrop] {
   & [data-preview-ground],
   & [data-slot="preview"] {
     background-color: transparent;
+    /* Captions sit straight on the art: secondary text leans to the text colour. */
+    --muted-foreground: color-mix(in oklab, var(--foreground) 78%, var(--background));
   }
   & [data-stage-dots] {
     display: none;

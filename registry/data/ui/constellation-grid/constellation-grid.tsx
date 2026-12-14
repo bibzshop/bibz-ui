@@ -639,8 +639,24 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
 
     let rafId = 0;
     let lastTime = performance.now();
+    let visible = true;
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(([entry]) => {
+            visible = entry?.isIntersecting ?? true;
+            if (visible && !rafId) {
+              lastTime = performance.now();
+              rafId = requestAnimationFrame(frame);
+            }
+          })
+        : null;
+    io?.observe(stage);
 
     const frame = (now: number) => {
+      if (!visible) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(frame);
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
@@ -1020,6 +1036,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
 
     return () => {
       cancelAnimationFrame(rafId);
+      io?.disconnect();
       ro?.disconnect();
       webgl?.dispose();
       webglRef.current = null;
