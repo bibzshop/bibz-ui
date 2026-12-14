@@ -2,13 +2,14 @@ import * as React from "react";
 
 import {
   Dial,
+  type DialAnchor,
   type DialItem,
-  DialMenu,
-  DialMenuContent,
-  DialMenuTrigger,
-  DialMenuWheels,
+  DialLayer,
+  DialRing,
+  DialTrigger,
+  type DialVariant,
 } from "@/registry/base/ui/dial";
-import { Gauge, Music, Palette, Sparkles } from "@/registry/core/lib/icons";
+import { SlidersHorizontal } from "@/registry/core/lib/icons";
 
 const ACCENTS: DialItem[] = [
   { value: "ember", label: "Ember", color: "oklch(0.68 0.19 40)" },
@@ -18,85 +19,126 @@ const ACCENTS: DialItem[] = [
   { value: "indigo", label: "Indigo", color: "oklch(0.55 0.2 270)" },
   { value: "orchid", label: "Orchid", color: "oklch(0.68 0.19 320)" },
 ];
-
-const SPEEDS: DialItem[] = ["0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×"].map((v) => ({ value: v, label: v }));
-
-const GENRES: DialItem[] = ["Ambient", "Jazz", "House", "Lo-fi", "Soul", "Techno", "Folk", "Classical"].map((v) => ({
+const FONTS: DialItem[] = ["Inter", "Geist", "Lora", "Mono", "Serif", "Rounded", "Display"].map((v) => ({
   value: v.toLowerCase(),
   label: v,
 }));
+const DENSITY: DialItem[] = ["Compact", "Cozy", "Roomy"].map((v) => ({ value: v.toLowerCase(), label: v }));
+const SPEED: DialItem[] = ["0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×"].map((v) => ({ value: v, label: v }));
+const MODE: DialItem[] = ["Light", "Dark", "System"].map((v) => ({ value: v.toLowerCase(), label: v }));
 
-export default function DialDemo() {
+/** A stage the dial can open over, with a card that shows what the rings pick. */
+function Stage({ variant, anchor, hold = false }: { variant: DialVariant; anchor?: DialAnchor; hold?: boolean }) {
   const [accent, setAccent] = React.useState("lagoon");
+  const [font, setFont] = React.useState("inter");
+  const [density, setDensity] = React.useState("cozy");
+  const [speed, setSpeed] = React.useState("1×");
+  const [mode, setMode] = React.useState("light");
   const color = ACCENTS.find((a) => a.value === accent)?.color;
   return (
-    <div className="flex flex-col items-center gap-4">
-      <Dial label="Accent" items={ACCENTS} value={accent} onValueChange={setAccent} />
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <span className="size-3 rounded-full border border-line" style={{ background: color }} />
-        Spin it, scroll on it, or use the arrow keys.
+    <div className="relative h-[440px] w-full overflow-hidden rounded-(--card-radius) border border-line bg-muted/30">
+      <div className="grid h-full place-items-center p-6">
+        <div className="w-60 rounded-(--card-radius) border border-line bg-card p-4 shadow-(--card-shadow)">
+          <div className="mb-3 h-2 w-16 rounded-full" style={{ background: color }} />
+          <p className="text-sm font-semibold text-foreground">Tap the round button</p>
+          <p className="text-xs text-muted-foreground">
+            {hold ? "Hold it for more rings. " : ""}Turn a ring: the card follows.
+          </p>
+          <dl className="mt-3 grid grid-cols-2 gap-1 font-mono text-[11px] text-muted-foreground">
+            <dt>accent</dt>
+            <dd className="text-foreground">{accent}</dd>
+            <dt>font</dt>
+            <dd className="text-foreground">{font}</dd>
+            <dt>density</dt>
+            <dd className="text-foreground">{density}</dd>
+            {hold ? (
+              <>
+                <dt>speed</dt>
+                <dd className="text-foreground">{speed}</dd>
+                <dt>mode</dt>
+                <dd className="text-foreground">{mode}</dd>
+              </>
+            ) : null}
+          </dl>
+        </div>
       </div>
+      <Dial variant={variant} anchor={anchor} strategy="absolute">
+        <DialTrigger />
+        <DialLayer>
+          <DialRing label="Density" items={DENSITY} value={density} onValueChange={setDensity} />
+          <DialRing label="Font" items={FONTS} value={font} onValueChange={setFont} />
+          <DialRing label="Accent" items={ACCENTS} value={accent} onValueChange={setAccent} />
+        </DialLayer>
+        {hold ? (
+          <DialLayer on="hold">
+            <DialRing label="Mode" items={MODE} value={mode} onValueChange={setMode} />
+            <DialRing label="Speed" items={SPEED} value={speed} onValueChange={setSpeed} />
+          </DialLayer>
+        ) : null}
+      </Dial>
     </div>
   );
 }
 
+export default function DialDemo() {
+  return <Stage variant="corner" hold />;
+}
+
 export const variants = {
-  "Menu of wheels": () => {
-    const [accent, setAccent] = React.useState("ember");
-    const [speed, setSpeed] = React.useState("1×");
-    const [genre, setGenre] = React.useState("jazz");
+  "Edge: half a wheel along a side": () => <Stage variant="edge" anchor="right" />,
+  "Fullscreen: the wheels take the page": () => <Stage variant="fullscreen" hold />,
+  "Floating: drag the button anywhere": () => <Stage variant="floating" anchor="bottom-left" />,
+  "Top-left corner, custom button": () => {
+    const [accent, setAccent] = React.useState("moss");
     return (
-      <div className="flex h-24 w-full items-end justify-end">
-        <DialMenu>
-          <DialMenuTrigger />
-          <DialMenuContent>
-            <DialMenuWheels
-              categories={[
-                {
-                  id: "accent",
-                  label: "Accent",
-                  icon: Palette,
-                  items: ACCENTS,
-                  value: accent,
-                  onValueChange: setAccent,
-                },
-                { id: "speed", label: "Speed", icon: Gauge, items: SPEEDS, value: speed, onValueChange: setSpeed },
-                { id: "genre", label: "Genre", icon: Music, items: GENRES, value: genre, onValueChange: setGenre },
-              ]}
-            />
-          </DialMenuContent>
-        </DialMenu>
+      <div className="relative h-[320px] w-full overflow-hidden rounded-(--card-radius) border border-line bg-muted/30">
+        <Dial anchor="top-left" strategy="absolute">
+          <DialTrigger aria-label="Settings" className="bg-foreground text-background">
+            <SlidersHorizontal />
+          </DialTrigger>
+          <DialLayer>
+            <DialRing label="Accent" items={ACCENTS} value={accent} onValueChange={setAccent} />
+          </DialLayer>
+        </Dial>
       </div>
-    );
-  },
-  "Small, fine notches": () => {
-    const [speed, setSpeed] = React.useState("1×");
-    return <Dial label="Speed" items={SPEEDS} value={speed} onValueChange={setSpeed} size={168} step={18} />;
-  },
-  "Custom hub": () => {
-    const [genre, setGenre] = React.useState("house");
-    return (
-      <Dial label="Genre" items={GENRES} value={genre} onValueChange={setGenre}>
-        <Sparkles className="size-5 text-primary" />
-        <span className="mt-1 text-xs font-semibold">{GENRES.find((g) => g.value === genre)?.label}</span>
-      </Dial>
     );
   },
 };
 
 export const props = [
   {
+    name: "variant",
+    type: '"corner" | "edge" | "fullscreen" | "floating"',
+    default: '"corner"',
+    description: "Dial: how the rings open around the button.",
+  },
+  {
+    name: "anchor",
+    type: "corner or side",
+    default: '"bottom-right"',
+    description: "Dial: where the button sits (a side for edge).",
+  },
+  {
+    name: "strategy",
+    type: '"fixed" | "absolute"',
+    default: '"fixed"',
+    description: "Dial: over the window, or over a positioned parent.",
+  },
+  { name: "holdDelay", type: "number", default: "450", description: "Dial: ms of press before the hold layer opens." },
+  { name: "on", type: '"tap" | "hold"', default: '"tap"', description: "DialLayer: what opens it." },
+  {
     name: "items",
     type: "{ value, label, color? }[]",
     default: "—",
-    description: "One tooth per item; the wheel loops.",
+    description: "DialRing: the names round the ring; it loops.",
   },
-  { name: "value / defaultValue", type: "string", default: "first item", description: "The item under the pointer." },
-  { name: "onValueChange", type: "(value) => void", default: "—", description: "Fires at every notch, live." },
-  { name: "onValueCommit", type: "(value) => void", default: "—", description: "Fires once the wheel settles." },
-  { name: "label", type: "string", default: "—", description: "Shown in the hub, read by assistive tech." },
-  { name: "size", type: "number", default: "232", description: "Diameter in px." },
-  { name: "step", type: "number", default: "24", description: "Degrees between two teeth." },
+  {
+    name: "value / onValueChange",
+    type: "string / (value) => void",
+    default: "—",
+    description: "DialRing: the pick, changed at every notch.",
+  },
+  { name: "onValueCommit", type: "(value) => void", default: "—", description: "DialRing: once the ring settles." },
 ];
 
-export const layout = "center";
+export const layout = "padded";

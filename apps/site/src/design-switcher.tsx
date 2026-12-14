@@ -1,41 +1,15 @@
 /**
- * The design switcher: a round cog in the corner of every page. It opens the
- * library's Dial menu: one cogwheel per layer (look, style, material, motion,
- * backdrop, mode). Spin a wheel and the page changes at every notch; the
- * entrance replays once the wheel settles. Every finer control lives in the
- * theme studio, one link away.
+ * The design switcher: a round cog in the corner of every page, the library's
+ * Dial. A tap opens three rings around it (look, style, material); a press and
+ * hold opens three more (motion, backdrop, mode). Turn a ring and the page
+ * changes at every notch; the entrance replays once the ring settles. Every
+ * finer control lives in the theme studio.
  */
-import { useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
-import { Button } from "@/registry/base/ui/button";
-import {
-  type DialCategory,
-  type DialItem,
-  DialMenu,
-  DialMenuContent,
-  DialMenuTrigger,
-  DialMenuWheels,
-} from "@/registry/base/ui/dial";
-import {
-  ANIMATIONS,
-  type AnimationChoice,
-  BACKDROPS,
-  type BackdropId,
-  MATERIALS,
-  seedTheme,
-} from "@/registry/core/lib/engine";
-import {
-  Dices,
-  Layers,
-  Paintbrush,
-  Palette,
-  RotateCcw,
-  SlidersHorizontal,
-  Sparkles,
-  Sun,
-  Waves,
-} from "@/registry/core/lib/icons";
-import { parseTheme, type Theme, useTheme, withStyle } from "@/registry/core/lib/theme";
+import { useRef } from "react";
+import { useLocation } from "react-router";
+import { Dial, type DialItem, DialLayer, DialRing, DialTrigger } from "@/registry/base/ui/dial";
+import { ANIMATIONS, type AnimationChoice, BACKDROPS, type BackdropId, MATERIALS } from "@/registry/core/lib/engine";
+import { type Theme, useTheme, withStyle } from "@/registry/core/lib/theme";
 import { SKINS, type SkinId } from "@/registry/core/lib/theme-options";
 import { PRESETS } from "./presets";
 
@@ -45,7 +19,7 @@ export function replayEntrance() {
   for (const el of document.querySelectorAll("[data-enter]")) el.setAttribute("data-enter", token);
 }
 
-/** The colour a look shows on its tooth: its backdrop, else its accent. */
+/** The swatch a look shows next to its name: its backdrop, else its accent. */
 function swatch(t: Theme): string | undefined {
   const c = t.atmosphere.colors;
   if (c.length > 1) return `linear-gradient(135deg, ${c.slice(0, 3).join(", ")})`;
@@ -88,91 +62,29 @@ export function DesignSwitcher() {
     : [{ value: YOURS, label: yours.current.name, color: swatch(yours.current) }];
   const looks: DialItem[] = [...mine, ...LOOKS];
   const animation = typeof theme.animation === "string" ? theme.animation : "auto";
-  const categories: DialCategory[] = [
-    {
-      id: "look",
-      label: "Look",
-      icon: Sparkles,
-      items: looks,
-      value: look ?? YOURS,
-      onValueChange: (id: string) =>
-        setTheme(id === YOURS ? yours.current : (PRESETS.find((p) => p.id === id)?.theme ?? theme)),
-    },
-    {
-      id: "style",
-      label: "Style",
-      icon: Paintbrush,
-      items: STYLES,
-      value: theme.skin,
-      onValueChange: (id: string) => setTheme((t) => withStyle(t, id as SkinId)),
-    },
-    {
-      id: "material",
-      label: "Material",
-      icon: Layers,
-      items: MATERIAL_ITEMS,
-      value: theme.material.id,
-      onValueChange: (id: string) =>
-        setTheme((t) => ({ ...t, material: { ...t.material, id: id as Theme["material"]["id"], params: {} } })),
-    },
-    {
-      id: "motion",
-      label: "Motion",
-      icon: Waves,
-      items: MOTION_ITEMS,
-      value: animation,
-      onValueChange: (id: string) => setTheme((t) => ({ ...t, animation: id as AnimationChoice })),
-    },
-    {
-      id: "backdrop",
-      label: "Backdrop",
-      icon: Palette,
-      items: BACKDROP_ITEMS,
-      value: theme.atmosphere.backdrop,
-      onValueChange: (id: string) =>
-        setTheme((t) => ({ ...t, atmosphere: { ...t.atmosphere, backdrop: id as BackdropId } })),
-    },
-    {
-      id: "mode",
-      label: "Mode",
-      icon: Sun,
-      items: MODES,
-      value: theme.mode,
-      onValueChange: (mode: string) => setTheme((t) => ({ ...t, mode: mode as Theme["mode"] })),
-    },
-  ].map((c) => ({ ...c, onValueCommit: replaySoon }));
+  const ring = (label: string, items: DialItem[], value: string, onValueChange: (v: string) => void) => (
+    <DialRing label={label} items={items} value={value} onValueChange={onValueChange} onValueCommit={replaySoon} />
+  );
 
-  const roll = () => {
-    setTheme(parseTheme(seedTheme(Math.random().toString(36).slice(2, 6))));
-    replaySoon();
-  };
-  return <Switcher categories={categories} onRoll={roll} />;
-}
-
-function Switcher({ categories, onRoll }: { categories: DialCategory[]; onRoll: () => void }) {
-  const [open, setOpen] = useState(false);
   return (
-    <DialMenu open={open} onOpenChange={setOpen} modal={false}>
-      <DialMenuTrigger
-        aria-label="Change the design"
-        className="fixed right-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-40 sm:right-5 sm:bottom-5"
-      />
-      <DialMenuContent onInteractOutside={(e) => e.preventDefault()} onOpenAutoFocus={(e) => e.preventDefault()}>
-        <DialMenuWheels categories={categories} />
-        <div className="flex w-full items-center justify-center gap-1 border-t border-line pt-3">
-          <Button variant="ghost" size="sm" onClick={onRoll}>
-            <Dices /> Roll
-          </Button>
-          <Button variant="ghost" size="sm" onClick={replayEntrance}>
-            <RotateCcw /> Replay
-          </Button>
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/theme" onClick={() => setOpen(false)}>
-              <SlidersHorizontal /> Studio
-            </Link>
-          </Button>
-        </div>
-      </DialMenuContent>
-    </DialMenu>
+    <Dial variant="corner" anchor="bottom-right">
+      <DialTrigger aria-label="Change the design (hold for more)" />
+      <DialLayer>
+        {ring("Look", looks, look ?? YOURS, (id) =>
+          setTheme(id === YOURS ? yours.current : (PRESETS.find((p) => p.id === id)?.theme ?? theme)),
+        )}
+        {ring("Style", STYLES, theme.skin, (id) => setTheme((t) => withStyle(t, id as SkinId)))}
+        {ring("Material", MATERIAL_ITEMS, theme.material.id, (id) =>
+          setTheme((t) => ({ ...t, material: { ...t.material, id: id as Theme["material"]["id"], params: {} } })),
+        )}
+      </DialLayer>
+      <DialLayer on="hold">
+        {ring("Motion", MOTION_ITEMS, animation, (id) => setTheme((t) => ({ ...t, animation: id as AnimationChoice })))}
+        {ring("Backdrop", BACKDROP_ITEMS, theme.atmosphere.backdrop, (id) =>
+          setTheme((t) => ({ ...t, atmosphere: { ...t.atmosphere, backdrop: id as BackdropId } })),
+        )}
+        {ring("Mode", MODES, theme.mode, (mode) => setTheme((t) => ({ ...t, mode: mode as Theme["mode"] })))}
+      </DialLayer>
+    </Dial>
   );
 }

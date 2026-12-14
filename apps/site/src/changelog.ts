@@ -8,6 +8,23 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-6-0",
+    version: "1.6.0",
+    date: "Dec 15, 2026",
+    title: "The Dial turns into a radial menu",
+    summary:
+      "The Dial is now what it was meant to be: a round button that opens rings of options around itself. Tap for one set of rings, hold for another, turn any ring and the pick applies live. It opens as a quarter from a corner, half a wheel along a side, whole wheels over the page, or around a button you drag anywhere. The site's design button is one.",
+    changes: [
+      {
+        id: "160-1",
+        category: "breaking",
+        title:
+          "dial: rebuilt as a radial menu: Dial, DialTrigger, DialLayer (on tap or hold) and DialRing; variants corner, edge, fullscreen and floating; DialMenu and its popover are gone",
+        ref: "dial",
+      },
+    ],
+  },
+  {
     id: "v1-5-0",
     version: "1.5.0",
     date: "Dec 15, 2026",
