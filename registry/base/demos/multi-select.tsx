@@ -14,8 +14,14 @@ const languages = ["TypeScript", "Rust", "Go", "Python", "Swift", "Kotlin", "Eli
 );
 
 export default function MultiSelectDemo() {
-  const [value, setValue] = React.useState<string[]>(["apple"]);
-  return <MultiSelect label="Fruits" options={fruits} value={value} onValueChange={setValue} />;
+  const [value, setValue] = React.useState<string[]>(["typescript", "rust"]);
+  return (
+    <div className="grid w-full max-w-sm gap-2">
+      <span className="text-sm leading-none font-medium">Languages you ship</span>
+      <MultiSelect label="Languages" options={languages} value={value} onValueChange={setValue} />
+      <p className="text-sm text-muted-foreground">Pick as many as you like.</p>
+    </div>
+  );
 }
 
 export const variants = {

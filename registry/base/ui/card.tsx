@@ -97,7 +97,7 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-action"
-      className={cn("col-start-2 row-start-1 -my-2 self-start justify-self-end", className)}
+      className={cn("col-start-2 row-start-1 -mt-2.5 -mb-1.5 self-start justify-self-end", className)}
       {...props}
     />
   );

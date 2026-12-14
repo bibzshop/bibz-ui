@@ -13,13 +13,16 @@ import { Popover } from "@/registry/base/ui/popover";
 export default function IconPickerDemo() {
   const [value, setValue] = React.useState<IconPickerValue>({ icon: "rocket", color: "oklch(0.66 0.16 250)" });
   return (
-    <div className="flex items-center gap-3">
-      <IconPicker value={value} onValueChange={setValue} />
-      <span className="flex items-center gap-2 text-sm">
-        <IconPickerIcon icon={value.icon} color={value.color} />
-        Launch plan
-      </span>
-      <code className="hidden text-xs text-muted-foreground sm:block">{JSON.stringify(value)}</code>
+    <div className="grid w-full max-w-sm gap-2">
+      <span className="text-sm leading-none font-medium">Project icon</span>
+      <div className="flex items-center gap-3">
+        <IconPicker value={value} onValueChange={setValue} />
+        <span className="flex min-w-0 items-center gap-2 text-sm">
+          <IconPickerIcon icon={value.icon} color={value.color} />
+          <span className="truncate">Launch plan</span>
+        </span>
+      </div>
+      <p className="text-sm text-muted-foreground">Shown next to the project in the sidebar.</p>
     </div>
   );
 }

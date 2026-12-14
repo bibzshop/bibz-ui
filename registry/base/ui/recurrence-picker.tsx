@@ -431,7 +431,7 @@ function RecurrencePickerPreview({ className, ...props }: React.ComponentProps<"
                 ) : null}
                 <span
                   className={cn(
-                    "relative mt-1.5 size-2 shrink-0 self-start rounded-full",
+                    "relative mt-1 size-2 shrink-0 self-start rounded-full",
                     i === 0 ? "bg-primary ring-2 ring-primary/25" : "bg-muted-foreground/35",
                   )}
                 />

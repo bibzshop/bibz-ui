@@ -313,6 +313,7 @@ function ShortcutRecorderClear(props: Omit<React.ComponentProps<typeof IconButto
       data-slot="shortcut-recorder-clear"
       label={labels.clear}
       size="sm"
+      className="text-muted-foreground hover:text-foreground"
       onClick={() => setChord("")}
       {...props}
     >
@@ -330,6 +331,7 @@ function ShortcutRecorderReset(props: Omit<React.ComponentProps<typeof IconButto
       data-slot="shortcut-recorder-reset"
       label={labels.reset}
       size="sm"
+      className="text-muted-foreground hover:text-foreground"
       onClick={() => setChord(root.defaultChord ?? "")}
       {...props}
     >

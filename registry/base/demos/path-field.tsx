@@ -7,8 +7,10 @@ const pick = async () => "/Users/leo/Dev/bibz-ui";
 export default function PathFieldDemo() {
   const [path, setPath] = React.useState("~/Dev/project");
   return (
-    <div className="w-full max-w-md">
+    <div className="grid w-full max-w-md gap-2">
+      <span className="text-sm leading-none font-medium">Project folder</span>
       <PathField label="Project folder" value={path} onValueChange={setPath} onBrowse={pick} />
+      <p className="text-sm text-muted-foreground">Type a path or browse to pick one.</p>
     </div>
   );
 }

@@ -3,25 +3,34 @@ import { Slider } from "@/registry/base/ui/slider";
 
 export default function SliderDemo() {
   return (
-    <div className="grid w-72 gap-3 pt-4">
-      <Label>Volume</Label>
-      <Slider
-        defaultValue={[50]}
-        max={100}
-        step={1}
-        showValue="hover"
-        formatValue={(v) => `${v}%`}
-        aria-label="Volume"
-      />
+    <div className="grid w-full max-w-sm gap-8 pt-6">
+      <div className="grid gap-3">
+        <Label>Volume</Label>
+        <Slider
+          defaultValue={[50]}
+          max={100}
+          step={1}
+          showValue="hover"
+          formatValue={(v) => `${v}%`}
+          aria-label="Volume"
+        />
+      </div>
+      <div className="grid gap-3">
+        <Label>Price range</Label>
+        <Slider
+          className="mt-7"
+          defaultValue={[40, 180]}
+          min={0}
+          max={400}
+          step={10}
+          showValue="always"
+          formatValue={(v) => `$${v}`}
+          aria-label="Price range"
+        />
+      </div>
     </div>
   );
 }
-
-const EFFECT_SLIDERS = [
-  { effect: "dot", label: "Dot matrix track", value: [68] },
-  { effect: "glass", label: "Glass", value: [54] },
-  { effect: "afterglow", label: "Afterglow", value: [78] },
-] as const;
 
 export const variants = {
   "Value Pill": () => (

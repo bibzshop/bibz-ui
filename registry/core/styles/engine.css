@@ -278,6 +278,8 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
   --anim-blur-ok: 0;
   & :is(.surface-raised, .surface-card) {
     background-color: color-mix(in oklab, var(--surface-raised) var(--mat-fill, 100%), transparent);
+    /* Secondary text sits over whatever the pane lets through: closer to the text colour. */
+    --muted-foreground: color-mix(in oklab, var(--foreground) 72%, var(--surface-raised));
   }
   & .surface-overlay {
     background-color: color-mix(

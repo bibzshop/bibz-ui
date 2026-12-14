@@ -4,7 +4,13 @@ import { Stepper } from "@/registry/base/ui/stepper";
 
 export default function StepperDemo() {
   const [value, setValue] = React.useState(3);
-  return <Stepper label="Parallel sessions" value={value} onValueChange={setValue} min={1} max={8} unit="sessions" />;
+  return (
+    <div className="grid w-fit gap-2">
+      <span className="text-sm leading-none font-medium">Parallel sessions</span>
+      <Stepper label="Parallel sessions" value={value} onValueChange={setValue} min={1} max={8} unit="sessions" />
+      <p className="text-sm text-muted-foreground">Between 1 and 8 at once.</p>
+    </div>
+  );
 }
 
 export const variants = {

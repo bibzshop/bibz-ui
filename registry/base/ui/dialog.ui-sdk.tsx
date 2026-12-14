@@ -312,7 +312,7 @@ function DialogDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <DialogDescriptionPrimitive
       data-slot="dialog-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-sm text-pretty text-muted-foreground", className)}
       {...props}
     />
   );

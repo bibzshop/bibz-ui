@@ -10,26 +10,46 @@ import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/l
 
 function Table({
   className,
+  containerClassName,
   effect,
   ...props
 }: React.ComponentProps<"table"> & {
   /** Material surface effect modifier applied to the table container. */
   effect?: EffectProp;
+  /** Classes for the scroll container (set a `max-h-*` to make a sticky header scroll). */
+  containerClassName?: string;
 }) {
   return (
     <div
       data-slot="table-container"
       data-fx-surface=""
       {...effectProps(effect)}
-      className={cn("relative w-full overflow-x-auto", effectClass(effect))}
+      className={cn("relative w-full overflow-auto", effectClass(effect), containerClassName)}
     >
       <table data-slot="table" className={cn("w-full caption-bottom text-sm", className)} {...props} />
     </div>
   );
 }
 
-function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return <thead data-slot="table-header" className={cn("[&_tr]:border-b [&_tr]:border-line", className)} {...props} />;
+function TableHeader({
+  className,
+  sticky = false,
+  ...props
+}: React.ComponentProps<"thead"> & {
+  /** Pins the header to the top of the scroll container. */
+  sticky?: boolean;
+}) {
+  return (
+    <thead
+      data-slot="table-header"
+      className={cn(
+        "[&_tr]:border-b [&_tr]:border-line",
+        sticky && "sticky top-0 z-10 bg-background shadow-[0_1px_0_var(--color-line)]",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
@@ -62,12 +82,20 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   );
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+function TableHead({
+  className,
+  numeric = false,
+  ...props
+}: React.ComponentProps<"th"> & {
+  /** Right-aligns the column and sets tabular figures. */
+  numeric?: boolean;
+}) {
   return (
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "h-10 px-3 text-left align-middle text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        numeric && "text-right tabular-nums",
         className,
       )}
       {...props}
@@ -75,12 +103,20 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   );
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({
+  className,
+  numeric = false,
+  ...props
+}: React.ComponentProps<"td"> & {
+  /** Right-aligns the column and sets tabular figures. */
+  numeric?: boolean;
+}) {
   return (
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "px-3 py-2.5 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        numeric && "text-right tabular-nums",
         className,
       )}
       {...props}
