@@ -1,15 +1,16 @@
 /**
  * The design switcher: a round cog in the corner of every page, the library's
- * Dial. A tap opens three rings around it (look, style, material); a press and
- * hold opens three more (motion, backdrop, mode). Turn a ring and the page
- * changes at every notch; the entrance replays once the ring settles. Every
+ * Dial. A tap opens two rings: the inner one picks what to change (look, style,
+ * material, motion, backdrop), the outer one its options. A press and hold opens
+ * the mode and two sliders (corner radius, effect strength). Turn a ring and the
+ * page changes at every notch; the entrance replays once the ring settles. Every
  * finer control lives in the theme studio.
  */
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useLocation } from "react-router";
-import { Dial, type DialItem, DialLayer, DialRing, DialTrigger } from "@/registry/base/ui/dial";
+import { Dial, type DialItem, DialLayer, DialRing, DialSlider, DialTrigger } from "@/registry/base/ui/dial";
 import { ANIMATIONS, type AnimationChoice, BACKDROPS, type BackdropId, MATERIALS } from "@/registry/core/lib/engine";
-import { type Theme, useTheme, withStyle } from "@/registry/core/lib/theme";
+import { TEXTURE_RANGE, type Theme, useTheme, withStyle } from "@/registry/core/lib/theme";
 import { SKINS, type SkinId } from "@/registry/core/lib/theme-options";
 import { PRESETS } from "./presets";
 
@@ -46,6 +47,15 @@ const MODES: DialItem[] = [
   { value: "system", label: "System" },
 ];
 
+type Category = "look" | "style" | "material" | "motion" | "backdrop";
+const CATEGORIES: DialItem[] = [
+  { value: "look", label: "Look" },
+  { value: "style", label: "Style" },
+  { value: "material", label: "Material" },
+  { value: "motion", label: "Motion" },
+  { value: "backdrop", label: "Backdrop" },
+];
+
 const replaySoon = () => requestAnimationFrame(() => requestAnimationFrame(replayEntrance));
 
 export function DesignSwitcher() {
@@ -53,6 +63,7 @@ export function DesignSwitcher() {
   const { pathname } = useLocation();
   // The theme you had before spinning through the looks, so the wheel can bring it back.
   const yours = useRef<Theme>(theme);
+  const [category, setCategory] = useState<Category>("look");
   const look = PRESETS.find((p) => p.theme.name === theme.name)?.id;
   if (!look) yours.current = theme;
   if (pathname.startsWith("/theme")) return null;
@@ -63,27 +74,63 @@ export function DesignSwitcher() {
   const looks: DialItem[] = [...mine, ...LOOKS];
   const animation = typeof theme.animation === "string" ? theme.animation : "auto";
   const ring = (label: string, items: DialItem[], value: string, onValueChange: (v: string) => void) => (
-    <DialRing label={label} items={items} value={value} onValueChange={onValueChange} onValueCommit={replaySoon} />
+    <DialRing
+      key={label}
+      label={label}
+      items={items}
+      value={value}
+      onValueChange={onValueChange}
+      onValueCommit={replaySoon}
+    />
   );
+  const options: Record<Category, React.ReactElement> = {
+    look: ring("Look", looks, look ?? YOURS, (id) =>
+      setTheme(id === YOURS ? yours.current : (PRESETS.find((p) => p.id === id)?.theme ?? theme)),
+    ),
+    style: ring("Style", STYLES, theme.skin, (id) => setTheme((t) => withStyle(t, id as SkinId))),
+    material: ring("Material", MATERIAL_ITEMS, theme.material.id, (id) =>
+      setTheme((t) => ({ ...t, material: { ...t.material, id: id as Theme["material"]["id"], params: {} } })),
+    ),
+    motion: ring("Motion", MOTION_ITEMS, animation, (id) =>
+      setTheme((t) => ({ ...t, animation: id as AnimationChoice })),
+    ),
+    backdrop: ring("Backdrop", BACKDROP_ITEMS, theme.atmosphere.backdrop, (id) =>
+      setTheme((t) => ({ ...t, atmosphere: { ...t.atmosphere, backdrop: id as BackdropId } })),
+    ),
+  };
 
   return (
     <Dial variant="corner" anchor="bottom-right">
       <DialTrigger aria-label="Change the design (hold for more)" />
       <DialLayer>
-        {ring("Look", looks, look ?? YOURS, (id) =>
-          setTheme(id === YOURS ? yours.current : (PRESETS.find((p) => p.id === id)?.theme ?? theme)),
-        )}
-        {ring("Style", STYLES, theme.skin, (id) => setTheme((t) => withStyle(t, id as SkinId)))}
-        {ring("Material", MATERIAL_ITEMS, theme.material.id, (id) =>
-          setTheme((t) => ({ ...t, material: { ...t.material, id: id as Theme["material"]["id"], params: {} } })),
-        )}
+        <DialRing
+          label="Change"
+          items={CATEGORIES}
+          value={category}
+          onValueChange={(v) => setCategory(v as Category)}
+        />
+        {options[category]}
       </DialLayer>
       <DialLayer on="hold">
-        {ring("Motion", MOTION_ITEMS, animation, (id) => setTheme((t) => ({ ...t, animation: id as AnimationChoice })))}
-        {ring("Backdrop", BACKDROP_ITEMS, theme.atmosphere.backdrop, (id) =>
-          setTheme((t) => ({ ...t, atmosphere: { ...t.atmosphere, backdrop: id as BackdropId } })),
-        )}
         {ring("Mode", MODES, theme.mode, (mode) => setTheme((t) => ({ ...t, mode: mode as Theme["mode"] })))}
+        <DialSlider
+          label="Radius"
+          min={0}
+          max={32}
+          value={theme.tweaks.radius ?? 12}
+          format={(v) => `${v}px`}
+          onValueChange={(radius) => setTheme((t) => ({ ...t, tweaks: { ...t.tweaks, radius } }))}
+        />
+        <DialSlider
+          label="Effects"
+          min={TEXTURE_RANGE.min}
+          max={TEXTURE_RANGE.max}
+          step={0.1}
+          value={theme.texture}
+          format={(v) => `${v.toFixed(1)}×`}
+          onValueChange={(texture) => setTheme((t) => ({ ...t, texture }))}
+          onValueCommit={replaySoon}
+        />
       </DialLayer>
     </Dial>
   );

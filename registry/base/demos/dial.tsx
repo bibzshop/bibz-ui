@@ -2,15 +2,20 @@ import * as React from "react";
 
 import {
   Dial,
-  type DialAnchor,
   type DialAppearance,
   type DialItem,
   DialLayer,
+  type DialProps,
   DialRing,
+  type DialShape,
   type DialSize,
+  DialSlider,
   DialTrigger,
   type DialVariant,
 } from "@/registry/base/ui/dial";
+import { Label } from "@/registry/base/ui/label";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
+import { Slider } from "@/registry/base/ui/slider";
 import {
   AlignCenter,
   AlignLeft,
@@ -61,7 +66,21 @@ function useLook() {
   const [density, setDensity] = React.useState("cozy");
   const [speed, setSpeed] = React.useState("1×");
   const [mode, setMode] = React.useState("light");
-  return { accent, setAccent, font, setFont, density, setDensity, speed, setSpeed, mode, setMode };
+  const [radius, setRadius] = React.useState(14);
+  return {
+    accent,
+    setAccent,
+    font,
+    setFont,
+    density,
+    setDensity,
+    speed,
+    setSpeed,
+    mode,
+    setMode,
+    radius,
+    setRadius,
+  };
 }
 
 function Card({ look, hint }: { look: ReturnType<typeof useLook>; hint: string }) {
@@ -69,7 +88,8 @@ function Card({ look, hint }: { look: ReturnType<typeof useLook>; hint: string }
   const pad = look.density === "compact" ? "p-3" : look.density === "roomy" ? "p-6" : "p-4";
   return (
     <div
-      className={`w-64 rounded-(--card-radius) border border-line bg-card shadow-(--card-shadow) transition-[padding] duration-base ${pad}`}
+      className={`w-64 border border-line bg-card shadow-(--card-shadow) transition-[padding,border-radius] duration-base ${pad}`}
+      style={{ borderRadius: look.radius }}
     >
       <div className="mb-3 h-1.5 w-14 rounded-full transition-colors duration-base" style={{ background: color }} />
       <p className="text-sm font-semibold text-foreground">{hint}</p>
@@ -84,30 +104,20 @@ function Card({ look, hint }: { look: ReturnType<typeof useLook>; hint: string }
         <dd className="text-foreground">{look.speed}</dd>
         <dt>mode</dt>
         <dd className="text-foreground">{look.mode}</dd>
+        <dt>radius</dt>
+        <dd className="text-foreground">{look.radius}px</dd>
       </dl>
     </div>
   );
 }
 
 function Stage({
-  variant,
-  appearance,
-  anchor,
-  size,
   hold = true,
   hint,
   backdrop = false,
   tall = false,
-}: {
-  variant: DialVariant;
-  appearance: DialAppearance;
-  anchor?: DialAnchor;
-  size?: DialSize;
-  hold?: boolean;
-  hint: string;
-  backdrop?: boolean;
-  tall?: boolean;
-}) {
+  ...dial
+}: Omit<DialProps, "children"> & { hold?: boolean; hint: string; backdrop?: boolean; tall?: boolean }) {
   const look = useLook();
   return (
     <div
@@ -132,7 +142,7 @@ function Stage({
       <div className="relative grid h-full place-items-center p-6">
         <Card look={look} hint={hint} />
       </div>
-      <Dial variant={variant} appearance={appearance} anchor={anchor} size={size} strategy="absolute">
+      <Dial strategy="absolute" {...dial}>
         <DialTrigger />
         <DialLayer>
           <DialRing label="Density" items={DENSITY} value={look.density} onValueChange={look.setDensity} />
@@ -142,10 +152,149 @@ function Stage({
         {hold ? (
           <DialLayer on="hold">
             <DialRing label="Mode" items={MODE} value={look.mode} onValueChange={look.setMode} />
+            <DialSlider
+              label="Radius"
+              min={0}
+              max={28}
+              value={look.radius}
+              onValueChange={look.setRadius}
+              format={(v) => `${v}px`}
+            />
             <DialRing label="Speed" items={SPEED} value={look.speed} onValueChange={look.setSpeed} />
           </DialLayer>
         ) : null}
       </Dial>
+    </div>
+  );
+}
+
+function Setting({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  onChange,
+  unit = "",
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (v: number) => void;
+  unit?: string;
+}) {
+  return (
+    <div className="grid gap-1.5">
+      <div className="flex items-baseline justify-between">
+        <Label>{label}</Label>
+        <span className="font-mono text-xs text-muted-foreground">
+          {value}
+          {unit}
+        </span>
+      </div>
+      <Slider value={[value]} min={min} max={max} step={step} onValueChange={(v) => onChange(v[0] ?? value)} />
+    </div>
+  );
+}
+
+/** Every setting of the Dial on one panel, the rings kept open to watch them change. */
+function Playground() {
+  const [variant, setVariant] = React.useState<DialVariant>("corner");
+  const [shape, setShape] = React.useState<DialShape>("arc");
+  const [appearance, setAppearance] = React.useState<DialAppearance>("segments");
+  const [size, setSize] = React.useState<DialSize>("md");
+  const [span, setSpan] = React.useState(0);
+  const [rotate, setRotate] = React.useState(0);
+  const [thickness, setThickness] = React.useState(0);
+  const [gap, setGap] = React.useState(6);
+  const [itemSize, setItemSize] = React.useState(88);
+  const [squash, setSquash] = React.useState(0.62);
+  const [open, setOpen] = React.useState<"tap" | "hold" | null>("tap");
+  return (
+    <div className="@container grid w-full gap-4">
+      <div className="grid content-start gap-4 rounded-(--card-radius) border border-line bg-card p-4 @lg:grid-cols-2">
+        <SegmentedControl
+          label="Variant"
+          size="sm"
+          value={variant}
+          onValueChange={setVariant}
+          options={[
+            { value: "corner", label: "Corner" },
+            { value: "edge", label: "Edge" },
+            { value: "fullscreen", label: "Full" },
+            { value: "floating", label: "Float" },
+          ]}
+        />
+        <SegmentedControl
+          label="Shape"
+          size="sm"
+          value={shape}
+          onValueChange={setShape}
+          options={[
+            { value: "arc", label: "Arc" },
+            { value: "oval", label: "Oval" },
+            { value: "line", label: "Line" },
+          ]}
+        />
+        <SegmentedControl
+          label="Appearance"
+          size="sm"
+          value={appearance}
+          onValueChange={setAppearance}
+          options={[
+            { value: "segments", label: "Tiles" },
+            { value: "track", label: "Track" },
+            { value: "glass", label: "Glass" },
+            { value: "minimal", label: "Min" },
+          ]}
+        />
+        <SegmentedControl
+          label="Size"
+          size="sm"
+          value={size}
+          onValueChange={setSize}
+          options={[
+            { value: "sm", label: "S" },
+            { value: "md", label: "M" },
+            { value: "lg", label: "L" },
+          ]}
+        />
+        <Setting
+          label={shape === "line" ? "Length (0: auto)" : "Span (0: auto)"}
+          value={span}
+          min={0}
+          max={shape === "line" ? 720 : 360}
+          step={shape === "line" ? 10 : 5}
+          unit={shape === "line" ? "px" : "°"}
+          onChange={setSpan}
+        />
+        <Setting label="Rotate" value={rotate} min={-90} max={90} step={5} unit="°" onChange={setRotate} />
+        <Setting label="Thickness (0: auto)" value={thickness} min={0} max={96} unit="px" onChange={setThickness} />
+        <Setting label="Gap" value={gap} min={0} max={24} unit="px" onChange={setGap} />
+        <Setting label="Item size" value={itemSize} min={48} max={160} unit="px" onChange={setItemSize} />
+        {shape === "oval" ? (
+          <Setting label="Squash" value={squash} min={0.3} max={1} step={0.02} onChange={setSquash} />
+        ) : null}
+      </div>
+      <Stage
+        tall
+        hint="Change a setting, the rings follow"
+        variant={variant}
+        anchor={variant === "edge" ? "right" : "bottom-right"}
+        shape={shape}
+        appearance={appearance}
+        size={size}
+        span={span || undefined}
+        rotate={rotate}
+        thickness={thickness || undefined}
+        gap={gap}
+        itemSize={itemSize}
+        squash={squash}
+        open={open}
+        onOpenChange={setOpen}
+      />
     </div>
   );
 }
@@ -155,6 +304,13 @@ export default function DialDemo() {
 }
 
 export const variants = {
+  "Playground: every setting": Playground,
+  "Straight rows from a corner": () => (
+    <Stage variant="corner" shape="line" appearance="segments" hint="Rows you slide, like rulers" />
+  ),
+  "Oval along a side": () => (
+    <Stage variant="edge" anchor="right" shape="oval" appearance="track" hint="A stretched half wheel" tall />
+  ),
   "Track: a toothed bezel along a side": () => (
     <Stage variant="edge" anchor="right" appearance="track" hint="Half a wheel on the right edge" tall />
   ),
@@ -211,6 +367,25 @@ export const props = [
   },
   { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Dial: ring thickness and type size." },
   {
+    name: "shape",
+    type: '"arc" | "oval" | "line"',
+    default: '"arc"',
+    description: "Dial: round rings, stretched rings, or straight rows.",
+  },
+  {
+    name: "span / rotate",
+    type: "number",
+    default: "the variant's",
+    description: "Dial: degrees the rings cover (px for a line), and degrees to turn the fan.",
+  },
+  {
+    name: "thickness / gap / itemSize",
+    type: "number",
+    default: "auto / 6 / 88",
+    description: "Dial (thickness and itemSize also per ring): px across a ring, between rings, along a name.",
+  },
+  { name: "squash", type: "number", default: "0.62", description: "Dial: an oval's flatness, 0.3 to 1." },
+  {
     name: "anchor",
     type: "corner or side",
     default: '"bottom-right"',
@@ -237,6 +412,12 @@ export const props = [
     description: "DialRing: the pick, changed at every notch.",
   },
   { name: "onValueCommit", type: "(value) => void", default: "—", description: "DialRing: once the ring settles." },
+  {
+    name: "min / max / step / format",
+    type: "number / (value) => string",
+    default: "0 / 100 / 1",
+    description: "DialSlider: a ring you drag a number along.",
+  },
 ];
 
 export const layout = "padded";

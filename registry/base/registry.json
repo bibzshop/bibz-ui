@@ -1248,7 +1248,7 @@
       "name": "dial",
       "type": "registry:ui",
       "title": "Dial",
-      "description": "A radial menu of cogwheels: tap the round button for rings around it, hold for another set; turn a ring to pick live. Corner, edge, fullscreen or floating.",
+      "description": "A radial menu: tap or hold a round button for rings you turn to pick live, or slider rings for numbers. Arc, oval or straight rows; corner, edge, fullscreen or floating.",
       "dependencies": ["motion@15.0.2"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [

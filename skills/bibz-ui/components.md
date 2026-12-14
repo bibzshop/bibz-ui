@@ -41,7 +41,7 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 - native-select: The browser's own select, styled like a field.
 - password-input: A password field with a show/hide toggle, an optional strength meter and requirement checklist.
 - path-field: A file-system path typed by hand, with a "Browse…" button when the caller can open a folder picker.
-- dial: A radial menu of cogwheels: tap the round button for rings around it, hold for another set; turn a ring to pick live. Corner, edge, fullscreen or floating.
+- dial: A radial menu: tap or hold a round button for rings you turn to pick live, or slider rings for numbers. Arc, oval or straight rows; corner, edge, fullscreen or floating.
 - radio-group: One choice among options.
 - rating: A score in stars or any icon: half steps, read-only, keyboard as a radio group.
 - recurrence-picker: A preset-first RRULE editor (daily, weekdays, weekly on days, monthly on day N or nth weekday, yearly, custom interval, end never/on date/after N) with the next occurrences.

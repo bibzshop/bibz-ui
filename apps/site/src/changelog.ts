@@ -8,6 +8,30 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-8-0",
+    version: "1.8.0",
+    date: "Dec 15, 2026",
+    title: "Shape the Dial",
+    summary:
+      "The Dial takes more settings: its rings can be arcs, ovals or straight rows; turn the whole fan, set how much it covers, how thick each ring is, the gap between rings and the room each name takes. A new DialSlider is a ring you drag a number along. Rings fold in when the dial closes, and holding the button while it is open folds one set away and fans the other out. The site's switcher now picks what to change on an inner ring and its options on the outer one, with radius and effect sliders on hold.",
+    changes: [
+      {
+        id: "180-1",
+        category: "added",
+        title:
+          "dial: shape (arc, oval, line), span, rotate, thickness, gap, itemSize and squash on Dial; thickness and itemSize per ring; DialSlider, a ring for a number",
+        ref: "dial",
+      },
+      {
+        id: "180-2",
+        category: "improved",
+        title:
+          "dial: rings fold in on close, outermost first; a hold while open swaps layers (fold, then fan out); the pick pulses at each notch and names pop in as a ring opens",
+        ref: "dial",
+      },
+    ],
+  },
+  {
     id: "v1-7-1",
     version: "1.7.1",
     date: "Dec 15, 2026",
