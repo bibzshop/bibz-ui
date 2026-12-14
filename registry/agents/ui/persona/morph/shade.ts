@@ -109,6 +109,7 @@ export function shadeGoo(
   view: View,
   dist: Float32Array,
   mat: Float32Array,
+  thick: Float32Array,
   height: Float32Array,
   out: Uint8ClampedArray,
   p: GooPaint,
@@ -124,12 +125,13 @@ export function shadeGoo(
         height[idx] = 0;
         continue;
       }
-      const tt = d < -BEVEL ? 1 : -d / BEVEL;
-      let h = BEVEL * Math.sqrt(tt * (2 - tt));
+      const bevel = Math.min(BEVEL, Math.max(1.5, thick[idx] as number));
+      const tt = d < -bevel ? 1 : -d / bevel;
+      let h = bevel * Math.sqrt(tt * (2 - tt));
       if (p.ripple > 0) {
         const x = view.x + (i + 0.5) * u;
         const r = noise(x * 0.42 + t * 1.9, y * 0.42 - t * 1.1) + noise(x * 0.95 - t * 1.4, y * 0.95 + t * 2.3) * 0.5;
-        h += p.ripple * (r - 0.75) * (d < -4 ? 1 : -d / 4);
+        h += p.ripple * (r - 0.75) * (d < -4 ? 1 : -d / 4) * Math.min(1, bevel / 12);
       }
       height[idx] = h;
     }

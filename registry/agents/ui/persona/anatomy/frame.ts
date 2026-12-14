@@ -49,7 +49,9 @@ const SILHOUETTES: Record<PersonaPart<"shape">, Silhouette> = {
   },
   ghost: {
     sdf: (x, y) =>
-      y < -2 ? Math.hypot(x, y + 2) - 14 : Math.max(Math.abs(x) - 14, y - (12.6 + 1.6 * Math.cos((x * 3 * Math.PI) / 14))),
+      y < -2
+        ? Math.hypot(x, y + 2) - 14
+        : Math.max(Math.abs(x) - 14, y - (12.6 + 1.6 * Math.cos((x * 3 * Math.PI) / 14))),
     top: -16,
     bottom: 14,
     side: 14,

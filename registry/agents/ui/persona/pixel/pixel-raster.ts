@@ -261,22 +261,3 @@ export function outline(r: Raster): void {
     }
   }
 }
-
-/** Tight box around the character, ignoring the ground shadow and effects. */
-export function characterBounds(r: Raster): readonly [number, number, number, number] {
-  let x0 = GRID;
-  let y0 = GRID;
-  let x1 = -1;
-  let y1 = -1;
-  for (let y = 0; y < GRID; y += 1) {
-    for (let x = 0; x < GRID; x += 1) {
-      const v = r.buf[y * GRID + x];
-      if (!v || v === Role.Shadow || v === Role.Fx) continue;
-      if (x < x0) x0 = x;
-      if (x > x1) x1 = x;
-      if (y < y0) y0 = y;
-      if (y > y1) y1 = y;
-    }
-  }
-  return x1 < 0 ? [0, 0, GRID, GRID] : [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
-}

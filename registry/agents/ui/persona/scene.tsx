@@ -1,10 +1,11 @@
-// What the drawn designs (clay, paper, line) share: the order things are painted in and the groups
-// the CSS motion moves — the floor shadow, the floating wrapper, the body (squash, sway), the face
-// (blinks) and the mood's sign. Each design passes its own painters for shapes, eyes and mouth.
-import type * as React from "react";
+// What the drawn designs (paper, line) share: the order things are painted in and the groups the
+// CSS motion moves — the floor shadow, the floating wrapper, the body (squash, sway), the
+// anatomy's own motion groups (arms, wheels, flames, auras), the face (blinks) and the mood's sign. Each design passes its own painters for shapes, eyes and mouth.
+import * as React from "react";
 import type { Anatomy, Shape } from "./anatomy";
 import { type Expression, signAnchor } from "./expression";
 import { eyeMarks, type FaceMark, mouthMarks, type SignPart, signParts } from "./face";
+import { shapeBox, shapePath } from "./geometry";
 import type { PersonaLook, PersonaMood } from "./types";
 
 export interface PersonaDesignProps {
@@ -38,14 +39,50 @@ export interface ScenePainters {
   bodyProps?: React.SVGProps<SVGGElement>;
 }
 
-/** Index after which the face is painted: the last head or detail shape. */
-export function faceSlot(shapes: readonly Shape[]): number {
-  let at = shapes.length - 1;
-  for (let i = 0; i < shapes.length; i++) {
-    const role = shapes[i]?.role;
-    if (role === "head" || role === "detail") at = i;
+/** The shapes of a motion group, wrapped with its class, pivot and side. */
+function group(shapes: Shape[], nodes: React.ReactNode[], key: string) {
+  const first = shapes[0] as Shape;
+  if (!first.anim) return <g key={key}>{nodes}</g>;
+  const box = shapeBox(first);
+  const [x, y] = first.origin ?? [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+  return (
+    <g
+      key={key}
+      className={`pz-g pz-g-${first.anim}`}
+      style={
+        {
+          transformOrigin: `${x.toFixed(1)}px ${y.toFixed(1)}px`,
+          "--pz-s": x < 60 ? 1 : -1,
+          animationDelay: first.delay === undefined ? undefined : `${first.delay}s`,
+        } as React.CSSProperties
+      }
+    >
+      {nodes}
+    </g>
+  );
+}
+
+/**
+ * Paints shapes `from`–`to` with the design's painter: consecutive shapes of a group move as one,
+ * `clip: "body"` shapes are cut by the body's silhouette, and a shape's opacity is applied.
+ */
+function paint(anatomy: Anatomy, painters: ScenePainters, clipId: string, from: number, to: number): React.ReactNode[] {
+  const out: React.ReactNode[] = [];
+  let i = from;
+  while (i < to) {
+    const first = anatomy.shapes[i] as Shape;
+    let end = i + 1;
+    if (first.group) while (end < to && anatomy.shapes[end]?.group === first.group) end++;
+    const shapes = anatomy.shapes.slice(i, end);
+    const nodes = shapes.map((s, k) => (
+      <g key={s.id} data-role={s.role} opacity={s.opacity} clipPath={s.clip ? `url(#${clipId})` : undefined}>
+        {painters.shape(s, i + k)}
+      </g>
+    ));
+    out.push(group(shapes, nodes, first.group ?? first.id));
+    i = end;
   }
-  return at;
+  return out;
 }
 
 export function PersonaScene({
@@ -57,7 +94,8 @@ export function PersonaScene({
   expr: Expression;
   painters: ScenePainters;
 }) {
-  const slot = faceSlot(anatomy.shapes);
+  const clipId = `${React.useId().replace(/[^a-zA-Z0-9]/g, "")}-body`;
+  const bodyShape = anatomy.shapes.find((s) => s.id === "body");
   const eyes = anatomy.eyes.flatMap((e) => eyeMarks(e, expr.eyes));
   const mouth = mouthMarks(anatomy.mouth, expr.mouth);
   const sign = signParts(expr.sign, signAnchor(anatomy.head), [anatomy.mouth.cx, anatomy.mouth.cy]);
@@ -76,17 +114,19 @@ export function PersonaScene({
       {painters.faceExtra?.()}
     </g>
   );
-  const body: React.ReactNode[] = [];
-  anatomy.shapes.forEach((s, i) => {
-    body.push(<g key={s.id}>{painters.shape(s, i)}</g>);
-    if (i === slot) body.push(face);
-  });
   return (
     <>
       <g className={anatomy.floats ? "pz-float-shadow" : undefined}>{painters.shadow()}</g>
       <g className={anatomy.floats ? "pz-float" : undefined}>
         <g className="pz-body" {...painters.bodyProps}>
-          {body}
+          {bodyShape ? (
+            <clipPath id={clipId}>
+              <path d={shapePath(bodyShape)} />
+            </clipPath>
+          ) : null}
+          {paint(anatomy, painters, clipId, 0, anatomy.faceAt)}
+          {face}
+          {paint(anatomy, painters, clipId, anatomy.faceAt, anatomy.shapes.length)}
         </g>
       </g>
       <g className="pz-sign" data-part="sign">

@@ -188,7 +188,7 @@ export function shapePath(shape: Shape): string {
       return `M${f1(x + r)} ${f1(y)}H${f1(x + w - r)}A${f1(r)} ${f1(r)} 0 0 1 ${f1(x + w)} ${f1(y + r)}V${f1(y + h - r)}A${f1(r)} ${f1(r)} 0 0 1 ${f1(x + w - r)} ${f1(y + h)}H${f1(x + r)}A${f1(r)} ${f1(r)} 0 0 1 ${f1(x)} ${f1(y + h - r)}V${f1(y + r)}A${f1(r)} ${f1(r)} 0 0 1 ${f1(x + r)} ${f1(y)}Z`;
     }
     case "poly":
-      return roundedPolyPath(shape.pts, shape.r);
+      return shape.smooth ? smoothClosedPath(shape.pts) : roundedPolyPath(shape.pts, shape.r);
     case "line":
       return smoothOpenPath(shape.pts);
     case "arc":

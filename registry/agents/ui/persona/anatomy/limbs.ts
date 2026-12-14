@@ -145,7 +145,12 @@ function item(f: Frame, [hx, hy]: Pt): Shape[] {
     case "flag":
       return [
         m.ln("flag-pole", [at(0, 4), at(0, -23)], 1.8, "metal-dark"),
-        m.pl("flag", [at(1, -22.5), at(8, -20.5), at(15.5, -22.5), at(15.5, -12.5), at(8, -10.5), at(1, -12.5)], 1, "second"),
+        m.pl(
+          "flag",
+          [at(1, -22.5), at(8, -20.5), at(15.5, -22.5), at(15.5, -12.5), at(8, -10.5), at(1, -12.5)],
+          1,
+          "second",
+        ),
         m.el("flag-knob", hx, hy - 24, 1.7, 1.7, "gold"),
       ];
     case "balloon":
@@ -159,7 +164,9 @@ function item(f: Frame, [hx, hy]: Pt): Shape[] {
       return [
         m.rc("clipboard", hx + 4, hy - 5, 13.5, 17, 1.6, "second-dark"),
         m.rc("clipboard-paper", hx + 4, hy - 4.2, 10.5, 13, 0.8, "white"),
-        ...[0, 1, 2].map((i) => m.ln(`clipboard-line-${i}`, [at(1, -7 + i * 3.2), at(7 - (i % 2) * 2, -7 + i * 3.2)], 0.8, "metal-dark")),
+        ...[0, 1, 2].map((i) =>
+          m.ln(`clipboard-line-${i}`, [at(1, -7 + i * 3.2), at(7 - (i % 2) * 2, -7 + i * 3.2)], 0.8, "metal-dark"),
+        ),
         m.rc("clipboard-clip", hx + 4, hy - 13, 6, 3.2, 1.2, "metal"),
       ];
     case "popcorn":
@@ -170,7 +177,9 @@ function item(f: Frame, [hx, hy]: Pt): Shape[] {
           [7, -10, 2.8],
           [4.6, -8.6, 2.6],
           [0.6, -8.4, 2.4],
-        ].map(([x, y, r], i) => m.el(`pop-${i}`, hx + (x ?? 0), hy + (y ?? 0), r ?? 2, (r ?? 2) * 0.92, i % 2 ? "gold" : "paper")),
+        ].map(([x, y, r], i) =>
+          m.el(`pop-${i}`, hx + (x ?? 0), hy + (y ?? 0), r ?? 2, (r ?? 2) * 0.92, i % 2 ? "gold" : "paper"),
+        ),
         m.pl("popcorn", [at(-3.6, -8), at(9.6, -8), at(8, 4.5), at(-2, 4.5)], 1.2, "white"),
         m.ln("popcorn-stripe-l", [at(0.4, -8), at(0.9, 4.5)], 2.2, "alert"),
         m.ln("popcorn-stripe-r", [at(5.6, -8), at(5.1, 4.5)], 2.2, "alert"),
@@ -205,7 +214,15 @@ function item(f: Frame, [hx, hy]: Pt): Shape[] {
         m.rc("calendar", hx + 4, hy - 5.5, 14, 14.5, 2, "white"),
         m.rc("calendar-head", hx + 4, hy - 10.6, 14, 4.4, 1.6, "alert"),
         ...[0, 1, 2, 3].map((i) =>
-          m.rc(`calendar-day-${i}`, hx + 1 + (i % 2) * 6, hy - 5 + Math.floor(i / 2) * 3.8, 3.4, 2.2, 0.5, i === 3 ? "second" : "metal"),
+          m.rc(
+            `calendar-day-${i}`,
+            hx + 1 + (i % 2) * 6,
+            hy - 5 + Math.floor(i / 2) * 3.8,
+            3.4,
+            2.2,
+            0.5,
+            i === 3 ? "second" : "metal",
+          ),
         ),
         m.ln("calendar-ring-l", [at(0.6, -14.2), at(0.6, -11.2)], 1.3, "metal-dark"),
         m.ln("calendar-ring-r", [at(7.4, -14.2), at(7.4, -11.2)], 1.3, "metal-dark"),
@@ -256,13 +273,26 @@ export function feetShapes(f: Frame): Shape[] {
     case "none":
       return [];
     case "stubs":
-      return hovering ? [] : ([-1, 1] as const).map((s) => m.el(`foot-${s}`, cx + s * fx, F - 3.2, 6.2, 3.6, f.limb, { z: 6 }));
+      return hovering
+        ? []
+        : ([-1, 1] as const).map((s) => m.el(`foot-${s}`, cx + s * fx, F - 3.2, 6.2, 3.6, f.limb, { z: 6 }));
     case "boots":
       return ([-1, 1] as const).flatMap((s) => {
         const x = cx + s * fx;
         return [
           m.rc(`leg-${s}`, x, bot + 1, 5, 9, 1.5, f.limb),
-          m.pl(`foot-${s}`, [P(x - s * 3.6, F - 7), P(x + s * 3.2, F - 7), P(x + s * 8.5, F - 3.6), P(x + s * 8.5, F), P(x - s * 3.6, F)], 2, "second-dark"),
+          m.pl(
+            `foot-${s}`,
+            [
+              P(x - s * 3.6, F - 7),
+              P(x + s * 3.2, F - 7),
+              P(x + s * 8.5, F - 3.6),
+              P(x + s * 8.5, F),
+              P(x - s * 3.6, F),
+            ],
+            2,
+            "second-dark",
+          ),
           m.ln(`boot-cuff-${s}`, [P(x - 3.6, F - 6.6), P(x + 3.4, F - 6.6)], 1.6, "second-light"),
         ];
       });
@@ -286,9 +316,19 @@ export function feetShapes(f: Frame): Shape[] {
     case "jet": {
       const fl = maker("fx", { group: "jet", anim: "flame", origin: P(cx, bot + 4.5) });
       return [
-        fl.pl("jet-flame", [P(cx - 6.5, bot + 4), P(cx + 6.5, bot + 4), P(cx + 3.2, bot + 9), P(cx, bot + 13.5), P(cx - 3.2, bot + 9)], 1.6, "gold"),
+        fl.pl(
+          "jet-flame",
+          [P(cx - 6.5, bot + 4), P(cx + 6.5, bot + 4), P(cx + 3.2, bot + 9), P(cx, bot + 13.5), P(cx - 3.2, bot + 9)],
+          1.6,
+          "gold",
+        ),
         fl.pl("jet-flame-in", [P(cx - 3.4, bot + 4), P(cx + 3.4, bot + 4), P(cx, bot + 9.5)], 1.2, "white"),
-        m.pl("jet", [P(cx - 6.5, bot - 3), P(cx + 6.5, bot - 3), P(cx + 9.2, bot + 5), P(cx - 9.2, bot + 5)], 1.6, "metal-dark"),
+        m.pl(
+          "jet",
+          [P(cx - 6.5, bot - 3), P(cx + 6.5, bot - 3), P(cx + 9.2, bot + 5), P(cx - 9.2, bot + 5)],
+          1.6,
+          "metal-dark",
+        ),
         m.ln("jet-rim", [P(cx - 8.4, bot + 3.4), P(cx + 8.4, bot + 3.4)], 1.4, "metal"),
       ];
     }
@@ -305,10 +345,7 @@ export function feetShapes(f: Frame): Shape[] {
       const n = 6;
       for (let i = 0; i < n; i++) pts.push(P(cx + (i % 2 ? 6.5 : -6.5), bot + 1 + ((F - 5 - bot) * (i + 0.5)) / n));
       pts.push(P(cx, F - 3));
-      return [
-        { id: "spring", kind: "poly", pts: [], r: 0, tone: "metal", role: "limb" } as Shape,
-        m.rc("spring-foot", cx, F - 1.6, 19, 3.2, 1.6, "metal-dark"),
-      ].map((s) => (s.id === "spring" ? m.pl("spring", [...pts, ...pts.slice(1, -1).reverse()], 0, "metal") : s));
+      return [m.ln("spring", pts, 1.9, "metal"), m.rc("spring-foot", cx, F - 1.6, 19, 3.2, 1.6, "metal-dark")];
     }
     case "tracks": {
       const hw = Math.max(13, Math.min(25, f.half(bot - 2) + 3));
@@ -318,7 +355,10 @@ export function feetShapes(f: Frame): Shape[] {
         ...[-1, 0, 1].flatMap((k) => {
           const w = maker("limb", { group: `track-wheel-${k}`, anim: "roll", origin: P(cx + k * (hw - 5.6), F - 5.2) });
           const x = cx + k * (hw - 5.6);
-          return [w.el(`track-wheel-${k}`, x, F - 5.2, 2.9, 2.9, "metal"), w.ln(`track-spoke-${k}`, [P(x - 2, F - 5.2), P(x + 2, F - 5.2)], 0.9, "metal-dark")];
+          return [
+            w.el(`track-wheel-${k}`, x, F - 5.2, 2.9, 2.9, "metal"),
+            w.ln(`track-spoke-${k}`, [P(x - 2, F - 5.2), P(x + 2, F - 5.2)], 0.9, "metal-dark"),
+          ];
         }),
       ];
     }
@@ -328,7 +368,13 @@ export function feetShapes(f: Frame): Shape[] {
         const s = Math.sign(k);
         return m.ln(
           `leg-${i}`,
-          [P(x, bot - 4), P(x + k * 1.5, F - 4.6), P(x + k * 4 + s * 2, F - 1.8), P(x + k * 6 + s * 5.5, F - 3.4), P(x + k * 6 + s * 6.5, F - 6.4)],
+          [
+            P(x, bot - 4),
+            P(x + k * 1.5, F - 4.6),
+            P(x + k * 4 + s * 2, F - 1.8),
+            P(x + k * 6 + s * 5.5, F - 3.4),
+            P(x + k * 6 + s * 6.5, F - 6.4),
+          ],
           3.8,
           f.limb,
           { group: `leg-${i}`, anim: "sway", origin: P(x, bot - 4), delay: -i * 0.6 },

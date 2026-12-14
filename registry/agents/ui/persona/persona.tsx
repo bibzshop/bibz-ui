@@ -87,7 +87,7 @@ type DesignEntry =
 const DESIGNS: Record<PersonaDesign, DesignEntry> = {
   pixel: { type: "own", Component: PixelDesign },
   bitmap: { type: "own", Component: BitmapDesign },
-  morph: { type: "svg", Component: MorphDesign },
+  morph: { type: "own", Component: MorphDesign },
   paper: { type: "svg", Component: PaperDesign },
   line: { type: "svg", Component: LineDesign },
 };

@@ -19,6 +19,13 @@ const TONES: Record<Tone, string> = {
   blush: "color-mix(in oklab, var(--cat-5, #e87ba4) 65%, transparent)",
   alert: "var(--destructive, #e34948)",
   fg: "color-mix(in oklab, var(--foreground) 72%, transparent)",
+  second: "var(--persona-second)",
+  "second-light": "var(--persona-second-light)",
+  "second-dark": "var(--persona-second-dark)",
+  metal: "var(--persona-metal)",
+  "metal-dark": "var(--persona-metal-dark)",
+  white: "var(--persona-white)",
+  pink: "var(--persona-pink)",
 };
 
 const keyframes = `
@@ -45,6 +52,18 @@ const keyframes = `
 @keyframes pz-orbit{to{transform:rotate(360deg)}}
 @keyframes pz-wobble{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
 @keyframes pz-swing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes pz-g-arm{from{transform:rotate(calc(var(--pz-s)*-5deg))}to{transform:rotate(calc(var(--pz-s)*7deg))}}
+@keyframes pz-g-cheer{from{transform:rotate(calc(var(--pz-s)*22deg))}to{transform:rotate(calc(var(--pz-s)*62deg))}}
+@keyframes pz-g-tap{from{transform:rotate(calc(var(--pz-s)*-4deg))}to{transform:rotate(calc(var(--pz-s)*16deg))}}
+@keyframes pz-g-lift{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(calc(var(--pz-s)*48deg))}}
+@keyframes pz-g-sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes pz-g-flap{from{transform:rotate(calc(var(--pz-s)*-10deg)) scaleY(1)}to{transform:rotate(calc(var(--pz-s)*12deg)) scaleY(.9)}}
+@keyframes pz-g-prop{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}
+@keyframes pz-g-flame{0%,100%{transform:scale(1,1)}30%{transform:scale(.9,1.16)}60%{transform:scale(1.07,.84)}80%{transform:scale(.95,1.06)}}
+@keyframes pz-g-glitch{0%,100%{transform:translateX(0);opacity:.9}20%{transform:translateX(5px);opacity:.3}40%{transform:translateX(-7px);opacity:1}60%{transform:translateX(2px);opacity:0}80%{transform:translateX(-3px);opacity:.8}}
+@keyframes pz-g-hover{from{transform:translateY(1px)}to{transform:translateY(-2.5px)}}
+@keyframes pz-g-drift{from{transform:rotate(-7deg) scale(.96)}to{transform:rotate(7deg) scale(1.06)}}
+@keyframes pz-g-ring{0%,100%{opacity:.4;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
 `;
 
 const MOVES: Record<string, string> = {
@@ -93,6 +112,31 @@ export const PERSONA_CSS = [
   `${A} .pz-spin{animation:pz-orbit 9s linear infinite}`,
   `${A} .pz-wobble{transform-box:fill-box;transform-origin:50% 50%;animation:pz-wobble .9s steps(2,jump-none) infinite}`,
   `${A} .pz-swing{transform-box:fill-box;transform-origin:50% 10%;animation:pz-swing 1.3s steps(2,jump-none) infinite;animation-delay:var(--pz-delay,0s)}`,
+  // Motion groups of the anatomy (`anim` on a shape): the pivot and the side (`--pz-s`, 1 on the left,
+  // -1 on the right) are set inline, in box units.
+  `${R} .pz-g{transform-box:view-box}`,
+  `${A} .pz-g-arm-l,${A} .pz-g-arm-r{animation:pz-g-arm 2.6s var(--pz-ease,ease-in-out) infinite alternate;animation-delay:var(--pz-delay,0s)}`,
+  `${A}[data-move=bounce] .pz-g-arm-l,${A}[data-move=bounce] .pz-g-arm-r{animation:pz-g-cheer .32s var(--pz-ease,ease-in-out) infinite alternate}`,
+  `${A}[data-move=nod] .pz-g-arm-l,${A}[data-move=nod] .pz-g-arm-r{animation:pz-g-tap .22s var(--pz-ease,ease-in-out) infinite alternate}`,
+  `${A}[data-move=nod] .pz-g-arm-r{animation-delay:-.11s}`,
+  `${A}[data-move=shake] .pz-g-arm-l,${A}[data-move=shake] .pz-g-arm-r{animation:pz-g-cheer .12s linear infinite alternate}`,
+  `${A}[data-move=bob] .pz-g-arm-r{animation:pz-g-lift 1.4s var(--pz-ease,ease-in-out) infinite}`,
+  `${A}[data-move=lean] .pz-g-arm-l{animation:pz-g-cheer .5s var(--pz-ease,ease-in-out) infinite alternate}`,
+  `${A} .pz-g-sway{animation:pz-g-sway 2.4s var(--pz-ease,ease-in-out) infinite alternate}`,
+  `${A} .pz-g-flap{animation:pz-g-flap .7s var(--pz-ease,ease-in-out) infinite alternate}`,
+  `${A}[data-move=bounce] .pz-g-flap{animation-duration:.22s}`,
+  `${A} .pz-g-prop{animation:pz-g-prop .5s linear infinite}`,
+  `${A} .pz-g-roll{animation:pz-orbit 2.4s linear infinite}`,
+  `${A}[data-move=breathe] .pz-g-roll,${A}[data-move=doze] .pz-g-roll{animation-duration:9s}`,
+  `${A} .pz-g-spin{animation:pz-orbit 7s linear infinite}`,
+  `${A} .pz-g-flame{animation:pz-g-flame .42s var(--pz-ease,ease-in-out) infinite}`,
+  `${A} .pz-g-spring{animation:pz-g-flame 1.2s var(--pz-ease,ease-in-out) infinite}`,
+  `${A} .pz-g-twinkle{animation:pz-twinkle 2.2s ease-in-out infinite}`,
+  `${A} .pz-g-pulse{animation:pz-g-ring 1.8s ease-in-out infinite}`,
+  `${A} .pz-g-rise{animation:pz-rise 3.2s ease-out infinite}`,
+  `${A} .pz-g-glitch{animation:pz-g-glitch 1.1s steps(5,jump-none) infinite}`,
+  `${A} .pz-g-hover{animation:pz-g-hover 1.9s var(--pz-ease,ease-in-out) infinite alternate}`,
+  `${A} .pz-g-drift{animation:pz-g-drift 6s ease-in-out infinite alternate}`,
   // Paper moves in stop motion.
   `${A}[data-design=paper]{--pz-ease:steps(3,jump-both)}`,
   `${A}[data-design=paper] .pz-sign>*{animation-timing-function:steps(3,jump-both)}`,

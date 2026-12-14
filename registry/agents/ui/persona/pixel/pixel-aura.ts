@@ -50,10 +50,10 @@ function orbiters(f: Frame, near: boolean) {
     if (Math.sin(a) > 0 !== near) continue;
     const [x, y] = orbitAt(f, a);
     if (i === 0) {
-      r.sphere(x, y, 2.4, SEC);
-      for (let k = -4; k <= 4; k += 1) if (Math.abs(k) > 2 || near) r.put(x + k, y + Math.round(k * 0.3), Role.Gold);
-    } else if (i === 1) r.sphere(x, y, 1.6, METAL);
-    else r.sphere(x, y, 1.1, GOLD);
+      r.sphere(x, y, 3, SEC);
+      for (let k = -5; k <= 5; k += 1) if (Math.abs(k) > 3 || near) r.put(x + k, y + Math.round(k * 0.3), Role.Gold);
+    } else if (i === 1) r.sphere(x, y, 2, METAL);
+    else r.sphere(x, y, 1.4, GOLD);
   }
 }
 
@@ -95,19 +95,19 @@ function embers(f: Frame) {
 /** Lightning: a few forked bolts that jump to a new place several times a second, and static between them. */
 function sparks(f: Frame) {
   const { r, t } = f;
-  for (let i = 0; i < 4; i += 1) {
+  for (let i = 0; i < 6; i += 1) {
     const tick = Math.floor(t * 7 + i * 0.37);
     const seed = tick * 7 + i * 31;
-    if (hash(seed) < 0.4) continue;
+    if (hash(seed) < 0.3) continue;
     const a = hash(seed + 1) * Math.PI * 2;
     let [x, y] = around(f, a, 2);
-    const len = 4 + Math.floor(hash(seed + 2) * 4);
+    const len = 5 + Math.floor(hash(seed + 2) * 5);
     for (let k = 0; k < len; k += 1) {
       const turn = a + (k % 2 ? 0.9 : -0.9) * (hash(seed + k) > 0.3 ? 1 : -1);
-      const nx = x + Math.round(Math.cos(turn) * 1.5);
-      const ny = y + Math.round(Math.sin(turn) * 1.5);
-      for (let q = 0; q <= 1; q += 0.5)
-        r.putEmpty(Math.round(x + (nx - x) * q), Math.round(y + (ny - y) * q), k < 2 ? Role.White : Role.Eye);
+      const nx = x + Math.round(Math.cos(turn) * 2);
+      const ny = y + Math.round(Math.sin(turn) * 2);
+      for (let q = 0; q <= 1; q += 0.34)
+        r.putEmpty(Math.round(x + (nx - x) * q), Math.round(y + (ny - y) * q), k < 3 ? Role.White : Role.Eye);
       x = nx;
       y = ny;
     }
@@ -129,12 +129,12 @@ const TWINKLE: readonly Rows[] = [
 
 /** Four-point stars at fixed places round the body, each swelling and fading on its own beat. */
 function stars(f: Frame) {
-  for (let i = 0; i < 8; i += 1) {
-    const a = (i / 8) * Math.PI * 2 + hash(i) * 0.5 - 2;
+  for (let i = 0; i < 11; i += 1) {
+    const a = (i / 11) * Math.PI * 2 + hash(i) * 0.5 - 2;
     const [x, y] = around(f, a, 5 + hash(i + 5) * 6);
     const beat = (f.t * (0.7 + hash(i + 11) * 0.6) + hash(i + 2)) % 1;
-    if (beat > 0.8) continue;
-    const rows = TWINKLE[Math.floor(beat * 5)] ?? TWINKLE[0];
+    if (beat > 0.88) continue;
+    const rows = TWINKLE[Math.floor(beat * 4.55)] ?? TWINKLE[0];
     if (rows) stamp(f.r, x, y, rows, { "#": i % 3 ? Role.Gold : Role.FlameLight, w: Role.White });
   }
 }
@@ -184,24 +184,26 @@ function rings(f: Frame) {
   }
 }
 
-/** Gas clouds drifting round the body in the persona's three colours, thinning outward, a few stars caught in them. */
+/** Gas clouds drifting round the body in the persona's colours, thinning outward, a few stars caught in them. */
 function nebula(f: Frame) {
   const { r, cx, cy, shape, t } = f;
   for (let y = 0; y < GRID; y += 1)
     for (let x = 0; x < GRID; x += 1) {
       const d = shape.sdf(x - cx, y - cy, t);
-      if (d < 1 || d > 14) continue;
-      const cloud =
-        (0.5 + 0.5 * Math.sin(x * 0.23 + t * 0.5 + 1.6 * Math.sin(y * 0.19 - t * 0.3))) *
-        (0.5 + 0.5 * Math.sin(y * 0.27 - t * 0.4 + 1.3 * Math.sin(x * 0.21 + t * 0.2)));
-      const density = cloud ** 0.8 * (1 - d / 14) * 1.25;
-      if (r.th(x, y) >= density) continue;
-      const hue = Math.sin(x * 0.15 - y * 0.11 + t * 0.3);
-      r.putEmpty(x, y, density > 0.75 ? Role.Eye : hue > 0.25 ? Role.Sec : hue < -0.25 ? Role.Body : Role.Fx);
+      if (d < 1 || d > 12) continue;
+      // Wisps: the crests of one warped wave, kept where a slower one is high.
+      const wisp =
+        1 - Math.abs(Math.sin(x * 0.16 + y * 0.1 + t * 0.35 + 1.8 * Math.sin(y * 0.17 - x * 0.06 - t * 0.25)));
+      const mass = 0.5 + 0.5 * Math.sin(x * 0.11 - y * 0.15 - t * 0.3 + 1.2 * Math.sin(x * 0.13 + t * 0.18));
+      const density = wisp ** 1.3 * (0.35 + 0.65 * mass) * (1 - d / 12) ** 0.7 * 1.3;
+      if (density < 0.14 || r.th(x, y) >= density) continue;
+      r.putEmpty(x, y, density > 0.7 ? Role.Eye : mass > 0.5 ? Role.Sec : Role.Fx);
     }
-  for (let i = 0; i < 6; i += 1) {
+  for (let i = 0; i < 7; i += 1) {
     const [x, y] = around(f, hash(i + 30) * Math.PI * 2, 4 + hash(i + 50) * 8);
-    if (Math.sin(t * (2 + hash(i) * 2) + i) > 0) r.put(x, y, Role.White);
+    const twinkle = Math.sin(t * (2 + hash(i) * 2) + i);
+    if (twinkle > 0.7 && i % 2) stamp(r, x, y, [".#.", "#w#", ".#."], { "#": Role.Eye, w: Role.White });
+    else if (twinkle > -0.2) r.put(x, y, Role.White);
   }
 }
 

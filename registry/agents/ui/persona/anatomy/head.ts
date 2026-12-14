@@ -135,7 +135,13 @@ export function hatShapes(f: Frame): { back: Shape[]; front: Shape[] } {
       return front(
         h.pl(
           "wizard",
-          [P(cx - hw * 0.8, sit - 1), P(cx - 2, sit - 17), P(cx + 9, sit - 27), P(cx + 4, sit - 13), P(cx + hw * 0.8, sit - 1)],
+          [
+            P(cx - hw * 0.8, sit - 1),
+            P(cx - 2, sit - 17),
+            P(cx + 9, sit - 27),
+            P(cx + 4, sit - 13),
+            P(cx + hw * 0.8, sit - 1),
+          ],
           2,
           "second",
         ),
@@ -172,10 +178,18 @@ export function hatShapes(f: Frame): { back: Shape[]; front: Shape[] } {
         if (look.hat === "cat")
           return [
             e.pl(`cat-ear-${s}`, [P(ex - s * 7.5, y + 4), P(ex + s * 4.5, y - 13), P(ex + s * 8, y + 5)], 2.5, f.tone),
-            e.pl(`cat-ear-in-${s}`, [P(ex - s * 3, y + 3), P(ex + s * 3.6, y - 7.5), P(ex + s * 5.5, y + 3.5)], 1.5, "pink"),
+            e.pl(
+              `cat-ear-in-${s}`,
+              [P(ex - s * 3, y + 3), P(ex + s * 3.6, y - 7.5), P(ex + s * 5.5, y + 3.5)],
+              1.5,
+              "pink",
+            ),
           ];
         if (look.hat === "bear")
-          return [e.el(`bear-ear-${s}`, ex, y - 3, 7, 7, f.tone), e.el(`bear-ear-in-${s}`, ex, y - 3, 3.6, 3.6, "pink")];
+          return [
+            e.el(`bear-ear-${s}`, ex, y - 3, 7, 7, f.tone),
+            e.el(`bear-ear-in-${s}`, ex, y - 3, 3.6, 3.6, "pink"),
+          ];
         return [
           e.el(`bunny-ear-${s}`, ex + s * 2, y - 12, 4.8, 15, f.tone, { rot: s * 0.16 }),
           e.el(`bunny-ear-in-${s}`, ex + s * 2, y - 11, 2.2, 10.5, "pink", { rot: s * 0.16 }),
@@ -297,7 +311,12 @@ export function hatShapes(f: Frame): { back: Shape[]; front: Shape[] } {
       return {
         back: [maker("back").pl("hood-back", crownPts(f, yb, 4.2), 4, "second-dark")],
         front: [
-          h.pl("hood", [...rim.slice(0, 10), P(cx - 3, top - 7), P(cx + 4, top - 5.5), ...rim.slice(10)], 2.5, "second"),
+          h.pl(
+            "hood",
+            [...rim.slice(0, 10), P(cx - 3, top - 7), P(cx + 4, top - 5.5), ...rim.slice(10)],
+            2.5,
+            "second",
+          ),
           h.ln("hood-cord-l", [P(cx - f.half(yb) + 2, yb - 2), P(cx - f.half(yb) + 4, yb + 5)], 1.3, "second-light"),
           h.ln("hood-cord-r", [P(cx + f.half(yb) - 2, yb - 2), P(cx + f.half(yb) - 4, yb + 5)], 1.3, "second-light"),
         ],
@@ -336,16 +355,29 @@ export function faceAccShapes(f: Frame): Shape[] {
       return [
         a.el("monocle-lens", x, ey, rr, rr, "white", { opacity: 0.22 }),
         a.ar("monocle", x, ey, rr, rr, 0, TAU, 1.6, "gold"),
-        a.ln("monocle-chain", [P(x + rr * 0.7, ey + rr * 0.7), P(x + rr + 3, ey + 9), P(x + rr + 1, ey + 16)], 0.9, "gold"),
+        a.ln(
+          "monocle-chain",
+          [P(x + rr * 0.7, ey + rr * 0.7), P(x + rr + 3, ey + 9), P(x + rr + 1, ey + 16)],
+          0.9,
+          "gold",
+        ),
       ];
     }
     case "eyepatch": {
       const x = one ? cx : ex(-1);
       return [
-        a.ln("patch-strap", [P(cx - hwAt, ey - 8 * u), P(x, ey), P(cx + hwAt, ey - 5 * u)], 1.4, "ink", { clip: "body" }),
+        a.ln("patch-strap", [P(cx - hwAt, ey - 8 * u), P(x, ey), P(cx + hwAt, ey - 5 * u)], 1.4, "ink", {
+          clip: "body",
+        }),
         a.pl(
           "patch",
-          [P(x - r, ey - r * 0.75), P(x + r, ey - r * 0.75), P(x + r * 0.8, ey + r * 0.6), P(x, ey + r), P(x - r * 0.8, ey + r * 0.6)],
+          [
+            P(x - r, ey - r * 0.75),
+            P(x + r, ey - r * 0.75),
+            P(x + r * 0.8, ey + r * 0.6),
+            P(x, ey + r),
+            P(x - r * 0.8, ey + r * 0.6),
+          ],
           2.5,
           "ink",
         ),
@@ -353,7 +385,10 @@ export function faceAccShapes(f: Frame): Shape[] {
     }
     case "blush":
       return ([-1, 1] as const).map((s) =>
-        a.el(`blush-${s}`, cx + s * (gap + 6.5 * u), ey + 7 * u, 3.8 * u, 2.4 * u, "pink", { opacity: 0.75, clip: "body" }),
+        a.el(`blush-${s}`, cx + s * (gap + 6.5 * u), ey + 7 * u, 3.8 * u, 2.4 * u, "pink", {
+          opacity: 0.75,
+          clip: "body",
+        }),
       );
     case "freckles":
       return ([-1, 1] as const).flatMap((s) =>
@@ -361,7 +396,9 @@ export function faceAccShapes(f: Frame): Shape[] {
           [5, 6.5],
           [8, 5.2],
           [7, 8.4],
-        ].map(([dx, dy], i) => a.el(`freckle-${s}-${i}`, cx + s * (gap + (dx ?? 0) * u - 2), ey + (dy ?? 0) * u, 0.8, 0.8, "dark")),
+        ].map(([dx, dy], i) =>
+          a.el(`freckle-${s}-${i}`, cx + s * (gap + (dx ?? 0) * u - 2), ey + (dy ?? 0) * u, 0.8, 0.8, "dark"),
+        ),
       );
     case "bandaid": {
       const x = cx + gap + 5 * u;

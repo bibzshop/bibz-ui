@@ -40,7 +40,7 @@ function sideEars(f: Frame, draw: (x: number, y: number, s: -1 | 1) => void) {
 
 /** Behind the body. */
 export function drawKindBack(f: Frame): void {
-  const { r, cx, cy, t, side, look } = f;
+  const { r, look } = f;
   switch (look.kind) {
     case "robot":
       sideEars(f, (x, y) => {
@@ -175,9 +175,10 @@ export function drawCosmos(f: Frame): void {
       const face = Math.exp(-(((dx / (f.fw * 0.5)) ** 2 + ((y - f.fy - 2) / 7) ** 2) * 1.2));
       const dim = (1 - 0.85 * face) * (0.9 + light * 0.4);
       const hot = main * second * (0.6 + 0.4 * ridge) * dim;
-      if (hot > 0.5 && r.th(x, y) < (hot - 0.5) * 4) r.put(x, y, Role.Eye);
-      else if (second > main + 0.08) r.put(x, y, r.grad(x, y, second ** 2.4 * (0.5 + 0.5 * ridge) * dim, NEBULA_SEC));
-      else r.put(x, y, r.grad(x, y, main ** 1.7 * (0.55 + 0.45 * ridge) * dim, NEBULA));
+      if (hot > 0.42 && r.th(x, y) < (hot - 0.42) * 4) r.put(x, y, Role.Eye);
+      else if (second > main + 0.08)
+        r.put(x, y, r.grad(x, y, second ** 2 * (0.55 + 0.45 * ridge) * dim * 1.1, NEBULA_SEC));
+      else r.put(x, y, r.grad(x, y, main ** 1.4 * (0.6 + 0.4 * ridge) * dim * 1.15, NEBULA));
     }
   }
 }

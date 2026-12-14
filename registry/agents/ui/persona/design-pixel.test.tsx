@@ -76,12 +76,48 @@ describe("pixel design", () => {
     expect(r.buf.filter((v) => v === Role.Eye).length).toBeGreaterThan(8);
   });
 
-  it("crops the head framing around the character", () => {
+  it("makes an entity out of night sky: a dark body, lit eyes, dust around it", () => {
+    const look: PersonaLook = { ...base, kind: "entity" };
+    const r = rasterizePixel({ look, t: 1.3 });
+    const count = (role: number) => r.buf.filter((v) => v === role).length;
+    expect(count(Role.Void)).toBeGreaterThan(150);
+    expect(count(Role.Eye)).toBeGreaterThan(20);
+    expect(grid(look, 1.3)).not.toBe(grid(look, 2.1));
+  });
+
+  it("animates the new limbs, the back pieces that move and every aura", () => {
+    const moving: Partial<PersonaLook>[] = [
+      { hands: "tentacles" },
+      { feet: "tentacles" },
+      { feet: "hover" },
+      { back: "jetpack" },
+      { back: "tail" },
+      { back: "fins" },
+      { back: "tendrils" },
+      ...PERSONA_PARTS.aura.filter((aura) => aura !== "none").map((aura) => ({ aura })),
+    ];
+    // A hat-less robot only moves by bobbing: the same bob at both times leaves the part's own motion.
+    expect(grid(base, 1.3)).toBe(grid(base, 1.45));
+    for (const part of moving)
+      expect(grid({ ...base, ...part }, 1.3), JSON.stringify(part)).not.toBe(grid({ ...base, ...part }, 1.45));
+  });
+
+  it("crops the head framing on the face, with room for the hat, whatever the aura", () => {
     const [x, y, size] = stableCrop(base);
     expect(size).toBeGreaterThan(20);
-    expect(size).toBeLessThan(72);
-    expect(x).toBeGreaterThanOrEqual(-4);
-    expect(y).toBeGreaterThanOrEqual(-4);
+    expect(size).toBeLessThan(40);
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(y).toBeGreaterThanOrEqual(0);
+    expect(stableCrop({ ...base, hat: "wizard" })[1]).toBeLessThan(y);
+    expect(stableCrop({ ...base, aura: "nebula", back: "tendrils" })).toEqual([x, y, size]);
+    for (const shape of PERSONA_PARTS.shape)
+      for (const hat of PERSONA_PARTS.hat) {
+        const [cx, cy, s] = stableCrop({ ...base, shape, hat });
+        expect(cx, `${shape} ${hat}`).toBeGreaterThanOrEqual(0);
+        expect(cy, `${shape} ${hat}`).toBeGreaterThanOrEqual(0);
+        expect(cx + s).toBeLessThanOrEqual(72);
+        expect(cy + s).toBeLessThanOrEqual(72);
+      }
   });
 
   it("lifts a body too dark for its ink face", () => {

@@ -125,7 +125,13 @@ export function kindShapes(f: Frame): KindShapes {
         on.push(
           hair.pl(
             "tuft",
-            [P(cx - 5, top + 2.5), P(cx - 1, top - 5), P(cx + 2.5, top - 0.5), P(cx + 8, top - 3.5), P(cx + 8, top + 3)],
+            [
+              P(cx - 5, top + 2.5),
+              P(cx - 1, top - 5),
+              P(cx + 2.5, top - 0.5),
+              P(cx + 8, top - 3.5),
+              P(cx + 8, top + 3),
+            ],
             1.5,
             "second-dark",
           ),
@@ -200,9 +206,15 @@ export function facePlate(f: Frame): { shapes: Shape[]; screen: boolean; mouth?:
       return {
         shapes: [
           d.rc("screen", cx, ey + 4.5 * u, w, h, 7 * u, "screen"),
-          d.ln("screen-glare", [P(cx - w / 2 + 5, ey - h / 2 + 9.5 * u), P(cx - w / 2 + 9, ey - h / 2 + 7 * u)], 1.2, "glow", {
-            opacity: 0.5,
-          }),
+          d.ln(
+            "screen-glare",
+            [P(cx - w / 2 + 5, ey - h / 2 + 9.5 * u), P(cx - w / 2 + 9, ey - h / 2 + 7 * u)],
+            1.2,
+            "glow",
+            {
+              opacity: 0.5,
+            },
+          ),
         ],
         screen: true,
       };
@@ -306,7 +318,9 @@ export function patternShapes(f: Frame): Shape[] {
       for (let row = 0; y0 + row * s < bot; row++)
         for (let col = -7; col <= 7; col++)
           if ((row + col) % 2 === 0)
-            out.push(p.rc(`check-${row}-${col}`, cx + col * s, y0 + row * s + s / 2, s, s, 0, "second", { opacity: 0.9 }));
+            out.push(
+              p.rc(`check-${row}-${col}`, cx + col * s, y0 + row * s + s / 2, s, s, 0, "second", { opacity: 0.9 }),
+            );
       return out;
     }
     case "stars": {
@@ -317,7 +331,9 @@ export function patternShapes(f: Frame): Shape[] {
         [0.55, 0.66, 4],
         [0, 0.9, 2.6],
       ];
-      return at.map(([x, y, r], i) => p.pl(`pstar-${i}`, starPts(cx + x * side, cy + y * (bot - cy), r), 0.3, "second"));
+      return at.map(([x, y, r], i) =>
+        p.pl(`pstar-${i}`, starPts(cx + x * side, cy + y * (bot - cy), r), 0.3, "second"),
+      );
     }
     case "heart":
       return [p.pl("pheart", heartPts(cx, chest + 1, Math.min(5.5, (bot - y0) * 0.5)), 0.4, "second")];
@@ -331,4 +347,3 @@ export function patternShapes(f: Frame): Shape[] {
     }
   }
 }
-

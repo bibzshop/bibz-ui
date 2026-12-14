@@ -1,7 +1,7 @@
 // The moods: each one's pose, props and animation, plus the look's tic (`trait`).
 // Copied from Maestro (packages/ui/src/bot/moods.ts), Leo's own code.
 
-import { BOT_COLS, BOT_HOME_X, BOT_HOME_Y, BOT_ROWS } from "./constants";
+import { addAura, glitch, type Layer, orbiter, pulse, sparkles } from "./aura";
 import {
   BotGrid,
   bClamp,
@@ -21,7 +21,8 @@ import {
   type TintId,
 } from "./grid";
 import { type BotPose, drawRig, newPose } from "./rig";
-import type { BotLook, BotMood, BotWorkMode } from "./types";
+import { grounded } from "./rig-parts";
+import { type BotLook, type BotMood, type BotWorkMode, DEFAULT_BOT_LOOK } from "./types";
 
 /** What composing one frame takes. */
 export interface BotFrameInput {
@@ -44,9 +45,10 @@ export interface BotFrameInput {
   tic: boolean;
 }
 
-type Layer = (r: BotGrid) => void;
 
-export function composeBot(f: BotFrameInput): BotGrid {
+export function composeBot(input: BotFrameInput): BotGrid {
+  // A look stored before a part existed gets that part's default.
+  const f = { ...input, look: { ...DEFAULT_BOT_LOOK, ...input.look } };
   const r = new BotGrid();
   const p = basePose(f);
   const back: Layer[] = [];
@@ -82,12 +84,13 @@ export function composeBot(f: BotFrameInput): BotGrid {
   }
   hovered(f, p);
   poke(f, p, front);
-  const glitching = f.tic ? trait(f, p, back, front) : false;
-  if (f.look.body === "float") p.y -= 1.2;
+  let glitching = f.tic ? trait(f, p, back, front) : false;
+  if (f.look.body === "float" && !grounded(f.look)) p.y -= 1.2;
+  if (f.tic && addAura(f.look.aura, f.t, f.seed, p.x, p.y, back, front)) glitching = true;
 
   r.stageSpace();
   if (p.visible > 0.3) {
-    const lift = Math.max(0, -p.y - 0.3) + (f.look.body === "float" ? 1.5 : 0);
+    const lift = Math.max(0, -p.y - 0.3) + (f.look.body === "float" && !grounded(f.look) ? 1.5 : 0);
     r.ellipse(p.x, 12.5, Math.max(3, 7.5 - lift * 0.8), 0.7, dim(Math.max(0.08, 0.26 - lift * 0.04), T.DEEP));
   }
   for (const l of back) {
@@ -139,101 +142,18 @@ function trait(f: BotFrameInput, p: BotPose, back: Layer[], front: Layer[]): boo
     case "glitch":
       return bMod(t + (f.seed % 5), 2.9) < 0.2;
     case "sparkle":
-      front.push((r) => {
-        for (let i = 0; i < 5; i++) {
-          const period = 1.6 + bHash(i * 9) * 1.2;
-          const n = Math.trunc((t + bHash(i) * 5) / period);
-          const k = bMod(t + bHash(i) * 5, period) / period;
-          if (!(k < 0.5)) continue;
-          const a = bHash(n * 13 + i) * 2 * Math.PI;
-          const rad = 11 + bHash(n * 7 + i) * 6;
-          const x = Math.cos(a) * rad * 1.3;
-          const y = Math.sin(a) * rad * 0.55 - 2;
-          const level = bHop(k / 0.5);
-          r.dot(x, y, ink({ level, tint: T.HOT, halo: 1.2, haloLevel: 0.4 * level }));
-          if (level > 0.6) {
-            for (const [dx, dy] of [
-              [-1, 0],
-              [1, 0],
-              [0, -1],
-              [0, 1],
-            ] as const) {
-              r.dot(x + dx, y + dy, ink({ level: level * 0.55, tint: T.HOT, additive: true }));
-            }
-          }
-        }
-      });
+      front.push(sparkles(t));
       break;
     case "orbit": {
-      const a = t * 1.7;
-      const x = Math.cos(a) * 13.5 + p.x;
-      const y = Math.sin(a) * 3.2 - 1.5 + p.y;
-      const behind = Math.sin(a) < 0;
-      const px = p.x;
-      const py = p.y;
-      const layer: Layer = (r) => {
-        for (let k = 1; k <= 4; k++) {
-          const b = a - k * 0.16;
-          r.dot(
-            Math.cos(b) * 13.5 + px,
-            Math.sin(b) * 3.2 - 1.5 + py,
-            ink({ level: (0.4 - k * 0.08) * (behind ? 0.6 : 1), tint: T.HOT, additive: true }),
-          );
-        }
-        r.disc(x, y, 0.8, behind ? dim(0.45) : lit(T.HOT, 1.2));
-      };
-      if (behind) back.push(layer);
-      else front.push(layer);
+      const o = orbiter(t, p.x, p.y);
+      (o.behind ? back : front).push(o.layer);
       break;
     }
-    case "aura": {
-      const bx = p.x;
-      const by = p.y;
-      back.push((r) => {
-        const cx = BOT_HOME_X + bx;
-        const cy = BOT_HOME_Y + by;
-        r.field(0, 0, BOT_COLS - 1, BOT_ROWS - 1, T.HOT, true, (i, j) => {
-          const dx = (i - cx) / 1.35;
-          const dy = j - cy + 1;
-          const d = Math.hypot(dx, dy);
-          const ring = 1 - Math.abs(d - 11.5 - Math.sin(t * 1.8) * 0.8) / 3;
-          if (!(ring > 0)) return null;
-          return ring * (0.22 + 0.12 * Math.sin(t * 3 - d * 0.8));
-        });
-      });
+    case "aura":
+      back.push(pulse(t, p.x, p.y));
       break;
-    }
   }
   return false;
-}
-
-/** Glitch: shifted rows, a few cold dots. */
-function glitch(r: BotGrid, t: number): void {
-  const n = Math.trunc(t * 40);
-  const cols = BOT_COLS;
-  for (let band = 0; band < 3; band++) {
-    const j0 = Math.trunc(bHash(n + band * 31) * (BOT_ROWS - 3));
-    const shift = Math.trunc((bHash(n + band * 17) * 2 - 1) * 3);
-    if (shift === 0) continue;
-    for (let j = j0; j < Math.min(BOT_ROWS, j0 + 2); j++) {
-      const row = r.level.slice(j * cols, (j + 1) * cols);
-      const tints = r.tint.slice(j * cols, (j + 1) * cols);
-      for (let i = 0; i < cols; i++) {
-        const src = i - shift;
-        const k = j * cols + i;
-        if (src >= 0 && src < cols) {
-          r.level[k] = row[src] ?? 0;
-          r.tint[k] = tints[src] ?? 0;
-        } else r.level[k] = 0;
-      }
-    }
-  }
-  for (let k = 0; k < 10; k++) {
-    const i = Math.trunc(bHash(n * 3 + k) * cols);
-    const j = Math.trunc(bHash(n * 5 + k) * BOT_ROWS);
-    const idx = j * cols + i;
-    if ((r.level[idx] ?? 0) > 0.3) r.tint[idx] = k % 2 === 0 ? T.WATER : T.RED;
-  }
 }
 
 // --- Base: breathing, blinking, gaze --------------------------------------------------------
@@ -247,6 +167,8 @@ function basePose(f: BotFrameInput): BotPose {
   p.look = f.gaze ?? wander(t);
   p.lHand.y += Math.sin(t * 1.7 + 0.8) * 0.18;
   p.rHand.y += Math.sin(t * 1.7 + 1.1) * 0.18;
+  // A held item is carried out to the side, where it shows.
+  if (f.look.item !== "none") p.rHand = { x: 9.6, y: 9.4 + Math.sin(t * 1.7 + 1.1) * 0.25 };
   return p;
 }
 

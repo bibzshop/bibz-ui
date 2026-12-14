@@ -30,6 +30,36 @@ function dome(f: Frame, halfW: number, from: number, to: number, base: number, r
 /** Half-width of the head a few rows below its top: where a hat's brim lands. */
 const headWidth = (f: Frame) => f.halfAt(f.shape.top + 4) + 1;
 
+/** How many cells each hat rises above the head: what a head crop has to leave room for. */
+export const HAT_RISE: Record<PersonaPartId<"hat">, number> = {
+  none: 0,
+  antenna: 10,
+  twin: 9,
+  propeller: 6,
+  cap: 6,
+  beanie: 11,
+  tophat: 11,
+  crown: 11,
+  party: 16,
+  cowboy: 8,
+  wizard: 17,
+  chef: 14,
+  headphones: 3,
+  cat: 6,
+  bunny: 12,
+  bear: 3,
+  sprout: 10,
+  halo: 9,
+  horns: 3,
+  beret: 7,
+  viking: 9,
+  bow: 4,
+  flower: 5,
+  mohawk: 6,
+  helmet: 3,
+  hood: 8,
+};
+
 export const HATS: Record<PersonaPartId<"hat">, (f: Frame) => void> = {
   none: () => {},
   antenna: ({ r, cx, top, state }) => {
@@ -281,18 +311,15 @@ export const HATS: Record<PersonaPartId<"hat">, (f: Frame) => void> = {
       for (let i = -w; i <= w; i += 1)
         r.put(cx + 2 + i + Math.round(k * 0.7), f.top - 2 - k, r.dith(cx + i, f.top - k, 0.5 - i * 0.12, SEC));
     }
-    for (let y = f.top - 3; y <= f.my + 4; y += 1) {
+    const hem = Math.min(f.my + 4, cy + Math.round(shape.bottom * 0.5));
+    for (let y = f.top - 3; y <= hem; y += 1) {
       for (let x = 0; x < GRID; x += 1) {
         const dx = x - cx;
         if (shape.sdf(dx, y - cy, t) > 2.6) continue;
         const o = open(x, y);
         if (o <= 1) continue;
-        const fold = y === f.my + 4 || (x + y * 2) % 9 === 0;
-        r.put(
-          x,
-          y,
-          o < 1.35 ? Role.SecDark : r.dith(x, y, 0.58 - (dx / shape.side) * 0.4 - (fold ? 0.3 : 0), SEC),
-        );
+        const fold = y === hem || (x + y * 2) % 9 === 0;
+        r.put(x, y, o < 1.35 ? Role.SecDark : r.dith(x, y, 0.58 - (dx / shape.side) * 0.4 - (fold ? 0.3 : 0), SEC));
       }
     }
   },
@@ -424,14 +451,14 @@ export const HANDS: Record<PersonaPartId<"hands">, (f: Frame) => void> = {
       const nx = -(hy - sy) / len;
       const ny = (hx - sx) / len;
       const path = (q: number): readonly [number, number] => {
-        const bow = Math.sin(q * Math.PI) * 2 * s + Math.sin(beat + q * 4) * 1.5 * q;
+        const bow = Math.sin(q * Math.PI) * 2.5 * s + Math.sin(beat + q * 4) * 1.8 * q;
         const curl = Math.max(0, q - 0.75) * 4;
         return [
-          sx + (hx + s * 2 - sx) * q + nx * bow - s * curl * curl * 1.5,
-          sy + (hy + 1 - sy) * q + ny * bow - curl * 2.5,
+          sx + (hx + s * 4 - sx) * q + nx * bow - s * curl * curl * 2,
+          sy + (hy + 3 - sy) * q + ny * bow - curl * 4,
         ];
       };
-      taper(f.r, path, 2.1, 0.8, BODY);
+      taper(f.r, path, 2.3, 0.8, BODY, 32);
       for (const q of [0.35, 0.55, 0.75]) {
         const [px, py] = path(q);
         f.r.put(px, py + 1, Role.SecLight);

@@ -2,7 +2,8 @@
 // ellipses, domes) joined by a polynomial smooth-min, so neighbours merge like a viscous liquid.
 // `evalField` samples the signed distance and a material mix (0 main, 1 second colour) on a small
 // grid, through the pose's inverse affine and a slow domain warp that keeps the mass from ever
-// holding its shape.
+// holding its shape. It also blends each primitive's own radius (`thick`), so the shader can raise
+// a tentacle as a tube and the body as a dome.
 const STRIDE = 13;
 const CIRCLE = 0;
 const CAPSULE = 1;
@@ -121,7 +122,15 @@ export interface Warp {
 
 const tileList = new Int16Array(512);
 
-export function evalField(goo: Goo, n: number, view: View, w: Warp, dist: Float32Array, mat: Float32Array): void {
+export function evalField(
+  goo: Goo,
+  n: number,
+  view: View,
+  w: Warp,
+  dist: Float32Array,
+  mat: Float32Array,
+  thick: Float32Array,
+): void {
   const P = goo.data;
   const u = view.s / n;
   const reach = w.wobble * 1.6 + w.spike + w.glitch * 5 + 1;
@@ -185,6 +194,7 @@ export function evalField(goo: Goo, n: number, view: View, w: Warp, dist: Float3
           }
           let d = FAR;
           let m = 0;
+          let rad = 1;
           for (let l = 0; l < listed; l += 1) {
             const o = tileList[l] as number;
             const ax = P[o + 1] as number;
@@ -192,9 +202,11 @@ export function evalField(goo: Goo, n: number, view: View, w: Warp, dist: Float3
             const dx = qx - ax;
             const dy = qy - ay;
             let di: number;
+            let ri: number;
             switch (P[o]) {
               case CIRCLE:
-                di = Math.sqrt(dx * dx + dy * dy) - (P[o + 5] as number);
+                ri = P[o + 5] as number;
+                di = Math.sqrt(dx * dx + dy * dy) - ri;
                 break;
               case CAPSULE: {
                 const ex = (P[o + 3] as number) - ax;
@@ -205,7 +217,8 @@ export function evalField(goo: Goo, n: number, view: View, w: Warp, dist: Float3
                 const cx = dx - ex * h;
                 const cy = dy - ey * h;
                 const ra = P[o + 5] as number;
-                di = Math.sqrt(cx * cx + cy * cy) - (ra + ((P[o + 6] as number) - ra) * h);
+                ri = ra + ((P[o + 6] as number) - ra) * h;
+                di = Math.sqrt(cx * cx + cy * cy) - ri;
                 break;
               }
               case BOX: {
@@ -215,6 +228,7 @@ export function evalField(goo: Goo, n: number, view: View, w: Warp, dist: Float3
                 const ox = bx > 0 ? bx : 0;
                 const oy = by > 0 ? by : 0;
                 di = Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(bx, by), 0) - r;
+                ri = Math.min(P[o + 3] as number, P[o + 4] as number);
                 break;
               }
               case ELLIPSE: {
@@ -222,16 +236,22 @@ export function evalField(goo: Goo, n: number, view: View, w: Warp, dist: Float3
                 const ry = P[o + 4] as number;
                 const k0 = Math.sqrt((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry));
                 const k1 = Math.sqrt((dx * dx) / (rx * rx * rx * rx) + (dy * dy) / (ry * ry * ry * ry));
-                di = k1 > 1e-6 ? (k0 * (k0 - 1)) / k1 : -Math.min(rx, ry);
+                ri = Math.min(rx, ry);
+                di = k1 > 1e-6 ? (k0 * (k0 - 1)) / k1 : -ri;
                 break;
               }
               default: {
                 const round = P[o + 6] as number;
                 const disc = Math.sqrt(dx * dx + dy * dy) - (P[o + 5] as number) + round;
                 di = Math.max(disc, dy + round) - round;
+                ri = (P[o + 5] as number) * 0.7;
               }
             }
             const k = P[o + 7] as number;
+            // The radius blends over a wider band than the distance, so heights meet without a cliff.
+            const wide = 0.5 + (0.5 * (d - di)) / (k * 2 + 3);
+            if (wide >= 1) rad = ri;
+            else if (wide > 0) rad += (ri - rad) * wide * wide * (3 - 2 * wide);
             if (di - d >= k) continue;
             if (d - di >= k || k <= 0) {
               d = di;
@@ -249,6 +269,7 @@ export function evalField(goo: Goo, n: number, view: View, w: Warp, dist: Float3
           }
           dist[idx] = d;
           mat[idx] = m;
+          thick[idx] = rad;
         }
       }
     }

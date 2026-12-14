@@ -357,8 +357,8 @@ export const FEET: Record<PersonaPartId<"feet">, (f: Frame) => void> = {
 export function drawFeetFx(f: Frame): void {
   if (f.look.feet !== "hover") return;
   const { r, cx, bottom, t } = f;
-  for (let k = 0; k < 3; k += 1) {
-    const q = (t * 1.1 + k / 3) % 1;
+  for (let k = 0; k < 2; k += 1) {
+    const q = (t * 1.1 + k / 2) % 1;
     const rx = 9 - q * 5;
     const y0 = bottom + 8 + q * 6;
     for (let a = 0; a < Math.PI * 2; a += 0.12) {

@@ -61,9 +61,9 @@ export const BACK: Record<PersonaPartId<"back">, (f: Frame) => void> = {
       cx + side - 4 + q * 13 - Math.max(0, q - 0.7) * 14,
       y0 - q * q * 11 + wag * q * 2.5 - Math.max(0, q - 0.7) * 8,
     ];
-    taper(r, path, 2.4, 1.5, BODY);
+    taper(r, path, 1.8, 1.1, BODY);
     const [tx, ty] = path(1);
-    r.sphere(tx, ty, 2.2, SEC);
+    r.sphere(tx, ty, 1.8, SEC);
   },
   fins: (f) => {
     // A webbed fan behind each shoulder: three spines, the skin scalloped between them, beating slowly.
@@ -172,11 +172,11 @@ export const BACK: Record<PersonaPartId<"back">, (f: Frame) => void> = {
 export function drawBackFront(f: Frame): void {
   if (f.look.back !== "backpack" && f.look.back !== "jetpack" && f.look.back !== "tank") return;
   const { r, cx, cy } = f;
-  for (let y = cy - 7; y <= cy + 6; y += 1) {
+  for (let y = cy - 6; y <= cy + 6; y += 1) {
     const half = f.halfAt(y - cy);
     for (const s of f.look.back === "tank" ? [1] : [-1, 1]) {
-      r.put(cx + s * (half - 2), y, Role.SecDark);
-      r.put(cx + s * (half - 3), y, y === cy + 6 ? Role.Gold : Role.Sec);
+      r.put(cx + s * half, y, Role.SecDark);
+      r.put(cx + s * (half - 1), y, y === cy + 6 ? Role.Gold : Role.SecDark);
     }
   }
 }

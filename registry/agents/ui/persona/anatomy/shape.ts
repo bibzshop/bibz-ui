@@ -85,7 +85,7 @@ export type Shape = ShapeBase &
   (
     | { kind: "ellipse"; cx: number; cy: number; rx: number; ry: number; rot?: number }
     | { kind: "rect"; cx: number; cy: number; w: number; h: number; r: number }
-    | { kind: "poly"; pts: Pt[]; r: number; /** A smooth curve through the points. */ smooth?: boolean }
+    | { kind: "poly"; pts: Pt[]; r: number /** A smooth curve through the points. */; smooth?: boolean }
     | { kind: "line"; pts: Pt[]; w: number }
     | {
         kind: "arc";
@@ -151,7 +151,15 @@ type Extra = Omit<Partial<ShapeBase>, "id" | "tone" | "role">;
 export function maker(role: ShapeRole, common: Extra = {}) {
   const base = (id: string, tone: Tone, x?: Extra) => ({ id, tone, role, ...common, ...x });
   return {
-    el: (id: string, cx: number, cy: number, rx: number, ry: number, tone: Tone, x?: Extra & { rot?: number }): Shape => ({
+    el: (
+      id: string,
+      cx: number,
+      cy: number,
+      rx: number,
+      ry: number,
+      tone: Tone,
+      x?: Extra & { rot?: number },
+    ): Shape => ({
       ...base(id, tone, x),
       kind: "ellipse",
       cx,
@@ -168,7 +176,12 @@ export function maker(role: ShapeRole, common: Extra = {}) {
       h,
       r,
     }),
-    pl: (id: string, pts: Pt[], r: number, tone: Tone, x?: Extra): Shape => ({ ...base(id, tone, x), kind: "poly", pts, r }),
+    pl: (id: string, pts: Pt[], r: number, tone: Tone, x?: Extra): Shape => ({
+      ...base(id, tone, x),
+      kind: "poly",
+      pts,
+      r,
+    }),
     cv: (id: string, pts: Pt[], tone: Tone, x?: Extra): Shape => ({
       ...base(id, tone, x),
       kind: "poly",
@@ -176,7 +189,12 @@ export function maker(role: ShapeRole, common: Extra = {}) {
       r: 0,
       smooth: true,
     }),
-    ln: (id: string, pts: Pt[], w: number, tone: Tone, x?: Extra): Shape => ({ ...base(id, tone, x), kind: "line", pts, w }),
+    ln: (id: string, pts: Pt[], w: number, tone: Tone, x?: Extra): Shape => ({
+      ...base(id, tone, x),
+      kind: "line",
+      pts,
+      w,
+    }),
     ar: (
       id: string,
       cx: number,

@@ -9,8 +9,8 @@ import { drawBody, drawFeetFx, drawShadow, drawStateFx, FEET, PATTERNS, SHAPES }
 import { drawEyes, drawMoodFx, drawMouth, FACE_ACCESSORIES, faceLayout, MOODS, PLATES } from "./pixel-face";
 import type { Frame, PixelMood, PixelState } from "./pixel-frame";
 import { drawCosmos, drawKindBack, drawKindFront, drawKindFx, glowsFace, hovers, wisps } from "./pixel-kind";
-import { characterBounds, createRaster, GRID, outline, type Raster, Role } from "./pixel-raster";
-import { drawNeckBack, HANDS, HATS, ITEMS, NECK } from "./pixel-wear";
+import { createRaster, GRID, outline, type Raster, Role } from "./pixel-raster";
+import { drawNeckBack, HANDS, HAT_RISE, HATS, ITEMS, NECK } from "./pixel-wear";
 
 export interface PixelFrameInput {
   readonly look: PersonaLook;
@@ -188,25 +188,17 @@ export function paintRaster(
 }
 
 /**
- * Crop square for a look: the union of the character's bounds over a couple of
- * seconds of idle motion. Measuring once (rather than per frame) is what keeps
- * a cropped persona from twitching as it bobs and its antenna sways. The aura is left out: it is
- * weather around the character, not the character.
+ * Crop square for a look's head framing: from the top of the hat to under the mouth, no wider than
+ * it has to be, so eyes, mouth and face accessories fill a small tile. It depends on the shape and
+ * the hat, never on the frame: a cropped persona does not twitch as it bobs.
  */
 export function stableCrop(look: PersonaLook): readonly [number, number, number] {
-  let x0 = GRID;
-  let y0 = GRID;
-  let x1 = 0;
-  let y1 = 0;
-  for (let t = 0; t < 3; t += 0.25) {
-    const [x, y, w, h] = characterBounds(rasterizePixel({ look: { ...look, aura: "none" }, t }));
-    x0 = Math.min(x0, x);
-    y0 = Math.min(y0, y);
-    x1 = Math.max(x1, x + w);
-    y1 = Math.max(y1, y + h);
-  }
-  const size = Math.max(x1 - x0, y1 - y0) + 4;
-  return [(x0 + x1) / 2 - size / 2, (y0 + y1) / 2 - size / 2, size];
+  const shape = SHAPES[look.shape];
+  const cy = hovers(look.kind) ? 38 : 40;
+  const from = cy + shape.top - HAT_RISE[look.hat] - 2;
+  const to = cy + shape.faceY + 10;
+  const size = Math.max(shape.faceW + 8, to - from);
+  return [36 - size / 2, (from + to) / 2 - size / 2, size];
 }
 
 export { GRID };

@@ -4,7 +4,7 @@
  * Pixel: Myne's persona, a 72×72 Bayer-dithered sprite with an ink outline, painted on a canvas
  * and scaled up nearest-neighbour. Copied from Myne (packages/ui/src/lib/persona/ and
  * components/persona/persona.tsx), Leo's own code, into `pixel/`; here its colours are the
- * persona's palette, `kind` adds a species idiom (pixel/pixel-kind.ts) and the persona's moods play on
+ * persona's palette, `kind` adds what the persona is (pixel/pixel-kind.ts) and the persona's moods play on
  * Myne's states and moods. Draws every part of the wardrobe.
  *
  * Props (from `Persona`): `look`, `mood`, `work`, `size`, `framing` (`head` zooms onto the

@@ -38,7 +38,7 @@ export function PaperDesign({ anatomy, expr, uid, seed }: PersonaDesignProps) {
       );
     }
     const { d, turn, c } = cut(s, seed);
-    const limb = s.role === "limb" && s.id.startsWith("arm");
+    const limb = s.id === "arm-l" || s.id === "arm-r";
     const body = (
       <g transform={`rotate(${turn.toFixed(2)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})`}>
         <path d={d} fill="#000" fillOpacity={0.3} transform={`translate(${SHADOW.dx} ${SHADOW.dy})`} />
@@ -46,9 +46,9 @@ export function PaperDesign({ anatomy, expr, uid, seed }: PersonaDesignProps) {
       </g>
     );
     if (!limb) return body;
-    const [cx, top] = [c[0], c[1] - (s.kind === "rect" ? s.h / 2 - 3 : 6)];
+    const [cx, top] = s.origin ?? [c[0], c[1] - 6];
     return (
-      <g className="pz-swing">
+      <>
         {body}
         <circle
           cx={cx}
@@ -59,7 +59,7 @@ export function PaperDesign({ anatomy, expr, uid, seed }: PersonaDesignProps) {
           strokeOpacity={0.35}
           strokeWidth={0.4}
         />
-      </g>
+      </>
     );
   };
   return (
@@ -95,7 +95,7 @@ export function PaperDesign({ anatomy, expr, uid, seed }: PersonaDesignProps) {
           },
           shape: (s) => piece(s),
           eye: (m, i) => {
-            const ink = anatomy.screen ? "var(--t-glow)" : "var(--t-ink)";
+            const ink = m.tone ? personaTone(m.tone) : anatomy.screen ? "var(--t-glow)" : "var(--t-ink)";
             if (m.mode === "stroke")
               return (
                 <>
@@ -110,7 +110,7 @@ export function PaperDesign({ anatomy, expr, uid, seed }: PersonaDesignProps) {
                   <path d={m.d} fill="none" style={{ stroke: ink }} strokeWidth={m.w * 1.2} strokeLinejoin="miter" />
                 </>
               );
-            if (anatomy.screen) return <path d={m.d} style={{ fill: ink }} />;
+            if (anatomy.screen || m.tone) return <path d={m.d} style={{ fill: ink }} />;
             const white = { ...m, rx: m.rx + 1.6, ry: m.ry + 1.6 };
             const disc = cut(
               {
@@ -137,17 +137,14 @@ export function PaperDesign({ anatomy, expr, uid, seed }: PersonaDesignProps) {
               </>
             );
           },
-          mouth: (m) =>
-            m.mode === "stroke" ? (
-              <path
-                d={m.d}
-                fill="none"
-                style={{ stroke: anatomy.screen ? "var(--t-glow)" : "var(--t-ink)" }}
-                strokeWidth={m.w * 1.1}
-              />
+          mouth: (m) => {
+            const ink = m.tone ? personaTone(m.tone) : anatomy.screen ? "var(--t-glow)" : "var(--t-ink)";
+            return m.mode === "stroke" ? (
+              <path d={m.d} fill="none" style={{ stroke: ink }} strokeWidth={m.w * 1.1} strokeLinecap="round" />
             ) : (
-              <path d={m.d} style={{ fill: anatomy.screen ? "var(--t-glow)" : "var(--t-ink)" }} />
-            ),
+              <path d={m.d} style={{ fill: ink }} />
+            );
+          },
         }}
       />
     </>

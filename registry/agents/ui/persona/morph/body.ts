@@ -188,12 +188,12 @@ function tentacle(
   mat = 0,
 ): [number, number] {
   const pts = [x, y];
-  const step = length / 6;
+  const step = length / 8;
   let a = angle;
   let px = x;
   let py = y;
-  for (let i = 0; i < 6; i += 1) {
-    a += curl + Math.sin(wave + i * 0.9) * 0.22 * (0.4 + i * 0.2);
+  for (let i = 0; i < 8; i += 1) {
+    a += curl + Math.sin(wave - i * 0.85) * 0.34;
     px += Math.cos(a) * step;
     py += Math.sin(a) * step;
     pts.push(px, py);
