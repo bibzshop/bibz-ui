@@ -12,6 +12,7 @@ import AlarmClockMinusIcon from "@hugeicons/core-free-icons/AlarmClockMinusIcon"
 import AlarmClockOffIcon from "@hugeicons/core-free-icons/AlarmClockOffIcon";
 import AlarmClockPlusIcon from "@hugeicons/core-free-icons/AlarmClockPlusIcon";
 import AlarmSmokeIcon from "@hugeicons/core-free-icons/AlarmSmokeIcon";
+import AlignHorizontalCenterIcon from "@hugeicons/core-free-icons/AlignHorizontalCenterIcon";
 import AlignEndHorizontalIcon from "@hugeicons/core-free-icons/AlignEndHorizontalIcon";
 import AlignEndVerticalIcon from "@hugeicons/core-free-icons/AlignEndVerticalIcon";
 import AlignHorizontalDistributeCenterIcon from "@hugeicons/core-free-icons/AlignHorizontalDistributeCenterIcon";
@@ -23,6 +24,7 @@ import AlignHorizontalJustifyStartIcon from "@hugeicons/core-free-icons/AlignHor
 import AlignHorizontalSpaceAroundIcon from "@hugeicons/core-free-icons/AlignHorizontalSpaceAroundIcon";
 import AlignHorizontalSpaceBetweenIcon from "@hugeicons/core-free-icons/AlignHorizontalSpaceBetweenIcon";
 import AlignLeftIcon from "@hugeicons/core-free-icons/AlignLeftIcon";
+import AlignRightIcon from "@hugeicons/core-free-icons/AlignRightIcon";
 import AlignStartHorizontalIcon from "@hugeicons/core-free-icons/AlignStartHorizontalIcon";
 import AlignStartVerticalIcon from "@hugeicons/core-free-icons/AlignStartVerticalIcon";
 import AlignVerticalDistributeCenterIcon from "@hugeicons/core-free-icons/AlignVerticalDistributeCenterIcon";
@@ -230,6 +232,7 @@ export const icons: Table = {
   AlarmClockOff: hi(AlarmClockOffIcon),
   AlarmClockPlus: hi(AlarmClockPlusIcon),
   AlarmSmoke: hi(AlarmSmokeIcon),
+  AlignCenter: hi(AlignHorizontalCenterIcon),
   AlignEndHorizontal: hi(AlignEndHorizontalIcon),
   AlignEndVertical: hi(AlignEndVerticalIcon),
   AlignHorizontalDistributeCenter: hi(AlignHorizontalDistributeCenterIcon),
@@ -241,6 +244,7 @@ export const icons: Table = {
   AlignHorizontalSpaceAround: hi(AlignHorizontalSpaceAroundIcon),
   AlignHorizontalSpaceBetween: hi(AlignHorizontalSpaceBetweenIcon),
   AlignLeft: hi(AlignLeftIcon),
+  AlignRight: hi(AlignRightIcon),
   AlignStartHorizontal: hi(AlignStartHorizontalIcon),
   AlignStartVertical: hi(AlignStartVerticalIcon),
   AlignVerticalDistributeCenter: hi(AlignVerticalDistributeCenterIcon),

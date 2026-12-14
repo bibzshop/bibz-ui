@@ -104,6 +104,7 @@ export function engineOutput(config: EngineConfig, dark: boolean): EngineOutput 
   for (const key of [
     "--mat-fill",
     "--mat-fill-overlay",
+    "--mat-fill-floating",
     "--mat-backdrop",
     "--mat-backdrop-live",
     "--mat-rim-control",

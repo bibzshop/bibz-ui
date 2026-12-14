@@ -5,7 +5,9 @@ import IconAlarm from "@tabler/icons-react/icons/IconAlarm";
 import IconAlarmMinus from "@tabler/icons-react/icons/IconAlarmMinus";
 import IconAlarmPlus from "@tabler/icons-react/icons/IconAlarmPlus";
 import IconAlarmSmoke from "@tabler/icons-react/icons/IconAlarmSmoke";
+import IconAlignCenter from "@tabler/icons-react/icons/IconAlignCenter";
 import IconAlignLeft from "@tabler/icons-react/icons/IconAlignLeft";
+import IconAlignRight from "@tabler/icons-react/icons/IconAlignRight";
 import IconAmbulance from "@tabler/icons-react/icons/IconAmbulance";
 import IconAmpersand from "@tabler/icons-react/icons/IconAmpersand";
 import IconAnchor from "@tabler/icons-react/icons/IconAnchor";
@@ -83,7 +85,9 @@ export const icons: Table = {
   AlarmClockMinus: IconAlarmMinus,
   AlarmClockPlus: IconAlarmPlus,
   AlarmSmoke: IconAlarmSmoke,
+  AlignCenter: IconAlignCenter,
   AlignLeft: IconAlignLeft,
+  AlignRight: IconAlignRight,
   Ambulance: IconAmbulance,
   Ampersand: IconAmpersand,
   Anchor: IconAnchor,

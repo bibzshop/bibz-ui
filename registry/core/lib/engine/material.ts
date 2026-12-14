@@ -163,6 +163,7 @@ export function materialVars(id: string, params: MaterialParams = {}, gain = 1):
         "--mat-fill": pct(num("fill")),
         // Floating panels sit over busy content: they keep enough body to be read.
         "--mat-fill-overlay": pct(Math.max(num("fill") + 34, 62)),
+        "--mat-fill-floating": pct(Math.max(num("fill") + 50, 80)),
         "--mat-backdrop": `blur(${num("frost")}px) saturate(160%)`,
         "--mat-sheen": `linear-gradient(140deg, oklch(1 0 0 / ${a(0.3 * g)}), transparent 42%)`,
         "--mat-rim": `inset 0 1px 0 0 oklch(1 0 0 / ${a(0.45 * g)}), inset 0 0 0 1px oklch(1 0 0 / ${a(0.12 * g)})`,
@@ -177,6 +178,7 @@ export function materialVars(id: string, params: MaterialParams = {}, gain = 1):
         "--mat-fill": pct(num("fill")),
         // Floating panels sit over busy content: they keep enough body to be read.
         "--mat-fill-overlay": pct(Math.max(num("fill") + 34, 62)),
+        "--mat-fill-floating": pct(Math.max(num("fill") + 50, 80)),
         "--mat-backdrop": `blur(${frost + 6}px) saturate(${saturate}%)`,
         "--mat-backdrop-live": `url(#bibz-liquid) blur(${frost}px) saturate(${saturate}%) brightness(${mercury ? 1.12 : 1.05})`,
         "--mat-sheen": `${crystal ? `linear-gradient(125deg, oklch(1 0 0 / ${a(0.45 * g)}), transparent 30%), ` : ""}radial-gradient(circle at var(--mx, 22%) var(--my, 0%), oklch(1 0 0 / ${a(0.3 * g)}), transparent 45%)`,
@@ -204,6 +206,7 @@ export function materialVars(id: string, params: MaterialParams = {}, gain = 1):
         "--mat-fill": pct(num("fill")),
         // Floating panels sit over busy content: they keep enough body to be read.
         "--mat-fill-overlay": pct(Math.max(num("fill") + 34, 62)),
+        "--mat-fill-floating": pct(Math.max(num("fill") + 50, 80)),
         "--mat-backdrop": "blur(14px) saturate(140%)",
         "--mat-sheen": `conic-gradient(from ${num("hue")}deg at var(--mx, 50%) var(--my, 50%), ${stops})`,
         "--mat-rim": `inset 0 1px 0 0 oklch(1 0 0 / ${a(0.6 * g)})`,

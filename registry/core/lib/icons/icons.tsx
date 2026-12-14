@@ -16,6 +16,7 @@ import LucideAlarmClockPlus from "lucide-react/icons/alarm-clock-plus";
 import LucideAlarmSmoke from "lucide-react/icons/alarm-smoke";
 import LucideAlertCircle from "lucide-react/icons/circle-exclamation-point";
 import LucideAlertTriangle from "lucide-react/icons/triangle-exclamation-point";
+import LucideAlignCenter from "lucide-react/icons/text-align-center";
 import LucideAlignCenterHorizontal from "lucide-react/icons/align-center-horizontal";
 import LucideAlignCenterVertical from "lucide-react/icons/align-center-vertical";
 import LucideAlignEndHorizontal from "lucide-react/icons/align-end-horizontal";
@@ -29,6 +30,7 @@ import LucideAlignHorizontalJustifyStart from "lucide-react/icons/align-horizont
 import LucideAlignHorizontalSpaceAround from "lucide-react/icons/align-horizontal-space-around";
 import LucideAlignHorizontalSpaceBetween from "lucide-react/icons/align-horizontal-space-between";
 import LucideAlignLeft from "lucide-react/icons/text-align-start";
+import LucideAlignRight from "lucide-react/icons/text-align-end";
 import LucideAlignStartHorizontal from "lucide-react/icons/align-start-horizontal";
 import LucideAlignStartVertical from "lucide-react/icons/align-start-vertical";
 import LucideAlignVerticalDistributeCenter from "lucide-react/icons/align-vertical-distribute-center";
@@ -2267,6 +2269,8 @@ export const AlertCircle = /* @__PURE__ */ swappable("AlertCircle", LucideAlertC
 export const AlertCircleIcon = AlertCircle;
 export const AlertTriangle = /* @__PURE__ */ swappable("AlertTriangle", LucideAlertTriangle);
 export const AlertTriangleIcon = AlertTriangle;
+export const AlignCenter = /* @__PURE__ */ swappable("AlignCenter", LucideAlignCenter);
+export const AlignCenterIcon = AlignCenter;
 export const AlignCenterHorizontal = /* @__PURE__ */ swappable("AlignCenterHorizontal", LucideAlignCenterHorizontal);
 export const AlignCenterHorizontalIcon = AlignCenterHorizontal;
 export const AlignCenterVertical = /* @__PURE__ */ swappable("AlignCenterVertical", LucideAlignCenterVertical);
@@ -2293,6 +2297,8 @@ export const AlignHorizontalSpaceBetween = /* @__PURE__ */ swappable("AlignHoriz
 export const AlignHorizontalSpaceBetweenIcon = AlignHorizontalSpaceBetween;
 export const AlignLeft = /* @__PURE__ */ swappable("AlignLeft", LucideAlignLeft);
 export const AlignLeftIcon = AlignLeft;
+export const AlignRight = /* @__PURE__ */ swappable("AlignRight", LucideAlignRight);
+export const AlignRightIcon = AlignRight;
 export const AlignStartHorizontal = /* @__PURE__ */ swappable("AlignStartHorizontal", LucideAlignStartHorizontal);
 export const AlignStartHorizontalIcon = AlignStartHorizontal;
 export const AlignStartVertical = /* @__PURE__ */ swappable("AlignStartVertical", LucideAlignStartVertical);
@@ -6725,6 +6731,7 @@ export const ICON_NAMES = [
   "AlarmSmoke",
   "AlertCircle",
   "AlertTriangle",
+  "AlignCenter",
   "AlignCenterHorizontal",
   "AlignCenterVertical",
   "AlignEndHorizontal",
@@ -6738,6 +6745,7 @@ export const ICON_NAMES = [
   "AlignHorizontalSpaceAround",
   "AlignHorizontalSpaceBetween",
   "AlignLeft",
+  "AlignRight",
   "AlignStartHorizontal",
   "AlignStartVertical",
   "AlignVerticalDistributeCenter",

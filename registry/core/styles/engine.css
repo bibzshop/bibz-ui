@@ -291,7 +291,7 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
   & .surface-floating {
     background-color: color-mix(
       in oklab,
-      var(--surface-floating) var(--mat-fill-overlay, var(--mat-fill, 100%)),
+      var(--surface-floating) var(--mat-fill-floating, var(--mat-fill-overlay, var(--mat-fill, 100%))),
       transparent
     );
   }

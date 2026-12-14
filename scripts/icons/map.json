@@ -23,10 +23,20 @@
     "hugeicons": "AlertCircleIcon",
     "remix": "RiErrorWarningLine"
   },
+  "AlignCenter": {
+    "tabler": "IconAlignCenter",
+    "phosphor": "AlignCenterHorizontal",
+    "hugeicons": "AlignHorizontalCenterIcon"
+  },
   "AlignLeft": {
     "tabler": "IconAlignLeft",
     "phosphor": "AlignLeft",
     "hugeicons": "AlignLeftIcon"
+  },
+  "AlignRight": {
+    "tabler": "IconAlignRight",
+    "phosphor": "AlignRight",
+    "hugeicons": "AlignRightIcon"
   },
   "Antenna": {
     "tabler": "IconAntenna",
