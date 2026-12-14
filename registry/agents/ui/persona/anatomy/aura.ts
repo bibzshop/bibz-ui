@@ -3,6 +3,9 @@
 import type { Frame } from "./frame";
 import { maker, P, type Shape, starPts, TAU, type Tone } from "./shape";
 
+/** The orbit aura's ellipse; the stylesheet's `pz-g-orbit-*` keyframes follow the same one. */
+export const ORBIT = { rx: 45, ry: 12, rot: -0.2 };
+
 export function auraShapes(f: Frame): { back: Shape[]; front: Shape[] } {
   const { cx, top, bot, side, look } = f;
   const fx = maker("fx");
@@ -44,39 +47,62 @@ export function auraShapes(f: Frame): { back: Shape[]; front: Shape[] } {
         ),
       };
     case "orbit": {
-      const R = Math.min(47, Math.max(side, h) + 10);
-      const g = maker("fx", { group: "orbit", anim: "spin", origin: P(cx, mid) });
+      // A tilted orbit: the far half of the ring and the moon's far pass sit behind the persona.
+      const ring = (id: string, a0: number, a1: number) =>
+        fx.ar(id, cx, mid, ORBIT.rx, ORBIT.ry, a0, a1, 1.1, "glow", { opacity: 0.7, rot: ORBIT.rot, tilt: true });
+      const moon = (side: "far" | "near") => {
+        const g = maker("fx", { group: `orbit-${side}`, anim: `orbit-${side}`, origin: P(cx, mid) });
+        return [
+          g.el(`orbit-moon-${side}`, cx, mid, 3.4, 3.4, "glow"),
+          g.el(`orbit-crater-${side}`, cx - 1, mid - 0.9, 1, 1, "white"),
+        ];
+      };
       return {
-        back: [],
-        front: [
-          g.ar("orbit-trail", cx, mid, R, R, -1.2, 0, 1, "glow", { opacity: 0.6 }),
-          g.el("orbit-moon", cx + R, mid, 3.2, 3.2, "glow"),
-          g.ar("orbit-trail-2", cx, mid, R, R, Math.PI - 0.9, Math.PI, 0.9, "second", { opacity: 0.6 }),
-          g.el("orbit-moon-2", cx - R, mid, 2.2, 2.2, "second"),
-        ],
+        back: [ring("orbit-ring-far", Math.PI, TAU), ...moon("far")],
+        front: [ring("orbit-ring-near", 0, Math.PI), ...moon("near")],
       };
     }
     case "flames": {
-      const tones: Tone[] = ["alert", "gold", "alert", "gold", "alert"];
-      return {
-        back: [-1, -0.5, 0, 0.5, 1].map((k, i) => {
-          const fxx = cx + k * (side + 3);
-          const tip = Math.max(11, top + (1 - Math.sqrt(1 - k * k * 0.85)) * h - 9 - (i % 2 ? 0 : 5));
-          return fx.pl(
-            `flame-${i}`,
+      const n = 7;
+      const back = Array.from({ length: n }, (_, i) => {
+        const k = (i / (n - 1)) * 2 - 1;
+        const fxx = cx + k * (side + 2);
+        const base = mid + 5;
+        const tip = Math.max(10, top + (1 - Math.sqrt(1 - k * k * 0.85)) * h - 10 - (i % 2 ? 0 : 6));
+        const g = maker("fx", { group: `flame-${i}`, anim: "flame", origin: P(fxx, base), delay: -i * 0.17 });
+        const tongue = (id: string, w: number, t: number, tone: Tone) => {
+          const y = (q: number) => base - (base - t) * q;
+          const lean = k * 6;
+          return g.pl(
+            id,
             [
-              P(fxx - 7, mid + 4),
-              P(fxx - 4.5 + k * 2, tip + 11),
-              P(fxx + k * 5, tip),
-              P(fxx + 4.5 + k * 2, tip + 10),
-              P(fxx + 7, mid + 4),
+              P(fxx - w, base),
+              P(fxx - w * 1.08 + lean * 0.15, y(0.36)),
+              P(fxx - w * 0.3 + lean * 0.4, y(0.66)),
+              P(fxx - w * 0.42 + lean * 0.8, y(0.86)),
+              P(fxx + lean, y(1)),
+              P(fxx + w * 0.5 + lean * 0.6, y(0.7)),
+              P(fxx + w * 1.05 + lean * 0.2, y(0.34)),
+              P(fxx + w, base),
             ],
-            2.6,
-            tones[i] ?? "gold",
-            { anim: "flame", origin: P(fxx, mid + 4), delay: -i * 0.17 },
+            2.2,
+            tone,
           );
-        }),
-        front: [],
+        };
+        return [
+          tongue(`flame-${i}`, 7.5, tip, "alert"),
+          tongue(`flame-core-${i}`, 4.2, tip + (base - tip) * 0.4, "gold"),
+        ];
+      }).flat();
+      return {
+        back,
+        front: [-0.8, 0.15, 0.9].map((k, i) =>
+          fx.el(`ember-${i}`, x(k * (side + 7)), y(-h * 0.5 - i * 6), 1.2, 1.2, i % 2 ? "alert" : "gold", {
+            anim: "rise",
+            origin: P(x(k * (side + 7)), y(-h * 0.5)),
+            delay: i * 0.9,
+          }),
+        ),
       };
     }
     case "bubbles":
@@ -93,22 +119,34 @@ export function auraShapes(f: Frame): { back: Shape[]; front: Shape[] } {
       };
     case "glitch": {
       const bars: [number, number, number, Tone][] = [
-        [-side - 2, -h * 0.55, 13, "glow"],
-        [side + 3, -h * 0.2, 16, "alert"],
-        [-side - 4, h * 0.2, 9, "second"],
-        [side + 1, h * 0.62, 12, "glow"],
-        [-side + 1, h * 0.75, 15, "alert"],
+        [-side - 1, -h * 0.62, 15, "glow"],
+        [side + 3, -h * 0.3, 18, "alert"],
+        [-side - 5, h * 0.05, 11, "second"],
+        [side + 1, h * 0.4, 14, "glow"],
+        [-side + 1, h * 0.72, 17, "alert"],
       ];
+      // Each bar is torn in two colours; slices of the body itself slip sideways.
       return {
         back: [],
-        front: bars.map(([dx, dy, w, tone], i) =>
-          fx.rc(`glitch-${i}`, x(dx), y(dy), w, 2.6, 0, tone, {
-            opacity: 0.9,
-            anim: "glitch",
-            origin: P(x(dx), y(dy)),
-            delay: -i * 0.23,
+        front: [
+          ...[-0.36, 0.3].map((k, i) =>
+            fx.rc(`glitch-slice-${i}`, cx, mid + k * h, 90, 3.4, 0, i ? "light" : "deep", {
+              clip: "body",
+              opacity: 0.6,
+              anim: "glitch",
+              origin: P(cx, mid + k * h),
+              delay: -0.4 - i * 0.31,
+            }),
+          ),
+          ...bars.flatMap(([dx, dy, w, tone], i) => {
+            const g = maker("fx", { group: `glitch-${i}`, anim: "glitch", origin: P(x(dx), y(dy)), delay: -i * 0.23 });
+            return [
+              g.rc(`glitch-ghost-${i}`, x(dx) + 2.5, y(dy) + 1.3, w, 3, 0, "second-light"),
+              g.rc(`glitch-${i}`, x(dx), y(dy), w, 3, 0, tone),
+              g.rc(`glitch-bit-${i}`, x(dx) + (i % 2 ? -1 : 1) * (w / 2 + 3), y(dy) - 0.6, 2.4, 1.8, 0, tone),
+            ];
           }),
-        ),
+        ],
       };
     }
     case "rings": {
@@ -126,28 +164,38 @@ export function auraShapes(f: Frame): { back: Shape[]; front: Shape[] } {
       };
     }
     case "nebula": {
-      const clouds: [number, number, number, number, Tone][] = [
-        [-side * 0.7, -h * 0.5, 17, 12, "second"],
-        [side * 0.75, -h * 0.1, 16, 13, "glow"],
-        [-side * 0.55, h * 0.55, 18, 11, "base"],
-        [side * 0.5, h * 0.7, 15, 10, "second-light"],
-        [0, -h * 0.95, 15, 9, "base"],
+      const clouds: [number, number, number, number, Tone, number][] = [
+        [-side * 0.95, -h * 0.45, 19, 13, "second", 0.5],
+        [side * 0.95, -h * 0.05, 18, 14, "glow", 0.55],
+        [-side * 0.8, h * 0.6, 20, 11, "base", 0.5],
+        [side * 0.7, h * 0.75, 17, 10, "second-light", 0.55],
+        [0, -h * 1.02, 19, 10, "base", 0.5],
+        [-side * 1.15, -h * 0.2, 9, 6, "glow", 0.7],
+        [side * 1.1, h * 0.5, 8, 5.5, "second", 0.7],
+        [side * 0.5, -h * 1.05, 8, 5, "second-light", 0.7],
       ];
+      const specks: [number, number, number][] = [...around, [-side * 0.2, -h - 14, 0.9], [side + 17, h * 0.1, 0.6]];
       return {
-        back: clouds.map(([dx, dy, rx, ry, tone], i) =>
+        back: clouds.map(([dx, dy, rx, ry, tone, opacity], i) =>
           fx.el(`cloud-${i}`, x(dx), y(dy), rx, ry, tone, {
-            opacity: 0.32,
+            opacity,
             anim: "drift",
             origin: P(cx, mid),
             delay: -i * 1.3,
           }),
         ),
-        front: around.slice(0, 4).map(([dx, dy, k], i) =>
-          fx.el(`nstar-${i}`, x(dx * 0.95), y(dy), 1.1 * k, 1.1 * k, "white", {
-            anim: "twinkle",
-            origin: P(x(dx * 0.95), y(dy)),
-            delay: i * 0.4,
-          }),
+        front: specks.map(([dx, dy, k], i) =>
+          i % 3 === 0
+            ? fx.pl(`nstar-${i}`, starPts(x(dx), y(dy), 3.6 * k, 4, 0.3), 0.2, "white", {
+                anim: "twinkle",
+                origin: P(x(dx), y(dy)),
+                delay: i * 0.4,
+              })
+            : fx.el(`nstar-${i}`, x(dx), y(dy), 1.3 * k, 1.3 * k, i % 2 ? "white" : "gold", {
+                anim: "twinkle",
+                origin: P(x(dx), y(dy)),
+                delay: i * 0.4,
+              }),
         ),
       };
     }

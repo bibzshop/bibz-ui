@@ -60,7 +60,9 @@ export type ShapeAnim =
   | "rise"
   | "glitch"
   | "hover"
-  | "drift";
+  | "drift"
+  | "orbit-far"
+  | "orbit-near";
 
 export interface ShapeBase {
   id: string;

@@ -25,7 +25,7 @@ const SHAPES: Record<PersonaShape, ShapeBox> = {
   bean: { hw: 25, hh: 30, face: -6, eyeW: 22 },
   ghost: { hw: 25, hh: 30, face: -6, eyeW: 25 },
   pear: { hw: 26, hh: 30, face: 6, eyeW: 24 },
-  dome: { hw: 31, hh: 24, face: 4, eyeW: 27 },
+  dome: { hw: 31, hh: 16, face: 2, eyeW: 26 },
 };
 
 const FEET_HEIGHT: Record<PersonaLook["feet"], number> = {
@@ -168,7 +168,7 @@ function silhouette(g: Goo, shape: PersonaShape, cx: number, cy: number, s: numb
       g.circle(cx + w(0) * 0.5, cy - 13 * s, 15.5 * s, 16);
       break;
     case "dome":
-      g.dome(cx, cy + 24 * s, 33 * s, 7 * s);
+      g.dome(cx, cy + 16 * s, 32 * s, 7 * s);
       break;
   }
 }
@@ -303,7 +303,7 @@ export function buildGoo(
       }
       case "tentacles": {
         const a = Math.atan2(hy - sy, sd * (hx - sx)) * 0.5 - 0.1;
-        return tentacle(g, sx - sd * 2, sy, sd > 0 ? a : Math.PI - a, 22, 3.8, 0.9, -sd * 0.12, t * 2.4 + sd, 3);
+        return tentacle(g, sx - sd * 2, sy, sd > 0 ? a : Math.PI - a, 18, 3.8, 0.9, -sd * 0.12, t * 2.4 + sd, 3);
       }
     }
   };
@@ -380,7 +380,7 @@ export function buildGoo(
   // Soft things on the back.
   switch (look.back) {
     case "tail":
-      tentacle(g, cx + hw * 0.7, bottom - 9, -0.1, 30, 4.8, 1.3, -0.3, t * 3, 4);
+      tentacle(g, cx + hw * 0.75, bottom - 8, 0.25, 30, 4.6, 1.2, -0.2, t * 3, 4);
       break;
     case "fins":
       for (const sd of [-1, 1]) {

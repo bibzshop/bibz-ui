@@ -179,7 +179,7 @@ export function drawEyes(pen: Pen, look: PersonaLook, rig: Rig, expr: Expression
   const lit = !pen.small && look.face !== "mask";
   const glow = () => {
     ctx.shadowColor = c.glow;
-    ctx.shadowBlur = lit ? r * k * 0.9 : 0;
+    ctx.shadowBlur = lit ? r * k * 0.55 : 0;
   };
   ctx.save();
   glow();
@@ -239,8 +239,8 @@ export function drawMouth(pen: Pen, look: PersonaLook, rig: Rig, expr: Expressio
   const maw = onGlass ? c.ink : c["main-deep"];
   const x = f.x;
   const y = f.mouthY;
-  const w = 7 * f.s;
-  const lw = 1.5 * f.s;
+  const w = 8 * f.s;
+  const lw = 1.6 * f.s;
   const state = expr.mouth;
   const chew = state === "chew" ? 0.5 + 0.5 * Math.sin(t * 11) : 0;
   const open = state === "open" || state === "o" ? 1 : state === "grin" ? 0.7 : chew;

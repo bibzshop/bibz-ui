@@ -10,6 +10,7 @@ import { FLOOR, personaFrame } from "./anatomy/frame";
 import { faceAccShapes, hatShapes } from "./anatomy/head";
 import { feetShapes, handShapes } from "./anatomy/limbs";
 import type { Anatomy, Shape } from "./anatomy/shape";
+import { shapeBox } from "./geometry";
 import { backShapes, neckShapes } from "./anatomy/wear";
 import { PERSONA_PARTS, type PersonaLook, type PersonaSupport } from "./types";
 
@@ -57,10 +58,14 @@ export function personaAnatomy(look: PersonaLook): Anatomy {
   };
 }
 
-/** The view box of a framing: the whole body, or a square around the face with room for a hat. */
+/** The view box of a framing: the whole body, or a square around the face that grows to take in a tall hat. */
 export function personaViewBox(anatomy: Anatomy, framing: "full" | "head"): [number, number, number, number] {
   if (framing === "full") return [5, 7, 110, 110];
   const { cx, cy, rx, ry } = anatomy.head;
   const half = Math.max(rx, ry) * 1.22 + 4;
-  return [cx - half, cy - ry * 0.26 - half, half * 2, half * 2];
+  const floor = cy - ry * 0.26 + half;
+  let top = floor - half * 2;
+  for (const s of anatomy.shapes) if (s.role === "hat") top = Math.min(top, shapeBox(s)[1] - 2);
+  const size = Math.min(floor - top, half * 2.9);
+  return [cx - size / 2, floor - size, size, size];
 }

@@ -4,6 +4,7 @@
 // design's stop-motion. Reduced motion, frozen and
 // off-screen personas do not animate.
 import type { Tone } from "./anatomy";
+import { ORBIT } from "./anatomy/aura";
 
 const TONES: Record<Tone, string> = {
   base: "var(--pb)",
@@ -65,6 +66,25 @@ const keyframes = `
 @keyframes pz-g-drift{from{transform:rotate(-7deg) scale(.96)}to{transform:rotate(7deg) scale(1.06)}}
 @keyframes pz-g-ring{0%,100%{opacity:.4;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
 `;
+
+/** The orbit aura's moon at an angle of its tilted ellipse. */
+function orbitAt(a: number): string {
+  const x = Math.cos(a) * ORBIT.rx;
+  const y = Math.sin(a) * ORBIT.ry;
+  const c = Math.cos(ORBIT.rot);
+  const s = Math.sin(ORBIT.rot);
+  return `translate(${(x * c - y * s).toFixed(1)}px,${(x * s + y * c).toFixed(1)}px)`;
+}
+
+/** One turn of the moon: the far copy shows on the upper pass, the near one on the lower. */
+function orbitKeyframes(side: "far" | "near"): string {
+  const n = 16;
+  const stops = Array.from({ length: n + 1 }, (_, i) => {
+    const shown = side === "near" ? i < n / 2 : i >= n / 2 && i < n;
+    return `${((i / n) * 100).toFixed(2)}%{transform:${orbitAt((i / n) * Math.PI * 2)};opacity:${shown ? 1 : 0}}`;
+  });
+  return `@keyframes pz-g-orbit-${side}{${stops.join("")}}`;
+}
 
 const MOVES: Record<string, string> = {
   breathe: "pz-breathe 3.2s var(--pz-ease,ease-in-out) infinite alternate",
@@ -137,14 +157,33 @@ export const PERSONA_CSS = [
   `${A} .pz-g-glitch{animation:pz-g-glitch 1.1s steps(5,jump-none) infinite}`,
   `${A} .pz-g-hover{animation:pz-g-hover 1.9s var(--pz-ease,ease-in-out) infinite alternate}`,
   `${A} .pz-g-drift{animation:pz-g-drift 6s ease-in-out infinite alternate}`,
+  orbitKeyframes("far"),
+  orbitKeyframes("near"),
+  `${R} .pz-g-orbit-far{transform:${orbitAt(-2.2)}}`,
+  `${R} .pz-g-orbit-near{transform:${orbitAt(0.7)}}`,
+  `${A} .pz-g-orbit-far{animation:pz-g-orbit-far 6s linear infinite}`,
+  `${A} .pz-g-orbit-near{animation:pz-g-orbit-near 6s linear infinite}`,
   // Paper moves in stop motion.
   `${A}[data-design=paper]{--pz-ease:steps(3,jump-both)}`,
   `${A}[data-design=paper] .pz-sign>*{animation-timing-function:steps(3,jump-both)}`,
+  `${A}[data-design=paper] .pz-g-orbit-far,${A}[data-design=paper] .pz-g-orbit-near{animation-timing-function:steps(1,jump-end)}`,
   // The line design draws itself, stroke by stroke.
   `${A} .pz-draw{stroke-dasharray:1 1;stroke-dashoffset:1;animation:pz-draw var(--pz-draw,.9s) cubic-bezier(.6,.1,.3,1) forwards;animation-delay:var(--i,0s)}`,
   `${R}[data-paused] *{animation-play-state:paused!important}`,
   `@media (prefers-reduced-motion:reduce){${R} *{animation:none!important;stroke-dasharray:none!important}}`,
   `[data-motion=reduced] ${R} *,[data-motion=none] ${R} *{animation:none!important;stroke-dasharray:none!important}`,
+  // Line: the anatomy's translucent shapes are drawn as marks, so their opacity is the design's; a
+  // quicker pen; printed areas fade in after their outline; dashed marks stay dashed without
+  // motion; the main contours boil between two drawings.
+  `${R}[data-design=line]{--pz-draw:.42s}`,
+  `${R}[data-design=line] [data-role]{opacity:1}`,
+  `@keyframes pz-line-in{from{opacity:0}}`,
+  `@keyframes pz-line-boil{0%,49.9%{opacity:1}50%,100%{opacity:0}}`,
+  `${A} .pz-line-fill{animation:pz-line-in .3s ease-out both;animation-delay:calc(var(--i,0s) + .2s)}`,
+  `${R} .pz-line-dash{stroke-dasharray:var(--pz-line-dash)!important}`,
+  `${R} .pz-line-b{opacity:0}`,
+  `${A} .pz-line-a{animation:pz-line-boil .56s steps(1,end) infinite}`,
+  `${A} .pz-line-b{animation:pz-line-boil .56s steps(1,end) -.28s infinite}`,
 ].join("\n");
 
 /** The stylesheet, hoisted and deduplicated by React (one copy per page). */

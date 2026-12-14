@@ -21,9 +21,10 @@ export function neckShapes(f: Frame): { back: Shape[]; front: Shape[] } {
         w.el("bowtie-knot", cx, ny, 2.3, 2.6, "second-dark"),
       );
     case "tie": {
-      const end = Math.min(ny + 15, bot - 0.5);
+      // On a squat body the tie hangs past the hem instead of being cut short.
+      const end = Math.max(ny + 10, Math.min(ny + 15, bot - 0.5));
       return front(
-        clip.pl(
+        w.pl(
           "tie",
           [P(cx - 1.8, ny + 1), P(cx + 1.8, ny + 1), P(cx + 4, end - 3.5), P(cx, end), P(cx - 4, end - 3.5)],
           0.8,

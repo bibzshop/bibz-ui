@@ -341,11 +341,14 @@ export function feetShapes(f: Frame): Shape[] {
         ];
       });
     case "spring": {
-      const pts: Pt[] = [P(cx, bot - 2)];
+      const pts: Pt[] = [P(cx, bot - 5)];
       const n = 6;
       for (let i = 0; i < n; i++) pts.push(P(cx + (i % 2 ? 6.5 : -6.5), bot + 1 + ((F - 5 - bot) * (i + 0.5)) / n));
       pts.push(P(cx, F - 3));
-      return [m.ln("spring", pts, 1.9, "metal"), m.rc("spring-foot", cx, F - 1.6, 19, 3.2, 1.6, "metal-dark")];
+      return [
+        m.ln("spring", pts, 1.9, "metal", { group: "spring", anim: "spring", origin: P(cx, F - 3) }),
+        m.rc("spring-foot", cx, F - 1.6, 19, 3.2, 1.6, "metal-dark"),
+      ];
     }
     case "tracks": {
       const hw = Math.max(13, Math.min(25, f.half(bot - 2) + 3));

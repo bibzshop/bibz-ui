@@ -53,7 +53,7 @@ export function poseOf(mood: PersonaMood, work: PersonaWork): Pose {
     case "idle":
       return REST;
     case "sleeping":
-      return { ...REST, sx: 1.2, sy: 0.7, wobble: 0.6, ripple: 0.7, drip: 0.35 };
+      return { ...REST, sx: 1.14, sy: 0.7, wobble: 0.6, ripple: 0.7, drip: 0.35 };
     case "working":
       return { ...REST, wobble: 1.2, ripple: 3, drip: 1.6, tap: work === "typing" ? 1 : 0, think: work === "thinking" ? 1 : 0 };
     case "attention":

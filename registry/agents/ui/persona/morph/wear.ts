@@ -128,13 +128,24 @@ function aura(pen: Pen, look: PersonaLook, rig: Rig, front: boolean): void {
       break;
     case "flames":
       if (!front) {
-        ctx.translate(0, cy + rig.hh * 0.6);
-        ctx.scale(1, -1);
-        for (let i = 0; i < 7; i += 1) {
-          const x = cx + (i - 3) * rig.hw * 0.36;
-          const h = rig.hh * (1.9 - Math.abs(i - 3) * 0.2) + Math.sin(t * 7 + i * 2.4) * 5;
-          ctx.globalAlpha = 0.8;
-          flame(pen, x, 0, rig.hw * 0.3, h, i * 1.7);
+        const base = cy + rig.hh * 0.7;
+        for (let i = 0; i < 9; i += 1) {
+          const x = cx + (i - 4) * rig.hw * 0.3;
+          const h = rig.hh * (2.15 - Math.abs(i - 4) * 0.2) + Math.sin(t * 6 + i * 2.4) * 5;
+          const lick = Math.sin(t * 4.2 + i * 1.9) * 4;
+          const w = rig.hw * 0.24;
+          const g = ctx.createLinearGradient(0, base, 0, base - h);
+          g.addColorStop(0, c.gold);
+          g.addColorStop(0.55, c.glow);
+          g.addColorStop(1, "rgb(0 0 0 / 0)");
+          ctx.beginPath();
+          ctx.moveTo(x - w, base);
+          ctx.bezierCurveTo(x - w * 1.4, base - h * 0.4, x + lick - w * 0.3, base - h * 0.6, x + lick, base - h);
+          ctx.bezierCurveTo(x + lick + w * 0.5, base - h * 0.6, x + w * 1.4, base - h * 0.4, x + w, base);
+          ctx.closePath();
+          ctx.globalAlpha = 0.75;
+          ctx.fillStyle = g;
+          ctx.fill();
         }
       }
       break;
@@ -177,20 +188,16 @@ function aura(pen: Pen, look: PersonaLook, rig: Rig, front: boolean): void {
       if (!front) {
         for (let i = 0; i < 3; i += 1) {
           const a = t * 0.3 + (i * Math.PI * 2) / 3;
-          const x = cx + Math.cos(a) * reach * 0.6;
-          const y = cy + Math.sin(a) * reach * 0.42;
-          const r = reach * 0.95;
+          const x = cx + Math.cos(a) * reach * 0.38;
+          const y = cy + Math.sin(a) * reach * 0.3;
+          const r = reach * 0.92;
           const g = ctx.createRadialGradient(x, y, 0, x, y, r);
           const tone = [c.main, c.second, c.glow][i] as string;
           g.addColorStop(0, tone);
           g.addColorStop(1, "rgb(0 0 0 / 0)");
           ctx.globalAlpha = 0.5;
           ctx.fillStyle = g;
-          ctx.globalCompositeOperation = "source-over";
-          ctx.save();
-          ctx.globalAlpha = 0.42;
           ctx.fillRect(x - r, y - r, r * 2, r * 2);
-          ctx.restore();
         }
         for (let i = 0; i < 12; i += 1) {
           ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + i * 2.3));

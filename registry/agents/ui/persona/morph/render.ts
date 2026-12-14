@@ -132,7 +132,7 @@ export function createMorph(look: PersonaLook, size: number, framing: "full" | "
         nebulaB: rgb["second-light"],
         nebulaC: rgb.glow,
         nebula: entity ? 0.8 : look.kind === "orb" ? 0.3 : 0,
-        alpha: look.kind === "spirit" ? 0.5 : 1,
+        alpha: look.kind === "spirit" ? 0.68 : 1,
         fadeY: rig.bottom - 6 - lift,
         fadeH: rig.wisp ? 26 : 0,
         pattern: look.pattern === "stripes" || look.pattern === "spots" || look.pattern === "belly" || look.pattern === "checker" ? look.pattern : "plain",

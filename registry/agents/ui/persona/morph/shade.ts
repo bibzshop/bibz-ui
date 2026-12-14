@@ -203,7 +203,7 @@ export function shadeGoo(
       if (p.nebula > 0) {
         // A galaxy inside: a tilted band of light, torn by noise, running through three colours.
         const ux = (x - p.px) / p.pr;
-        const uy = (y - p.py) / p.pr;
+        const uy = (y - p.py) / p.pr - 0.38;
         const tilt = -0.55 + Math.sin(t * 0.21) * 0.25;
         const along = ux * Math.cos(tilt) - uy * Math.sin(tilt);
         const n1 = noise(x * 0.36 + t * 0.3, y * 0.36 - t * 0.18);

@@ -11,6 +11,7 @@ const BOX = 2;
 const ELLIPSE = 3;
 const DOME = 4;
 const TILE = 16;
+const STEP = 4;
 const FAR = 1e3;
 
 export class Goo {
@@ -120,8 +121,15 @@ export interface Warp {
   t: number;
 }
 
-const tileList = new Int16Array(512);
+let tileLists = new Int16Array(4096);
+let wobbleX = new Float32Array(256);
+let wobbleY = new Float32Array(256);
+let tears = new Float32Array(256);
 
+/**
+ * Samples the field on an n×n grid: a coarse lattice first, then every pixel of the blocks that are
+ * not far outside the mass.
+ */
 export function evalField(
   goo: Goo,
   n: number,
@@ -135,11 +143,16 @@ export function evalField(
   const u = view.s / n;
   const reach = w.wobble * 1.6 + w.spike + w.glitch * 5 + 1;
   const { t } = w;
-  for (let ty = 0; ty < n; ty += TILE) {
-    for (let tx = 0; tx < n; tx += TILE) {
-      const xa = view.x + tx * u;
-      const ya = view.y + ty * u;
-      const xb = xa + TILE * u;
+
+  // The primitives that can touch each tile.
+  const tiles = Math.ceil(n / TILE);
+  const slot = goo.count + 1;
+  if (tileLists.length < tiles * tiles * slot) tileLists = new Int16Array(tiles * tiles * slot);
+  for (let ty = 0; ty < tiles; ty += 1) {
+    for (let tx = 0; tx < tiles; tx += 1) {
+      const xa = view.x + tx * TILE * u - w.glitch * 5;
+      const ya = view.y + ty * TILE * u;
+      const xb = xa + TILE * u + w.glitch * 10;
       const yb = ya + TILE * u;
       let qx0 = FAR;
       let qy0 = FAR;
@@ -159,8 +172,9 @@ export function evalField(
       qy0 -= reach;
       qx1 += reach;
       qy1 += reach;
+      const base = (ty * tiles + tx) * slot;
       let listed = 0;
-      for (let i = 0; i < goo.count && listed < tileList.length; i += 1) {
+      for (let i = 0; i < goo.count; i += 1) {
         const o = i * STRIDE;
         if (
           (P[o + 9] as number) < qx1 &&
@@ -168,116 +182,151 @@ export function evalField(
           (P[o + 10] as number) < qy1 &&
           (P[o + 12] as number) > qy0
         ) {
-          tileList[listed] = o;
           listed += 1;
+          tileLists[base + listed] = o;
         }
       }
-      const yEnd = Math.min(n, ty + TILE);
-      const xEnd = Math.min(n, tx + TILE);
-      for (let j = ty; j < yEnd; j += 1) {
-        const py = view.y + (j + 0.5) * u;
-        const tear = w.glitch > 0 ? w.glitch * 5 * tearOf(j / n, t) : 0;
-        for (let i = tx; i < xEnd; i += 1) {
-          const idx = j * n + i;
-          if (listed === 0) {
-            dist[idx] = FAR;
-            mat[idx] = 0;
-            continue;
-          }
-          const px = view.x + (i + 0.5) * u + tear;
-          let qx = w.a * px + w.c * py + w.e;
-          let qy = w.b * px + w.d * py + w.f;
-          if (w.wobble > 0) {
-            const ox = Math.sin(qy * 0.13 + t * 1.7) + 0.5 * Math.sin(qy * 0.31 - t * 2.3);
-            qy += w.wobble * Math.sin(qx * 0.11 + t * 1.3);
-            qx += w.wobble * ox;
-          }
-          let d = FAR;
-          let m = 0;
-          let rad = 1;
-          for (let l = 0; l < listed; l += 1) {
-            const o = tileList[l] as number;
-            if (
-              qx < (P[o + 9] as number) ||
-              qx > (P[o + 11] as number) ||
-              qy < (P[o + 10] as number) ||
-              qy > (P[o + 12] as number)
-            ) {
-              continue;
-            }
-            const ax = P[o + 1] as number;
-            const ay = P[o + 2] as number;
-            const dx = qx - ax;
-            const dy = qy - ay;
-            let di: number;
-            let ri: number;
-            switch (P[o]) {
-              case CIRCLE:
-                ri = P[o + 5] as number;
-                di = Math.sqrt(dx * dx + dy * dy) - ri;
-                break;
-              case CAPSULE: {
-                const ex = (P[o + 3] as number) - ax;
-                const ey = (P[o + 4] as number) - ay;
-                const len2 = ex * ex + ey * ey;
-                let h = len2 > 0 ? (dx * ex + dy * ey) / len2 : 0;
-                h = h < 0 ? 0 : h > 1 ? 1 : h;
-                const cx = dx - ex * h;
-                const cy = dy - ey * h;
-                const ra = P[o + 5] as number;
-                ri = ra + ((P[o + 6] as number) - ra) * h;
-                di = Math.sqrt(cx * cx + cy * cy) - ri;
-                break;
-              }
-              case BOX: {
-                const r = P[o + 5] as number;
-                const bx = Math.abs(dx) - (P[o + 3] as number) + r;
-                const by = Math.abs(dy) - (P[o + 4] as number) + r;
-                const ox = bx > 0 ? bx : 0;
-                const oy = by > 0 ? by : 0;
-                di = Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(bx, by), 0) - r;
-                ri = Math.min(P[o + 3] as number, P[o + 4] as number);
-                break;
-              }
-              case ELLIPSE: {
-                const rx = P[o + 3] as number;
-                const ry = P[o + 4] as number;
-                const k0 = Math.sqrt((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry));
-                const k1 = Math.sqrt((dx * dx) / (rx * rx * rx * rx) + (dy * dy) / (ry * ry * ry * ry));
-                ri = Math.min(rx, ry);
-                di = k1 > 1e-6 ? (k0 * (k0 - 1)) / k1 : -ri;
-                break;
-              }
-              default: {
-                const round = P[o + 6] as number;
-                const disc = Math.sqrt(dx * dx + dy * dy) - (P[o + 5] as number) + round;
-                di = Math.max(disc, dy + round) - round;
-                ri = (P[o + 5] as number) * 0.7;
-              }
-            }
-            const k = P[o + 7] as number;
-            // The radius blends over a wider band than the distance, so heights meet without a cliff.
-            const wide = 0.5 + (0.5 * (d - di)) / (k * 2 + 3);
-            if (wide >= 1) rad = ri;
-            else if (wide > 0) rad += (ri - rad) * wide * wide * (3 - 2 * wide);
-            if (di - d >= k) continue;
-            if (d - di >= k || k <= 0) {
-              d = di;
-              m = P[o + 8] as number;
-              continue;
-            }
-            const h = 0.5 + (0.5 * (d - di)) / k;
-            d = d + (di - d) * h - k * h * (1 - h);
-            m += ((P[o + 8] as number) - m) * h;
-          }
-          if (w.spike > 0 && d < w.spike + 2 && d > -14) {
-            const s = Math.abs(Math.sin(Math.atan2(qy - w.cy, qx - w.cx) * 6.5 + Math.sin(t * 9) * 0.6));
-            const s2 = s * s;
-            d -= w.spike * s2 * s2 * s2 * (0.75 + 0.25 * Math.sin(t * 23 + s * 9));
-          }
-          dist[idx] = d;
-          mat[idx] = m;
-          thick[idx] = rad;
+      tileLists[base] = listed;
+    }
+  }
+
+  // The slow warp, one table per axis, and the rows torn by a glitch.
+  if (wobbleX.length < n) {
+    wobbleX = new Float32Array(n);
+    wobbleY = new Float32Array(n);
+    tears = new Float32Array(n);
+  }
+  for (let k = 0; k < n; k += 1) {
+    const qy = w.d * (view.y + (k + 0.5) * u) + w.f;
+    const qx = w.a * (view.x + (k + 0.5) * u) + w.e;
+    wobbleX[k] = w.wobble * (Math.sin(qy * 0.13 + t * 1.7) + 0.5 * Math.sin(qy * 0.31 - t * 2.3));
+    wobbleY[k] = w.wobble * Math.sin(qx * 0.11 + t * 1.3);
+    tears[k] = w.glitch > 0 ? w.glitch * 5 * tearOf(k / n, t) : 0;
+  }
+
+  const sample = (i: number, j: number): number => {
+    const idx = j * n + i;
+    const base = ((j >> 4) * tiles + (i >> 4)) * slot;
+    const listed = tileLists[base] as number;
+    if (listed === 0) {
+      dist[idx] = FAR;
+      return FAR;
+    }
+    const px = view.x + (i + 0.5) * u + (tears[j] as number);
+    const py = view.y + (j + 0.5) * u;
+    const qx = w.a * px + w.c * py + w.e + (wobbleX[j] as number);
+    const qy = w.b * px + w.d * py + w.f + (wobbleY[i] as number);
+    let d = FAR;
+    let m = 0;
+    let rad = 1;
+    for (let l = 1; l <= listed; l += 1) {
+      const o = tileLists[base + l] as number;
+      if (
+        qx < (P[o + 9] as number) ||
+        qx > (P[o + 11] as number) ||
+        qy < (P[o + 10] as number) ||
+        qy > (P[o + 12] as number)
+      ) {
+        continue;
+      }
+      const ax = P[o + 1] as number;
+      const ay = P[o + 2] as number;
+      const dx = qx - ax;
+      const dy = qy - ay;
+      let di: number;
+      let ri: number;
+      switch (P[o]) {
+        case CIRCLE:
+          ri = P[o + 5] as number;
+          di = Math.sqrt(dx * dx + dy * dy) - ri;
+          break;
+        case CAPSULE: {
+          const ex = (P[o + 3] as number) - ax;
+          const ey = (P[o + 4] as number) - ay;
+          const len2 = ex * ex + ey * ey;
+          let h = len2 > 0 ? (dx * ex + dy * ey) / len2 : 0;
+          h = h < 0 ? 0 : h > 1 ? 1 : h;
+          const cx = dx - ex * h;
+          const cy = dy - ey * h;
+          const ra = P[o + 5] as number;
+          ri = ra + ((P[o + 6] as number) - ra) * h;
+          di = Math.sqrt(cx * cx + cy * cy) - ri;
+          break;
+        }
+        case BOX: {
+          const r = P[o + 5] as number;
+          const bx = Math.abs(dx) - (P[o + 3] as number) + r;
+          const by = Math.abs(dy) - (P[o + 4] as number) + r;
+          const ox = bx > 0 ? bx : 0;
+          const oy = by > 0 ? by : 0;
+          di = Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(bx, by), 0) - r;
+          ri = Math.min(P[o + 3] as number, P[o + 4] as number) * 0.6;
+          break;
+        }
+        case ELLIPSE: {
+          const rx = P[o + 3] as number;
+          const ry = P[o + 4] as number;
+          const k0 = Math.sqrt((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry));
+          const k1 = Math.sqrt((dx * dx) / (rx * rx * rx * rx) + (dy * dy) / (ry * ry * ry * ry));
+          ri = Math.min(rx, ry);
+          di = k1 > 1e-6 ? (k0 * (k0 - 1)) / k1 : -ri;
+          break;
+        }
+        default: {
+          const round = P[o + 6] as number;
+          const disc = Math.sqrt(dx * dx + dy * dy) - (P[o + 5] as number) + round;
+          di = Math.max(disc, dy + round) - round;
+          ri = (P[o + 5] as number) * 0.36;
+        }
+      }
+      const k = P[o + 7] as number;
+      // The radius blends over a wider band than the distance, so heights meet without a cliff.
+      const wide = 0.5 + (0.5 * (d - di)) / (k * 2 + 3);
+      if (wide >= 1) rad = ri;
+      else if (wide > 0) rad += (ri - rad) * wide * wide * (3 - 2 * wide);
+      if (di - d >= k) continue;
+      if (d - di >= k || k <= 0) {
+        d = di;
+        m = P[o + 8] as number;
+        continue;
+      }
+      const h = 0.5 + (0.5 * (d - di)) / k;
+      d = d + (di - d) * h - k * h * (1 - h);
+      m += ((P[o + 8] as number) - m) * h;
+    }
+    if (w.spike > 0 && d < w.spike + 2 && d > -14) {
+      const s = Math.abs(Math.sin(Math.atan2(qy - w.cy, qx - w.cx) * 6.5 + Math.sin(t * 9) * 0.6));
+      const s2 = s * s;
+      d -= w.spike * s2 * s2 * s2 * (0.75 + 0.25 * Math.sin(t * 23 + s * 9));
+    }
+    dist[idx] = d;
+    mat[idx] = m;
+    thick[idx] = rad;
+    return d;
+  };
+
+  const last = n - 1;
+  for (let j = 0; j < n + STEP; j += STEP) {
+    const jj = j > last ? last : j;
+    for (let i = 0; i < n + STEP; i += STEP) sample(i > last ? last : i, jj);
+  }
+  const far = STEP * u * 1.5;
+  for (let j = 0; j < n; j += STEP) {
+    const j1 = Math.min(j + STEP, last);
+    for (let i = 0; i < n; i += STEP) {
+      const i1 = Math.min(i + STEP, last);
+      const a = j * n + i;
+      const b = j * n + i1;
+      const c = j1 * n + i;
+      const e = j1 * n + i1;
+      const lo = Math.min(dist[a] as number, dist[b] as number, dist[c] as number, dist[e] as number);
+      const outside = lo > far + w.spike;
+      for (let y = j; y <= j1; y += 1) {
+        for (let x = i; x <= i1; x += 1) {
+          if ((x === i || x === i1) && (y === j || y === j1)) continue;
+          if ((x === i1 && i1 !== last) || (y === j1 && j1 !== last)) continue;
+          if (outside) dist[y * n + x] = FAR;
+          else sample(x, y);
         }
       }
     }
