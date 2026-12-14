@@ -179,7 +179,7 @@ export function materialVars(id: string, params: MaterialParams = {}, gain = 1):
         "--mat-fill-overlay": pct(Math.max(num("fill") + 34, 62)),
         "--mat-backdrop": `blur(${frost + 6}px) saturate(${saturate}%)`,
         "--mat-backdrop-live": `url(#bibz-liquid) blur(${frost}px) saturate(${saturate}%) brightness(${mercury ? 1.12 : 1.05})`,
-        "--mat-sheen": `${crystal ? `linear-gradient(125deg, oklch(1 0 0 / ${a(0.45 * g)}), transparent 30%), ` : ""}radial-gradient(circle at var(--mx, 22%) var(--my, 0%), oklch(1 0 0 / ${a(0.5 * g)}), transparent 45%)`,
+        "--mat-sheen": `${crystal ? `linear-gradient(125deg, oklch(1 0 0 / ${a(0.45 * g)}), transparent 30%), ` : ""}radial-gradient(circle at var(--mx, 22%) var(--my, 0%), oklch(1 0 0 / ${a(0.3 * g)}), transparent 45%)`,
         "--mat-rim": `inset 1.5px 1.5px 0 oklch(1 0 0 / ${a(0.75 * g)}), inset -1px -1px 0 oklch(1 0 0 / ${a(0.3 * g)}), inset 0 0 24px oklch(1 0 0 / ${a(0.14 * g)})`,
         "--mat-rim-control": `inset 1px 1px 0 oklch(1 0 0 / ${a(0.6 * g)}), inset -1px -1px 0 oklch(1 0 0 / ${a(0.22 * g)}), 0 4px 14px -6px oklch(0 0 0 / ${a(0.35 * g)})`,
         "--mat-text-shadow": "0 1px 2px oklch(0 0 0 / 0.25)",

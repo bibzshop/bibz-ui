@@ -306,6 +306,10 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
     -webkit-backdrop-filter: var(--mat-backdrop-live);
     backdrop-filter: var(--mat-backdrop-live);
   }
+  &[data-liquid-lite] :is(.surface-raised, .surface-card) {
+    -webkit-backdrop-filter: var(--mat-backdrop);
+    backdrop-filter: var(--mat-backdrop);
+  }
   /* Controls are small lenses: frosted, rimmed, they swell under the pointer
      and squash when pressed. */
   &
@@ -459,6 +463,15 @@ html[data-shade="over"]::after,
   isolation: isolate;
   &::after {
     position: absolute;
+  }
+}
+
+/* Reduced transparency: translucent materials become solid panes. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-mat-fill] :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating, .surface-base) {
+    background-color: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 

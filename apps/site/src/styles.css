@@ -24,10 +24,11 @@
 /* An atmosphere is the page's ground: the site's own panels let it through. */
 html[data-backdrop] {
   & [data-site-frame],
+  & [data-preview-ground],
   & [data-slot="preview"] {
     background-color: transparent;
   }
-  & [data-slot="preview"] > [data-stage-dots] {
+  & [data-stage-dots] {
     display: none;
   }
   & [data-site-bar] {
