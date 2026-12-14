@@ -33,7 +33,7 @@ const REST: Pose = {
   sy: 1,
   lean: 0,
   wobble: 1,
-  ripple: 1.5,
+  ripple: 1.1,
   spike: 0,
   glitch: 0,
   drip: 1,
@@ -88,7 +88,7 @@ export function poseWarp(
   const chew = pose.chew * Math.sin(t * 11) * 0.035;
   const sy = pose.sy * (1 - breath + air * 0.1 - land * 0.14 + chew);
   const sx = pose.sx * (1 + breath - air * 0.07 + land * 0.12 - chew);
-  const lift = air * 15 + hover * (1 + 0.35 * Math.sin(t * 1.9));
+  const lift = air * 12 + hover * (1 + 0.35 * Math.sin(t * 1.9));
   const shear = pose.lean * (1 - pose.sway) + pose.sway * 0.1 * Math.sin(t * 2.6);
   const e = cx - sx * cx + shear * FLOOR;
   const f = FLOOR - sy * FLOOR - lift;

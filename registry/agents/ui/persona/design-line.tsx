@@ -41,6 +41,7 @@ export function LineDesign({ anatomy, expr, uid }: PersonaDesignProps) {
   const spotOf = (s: Shape): string | null => {
     if (s.role === "sign" || s.role === "detail") return null;
     if (s.role === "fx" || OWN_SPOT.has(s.tone)) return `var(--t-${s.tone})`;
+    if (s.tone === "white") return null;
     if (s.tone === "light" || s.tone === "paper" || s.tone === "glow")
       return "color-mix(in oklab, var(--pb) 45%, var(--background))";
     return "color-mix(in oklab, var(--pb) 85%, var(--background))";
@@ -76,7 +77,7 @@ export function LineDesign({ anatomy, expr, uid }: PersonaDesignProps) {
             const spot = stroke ? null : spotOf(s);
             return (
               <>
-                {stroke ? null : <path d={d} style={{ fill: PAPER }} />}
+                {stroke || s.opacity !== undefined ? null : <path d={d} style={{ fill: PAPER }} />}
                 {spot ? <path d={d} data-tone style={{ fill: spot }} transform="translate(2.4 2)" /> : null}
                 {hatched ? (
                   <path d={d} fill={`url(#${id("hatch")})`} opacity={s.tone === "screen" ? 0.9 : 0.6} />

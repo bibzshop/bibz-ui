@@ -167,8 +167,13 @@ function basePose(f: BotFrameInput): BotPose {
   p.look = f.gaze ?? wander(t);
   p.lHand.y += Math.sin(t * 1.7 + 0.8) * 0.18;
   p.rHand.y += Math.sin(t * 1.7 + 1.1) * 0.18;
+  // The kit's arms rest a little wider than the bot's, clear of the legs.
+  if (f.look.arms !== "classic") {
+    p.lHand.x = -8.4;
+    p.rHand.x = 8.4;
+  }
   // A held item is carried out to the side, where it shows.
-  if (f.look.item !== "none") p.rHand = { x: 9.6, y: 9.4 + Math.sin(t * 1.7 + 1.1) * 0.25 };
+  if (f.look.item !== "none") p.rHand = { x: 11, y: 9.8 + Math.sin(t * 1.7 + 1.1) * 0.25 };
   return p;
 }
 

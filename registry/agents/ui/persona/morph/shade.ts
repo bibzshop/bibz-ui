@@ -16,6 +16,7 @@ export interface GooPaint {
   spec: Rgb;
   nebulaA: Rgb;
   nebulaB: Rgb;
+  nebulaC: Rgb;
   /** How much night sky glows inside, 0–1. */
   nebula: number;
   /** Opacity of the heart of the mass (the rim and the highlights stay opaque). */
@@ -200,13 +201,17 @@ export function shadeGoo(
       let g = (p.base[1] + (p.second[1] - p.base[1]) * m) * lit + p.sub[1] * bleed + p.rim[1] * rim + p.spec[1] * wet;
       let b = (p.base[2] + (p.second[2] - p.base[2]) * m) * lit + p.sub[2] * bleed + p.rim[2] * rim + p.spec[2] * wet;
       if (p.nebula > 0) {
-        const n1 = noise(x * 0.3 + t * 0.35, y * 0.3 - t * 0.2);
-        const n2 = noise(x * 0.22 - t * 0.25 + 17, y * 0.22 + t * 0.3 + 5);
-        const cloud = smooth(0.38, 0.8, n1) * p.nebula * nz * (1 - m);
-        const mix = smooth(0.3, 0.7, n2);
-        r += (p.nebulaA[0] + (p.nebulaB[0] - p.nebulaA[0]) * mix) * cloud;
-        g += (p.nebulaA[1] + (p.nebulaB[1] - p.nebulaA[1]) * mix) * cloud;
-        b += (p.nebulaA[2] + (p.nebulaB[2] - p.nebulaA[2]) * mix) * cloud;
+        // Wisps of three colours drifting inside, brightest where two clouds cross.
+        const n1 = noise(x * 0.34 + t * 0.3, y * 0.34 - t * 0.18);
+        const n2 = noise(x * 0.19 - t * 0.22 + 17, y * 0.19 + t * 0.26 + 5);
+        const ridge = 1 - Math.abs(n1 - 0.5) * 2;
+        const cloud = (smooth(0.55, 0.95, ridge) * 0.75 + smooth(0.5, 0.8, n1) * 0.45) * p.nebula * nz * nz * (1 - m);
+        const ca = smooth(0.52, 0.32, n2);
+        const cc = smooth(0.52, 0.72, n2);
+        const cb = 1 - ca - cc;
+        r += (p.nebulaA[0] * ca + p.nebulaB[0] * cb + p.nebulaC[0] * cc) * cloud;
+        g += (p.nebulaA[1] * ca + p.nebulaB[1] * cb + p.nebulaC[1] * cc) * cloud;
+        b += (p.nebulaA[2] * ca + p.nebulaB[2] * cb + p.nebulaC[2] * cc) * cloud;
       }
       if (p.alpha < 1) a *= Math.min(1, p.alpha + fresnel * 1.4 + wet);
       if (p.fadeH > 0) a *= 1 - smooth(p.fadeY, p.fadeY + p.fadeH, y);

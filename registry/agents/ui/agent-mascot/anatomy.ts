@@ -53,21 +53,21 @@ export function headSdf(h: Head, x: number, y: number): number {
     }
     case "blob": {
       const a = Math.atan2(y, x);
-      return sdEllipse(x, y, 9.3, 6.1) - 0.55 * Math.sin(a * 3 + 0.9) - 0.3 * Math.sin(a * 5 + 2);
+      return sdEllipse(x, y, 9.1, 5.9) - 0.75 * Math.sin(a * 3 + 0.9) - 0.4 * Math.sin(a * 5 + 2);
     }
     case "egg":
       return sdEllipse(x, y + 0.6, 8.6 - 2.2 * Math.max(0, -(y + 0.6) / 7), 7);
     case "bean": {
       const k = (y + 0.3) / 6.7;
-      return sdEllipse(x - 2.2 * k * k + 0.9, y + 0.3, 8.4, 6.7);
+      return sdEllipse(x - 3.6 * k * k + 1.4, y + 0.3, 7.8, 6.7);
     }
     case "ghost": {
       const dome = Math.hypot(x, y + 0.2) - 7.4;
       const base = sdBox(x, y - 3.2, 7.4, 3.4, 0.6);
-      return Math.max(Math.min(dome, base), y - 5.6 - 0.9 * Math.cos(x * 1.26));
+      return Math.max(Math.min(dome, base), y - 5.4 - 1.2 * Math.cos(x * 1.26));
     }
     case "pear":
-      return smin(Math.hypot(x, y + 2.4) - 5, sdEllipse(x, y - 1.6, 9.6, 4.6), 3.5);
+      return smin(Math.hypot(x, y + 2) - 5.6, sdEllipse(x, y - 2, 9.6, 4.2), 3);
     default:
       return sdBox(x, y, 9, 6, 3);
   }

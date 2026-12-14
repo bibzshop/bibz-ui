@@ -20,6 +20,8 @@ export const OPEN_TOP: ReadonlySet<PersonaPart<"hat">> = new Set([
 ]);
 
 export interface KindShapes {
+  /** Behind everything the persona wears (a halo of dust). */
+  far: Shape[];
   /** Behind the body. */
   back: Shape[];
   /** On the body, under the face. */
@@ -50,13 +52,14 @@ export function kindShapes(f: Frame): KindShapes {
         d.el("rivet-l", cx - hw + 5.5, y - 4, 1.5, 1.5, "metal"),
         d.el("rivet-r", cx + hw - 5.5, y - 4, 1.5, 1.5, "metal"),
       ];
-      return { back, on, front: [] };
+      return { far: [], back, on, front: [] };
     }
     case "spirit": {
-      if (!f.wisp) return { back: [], on: [], front: [] };
+      if (!f.wisp) return { far: [], back: [], on: [], front: [] };
       const b = maker("body", { group: "wisp", anim: "sway", origin: P(cx, bot - 4) });
       const hw = Math.min(13, f.half(bot - 5) * 0.7);
       return {
+        far: [],
         back: [
           b.cv(
             "wisp",
@@ -79,9 +82,12 @@ export function kindShapes(f: Frame): KindShapes {
     }
     case "orb": {
       const o = maker("orbit");
+      // Low enough for its front half to pass under the mouth.
+      const ringY = Math.min(bot - 7, Math.max(cy + 3, f.my - 2));
       const ring = (id: string, a0: number, a1: number) =>
-        o.ar(id, cx, cy + 3, side + 15, 9, a0, a1, 3, "second", { rot: -0.2, tilt: true });
+        o.ar(id, cx, ringY, side + 15, 9, a0, a1, 3, "second", { rot: -0.2, tilt: true });
       return {
+        far: [],
         back: [ring("ring-back", Math.PI, TAU)],
         on: [
           clip.el("core", cx, cy + 2, side * 0.72, (bot - top) * 0.36, "light", { opacity: 0.55 }),
@@ -136,7 +142,7 @@ export function kindShapes(f: Frame): KindShapes {
             "second-dark",
           ),
         );
-      return { back, on, front: [] };
+      return { far: [], back, on, front: [] };
     }
     case "entity": {
       const fx = maker("fx");
@@ -162,8 +168,8 @@ export function kindShapes(f: Frame): KindShapes {
         [0.05, -0.82, 0.7],
       ];
       const on = [
-        clip.el("dust", cx - 3, mid + h * 0.42, side * 1.1, h * 0.2, "base", { opacity: 0.6, rot: -0.45 }),
-        clip.el("dust-2", cx + 5, mid + h * 0.6, side * 0.8, h * 0.13, "second", { opacity: 0.5, rot: -0.45 }),
+        clip.el("dust", cx - 2, mid + h * 0.66, side * 1.05, h * 0.16, "base", { opacity: 0.45, rot: -0.3 }),
+        clip.el("dust-2", cx + 6, mid + h * 0.76, side * 0.7, h * 0.09, "glow", { opacity: 0.4, rot: -0.3 }),
         ...stars.map(
           ([x, y, r], i): Shape =>
             i % 3 === 0
@@ -179,7 +185,7 @@ export function kindShapes(f: Frame): KindShapes {
                 }),
         ),
       ];
-      return { back, on, front: [] };
+      return { far: back, back: [], on, front: [] };
     }
   }
 }

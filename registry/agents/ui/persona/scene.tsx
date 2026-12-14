@@ -79,7 +79,7 @@ function paint(anatomy: Anatomy, painters: ScenePainters, clipId: string, from: 
         {painters.shape(s, i + k)}
       </g>
     ));
-    out.push(group(shapes, nodes, first.group ?? first.id));
+    out.push(group(shapes, nodes, first.group ? `g-${first.group}` : first.id));
     i = end;
   }
   return out;

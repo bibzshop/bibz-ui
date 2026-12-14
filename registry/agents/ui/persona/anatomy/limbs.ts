@@ -322,7 +322,7 @@ export function feetShapes(f: Frame): Shape[] {
           1.6,
           "gold",
         ),
-        fl.pl("jet-flame-in", [P(cx - 3.4, bot + 4), P(cx + 3.4, bot + 4), P(cx, bot + 9.5)], 1.2, "white"),
+        fl.pl("jet-flame-in", [P(cx - 3, bot + 4), P(cx + 3, bot + 4), P(cx, bot + 8.5)], 1, "alert"),
         m.pl(
           "jet",
           [P(cx - 6.5, bot - 3), P(cx + 6.5, bot - 3), P(cx + 9.2, bot + 5), P(cx - 9.2, bot + 5)],

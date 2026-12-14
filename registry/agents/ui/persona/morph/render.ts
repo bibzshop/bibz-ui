@@ -123,14 +123,15 @@ export function createMorph(look: PersonaLook, size: number, framing: "full" | "
 
       const entity = look.kind === "entity";
       const paint: GooPaint = {
-        base: entity ? scale(rgb["main-deep"], 0.5) : mix(rgb["main-deep"], rgb["main-dark"], look.kind === "robot" ? 0.15 : 0.4),
+        base: entity ? scale(rgb["main-deep"], 0.45) : mix(scale(rgb["main-deep"], 0.7), rgb["main-dark"], 0.2),
         sub: look.kind === "orb" ? mix(rgb.main, rgb.glow, 0.45) : mix(rgb.main, rgb["main-light"], 0.25),
         second: scale(rgb.second, 0.82),
         rim: scale(rim, look.kind === "spirit" ? 0.8 : 0.62),
         spec: rgb.white,
-        nebulaA: mix(rgb.main, rgb["main-light"], 0.35),
-        nebulaB: mix(rgb.second, rgb.glow, 0.5),
-        nebula: entity ? 0.6 : look.kind === "orb" ? 0.3 : 0,
+        nebulaA: mix(rgb.main, rgb["main-light"], 0.4),
+        nebulaB: rgb["second-light"],
+        nebulaC: rgb.glow,
+        nebula: entity ? 0.75 : look.kind === "orb" ? 0.3 : 0,
         alpha: look.kind === "spirit" ? 0.5 : 1,
         fadeY: rig.bottom - 6 - lift,
         fadeH: rig.wisp ? 26 : 0,
@@ -185,7 +186,7 @@ export function createMorph(look: PersonaLook, size: number, framing: "full" | "
 
 /** The square of the scene a framing shows: everything, or the head. */
 function viewOf(rig: Rig, framing: "full" | "head"): View {
-  if (framing === "full") return { x: 0, y: 0, s: 120 };
+  if (framing === "full") return { x: 11, y: 15, s: 98 };
   const s = Math.max(rig.hw, rig.hh) * 2 + 12;
   const y = Math.min(rig.cy - rig.hover - s / 2, FLOOR + 4 - s);
   return { x: rig.cx - s / 2, y, s };

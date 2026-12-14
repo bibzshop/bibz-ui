@@ -41,7 +41,7 @@ export function hatShapes(f: Frame): { back: Shape[]; front: Shape[] } {
       );
     }
     case "cap": {
-      const y0 = top + 10;
+      const y0 = top + 12;
       const w = f.half(y0);
       return front(
         h.pl("cap", crownPts(f, y0, 1.6), 2, "second"),
@@ -55,7 +55,7 @@ export function hatShapes(f: Frame): { back: Shape[]; front: Shape[] } {
       );
     }
     case "beanie": {
-      const y0 = top + 10;
+      const y0 = top + 13;
       const w = f.half(y0);
       return front(
         h.pl("beanie", crownPts(f, y0, 2.4), 3, "second"),
@@ -285,12 +285,10 @@ export function hatShapes(f: Frame): { back: Shape[]; front: Shape[] } {
       );
     }
     case "mohawk": {
-      const pts = [P(cx - 4, top + 5)];
-      for (let i = 0; i < 5; i++) {
-        const y = top + 4 + i * 2.2;
-        pts.push(P(cx - 3 + i * 1.5, top - 12 + i * 1.5), P(cx + i * 1.8, y - 5));
-      }
-      pts.push(P(cx + 5, top + 6));
+      const pts = [P(cx - 10, top + 6)];
+      for (let i = 0; i < 5; i++)
+        pts.push(P(cx - 9 + i * 4.2, top - 12 + Math.abs(i - 1.6) * 2.6), P(cx - 5.6 + i * 4.2, top - 2));
+      pts.push(P(cx + 11, top + 6));
       return front(h.pl("mohawk", pts, 0.8, "second"));
     }
     case "helmet": {

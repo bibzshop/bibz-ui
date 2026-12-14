@@ -182,17 +182,6 @@ export function drawEyes(pen: Pen, look: PersonaLook, rig: Rig, expr: Expression
     ctx.shadowBlur = lit ? r * k * 0.9 : 0;
   };
   ctx.save();
-  // A socket of shadow so the eyes read on any goo.
-  if (!onGlass && look.face !== "mask") {
-    ctx.globalAlpha = 0.5;
-    for (const sd of [-1, 1]) {
-      if (look.eyes === "cyclops" && sd === 1) break;
-      const ex = look.eyes === "cyclops" || look.eyes === "visor" ? f.x : f.x + sd * f.dx;
-      const wide = look.eyes === "visor" ? f.dx + r * 1.6 : look.eyes === "cyclops" ? r * 2.1 : r * 1.55;
-      oval(ctx, ex, y + r * 0.15, wide, look.eyes === "cyclops" ? r * 2.1 : r * 1.5, c["main-deep"]);
-    }
-    ctx.globalAlpha = 1;
-  }
   glow();
   if (state === "closed") {
     for (const sd of [-1, 1]) curve(ctx, f.x + sd * f.dx - r, y, f.x + sd * f.dx, y + r * 0.9, f.x + sd * f.dx + r, y, ink, r * 0.42);

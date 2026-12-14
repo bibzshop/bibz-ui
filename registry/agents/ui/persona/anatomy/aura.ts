@@ -142,15 +142,13 @@ export function auraShapes(f: Frame): { back: Shape[]; front: Shape[] } {
             delay: -i * 1.3,
           }),
         ),
-        front: around
-          .slice(0, 4)
-          .map(([dx, dy, k], i) =>
-            fx.el(`nstar-${i}`, x(dx * 0.95), y(dy), 1.1 * k, 1.1 * k, "white", {
-              anim: "twinkle",
-              origin: P(x(dx * 0.95), y(dy)),
-              delay: i * 0.4,
-            }),
-          ),
+        front: around.slice(0, 4).map(([dx, dy, k], i) =>
+          fx.el(`nstar-${i}`, x(dx * 0.95), y(dy), 1.1 * k, 1.1 * k, "white", {
+            anim: "twinkle",
+            origin: P(x(dx * 0.95), y(dy)),
+            delay: i * 0.4,
+          }),
+        ),
       };
     }
   }

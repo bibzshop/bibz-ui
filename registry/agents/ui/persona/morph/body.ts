@@ -224,6 +224,7 @@ export function buildGoo(
   if (rig.torsoY !== null) {
     g.capsule(cx, cy + hh - 4, cx, rig.torsoY - 6, 6.5, 8, 6);
     g.ellipse(cx, rig.torsoY, 24, 15, 7);
+    if (look.hat !== "headphones") for (const sd of [-1, 1]) g.circle(cx + sd * rig.eyeW, rig.faceY, 3.4, 2.5);
   }
 
   // Lobes crawling under the skin: the mass never quite holds its shape.

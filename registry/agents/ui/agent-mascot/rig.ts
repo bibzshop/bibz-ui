@@ -345,10 +345,10 @@ function ears(r: BotGrid, p: BotPose, look: BotLook, g: HeadGeometry, lift: numb
       case "bunny": {
         const x = side * 3.4;
         const y0 = topEdge(look.head, g, x) + 0.4;
-        const len = Math.min(5.6 * p.ears, y0 + 12.6 - lift);
-        const tx = x + side * (0.8 + grow * 2);
-        r.seg(x, y0, tx, y0 - len, 2.4, dim(0.72));
-        r.seg(x, y0 - 0.6, tx, y0 - len + 1, 0.8, dim(0.95, T.HOT));
+        const len = Math.min(5.8 * p.ears, y0 + 12.4 - lift);
+        const tx = x + side * (1.2 + grow * 2);
+        r.seg(x, y0, tx, y0 - len, 3, dim(0.78));
+        r.seg(x, y0 - 0.4, tx, y0 - len + 1.2, 1, dim(0.95, T.HOT));
         break;
       }
       case "bear": {
@@ -957,7 +957,7 @@ function styledEye(
       const ay = cy - 1.7 + up * 0.9;
       const by = cy - 1.7 - up * 0.9;
       r.seg(ax, ay - 0.9, bx, by - 0.9, 1.5, CLEAR);
-      r.seg(ax, ay - 1.2, bx, by - 1.2, 0.7, dim(0.95, T.HOT));
+      if (style === "angry") r.seg(ax, ay - 1.2, bx, by - 1.2, 0.7, dim(0.95, T.HOT));
       if (style === "sad" && side >= 0) {
         const k = bMod(t * 0.5, 1);
         r.dot(cx + side * 1.6, cy + 2.6 + k * 2.4, ink({ level: 1 - k * 0.7, tint: T.WATER, additive: true }));
@@ -980,7 +980,7 @@ function styledEye(
       break;
     case "scan": {
       const h = (e === "focus" ? 2.6 : e === "wide" ? 4.8 : 4) * s;
-      r.frame(cx, cy, 3.6 * s, h, 0.8, 0.5, dim(0.62));
+      r.frame(cx, cy, 3.6 * s, h, 0.8, 0.5, dim(0.8));
       const y = cy + (bTri(t * 1.6 + (side > 0 ? 0.3 : 0)) - 0.5) * (h - 1.4);
       r.seg(cx - 1.3 * s, y, cx + 1.3 * s, y, 0.8, eye);
       break;
@@ -990,7 +990,7 @@ function styledEye(
 
 const HEART_BIG = [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."] as const;
 const STAR = ["..#..", "..#..", "#####", ".###.", ".#.#.", "#...#"] as const;
-const DOLLAR = ["..#..", ".####", "#.#..", ".###.", "..#.#", "####.", "..#.."] as const;
+const DOLLAR = ["..#..", ".###.", "#.#..", ".###.", "..#.#", ".###.", "..#.."] as const;
 
 /** A resting mouth in the chosen style (the moods draw their own). */
 function styledMouth(r: BotGrid, style: BotLook["mouth"], mx: number, my: number, w: number, mouth: Ink): void {
@@ -1011,8 +1011,8 @@ function styledMouth(r: BotGrid, style: BotLook["mouth"], mx: number, my: number
       break;
     case "teeth":
       r.box(mx, my + 0.2, 6, 2.4, 0.6, lit(T.HOT, 0.6));
-      for (const dx of [-1.5, 0, 1.5]) r.seg(mx + dx, my - 0.8, mx + dx, my + 1.2, 0.5, CLEAR);
-      r.seg(mx - 2.6, my + 0.2, mx + 2.6, my + 0.2, 0.4, CLEAR);
+      for (const dx of [-2, 0, 2]) r.dot(mx + dx, my + 0.8, CLEAR);
+      for (const dx of [-1, 1]) r.dot(mx + dx, my - 0.4, CLEAR);
       break;
     case "cat":
       for (const side of [-1, 1]) r.arc(mx + side * 1.2, my - 0.4, 1.2, 0.15, Math.PI - 0.15, 0.7, mouth);

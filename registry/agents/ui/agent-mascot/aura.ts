@@ -7,9 +7,9 @@ import type { BotLook } from "./types";
 export type Layer = (r: BotGrid) => void;
 
 /** Sparks that pop around the figure. */
-export function sparkles(t: number): Layer {
+export function sparkles(t: number, count = 5): Layer {
   return (r) => {
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < count; i++) {
       const period = 1.6 + bHash(i * 9) * 1.2;
       const n = Math.trunc((t + bHash(i) * 5) / period);
       const k = bMod(t + bHash(i) * 5, period) / period;
@@ -102,14 +102,14 @@ export function glitch(r: BotGrid, t: number): void {
 /** Fixed stars around the figure, each on its own twinkle. */
 function stars(t: number, seed: number): Layer {
   return (r) => {
-    for (let k = 0; k < 9; k++) {
-      const a = (k / 9) * 2 * Math.PI + bHash(k + seed) * 0.5;
-      const x = Math.cos(a) * (15 + bHash(k * 5 + seed) * 5);
-      const y = Math.sin(a) * (8.5 + bHash(k * 7) * 2.5) - 1.5;
-      const tw = Math.max(0, Math.sin(t * (1.1 + bHash(k * 3) * 1.6) + k * 2.1));
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * 2 * Math.PI + bHash(k + seed) * 0.4;
+      const x = Math.round(Math.cos(a) * (14.5 + bHash(k * 5 + seed) * 5.5));
+      const y = Math.round(Math.sin(a) * (9 + bHash(k * 7) * 2.5) - 1.5);
+      const tw = 0.5 + 0.5 * Math.sin(t * (1.1 + bHash(k * 3) * 1.6) + k * 2.1);
       const tint = k % 3 === 0 ? T.HOT : T.AMBER;
-      if (tw > 0.55 && k % 2 === 0) r.text("+", x, y, ink({ level: 1, tint, halo: 1.2, haloLevel: 0.35 * tw }));
-      else r.dot(x, y, ink({ level: 0.35 + 0.65 * tw, tint, additive: true }));
+      if (tw > 0.35 && k % 3 !== 1) r.text("+", x, y, ink({ level: 1, tint, halo: 1.2, haloLevel: 0.35 * tw }));
+      else r.dot(x, y, ink({ level: 0.55 + 0.45 * tw, tint, additive: true }));
     }
   };
 }
@@ -119,14 +119,14 @@ function flames(t: number, bx: number): Layer {
   return (r) => {
     for (let x = -15; x <= 15; x++) {
       const wide = Math.abs(x) / 15;
-      const h =
-        (3.5 + 6.5 * Math.sin(wide * Math.PI * 0.62) + 2.4 * Math.sin(x * 0.9 + t * 6) + 1.8 * Math.sin(x * 0.37 - t * 3.7)) *
-        (1 - wide * wide * 0.75);
+      const tongue = 3.2 * Math.sin(x * 0.9 + t * 6) + 2.2 * Math.sin(x * 0.37 - t * 3.7) + 1.6 * Math.sin(x * 2.1 + t * 9);
+      const h = (3 + 8 * Math.min(1, wide * 1.6) + tongue) * (1 - wide ** 4);
       for (let k = 0; k <= h; k++) {
         const q = k / Math.max(h, 1);
         const flick = bHash(x * 13 + k * 7 + Math.trunc(t * 12));
-        if (q > 0.6 && flick < q - 0.45) continue;
-        r.dot(bx + x, 12.5 - k, ink({ level: 1 - q * 0.6, tint: q < 0.3 ? T.HOT : q < 0.68 ? T.AMBER : T.RED, additive: true }));
+        if (q > 0.55 && flick < q - 0.4) continue;
+        const tint = k < 1 ? T.HOT : q < 0.5 ? T.AMBER : T.RED;
+        r.dot(bx + x, 12.5 - k, ink({ level: 1 - q * 0.5, tint, additive: true }));
       }
     }
   };
@@ -194,7 +194,7 @@ function nebula(t: number, bx: number, by: number): Layer {
         Math.sin(i * 0.31 + t * 0.4 + phase) * Math.sin(j * 0.47 - t * 0.27 + phase * 2) +
         0.6 * Math.sin((i + j) * 0.21 - t * 0.2 + phase * 3) +
         0.4 * Math.sin((i - j * 1.6) * 0.4 + phase);
-      const v = (n - 0.25) * 0.42 * Math.min(1, fall * 2);
+      const v = (n + 0.15) * 0.42 * Math.min(1, fall * 2);
       return v > 0.03 ? Math.min(0.44, v) : null;
     });
   };
@@ -224,10 +224,18 @@ export function addAura(
 ): boolean {
   switch (aura) {
     case "sparks":
-      front.push(sparkles(t));
+      front.push(sparkles(t, 14));
       break;
     case "orbit": {
       const o = orbiter(t, x, y);
+      const path = (near: boolean) => (r: BotGrid) => {
+        for (let k = 0; k < 28; k++) {
+          const a = (k / 28) * 2 * Math.PI;
+          if (Math.sin(a) > 0 === near) r.dot(Math.cos(a) * 13.5 + x, Math.sin(a) * 3.2 - 1.5 + y, ink({ level: 0.3, tint: T.HOT, additive: true }));
+        }
+      };
+      back.push(path(false));
+      front.push(path(true));
       (o.behind ? back : front).push(o.layer);
       break;
     }

@@ -149,7 +149,7 @@ export function personaFrame(look: PersonaLook): Frame {
     return bisect((x) => sil.sdf(x, dy) < 0, 40) * SCALE;
   };
   const outline: Pt[] = [];
-  const n = 72;
+  const n = 48;
   for (let i = 0; i < n; i++) {
     const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
     const r = bisect((v) => sil.sdf(Math.cos(a) * v, Math.sin(a) * v) < 0, 40) * SCALE;

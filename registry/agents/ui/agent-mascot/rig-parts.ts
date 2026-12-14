@@ -47,8 +47,8 @@ export function legLift(look: BotLook): number {
 function flame(r: BotGrid, x: number, y: number, t: number, n: number, reach: number): void {
   const fl = bHash(Math.trunc(t * 18) + n * 7);
   const len = reach * (0.55 + 0.45 * fl);
-  r.seg(x, y, x, y + len * 0.5, 1.1, ink({ level: 1, tint: T.HOT, halo: 0.9, haloLevel: 0.3 }));
-  r.seg(x, y + len * 0.5, x, y + len, 0.7, dim(0.8, T.AMBER));
+  r.seg(x, y, x, y + len * 0.45, 1.6, ink({ level: 1, tint: T.AMBER, halo: 1, haloLevel: 0.35 }));
+  r.seg(x, y + len * 0.45, x, y + len, 0.8, lit(T.RED, 0));
   r.dot(x + (fl - 0.5) * 1.2, y + len + 0.7, ink({ level: 0.3 + 0.4 * fl, tint: T.RED, additive: true }));
 }
 
@@ -61,39 +61,38 @@ export function drawLegs(r: BotGrid, look: BotLook, g: HeadGeometry, t: number, 
   const up = (side: number) => Math.max(0, side * step);
   switch (legs) {
     case "stubs":
-      for (const side of [-1, 1]) r.box(side * 2.3, end - 0.8 - up(side) * 0.6, 2.6, 1.6, 0.7, dim(0.9, T.HOT));
+      for (const side of [-1, 1]) r.box(side * 2.6, end - 0.7 - up(side) * 0.6, 3, 1.4, 0.7, lit(T.EMBER, 0));
       break;
     case "boots":
       for (const side of [-1, 1]) {
         const y = end - up(side) * 0.8;
-        r.seg(side * 2, b, side * 2, y - 1.2, 0.7, dim(0.55));
-        r.box(side * 2.1, y - 1.2, 1.8, 1.4, 0.3, dim(0.7));
-        r.box(side * 2.7, y - 0.5, 3.2, 1.1, 0.5, dim(0.95, T.HOT));
+        r.seg(side * 2.4, b, side * 2.4, y - 1.2, 0.7, dim(0.6));
+        r.box(side * 2.4, y - 1.1, 1.8, 1.4, 0.3, lit(T.EMBER, 0));
+        r.box(side * 3.2, y - 0.4, 3.4, 1.1, 0.5, lit(T.HOT, 0));
       }
       break;
     case "wheels":
       r.seg(-3.2, end - 1.2, 3.2, end - 1.2, 0.6, dim(0.55));
       r.seg(0, b, 0, end - 1.2, 0.6, dim(0.55));
       for (const side of [-1, 1]) {
-        r.ring(side * 3.4, end - 1.2, 1.2, 0.8, dim(0.9));
+        r.ring(side * 3.4, end - 1.2, 1.2, 0.8, lit(T.EMBER, 0));
         const a = t * 5 * side;
         r.dot(side * 3.4 + Math.cos(a) * 1.2, end - 1.2 + Math.sin(a) * 1.2, lit(T.HOT, 0));
       }
       break;
     case "jet":
       for (const side of [-1, 1]) {
-        r.box(side * 2.3, b + 0.5, 2.2, 1.4, 0.4, dim(0.75));
-        flame(r, side * 2.3, b + 1.5, t, side + 2, 2.2);
+        r.box(side * 2.6, b + 0.4, 2.4, 1.2, 0.4, lit(T.EMBER, 0));
+        flame(r, side * 2.6, b + 1.3, t, side + 2, 2.4);
       }
       break;
     case "legs":
       for (const side of [-1, 1]) {
         const y = end - 0.4 - up(side) * 1.1;
-        const kx = side * (2.6 + up(side) * 0.8);
-        r.seg(side * 1.8, b, kx, (b + y) / 2, 0.7, dim(0.62));
-        r.seg(kx, (b + y) / 2, side * 2, y, 0.7, dim(0.62));
-        r.dot(kx, (b + y) / 2, dim(0.9, T.HOT));
-        r.seg(side * 1.6, y, side * 3.6, y, 0.9, dim(0.95, T.HOT));
+        const kx = side * (3 + up(side) * 0.8);
+        r.seg(side * 2.2, b, kx, (b + y) / 2, 0.8, lit(T.EMBER, 0));
+        r.seg(kx, (b + y) / 2, side * 2.6, y, 0.8, lit(T.EMBER, 0));
+        r.seg(side * 2.2, y, side * 4.6, y, 1, lit(T.HOT, 0));
       }
       break;
     case "spring": {
@@ -101,9 +100,9 @@ export function drawLegs(r: BotGrid, look: BotLook, g: HeadGeometry, t: number, 
       const h = (end - 0.6 - b) / turns;
       for (let k = 0; k < turns; k++) {
         const s = k % 2 === 0 ? 1 : -1;
-        r.seg(-1.7 * s, b + k * h, 1.7 * s, b + (k + 1) * h, 0.6, dim(k % 2 === 0 ? 0.85 : 0.55));
+        r.seg(-2 * s, b + k * h, 2 * s, b + (k + 1) * h, 0.6, k % 2 === 0 ? lit(T.EMBER, 0) : dim(0.6));
       }
-      r.seg(-2.8, end - 0.3, 2.8, end - 0.3, 1, dim(0.95, T.HOT));
+      r.seg(-3.4, end - 0.3, 3.4, end - 0.3, 1, lit(T.HOT, 0));
       break;
     }
     case "tracks": {
@@ -111,9 +110,9 @@ export function drawLegs(r: BotGrid, look: BotLook, g: HeadGeometry, t: number, 
       r.seg(-2, b, -2, cy, 0.6, dim(0.5));
       r.seg(2, b, 2, cy, 0.6, dim(0.5));
       r.box(0, cy, 12, 2.4, 1.2, dim(0.14, T.DEEP));
-      r.frame(0, cy, 12, 2.4, 1.2, 0.7, dim(0.85));
+      r.frame(0, cy, 12, 2.4, 1.2, 0.7, lit(T.EMBER, 0));
       const roll = bMod(t * 3, 2);
-      for (let x = -4 + roll; x <= 4.5; x += 2) r.dot(x, cy, dim(0.9, T.HOT));
+      for (let x = -4 + roll; x <= 4.5; x += 2) r.dot(x, cy, lit(T.HOT, 0));
       break;
     }
     case "tentacles":
@@ -122,13 +121,13 @@ export function drawLegs(r: BotGrid, look: BotLook, g: HeadGeometry, t: number, 
         let py = b - 0.3;
         for (let n = 1; n <= 4; n++) {
           const q = n / 4;
-          const x = k * (0.9 + q * 0.55) + Math.sin(t * 2.4 + k + n * 1.1) * 0.5 * q + Math.sign(k) * q * q * 0.8;
+          const x = k * (0.9 + q * 0.75) + Math.sin(t * 2.4 + k + n * 1.1) * 0.5 * q + Math.sign(k) * q * q * 1.2;
           const y = b + (end - b) * q - up(Math.sign(k)) * q * 0.6;
-          r.seg(px, py, x, y, 1 - q * 0.4, dim(0.8 - q * 0.15));
+          r.seg(px, py, x, y, 1 - q * 0.4, n > 2 ? lit(T.EMBER, 0) : dim(0.75));
           px = x;
           py = y;
         }
-        r.dot(px, py, dim(0.95, T.HOT));
+        r.dot(px + Math.sign(k), py, lit(T.HOT, 0));
       }
       break;
     case "hover":
@@ -136,7 +135,7 @@ export function drawLegs(r: BotGrid, look: BotLook, g: HeadGeometry, t: number, 
       for (let k = 0; k < 2; k++) {
         const ph = bMod(t * 0.9 + k * 0.5, 1);
         const cy = b + 1.2 + ph * 1.7;
-        const o = ink({ level: 0.95 * (1 - ph * 0.75), tint: T.HOT, halo: 0.8, haloLevel: 0.25 * (1 - ph) });
+        const o = ink({ level: 1 - ph * 0.5, tint: ph < 0.5 ? T.HOT : T.EMBER, halo: 0.8, haloLevel: 0.25 * (1 - ph) });
         r.shape(-5.5, cy - 2, 5.5, cy + 2, o, (x, y) => Math.abs(sdEllipse(x, y - cy, 2.2 + ph * 2.2, 0.75)) - 0.3);
       }
       break;
@@ -148,8 +147,10 @@ export function drawLegs(r: BotGrid, look: BotLook, g: HeadGeometry, t: number, 
 /** One arm in the look's style, shoulder to hand. Returns where it ends (what it holds sits there). */
 export function drawArm(r: BotGrid, look: BotLook, g: HeadGeometry, side: number, h: Point, t: number): Point {
   const float = look.body === "float";
-  const sx = side * 4.5;
-  const sy = float ? g.bottom + 0.2 : 8.5;
+  // A floating head carries its arms on its sides.
+  const plain = float && (look.arms ?? "classic") !== "classic";
+  const sx = side * (plain ? halfAt(look.head, g, 3) + 0.4 : 4.5);
+  const sy = plain ? 3.4 : 8.5;
   const dx = h.x - sx;
   const dy = h.y - sy;
   const len = Math.max(0.01, Math.hypot(dx, dy));
@@ -169,8 +170,9 @@ export function drawArm(r: BotGrid, look: BotLook, g: HeadGeometry, side: number
       r.disc(h.x, h.y, 1.0, dim(0.9, T.HOT));
       return h;
     case "nubs": {
-      const e = { x: sx + ux * Math.min(len, 2.4), y: sy + uy * Math.min(len, 2.4) };
-      r.seg(sx, sy, e.x, e.y, 1.7, dim(0.9, T.HOT));
+      const reach = Math.min(len, 2.2);
+      const e = { x: sx + ux * reach + side * 0.6, y: sy + uy * reach };
+      r.seg(sx + side * 0.4, sy, e.x, e.y, 1.3, dim(0.9, T.HOT));
       return e;
     }
     case "tiny": {
@@ -208,13 +210,15 @@ export function drawArm(r: BotGrid, look: BotLook, g: HeadGeometry, side: number
       return h;
     }
     case "wings": {
-      const a = Math.atan2(dy, dx) + side * Math.sin(t * 3.2) * 0.16;
-      const wx = side * (float ? g.halfWidth - 1 : 4.2);
-      const wy = float ? 1.5 : 8.2;
+      // The wing follows the hand: raised hands spread it upward.
+      const raise = Math.max(-1.1, Math.min(0.5, (h.y - 10) * 0.16)) + Math.sin(t * 3.2) * 0.12;
+      const wx = side * (float ? halfAt(look.head, g, 1.5) - 0.5 : 4.2);
+      const wy = float ? 1.5 : 8;
       for (let k = 0; k < 4; k++) {
-        const b = a + side * (k - 0.6) * 0.42;
-        const l = 6.4 - k * 1.1;
-        r.seg(wx, wy, wx + Math.cos(b) * l, wy + Math.sin(b) * l, 1.2, k % 2 === 0 ? dim(0.92, T.HOT) : dim(0.6));
+        const b = raise - 0.12 + k * 0.36;
+        const l = (float ? 7 : 9) - k * 1.5;
+        const o = k % 2 === 0 ? lit(T.HOT, 0) : dim(0.7, T.HOT);
+        r.seg(wx, wy, wx + side * Math.cos(b) * l, wy + Math.sin(b) * l, 1.2, o);
       }
       return h;
     }
@@ -223,10 +227,10 @@ export function drawArm(r: BotGrid, look: BotLook, g: HeadGeometry, side: number
       let py = sy;
       for (let n = 1; n <= 5; n++) {
         const q = n / 5;
-        const w = Math.sin(t * 2.6 + side + n * 1.3) * 0.75 * Math.sin(q * Math.PI);
-        const x = sx + dx * q - uy * w + side * Math.sin(q * Math.PI) * 1.1;
-        const y = sy + dy * q + ux * w;
-        r.seg(px, py, x, y, 1.1 - q * 0.4, dim(0.8 - q * 0.1));
+        const w = Math.sin(t * 2.6 + side + n * 1.3) * 0.9 * Math.sin(q * Math.PI);
+        const x = sx + (dx + ux * 2) * q - uy * w + side * Math.sin(q * Math.PI) * 1.6;
+        const y = sy + (dy + uy * 2) * q + ux * w;
+        r.seg(px, py, x, y, 1.2 - q * 0.4, n > 2 ? lit(T.HOT, 0) : lit(T.EMBER, 0));
         px = x;
         py = y;
       }
@@ -261,16 +265,16 @@ export function drawItem(r: BotGrid, item: BotLook["item"], x: number, y: number
       r.seg(x + 1.2, y - 1.6, x + 2.4, y - 1.6, 0.5, dim(0.6));
       break;
     case "wrench":
-      r.seg(x - 0.4, y + 0.6, x + 2.4, y - 4, 1, dim(0.85));
-      r.arc(x + 3, y - 5, 1.4, -1 + 0.75, -1 + 2 * Math.PI - 0.75, 0.9, lit(T.HOT, 0.4));
+      r.seg(x - 0.4, y + 0.6, x + 2.8, y - 4.8, 1.2, lit(T.HOT, 0));
+      r.arc(x + 3.6, y - 6.2, 1.7, -1 + 0.8, -1 + 2 * Math.PI - 0.8, 1, lit(T.HOT, 0.4));
       break;
     case "wand": {
-      r.seg(x - 0.4, y + 0.6, x + 2.6, y - 4.4, 0.7, dim(0.7));
+      r.seg(x - 0.4, y + 0.6, x + 2.6, y - 4.4, 0.8, lit(T.HOT, 0));
       const tw = 0.6 + 0.4 * Math.sin(t * 5);
-      r.text("+", x + 3, y - 5.4, ink({ level: 1, tint: T.AMBER, halo: 1.6 * tw, haloLevel: 0.4 }));
+      r.sprite(["..#..", ".###.", "#####", ".###.", "..#.."], x + 3.2, y - 6, ink({ level: 1, tint: T.AMBER, halo: 1.6 * tw, haloLevel: 0.4 }));
       for (let k = 0; k < 3; k++) {
         const n = Math.trunc(t * 5) + k * 11;
-        r.dot(x + 3 + (bHash(n) * 2 - 1) * 3, y - 5.4 + (bHash(n + 4) * 2 - 1) * 3, ink({ level: 0.75, tint: T.HOT, additive: true }));
+        r.dot(x + 3.2 + (bHash(n) * 2 - 1) * 4, y - 6 + (bHash(n + 4) * 2 - 1) * 4, ink({ level: 0.75, tint: T.HOT, additive: true }));
       }
       break;
     }
@@ -381,10 +385,13 @@ export function drawBack(r: BotGrid, look: BotLook, g: HeadGeometry, t: number):
     case "none":
       break;
     case "backpack":
-      r.box(0, ay, 2 * (ax + 2.2), 4.8, 1.6, dim(0.5));
-      r.frame(0, ay, 2 * (ax + 2.2), 4.8, 1.6, 0.7, dim(0.85));
-      r.box(0, ay - 2.9, 2 * ax, 1.8, 0.9, dim(0.9, T.HOT));
-      for (const side of [-1, 1]) r.dot(side * (ax + 1.2), ay + 0.4, lit(T.AMBER, 0));
+      r.box(0, ay + 0.2, 2 * (ax + 2.6), 5, 1.8, dim(0.5));
+      r.frame(0, ay + 0.2, 2 * (ax + 2.6), 5, 1.8, 0.7, lit(T.EMBER, 0));
+      r.box(0, ay - 2.8, 2 * (ax + 3.4), 2, 1, lit(T.HOT, 0));
+      for (const side of [-1, 1]) {
+        r.dot(side * (ax + 3.4), ay - 2.8, dim(0.4, T.DEEP));
+        r.dot(side * (ax + 1.6), ay + 0.6, lit(T.AMBER, 0));
+      }
       break;
     case "jetpack":
       for (const side of [-1, 1]) {
@@ -431,12 +438,14 @@ export function drawBack(r: BotGrid, look: BotLook, g: HeadGeometry, t: number):
       break;
     }
     case "tank": {
-      const x = -(ax + 1.9);
-      r.box(x, ay - 0.6, 2.8, 5.6, 1.3, dim(0.5));
-      r.frame(x, ay - 0.6, 2.8, 5.6, 1.3, 0.6, dim(0.9));
-      r.seg(x - 0.9, ay - 0.6, x + 0.9, ay - 0.6, 0.7, lit(T.AMBER, 0));
-      r.box(x, ay - 4, 1.2, 1, 0.3, dim(0.95, T.HOT));
-      r.arc(x - 0.2, ay - 5.4, 1.6, Math.PI, 1.5 * Math.PI + 0.9, 0.5, dim(0.7));
+      const x = -(ax + 3.2);
+      const edge = halfAt(look.head, g, ay - 7.5);
+      r.box(x, ay - 0.8, 3.2, 6.6, 1.5, dim(0.5));
+      r.frame(x, ay - 0.8, 3.2, 6.6, 1.5, 0.7, lit(T.EMBER, 0));
+      r.seg(x - 1, ay - 0.8, x + 1, ay - 0.8, 0.8, lit(T.AMBER, 0));
+      r.box(x, ay - 4.6, 1.4, 1, 0.3, lit(T.HOT, 0));
+      r.seg(x, ay - 5, -edge - 1.6, ay - 7.5, 0.6, lit(T.HOT, 0));
+      r.seg(-edge - 1.6, ay - 7.5, -edge + 0.4, ay - 8.6, 0.6, lit(T.HOT, 0));
       for (let k = 0; k < 2; k++) {
         const ph = bMod(t * 0.5 + k * 0.5, 1);
         r.dot(x - 2 - k * 0.8 + Math.sin(ph * 7) * 0.5, ay - 5 - ph * 5, ink({ level: 0.8 * (1 - ph), tint: T.WATER, additive: true }));
@@ -496,7 +505,7 @@ export function drawPattern(r: BotGrid, look: BotLook, g: HeadGeometry, t: numbe
       break;
     case "stripes":
       eachScreenCell(look, g, (i, j) => {
-        if (bMod(j, 3) === 0) r.dot(i, j, soft(0.5));
+        if (bMod(j, 2) === 0) r.dot(i, j, soft(0.56));
       });
       break;
     case "spots":
@@ -507,13 +516,13 @@ export function drawPattern(r: BotGrid, look: BotLook, g: HeadGeometry, t: numbe
         [1, -3.4, 0.9],
         [6, -2.4, 0.9],
       ] as const) {
-        r.shape(x - 2, y - 2, x + 2, y + 2, soft(0.5), (px, py) => Math.max(Math.hypot(px - x, py - y) - rad, headSdf(look.head, px, py) + 2.2));
+        r.shape(x - 2, y - 2, x + 2, y + 2, soft(0.62), (px, py) => Math.max(Math.hypot(px - x, py - y) - rad, headSdf(look.head, px, py) + 2.2));
       }
       break;
     case "belly":
       eachScreenCell(look, g, (i, j) => {
         const d = sdEllipse(i, j - g.bottom + 1.6, g.halfWidth * 0.62, 3.6);
-        if (d < 0) r.dot(i, j, soft(d < -0.9 ? 0.3 : 0.6));
+        if (d < 0) r.dot(i, j, soft(d < -0.9 ? 0.4 : 0.7));
       });
       break;
     case "bolts":
@@ -533,7 +542,7 @@ export function drawPattern(r: BotGrid, look: BotLook, g: HeadGeometry, t: numbe
       break;
     case "checker":
       eachScreenCell(look, g, (i, j) => {
-        if ((Math.floor(i / 2) + Math.floor(j / 2)) % 2 === 0) r.dot(i, j, soft(0.34));
+        if ((Math.floor(i / 2) + Math.floor(j / 2)) % 2 === 0) r.dot(i, j, soft(0.56));
       });
       break;
     case "stars":
@@ -563,8 +572,10 @@ export function drawPlate(r: BotGrid, look: BotLook, g: HeadGeometry, cy: number
     case "none":
       break;
     case "band":
-      r.box(0, cy, 2 * (g.halfWidth - 1.6), 3.4, 1.5, dim(0.32, T.DEEP));
-      for (const side of [-1, 1]) r.dot(side * (g.halfWidth - 1.4), cy + 0.6, dim(0.5, T.DEEP));
+      eachScreenCell(look, g, (i, j) => {
+        const d = Math.abs(j - cy);
+        if (d < 2.6) r.dot(i, j, d > 1.8 ? dim(0.8, T.HOT) : dim(0.4));
+      });
       break;
     case "visor": {
       const w = 2 * (g.eyeDX + 3.4);
@@ -612,14 +623,14 @@ function girdle(r: BotGrid, look: BotLook, g: HeadGeometry, t: number, front: bo
     if (Math.sin(a) > 0 === front) r.disc(Math.cos(a) * rx, cy + Math.sin(a) * 2.6, 1, front ? lit(T.AMBER, 1) : dim(0.5, T.AMBER));
     return;
   }
-  for (let k = 0; k < 26; k++) {
-    const a = t * (0.35 + bHash(k) * 0.3) + k * 0.71;
+  for (let k = 0; k < 80; k++) {
+    const a = t * (0.4 + bHash(k) * 0.12) + k * 0.71;
     if (Math.sin(a) > 0 !== front) continue;
-    const d = 0.82 + bHash(k * 7) * 0.4;
+    const d = 0.9 + bHash(k * 7) * 0.3;
     const x = Math.cos(a) * rx * d * 1.08;
     const y = cy - 1 + Math.sin(a) * 3.2 * d - x * 0.16;
     const tw = 0.5 + 0.5 * Math.sin(t * (2 + bHash(k * 3) * 3) + k);
-    const level = (front ? 0.45 : 0.25) + (front ? 0.55 : 0.3) * tw;
+    const level = (front ? 0.6 : 0.4) + 0.4 * tw;
     r.dot(x, y, ink({ level, tint: k % 5 === 0 ? T.AMBER : k % 3 === 0 ? T.WATER : T.HOT, additive: true, halo: k % 6 === 0 && front ? 0.9 : 0, haloLevel: 0.3 }));
   }
 }
@@ -634,9 +645,9 @@ export function drawKindScreen(r: BotGrid, look: BotLook, g: HeadGeometry, t: nu
   if (look.kind !== "entity") return;
   eachScreenCell(look, g, (i, j) => {
     const cloud = Math.sin(i * 0.42 + t * 0.35) * Math.sin(j * 0.6 - t * 0.22) + Math.sin((i - j) * 0.3 + t * 0.18);
-    if (cloud > 0.5) r.dot(i, j, ink({ level: Math.min(0.42, (cloud - 0.5) * 0.4), tint: T.WATER, additive: true }));
+    if (cloud > 0.1) r.dot(i, j, ink({ level: Math.min(0.62, (cloud - 0.1) * 0.6), tint: T.WATER, additive: true }));
     const n = bHash(i * 31 + j * 57);
-    if (n > 0.86) {
+    if (n > 0.78) {
       const tw = 0.5 + 0.5 * Math.sin(t * (1.2 + n * 3) + i * 1.3 + j);
       r.dot(i, j, ink({ level: 0.3 + 0.7 * tw * tw, tint: n > 0.95 ? T.AMBER : T.HOT, additive: true }));
     }
@@ -654,11 +665,8 @@ export function drawKindHead(r: BotGrid, look: BotLook, g: HeadGeometry, poseHat
     const y0 = topEdge(h, g, x);
     if (y0 >= -0.5) continue;
     const edge = halfAt(h, g, y0 + 2.5) - Math.abs(x);
-    const fringe = (bMod(x, 3) === 0 ? 1 : 2) + (edge < 2.5 ? 2 : 0) + (x > 1 ? 1 : 0);
-    for (let k = -1; k <= fringe + 1; k++) {
-      if (k > 1 && !(headSdf(h, x, y0 + k) < -0.5)) continue;
-      r.dot(x, y0 + k, dim(k <= 0 ? 0.95 : k === fringe + 1 ? 0.6 : 0.9, T.HOT));
-    }
+    const fringe = (bMod(x, 3) === 0 ? 0 : 1) + (edge < 2 ? 2 : 0) + (x > 2 ? 1 : 0);
+    for (let k = -1; k <= fringe; k++) r.dot(x, y0 + k, dim(k <= 0 ? 0.95 : 0.7, T.HOT));
   }
   if (look.hat === "none" && look.antenna === "none") {
     r.seg(1, g.top - 0.6, 2.4, g.top - 2.4, 0.9, dim(0.95, T.HOT));
@@ -671,11 +679,11 @@ export function drawKindTrail(r: BotGrid, look: BotLook, g: HeadGeometry, t: num
   switch (look.kind) {
     case "spirit":
       for (let k = 0; k < 7; k++) {
-        const q = k / 7;
-        const y = g.bottom + 0.6 + k * 0.85;
-        const x = Math.sin(t * 2 + k * 0.7) * q * 1.6 + q * q * 3.4;
-        const hw = (g.halfWidth - 3.4) * (1 - q) ** 1.5 + 0.3;
-        r.seg(x - hw, y, x + hw, y, 0.9, dim(0.72 - q * 0.5));
+        const q = k / 6;
+        const y = g.bottom + 0.8 + k * 0.9;
+        const x = Math.sin(t * 2 + k * 0.8) * q * 1.4 + q * q * 4.6;
+        const hw = 3.6 * (1 - q) ** 1.6 + 0.2;
+        r.seg(x - hw, y, x + hw, y, 0.8, dim(k < 2 ? 0.72 : 0.62 - q * 0.3));
       }
       break;
     case "entity":

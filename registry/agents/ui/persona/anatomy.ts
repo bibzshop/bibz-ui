@@ -30,6 +30,7 @@ export function personaAnatomy(look: PersonaLook): Anatomy {
   const body: Shape = { id: "body", kind: "poly", pts: f.outline, r: 0, smooth: true, tone: f.tone, role: "body" };
   const under = [
     ...aura.back,
+    ...kind.far,
     ...backShapes(f),
     ...neck.back,
     ...hat.back,
