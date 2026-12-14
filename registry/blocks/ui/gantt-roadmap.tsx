@@ -170,7 +170,7 @@ export function GanttRoadmap({
           effect={effect}
           treePanel={{ width: 220 }}
           onEventsChange={onItemsChange}
-          className="h-[480px] w-full"
+          className="h-[40rem] max-h-[calc(100svh-6rem)] w-full"
         >
           <GanttNav />
           <GanttView />
