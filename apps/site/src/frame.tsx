@@ -50,9 +50,12 @@ function Palette() {
 
 const MARK = [1, 0, 1, 1, 1, 0, 1, 0, 1].map((on, i) => ({ on, id: `m${i}` }));
 
-function TopBar({ inComponents, home }: { inComponents: boolean; home: boolean }) {
+function TopBar({ inComponents, home, immersive }: { inComponents: boolean; home: boolean; immersive: boolean }) {
   return (
-    <header data-site-bar className="fixed inset-x-0 top-0 z-30 border-b border-line bg-background">
+    <header
+      data-site-bar
+      className={cn("fixed inset-x-0 top-0 z-30 border-b border-line bg-background", immersive && "max-sm:hidden")}
+    >
       <div className="flex h-12 items-center gap-1.5 px-2.5 font-mono text-[13px] sm:gap-3 sm:px-6 lg:px-8">
         {inComponents && <SidebarTrigger aria-label="Toggle the components menu" className="-ml-1 shrink-0" />}
         <NavLink to="/" className="mr-1 flex shrink-0 items-center gap-2 font-semibold text-foreground sm:mr-2">
@@ -123,6 +126,8 @@ export function Frame() {
   const { pathname } = useLocation();
   const home = pathname === "/";
   const inComponents = pathname.startsWith("/components");
+  // A component page on a phone is the component alone: no bar.
+  const immersive = /^\/components\/[^/]+/.test(pathname);
   return (
     <SidebarProvider
       data-site-frame
@@ -133,8 +138,8 @@ export function Frame() {
       )}
     >
       {home && <HomeField />}
-      <TopBar inComponents={inComponents} home={home} />
-      <div className="relative z-10 flex min-h-svh w-full flex-col pt-12">
+      <TopBar inComponents={inComponents} home={home} immersive={immersive} />
+      <div className={cn("relative z-10 flex min-h-svh w-full flex-col pt-12", immersive && "max-sm:pt-0")}>
         <Outlet />
         {!inComponents && <SiteFooter />}
       </div>

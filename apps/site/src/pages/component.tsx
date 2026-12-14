@@ -1,9 +1,19 @@
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { Button } from "@/registry/base/ui/button";
 import { Kbd } from "@/registry/base/ui/kbd";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
+import { SidebarTrigger } from "@/registry/base/ui/sidebar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
@@ -336,71 +346,190 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
   );
 }
 
+/** What a horizontal swipe must leave alone: controls that are dragged sideways. */
+const NO_SWIPE =
+  "input, textarea, select, [role=slider], [contenteditable=true], canvas, [data-slot*=carousel], [data-slot*=scroll-area], [data-no-swipe], .react-flow, .excalidraw";
+
 /**
- * The phone view: the component alone, filling the screen under the top bar,
- * on the theme's ground. Its neighbours are one tap away; the documentation
- * follows when you scroll.
+ * Swipe left or right on `ref` to leave for a neighbour. The deck follows the
+ * finger, then either goes (direction-aware page transition) or springs back.
+ */
+function useSwipe(ref: RefObject<HTMLElement | null>, go: (dir: -1 | 1) => boolean) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let x0 = 0;
+    let y0 = 0;
+    let dx = 0;
+    let axis: "x" | "y" | null = null;
+    let live = false;
+    const set = (v: number, animate: boolean) => {
+      el.style.transition = animate ? "translate 280ms var(--motion-ease-spring, ease-out), opacity 280ms" : "none";
+      el.style.translate = v ? `${v}px 0` : "";
+      el.style.opacity = v ? String(1 - Math.min(Math.abs(v) / 600, 0.4)) : "";
+    };
+    const start = (e: TouchEvent) => {
+      live = e.touches.length === 1 && !(e.target as Element | null)?.closest(NO_SWIPE);
+      if (!live) return;
+      const t = e.touches[0];
+      if (!t) return;
+      x0 = t.clientX;
+      y0 = t.clientY;
+      dx = 0;
+      axis = null;
+    };
+    const move = (e: TouchEvent) => {
+      if (!live) return;
+      const t = e.touches[0];
+      if (!t) return;
+      const mx = t.clientX - x0;
+      const my = t.clientY - y0;
+      if (!axis && Math.hypot(mx, my) > 10) axis = Math.abs(mx) > Math.abs(my) * 1.4 ? "x" : "y";
+      if (axis !== "x") return;
+      dx = mx;
+      set(dx * 0.55, false);
+    };
+    const end = () => {
+      if (!live || axis !== "x") return;
+      live = false;
+      if (Math.abs(dx) > 70 && go(dx < 0 ? 1 : -1)) return;
+      set(0, true);
+    };
+    el.addEventListener("touchstart", start, { passive: true });
+    el.addEventListener("touchmove", move, { passive: true });
+    el.addEventListener("touchend", end);
+    el.addEventListener("touchcancel", end);
+    return () => {
+      el.removeEventListener("touchstart", start);
+      el.removeEventListener("touchmove", move);
+      el.removeEventListener("touchend", end);
+      el.removeEventListener("touchcancel", end);
+    };
+  }, [ref, go]);
+}
+
+/** One full-screen card of the phone deck: the demo centred on the theme's ground. */
+function DeckCard({
+  label,
+  full,
+  depth,
+  children,
+}: {
+  label?: string;
+  full: boolean;
+  depth: number;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-label={label}
+      data-deck-card
+      style={{ top: depth ? `${Math.min(depth, 4) * 6}px` : 0, zIndex: depth }}
+      className={cn(
+        "sticky flex h-svh flex-col",
+        depth > 0 &&
+          "rounded-t-[28px] border-t border-line bg-background/65 shadow-[0_-12px_40px_-12px_oklch(0_0_0/0.35)] backdrop-blur-2xl",
+      )}
+    >
+      {label ? (
+        <p className="pt-[calc(env(safe-area-inset-top)+1.05rem)] pl-16 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+          {label}
+        </p>
+      ) : null}
+      <div
+        data-enter={depth === 0 ? "" : undefined}
+        className={cn(
+          "relative min-h-0 flex-1",
+          full ? "m-3 overflow-hidden rounded-(--card-radius) border border-line" : "flex overflow-auto p-4",
+        )}
+      >
+        <div className={cn(full ? "h-full" : "m-auto flex min-w-full justify-center")}>
+          <DemoBoundary>{children}</DemoBoundary>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The phone view, nothing but the component: it fills the screen; scrolling
+ * stacks its variants over it one card at a time, then the documentation
+ * follows. Swipe sideways for the neighbouring component.
  */
 function MobileStage({
   demo,
   item,
   prev,
   next,
+  index,
+  total,
 }: {
   demo: DemoModule | undefined;
   item: Entry;
   prev: Entry | undefined;
   next: Entry | undefined;
+  index: number;
+  total: number;
 }) {
+  const navigate = useNavigate();
+  const deck = useRef<HTMLDivElement>(null);
+  const go = useCallback(
+    (dir: -1 | 1) => {
+      const to = dir < 0 ? prev : next;
+      if (!to) return false;
+      const root = document.documentElement;
+      root.dataset.swipe = dir < 0 ? "prev" : "next";
+      window.setTimeout(() => delete root.dataset.swipe, 700);
+      navigate(`/components/${to.name}`, { viewTransition: true });
+      return true;
+    },
+    [prev, next, navigate],
+  );
+  useSwipe(deck, go);
   const full = demo?.layout === "fullscreen";
-  const step = (to: Entry | undefined, side: "previous" | "next") =>
-    to ? (
-      <Button asChild variant="ghost" size="icon-sm" className="bg-background/60 backdrop-blur">
-        <Link to={`/components/${to.name}`} viewTransition aria-label={`${side}: ${to.title ?? to.name}`}>
-          {side === "previous" ? <ArrowLeft /> : <ArrowRight />}
-        </Link>
-      </Button>
-    ) : (
-      <span className="size-8" />
-    );
+  const variants = Object.entries(demo?.variants ?? {});
+  const Main = demo?.default;
   return (
-    <section
-      aria-label={`${item.title ?? item.name}, live`}
-      className="relative -mx-2 -mt-2 flex h-[calc(100svh-3rem)] flex-col sm:hidden"
-    >
-      <div className="flex items-center justify-between px-3 pt-3">
-        {step(prev, "previous")}
-        <span className="font-mono text-[11px] text-muted-foreground">{shelfOf(item)?.name ?? item.family}</span>
-        {step(next, "next")}
+    <div ref={deck} className="relative -mx-2 -mt-2 touch-pan-y sm:hidden">
+      <div className="pointer-events-none sticky top-0 z-40 -mb-16 flex h-16 items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
+        <SidebarTrigger
+          aria-label="All components"
+          className="pointer-events-auto size-9 rounded-full bg-background/70 shadow-sm backdrop-blur-md"
+        />
+        <span className="rounded-full bg-background/70 px-2.5 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur-md">
+          {index + 1} / {total}
+        </span>
       </div>
-      <div
-        data-enter
-        className={cn(
-          "relative min-h-0 flex-1 overflow-auto",
-          full ? "m-2 overflow-hidden rounded-(--card-radius) border border-line" : "flex p-4",
-        )}
-      >
-        {demo ? (
-          <div className={cn(full ? "h-full" : "m-auto flex min-w-full justify-center")}>
-            <DemoBoundary>
-              <demo.default />
-            </DemoBoundary>
-          </div>
-        ) : item.hasDemo ? (
-          <div className="m-auto h-40 w-full animate-pulse rounded-(--card-radius) bg-muted" />
-        ) : (
-          <p className="m-auto text-sm text-muted-foreground">No demo yet for this item.</p>
-        )}
-      </div>
-      <div className="flex items-end gap-2 px-3 pr-40 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
+      {Main ? (
+        <DeckCard full={full} depth={0}>
+          <Main />
+        </DeckCard>
+      ) : (
+        <section className="flex h-svh items-center justify-center p-6">
+          {item.hasDemo ? (
+            <div className="h-40 w-full animate-pulse rounded-(--card-radius) bg-muted" />
+          ) : (
+            <p className="text-sm text-muted-foreground">No demo yet for this item.</p>
+          )}
+        </section>
+      )}
+      {variants.map(([label, Variant], i) => (
+        <DeckCard key={label} label={label} full={full} depth={i + 1}>
+          <Variant />
+        </DeckCard>
+      ))}
+      <div className="pointer-events-none sticky bottom-0 z-40 -mt-24 flex h-24 items-end px-3 pr-40 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
         <div className="min-w-0 rounded-(--card-radius) bg-background/75 px-3 py-1.5 backdrop-blur-md">
           <h1 className="truncate text-xl leading-tight font-semibold type-display">{item.title ?? item.name}</h1>
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
-            <ChevronDown className="size-3.5 motion-safe:animate-bounce" /> Scroll for the docs
+            <ArrowLeft className="size-3" />
+            <ArrowRight className="size-3" /> swipe ·{" "}
+            {variants.length ? `${variants.length} variants below` : "details below"}
+            <ChevronDown className="size-3.5 motion-safe:animate-bounce" />
           </p>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -733,7 +862,15 @@ export function ComponentPage() {
 
   return (
     <Page>
-      <MobileStage key={item.name} demo={demo} item={item} prev={prevItem} next={nextItem} />
+      <MobileStage
+        key={item.name}
+        demo={demo}
+        item={item}
+        prev={prevItem}
+        next={nextItem}
+        index={at}
+        total={COMPONENTS.length}
+      />
       <section aria-labelledby="component-title" className={PANEL}>
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 px-4 pt-4 sm:px-6 sm:pt-5">
           <div className="min-w-0">
