@@ -52,7 +52,7 @@ export function drawKindBack(f: Frame): void {
         r.put(x, y + 1, Role.BodyDark);
       });
       return;
-    case "creature": {
+    case "entity": {
       // A curled tail on the right, wagging.
       const wag = Math.round(Math.sin(t * 6) * 1.5);
       for (let k = 0; k < 9; k += 1) {
@@ -92,7 +92,7 @@ export function drawKindFront(f: Frame): void {
       }
       return;
     }
-    case "creature": {
+    case "entity": {
       // Fur: tufts sticking out of the flanks, and pointed ears when the top is free.
       for (let y = cy - Math.round(shape.h * 0.2); y <= cy + shape.bottom - 2; y += 3) {
         const half = f.halfAt(y - cy);

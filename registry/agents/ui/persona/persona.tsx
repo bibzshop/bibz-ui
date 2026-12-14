@@ -1,22 +1,23 @@
 "use client";
 
 /**
- * Persona — an agent's character, drawn in one of six art directions that share nothing but the
- * description of the character: `lowpoly` (a faceted 3D figurine, turning in the light), `morph`
- * (a living drop of liquid), `clay` (an inflated soft toy), `paper` (a cut-paper puppet in stop
- * motion), `line` (an ink drawing that draws itself, with a spot colour) and `bitmap` (the
- * dot-matrix `AgentMascot`). Each design is its own renderer: its own geometry, light and motion.
+ * Persona — an agent's character, drawn in one of five art directions that share nothing but the
+ * description of the character: `pixel` (a dithered sprite), `bitmap` (the dot-matrix
+ * `AgentMascot`), `morph` (a living mass of dark, glossy goo), `paper` (a cut-paper puppet in stop
+ * motion) and `line` (an ink drawing that draws itself, with a spot colour). Each design is its
+ * own renderer — its own geometry, light and motion — and each draws the whole wardrobe.
  *
- *   <Persona look={{ design: "lowpoly", kind: "robot", eyes: "round", hat: "antenna", color: "accent" }}
+ *   <Persona look={{ ...DEFAULT_PERSONA_LOOK, design: "morph", kind: "entity", hands: "tentacles" }}
  *     mood="working" size={160} />
- *   <Persona design="morph" kind="spirit" mood="celebrating" />
+ *   <Persona design="paper" kind="spirit" mood="celebrating" />
  *
- * Props: `look` (a serialisable `PersonaLook`: design, kind — robot, creature, spirit, orb,
- * humanoid —, eyes, hat, color), or the same fields one by one (`design`, `kind`, `eyes`,
- * `hat`, `color`) over it; `mood` (the mascot's eight: idle, sleeping, working, attention,
- * celebrating, listening, eating, error), `work` (thinking | typing), `size` (px, square),
- * `framing` (`full` | `head`), `frozen` (one still frame), `seed` (desynchronises neighbours),
- * `accent` (a CSS colour over the look's), `label` (accessible name; without it, decorative).
+ * Props: `look` (a serialisable `PersonaLook`: design, kind — robot, spirit, orb, humanoid,
+ * entity —, thirteen parts — shape, face, eyes, mouth, hat, hands, item, feet, pattern, faceAcc,
+ * neck, back, aura — and three colours), or `design`, `kind`, `eyes`, `hat`, `color` one by one
+ * over it; `mood` (the mascot's eight: idle, sleeping, working, attention, celebrating, listening,
+ * eating, error), `work` (thinking | typing), `size` (px, square), `framing` (`full` | `head`),
+ * `frozen` (one still frame), `seed` (desynchronises neighbours), `accent` (a CSS colour over the
+ * look's), `label` (accessible name; without it, decorative).
  *
  * Colours come from theme roles: the accent (`--primary`, or a categorical `--cat-*` for a preset
  * colour) and its shades, `--warning` on attention, `--destructive` on error, `--info` while
@@ -28,13 +29,11 @@ import * as React from "react";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
 
-import { personaAnatomy, personaViewBox } from "./anatomy";
+import { ANATOMY_SUPPORT, personaAnatomy, personaViewBox } from "./anatomy";
 import { usePersonaVisible } from "./clock";
-import { BitmapDesign } from "./design-bitmap";
-import { ClayDesign } from "./design-clay";
+import { BITMAP_SUPPORT, BitmapDesign } from "./design-bitmap";
 import { LineDesign } from "./design-line";
-import { LowpolyDesign } from "./design-lowpoly";
-import { MorphDesign } from "./design-morph";
+import { MORPH_SUPPORT, MorphDesign } from "./design-morph";
 import { PaperDesign } from "./design-paper";
 import { PIXEL_SUPPORT, PixelDesign } from "./design-pixel";
 import { personaExpression } from "./expression";
@@ -44,8 +43,6 @@ import { PersonaStyles } from "./stylesheet";
 import {
   DEFAULT_PERSONA_LOOK,
   PERSONA_COLOR_VAR,
-  PERSONA_PART_KEYS,
-  PERSONA_PARTS,
   type PersonaColor,
   type PersonaDesign,
   type PersonaEyes,
@@ -89,30 +86,19 @@ type DesignEntry =
 
 const DESIGNS: Record<PersonaDesign, DesignEntry> = {
   pixel: { type: "own", Component: PixelDesign },
-  lowpoly: { type: "svg", Component: LowpolyDesign },
+  bitmap: { type: "own", Component: BitmapDesign },
   morph: { type: "svg", Component: MorphDesign },
-  clay: { type: "svg", Component: ClayDesign },
   paper: { type: "svg", Component: PaperDesign },
   line: { type: "svg", Component: LineDesign },
-  bitmap: { type: "own", Component: BitmapDesign },
-};
-
-/** What the first designs drew before the wardrobe: kinds, five eyes, a few hats. */
-const LEGACY_SUPPORT: PersonaSupport = {
-  ...(Object.fromEntries(PERSONA_PART_KEYS.map((k) => [k, [PERSONA_PARTS[k][0]]])) as unknown as PersonaSupport),
-  eyes: ["round", "dots", "wide", "visor", "cyclops"],
-  hat: ["none", "antenna", "horns", "halo", "crown", "sprout", "headphones"],
 };
 
 /** The parts each design draws; the creator offers only these. */
 export const PERSONA_SUPPORT: Record<PersonaDesign, PersonaSupport> = {
   pixel: PIXEL_SUPPORT,
-  lowpoly: LEGACY_SUPPORT,
-  morph: LEGACY_SUPPORT,
-  clay: LEGACY_SUPPORT,
-  paper: LEGACY_SUPPORT,
-  line: LEGACY_SUPPORT,
-  bitmap: LEGACY_SUPPORT,
+  bitmap: BITMAP_SUPPORT,
+  morph: MORPH_SUPPORT,
+  paper: ANATOMY_SUPPORT,
+  line: ANATOMY_SUPPORT,
 };
 
 export type PersonaFraming = "full" | "head";
@@ -173,7 +159,9 @@ function Persona({
   const visible = usePersonaVisible(ref, animate);
   const rawId = React.useId();
   const uid = `pz${rawId.replace(/[^a-zA-Z0-9]/g, "")}`;
-  const anatomy = React.useMemo(() => personaAnatomy(look.kind, look.eyes, look.hat), [look.kind, look.eyes, look.hat]);
+  const lookKey = JSON.stringify(look);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `lookKey` stands for the look's content.
+  const anatomy = React.useMemo(() => personaAnatomy(look), [lookKey]);
   const expr = personaExpression(mood, work);
   const entry = DESIGNS[look.design];
   const vb = entry.type === "svg" && entry.viewBox ? entry.viewBox(look, framing) : personaViewBox(anatomy, framing);

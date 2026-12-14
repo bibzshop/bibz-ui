@@ -1,10 +1,13 @@
 // The shared description of a persona's body, in a 120×120 box (floor at y 112): each kind is a
 // list of plain shapes (ellipses, rounded rects, polygons, thick lines, arcs) with a tone and a
 // role, the head box, where the eyes and the mouth sit and where the hat goes. Every design
-// interprets the same list in its own idiom (inflated clay, cut paper, ink line, a faceted mesh),
+// interprets the same list in its own idiom (cut paper, ink line),
 // so switching design keeps the persona recognisable. Pure.
 import type { Pt } from "./geometry";
-import type { PersonaEyes, PersonaHat, PersonaKind } from "./types";
+import { PERSONA_PARTS, type PersonaEyes, type PersonaHat, type PersonaKind, type PersonaLook, type PersonaSupport } from "./types";
+
+/** The parts the anatomy describes, hence what the designs built on it (paper, line) draw: all of them. */
+export const ANATOMY_SUPPORT: PersonaSupport = PERSONA_PARTS;
 
 /** Colour roles; each design maps them to its own colours. */
 export type Tone =
@@ -99,7 +102,7 @@ function bodyOf(kind: PersonaKind): Omit<Anatomy, "eyes" | "kind"> {
           { id: "screen", kind: "rect", cx: 60, cy: 54, w: 48, h: 32, r: 10, tone: "screen", role: "detail", z: 18 },
         ],
       };
-    case "creature":
+    case "entity":
       return {
         head: { cx: 60, cy: 58, rx: 29, ry: 25 },
         mouth: { cx: 60, cy: 69, w: 9 },
@@ -452,8 +455,9 @@ function hatOf(hat: PersonaHat, a: Omit<Anatomy, "eyes" | "kind">, kind: Persona
   }
 }
 
-/** The anatomy of a kind with its eyes and hat. Pure. */
-export function personaAnatomy(kind: PersonaKind, eyes: PersonaEyes, hat: PersonaHat): Anatomy {
+/** The anatomy of a look. Pure. */
+export function personaAnatomy(look: PersonaLook): Anatomy {
+  const { kind, eyes, hat } = look;
   const body = bodyOf(kind);
   // Robots hide their ears under headphones; a hat-like hat sits in front of the head.
   const shapes = hat === "headphones" ? body.shapes.filter((s) => s.role !== "ear") : body.shapes;

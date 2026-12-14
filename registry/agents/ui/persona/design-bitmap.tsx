@@ -9,14 +9,25 @@ import {
   DEFAULT_BOT_LOOK,
 } from "@/registry/agents/ui/agent-mascot/agent-mascot";
 
-import { DEFAULT_PERSONA_LOOK, type PersonaEyes, type PersonaHat, type PersonaKind, type PersonaLook } from "./types";
+import {
+  DEFAULT_PERSONA_LOOK,
+  PERSONA_PARTS,
+  type PersonaEyes,
+  type PersonaHat,
+  type PersonaKind,
+  type PersonaLook,
+  type PersonaSupport,
+} from "./types";
+
+/** The parts the bitmap design draws: all of them. */
+export const BITMAP_SUPPORT: PersonaSupport = PERSONA_PARTS;
 
 const KIND: Record<PersonaKind, Partial<BotLook>> = {
   robot: { head: "classic", ears: "classic", body: "classic" },
-  creature: { head: "round", ears: "cat", body: "classic", mouth: "fangs" },
   spirit: { head: "dome", ears: "none", body: "float", trait: "float" },
   orb: { head: "round", ears: "none", body: "float", trait: "orbit" },
   humanoid: { head: "capsule", ears: "round", body: "classic" },
+  entity: { head: "round", ears: "none", body: "float", trait: "aura" },
 };
 
 const EYES: Partial<Record<PersonaEyes, BotLook["eyes"]>> = {
@@ -52,7 +63,7 @@ export function personaBotLook(look: PersonaLook): BotLook {
 /** A persona from a mascot look (an agent saved before personas): bitmap, same parts and colour. Pure. */
 export function personaFromBotLook(look: BotLook, render?: BotRender): PersonaLook {
   const kind: PersonaKind =
-    look.ears === "cat" ? "creature" : look.head === "dome" ? "spirit" : look.body === "float" ? "orb" : "robot";
+    look.trait === "aura" ? "entity" : look.head === "dome" ? "spirit" : look.body === "float" ? "orb" : "robot";
   const eyes = (Object.entries(EYES).find(([, v]) => v === look.eyes)?.[0] ?? "round") as PersonaEyes;
   const hat: PersonaHat =
     look.hat === "halo" ? "halo" : look.hat === "crown" ? "crown" : look.antenna === "none" ? "none" : "antenna";

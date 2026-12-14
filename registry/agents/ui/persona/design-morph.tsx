@@ -13,6 +13,10 @@ import { signAnchor } from "./expression";
 import { eyeMarks, mouthMarks, signParts } from "./face";
 import { f1, type Pt, shapePath, smoothClosedPath } from "./geometry";
 import type { PersonaDesignProps } from "./scene";
+import { PERSONA_PARTS, type PersonaSupport } from "./types";
+
+/** The parts the morph design draws: all of them. */
+export const MORPH_SUPPORT: PersonaSupport = PERSONA_PARTS;
 
 const N = 56;
 
@@ -35,7 +39,7 @@ function blobsOf(anatomy: Anatomy): Blob[] {
           },
         },
       ];
-    case "creature": {
+    case "entity": {
       const lobe = (a: number, at: number) => Math.exp(-(Math.atan2(Math.sin(a - at), Math.cos(a - at)) ** 2) / 0.045);
       return [
         {

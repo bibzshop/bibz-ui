@@ -1,7 +1,7 @@
 // The persona's stylesheet, rendered once per page through React 19's hoisted <style>: the tone
 // variables every design reads (all from theme roles and the persona's accent `--pa`), the mood
-// tints, the CSS motion of the body and of the signs, the line design's self-drawing, the paper
-// design's stop-motion, and the shade ramps of the low-poly facets. Reduced motion, frozen and
+// tints, the CSS motion of the body and of the signs, the line design's self-drawing, and the paper
+// design's stop-motion. Reduced motion, frozen and
 // off-screen personas do not animate.
 import type { Tone } from "./anatomy";
 
@@ -20,24 +20,6 @@ const TONES: Record<Tone, string> = {
   alert: "var(--destructive, #e34948)",
   fg: "color-mix(in oklab, var(--foreground) 72%, transparent)",
 };
-
-/** Facet shade levels of the low-poly design: 0 darkest. */
-export const PERSONA_SHADE_LEVELS = 10;
-
-function shadeRamps(): string {
-  const out: string[] = [];
-  for (const tone of Object.keys(TONES)) {
-    for (let k = 0; k < PERSONA_SHADE_LEVELS; k++) {
-      const s = k / (PERSONA_SHADE_LEVELS - 1);
-      const v =
-        s < 0.62
-          ? `color-mix(in oklab, var(--t-${tone}) ${Math.round(50 + (s / 0.62) * 50)}%, black)`
-          : `color-mix(in oklab, var(--t-${tone}) ${Math.round(100 - ((s - 0.62) / 0.38) * 42)}%, white)`;
-      out.push(`--s-${tone}-${k}:${v};`);
-    }
-  }
-  return out.join("");
-}
 
 const keyframes = `
 @keyframes pz-breathe{from{transform:scale(1,1)}to{transform:scale(1.03,.97)}}
@@ -96,7 +78,6 @@ export const PERSONA_CSS = [
   `${R}[data-tint=warning]{--pb:color-mix(in oklab,var(--pa) 58%,var(--warning,#eda100))}`,
   `${R}[data-tint=destructive]{--pb:color-mix(in oklab,var(--pa) 38%,var(--destructive,#e34948))}`,
   `${R}[data-tint=info]{--pb:color-mix(in oklab,var(--pa) 82%,var(--info,#2a78d6))}`,
-  `${R}[data-design=lowpoly]{${shadeRamps()}}`,
   `${R} [data-tone]{transition:fill .5s,stroke .5s}`,
   `${R} .pz-body,${R} .pz-float,${R} .pz-shadow,${R} .pz-eye,${R} .pz-chew,${R} .pz-sign>*,${R} .pz-spin{transform-box:fill-box;transform-origin:50% 100%}`,
   `${R} .pz-eye,${R} .pz-chew,${R} .pz-sign>*,${R} .pz-spin{transform-origin:50% 50%}`,
