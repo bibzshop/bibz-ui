@@ -8,6 +8,30 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-7-0",
+    version: "1.7.0",
+    date: "Dec 15, 2026",
+    title: "A Dial worth turning",
+    summary:
+      "The Dial gets a real design pass. Four appearances (segments, a toothed track under a lens, frosted glass, minimal names on a rail), three sizes, rings that fan out from the lens, a chip or a hub naming the pick, a floating wheel that turns its back to the nearest edge, and a cog that turns into a close button.",
+    changes: [
+      {
+        id: "170-1",
+        category: "added",
+        title:
+          "dial: appearance (segments, track, glass, minimal) and size (sm, md, lg); items take an icon and a colour swatch; a readout chip, or a hub in fullscreen, names the pick",
+        ref: "dial",
+      },
+      {
+        id: "170-2",
+        category: "fixed",
+        title:
+          "dial: names centred on their tiles, the pick kept under the lens when the stage resizes, frosted rings no longer blur a square, a floating wheel near an edge opens as a half or a quarter",
+        ref: "dial",
+      },
+    ],
+  },
+  {
     id: "v1-6-0",
     version: "1.6.0",
     date: "Dec 15, 2026",

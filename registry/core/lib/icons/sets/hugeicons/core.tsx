@@ -3,6 +3,9 @@ import type { IconTable as Table } from "../../store";
 import { hi } from "./hi";
 import Activity01Icon from "@hugeicons/core-free-icons/Activity01Icon";
 import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
+import AlignHorizontalCenterIcon from "@hugeicons/core-free-icons/AlignHorizontalCenterIcon";
+import AlignLeftIcon from "@hugeicons/core-free-icons/AlignLeftIcon";
+import AlignRightIcon from "@hugeicons/core-free-icons/AlignRightIcon";
 import CursorInWindowIcon from "@hugeicons/core-free-icons/CursorInWindowIcon";
 import Archive02Icon from "@hugeicons/core-free-icons/Archive02Icon";
 import ArrowDown02Icon from "@hugeicons/core-free-icons/ArrowDown02Icon";
@@ -310,6 +313,9 @@ export const icons: Table = {
   Activity: hi(Activity01Icon),
   AlertCircle: hi(AlertCircleIcon),
   AlertTriangle: hi(AlertCircleIcon),
+  AlignCenter: hi(AlignHorizontalCenterIcon),
+  AlignLeft: hi(AlignLeftIcon),
+  AlignRight: hi(AlignRightIcon),
   AppWindow: hi(CursorInWindowIcon),
   Archive: hi(Archive02Icon),
   ArrowDown: hi(ArrowDown02Icon),

@@ -1,35 +1,43 @@
 /**
- * Dial — a radial menu of cogwheels. A round button; tap it and rings open
+ * Dial — a radial menu of cogwheels. A round button; tap it and rings fan out
  * around it, one ring per setting; press and hold it and another set opens.
- * Every ring turns (drag along it, scroll on it, arrow keys, or tap an item)
- * and the item under the pointer is picked live, at every notch.
+ * Every ring turns (drag along it, scroll on it, arrow keys, or tap a name)
+ * and the name under the lens is picked live, at every notch.
  *
  * Parts: Dial (root and stage), DialTrigger (the round button), DialLayer
  * (`on="tap"` or `on="hold"`: the rings that open on a tap or a hold),
- * DialRing (one ring: `items`, `value` / `defaultValue`, `onValueChange`
- * live, `onValueCommit` once settled, `label`).
- * Dial props: `variant` — corner (a quarter of a wheel from a corner), edge
- * (half a wheel along a side), fullscreen (whole wheels over a dimmed page,
- * names in the middle), floating (a button you drag anywhere, full wheels
- * around it); `anchor` (corner or side); `strategy` (fixed to the window,
- * or absolute in a positioned parent); `holdDelay` (ms).
+ * DialRing (one ring: `items` with an optional `icon` and `color`, `value` /
+ * `defaultValue`, `onValueChange` live, `onValueCommit` once settled, `label`).
+ * Dial props:
+ * - `variant`: corner (a quarter wheel hugging a corner), edge (half a wheel
+ *   along a side), fullscreen (whole wheels over a dimmed page, the pick named
+ *   in the middle), floating (a button you drag anywhere, wheels round it);
+ * - `appearance`: segments (each name a tile, the pick filled), track (a
+ *   toothed bezel under a fixed lens), glass (the same, frosted), minimal
+ *   (names only, an accent under the pick);
+ * - `size` (sm, md, lg), `anchor` (corner or side), `strategy` (fixed to the
+ *   window, or absolute in a positioned parent), `holdDelay` (ms).
  */
 "use client";
 
 import { AnimatePresence, animate, type MotionValue, motion, useMotionValue, useTransform } from "motion/react";
 import * as React from "react";
-import { Cog } from "@/registry/core/lib/icons";
+import { Cog, X } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
 
 export interface DialItem {
   readonly value: string;
   readonly label: string;
-  /** A swatch next to the name: any CSS colour or gradient. */
+  /** Drawn above the name. */
+  readonly icon?: React.ReactNode;
+  /** A swatch before the name: any CSS colour or gradient. */
   readonly color?: string;
 }
 
 export type DialVariant = "corner" | "edge" | "fullscreen" | "floating";
+export type DialAppearance = "segments" | "track" | "glass" | "minimal";
+export type DialSize = "sm" | "md" | "lg";
 export type DialAnchor =
   | "top-left"
   | "top-right"
@@ -46,10 +54,16 @@ interface Point {
   readonly x: number;
   readonly y: number;
 }
+interface Band {
+  readonly inner: number;
+  readonly outer: number;
+}
 
 const TRIGGER = 56;
 const INSET = 16;
 const GAP = 6;
+const BAND: Record<DialSize, number> = { sm: 46, md: 58, lg: 74 };
+const TEXT: Record<DialSize, string> = { sm: "text-[11px]", md: "text-xs", lg: "text-sm" };
 /** Screen angles (degrees, clockwise from the right) where each corner's quarter starts. */
 const CORNER_START: Record<Corner, number> = {
   "bottom-right": 180,
@@ -60,8 +74,9 @@ const CORNER_START: Record<Corner, number> = {
 const SIDE_START: Record<Side, number> = { right: 90, bottom: 180, left: 270, top: 0 };
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
+const deg = (r: number) => (r * 180) / Math.PI;
 const wrap = (i: number, n: number) => ((i % n) + n) % n;
-const norm180 = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
+const norm180 = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 const isSide = (a: DialAnchor): a is Side => a in SIDE_START;
@@ -91,54 +106,68 @@ interface Geometry {
   readonly start: number;
   readonly span: number;
   readonly pointer: number;
-  readonly bands: readonly { readonly inner: number; readonly outer: number }[];
+  readonly bands: readonly Band[];
 }
 
-function layout(variant: DialVariant, anchor: DialAnchor, n: number, w: number, h: number, at: Point): Geometry {
-  const hub = TRIGGER / 2 + 14;
+/** Where the wheels turn and how thick each ring is: corner and edge wheels turn about the
+ *  stage's own corner or side, so their rings meet the edges; the others turn about a point. */
+function layout(variant: DialVariant, anchor: DialAnchor, size: DialSize, n: number, w: number, h: number, at: Point) {
+  const clear = TRIGGER / 2 + 12;
   let cx = at.x;
   let cy = at.y;
   let start = 90;
   let span = 360;
-  let r0 = hub;
-  let room = hub + n * 62;
-  let thickest = 56;
+  let r0 = clear;
+  let room = Number.POSITIVE_INFINITY;
+  let band = BAND[size];
   if (variant === "corner") {
     const corner = cornerOf(anchor);
+    cx = corner.endsWith("right") ? w : 0;
+    cy = corner.startsWith("bottom") ? h : 0;
     start = CORNER_START[corner];
     span = 90;
-    const across = corner.endsWith("right") ? cx - INSET : w - cx - INSET;
-    const down = corner.startsWith("bottom") ? cy - INSET : h - cy - INSET;
-    r0 = hub + Math.max(0, 3 - n) * 24;
-    room = Math.min(across, down, r0 + n * 64);
-    thickest = 58;
+    r0 = Math.hypot(at.x - cx, at.y - cy) + clear;
+    room = Math.min(w, h) - 8;
   } else if (variant === "edge") {
     const side = sideOf(anchor);
+    if (side === "left" || side === "right") cx = side === "right" ? w : 0;
+    else cy = side === "bottom" ? h : 0;
     start = SIDE_START[side];
     span = 180;
-    room =
-      side === "left" || side === "right"
-        ? Math.min(h / 2 - INSET, side === "right" ? cx - INSET : w - cx - INSET)
-        : Math.min(w / 2 - INSET, side === "bottom" ? cy - INSET : h - cy - INSET);
-    thickest = 110;
+    r0 = Math.hypot(at.x - cx, at.y - cy) + clear;
+    room = side === "left" || side === "right" ? Math.min(h / 2, w) - 8 : Math.min(w / 2, h) - 8;
+    band *= 1.25;
   } else if (variant === "fullscreen") {
     cx = w / 2;
     cy = h / 2;
-    r0 = Math.min(w, h) * 0.17;
-    room = Math.min(w, h) / 2 - INSET;
-    thickest = 96;
+    r0 = Math.max(clear + 16, Math.min(w, h) * 0.15);
+    room = Math.min(w, h) / 2 - 12;
+    band *= 1.3;
   }
-  const thick = clamp((room - r0) / Math.max(1, n) - GAP, 40, thickest);
-  const bands = Array.from({ length: n }, (_, i) => {
+  if (variant === "floating") {
+    // Near an edge the wheel turns its back to it: half a wheel, or a quarter in a corner.
+    const reach = r0 + n * (band + GAP) + 8;
+    const nearX = at.x < reach ? -1 : at.x > w - reach ? 1 : 0;
+    const nearY = at.y < reach ? -1 : at.y > h - reach ? 1 : 0;
+    if (nearX || nearY) {
+      const away = deg(Math.atan2(-nearY, -nearX));
+      span = nearX && nearY ? 90 : 180;
+      start = away - span / 2;
+      room = nearX && nearY ? Math.min(w, h) - 8 : nearX ? Math.min(w - 8, h / 2) : Math.min(h - 8, w / 2);
+    }
+  }
+  const thick = Math.max(36, Math.min(band, (room - r0) / Math.max(1, n) - GAP));
+  const bands = Array.from({ length: n }, (_, i): Band => {
     const inner = r0 + i * (thick + GAP);
     return { inner, outer: inner + thick };
   });
-  return { variant, cx, cy, start, span, pointer: start + span / 2, bands };
+  return { variant, cx, cy, start, span, pointer: start + span / 2, bands } satisfies Geometry;
 }
 
-/** An annulus sector between two screen angles (a full ring when the span is 360°). */
+/** An annulus sector between two screen angles (a full ring at 360°). */
 function sector(cx: number, cy: number, ri: number, ro: number, a0: number, a1: number): string {
-  const p = (r: number, a: number) => `${cx + r * Math.cos(rad(a))} ${cy + r * Math.sin(rad(a))}`;
+  const p = (r: number, a: number) =>
+    `${(cx + r * Math.cos(rad(a))).toFixed(2)} ${(cy + r * Math.sin(rad(a))).toFixed(2)}`;
   if (a1 - a0 >= 359.9) {
     return `M${cx + ro} ${cy}A${ro} ${ro} 0 1 1 ${cx - ro} ${cy}A${ro} ${ro} 0 1 1 ${cx + ro} ${cy}Z M${cx + ri} ${cy}A${ri} ${ri} 0 1 0 ${cx - ri} ${cy}A${ri} ${ri} 0 1 0 ${cx + ri} ${cy}Z`;
   }
@@ -146,10 +175,36 @@ function sector(cx: number, cy: number, ri: number, ro: number, a0: number, a1: 
   return `M${p(ro, a0)}A${ro} ${ro} 0 ${large} 1 ${p(ro, a1)}L${p(ri, a1)}A${ri} ${ri} 0 ${large} 0 ${p(ri, a0)}Z`;
 }
 
+/** An annulus sector with rounded corners (radius `r`, shrunk to fit a thin sector). */
+function roundSector(cx: number, cy: number, b: Band, a0: number, a1: number, r: number): string {
+  const ri = b.inner;
+  const ro = b.outer;
+  const rr = Math.min(r, (ro - ri) / 2, (rad(a1 - a0) * ri) / 2);
+  if (rr <= 0.5) return sector(cx, cy, ri, ro, a0, a1);
+  const p = (d: number, a: number) =>
+    `${(cx + d * Math.cos(rad(a))).toFixed(2)} ${(cy + d * Math.sin(rad(a))).toFixed(2)}`;
+  const dO = deg(rr / ro);
+  const dI = deg(rr / ri);
+  const large = a1 - a0 - 2 * dO > 180 ? 1 : 0;
+  return [
+    `M${p(ro, a0 + dO)}`,
+    `A${ro} ${ro} 0 ${large} 1 ${p(ro, a1 - dO)}`,
+    `Q${p(ro, a1)} ${p(ro - rr, a1)}`,
+    `L${p(ri + rr, a1)}`,
+    `Q${p(ri, a1)} ${p(ri, a1 - dI)}`,
+    `A${ri} ${ri} 0 ${large} 0 ${p(ri, a0 + dI)}`,
+    `Q${p(ri, a0)} ${p(ri + rr, a0)}`,
+    `L${p(ro - rr, a0)}`,
+    `Q${p(ro, a0)} ${p(ro, a0 + dO)}Z`,
+  ].join("");
+}
+
 interface DialContextValue {
   readonly variant: DialVariant;
+  readonly appearance: DialAppearance;
+  readonly size: DialSize;
   readonly anchor: DialAnchor;
-  readonly size: { readonly w: number; readonly h: number };
+  readonly box: { readonly w: number; readonly h: number };
   readonly at: Point;
   readonly layer: Layer | null;
   readonly setLayer: (next: Layer | null) => void;
@@ -173,6 +228,8 @@ function useDial() {
 
 export interface DialProps extends Omit<React.ComponentProps<"div">, "children"> {
   variant?: DialVariant;
+  appearance?: DialAppearance;
+  size?: DialSize;
   /** A corner for corner, fullscreen and floating (where the button sits); a side for edge. */
   anchor?: DialAnchor;
   /** `fixed`: over the window. `absolute`: over the nearest positioned parent. */
@@ -187,6 +244,8 @@ export interface DialProps extends Omit<React.ComponentProps<"div">, "children">
 
 function Dial({
   variant = "corner",
+  appearance = "segments",
+  size = "md",
   anchor = "bottom-right",
   strategy = "fixed",
   holdDelay = 450,
@@ -199,14 +258,14 @@ function Dial({
   const stage = React.useRef<HTMLDivElement>(null);
   const [inner, setInner] = React.useState<Layer | null>(null);
   const layer = open === undefined ? inner : open;
-  const [size, setSize] = React.useState({ w: 0, h: 0 });
+  const [box, setBox] = React.useState({ w: 0, h: 0 });
   const [moved, setMoved] = React.useState<Point | null>(null);
   const [shown, setShown] = React.useState<{ label?: string; value?: string }>({});
 
   React.useLayoutEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
@@ -217,6 +276,7 @@ function Dial({
   const setLayer = React.useCallback(
     (next: Layer | null) => {
       setInner(next);
+      if (!next) setShown({});
       onOpenChange?.(next);
     },
     [onOpenChange],
@@ -238,14 +298,16 @@ function Dial({
   );
   const at =
     variant === "floating" && moved
-      ? { x: clamp(moved.x, TRIGGER / 2, size.w - TRIGGER / 2), y: clamp(moved.y, TRIGGER / 2, size.h - TRIGGER / 2) }
-      : triggerPoint(variant, anchor, size.w, size.h);
+      ? { x: clamp(moved.x, TRIGGER / 2, box.w - TRIGGER / 2), y: clamp(moved.y, TRIGGER / 2, box.h - TRIGGER / 2) }
+      : triggerPoint(variant, anchor, box.w, box.h);
   const show = React.useCallback((label?: string, value?: string) => setShown({ label, value }), []);
 
   const ctx: DialContextValue = {
     variant,
-    anchor,
+    appearance,
     size,
+    anchor,
+    box,
     at,
     layer,
     setLayer,
@@ -263,6 +325,7 @@ function Dial({
         ref={stage}
         data-slot="dial"
         data-variant={variant}
+        data-appearance={appearance}
         data-open={layer ?? undefined}
         className={cn("pointer-events-none inset-0 z-50", strategy === "fixed" ? "fixed" : "absolute", className)}
         {...props}
@@ -280,6 +343,7 @@ function DialTrigger({ className, children, style, ...props }: React.ComponentPr
   const press = React.useRef<{ x: number; y: number; from: Point; held: boolean; drag: boolean } | null>(null);
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   const [holding, setHolding] = React.useState(false);
+  const open = ctx.layer !== null;
 
   const stop = () => {
     clearTimeout(timer.current);
@@ -291,14 +355,15 @@ function DialTrigger({ className, children, style, ...props }: React.ComponentPr
     <button
       type="button"
       data-slot="dial-trigger"
+      data-state={open ? "open" : "closed"}
       aria-haspopup="true"
-      aria-expanded={ctx.layer !== null}
+      aria-expanded={open}
       aria-label="Open the dial"
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         press.current = { x: e.clientX, y: e.clientY, from: ctx.at, held: false, drag: false };
-        if (!ctx.hasHold) return;
+        if (!ctx.hasHold || open) return;
         setHolding(true);
         timer.current = setTimeout(() => {
           if (!press.current) return;
@@ -322,7 +387,7 @@ function DialTrigger({ className, children, style, ...props }: React.ComponentPr
         const p = press.current;
         press.current = null;
         stop();
-        if (p && !p.held && !p.drag) ctx.setLayer(ctx.layer ? null : "tap");
+        if (p && !p.held && !p.drag) ctx.setLayer(open ? null : "tap");
       }}
       onPointerCancel={() => {
         press.current = null;
@@ -331,10 +396,14 @@ function DialTrigger({ className, children, style, ...props }: React.ComponentPr
       onClick={(e) => {
         // Keyboard only (pointer presses are handled above): Enter opens the tap layer, Shift+Enter the hold one.
         if (e.detail !== 0) return;
-        ctx.setLayer(ctx.layer ? null : e.shiftKey && ctx.hasHold ? "hold" : "tap");
+        ctx.setLayer(open ? null : e.shiftKey && ctx.hasHold ? "hold" : "tap");
       }}
       className={cn(
-        "pointer-events-auto absolute z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 touch-none place-items-center rounded-full bg-primary text-primary-foreground shadow-lg outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-6",
+        "pointer-events-auto absolute z-20 grid size-14 -translate-1/2 touch-none place-items-center rounded-full shadow-lg outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-6",
+        "transition-transform duration-fast active:scale-95",
+        ctx.appearance === "glass"
+          ? "border border-line bg-popover/60 text-foreground backdrop-blur-xl"
+          : "bg-primary text-primary-foreground",
         ctx.variant === "floating" && "cursor-grab active:cursor-grabbing",
         className,
       )}
@@ -356,11 +425,21 @@ function DialTrigger({ className, children, style, ...props }: React.ComponentPr
         />
       </svg>
       <motion.span
-        className="grid place-items-center"
-        animate={{ rotate: ctx.layer ? 90 : 0 }}
+        className="col-start-1 row-start-1 grid place-items-center"
+        initial={false}
+        animate={{ rotate: open ? 120 : 0, opacity: open ? 0 : 1, scale: open ? 0.6 : 1 }}
         transition={m.spring.snappy}
       >
         {children ?? <Cog />}
+      </motion.span>
+      <motion.span
+        aria-hidden
+        className="col-start-1 row-start-1 grid place-items-center"
+        initial={false}
+        animate={{ rotate: open ? 0 : -120, opacity: open ? 1 : 0, scale: open ? 1 : 0.6 }}
+        transition={m.spring.snappy}
+      >
+        <X />
       </motion.span>
     </button>
   );
@@ -378,14 +457,16 @@ function DialLayer({ on = "tap", className, children }: DialLayerProps) {
   const ctx = useDial();
   const m = useMotionPreset();
   const rings = React.Children.toArray(children).filter(React.isValidElement);
-  const geo = layout(ctx.variant, ctx.anchor, rings.length, ctx.size.w, ctx.size.h, ctx.at);
+  const geo = layout(ctx.variant, ctx.anchor, ctx.size, rings.length, ctx.box.w, ctx.box.h, ctx.at);
   const full = ctx.variant === "fullscreen";
+  const outer = geo.bands.at(-1)?.outer ?? 120;
   const box = React.useRef<HTMLDivElement>(null);
 
   // Opened from the keyboard: hand focus to the first ring.
   React.useEffect(() => {
     if (ctx.layer !== on) return;
-    if (document.activeElement?.getAttribute("data-slot") !== "dial-trigger") return;
+    const from = document.activeElement;
+    if (from?.getAttribute("data-slot") !== "dial-trigger" || !from.matches(":focus-visible")) return;
     requestAnimationFrame(() => box.current?.querySelector<HTMLElement>('[role="slider"]')?.focus());
   }, [ctx.layer, on]);
 
@@ -400,33 +481,29 @@ function DialLayer({ on = "tap", className, children }: DialLayerProps) {
           className={cn("pointer-events-none absolute inset-0", className)}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{ opacity: 0, scale: 0.96 }}
+          style={{ transformOrigin: `${geo.cx}px ${geo.cy}px` }}
           transition={m.transition.fast}
         >
           <div
             data-slot="dial-scrim"
-            className={cn(
-              "pointer-events-auto absolute inset-0",
-              full ? "bg-background/80 backdrop-blur-md" : "bg-background/10",
-            )}
+            className={cn("pointer-events-auto absolute inset-0", full && "bg-background/75 backdrop-blur-md")}
+            style={
+              full
+                ? undefined
+                : {
+                    background: `radial-gradient(circle at ${geo.cx}px ${geo.cy}px, color-mix(in oklab, var(--background) ${ctx.appearance === "minimal" ? 90 : 55}%, transparent) ${outer * (ctx.appearance === "minimal" ? 1 : 0.7)}px, transparent ${outer * 1.35}px)`,
+                  }
+            }
             onPointerDown={() => ctx.setLayer(null)}
           />
           <GeometryContext.Provider value={geo}>
             {rings.map((ring, i) => (
               <RingIndex.Provider key={ring.key ?? i} value={i}>
-                <motion.div
-                  className="pointer-events-none absolute inset-0"
-                  style={{ transformOrigin: `${geo.cx}px ${geo.cy}px` }}
-                  initial={{ scale: 0.55, opacity: 0, rotate: -12 }}
-                  animate={{ scale: 1, opacity: 1, rotate: 0 }}
-                  exit={{ scale: 0.8, opacity: 0 }}
-                  transition={{ ...m.spring.soft, delay: m.delay(i) }}
-                >
-                  {ring}
-                </motion.div>
+                {ring}
               </RingIndex.Provider>
             ))}
-            {full ? <DialHub geo={geo} /> : null}
+            {full ? <DialHub geo={geo} /> : <DialReadout geo={geo} outer={outer} />}
           </GeometryContext.Provider>
         </motion.div>
       ) : null}
@@ -434,19 +511,63 @@ function DialLayer({ on = "tap", className, children }: DialLayerProps) {
   );
 }
 
-/** Fullscreen only: the middle of the wheels names what you are turning. */
+/** Fullscreen: the middle of the wheels names what you are turning. */
 function DialHub({ geo }: { geo: Geometry }) {
   const { shown } = useDial();
+  const m = useMotionPreset();
   const r = (geo.bands[0]?.inner ?? 60) - GAP * 2;
   return (
-    <div
+    <motion.div
       data-slot="dial-hub"
-      className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-line bg-surface-raised text-center shadow-(--card-shadow) surface-raised"
+      className="pointer-events-none absolute flex -translate-1/2 flex-col items-center justify-center gap-0.5 rounded-full border border-line bg-surface-floating text-center shadow-floating surface-floating"
       style={{ left: geo.cx, top: geo.cy, width: r * 2, height: r * 2 }}
+      initial={{ scale: 0.6, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={m.spring.soft}
     >
-      <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">{shown.label}</span>
-      <span className="max-w-[85%] truncate text-xl font-semibold text-foreground">{shown.value}</span>
-    </div>
+      <span className="text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">{shown.label}</span>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={shown.value}
+          className="max-w-[80%] truncate text-xl font-semibold text-foreground sm:text-2xl"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={m.transition.fast}
+        >
+          {shown.value}
+        </motion.span>
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+/** Corner, edge, floating: a chip past the rings, on the lens's line, naming the pick. */
+function DialReadout({ geo, outer }: { geo: Geometry; outer: number }) {
+  const { shown, box } = useDial();
+  const m = useMotionPreset();
+  const r = outer + 48;
+  const x = clamp(geo.cx + r * Math.cos(rad(geo.pointer)), 72, box.w - 72);
+  const y = clamp(geo.cy + r * Math.sin(rad(geo.pointer)), 20, box.h - 20);
+  return (
+    <AnimatePresence>
+      {shown.value ? (
+        <motion.div
+          data-slot="dial-readout"
+          className="pointer-events-none absolute flex -translate-1/2 items-baseline gap-1.5 rounded-full border border-line bg-surface-floating px-3 py-1.5 whitespace-nowrap shadow-floating surface-floating"
+          style={{ left: x, top: y }}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          transition={m.spring.snappy}
+        >
+          <span className="text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+            {shown.label}
+          </span>
+          <span className="text-sm font-semibold text-foreground">{shown.value}</span>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
   );
 }
 
@@ -458,7 +579,7 @@ export interface DialRingProps {
   onValueChange?: (value: string) => void;
   /** Fires once the ring settles (release, key, tap). */
   onValueCommit?: (value: string) => void;
-  /** What the ring picks: shown above the pick, read by assistive tech. */
+  /** What the ring picks: shown with the pick, read by assistive tech. */
   label?: string;
   className?: string;
 }
@@ -472,8 +593,9 @@ function DialRing({ items, value, defaultValue, onValueChange, onValueCommit, la
   const mid = (band.inner + band.outer) / 2;
   const n = items.length;
   const span = geo?.span ?? 360;
-  // About 84px between two names; a short list spreads over the whole arc instead.
-  const natural = Math.max(9, (84 / mid) * (180 / Math.PI));
+  const hasIcons = items.some((it) => it.icon);
+  // Room for a name between two notches; a short list shares the whole arc instead.
+  const natural = Math.max(8, deg((hasIcons ? 76 : 88) / mid));
   const step = n * natural <= span ? span / Math.max(1, n) : natural;
 
   const [inner, setInner] = React.useState(defaultValue ?? items[0]?.value);
@@ -484,10 +606,11 @@ function DialRing({ items, value, defaultValue, onValueChange, onValueCommit, la
   );
   const rotation = useMotionValue(-index * step);
   const counter = useTransform(rotation, (r) => -r);
+  const sweep = useMotionValue(0);
   const [center, setCenter] = React.useState(index);
   const [focused, setFocused] = React.useState(false);
   const drag = React.useRef<{ last: number; moved: number } | null>(null);
-  const path = React.useRef<SVGPathElement>(null);
+  const hit = React.useRef<SVGPathElement>(null);
   const live = React.useRef(index);
   live.current = index;
   const { show } = ctx;
@@ -516,6 +639,18 @@ function DialRing({ items, value, defaultValue, onValueChange, onValueCommit, la
     [pick, rotation, step, m, items, n, onValueCommit],
   );
 
+  // The innermost ring names its pick as the layer opens.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on open only.
+  React.useEffect(() => {
+    if (ringIndex === 0) show(label, items[index]?.label);
+  }, []);
+
+  // The ring fans out from the lens when its layer opens.
+  React.useEffect(() => {
+    const run = animate(sweep, 1, { ...m.spring.soft, delay: m.delay(ringIndex) });
+    return () => run.stop();
+  }, [sweep, m, ringIndex]);
+
   // A value set from outside turns the ring the short way round.
   React.useEffect(() => {
     if (drag.current || n === 0 || wrap(center, n) === index) return;
@@ -534,8 +669,14 @@ function DialRing({ items, value, defaultValue, onValueChange, onValueCommit, la
     animate(rotation, -best * step, m.spring.snappy);
   }, [index, center, n, step, rotation, m]);
 
+  // The stage resized and the notches moved: put the pick back under the lens.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on a new step only.
   React.useEffect(() => {
-    const el = path.current;
+    if (!drag.current) rotation.set(-center * step);
+  }, [step]);
+
+  React.useEffect(() => {
+    const el = hit.current;
     if (!el) return;
     let acc = 0;
     const onWheel = (e: WheelEvent) => {
@@ -550,12 +691,27 @@ function DialRing({ items, value, defaultValue, onValueChange, onValueCommit, la
     return () => el.removeEventListener("wheel", onWheel);
   }, [settle, rotation, step]);
 
+  const g = geo ?? { cx: 0, cy: 0, pointer: 0, variant: ctx.variant };
+  const arc = (s: number, ri: number, ro: number) =>
+    sector(g.cx, g.cy, ri, ro, g.pointer - (span / 2) * s, g.pointer + (span / 2) * s);
+  const body = useTransform(sweep, (s) => arc(Math.max(0.001, s), band.inner, band.outer));
+  const windowClip = useTransform(
+    sweep,
+    (s) => `path(evenodd, "${arc(Math.max(0.001, s), band.inner - 2, band.outer + 8)}")`,
+  );
+  const rail = useTransform(sweep, (s) => arc(Math.max(0.001, s), band.inner + 2, band.inner + 3));
+  const glassMask = useTransform(sweep, (s) => {
+    const open = span * Math.max(0.001, Math.min(1, s));
+    const from = (geo?.pointer ?? 0) + 90 - open / 2;
+    return `radial-gradient(circle, transparent ${band.inner}px, #000 ${band.inner + 0.5}px), conic-gradient(from ${from}deg, #000 ${open}deg, transparent ${open}deg)`;
+  });
+
   if (!geo || n === 0) return null;
 
   const angleAt = (x: number, y: number) => {
     const r = ctx.stage.current?.getBoundingClientRect();
     if (!r) return 0;
-    return (Math.atan2(y - (r.top + geo.cy), x - (r.left + geo.cx)) * 180) / Math.PI;
+    return deg(Math.atan2(y - (r.top + geo.cy), x - (r.left + geo.cx)));
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -568,21 +724,120 @@ function DialRing({ items, value, defaultValue, onValueChange, onValueCommit, la
     e.preventDefault();
   };
 
-  const reach = Math.floor((span >= 360 ? 179 : span / 2 + step) / step);
+  const look = ctx.appearance;
+  const reach = Math.floor((span >= 360 ? 179.9 : span / 2 + step) / step);
   const slots: number[] = [];
   for (let k = center - reach; k <= center + reach; k++) slots.push(k);
-  const width = Math.max(44, rad(step) * mid - 8);
-  const big = geo.variant === "fullscreen" || geo.variant === "edge";
+  // Upright names: the room across a tile is its chord where the ring runs across the
+  // screen, its thickness where the ring runs up and down.
+  const across = Math.abs(Math.sin(rad(geo.pointer)));
+  const width = Math.max(44, across * (rad(step) * mid - 10) + (1 - across) * (band.outer - band.inner - 6));
+  const text = TEXT[geo.variant === "fullscreen" ? "lg" : ctx.size];
+  const lensed = look !== "segments";
 
   return (
-    <div data-slot="dial-ring" className={cn("pointer-events-none absolute inset-0", className)}>
+    <div
+      data-slot="dial-ring"
+      data-appearance={look}
+      data-focused={focused ? "" : undefined}
+      className={cn("pointer-events-none absolute inset-0", className)}
+    >
+      {look === "glass" ? (
+        // A backdrop filter ignores a path clip-path (it blurs the clip's bounding box), so the
+        // frosted ring is a round element masked to the band and the swept angle.
+        <motion.div
+          aria-hidden
+          data-slot="dial-ring-track"
+          className="absolute rounded-full bg-popover/45 backdrop-blur-xl backdrop-saturate-150"
+          style={{
+            left: geo.cx - band.outer,
+            top: geo.cy - band.outer,
+            width: band.outer * 2,
+            height: band.outer * 2,
+            maskImage: glassMask,
+            WebkitMaskImage: glassMask,
+            maskComposite: "intersect",
+            WebkitMaskComposite: "source-in",
+          }}
+        />
+      ) : look === "minimal" ? (
+        <svg aria-hidden data-slot="dial-ring-track" className="absolute inset-0 size-full overflow-visible">
+          <motion.path d={rail} className="fill-line-strong" />
+        </svg>
+      ) : (
+        <svg aria-hidden data-slot="dial-ring-track" className="absolute inset-0 size-full overflow-visible">
+          <motion.path
+            d={body}
+            fillRule="evenodd"
+            className={look === "track" ? "fill-popover drop-shadow-sm" : "fill-foreground/5"}
+          />
+        </svg>
+      )}
       <svg aria-hidden className="absolute inset-0 size-full overflow-visible">
-        <path
-          ref={path}
-          d={sector(geo.cx, geo.cy, band.inner, band.outer, geo.start, geo.start + span)}
+        {lensed ? (
+          <path
+            data-slot="dial-ring-lens"
+            d={
+              look === "minimal"
+                ? roundSector(
+                    geo.cx,
+                    geo.cy,
+                    { inner: band.inner + 1, outer: band.inner + 4 },
+                    geo.pointer - step / 4,
+                    geo.pointer + step / 4,
+                    2,
+                  )
+                : roundSector(
+                    geo.cx,
+                    geo.cy,
+                    { inner: band.inner + 4, outer: band.outer - 4 },
+                    geo.pointer - step / 2 + deg(4 / mid),
+                    geo.pointer + step / 2 - deg(4 / mid),
+                    10,
+                  )
+            }
+            className={cn(
+              look === "minimal" && "fill-primary",
+              look === "track" && "fill-primary/12 stroke-primary/45 stroke-[1.5]",
+              look === "glass" && "fill-background/80 stroke-line drop-shadow-md",
+            )}
+          />
+        ) : null}
+      </svg>
+      <motion.div aria-hidden className="absolute inset-0" style={{ clipPath: windowClip }}>
+        <motion.div className="absolute size-0" style={{ left: geo.cx, top: geo.cy, rotate: rotation }}>
+          {slots.map((k) => {
+            const item = items[wrap(k, n)];
+            return item ? (
+              <Slot
+                key={k}
+                offset={k * step}
+                pointer={geo.pointer}
+                band={band}
+                mid={mid}
+                span={span}
+                step={step}
+                width={width}
+                rotation={rotation}
+                counter={counter}
+                item={item}
+                active={k === center}
+                label={label}
+                look={look}
+                text={text}
+              />
+            ) : null;
+          })}
+        </motion.div>
+      </motion.div>
+      <svg aria-hidden className="absolute inset-0 size-full overflow-visible">
+        <motion.path
+          ref={hit}
+          d={body}
           fillRule="evenodd"
           className={cn(
-            "pointer-events-auto cursor-grab touch-none fill-popover/90 stroke-line drop-shadow-md active:cursor-grabbing",
+            "pointer-events-auto cursor-grab touch-none fill-transparent active:cursor-grabbing",
+            look === "segments" || look === "minimal" ? "stroke-transparent" : "stroke-line",
             focused && "stroke-ring stroke-2",
           )}
           onPointerDown={(e) => {
@@ -614,41 +869,7 @@ function DialRing({ items, value, defaultValue, onValueChange, onValueCommit, la
             settle(Math.round(-rotation.get() / step));
           }}
         />
-        <path
-          data-slot="dial-ring-window"
-          d={sector(
-            geo.cx,
-            geo.cy,
-            band.inner + 2,
-            band.outer - 2,
-            geo.pointer - step / 2 + 1,
-            geo.pointer + step / 2 - 1,
-          )}
-          className="pointer-events-none fill-primary/15 stroke-primary/50"
-        />
       </svg>
-      <motion.div className="absolute size-0" style={{ left: geo.cx, top: geo.cy, rotate: rotation }}>
-        {slots.map((k) => {
-          const item = items[wrap(k, n)];
-          return item ? (
-            <Slot
-              key={k}
-              angle={geo.pointer + k * step}
-              offset={k * step}
-              radius={mid}
-              span={span}
-              step={step}
-              width={width}
-              rotation={rotation}
-              counter={counter}
-              item={item}
-              active={k === center}
-              label={label}
-              big={big}
-            />
-          ) : null;
-        })}
-      </motion.div>
       <div
         role="slider"
         tabIndex={0}
@@ -669,11 +890,12 @@ function DialRing({ items, value, defaultValue, onValueChange, onValueCommit, la
   );
 }
 
-/** One name on a ring: carried round by the ring, kept upright, faded at the arc's ends. */
+/** One name on a ring: its tile or tooth, carried round by the ring, the name kept upright. */
 function Slot({
-  angle,
   offset,
-  radius,
+  pointer,
+  band,
+  mid,
   span,
   step,
   width,
@@ -682,11 +904,13 @@ function Slot({
   item,
   active,
   label,
-  big,
+  look,
+  text,
 }: {
-  angle: number;
   offset: number;
-  radius: number;
+  pointer: number;
+  band: Band;
+  mid: number;
   span: number;
   step: number;
   width: number;
@@ -695,41 +919,98 @@ function Slot({
   item: DialItem;
   active: boolean;
   label: string | undefined;
-  big: boolean;
+  look: DialAppearance;
+  text: string;
 }) {
+  const a = pointer + offset;
   const opacity = useTransform(rotation, (r) => {
     if (span >= 360) return 1;
     const d = Math.abs(norm180(offset + r));
-    return clamp((span / 2 - step * 0.1 - d) / (step * 0.45), 0, 1);
+    return clamp((span / 2 + step * 0.1 - d) / (step * 0.5), 0, 1);
   });
+  const tooth = deg(3 / band.outer);
+  const onLens = active && look === "segments";
   return (
     <motion.div
       data-slot="dial-item"
       data-active={active ? "" : undefined}
       className="absolute top-0 left-0"
-      style={{ x: radius * Math.cos(rad(angle)), y: radius * Math.sin(rad(angle)), opacity }}
+      style={{ opacity }}
     >
+      {look === "segments" ? (
+        <svg aria-hidden className="absolute top-0 left-0 overflow-visible" width="1" height="1">
+          <path
+            d={roundSector(
+              0,
+              0,
+              { inner: band.inner + 1, outer: band.outer - 1 },
+              a - step / 2 + deg(3 / mid),
+              a + step / 2 - deg(3 / mid),
+              10,
+            )}
+            className={cn(
+              "transition-[fill,stroke] duration-fast",
+              active ? "fill-primary stroke-primary" : "fill-popover stroke-line",
+            )}
+          />
+        </svg>
+      ) : look === "track" || look === "glass" ? (
+        <svg aria-hidden className="absolute top-0 left-0 overflow-visible" width="1" height="1">
+          <path
+            d={sector(0, 0, band.outer - 1, band.outer + 5, a + step / 2 - tooth, a + step / 2 + tooth)}
+            className={look === "glass" ? "fill-popover/60" : "fill-surface-floating stroke-line"}
+          />
+          <path
+            d={sector(0, 0, band.inner + 3, band.inner + 7, a + step / 2 - tooth / 3, a + step / 2 + tooth / 3)}
+            className="fill-line-strong"
+          />
+        </svg>
+      ) : null}
       <motion.div
-        style={{ rotate: counter, maxWidth: width }}
-        className="flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center leading-tight"
+        className="absolute top-0 left-0 size-0"
+        style={{ x: mid * Math.cos(rad(a)), y: mid * Math.sin(rad(a)), rotate: counter }}
       >
-        {active && label ? (
-          <span className="text-[9px] font-medium tracking-wider whitespace-nowrap text-muted-foreground uppercase">
-            {label}
-          </span>
-        ) : null}
-        <span
-          className={cn(
-            "flex max-w-full items-center gap-1 whitespace-nowrap",
-            big ? "text-sm" : "text-xs",
-            active ? "font-semibold text-foreground" : "text-muted-foreground",
-          )}
-        >
-          {item.color ? (
-            <span className="size-2.5 shrink-0 rounded-full border border-line" style={{ background: item.color }} />
+        <div className="flex -translate-1/2 flex-col items-center gap-0.5 text-center leading-tight" style={{ width }}>
+          {item.icon ? (
+            <span
+              className={cn(
+                "grid place-items-center [&_svg]:size-4",
+                onLens ? "text-primary-foreground" : active ? "text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {item.icon}
+            </span>
           ) : null}
-          <span className="truncate">{item.label}</span>
-        </span>
+          {active && label && !item.icon && width >= 64 ? (
+            <span
+              className={cn(
+                "text-[9px] font-medium tracking-[0.14em] whitespace-nowrap uppercase",
+                onLens ? "text-primary-foreground/75" : "text-muted-foreground",
+              )}
+            >
+              {label}
+            </span>
+          ) : null}
+          <span
+            className={cn(
+              "flex max-w-full items-center gap-1 whitespace-nowrap transition-colors duration-fast",
+              text,
+              onLens
+                ? "font-semibold text-primary-foreground"
+                : active
+                  ? "font-semibold text-foreground"
+                  : "font-medium text-foreground/70",
+            )}
+          >
+            {item.color ? (
+              <span
+                className="size-2.5 shrink-0 rounded-full ring-1 ring-foreground/15"
+                style={{ background: item.color }}
+              />
+            ) : null}
+            <span className="truncate">{item.label}</span>
+          </span>
+        </div>
       </motion.div>
     </motion.div>
   );

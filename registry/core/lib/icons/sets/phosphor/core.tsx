@@ -3,6 +3,9 @@ import type { IconTable as Table } from "../../store";
 import { Pulse as PPulse } from "@phosphor-icons/react/dist/csr/Pulse";
 import { WarningCircle as PWarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { Warning as PWarning } from "@phosphor-icons/react/dist/csr/Warning";
+import { AlignCenterHorizontal as PAlignCenterHorizontal } from "@phosphor-icons/react/dist/csr/AlignCenterHorizontal";
+import { AlignLeft as PAlignLeft } from "@phosphor-icons/react/dist/csr/AlignLeft";
+import { AlignRight as PAlignRight } from "@phosphor-icons/react/dist/csr/AlignRight";
 import { AppWindow as PAppWindow } from "@phosphor-icons/react/dist/csr/AppWindow";
 import { Archive as PArchive } from "@phosphor-icons/react/dist/csr/Archive";
 import { ArrowDown as PArrowDown } from "@phosphor-icons/react/dist/csr/ArrowDown";
@@ -260,6 +263,9 @@ export const icons: Table = {
   Activity: PPulse,
   AlertCircle: PWarningCircle,
   AlertTriangle: PWarning,
+  AlignCenter: PAlignCenterHorizontal,
+  AlignLeft: PAlignLeft,
+  AlignRight: PAlignRight,
   AppWindow: PAppWindow,
   Archive: PArchive,
   ArrowDown: PArrowDown,

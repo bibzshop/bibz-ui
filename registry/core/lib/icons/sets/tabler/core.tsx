@@ -3,6 +3,9 @@ import type { IconTable as Table } from "../../store";
 import IconActivity from "@tabler/icons-react/icons/IconActivity";
 import IconAlertCircle from "@tabler/icons-react/icons/IconAlertCircle";
 import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
+import IconAlignCenter from "@tabler/icons-react/icons/IconAlignCenter";
+import IconAlignLeft from "@tabler/icons-react/icons/IconAlignLeft";
+import IconAlignRight from "@tabler/icons-react/icons/IconAlignRight";
 import IconAppWindow from "@tabler/icons-react/icons/IconAppWindow";
 import IconArchive from "@tabler/icons-react/icons/IconArchive";
 import IconArrowDown from "@tabler/icons-react/icons/IconArrowDown";
@@ -237,10 +240,7 @@ import IconTag from "@tabler/icons-react/icons/IconTag";
 import IconTarget from "@tabler/icons-react/icons/IconTarget";
 import IconTelescope from "@tabler/icons-react/icons/IconTelescope";
 import IconTerminal from "@tabler/icons-react/icons/IconTerminal";
-import IconAlignCenter from "@tabler/icons-react/icons/IconAlignCenter";
-import IconAlignRight from "@tabler/icons-react/icons/IconAlignRight";
 import IconAlignJustified from "@tabler/icons-react/icons/IconAlignJustified";
-import IconAlignLeft from "@tabler/icons-react/icons/IconAlignLeft";
 import IconThumbDown from "@tabler/icons-react/icons/IconThumbDown";
 import IconThumbUp from "@tabler/icons-react/icons/IconThumbUp";
 import IconTrash from "@tabler/icons-react/icons/IconTrash";
@@ -275,6 +275,9 @@ export const icons: Table = {
   Activity: IconActivity,
   AlertCircle: IconAlertCircle,
   AlertTriangle: IconAlertTriangle,
+  AlignCenter: IconAlignCenter,
+  AlignLeft: IconAlignLeft,
+  AlignRight: IconAlignRight,
   AppWindow: IconAppWindow,
   Archive: IconArchive,
   ArrowDown: IconArrowDown,
