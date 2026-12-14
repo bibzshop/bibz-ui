@@ -52,14 +52,19 @@ const STORIES: KanbanValue<Story> = {
     { id: "s2", title: "Typo-tolerant matching", epic: "search", assignee: "Sam Okafor", points: 5 },
     { id: "s3", title: "Conflict resolution on sync", epic: "mobile", assignee: "Tom Becker", points: 8 },
     { id: "s4", title: "Saved payment methods", epic: "checkout", assignee: "Ana Ruiz", points: 5 },
+    { id: "s9", title: "Synonyms and stop words", epic: "search", assignee: "Sam Okafor", points: 3 },
+    { id: "s10", title: "Background sync scheduler", epic: "mobile", assignee: "Lea Martin", points: 5 },
   ],
   doing: [
     { id: "s5", title: "Apple Pay and Google Pay", epic: "checkout", assignee: "Ana Ruiz", points: 5 },
     { id: "s6", title: "Facets in the sidebar", epic: "search", assignee: "Lea Martin", points: 3 },
+    { id: "s11", title: "Offline banner and retry", epic: "mobile", assignee: "Tom Becker", points: 2 },
   ],
   done: [
     { id: "s7", title: "Order summary panel", epic: "checkout", assignee: "Mei Lin", points: 2 },
     { id: "s8", title: "Local database schema", epic: "mobile", assignee: "Tom Becker", points: 3 },
+    { id: "s12", title: "Index 1M products", epic: "search", assignee: "Sam Okafor", points: 5 },
+    { id: "s13", title: "Guest checkout flow", epic: "checkout", assignee: "Mei Lin", points: 3 },
   ],
 };
 

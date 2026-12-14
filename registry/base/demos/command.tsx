@@ -12,7 +12,7 @@ import { Calendar, CreditCard, Settings, Smile, User } from "@/registry/core/lib
 
 export default function CommandDemo() {
   return (
-    <Command className="max-w-sm rounded-(--overlay-radius) border shadow-(--overlay-shadow)">
+    <Command className="w-96 max-w-full rounded-(--overlay-radius) border shadow-(--overlay-shadow)">
       <CommandInput placeholder="Type a command or search…" />
       <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>

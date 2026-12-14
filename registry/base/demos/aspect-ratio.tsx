@@ -7,7 +7,7 @@ function Frame({ ratio, label, caption }: { ratio: number; label: string; captio
         ratio={ratio}
         className="overflow-hidden rounded-(--card-radius) bg-linear-to-br from-primary/80 via-primary/40 to-accent"
       >
-        <div className="flex size-full items-end justify-between p-3 text-xs font-medium text-primary-foreground tabular-nums">
+        <div className="flex size-full items-end justify-between p-3 text-xs font-medium text-white tabular-nums">
           <span className="rounded-full bg-black/35 px-2 py-0.5">{label}</span>
         </div>
       </AspectRatio>
