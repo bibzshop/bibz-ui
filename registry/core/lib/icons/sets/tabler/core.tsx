@@ -60,6 +60,7 @@ import IconClipboard from "@tabler/icons-react/icons/IconClipboard";
 import IconClock from "@tabler/icons-react/icons/IconClock";
 import IconCode from "@tabler/icons-react/icons/IconCode";
 import IconCoffee from "@tabler/icons-react/icons/IconCoffee";
+import IconSettings from "@tabler/icons-react/icons/IconSettings";
 import IconColumns2 from "@tabler/icons-react/icons/IconColumns2";
 import IconColumns3 from "@tabler/icons-react/icons/IconColumns3";
 import IconCompass from "@tabler/icons-react/icons/IconCompass";
@@ -209,7 +210,6 @@ import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import IconSearchOff from "@tabler/icons-react/icons/IconSearchOff";
 import IconSend from "@tabler/icons-react/icons/IconSend";
 import IconServer from "@tabler/icons-react/icons/IconServer";
-import IconSettings from "@tabler/icons-react/icons/IconSettings";
 import IconShare from "@tabler/icons-react/icons/IconShare";
 import IconShare2 from "@tabler/icons-react/icons/IconShare2";
 import IconShield from "@tabler/icons-react/icons/IconShield";
@@ -337,6 +337,7 @@ export const icons: Table = {
   Code2: IconCode,
   CodeXml: IconCode,
   Coffee: IconCoffee,
+  Cog: IconSettings,
   Columns2: IconColumns2,
   Columns3: IconColumns3,
   Compass: IconCompass,

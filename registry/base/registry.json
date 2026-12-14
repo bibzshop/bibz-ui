@@ -1245,6 +1245,26 @@
       }
     },
     {
+      "name": "dial",
+      "type": "registry:ui",
+      "title": "Dial",
+      "description": "A cogwheel you spin to pick a value live; DialMenu stacks one wheel per category behind a round button.",
+      "dependencies": ["motion@15.0.2"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/button", "@bibz/popover"],
+      "files": [
+        {
+          "path": "ui/dial.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dial.tsx"
+        }
+      ],
+      "categories": ["base", "forms", "toggles"],
+      "meta": {
+        "tags": ["wheel", "rotary", "knob", "cogwheel", "picker", "switcher"],
+        "useCases": ["theme or style switcher", "pick one of many with a spin", "settings quick menu"]
+      }
+    },
+    {
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",

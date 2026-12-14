@@ -60,7 +60,6 @@ import { CloudSun as PCloudSun } from "@phosphor-icons/react/dist/csr/CloudSun";
 import { CloudArrowUp as PCloudArrowUp } from "@phosphor-icons/react/dist/csr/CloudArrowUp";
 import { Clover as PClover } from "@phosphor-icons/react/dist/csr/Clover";
 import { Club as PClub } from "@phosphor-icons/react/dist/csr/Club";
-import { Gear as PGear } from "@phosphor-icons/react/dist/csr/Gear";
 import { Coins as PCoins } from "@phosphor-icons/react/dist/csr/Coins";
 import { Command as PCommand } from "@phosphor-icons/react/dist/csr/Command";
 import { Cube as PCube } from "@phosphor-icons/react/dist/csr/Cube";
@@ -139,7 +138,6 @@ export const icons: Table = {
   CloudUpload: PCloudArrowUp,
   Clover: PClover,
   Club: PClub,
-  Cog: PGear,
   Coins: PCoins,
   Command: PCommand,
   Container: PCube,

@@ -67,6 +67,7 @@ import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import CodeIcon from "@hugeicons/core-free-icons/CodeIcon";
 import CodeXmlIcon from "@hugeicons/core-free-icons/CodeXmlIcon";
 import Coffee01Icon from "@hugeicons/core-free-icons/Coffee01Icon";
+import CogIcon from "@hugeicons/core-free-icons/CogIcon";
 import Layout2ColumnIcon from "@hugeicons/core-free-icons/Layout2ColumnIcon";
 import LeftToRightListBulletIcon from "@hugeicons/core-free-icons/LeftToRightListBulletIcon";
 import CompassIcon from "@hugeicons/core-free-icons/CompassIcon";
@@ -376,6 +377,7 @@ export const icons: Table = {
   Code2: hi(CodeIcon),
   CodeXml: hi(CodeXmlIcon),
   Coffee: hi(Coffee01Icon),
+  Cog: hi(CogIcon),
   Columns2: hi(Layout2ColumnIcon),
   Columns3: hi(LeftToRightListBulletIcon),
   Compass: hi(CompassIcon),

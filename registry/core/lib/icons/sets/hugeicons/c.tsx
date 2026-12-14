@@ -176,7 +176,6 @@ import CloudSyncIcon from "@hugeicons/core-free-icons/CloudSyncIcon";
 import CloudyIcon from "@hugeicons/core-free-icons/CloudyIcon";
 import CloverIcon from "@hugeicons/core-free-icons/CloverIcon";
 import ClubIcon from "@hugeicons/core-free-icons/ClubIcon";
-import CogIcon from "@hugeicons/core-free-icons/CogIcon";
 import Coins01Icon from "@hugeicons/core-free-icons/Coins01Icon";
 import Columns3CogIcon from "@hugeicons/core-free-icons/Columns3CogIcon";
 import CombineIcon from "@hugeicons/core-free-icons/CombineIcon";
@@ -396,7 +395,6 @@ export const icons: Table = {
   Cloudy: hi(CloudyIcon),
   Clover: hi(CloverIcon),
   Club: hi(ClubIcon),
-  Cog: hi(CogIcon),
   Coins: hi(Coins01Icon),
   Columns3Cog: hi(Columns3CogIcon),
   Combine: hi(CombineIcon),

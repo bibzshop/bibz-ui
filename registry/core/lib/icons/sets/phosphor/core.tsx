@@ -58,6 +58,7 @@ import { ClipboardText as PClipboardText } from "@phosphor-icons/react/dist/csr/
 import { Clock as PClock } from "@phosphor-icons/react/dist/csr/Clock";
 import { Code as PCode } from "@phosphor-icons/react/dist/csr/Code";
 import { Coffee as PCoffee } from "@phosphor-icons/react/dist/csr/Coffee";
+import { Gear as PGear } from "@phosphor-icons/react/dist/csr/Gear";
 import { Columns as PColumns } from "@phosphor-icons/react/dist/csr/Columns";
 import { Compass as PCompass } from "@phosphor-icons/react/dist/csr/Compass";
 import { Copy as PCopy } from "@phosphor-icons/react/dist/csr/Copy";
@@ -194,7 +195,6 @@ import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
 import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { PaperPlaneRight as PPaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
 import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDrives";
-import { Gear as PGear } from "@phosphor-icons/react/dist/csr/Gear";
 import { Share as PShare } from "@phosphor-icons/react/dist/csr/Share";
 import { Shield as PShield } from "@phosphor-icons/react/dist/csr/Shield";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
@@ -321,6 +321,7 @@ export const icons: Table = {
   Code2: PCode,
   CodeXml: PCode,
   Coffee: PCoffee,
+  Cog: PGear,
   Columns2: PColumns,
   Columns3: PColumns,
   Compass: PCompass,

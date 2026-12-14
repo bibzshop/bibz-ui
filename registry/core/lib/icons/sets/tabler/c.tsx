@@ -107,7 +107,6 @@ import IconCloudRain from "@tabler/icons-react/icons/IconCloudRain";
 import IconCloudSnow from "@tabler/icons-react/icons/IconCloudSnow";
 import IconCloudUpload from "@tabler/icons-react/icons/IconCloudUpload";
 import IconClover from "@tabler/icons-react/icons/IconClover";
-import IconSettings from "@tabler/icons-react/icons/IconSettings";
 import IconCoins from "@tabler/icons-react/icons/IconCoins";
 import IconCommand from "@tabler/icons-react/icons/IconCommand";
 import IconCone from "@tabler/icons-react/icons/IconCone";
@@ -244,7 +243,6 @@ export const icons: Table = {
   CloudSnow: IconCloudSnow,
   CloudUpload: IconCloudUpload,
   Clover: IconClover,
-  Cog: IconSettings,
   Coins: IconCoins,
   Command: IconCommand,
   Cone: IconCone,
