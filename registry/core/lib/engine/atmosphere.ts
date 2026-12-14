@@ -15,6 +15,8 @@ export const BACKDROPS = [
   { id: "gradient", name: "Gradient", description: "A diagonal blend of the accent colours." },
   { id: "mesh", name: "Mesh", description: "Soft radial blobs of the accent colours." },
   { id: "aurora", name: "Aurora", description: "A slow drifting mesh (still under reduced motion)." },
+  { id: "orbs", name: "Orbs", description: "Three large saturated orbs: what glass and liquid refract." },
+  { id: "shapes", name: "Shapes", description: "Bold flat shapes, poster-like, for brutalist and riso." },
   { id: "grid", name: "Dot grid", description: "A fine dot grid, like graph paper." },
 ] as const;
 
@@ -93,11 +95,28 @@ function backdropImage(a: Atmosphere): string | null {
     case "gradient":
       return `linear-gradient(155deg, transparent 5%, ${mix(c1, 30)} 55%, ${mix(c2, 40)})`;
     case "mesh":
-    case "aurora":
       return [
         `radial-gradient(at 12% 18%, ${mix(c2, 55)}, transparent 48%)`,
         `radial-gradient(at 88% 28%, ${mix(c1, 50)}, transparent 50%)`,
         `radial-gradient(at 55% 100%, ${mix(c3, 45)}, transparent 58%)`,
+      ].join(", ");
+    case "aurora":
+      return [
+        `radial-gradient(closest-side at 30% 35%, ${mix(c2, 80)}, transparent)`,
+        `radial-gradient(closest-side at 70% 55%, ${mix(c1, 72)}, transparent)`,
+        `radial-gradient(closest-side at 45% 78%, ${mix(c3, 60)}, transparent)`,
+      ].join(", ");
+    case "orbs": {
+      // Lit from the top left: a pale core, the full colour, a soft edge.
+      const orb = (c: string, at: string, r: string) =>
+        `radial-gradient(circle ${r} at ${at}, color-mix(in oklab, ${c} 55%, white), ${c} 56%, transparent 72%)`;
+      return [orb(c1, "8% 6%", "26vmax"), orb(c2, "96% 38%", "22vmax"), orb(c3, "40% 104%", "30vmax")].join(", ");
+    }
+    case "shapes":
+      return [
+        `radial-gradient(circle 15vmax at 10% 10%, ${c1} 99%, transparent)`,
+        `radial-gradient(circle 11vmax at 92% 46%, transparent 70%, ${c2} 71% 99%, transparent)`,
+        `linear-gradient(172deg, transparent 84%, ${c3} 84%)`,
       ].join(", ");
     case "grid":
       return halftoneImage(18, "rgba(128,128,128,0.35)");

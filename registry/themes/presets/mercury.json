@@ -1,0 +1,41 @@
+{
+  "name": "Mercury",
+  "palette": "graphite",
+  "hue": 0,
+  "chroma": 1,
+  "skin": "modern",
+  "texture": 1,
+  "icons": {
+    "set": "lucide",
+    "stroke": "light",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "inter",
+    "display": "inter",
+    "code": "style"
+  },
+  "mode": "dark",
+  "motion": "full",
+  "animation": "cinema",
+  "material": {
+    "id": "liquid",
+    "params": {
+      "variant": "mercury",
+      "liquidity": 45,
+      "chroma": 10,
+      "frost": 3
+    }
+  },
+  "atmosphere": {
+    "backdrop": "aurora",
+    "colors": ["#9aa7b8", "#e8edf3", "#5b6b80"],
+    "shaders": {
+      "noise": 0.3,
+      "vignette": 0.4
+    }
+  },
+  "tweaks": {
+    "radius": 24
+  }
+}

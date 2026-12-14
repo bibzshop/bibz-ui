@@ -156,6 +156,107 @@
   animation-name: bibz-glitch-in;
 }
 
+/* Entrance cascade: the runtime marks the items of a `[data-enter]` container. */
+[data-animation] [data-entering] {
+  animation: bibz-pose-in var(--motion-duration-base) var(--motion-ease-enter) both;
+  animation-delay: calc(var(--motion-stagger) * var(--enter-i, 0));
+  transform-origin: var(--anim-origin-fold, 50% 50%);
+  --anim-o: var(--anim-enter-opacity);
+  --anim-d: var(--anim-enter-distance);
+  --anim-s: var(--anim-enter-scale);
+  --anim-r: var(--anim-enter-rotate);
+  --anim-rx: var(--anim-enter-rotate-x);
+  --anim-k: var(--anim-enter-skew);
+  --anim-b: var(--anim-enter-blur);
+}
+[data-animation-kind="glitch"] [data-entering] {
+  animation-name: bibz-glitch-in;
+}
+
+/* Things that carry a quantity arrive by growing to it. The individual
+   `scale` property composes with the component's own `transform`. */
+@keyframes bibz-grow-x {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes bibz-grow-y {
+  from {
+    scale: 1 0;
+  }
+}
+[data-animation] :is([data-slot="progress-indicator"], [data-slot="meter-indicator"]) {
+  transform-origin: left center;
+  animation: bibz-grow-x var(--motion-duration-slow) var(--motion-ease-enter) both;
+  animation-delay: calc(var(--motion-stagger) * 2);
+}
+
+/* Fields: the focus ring lands on the field instead of appearing; a field
+   turning invalid shakes once; a check is drawn. */
+@keyframes bibz-focus {
+  from {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--ring) 0%, transparent);
+  }
+}
+@keyframes bibz-shake {
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
+  }
+}
+@keyframes bibz-draw {
+  from {
+    stroke-dashoffset: 30;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+[data-animation]
+  :is(
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"],
+    [data-slot="input-group"],
+    [data-slot="combobox-trigger"]
+  ):is(:focus-visible, :has(:focus-visible)) {
+  animation: bibz-focus var(--motion-duration-base) var(--motion-ease-spring);
+}
+[data-animation] :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"])[aria-invalid="true"] {
+  animation: bibz-shake 360ms var(--motion-ease-standard, ease) 1;
+}
+[data-animation] [data-slot="checkbox-indicator"] svg :is(path, polyline, line) {
+  stroke-dasharray: 30;
+  animation: bibz-draw var(--motion-duration-base) var(--motion-ease-enter) both;
+}
+
+/* Page transitions (View Transitions API): the old page leaves in the exit
+   pose, the new one arrives in the entrance pose of the preset. */
+html[data-animation]::view-transition-old(root) {
+  animation: bibz-pose-out var(--motion-duration-fast) var(--motion-ease-exit) both;
+  --anim-o: 0;
+  --anim-d: calc(var(--anim-enter-distance) * -0.6);
+  --anim-s: 1;
+  --anim-b: 0px;
+}
+html[data-animation]::view-transition-new(root) {
+  animation: bibz-pose-in var(--motion-duration-base) var(--motion-ease-enter) both;
+  animation-delay: calc(var(--motion-duration-fast) * 0.5);
+  --anim-o: var(--anim-enter-opacity);
+  --anim-d: var(--anim-enter-distance);
+  --anim-s: var(--anim-enter-scale);
+  --anim-r: var(--anim-enter-rotate);
+  --anim-k: var(--anim-enter-skew);
+  --anim-b: var(--anim-enter-blur);
+}
+html[data-animation-kind="glitch"]::view-transition-new(root) {
+  animation-name: bibz-glitch-in;
+}
+
 /* Pressed controls follow the preset (`press` utility reads the scale). */
 [data-animation] [data-slot="button"]:active:not(:disabled) {
   translate: 0 var(--anim-press-y, 0px);
@@ -179,10 +280,18 @@
     background-color: color-mix(in oklab, var(--surface-raised) var(--mat-fill, 100%), transparent);
   }
   & .surface-overlay {
-    background-color: color-mix(in oklab, var(--surface-overlay) var(--mat-fill, 100%), transparent);
+    background-color: color-mix(
+      in oklab,
+      var(--surface-overlay) var(--mat-fill-overlay, var(--mat-fill, 100%)),
+      transparent
+    );
   }
   & .surface-floating {
-    background-color: color-mix(in oklab, var(--surface-floating) var(--mat-fill, 100%), transparent);
+    background-color: color-mix(
+      in oklab,
+      var(--surface-floating) var(--mat-fill-overlay, var(--mat-fill, 100%)),
+      transparent
+    );
   }
   & .surface-base {
     background-color: color-mix(in oklab, var(--surface-base) var(--mat-fill, 100%), transparent);
@@ -197,13 +306,107 @@
     -webkit-backdrop-filter: var(--mat-backdrop-live);
     backdrop-filter: var(--mat-backdrop-live);
   }
+  /* Controls are small lenses: frosted, rimmed, they swell under the pointer
+     and squash when pressed. */
+  &
+    :is(
+      [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]),
+      [data-slot="input"],
+      [data-slot="textarea"],
+      [data-slot="select-trigger"],
+      [data-slot="tabs-list"][data-variant="default"],
+      [data-slot="switch"],
+      [data-slot="toggle-group"],
+      [data-slot="input-group"]
+    ) {
+    -webkit-backdrop-filter: var(--mat-backdrop);
+    backdrop-filter: var(--mat-backdrop);
+    box-shadow: var(--mat-rim-control, none);
+  }
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    background-color: color-mix(in oklab, var(--background) 22%, transparent);
+  }
   & [data-slot="button"] {
     transition-property: color, background-color, border-color, box-shadow, scale, translate;
     transition-timing-function: var(--motion-ease-spring);
+    transition-duration: var(--motion-duration-base);
+  }
+  & [data-slot="button"]:hover:not(:disabled) {
+    scale: 1.04;
   }
   & [data-slot="button"]:active:not(:disabled) {
-    scale: 1.06 0.92;
+    scale: 1.08 0.9;
   }
+  & [data-slot="switch-thumb"] {
+    box-shadow: var(--mat-rim-control, none), 0 2px 6px oklch(0 0 0 / 0.25);
+  }
+}
+
+[data-material="glass"] {
+  &
+    :is(
+      [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"], [data-variant="default"]),
+      [data-slot="input"],
+      [data-slot="select-trigger"],
+      [data-slot="tabs-list"][data-variant="default"]
+    ) {
+    -webkit-backdrop-filter: var(--mat-backdrop);
+    backdrop-filter: var(--mat-backdrop);
+    background-color: color-mix(in oklab, var(--background) 30%, transparent);
+    box-shadow: var(--mat-rim-control, none);
+  }
+}
+
+[data-material="clay"] {
+  & [data-slot="button"] {
+    transition-property: color, background-color, box-shadow, scale, translate;
+    transition-timing-function: var(--motion-ease-spring);
+    transition-duration: var(--motion-duration-base);
+  }
+  & [data-slot="button"]:hover:not(:disabled) {
+    translate: 0 -2px;
+  }
+  & [data-slot="button"]:active:not(:disabled) {
+    scale: 0.94;
+    translate: 0 1px;
+  }
+  & :is([data-slot="switch"], [data-slot="progress"], [data-slot="tabs-list"][data-variant="default"], [data-slot="slider-track"], [data-slot="input"]) {
+    box-shadow: var(--mat-inset, none);
+  }
+}
+
+[data-material="pixel"] {
+  & [data-slot="button"],
+  & [data-slot="switch-thumb"],
+  & [data-slot="tabs-trigger"] {
+    transition-timing-function: steps(3, end);
+  }
+  & [data-slot="button"]:hover:not(:disabled) {
+    box-shadow: 3px 3px 0 0 var(--foreground);
+    translate: -1px -1px;
+  }
+  & [data-slot="button"]:active:not(:disabled) {
+    box-shadow: 0 0 0 0 var(--foreground);
+    translate: 2px 2px;
+    scale: 1;
+  }
+}
+
+[data-material="holo"] [data-slot="button"][data-variant="default"] {
+  background-image: linear-gradient(120deg, var(--primary), var(--chart-2, var(--primary)));
+}
+
+[data-material="riso"] [data-slot="button"][data-variant="default"] {
+  box-shadow: var(--mat-offset, 3px) var(--mat-offset, 3px) 0 0 var(--chart-2, var(--foreground));
+  &:active:not(:disabled) {
+    box-shadow: 0 0 0 0 transparent;
+    translate: var(--mat-offset, 3px) var(--mat-offset, 3px);
+  }
+}
+
+[data-material="paper"] :is([data-slot$="-item"]:hover, [data-slot$="-item"][data-highlighted]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 [data-material="pixel"] :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating, .surface-base) {

@@ -4,9 +4,32 @@
   "hue": 235,
   "chroma": 1,
   "skin": "glass",
-  "texture": 0.55,
-  "icons": { "set": "phosphor", "stroke": "regular", "duotone": false },
-  "fonts": { "body": "inter", "display": "inter", "code": "jetbrains-mono" },
+  "texture": 1,
+  "icons": {
+    "set": "phosphor",
+    "stroke": "regular",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "inter",
+    "display": "inter",
+    "code": "jetbrains-mono"
+  },
   "mode": "dark",
-  "motion": "full"
+  "motion": "full",
+  "animation": "cinema",
+  "material": {
+    "id": "glass",
+    "params": {
+      "frost": 22
+    }
+  },
+  "atmosphere": {
+    "backdrop": "aurora",
+    "colors": ["#5ad1ff", "#ff7a3d", "#7c5cff"],
+    "shaders": {
+      "noise": 0.35,
+      "glow": 0.6
+    }
+  }
 }

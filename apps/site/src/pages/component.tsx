@@ -3,22 +3,14 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { Button } from "@/registry/base/ui/button";
 import { Kbd } from "@/registry/base/ui/kbd";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@/registry/base/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   Keyboard,
   Maximize,
   Monitor,
@@ -28,15 +20,7 @@ import {
   Sun,
   Tablet,
 } from "@/registry/core/lib/icons";
-import {
-  applyTheme,
-  EFFECT_STYLES,
-  type Theme,
-  type ThemeEffect,
-  useTheme,
-  withStyle,
-} from "@/registry/core/lib/theme";
-import type { SkinId } from "@/registry/core/lib/theme-options";
+import { applyTheme, type Theme, useTheme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
 import {
   COMPONENTS,
@@ -63,8 +47,8 @@ import {
 import { CodeBlock, CopyButton } from "../code-block";
 import { DemoBoundary, Preview, useAsync } from "../demo";
 import { Anatomy } from "../exploded/anatomy";
+import { useMedia } from "../hooks";
 import { PANEL, Page, Panel } from "../page";
-import { STYLE_GROUPS } from "../signal/style-switch";
 import { browseMode, packageManager, palette, primitives } from "../stores";
 import { usageOf } from "../usage";
 import { ViewportFrame, type ViewportWidth } from "../viewport-frame";
@@ -74,7 +58,7 @@ const TABS = ["preview", "anatomy", "parts", "variants", "props", "code", "depen
 type Tab = (typeof TABS)[number];
 
 /** Minimal neutral surface sheen used only when `glass` is explicitly selected so translucency reads subtly. */
-const GLASS_STAGE_SURFACE = {
+const _GLASS_STAGE_SURFACE = {
   backgroundImage:
     "radial-gradient(72% 54% at 50% 0%, color-mix(in oklab, var(--foreground) 6%, transparent), transparent 72%)",
 } as const;
@@ -285,61 +269,22 @@ function Relations({ item }: { item: Entry }) {
 function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entry }) {
   const { theme } = useTheme();
   const scope = useRef<HTMLDivElement>(null);
-  const [skin, setSkin] = useState<SkinId | "site">("site");
   const [mode, setMode] = useState<"site" | "light" | "dark">("site");
-  const [effect, setEffect] = useState<ThemeEffect | "site">("site");
   const [width, setWidth] = useState<ViewportWidth>("full");
   const [run, setRun] = useState(0);
   const siteDark =
     theme.mode === "dark" || (theme.mode === "system" && document.documentElement.classList.contains("dark"));
-
-  const styled = useMemo(() => (skin === "site" ? theme : withStyle(theme, skin)), [theme, skin]);
-  const scopedTheme = useMemo<Theme>(
-    () => ({
-      ...styled,
-      ...(mode === "site" ? {} : { mode }),
-      ...(effect === "site" ? {} : { effect }),
-    }),
-    [styled, mode, effect],
-  );
-  const hasGlassBackdrop = effect === "glass";
+  const scopedTheme = useMemo<Theme>(() => (mode === "site" ? theme : { ...theme, mode }), [theme, mode]);
 
   useLayoutEffect(() => {
     if (!scope.current) return;
     applyTheme(scope.current, scopedTheme);
   }, [scopedTheme]);
 
-  const reset = () => {
-    setSkin("site");
-    setMode("site");
-    setEffect("site");
-    setWidth("full");
-    setRun((n) => n + 1);
-  };
-
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <PrimitivesSelect item={item} />
-        <Select value={skin} onValueChange={(v) => setSkin(v as SkinId | "site")}>
-          <SelectTrigger size="sm" aria-label="Preview style" className="w-36 sm:w-44">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="site">Site style</SelectItem>
-            {STYLE_GROUPS.map((group) => (
-              <SelectGroup key={group.kind}>
-                <SelectSeparator />
-                <SelectLabel className="font-mono text-[11px] tracking-wider uppercase">{group.label}</SelectLabel>
-                {group.skins.map((s) => (
-                  <SelectItem key={s.id} value={s.id}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ))}
-          </SelectContent>
-        </Select>
         <SegmentedControl
           label="Preview mode"
           size="md"
@@ -370,47 +315,14 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
             { value: "phone", label: "Phone, 375 px", icon: <Smartphone /> },
           ]}
         />
-        <Select value={effect} onValueChange={(v) => setEffect(v as ThemeEffect | "site")}>
-          <SelectTrigger size="sm" aria-label="Preview effect" className="w-36 sm:w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="site">Site effect</SelectItem>
-            {EFFECT_STYLES.map((opt) => (
-              <SelectItem key={opt.id} value={opt.id}>
-                {opt.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button variant="ghost" size="sm" onClick={reset} className="ml-auto">
-          <RotateCcw /> Reset
+        <Button variant="ghost" size="sm" onClick={() => setRun((n) => n + 1)} className="ml-auto">
+          <RotateCcw /> Replay
         </Button>
       </div>
-      <ViewportFrame name={item.name} width={width} theme={scopedTheme} run={run} glassBackdrop={hasGlassBackdrop}>
+      <ViewportFrame name={item.name} width={width} theme={scopedTheme} run={run}>
         <div ref={scope} data-demo-stage className="mx-auto bg-background text-foreground">
           {demo ? (
-            hasGlassBackdrop ? (
-              <div
-                className={cn(
-                  "relative isolate overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken/70",
-                  demo.layout === "fullscreen" && "p-3 sm:p-4",
-                )}
-              >
-                <div aria-hidden className="pointer-events-none absolute inset-0" style={GLASS_STAGE_SURFACE} />
-                <Preview
-                  key={run}
-                  Demo={demo.default}
-                  layout={demo.layout}
-                  stage
-                  className={
-                    demo.layout === "fullscreen" ? "relative z-10 border-line" : "relative z-10 border-0 bg-transparent"
-                  }
-                />
-              </div>
-            ) : (
-              <Preview key={run} Demo={demo.default} layout={demo.layout} stage />
-            )
+            <Preview key={run} Demo={demo.default} layout={demo.layout} stage />
           ) : item.hasDemo ? (
             <div className="h-[clamp(20rem,52svh,36rem)] animate-pulse rounded-(--card-radius) bg-muted" />
           ) : (
@@ -421,6 +333,74 @@ function PreviewStage({ demo, item }: { demo: DemoModule | undefined; item: Entr
         </div>
       </ViewportFrame>
     </div>
+  );
+}
+
+/**
+ * The phone view: the component alone, filling the screen under the top bar,
+ * on the theme's ground. Its neighbours are one tap away; the documentation
+ * follows when you scroll.
+ */
+function MobileStage({
+  demo,
+  item,
+  prev,
+  next,
+}: {
+  demo: DemoModule | undefined;
+  item: Entry;
+  prev: Entry | undefined;
+  next: Entry | undefined;
+}) {
+  const full = demo?.layout === "fullscreen";
+  const step = (to: Entry | undefined, side: "previous" | "next") =>
+    to ? (
+      <Button asChild variant="ghost" size="icon-sm" className="bg-background/60 backdrop-blur">
+        <Link to={`/components/${to.name}`} viewTransition aria-label={`${side}: ${to.title ?? to.name}`}>
+          {side === "previous" ? <ArrowLeft /> : <ArrowRight />}
+        </Link>
+      </Button>
+    ) : (
+      <span className="size-8" />
+    );
+  return (
+    <section
+      aria-label={`${item.title ?? item.name}, live`}
+      className="relative -mx-2 -mt-2 flex h-[calc(100svh-3rem)] flex-col sm:hidden"
+    >
+      <div className="flex items-center justify-between px-3 pt-3">
+        {step(prev, "previous")}
+        <span className="font-mono text-[11px] text-muted-foreground">{shelfOf(item)?.name ?? item.family}</span>
+        {step(next, "next")}
+      </div>
+      <div
+        data-enter
+        className={cn(
+          "relative min-h-0 flex-1 overflow-auto",
+          full ? "m-2 overflow-hidden rounded-(--card-radius) border border-line" : "flex p-4",
+        )}
+      >
+        {demo ? (
+          <div className={cn(full ? "h-full" : "m-auto flex min-w-full justify-center")}>
+            <DemoBoundary>
+              <demo.default />
+            </DemoBoundary>
+          </div>
+        ) : item.hasDemo ? (
+          <div className="m-auto h-40 w-full animate-pulse rounded-(--card-radius) bg-muted" />
+        ) : (
+          <p className="m-auto text-sm text-muted-foreground">No demo yet for this item.</p>
+        )}
+      </div>
+      <div className="flex items-end gap-2 px-3 pr-40 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
+        <div className="min-w-0 rounded-(--card-radius) bg-background/75 px-3 py-1.5 backdrop-blur-md">
+          <h1 className="truncate text-xl leading-tight font-semibold type-display">{item.title ?? item.name}</h1>
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <ChevronDown className="size-3.5 motion-safe:animate-bounce" /> Scroll for the docs
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -665,8 +645,10 @@ export function ComponentPage() {
   const demoCode = useAsync(() => (item ? loadDemoSource(item) : undefined), [name]);
   const [params, setParams] = useSearchParams();
   const browsing = browseMode.use();
+  const phone = useMedia("(max-width: 639px)");
   const asked = params.get("tab") as Tab | null;
-  const tab: Tab = asked && TABS.includes(asked) ? asked : "preview";
+  const tab: Tab =
+    asked && TABS.includes(asked) && !(phone && asked === "preview") ? asked : phone ? "parts" : "preview";
   const at = item ? COMPONENTS.findIndex((e) => e.name === item.name) : -1;
   const prevItem = at > 0 ? COMPONENTS[at - 1] : undefined;
   const nextItem = at >= 0 && at < COMPONENTS.length - 1 ? COMPONENTS[at + 1] : undefined;
@@ -751,6 +733,7 @@ export function ComponentPage() {
 
   return (
     <Page>
+      <MobileStage key={item.name} demo={demo} item={item} prev={prevItem} next={nextItem} />
       <section aria-labelledby="component-title" className={PANEL}>
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 px-4 pt-4 sm:px-6 sm:pt-5">
           <div className="min-w-0">
@@ -830,7 +813,9 @@ export function ComponentPage() {
         >
           <div className="overflow-x-auto border-b border-line px-2 sm:px-4">
             <TabsList variant="line" className="w-max">
-              <TabsTrigger value="preview">Preview</TabsTrigger>
+              <TabsTrigger value="preview" className="max-sm:hidden">
+                Preview
+              </TabsTrigger>
               <TabsTrigger value="anatomy" disabled={!item.hasDemo}>
                 Anatomy
               </TabsTrigger>
@@ -848,7 +833,7 @@ export function ComponentPage() {
             </TabsList>
           </div>
 
-          <TabsContent value="preview" className="p-2 sm:p-4">
+          <TabsContent value="preview" className="p-2 max-sm:hidden sm:p-4">
             <PreviewStage key={item.name} demo={demo} item={item} />
           </TabsContent>
 

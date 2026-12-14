@@ -20,3 +20,27 @@
 .shiki span {
   background-color: transparent !important;
 }
+
+/* An atmosphere is the page's ground: the site's own panels let it through. */
+html[data-backdrop] {
+  & [data-site-frame],
+  & [data-slot="preview"] {
+    background-color: transparent;
+  }
+  & [data-slot="preview"] > [data-stage-dots] {
+    display: none;
+  }
+  & [data-site-bar] {
+    background-color: color-mix(in oklab, var(--background) 62%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+}
+
+/* The header stays put while the page changes under it. */
+[data-site-bar] {
+  view-transition-name: site-bar;
+}
+::view-transition-group(site-bar) {
+  animation: none;
+}

@@ -5,8 +5,17 @@
   "chroma": 1,
   "skin": "vercel",
   "texture": 0,
-  "icons": { "set": "lucide", "stroke": "regular", "duotone": false },
-  "fonts": { "body": "geist", "display": "geist", "code": "geist-mono" },
+  "icons": {
+    "set": "lucide",
+    "stroke": "regular",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "geist",
+    "display": "geist",
+    "code": "geist-mono"
+  },
   "mode": "dark",
-  "motion": "full"
+  "motion": "full",
+  "animation": "calm"
 }

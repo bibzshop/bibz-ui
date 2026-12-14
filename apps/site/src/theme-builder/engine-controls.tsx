@@ -102,7 +102,7 @@ function Pick({
   );
 }
 
-function MaterialSection({ theme, onChange }: WorkbenchControlProps) {
+export function MaterialSection({ theme, onChange }: WorkbenchControlProps) {
   const { id, params, reveal } = theme.material;
   const def = materialDef(id === "auto" ? "solid" : id);
   const setMaterial = (patch: Partial<Theme["material"]>) =>
@@ -155,7 +155,7 @@ function MaterialSection({ theme, onChange }: WorkbenchControlProps) {
   );
 }
 
-function AnimationSection({ theme, onChange, onReplay }: WorkbenchControlProps & { onReplay: () => void }) {
+export function AnimationSection({ theme, onChange, onReplay }: WorkbenchControlProps & { onReplay: () => void }) {
   const current = typeof theme.animation === "string" ? theme.animation : "custom";
   const pick = (id: string) => onChange((t) => ({ ...t, animation: id as Theme["animation"] }));
   return (
@@ -191,7 +191,7 @@ function AnimationSection({ theme, onChange, onReplay }: WorkbenchControlProps &
   );
 }
 
-function AtmosphereSection({ theme, onChange }: WorkbenchControlProps) {
+export function AtmosphereSection({ theme, onChange }: WorkbenchControlProps) {
   const { backdrop, shaders, layer } = theme.atmosphere;
   const set = (patch: Partial<Theme["atmosphere"]>) =>
     onChange((t) => ({ ...t, atmosphere: { ...t.atmosphere, ...patch } }));
@@ -236,7 +236,7 @@ const TWEAK_COLORS = [
   ["accent", "Accent"],
 ] as const satisfies readonly (readonly [keyof TweakColors, string])[];
 
-function TweaksSection({ theme, onChange }: WorkbenchControlProps) {
+export function TweaksSection({ theme, onChange }: WorkbenchControlProps) {
   const { radius, shadow = "style", colors = {} } = theme.tweaks;
   const set = (patch: Partial<Theme["tweaks"]>) => onChange((t) => ({ ...t, tweaks: { ...t.tweaks, ...patch } }));
   const setColor = (key: keyof TweakColors, value: string | undefined) => {

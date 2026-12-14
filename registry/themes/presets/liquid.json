@@ -5,15 +5,41 @@
   "chroma": 1,
   "skin": "modern",
   "texture": 1,
-  "icons": { "set": "lucide", "stroke": "light", "duotone": false },
-  "fonts": { "body": "inter", "display": "inter", "code": "jetbrains-mono" },
+  "icons": {
+    "set": "lucide",
+    "stroke": "light",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "inter",
+    "display": "inter",
+    "code": "jetbrains-mono"
+  },
   "mode": "dark",
   "motion": "full",
   "animation": "spring",
-  "material": { "id": "liquid", "params": { "variant": "organic", "liquidity": 60 } },
-  "atmosphere": { "backdrop": "aurora", "colors": ["#2f7bff", "#00d1c1", "#ff7a3d"], "shaders": { "noise": 0.3 } },
+  "material": {
+    "id": "liquid",
+    "params": {
+      "variant": "organic",
+      "liquidity": 60
+    }
+  },
+  "atmosphere": {
+    "backdrop": "orbs",
+    "colors": ["#ff5a36", "#d4146a", "#1673e6"],
+    "shaders": {
+      "noise": 0.25
+    }
+  },
   "tweaks": {
     "radius": 26,
-    "dark": { "page": "#0b1d2c", "surface": "#173a55", "text": "#f2f8ff", "accent": "#7fdcff", "accentText": "#08202f" }
+    "dark": {
+      "page": "#0b1d2c",
+      "surface": "#173a55",
+      "text": "#f2f8ff",
+      "accent": "#7fdcff",
+      "accentText": "#08202f"
+    }
   }
 }

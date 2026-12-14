@@ -107,7 +107,12 @@ function ShelfGroup({
             {items.map((e) => (
               <SidebarMenuSubItem key={e.name} data-row>
                 <SidebarMenuSubButton asChild isActive={e.name === current}>
-                  <NavLink to={`/components/${e.name}`} data-component-item={e.name} onClick={onNavigate}>
+                  <NavLink
+                    viewTransition
+                    to={`/components/${e.name}`}
+                    data-component-item={e.name}
+                    onClick={onNavigate}
+                  >
                     <span>{e.title ?? e.name}</span>
                   </NavLink>
                 </SidebarMenuSubButton>
@@ -175,7 +180,7 @@ export function ComponentsSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild isActive={!name}>
-              <NavLink to="/components" end onClick={close}>
+              <NavLink viewTransition to="/components" end onClick={close}>
                 <LayoutGrid />
                 <span>All components</span>
               </NavLink>

@@ -1,0 +1,45 @@
+{
+  "name": "Crystal",
+  "palette": "ocean",
+  "hue": 220,
+  "chroma": 1,
+  "skin": "modern",
+  "texture": 1,
+  "icons": {
+    "set": "lucide",
+    "stroke": "light",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "inter",
+    "display": "inter",
+    "code": "style"
+  },
+  "mode": "dark",
+  "motion": "full",
+  "animation": "calm",
+  "material": {
+    "id": "liquid",
+    "params": {
+      "variant": "crystal",
+      "liquidity": 85,
+      "chroma": 95,
+      "frost": 0
+    }
+  },
+  "atmosphere": {
+    "backdrop": "orbs",
+    "colors": ["#7c5cff", "#00d1c1", "#ff9a3d"],
+    "shaders": {}
+  },
+  "tweaks": {
+    "radius": 28,
+    "dark": {
+      "page": "#0a1622",
+      "surface": "#16304a",
+      "text": "#f2f8ff",
+      "accent": "#ffffff",
+      "accentText": "#0a1622"
+    }
+  }
+}

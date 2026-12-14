@@ -14,12 +14,13 @@
  */
 import { type AnimationId, type AnimationSpec, animationKind, animationVars, parseAnimation } from "./animation";
 import { type Atmosphere, atmosphereOutput } from "./atmosphere";
-import { type MaterialId, type MaterialParams, type RevealId, materialDef, materialVars, REVEALS } from "./material";
+import { type MaterialId, type MaterialParams, materialDef, materialVars, REVEALS, type RevealId } from "./material";
 import { type Tweaks, tweakVars } from "./tweaks";
 
 export * from "./animation";
 export * from "./atmosphere";
 export * from "./material";
+export * from "./seed";
 export * from "./tweaks";
 
 export type AnimationChoice = "auto" | AnimationId | AnimationSpec;
@@ -100,7 +101,17 @@ export function engineOutput(config: EngineConfig, dark: boolean): EngineOutput 
   }
   if (mv["--mat-shadow"]) for (const level of SURFACES) vars[`--surface-${level}-shadow`] = mv["--mat-shadow"];
   if (mv["--mat-shadow-control"]) vars["--control-shadow"] = mv["--mat-shadow-control"];
-  for (const key of ["--mat-fill", "--mat-backdrop-live", "--mat-text-shadow", "--mat-offset", "--mat-cell"])
+  for (const key of [
+    "--mat-fill",
+    "--mat-fill-overlay",
+    "--mat-backdrop",
+    "--mat-backdrop-live",
+    "--mat-rim-control",
+    "--mat-inset",
+    "--mat-text-shadow",
+    "--mat-offset",
+    "--mat-cell",
+  ])
     if (mv[key]) vars[key] = mv[key];
 
   // Tweaks last: an explicit shadow or colour wins over the material's.
@@ -108,4 +119,4 @@ export function engineOutput(config: EngineConfig, dark: boolean): EngineOutput 
   return { vars, attrs };
 }
 
-export { mountEngine, type EngineRuntime } from "./runtime";
+export { type EngineRuntime, mountEngine } from "./runtime";

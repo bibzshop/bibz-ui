@@ -1,0 +1,43 @@
+{
+  "name": "Clay",
+  "palette": "sand",
+  "hue": 40,
+  "chroma": 1,
+  "skin": "clay",
+  "texture": 1,
+  "icons": {
+    "set": "phosphor",
+    "stroke": "bold",
+    "duotone": true
+  },
+  "fonts": {
+    "body": "fraunces",
+    "display": "fraunces",
+    "code": "style"
+  },
+  "mode": "light",
+  "motion": "full",
+  "animation": "spring",
+  "material": {
+    "id": "clay",
+    "params": {
+      "puff": 65
+    }
+  },
+  "atmosphere": {
+    "backdrop": "plain",
+    "shaders": {
+      "noise": 0.15
+    }
+  },
+  "tweaks": {
+    "radius": 28,
+    "colors": {
+      "page": "#f4e4d8",
+      "surface": "#f8ece3",
+      "text": "#3a2a22",
+      "accent": "#ff8a5b",
+      "accentText": "#3a2a22"
+    }
+  }
+}

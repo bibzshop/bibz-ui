@@ -10,6 +10,10 @@
  *     it came from, and grows it out of that trigger (a drop, pixels, ink…).
  *     The closing reveal runs while a CSS hold animation keeps the part
  *     mounted, so Radix, Base UI and UI SDK all wait for it.
+ *   - plays the entrance cascade of every `[data-enter]` container when it
+ *     mounts or its `data-enter` value changes: its items (the first level
+ *     that holds several elements) arrive one after another, in the pose of
+ *     the animation preset (`data-entering` + `--enter-i`, see engine.css).
  *
  * Nothing here is required: without it, overlays fall back on the animation
  * preset and liquid surfaces on a plain blur.
@@ -363,6 +367,39 @@ export function mountEngine(doc: Document = document): EngineRuntime {
     },
   };
 
+  // ── entrance cascade ───────────────────────────────────────────────────
+  const MAX_ITEMS = 24;
+  function entranceItems(container: HTMLElement): HTMLElement[] {
+    let n: Element = container;
+    // Through single wrappers down to the first level that holds several things.
+    for (let depth = 0; depth < 6 && n.children.length === 1; depth++) n = n.children[0] as Element;
+    let items = [...n.children];
+    // A lone component (one card) cascades its own parts instead.
+    const only = items[0];
+    if (items.length === 1 && only && only.children.length > 1) items = [...only.children];
+    return items
+      .filter((el): el is HTMLElement => el instanceof HTMLElement && el.offsetParent !== null && !el.matches(OVERLAY))
+      .slice(0, MAX_ITEMS);
+  }
+
+  function cascade(container: HTMLElement) {
+    if (!root.hasAttribute("data-animation") || reduced()) return;
+    entranceItems(container).forEach((el, i) => {
+      el.removeAttribute("data-entering");
+      void el.offsetWidth;
+      el.style.setProperty("--enter-i", String(i));
+      el.setAttribute("data-entering", "");
+    });
+  }
+
+  const onAnimationEnd = (e: AnimationEvent) => {
+    const el = e.target as HTMLElement;
+    if (el.hasAttribute?.("data-entering") && e.animationName.startsWith("bibz-")) {
+      el.removeAttribute("data-entering");
+      el.style.removeProperty("--enter-i");
+    }
+  };
+
   const timers = new WeakMap<HTMLElement, number>();
   const states = new WeakMap<HTMLElement, boolean>();
 
@@ -406,6 +443,8 @@ export function mountEngine(doc: Document = document): EngineRuntime {
 
   const scan = (n: Node) => {
     if (!(n instanceof HTMLElement)) return;
+    for (const c of n.matches("[data-enter]") ? [n] : n.querySelectorAll<HTMLElement>("[data-enter]"))
+      win.requestAnimationFrame(() => cascade(c));
     const found = n.matches(OVERLAY) ? [n] : [...n.querySelectorAll<HTMLElement>(OVERLAY)];
     for (const el of found) if (OPEN_STATES.has(el.dataset.state ?? "")) play(el, true);
   };
@@ -413,13 +452,20 @@ export function mountEngine(doc: Document = document): EngineRuntime {
   const observer = new MutationObserver((records) => {
     for (const r of records) {
       if (r.type === "childList") r.addedNodes.forEach(scan);
+      else if (r.attributeName === "data-enter" && r.target instanceof HTMLElement) cascade(r.target);
       else if (r.target instanceof HTMLElement && r.target.matches(OVERLAY)) {
         const open = OPEN_STATES.has(r.target.dataset.state ?? "");
         if (open || r.target.dataset.state === "closed") play(r.target, open);
       }
     }
   });
-  observer.observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state"] });
+  observer.observe(doc.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ["data-state", "data-enter"],
+  });
+  doc.addEventListener("animationend", onAnimationEnd, true);
   doc.addEventListener("pointermove", onMove, { passive: true });
   doc.addEventListener("pointerdown", onDown, { capture: true, passive: true });
 
@@ -433,6 +479,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
       observer.disconnect();
       doc.removeEventListener("pointermove", onMove);
       doc.removeEventListener("pointerdown", onDown, { capture: true });
+      doc.removeEventListener("animationend", onAnimationEnd, true);
       if (frame) win.cancelAnimationFrame(frame);
       svg.remove();
       goo.remove();

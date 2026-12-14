@@ -1,20 +1,11 @@
 /**
- * Switching the Bibz style from the site: the hook, the menu that lives in the
- * top bar (always reachable), and the two pickers the home page shows. Picking
- * a style takes its own proposals for palette, icons, fonts and texture.
+ * Switching the Bibz style from the site: the hook, the mode toggle of the top
+ * bar, and the two pickers the home page shows. Picking a style takes its own
+ * proposals for palette, icons, fonts and texture.
  */
 import { Button } from "@/registry/base/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/registry/base/ui/dropdown-menu";
-import { ChevronDown, Moon, Sparkles, Sun } from "@/registry/core/lib/icons";
-import { EFFECT_STYLES, resolveThemeEffect, type ThemeEffect, useTheme, withStyle } from "@/registry/core/lib/theme";
+import { Moon, Sun } from "@/registry/core/lib/icons";
+import { useTheme, withStyle } from "@/registry/core/lib/theme";
 import { SKINS, type SkinId, type StyleKind } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
 import { lookOf } from "./looks";
@@ -47,87 +38,6 @@ export function ModeToggle() {
     >
       {dark ? <Sun /> : <Moon />}
     </Button>
-  );
-}
-
-/** The style switcher of the top bar. */
-export function StyleMenu() {
-  const { skin, pick } = useStyleSwitch();
-  const current = SKINS.find((s) => s.id === skin);
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className="shrink-0 gap-1 px-2 font-mono text-xs sm:gap-1.5 sm:px-2.5 sm:text-[13px]"
-          aria-label="Design style"
-        >
-          <span className="hidden text-muted-foreground sm:inline">style</span>
-          <span className="max-w-16 truncate sm:max-w-none">{current?.name.toLowerCase() ?? skin}</span>
-          <ChevronDown className="size-3.5 shrink-0" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuRadioGroup value={skin} onValueChange={(v) => pick(v as SkinId)}>
-          {STYLE_GROUPS.map((group, gi) => (
-            <div key={group.kind}>
-              {gi > 0 && <DropdownMenuSeparator />}
-              <DropdownMenuLabel className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                {group.label}
-              </DropdownMenuLabel>
-              {group.skins.map((s) => (
-                <DropdownMenuRadioItem key={s.id} value={s.id}>
-                  <span className="flex-1">{s.name}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{lookOf(s.id).marks}</span>
-                </DropdownMenuRadioItem>
-              ))}
-            </div>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-/** The effect-style switcher of the top bar (5th theme axis: transforms surfaces, media, reveals & charts). */
-export function EffectMenu() {
-  const { theme, setTheme } = useTheme();
-  const resolved = resolveThemeEffect(theme);
-  const label = theme.effect === "auto" ? (resolved === "none" ? "auto" : `auto·${resolved}`) : theme.effect;
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className="shrink-0 gap-1 px-2 font-mono text-[13px] sm:gap-1.5 sm:px-2.5"
-          aria-label={`Effect style: ${label}`}
-          title={`Effect: ${label}`}
-        >
-          <Sparkles className="size-3.5 shrink-0 text-primary" />
-          <span className="hidden text-muted-foreground xl:inline">fx</span>
-          <span className="hidden sm:inline">{label}</span>
-          <ChevronDown className="hidden size-3.5 shrink-0 sm:inline" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72">
-        <DropdownMenuLabel>Effect style (global)</DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={theme.effect}
-          onValueChange={(v) => setTheme((t) => ({ ...t, effect: v as ThemeEffect }))}
-        >
-          {EFFECT_STYLES.map((fx) => (
-            <DropdownMenuRadioItem key={fx.id} value={fx.id} className="items-start">
-              <div className="flex flex-col">
-                <span className="font-medium">{fx.name}</span>
-                <span className="text-xs text-muted-foreground">{fx.description}</span>
-              </div>
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }
 
