@@ -77,3 +77,9 @@ html[data-swipe="prev"]:is([data-animation], :not([data-animation])) {
   &::view-transition-old(root) { animation-name: site-swipe-out-right; }
   &::view-transition-new(root) { animation-name: site-swipe-in-left; }
 }
+
+/* Studio: a dot running along a track with an easing, to show its pace. */
+@keyframes studio-run {
+  from { left: 0; }
+  to { left: calc(100% - 0.75rem); }
+}
