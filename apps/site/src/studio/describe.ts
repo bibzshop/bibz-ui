@@ -11,6 +11,7 @@ import {
   MATERIALS,
   type Pose,
   parseAnimation,
+  REACH,
   REVEALS,
   resolveMaterial,
   resolveReveal,
@@ -48,6 +49,15 @@ export const specOf = (choice: AnimationChoice): AnimationSpec | null =>
 
 export function activeShaders(theme: Theme): string[] {
   return SHADERS.filter((s) => (theme.atmosphere.shaders[s.id] ?? 0) > 0).map((s) => s.name);
+}
+
+/** The targets the textures reach, in words: "ground, data, primary at half". */
+export function reachWords(theme: Theme): string {
+  const on = REACH.filter((t) => theme.atmosphere.reach[t.id] > 0).map((t) => {
+    const r = theme.atmosphere.reach[t.id];
+    return r < 1 ? `${t.name.toLowerCase()} ${Math.round(r * 100)}%` : t.name.toLowerCase();
+  });
+  return on.length ? on.join(", ") : "nothing";
 }
 
 /* ── motion in words ─────────────────────────────────────────────────────── */
@@ -231,8 +241,8 @@ export function diffThemes(a: Theme, b: Theme): Change[] {
       `Backdrop ${backdropName(a.atmosphere.backdrop)} → ${backdropName(b.atmosphere.backdrop)}`,
     );
   if (!same(a.atmosphere.shaders, b.atmosphere.shaders))
-    add("shaders", "Atmosphere", `Shaders: ${activeShaders(b).join(", ").toLowerCase() || "none"}`);
-  if (a.atmosphere.layer !== b.atmosphere.layer) add("layer", "Atmosphere", `Shaders drawn ${b.atmosphere.layer}`);
+    add("shaders", "Atmosphere", `Textures: ${activeShaders(b).join(", ").toLowerCase() || "none"}`);
+  if (!same(a.atmosphere.reach, b.atmosphere.reach)) add("reach", "Atmosphere", `Textures reach ${reachWords(b)}`);
   if (!same(a.atmosphere.colors, b.atmosphere.colors)) add("backdrop-colors", "Atmosphere", "Backdrop colours changed");
   if (a.tweaks.radius !== b.tweaks.radius)
     add(

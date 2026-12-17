@@ -29,9 +29,17 @@
     "backdrop": "shapes",
     "colors": ["#ff48b0", "#0078bf", "#ffe800"],
     "shaders": {
-      "paper": 0.6
+      "paper": 0.6,
+      "halftone": 0.45
     },
-    "layer": "surfaces"
+    "reach": {
+      "ground": 0.6,
+      "blocks": 1,
+      "primary": 0.6,
+      "secondary": 0,
+      "data": 1,
+      "film": 0
+    }
   },
   "tweaks": {
     "radius": 6,

@@ -29,8 +29,16 @@
     "backdrop": "grid",
     "shaders": {
       "scan": 0.5,
-      "vignette": 0.5
+      "vignette": 0.5,
+      "pixel": 0.4
     },
-    "layer": "over"
+    "reach": {
+      "ground": 1,
+      "blocks": 0,
+      "primary": 0.5,
+      "secondary": 0,
+      "data": 1,
+      "film": 0.6
+    }
   }
 }

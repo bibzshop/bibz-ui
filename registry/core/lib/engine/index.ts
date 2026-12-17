@@ -4,7 +4,7 @@
  *
  *   animation   how things move (a preset id or an `AnimationSpec` JSON)
  *   material    what surfaces are made of, and how overlays materialise
- *   atmosphere  backdrop + shaders, under, inside or over the UI
+ *   atmosphere  backdrop + textures, and how much of them each target takes
  *   tweaks      radius, shadow and colours over the style
  *
  * `engineOutput` is pure (no DOM): the export (`themeToCss`) and the runtime
@@ -60,6 +60,7 @@ export const ENGINE_ATTRS = [
   "data-reveal",
   "data-backdrop",
   "data-shade",
+  "data-atmosphere",
 ] as const;
 
 const SURFACES = ["raised", "overlay", "floating"] as const;
@@ -86,7 +87,7 @@ export function engineOutput(config: EngineConfig, dark: boolean): EngineOutput 
   Object.assign(vars, atmosphere.vars);
   Object.assign(attrs, atmosphere.attrs);
 
-  // Surface roles: the material's sheen under the atmosphere's in-surface shaders.
+  // Surface roles: the material's sheen under the atmosphere's block textures.
   const matSheen = (dark && mv["--mat-sheen-dark"]) || mv["--mat-sheen"];
   const sheen = [vars["--atmosphere-surface"], matSheen].filter(Boolean).join(", ");
   for (const level of SURFACES) {

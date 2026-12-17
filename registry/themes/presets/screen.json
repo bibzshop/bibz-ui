@@ -32,7 +32,14 @@
       "vignette": 0.6,
       "glow": 0.4
     },
-    "layer": "over"
+    "reach": {
+      "ground": 1,
+      "blocks": 0,
+      "primary": 0,
+      "secondary": 0,
+      "data": 1,
+      "film": 1
+    }
   },
   "tweaks": {
     "radius": 0,

@@ -1,23 +1,31 @@
 /**
- * The atmosphere lab: a window on the page ground (the backdrop and what is
- * drawn under and inside surfaces), a diagram of the three places a shader can
- * be drawn with what sits on each right now, and the media and data the effect
- * signature reaches (an image reveal, a gauge, a meter, hover edges).
+ * The atmosphere lab: the page ground, then one specimen per target a
+ * texture can reach (big blocks, primary controls, secondary controls, data,
+ * the film), each lit by its own Reach row, and the style's signature on
+ * media and hover. The data here is plain (charts, progress, meters, a ring):
+ * what it wears comes from the atmosphere, not from a dithered component.
  */
+import type { ReactNode } from "react";
+import { Area, AreaChart, Bar, BarChart, XAxis } from "recharts";
+import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { Card } from "@/registry/base/ui/card";
-import { SHADERS, type ShaderLayer } from "@/registry/core/lib/engine";
+import { Input } from "@/registry/base/ui/input";
+import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "@/registry/base/ui/meter";
+import { Progress } from "@/registry/base/ui/progress";
+import { Slider } from "@/registry/base/ui/slider";
+import { Switch } from "@/registry/base/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
+import { REACH, type ReachId } from "@/registry/core/lib/engine";
 import { resolveThemeEffect, type Theme } from "@/registry/core/lib/theme";
-import { cn } from "@/registry/core/lib/utils";
-import { Sparkline } from "@/registry/data/ui/micro-chart";
-import { DitherGauge } from "@/registry/fx/ui/dither-gauge";
-import { DotMeter, type DotMeterItem } from "@/registry/fx/ui/dot-meter";
+import { type ChartConfig, ChartContainer } from "@/registry/data/ui/chart";
+import { ProgressRing, SparkBars, Sparkline } from "@/registry/data/ui/micro-chart";
 import { ImageReveal } from "@/registry/motion/ui/image-reveal";
-import { backdropName, effectName } from "../describe";
+import { activeShaders, backdropName, effectName } from "../describe";
 import { useReplay } from "../motion-parts";
 import { useAutoplay } from "../state";
 import { Spot } from "../ui";
-import { Bench, FigureCard, ReplayButton } from "./parts";
+import { Bench, FigureCard, MenuSpecimen, ReplayButton } from "./parts";
 
 const ART = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
   <defs>
@@ -32,80 +40,100 @@ const ART = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.
   <path d="M0 400 L220 318 L420 380 L620 322 L800 372 L800 500 L0 500 Z" fill="hsl(232 40% 11%)"/>
 </svg>`)}`;
 
-const QUOTAS: readonly DotMeterItem[] = [
-  { id: "compute", label: "Inference GPUs", value: 68, max: 100, tone: "primary", detail: "68 of 100 nodes" },
-  { id: "tokens", label: "Token budget", value: 84, max: 100, tone: "auto", detail: "8.4M / 10M tokens" },
+const SERIES = [
+  { m: "Jan", a: 32, b: 18 },
+  { m: "Feb", a: 41, b: 24 },
+  { m: "Mar", a: 38, b: 29 },
+  { m: "Apr", a: 52, b: 31 },
+  { m: "May", a: 61, b: 36 },
+  { m: "Jun", a: 58, b: 44 },
+  { m: "Jul", a: 72, b: 47 },
 ];
 
-interface Plane {
-  readonly id: ShaderLayer;
-  readonly name: string;
-  readonly what: string;
-}
+const CONFIG = {
+  a: { label: "Revenue", color: "var(--chart-1)" },
+  b: { label: "Costs", color: "var(--chart-2)" },
+} satisfies ChartConfig;
 
-const PLANES: readonly Plane[] = [
-  { id: "over", name: "Over everything", what: "a fixed film, text included" },
-  { id: "surfaces", name: "Inside surfaces", what: "in every card, menu and dialog" },
-  { id: "under", name: "Under surfaces", what: "the page ground" },
-];
+const TREND = [28, 34, 31, 44, 48, 52, 49, 63, 71, 78];
 
-/** Where each active shader is drawn (vignette and glow never go inside a card). */
-function shadersOn(theme: Theme, plane: ShaderLayer): string[] {
-  const { shaders, layer } = theme.atmosphere;
-  return SHADERS.filter((s) => (shaders[s.id] ?? 0) * theme.texture > 0.001)
-    .filter((s) => ((s.id === "vignette" || s.id === "glow") && layer === "surfaces" ? "over" : layer) === plane)
-    .map((s) => `${s.name} ${(shaders[s.id] ?? 0).toFixed(2)}`);
-}
-
-function Layers({ theme }: { theme: Theme }) {
-  const ground = backdropName(theme.atmosphere.backdrop);
+/** A target's specimen: its name, how much it takes now, and the components it reaches. */
+function Target({
+  theme,
+  id,
+  className,
+  children,
+}: {
+  theme: Theme;
+  id: ReachId;
+  className?: string;
+  children: ReactNode;
+}) {
+  const name = REACH.find((t) => t.id === id)?.name ?? id;
+  const amount = theme.atmosphere.reach[id];
   return (
-    <div className="space-y-2">
-      {PLANES.map((p, i) => {
-        const on = shadersOn(theme, p.id);
-        const chips = p.id === "under" ? [`Backdrop: ${ground}`, ...on] : on;
-        const chosen = theme.atmosphere.layer === p.id;
-        return (
-          <div key={p.id} className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-4">
-            <div
-              aria-hidden
-              className={cn(
-                "h-12 -skew-x-[24deg] rounded-md border",
-                chips.length ? "border-primary/70 bg-primary/15" : "border-line bg-surface-sunken",
-              )}
-              style={{ marginLeft: `${(PLANES.length - 1 - i) * 10}px` }}
-            />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
-                {p.name}
-                {chosen && <span className="font-mono text-[10px] text-primary uppercase">shaders go here</span>}
-              </div>
-              <div className="text-xs text-muted-foreground">{p.what}</div>
-              <div className="mt-1 flex flex-wrap gap-1">
-                {chips.length ? (
-                  chips.map((c) => (
-                    <span
-                      key={c}
-                      className="rounded-sm border border-primary/30 bg-primary/10 px-1.5 font-mono text-[10.5px]"
-                    >
-                      {c}
-                    </span>
-                  ))
-                ) : (
-                  <span className="font-mono text-[10.5px] text-muted-foreground">nothing</span>
-                )}
-              </div>
-            </div>
-          </div>
-        );
-      })}
+    <Spot on={[`reach.${id}`, "shader", "texture"]} label={name} className={className}>
+      <div className="mb-2.5 flex items-baseline justify-between gap-2 border-b border-line pb-1.5">
+        <span className="font-mono text-[10.5px] tracking-[0.09em] text-muted-foreground uppercase">{name}</span>
+        <span className="font-mono text-[10.5px] text-muted-foreground tabular-nums">
+          {amount ? `${Math.round(amount * 100)}%` : "off"}
+        </span>
+      </div>
+      {children}
+    </Spot>
+  );
+}
+
+function DataSpecimen() {
+  return (
+    <div className="grid gap-x-6 gap-y-4 md:grid-cols-2 2xl:grid-cols-4">
+      <ChartContainer config={CONFIG} className="aspect-auto h-36 w-full">
+        <BarChart data={SERIES} margin={{ top: 4, right: 0, bottom: 0, left: 0 }} accessibilityLayer>
+          <XAxis dataKey="m" tickLine={false} axisLine={false} tickMargin={6} />
+          <Bar dataKey="a" fill="var(--color-a)" radius={3} isAnimationActive={false} />
+          <Bar dataKey="b" fill="var(--color-b)" radius={3} isAnimationActive={false} />
+        </BarChart>
+      </ChartContainer>
+      <ChartContainer config={CONFIG} className="aspect-auto h-36 w-full">
+        <AreaChart data={SERIES} margin={{ top: 4, right: 0, bottom: 0, left: 0 }} accessibilityLayer>
+          <XAxis dataKey="m" tickLine={false} axisLine={false} tickMargin={6} />
+          <Area
+            dataKey="a"
+            type="monotone"
+            fill="var(--color-a)"
+            fillOpacity={0.5}
+            stroke="var(--color-a)"
+            strokeWidth={1.5}
+            isAnimationActive={false}
+          />
+        </AreaChart>
+      </ChartContainer>
+      <div className="space-y-3.5">
+        <Meter value={72}>
+          <MeterLabel>Storage</MeterLabel>
+          <MeterValue />
+          <MeterTrack className="h-3">
+            <MeterIndicator />
+          </MeterTrack>
+        </Meter>
+        <Progress value={58} size="lg" showValue />
+        <Progress value={84} tone="success" size="lg" />
+      </div>
+      <div className="flex flex-wrap items-center justify-around gap-3">
+        <ProgressRing value={68} size={72} thickness={10} label="Quota used">
+          68%
+        </ProgressRing>
+        <Sparkline values={TREND} variant="area" tone="chart-1" label="Trend" className="h-14 w-32" />
+        <SparkBars values={TREND} tone="chart-2" label="Weekly" className="h-14 w-28" />
+      </div>
     </div>
   );
 }
 
 export function AtmosphereScene({ theme }: { theme: Theme }) {
-  const { backdrop } = theme.atmosphere;
+  const { backdrop, reach } = theme.atmosphere;
   const plain = backdrop === "style" || backdrop === "plain";
+  const textures = activeShaders(theme);
   const effect = resolveThemeEffect(theme);
   const [imageKey, replayImage] = useReplay();
   useAutoplay(["effect", "texture"], replayImage);
@@ -116,78 +144,97 @@ export function AtmosphereScene({ theme }: { theme: Theme }) {
         bare
         title={`The ground · ${backdropName(backdrop)}`}
         lead={
-          plain
-            ? "The page ground is plain: this window shows it as it is. Pick a backdrop in the bubble to paint it."
-            : "A window on the page ground: the backdrop, the shaders drawn under the surfaces, and two cards to see the ones drawn inside."
+          plain && !reach.ground
+            ? "The page ground is plain: pick a backdrop, or send a texture to the ground."
+            : "The page itself: the backdrop, and the textures the ground takes, around a card."
         }
       >
-        <Spot on={["backdrop", "shader", "texture", "material"]} label="Page ground and what is on it">
-          <div className="flex min-h-72 flex-wrap items-center justify-center gap-6 rounded-(--card-radius) border border-dashed border-line-strong p-6">
+        <Spot on={["backdrop", "reach.ground", "shader", "texture", "material"]} label="Page ground">
+          <div className="flex min-h-56 items-center justify-center rounded-(--card-radius) border border-dashed border-line-strong p-6">
             <FigureCard className="w-64 max-w-full" />
-            <Card padding="none" className="w-64 max-w-full gap-2 p-4">
-              <div className="text-sm font-semibold">A surface</div>
-              <p className="text-sm text-muted-foreground">
-                Shaders drawn inside surfaces show here; the ones drawn under show around it.
-              </p>
-              <Button size="sm" variant="outline" className="w-fit">
-                A control
-              </Button>
-            </Card>
           </div>
         </Spot>
       </Bench>
 
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Bench
-          title="Where things are drawn"
-          lead="Three places, from the film over the screen down to the ground. Each lists what sits on it now."
-        >
-          <Spot on={["shader", "backdrop", "texture"]} label="Layers">
-            <Layers theme={theme} />
-          </Spot>
-          {theme.texture === 0 && (
-            <p className="mt-3 font-mono text-[11px] text-warning">Effect level at 0: every shader is silenced.</p>
-          )}
-        </Bench>
-
-        <Bench
-          title={`Effect · ${effectName(effect)}${theme.effect === "auto" ? " (as styled)" : ""}`}
-          lead={
-            effect === "none"
-              ? "No effect: media and data are drawn plain. An effect never touches buttons, cards or text; it shows on what is below."
-              : "The effect is a signature for media and data. It never touches buttons, cards or text: it shows on what is below."
-          }
-          action={<ReplayButton onClick={replayImage}>Reveal</ReplayButton>}
-        >
-          <Spot on={["effect", "texture"]} label="What the effect reaches" className="grid gap-4 md:grid-cols-2">
-            <ImageReveal key={imageKey} src={ART} alt="A sunset over hills" aspectRatio="16 / 10" trigger="mount" />
-            <div className="min-w-0 space-y-4">
-              <div className="space-y-1.5">
-                <div className="text-xs font-medium">A gauge</div>
-                <DitherGauge value={0.74} label="Quota used" />
-              </div>
-              <DotMeter label="Meters" items={QUOTAS} columns={20} size="sm" />
-              <div className="space-y-1.5">
-                <div className="text-xs font-medium">A chart</div>
-                <Sparkline
-                  values={[28, 34, 31, 44, 48, 52, 49, 63, 71, 78]}
-                  variant="area"
-                  tone="chart-1"
-                  label="Trend"
-                />
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm">
-                  Hover my edge
-                </Button>
-                <Button variant="soft" size="sm">
-                  And mine
-                </Button>
-              </div>
+      <Bench
+        title={`What the textures reach · ${textures.length ? textures.join(", ").toLowerCase() : "nothing yet"}`}
+        lead={
+          textures.length
+            ? "One specimen per target. Move a Reach row in the bubble: only its specimen changes."
+            : "No texture is on: turn one up in the bubble, then send it where you want it."
+        }
+      >
+        <div className="grid gap-x-8 gap-y-6 xl:grid-cols-2">
+          <Target theme={theme} id="blocks">
+            <div className="flex flex-wrap items-start gap-4">
+              <Card padding="none" className="w-60 max-w-full gap-1.5 p-4">
+                <div className="text-sm font-semibold">A card</div>
+                <p className="text-sm text-muted-foreground">Cards, panels, menus and dialogs carry the texture.</p>
+              </Card>
+              <MenuSpecimen className="w-44" />
             </div>
-          </Spot>
-        </Bench>
-      </div>
+          </Target>
+
+          <div className="space-y-6">
+            <Target theme={theme} id="primary">
+              <div className="flex flex-wrap items-center gap-3">
+                <Button>Publish</Button>
+                <Button variant="destructive">Delete</Button>
+                <Switch defaultChecked aria-label="Notifications" />
+                <Badge>New</Badge>
+                <Tabs defaultValue="week">
+                  <TabsList>
+                    <TabsTrigger value="day">Day</TabsTrigger>
+                    <TabsTrigger value="week">Week</TabsTrigger>
+                    <TabsTrigger value="month">Month</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+                <Slider defaultValue={[62]} className="w-36" aria-label="Volume" />
+              </div>
+            </Target>
+
+            <Target theme={theme} id="secondary">
+              <div className="flex flex-wrap items-center gap-3">
+                <Button variant="outline">Cancel</Button>
+                <Button variant="secondary">Draft</Button>
+                <Button variant="soft">Share</Button>
+                <Badge variant="secondary">Beta</Badge>
+                <Badge variant="outline">v2</Badge>
+                <Input className="w-56" placeholder="Search projects…" defaultValue="Quarterly report" />
+              </div>
+            </Target>
+          </div>
+
+          <Target theme={theme} id="data" className="xl:col-span-2">
+            <DataSpecimen />
+          </Target>
+
+          <Target theme={theme} id="film" className="xl:col-span-2">
+            <p className="text-sm text-muted-foreground">
+              A fixed layer over the whole screen, text included: this page, the bubble, everything. Vignette and
+              pointer glow are drawn here when the film is reached, on the ground otherwise.
+            </p>
+          </Target>
+        </div>
+      </Bench>
+
+      <Bench
+        title={`Signature · ${effectName(effect)}${theme.effect === "auto" ? " (as styled)" : ""}`}
+        lead="The style's signature on media and hover: it dithers images, lights edges, draws reveals. Fills are the atmosphere's."
+        action={<ReplayButton onClick={replayImage}>Reveal</ReplayButton>}
+      >
+        <Spot on={["effect", "texture"]} label="What the signature reaches" className="grid gap-4 md:grid-cols-2">
+          <ImageReveal key={imageKey} src={ART} alt="A sunset over hills" aspectRatio="16 / 9" trigger="mount" />
+          <div className="flex flex-wrap content-start gap-2">
+            <Button variant="outline" size="sm">
+              Hover my edge
+            </Button>
+            <Button variant="soft" size="sm">
+              And mine
+            </Button>
+          </div>
+        </Spot>
+      </Bench>
     </div>
   );
 }

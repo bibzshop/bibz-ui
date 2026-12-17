@@ -30,6 +30,14 @@
     "colors": ["#ff5a36", "#d4146a", "#1673e6"],
     "shaders": {
       "noise": 0.25
+    },
+    "reach": {
+      "ground": 1,
+      "blocks": 0.4,
+      "primary": 0.3,
+      "secondary": 0,
+      "data": 0.6,
+      "film": 0
     }
   },
   "tweaks": {

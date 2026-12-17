@@ -14,6 +14,7 @@ import {
   colorSummary,
   effectName,
   materialName,
+  reachWords,
   revealName,
   skinName,
   typeSummary,
@@ -113,7 +114,7 @@ export function Inspector({ theme, log }: { theme: Theme; log: readonly LogEntry
       theme.motion === "reduced" ? "Reduced" : animationName(theme.animation),
       theme.animation === "auto" ? "the style's motion roles" : "data-animation + --motion-*, --anim-*",
     ],
-    ["Atmosphere", atmosphereSummary(theme), `layer: ${theme.atmosphere.layer}`],
+    ["Atmosphere", atmosphereSummary(theme), `reach: ${reachWords(theme)}`],
     [
       "Effect",
       theme.effect === "auto" ? "As styled" : effectName(theme.effect),

@@ -33,6 +33,14 @@
     "shaders": {
       "noise": 0.3,
       "vignette": 0.4
+    },
+    "reach": {
+      "ground": 1,
+      "blocks": 0.5,
+      "primary": 0.3,
+      "secondary": 0,
+      "data": 0.6,
+      "film": 0
     }
   },
   "tweaks": {
