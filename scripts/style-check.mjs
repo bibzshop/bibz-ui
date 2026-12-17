@@ -16,7 +16,9 @@
  *  - its root rules (the light one and the dark one) set only roles, the
  *    listed component tokens, or its own private `--<id>-*` variables, and
  *    never read a shadcn alias (`var(--background)`: a cycle);
- *  - recipes live in `@layer bibz-recipes` and target parts by `data-slot`.
+ *  - recipes live in `@layer bibz-recipes`, target parts by `data-slot`, and
+ *    draw corners, shadows and colours from roles (a literal would ignore the
+ *    theme's tweaks).
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -63,6 +65,8 @@ function parse(css) {
   }
   return rules();
 }
+
+const LITERAL_IN_RECIPE = /^(border(-[a-z]+)*-radius|box-shadow|background(-color)?|color|border(-[a-z]+)?-color)$/;
 
 const declsOf = (body) =>
   [...body.replace(/\{[\s\S]*\}/g, "").matchAll(/(?:^|;)\s*([\w-]+)\s*:\s*([^;]+)/g)].map((m) => [m[1], m[2].trim()]);
@@ -123,6 +127,9 @@ function check(id) {
           else if (!ALLOWED.has(prop) && !prop.startsWith(privatePrefix)) {
             err(`"${prop}" is not a role; use a role, a component token, or a private ${privatePrefix}* variable`);
           }
+        } else if (inRecipes && LITERAL_IN_RECIPE.test(prop) && !/var\(|^(0|none|transparent|inherit|currentcolor)$/i.test(value)) {
+          // Tweaks (radius, shadow, exact colours) reach a component through its roles only.
+          err(`recipe "${rule.prelude}" sets "${prop}: ${value}"; read a role so the theme's tweaks reach it`);
         } else if (!inRecipes && !prop.startsWith("--") && !rule.prelude.includes("[data-slot")) {
           // A scoped rule outside the recipes layer may still set roles on a subtree; real
           // properties on components belong to recipes.
