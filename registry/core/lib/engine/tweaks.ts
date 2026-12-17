@@ -2,7 +2,8 @@
  * Tweaks: a few numbers and colours laid over the style, so a new look is a
  * five-line JSON instead of a stylesheet. Every field is optional; what is
  * left out stays the style's. Colours are any CSS colour; the rest of the role
- * set (sunken, lines, fills, muted text) is derived from them.
+ * set (sunken, lines, fills, muted text) is derived from them, unless a scale
+ * gives its own steps (`fill`, `line`, `muted`).
  *
  *   { "radius": 18, "shadow": "float",
  *     "colors": { "page": "#0d2436", "surface": "#13324a", "text": "#fff", "accent": "#5ad1ff" } }
@@ -15,7 +16,15 @@ export interface TweakColors {
   readonly accent?: string;
   /** Text on the accent; defaults to the page colour. */
   readonly accentText?: string;
+  /** A component's quiet ground (a well, a secondary control); hover and selection step from it. */
+  readonly fill?: string;
+  /** Borders; the subtle and strong lines step from it. */
+  readonly line?: string;
+  /** Secondary text; defaults to the text mixed into the surface. */
+  readonly muted?: string;
 }
+
+export const TWEAK_COLOR_KEYS = ["page", "surface", "text", "accent", "accentText", "fill", "line", "muted"] as const;
 
 export type ShadowKind = "style" | "none" | "soft" | "float" | "hard" | "glow";
 
@@ -43,7 +52,7 @@ export function parseTweaks(value: unknown): Tweaks {
   const colors = (x: unknown): TweakColors | undefined => {
     if (typeof x !== "object" || x === null) return undefined;
     const out: Record<string, string> = {};
-    for (const k of ["page", "surface", "text", "accent", "accentText"]) {
+    for (const k of TWEAK_COLOR_KEYS) {
       const c = (x as Record<string, unknown>)[k];
       if (typeof c === "string") out[k] = c;
     }
@@ -110,6 +119,22 @@ function colorVars(c: TweakColors, dark: boolean): Record<string, string> {
     vars["--fill-selected-text"] = text;
     vars["--secondary-foreground"] = text;
   }
+  const ground = surface ?? "var(--surface-raised)";
+  if (c.fill) {
+    vars["--fill-muted"] = c.fill;
+    vars["--fill-secondary"] = c.fill;
+    vars["--fill-hover"] = mix(ink, dark ? 6 : 4, c.fill);
+  }
+  if (c.line) {
+    vars["--line"] = c.line;
+    vars["--line-subtle"] = mix(c.line, 55, ground);
+    vars["--line-control"] = mix(ink, 10, c.line);
+    vars["--line-strong"] = mix(ink, 25, c.line);
+  }
+  if (c.muted) {
+    vars["--text-muted"] = c.muted;
+    vars["--text-subtle"] = mix(c.muted, 80, ground);
+  }
   if (c.accent) {
     vars["--primary"] = c.accent;
     vars["--ring"] = c.accent;
@@ -168,6 +193,11 @@ function shadowVars(kind: ShadowKind): Record<string, string> {
     "--surface-overlay-shadow": overlay,
     "--surface-floating-shadow": floating,
     "--control-shadow": control,
+    // Read by a style's recipe that changes a control's depth at rest (a flat
+    // outline button, a raised badge): `var(--tweak-control-shadow, <its own>)`.
+    "--tweak-control-shadow": control,
+    "--tweak-field-shadow": field,
+    "--tweak-badge-shadow": badge,
     "--card-shadow": raised,
     "--overlay-shadow": overlay,
     "--button-shadow": control,

@@ -104,7 +104,7 @@ The theme's `effect` (`dither`, `dot`, `glass`, `afterglow`, `grainient`, `shimm
 
 ### Tweaks
 
-`{ "radius": px, "shadow": "none" | "soft" | "float" | "hard" | "glow", "colors": { "page", "surface", "text", "accent", "accentText" }, "dark": { …same } }`. Lines, fills, muted text, fields and the sunken surface are derived from the colours given. With `colors` and no `dark`, both modes use them. Tweaks write the component tokens too (`--card-radius`, `--button-shadow`, `--field-fill`…), so they win on every style, brands included (the rule is in `docs/style-contract.md`, "Tweaks over a style"). The Studio's colour schemes (`apps/site/src/studio/schemes.ts`) are tweaks: one primary, five sets of `colors` + `dark` checked at WCAG AA.
+`{ "radius": px, "shadow": "none" | "soft" | "float" | "hard" | "glow", "colors": { "page", "surface", "text", "accent", "accentText", "fill", "line", "muted" }, "dark": { …same } }`; `fill`, `line` and `muted` are optional steps a scale may give instead of letting them derive. Lines, fills, muted text, fields and the sunken surface are derived from the colours given. With `colors` and no `dark`, both modes use them. Tweaks write the component tokens too (`--card-radius`, `--button-shadow`, `--field-fill`…), so they win on every style, brands included (the rule is in `docs/style-contract.md`, "Tweaks over a style"). The Studio's colour schemes (`apps/site/src/studio/schemes.ts`) are tweaks: one primary, five eight-step scales (`colors` + `dark`), text at 7:1, muted text and labels at 4.5:1.
 
 ## How it applies
 

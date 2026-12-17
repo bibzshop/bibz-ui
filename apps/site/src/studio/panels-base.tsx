@@ -362,6 +362,9 @@ const EXACT: readonly { key: keyof TweakColors; label: string; hint: string }[] 
   { key: "page", label: "Page", hint: "The ground. Sunken wells derive from it." },
   { key: "surface", label: "Surface", hint: "Cards, menus and dialogs. Fields and selected rows derive from it." },
   { key: "text", label: "Text", hint: "Body text. Muted text and lines derive from it." },
+  { key: "fill", label: "Fill", hint: "Wells and secondary controls; hover steps from it." },
+  { key: "line", label: "Line", hint: "Borders; the subtle and strong lines step from it." },
+  { key: "muted", label: "Muted text", hint: "Secondary text and captions." },
   { key: "accent", label: "Accent", hint: "Primary buttons, links and focus rings." },
   { key: "accentText", label: "On accent", hint: "The label on a primary button." },
 ];
@@ -490,11 +493,11 @@ export function ColorPanel({ theme, onChange }: PanelProps) {
               key={s.id}
               k="color.page"
               label={`${s.name} scheme`}
-              hint={`${s.description} Light and dark both set, text checked at 4.5:1 or more.`}
+              hint={`${s.description} Light and dark both set: text at 7:1, muted text and labels at 4.5:1 or more.`}
               selected={current?.id === s.id}
               onSelect={() => onChange((t) => withScheme(t, s.id, primary))}
               title={s.name}
-              meta={s.id === "neutral" ? "accent only" : "grounds + text"}
+              meta={s.id === "neutral" ? "accent only" : "8-step scale"}
               preview={<SchemePreview theme={{ ...preview, tweaks: { colors: s.light, dark: s.dark } }} />}
             />
           ))}
@@ -528,7 +531,7 @@ export function ColorPanel({ theme, onChange }: PanelProps) {
       >
         {!fine ? (
           <p className="text-[11.5px] leading-snug text-muted-foreground">
-            Five colours per mode, set by the scheme. Open to change one by hand; lines, fills and muted text follow it.
+            The scheme's eight steps per mode. Open to change one by hand; what derives from it follows.
           </p>
         ) : (
           <>

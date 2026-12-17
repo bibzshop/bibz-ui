@@ -39,7 +39,7 @@ import {
 import type { Theme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
 import { fontName, paletteName, skinName } from "../describe";
-import { contrast, primaryOf, schemeOf } from "../schemes";
+import { contrast, primaryOf, SCALE_STEPS, schemeOf } from "../schemes";
 import { Spot, ThemeTile } from "../ui";
 import {
   BadgeStrip,
@@ -322,10 +322,63 @@ function colorSource(theme: Theme): string {
   return `The accent comes from ${accent}; the grounds and the text from ${skinName(theme.skin)}.`;
 }
 
+/** Each step of the scale, drawn by the role that carries it, so the board shows the style's own steps too. */
+const STEP_CLASS: Record<string, string> = {
+  page: "bg-background",
+  surface: "bg-card",
+  fill: "bg-muted",
+  line: "bg-border",
+  muted: "bg-muted-foreground",
+  text: "bg-foreground",
+  accent: "bg-primary",
+  accentText: "bg-primary-foreground",
+};
+
+/** The scale of one mode: every step, what it is for, and its value when a scheme set it. */
+function ScaleRow({ theme, mode }: { theme: Theme; mode: "light" | "dark" }) {
+  const set = mode === "dark" ? (theme.tweaks.dark ?? theme.tweaks.colors) : theme.tweaks.colors;
+  return (
+    <div className="min-w-0 space-y-1.5">
+      <div className="font-mono text-[11px] text-muted-foreground uppercase">{mode}</div>
+      <ThemeTile theme={{ ...theme, mode }} className="rounded-(--card-radius) border border-line p-3">
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+          {SCALE_STEPS.map((step, i) => (
+            <div key={step.key} className="min-w-0 space-y-1">
+              <div className={cn("h-12 rounded-md border border-line/60", STEP_CLASS[step.key])} />
+              <div className="flex items-baseline gap-1 text-[11px] leading-tight font-medium">
+                <span className="font-mono text-[9.5px] text-muted-foreground">{i + 1}</span>
+                {step.name}
+              </div>
+              <div className="text-[10px] leading-tight text-muted-foreground">{step.use}</div>
+              <div className="font-mono text-[10px] text-muted-foreground uppercase">
+                {set?.[step.key] ?? "style's"}
+              </div>
+            </div>
+          ))}
+        </div>
+      </ThemeTile>
+    </div>
+  );
+}
+
 export function ColorScene({ theme, dark }: { theme: Theme; dark: boolean }) {
   return (
     <div className="space-y-3">
-      <Bench title="Roles" lead={`${colorSource(theme)} Every component reads these roles, never a raw colour.`}>
+      <Bench
+        title="The scale"
+        lead={`${colorSource(theme)} Eight steps per mode, each with one job; every component reads them through its roles.`}
+      >
+        <Spot
+          on={["color", "palette", "hue", "chroma", "skin"]}
+          label="The scale"
+          className="grid gap-4 xl:grid-cols-2"
+        >
+          <ScaleRow theme={theme} mode="light" />
+          <ScaleRow theme={theme} mode="dark" />
+        </Spot>
+      </Bench>
+
+      <Bench title="Roles" lead="Every component reads these roles, never a raw colour.">
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-11">
           {ROLES.map((r) => (
             <Spot key={r.name} on={r.on} label={r.name}>

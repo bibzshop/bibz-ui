@@ -1,21 +1,29 @@
 /**
  * Colour schemes from one primary colour. Pure: a hex in, five complete sets
- * of exact colours out (`tweaks.colors` for light, `tweaks.dark` for dark),
- * computed in OKLCH so every scheme keeps the primary's hue at a balanced
- * weight, and checked against WCAG: body text, and the muted text the engine
- * derives from it, clear 4.5:1 on the page and on surfaces; the label on the
- * primary clears 4.5:1 in both modes.
+ * of exact colours out (`tweaks.colors` for light, `tweaks.dark` for dark).
  *
- * The primary also drives the accent palette (`custom`, its hue and chroma)
- * so charts and status ramps follow it; a near-grey primary takes `ink`,
- * whose charts keep one colour (see `primaryPalette`).
+ * Each scheme is a small scale per mode, after the way design systems build
+ * theirs (Radix Colors' 12 steps, Material 3's tonal surfaces, Tailwind's
+ * OKLCH ramps): a page, a surface, a quiet fill, a line, muted text, text, the
+ * accent and the label on it, every step with one job. Neutrals carry the
+ * primary's hue at low chroma (tinted greys), lightness steps are fixed per
+ * scheme so every hue lands at the same weight, and dark mode lowers chroma.
+ *
+ * Contrast is checked, not hoped for: text clears 7:1 and muted text 4.5:1 on
+ * the page, the surface and the fill, the label on the primary 4.5:1. When a
+ * step misses, the muted text moves, never the body text.
+ *
+ * A near-grey primary has no hue to lend: each scheme then takes a neutral
+ * family of its own (cool slate, warm stone, pure monochrome, blue-black ink),
+ * so the five stay distinct. The primary also drives the accent palette
+ * (`custom` at its hue and chroma, `ink` when grey) so charts follow it.
  */
 import { hexToOklch, oklchToHex, parseColor } from "@/registry/base/ui/color-picker";
 import type { TweakColors } from "@/registry/core/lib/engine";
 import { type Theme, withStyle } from "@/registry/core/lib/theme";
 import { PALETTES, type PaletteId } from "@/registry/core/lib/theme-options";
 
-export type SchemeId = "neutral" | "tinted" | "soft" | "bold" | "ink";
+export type SchemeId = "neutral" | "tonal" | "soft" | "bold" | "ink";
 
 export interface Scheme {
   readonly id: SchemeId;
@@ -24,6 +32,18 @@ export interface Scheme {
   readonly light: TweakColors;
   readonly dark: TweakColors;
 }
+
+/** The steps a scheme sets, in the order the studio shows them, and what each is for. */
+export const SCALE_STEPS: readonly { key: keyof TweakColors; name: string; use: string }[] = [
+  { key: "page", name: "Page", use: "the ground" },
+  { key: "surface", name: "Surface", use: "cards, menus, fields" },
+  { key: "fill", name: "Fill", use: "wells, secondary, hover" },
+  { key: "line", name: "Line", use: "borders, separators" },
+  { key: "muted", name: "Muted", use: "secondary text" },
+  { key: "text", name: "Text", use: "body and titles" },
+  { key: "accent", name: "Accent", use: "primary action, focus" },
+  { key: "accentText", name: "On accent", use: "label on the accent" },
+];
 
 interface Lch {
   readonly l: number;
@@ -60,75 +80,68 @@ export function contrast(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
-/** `color-mix(in oklab, a p%, b)`, as the engine derives muted text from the text and the surface. */
-function mixOklab(a: string, p: number, b: string): string {
-  const lab = (hex: string) => {
-    const { l, c, h } = hexToOklch(hex);
-    const r = (h * Math.PI) / 180;
-    return [l, c * Math.cos(r), c * Math.sin(r)] as const;
-  };
-  const [la, aa, ba] = lab(a);
-  const [lb, ab, bb] = lab(b);
-  const t = p / 100;
-  const [L, A, B] = [la * t + lb * (1 - t), aa * t + ab * (1 - t), ba * t + bb * (1 - t)];
-  return oklchToHex(L, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360);
-}
-
-/** Matches `--text-muted` in `lib/engine/tweaks.ts`. */
-const MUTED = 62;
 const AA = 4.5;
+/** Body text aims at AAA: the scale's softness lives in its grounds and lines, not in the text. */
+const AAA = 7;
 
-/**
- * Text that reads on the page and on surfaces: pushed towards black (light) or
- * white (dark) until the text, and the muted text the engine mixes from it and
- * the surface, clear AA on both.
- */
-function readableText(text: Lch, page: string, surface: string, dark: boolean): string {
-  let t = text;
-  for (let i = 0; i < 40; i++) {
+/** `step` moved towards the far end of its mode (darker in light, lighter in dark) until it clears `min` on every ground. */
+function reach(step: Lch, grounds: readonly string[], min: number, dark: boolean): string {
+  let t = step;
+  for (let i = 0; i < 50; i++) {
     const hex = toHex(t);
-    const muted = mixOklab(hex, MUTED, surface);
-    if ([page, surface].every((g) => contrast(hex, g) >= AA && contrast(muted, g) >= AA)) return hex;
-    t = { ...t, l: clamp(t.l + (dark ? 0.02 : -0.02), 0, 1) };
+    if (grounds.every((g) => contrast(hex, g) >= min)) return hex;
+    t = { ...t, l: clamp(t.l + (dark ? 0.015 : -0.015), 0, 1) };
   }
   return dark ? "#ffffff" : "#000000";
 }
 
 /** The label for a fill: whichever of a near-white and a near-black reads better, AA guaranteed. */
 export function labelOn(fill: string, h: number): string {
-  const options = [toHex({ l: 0.985, c: 0.006, h }), toHex({ l: 0.2, c: 0.02, h }), "#ffffff", "#000000"];
-  const best = options.slice(0, 2).sort((a, b) => contrast(b, fill) - contrast(a, fill))[0] as string;
+  // A grey accent takes a grey label: its hue angle means nothing.
+  const c = hexToOklch(fill).c < 0.03 ? 0 : 0.02;
+  const options = [toHex({ l: 0.985, c: c * 0.3, h }), toHex({ l: 0.2, c, h })];
+  const best = options.sort((a, b) => contrast(b, fill) - contrast(a, fill))[0] as string;
   if (contrast(best, fill) >= AA) return best;
   return contrast("#ffffff", fill) >= contrast("#000000", fill) ? "#ffffff" : "#000000";
 }
 
-/** The primary in dark mode: lifted so it still reads as the accent on a dark ground. */
+/** The primary in dark mode: lifted to the tone a dark ground needs (Material uses tone 80 there). */
 function darkAccent(p: Lch): Lch {
   if (p.l >= 0.68) return p;
-  // A near-black primary inverts to a near-white of the same hue.
-  if (p.l < 0.32 && p.c < 0.06) return { l: 0.9, c: p.c, h: p.h };
-  return { l: 0.72, c: p.c, h: p.h };
+  if (p.c < 0.03) return { l: 0.92, c: p.c, h: p.h };
+  return { l: 0.74, c: p.c, h: p.h };
 }
 
 /* ── the schemes ─────────────────────────────────────────────────────────── */
 
-interface Grounds {
-  readonly page: Lch;
-  readonly surface: Lch;
-  readonly text: Lch;
+/** Lightness (L) and chroma (C) of each neutral step, for one mode. */
+interface Steps {
+  readonly page: readonly [number, number];
+  readonly surface: readonly [number, number];
+  readonly fill: readonly [number, number];
+  readonly line: readonly [number, number];
+  readonly muted: readonly [number, number];
+  readonly text: readonly [number, number];
 }
 
 interface Recipe {
   readonly id: SchemeId;
   readonly name: string;
   readonly description: string;
-  /** Grounds for (hue, chroma of the primary), per mode; none = the style's own. */
-  readonly light?: (h: number, c: number) => Grounds;
-  readonly dark?: (h: number, c: number) => Grounds;
+  /** For a grey primary: its own name, description and neutral family. */
+  readonly grey?: {
+    readonly name?: string;
+    readonly description: string;
+    readonly hue: number;
+    readonly chroma: number;
+  };
+  /** The steps for a primary of chroma `c`; none = the style's own grounds. */
+  readonly light?: (c: number) => Steps;
+  readonly dark?: (c: number) => Steps;
 }
 
-/** A tint never louder than `max`, proportional to how colourful the primary is. */
-const tint = (c: number, k: number, max: number) => Math.min(c * k, max);
+/** A tint proportional to the primary's colourfulness, never louder than `max`. */
+const t = (c: number, k: number, max: number) => Math.min(c * k, max);
 
 const RECIPES: readonly Recipe[] = [
   {
@@ -137,93 +150,153 @@ const RECIPES: readonly Recipe[] = [
     description: "The style's own grounds and text; your colour only on the accent.",
   },
   {
-    id: "tinted",
-    name: "Tinted",
-    description: "Grounds and text faintly tinted with your colour's hue.",
-    light: (h, c) => ({
-      page: { l: 0.982, c: tint(c, 0.06, 0.01), h },
-      surface: { l: 0.997, c: tint(c, 0.025, 0.004), h },
-      text: { l: 0.22, c: tint(c, 0.12, 0.025), h },
+    id: "tonal",
+    name: "Tonal",
+    description: "Tinted greys in your colour's hue, white cards, crisp text: the everyday product scheme.",
+    grey: { description: "Cool slate greys, white cards, crisp text.", hue: 255, chroma: 0.1 },
+    light: (c) => ({
+      page: [0.982, t(c, 0.06, 0.01)],
+      surface: [1, t(c, 0.015, 0.003)],
+      fill: [0.955, t(c, 0.08, 0.014)],
+      line: [0.905, t(c, 0.1, 0.018)],
+      muted: [0.52, t(c, 0.15, 0.03)],
+      text: [0.22, t(c, 0.12, 0.025)],
     }),
-    dark: (h, c) => ({
-      page: { l: 0.165, c: tint(c, 0.08, 0.014), h },
-      surface: { l: 0.21, c: tint(c, 0.09, 0.016), h },
-      text: { l: 0.955, c: tint(c, 0.05, 0.01), h },
+    dark: (c) => ({
+      page: [0.17, t(c, 0.06, 0.012)],
+      surface: [0.205, t(c, 0.07, 0.014)],
+      fill: [0.25, t(c, 0.08, 0.016)],
+      line: [0.32, t(c, 0.09, 0.018)],
+      muted: [0.74, t(c, 0.08, 0.02)],
+      text: [0.96, t(c, 0.03, 0.008)],
     }),
   },
   {
     id: "soft",
     name: "Soft",
-    description: "Pale tinted surfaces, quiet lines, a gentle contrast.",
-    light: (h, c) => ({
-      page: { l: 0.955, c: tint(c, 0.2, 0.032), h },
-      surface: { l: 0.982, c: tint(c, 0.1, 0.016), h },
-      text: { l: 0.34, c: tint(c, 0.25, 0.045), h },
+    description: "Pastel grounds a step apart, faint lines, tinted text: gentle, still 7:1.",
+    grey: { description: "Warm stone grounds a step apart, faint lines.", hue: 70, chroma: 0.06 },
+    light: (c) => ({
+      page: [0.962, t(c, 0.2, 0.03)],
+      surface: [0.985, t(c, 0.1, 0.016)],
+      fill: [0.94, t(c, 0.22, 0.034)],
+      line: [0.91, t(c, 0.24, 0.036)],
+      muted: [0.54, t(c, 0.3, 0.05)],
+      text: [0.33, t(c, 0.3, 0.05)],
     }),
-    dark: (h, c) => ({
-      page: { l: 0.235, c: tint(c, 0.2, 0.032), h },
-      surface: { l: 0.275, c: tint(c, 0.22, 0.036), h },
-      text: { l: 0.9, c: tint(c, 0.12, 0.022), h },
+    dark: (c) => ({
+      page: [0.24, t(c, 0.16, 0.026)],
+      surface: [0.275, t(c, 0.17, 0.028)],
+      fill: [0.31, t(c, 0.18, 0.03)],
+      line: [0.36, t(c, 0.18, 0.03)],
+      muted: [0.76, t(c, 0.12, 0.03)],
+      text: [0.93, t(c, 0.06, 0.014)],
     }),
   },
   {
     id: "bold",
     name: "Bold",
-    description: "A saturated ground in your colour, plain surfaces on it.",
-    light: (h, c) => ({
-      page: { l: 0.89, c: tint(c, 0.5, 0.085), h },
-      surface: { l: 0.99, c: tint(c, 0.06, 0.01), h },
-      text: { l: 0.2, c: tint(c, 0.25, 0.04), h },
-    }),
-    dark: (h, c) => ({
-      page: { l: 0.26, c: tint(c, 0.55, 0.095), h },
-      surface: { l: 0.2, c: tint(c, 0.35, 0.06), h },
-      text: { l: 0.97, c: tint(c, 0.06, 0.012), h },
-    }),
+    description: "Your colour as the ground, white cards on it, strong lines.",
+    grey: {
+      name: "Contrast",
+      description: "Pure black and white, hard lines: maximum contrast.",
+      hue: 0,
+      chroma: 0,
+    },
+    light: (c) =>
+      c === 0
+        ? { page: [1, 0], surface: [1, 0], fill: [0.95, 0], line: [0.3, 0], muted: [0.42, 0], text: [0.12, 0] }
+        : {
+            page: [0.9, t(c, 0.5, 0.085)],
+            surface: [0.995, t(c, 0.05, 0.008)],
+            fill: [0.93, t(c, 0.3, 0.05)],
+            line: [0.8, t(c, 0.45, 0.075)],
+            muted: [0.46, t(c, 0.35, 0.06)],
+            text: [0.2, t(c, 0.25, 0.04)],
+          },
+    dark: (c) =>
+      c === 0
+        ? { page: [0.08, 0], surface: [0.12, 0], fill: [0.2, 0], line: [0.82, 0], muted: [0.8, 0], text: [1, 0] }
+        : {
+            page: [0.27, t(c, 0.45, 0.08)],
+            surface: [0.2, t(c, 0.28, 0.05)],
+            fill: [0.32, t(c, 0.4, 0.07)],
+            line: [0.42, t(c, 0.4, 0.07)],
+            muted: [0.8, t(c, 0.15, 0.04)],
+            text: [0.97, t(c, 0.05, 0.012)],
+          },
   },
   {
     id: "ink",
     name: "Ink",
-    description: "Deep and dark-leaning: text in your colour's ink, a night of its hue.",
-    light: (h, c) => ({
-      page: { l: 0.975, c: tint(c, 0.03, 0.006), h },
-      surface: { l: 1, c: 0, h },
-      text: { l: 0.24, c: tint(c, 0.55, 0.09), h },
+    description: "Paper and coloured ink by day, a night of your hue in the dark.",
+    grey: { description: "Paper and blue-black ink, a deep blue night.", hue: 265, chroma: 0.14 },
+    light: (c) => ({
+      page: [0.992, t(c, 0.02, 0.004)],
+      surface: [1, 0],
+      fill: [0.96, t(c, 0.06, 0.012)],
+      line: [0.9, t(c, 0.1, 0.02)],
+      muted: [0.46, t(c, 0.4, 0.07)],
+      text: [0.25, t(c, 0.6, 0.1)],
     }),
-    dark: (h, c) => ({
-      page: { l: 0.13, c: tint(c, 0.3, 0.05), h },
-      surface: { l: 0.175, c: tint(c, 0.32, 0.055), h },
-      text: { l: 0.95, c: tint(c, 0.12, 0.024), h },
+    dark: (c) => ({
+      page: [0.13, t(c, 0.3, 0.05)],
+      surface: [0.17, t(c, 0.32, 0.055)],
+      fill: [0.21, t(c, 0.32, 0.055)],
+      line: [0.28, t(c, 0.3, 0.05)],
+      muted: [0.75, t(c, 0.2, 0.05)],
+      text: [0.95, t(c, 0.08, 0.02)],
     }),
   },
 ];
 
-function colorsFor(grounds: Grounds | undefined, accent: Lch, dark: boolean): TweakColors {
+function scaleFor(steps: Steps | undefined, h: number, accent: Lch, dark: boolean): TweakColors {
   const accentHex = toHex(accent);
   const accentText = labelOn(accentHex, accent.h);
-  if (!grounds) return { accent: accentHex, accentText };
-  const page = toHex(grounds.page);
-  const surface = toHex(grounds.surface);
-  return { page, surface, text: readableText(grounds.text, page, surface, dark), accent: accentHex, accentText };
+  if (!steps) return { accent: accentHex, accentText };
+  const at = ([l, c]: readonly [number, number]) => toHex({ l, c, h });
+  const page = at(steps.page);
+  const surface = at(steps.surface);
+  const fill = at(steps.fill);
+  const grounds = [page, surface, fill];
+  return {
+    page,
+    surface,
+    fill,
+    line: at(steps.line),
+    muted: reach({ l: steps.muted[0], c: steps.muted[1], h }, grounds, AA, dark),
+    text: reach({ l: steps.text[0], c: steps.text[1], h }, grounds, AAA, dark),
+    accent: accentHex,
+    accentText,
+  };
 }
 
-/** The five schemes for a primary colour (hex), each a complete set for light and dark. */
+/** Whether a primary is too grey to lend its hue. */
+export const isGrey = (primary: string) => hexToOklch(primary).c < 0.03;
+
+/** The five schemes for a primary colour (hex), each a complete scale for light and dark. */
 export function schemesFor(primary: string): Scheme[] {
   const p = hexToOklch(primary);
-  return RECIPES.map((r) => ({
-    id: r.id,
-    name: r.name,
-    description: r.description,
-    light: colorsFor(r.light?.(p.h, p.c), p, false),
-    dark: colorsFor(r.dark?.(p.h, p.c), darkAccent(p), true),
-  }));
+  const grey = p.c < 0.03;
+  return RECIPES.map((r) => {
+    const hue = grey && r.grey ? r.grey.hue : p.h;
+    const c = grey && r.grey ? r.grey.chroma : p.c;
+    return {
+      id: r.id,
+      name: (grey && r.grey?.name) || r.name,
+      description: (grey && r.grey?.description) || r.description,
+      light: scaleFor(r.light?.(c), hue, p, false),
+      dark: scaleFor(r.dark?.(c), hue, darkAccent(p), true),
+    };
+  });
 }
 
 /** The scheme a theme's exact colours were made from, if they still match one exactly. */
 export function schemeOf(colors: TweakColors | undefined, dark: TweakColors | undefined): Scheme | undefined {
   const accent = colors?.accent;
   if (!accent?.startsWith("#")) return undefined;
-  const same = (a: TweakColors | undefined, b: TweakColors) => JSON.stringify(a ?? {}) === JSON.stringify(b);
+  const same = (a: TweakColors | undefined, b: TweakColors) =>
+    Object.keys({ ...a, ...b }).every((k) => a?.[k as keyof TweakColors] === b[k as keyof TweakColors]);
   return schemesFor(accent).find((s) => same(colors, s.light) && same(dark, s.dark));
 }
 
@@ -246,7 +319,7 @@ export function primaryPalette(
 export function primaryOf(theme: Theme): string {
   const exact = theme.tweaks.colors?.accent;
   if (exact?.startsWith("#")) return exact;
-  if (theme.palette === "custom") return toHex({ l: 0.58, c: 0.17 * theme.chroma, h: theme.hue });
+  if (theme.palette === "custom") return toHex({ l: 0.5, c: Math.min(0.17 * theme.chroma, 0.19), h: theme.hue });
   const swatch = PALETTES.find((p) => p.id === theme.palette)?.swatch[0];
   return (swatch && parseColor(swatch)) || "#171717";
 }

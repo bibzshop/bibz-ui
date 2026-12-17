@@ -2,7 +2,7 @@
  * @id custom
  * @name Custom
  * @description Any hue on the dial, at any intensity.
- * @swatch oklch(0.58 0.17 58) oklch(0.72 0.15 58) oklch(0.64 0.15 26)
+ * @swatch oklch(0.5 0.17 58) oklch(0.72 0.15 58) oklch(0.64 0.15 26)
  *
  * ACCENT ONLY, like every palette (see `ocean.css` for the rule and the
  * selector). The difference is where the numbers come from: `--custom-h`
@@ -12,12 +12,14 @@
  * one that does not simply inherits the user's.
  *
  * Lightness is pinned per mode, as the presets do, so any hue lands at the same
- * perceived weight; the chart ramp fans ±32° / ±64° around it.
+ * perceived weight; the chart ramp fans ±32° / ±64° around it. The light
+ * primary sits at L 0.5 with its chroma capped, so the white label clears 4.5:1
+ * on every hue, cyan and green at full intensity included.
  */
 [data-palette="custom"][data-palette] {
-  --primary: oklch(0.58 calc(0.17 * var(--custom-c, 1)) var(--custom-h, 58));
+  --primary: oklch(0.5 min(calc(0.17 * var(--custom-c, 1)), 0.19) var(--custom-h, 58));
   --primary-foreground: oklch(0.985 0.005 var(--custom-h, 58));
-  --ring: oklch(0.58 calc(0.17 * var(--custom-c, 1)) var(--custom-h, 58));
+  --ring: oklch(0.5 min(calc(0.17 * var(--custom-c, 1)), 0.19) var(--custom-h, 58));
 
   --chart-1: oklch(0.6 calc(0.15 * var(--custom-c, 1)) var(--custom-h, 58));
   --chart-2: oklch(0.66 calc(0.14 * var(--custom-c, 1)) calc(var(--custom-h, 58) + 32));
@@ -25,9 +27,9 @@
   --chart-4: oklch(0.5 calc(0.155 * var(--custom-c, 1)) calc(var(--custom-h, 58) + 64));
   --chart-5: oklch(0.78 calc(0.12 * var(--custom-c, 1)) calc(var(--custom-h, 58) - 64));
 
-  --sidebar-primary: oklch(0.58 calc(0.17 * var(--custom-c, 1)) var(--custom-h, 58));
+  --sidebar-primary: oklch(0.5 min(calc(0.17 * var(--custom-c, 1)), 0.19) var(--custom-h, 58));
   --sidebar-primary-foreground: oklch(0.985 0.005 var(--custom-h, 58));
-  --sidebar-ring: oklch(0.58 calc(0.17 * var(--custom-c, 1)) var(--custom-h, 58));
+  --sidebar-ring: oklch(0.5 min(calc(0.17 * var(--custom-c, 1)), 0.19) var(--custom-h, 58));
 
   --app-h: var(--custom-h, 58);
 }
