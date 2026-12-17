@@ -83,3 +83,41 @@ html[data-swipe="prev"]:is([data-animation], :not([data-animation])) {
   from { left: 0; }
   to { left: calc(100% - 0.75rem); }
 }
+
+/* Studio: a region of the stage flashes when the control that reaches it moves… */
+.studio-flash,
+.studio-point {
+  position: absolute;
+  inset: -5px;
+  z-index: 5;
+  border-radius: calc(var(--card-radius, 0.5rem) + 3px);
+  pointer-events: none;
+}
+.studio-flash {
+  border: 1.5px solid var(--primary);
+  animation: studio-flash 1100ms ease-out forwards;
+}
+@keyframes studio-flash {
+  0%, 35% { opacity: 1; box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 22%, transparent); }
+  100% { opacity: 0; box-shadow: 0 0 0 0 transparent; }
+}
+/* …and carries a dashed outline and its name while that control is under the pointer. */
+.studio-point {
+  border: 1.5px dashed var(--primary);
+  & > span {
+    position: absolute;
+    top: -0.6rem;
+    left: 0.5rem;
+    max-width: calc(100% - 1rem);
+    overflow: hidden;
+    padding: 0 0.35rem;
+    border-radius: 3px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10px;
+    line-height: 1.5;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

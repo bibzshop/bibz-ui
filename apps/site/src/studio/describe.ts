@@ -194,7 +194,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function diffThemes(a: Theme, b: Theme): Change[] {
   const out: Change[] = [];
   const add = (key: string, layer: string, text: string) => out.push({ key, layer, text });
-  if (a.name !== b.name) add("name", "Start", `Renamed to "${b.name}"`);
+  if (a.name !== b.name) add("name", "Look", `Renamed to "${b.name}"`);
   if (a.skin !== b.skin) add("skin", "Style", `${skinName(a.skin)} → ${skinName(b.skin)}`);
   if (a.mode !== b.mode) add("mode", "Colour", `Mode ${a.mode} → ${b.mode}`);
   if (a.palette !== b.palette)
