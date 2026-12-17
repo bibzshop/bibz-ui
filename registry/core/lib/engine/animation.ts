@@ -44,7 +44,7 @@ export interface AnimationSpec {
   readonly overlay: Pose;
   /** A clip reveal on top of the pose. */
   readonly wipe?: Wipe;
-  /** 0-1: seeded jitter frames between the pose and rest. */
+  /** 0-1: how hard the signal glitches (RGB split, torn slices, flicker) before it locks on at rest. */
   readonly glitch?: number;
   /** A pressed control. */
   readonly press?: { readonly scale?: number; readonly y?: number; readonly rotate?: number };
@@ -81,8 +81,8 @@ export const ANIMATIONS = [
     id: "cinema",
     name: "Cinema",
     description: "Slow focus pull, letterboxed overlays.",
-    duration: 760,
-    stagger: 120,
+    duration: 640,
+    stagger: 100,
     easing: { type: "bezier", value: [0.22, 0.61, 0.36, 1] },
     enter: { opacity: 0, scale: 1.05, blur: 12 },
     overlay: { opacity: 0, scale: 1.03, blur: 6 },
@@ -93,12 +93,12 @@ export const ANIMATIONS = [
   {
     id: "glitch",
     name: "Glitch",
-    description: "Stepped, jittered, sliced: a signal locking on.",
-    duration: 420,
-    stagger: 35,
+    description: "Split channels, torn slices, a flicker: a signal locking on.",
+    duration: 380,
+    stagger: 40,
     easing: { type: "steps", count: 6 },
-    enter: { opacity: 0, distance: 10, skew: 12 },
-    overlay: { opacity: 0, scale: 1.2, rotate: -5 },
+    enter: { opacity: 0 },
+    overlay: { opacity: 0 },
     glitch: 1,
     press: { scale: 0.92, rotate: -3 },
     lift: 0,
@@ -167,14 +167,22 @@ export function easingCss(easing: Easing): string {
   return `cubic-bezier(${easing.value.join(", ")})`;
 }
 
-const WIPES: Record<Wipe, readonly [string, string]> = {
-  none: ["none", "none"],
-  left: ["inset(-80px 100% -80px -80px)", "inset(-80px -80px -80px -80px)"],
-  top: ["inset(-80px -80px 100% -80px)", "inset(-80px -80px -80px -80px)"],
-  letterbox: ["inset(50% -80px 50% -80px)", "inset(-80px -80px -80px -80px)"],
+const OPEN = "inset(-80px -80px -80px -80px)";
+
+/**
+ * Hidden, shown, and gone again. A directional wipe leaves the way it came in
+ * (a typed line is wiped on to the right, not un-typed back to its start);
+ * the bars and the iris close on themselves.
+ */
+const WIPES: Record<Wipe, readonly [from: string, to: string, exit: string]> = {
+  none: ["none", "none", "none"],
+  left: ["inset(-80px 100% -80px -80px)", OPEN, "inset(-80px -80px -80px 100%)"],
+  top: ["inset(-80px -80px 100% -80px)", OPEN, "inset(100% -80px -80px -80px)"],
+  letterbox: ["inset(50% -80px 50% -80px)", OPEN, "inset(50% -80px 50% -80px)"],
   iris: [
     "circle(0% at var(--anim-origin-x, 50%) var(--anim-origin-y, 50%))",
     "circle(150% at var(--anim-origin-x, 50%) var(--anim-origin-y, 50%))",
+    "circle(0% at var(--anim-origin-x, 50%) var(--anim-origin-y, 50%))",
   ],
 };
 
@@ -256,6 +264,7 @@ export function animationVars(spec: AnimationSpec, speed = 1, amplitude = 1): Re
     "--anim-press-rotate": `${n(press.rotate ?? 0)}deg`,
     "--anim-clip-from": wipe[0],
     "--anim-clip-to": wipe[1],
+    "--anim-clip-exit": wipe[2],
     "--anim-glitch": n((spec.glitch ?? 0) * amplitude),
     "--anim-origin-fold": (spec.overlay.rotateX ?? spec.enter.rotateX) ? "50% 0" : "50% 50%",
   };

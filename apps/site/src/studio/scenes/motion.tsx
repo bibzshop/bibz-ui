@@ -34,7 +34,6 @@ import { modelFromSpec, useStyleMotion } from "../motion-model";
 import { EasingCurve, MotionStage, StaggerChart, Timings, useReplay } from "../motion-parts";
 import { useAutoplay } from "../state";
 import { Spot } from "../ui";
-import { useOverlayDemo } from "./material";
 import { Bench, ReplayButton } from "./parts";
 
 const ARRIVALS = ["Revenue", "Orders", "Visitors", "Refunds", "Churn", "Signups"];
@@ -56,6 +55,28 @@ function usePulse(ms: number) {
   return [on, fire] as const;
 }
 
+/**
+ * Opens the menu and closes it after a while. A replay while it is open lets
+ * its exit finish first: re-opening mid-exit cuts the exit short and the
+ * entrance restarts from a half-gone menu.
+ */
+function useMenuDemo(exitMs: number, lingerMs: number) {
+  const [open, setOpen] = useState(false);
+  const openRef = useRef(false);
+  openRef.current = open;
+  const timers = useRef<number[]>([]);
+  const play = () => {
+    for (const t of timers.current) window.clearTimeout(t);
+    const wait = openRef.current ? exitMs + 60 : 140;
+    setOpen(false);
+    timers.current = [
+      window.setTimeout(() => setOpen(true), wait),
+      window.setTimeout(() => setOpen(false), wait + lingerMs),
+    ];
+  };
+  return { open, setOpen, play };
+}
+
 export function MotionScene({ theme }: { theme: Theme }) {
   const styleModel = useStyleMotion(theme.skin, true);
   const spec = theme.animation === "auto" ? null : parseAnimation(theme.animation);
@@ -63,7 +84,7 @@ export function MotionScene({ theme }: { theme: Theme }) {
   const reduced = theme.motion === "reduced";
   const [speed, setSpeed] = useState("1");
   const [arrival, replayArrival] = useReplay();
-  const menu = useOverlayDemo(2600);
+  const menu = useMenuDemo(model?.durations.fast ?? 150, 2600);
   const [pressed, press] = usePulse(520);
   const [lifted, lift] = usePulse(900);
 

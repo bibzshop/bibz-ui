@@ -55,6 +55,12 @@ describe("engine", () => {
     expect(parseAnimation({ duration: 99999, easing: { type: "nope" } }).duration).toBe(3000);
   });
 
+  it("wipes a typed line off forwards, never backwards", () => {
+    const vars = animationVars(parseAnimation("typewriter"));
+    expect(vars["--anim-clip-from"]).toBe("inset(-80px 100% -80px -80px)");
+    expect(vars["--anim-clip-exit"]).toBe("inset(-80px -80px -80px 100%)");
+  });
+
   it("samples a spring that ends at rest", () => {
     const points = springEasing(0.4).slice(7, -1).split(", ").map(Number);
     expect(points[0]).toBe(0);
