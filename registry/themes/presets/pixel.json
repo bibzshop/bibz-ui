@@ -26,10 +26,7 @@
       "depth": 1
     }
   },
-  "atmosphere": {
-    "backdrop": "plain",
-    "shaders": {}
-  },
+  "atmosphere": { "backdrop": "plain" },
   "tweaks": {
     "radius": 0
   }

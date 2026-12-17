@@ -26,20 +26,7 @@
       "depth": 1
     }
   },
-  "atmosphere": {
-    "backdrop": "plain",
-    "shaders": {
-      "vignette": 0.35
-    },
-    "reach": {
-      "ground": 0,
-      "blocks": 0,
-      "primary": 0,
-      "secondary": 0,
-      "data": 0,
-      "film": 1
-    }
-  },
+  "atmosphere": { "backdrop": "plain", "vignette": 0.35 },
   "tweaks": {
     "radius": 0,
     "dark": {

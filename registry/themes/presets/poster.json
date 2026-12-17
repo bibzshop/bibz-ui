@@ -18,9 +18,5 @@
   "mode": "light",
   "motion": "full",
   "animation": "punk",
-  "atmosphere": {
-    "backdrop": "shapes",
-    "colors": ["#ff3b30", "#1d3fd6", "#000000"],
-    "shaders": {}
-  }
+  "atmosphere": { "backdrop": "shapes", "colors": ["#ff3b30", "#1d3fd6", "#000000"] }
 }

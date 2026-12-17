@@ -9,7 +9,6 @@
  * pixel gets a pixel font and hard corners, paper gets a serif.
  */
 import { ANIMATIONS } from "./animation";
-import { REACH, SHADERS } from "./atmosphere";
 import { MATERIALS, materialParams } from "./material";
 
 function hash(s: string): number {
@@ -89,13 +88,16 @@ export function seedTheme(seed: string): Record<string, unknown> {
   }
 
   const backdrop = translucent ? "orbs" : pick(["plain", "mesh", "aurora", "gradient", "shapes", "grid"]);
-  const shaders: Record<string, number> = {};
-  for (const s of SHADERS) if (r() < 0.2) shaders[s.id] = Math.round((0.2 + r() * 0.5) * 100) / 100;
-  // Every target in steps of a quarter; the ground and the data lean on.
-  const quarter = (bias: number) => Math.round(Math.min(1, r() + bias) * 4) / 4;
-  const reach = Object.fromEntries(
-    REACH.map((t) => [t.id, quarter(t.id === "ground" || t.id === "data" ? 0.4 : t.id === "film" ? -0.4 : 0)]),
-  );
+  // A finish per target, never on the ground or the film: a textured page reads as noise.
+  // Blocks lean on stock (paper, grain), data on print (dots, lines, pixels).
+  const amount = () => Math.round((0.3 + r() * 0.5) * 100) / 100;
+  const finish = (odds: number, textures: readonly string[]) =>
+    r() < odds ? { texture: pick(textures), amount: amount() } : undefined;
+  const targets = {
+    blocks: finish(0.3, ["paper", "noise"]),
+    primary: finish(0.25, ["noise", "halftone", "scan"]),
+    data: finish(0.55, ["halftone", "scan", "pixel", "paper"]),
+  };
 
   const fonts =
     material === "pixel"
@@ -122,7 +124,7 @@ export function seedTheme(seed: string): Record<string, unknown> {
     fonts,
     animation: pick(ANIMATIONS.map((a) => a.id)),
     material: { id: material, params, reveal: "auto" },
-    atmosphere: { backdrop, colors: orbs, shaders, reach },
+    atmosphere: { backdrop, colors: orbs, targets, vignette: r() < 0.2 ? 0.3 : 0 },
     tweaks: { radius, ...(dark ? {} : { colors: { accent } }) },
   };
 }

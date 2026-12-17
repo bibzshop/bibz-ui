@@ -9,24 +9,27 @@ import { Button } from "@/registry/base/ui/button";
 import { ColorPicker, ColorPickerContent, ColorPickerTrigger } from "@/registry/base/ui/color-picker";
 import { Input } from "@/registry/base/ui/input";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
+import { Slider } from "@/registry/base/ui/slider";
 import { Switch } from "@/registry/base/ui/switch";
 import {
   ANIMATIONS,
   type AnimationSpec,
   BACKDROPS,
-  DEFAULT_REACH,
+  DEFAULT_ATMOSPHERE,
   type Easing,
+  type Finish,
   MATERIALS,
   materialDef,
+  NO_FINISH,
   type Pose,
   parseAnimation,
-  REACH,
   REVEALS,
-  type ReachId,
   resolveMaterial,
   resolveReveal,
-  SHADERS,
-  type ShaderId,
+  TARGETS,
+  type TargetId,
+  TEXTURES,
+  type TextureId,
   type Wipe,
 } from "@/registry/core/lib/engine";
 import { ChevronDown, Pencil, Play, Plus, RotateCcw, X } from "@/registry/core/lib/icons";
@@ -657,16 +660,71 @@ export function MotionPanel({ theme, onChange }: PanelProps) {
 
 /* ── atmosphere ──────────────────────────────────────────────────────────── */
 
-const VIEWPORT_SHADERS: readonly ShaderId[] = ["vignette", "glow"];
+const TARGET_WORDS: Record<TargetId, string> = {
+  ground: "Under the cards, around everything. Keep it plain or faint: a textured page reads as noise.",
+  blocks: "Its colour is the text's, so it stays under the words.",
+  primary: "Drawn in the label's colour, under the label.",
+  secondary: "Drawn in the label's colour, under the label and the typed text.",
+  data: "The fill itself becomes the texture, in its own colour; lines and labels stay whole.",
+  film: "Over the text too: keep it light.",
+};
 
-const SHADER_WHERE = (id: ShaderId) =>
-  VIEWPORT_SHADERS.includes(id)
-    ? "Drawn once on the screen: on the film when Film is reached, else on the ground."
-    : "It goes wherever the Reach rows below send it; 0 is off.";
+/** One target's finish: a row of textures and an amount. */
+function FinishRow({
+  id,
+  name,
+  description,
+  finish,
+  onChange,
+}: {
+  id: TargetId;
+  name: string;
+  description: string;
+  finish: Finish;
+  onChange: (f: Finish) => void;
+}) {
+  const on = finish.texture !== "none";
+  const texture = TEXTURES.find((t) => t.id === finish.texture);
+  return (
+    <Control
+      k={`finish.${id}`}
+      label={name}
+      hint={`${description} ${on ? `${texture?.name}: ${texture?.description}` : "Plain."} ${TARGET_WORDS[id]}`}
+      className="space-y-1.5"
+    >
+      <div className="flex items-baseline justify-between gap-2 text-xs">
+        <span className="font-medium text-foreground">{name}</span>
+        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+          {on ? `${texture?.name.toLowerCase()} ${Math.round(finish.amount * 100)}%` : "plain"}
+        </span>
+      </div>
+      <SegmentedControl<TextureId>
+        label={`${name}: texture`}
+        stretch
+        size="sm"
+        value={finish.texture}
+        onValueChange={(texture) =>
+          onChange(texture === "none" ? NO_FINISH : { texture, amount: on ? finish.amount : 0.5 })
+        }
+        options={TEXTURES.map((t) => ({ value: t.id, label: t.name, title: t.description }))}
+      />
+      {on && (
+        <Slider
+          thumbProps={{ "aria-label": `${name}: amount` }}
+          value={[finish.amount]}
+          min={0.05}
+          max={1}
+          step={0.05}
+          onValueChange={([v]) => v !== undefined && onChange({ ...finish, amount: v })}
+        />
+      )}
+    </Control>
+  );
+}
 
 const EFFECT_WHERE: Partial<Record<ThemeEffect, string>> = {
-  dither: "Dithers images and image reveals, and draws charts in dither mode (they keep it over a texture).",
-  dot: "Draws charts and meters in dots, and image reveals (they keep it over a texture).",
+  dither: "Dithers images and image reveals, and draws charts in dither mode (they keep it over the Data finish).",
+  dot: "Draws charts and meters in dots, and image reveals (they keep it over the Data finish).",
   glass: "Frosts image reveals and media controls.",
   afterglow: "Lights hover and focus edges, and reveals.",
   grainient: "Shows on gradient fills.",
@@ -681,22 +739,16 @@ const TICKS = [
   { label: "Max", value: 2.2 },
 ];
 
-const percent = (v: number) => (v ? `${Math.round(v * 100)}%` : "off");
-
 const withAtmosphere = (theme: Theme, patch: Partial<Theme["atmosphere"]>): Theme => ({
   ...theme,
   atmosphere: { ...theme.atmosphere, ...patch },
 });
 
 export function AtmospherePanel({ theme, onChange }: PanelProps) {
-  const { backdrop, shaders, reach, colors } = theme.atmosphere;
+  const { backdrop, targets, colors } = theme.atmosphere;
   const set = (patch: Partial<Theme["atmosphere"]>) => onChange((t) => withAtmosphere(t, patch));
-  const setShader = (id: ShaderId, amount: number) => {
-    const { [id]: _drop, ...rest } = shaders;
-    set({ shaders: amount > 0 ? { ...rest, [id]: amount } : rest });
-  };
-  const setReach = (id: ReachId, amount: number) =>
-    onChange((t) => withAtmosphere(t, { reach: { ...t.atmosphere.reach, [id]: amount } }));
+  const setFinish = (id: TargetId, finish: Finish) =>
+    onChange((t) => withAtmosphere(t, { targets: { ...t.atmosphere.targets, [id]: finish } }));
   const setColor = (i: number, value: string | undefined) => {
     const next = [...colors];
     if (value) next[i] = value;
@@ -704,9 +756,7 @@ export function AtmospherePanel({ theme, onChange }: PanelProps) {
     set({ colors: next.filter(Boolean).slice(0, 3) });
   };
   const ownGround = !["style", "plain", "grid"].includes(backdrop);
-  const anyShader = Object.keys(shaders).length > 0;
-  const onlyViewport = anyShader && Object.keys(shaders).every((id) => VIEWPORT_SHADERS.includes(id as ShaderId));
-  const defaultReach = REACH.every((t) => reach[t.id] === DEFAULT_REACH[t.id]);
+  const anyFinish = TARGETS.some((t) => targets[t.id].texture !== "none");
   const autoEffect = effectName(resolveThemeEffect({ skin: theme.skin, effect: "auto" }));
 
   return (
@@ -723,7 +773,10 @@ export function AtmospherePanel({ theme, onChange }: PanelProps) {
               onSelect={() => set({ backdrop: b.id })}
               title={b.name}
               preview={
-                <ThemeTile theme={withAtmosphere(theme, { backdrop: b.id, shaders: {} })} className="h-9 rounded-sm">
+                <ThemeTile
+                  theme={withAtmosphere(theme, { backdrop: b.id, targets: DEFAULT_ATMOSPHERE.targets })}
+                  className="h-9 rounded-sm"
+                >
                   <span />
                 </ThemeTile>
               }
@@ -779,62 +832,51 @@ export function AtmospherePanel({ theme, onChange }: PanelProps) {
       </Group>
 
       <Group
-        title="Textures"
+        title="What each part is made of"
         action={
-          anyShader && (
-            <GroupAction onClick={() => set({ shaders: {} })}>
-              <RotateCcw /> None
+          anyFinish && (
+            <GroupAction onClick={() => set({ targets: DEFAULT_ATMOSPHERE.targets })}>
+              <RotateCcw /> All plain
             </GroupAction>
           )
         }
       >
         {theme.texture === 0 && <EffectLevelNote onChange={onChange} />}
-        {SHADERS.map((s) => (
-          <SliderRow
-            key={s.id}
-            k={`shader.${s.id}`}
-            label={s.name}
-            hint={`${s.description} ${SHADER_WHERE(s.id)}`}
-            value={shaders[s.id] ?? 0}
-            min={0}
-            max={1}
-            step={0.05}
-            format={(v) => (v ? v.toFixed(2) : "off")}
-            onChange={(v) => setShader(s.id, v)}
+        {TARGETS.map((t) => (
+          <FinishRow
+            key={t.id}
+            id={t.id}
+            name={t.name}
+            description={t.description}
+            finish={targets[t.id]}
+            onChange={(f) => setFinish(t.id, f)}
           />
         ))}
       </Group>
 
-      <Group
-        title="Reach"
-        action={
-          !defaultReach && (
-            <GroupAction onClick={() => set({ reach: DEFAULT_REACH })}>
-              <RotateCcw /> Default
-            </GroupAction>
-          )
-        }
-      >
-        {!anyShader && <Note>No texture is on: move one above, then send it where you want it here.</Note>}
-        {onlyViewport && (
-          <Note>Vignette and glow only go on the screen: on the film when Film is reached, else on the ground.</Note>
-        )}
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-          {REACH.map((t) => (
-            <SliderRow
-              key={t.id}
-              k={`reach.${t.id}`}
-              label={t.name}
-              hint={`${t.description} How much of the textures it takes; off leaves it plain.`}
-              value={reach[t.id]}
-              min={0}
-              max={1}
-              step={0.05}
-              format={percent}
-              onChange={(v) => setReach(t.id, v)}
-            />
-          ))}
-        </div>
+      <Group title="The screen">
+        <SliderRow
+          k="vignette"
+          label="Vignette"
+          hint="Darkens the edges of the screen, over everything, like a lens. 0 is off."
+          value={theme.atmosphere.vignette}
+          min={0}
+          max={1}
+          step={0.05}
+          format={(v) => (v ? v.toFixed(2) : "off")}
+          onChange={(vignette) => set({ vignette })}
+        />
+        <SliderRow
+          k="glow"
+          label="Pointer glow"
+          hint="A soft light in the accent colour that follows the pointer, on the page ground under the cards. 0 is off."
+          value={theme.atmosphere.glow}
+          min={0}
+          max={1}
+          step={0.05}
+          format={(v) => (v ? v.toFixed(2) : "off")}
+          onChange={(glow) => set({ glow })}
+        />
       </Group>
 
       <Group title="Signature: hover & media">
@@ -844,7 +886,7 @@ export function AtmospherePanel({ theme, onChange }: PanelProps) {
               key={fx.id}
               k="effect"
               label={fx.id === "auto" ? "As styled" : fx.name}
-              hint={`${fx.description} ${EFFECT_WHERE[fx.id] ?? "The signature leaves fills to the textures: it shows on images, hover edges and reveals."}`}
+              hint={`${fx.description} ${EFFECT_WHERE[fx.id] ?? "The signature leaves fills to the finishes above: it shows on images, hover edges and reveals."}`}
               selected={theme.effect === fx.id}
               onSelect={() => onChange((t) => ({ ...t, effect: fx.id }))}
               title={fx.id === "auto" ? "As styled" : fx.name}
@@ -858,7 +900,7 @@ export function AtmospherePanel({ theme, onChange }: PanelProps) {
         <SliderRow
           k="texture"
           label="Level"
-          hint="One dial for the loudness of the material's decoration, the textures and the style's own effects. 0 silences them all."
+          hint="One dial for the loudness of the material's decoration, the finishes and the style's own effects. 0 silences them all."
           value={theme.texture}
           min={TEXTURE_RANGE.min}
           max={TEXTURE_RANGE.max}

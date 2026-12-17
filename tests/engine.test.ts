@@ -11,15 +11,15 @@ import {
   animationVars,
   atmosphereOutput,
   BACKDROPS,
-  DEFAULT_REACH,
   engineOutput,
   MATERIALS,
   materialParams,
   materialVars,
+  NO_FINISH,
   parseAnimation,
   parseAtmosphere,
-  SHADERS,
   springEasing,
+  TEXTURES,
 } from "@/registry/core/lib/engine";
 import { applyTheme, DEFAULT_THEME, parseTheme, themeEngine, themeToCss } from "@/registry/core/lib/theme";
 
@@ -106,62 +106,68 @@ describe("engine", () => {
     expect(Object.keys(engineOutput({ ...config, material }, true).vars).some((k) => k.endsWith("-dark"))).toBe(false);
   });
 
-  it("paints every backdrop and texture on the ground", () => {
-    const shaders = Object.fromEntries(SHADERS.map((s) => [s.id, 0.5]));
-    for (const backdrop of BACKDROPS) {
-      const out = engineOutput(
-        {
-          animation: "auto",
-          material: { id: "auto", params: {}, reveal: "auto" },
-          atmosphere: parseAtmosphere({ backdrop: backdrop.id, shaders, layer: "under" }),
-          tweaks: {},
-          texture: 1,
-        },
-        false,
-      );
-      expect(out.attrs["data-backdrop"]).toBe(backdrop.id);
-      expect(out.vars["--atmosphere-under"]).toContain("data:image/svg+xml");
-      const under = out.vars["--atmosphere-under"] ?? "";
-      expect(out.vars["--atmosphere-under-size"]?.split(", ")).toHaveLength(
-        under.split(/, (?=url|radial|linear|repeating|conic)/).length,
-      );
-      expect(out.attrs["data-atmosphere"]).toBeNull();
-    }
+  it("paints every backdrop, and every texture on the ground, with one tiling value per layer", () => {
+    for (const backdrop of BACKDROPS)
+      for (const texture of TEXTURES) {
+        const out = engineOutput(
+          {
+            animation: "auto",
+            material: { id: "auto", params: {}, reveal: "auto" },
+            atmosphere: parseAtmosphere({
+              backdrop: backdrop.id,
+              targets: { ground: { texture: texture.id, amount: 1 } },
+            }),
+            tweaks: {},
+            texture: 1,
+          },
+          false,
+        );
+        const layers = (out.vars["--atmosphere-under"] ?? "").split(/, (?=url|radial|linear|repeating|conic)/).length;
+        if (backdrop.id === "style" && texture.id === "none") expect(out.attrs["data-backdrop"]).toBeNull();
+        else expect(out.attrs["data-backdrop"]).toBe(backdrop.id);
+        if (out.vars["--atmosphere-under-size"])
+          expect(out.vars["--atmosphere-under-size"].split(/, (?![^(]*\))/)).toHaveLength(layers);
+        expect(out.attrs["data-atmosphere"]).toBeNull();
+      }
   });
 
-  it("reads the former layer as a reach, and textures alone as the default reach", () => {
-    expect(parseAtmosphere({ shaders: { noise: 1 }, layer: "surfaces" }).reach).toMatchObject({ ground: 0, blocks: 1 });
-    expect(parseAtmosphere({ shaders: { noise: 1 }, layer: "over" }).reach.film).toBe(1);
-    expect(parseAtmosphere({ shaders: { noise: 1 } }).reach).toEqual(DEFAULT_REACH);
-    expect(parseAtmosphere({ reach: { data: 4, primary: "x" } }).reach).toMatchObject({
-      data: 1,
-      primary: 0,
-      ground: 0,
-    });
-  });
-
-  it("gives each reached target its own texture, and keeps vignette and glow on the screen", () => {
+  it("gives each part its own finish", () => {
     const { vars, attrs } = atmosphereOutput(
       parseAtmosphere({
-        shaders: { halftone: 1, vignette: 1 },
-        reach: { ground: 0, blocks: 1, primary: 1, secondary: 0, data: 1, film: 0 },
+        targets: {
+          blocks: { texture: "paper", amount: 0.5 },
+          primary: "noise",
+          data: { texture: "halftone", amount: 1 },
+        },
+        vignette: 1,
       }),
     );
     expect(attrs["data-atmosphere"]).toBe("blocks primary data");
-    expect(vars["--atmosphere-primary"]).toContain("currentColor");
-    expect(vars["--atmosphere-data"]).toContain("data:image/svg+xml");
+    expect(vars["--atmosphere-surface"]).toContain("feDiffuseLighting");
+    expect(vars["--atmosphere-primary"]).toContain("feTurbulence");
+    expect(vars["--atmosphere-data"]).toContain("circle");
     expect(vars["--atmosphere-secondary"]).toBeUndefined();
-    for (const name of ["--atmosphere-surface", "--atmosphere-primary", "--atmosphere-data"])
-      expect(vars[name]).not.toContain("ellipse");
-    expect(vars["--atmosphere-over"]).toBeUndefined();
     expect(vars["--atmosphere-under"]).toBeUndefined();
-    const filmed = atmosphereOutput(parseAtmosphere({ shaders: { vignette: 1 }, layer: "over" }));
-    expect(filmed.attrs["data-shade"]).toBe("over");
-    expect(filmed.vars["--atmosphere-over"]).toContain("ellipse");
+    expect(attrs["data-shade"]).toBe("over");
+    expect(vars["--atmosphere-over"]).toContain("ellipse");
   });
 
-  it("scales every texture with the effect level", () => {
-    const atmosphere = parseAtmosphere({ shaders: { scan: 1 } });
+  it("reads the first model: shaders with a reach or a layer", () => {
+    const layered = parseAtmosphere({ shaders: { noise: 0.8, scan: 0.2 }, layer: "surfaces" });
+    expect(layered.targets.blocks).toEqual({ texture: "noise", amount: 0.8 });
+    expect(layered.targets.ground.texture).toBe("none");
+    const reached = parseAtmosphere({ shaders: { halftone: 1, vignette: 0.4 }, reach: { data: 0.5, primary: "x" } });
+    expect(reached.targets.data).toEqual({ texture: "halftone", amount: 0.5 });
+    expect(reached.targets.primary.texture).toBe("none");
+    expect(reached.vignette).toBe(0.4);
+    expect(parseAtmosphere({ shaders: { paper: 0.6 } }).targets.ground).toEqual({ texture: "paper", amount: 0.6 });
+    expect(
+      parseAtmosphere({ targets: { data: { texture: "lava" }, film: { texture: "scan", amount: 9 } } }).targets,
+    ).toMatchObject({ data: NO_FINISH, film: { texture: "scan", amount: 1 } });
+  });
+
+  it("scales every finish with the effect level", () => {
+    const atmosphere = parseAtmosphere({ targets: { primary: { texture: "scan", amount: 1 } } });
     expect(atmosphereOutput(atmosphere, 0).attrs["data-atmosphere"]).toBeNull();
     expect(atmosphereOutput(atmosphere, 0.5).vars["--atmosphere-primary"]).not.toBe(
       atmosphereOutput(atmosphere, 1).vars["--atmosphere-primary"],
@@ -169,7 +175,7 @@ describe("engine", () => {
   });
 
   it("exports the atmosphere with the theme", () => {
-    const css = themeToCss(parseTheme({ atmosphere: { backdrop: "grid", shaders: { pixel: 0.6 } } }));
+    const css = themeToCss(parseTheme({ atmosphere: { backdrop: "grid", targets: { data: "pixel" } } }));
     expect(css).toContain('data-backdrop="grid"');
     expect(css).toContain("data-atmosphere=");
     expect(css).toContain("--atmosphere-data:");
