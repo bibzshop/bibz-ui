@@ -33,7 +33,7 @@ const THEME_JSON = `{
   "skin": "modern", "palette": "ocean", "mode": "dark", "texture": 1,
   "animation": "spring",
   "material": { "id": "liquid", "params": { "variant": "organic", "liquidity": 60 } },
-  "atmosphere": { "backdrop": "aurora", "shaders": { "noise": 0.3 }, "reach": { "ground": 1, "data": 1 } },
+  "atmosphere": { "backdrop": "aurora", "targets": { "blocks": "paper", "data": { "texture": "halftone", "amount": 0.8 } } },
   "tweaks": { "radius": 26, "shadow": "float", "dark": { "accent": "#7fdcff" } }
 }`;
 
@@ -163,8 +163,8 @@ export function DocsPage() {
               spec.
             </li>
             <li>
-              <strong>Atmosphere</strong> (<C>atmosphere</C>): a backdrop (gradient, mesh, aurora, grid), textures
-              (grain, paper, dots, scanlines, pixel…) and their reach: the ground, the blocks, the controls, the data.
+              <strong>Atmosphere</strong> (<C>atmosphere</C>): a backdrop (gradient, mesh, aurora, grid) and a finish
+              for each part (grain, paper, dots, lines, pixel): the ground, the blocks, the controls, the data.
             </li>
             <li>
               <strong>Colours</strong> (<C>palette</C>): the neutral default, {palettes.length} palettes (

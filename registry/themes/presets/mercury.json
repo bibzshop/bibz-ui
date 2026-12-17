@@ -31,10 +31,10 @@
   "atmosphere": {
     "backdrop": "aurora",
     "colors": ["#9aa7b8", "#d3dae4", "#5a6576"],
-    "shaders": {
-      "noise": 0.2,
-      "vignette": 0.3
-    }
+    "targets": {
+      "blocks": { "texture": "noise", "amount": 0.2 }
+    },
+    "vignette": 0.3
   },
   "tweaks": {
     "radius": 24,

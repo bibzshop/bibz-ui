@@ -25,11 +25,7 @@
       "grain": 35
     }
   },
-  "atmosphere": {
-    "backdrop": "shapes",
-    "colors": ["#ff48b0", "#0078bf", "#ffe800"],
-    "shaders": {}
-  },
+  "atmosphere": { "backdrop": "shapes", "colors": ["#ff48b0", "#0078bf", "#ffe800"] },
   "tweaks": {
     "radius": 6,
     "colors": {

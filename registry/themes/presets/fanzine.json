@@ -26,16 +26,9 @@
   "atmosphere": {
     "backdrop": "shapes",
     "colors": ["#ff3b30", "#1d3fd6", "#000000"],
-    "shaders": {
-      "halftone": 0.35
-    },
-    "reach": {
-      "ground": 1,
-      "blocks": 0.4,
-      "primary": 1,
-      "secondary": 0,
-      "data": 1,
-      "film": 0
+    "targets": {
+      "primary": { "texture": "halftone", "amount": 0.35 },
+      "data": { "texture": "halftone", "amount": 0.6 }
     }
   },
   "tweaks": {

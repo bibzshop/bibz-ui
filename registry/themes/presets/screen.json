@@ -28,19 +28,12 @@
   },
   "atmosphere": {
     "backdrop": "plain",
-    "shaders": {
-      "scan": 0.3,
-      "vignette": 0.5,
-      "glow": 0.3
+    "targets": {
+      "data": { "texture": "scan", "amount": 0.3 },
+      "film": { "texture": "scan", "amount": 0.3 }
     },
-    "reach": {
-      "ground": 1,
-      "blocks": 0,
-      "primary": 0,
-      "secondary": 0,
-      "data": 1,
-      "film": 1
-    }
+    "vignette": 0.5,
+    "glow": 0.3
   },
   "tweaks": {
     "radius": 0

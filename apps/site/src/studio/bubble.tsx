@@ -70,7 +70,7 @@ export const MODE_DEFS: readonly ModeDef[] = [
     id: "atmosphere",
     label: "Atmos.",
     icon: CloudFog,
-    lead: "What the interface is made of: a backdrop, textures, and where they go.",
+    lead: "What the interface is made of: a backdrop, and a finish for each part.",
   },
   { id: "type", label: "Type", icon: Type, lead: "The three faces and the icon set." },
   {

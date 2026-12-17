@@ -24,10 +24,7 @@
       "puff": 65
     }
   },
-  "atmosphere": {
-    "backdrop": "plain",
-    "shaders": {}
-  },
+  "atmosphere": { "backdrop": "plain" },
   "tweaks": {
     "radius": 28,
     "colors": {

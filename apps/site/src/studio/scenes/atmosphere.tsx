@@ -16,12 +16,12 @@ import { Progress } from "@/registry/base/ui/progress";
 import { Slider } from "@/registry/base/ui/slider";
 import { Switch } from "@/registry/base/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
-import { REACH, type ReachId } from "@/registry/core/lib/engine";
+import { TARGETS, type TargetId, TEXTURES } from "@/registry/core/lib/engine";
 import { resolveThemeEffect, type Theme } from "@/registry/core/lib/theme";
 import { type ChartConfig, ChartContainer } from "@/registry/data/ui/chart";
 import { ProgressRing, SparkBars, Sparkline } from "@/registry/data/ui/micro-chart";
 import { ImageReveal } from "@/registry/motion/ui/image-reveal";
-import { activeShaders, backdropName, effectName } from "../describe";
+import { backdropName, effectName } from "../describe";
 import { useReplay } from "../motion-parts";
 import { useAutoplay } from "../state";
 import { Spot } from "../ui";
@@ -57,26 +57,30 @@ const CONFIG = {
 
 const TREND = [28, 34, 31, 44, 48, 52, 49, 63, 71, 78];
 
-/** A target's specimen: its name, how much it takes now, and the components it reaches. */
+/** A target's specimen: its name, what it is made of now, and the components it reaches. */
 function Target({
   theme,
   id,
+  extra = [],
   className,
   children,
 }: {
   theme: Theme;
-  id: ReachId;
+  id: TargetId;
+  /** Other keys that reach it. */
+  extra?: readonly string[];
   className?: string;
   children: ReactNode;
 }) {
-  const name = REACH.find((t) => t.id === id)?.name ?? id;
-  const amount = theme.atmosphere.reach[id];
+  const name = TARGETS.find((t) => t.id === id)?.name ?? id;
+  const finish = theme.atmosphere.targets[id];
+  const texture = TEXTURES.find((t) => t.id === finish.texture)?.name.toLowerCase();
   return (
-    <Spot on={[`reach.${id}`, "shader", "texture"]} label={name} className={className}>
+    <Spot on={[`finish.${id}`, "texture", ...extra]} label={name} className={className}>
       <div className="mb-2.5 flex items-baseline justify-between gap-2 border-b border-line pb-1.5">
         <span className="font-mono text-[10.5px] tracking-[0.09em] text-muted-foreground uppercase">{name}</span>
         <span className="font-mono text-[10.5px] text-muted-foreground tabular-nums">
-          {amount ? `${Math.round(amount * 100)}%` : "off"}
+          {finish.texture === "none" ? "plain" : `${texture} ${Math.round(finish.amount * 100)}%`}
         </span>
       </div>
       {children}
@@ -131,9 +135,9 @@ function DataSpecimen() {
 }
 
 export function AtmosphereScene({ theme }: { theme: Theme }) {
-  const { backdrop, reach } = theme.atmosphere;
+  const { backdrop, targets } = theme.atmosphere;
   const plain = backdrop === "style" || backdrop === "plain";
-  const textures = activeShaders(theme);
+  const finished = TARGETS.filter((t) => targets[t.id].texture !== "none").length;
   const effect = resolveThemeEffect(theme);
   const [imageKey, replayImage] = useReplay();
   useAutoplay(["effect", "texture"], replayImage);
@@ -144,12 +148,12 @@ export function AtmosphereScene({ theme }: { theme: Theme }) {
         bare
         title={`The ground · ${backdropName(backdrop)}`}
         lead={
-          plain && !reach.ground
-            ? "The page ground is plain: pick a backdrop, or send a texture to the ground."
-            : "The page itself: the backdrop, and the textures the ground takes, around a card."
+          plain && targets.ground.texture === "none"
+            ? "The page ground is plain: pick a backdrop, or give the ground a finish."
+            : "The page itself: the backdrop, its finish and the pointer glow, around a card."
         }
       >
-        <Spot on={["backdrop", "reach.ground", "shader", "texture", "material"]} label="Page ground">
+        <Spot on={["backdrop", "finish.ground", "glow", "texture", "material"]} label="Page ground">
           <div className="flex min-h-56 items-center justify-center rounded-(--card-radius) border border-dashed border-line-strong p-6">
             <FigureCard className="w-64 max-w-full" />
           </div>
@@ -157,11 +161,11 @@ export function AtmosphereScene({ theme }: { theme: Theme }) {
       </Bench>
 
       <Bench
-        title={`What the textures reach · ${textures.length ? textures.join(", ").toLowerCase() : "nothing yet"}`}
+        title={`What each part is made of · ${finished ? `${finished} with a finish` : "all plain"}`}
         lead={
-          textures.length
-            ? "One specimen per target. Move a Reach row in the bubble: only its specimen changes."
-            : "No texture is on: turn one up in the bubble, then send it where you want it."
+          finished
+            ? "One specimen per part. Change a part's finish in the bubble: only its specimen changes."
+            : "Every part is plain: give one a texture in the bubble (dots on the data, paper on the cards…)."
         }
       >
         <div className="grid gap-x-8 gap-y-6 xl:grid-cols-2">
@@ -209,10 +213,10 @@ export function AtmosphereScene({ theme }: { theme: Theme }) {
             <DataSpecimen />
           </Target>
 
-          <Target theme={theme} id="film" className="xl:col-span-2">
+          <Target theme={theme} id="film" extra={["vignette"]} className="xl:col-span-2">
             <p className="text-sm text-muted-foreground">
-              A fixed layer over the whole screen, text included: this page, the bubble, everything. Vignette and
-              pointer glow are drawn here when the film is reached, on the ground otherwise.
+              A fixed layer over the whole screen, text included: this page, the bubble, everything. The vignette is
+              drawn here too.
             </p>
           </Target>
         </div>

@@ -24,10 +24,7 @@
       "grain": 40
     }
   },
-  "atmosphere": {
-    "backdrop": "plain",
-    "shaders": {}
-  },
+  "atmosphere": { "backdrop": "plain" },
   "tweaks": {
     "radius": 0,
     "colors": {

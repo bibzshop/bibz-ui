@@ -168,8 +168,9 @@ export function touchedKeys(a: Theme, b: Theme): string[] {
   add(a.material.reveal !== b.material.reveal, "reveal");
   add(a.atmosphere.backdrop !== b.atmosphere.backdrop, "backdrop");
   add(!same(a.atmosphere.colors, b.atmosphere.colors), "backdrop.colors");
-  out.push(...keysOf("shader", a.atmosphere.shaders, b.atmosphere.shaders));
-  out.push(...keysOf("reach", a.atmosphere.reach, b.atmosphere.reach));
+  out.push(...keysOf("finish", a.atmosphere.targets, b.atmosphere.targets));
+  add(a.atmosphere.vignette !== b.atmosphere.vignette, "vignette");
+  add(a.atmosphere.glow !== b.atmosphere.glow, "glow");
   add(a.tweaks.radius !== b.tweaks.radius, "radius");
   add(a.tweaks.shadow !== b.tweaks.shadow, "shadow");
   out.push(...keysOf("color", a.tweaks.colors, b.tweaks.colors), ...keysOf("color", a.tweaks.dark, b.tweaks.dark));

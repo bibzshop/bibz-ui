@@ -27,17 +27,9 @@
   "atmosphere": {
     "backdrop": "aurora",
     "colors": ["#5ad1ff", "#d9602d", "#7c5cff"],
-    "shaders": {
-      "noise": 0.35,
-      "glow": 0.4
+    "targets": {
+      "blocks": { "texture": "noise", "amount": 0.2 }
     },
-    "reach": {
-      "ground": 1,
-      "blocks": 0.5,
-      "primary": 0,
-      "secondary": 0,
-      "data": 0.5,
-      "film": 0
-    }
+    "glow": 0.4
   }
 }

@@ -421,8 +421,8 @@ export async function loadEngine(root) {
     reveals: material.REVEALS,
     animations: animation.ANIMATIONS,
     backdrops: atmosphere.BACKDROPS,
-    shaders: atmosphere.SHADERS,
-    reach: atmosphere.REACH,
+    textures: atmosphere.TEXTURES,
+    targets: atmosphere.TARGETS,
     shadows: tweaks.SHADOW_KINDS,
   };
 }
@@ -453,11 +453,10 @@ export function renderEngine(e) {
     "## Backdrops: `atmosphere.backdrop`",
     ...e.backdrops.map((b) => `- ${b.id}: ${b.description}`),
     "",
-    "## Textures: `atmosphere.shaders: { <id>: 0-1 }`",
-    ...e.shaders.map((s) => `- ${s.id}: ${s.description}`),
-    "",
-    "## Reach: `atmosphere.reach: { <target>: 0-1 }`, how much of the textures each target takes",
-    ...e.reach.map((t) => `- ${t.id}: ${t.description}`),
+    "## Finishes: `atmosphere.targets: { <target>: { texture, amount 0-1 } }`, one per part of the UI",
+    ...e.targets.map((t) => `- ${t.id}: ${t.description}`),
+    `Textures: ${e.textures.map((t) => `\`${t.id}\` (${t.description})`).join(", ")}`,
+    "Screen: `atmosphere.vignette` 0-1 (on the film), `atmosphere.glow` 0-1 (pointer light on the ground)",
     "",
     `## Shadows: \`tweaks.shadow\`: ${e.shadows.map((s) => s.id).join(" | ")}`,
   ].join("\n");

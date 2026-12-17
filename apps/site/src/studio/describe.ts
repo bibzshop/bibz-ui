@@ -11,13 +11,13 @@ import {
   MATERIALS,
   type Pose,
   parseAnimation,
-  REACH,
   REVEALS,
   resolveMaterial,
   resolveReveal,
-  SHADERS,
   SHADOW_KINDS,
   springEasing,
+  TARGETS,
+  TEXTURES,
   type Wipe,
 } from "@/registry/core/lib/engine";
 import { FONTS, type FontChoice } from "@/registry/core/lib/fonts";
@@ -47,17 +47,14 @@ export function animationName(choice: AnimationChoice): string {
 export const specOf = (choice: AnimationChoice): AnimationSpec | null =>
   choice === "auto" ? null : parseAnimation(choice);
 
-export function activeShaders(theme: Theme): string[] {
-  return SHADERS.filter((s) => (theme.atmosphere.shaders[s.id] ?? 0) > 0).map((s) => s.name);
-}
-
-/** The targets the textures reach, in words: "ground, data, primary at half". */
-export function reachWords(theme: Theme): string {
-  const on = REACH.filter((t) => theme.atmosphere.reach[t.id] > 0).map((t) => {
-    const r = theme.atmosphere.reach[t.id];
-    return r < 1 ? `${t.name.toLowerCase()} ${Math.round(r * 100)}%` : t.name.toLowerCase();
+/** Each part that has a finish, in words: "blocks paper 40%, data dots 60%". */
+export function finishWords(theme: Theme): string {
+  const on = TARGETS.filter((t) => theme.atmosphere.targets[t.id].texture !== "none").map((t) => {
+    const f = theme.atmosphere.targets[t.id];
+    const name = TEXTURES.find((x) => x.id === f.texture)?.name ?? f.texture;
+    return `${t.name.toLowerCase()} ${name.toLowerCase()} ${Math.round(f.amount * 100)}%`;
   });
-  return on.length ? on.join(", ") : "nothing";
+  return on.length ? on.join(", ") : "all plain";
 }
 
 /* ── motion in words ─────────────────────────────────────────────────────── */
@@ -172,9 +169,9 @@ export function revealSummary(theme: Theme): string {
 }
 
 export function atmosphereSummary(theme: Theme): string {
-  const shaders = activeShaders(theme);
   const backdrop = backdropName(theme.atmosphere.backdrop);
-  return shaders.length ? `${backdrop} + ${shaders.join(", ").toLowerCase()}` : backdrop;
+  const finishes = TARGETS.filter((t) => theme.atmosphere.targets[t.id].texture !== "none").length;
+  return finishes ? `${backdrop} + ${finishes} finish${finishes > 1 ? "es" : ""}` : backdrop;
 }
 
 export function colorSummary(theme: Theme): string {
@@ -240,9 +237,9 @@ export function diffThemes(a: Theme, b: Theme): Change[] {
       "Atmosphere",
       `Backdrop ${backdropName(a.atmosphere.backdrop)} → ${backdropName(b.atmosphere.backdrop)}`,
     );
-  if (!same(a.atmosphere.shaders, b.atmosphere.shaders))
-    add("shaders", "Atmosphere", `Textures: ${activeShaders(b).join(", ").toLowerCase() || "none"}`);
-  if (!same(a.atmosphere.reach, b.atmosphere.reach)) add("reach", "Atmosphere", `Textures reach ${reachWords(b)}`);
+  if (!same(a.atmosphere.targets, b.atmosphere.targets)) add("finish", "Atmosphere", `Finishes: ${finishWords(b)}`);
+  if (a.atmosphere.vignette !== b.atmosphere.vignette || a.atmosphere.glow !== b.atmosphere.glow)
+    add("screen", "Atmosphere", `Vignette ${b.atmosphere.vignette.toFixed(2)}, glow ${b.atmosphere.glow.toFixed(2)}`);
   if (!same(a.atmosphere.colors, b.atmosphere.colors)) add("backdrop-colors", "Atmosphere", "Backdrop colours changed");
   if (a.tweaks.radius !== b.tweaks.radius)
     add(

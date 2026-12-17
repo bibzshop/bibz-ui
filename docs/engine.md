@@ -9,7 +9,7 @@ A Bibz theme is a stack of independent layers. Each one is plain data, each one 
 | **Tweaks**                | Radius, shadow and colours over the style                            | `lib/engine/tweaks.ts`          | inline roles                          |
 | **Material**              | What surfaces are made of, and how overlays materialise              | `lib/engine/material.ts`        | `data-material`, inline roles         |
 | **Animation**             | How things move                                                      | `lib/engine/animation.ts`       | `data-animation`, motion roles        |
-| **Atmosphere**            | Backdrop, textures, and which parts of the UI take them              | `lib/engine/atmosphere.ts`      | `data-backdrop`, `data-atmosphere`    |
+| **Atmosphere**            | Backdrop, and what each part of the UI is made of                    | `lib/engine/atmosphere.ts`      | `data-backdrop`, `data-atmosphere`    |
 | **Palette, icons, fonts** | The accent, the icon set, the faces                                  | unchanged                       | `data-palette`, lib/icons, `--type-*` |
 
 `texture` (0 to 2.2) is the effect level: it scales a material's decoration, the shaders and the style's own effects. `motion: "reduced"` wins over any animation.
@@ -25,7 +25,7 @@ A Bibz theme is a stack of independent layers. Each one is plain data, each one 
   "texture": 1,
   "animation": "spring",
   "material": { "id": "liquid", "params": { "variant": "organic", "liquidity": 60 } },
-  "atmosphere": { "backdrop": "aurora", "shaders": { "noise": 0.3 }, "reach": { "ground": 1, "data": 1 } },
+  "atmosphere": { "backdrop": "aurora", "targets": { "blocks": "paper", "data": { "texture": "halftone", "amount": 0.8 } } },
   "tweaks": {
     "radius": 26,
     "dark": { "page": "#0b1d2c", "surface": "#173a55", "text": "#f2f8ff", "accent": "#7fdcff" }
@@ -79,28 +79,46 @@ How the materials reach controls: a button is `data-slot="button"` or the trigge
 
 ### Atmosphere
 
-`{ "backdrop": <backdrop>, "colors": [up to 3 CSS colours], "shaders": { <texture>: 0-1 }, "reach": { <target>: 0-1 } }`. What the whole interface is made of, independent of the style: noise works on flat, Notion, glass alike.
+```json
+{
+  "backdrop": "grid",
+  "colors": [],
+  "targets": {
+    "blocks": { "texture": "paper", "amount": 0.4 },
+    "primary": { "texture": "noise", "amount": 0.6 },
+    "data": "halftone"
+  },
+  "vignette": 0.3,
+  "glow": 0
+}
+```
 
-- **Backdrop** paints the page ground: `style`, `plain`, `gradient`, `mesh`, `aurora` (drifts, still under reduced motion), `orbs` (three saturated orbs: what glass and liquid refract), `shapes` (flat poster shapes), `grid` (a fine dot grid fading out from the top). Without `colors` it uses the chart colours (a palette's first chart colour is its accent).
-- **Textures** (`shaders`, amounts): `noise` (film grain, light and dark specks), `paper` (lit fibre), `halftone` (a dot screen), `scan` (scanlines), `pixel` (an ordered dither), and two that belong to the screen: `vignette` and `glow` (follows the pointer).
-- **Reach**: how much of the textures each kind of thing takes.
+What the whole interface is made of, independent of the style: it works on flat, Notion, glass alike.
 
-| Target      | Reaches                                                                                   | How                                          |
-| ----------- | ----------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `ground`    | the page behind everything                                                                | over the backdrop, `--atmosphere-under`      |
-| `blocks`    | cards, panels, menus, popovers, dialogs: every `surface-*`                                 | in the surface sheen, `--atmosphere-surface` |
+- **Backdrop** paints the page ground: `style`, `plain`, `gradient`, `mesh`, `aurora` (drifts, still under reduced motion), `orbs` (three saturated orbs: what glass and liquid refract), `shapes` (flat poster shapes), `grid` (a 1px dot every 18px at a fifth of the text colour, under a faint light, fading out). Without `colors` it uses the chart colours (a palette's first chart colour is its accent), mixed in Oklab so two hues never meet through grey.
+- **Targets**: each part picks its own finish, `{ texture, amount 0-1 }` (a bare texture name means amount 0.6; absent means plain). Textures: `noise` (film grain, light and dark specks), `paper` (lit fibre), `halftone` (a dot screen at 45°), `scan` (scanlines), `pixel` (an ordered dither shading the bottom edge).
+- **The screen**: `vignette` (on the film, over everything) and `glow` (a pointer light on the ground), 0-1 each.
+
+| Target      | Reaches                                                                                    | How                                          |
+| ----------- | ------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `ground`    | the page behind everything                                                                 | over the backdrop, `--atmosphere-under`      |
+| `blocks`    | cards, panels, menus, popovers, dialogs: every `surface-*`                                  | in the surface sheen, `--atmosphere-surface` |
 | `primary`   | primary and destructive buttons, the selected tab, checked switches, default badges, slider ranges | background image, `--atmosphere-primary`     |
-| `secondary` | outline, secondary and soft buttons, fields, tab bars, quiet badges                       | background image, `--atmosphere-secondary`   |
-| `data`      | chart bars, areas and sectors, sparklines, progress, meters, status bars, rings, donuts    | a mask on the fill, `--atmosphere-data`      |
-| `film`      | a fixed layer over the whole screen, text included                                        | `html::after`, `--atmosphere-over`           |
+| `secondary` | outline, secondary and soft buttons, fields, tab bars, quiet badges                        | background image, `--atmosphere-secondary`   |
+| `data`      | chart bars, areas and slices, sparklines, progress, meters, status bars, rings, donuts      | a mask on the fill, `--atmosphere-data`      |
+| `film`      | a fixed layer over the whole screen, text included                                         | `html::after`, `--atmosphere-over`           |
 
-Overlays are drawn in `currentColor`, so a texture reads on a light card, a dark one and an accent button alike, and sits under the label. Data takes the texture as a mask: the bar itself becomes dots, grain or pixels in its own colour; lines and labels stay whole, and a chart the style already draws in dot or dither mode (the `effect` below) keeps it. Vignette and glow are drawn once: on the film when it is reached, on the ground otherwise. A theme that sets textures and no `reach` gets `{ ground: 1, blocks: 0.5, primary: 0.5, data: 1 }`; the former `layer` is still read (`under` → ground, `surfaces` → blocks, `over` → film). `data-atmosphere` lists the in-page targets reached; the effect level (`texture`) scales every amount.
+Overlays are drawn in `currentColor`, so a finish reads on a light card, a dark one and an accent button alike, and sits under the label. Data takes its finish as a mask: the bar itself becomes dots, grain, fibre, lines or pixels in its own colour; lines and labels stay whole, and a chart the style already draws in dot or dither mode (the `effect` below) keeps it. Each variable has a `-size` list, and `-position` / `-repeat` when a finish needs them (the pixel ramp). `data-atmosphere` lists the in-page targets that have a finish; the effect level (`texture`) scales every amount.
 
-The theme's `effect` (`dither`, `dot`, `glass`, `afterglow`, `grainient`, `shimmer`, `auto` = the style's) stays a separate signature for media, hover edges and reveals, and for the dot or dither drawing of the data components that support it; fills, surfaces and controls take their texture from the atmosphere.
+How the textures are drawn, and where the recipes come from: grain is fractal noise at 0.65 with three octaves pushed to near black and white (the "grainy gradients" recipe), keeping both polarities so it reads on dark controls; paper is fractal noise lit by a distant light from the top left (the classic SVG paper recipe), stretched three to one and kept low so it reads as fibre under text; dots are a 45° screen, the angle print uses because it hides the grid; pixel renders a ramp rather than a flat tint, because an ordered dither only looks deliberate when it shades something.
+
+Older themes are still read: the first model (`shaders` amounts with a `reach` per target, or a single `layer`: `under` → ground, `surfaces` → blocks, `over` → film) becomes one finish per target, the strongest texture at the amount it reached; `shaders.vignette` and `shaders.glow` become `vignette` and `glow`.
+
+The theme's `effect` (`dither`, `dot`, `glass`, `afterglow`, `grainient`, `shimmer`, `auto` = the style's) stays a separate signature for media, hover edges and reveals, and for the dot or dither drawing of the data components that support it; fills, surfaces and controls take their finish from the atmosphere.
 
 ### A theme from a word
 
-`seedTheme(seed)` draws a whole coherent theme from any string (a name, a mood): a material, a style that suits it, a hue, fonts, an animation, an atmosphere (textures and their reach) and a radius. Same seed, same theme. The site's design switcher uses it ("Draw").
+`seedTheme(seed)` draws a whole coherent theme from any string (a name, a mood): a material, a style that suits it, a hue, fonts, an animation, an atmosphere (a backdrop and a finish for some parts) and a radius. Same seed, same theme. The site's design switcher uses it ("Draw").
 
 ### Tweaks
 
