@@ -13,6 +13,8 @@
  *                       `data-reveal-active` on the overlay while it does
  *   data-backdrop       atmosphere: `--atmosphere-under` paints the ground
  *   data-shade="over"   atmosphere: `--atmosphere-over` covers everything
+ *   data-atmosphere     atmosphere: the in-page targets its textures reach
+ *                       (blocks primary secondary data)
  *   data-engine         the runtime is mounted (SVG filters exist)
  *
  * The contract for components: a surface carries its `surface-<level>`
@@ -445,7 +447,7 @@ html[data-backdrop] > body,
 /* The aurora drifts on its own layer: a transform runs on the compositor,
    where animating background-position repainted the whole ground (and
    re-read every backdrop-filter above it) on the main thread each frame.
-   The ground is `--atmosphere-drift`; the ground element keeps the shaders. */
+   The ground is `--atmosphere-drift`; the ground element keeps the textures. */
 html[data-backdrop="aurora"] > body,
 [data-backdrop="aurora"]:not(html) {
   background-image: var(--atmosphere-under-still, var(--atmosphere-under));
@@ -482,6 +484,7 @@ html[data-backdrop="aurora"]::before {
   }
 }
 
+/* The film: drawn in the text colour, like every texture. */
 html[data-shade="over"]::after,
 [data-shade="over"]:not(html)::after {
   content: "";
@@ -489,7 +492,9 @@ html[data-shade="over"]::after,
   inset: 0;
   z-index: 2147483000;
   pointer-events: none;
+  color: var(--foreground);
   background-image: var(--atmosphere-over);
+  background-size: var(--atmosphere-over-size, auto);
 }
 [data-shade="over"]:not(html) {
   position: relative;
@@ -497,6 +502,88 @@ html[data-shade="over"]::after,
   &::after {
     position: absolute;
   }
+}
+
+/* Textures in the page. A nested theme (a preview tile) starts clean, so it
+   shows its own reach and not the page's; its inline values win over this. */
+[data-skin] {
+  --atmosphere-surface-size: auto;
+  --atmosphere-primary: none;
+  --atmosphere-secondary: none;
+  --atmosphere-data: none;
+}
+/* Big blocks: the textures ride in the sheen (lib/engine); here only their
+   tile sizes, then `auto` for whatever the material adds after them. */
+[data-atmosphere~="blocks"] :is(.surface-card, .surface-raised, .surface-overlay, .surface-floating) {
+  background-size: var(--atmosphere-surface-size), auto, auto, auto, auto;
+}
+/* Controls wear the texture as a background image, under their label and in
+   its colour. Zero specificity: a material that paints a control (a liquid
+   lens, a holo gradient) keeps it. Parts without text take the colour that
+   would sit on their fill. */
+:where([data-atmosphere~="primary"])
+  :where(
+    [data-slot="button"]:is([data-variant="default"], [data-variant="destructive"]),
+    [data-slot="badge"]:is([data-variant="default"], [data-variant="destructive"]),
+    [data-slot="switch"][data-state="checked"],
+    [data-slot="tabs-list"]:is([data-variant="default"], [data-variant="pills"]) > [data-slot="tabs-indicator"],
+    [data-slot="segmented-control-indicator"],
+    [data-slot="slider-range"]
+  ) {
+  background-image: var(--atmosphere-primary);
+  background-size: var(--atmosphere-primary-size, auto);
+}
+:where([data-atmosphere~="primary"])
+  :where(
+    [data-slot="switch"],
+    [data-slot="slider-range"],
+    [data-slot="tabs-list"][data-variant="pills"] > [data-slot="tabs-indicator"]
+  ) {
+  color: var(--primary-foreground);
+}
+:where([data-atmosphere~="secondary"])
+  :where(
+    [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"], [data-variant="soft"]),
+    [data-slot="badge"]:is([data-variant="secondary"], [data-variant="outline"], [data-variant="soft"]),
+    [data-slot="input"]:not([data-slot="input-group"] *),
+    [data-slot="textarea"]:not([data-slot="input-group"] *),
+    [data-slot="select-trigger"],
+    [data-slot="combobox-trigger"],
+    [data-slot="input-group"],
+    [data-slot="tabs-list"][data-variant="default"]
+  ) {
+  background-image: var(--atmosphere-secondary);
+  background-size: var(--atmosphere-secondary-size, auto);
+}
+/* Data takes the texture as a mask: the bar itself becomes dots, grain or
+   pixels, in its own colour. Lines and labels stay whole; a chart already
+   drawn in the style's dot or dither mode keeps it; a focused bar shows its
+   ring unmasked. */
+:where([data-atmosphere~="data"])
+  :where(
+    [data-slot="progress-indicator"],
+    [data-slot="meter-indicator"],
+    [data-slot="meter-fill"],
+    [data-slot="context-gauge-segment"],
+    [data-slot="status-bars"][data-mode="default"] [data-slot="status-bars-bar"]:not(:focus-visible),
+    [data-chart-mode="default"]
+      :is(
+        [data-slot="sparkline-area"],
+        [data-slot="sparkline-bar"],
+        [data-slot="spark-bars-bar"],
+        .recharts-bar-rectangle,
+        .recharts-area-area,
+        .recharts-sector:not(.recharts-radial-bar-background-sector),
+        .recharts-funnel-trapezoid
+      ),
+    [data-slot="progress-ring-fill"],
+    [data-slot="donut-slice"]
+  ) {
+  -webkit-mask-image: var(--atmosphere-data);
+  mask-image: var(--atmosphere-data);
+  -webkit-mask-size: var(--atmosphere-data-size, auto);
+  mask-size: var(--atmosphere-data-size, auto);
+  mask-composite: intersect;
 }
 
 /* Reduced transparency: translucent materials become solid panes. */

@@ -6,7 +6,7 @@
  *               (radius, shadow, colours) and the effect level (`texture`)
  *   material    what surfaces are made of and how overlays materialise
  *   animation   how things move (a preset or an `AnimationSpec`)
- *   atmosphere  backdrop and shaders, under, inside or over the UI
+ *   atmosphere  backdrop and textures, and which targets take them
  *   colours     palette (`data-palette`), or `custom` with a hue and a chroma
  *   icons       the icon set and its stroke (lib/icons)
  *   fonts       body, display and code faces (`--type-*`)

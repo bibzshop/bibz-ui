@@ -11,6 +11,10 @@
   "motion": "full",
   "animation": "glitch",
   "material": { "id": "pixel", "params": { "cell": 12, "dither": 60 } },
-  "atmosphere": { "backdrop": "grid", "shaders": { "scan": 0.4 }, "layer": "over" },
+  "atmosphere": {
+    "backdrop": "grid",
+    "shaders": { "scan": 0.4, "pixel": 0.5 },
+    "reach": { "ground": 1, "blocks": 0.4, "primary": 0.6, "secondary": 0.3, "data": 1, "film": 0.5 }
+  },
   "tweaks": { "radius": 0, "shadow": "hard" }
 }

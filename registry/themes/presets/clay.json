@@ -28,6 +28,14 @@
     "backdrop": "plain",
     "shaders": {
       "noise": 0.15
+    },
+    "reach": {
+      "ground": 1,
+      "blocks": 0.6,
+      "primary": 0.4,
+      "secondary": 0.3,
+      "data": 0.6,
+      "film": 0
     }
   },
   "tweaks": {

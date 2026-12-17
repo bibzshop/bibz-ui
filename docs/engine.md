@@ -9,7 +9,7 @@ A Bibz theme is a stack of independent layers. Each one is plain data, each one 
 | **Tweaks**                | Radius, shadow and colours over the style                            | `lib/engine/tweaks.ts`          | inline roles                          |
 | **Material**              | What surfaces are made of, and how overlays materialise              | `lib/engine/material.ts`        | `data-material`, inline roles         |
 | **Animation**             | How things move                                                      | `lib/engine/animation.ts`       | `data-animation`, motion roles        |
-| **Atmosphere**            | Backdrop and shaders, under, inside or over the UI                   | `lib/engine/atmosphere.ts`      | `data-backdrop`, `data-shade`         |
+| **Atmosphere**            | Backdrop, textures, and which parts of the UI take them              | `lib/engine/atmosphere.ts`      | `data-backdrop`, `data-atmosphere`    |
 | **Palette, icons, fonts** | The accent, the icon set, the faces                                  | unchanged                       | `data-palette`, lib/icons, `--type-*` |
 
 `texture` (0 to 2.2) is the effect level: it scales a material's decoration, the shaders and the style's own effects. `motion: "reduced"` wins over any animation.
@@ -25,7 +25,7 @@ A Bibz theme is a stack of independent layers. Each one is plain data, each one 
   "texture": 1,
   "animation": "spring",
   "material": { "id": "liquid", "params": { "variant": "organic", "liquidity": 60 } },
-  "atmosphere": { "backdrop": "aurora", "shaders": { "noise": 0.3 }, "layer": "under" },
+  "atmosphere": { "backdrop": "aurora", "shaders": { "noise": 0.3 }, "reach": { "ground": 1, "data": 1 } },
   "tweaks": {
     "radius": 26,
     "dark": { "page": "#0b1d2c", "surface": "#173a55", "text": "#f2f8ff", "accent": "#7fdcff" }
@@ -76,11 +76,28 @@ A reveal is how an overlay appears from its trigger: `drop` (a liquid drop grows
 
 ### Atmosphere
 
-`{ "backdrop": "style" | "plain" | "gradient" | "mesh" | "aurora" | "grid" | "orbs" | "shapes", "colors": [up to 3 CSS colours], "shaders": { "noise": 0-1, "paper", "halftone", "scan", "vignette", "glow" }, "layer": "under" | "surfaces" | "over" }`. Shaders are a mode, not a style: noise works on flat, Notion, glass alike. `under` paints the page ground, `surfaces` adds them inside every surface's sheen, `over` lays a fixed layer over everything. Without `colors` the backdrop uses the accent and the chart colours. Glass and liquid need something to refract: `orbs` (three large saturated orbs) and `shapes` (flat poster shapes) are made for them.
+`{ "backdrop": <backdrop>, "colors": [up to 3 CSS colours], "shaders": { <texture>: 0-1 }, "reach": { <target>: 0-1 } }`. What the whole interface is made of, independent of the style: noise works on flat, Notion, glass alike.
+
+- **Backdrop** paints the page ground: `style`, `plain`, `gradient`, `mesh`, `aurora` (drifts, still under reduced motion), `orbs` (three saturated orbs: what glass and liquid refract), `shapes` (flat poster shapes), `grid` (a fine dot grid fading out from the top). Without `colors` it uses the chart colours (a palette's first chart colour is its accent).
+- **Textures** (`shaders`, amounts): `noise` (film grain, light and dark specks), `paper` (lit fibre), `halftone` (a dot screen), `scan` (scanlines), `pixel` (an ordered dither), and two that belong to the screen: `vignette` and `glow` (follows the pointer).
+- **Reach**: how much of the textures each kind of thing takes.
+
+| Target      | Reaches                                                                                   | How                                          |
+| ----------- | ----------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `ground`    | the page behind everything                                                                | over the backdrop, `--atmosphere-under`      |
+| `blocks`    | cards, panels, menus, popovers, dialogs: every `surface-*`                                 | in the surface sheen, `--atmosphere-surface` |
+| `primary`   | primary and destructive buttons, the selected tab, checked switches, default badges, slider ranges | background image, `--atmosphere-primary`     |
+| `secondary` | outline, secondary and soft buttons, fields, tab bars, quiet badges                       | background image, `--atmosphere-secondary`   |
+| `data`      | chart bars, areas and sectors, sparklines, progress, meters, status bars, rings, donuts    | a mask on the fill, `--atmosphere-data`      |
+| `film`      | a fixed layer over the whole screen, text included                                        | `html::after`, `--atmosphere-over`           |
+
+Overlays are drawn in `currentColor`, so a texture reads on a light card, a dark one and an accent button alike, and sits under the label. Data takes the texture as a mask: the bar itself becomes dots, grain or pixels in its own colour; lines and labels stay whole, and a chart the style already draws in dot or dither mode (the `effect` below) keeps it. Vignette and glow are drawn once: on the film when it is reached, on the ground otherwise. A theme that sets textures and no `reach` gets `{ ground: 1, blocks: 0.5, primary: 0.5, data: 1 }`; the former `layer` is still read (`under` → ground, `surfaces` → blocks, `over` → film). `data-atmosphere` lists the in-page targets reached; the effect level (`texture`) scales every amount.
+
+The theme's `effect` (`dither`, `dot`, `glass`, `afterglow`, `grainient`, `shimmer`, `auto` = the style's) stays a separate signature for media, hover edges and reveals, and for the dot or dither drawing of the data components that support it; fills, surfaces and controls take their texture from the atmosphere.
 
 ### A theme from a word
 
-`seedTheme(seed)` draws a whole coherent theme from any string (a name, a mood): a material, a style that suits it, a hue, fonts, an animation, an atmosphere, shaders and a radius. Same seed, same theme. The site's design switcher uses it ("Draw").
+`seedTheme(seed)` draws a whole coherent theme from any string (a name, a mood): a material, a style that suits it, a hue, fonts, an animation, an atmosphere (textures and their reach) and a radius. Same seed, same theme. The site's design switcher uses it ("Draw").
 
 ### Tweaks
 

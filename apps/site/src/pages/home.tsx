@@ -110,7 +110,7 @@ const LAYERS = [
   { name: "Animation", line: "How everything moves: calm, spring, cinema, glitch, or your own spec.", to: "/theme" },
   {
     name: "Atmosphere",
-    line: "A backdrop and shaders under, inside or over the UI: aurora, grain, halftone.",
+    line: "A backdrop and textures that reach the page, the cards, the buttons, the charts: grain, dots, pixels.",
     to: "/theme",
   },
   {
