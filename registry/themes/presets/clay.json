@@ -26,17 +26,7 @@
   },
   "atmosphere": {
     "backdrop": "plain",
-    "shaders": {
-      "noise": 0.15
-    },
-    "reach": {
-      "ground": 1,
-      "blocks": 0.6,
-      "primary": 0.4,
-      "secondary": 0.3,
-      "data": 0.6,
-      "film": 0
-    }
+    "shaders": {}
   },
   "tweaks": {
     "radius": 28,
@@ -46,6 +36,13 @@
       "text": "#3a2a22",
       "accent": "#cf4f27",
       "accentText": "#fff6ee"
+    },
+    "dark": {
+      "page": "#2a201b",
+      "surface": "#3a2d26",
+      "text": "#f6e9df",
+      "accent": "#e8693f",
+      "accentText": "#1f1410"
     }
   }
 }

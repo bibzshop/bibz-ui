@@ -106,7 +106,7 @@ const LAYERS = [
     line: `One of ${SKINS.length} design languages: colours, lines, shapes, type, depth.`,
     to: "/theme",
   },
-  { name: "Material", line: "What surfaces are made of: glass, liquid, pixel, holo, riso, paper, clay.", to: "/theme" },
+  { name: "Material", line: "What surfaces are made of: glass, liquid, pixel, riso, paper, clay.", to: "/theme" },
   { name: "Animation", line: "How everything moves: calm, spring, cinema, glitch, or your own spec.", to: "/theme" },
   {
     name: "Atmosphere",

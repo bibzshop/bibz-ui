@@ -87,7 +87,10 @@ export function MaterialScene({ theme }: { theme: Theme }) {
   const menu = useOverlayDemo();
   useAutoplay(["reveal", "material.id"], menu.play);
   // Liquidity, dispersion and the variant only bend light on real overlays: bring one up to look at.
-  useAutoplay(["material.liquidity", "material.chroma", "material.variant", "material.cell"], menu.show);
+  useAutoplay(
+    ["material.liquidity", "material.chroma", "material.variant", "material.cell", "material.steps"],
+    menu.show,
+  );
 
   return (
     <div className="space-y-3">
@@ -132,7 +135,7 @@ export function MaterialScene({ theme }: { theme: Theme }) {
           <Level name="Raised" use="hovered cards">
             <Card variant="elevated" interactive padding="none" className="w-56 max-w-full gap-2 p-4">
               <div className="text-sm font-semibold">Quarterly report</div>
-              <p className="text-sm text-muted-foreground">Hover me: foil and liquid follow the pointer.</p>
+              <p className="text-sm text-muted-foreground">Hover me: liquid follows the pointer.</p>
               <div className="flex gap-2">
                 <Button size="sm">Open</Button>
                 <Button size="sm" variant="outline">
@@ -205,7 +208,7 @@ export function MaterialScene({ theme }: { theme: Theme }) {
 
         <Bench
           title="Controls"
-          lead="Controls follow the material with no prop: liquid swells on press, clay sinks, pixel snaps in steps. Press and hold."
+          lead="Controls follow the material with no prop: liquid swells on press, clay sinks, pixel drops onto its shadow. Press and hold."
         >
           <Spot
             on={MATERIAL_KEYS}

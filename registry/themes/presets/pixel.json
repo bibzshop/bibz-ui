@@ -5,16 +5,32 @@
   "chroma": 1,
   "skin": "bitmap",
   "texture": 1,
-  "icons": { "set": "tabler", "stroke": "bold", "duotone": false },
-  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "icons": {
+    "set": "tabler",
+    "stroke": "bold",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "style",
+    "display": "style",
+    "code": "style"
+  },
   "mode": "light",
   "motion": "full",
   "animation": "glitch",
-  "material": { "id": "pixel", "params": { "cell": 12, "dither": 60 } },
-  "atmosphere": {
-    "backdrop": "grid",
-    "shaders": { "scan": 0.4, "pixel": 0.5 },
-    "reach": { "ground": 1, "blocks": 0.4, "primary": 0.6, "secondary": 0.3, "data": 1, "film": 0.5 }
+  "material": {
+    "id": "pixel",
+    "params": {
+      "cell": 3,
+      "steps": 2,
+      "depth": 1
+    }
   },
-  "tweaks": { "radius": 0, "shadow": "hard" }
+  "atmosphere": {
+    "backdrop": "plain",
+    "shaders": {}
+  },
+  "tweaks": {
+    "radius": 0
+  }
 }

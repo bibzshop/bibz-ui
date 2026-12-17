@@ -4,7 +4,7 @@
   "hue": 140,
   "chroma": 1,
   "skin": "bitmap",
-  "texture": 2.2,
+  "texture": 1,
   "icons": {
     "set": "tabler",
     "stroke": "bold",
@@ -21,24 +21,40 @@
   "material": {
     "id": "pixel",
     "params": {
-      "cell": 10,
-      "dither": 70
+      "cell": 4,
+      "steps": 3,
+      "depth": 1
     }
   },
   "atmosphere": {
-    "backdrop": "grid",
+    "backdrop": "plain",
     "shaders": {
-      "scan": 0.5,
-      "vignette": 0.5,
-      "pixel": 0.4
+      "vignette": 0.35
     },
     "reach": {
-      "ground": 1,
+      "ground": 0,
       "blocks": 0,
-      "primary": 0.5,
+      "primary": 0,
       "secondary": 0,
-      "data": 1,
-      "film": 0.6
+      "data": 0,
+      "film": 1
+    }
+  },
+  "tweaks": {
+    "radius": 0,
+    "dark": {
+      "page": "#0c0b1d",
+      "surface": "#17163a",
+      "text": "#f5f3ff",
+      "accent": "#ffd23f",
+      "accentText": "#14112b"
+    },
+    "colors": {
+      "page": "#f7f4e8",
+      "surface": "#ffffff",
+      "text": "#14112b",
+      "accent": "#e83f6f",
+      "accentText": "#ffffff"
     }
   }
 }

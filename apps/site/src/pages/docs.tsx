@@ -155,8 +155,8 @@ export function DocsPage() {
               <strong>Tweaks</strong> (<C>tweaks</C>): radius, shadow and colours over the style.
             </li>
             <li>
-              <strong>Material</strong> (<C>material</C>): what surfaces are made of (glass, liquid, pixel, holo, riso,
-              paper, clay) and how overlays appear.
+              <strong>Material</strong> (<C>material</C>): what surfaces are made of (glass, liquid, pixel, riso, paper,
+              clay) and how overlays appear.
             </li>
             <li>
               <strong>Animation</strong> (<C>animation</C>): a motion preset (calm, spring, cinema, glitch…) or your own

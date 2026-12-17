@@ -21,16 +21,17 @@
   "material": {
     "id": "pixel",
     "params": {
-      "cell": 8,
-      "dither": 80
+      "cell": 3,
+      "steps": 1,
+      "depth": 0
     }
   },
   "atmosphere": {
-    "backdrop": "grid",
+    "backdrop": "plain",
     "shaders": {
-      "scan": 0.55,
-      "vignette": 0.6,
-      "glow": 0.4
+      "scan": 0.3,
+      "vignette": 0.5,
+      "glow": 0.3
     },
     "reach": {
       "ground": 1,
@@ -42,7 +43,6 @@
     }
   },
   "tweaks": {
-    "radius": 0,
-    "shadow": "hard"
+    "radius": 0
   }
 }
