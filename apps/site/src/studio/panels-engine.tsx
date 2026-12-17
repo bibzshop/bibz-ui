@@ -479,7 +479,7 @@ function MotionTuner({ spec, onChange }: { spec: AnimationSpec; onChange: (s: An
         <SliderRow
           k="motion.glitch"
           label="Glitch"
-          hint="Above 0, arrivals jitter through four sliced frames, like a signal locking on."
+          hint="Above 0, arrivals and overlays come in as a signal locking on: split colours, torn slices, a flicker. Higher tears harder."
           value={spec.glitch ?? 0}
           min={0}
           max={1}

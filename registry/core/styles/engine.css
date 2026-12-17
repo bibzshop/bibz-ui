@@ -56,42 +56,200 @@
       translate(calc(var(--anim-dx, 0) * var(--anim-d, 0px) * 0.5), calc(var(--anim-dy, 1) * var(--anim-d, 0px) * 0.5))
       scale(var(--anim-s, 1)) rotate(calc(var(--anim-r, 0deg) * 0.5)) skewX(var(--anim-k, 0deg));
     filter: blur(calc(var(--anim-b, 0px) * var(--anim-blur-ok, 1) * 0.5));
-    clip-path: var(--anim-clip-from, none);
+    clip-path: var(--anim-clip-exit, var(--anim-clip-from, none));
   }
 }
-/* Seeded jitter: the same four slices for every element, scaled by `--anim-glitch`. */
+
+/* A signal locking on, frame by frame: every frame is held (`steps(1)`), so
+   the preset's own easing does not smear them. The colour channels split
+   (text-shadow on the text, a drop-shadow fringe on the box), slices of the
+   picture drop out while it jumps sideways, it flickers twice, then it sits
+   at rest. Every offset, slice and flicker scales with `--anim-glitch`: at 0
+   it is a plain cut. The fringe is a filter, so backdrop materials turn it
+   off (`--glitch-fringe: none`). */
 @keyframes bibz-glitch-in {
-  from {
+  0% {
+    animation-timing-function: steps(1, end);
     opacity: var(--anim-o, 0);
     transform: translate(calc(var(--anim-dx, 0) * var(--anim-d, 0px)), calc(var(--anim-dy, 1) * var(--anim-d, 0px)))
       scale(var(--anim-s, 1)) rotate(var(--anim-r, 0deg)) skewX(var(--anim-k, 0deg));
-    clip-path: inset(0 -80px 0 -80px);
+    /* Every property starts here, or the preset's easing would play its first stretch. */
+    clip-path: none;
+    mask-image: none;
+    mask-clip: no-clip;
+    text-shadow: var(--mat-text-shadow, none);
+    filter: none;
   }
-  20% {
+  8% {
+    animation-timing-function: steps(1, end);
     opacity: 1;
-    transform: translate(calc(var(--anim-glitch) * -9px), calc(var(--anim-glitch) * 3px)) scale(1) rotate(0deg)
-      skewX(calc(var(--anim-glitch) * 9deg));
-    clip-path: inset(12% -80px 30% -80px);
+    transform: translateX(calc(var(--anim-glitch, 0) * -10px));
+    clip-path: inset(calc(var(--anim-glitch, 0) * 34%) -80px calc(var(--anim-glitch, 0) * 44%) -80px);
+    text-shadow: var(--glitch-split-4);
+    filter: var(--glitch-fringe, var(--glitch-fringe-4));
   }
-  40% {
-    transform: translate(calc(var(--anim-glitch) * 7px), calc(var(--anim-glitch) * -2px)) scale(1) rotate(0deg)
-      skewX(calc(var(--anim-glitch) * -6deg));
-    clip-path: inset(48% -80px 6% -80px);
-  }
-  60% {
-    transform: translate(calc(var(--anim-glitch) * -4px), calc(var(--anim-glitch) * 1px)) scale(1) rotate(0deg)
-      skewX(calc(var(--anim-glitch) * 4deg));
-    clip-path: inset(4% -80px 62% -80px);
-  }
-  80% {
-    transform: translate(calc(var(--anim-glitch) * 2px), 0px) scale(1) rotate(0deg) skewX(calc(var(--anim-glitch) * -2deg));
-    clip-path: inset(22% -80px 14% -80px);
-  }
-  to {
+  18% {
+    animation-timing-function: steps(1, end);
     opacity: 1;
-    transform: translate(0px, 0px) scale(1) rotate(0deg) skewX(0deg);
-    clip-path: inset(-80px -80px -80px -80px);
+    transform: translateX(calc(var(--anim-glitch, 0) * 12px)) skewX(calc(var(--anim-glitch, 0) * -7deg));
+    clip-path: var(--glitch-tear-a);
+    mask-image: var(--glitch-scan);
+    text-shadow: var(--glitch-split-3r);
+    filter: var(--glitch-fringe, var(--glitch-fringe-3r));
   }
+  28% {
+    animation-timing-function: steps(1, end);
+    opacity: calc(1 - var(--anim-glitch, 0) * 0.7);
+    transform: translateX(calc(var(--anim-glitch, 0) * -4px));
+    clip-path: none;
+    mask-image: none;
+    text-shadow: var(--glitch-split-2);
+    filter: var(--glitch-fringe, var(--glitch-fringe-2));
+  }
+  38% {
+    animation-timing-function: steps(1, end);
+    opacity: 1;
+    transform: translateX(calc(var(--anim-glitch, 0) * 7px));
+    clip-path: var(--glitch-tear-b);
+    mask-image: var(--glitch-scan);
+    text-shadow: var(--glitch-split-2r);
+    filter: var(--glitch-fringe, var(--glitch-fringe-2r));
+  }
+  50% {
+    animation-timing-function: steps(1, end);
+    opacity: 1;
+    transform: translateX(calc(var(--anim-glitch, 0) * -2px));
+    clip-path: var(--glitch-tear-c);
+    mask-image: none;
+    text-shadow: var(--glitch-split-1);
+    filter: var(--glitch-fringe, var(--glitch-fringe-1));
+  }
+  62% {
+    animation-timing-function: steps(1, end);
+    opacity: calc(1 - var(--anim-glitch, 0) * 0.35);
+    transform: none;
+    clip-path: none;
+    text-shadow: var(--glitch-split-1);
+    filter: none;
+  }
+  74% {
+    animation-timing-function: steps(1, end);
+    opacity: 1;
+    transform: none;
+    /* Liquid's own legibility shadow, so the lock-on does not snap at the end. */
+    text-shadow: var(--mat-text-shadow, none);
+    filter: none;
+  }
+}
+/* The same signal dropping: it tears, jumps and splits, then is cut. */
+@keyframes bibz-glitch-out {
+  0% {
+    animation-timing-function: steps(1, end);
+    opacity: 1;
+    transform: translateX(calc(var(--anim-glitch, 0) * 4px));
+    clip-path: none;
+    mask-image: none;
+    mask-clip: no-clip;
+    text-shadow: var(--glitch-split-2);
+    filter: var(--glitch-fringe, var(--glitch-fringe-2));
+  }
+  25% {
+    animation-timing-function: steps(1, end);
+    transform: translateX(calc(var(--anim-glitch, 0) * -9px)) skewX(calc(var(--anim-glitch, 0) * 6deg));
+    clip-path: var(--glitch-tear-a);
+    mask-image: var(--glitch-scan);
+    text-shadow: var(--glitch-split-3r);
+    filter: var(--glitch-fringe, var(--glitch-fringe-3r));
+  }
+  50% {
+    animation-timing-function: steps(1, end);
+    opacity: calc(1 - var(--anim-glitch, 0) * 0.6);
+    transform: translateX(calc(var(--anim-glitch, 0) * 3px));
+    clip-path: var(--glitch-tear-b);
+    mask-image: none;
+    text-shadow: var(--glitch-split-2);
+    filter: var(--glitch-fringe, var(--glitch-fringe-2));
+  }
+  70% {
+    animation-timing-function: steps(1, end);
+    opacity: 1;
+    transform: translateX(calc(var(--anim-glitch, 0) * 11px));
+    clip-path: inset(calc(var(--anim-glitch, 0) * 40%) -80px calc(var(--anim-glitch, 0) * 46%) -80px);
+    text-shadow: var(--glitch-split-4);
+    filter: var(--glitch-fringe, var(--glitch-fringe-4));
+  }
+  86%,
+  100% {
+    opacity: var(--anim-o, 0);
+    transform: none;
+    clip-path: none;
+    text-shadow: none;
+    filter: none;
+  }
+}
+/* Declared on the animated element itself, so a reduced-motion zero on its
+   `--anim-glitch` reaches every frame. */
+[data-animation-kind="glitch"] :is(.animate-enter, [data-entering], [data-slot$="-content"]),
+html[data-animation-kind="glitch"]::view-transition-old(root),
+html[data-animation-kind="glitch"]::view-transition-new(root) {
+  --glitch-red: oklch(0.64 0.26 25 / calc(var(--anim-glitch, 0) * 0.85));
+  --glitch-cyan: oklch(0.82 0.15 205 / calc(var(--anim-glitch, 0) * 0.85));
+  --glitch-split-4: calc(var(--anim-glitch, 0) * -4px) 0 var(--glitch-red),
+    calc(var(--anim-glitch, 0) * 4px) 0 var(--glitch-cyan);
+  --glitch-split-3r: calc(var(--anim-glitch, 0) * 3px) 0 var(--glitch-red),
+    calc(var(--anim-glitch, 0) * -3px) 0 var(--glitch-cyan);
+  --glitch-split-2: calc(var(--anim-glitch, 0) * -2px) 0 var(--glitch-red),
+    calc(var(--anim-glitch, 0) * 2px) 0 var(--glitch-cyan);
+  --glitch-split-2r: calc(var(--anim-glitch, 0) * 2px) 0 var(--glitch-red),
+    calc(var(--anim-glitch, 0) * -2px) 0 var(--glitch-cyan);
+  --glitch-split-1: calc(var(--anim-glitch, 0) * -1px) 0 var(--glitch-red),
+    calc(var(--anim-glitch, 0) * 1px) 0 var(--glitch-cyan);
+  --glitch-fringe-4: drop-shadow(calc(var(--anim-glitch, 0) * -4px) 0 0 var(--glitch-red))
+    drop-shadow(calc(var(--anim-glitch, 0) * 4px) 0 0 var(--glitch-cyan));
+  --glitch-fringe-3r: drop-shadow(calc(var(--anim-glitch, 0) * 3px) 0 0 var(--glitch-red))
+    drop-shadow(calc(var(--anim-glitch, 0) * -3px) 0 0 var(--glitch-cyan));
+  --glitch-fringe-2: drop-shadow(calc(var(--anim-glitch, 0) * -2px) 0 0 var(--glitch-red))
+    drop-shadow(calc(var(--anim-glitch, 0) * 2px) 0 0 var(--glitch-cyan));
+  --glitch-fringe-2r: drop-shadow(calc(var(--anim-glitch, 0) * 2px) 0 0 var(--glitch-red))
+    drop-shadow(calc(var(--anim-glitch, 0) * -2px) 0 0 var(--glitch-cyan));
+  --glitch-fringe-1: drop-shadow(calc(var(--anim-glitch, 0) * -1px) 0 0 var(--glitch-red))
+    drop-shadow(calc(var(--anim-glitch, 0) * 1px) 0 0 var(--glitch-cyan));
+  /* Interlaced scanlines: every other pair of rows fades out. */
+  --glitch-scan: repeating-linear-gradient(#000 0 2px, rgb(0 0 0 / calc(1 - var(--anim-glitch, 0) * 0.6)) 2px 4px);
+  /* A horizontal slice torn out of the picture, its height scaled by the glitch. */
+  --glitch-tear-a: polygon(
+    -80px -80px,
+    calc(100% + 80px) -80px,
+    calc(100% + 80px) 56%,
+    -80px 56%,
+    -80px calc(56% + var(--anim-glitch, 0) * 16%),
+    calc(100% + 80px) calc(56% + var(--anim-glitch, 0) * 16%),
+    calc(100% + 80px) calc(100% + 80px),
+    -80px calc(100% + 80px)
+  );
+  --glitch-tear-b: polygon(
+    -80px -80px,
+    calc(100% + 80px) -80px,
+    calc(100% + 80px) 20%,
+    -80px 20%,
+    -80px calc(20% + var(--anim-glitch, 0) * 10%),
+    calc(100% + 80px) calc(20% + var(--anim-glitch, 0) * 10%),
+    calc(100% + 80px) calc(100% + 80px),
+    -80px calc(100% + 80px)
+  );
+  --glitch-tear-c: polygon(
+    -80px -80px,
+    calc(100% + 80px) -80px,
+    calc(100% + 80px) 66%,
+    -80px 66%,
+    -80px calc(66% + var(--anim-glitch, 0) * 5%),
+    calc(100% + 80px) calc(66% + var(--anim-glitch, 0) * 5%),
+    calc(100% + 80px) calc(100% + 80px),
+    -80px calc(100% + 80px)
+  );
+}
+[data-mat-fill] {
+  --glitch-fringe: none;
 }
 @keyframes bibz-hold {
   to {
@@ -148,14 +306,14 @@
   &[class*="animate-out"][data-state="closed"] {
     animation-name: bibz-pose-out;
   }
-}
-[data-animation-kind="glitch"]
-  [data-slot$="-content"]:not([data-slot="sheet-content"], [data-slot="drawer-content"])[class*="animate-in"]:is(
-    [data-state="open"],
-    [data-state="delayed-open"],
-    [data-state="instant-open"]
-  ) {
-  animation-name: bibz-glitch-in;
+  /* Nested, so it outranks the two rules above. */
+  [data-animation-kind="glitch"]
+    &[class*="animate-in"]:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) {
+    animation-name: bibz-glitch-in;
+  }
+  [data-animation-kind="glitch"] &[class*="animate-out"][data-state="closed"] {
+    animation-name: bibz-glitch-out;
+  }
 }
 
 /* Entrance cascade: the runtime marks the items of a `[data-enter]` container. */
@@ -255,6 +413,9 @@ html[data-animation]::view-transition-new(root) {
   --anim-k: var(--anim-enter-skew);
   --anim-b: var(--anim-enter-blur);
 }
+html[data-animation-kind="glitch"]::view-transition-old(root) {
+  animation-name: bibz-glitch-out;
+}
 html[data-animation-kind="glitch"]::view-transition-new(root) {
   animation-name: bibz-glitch-in;
 }
@@ -263,6 +424,47 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
 [data-animation] [data-slot="button"]:active:not(:disabled) {
   translate: 0 var(--anim-press-y, 0px);
   rotate: var(--anim-press-rotate, 0deg);
+}
+
+/* Reduced motion, from the OS or the in-app switch: a preset still fades in
+   and out, but nothing travels, turns, wipes or glitches, and nothing waits
+   for its turn. Set on the moving element itself, `!important`, because the
+   pose arrives inline on <html> or on a preview box. */
+@media (prefers-reduced-motion: reduce) {
+  [data-animation] :is(.animate-enter, [data-entering], [data-slot$="-content"], [data-slot="button"]),
+  html[data-animation]::view-transition-old(root),
+  html[data-animation]::view-transition-new(root) {
+    --anim-d: 0px !important;
+    --anim-s: 1 !important;
+    --anim-r: 0deg !important;
+    --anim-rx: 0deg !important;
+    --anim-k: 0deg !important;
+    --anim-b: 0px !important;
+    --anim-glitch: 0 !important;
+    --anim-clip-from: none !important;
+    --anim-clip-to: none !important;
+    --anim-clip-exit: none !important;
+    --anim-press-y: 0px !important;
+    --anim-press-rotate: 0deg !important;
+    --motion-stagger: 0ms !important;
+  }
+}
+[data-motion="reduced"] :is(.animate-enter, [data-entering], [data-slot$="-content"], [data-slot="button"]),
+html[data-motion="reduced"]::view-transition-old(root),
+html[data-motion="reduced"]::view-transition-new(root) {
+  --anim-d: 0px !important;
+  --anim-s: 1 !important;
+  --anim-r: 0deg !important;
+  --anim-rx: 0deg !important;
+  --anim-k: 0deg !important;
+  --anim-b: 0px !important;
+  --anim-glitch: 0 !important;
+  --anim-clip-from: none !important;
+  --anim-clip-to: none !important;
+  --anim-clip-exit: none !important;
+  --anim-press-y: 0px !important;
+  --anim-press-rotate: 0deg !important;
+  --motion-stagger: 0ms !important;
 }
 
 /* ── reveals: the runtime animates, CSS only holds the part mounted ─────── */

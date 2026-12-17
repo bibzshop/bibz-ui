@@ -194,6 +194,7 @@ export function stageVars(model: MotionModel, speed = 1): { attrs: Record<string
       "--anim-enter-blur": "0px",
       "--anim-clip-from": "none",
       "--anim-clip-to": "none",
+      "--anim-clip-exit": "none",
       "--anim-glitch": "0",
       "--anim-origin-fold": "50% 50%",
     } as CSSProperties,
