@@ -637,22 +637,6 @@
       "categories": ["theme", "preset"]
     },
     {
-      "name": "preset-holo",
-      "type": "registry:item",
-      "title": "Theme: Holo",
-      "description": "modern style, holo material, origami motion, violet palette, hugeicons icons.",
-      "registryDependencies": ["@bibz/theme", "@bibz/icons-hugeicons"],
-      "files": [
-        {
-          "path": "presets/holo.json",
-          "type": "registry:file",
-          "target": "~/src/styles/bibz/presets/holo.json"
-        }
-      ],
-      "docs": "Pass the preset to <ThemeProvider defaultTheme={preset}> (import it from ./styles/bibz/presets/holo.json).",
-      "categories": ["theme", "preset"]
-    },
-    {
       "name": "preset-linear",
       "type": "registry:item",
       "title": "Theme: Linear",

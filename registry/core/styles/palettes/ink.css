@@ -34,7 +34,7 @@
 
 /* Dark: the ring a step brighter so it still reads on black; the ladder
    reverses so series 2 stays the strongest grey. */
-:is(.dark, .dark *)[data-palette="ink"][data-palette] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-palette="ink"][data-palette] {
   --ring: oklch(0.6800 0.1600 258.0);
 
   --chart-1: oklch(0.6800 0.1600 258.0);

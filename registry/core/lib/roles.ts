@@ -179,6 +179,7 @@ export const ALIAS_TOKENS = [
   "--popover",
   "--popover-foreground",
   "--secondary",
+  "--secondary-foreground",
   "--muted",
   "--muted-foreground",
   "--accent",

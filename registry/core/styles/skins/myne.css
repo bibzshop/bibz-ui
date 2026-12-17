@@ -149,7 +149,7 @@
   --type-weight-display: 600;
 }
 
-:is(.dark, .dark *)[data-skin="myne"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="myne"][data-skin] {
   --surface-page: oklch(0.1450 0 0);
   --surface-sunken: oklch(0.1450 0 0);
   --surface-base: oklch(0.2050 0 0);

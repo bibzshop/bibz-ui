@@ -25,7 +25,7 @@
  * tile half-inheriting the style <html> is wearing.
  *
  * Specificity: the defaults are (0,1,0); a style is `[data-skin="x"][data-skin]`
- * (0,2,0) and its dark variant (0,3,0), so a style wins from any import position.
+ * (0,2,0) and its dark variant (0,4,0), so a style wins from any import position.
  * The dark defaults use `:where()` to stay at (0,1,0): they must beat the light
  * defaults (by source order) but never a style.
  *
@@ -145,7 +145,7 @@
 
 /* ── role defaults: the neutral base (dark) ──────────────────────────────────── */
 .dark,
-:where(.dark, .dark *)[data-skin] {
+:where(.dark, .dark :not([data-light], [data-light] *))[data-skin] {
   --surface-page: oklch(0.145 0 0);
   --surface-sunken: oklch(0.115 0 0);
   --surface-base: oklch(0.17 0 0);
@@ -186,6 +186,9 @@
   --popover: var(--surface-overlay);
   --popover-foreground: var(--text);
   --secondary: var(--fill-secondary);
+  /* bibz.css states it on :root and .dark; restated here so a preview tile in
+     the other mode, or under exact colours, reads its own text. */
+  --secondary-foreground: var(--text);
   --muted: var(--fill-muted);
   --muted-foreground: var(--text-muted);
   --accent: var(--fill-hover);

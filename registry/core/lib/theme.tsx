@@ -6,7 +6,7 @@
  *               (radius, shadow, colours) and the effect level (`texture`)
  *   material    what surfaces are made of and how overlays materialise
  *   animation   how things move (a preset or an `AnimationSpec`)
- *   atmosphere  backdrop and shaders, under, inside or over the UI
+ *   atmosphere  backdrop and textures, and which targets take them
  *   colours     palette (`data-palette`), or `custom` with a hue and a chroma
  *   icons       the icon set and its stroke (lib/icons)
  *   fonts       body, display and code faces (`--type-*`)
@@ -256,6 +256,8 @@ export function applyTheme(element: HTMLElement, theme: Theme): void {
     else element.setAttribute(name, value);
   }
   element.classList.toggle("dark", dark);
+  // A light tile inside a dark page: no dark rule may reach into it (see bibz.css).
+  element.toggleAttribute("data-light", !dark && element !== element.ownerDocument.documentElement);
   element.style.colorScheme = dark ? "dark" : "light";
   if (element === element.ownerDocument.documentElement) {
     void setIconAppearance(theme.icons.set, theme.icons.stroke, theme.icons.duotone);

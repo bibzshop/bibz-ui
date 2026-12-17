@@ -566,7 +566,7 @@ server.registerTool(
   "get_theme_engine",
   {
     description:
-      "To build or edit a theme: the layers (style, tweaks, material, animation, atmosphere), a Theme JSON example, the component contract, then every id an agent may write: materials with their params (range, default), reveals, animation presets, backdrops, shaders, shadows.",
+      "To build or edit a theme: the layers (style, tweaks, material, animation, atmosphere), a Theme JSON example, the component contract, then every id an agent may write: materials with their params (range, default), reveals, animation presets, backdrops, atmosphere finishes, shadows.",
   },
   async () => text([engineGuide(root), "", "# Ids", "", renderEngine(await loadEngine(root))].join("\n")),
 );

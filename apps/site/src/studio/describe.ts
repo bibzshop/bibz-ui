@@ -14,14 +14,16 @@ import {
   REVEALS,
   resolveMaterial,
   resolveReveal,
-  SHADERS,
   SHADOW_KINDS,
   springEasing,
+  TARGETS,
+  TEXTURES,
   type Wipe,
 } from "@/registry/core/lib/engine";
 import { FONTS, type FontChoice } from "@/registry/core/lib/fonts";
 import { EFFECT_STYLES, resolveThemeEffect, type Theme } from "@/registry/core/lib/theme";
 import { PALETTES, SKINS } from "@/registry/core/lib/theme-options";
+import { schemeOf } from "./schemes";
 
 export const skinName = (id: string) => SKINS.find((s) => s.id === id)?.name ?? id;
 export const paletteName = (id: string) => PALETTES.find((p) => p.id === id)?.name ?? id;
@@ -45,8 +47,14 @@ export function animationName(choice: AnimationChoice): string {
 export const specOf = (choice: AnimationChoice): AnimationSpec | null =>
   choice === "auto" ? null : parseAnimation(choice);
 
-export function activeShaders(theme: Theme): string[] {
-  return SHADERS.filter((s) => (theme.atmosphere.shaders[s.id] ?? 0) > 0).map((s) => s.name);
+/** Each part that has a finish, in words: "blocks paper 40%, data dots 60%". */
+export function finishWords(theme: Theme): string {
+  const on = TARGETS.filter((t) => theme.atmosphere.targets[t.id].texture !== "none").map((t) => {
+    const f = theme.atmosphere.targets[t.id];
+    const name = TEXTURES.find((x) => x.id === f.texture)?.name ?? f.texture;
+    return `${t.name.toLowerCase()} ${name.toLowerCase()} ${Math.round(f.amount * 100)}%`;
+  });
+  return on.length ? on.join(", ") : "all plain";
 }
 
 /* ── motion in words ─────────────────────────────────────────────────────── */
@@ -161,13 +169,18 @@ export function revealSummary(theme: Theme): string {
 }
 
 export function atmosphereSummary(theme: Theme): string {
-  const shaders = activeShaders(theme);
   const backdrop = backdropName(theme.atmosphere.backdrop);
-  return shaders.length ? `${backdrop} + ${shaders.join(", ").toLowerCase()}` : backdrop;
+  const finishes = TARGETS.filter((t) => theme.atmosphere.targets[t.id].texture !== "none").length;
+  return finishes ? `${backdrop} + ${finishes} finish${finishes > 1 ? "es" : ""}` : backdrop;
 }
 
 export function colorSummary(theme: Theme): string {
-  const palette = theme.palette === "custom" ? `Custom ${theme.hue}°` : paletteName(theme.palette);
+  const scheme = schemeOf(theme.tweaks.colors, theme.tweaks.dark);
+  const palette = scheme
+    ? `${scheme.name} · ${theme.tweaks.colors?.accent?.toUpperCase()}`
+    : theme.palette === "custom"
+      ? `Custom ${theme.hue}°`
+      : paletteName(theme.palette);
   const mode = theme.mode === "system" ? "system mode" : theme.mode;
   return `${palette} · ${mode}`;
 }
@@ -194,7 +207,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function diffThemes(a: Theme, b: Theme): Change[] {
   const out: Change[] = [];
   const add = (key: string, layer: string, text: string) => out.push({ key, layer, text });
-  if (a.name !== b.name) add("name", "Start", `Renamed to "${b.name}"`);
+  if (a.name !== b.name) add("name", "Look", `Renamed to "${b.name}"`);
   if (a.skin !== b.skin) add("skin", "Style", `${skinName(a.skin)} → ${skinName(b.skin)}`);
   if (a.mode !== b.mode) add("mode", "Colour", `Mode ${a.mode} → ${b.mode}`);
   if (a.palette !== b.palette)
@@ -224,9 +237,9 @@ export function diffThemes(a: Theme, b: Theme): Change[] {
       "Atmosphere",
       `Backdrop ${backdropName(a.atmosphere.backdrop)} → ${backdropName(b.atmosphere.backdrop)}`,
     );
-  if (!same(a.atmosphere.shaders, b.atmosphere.shaders))
-    add("shaders", "Atmosphere", `Shaders: ${activeShaders(b).join(", ").toLowerCase() || "none"}`);
-  if (a.atmosphere.layer !== b.atmosphere.layer) add("layer", "Atmosphere", `Shaders drawn ${b.atmosphere.layer}`);
+  if (!same(a.atmosphere.targets, b.atmosphere.targets)) add("finish", "Atmosphere", `Finishes: ${finishWords(b)}`);
+  if (a.atmosphere.vignette !== b.atmosphere.vignette || a.atmosphere.glow !== b.atmosphere.glow)
+    add("screen", "Atmosphere", `Vignette ${b.atmosphere.vignette.toFixed(2)}, glow ${b.atmosphere.glow.toFixed(2)}`);
   if (!same(a.atmosphere.colors, b.atmosphere.colors)) add("backdrop-colors", "Atmosphere", "Backdrop colours changed");
   if (a.tweaks.radius !== b.tweaks.radius)
     add(
@@ -236,8 +249,18 @@ export function diffThemes(a: Theme, b: Theme): Change[] {
     );
   if (a.tweaks.shadow !== b.tweaks.shadow)
     add("shadow", "Style", `Shadow ${SHADOW_KINDS.find((s) => s.id === (b.tweaks.shadow ?? "style"))?.name}`);
-  if (!same(a.tweaks.colors, b.tweaks.colors) || !same(a.tweaks.dark, b.tweaks.dark))
-    add("tweak-colors", "Colour", "Exact colours changed");
+  if (!same(a.tweaks.colors, b.tweaks.colors) || !same(a.tweaks.dark, b.tweaks.dark)) {
+    const scheme = schemeOf(b.tweaks.colors, b.tweaks.dark);
+    add(
+      "tweak-colors",
+      "Colour",
+      scheme
+        ? `${scheme.name} scheme from ${b.tweaks.colors?.accent?.toUpperCase()}`
+        : b.tweaks.colors || b.tweaks.dark
+          ? "Exact colours changed"
+          : "Back to the style's colours",
+    );
+  }
   if (!same(a.icons, b.icons)) add("icons", "Type", `Icons ${b.icons.set}, ${b.icons.stroke}`);
   if (!same(a.fonts, b.fonts))
     add("fonts", "Type", `Faces: ${fontName(b.fonts.display)} / ${fontName(b.fonts.body)} / ${fontName(b.fonts.code)}`);

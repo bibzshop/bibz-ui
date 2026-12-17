@@ -37,7 +37,7 @@ A style never sets the accent colour (`--primary`): that is the **palette**'s jo
   /* roles, light */
 }
 
-:is(.dark, .dark *)[data-skin="notion"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="notion"][data-skin] {
   /* only the roles whose value differs in dark */
 }
 
@@ -54,7 +54,7 @@ The role defaults live in three files: `roles.css` (look), `roles.motion.css` (t
 
 Header: `@id` (the file name), `@name`, `@description` (one line), `@swatch` (2 or 3 colours for the picker chip: page, a surface or line, the ink) and `@kind` (`aesthetic` for general design styles like Flat, Glass or Clay, or `brand` for recognizable product/brand design systems like Apple, Claude, Linear or Notion) are required. `@palette`, `@icons <set> [light|regular|bold]`, `@font-body`, `@font-display`, `@font-code` (ids from `registry/core/lib/fonts.ts`) and `@texture` (0–2.2) are the optional defaults.
 
-The selector is written twice on purpose (`[data-skin="x"][data-skin]`): it buys the specificity that beats the base from any import position, and it matches a nested element, so a preview tile can wear a style of its own. The dark rule is `:is(.dark, .dark *)[data-skin="x"][data-skin]`.
+The selector is written twice on purpose (`[data-skin="x"][data-skin]`): it buys the specificity that beats the base from any import position, and it matches a nested element, so a preview tile can wear a style of its own. The dark rule is `:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="x"][data-skin]`: inside a dark page, an element marked `data-light` (a preview tile in light mode, set by `applyTheme`) is a light island no dark rule reaches.
 
 ## The roles
 
@@ -97,6 +97,18 @@ Use one only when no role can express the change. They go in `@layer bibz-recipe
 ```
 
 That layer sits after Tailwind's utilities, so a recipe beats a component's own classes — and a `className` passed by a project too, unless it is marked important (`!rounded-full`). That is the price of a recipe; it is why there should be few.
+
+A recipe draws its corners, shadows and colours from roles (`var(--line)`, `var(--shape-md)`, `var(--control-shadow)`), or `0` / `none` / `transparent`; never a literal. `pnpm style:check` refuses `border-radius: 14px` or `box-shadow: 0 1px 2px black` in a recipe. A recipe that changes a control's depth on hover or press sets a role on the element (`--control-shadow-quiet`, `--button-shadow-active`), not a raw `box-shadow`, so the focus ring survives.
+
+## Tweaks over a style
+
+A theme's `tweaks` (corner radius, shadow kind, exact colours; `lib/engine/tweaks.ts`) are written inline on the themed element, so they outrank every style rule. They write the whole chain, not only its top:
+
+- the radius sets the shape scale **and** `--card-radius`, `--overlay-radius`, `--button-radius`, `--field-radius`, `--nav-radius`, `--badge-radius`;
+- a shadow kind sets the surface shadows **and** `--card-shadow`, `--overlay-shadow`, `--button-shadow`, `--field-shadow`, `--badge-shadow`;
+- exact colours set every surface, text, line and fill role, fields, outline buttons, the segmented thumb, the selected row and the inverse surface included.
+
+So a style may pin any of these to a literal (`--card-radius: 14px` is fine) and the user's tweak still wins, on every style. What a style must not do is draw a corner, shadow or colour where a tweak cannot reach it: a literal in a recipe, or a recipe that sets `--button-shadow` / `--badge-shadow` on a component at rest without deferring to the tweak. A style that wants its own depth for one variant (a flat outline button, a raised filled badge) reads the tweak first: `--button-shadow: var(--tweak-control-shadow, <its own>)`; the tweaks write `--tweak-control-shadow`, `--tweak-field-shadow` and `--tweak-badge-shadow` only when a shadow kind is set. A disabled control flattened by its style is fine. An effect that lights a component (`data-effect`) appends Tailwind's composed ring and shadow to its own `box-shadow`, so the focus ring and the tweak's shadow stay under it.
 
 ## Known limits
 

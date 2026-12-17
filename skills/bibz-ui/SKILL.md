@@ -83,7 +83,7 @@ By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entr
 | Entrances and scroll                                                             | `reveal` `stagger` `marquee` `parallax` `scroll-progress` `timeline`; pointer: `magnetic` `tilt` `spotlight` `ripple`; SVG: `draw` `morph`                                                                                                                                         |
 | A glass / liquid / pixel / paper look for every surface | a **material** in the theme (`material: { id: "liquid" }`), not component edits |
 | Different motion everywhere (calm, spring, cinema, glitch) | an **animation** preset in the theme (`animation: "spring"`) |
-| A noise, gradient, aurora or grid page background | **atmosphere** in the theme (`atmosphere: { backdrop, shaders }`) |
+| A gradient, aurora or grid page background; paper cards, dotted charts | **atmosphere** in the theme (`atmosphere: { backdrop, targets }`) |
 | A background, texture or composable effect                                       | `effect-surface` (one-line wrapper for any effect) `grainient` `dither` `dither-veil` (privacy mask) `afterglow` `dot-meter` `mesh-gradient` `ambient-background` `ascii` `dot-matrix` `liquid-glass`                                                                              |
 | A media card (film, book, album)                                                 | `poster-card` (a pattern over `card`)                                                                                                                                                                                                                                              |
 | A login, sign-up, 2FA code, password reset                                       | `auth-login` `auth-signup` `auth-otp` `auth-forgot-password`; your own auth screen: `auth-shell` (centred or split, provider buttons, submit)                                                                                                                                      |
@@ -118,7 +118,7 @@ Not in the table, or preparing a new screen: if a `bibz` MCP server is connected
 | Tweaks | `tweaks` | `radius`, `shadow`, `colors` / `dark` (page, surface, text, accent) over the style |
 | Material | `material` | what surfaces are made of, and how overlays appear |
 | Animation | `animation` | how things move |
-| Atmosphere | `atmosphere` | backdrop and shaders, under, inside or over the UI |
+| Atmosphere | `atmosphere` | backdrop, and a finish (texture + amount) for each part of the UI |
 | Palette, icons, fonts | `palette` (+ `hue`, `chroma`), `mode`, `icons.set` / `.stroke`, `fonts.body` / `.display` / `.code` | accent, icon set (non-Lucide: `add @bibz/icons-all` + `<ThemeProvider iconSets={allIconSets}>`), faces (`"style"` or `add @bibz/font-<id>`) |
 
 `texture` (0-2.2) scales the effects. Every field is optional and parsed tolerantly: an unknown value falls back on its default.
@@ -128,15 +128,15 @@ Not in the table, or preparing a new screen: if a `bibz` MCP server is connected
   "skin": "modern", "palette": "ocean", "mode": "dark", "texture": 1,
   "animation": "spring",
   "material": { "id": "liquid", "params": { "variant": "organic", "liquidity": 60 } },
-  "atmosphere": { "backdrop": "aurora", "shaders": { "noise": 0.3 }, "layer": "under" },
+  "atmosphere": { "backdrop": "aurora", "targets": { "blocks": "paper", "data": { "texture": "halftone", "amount": 0.8 } } },
   "tweaks": { "radius": 26, "shadow": "float", "dark": { "page": "#0b1d2c", "accent": "#7fdcff" } }
 }
 ```
 
 Ids (params, ranges and the full spec: MCP `get_theme_engine`, `docs/engine.md`):
-- **material**: solid, glass, liquid, pixel, holo, riso, paper, clay; `reveal` auto or none, drop, pixel, ink, inflate, print.
+- **material**: solid, glass, liquid, pixel, riso, paper, clay; `reveal` auto or none, drop, pixel, ink, inflate, print.
 - **animation**: auto (the style's), calm, spring, cinema, glitch, typewriter, origami, punk, or a spec `{ duration, stagger, easing, enter, overlay… }`.
-- **atmosphere.backdrop**: style, plain, gradient, mesh, aurora, grid, orbs, shapes (orbs or shapes behind glass and liquid); **shaders** (0-1): noise, paper, halftone, scan, vignette, glow; **layer**: under, surfaces, over.
+- **atmosphere.backdrop**: style, plain, gradient, mesh, aurora, grid, orbs, shapes (orbs or shapes behind glass and liquid); **targets** (ground, blocks, primary, secondary, data, film): `{ texture: noise | paper | halftone | scan | pixel, amount 0-1 }` each; **vignette**, **glow** (0-1).
 - **tweaks.shadow**: style, none, soft, float, hard, glow.
 
 Component contract (what gets a component every layer for free):
@@ -148,7 +148,7 @@ Component contract (what gets a component every layer for free):
 - A whole theme from a word: `seedTheme("harbour")` from the engine.
 
 - Change style: `setTheme((t) => withStyle(t, "glass"))` takes the style's palette, icons, fonts and texture; `withStyle(t, id, ["palette"])` keeps the user's palette. A style may propose fonts (`SKINS` in `@/lib/theme-options`): install those `@bibz/font-<id>`.
-- A ready-made theme: `add @bibz/preset-<name>` (apple, arcade, bibz, claude, clay, crystal, editorial, fanzine, frost, holo, linear, liquid, mercury, myne, paper, perplexity, pixel, poster, riso, screen, soft, studio, vercel), then `defaultTheme={preset}` from `@/styles/bibz/presets/<name>.json`.
+- A ready-made theme: `add @bibz/preset-<name>` (apple, arcade, bibz, claude, clay, crystal, editorial, fanzine, frost, linear, liquid, mercury, myne, paper, perplexity, pixel, poster, riso, screen, soft, studio, vercel), then `defaultTheme={preset}` from `@/styles/bibz/presets/<name>.json`.
 - Scope a theme to a subtree: `applyTheme(element, theme)`.
 - A new design language ("make it look like X"): a new style file in the bibz-ui repository (its `/new-style` skill), not component edits in the app.
 

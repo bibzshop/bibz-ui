@@ -140,7 +140,7 @@
 
 /* Dark, the hero mode: near-black, panels lifted per elevation, a 1px light on
    the top edge of every raised pane. */
-:is(.dark, .dark *)[data-skin="modern"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="modern"][data-skin] {
   --surface-page: oklch(0.1450 0.0060 264);
   --surface-sunken: oklch(0.1250 0.0050 264);
   --surface-base: oklch(0.1600 0.0060 264);

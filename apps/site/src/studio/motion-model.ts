@@ -6,7 +6,14 @@
  * that is not the active one.
  */
 import { type CSSProperties, useLayoutEffect, useState } from "react";
-import { type AnimationSpec, animationKind, animationVars, type Pose, type Wipe } from "@/registry/core/lib/engine";
+import {
+  type AnimationSpec,
+  animationKind,
+  animationVars,
+  type Pose,
+  staggerMax,
+  type Wipe,
+} from "@/registry/core/lib/engine";
 import { describeEasing, sampleEasing } from "./describe";
 
 export interface Durations {
@@ -184,6 +191,7 @@ export function stageVars(model: MotionModel, speed = 1): { attrs: Record<string
       "--motion-duration-slow": d(model.durations.slow),
       "--motion-duration-slower": d(model.durations.slower),
       "--motion-stagger": d(model.stagger),
+      "--anim-stagger-max": d(staggerMax(model.durations.base, model.stagger)),
       "--motion-ease-enter": model.easeCss,
       "--anim-enter-opacity": "0",
       "--anim-enter-distance": `${model.enter.distance ?? 0}px`,
@@ -194,6 +202,7 @@ export function stageVars(model: MotionModel, speed = 1): { attrs: Record<string
       "--anim-enter-blur": "0px",
       "--anim-clip-from": "none",
       "--anim-clip-to": "none",
+      "--anim-clip-exit": "none",
       "--anim-glitch": "0",
       "--anim-origin-fold": "50% 50%",
     } as CSSProperties,

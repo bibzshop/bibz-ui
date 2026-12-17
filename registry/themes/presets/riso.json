@@ -22,26 +22,25 @@
     "id": "riso",
     "params": {
       "misregister": 3,
-      "grain": 55
+      "grain": 35
     }
   },
-  "atmosphere": {
-    "backdrop": "shapes",
-    "colors": ["#ff48b0", "#0078bf", "#ffe800"],
-    "shaders": {
-      "paper": 0.6
-    },
-    "layer": "surfaces"
-  },
+  "atmosphere": { "backdrop": "shapes", "colors": ["#ff48b0", "#0078bf", "#ffe800"] },
   "tweaks": {
     "radius": 6,
-    "shadow": "none",
     "colors": {
       "page": "#f3f1ee",
       "surface": "#f7f5f2",
       "text": "#0b2f6b",
       "accent": "#d4177f",
       "accentText": "#ffffff"
+    },
+    "dark": {
+      "page": "#191c2b",
+      "surface": "#222639",
+      "text": "#f4efe6",
+      "accent": "#ff4fa8",
+      "accentText": "#191c2b"
     }
   }
 }

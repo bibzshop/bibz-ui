@@ -33,7 +33,7 @@ const THEME_JSON = `{
   "skin": "modern", "palette": "ocean", "mode": "dark", "texture": 1,
   "animation": "spring",
   "material": { "id": "liquid", "params": { "variant": "organic", "liquidity": 60 } },
-  "atmosphere": { "backdrop": "aurora", "shaders": { "noise": 0.3 }, "layer": "under" },
+  "atmosphere": { "backdrop": "aurora", "targets": { "blocks": "paper", "data": { "texture": "halftone", "amount": 0.8 } } },
   "tweaks": { "radius": 26, "shadow": "float", "dark": { "accent": "#7fdcff" } }
 }`;
 
@@ -155,16 +155,16 @@ export function DocsPage() {
               <strong>Tweaks</strong> (<C>tweaks</C>): radius, shadow and colours over the style.
             </li>
             <li>
-              <strong>Material</strong> (<C>material</C>): what surfaces are made of (glass, liquid, pixel, holo, riso,
-              paper, clay) and how overlays appear.
+              <strong>Material</strong> (<C>material</C>): what surfaces are made of (glass, liquid, pixel, riso, paper,
+              clay) and how overlays appear.
             </li>
             <li>
               <strong>Animation</strong> (<C>animation</C>): a motion preset (calm, spring, cinema, glitch…) or your own
               spec.
             </li>
             <li>
-              <strong>Atmosphere</strong> (<C>atmosphere</C>): a backdrop (gradient, mesh, aurora, grid) and shaders
-              (noise, halftone, scanlines…).
+              <strong>Atmosphere</strong> (<C>atmosphere</C>): a backdrop (gradient, mesh, aurora, grid) and a finish
+              for each part (grain, paper, dots, lines, pixel): the ground, the blocks, the controls, the data.
             </li>
             <li>
               <strong>Colours</strong> (<C>palette</C>): the neutral default, {palettes.length} palettes (

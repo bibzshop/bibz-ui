@@ -23,7 +23,7 @@ export interface Pose {
   readonly rotate?: number;
   readonly rotateX?: number;
   readonly skew?: number;
-  /** Ignored on backdrop materials (glass, liquid, holo): a filter would break their blur. */
+  /** Ignored on backdrop materials (glass, liquid): a filter would break their blur. */
   readonly blur?: number;
 }
 
@@ -44,7 +44,7 @@ export interface AnimationSpec {
   readonly overlay: Pose;
   /** A clip reveal on top of the pose. */
   readonly wipe?: Wipe;
-  /** 0-1: seeded jitter frames between the pose and rest. */
+  /** 0-1: how hard the signal glitches (RGB split, torn slices, flicker) before it locks on at rest. */
   readonly glitch?: number;
   /** A pressed control. */
   readonly press?: { readonly scale?: number; readonly y?: number; readonly rotate?: number };
@@ -73,7 +73,7 @@ export const ANIMATIONS = [
     stagger: 55,
     easing: { type: "spring", bounce: 0.35 },
     enter: { opacity: 0, distance: 18, scale: 0.92 },
-    overlay: { opacity: 0, scale: 0.82 },
+    overlay: { opacity: 0, scale: 0.9 },
     press: { scale: 0.92 },
     lift: 4,
   },
@@ -81,8 +81,8 @@ export const ANIMATIONS = [
     id: "cinema",
     name: "Cinema",
     description: "Slow focus pull, letterboxed overlays.",
-    duration: 760,
-    stagger: 120,
+    duration: 640,
+    stagger: 100,
     easing: { type: "bezier", value: [0.22, 0.61, 0.36, 1] },
     enter: { opacity: 0, scale: 1.05, blur: 12 },
     overlay: { opacity: 0, scale: 1.03, blur: 6 },
@@ -93,12 +93,12 @@ export const ANIMATIONS = [
   {
     id: "glitch",
     name: "Glitch",
-    description: "Stepped, jittered, sliced: a signal locking on.",
-    duration: 420,
-    stagger: 35,
+    description: "Split channels, torn slices, a flicker: a signal locking on.",
+    duration: 380,
+    stagger: 40,
     easing: { type: "steps", count: 6 },
-    enter: { opacity: 0, distance: 10, skew: 12 },
-    overlay: { opacity: 0, scale: 1.2, rotate: -5 },
+    enter: { opacity: 0 },
+    overlay: { opacity: 0 },
     glitch: 1,
     press: { scale: 0.92, rotate: -3 },
     lift: 0,
@@ -167,14 +167,22 @@ export function easingCss(easing: Easing): string {
   return `cubic-bezier(${easing.value.join(", ")})`;
 }
 
-const WIPES: Record<Wipe, readonly [string, string]> = {
-  none: ["none", "none"],
-  left: ["inset(-80px 100% -80px -80px)", "inset(-80px -80px -80px -80px)"],
-  top: ["inset(-80px -80px 100% -80px)", "inset(-80px -80px -80px -80px)"],
-  letterbox: ["inset(50% -80px 50% -80px)", "inset(-80px -80px -80px -80px)"],
+/**
+ * Hidden, shown, and gone again. The moving edge sweeps the element's own box,
+ * so every step of a wipe uncovers content; the other sides keep 80px of room
+ * for the shadow. A directional wipe leaves the way it came in (a typed line
+ * is wiped on to the right, not un-typed back to its start); the bars and the
+ * iris close on themselves.
+ */
+const WIPES: Record<Wipe, readonly [from: string, to: string, exit: string]> = {
+  none: ["none", "none", "none"],
+  left: ["inset(-80px 100% -80px 0)", "inset(-80px 0 -80px 0)", "inset(-80px 0 -80px 100%)"],
+  top: ["inset(0 -80px 100% -80px)", "inset(0 -80px 0 -80px)", "inset(100% -80px 0 -80px)"],
+  letterbox: ["inset(50% -80px 50% -80px)", "inset(0 -80px 0 -80px)", "inset(50% -80px 50% -80px)"],
   iris: [
     "circle(0% at var(--anim-origin-x, 50%) var(--anim-origin-y, 50%))",
     "circle(150% at var(--anim-origin-x, 50%) var(--anim-origin-y, 50%))",
+    "circle(0% at var(--anim-origin-x, 50%) var(--anim-origin-y, 50%))",
   ],
 };
 
@@ -250,16 +258,25 @@ export function animationVars(spec: AnimationSpec, speed = 1, amplitude = 1): Re
     "--motion-press-scale": n(press.scale ?? 0.97),
     "--motion-lift": `${n((spec.lift ?? 2) * amplitude)}px`,
     "--motion-stagger": `${Math.round(spec.stagger / Math.max(0.1, speed))}ms`,
+    "--anim-stagger-max": `${Math.round(staggerMax(spec.duration, spec.stagger) / Math.max(0.1, speed))}ms`,
     ...poseVars("--anim-enter", enter),
     ...poseVars("--anim-overlay", overlay),
     "--anim-press-y": `${n(press.y ?? 0)}px`,
     "--anim-press-rotate": `${n(press.rotate ?? 0)}deg`,
     "--anim-clip-from": wipe[0],
     "--anim-clip-to": wipe[1],
+    "--anim-clip-exit": wipe[2],
     "--anim-glitch": n((spec.glitch ?? 0) * amplitude),
     "--anim-origin-fold": (spec.overlay.rotateX ?? spec.enter.rotateX) ? "50% 0" : "50% 50%",
   };
 }
+
+/**
+ * The longest wait in a cascade: a list is in within about a second, however
+ * long it is (items past the cap arrive together), but at least three items
+ * always cascade.
+ */
+export const staggerMax = (duration: number, stagger: number) => Math.max(stagger * 3, 1000 - duration);
 
 /** Which keyframes the preset needs (`engine.css` ships both). */
 export const animationKind = (spec: AnimationSpec): "pose" | "glitch" => ((spec.glitch ?? 0) > 0 ? "glitch" : "pose");
