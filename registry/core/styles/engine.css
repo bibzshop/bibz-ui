@@ -514,11 +514,12 @@ html[data-motion="reduced"]::view-transition-new(root) {
   & :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating) {
     text-shadow: var(--mat-text-shadow);
   }
-  /* Live refraction only on what floats: few at a time, short-lived. On large
-     resting panes it costs a filter pass per frame and tears at the edges. */
-  &[data-engine] :is(.surface-overlay, .surface-floating) {
-    -webkit-backdrop-filter: var(--mat-backdrop-live);
-    backdrop-filter: var(--mat-backdrop-live);
+  /* Live refraction only on what floats: few at a time, short-lived. The
+     runtime cuts a lens to the pane's size (`--mat-lens`): clear in the
+     middle, bending light along a bezel at the edge. */
+  & :is(.surface-overlay, .surface-floating)[data-lens] {
+    -webkit-backdrop-filter: var(--mat-lens) var(--mat-lens-rest);
+    backdrop-filter: var(--mat-lens) var(--mat-lens-rest);
   }
   /* Rows of a liquid menu light up as a soft bead of glass, not a flat slab. */
   & .surface-overlay :is([data-slot$="-item"], [data-slot$="-checkbox-item"], [data-slot$="-radio-item"]) {
@@ -549,7 +550,7 @@ html[data-motion="reduced"]::view-transition-new(root) {
   /* Filled: a tinted drop, lit from above, its colour glowing through under it. */
   & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="default"], [data-variant="destructive"]) {
     --lens: var(--primary);
-    background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.04) 52%, oklch(0 0 0 / 0.1));
+    background-image: var(--mat-lens-face);
     box-shadow:
       var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), 0 1px 1px oklch(0 0 0 / 0.12),
       0 8px 20px -8px color-mix(in oklab, var(--lens) 75%, transparent);
@@ -615,6 +616,11 @@ html[data-motion="reduced"]::view-transition-new(root) {
 /* Clay: soft lumps, one light at the top left. The volume is the shadow, so
    hairlines go and corners open up. */
 [data-material="clay"] {
+  /* A clay body is never paper-white: its lit inner edge must have something
+     to be lighter than. */
+  & :is(.surface-card, .surface-raised, .surface-overlay, .surface-floating) {
+    background-color: oklch(from var(--surface-raised) min(l, 0.95) c h);
+  }
   & :is(.surface-card, .surface-raised) {
     border-color: transparent;
     border-radius: max(var(--card-radius), 22px);
@@ -644,6 +650,9 @@ html[data-motion="reduced"]::view-transition-new(root) {
   }
   & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="default"] {
     box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-primary);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"]) {
+    background-color: oklch(from var(--surface-raised) min(l, 0.95) c h);
   }
   & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="destructive"] {
     box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-destructive);
@@ -746,6 +755,52 @@ html[data-motion="reduced"]::view-transition-new(root) {
     box-shadow: inset var(--mat-px) var(--mat-px) 0 0 oklch(0 0 0 / 0.1);
     &:is(:focus-visible, :has(:focus-visible)) {
       box-shadow: inset 0 0 0 var(--mat-px) var(--ring);
+    }
+  }
+  /* Game controls (after NES.css): every gauge is a framed bar, every knob a
+     framed block; the switch's knob is a solid ink block that jumps. The
+     switch keeps its 20 × 36 box: the knob is sized so it still travels 16px. */
+  & :is([data-slot="progress"], [data-slot="slider-track"]):not([data-orientation="vertical"]) {
+    height: calc(var(--mat-px) * 4);
+    border: var(--mat-px) solid var(--mat-ink);
+    background-color: var(--background);
+  }
+  & [data-slot="slider-thumb"] {
+    border: var(--mat-px) solid var(--mat-ink);
+    background-color: var(--background);
+    box-shadow: var(--mat-px) var(--mat-px) 0 0 var(--mat-px-shade);
+  }
+  & [data-slot="switch"] {
+    border: var(--mat-px) solid var(--mat-ink);
+    padding-inline: 1px;
+    &[data-state="unchecked"] {
+      background-color: var(--background);
+    }
+  }
+  & [data-slot="switch-thumb"] {
+    width: calc(1.125rem - var(--mat-px) * 2) !important;
+    height: calc(1.125rem - var(--mat-px) * 2);
+    background-color: var(--mat-ink);
+    box-shadow: none;
+    transition-timing-function: steps(2, end);
+  }
+  & [data-slot="switch"][data-state="checked"] [data-slot="switch-thumb"] {
+    background-color: var(--primary-foreground);
+  }
+  & :is([data-slot="checkbox"], [data-slot="radio-group-item"]) {
+    border: max(2px, calc(var(--mat-px) - 1px)) solid var(--mat-ink);
+    & * {
+      border-radius: 0;
+    }
+  }
+  /* The chosen tab is lit in inverse video. */
+  & [data-slot="tabs-list"][data-variant="default"] {
+    & > [data-slot="tabs-indicator"] {
+      background-color: var(--mat-ink);
+      box-shadow: none;
+    }
+    & [role="tab"]:is([data-state="active"], [aria-selected="true"]) {
+      color: var(--background);
     }
   }
   /* Menus select in inverse video, like a game's cursor row. */

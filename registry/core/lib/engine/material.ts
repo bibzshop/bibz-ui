@@ -147,19 +147,43 @@ const lit = (lo: number, hi: number) =>
   `oklch(from var(--surface-raised) 1 0 0 / calc(${lo.toFixed(3)} + l * ${(hi - lo).toFixed(3)}))`;
 
 /**
- * A clay volume over `base`, one light at the top left: a soft drop shadow
- * tinted by the clay, a lit inner edge where the light lands, a shaded one
- * where it turns away. Relative colours keep it right in both modes: the
- * shadow deepens on a dark ground, the highlight stays a highlight, not a glare.
+ * Paper sheets lying on the desk, as a stack seen from above: a tight
+ * contact shadow (layered, tinted by the ink rather than black, after
+ * Comeau), then `sheets` more sheets peeking out under the bottom edge, each
+ * a little smaller, its cut edge drawn as a hairline, and a soft ambient
+ * shadow under the pile. Menus are a single slip; cards sit on one more
+ * sheet; dialogs on two.
+ */
+function paperStack(sheets: number, gain: number): string {
+  const ink = (x: number) =>
+    `color-mix(in oklab, var(--foreground) ${Math.round(x * Math.min(1, gain) * 100)}%, transparent)`;
+  const out = [`0 1px 1px 0 ${ink(0.12)}`, `0 2px 3px 0 ${ink(0.06)}`];
+  for (let i = 1; i <= sheets; i++) {
+    const sheet = `oklch(from var(--surface-raised) calc(l - ${(0.018 * i).toFixed(3)}) c h)`;
+    out.push(`0 ${5 * i}px 0 ${-3 * i}px ${sheet}`, `0 ${5 * i}px 0 ${1 - 3 * i}px ${ink(0.2)}`);
+  }
+  out.push(`0 ${6 + 6 * sheets}px ${14 + 10 * sheets}px -8px ${ink(0.18)}`);
+  return out.join(", ");
+}
+
+/**
+ * A clay volume over `base`, after the claymorphism recipe (Malewicz, Bece):
+ * a short, tight drop shadow, a dark inner shadow pushed to the bottom right
+ * and a light one to the top left, both as strong as the outer one. That
+ * inner pair is what reads as a puffed lump instead of a floating card; the
+ * drop stays small (offset = blur / 2, one light at the top left) and takes
+ * the clay's own hue, darker (Comeau). Alphas follow the clay's lightness so
+ * the same recipe holds on white, on a colour and in dark mode.
  */
 function clayVolume(base: string, puff: number, scale = 1): string {
   const n = (x: number) => `${Math.round(x * scale)}px`;
-  const k = puff;
+  const k = 0.4 + puff * 0.6;
   return [
-    `${n(4 + 8 * k)} ${n(8 + 12 * k)} ${n(18 + 22 * k)} ${n(-4 - 4 * k)} oklch(from ${base} calc(l * 0.4) calc(c * 1.5) h / calc(${a(0.6 * Math.min(1, k + 0.3))} - l * 0.32))`,
-    `0 1px 2px 0 oklch(from ${base} calc(l * 0.4) c h / calc(0.28 - l * 0.16))`,
-    `inset ${n(2 + 4 * k)} ${n(3 + 5 * k)} ${n(4 + 10 * k)} ${n(-2)} oklch(from ${base} calc(l + 0.1) calc(c * 0.8) h / ${a(0.5 + 0.45 * k)})`,
-    `inset ${n(-3 - 5 * k)} ${n(-4 - 7 * k)} ${n(8 + 14 * k)} ${n(-4)} oklch(from ${base} calc(l - 0.13) calc(c * 1.3) h / ${a(0.25 + 0.4 * k)})`,
+    `${n(6 * k)} ${n(8 * k)} ${n(16 * k)} 0 oklch(from ${base} calc(l * 0.35) calc(c * 1.2) h / calc(0.5 - l * 0.26))`,
+    `${n(1)} ${n(2)} ${n(3)} 0 oklch(from ${base} calc(l * 0.35) c h / calc(0.3 - l * 0.16))`,
+    `inset ${n(-6 * k)} ${n(-8 * k)} ${n(14 * k)} 0 oklch(from ${base} calc(l * 0.55) calc(c * 1.2) h / ${a(0.2 + 0.2 * puff)})`,
+    `inset ${n(6 * k)} ${n(7 * k)} ${n(12 * k)} 0 oklch(from ${base} 1 0 0 / calc(${a(0.1 + 0.1 * puff)} + l * 0.45))`,
+    `inset 0 ${n(1.5)} ${n(1)} 0 oklch(from ${base} 1 0 0 / calc(0.06 + l * 0.4))`,
   ].join(", ");
 }
 
@@ -263,12 +287,12 @@ export function materialVars(id: string, params: MaterialParams = {}, gain = 1):
       const crystal = p.variant === "crystal";
       const frost = num("frost");
       const saturate = mercury ? 30 : 170;
-      // Crystal adds a sharp facet; mercury a chrome band (lit top, dark waist, a reflected floor).
+      // Crystal adds a sharp facet; mercury a chrome band: lit sky, a sharp dark horizon, a reflected floor.
       const facet = (k: number) =>
         crystal
           ? `linear-gradient(125deg, oklch(1 0 0 / ${a(0.4 * k * g)}), transparent 30%), `
           : mercury
-            ? `linear-gradient(to bottom, oklch(1 0 0 / ${a(0.22 * k * g)}), oklch(1 0 0 / ${a(0.04 * k * g)}) 38%, oklch(0 0 0 / ${a(0.1 * k * g)}) 62%, oklch(1 0 0 / ${a(0.1 * k * g)})), `
+            ? `linear-gradient(to bottom, oklch(1 0 0 / ${a(0.24 * k * g)}), oklch(1 0 0 / ${a(0.07 * k * g)}) 40%, oklch(0 0 0 / ${a(0.16 * k * g)}) 46%, oklch(0 0 0 / ${a(0.05 * k * g)}) 70%, oklch(1 0 0 / ${a(0.12 * k * g)})), `
             : "";
       const gloss = (k: number) =>
         `${facet(k)}radial-gradient(120% 90% at var(--mx, 20%) var(--my, 0%), oklch(1 0 0 / ${a(0.26 * k * g)}), transparent 55%)`;
@@ -278,10 +302,16 @@ export function materialVars(id: string, params: MaterialParams = {}, gain = 1):
         "--mat-fill-overlay": pct(Math.max(num("fill") + 40, 70)),
         "--mat-fill-floating": pct(Math.max(num("fill") + 50, 80)),
         "--mat-backdrop": `blur(${frost + 8}px) saturate(${saturate}%)`,
-        "--mat-backdrop-live": `url(#bibz-liquid) blur(${frost + 3}px) saturate(${saturate}%) brightness(${mercury ? 1.1 : 1.04})`,
+        // What a live lens adds to its bezel refraction: little blur, so the middle reads clear.
+        "--mat-lens-rest": `blur(${frost + 2}px) saturate(${saturate}%) brightness(${mercury ? 1.08 : 1.04})`,
         // Dark glass dims what it lets through: light text stays readable over a bright orb.
         "--mat-backdrop-dark": `blur(${frost + 8}px) saturate(${saturate}%) brightness(0.62)`,
-        "--mat-backdrop-live-dark": `url(#bibz-liquid) blur(${frost + 3}px) saturate(${saturate}%) brightness(${mercury ? 0.78 : 0.68})`,
+        "--mat-lens-rest-dark": `blur(${frost + 2}px) saturate(${saturate}%) brightness(${mercury ? 0.78 : 0.66})`,
+        // The face of a filled button. Mercury is chrome: it mirrors a bright sky, a
+        // dark horizon just under the middle, a lighter ground, all over the accent.
+        "--mat-lens-face": mercury
+          ? "linear-gradient(to bottom, oklch(1 0 0 / 0.9), oklch(0.97 0 0 / 0.55) 30%, oklch(0.9 0 0 / 0.25) 47%, oklch(0.25 0.01 250 / 0.5) 50%, oklch(0.45 0.01 250 / 0.35) 64%, oklch(0.92 0 0 / 0.55) 100%)"
+          : "linear-gradient(to bottom, oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.04) 52%, oklch(0 0 0 / 0.1))",
         "--mat-sheen": gloss(1),
         // On a dark pane the glass catches a little light of its own, so it reads as a lens, not a grey veil.
         "--mat-sheen-dark": `${gloss(0.45)}, linear-gradient(to bottom, oklch(1 0 0 / ${a(0.07 * g)}), oklch(1 0 0 / ${a(0.02 * g)}))`,
@@ -317,6 +347,8 @@ export function materialVars(id: string, params: MaterialParams = {}, gain = 1):
         "--mat-sheen-dark": noiseImage(0.8, 2, (num("grain") / 100) * 0.14 * g, 180),
         "--mat-offset": `${m.toFixed(1)}px`,
         "--mat-shadow": `${m.toFixed(1)}px ${m.toFixed(1)}px 0 0 color-mix(in oklab, var(--primary) 42%, transparent)`,
+        // On dark stock the plate is a fluorescent ink: at the light-page strength it goes muddy.
+        "--mat-shadow-dark": `${m.toFixed(1)}px ${m.toFixed(1)}px 0 0 color-mix(in oklab, var(--primary) 72%, transparent)`,
       };
     }
     case "paper": {
@@ -326,8 +358,9 @@ export function materialVars(id: string, params: MaterialParams = {}, gain = 1):
       return {
         "--mat-sheen": `${tooth(0.09 * t)}, linear-gradient(oklch(0.97 0.025 85 / ${a(0.35 * g)}), oklch(0.97 0.025 85 / ${a(0.35 * g)}))`,
         "--mat-sheen-dark": `${tooth(0.12 * t)}, linear-gradient(oklch(0.8 0.03 80 / ${a(0.04 * g)}), oklch(0.8 0.03 80 / ${a(0.04 * g)}))`,
-        // The sheet's thickness: a crisp line under the cut edge, no blur.
-        "--mat-shadow": "0 1px 0 0 color-mix(in oklab, var(--foreground) 10%, transparent)",
+        "--mat-shadow": paperStack(1, g),
+        "--mat-shadow-overlay": paperStack(0, g),
+        "--mat-shadow-floating": paperStack(2, g),
       };
     }
     case "clay": {
@@ -336,12 +369,12 @@ export function materialVars(id: string, params: MaterialParams = {}, gain = 1):
       return {
         "--mat-puff": k.toFixed(3),
         "--mat-shadow": volume(1),
-        "--mat-shadow-overlay": volume(1.1),
-        "--mat-shadow-floating": volume(1.5),
+        "--mat-shadow-overlay": volume(1.15),
+        "--mat-shadow-floating": volume(1.4),
         // Controls are small lumps of their own colour.
-        "--mat-clay-primary": clayVolume("var(--primary)", k, 0.5),
-        "--mat-clay-destructive": clayVolume("var(--destructive)", k, 0.5),
-        "--mat-clay-control": clayVolume("var(--surface-raised)", k, 0.5),
+        "--mat-clay-primary": clayVolume("var(--primary)", k, 0.55),
+        "--mat-clay-destructive": clayVolume("var(--destructive)", k, 0.55),
+        "--mat-clay-control": clayVolume("var(--surface-raised)", k, 0.55),
         // Wells (fields, tracks) are pressed into the clay: the light falls inside them.
         "--mat-clay-well": `inset ${Math.round(2 + 2 * k)}px ${Math.round(2 + 3 * k)}px ${Math.round(4 + 6 * k)}px oklch(from var(--background) calc(l - 0.16) calc(c * 1.3) h / 0.55), inset ${Math.round(-2 - 2 * k)}px ${Math.round(-2 - 3 * k)}px ${Math.round(4 + 6 * k)}px oklch(from var(--background) calc(l + 0.08) c h / 0.8)`,
       };

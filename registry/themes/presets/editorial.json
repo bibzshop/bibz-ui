@@ -31,11 +31,18 @@
   "tweaks": {
     "radius": 0,
     "colors": {
-      "page": "#fbfaf6",
-      "surface": "#fbfaf6",
-      "text": "#141414",
+      "page": "#ebe6dc",
+      "surface": "#fdfbf6",
+      "text": "#161412",
       "accent": "#c8102e",
-      "accentText": "#fbfaf6"
+      "accentText": "#fdfbf6"
+    },
+    "dark": {
+      "page": "#161412",
+      "surface": "#242019",
+      "text": "#f1ebe0",
+      "accent": "#ff4d5e",
+      "accentText": "#161412"
     }
   }
 }

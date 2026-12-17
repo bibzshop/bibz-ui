@@ -44,7 +44,7 @@ import { Control, Group, GroupAction, Note, type PanelProps, SliderRow, ThemeTil
 const PARAM_WORDS: Record<string, string> = {
   frost: "How much the pane blurs what is behind it. Look at the shapes behind the cards.",
   fill: "How opaque the pane is: low lets the ground through, high makes it solid.",
-  variant: "Organic bends softly, crystal has sharp facets, mercury is a dense metal.",
+  variant: "Where the glass bends light: organic has a soft, wide edge, crystal a thin sharp one, mercury is chrome.",
   liquidity: "How strongly the edges bend the light behind them. It shows on overlays: open the menu.",
   chroma: "Rainbow split at the edges, like a prism. It shows on overlays: open the menu.",
   cell: "The size of one pixel: the frame's thickness, the corner steps, the shadow, and the cells of the pixel reveal.",

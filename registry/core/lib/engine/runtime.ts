@@ -33,11 +33,17 @@ const OPEN_STATES = new Set(["open", "delayed-open", "instant-open"]);
 const SURFACE =
   ".surface-raised, .surface-card, .surface-overlay, .surface-floating, .surface-base, [data-slot='button']";
 
-const ORGANIC = ["0.008 0.012", 3, 1] as const;
-const LIQUID_VARIANTS: Record<string, readonly [string, number, number]> = {
-  organic: ["0.008 0.012", 3, 1],
-  crystal: ["0.0022 0.003", 1, 1.35],
-  mercury: ["0.005 0.007", 2, 0.9],
+/**
+ * The glass bezel of each liquid variant, after Apple's Liquid Glass: the
+ * middle of a pane is clear, light bends only in a band along the edge.
+ * `[bezel width (px), refraction strength, profile]`; the profile is the
+ * displacement at 0, 15, 40 and 75 % of the bezel (255 = full pull inward),
+ * a convex squircle for organic, a sharper lip for crystal.
+ */
+const BEZELS: Record<string, readonly [number, number, readonly number[]]> = {
+  organic: [24, 1, [255, 236, 196, 152]],
+  crystal: [16, 1.3, [255, 250, 230, 170]],
+  mercury: [28, 0.75, [255, 228, 182, 146]],
 };
 
 function hash(s: string): number {
@@ -90,6 +96,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
   const root = doc.documentElement;
   const win = doc.defaultView ?? window;
   let reveal: RevealId = "none";
+  let materialId = "solid";
   let params: Record<string, number | string> = {};
 
   // ── SVG filters ────────────────────────────────────────────────────────
@@ -99,18 +106,8 @@ export function mountEngine(doc: Document = document): EngineRuntime {
   svg.setAttribute("height", "0");
   svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
   svg.innerHTML = `<defs>
-<filter id="bibz-liquid" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-<feTurbulence data-k="turb" type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="3" seed="7" result="n"/>
-<feDisplacementMap data-k="r" in="SourceGraphic" in2="n" scale="40" xChannelSelector="R" yChannelSelector="G" result="dr"/>
-<feColorMatrix in="dr" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/>
-<feDisplacementMap data-k="g" in="SourceGraphic" in2="n" scale="48" xChannelSelector="R" yChannelSelector="G" result="dg"/>
-<feColorMatrix in="dg" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/>
-<feDisplacementMap data-k="b" in="SourceGraphic" in2="n" scale="56" xChannelSelector="R" yChannelSelector="G" result="db"/>
-<feColorMatrix in="db" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/>
-<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>
-</filter>
 <filter id="bibz-goo"><feGaussianBlur data-k="goo" in="SourceGraphic" stdDeviation="10" result="blur"/>
-<feColorMatrix in="blur" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 -10"/></filter>
+<feColorMatrix in="blur" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 19 -9"/></filter>
 </defs>`;
   doc.body.append(svg);
   const node = (k: string) => svg.querySelector(`[data-k="${k}"]`) as SVGElement;
@@ -120,22 +117,75 @@ export function mountEngine(doc: Document = document): EngineRuntime {
   goo.dataset.slot = "engine-goo";
   // A full-viewport filtered layer costs a surface even when empty: shown only while a drop plays.
   goo.style.cssText =
-    "position:fixed;inset:0;pointer-events:none;z-index:49;filter:url(#bibz-goo);opacity:0.7;display:none";
+    "position:fixed;inset:0;pointer-events:none;z-index:49;filter:url(#bibz-goo);opacity:0.82;display:none";
   doc.body.append(goo);
   root.setAttribute("data-engine", "");
 
+  // ── liquid lenses ──────────────────────────────────────────────────────
+  // `backdrop-filter` does not size a filter to its element, so each overlay
+  // size gets its own: a displacement map drawn as two gradients (R across,
+  // G down, 128 = still), read three times at slightly different strengths
+  // for the prism split. Few sizes are open at once; the oldest is dropped.
+  const lenses = new Map<string, SVGFilterElement>();
+  const lensScales = (): [number, number, number] => {
+    const [, k] = BEZELS[String(params.variant)] ?? BEZELS.organic ?? [24, 1, []];
+    const scale = Number(params.liquidity ?? 60) * 0.7 * k;
+    const spread = (Number(params.chroma ?? 45) / 100) * 14;
+    return [Math.max(0, scale - spread), scale, scale + spread];
+  };
+
+  function lensMap(w: number, h: number): string {
+    const [b, , profile] = BEZELS[String(params.variant)] ?? BEZELS.organic ?? [24, 1, [255]];
+    const band = Math.min(b, w / 3, h / 3);
+    const stops = (len: number, channel: (v: number) => string) => {
+      const at = (px: number) => (px / len).toFixed(4);
+      const near = [0, 0.15, 0.4, 0.75].map((t, i) => [at(t * band), profile[i] ?? 128] as const);
+      const far = [...near].reverse().map(([o, v]) => [(1 - Number(o)).toFixed(4), 256 - v] as const);
+      const all: (readonly [string, number])[] = [...near, [at(band), 128], [(1 - band / len).toFixed(4), 128], ...far];
+      return all.map(([o, v]) => `<stop offset='${o}' stop-color='${channel(Math.min(255, v))}'/>`).join("");
+    };
+    const map = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><defs><linearGradient id='x'>${stops(w, (v) => `rgb(${v},0,0)`)}</linearGradient><linearGradient id='y' x2='0' y2='1'>${stops(h, (v) => `rgb(0,${v},0)`)}</linearGradient></defs><rect width='100%' height='100%' fill='url(#x)'/><rect width='100%' height='100%' fill='url(#y)' style='mix-blend-mode:screen'/></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(map)}`;
+  }
+
+  function lens(el: HTMLElement) {
+    const w = Math.round(el.offsetWidth);
+    const h = Math.round(el.offsetHeight);
+    if (!w || !h) return;
+    const key = `${params.variant}-${w}x${h}`;
+    let filter = lenses.get(key);
+    if (!filter) {
+      filter = doc.createElementNS(SVG_NS, "filter") as SVGFilterElement;
+      filter.id = `bibz-lens-${lenses.size}-${Date.now().toString(36)}`;
+      const [r, g, b] = lensScales();
+      const pass = (k: string, scale: number, keep: string) =>
+        `<feDisplacementMap data-k="${k}" in="SourceGraphic" in2="map" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="d${k}"/><feColorMatrix in="d${k}" values="${keep}" result="${k}"/>`;
+      filter.setAttribute("x", "0");
+      filter.setAttribute("y", "0");
+      filter.setAttribute("width", String(w));
+      filter.setAttribute("height", String(h));
+      filter.setAttribute("filterUnits", "userSpaceOnUse");
+      filter.setAttribute("color-interpolation-filters", "sRGB");
+      filter.innerHTML = `<feImage href="${lensMap(w, h)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>${pass("r", r, "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0")}${pass("g", g, "0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0")}${pass("b", b, "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0")}<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>`;
+      svg.firstElementChild?.append(filter);
+      lenses.set(key, filter);
+      if (lenses.size > 24) {
+        const [oldest, f] = lenses.entries().next().value ?? [];
+        if (oldest) lenses.delete(oldest);
+        f?.remove();
+      }
+    }
+    el.style.setProperty("--mat-lens", `url(#${filter.id})`);
+    el.setAttribute("data-lens", "");
+  }
+
   function tuneLiquid() {
-    const [freq, octaves, k] = LIQUID_VARIANTS[String(params.variant)] ?? ORGANIC;
-    const liquidity = Number(params.liquidity ?? 60);
-    const chroma = Number(params.chroma ?? 45);
-    node("turb").setAttribute("baseFrequency", freq);
-    node("turb").setAttribute("numOctaves", String(octaves));
-    const scale = liquidity * 0.8 * k;
-    const spread = (chroma / 100) * 18;
-    node("r").setAttribute("scale", String(Math.max(0, scale - spread)));
-    node("g").setAttribute("scale", String(scale));
-    node("b").setAttribute("scale", String(scale + spread));
-    node("goo").setAttribute("stdDeviation", String(6 + liquidity / 12));
+    const scales = lensScales();
+    for (const f of lenses.values())
+      ["r", "g", "b"].forEach((k, i) => {
+        f.querySelector(`[data-k="${k}"]`)?.setAttribute("scale", String(scales[i]));
+      });
+    node("goo").setAttribute("stdDeviation", String(6 + Number(params.liquidity ?? 60) / 12));
   }
 
   // ── pointer ────────────────────────────────────────────────────────────
@@ -371,13 +421,16 @@ export function mountEngine(doc: Document = document): EngineRuntime {
           ].map((k) => ({ ...k, transformOrigin })),
           { duration: p.duration * 0.75, fill: "both" },
         ).finished;
+      // Squash and stretch (Comeau): stretched along its travel while it grows,
+      // squashed as it lands, a smaller echo, rest; the two axes trade, so the
+      // volume holds instead of the whole panel pulsing.
       return p.el.animate(
         [
-          { transform: "scale(0.25, 0.2)", opacity: 0, borderRadius: round, easing: out },
+          { transform: "scale(0.3, 0.22)", opacity: 0, borderRadius: round, easing: out },
           { opacity: 1, offset: 0.12, easing: out },
-          { transform: "scale(1.07, 1.1)", borderRadius: radius, offset: 0.42, easing: sway },
-          { transform: "scale(0.97, 0.95)", offset: 0.64, easing: sway },
-          { transform: "scale(1.012, 1.018)", offset: 0.84, easing: sway },
+          { transform: "scale(0.95, 1.07)", borderRadius: radius, offset: 0.4, easing: sway },
+          { transform: "scale(1.05, 0.955)", offset: 0.62, easing: sway },
+          { transform: "scale(0.99, 1.012)", offset: 0.82, easing: sway },
           { transform: "none", opacity: 1, borderRadius: radius },
         ].map((k) => ({ ...k, transformOrigin })),
         { duration: p.duration * 1.9, fill: "both" },
@@ -385,9 +438,10 @@ export function mountEngine(doc: Document = document): EngineRuntime {
     },
 
     print(p) {
-      // Two ink passes, each the panel's outline and a light tint (the accent,
-      // then the text ink), slide in from either side and land in register;
-      // the panel prints as they meet.
+      // Two ink passes, each the panel's outline only (the accent, then the
+      // text ink), slide in from either side and land in register; the panel
+      // prints as they meet. Lines, not fills: overlapping fills read as a
+      // flat block of mixed ink, not as two plates.
       const cs = getComputedStyle(p.el);
       const ink1 = cs.getPropertyValue("--primary").trim() || "currentColor";
       const ink2 = cs.getPropertyValue("--foreground").trim() || ink1;
@@ -397,7 +451,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
       const plate = (ink: string, dx: number, dy: number, delay: number) => {
         const el = doc.createElement("i");
         el.setAttribute("aria-hidden", "true");
-        el.style.cssText = `position:fixed;z-index:49;pointer-events:none;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${cs.borderTopLeftRadius};background:color-mix(in oklab, ${ink} 22%, transparent);box-shadow:inset 0 0 0 2px ${ink};mix-blend-mode:${blend}`;
+        el.style.cssText = `position:fixed;z-index:49;pointer-events:none;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${cs.borderTopLeftRadius};box-shadow:inset 0 0 0 2px ${ink};mix-blend-mode:${blend}`;
         doc.body.append(el);
         const a = el.animate(
           [
@@ -468,6 +522,9 @@ export function mountEngine(doc: Document = document): EngineRuntime {
   function play(el: HTMLElement, open: boolean) {
     if (states.get(el) === open) return;
     states.set(el, open);
+    // Liquid panes refract through a lens cut to their size, once placed.
+    if (open && materialId === "liquid")
+      win.requestAnimationFrame(() => win.requestAnimationFrame(() => el.isConnected && lens(el)));
     if (reveal === "none" || reduced()) {
       el.removeAttribute("data-reveal-active");
       return;
@@ -527,7 +584,13 @@ export function mountEngine(doc: Document = document): EngineRuntime {
 
   return {
     update(material, next) {
+      const variant = params.variant;
       params = materialParams(material.id, material.params);
+      materialId = material.id;
+      if (variant !== params.variant) {
+        for (const f of lenses.values()) f.remove();
+        lenses.clear();
+      }
       reveal = next;
       if (material.id === "liquid") tuneLiquid();
     },
