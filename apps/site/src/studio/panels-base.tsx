@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { Button } from "@/registry/base/ui/button";
-import { ColorPicker, ColorPickerContent, ColorPickerTrigger } from "@/registry/base/ui/color-picker";
+import { ColorPicker, ColorPickerContent, ColorPickerTrigger, parseColor } from "@/registry/base/ui/color-picker";
 import { Input } from "@/registry/base/ui/input";
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/registry/base/ui/native-select";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
@@ -18,9 +18,19 @@ import {
   type TweakColors,
 } from "@/registry/core/lib/engine";
 import { FONT_GENRES, type FontChoice, type FontId, type FontRole, fontsFor } from "@/registry/core/lib/fonts";
-import { Dices, Download, type IconStroke, Laptop, Moon, RotateCcw, Sun, Wand2, X } from "@/registry/core/lib/icons";
 import {
-  CHROMA_RANGE,
+  ChevronDown,
+  Dices,
+  Download,
+  type IconStroke,
+  Laptop,
+  Moon,
+  RotateCcw,
+  Sun,
+  Wand2,
+  X,
+} from "@/registry/core/lib/icons";
+import {
   DEFAULT_THEME,
   parseTheme,
   slug,
@@ -39,8 +49,9 @@ import { PRESETS } from "../presets";
 import { lookOf } from "../signal/looks";
 import { STYLE_GROUPS } from "../signal/style-switch";
 import { downloadTextFile, ICON_SET_LABELS, ICON_SETS } from "../theme-builder/theme-utils";
-import { materialName, skinName } from "./describe";
-import { type ExportFormat, exportFormat, useExportFormat } from "./state";
+import { materialName, paletteName, skinName } from "./describe";
+import { primaryOf, schemeOf, schemesFor, styleColors, withPrimary, withScheme } from "./schemes";
+import { type ExportFormat, exportFormat, styleKeep, useExportFormat, useStyleKeep } from "./state";
 import { Control, Group, GroupAction, type PanelProps, SliderRow, ThemeTile, Tile, TileSample } from "./ui";
 
 /* ── look ────────────────────────────────────────────────────────────────── */
@@ -140,14 +151,39 @@ export function LookPanel({ theme, onChange }: PanelProps) {
 
 /* ── style ───────────────────────────────────────────────────────────────── */
 
-type Keep = "palette" | "fonts" | "icons" | "texture" | "effect";
-const KEEP: readonly { id: Keep; label: string }[] = [
-  { id: "palette", label: "palette" },
-  { id: "fonts", label: "faces" },
-  { id: "icons", label: "icons" },
-  { id: "texture", label: "effect level" },
-  { id: "effect", label: "effect" },
+type Axis = "palette" | "fonts" | "icons" | "texture" | "effect";
+const ALL_AXES: readonly Axis[] = ["palette", "fonts", "icons", "texture", "effect"];
+const AXES: readonly { id: Axis; label: string; k: string }[] = [
+  { id: "palette", label: "Colours", k: "palette" },
+  { id: "fonts", label: "Faces", k: "font" },
+  { id: "icons", label: "Icons", k: "icons" },
+  { id: "texture", label: "Effect level", k: "texture" },
+  { id: "effect", label: "Effect", k: "effect" },
 ];
+
+/** An axis's values; colours include the accent's hue and the exact colours. */
+function axisOf(t: Theme, axis: Axis): Partial<Theme> {
+  if (axis === "palette")
+    return {
+      palette: t.palette,
+      hue: t.hue,
+      chroma: t.chroma,
+      tweaks: { colors: t.tweaks.colors, dark: t.tweaks.dark },
+    };
+  return { [axis]: t[axis] };
+}
+
+function withAxes(t: Theme, values: Partial<Theme>): Theme {
+  const { tweaks, ...rest } = values;
+  return { ...t, ...rest, tweaks: tweaks ? { ...t.tweaks, ...tweaks } : t.tweaks };
+}
+
+/** The current style's own proposal for every axis, exact colours dropped. */
+const styleOwn = (t: Theme): Theme =>
+  withAxes(withStyle(t, t.skin), { tweaks: { colors: undefined, dark: undefined } });
+
+const sameAxis = (a: Theme, b: Theme, axis: Axis) =>
+  JSON.stringify(axisOf(a, axis)) === JSON.stringify(axisOf(b, axis));
 
 const SHADOW_WORDS: Record<ShadowKind, string> = {
   style: "Whatever the style draws.",
@@ -166,11 +202,84 @@ const bare = (theme: Theme): Theme => ({
   tweaks: {},
 });
 
+const PICK_HINT =
+  '"Its whole look": the style\'s colours, faces, icons and effects, now and on every style you pick. "Keep mine": yours come back and stay.';
+
 export function StylePanel({ theme, onChange }: PanelProps) {
-  const [keep, setKeep] = useState<readonly Keep[]>([]);
-  const pick = (skin: SkinId) => onChange((t) => withStyle(t, skin, keep));
+  const { keep, mine } = useStyleKeep();
+  const own = styleOwn(theme);
+  /** Puts a style's proposal on these axes now, remembering what was there. */
+  const takeStyle = (axes: readonly Axis[], skin = theme.skin) => {
+    const target = styleOwn({ ...theme, skin });
+    const replaced = axes.filter((a) => !sameAxis(theme, target, a)).map((a) => axisOf(theme, a));
+    if (replaced.length) styleKeep.set((s) => ({ ...s, mine: Object.assign({}, s.mine, ...replaced) }));
+    onChange((t) => axes.reduce((next, a) => withAxes(next, axisOf(styleOwn({ ...t, skin }), a)), { ...t, skin }));
+  };
+  const pick = (skin: SkinId) => (keep ? onChange((t) => withStyle(t, skin, ALL_AXES)) : takeStyle(ALL_AXES, skin));
+  /** Brings back what "its whole look" replaced on these axes. */
+  const takeMine = (axes: readonly Axis[]) => {
+    if (mine) onChange((t) => axes.reduce((next, a) => withAxes(next, axisOf(withAxes(t, mine), a)), t));
+  };
+  const hasMine = (axis: Axis) => Boolean(mine) && !sameAxis(withAxes(theme, mine ?? {}), theme, axis);
+
   return (
     <>
+      <Group title="Picking a style">
+        <Control k="skin" label="Picking a style" hint={PICK_HINT} className="space-y-2">
+          <SegmentedControl<"style" | "mine">
+            label="Picking a style"
+            stretch
+            size="sm"
+            value={keep ? "mine" : "style"}
+            onValueChange={(v) => {
+              styleKeep.set((s) => ({ ...s, keep: v === "mine" }));
+              if (v === "style") takeStyle(ALL_AXES);
+              else takeMine(ALL_AXES);
+            }}
+            options={[
+              { value: "style", label: "Its whole look" },
+              { value: "mine", label: "Keep mine" },
+            ]}
+          />
+        </Control>
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="mr-0.5 text-[11px] text-muted-foreground">Now:</span>
+          {AXES.map(({ id, label, k }) => {
+            const styles = sameAxis(theme, own, id);
+            const back = hasMine(id);
+            return (
+              <Control
+                key={id}
+                k={k}
+                label={`${label}: ${styles ? "the style's" : "yours"}`}
+                hint={
+                  styles
+                    ? back
+                      ? `${label} are the style's. Click to bring yours back.`
+                      : `${label} are the style's own.`
+                    : `${label} are yours. Click to take the style's instead.`
+                }
+              >
+                <button
+                  type="button"
+                  disabled={styles && !back}
+                  onClick={() => (styles ? takeMine([id]) : takeStyle([id]))}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default",
+                    styles
+                      ? "border-line text-muted-foreground enabled:hover:text-foreground"
+                      : "border-primary/50 bg-primary/10 text-foreground hover:bg-primary/15",
+                  )}
+                >
+                  <span className="font-medium">{label}</span>
+                  <span className="font-mono text-[10px] opacity-80">{styles ? "style's" : "mine"}</span>
+                </button>
+              </Control>
+            );
+          })}
+        </div>
+      </Group>
+
       {STYLE_GROUPS.map((group) => (
         <Group key={group.kind} title={`${group.label} · ${group.skins.length}`}>
           <div className="grid grid-cols-3 gap-1.5">
@@ -183,7 +292,17 @@ export function StylePanel({ theme, onChange }: PanelProps) {
                 onSelect={() => pick(skin.id)}
                 title={skin.name}
                 preview={
-                  <ThemeTile theme={withStyle(bare(theme), skin.id, keep)} className="h-11 rounded-sm">
+                  <ThemeTile
+                    theme={
+                      keep
+                        ? {
+                            ...withStyle(bare(theme), skin.id, ALL_AXES),
+                            tweaks: { colors: theme.tweaks.colors, dark: theme.tweaks.dark },
+                          }
+                        : withStyle(bare(theme), skin.id)
+                    }
+                    className="h-11 rounded-sm"
+                  >
                     <TileSample />
                   </ThemeTile>
                 }
@@ -192,34 +311,6 @@ export function StylePanel({ theme, onChange }: PanelProps) {
           </div>
         </Group>
       ))}
-
-      <Group title="A style brings its own…">
-        <Control
-          k="skin"
-          label="Keep mine"
-          hint="A style comes with its palette, faces, icons and effects so it looks as designed. Tick what the next style you pick must leave alone."
-          className="flex flex-wrap gap-1"
-        >
-          {KEEP.map(({ id, label }) => {
-            const on = keep.includes(id);
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setKeep((ks) => (on ? ks.filter((x) => x !== id) : [...ks, id]))}
-                className={cn(
-                  "rounded-full border border-line px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
-                  on && "border-primary bg-primary/10 text-foreground",
-                )}
-              >
-                {on ? "keep my " : ""}
-                {label}
-              </button>
-            );
-          })}
-        </Control>
-      </Group>
 
       <Group title="Shape over the style">
         <SliderRow
@@ -267,20 +358,47 @@ export function StylePanel({ theme, onChange }: PanelProps) {
 
 /* ── colour ──────────────────────────────────────────────────────────────── */
 
-const HUE_TRACK =
-  "linear-gradient(90deg, oklch(0.62 0.17 0), oklch(0.62 0.17 60), oklch(0.62 0.17 120), oklch(0.62 0.17 180), oklch(0.62 0.17 240), oklch(0.62 0.17 300), oklch(0.62 0.17 360))";
-
 const EXACT: readonly { key: keyof TweakColors; label: string; hint: string }[] = [
   { key: "page", label: "Page", hint: "The ground. Sunken wells derive from it." },
-  { key: "surface", label: "Surface", hint: "Cards, menus and dialogs." },
+  { key: "surface", label: "Surface", hint: "Cards, menus and dialogs. Fields and selected rows derive from it." },
   { key: "text", label: "Text", hint: "Body text. Muted text and lines derive from it." },
   { key: "accent", label: "Accent", hint: "Primary buttons, links and focus rings." },
+  { key: "accentText", label: "On accent", hint: "The label on a primary button." },
 ];
 
 type Target = "colors" | "dark";
 
+/** A scheme drawn small: the same sample in light and in dark, side by side. */
+function SchemePreview({ theme }: { theme: Theme }) {
+  return (
+    <div className="grid h-14 grid-cols-2 overflow-hidden rounded-sm border border-line/60">
+      {(["light", "dark"] as const).map((mode) => (
+        <ThemeTile key={mode} theme={{ ...theme, mode }}>
+          <TileSample />
+        </ThemeTile>
+      ))}
+    </div>
+  );
+}
+
+const PALETTE_SWATCHES = PALETTES.filter((p) => p.id !== "custom");
+
 export function ColorPanel({ theme, onChange }: PanelProps) {
   const [target, setTarget] = useState<Target>(theme.tweaks.dark ? "dark" : "colors");
+  const [fine, setFine] = useState(false);
+  const primary = primaryOf(theme);
+  const schemes = schemesFor(primary);
+  const current = schemeOf(theme.tweaks.colors, theme.tweaks.dark);
+  const anyExact = Boolean(theme.tweaks.colors || theme.tweaks.dark);
+  const asDesigned = !anyExact && theme.palette === styleColors(theme).palette;
+  const source = current
+    ? `${current.name} scheme`
+    : anyExact
+      ? "Your exact colours"
+      : asDesigned
+        ? "The style's colours"
+        : `${paletteName(theme.palette)} on the style's grounds`;
+  const preview = bare(theme);
   const exact = theme.tweaks[target] ?? {};
   const setExact = (key: keyof TweakColors, value: string | undefined) =>
     onChange((t) => {
@@ -288,10 +406,101 @@ export function ColorPanel({ theme, onChange }: PanelProps) {
       const next = value ? { ...rest, [key]: value } : rest;
       return { ...t, tweaks: { ...t.tweaks, [target]: Object.keys(next).length ? next : undefined } };
     });
-  const anyExact = Boolean(theme.tweaks.colors || theme.tweaks.dark);
 
   return (
     <>
+      <Group title="Primary colour">
+        <Control
+          k="color.accent"
+          label="Primary colour"
+          hint="Any colour. The schemes below are rebuilt around it, and charts follow its hue."
+          className="flex items-center gap-2"
+        >
+          <ColorPicker
+            label="Primary colour"
+            value={primary}
+            onValueChange={(hex) => onChange((t) => withPrimary(t, hex))}
+          >
+            <ColorPickerTrigger asChild>
+              <button
+                type="button"
+                aria-label="Primary colour"
+                className="h-9 w-12 shrink-0 rounded-(--field-radius) border border-line-strong shadow-(--button-shadow) focus-visible:outline-2 focus-visible:outline-ring"
+                style={{ backgroundColor: primary }}
+              />
+            </ColorPickerTrigger>
+            <ColorPickerContent />
+          </ColorPicker>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-medium">{source}</span>
+            <span className="block font-mono text-[11px] text-muted-foreground uppercase">{primary}</span>
+          </span>
+        </Control>
+        <div className="flex flex-wrap gap-1.5">
+          {PALETTE_SWATCHES.map((p) => {
+            const hex = parseColor(p.swatch[0]) ?? "#000000";
+            const on = theme.palette === p.id && primary === hex;
+            return (
+              <Control
+                key={p.id}
+                k="palette"
+                label={`${p.name} palette`}
+                hint={`${p.description} Sets the primary to it.`}
+              >
+                <button
+                  type="button"
+                  aria-label={`${p.name} palette`}
+                  aria-pressed={on}
+                  onClick={() => onChange((t) => withPrimary(t, hex, p.id))}
+                  className={cn(
+                    "size-6 rounded-full border border-line-strong transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    on && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
+                  )}
+                  style={{ backgroundColor: hex }}
+                />
+              </Control>
+            );
+          })}
+        </div>
+      </Group>
+
+      <Group
+        title="Scheme"
+        action={
+          !asDesigned && (
+            <GroupAction onClick={() => onChange(styleColors)}>
+              <RotateCcw /> Style's colours
+            </GroupAction>
+          )
+        }
+      >
+        <div className="grid grid-cols-2 gap-1.5">
+          <Tile
+            k="color.page"
+            label="The style's colours"
+            hint="The style as designed: its grounds, its text and its own palette. No exact colour."
+            selected={asDesigned}
+            onSelect={() => onChange(styleColors)}
+            title="Style's"
+            meta="as designed"
+            preview={<SchemePreview theme={styleColors(preview)} />}
+          />
+          {schemes.map((s) => (
+            <Tile
+              key={s.id}
+              k="color.page"
+              label={`${s.name} scheme`}
+              hint={`${s.description} Light and dark both set, text checked at 4.5:1 or more.`}
+              selected={current?.id === s.id}
+              onSelect={() => onChange((t) => withScheme(t, s.id, primary))}
+              title={s.name}
+              meta={s.id === "neutral" ? "accent only" : "grounds + text"}
+              preview={<SchemePreview theme={{ ...preview, tweaks: { colors: s.light, dark: s.dark } }} />}
+            />
+          ))}
+        </div>
+      </Group>
+
       <Group title="Mode">
         <Control k="mode" label="Mode" hint="Light, dark, or whatever the visitor's system asks for.">
           <SegmentedControl<ThemeMode>
@@ -309,122 +518,79 @@ export function ColorPanel({ theme, onChange }: PanelProps) {
         </Control>
       </Group>
 
-      <Group title="Accent palette">
-        <div className="grid grid-cols-3 gap-1.5">
-          {PALETTES.filter((p) => p.id !== "custom").map((p) => (
-            <Tile
-              key={p.id}
-              k="palette"
-              hint={`${p.description} The accent colours primary buttons, links, focus, selections and charts.`}
-              selected={theme.palette === p.id}
-              onSelect={() => onChange((t) => ({ ...t, palette: p.id }))}
-              title={p.name}
-              preview={
-                <ThemeTile theme={{ ...theme, palette: p.id }} className="flex h-6 overflow-hidden rounded-sm">
-                  <span className="flex-[3] bg-primary" />
-                  <span className="flex-1 bg-chart-2" />
-                  <span className="flex-1 bg-chart-3" />
-                </ThemeTile>
-              }
-            />
-          ))}
-        </div>
-      </Group>
-
-      <Group title={theme.palette === "custom" ? "Your own hue · active" : "Your own hue"}>
-        <SliderRow
-          k="hue"
-          label="Hue"
-          hint="Any angle of the colour wheel. Moving it switches the accent to your own hue."
-          value={theme.hue}
-          min={0}
-          max={360}
-          format={(v) => `${v}°`}
-          track={HUE_TRACK}
-          onChange={(hue) => onChange((t) => ({ ...t, palette: "custom", hue }))}
-        />
-        <SliderRow
-          k="chroma"
-          label="Intensity"
-          hint="0 is grey, 1 is the palettes' usual strength, above is louder."
-          value={theme.chroma}
-          min={CHROMA_RANGE.min}
-          max={CHROMA_RANGE.max}
-          step={CHROMA_RANGE.step}
-          format={(v) => `${v.toFixed(2)}×`}
-          track={`linear-gradient(90deg, oklch(0.58 0 ${theme.hue}), oklch(0.58 0.17 ${theme.hue}), oklch(0.58 0.27 ${theme.hue}))`}
-          onChange={(chroma) => onChange((t) => ({ ...t, palette: "custom", chroma }))}
-        />
-      </Group>
-
       <Group
         title="Exact colours"
         action={
-          anyExact && (
-            <GroupAction
-              onClick={() => onChange((t) => ({ ...t, tweaks: { ...t.tweaks, colors: undefined, dark: undefined } }))}
-            >
-              <RotateCcw /> Style's
-            </GroupAction>
-          )
+          <GroupAction onClick={() => setFine((f) => !f)}>
+            <ChevronDown className={cn("transition-transform", fine && "rotate-180")} /> {fine ? "Hide" : "Fine-tune"}
+          </GroupAction>
         }
       >
-        <SegmentedControl<Target>
-          label="Which mode the colours are for"
-          stretch
-          size="sm"
-          value={target}
-          onValueChange={setTarget}
-          options={[
-            { value: "colors", label: "Light / both" },
-            { value: "dark", label: "Dark only" },
-          ]}
-        />
-        <div className="space-y-1.5">
-          {EXACT.map(({ key, label, hint }) => {
-            const value = exact[key];
-            return (
-              <Control
-                key={key}
-                k={`color.${key}`}
-                label={label}
-                hint={`${hint} Set it and the style's own is replaced.`}
-                className="flex items-center gap-2"
-              >
-                <ColorPicker
-                  label={`${label} colour`}
-                  value={value?.startsWith("#") ? value : "#808080"}
-                  onValueChange={(v) => setExact(key, v)}
-                >
-                  <ColorPickerTrigger asChild>
-                    <button
-                      type="button"
-                      aria-label={`${label} colour`}
-                      className={cn(
-                        "size-7 shrink-0 rounded-(--field-radius) border border-line-strong focus-visible:outline-2 focus-visible:outline-ring",
-                        !value && "bg-[repeating-linear-gradient(45deg,var(--color-line)_0_3px,transparent_3px_6px)]",
-                      )}
-                      style={value ? { backgroundColor: value } : undefined}
-                    />
-                  </ColorPickerTrigger>
-                  <ColorPickerContent />
-                </ColorPicker>
-                <span className="min-w-0 flex-1 text-xs font-medium">{label}</span>
-                <span className="font-mono text-[11px] text-muted-foreground">{value ?? "style's"}</span>
-                {value && (
-                  <button
-                    type="button"
-                    aria-label={`Clear ${label}`}
-                    onClick={() => setExact(key, undefined)}
-                    className="text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        {!fine ? (
+          <p className="text-[11.5px] leading-snug text-muted-foreground">
+            Five colours per mode, set by the scheme. Open to change one by hand; lines, fills and muted text follow it.
+          </p>
+        ) : (
+          <>
+            <SegmentedControl<Target>
+              label="Which mode the colours are for"
+              stretch
+              size="sm"
+              value={target}
+              onValueChange={setTarget}
+              options={[
+                { value: "colors", label: "Light / both" },
+                { value: "dark", label: "Dark only" },
+              ]}
+            />
+            <div className="space-y-1.5">
+              {EXACT.map(({ key, label, hint }) => {
+                const value = exact[key];
+                return (
+                  <Control
+                    key={key}
+                    k={`color.${key}`}
+                    label={label}
+                    hint={`${hint} Set it and the style's own is replaced.`}
+                    className="flex items-center gap-2"
                   >
-                    <X className="size-3.5" />
-                  </button>
-                )}
-              </Control>
-            );
-          })}
-        </div>
+                    <ColorPicker
+                      label={`${label} colour`}
+                      value={value?.startsWith("#") ? value : "#808080"}
+                      onValueChange={(v) => setExact(key, v)}
+                    >
+                      <ColorPickerTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={`${label} colour`}
+                          className={cn(
+                            "size-7 shrink-0 rounded-(--field-radius) border border-line-strong focus-visible:outline-2 focus-visible:outline-ring",
+                            !value &&
+                              "bg-[repeating-linear-gradient(45deg,var(--color-line)_0_3px,transparent_3px_6px)]",
+                          )}
+                          style={value ? { backgroundColor: value } : undefined}
+                        />
+                      </ColorPickerTrigger>
+                      <ColorPickerContent />
+                    </ColorPicker>
+                    <span className="min-w-0 flex-1 text-xs font-medium">{label}</span>
+                    <span className="font-mono text-[11px] text-muted-foreground">{value ?? "style's"}</span>
+                    {value && (
+                      <button
+                        type="button"
+                        aria-label={`Clear ${label}`}
+                        onClick={() => setExact(key, undefined)}
+                        className="text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <X className="size-3.5" />
+                      </button>
+                    )}
+                  </Control>
+                );
+              })}
+            </div>
+          </>
+        )}
       </Group>
     </>
   );

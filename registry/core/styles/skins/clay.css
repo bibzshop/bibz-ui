@@ -148,7 +148,7 @@
 }
 
 /* Dark clay: clean satin slate canvas with soft sculpted highlights and deep ambient drops. */
-:is(.dark, .dark *)[data-skin="clay"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="clay"][data-skin] {
   --clay-lit: oklch(1 0 0 / 0.42);
   --clay-shade: oklch(0.06 0.008 260);
   --clay-ink: oklch(0.04 0.008 260);

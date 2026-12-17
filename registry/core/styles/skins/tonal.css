@@ -71,7 +71,7 @@
   --fx-page-gain: 1;
   --fx-dialog-gain: 1;
 }
-:is(.dark, .dark *)[data-skin="tonal"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="tonal"][data-skin] {
   --text: oklch(0.9700 0 0);
   --text-muted: oklch(0.7090 0.0100 56.2590);
   --text-subtle: oklch(0.5530 0.0130 58.0710);
@@ -162,7 +162,7 @@
    black with the same accent pull; each plane is a lighter step of it (white
    mixed in, so a dark card is never a grey slab on a black page but the next
    tone up); the rail sits below the page, the overlay above the card. */
-:is(.dark, .dark *)[data-skin="tonal"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="tonal"][data-skin] {
   --tonal-ground: oklch(0.16 0 0);
   --tonal-plane: color-mix(in oklab, var(--surface-page), white 7%);
 
@@ -196,7 +196,7 @@
   --fill-secondary: color-mix(in oklab, var(--tonal-plane) 84%, var(--primary) 16%);
   --selected-shadow: inset 3px 0 0 0 var(--primary);
 }
-:is(.dark, .dark *)[data-skin="tonal"] .app-accent-scope {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="tonal"] .app-accent-scope {
   --fill-secondary: color-mix(in oklab, var(--tonal-plane) 82%, var(--primary) 18%);
 }
 

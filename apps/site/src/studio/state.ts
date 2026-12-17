@@ -87,6 +87,17 @@ export interface Dock {
 export const dock = signal<Dock>({ side: "r", row: "b", open: true }, "bibz-studio-dock");
 export const useDock = () => useSignal(dock, (d) => d);
 
+/**
+ * What picking a style does: take its whole look (`keep` false) or keep the
+ * user's colours, faces, icons and effects. `mine` holds what "its whole look"
+ * replaced, so "keep mine" can bring it back.
+ */
+export const styleKeep = signal<{ readonly keep: boolean; readonly mine?: Partial<Theme> }>(
+  { keep: false },
+  "bibz-studio-style-keep",
+);
+export const useStyleKeep = () => useSignal(styleKeep, (s) => s);
+
 export type ExportFormat = "json" | "css" | "registry";
 export const exportFormat = signal<{ readonly format: ExportFormat }>({ format: "json" });
 export const useExportFormat = () => useSignal(exportFormat, (f) => f.format);
@@ -163,8 +174,10 @@ export function touchedKeys(a: Theme, b: Theme): string[] {
   add(a.tweaks.shadow !== b.tweaks.shadow, "shadow");
   out.push(...keysOf("color", a.tweaks.colors, b.tweaks.colors), ...keysOf("color", a.tweaks.dark, b.tweaks.dark));
   out.push(...keysOf("icons", a.icons, b.icons), ...keysOf("font", a.fonts, b.fonts));
-  // A whole theme replaced (a look, a drawn theme, a revert): nothing to point at.
-  return out.length > 6 ? ["look"] : out;
+  // A whole theme replaced (a look, a drawn theme, a revert): nothing to point at. Counted by
+  // layer, so a colour scheme (five colours in two modes) or a style's whole look still points.
+  const keys = [...new Set(out)];
+  return new Set(keys.map((k) => k.split(".")[0])).size > 9 ? ["look"] : keys;
 }
 
 /* ── the theme, with history ─────────────────────────────────────────────── */

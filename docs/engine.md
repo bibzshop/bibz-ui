@@ -84,7 +84,7 @@ A reveal is how an overlay appears from its trigger: `drop` (a liquid drop grows
 
 ### Tweaks
 
-`{ "radius": px, "shadow": "none" | "soft" | "float" | "hard" | "glow", "colors": { "page", "surface", "text", "accent", "accentText" }, "dark": { …same } }`. Lines, fills, muted text and the sunken surface are derived from the colours given. With `colors` and no `dark`, both modes use them.
+`{ "radius": px, "shadow": "none" | "soft" | "float" | "hard" | "glow", "colors": { "page", "surface", "text", "accent", "accentText" }, "dark": { …same } }`. Lines, fills, muted text, fields and the sunken surface are derived from the colours given. With `colors` and no `dark`, both modes use them. Tweaks write the component tokens too (`--card-radius`, `--button-shadow`, `--field-fill`…), so they win on every style, brands included (the rule is in `docs/style-contract.md`, "Tweaks over a style"). The Studio's colour schemes (`apps/site/src/studio/schemes.ts`) are tweaks: one primary, five sets of `colors` + `dark` checked at WCAG AA.
 
 ## How it applies
 

@@ -69,7 +69,7 @@
   --fx-page-gain: 1;
   --fx-dialog-gain: 1;
 }
-:is(.dark, .dark *)[data-skin="neumorph"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="neumorph"][data-skin] {
   --fill-hover-text: oklch(0.9700 0.0010 106.4240);
   --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
 }
@@ -180,7 +180,7 @@
 /* Dark: a deep slate slab with the SAME light. The slab sits well above black
    so the shade has somewhere to fall, and the highlight is the slab lit, not
    white. */
-:is(.dark, .dark *)[data-skin="neumorph"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="neumorph"][data-skin] {
   --neumorph-slab: oklch(0.29 0.018 258);
   --neumorph-hi: color-mix(in oklab, color-mix(in oklab, var(--surface-page) 72%, oklch(1 0 0)) 75%, transparent);
   --neumorph-lo: color-mix(in oklab, color-mix(in oklab, var(--surface-page) 30%, oklch(0.08 0.02 260)) 85%, transparent);

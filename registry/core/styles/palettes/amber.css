@@ -23,7 +23,7 @@
   --app-h: 58.318;
 }
 
-:is(.dark, .dark *)[data-palette="amber"][data-palette] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-palette="amber"][data-palette] {
   --primary: oklch(0.6660 0.1790 58.3180);
   --primary-foreground: oklch(0.9700 0.0010 106.4240);
   --ring: oklch(0.4730 0.1370 46.2010);

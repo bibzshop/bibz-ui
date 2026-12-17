@@ -64,7 +64,7 @@
   --fx-card-corner-gain: 1;
   --fx-dialog-gain: 1;
 }
-:is(.dark, .dark *)[data-skin="glass"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="glass"][data-skin] {
   --fill-hover-text: oklch(0.9700 0.0010 106.4240);
   --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
 }
@@ -174,7 +174,7 @@
 /* Dark: Linear's near-black, not pure black — panes need room to be lighter
    than the ground. Each level is the page lifted toward white, a few percent
    per step; each pane carries a 1px lit rim just inside its hairline. */
-:is(.dark, .dark *)[data-skin="glass"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="glass"][data-skin] {
   --surface-page: oklch(0.1650 0.0040 270);
   --text: oklch(0.9550 0.0030 270);
   --text-muted: oklch(0.7300 0.0080 270);
@@ -252,7 +252,7 @@
     --line: color-mix(in oklab, var(--text) 13%, transparent);
     --line-strong: color-mix(in oklab, var(--text) 22%, transparent);
   }
-  :is(.dark, .dark *)[data-skin="glass"][data-skin] {
+  :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="glass"][data-skin] {
     --surface-sunken: color-mix(in oklab, black 18%, var(--surface-page));
     --surface-base: color-mix(in oklab, black 22%, var(--surface-page));
     --surface-raised: color-mix(in oklab, white 4%, var(--surface-page));
@@ -262,7 +262,7 @@
     --line-strong: color-mix(in oklab, var(--text) 20%, transparent);
   }
   [data-skin="glass"][data-skin],
-  :is(.dark, .dark *)[data-skin="glass"][data-skin] {
+  :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="glass"][data-skin] {
     --surface-raised-backdrop: none;
     --surface-overlay-backdrop: none;
     --surface-floating-backdrop: none;

@@ -119,7 +119,7 @@
 }
 
 /* Dark: signature Linear obsidian surfaces with machined top-edge specular sheen. */
-:is(.dark, .dark *)[data-skin="linear"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="linear"][data-skin] {
   --linear-shade: oklch(0.03 0.006 265);
 
   --surface-page: oklch(0.125 0.008 265);

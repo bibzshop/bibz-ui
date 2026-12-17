@@ -22,6 +22,7 @@ import {
 import { FONTS, type FontChoice } from "@/registry/core/lib/fonts";
 import { EFFECT_STYLES, resolveThemeEffect, type Theme } from "@/registry/core/lib/theme";
 import { PALETTES, SKINS } from "@/registry/core/lib/theme-options";
+import { schemeOf } from "./schemes";
 
 export const skinName = (id: string) => SKINS.find((s) => s.id === id)?.name ?? id;
 export const paletteName = (id: string) => PALETTES.find((p) => p.id === id)?.name ?? id;
@@ -167,7 +168,12 @@ export function atmosphereSummary(theme: Theme): string {
 }
 
 export function colorSummary(theme: Theme): string {
-  const palette = theme.palette === "custom" ? `Custom ${theme.hue}°` : paletteName(theme.palette);
+  const scheme = schemeOf(theme.tweaks.colors, theme.tweaks.dark);
+  const palette = scheme
+    ? `${scheme.name} · ${theme.tweaks.colors?.accent?.toUpperCase()}`
+    : theme.palette === "custom"
+      ? `Custom ${theme.hue}°`
+      : paletteName(theme.palette);
   const mode = theme.mode === "system" ? "system mode" : theme.mode;
   return `${palette} · ${mode}`;
 }
@@ -236,8 +242,18 @@ export function diffThemes(a: Theme, b: Theme): Change[] {
     );
   if (a.tweaks.shadow !== b.tweaks.shadow)
     add("shadow", "Style", `Shadow ${SHADOW_KINDS.find((s) => s.id === (b.tweaks.shadow ?? "style"))?.name}`);
-  if (!same(a.tweaks.colors, b.tweaks.colors) || !same(a.tweaks.dark, b.tweaks.dark))
-    add("tweak-colors", "Colour", "Exact colours changed");
+  if (!same(a.tweaks.colors, b.tweaks.colors) || !same(a.tweaks.dark, b.tweaks.dark)) {
+    const scheme = schemeOf(b.tweaks.colors, b.tweaks.dark);
+    add(
+      "tweak-colors",
+      "Colour",
+      scheme
+        ? `${scheme.name} scheme from ${b.tweaks.colors?.accent?.toUpperCase()}`
+        : b.tweaks.colors || b.tweaks.dark
+          ? "Exact colours changed"
+          : "Back to the style's colours",
+    );
+  }
   if (!same(a.icons, b.icons)) add("icons", "Type", `Icons ${b.icons.set}, ${b.icons.stroke}`);
   if (!same(a.fonts, b.fonts))
     add("fonts", "Type", `Faces: ${fontName(b.fonts.display)} / ${fontName(b.fonts.body)} / ${fontName(b.fonts.code)}`);

@@ -115,7 +115,7 @@
 }
 
 /* Dark: deep obsidian-teal-slate ground with clean lifted answer cards. */
-:is(.dark, .dark *)[data-skin="perplexity"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="perplexity"][data-skin] {
   --perplexity-ink: oklch(0.95 0.005 205);
   --perplexity-shade: oklch(0.05 0.006 210);
 

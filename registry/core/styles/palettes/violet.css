@@ -12,7 +12,7 @@
  * back into a plain colour swap. Style owns the base; colour tints it.
  *
  * See `../skins/flat.css` for why the selector repeats the attribute
- * (specificity, not source order) and why the dark rule is `:is(.dark, .dark *)`:
+ * (specificity, not source order) and why the dark rule is `:is(.dark, .dark :not([data-light], [data-light] *))`:
  * it has to match the `<html>` element itself AND a nested preview tile.
  *
  * One hue (296deg); the chart ramp fans out from it so series stay related.
@@ -39,7 +39,7 @@
 
 /* Dark needs its own step, not an opacity trick: the same primary that reads as
    saturated on white goes muddy on a dark ground. */
-:is(.dark, .dark *)[data-palette="violet"][data-palette] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-palette="violet"][data-palette] {
   --primary: oklch(0.7000 0.1400 296.0);
   --primary-foreground: oklch(0.1800 0.0200 296.0);
   --ring: oklch(0.6000 0.1300 296.0);

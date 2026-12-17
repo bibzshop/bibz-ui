@@ -35,7 +35,7 @@
 
 /* Dark: a hair brighter so the red still glows on black instead of sinking
    into it — but not pinker; the hue stays put. */
-:is(.dark, .dark *)[data-palette="signal"][data-palette] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-palette="signal"][data-palette] {
   --ring: oklch(0.6150 0.2250 27.0);
 
   --chart-1: oklch(0.6150 0.2250 27.0);

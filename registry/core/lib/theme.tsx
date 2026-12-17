@@ -256,6 +256,8 @@ export function applyTheme(element: HTMLElement, theme: Theme): void {
     else element.setAttribute(name, value);
   }
   element.classList.toggle("dark", dark);
+  // A light tile inside a dark page: no dark rule may reach into it (see bibz.css).
+  element.toggleAttribute("data-light", !dark && element !== element.ownerDocument.documentElement);
   element.style.colorScheme = dark ? "dark" : "light";
   if (element === element.ownerDocument.documentElement) {
     void setIconAppearance(theme.icons.set, theme.icons.stroke, theme.icons.duotone);

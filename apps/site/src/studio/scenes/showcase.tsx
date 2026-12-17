@@ -4,6 +4,7 @@
  * ladder of a style, the colour roles in light and dark, the three faces and
  * the icon set).
  */
+import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { Slider } from "@/registry/base/ui/slider";
@@ -38,6 +39,7 @@ import {
 import type { Theme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
 import { fontName, paletteName, skinName } from "../describe";
+import { contrast, primaryOf, schemeOf } from "../schemes";
 import { Spot, ThemeTile } from "../ui";
 import {
   BadgeStrip,
@@ -172,7 +174,7 @@ export function StyleScene({ theme, anatomy }: { theme: Theme; anatomy: boolean 
 
 /* ── colour ──────────────────────────────────────────────────────────────── */
 
-const ACCENT_KEYS = ["palette", "hue", "chroma", "color.accent"] as const;
+const ACCENT_KEYS = ["palette", "hue", "chroma", "color.accent", "color.accentText"] as const;
 
 const ROLES: readonly { name: string; use: string; cls: string; on: readonly string[] }[] = [
   { name: "Page", use: "the ground", cls: "bg-background text-foreground", on: ["color.page", "mode", "skin"] },
@@ -201,48 +203,129 @@ const SERIES = [
   { cls: "bg-chart-5", h: 63 },
 ] as const;
 
+/** A CSS colour as the browser paints it, laid over `ground` when it is translucent: `#rrggbb`. */
+function paint(color: string, ground = "#ffffff"): string {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return ground;
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, 0, 1, 1);
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r = 0, g = 0, b = 0] = ctx.getImageData(0, 0, 1, 1).data;
+  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+interface Measured {
+  readonly text: number;
+  readonly muted: number;
+  readonly label: number;
+}
+
+/** The contrast the tile really shows, read once its colours have settled (buttons ease their colour). */
+function useContrast(theme: Theme) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = useState<Measured | null>(null);
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const tile = ref.current?.firstElementChild;
+      const button = tile?.querySelector("[data-slot=button][data-variant=default]");
+      const muted = tile?.querySelector("[data-measure=muted]");
+      if (!tile || !button || !muted) return;
+      const page = paint(getComputedStyle(tile).backgroundColor);
+      const fill = paint(getComputedStyle(button).backgroundColor, page);
+      setMeasured({
+        text: contrast(paint(getComputedStyle(tile).color, page), page),
+        muted: contrast(paint(getComputedStyle(muted).color, page), page),
+        label: contrast(paint(getComputedStyle(button).color, fill), fill),
+      });
+    }, 420);
+    return () => window.clearTimeout(id);
+  }, [theme]);
+  return { ref, measured };
+}
+
+function Ratio({ name, value }: { name: string; value: number }) {
+  const pass = value >= 4.5;
+  return (
+    <span
+      title={pass ? "Passes WCAG AA for text (4.5:1)" : "Below WCAG AA for text (4.5:1)"}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[10.5px] normal-case tabular-nums",
+        pass ? "border-line text-foreground" : "border-destructive/50 bg-destructive/10 text-destructive",
+      )}
+    >
+      {name} {value.toFixed(1)}:1
+      <span className={pass ? "text-success" : "text-destructive"}>{pass ? "AA" : "low"}</span>
+    </span>
+  );
+}
+
 function ModeSample({ theme, mode, active }: { theme: Theme; mode: "light" | "dark"; active: boolean }) {
+  const shown = { ...theme, mode };
+  const { ref, measured } = useContrast(shown);
   return (
     <div className="min-w-0 space-y-1.5">
-      <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground uppercase">
+      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground uppercase">
         {mode}
         {active && (
           <Badge variant="soft" size="sm">
             Showing now
           </Badge>
         )}
+        {measured && (
+          <Spot on={["color", "palette", "skin", "mode"]} label="Contrast" className="ml-auto flex flex-wrap gap-1">
+            <Ratio name="text" value={measured.text} />
+            <Ratio name="muted" value={measured.muted} />
+            <Ratio name="label on primary" value={measured.label} />
+          </Spot>
+        )}
       </div>
-      <ThemeTile live theme={{ ...theme, mode }} className="rounded-(--card-radius) border border-line p-4">
-        <div className="space-y-3">
-          <FigureCard />
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm">Primary</Button>
-            <Button size="sm" variant="soft">
-              Soft
-            </Button>
-            <Button size="sm" variant="outline">
-              Outline
-            </Button>
+      <div ref={ref}>
+        <ThemeTile live theme={shown} className="rounded-(--card-radius) border border-line p-4">
+          <div className="space-y-3">
+            <FigureCard />
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm">Primary</Button>
+              <Button size="sm" variant="soft">
+                Soft
+              </Button>
+              <Button size="sm" variant="outline">
+                Outline
+              </Button>
+            </div>
+            <BadgeStrip />
+            <p className="text-sm text-foreground">
+              Body text on the page,{" "}
+              <span data-measure="muted" className="text-muted-foreground">
+                muted text beside it
+              </span>
+              , and <span className="text-primary underline underline-offset-4">a link</span>.
+            </p>
           </div>
-          <BadgeStrip />
-          <p className="text-sm text-foreground">
-            Body text on the page, <span className="text-muted-foreground">muted text beside it</span>, and{" "}
-            <span className="text-primary underline underline-offset-4">a link</span>.
-          </p>
-        </div>
-      </ThemeTile>
+        </ThemeTile>
+      </div>
     </div>
   );
 }
 
-export function ColorScene({ theme, dark }: { theme: Theme; dark: boolean }) {
+/** What the colours come from, in one line. */
+function colorSource(theme: Theme): string {
+  const scheme = schemeOf(theme.tweaks.colors, theme.tweaks.dark);
+  const primary = primaryOf(theme).toUpperCase();
+  if (scheme)
+    return `The ${scheme.name} scheme built from ${primary}: ${scheme.description.charAt(0).toLowerCase()}${scheme.description.slice(1)}`;
+  if (theme.tweaks.colors || theme.tweaks.dark) return `Your exact colours, accent ${primary}.`;
   const accent = theme.palette === "custom" ? `your hue at ${theme.hue}°` : `the ${paletteName(theme.palette)} palette`;
+  return `The accent comes from ${accent}; the grounds and the text from ${skinName(theme.skin)}.`;
+}
+
+export function ColorScene({ theme, dark }: { theme: Theme; dark: boolean }) {
   return (
     <div className="space-y-3">
-      <Bench
-        title="Roles"
-        lead={`Every component reads these roles, never a raw colour. The accent comes from ${accent}; the grounds and the text from the style, unless you set exact colours.`}
-      >
+      <Bench title="Roles" lead={`${colorSource(theme)} Every component reads these roles, never a raw colour.`}>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-11">
           {ROLES.map((r) => (
             <Spot key={r.name} on={r.on} label={r.name}>
@@ -252,6 +335,16 @@ export function ColorScene({ theme, dark }: { theme: Theme; dark: boolean }) {
               </div>
             </Spot>
           ))}
+        </div>
+      </Bench>
+
+      <Bench
+        title="Light and dark, side by side"
+        lead="The same theme in both modes at once, with the contrast each one really shows: body text and muted text on the page, the label on a primary button."
+      >
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ModeSample theme={theme} mode="light" active={!dark} />
+          <ModeSample theme={theme} mode="dark" active={dark} />
         </div>
       </Bench>
 
@@ -284,16 +377,6 @@ export function ColorScene({ theme, dark }: { theme: Theme; dark: boolean }) {
           </Spot>
         </Bench>
       </div>
-
-      <Bench
-        title="Light and dark, side by side"
-        lead="The same theme in both modes at once, so a colour that only works in one shows immediately."
-      >
-        <div className="grid gap-4 lg:grid-cols-2">
-          <ModeSample theme={theme} mode="light" active={!dark} />
-          <ModeSample theme={theme} mode="dark" active={dark} />
-        </div>
-      </Bench>
     </div>
   );
 }

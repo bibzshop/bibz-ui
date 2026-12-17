@@ -37,7 +37,7 @@ A style never sets the accent colour (`--primary`): that is the **palette**'s jo
   /* roles, light */
 }
 
-:is(.dark, .dark *)[data-skin="notion"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="notion"][data-skin] {
   /* only the roles whose value differs in dark */
 }
 
@@ -54,7 +54,7 @@ The role defaults live in three files: `roles.css` (look), `roles.motion.css` (t
 
 Header: `@id` (the file name), `@name`, `@description` (one line), `@swatch` (2 or 3 colours for the picker chip: page, a surface or line, the ink) and `@kind` (`aesthetic` for general design styles like Flat, Glass or Clay, or `brand` for recognizable product/brand design systems like Apple, Claude, Linear or Notion) are required. `@palette`, `@icons <set> [light|regular|bold]`, `@font-body`, `@font-display`, `@font-code` (ids from `registry/core/lib/fonts.ts`) and `@texture` (0–2.2) are the optional defaults.
 
-The selector is written twice on purpose (`[data-skin="x"][data-skin]`): it buys the specificity that beats the base from any import position, and it matches a nested element, so a preview tile can wear a style of its own. The dark rule is `:is(.dark, .dark *)[data-skin="x"][data-skin]`.
+The selector is written twice on purpose (`[data-skin="x"][data-skin]`): it buys the specificity that beats the base from any import position, and it matches a nested element, so a preview tile can wear a style of its own. The dark rule is `:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="x"][data-skin]`: inside a dark page, an element marked `data-light` (a preview tile in light mode, set by `applyTheme`) is a light island no dark rule reaches.
 
 ## The roles
 

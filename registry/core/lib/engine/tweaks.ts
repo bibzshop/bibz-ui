@@ -108,6 +108,7 @@ function colorVars(c: TweakColors, dark: boolean): Record<string, string> {
     vars["--fill-hover"] = mix(text, 7, ground);
     vars["--fill-hover-text"] = text;
     vars["--fill-selected-text"] = text;
+    vars["--secondary-foreground"] = text;
   }
   if (c.accent) {
     vars["--primary"] = c.accent;
@@ -143,7 +144,14 @@ function shadowVars(kind: ShadowKind): Record<string, string> {
       "0 2px 6px -2px oklch(0 0 0 / 0.12)",
       NONE,
     ],
-    hard: [`5px 5px 0 ${ink}`, `6px 6px 0 ${ink}`, `8px 8px 0 ${ink}`, `3px 3px 0 ${ink}`, `2px 2px 0 ${ink}`, `2px 2px 0 ${ink}`],
+    hard: [
+      `5px 5px 0 ${ink}`,
+      `6px 6px 0 ${ink}`,
+      `8px 8px 0 ${ink}`,
+      `3px 3px 0 ${ink}`,
+      `2px 2px 0 ${ink}`,
+      `2px 2px 0 ${ink}`,
+    ],
     glow: [
       `0 0 0 1px ${glow(25)}, 0 8px 30px -8px ${glow(45)}`,
       `0 0 0 1px ${glow(30)}, 0 12px 40px -8px ${glow(50)}`,

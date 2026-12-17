@@ -113,7 +113,7 @@
 }
 
 /* Dark: signature Supabase Studio charcoal canvas with crisp technical borders. */
-:is(.dark, .dark *)[data-skin="supabase"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="supabase"][data-skin] {
   --supabase-shade: oklch(0.04 0.003 160);
 
   --surface-page: oklch(0.145 0.004 160);
