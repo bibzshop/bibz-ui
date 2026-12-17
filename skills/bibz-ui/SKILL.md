@@ -134,7 +134,7 @@ Not in the table, or preparing a new screen: if a `bibz` MCP server is connected
 ```
 
 Ids (params, ranges and the full spec: MCP `get_theme_engine`, `docs/engine.md`):
-- **material**: solid, glass, liquid, pixel, holo, riso, paper, clay; `reveal` auto or none, drop, pixel, ink, inflate, print.
+- **material**: solid, glass, liquid, pixel, riso, paper, clay; `reveal` auto or none, drop, pixel, ink, inflate, print.
 - **animation**: auto (the style's), calm, spring, cinema, glitch, typewriter, origami, punk, or a spec `{ duration, stagger, easing, enter, overlay… }`.
 - **atmosphere.backdrop**: style, plain, gradient, mesh, aurora, grid, orbs, shapes (orbs or shapes behind glass and liquid); **shaders** (0-1): noise, paper, halftone, scan, vignette, glow; **layer**: under, surfaces, over.
 - **tweaks.shadow**: style, none, soft, float, hard, glow.
@@ -148,7 +148,7 @@ Component contract (what gets a component every layer for free):
 - A whole theme from a word: `seedTheme("harbour")` from the engine.
 
 - Change style: `setTheme((t) => withStyle(t, "glass"))` takes the style's palette, icons, fonts and texture; `withStyle(t, id, ["palette"])` keeps the user's palette. A style may propose fonts (`SKINS` in `@/lib/theme-options`): install those `@bibz/font-<id>`.
-- A ready-made theme: `add @bibz/preset-<name>` (apple, arcade, bibz, claude, clay, crystal, editorial, fanzine, frost, holo, linear, liquid, mercury, myne, paper, perplexity, pixel, poster, riso, screen, soft, studio, vercel), then `defaultTheme={preset}` from `@/styles/bibz/presets/<name>.json`.
+- A ready-made theme: `add @bibz/preset-<name>` (apple, arcade, bibz, claude, clay, crystal, editorial, fanzine, frost, linear, liquid, mercury, myne, paper, perplexity, pixel, poster, riso, screen, soft, studio, vercel), then `defaultTheme={preset}` from `@/styles/bibz/presets/<name>.json`.
 - Scope a theme to a subtree: `applyTheme(element, theme)`.
 - A new design language ("make it look like X"): a new style file in the bibz-ui repository (its `/new-style` skill), not component edits in the app.
 

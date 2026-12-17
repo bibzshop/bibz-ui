@@ -6,7 +6,7 @@
  *
  *   data-animation      a motion preset: overlays and `animate-enter` content
  *                       play the var-driven keyframes below (`--anim-*`)
- *   data-material       glass | liquid | pixel | holo | riso | paper | clay
+ *   data-material       glass | liquid | pixel | riso | paper | clay
  *   data-mat-fill       translucent material: every `surface-*` element's
  *                       fill is mixed with transparency (`--mat-fill`)
  *   data-reveal         the overlay materialisation the runtime plays;
@@ -300,6 +300,12 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
   }
 }
 
+/* A material that restyles a control's box-shadow keeps the focus ring
+   Tailwind composes into it (`--tw-ring-*`, read on the control itself, so
+   written out in each rule). A button is `data-slot="button"`, or the
+   trigger it became (`asChild`), which keeps its `data-variant`. */
+
+/* Liquid: thick, lit glass. Panels are lenses, controls are small drops. */
 [data-material="liquid"] {
   & :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating) {
     text-shadow: var(--mat-text-shadow);
@@ -310,39 +316,72 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
     -webkit-backdrop-filter: var(--mat-backdrop-live);
     backdrop-filter: var(--mat-backdrop-live);
   }
-  /* Controls are small lenses: frosted, rimmed, they swell under the pointer
-     and squash when pressed. */
-  &
-    :is(
-      [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]),
-      [data-slot="input"],
-      [data-slot="textarea"],
-      [data-slot="select-trigger"],
-      [data-slot="tabs-list"][data-variant="default"],
-      [data-slot="switch"],
-      [data-slot="toggle-group"],
-      [data-slot="input-group"]
-    ) {
+  /* Rows of a liquid menu light up as a soft bead of glass, not a flat slab. */
+  & .surface-overlay :is([data-slot$="-item"], [data-slot$="-checkbox-item"], [data-slot$="-radio-item"]) {
+    border-radius: max(calc(var(--overlay-radius) - 4px), 8px);
+    &:is([data-highlighted], :hover) {
+      background-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.1 + l * 0.12));
+      box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.18);
+    }
+  }
+  & :is(.surface-overlay, .surface-floating) [data-slot$="-separator"] {
+    background-color: oklch(from var(--foreground) l c h / 0.12);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
     -webkit-backdrop-filter: var(--mat-backdrop);
     backdrop-filter: var(--mat-backdrop);
-    box-shadow: var(--mat-rim-control, none);
-  }
-  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
-    background-color: color-mix(in oklab, var(--background) 22%, transparent);
-  }
-  & [data-slot="button"] {
+    border-color: transparent;
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), 0 6px 16px -8px oklch(0 0 0 / 0.35);
     transition-property: color, background-color, border-color, box-shadow, scale, translate;
     transition-timing-function: var(--motion-ease-spring);
     transition-duration: var(--motion-duration-base);
+    &:hover:not(:disabled) {
+      scale: 1.04;
+    }
+    &:active:not(:disabled) {
+      scale: 1.06 0.92;
+    }
   }
-  & [data-slot="button"]:hover:not(:disabled) {
-    scale: 1.04;
+  /* Filled: a tinted drop, lit from above, its colour glowing through under it. */
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="default"], [data-variant="destructive"]) {
+    --lens: var(--primary);
+    background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.04) 52%, oklch(0 0 0 / 0.1));
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), 0 1px 1px oklch(0 0 0 / 0.12),
+      0 8px 20px -8px color-mix(in oklab, var(--lens) 75%, transparent);
   }
-  & [data-slot="button"]:active:not(:disabled) {
-    scale: 1.08 0.9;
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="destructive"] {
+    --lens: var(--destructive);
+  }
+  /* Quiet: clear glass that takes the colour of what is behind it. */
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"], [data-variant="soft"]) {
+    background-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.08 + l * 0.22));
+    background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.14), transparent 60%);
+    color: var(--foreground);
+    /* White glass on a pale page needs an edge of its own. */
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), inset 0 0 0 1px oklch(from var(--surface-raised) 0 0 0 / calc(l * l * 0.13)),
+      0 6px 16px -8px oklch(0 0 0 / 0.3);
+    &:hover:not(:disabled) {
+      background-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.14 + l * 0.3));
+    }
+  }
+  /* Fields are wells in the glass: darker, shaded under the top edge. */
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    -webkit-backdrop-filter: var(--mat-backdrop);
+    backdrop-filter: var(--mat-backdrop);
+    background-color: oklch(from var(--surface-raised) calc(l * 0.9) c h / 0.35);
+    border-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.12 + l * 0.2));
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), inset 0 1px 3px oklch(0 0 0 / 0.16), inset 0 -1px 0 oklch(1 0 0 / 0.1);
+  }
+  & :is([data-slot="tabs-list"][data-variant="default"], [data-slot="toggle-group"], [data-slot="switch"]) {
+    -webkit-backdrop-filter: var(--mat-backdrop);
+    backdrop-filter: var(--mat-backdrop);
+    box-shadow: inset 0 1px 3px oklch(0 0 0 / 0.18), inset 0 -1px 0 oklch(1 0 0 / 0.12);
   }
   & [data-slot="switch-thumb"] {
-    box-shadow: var(--mat-rim-control, none), 0 2px 6px oklch(0 0 0 / 0.25);
+    background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0));
+    box-shadow: var(--mat-rim-control), 0 2px 6px oklch(0 0 0 / 0.28);
   }
   /* The selection is a lens sliding inside the bar: clear, rimmed, lit from above. */
   & :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"], [data-slot="segmented-control-indicator"]) {
@@ -350,14 +389,14 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
     background: linear-gradient(to bottom, oklch(1 0 0 / 0.28), oklch(1 0 0 / 0.08));
     -webkit-backdrop-filter: var(--mat-backdrop);
     backdrop-filter: var(--mat-backdrop);
-    box-shadow: var(--mat-rim-control, none), 0 4px 14px oklch(0 0 0 / 0.22);
+    box-shadow: var(--mat-rim-control), 0 4px 14px oklch(0 0 0 / 0.22);
   }
 }
 
 [data-material="glass"] {
   &
     :is(
-      [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"], [data-variant="default"]),
+      :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"], [data-variant="default"]),
       [data-slot="input"],
       [data-slot="select-trigger"],
       [data-slot="tabs-list"][data-variant="default"]
@@ -365,69 +404,212 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
     -webkit-backdrop-filter: var(--mat-backdrop);
     backdrop-filter: var(--mat-backdrop);
     background-color: color-mix(in oklab, var(--background) 30%, transparent);
-    box-shadow: var(--mat-rim-control, none);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control, none);
   }
 }
 
+/* Clay: soft lumps, one light at the top left. The volume is the shadow, so
+   hairlines go and corners open up. */
 [data-material="clay"] {
-  & [data-slot="button"] {
+  & :is(.surface-card, .surface-raised) {
+    border-color: transparent;
+    border-radius: max(var(--card-radius), 22px);
+  }
+  & .surface-overlay {
+    border-color: transparent;
+    border-radius: max(var(--overlay-radius), 18px);
+  }
+  & .surface-floating {
+    border-color: transparent;
+    border-radius: max(var(--card-radius), 28px);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
+    border-color: transparent;
+    border-radius: max(var(--button-radius), 14px);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-control);
     transition-property: color, background-color, box-shadow, scale, translate;
     transition-timing-function: var(--motion-ease-spring);
     transition-duration: var(--motion-duration-base);
+    &:hover:not(:disabled) {
+      translate: 0 -2px;
+    }
+    &:active:not(:disabled) {
+      scale: 0.95;
+      translate: 0 1px;
+    }
   }
-  & [data-slot="button"]:hover:not(:disabled) {
-    translate: 0 -2px;
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="default"] {
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-primary);
   }
-  & [data-slot="button"]:active:not(:disabled) {
-    scale: 0.94;
-    translate: 0 1px;
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="destructive"] {
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-destructive);
   }
-  & :is([data-slot="switch"], [data-slot="progress"], [data-slot="tabs-list"][data-variant="default"], [data-slot="slider-track"], [data-slot="input"]) {
-    box-shadow: var(--mat-inset, none);
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    border-color: transparent;
+    border-radius: max(var(--field-radius), 14px);
+    background-color: var(--background);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-well);
+  }
+  & :is([data-slot="switch"], [data-slot="progress"], [data-slot="tabs-list"][data-variant="default"], [data-slot="slider-track"]) {
+    border-color: transparent;
+    box-shadow: var(--mat-clay-well);
+  }
+  & :is([data-slot="switch-thumb"], [data-slot="slider-thumb"], [data-slot="tabs-indicator"], [data-slot="segmented-control-indicator"]) {
+    box-shadow: var(--mat-clay-control);
+  }
+  & [data-slot="badge"] {
+    border-radius: var(--shape-pill);
   }
 }
 
+/* Pixel: an 8-bit game screen. Every framed part is square, its silhouette
+   cut to stepped corners by the mask `material.ts` draws (which keeps the
+   hard shadow), its ink frame painted as background so it follows the
+   stairs: the border stays, transparent, to hold the frame's place. Panels
+   take the full staircase, controls a single notch. */
 [data-material="pixel"] {
-  & [data-slot="button"],
-  & [data-slot="switch-thumb"],
-  & [data-slot="tabs-trigger"] {
-    transition-timing-function: steps(3, end);
+  & :where(.surface-card, .surface-raised, .surface-overlay, .surface-floating, [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"], :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]), [data-slot="tabs-list"][data-variant="default"]) {
+    border: var(--mat-px) solid transparent;
+    border-radius: 0;
+    background-origin: border-box;
+    background-clip: border-box;
+    mask-repeat: no-repeat;
+    mask-origin: border-box;
+    mask-clip: no-clip;
   }
-  & [data-slot="button"]:hover:not(:disabled) {
-    box-shadow: 3px 3px 0 0 var(--foreground);
-    translate: -1px -1px;
+  & :where(.surface-card, .surface-raised, .surface-overlay, .surface-floating) {
+    mask-image: var(--mat-px-mask);
+    mask-size: var(--mat-px-size);
+    mask-position: var(--mat-px-at-1);
   }
-  & [data-slot="button"]:active:not(:disabled) {
-    box-shadow: 0 0 0 0 var(--foreground);
-    translate: 2px 2px;
-    scale: 1;
+  & :where(.surface-floating) {
+    mask-position: var(--mat-px-at-2);
+  }
+  & :where([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"], :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]), [data-slot="tabs-list"][data-variant="default"]) {
+    background-image: var(--mat-px-sm-frame);
+    mask-image: var(--mat-px-sm-mask);
+    mask-size: var(--mat-px-sm-size);
+    mask-position: var(--mat-px-sm-at);
+  }
+  & :where(:is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])) {
+    mask-position: var(--mat-px-sm-at-1);
+  }
+  /* Small parts keep their own frame and take a notch. */
+  & :where([data-slot="badge"], [data-slot="switch"], [data-slot="radio-group-item"], [data-slot="tooltip-content"], [data-slot="kbd"]) {
+    border-radius: 0;
+    mask-image: var(--mat-px-sm-mask);
+    mask-repeat: no-repeat;
+    mask-origin: border-box;
+    mask-size: var(--mat-px-sm-size);
+    mask-position: var(--mat-px-sm-at);
+  }
+  & :where(
+      [data-slot="switch-thumb"],
+      [data-slot="checkbox"],
+      [data-slot="tabs-trigger"],
+      [data-slot="tabs-indicator"],
+      [data-slot="segmented-control-indicator"],
+      [data-slot="toggle"],
+      [data-slot="progress"],
+      [data-slot="progress-indicator"],
+      [data-slot="slider-track"],
+      [data-slot="slider-range"],
+      [data-slot="slider-thumb"],
+      [data-slot$="-item"]
+    ) {
+    border-radius: 0;
+  }
+  /* A pixel button is a block shaded at the bottom right, standing on its
+     shadow; pressed, it drops onto it and the shade flips. It moves in steps,
+     like a sprite. Focus is drawn inside the frame: the mask would cut a ring. */
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
+    box-shadow:
+      inset calc(var(--mat-px) * -1) calc(var(--mat-px) * -1) 0 0 oklch(0 0 0 / 0.22),
+      var(--mat-px-depth) var(--mat-px-depth) 0 0 var(--mat-px-shade);
+    transition-property: color, background-color, translate, box-shadow;
+    transition-timing-function: steps(2, end);
+    &:focus-visible {
+      box-shadow:
+        inset 0 0 0 var(--mat-px) var(--ring), var(--mat-px-depth) var(--mat-px-depth) 0 0 var(--mat-px-shade);
+    }
+    &:active:not(:disabled) {
+      translate: var(--mat-px-depth) var(--mat-px-depth);
+      scale: 1;
+      box-shadow: inset var(--mat-px) var(--mat-px) 0 0 oklch(0 0 0 / 0.22);
+    }
+  }
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    box-shadow: inset var(--mat-px) var(--mat-px) 0 0 oklch(0 0 0 / 0.1);
+    &:is(:focus-visible, :has(:focus-visible)) {
+      box-shadow: inset 0 0 0 var(--mat-px) var(--ring);
+    }
+  }
+  /* Menus select in inverse video, like a game's cursor row. */
+  & [data-slot$="-item"]:is([data-highlighted], :focus-visible) {
+    background-color: var(--mat-ink);
+    color: var(--background);
+    & * {
+      color: inherit;
+    }
   }
 }
 
-[data-material="holo"] [data-slot="button"][data-variant="default"] {
-  background-image: linear-gradient(120deg, var(--primary), var(--chart-2, var(--primary)));
-}
-
-[data-material="riso"] [data-slot="button"][data-variant="default"] {
-  box-shadow: var(--mat-offset, 3px) var(--mat-offset, 3px) 0 0 var(--chart-2, var(--foreground));
-  &:active:not(:disabled) {
-    box-shadow: 0 0 0 0 transparent;
-    translate: var(--mat-offset, 3px) var(--mat-offset, 3px);
+/* Riso: two inks. Text and lines print in the first, sharp and full
+   strength; the second is a colour plate a little off register behind the
+   shapes (`--mat-offset`), never behind the letters. */
+[data-material="riso"] {
+  & :is(.surface-card, .surface-raised, .surface-overlay, .surface-floating) {
+    border-color: color-mix(in oklab, var(--foreground) 70%, transparent);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
+    --plate: color-mix(in oklab, var(--primary) 45%, transparent);
+    border: 1.5px solid var(--foreground);
+    color: var(--foreground);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-offset) var(--mat-offset) 0 0 var(--plate);
+    transition-property: color, background-color, box-shadow, translate;
+    &:active:not(:disabled) {
+      translate: var(--mat-offset) var(--mat-offset);
+      box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
+    }
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="default"], [data-variant="destructive"]) {
+    --plate: var(--foreground);
+    border-color: transparent;
+    color: var(--primary-foreground);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="destructive"] {
+    color: var(--destructive-foreground);
+  }
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    border-color: color-mix(in oklab, var(--foreground) 60%, transparent);
   }
 }
 
-[data-material="paper"] :is([data-slot$="-item"]:hover, [data-slot$="-item"][data-highlighted]) {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-[data-material="pixel"] :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating, .surface-base) {
-  image-rendering: pixelated;
-}
-
-[data-material="riso"] :is(h1, h2, h3, [data-slot$="-title"]) {
-  text-shadow: var(--mat-offset, 3px) calc(var(--mat-offset, 3px) * 0.6) 0
-    color-mix(in oklab, var(--primary) 70%, transparent);
+/* Paper: matte stock. Edges are a fine ink line, nothing shines, controls
+   are printed flat. */
+[data-material="paper"] {
+  & :is(.surface-card, .surface-raised, .surface-overlay, .surface-floating) {
+    border-color: color-mix(in oklab, var(--foreground) 18%, transparent);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"]) {
+    border-color: color-mix(in oklab, var(--foreground) 55%, transparent);
+    background-color: transparent;
+    &:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+    }
+  }
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    border-color: color-mix(in oklab, var(--foreground) 28%, transparent);
+    background-color: color-mix(in oklab, var(--background) 60%, transparent);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
+  }
+  & :is([data-slot$="-item"]:hover, [data-slot$="-item"][data-highlighted]) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 /* ── atmosphere ──────────────────────────────────────────────────────────

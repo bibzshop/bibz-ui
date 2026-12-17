@@ -4,7 +4,7 @@
  *
  *   - injects the SVG filters (the liquid refraction, the goo that merges drops),
  *   - feeds the pointer to the surfaces (`--mx`/`--my` on the hovered surface,
- *     `--pointer-x`/`--pointer-y` on <html>) for liquid, holo and glow,
+ *     `--pointer-x`/`--pointer-y` on <html>) for liquid and glow,
  *   - plays the material's reveal when an overlay opens or closes: it watches
  *     every `*-content` part that animates on `data-state`, finds the trigger
  *     it came from, and grows it out of that trigger (a drop, pixels, ink…).
@@ -73,6 +73,13 @@ interface Rect {
   readonly w: number;
   readonly h: number;
 }
+
+/** Hands the mask back to the stylesheet (the pixel material cuts its corners with one). */
+const clearMask = (el: HTMLElement) => {
+  el.style.maskImage = "";
+  el.style.maskSize = "";
+  el.style.maskRepeat = "";
+};
 
 const rectOf = (el: Element): Rect => {
   const r = el.getBoundingClientRect();
@@ -187,6 +194,15 @@ export function mountEngine(doc: Document = document): EngineRuntime {
     readonly ease: string;
   }
 
+  /** How long each reveal takes to close, in base durations: the hold keeps the part mounted that long. */
+  const CLOSING: Record<Exclude<RevealId, "none">, number> = {
+    drop: 0.9,
+    pixel: 0.7,
+    ink: 0.8,
+    inflate: 0.75,
+    print: 1.6,
+  };
+
   const origin = (p: Play) => `${p.from.x + p.from.w / 2 - p.to.x}px ${p.from.y + p.from.h / 2 - p.to.y}px`;
   const dir = (p: Play): PlaybackDirection => (p.open ? "normal" : "reverse");
 
@@ -196,13 +212,13 @@ export function mountEngine(doc: Document = document): EngineRuntime {
       // The goo filter thresholds alpha: the drop needs the opaque role colour, not the translucent fill.
       const cs = getComputedStyle(p.el);
       const base = cs.getPropertyValue("--surface-overlay").trim() || cs.backgroundColor;
-      const fill = `color-mix(in oklab, ${base} 78%, white)`;
+      const fill = `color-mix(in oklab, ${base} 86%, white)`;
       const radius = Number.parseFloat(cs.borderTopLeftRadius) || 16;
-      const blob = (r: Rect, br: number) => ({
-        left: `${r.x}px`,
-        top: `${r.y}px`,
-        width: `${r.w}px`,
-        height: `${r.h}px`,
+      const box = (x: number, y: number, w: number, h: number, br: number) => ({
+        left: `${x}px`,
+        top: `${y}px`,
+        width: `${w}px`,
+        height: `${h}px`,
         borderRadius: `${br}px`,
       });
       const add = () => {
@@ -212,68 +228,64 @@ export function mountEngine(doc: Document = document): EngineRuntime {
         goo.append(b);
         return b;
       };
-      const start = blob(o, Math.min(o.w, o.h) / 2);
-      const end = blob(t, Math.min(radius, t.h / 2));
-      const body = add();
-      const anims: Animation[] = [
-        body.animate(
-          p.open
-            ? [
-                { ...start, opacity: 1 },
-                { ...end, opacity: 1, offset: 0.8 },
-                { ...end, opacity: 0 },
-              ]
-            : [
-                { ...end, opacity: 0 },
-                { ...end, opacity: 1, offset: 0.2 },
-                { ...start, opacity: 1 },
-              ],
-          { duration: p.duration * 1.2, easing: p.ease, fill: "both" },
-        ),
-      ];
-      if (p.open) {
-        const r = rng(`drop${Math.round(t.w)}`);
-        for (let i = 0; i < 4; i++) {
-          const s = 8 + r() * 14;
-          const cx = o.x + o.w / 2;
-          const cy = o.y + o.h / 2;
-          const tx = t.x + t.w * (0.15 + r() * 0.7);
-          const ty = t.y + t.h * r();
-          const drop = add();
-          const at = (x: number, y: number) => ({
-            left: `${x - s / 2}px`,
-            top: `${y - s / 2}px`,
-            width: `${s}px`,
-            height: `${s}px`,
-            borderRadius: "50%",
-          });
-          anims.push(
-            drop.animate([at(cx, cy), at(tx, ty)], {
-              duration: p.duration * (0.6 + r() * 0.4),
-              delay: 40 * i,
-              easing: p.ease,
-              fill: "both",
-            }),
-          );
-        }
-      }
-      p.el.style.transformOrigin = origin(p);
-      anims.push(
-        p.el.animate(
-          [
-            { opacity: 0, transform: "scale(0.9)" },
-            { opacity: 0, transform: "scale(0.94)", offset: 0.45 },
-            { opacity: 1, transform: "none" },
-          ],
+      // Where the drop leaves the trigger and meets the panel: the panel's edge facing the trigger.
+      const ocx = o.x + o.w / 2;
+      const ocy = o.y + o.h / 2;
+      const mx = Math.min(t.x + t.w - 24, Math.max(t.x + 24, ocx));
+      const my = ocy < t.y ? t.y + 18 : ocy > t.y + t.h ? t.y + t.h - 18 : t.y + t.h / 2;
+      const bead = Math.max(28, Math.min(48, o.h * 1.2));
+      // It wells up from the trigger's edge facing the panel, so the label stays readable.
+      const lip = Math.min(o.h * 0.5, 14);
+      const edge = my > ocy ? o.y + o.h - lip : o.y;
+      const trigger = box(o.x + o.w * 0.2, edge, o.w * 0.6, lip, lip / 2);
+      const panel = box(t.x, t.y, t.w, t.h, Math.min(radius, t.h / 2));
+      const swell = 0.025;
+      const total = p.open ? p.duration * 1.25 : p.duration * 0.9;
+      const opts = { duration: total, direction: dir(p), fill: "both" as const };
+      // The drop: pulled out of the trigger as a bead, then spread into the panel with a slight swell.
+      const drop = add().animate(
+        [
+          { ...trigger, opacity: 1, easing: "cubic-bezier(0.4, 0, 0.6, 1)" },
           {
-            duration: p.open ? p.duration * 1.2 : p.duration * 0.5,
-            direction: dir(p),
-            easing: "ease-out",
-            fill: "both",
+            ...box(mx - bead / 2, my - bead / 2, bead, bead, bead / 2),
+            opacity: 1,
+            offset: 0.22,
+            easing: "cubic-bezier(0.2, 0.9, 0.3, 1.1)",
           },
-        ),
+          {
+            ...box(t.x - t.w * swell, t.y - t.h * swell, t.w * (1 + 2 * swell), t.h * (1 + 2 * swell), radius + 6),
+            opacity: 1,
+            offset: 0.62,
+          },
+          { ...panel, opacity: 0.9, offset: 0.8 },
+          { ...panel, opacity: 0 },
+        ],
+        opts,
       );
-      return Promise.all(anims.map((a) => a.finished)).finally(() => {
+      // The neck: what stays in the trigger, drawn after the bead until the goo snaps it.
+      const n = lip * 1.4;
+      const nx = Math.min(o.x + o.w - n, Math.max(o.x, mx - n / 2));
+      const ny = my > ocy ? o.y + o.h - n / 2 : o.y - n / 2;
+      const neck = add().animate(
+        [
+          { ...trigger, opacity: 1 },
+          { ...box(nx, ny, n, n, n / 2), opacity: 1, offset: 0.22 },
+          { ...box(nx + n / 4, ny + n / 4, n / 2, n / 2, n / 4), opacity: 0, offset: 0.4 },
+          { ...box(nx + n / 4, ny + n / 4, n / 2, n / 2, n / 4), opacity: 0 },
+        ],
+        { ...opts, easing: "ease-in" },
+      );
+      const transformOrigin = origin(p);
+      const panelIn = p.el.animate(
+        [
+          { opacity: 0, transform: "scale(0.98)", transformOrigin },
+          { opacity: 0, transform: "scale(0.98)", transformOrigin, offset: 0.5 },
+          { opacity: 1, transform: "scale(1.012)", transformOrigin, offset: 0.72 },
+          { opacity: 1, transform: "none", transformOrigin },
+        ],
+        { ...opts, easing: "ease-out" },
+      );
+      return Promise.all([drop, neck, panelIn].map((a) => a.finished)).finally(() => {
         for (const b of [...goo.children]) if (!b.getAnimations().some((a) => a.playState === "running")) b.remove();
         if (!goo.firstChild) goo.style.display = "none";
       });
@@ -311,7 +323,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
         let i = 0;
         const tick = () => {
           if (i >= frames.length || !p.el.isConnected) {
-            if (p.open) s.maskImage = "";
+            if (p.open) clearMask(p.el);
             resolve();
             return;
           }
@@ -343,40 +355,70 @@ export function mountEngine(doc: Document = document): EngineRuntime {
     },
 
     inflate(p) {
-      p.el.style.transformOrigin = origin(p);
+      // A puff: out of the trigger round and small, past full size, back, and settled.
+      // The origin rides in the keyframes: a primitive may own the inline one.
+      const transformOrigin = origin(p);
+      const radius = getComputedStyle(p.el).borderTopLeftRadius;
+      const round = `${Math.min(p.to.w, p.to.h) / 2}px`;
+      const out = "cubic-bezier(0.25, 1, 0.5, 1)";
+      const sway = "cubic-bezier(0.45, 0, 0.55, 1)";
+      if (!p.open)
+        return p.el.animate(
+          [
+            { transform: "none", opacity: 1, easing: "ease-out" },
+            { transform: "scale(1.03)", opacity: 1, offset: 0.3, easing: "ease-in" },
+            { transform: "scale(0.4)", opacity: 0, borderRadius: round },
+          ].map((k) => ({ ...k, transformOrigin })),
+          { duration: p.duration * 0.75, fill: "both" },
+        ).finished;
       return p.el.animate(
         [
-          { opacity: 0, transform: "scale(0.15)" },
-          { opacity: 1, transform: "scale(1.07, 0.93)", offset: 0.55 },
-          { transform: "scale(0.97, 1.03)", offset: 0.78 },
-          { opacity: 1, transform: "none" },
-        ],
-        {
-          duration: p.open ? p.duration * 1.2 : p.duration * 0.6,
-          direction: dir(p),
-          easing: "cubic-bezier(0.3, 0.7, 0.4, 1)",
-          fill: "both",
-        },
+          { transform: "scale(0.25, 0.2)", opacity: 0, borderRadius: round, easing: out },
+          { opacity: 1, offset: 0.12, easing: out },
+          { transform: "scale(1.07, 1.1)", borderRadius: radius, offset: 0.42, easing: sway },
+          { transform: "scale(0.97, 0.95)", offset: 0.64, easing: sway },
+          { transform: "scale(1.012, 1.018)", offset: 0.84, easing: sway },
+          { transform: "none", opacity: 1, borderRadius: radius },
+        ].map((k) => ({ ...k, transformOrigin })),
+        { duration: p.duration * 1.9, fill: "both" },
       ).finished;
     },
 
     print(p) {
-      // Web Animations keyframes take no var(): resolve the inks first.
+      // Two ink passes, each the panel's outline and a light tint (the accent,
+      // then the text ink), slide in from either side and land in register;
+      // the panel prints as they meet.
       const cs = getComputedStyle(p.el);
       const ink1 = cs.getPropertyValue("--primary").trim() || "currentColor";
-      const ink2 = cs.getPropertyValue("--chart-2").trim() || ink1;
-      const rest = cs.boxShadow === "none" ? "0 0 0 transparent" : cs.boxShadow;
-      return p.el.animate(
-        [
-          {
-            opacity: 0,
-            boxShadow: `-26px 18px 0 color-mix(in oklab, ${ink1} 80%, transparent), 24px -16px 0 color-mix(in oklab, ${ink2} 80%, transparent)`,
-          },
-          { opacity: 1, offset: 0.3 },
-          { opacity: 1, boxShadow: `${rest}, 0 0 0 transparent` },
-        ],
-        { duration: p.open ? p.duration * 1.3 : p.duration * 0.7, direction: dir(p), easing: p.ease, fill: "both" },
-      ).finished;
+      const ink2 = cs.getPropertyValue("--foreground").trim() || ink1;
+      const blend = root.classList.contains("dark") ? "screen" : "multiply";
+      const { x, y, w, h } = p.to;
+      const total = p.duration * 1.3;
+      const plate = (ink: string, dx: number, dy: number, delay: number) => {
+        const el = doc.createElement("i");
+        el.setAttribute("aria-hidden", "true");
+        el.style.cssText = `position:fixed;z-index:49;pointer-events:none;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${cs.borderTopLeftRadius};background:color-mix(in oklab, ${ink} 22%, transparent);box-shadow:inset 0 0 0 2px ${ink};mix-blend-mode:${blend}`;
+        doc.body.append(el);
+        const a = el.animate(
+          [
+            { transform: `translate(${dx}px, ${dy}px)`, opacity: 0, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+            { opacity: 1, offset: 0.1 },
+            { transform: "none", opacity: 1, offset: 0.42 },
+            { transform: "none", opacity: 0, offset: 0.7 },
+            { transform: "none", opacity: 0 },
+          ],
+          { duration: total, delay: p.open ? delay : 0, direction: dir(p), fill: "both" },
+        );
+        void a.finished.finally(() => el.remove()).catch(() => undefined);
+        return a;
+      };
+      const plates = [plate(ink1, -24, 3, 0), plate(ink2, 24, -3, 50)];
+      // The sheet prints as the plates land: a quick, firm cut, no fade-through.
+      const sheet = p.el.animate(
+        [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.42 }, { opacity: 1 }],
+        { duration: total + (p.open ? 50 : 0), direction: dir(p), fill: "both" },
+      );
+      return Promise.all([sheet, ...plates].map((a) => a.finished));
     },
   };
 
@@ -420,7 +462,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
   function cancel(el: HTMLElement) {
     for (const a of el.getAnimations()) if (!("animationName" in a)) a.cancel();
     win.clearTimeout(timers.get(el));
-    el.style.maskImage = "";
+    clearMask(el);
   }
 
   function play(el: HTMLElement, open: boolean) {
@@ -440,7 +482,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
       const ease = cs.getPropertyValue("--motion-ease-enter").trim() || "ease-out";
       const to = rectOf(el);
       const from = trigger ? rectOf(trigger) : { x: to.x + to.w / 2, y: to.y, w: 0, h: 0 };
-      el.style.setProperty("--reveal-out", `${Math.round(duration * (kind === "drop" ? 1.2 : 0.8))}ms`);
+      el.style.setProperty("--reveal-out", `${Math.round(duration * CLOSING[kind])}ms`);
       void PLAYERS[kind]({ el, from, to, open, duration, ease }).catch(() => undefined);
     };
     if (!open) return start();

@@ -61,18 +61,21 @@ A preset id (`calm`, `spring`, `cinema`, `glitch`, `typewriter`, `origami`, `pun
 
 `{ "id": <material>, "params": {…}, "reveal": "auto" | <reveal> }`. `MATERIALS` lists each material with its params (name, range, default): the theme studio builds its sliders from that list, and so can any editor.
 
-| Material | Params                                                                                 | Reveal    |
-| -------- | -------------------------------------------------------------------------------------- | --------- |
-| `solid`  | none: the style as designed                                                            | none      |
-| `glass`  | `frost` px, `fill` %                                                                   | none      |
-| `liquid` | `variant` organic/crystal/mercury, `liquidity`, `chroma` (dispersion), `frost`, `fill` | `drop`    |
-| `pixel`  | `cell` px, `dither`                                                                    | `pixel`   |
-| `holo`   | `iris`, `hue`, `fill`                                                                  | none      |
-| `riso`   | `misregister` px, `grain`                                                              | `print`   |
-| `paper`  | `grain`                                                                                | `ink`     |
-| `clay`   | `puff`                                                                                 | `inflate` |
+| Material | What it is                                                                                         | Params                                                                                 | Reveal    |
+| -------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------- |
+| `solid`  | The style as designed                                                                              | none                                                                                   | none      |
+| `glass`  | Frosted translucent panes with a lit rim                                                           | `frost` px, `fill` %                                                                   | none      |
+| `liquid` | Thick lit glass; overlays refract live; filled buttons are tinted drops, quiet ones clear glass    | `variant` organic/crystal/mercury, `liquidity`, `chroma` (dispersion), `frost`, `fill` | `drop`    |
+| `pixel`  | An 8-bit game screen: stepped corners, painted ink frames, hard shadows, on panels and controls    | `cell` (pixel size, px), `steps` (corner steps, 0-4), `depth` (shadow, pixels)         | `pixel`   |
+| `riso`   | Two inks: crisp text and lines, a colour plate off register behind the shapes, never behind text   | `misregister` px, `grain`                                                              | `print`   |
+| `paper`  | Matte stock: warm, even, a fine tooth, ink-line edges, flat printed controls                       | `grain` (tooth)                                                                        | `ink`     |
+| `clay`   | Soft lumps lit from the top left: tinted drop shadow, lit and shaded inner edges, generous corners | `puff`                                                                                 | `inflate` |
 
-A reveal is how an overlay appears from its trigger: `drop` (a liquid drop grows out of the button and becomes the panel), `pixel` (cells deploy from the trigger), `ink` (a rule is drawn, the panel printed under it), `inflate`, `print` (two ink passes slide into register). Any material can take any reveal.
+A material that does not exist any more (`holo` was removed) falls back on `auto`, like any unknown value.
+
+A reveal is how an overlay appears from its trigger: `drop` (liquid wells up from the button's edge, beads, and spreads into the panel with a slight swell; closing, it drains back), `pixel` (cells deploy from the trigger), `ink` (a rule is drawn, the panel printed under it), `inflate` (the panel puffs out of the trigger, round and small, past full size and settles), `print` (two ink passes, the accent then the text ink, slide in from either side and land in register; the sheet prints as they meet). Any material can take any reveal.
+
+How the materials reach controls: a button is `data-slot="button"` or the trigger it became through `asChild` (which keeps its `data-variant`); the materials restyle them by variant and keep the focus ring Tailwind composes into `box-shadow`. Pixel corners are a mask (union of rectangles, the shadow's rectangles included) and a frame painted as background, so the shadow and the frame follow the stairs; the pixel reveal hands the mask back when it ends.
 
 ### Atmosphere
 
@@ -96,7 +99,7 @@ A reveal is how an overlay appears from its trigger: `drop` (a liquid drop grows
 - **Fields.** A focused input, textarea or select trigger lands its focus ring; `aria-invalid="true"` shakes once; a checkbox draws its check.
 - **Progress and meters** grow in from zero.
 - **Page transitions.** With an animation preset, `document.startViewTransition` (React Router: `viewTransition` on `Link`/`NavLink`) crossfades with the preset's timing.
-- **Controls follow the material.** Liquid buttons swell and squash on press, clay ones lift and sink, pixel ones snap in steps, holo primaries shimmer: no prop, only `data-slot` and the material.
+- **Controls follow the material.** Liquid buttons swell and squash on press, clay ones lift and sink, pixel ones drop onto their shadow in steps, riso ones land on their colour plate: no prop, only `data-slot` and the material.
 
 ## The component contract
 

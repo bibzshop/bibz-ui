@@ -61,7 +61,6 @@ const STYLES_FOR: Record<string, readonly string[]> = {
   glass: ["glass", "modern"],
   liquid: ["modern", "glass"],
   pixel: ["bitmap"],
-  holo: ["modern", "flat"],
   riso: ["flat", "brutalist"],
   paper: ["notion", "flat"],
   clay: ["clay", "neumorph"],
@@ -88,8 +87,7 @@ export function seedTheme(seed: string): Record<string, unknown> {
     else params[k] = v;
   }
 
-  const backdrop =
-    translucent || material === "holo" ? "orbs" : pick(["plain", "mesh", "aurora", "gradient", "shapes", "grid"]);
+  const backdrop = translucent ? "orbs" : pick(["plain", "mesh", "aurora", "gradient", "shapes", "grid"]);
   const shaders: Record<string, number> = {};
   for (const s of ["noise", "paper", "halftone", "scan", "vignette", "glow"])
     if (r() < 0.22) shaders[s] = Math.round((0.2 + r() * 0.5) * 100) / 100;

@@ -73,6 +73,26 @@ describe("engine", () => {
     }
   });
 
+  it("falls back on auto for the removed holo material", () => {
+    expect(parseTheme({ material: { id: "holo", params: { iris: 60 } } }).material.id).toBe("auto");
+  });
+
+  it("cuts pixel corners with a mask and paints no dither on surfaces", () => {
+    const config = { animation: "auto", atmosphere: DEFAULT_THEME.atmosphere, tweaks: {}, texture: 1 } as const;
+    const out = engineOutput({ ...config, material: { id: "pixel", params: { steps: 3 }, reveal: "auto" } }, false);
+    expect(out.vars["--surface-raised-sheen"]).not.toContain("svg");
+    expect(out.vars["--mat-px-mask"]?.split("linear-gradient").length).toBeGreaterThan(4);
+    expect(out.vars["--surface-floating-shadow"]).toMatch(/^6px 6px 0 0/);
+  });
+
+  it("takes a material's dark-mode values in dark mode only", () => {
+    const config = { animation: "auto", atmosphere: DEFAULT_THEME.atmosphere, tweaks: {}, texture: 1 } as const;
+    const material = { id: "liquid", params: {}, reveal: "auto" } as const;
+    expect(engineOutput({ ...config, material }, true).vars["--mat-backdrop"]).toContain("brightness(0.62)");
+    expect(engineOutput({ ...config, material }, false).vars["--mat-backdrop"]).not.toContain("brightness");
+    expect(Object.keys(engineOutput({ ...config, material }, true).vars).some((k) => k.endsWith("-dark"))).toBe(false);
+  });
+
   it("puts every shader on the chosen layer", () => {
     const shaders = Object.fromEntries(SHADERS.map((s) => [s.id, 0.5]));
     for (const backdrop of BACKDROPS) {

@@ -46,13 +46,13 @@ const PARAM_WORDS: Record<string, string> = {
   variant: "Organic bends softly, crystal has sharp facets, mercury is a dense metal.",
   liquidity: "How strongly the edges bend the light behind them. It shows on overlays: open the menu.",
   chroma: "Rainbow split at the edges, like a prism. It shows on overlays: open the menu.",
-  cell: "The size of one pixel of the surface, and of the cells of the pixel reveal.",
-  dither: "How strong the dither pattern is on every surface.",
-  iris: "How much the foil shifts colour. Move the pointer over a card.",
-  hue: "Turns the foil's colours around the wheel.",
-  misregister: "How far the two inks are off each other: the coloured offset behind each surface.",
-  grain: "The texture of the stock, printed on every surface.",
-  puff: "How inflated the volumes look: the inner light and the soft drop shadow.",
+  cell: "The size of one pixel: the frame's thickness, the corner steps, the shadow, and the cells of the pixel reveal.",
+  steps:
+    "How round the corners are, in pixel steps: 0 is square, 4 is a big staircase. Buttons and fields take one notch.",
+  depth: "How far the hard shadow drops, in pixels. Pressed buttons fall onto it.",
+  misregister: "How far the colour plate behind each shape is off register. The text never moves.",
+  grain: "The tooth of the stock, very fine: a texture you feel more than see.",
+  puff: "How inflated the volumes look: the inner light, the inner shade and the soft drop shadow.",
 };
 
 /** The backdrop a material is shown over in its tile: translucent ones need something to show through. */
@@ -328,7 +328,7 @@ function PoseSliders({
       <SliderRow
         k={k}
         label="Blur at start"
-        hint="Comes into focus as it arrives. Dropped on glass, liquid and holo: a blur would break their transparency."
+        hint="Comes into focus as it arrives. Dropped on glass and liquid: a blur would break their transparency."
         value={pose.blur ?? 0}
         min={0}
         max={24}

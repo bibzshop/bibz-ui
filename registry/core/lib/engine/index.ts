@@ -63,6 +63,8 @@ export const ENGINE_ATTRS = [
 ] as const;
 
 const SURFACES = ["raised", "overlay", "floating"] as const;
+/** Material values that only feed the roles above, never read directly. */
+const ROLE_ONLY = /^--mat-(sheen|rim$|shadow)/;
 
 export function engineOutput(config: EngineConfig, dark: boolean): EngineOutput {
   const vars: Record<string, string> = {};
@@ -76,7 +78,13 @@ export function engineOutput(config: EngineConfig, dark: boolean): EngineOutput 
   }
 
   const material = resolveMaterial(config.material);
-  const mv = materialVars(material, config.material.params, config.texture);
+  const compiled = materialVars(material, config.material.params, config.texture);
+  // A material may give a value its own dark-mode take, `--mat-<name>-dark`.
+  const mv = Object.fromEntries(
+    Object.entries(compiled)
+      .filter(([k]) => !k.endsWith("-dark"))
+      .map(([k, v]) => [k, (dark && compiled[`${k}-dark`]) || v]),
+  );
   if (material !== "solid") attrs["data-material"] = material;
   const reveal = resolveReveal(config.material);
   if (reveal !== "none") attrs["data-reveal"] = reveal;
@@ -87,33 +95,22 @@ export function engineOutput(config: EngineConfig, dark: boolean): EngineOutput 
   Object.assign(attrs, atmosphere.attrs);
 
   // Surface roles: the material's sheen under the atmosphere's in-surface shaders.
-  const matSheen = (dark && mv["--mat-sheen-dark"]) || mv["--mat-sheen"];
-  const sheen = [vars["--atmosphere-surface"], matSheen].filter(Boolean).join(", ");
+  const sheen = [vars["--atmosphere-surface"], mv["--mat-sheen"]].filter(Boolean).join(", ");
   for (const level of SURFACES) {
     if (sheen) vars[`--surface-${level}-sheen`] = sheen;
     if (mv["--mat-backdrop"]) vars[`--surface-${level}-backdrop`] = mv["--mat-backdrop"];
   }
   if (mv["--mat-backdrop"]) vars["--rail-backdrop"] = mv["--mat-backdrop"];
-  if (mv["--mat-rim"] && material !== "pixel") {
+  if (mv["--mat-rim"]) {
     vars["--surface-raised-shadow"] = `${mv["--mat-rim"]}, 0 8px 24px -12px oklch(0 0 0 / 0.25)`;
     vars["--surface-overlay-shadow"] = `${mv["--mat-rim"]}, 0 14px 40px -10px oklch(0 0 0 / 0.35)`;
     vars["--surface-floating-shadow"] = `${mv["--mat-rim"]}, 0 24px 60px -12px oklch(0 0 0 / 0.45)`;
   }
-  if (mv["--mat-shadow"]) for (const level of SURFACES) vars[`--surface-${level}-shadow`] = mv["--mat-shadow"];
+  if (mv["--mat-shadow"])
+    for (const level of SURFACES) vars[`--surface-${level}-shadow`] = mv[`--mat-shadow-${level}`] ?? mv["--mat-shadow"];
   if (mv["--mat-shadow-control"]) vars["--control-shadow"] = mv["--mat-shadow-control"];
-  for (const key of [
-    "--mat-fill",
-    "--mat-fill-overlay",
-    "--mat-fill-floating",
-    "--mat-backdrop",
-    "--mat-backdrop-live",
-    "--mat-rim-control",
-    "--mat-inset",
-    "--mat-text-shadow",
-    "--mat-offset",
-    "--mat-cell",
-  ])
-    if (mv[key]) vars[key] = mv[key];
+  // Everything else a material compiles is read by engine.css as is.
+  for (const [key, value] of Object.entries(mv)) if (!ROLE_ONLY.test(key)) vars[key] = value;
 
   // Tweaks last: an explicit shadow or colour wins over the material's.
   Object.assign(vars, tweakVars(config.tweaks, dark));
