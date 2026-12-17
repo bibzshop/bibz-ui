@@ -121,3 +121,11 @@ html[data-swipe="prev"]:is([data-animation], :not([data-animation])) {
     text-overflow: ellipsis;
   }
 }
+
+/* The bubble is a tool: its controls stay plain while the atmosphere textures the stage. */
+[data-studio-bubble] {
+  --atmosphere-primary: none;
+  --atmosphere-secondary: none;
+  --atmosphere-surface: none;
+  --atmosphere-data: none;
+}

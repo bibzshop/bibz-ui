@@ -8,6 +8,65 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-13-0",
+    version: "1.13.0",
+    date: "Dec 17, 2026",
+    title: "The engine, redrawn",
+    summary:
+      "Materials, reveals, motion and atmosphere reworked from design references. Pixel becomes an 8-bit game interface, clay and paper are rebuilt, liquid bends light only at its edge, and the holographic material is gone. The atmosphere is now a finish per part of the interface, and data follows it. Radius, shadow and colour tweaks reach every style, brands included, and a colour scheme is an eight-step scale built from one primary.",
+    changes: [
+      {
+        id: "1130-1",
+        category: "breaking",
+        title:
+          "Material: `holo` and the Holo preset are removed (a stored `holo` reads as the style's own); pixel takes `cell`, `steps` and `depth` instead of `dither`",
+        ref: "theme",
+      },
+      {
+        id: "1130-2",
+        category: "improved",
+        title:
+          "Materials: pixel with stepped corners and hard shadows on every control, clay as lit volumes, paper as stacked sheets, legible riso, liquid with an edge lens, dark-mode values and a chrome mercury; drop, inflate and print reveals redone",
+        ref: "theme · preset-pixel · preset-arcade · preset-screen · preset-clay · preset-editorial · preset-riso · preset-mercury",
+      },
+      {
+        id: "1130-3",
+        category: "breaking",
+        title:
+          "Atmosphere: `targets` gives each part (ground, blocks, primary, secondary, data, film) its own texture and amount, with `vignette` and `glow` beside them; the former `shaders` and `layer` are still read",
+        ref: "theme",
+      },
+      {
+        id: "1130-4",
+        category: "improved",
+        title:
+          "Atmosphere: progress, meters, charts and status bars take their part's texture; grain, paper, dots, lines and a new pixel texture redrawn; dot grid and gradients redrawn",
+        ref: "theme",
+      },
+      {
+        id: "1130-5",
+        category: "improved",
+        title:
+          "Animation: glitch redone (channel split, slices, lock-on) with a restrained page version, wipes leave forwards, faster cinema, capped stagger and overlay times, reduced motion honoured by every preset",
+        ref: "theme",
+      },
+      {
+        id: "1130-6",
+        category: "fixed",
+        title:
+          "Tweaks: radius, shadow and exact colours apply on every style, brands included; effects add to a shadow instead of replacing it; a light preview inside a dark page stays light",
+        ref: "theme · styles-all",
+      },
+      {
+        id: "1130-7",
+        category: "improved",
+        title:
+          "Neumorphism: real paired relief, distinct button variants, pressed states, wells for fields; Ocean, Forest, Amber and the custom palette pass AA on their primary",
+        ref: "style-neumorph · theme",
+      },
+    ],
+  },
+  {
     id: "v1-12-0",
     version: "1.12.0",
     date: "Dec 15, 2026",
