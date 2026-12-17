@@ -122,7 +122,7 @@
 
 /* Dark — a warm charcoal, not black; the planes climb a step at a time and
    the ink is about 80% white, warm. */
-:is(.dark, .dark *)[data-skin="notion"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="notion"][data-skin] {
   --notion-ink: oklch(0.9 0.004 85);
   --notion-shade: oklch(0.08 0.004 70);
 

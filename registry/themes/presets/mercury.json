@@ -24,18 +24,26 @@
       "variant": "mercury",
       "liquidity": 45,
       "chroma": 10,
-      "frost": 3
+      "frost": 3,
+      "fill": 34
     }
   },
   "atmosphere": {
     "backdrop": "aurora",
-    "colors": ["#6f7d91", "#8d9aac", "#3f4c5f"],
-    "shaders": {
-      "noise": 0.3,
-      "vignette": 0.4
-    }
+    "colors": ["#9aa7b8", "#d3dae4", "#5a6576"],
+    "targets": {
+      "blocks": { "texture": "noise", "amount": 0.2 }
+    },
+    "vignette": 0.3
   },
   "tweaks": {
-    "radius": 24
+    "radius": 24,
+    "dark": {
+      "page": "#0d0f12",
+      "surface": "#2b3038",
+      "text": "#f2f5f9",
+      "accent": "#dfe4ec",
+      "accentText": "#14171b"
+    }
   }
 }

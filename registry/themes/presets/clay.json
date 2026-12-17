@@ -24,12 +24,7 @@
       "puff": 65
     }
   },
-  "atmosphere": {
-    "backdrop": "plain",
-    "shaders": {
-      "noise": 0.15
-    }
-  },
+  "atmosphere": { "backdrop": "plain" },
   "tweaks": {
     "radius": 28,
     "colors": {
@@ -38,6 +33,13 @@
       "text": "#3a2a22",
       "accent": "#cf4f27",
       "accentText": "#fff6ee"
+    },
+    "dark": {
+      "page": "#2a201b",
+      "surface": "#3a2d26",
+      "text": "#f6e9df",
+      "accent": "#e8693f",
+      "accentText": "#1f1410"
     }
   }
 }

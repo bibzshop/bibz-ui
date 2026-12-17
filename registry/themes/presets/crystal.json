@@ -27,11 +27,7 @@
       "frost": 0
     }
   },
-  "atmosphere": {
-    "backdrop": "orbs",
-    "colors": ["#7c5cff", "#00d1c1", "#e0702a"],
-    "shaders": {}
-  },
+  "atmosphere": { "backdrop": "orbs", "colors": ["#7c5cff", "#00d1c1", "#e0702a"] },
   "tweaks": {
     "radius": 28,
     "dark": {

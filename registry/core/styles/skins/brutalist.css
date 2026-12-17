@@ -110,7 +110,7 @@
 }
 
 /* Dark: deep charcoal-ink canvas with clean off-white rules and crisp hard offsets. */
-:is(.dark, .dark *)[data-skin="brutalist"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="brutalist"][data-skin] {
   --brutalist-ink: oklch(0.92 0.008 90);
 
   --surface-page: oklch(0.14 0.005 90);

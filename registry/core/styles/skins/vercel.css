@@ -114,7 +114,7 @@
 }
 
 /* Dark: true pitch-black OLED with crisp hairline elevation. */
-:is(.dark, .dark *)[data-skin="vercel"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="vercel"][data-skin] {
   --surface-page: oklch(0.06 0 0);
   --surface-sunken: oklch(0.09 0 0);
   --surface-base: oklch(0.08 0 0);

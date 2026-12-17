@@ -6,13 +6,15 @@
  *
  *   data-animation      a motion preset: overlays and `animate-enter` content
  *                       play the var-driven keyframes below (`--anim-*`)
- *   data-material       glass | liquid | pixel | holo | riso | paper | clay
+ *   data-material       glass | liquid | pixel | riso | paper | clay
  *   data-mat-fill       translucent material: every `surface-*` element's
  *                       fill is mixed with transparency (`--mat-fill`)
  *   data-reveal         the overlay materialisation the runtime plays;
  *                       `data-reveal-active` on the overlay while it does
  *   data-backdrop       atmosphere: `--atmosphere-under` paints the ground
  *   data-shade="over"   atmosphere: `--atmosphere-over` covers everything
+ *   data-atmosphere     atmosphere: the in-page targets that have a finish
+ *                       (blocks primary secondary data)
  *   data-engine         the runtime is mounted (SVG filters exist)
  *
  * The contract for components: a surface carries its `surface-<level>`
@@ -54,42 +56,240 @@
       translate(calc(var(--anim-dx, 0) * var(--anim-d, 0px) * 0.5), calc(var(--anim-dy, 1) * var(--anim-d, 0px) * 0.5))
       scale(var(--anim-s, 1)) rotate(calc(var(--anim-r, 0deg) * 0.5)) skewX(var(--anim-k, 0deg));
     filter: blur(calc(var(--anim-b, 0px) * var(--anim-blur-ok, 1) * 0.5));
-    clip-path: var(--anim-clip-from, none);
+    clip-path: var(--anim-clip-exit, var(--anim-clip-from, none));
   }
 }
-/* Seeded jitter: the same four slices for every element, scaled by `--anim-glitch`. */
+
+/* A signal locking on, frame by frame: every frame is held (`steps(1)`), so
+   the preset's own easing does not smear them. The colour channels split
+   (text-shadow on the text, a drop-shadow fringe on the box), slices of the
+   picture drop out while it jumps sideways, it flickers twice, then it sits
+   at rest. Every offset, slice and flicker scales with `--anim-glitch`: at 0
+   it is a plain cut. The fringe is a filter, so backdrop materials turn it
+   off (`--glitch-fringe: none`). */
 @keyframes bibz-glitch-in {
-  from {
+  0% {
+    animation-timing-function: steps(1, end);
     opacity: var(--anim-o, 0);
     transform: translate(calc(var(--anim-dx, 0) * var(--anim-d, 0px)), calc(var(--anim-dy, 1) * var(--anim-d, 0px)))
       scale(var(--anim-s, 1)) rotate(var(--anim-r, 0deg)) skewX(var(--anim-k, 0deg));
-    clip-path: inset(0 -80px 0 -80px);
+    /* Every property starts here, or the preset's easing would play its first stretch. */
+    clip-path: none;
+    mask-image: none;
+    mask-clip: no-clip;
+    text-shadow: var(--mat-text-shadow, none);
+    filter: none;
   }
-  20% {
+  8% {
+    animation-timing-function: steps(1, end);
     opacity: 1;
-    transform: translate(calc(var(--anim-glitch) * -9px), calc(var(--anim-glitch) * 3px)) scale(1) rotate(0deg)
-      skewX(calc(var(--anim-glitch) * 9deg));
-    clip-path: inset(12% -80px 30% -80px);
+    transform: translateX(calc(var(--anim-glitch, 0) * -10px));
+    clip-path: inset(calc(var(--anim-glitch, 0) * 34%) -80px calc(var(--anim-glitch, 0) * 44%) -80px);
+    text-shadow: var(--glitch-split-4);
+    filter: var(--glitch-fringe, var(--glitch-fringe-4));
   }
-  40% {
-    transform: translate(calc(var(--anim-glitch) * 7px), calc(var(--anim-glitch) * -2px)) scale(1) rotate(0deg)
-      skewX(calc(var(--anim-glitch) * -6deg));
-    clip-path: inset(48% -80px 6% -80px);
-  }
-  60% {
-    transform: translate(calc(var(--anim-glitch) * -4px), calc(var(--anim-glitch) * 1px)) scale(1) rotate(0deg)
-      skewX(calc(var(--anim-glitch) * 4deg));
-    clip-path: inset(4% -80px 62% -80px);
-  }
-  80% {
-    transform: translate(calc(var(--anim-glitch) * 2px), 0px) scale(1) rotate(0deg) skewX(calc(var(--anim-glitch) * -2deg));
-    clip-path: inset(22% -80px 14% -80px);
-  }
-  to {
+  18% {
+    animation-timing-function: steps(1, end);
     opacity: 1;
-    transform: translate(0px, 0px) scale(1) rotate(0deg) skewX(0deg);
-    clip-path: inset(-80px -80px -80px -80px);
+    transform: translateX(calc(var(--anim-glitch, 0) * 12px)) skewX(calc(var(--anim-glitch, 0) * -7deg));
+    clip-path: var(--glitch-tear-a);
+    mask-image: var(--glitch-scan);
+    text-shadow: var(--glitch-split-3r);
+    filter: var(--glitch-fringe, var(--glitch-fringe-3r));
   }
+  28% {
+    animation-timing-function: steps(1, end);
+    opacity: calc(1 - var(--anim-glitch, 0) * 0.7);
+    transform: translateX(calc(var(--anim-glitch, 0) * -4px));
+    clip-path: none;
+    mask-image: none;
+    text-shadow: var(--glitch-split-2);
+    filter: var(--glitch-fringe, var(--glitch-fringe-2));
+  }
+  38% {
+    animation-timing-function: steps(1, end);
+    opacity: 1;
+    transform: translateX(calc(var(--anim-glitch, 0) * 7px));
+    clip-path: var(--glitch-tear-b);
+    mask-image: var(--glitch-scan);
+    text-shadow: var(--glitch-split-2r);
+    filter: var(--glitch-fringe, var(--glitch-fringe-2r));
+  }
+  50% {
+    animation-timing-function: steps(1, end);
+    opacity: 1;
+    transform: translateX(calc(var(--anim-glitch, 0) * -2px));
+    clip-path: var(--glitch-tear-c);
+    mask-image: none;
+    text-shadow: var(--glitch-split-1);
+    filter: var(--glitch-fringe, var(--glitch-fringe-1));
+  }
+  62% {
+    animation-timing-function: steps(1, end);
+    opacity: calc(1 - var(--anim-glitch, 0) * 0.35);
+    transform: none;
+    clip-path: none;
+    text-shadow: var(--glitch-split-1);
+    filter: none;
+  }
+  74% {
+    animation-timing-function: steps(1, end);
+    opacity: 1;
+    transform: none;
+    /* Liquid's own legibility shadow, so the lock-on does not snap at the end. */
+    text-shadow: var(--mat-text-shadow, none);
+    filter: none;
+  }
+}
+/* The same signal dropping: it tears, jumps and splits, then is cut. */
+@keyframes bibz-glitch-out {
+  0% {
+    animation-timing-function: steps(1, end);
+    opacity: 1;
+    transform: translateX(calc(var(--anim-glitch, 0) * 4px));
+    clip-path: none;
+    mask-image: none;
+    mask-clip: no-clip;
+    text-shadow: var(--glitch-split-2);
+    filter: var(--glitch-fringe, var(--glitch-fringe-2));
+  }
+  25% {
+    animation-timing-function: steps(1, end);
+    transform: translateX(calc(var(--anim-glitch, 0) * -9px)) skewX(calc(var(--anim-glitch, 0) * 6deg));
+    clip-path: var(--glitch-tear-a);
+    mask-image: var(--glitch-scan);
+    text-shadow: var(--glitch-split-3r);
+    filter: var(--glitch-fringe, var(--glitch-fringe-3r));
+  }
+  50% {
+    animation-timing-function: steps(1, end);
+    opacity: calc(1 - var(--anim-glitch, 0) * 0.6);
+    transform: translateX(calc(var(--anim-glitch, 0) * 3px));
+    clip-path: var(--glitch-tear-b);
+    mask-image: none;
+    text-shadow: var(--glitch-split-2);
+    filter: var(--glitch-fringe, var(--glitch-fringe-2));
+  }
+  70% {
+    animation-timing-function: steps(1, end);
+    opacity: 1;
+    transform: translateX(calc(var(--anim-glitch, 0) * 11px));
+    clip-path: inset(calc(var(--anim-glitch, 0) * 40%) -80px calc(var(--anim-glitch, 0) * 46%) -80px);
+    text-shadow: var(--glitch-split-4);
+    filter: var(--glitch-fringe, var(--glitch-fringe-4));
+  }
+  86%,
+  100% {
+    opacity: var(--anim-o, 0);
+    transform: none;
+    clip-path: none;
+    text-shadow: none;
+    filter: none;
+  }
+}
+/* A whole page glitches with restraint: a full-screen flicker or tear is
+   tiring on every navigation (and a page snapshot takes no text-shadow, so
+   there is no colour split to show). One jump with scanlines, one thin tear,
+   no flicker and no blank frame, locked within half the time. */
+@keyframes bibz-glitch-page-in {
+  0% {
+    animation-timing-function: steps(1, end);
+    transform: translateX(calc(var(--anim-glitch, 0) * -6px));
+    clip-path: none;
+    mask-image: var(--glitch-scan);
+    mask-clip: no-clip;
+  }
+  22% {
+    animation-timing-function: steps(1, end);
+    transform: translateX(calc(var(--anim-glitch, 0) * 3px));
+    clip-path: var(--glitch-tear-c);
+    mask-image: none;
+  }
+  44%,
+  100% {
+    transform: none;
+    clip-path: none;
+  }
+}
+/* The old page jumps once and is cut: the two snapshots add up (the UA
+   blends them `plus-lighter`), so a lingering old page would stripe the new. */
+@keyframes bibz-glitch-page-out {
+  0% {
+    animation-timing-function: steps(1, end);
+    transform: translateX(calc(var(--anim-glitch, 0) * 4px));
+    mask-image: var(--glitch-scan);
+    mask-clip: no-clip;
+  }
+  35%,
+  100% {
+    opacity: 0;
+    transform: none;
+    mask-image: none;
+  }
+}
+/* Declared on the animated element itself, so a reduced-motion zero on its
+   `--anim-glitch` reaches every frame. */
+[data-animation-kind="glitch"] :is(.animate-enter, [data-entering], [data-slot$="-content"]),
+html[data-animation-kind="glitch"]::view-transition-old(root),
+html[data-animation-kind="glitch"]::view-transition-new(root) {
+  --glitch-red: oklch(0.64 0.26 25 / calc(var(--anim-glitch, 0) * 0.85));
+  --glitch-cyan: oklch(0.82 0.15 205 / calc(var(--anim-glitch, 0) * 0.85));
+  --glitch-split-4: calc(var(--anim-glitch, 0) * -4px) 0 var(--glitch-red),
+    calc(var(--anim-glitch, 0) * 4px) 0 var(--glitch-cyan);
+  --glitch-split-3r: calc(var(--anim-glitch, 0) * 3px) 0 var(--glitch-red),
+    calc(var(--anim-glitch, 0) * -3px) 0 var(--glitch-cyan);
+  --glitch-split-2: calc(var(--anim-glitch, 0) * -2px) 0 var(--glitch-red),
+    calc(var(--anim-glitch, 0) * 2px) 0 var(--glitch-cyan);
+  --glitch-split-2r: calc(var(--anim-glitch, 0) * 2px) 0 var(--glitch-red),
+    calc(var(--anim-glitch, 0) * -2px) 0 var(--glitch-cyan);
+  --glitch-split-1: calc(var(--anim-glitch, 0) * -1px) 0 var(--glitch-red),
+    calc(var(--anim-glitch, 0) * 1px) 0 var(--glitch-cyan);
+  --glitch-fringe-4: drop-shadow(calc(var(--anim-glitch, 0) * -4px) 0 0 var(--glitch-red))
+    drop-shadow(calc(var(--anim-glitch, 0) * 4px) 0 0 var(--glitch-cyan));
+  --glitch-fringe-3r: drop-shadow(calc(var(--anim-glitch, 0) * 3px) 0 0 var(--glitch-red))
+    drop-shadow(calc(var(--anim-glitch, 0) * -3px) 0 0 var(--glitch-cyan));
+  --glitch-fringe-2: drop-shadow(calc(var(--anim-glitch, 0) * -2px) 0 0 var(--glitch-red))
+    drop-shadow(calc(var(--anim-glitch, 0) * 2px) 0 0 var(--glitch-cyan));
+  --glitch-fringe-2r: drop-shadow(calc(var(--anim-glitch, 0) * 2px) 0 0 var(--glitch-red))
+    drop-shadow(calc(var(--anim-glitch, 0) * -2px) 0 0 var(--glitch-cyan));
+  --glitch-fringe-1: drop-shadow(calc(var(--anim-glitch, 0) * -1px) 0 0 var(--glitch-red))
+    drop-shadow(calc(var(--anim-glitch, 0) * 1px) 0 0 var(--glitch-cyan));
+  /* Interlaced scanlines: every other pair of rows fades out. */
+  --glitch-scan: repeating-linear-gradient(#000 0 2px, rgb(0 0 0 / calc(1 - var(--anim-glitch, 0) * 0.6)) 2px 4px);
+  /* A horizontal slice torn out of the picture, its height scaled by the glitch. */
+  --glitch-tear-a: polygon(
+    -80px -80px,
+    calc(100% + 80px) -80px,
+    calc(100% + 80px) 56%,
+    -80px 56%,
+    -80px calc(56% + var(--anim-glitch, 0) * 16%),
+    calc(100% + 80px) calc(56% + var(--anim-glitch, 0) * 16%),
+    calc(100% + 80px) calc(100% + 80px),
+    -80px calc(100% + 80px)
+  );
+  --glitch-tear-b: polygon(
+    -80px -80px,
+    calc(100% + 80px) -80px,
+    calc(100% + 80px) 20%,
+    -80px 20%,
+    -80px calc(20% + var(--anim-glitch, 0) * 10%),
+    calc(100% + 80px) calc(20% + var(--anim-glitch, 0) * 10%),
+    calc(100% + 80px) calc(100% + 80px),
+    -80px calc(100% + 80px)
+  );
+  --glitch-tear-c: polygon(
+    -80px -80px,
+    calc(100% + 80px) -80px,
+    calc(100% + 80px) 66%,
+    -80px 66%,
+    -80px calc(66% + var(--anim-glitch, 0) * 5%),
+    calc(100% + 80px) calc(66% + var(--anim-glitch, 0) * 5%),
+    calc(100% + 80px) calc(100% + 80px),
+    -80px calc(100% + 80px)
+  );
+}
+[data-mat-fill] {
+  --glitch-fringe: none;
 }
 @keyframes bibz-hold {
   to {
@@ -99,6 +299,7 @@
 
 [data-animation] .animate-enter {
   animation-name: bibz-pose-in;
+  animation-delay: min(calc(var(--motion-stagger) * var(--stagger, 0)), var(--anim-stagger-max, 1s));
   transform-origin: var(--anim-origin-fold, 50% 50%);
   --anim-o: var(--anim-enter-opacity);
   --anim-d: var(--anim-enter-distance);
@@ -124,6 +325,16 @@
   --anim-rx: var(--anim-overlay-rotate-x);
   --anim-k: var(--anim-overlay-skew);
   --anim-b: var(--anim-overlay-blur);
+  /* A menu is used many times a day: whatever the preset, it opens within
+     450ms and leaves faster than it came. */
+  --anim-overlay-time: min(var(--motion-duration-base), 450ms);
+  /* A dialog is large and centred: half the travel, turn and zoom of a menu. */
+  &:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+    --anim-d: calc(var(--anim-overlay-distance) * 0.5);
+    --anim-s: calc(1 - (1 - var(--anim-overlay-scale)) * 0.5);
+    --anim-r: calc(var(--anim-overlay-rotate) * 0.5);
+    --anim-rx: calc(var(--anim-overlay-rotate-x) * 0.5);
+  }
   &[data-side="bottom"] {
     --anim-dx: 0;
     --anim-dy: -1;
@@ -142,24 +353,26 @@
   }
   &[class*="animate-in"]:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) {
     animation-name: bibz-pose-in;
+    animation-duration: var(--anim-overlay-time);
   }
   &[class*="animate-out"][data-state="closed"] {
     animation-name: bibz-pose-out;
+    animation-duration: calc(var(--anim-overlay-time) * 0.6);
   }
-}
-[data-animation-kind="glitch"]
-  [data-slot$="-content"]:not([data-slot="sheet-content"], [data-slot="drawer-content"])[class*="animate-in"]:is(
-    [data-state="open"],
-    [data-state="delayed-open"],
-    [data-state="instant-open"]
-  ) {
-  animation-name: bibz-glitch-in;
+  /* Nested, so it outranks the two rules above. */
+  [data-animation-kind="glitch"]
+    &[class*="animate-in"]:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) {
+    animation-name: bibz-glitch-in;
+  }
+  [data-animation-kind="glitch"] &[class*="animate-out"][data-state="closed"] {
+    animation-name: bibz-glitch-out;
+  }
 }
 
 /* Entrance cascade: the runtime marks the items of a `[data-enter]` container. */
 [data-animation] [data-entering] {
   animation: bibz-pose-in var(--motion-duration-base) var(--motion-ease-enter) both;
-  animation-delay: calc(var(--motion-stagger) * var(--enter-i, 0));
+  animation-delay: min(calc(var(--motion-stagger) * var(--enter-i, 0)), var(--anim-stagger-max, 1s));
   transform-origin: var(--anim-origin-fold, 50% 50%);
   --anim-o: var(--anim-enter-opacity);
   --anim-d: var(--anim-enter-distance);
@@ -235,17 +448,19 @@
 }
 
 /* Page transitions (View Transitions API): the old page leaves in the exit
-   pose, the new one arrives in the entrance pose of the preset. */
+   pose, the new one arrives in the entrance pose of the preset. A page is
+   the largest thing that moves and the user asked for it: it leaves within
+   250ms and arrives within 500ms whatever the preset. */
 html[data-animation]::view-transition-old(root) {
-  animation: bibz-pose-out var(--motion-duration-fast) var(--motion-ease-exit) both;
+  animation: bibz-pose-out min(var(--motion-duration-fast), 250ms) var(--motion-ease-exit) both;
   --anim-o: 0;
   --anim-d: calc(var(--anim-enter-distance) * -0.6);
   --anim-s: 1;
   --anim-b: 0px;
 }
 html[data-animation]::view-transition-new(root) {
-  animation: bibz-pose-in var(--motion-duration-base) var(--motion-ease-enter) both;
-  animation-delay: calc(var(--motion-duration-fast) * 0.5);
+  animation: bibz-pose-in min(var(--motion-duration-base), 500ms) var(--motion-ease-enter) both;
+  animation-delay: calc(min(var(--motion-duration-fast), 250ms) * 0.5);
   --anim-o: var(--anim-enter-opacity);
   --anim-d: var(--anim-enter-distance);
   --anim-s: var(--anim-enter-scale);
@@ -253,14 +468,59 @@ html[data-animation]::view-transition-new(root) {
   --anim-k: var(--anim-enter-skew);
   --anim-b: var(--anim-enter-blur);
 }
+html[data-animation-kind="glitch"]::view-transition-old(root) {
+  animation-name: bibz-glitch-page-out;
+}
 html[data-animation-kind="glitch"]::view-transition-new(root) {
-  animation-name: bibz-glitch-in;
+  animation-name: bibz-glitch-page-in;
+  animation-delay: 0s;
 }
 
 /* Pressed controls follow the preset (`press` utility reads the scale). */
 [data-animation] [data-slot="button"]:active:not(:disabled) {
   translate: 0 var(--anim-press-y, 0px);
   rotate: var(--anim-press-rotate, 0deg);
+}
+
+/* Reduced motion, from the OS or the in-app switch: a preset still fades in
+   and out, but nothing travels, turns, wipes or glitches, and nothing waits
+   for its turn. Set on the moving element itself, `!important`, because the
+   pose arrives inline on <html> or on a preview box. */
+@media (prefers-reduced-motion: reduce) {
+  [data-animation] :is(.animate-enter, [data-entering], [data-slot$="-content"], [data-slot="button"]),
+  html[data-animation]::view-transition-old(root),
+  html[data-animation]::view-transition-new(root) {
+    --anim-d: 0px !important;
+    --anim-s: 1 !important;
+    --anim-r: 0deg !important;
+    --anim-rx: 0deg !important;
+    --anim-k: 0deg !important;
+    --anim-b: 0px !important;
+    --anim-glitch: 0 !important;
+    --anim-clip-from: none !important;
+    --anim-clip-to: none !important;
+    --anim-clip-exit: none !important;
+    --anim-press-y: 0px !important;
+    --anim-press-rotate: 0deg !important;
+    --motion-stagger: 0ms !important;
+  }
+}
+[data-motion="reduced"] :is(.animate-enter, [data-entering], [data-slot$="-content"], [data-slot="button"]),
+html[data-motion="reduced"]::view-transition-old(root),
+html[data-motion="reduced"]::view-transition-new(root) {
+  --anim-d: 0px !important;
+  --anim-s: 1 !important;
+  --anim-r: 0deg !important;
+  --anim-rx: 0deg !important;
+  --anim-k: 0deg !important;
+  --anim-b: 0px !important;
+  --anim-glitch: 0 !important;
+  --anim-clip-from: none !important;
+  --anim-clip-to: none !important;
+  --anim-clip-exit: none !important;
+  --anim-press-y: 0px !important;
+  --anim-press-rotate: 0deg !important;
+  --motion-stagger: 0ms !important;
 }
 
 /* ── reveals: the runtime animates, CSS only holds the part mounted ─────── */
@@ -300,49 +560,89 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
   }
 }
 
+/* A material that restyles a control's box-shadow keeps the focus ring
+   Tailwind composes into it (`--tw-ring-*`, read on the control itself, so
+   written out in each rule). A button is `data-slot="button"`, or the
+   trigger it became (`asChild`), which keeps its `data-variant`. */
+
+/* Liquid: thick, lit glass. Panels are lenses, controls are small drops. */
 [data-material="liquid"] {
   & :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating) {
     text-shadow: var(--mat-text-shadow);
   }
-  /* Live refraction only on what floats: few at a time, short-lived. On large
-     resting panes it costs a filter pass per frame and tears at the edges. */
-  &[data-engine] :is(.surface-overlay, .surface-floating) {
-    -webkit-backdrop-filter: var(--mat-backdrop-live);
-    backdrop-filter: var(--mat-backdrop-live);
+  /* Live refraction only on what floats: few at a time, short-lived. The
+     runtime cuts a lens to the pane's size (`--mat-lens`): clear in the
+     middle, bending light along a bezel at the edge. */
+  & :is(.surface-overlay, .surface-floating)[data-lens] {
+    -webkit-backdrop-filter: var(--mat-lens) var(--mat-lens-rest);
+    backdrop-filter: var(--mat-lens) var(--mat-lens-rest);
   }
-  /* Controls are small lenses: frosted, rimmed, they swell under the pointer
-     and squash when pressed. */
-  &
-    :is(
-      [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]),
-      [data-slot="input"],
-      [data-slot="textarea"],
-      [data-slot="select-trigger"],
-      [data-slot="tabs-list"][data-variant="default"],
-      [data-slot="switch"],
-      [data-slot="toggle-group"],
-      [data-slot="input-group"]
-    ) {
+  /* Rows of a liquid menu light up as a soft bead of glass, not a flat slab. */
+  & .surface-overlay :is([data-slot$="-item"], [data-slot$="-checkbox-item"], [data-slot$="-radio-item"]) {
+    border-radius: max(calc(var(--overlay-radius) - 4px), 8px);
+    &:is([data-highlighted], :hover) {
+      background-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.1 + l * 0.12));
+      box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.18);
+    }
+  }
+  & :is(.surface-overlay, .surface-floating) [data-slot$="-separator"] {
+    background-color: oklch(from var(--foreground) l c h / 0.12);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
     -webkit-backdrop-filter: var(--mat-backdrop);
     backdrop-filter: var(--mat-backdrop);
-    box-shadow: var(--mat-rim-control, none);
-  }
-  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
-    background-color: color-mix(in oklab, var(--background) 22%, transparent);
-  }
-  & [data-slot="button"] {
+    border-color: transparent;
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), 0 6px 16px -8px oklch(0 0 0 / 0.35);
     transition-property: color, background-color, border-color, box-shadow, scale, translate;
     transition-timing-function: var(--motion-ease-spring);
     transition-duration: var(--motion-duration-base);
+    &:hover:not(:disabled) {
+      scale: 1.04;
+    }
+    &:active:not(:disabled) {
+      scale: 1.06 0.92;
+    }
   }
-  & [data-slot="button"]:hover:not(:disabled) {
-    scale: 1.04;
+  /* Filled: a tinted drop, lit from above, its colour glowing through under it. */
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="default"], [data-variant="destructive"]) {
+    --lens: var(--primary);
+    background-image: var(--mat-lens-face);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), 0 1px 1px oklch(0 0 0 / 0.12),
+      0 8px 20px -8px color-mix(in oklab, var(--lens) 75%, transparent);
   }
-  & [data-slot="button"]:active:not(:disabled) {
-    scale: 1.08 0.9;
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="destructive"] {
+    --lens: var(--destructive);
+  }
+  /* Quiet: clear glass that takes the colour of what is behind it. */
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"], [data-variant="soft"]) {
+    background-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.08 + l * 0.22));
+    background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.14), transparent 60%);
+    color: var(--foreground);
+    /* White glass on a pale page needs an edge of its own. */
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), inset 0 0 0 1px oklch(from var(--surface-raised) 0 0 0 / calc(l * l * 0.13)),
+      0 6px 16px -8px oklch(0 0 0 / 0.3);
+    &:hover:not(:disabled) {
+      background-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.14 + l * 0.3));
+    }
+  }
+  /* Fields are wells in the glass: darker, shaded under the top edge. */
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    -webkit-backdrop-filter: var(--mat-backdrop);
+    backdrop-filter: var(--mat-backdrop);
+    background-color: oklch(from var(--surface-raised) calc(l * 0.9) c h / 0.35);
+    border-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.12 + l * 0.2));
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), inset 0 1px 3px oklch(0 0 0 / 0.16), inset 0 -1px 0 oklch(1 0 0 / 0.1);
+  }
+  & :is([data-slot="tabs-list"][data-variant="default"], [data-slot="toggle-group"], [data-slot="switch"]) {
+    -webkit-backdrop-filter: var(--mat-backdrop);
+    backdrop-filter: var(--mat-backdrop);
+    box-shadow: inset 0 1px 3px oklch(0 0 0 / 0.18), inset 0 -1px 0 oklch(1 0 0 / 0.12);
   }
   & [data-slot="switch-thumb"] {
-    box-shadow: var(--mat-rim-control, none), 0 2px 6px oklch(0 0 0 / 0.25);
+    background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0));
+    box-shadow: var(--mat-rim-control), 0 2px 6px oklch(0 0 0 / 0.28);
   }
   /* The selection is a lens sliding inside the bar: clear, rimmed, lit from above. */
   & :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"], [data-slot="segmented-control-indicator"]) {
@@ -350,14 +650,14 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
     background: linear-gradient(to bottom, oklch(1 0 0 / 0.28), oklch(1 0 0 / 0.08));
     -webkit-backdrop-filter: var(--mat-backdrop);
     backdrop-filter: var(--mat-backdrop);
-    box-shadow: var(--mat-rim-control, none), 0 4px 14px oklch(0 0 0 / 0.22);
+    box-shadow: var(--mat-rim-control), 0 4px 14px oklch(0 0 0 / 0.22);
   }
 }
 
 [data-material="glass"] {
   &
     :is(
-      [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"], [data-variant="default"]),
+      :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"], [data-variant="default"]),
       [data-slot="input"],
       [data-slot="select-trigger"],
       [data-slot="tabs-list"][data-variant="default"]
@@ -365,69 +665,266 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
     -webkit-backdrop-filter: var(--mat-backdrop);
     backdrop-filter: var(--mat-backdrop);
     background-color: color-mix(in oklab, var(--background) 30%, transparent);
-    box-shadow: var(--mat-rim-control, none);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control, none);
   }
 }
 
+/* Clay: soft lumps, one light at the top left. The volume is the shadow, so
+   hairlines go and corners open up. */
 [data-material="clay"] {
-  & [data-slot="button"] {
+  /* A clay body is never paper-white: its lit inner edge must have something
+     to be lighter than. */
+  & :is(.surface-card, .surface-raised, .surface-overlay, .surface-floating) {
+    background-color: oklch(from var(--surface-raised) min(l, 0.95) c h);
+  }
+  & :is(.surface-card, .surface-raised) {
+    border-color: transparent;
+    border-radius: max(var(--card-radius), 22px);
+  }
+  & .surface-overlay {
+    border-color: transparent;
+    border-radius: max(var(--overlay-radius), 18px);
+  }
+  & .surface-floating {
+    border-color: transparent;
+    border-radius: max(var(--card-radius), 28px);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
+    border-color: transparent;
+    border-radius: max(var(--button-radius), 14px);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-control);
     transition-property: color, background-color, box-shadow, scale, translate;
     transition-timing-function: var(--motion-ease-spring);
     transition-duration: var(--motion-duration-base);
+    &:hover:not(:disabled) {
+      translate: 0 -2px;
+    }
+    &:active:not(:disabled) {
+      scale: 0.95;
+      translate: 0 1px;
+    }
   }
-  & [data-slot="button"]:hover:not(:disabled) {
-    translate: 0 -2px;
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="default"] {
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-primary);
   }
-  & [data-slot="button"]:active:not(:disabled) {
-    scale: 0.94;
-    translate: 0 1px;
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"]) {
+    background-color: oklch(from var(--surface-raised) min(l, 0.95) c h);
   }
-  & :is([data-slot="switch"], [data-slot="progress"], [data-slot="tabs-list"][data-variant="default"], [data-slot="slider-track"], [data-slot="input"]) {
-    box-shadow: var(--mat-inset, none);
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="destructive"] {
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-destructive);
+  }
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    border-color: transparent;
+    border-radius: max(var(--field-radius), 14px);
+    background-color: var(--background);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-well);
+  }
+  & :is([data-slot="switch"], [data-slot="progress"], [data-slot="tabs-list"][data-variant="default"], [data-slot="slider-track"]) {
+    border-color: transparent;
+    box-shadow: var(--mat-clay-well);
+  }
+  & :is([data-slot="switch-thumb"], [data-slot="slider-thumb"], [data-slot="tabs-indicator"], [data-slot="segmented-control-indicator"]) {
+    box-shadow: var(--mat-clay-control);
+  }
+  & [data-slot="badge"] {
+    border-radius: var(--shape-pill);
   }
 }
 
+/* Pixel: an 8-bit game screen. Every framed part is square, its silhouette
+   cut to stepped corners by the mask `material.ts` draws (which keeps the
+   hard shadow), its ink frame painted as background so it follows the
+   stairs: the border stays, transparent, to hold the frame's place. Panels
+   take the full staircase, controls a single notch. */
 [data-material="pixel"] {
-  & [data-slot="button"],
-  & [data-slot="switch-thumb"],
-  & [data-slot="tabs-trigger"] {
-    transition-timing-function: steps(3, end);
+  & :where(.surface-card, .surface-raised, .surface-overlay, .surface-floating, [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"], :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]), [data-slot="tabs-list"][data-variant="default"]) {
+    border: var(--mat-px) solid transparent;
+    border-radius: 0;
+    background-origin: border-box;
+    background-clip: border-box;
+    mask-repeat: no-repeat;
+    mask-origin: border-box;
+    mask-clip: no-clip;
   }
-  & [data-slot="button"]:hover:not(:disabled) {
-    box-shadow: 3px 3px 0 0 var(--foreground);
-    translate: -1px -1px;
+  & :where(.surface-card, .surface-raised, .surface-overlay, .surface-floating) {
+    mask-image: var(--mat-px-mask);
+    mask-size: var(--mat-px-size);
+    mask-position: var(--mat-px-at-1);
   }
-  & [data-slot="button"]:active:not(:disabled) {
-    box-shadow: 0 0 0 0 var(--foreground);
-    translate: 2px 2px;
-    scale: 1;
+  & :where(.surface-floating) {
+    mask-position: var(--mat-px-at-2);
+  }
+  & :where([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"], :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]), [data-slot="tabs-list"][data-variant="default"]) {
+    background-image: var(--mat-px-sm-frame);
+    mask-image: var(--mat-px-sm-mask);
+    mask-size: var(--mat-px-sm-size);
+    mask-position: var(--mat-px-sm-at);
+  }
+  & :where(:is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])) {
+    mask-position: var(--mat-px-sm-at-1);
+  }
+  /* Small parts keep their own frame and take a notch. */
+  & :where([data-slot="badge"], [data-slot="switch"], [data-slot="radio-group-item"], [data-slot="tooltip-content"], [data-slot="kbd"]) {
+    border-radius: 0;
+    mask-image: var(--mat-px-sm-mask);
+    mask-repeat: no-repeat;
+    mask-origin: border-box;
+    mask-size: var(--mat-px-sm-size);
+    mask-position: var(--mat-px-sm-at);
+  }
+  & :where(
+      [data-slot="switch-thumb"],
+      [data-slot="checkbox"],
+      [data-slot="tabs-trigger"],
+      [data-slot="tabs-indicator"],
+      [data-slot="segmented-control-indicator"],
+      [data-slot="toggle"],
+      [data-slot="progress"],
+      [data-slot="progress-indicator"],
+      [data-slot="slider-track"],
+      [data-slot="slider-range"],
+      [data-slot="slider-thumb"],
+      [data-slot$="-item"]
+    ) {
+    border-radius: 0;
+  }
+  /* A pixel button is a block shaded at the bottom right, standing on its
+     shadow; pressed, it drops onto it and the shade flips. It moves in steps,
+     like a sprite. Focus is drawn inside the frame: the mask would cut a ring. */
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
+    box-shadow:
+      inset calc(var(--mat-px) * -1) calc(var(--mat-px) * -1) 0 0 oklch(0 0 0 / 0.22),
+      var(--mat-px-depth) var(--mat-px-depth) 0 0 var(--mat-px-shade);
+    transition-property: color, background-color, translate, box-shadow;
+    transition-timing-function: steps(2, end);
+    &:focus-visible {
+      box-shadow:
+        inset 0 0 0 var(--mat-px) var(--ring), var(--mat-px-depth) var(--mat-px-depth) 0 0 var(--mat-px-shade);
+    }
+    &:active:not(:disabled) {
+      translate: var(--mat-px-depth) var(--mat-px-depth);
+      scale: 1;
+      box-shadow: inset var(--mat-px) var(--mat-px) 0 0 oklch(0 0 0 / 0.22);
+    }
+  }
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    box-shadow: inset var(--mat-px) var(--mat-px) 0 0 oklch(0 0 0 / 0.1);
+    &:is(:focus-visible, :has(:focus-visible)) {
+      box-shadow: inset 0 0 0 var(--mat-px) var(--ring);
+    }
+  }
+  /* Game controls (after NES.css): every gauge is a framed bar, every knob a
+     framed block; the switch's knob is a solid ink block that jumps. The
+     switch keeps its 20 × 36 box: the knob is sized so it still travels 16px. */
+  & :is([data-slot="progress"], [data-slot="slider-track"]):not([data-orientation="vertical"]) {
+    height: calc(var(--mat-px) * 4);
+    border: var(--mat-px) solid var(--mat-ink);
+    background-color: var(--background);
+  }
+  & [data-slot="slider-thumb"] {
+    border: var(--mat-px) solid var(--mat-ink);
+    background-color: var(--background);
+    box-shadow: var(--mat-px) var(--mat-px) 0 0 var(--mat-px-shade);
+  }
+  & [data-slot="switch"] {
+    border: var(--mat-px) solid var(--mat-ink);
+    padding-inline: 1px;
+    &[data-state="unchecked"] {
+      background-color: var(--background);
+    }
+  }
+  & [data-slot="switch-thumb"] {
+    width: calc(1.125rem - var(--mat-px) * 2) !important;
+    height: calc(1.125rem - var(--mat-px) * 2);
+    background-color: var(--mat-ink);
+    box-shadow: none;
+    transition-timing-function: steps(2, end);
+  }
+  & [data-slot="switch"][data-state="checked"] [data-slot="switch-thumb"] {
+    background-color: var(--primary-foreground);
+  }
+  & :is([data-slot="checkbox"], [data-slot="radio-group-item"]) {
+    border: max(2px, calc(var(--mat-px) - 1px)) solid var(--mat-ink);
+    & * {
+      border-radius: 0;
+    }
+  }
+  /* The chosen tab is lit in inverse video. */
+  & [data-slot="tabs-list"][data-variant="default"] {
+    & > [data-slot="tabs-indicator"] {
+      background-color: var(--mat-ink);
+      box-shadow: none;
+    }
+    & [role="tab"]:is([data-state="active"], [aria-selected="true"]) {
+      color: var(--background);
+    }
+  }
+  /* Menus select in inverse video, like a game's cursor row. */
+  & [data-slot$="-item"]:is([data-highlighted], :focus-visible) {
+    background-color: var(--mat-ink);
+    color: var(--background);
+    & * {
+      color: inherit;
+    }
   }
 }
 
-[data-material="holo"] [data-slot="button"][data-variant="default"] {
-  background-image: linear-gradient(120deg, var(--primary), var(--chart-2, var(--primary)));
-}
-
-[data-material="riso"] [data-slot="button"][data-variant="default"] {
-  box-shadow: var(--mat-offset, 3px) var(--mat-offset, 3px) 0 0 var(--chart-2, var(--foreground));
-  &:active:not(:disabled) {
-    box-shadow: 0 0 0 0 transparent;
-    translate: var(--mat-offset, 3px) var(--mat-offset, 3px);
+/* Riso: two inks. Text and lines print in the first, sharp and full
+   strength; the second is a colour plate a little off register behind the
+   shapes (`--mat-offset`), never behind the letters. */
+[data-material="riso"] {
+  & :is(.surface-card, .surface-raised, .surface-overlay, .surface-floating) {
+    border-color: color-mix(in oklab, var(--foreground) 70%, transparent);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
+    --plate: color-mix(in oklab, var(--primary) 45%, transparent);
+    border: 1.5px solid var(--foreground);
+    color: var(--foreground);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-offset) var(--mat-offset) 0 0 var(--plate);
+    transition-property: color, background-color, box-shadow, translate;
+    &:active:not(:disabled) {
+      translate: var(--mat-offset) var(--mat-offset);
+      box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
+    }
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="default"], [data-variant="destructive"]) {
+    --plate: var(--foreground);
+    border-color: transparent;
+    color: var(--primary-foreground);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="destructive"] {
+    color: var(--destructive-foreground);
+  }
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    border-color: color-mix(in oklab, var(--foreground) 60%, transparent);
   }
 }
 
-[data-material="paper"] :is([data-slot$="-item"]:hover, [data-slot$="-item"][data-highlighted]) {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-[data-material="pixel"] :is(.surface-raised, .surface-card, .surface-overlay, .surface-floating, .surface-base) {
-  image-rendering: pixelated;
-}
-
-[data-material="riso"] :is(h1, h2, h3, [data-slot$="-title"]) {
-  text-shadow: var(--mat-offset, 3px) calc(var(--mat-offset, 3px) * 0.6) 0
-    color-mix(in oklab, var(--primary) 70%, transparent);
+/* Paper: matte stock. Edges are a fine ink line, nothing shines, controls
+   are printed flat. */
+[data-material="paper"] {
+  & :is(.surface-card, .surface-raised, .surface-overlay, .surface-floating) {
+    border-color: color-mix(in oklab, var(--foreground) 18%, transparent);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
+  }
+  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"]) {
+    border-color: color-mix(in oklab, var(--foreground) 55%, transparent);
+    background-color: transparent;
+    &:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+    }
+  }
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    border-color: color-mix(in oklab, var(--foreground) 28%, transparent);
+    background-color: color-mix(in oklab, var(--background) 60%, transparent);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
+  }
+  & :is([data-slot$="-item"]:hover, [data-slot$="-item"][data-highlighted]) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 /* ── atmosphere ──────────────────────────────────────────────────────────
@@ -437,6 +934,8 @@ html[data-backdrop] > body,
 [data-backdrop]:not(html) {
   background-image: var(--atmosphere-under);
   background-size: var(--atmosphere-under-size, auto);
+  background-position: var(--atmosphere-under-position, 0 0);
+  background-repeat: var(--atmosphere-under-repeat, repeat);
   background-attachment: fixed;
 }
 [data-backdrop]:not(html) {
@@ -445,11 +944,13 @@ html[data-backdrop] > body,
 /* The aurora drifts on its own layer: a transform runs on the compositor,
    where animating background-position repainted the whole ground (and
    re-read every backdrop-filter above it) on the main thread each frame.
-   The ground is `--atmosphere-drift`; the ground element keeps the shaders. */
+   The ground is `--atmosphere-drift`; the ground element keeps its finish. */
 html[data-backdrop="aurora"] > body,
 [data-backdrop="aurora"]:not(html) {
   background-image: var(--atmosphere-under-still, var(--atmosphere-under));
   background-size: var(--atmosphere-under-still-size, var(--atmosphere-under-size, auto));
+  background-position: var(--atmosphere-under-still-position, 0 0);
+  background-repeat: var(--atmosphere-under-still-repeat, repeat);
 }
 html[data-backdrop="aurora"]::before,
 [data-backdrop="aurora"]:not(html)::before {
@@ -482,6 +983,7 @@ html[data-backdrop="aurora"]::before {
   }
 }
 
+/* The film: drawn in the text colour, like every finish. */
 html[data-shade="over"]::after,
 [data-shade="over"]:not(html)::after {
   content: "";
@@ -489,7 +991,11 @@ html[data-shade="over"]::after,
   inset: 0;
   z-index: 2147483000;
   pointer-events: none;
+  color: var(--foreground);
   background-image: var(--atmosphere-over);
+  background-size: var(--atmosphere-over-size, auto);
+  background-position: var(--atmosphere-over-position, 0 0);
+  background-repeat: var(--atmosphere-over-repeat, repeat);
 }
 [data-shade="over"]:not(html) {
   position: relative;
@@ -497,6 +1003,99 @@ html[data-shade="over"]::after,
   &::after {
     position: absolute;
   }
+}
+
+/* Finishes in the page. A nested theme (a preview tile) starts clean, so it
+   shows its own finishes and not the page's; its inline values win over this. */
+[data-skin] {
+  --atmosphere-surface-size: auto;
+  --atmosphere-surface-position: 0 0;
+  --atmosphere-surface-repeat: repeat;
+  --atmosphere-primary: none;
+  --atmosphere-secondary: none;
+  --atmosphere-data: none;
+}
+/* Big blocks: the finish rides in the sheen (lib/engine); here only its
+   tiling, then the defaults for whatever the material adds after it. */
+[data-atmosphere~="blocks"] :is(.surface-card, .surface-raised, .surface-overlay, .surface-floating) {
+  background-size: var(--atmosphere-surface-size), auto, auto, auto, auto;
+  background-position: var(--atmosphere-surface-position), 0 0, 0 0, 0 0, 0 0;
+  background-repeat: var(--atmosphere-surface-repeat), repeat, repeat, repeat, repeat;
+}
+/* Controls wear the texture as a background image, under their label and in
+   its colour. Zero specificity: a material that paints a control (a liquid
+   lens, a holo gradient) keeps it. Parts without text take the colour that
+   would sit on their fill. */
+:where([data-atmosphere~="primary"])
+  :where(
+    [data-slot="button"]:is([data-variant="default"], [data-variant="destructive"]),
+    [data-slot="badge"]:is([data-variant="default"], [data-variant="destructive"]),
+    [data-slot="switch"][data-state="checked"],
+    [data-slot="tabs-list"]:is([data-variant="default"], [data-variant="pills"]) > [data-slot="tabs-indicator"],
+    [data-slot="segmented-control-indicator"],
+    [data-slot="slider-range"]
+  ) {
+  background-image: var(--atmosphere-primary);
+  background-size: var(--atmosphere-primary-size, auto);
+  background-position: var(--atmosphere-primary-position, 0 0);
+  background-repeat: var(--atmosphere-primary-repeat, repeat);
+}
+:where([data-atmosphere~="primary"])
+  :where(
+    [data-slot="switch"],
+    [data-slot="slider-range"],
+    [data-slot="tabs-list"][data-variant="pills"] > [data-slot="tabs-indicator"]
+  ) {
+  color: var(--primary-foreground);
+}
+:where([data-atmosphere~="secondary"])
+  :where(
+    [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"], [data-variant="soft"]),
+    [data-slot="badge"]:is([data-variant="secondary"], [data-variant="outline"], [data-variant="soft"]),
+    [data-slot="input"]:not([data-slot="input-group"] *),
+    [data-slot="textarea"]:not([data-slot="input-group"] *),
+    [data-slot="select-trigger"],
+    [data-slot="combobox-trigger"],
+    [data-slot="input-group"],
+    [data-slot="tabs-list"][data-variant="default"]
+  ) {
+  background-image: var(--atmosphere-secondary);
+  background-size: var(--atmosphere-secondary-size, auto);
+  background-position: var(--atmosphere-secondary-position, 0 0);
+  background-repeat: var(--atmosphere-secondary-repeat, repeat);
+}
+/* Data takes its finish as a mask: the bar itself becomes dots, grain, fibre,
+   lines or pixels, in its own colour. Lines and labels stay whole; a chart already
+   drawn in the style's dot or dither mode keeps it; a focused bar shows its
+   ring unmasked. */
+:where([data-atmosphere~="data"])
+  :where(
+    [data-slot="progress-indicator"],
+    [data-slot="meter-indicator"],
+    [data-slot="meter-fill"],
+    [data-slot="context-gauge-segment"],
+    [data-slot="status-bars"][data-mode="default"] [data-slot="status-bars-bar"]:not(:focus-visible),
+    [data-chart-mode="default"]
+      :is(
+        [data-slot="sparkline-area"],
+        [data-slot="sparkline-bar"],
+        [data-slot="spark-bars-bar"],
+        .recharts-bar-rectangle,
+        .recharts-area-area,
+        .recharts-sector:not(.recharts-radial-bar-background-sector),
+        .recharts-funnel-trapezoid
+      ),
+    [data-slot="progress-ring-fill"],
+    [data-slot="donut-slice"]
+  ) {
+  -webkit-mask-image: var(--atmosphere-data);
+  mask-image: var(--atmosphere-data);
+  -webkit-mask-size: var(--atmosphere-data-size, auto);
+  mask-size: var(--atmosphere-data-size, auto);
+  -webkit-mask-position: var(--atmosphere-data-position, 0 0);
+  mask-position: var(--atmosphere-data-position, 0 0);
+  -webkit-mask-repeat: var(--atmosphere-data-repeat, repeat);
+  mask-repeat: var(--atmosphere-data-repeat, repeat);
 }
 
 /* Reduced transparency: translucent materials become solid panes. */

@@ -25,13 +25,7 @@
       "liquidity": 60
     }
   },
-  "atmosphere": {
-    "backdrop": "orbs",
-    "colors": ["#ff5a36", "#d4146a", "#1673e6"],
-    "shaders": {
-      "noise": 0.25
-    }
-  },
+  "atmosphere": { "backdrop": "orbs", "colors": ["#ff5a36", "#d4146a", "#1673e6"] },
   "tweaks": {
     "radius": 26,
     "dark": {

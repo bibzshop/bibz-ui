@@ -123,7 +123,7 @@
 }
 
 /* Dark: crisp macOS obsidian slate with frosted translucent panels and subtle top rims. */
-:is(.dark, .dark *)[data-skin="apple"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="apple"][data-skin] {
   --apple-shade: oklch(0.03 0.004 260);
 
   --surface-page: oklch(0.14 0.004 260);
@@ -183,13 +183,13 @@
     --surface-overlay: oklch(1 0 0);
     --surface-floating: oklch(1 0 0);
   }
-  :is(.dark, .dark *)[data-skin="apple"][data-skin] {
+  :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="apple"][data-skin] {
     --surface-base: oklch(0.165 0.005 260);
     --surface-overlay: oklch(0.225 0.006 260);
     --surface-floating: oklch(0.22 0.006 260);
   }
   [data-skin="apple"][data-skin],
-  :is(.dark, .dark *)[data-skin="apple"][data-skin] {
+  :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="apple"][data-skin] {
     --surface-overlay-backdrop: none;
     --surface-floating-backdrop: none;
     --rail-backdrop: none;

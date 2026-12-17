@@ -120,7 +120,7 @@
 }
 
 /* Dark: cool deep navy-slate dashboard surfaces with layered ambient depth. */
-:is(.dark, .dark *)[data-skin="stripe"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="stripe"][data-skin] {
   --stripe-shade: oklch(0.05 0.015 262);
 
   --surface-page: oklch(0.155 0.016 258);

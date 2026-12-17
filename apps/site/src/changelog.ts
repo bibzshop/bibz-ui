@@ -8,6 +8,103 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-13-0",
+    version: "1.13.0",
+    date: "Dec 17, 2026",
+    title: "The engine, redrawn",
+    summary:
+      "Materials, reveals, motion and atmosphere reworked from design references. Pixel becomes an 8-bit game interface, clay and paper are rebuilt, liquid bends light only at its edge, and the holographic material is gone. The atmosphere is now a finish per part of the interface, and data follows it. Radius, shadow and colour tweaks reach every style, brands included, and a colour scheme is an eight-step scale built from one primary.",
+    changes: [
+      {
+        id: "1130-1",
+        category: "breaking",
+        title:
+          "Material: `holo` and the Holo preset are removed (a stored `holo` reads as the style's own); pixel takes `cell`, `steps` and `depth` instead of `dither`",
+        ref: "theme",
+      },
+      {
+        id: "1130-2",
+        category: "improved",
+        title:
+          "Materials: pixel with stepped corners and hard shadows on every control, clay as lit volumes, paper as stacked sheets, legible riso, liquid with an edge lens, dark-mode values and a chrome mercury; drop, inflate and print reveals redone",
+        ref: "theme · preset-pixel · preset-arcade · preset-screen · preset-clay · preset-editorial · preset-riso · preset-mercury",
+      },
+      {
+        id: "1130-3",
+        category: "breaking",
+        title:
+          "Atmosphere: `targets` gives each part (ground, blocks, primary, secondary, data, film) its own texture and amount, with `vignette` and `glow` beside them; the former `shaders` and `layer` are still read",
+        ref: "theme",
+      },
+      {
+        id: "1130-4",
+        category: "improved",
+        title:
+          "Atmosphere: progress, meters, charts and status bars take their part's texture; grain, paper, dots, lines and a new pixel texture redrawn; dot grid and gradients redrawn",
+        ref: "theme",
+      },
+      {
+        id: "1130-5",
+        category: "improved",
+        title:
+          "Animation: glitch redone (channel split, slices, lock-on) with a restrained page version, wipes leave forwards, faster cinema, capped stagger and overlay times, reduced motion honoured by every preset",
+        ref: "theme",
+      },
+      {
+        id: "1130-6",
+        category: "fixed",
+        title:
+          "Tweaks: radius, shadow and exact colours apply on every style, brands included; effects add to a shadow instead of replacing it; a light preview inside a dark page stays light",
+        ref: "theme · styles-all",
+      },
+      {
+        id: "1130-7",
+        category: "improved",
+        title:
+          "Neumorphism: real paired relief, distinct button variants, pressed states, wells for fields; Ocean, Forest, Amber and the custom palette pass AA on their primary",
+        ref: "style-neumorph · theme",
+      },
+    ],
+  },
+  {
+    id: "v1-12-0",
+    version: "1.12.0",
+    date: "Dec 15, 2026",
+    title: "Personas, the full kit",
+    summary:
+      "Every persona design now draws the whole wardrobe: thirteen parts, from the body shape to the legs, the arms, what is worn on the back and an aura around. Morph is rebuilt as a living mass of glossy goo, paper and line are redrawn, pixel and bitmap gain everything they lacked, and a fifth kind arrives, the entity: a presence made of night sky. The Persona Creator becomes a real character configurator. Low poly and clay are gone, and so is the creature.",
+    changes: [
+      {
+        id: "1120-1",
+        category: "improved",
+        title:
+          "Persona: every design (pixel, bitmap, morph, paper, line) draws all thirteen parts — shape, face, eyes, mouth, hat, hands, item, feet, pattern, faceAcc, neck and the new `back` and `aura`",
+        ref: "persona · agent-mascot",
+      },
+      {
+        id: "1120-2",
+        category: "added",
+        title:
+          "Persona: the `entity` kind, new hats (helmet, hood), tentacle hands and feet, hover feet; morph is a shaded mass of goo",
+        ref: "persona",
+      },
+      {
+        id: "1120-3",
+        category: "improved",
+        title:
+          "PersonaCreator: a picker for every part, by category, tone, second colour and glow, presets, random and reset",
+        ref: "persona-creator · agent-editor",
+      },
+      {
+        id: "1120-4",
+        category: "breaking",
+        title:
+          "Persona: the `lowpoly` and `clay` designs and the `creature` kind; `readPersonaLook` reads them as `morph` and `entity`",
+        ref: "persona",
+      },
+    ],
+  },
+  {
     id: "v1-11-0",
     version: "1.11.0",
     date: "Dec 15, 2026",
@@ -74,7 +171,8 @@ export const RELEASES: readonly ChangelogRelease[] = [
       {
         id: "1100-2",
         category: "improved",
-        title: "dial: without a button the rings start closer to the corner or side; a floating dial keeps room for its first ring",
+        title:
+          "dial: without a button the rings start closer to the corner or side; a floating dial keeps room for its first ring",
         ref: "dial",
       },
     ],
@@ -291,7 +389,7 @@ export const RELEASES: readonly ChangelogRelease[] = [
         category: "added",
         title:
           "Five themes: Crystal, Mercury, Fanzine, Clay, Screen; Liquid, Holo, Riso, Frost, Poster, Soft and Arcade retuned",
-        ref: "preset-crystal · preset-mercury · preset-fanzine · preset-clay · preset-screen · preset-liquid · preset-holo · preset-riso",
+        ref: "preset-crystal · preset-mercury · preset-fanzine · preset-clay · preset-screen · preset-liquid · preset-riso",
       },
       {
         id: "130-3",
@@ -342,7 +440,7 @@ export const RELEASES: readonly ChangelogRelease[] = [
         id: "120-2",
         category: "added",
         title: "Five themes built on the engine: Liquid, Pixel, Riso, Holo, Editorial",
-        ref: "preset-liquid · preset-pixel · preset-riso · preset-holo · preset-editorial",
+        ref: "preset-liquid · preset-pixel · preset-riso · preset-editorial",
       },
       {
         id: "120-3",

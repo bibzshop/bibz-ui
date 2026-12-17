@@ -3,12 +3,14 @@
 // spec, the species idiom of `kind` layered in (pixel-kind.ts), and three more activities (pixel-acts.ts).
 import type { PersonaLook } from "../types";
 import { drawActBack, drawActFront, drawActFx, holdsItem } from "./pixel-acts";
-import { drawBody, drawShadow, drawStateFx, FEET, PATTERNS, SHAPES } from "./pixel-body";
+import { AURAS, glitchAura } from "./pixel-aura";
+import { BACK, drawBackFront } from "./pixel-back";
+import { drawBody, drawFeetFx, drawShadow, drawStateFx, FEET, PATTERNS, SHAPES } from "./pixel-body";
 import { drawEyes, drawMoodFx, drawMouth, FACE_ACCESSORIES, faceLayout, MOODS, PLATES } from "./pixel-face";
 import type { Frame, PixelMood, PixelState } from "./pixel-frame";
-import { drawKindBack, drawKindFront, drawKindFx, hovers, wisps } from "./pixel-kind";
-import { characterBounds, createRaster, GRID, outline, type Raster, Role } from "./pixel-raster";
-import { drawNeckBack, HANDS, HATS, ITEMS, NECK } from "./pixel-wear";
+import { drawCosmos, drawKindBack, drawKindFront, drawKindFx, glowsFace, hovers, wisps } from "./pixel-kind";
+import { createRaster, GRID, outline, type Raster, Role } from "./pixel-raster";
+import { drawNeckBack, HANDS, HAT_RISE, HATS, ITEMS, NECK } from "./pixel-wear";
 
 export interface PixelFrameInput {
   readonly look: PersonaLook;
@@ -35,7 +37,13 @@ function layout(r: Raster, input: PixelFrameInput): Frame {
   const shape = SHAPES[look.shape];
 
   const hover = hovers(look.kind);
-  const floats = hover || look.feet === "none" || look.feet === "jet" || look.hands === "wings";
+  const floats =
+    hover ||
+    look.feet === "none" ||
+    look.feet === "jet" ||
+    look.feet === "hover" ||
+    look.hands === "wings" ||
+    look.back === "jetpack";
   let bob = Math.round(Math.sin(t * 2.2) * (floats ? 1.6 : 0.7) + (state === "listen" ? -1 : 0));
   if (m.hop) bob -= Math.round(Math.abs(Math.sin(t * 5)) * m.hop);
   if (m.jump && t % 1.6 < 0.25) bob -= 2;
@@ -100,8 +108,8 @@ function layout(r: Raster, input: PixelFrameInput): Frame {
     ey: face.ey,
     my,
     sep: Math.max(4, Math.round(fw * 0.22)),
-    eyeRole: face.eyeRole,
-    mouthRole: face.mouthRole,
+    eyeRole: glowsFace(look) ? Role.Eye : face.eyeRole,
+    mouthRole: glowsFace(look) ? Role.Eye : face.mouthRole,
     handL,
     handR,
     inBody,
@@ -114,12 +122,17 @@ export function rasterizePixel(input: PixelFrameInput): Raster {
   const r = createRaster(GRAIN);
   const f = layout(r, input);
   const { look } = input;
+  const aura = AURAS[look.aura];
   // back → front
+  aura.back?.(f);
   drawNeckBack(f);
+  BACK[look.back](f);
   drawKindBack(f);
   if (!wisps(look)) FEET[look.feet](f);
-  drawBody(f);
+  if (look.kind === "entity") drawCosmos(f);
+  else drawBody(f);
   PATTERNS[look.pattern](f);
+  drawBackFront(f);
   drawKindFront(f);
   if (look.eyes === "visor" && look.face === "mask") PLATES.mask(f);
   PLATES[plateOf(look)](f);
@@ -132,12 +145,16 @@ export function rasterizePixel(input: PixelFrameInput): Raster {
   if (holdsItem(f.state)) ITEMS[look.item](f);
   HANDS[look.hands](f);
   drawActFront(f);
+  aura.front?.(f);
   outline(r);
   drawShadow(f);
+  drawFeetFx(f);
   drawStateFx(f);
   drawActFx(f);
   drawKindFx(f);
+  aura.fx?.(f);
   drawMoodFx(f);
+  if (look.aura === "glitch") glitchAura(f);
   return r;
 }
 
@@ -171,24 +188,17 @@ export function paintRaster(
 }
 
 /**
- * Crop square for a look: the union of the character's bounds over a couple of
- * seconds of idle motion. Measuring once (rather than per frame) is what keeps
- * a cropped persona from twitching as it bobs and its antenna sways.
+ * Crop square for a look's head framing: from the top of the hat to under the mouth, no wider than
+ * it has to be, so eyes, mouth and face accessories fill a small tile. It depends on the shape and
+ * the hat, never on the frame: a cropped persona does not twitch as it bobs.
  */
 export function stableCrop(look: PersonaLook): readonly [number, number, number] {
-  let x0 = GRID;
-  let y0 = GRID;
-  let x1 = 0;
-  let y1 = 0;
-  for (let t = 0; t < 3; t += 0.25) {
-    const [x, y, w, h] = characterBounds(rasterizePixel({ look, t }));
-    x0 = Math.min(x0, x);
-    y0 = Math.min(y0, y);
-    x1 = Math.max(x1, x + w);
-    y1 = Math.max(y1, y + h);
-  }
-  const size = Math.max(x1 - x0, y1 - y0) + 4;
-  return [(x0 + x1) / 2 - size / 2, (y0 + y1) / 2 - size / 2, size];
+  const shape = SHAPES[look.shape];
+  const cy = hovers(look.kind) ? 38 : 40;
+  const from = cy + shape.top - HAT_RISE[look.hat] - 2;
+  const to = cy + shape.faceY + 10;
+  const size = Math.max(shape.faceW + 8, to - from);
+  return [36 - size / 2, (from + to) / 2 - size / 2, size];
 }
 
 export { GRID };

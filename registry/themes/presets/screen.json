@@ -21,21 +21,21 @@
   "material": {
     "id": "pixel",
     "params": {
-      "cell": 8,
-      "dither": 80
+      "cell": 3,
+      "steps": 1,
+      "depth": 0
     }
   },
   "atmosphere": {
-    "backdrop": "grid",
-    "shaders": {
-      "scan": 0.55,
-      "vignette": 0.6,
-      "glow": 0.4
+    "backdrop": "plain",
+    "targets": {
+      "data": { "texture": "scan", "amount": 0.3 },
+      "film": { "texture": "scan", "amount": 0.3 }
     },
-    "layer": "over"
+    "vignette": 0.5,
+    "glow": 0.3
   },
   "tweaks": {
-    "radius": 0,
-    "shadow": "hard"
+    "radius": 0
   }
 }

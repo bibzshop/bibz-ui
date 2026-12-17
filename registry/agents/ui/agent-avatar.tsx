@@ -152,7 +152,7 @@ function AgentAvatarRing({ status, size }: { status: Status; size: AgentAvatarSi
 export interface AgentAvatarProps extends Omit<React.ComponentProps<"span">, "children" | "color"> {
   name: string;
   look?: BotLook;
-  /** A persona: the face is drawn in its design (low poly, clay…) instead of the mascot. */
+  /** A persona: the face is drawn in its design (pixel, morph, paper…) instead of the mascot. */
   persona?: PersonaLook;
   src?: string;
   size?: AgentAvatarSize;

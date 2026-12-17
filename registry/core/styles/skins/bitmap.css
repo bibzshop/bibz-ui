@@ -107,7 +107,7 @@
 }
 
 /* Inverse video dark mode: crisp white ink on near-black with clean field legibility. */
-:is(.dark, .dark *)[data-skin="bitmap"][data-skin] {
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="bitmap"][data-skin] {
   --surface-page: oklch(0.06 0 0);
   --surface-sunken: oklch(0.11 0 0);
   --surface-base: oklch(0.06 0 0);

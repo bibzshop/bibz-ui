@@ -1,23 +1,27 @@
 "use client";
 
 /**
- * PersonaCreator — pick an agent's character: its design (six art directions, each a real
- * preview), its kind (robot, creature, spirit, orb, humanoid), its eyes and hat, its
- * colour, with a live stage that plays every mood. Controlled or not; the value is a plain,
- * serialisable `PersonaLook`, ready for `<Persona look={…} />`.
+ * PersonaCreator — a character configurator for an agent's persona: a live stage that plays every
+ * mood, the five designs and five kinds, a wardrobe of thirteen parts sorted in tabs (body, head,
+ * headwear, arms, legs, outfit, effects) where every asset is a tile showing the current character
+ * wearing it, a four-axis palette, presets, Random and Reset. Controlled or not; the value is a
+ * plain, serialisable `PersonaLook`, ready for `<Persona look={…} />`.
  *
  *   const [look, setLook] = useState(DEFAULT_PERSONA_LOOK);
  *   <PersonaCreator value={look} onValueChange={setLook} />
  *
  * Every part works alone with `value` / `onValueChange`: `PersonaPreview` (the stage and its mood
- * row), `PersonaDesignPicker`, `PersonaKindPicker`, `PersonaEyesPicker`, `PersonaHatPicker`,
- * `PersonaColorPicker`.
+ * row), `PersonaPresetPicker`, `PersonaDesignPicker`, `PersonaKindPicker`, `PersonaPartPicker`
+ * (`part`: one of the thirteen), `PersonaWardrobe` (the tabs), `PersonaColorPicker`,
+ * `PersonaTonePicker`, `PersonaSecondaryPicker`, `PersonaGlowPicker`, `PersonaPalettePicker` (the
+ * four together), `PersonaCreatorGroup` (a titled row).
  *
  * Props: `value` / `defaultValue` / `onValueChange`, `preview` (the stage, default true; turn it
  * off when the host already shows the persona), `mood` / `onMoodChange` (the stage's mood),
- * `random` (a Random button, default true), `labels`.
+ * `presets` (a list, or false), `random` and `reset` (the buttons, default true), `categories`
+ * (the wardrobe's tabs), `tab` / `defaultTab` / `onTabChange`, `labels` (every word, every asset
+ * name).
  */
-import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import * as React from "react";
 
 import {
@@ -25,67 +29,117 @@ import {
   PERSONA_COLOR_VAR,
   PERSONA_COLORS,
   PERSONA_DESIGNS,
+  PERSONA_GLOWS,
   PERSONA_KINDS,
   PERSONA_MOODS,
-  PERSONA_PARTS,
+  PERSONA_PRESETS,
+  PERSONA_SECONDARIES,
+  PERSONA_SUPPORT,
+  PERSONA_TONES,
   Persona,
-  type PersonaColor,
   type PersonaDesign,
-  type PersonaEyes,
-  type PersonaHat,
+  type PersonaFraming,
   type PersonaKind,
   type PersonaLook,
   type PersonaMood,
+  type PersonaPartKey,
+  personaPaletteVars,
   randomPersonaLook,
 } from "@/registry/agents/ui/persona/persona";
 import { Button } from "@/registry/base/ui/button";
-import { Dices } from "@/registry/core/lib/icons";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
+import { Dices, RotateCcw } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
+
+/** The wardrobe's tabs: which parts sit together. */
+export interface PersonaCreatorCategory {
+  id: string;
+  parts: readonly PersonaPartKey[];
+}
+
+export const PERSONA_CREATOR_CATEGORIES: readonly PersonaCreatorCategory[] = [
+  { id: "body", parts: ["shape", "pattern"] },
+  { id: "head", parts: ["eyes", "mouth", "face", "faceAcc"] },
+  { id: "headwear", parts: ["hat"] },
+  { id: "arms", parts: ["hands", "item"] },
+  { id: "legs", parts: ["feet"] },
+  { id: "outfit", parts: ["neck", "back"] },
+  { id: "effects", parts: ["aura"] },
+];
+
+/** Parts previewed on the head; the others show the whole character. */
+const HEAD_PARTS: readonly PersonaPartKey[] = ["face", "eyes", "mouth", "hat", "faceAcc"];
 
 export const DEFAULT_PERSONA_CREATOR_LABELS = {
   design: "Design",
   designHint: "Each one is drawn its own way.",
   kind: "Kind",
-  eyes: "Eyes",
-  hat: "Accessory",
+  kindHint: "What the character is.",
   color: "Colour",
+  tone: "Tone",
+  secondary: "Second colour",
+  glow: "Glow",
+  presets: "Presets",
   random: "Random",
+  reset: "Reset",
   stage: "Mood",
+  wardrobe: "Wardrobe",
+  /** The first tab: design and kind. */
+  character: "Character",
+  categories: {
+    body: "Body",
+    head: "Head",
+    headwear: "Headwear",
+    arms: "Arms",
+    legs: "Legs",
+    outfit: "Outfit",
+    effects: "Effects",
+  } as Record<string, string>,
+  parts: {
+    shape: "Body shape",
+    face: "Face plate",
+    eyes: "Eyes",
+    mouth: "Mouth",
+    hat: "Hat",
+    hands: "Arms",
+    item: "Held item",
+    feet: "Legs",
+    pattern: "Pattern",
+    faceAcc: "Face accessory",
+    neck: "Neck",
+    back: "Back",
+    aura: "Aura",
+  } as Record<PersonaPartKey, string>,
+  /** Asset names, by part then value. A value without a name gets its own, capitalised. */
+  values: {
+    shape: { tv: "TV" },
+    eyes: { x: "Crossed", dollar: "Dollars", scan: "Scanner" },
+    mouth: { o: "Open", cat: "Cat", grill: "Grille" },
+    hat: { tophat: "Top hat", twin: "Twin antennas", cat: "Cat ears", bunny: "Bunny ears", bear: "Bear ears" },
+    faceAcc: { bandaid: "Plaster" },
+    feet: { jet: "Jets" },
+  } as Partial<Record<PersonaPartKey, Record<string, string>>>,
   designs: {
-    lowpoly: "Low poly",
+    pixel: "Pixel",
+    bitmap: "Bitmap",
     morph: "Morph",
-    clay: "Clay",
     paper: "Paper",
     line: "Line",
-    bitmap: "Bitmap",
   } as Record<PersonaDesign, string>,
   designBlurbs: {
-    lowpoly: "Faceted 3D, turning in the light",
-    morph: "A living drop of liquid",
-    clay: "Soft, inflated, glossy",
+    pixel: "A dithered sprite",
+    bitmap: "The dot-matrix bot",
+    morph: "A living mass of glossy goo",
     paper: "Cut paper, stop motion",
     line: "Ink that draws itself",
-    bitmap: "The dot-matrix bot",
   } as Record<PersonaDesign, string>,
   kinds: {
     robot: "Robot",
-    creature: "Creature",
     spirit: "Spirit",
     orb: "Orb",
     humanoid: "Humanoid",
+    entity: "Entity",
   } as Record<PersonaKind, string>,
-  eyeNames: { round: "Round", dots: "Dots", wide: "Wide", visor: "Visor", cyclops: "Cyclops" } as Partial<
-    Record<PersonaEyes, string>
-  >,
-  accessories: {
-    none: "None",
-    antenna: "Antenna",
-    horns: "Horns",
-    halo: "Halo",
-    crown: "Crown",
-    sprout: "Sprout",
-    headphones: "Headphones",
-  } as Partial<Record<PersonaHat, string>>,
   moods: {
     idle: "Idle",
     sleeping: "Sleeping",
@@ -101,6 +155,30 @@ export type PersonaCreatorLabels = typeof DEFAULT_PERSONA_CREATOR_LABELS;
 
 const L = DEFAULT_PERSONA_CREATOR_LABELS;
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The name of an asset: `labels.values[part][value]`, else the value, capitalised. */
+export function personaValueLabel(
+  part: PersonaPartKey,
+  value: string,
+  labels?: Partial<PersonaCreatorLabels> | undefined,
+): string {
+  return labels?.values?.[part]?.[value] ?? L.values[part]?.[value] ?? titleCase(value);
+}
+
+const colorVar = (look: PersonaLook) => ({ "--persona-color": PERSONA_COLOR_VAR[look.color] }) as React.CSSProperties;
+
+/** Arrow keys move through the radios of a group and choose, as a native radio group does. */
+function onRadioKeys(event: React.KeyboardEvent<HTMLElement>) {
+  const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
+  if (!forward && event.key !== "ArrowLeft" && event.key !== "ArrowUp") return;
+  const radios = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')];
+  const at = radios.indexOf(document.activeElement as HTMLElement);
+  const next = radios[(at + (forward ? 1 : -1) + radios.length) % radios.length];
+  if (!next) return;
+  event.preventDefault();
+  next.focus();
+  next.click();
+}
 
 /** A titled row of choices. */
 function PersonaCreatorGroup({
@@ -130,6 +208,7 @@ function PersonaCreatorGroup({
 
 /** A grid of tiles, one choice each, keyboard-navigable as a radio group. */
 function TileGroup<T extends string>({
+  look,
   value,
   onValueChange,
   options,
@@ -139,7 +218,9 @@ function TileGroup<T extends string>({
   caption,
   sub,
   className,
+  ...props
 }: {
+  look: PersonaLook;
   value: T;
   onValueChange: (value: T) => void;
   options: readonly T[];
@@ -148,25 +229,34 @@ function TileGroup<T extends string>({
   render: (option: T, selected: boolean) => React.ReactNode;
   caption: (option: T) => React.ReactNode;
   sub?: (option: T) => React.ReactNode;
-  className?: string;
+  className?: string | undefined;
+  "data-slot": string;
+  "data-part"?: string;
 }) {
+  const known = options.includes(value);
   return (
-    <RadioGroupPrimitive.Root
-      value={value}
-      onValueChange={(v) => onValueChange(v as T)}
+    <div
+      role="radiogroup"
       aria-label={label}
+      onKeyDown={onRadioKeys}
       className={cn("grid gap-2", className)}
-      style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${min}, 1fr))` }}
+      style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${min}, 1fr))`, ...colorVar(look) }}
+      {...props}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const selected = option === value;
         return (
-          <RadioGroupPrimitive.Item
+          <button
             key={option}
-            value={option}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            tabIndex={selected || (!known && index === 0) ? 0 : -1}
             data-slot="persona-creator-tile"
+            data-state={selected ? "checked" : "unchecked"}
+            onClick={() => onValueChange(option)}
             className={cn(
-              "group/tile flex min-w-0 flex-col items-center gap-1.5 rounded-(--field-radius) border border-line-subtle p-1.5 pb-2 text-center outline-none",
+              "group/tile flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-(--field-radius) border border-line-subtle p-1.5 pb-2 text-center outline-none",
               "transition-[border-color,background-color,box-shadow] duration-fast ease-standard hover:border-line-strong focus-visible:ring-[3px] focus-visible:ring-ring/50",
               "data-[state=checked]:border-[color-mix(in_oklab,var(--persona-color)_65%,transparent)] data-[state=checked]:shadow-[0_0_0_3px_color-mix(in_oklab,var(--persona-color)_16%,transparent)]",
             )}
@@ -190,10 +280,10 @@ function TileGroup<T extends string>({
                 {sub(option)}
               </span>
             ) : null}
-          </RadioGroupPrimitive.Item>
+          </button>
         );
       })}
-    </RadioGroupPrimitive.Root>
+    </div>
   );
 }
 
@@ -201,14 +291,16 @@ export interface PersonaPickerProps {
   value: PersonaLook;
   onValueChange: (look: PersonaLook) => void;
   labels?: Partial<PersonaCreatorLabels> | undefined;
-  className?: string;
+  className?: string | undefined;
 }
 
-/** The six designs, each previewed with the current kind and traits. */
+/** The five designs, each previewed with the current character; the chosen one is alive. */
 function PersonaDesignPicker({ value, onValueChange, labels, className }: PersonaPickerProps) {
   const l = { ...L, ...labels };
   return (
     <TileGroup
+      data-slot="persona-design-picker"
+      look={value}
       value={value.design}
       onValueChange={(design) => onValueChange({ ...value, design })}
       options={PERSONA_DESIGNS}
@@ -216,7 +308,7 @@ function PersonaDesignPicker({ value, onValueChange, labels, className }: Person
       min="6.5rem"
       className={className}
       render={(design, selected) => (
-        <Persona look={{ ...value, design }} size={76} frozen={!selected} seed={design.length} />
+        <Persona look={{ ...value, design }} size={84} frozen={!selected} seed={design.length} />
       )}
       caption={(d) => l.designs[d]}
       sub={(d) => l.designBlurbs[d]}
@@ -229,77 +321,331 @@ function PersonaKindPicker({ value, onValueChange, labels, className }: PersonaP
   const l = { ...L, ...labels };
   return (
     <TileGroup
+      data-slot="persona-kind-picker"
+      look={value}
       value={value.kind}
       onValueChange={(kind) => onValueChange({ ...value, kind })}
       options={PERSONA_KINDS}
       label={l.kind}
+      min="6.5rem"
       className={className}
-      render={(kind) => <Persona look={{ ...value, kind }} size={60} frozen seed={kind.length} />}
+      render={(kind) => <Persona look={{ ...value, kind }} size={84} frozen seed={kind.length} />}
       caption={(k) => l.kinds[k]}
     />
   );
 }
 
-function PersonaEyesPicker({ value, onValueChange, labels, className }: PersonaPickerProps) {
+export interface PersonaPartPickerProps extends PersonaPickerProps {
+  /** Which part of the wardrobe. */
+  part: PersonaPartKey;
+  /** The values on offer. Default: the ones the look's design draws. */
+  options?: readonly string[];
+  /** Default: `head` for face, eyes, mouth, hat and faceAcc, `full` for the others. */
+  framing?: PersonaFraming;
+  /** Preview size, px. */
+  size?: number;
+}
+
+/** One part of the wardrobe: a tile per asset, each a still of the current character wearing it. */
+function PersonaPartPicker({
+  part,
+  value,
+  onValueChange,
+  options = PERSONA_SUPPORT[value.design][part],
+  framing = HEAD_PARTS.includes(part) ? "head" : "full",
+  size = framing === "head" ? 64 : 68,
+  labels,
+  className,
+}: PersonaPartPickerProps) {
   const l = { ...L, ...labels };
   return (
     <TileGroup
-      value={value.eyes}
-      onValueChange={(eyes) => onValueChange({ ...value, eyes })}
-      options={PERSONA_PARTS.eyes}
-      label={l.eyes}
-      min="4.25rem"
+      data-slot="persona-part-picker"
+      data-part={part}
+      look={value}
+      value={value[part] as string}
+      onValueChange={(next) => onValueChange({ ...value, [part]: next } as PersonaLook)}
+      options={options}
+      label={l.parts[part]}
+      min="4.75rem"
       className={className}
-      render={(eyes) => <Persona look={{ ...value, eyes }} size={46} framing="head" frozen />}
-      caption={(e) => l.eyeNames[e]}
+      render={(option) => (
+        <Persona look={{ ...value, [part]: option } as PersonaLook} size={size} framing={framing} frozen />
+      )}
+      caption={(option) => personaValueLabel(part, option, labels)}
     />
   );
 }
 
-function PersonaHatPicker({ value, onValueChange, labels, className }: PersonaPickerProps) {
-  const l = { ...L, ...labels };
+/** A row of round swatches, one choice each. */
+function SwatchGroup<T extends string>({
+  value,
+  onValueChange,
+  options,
+  label,
+  swatch,
+  className,
+  ...props
+}: {
+  value: T;
+  onValueChange: (value: T) => void;
+  options: readonly T[];
+  label: string;
+  swatch: (option: T) => React.CSSProperties;
+  className?: string | undefined;
+  "data-slot": string;
+}) {
   return (
-    <TileGroup
-      value={value.hat}
-      onValueChange={(hat) => onValueChange({ ...value, hat })}
-      options={PERSONA_PARTS.hat}
-      label={l.hat}
-      min="4.25rem"
-      className={className}
-      render={(hat) => <Persona look={{ ...value, hat }} size={46} framing="head" frozen />}
-      caption={(a) => l.accessories[a]}
-    />
-  );
-}
-
-/** The colours as swatches: the theme's accent, then the categorical hues. */
-function PersonaColorPicker({ value, onValueChange, labels, className }: PersonaPickerProps) {
-  const l = { ...L, ...labels };
-  return (
-    <RadioGroupPrimitive.Root
-      value={value.color}
-      onValueChange={(color) => onValueChange({ ...value, color: color as PersonaColor })}
-      aria-label={l.color}
-      data-slot="persona-color-picker"
+    <div
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={onRadioKeys}
       className={cn("flex flex-wrap items-center gap-2", className)}
+      {...props}
     >
-      {PERSONA_COLORS.map((color) => (
-        <RadioGroupPrimitive.Item
-          key={color}
-          value={color}
-          aria-label={titleCase(color)}
-          title={titleCase(color)}
+      {options.map((option) => (
+        <button
+          key={option}
+          type="button"
+          role="radio"
+          aria-checked={option === value}
+          aria-label={titleCase(option)}
+          title={titleCase(option)}
+          tabIndex={option === value ? 0 : -1}
+          data-state={option === value ? "checked" : "unchecked"}
+          onClick={() => onValueChange(option)}
           className={cn(
-            "size-6 shrink-0 rounded-full outline-none transition-transform duration-fast ease-enter hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            "size-5 shrink-0 cursor-pointer rounded-full outline-none transition-transform duration-fast ease-enter hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50",
             "data-[state=checked]:scale-110 data-[state=checked]:outline-2 data-[state=checked]:outline-offset-2 data-[state=checked]:outline-foreground data-[state=checked]:outline-solid",
           )}
           style={{
-            background: PERSONA_COLOR_VAR[color],
             boxShadow: "inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent)",
+            ...swatch(option),
           }}
         />
       ))}
-    </RadioGroupPrimitive.Root>
+    </div>
+  );
+}
+
+/** The main colour: the theme's accent, then the categorical hues. */
+function PersonaColorPicker({ value, onValueChange, labels, className }: PersonaPickerProps) {
+  return (
+    <SwatchGroup
+      data-slot="persona-color-picker"
+      value={value.color}
+      onValueChange={(color) => onValueChange({ ...value, color })}
+      options={PERSONA_COLORS}
+      label={labels?.color ?? L.color}
+      className={className}
+      swatch={(color) => ({ background: PERSONA_COLOR_VAR[color] })}
+    />
+  );
+}
+
+/** How light the main colour is painted. */
+function PersonaTonePicker({ value, onValueChange, labels, className }: PersonaPickerProps) {
+  return (
+    <SwatchGroup
+      data-slot="persona-tone-picker"
+      value={value.tone}
+      onValueChange={(tone) => onValueChange({ ...value, tone })}
+      options={PERSONA_TONES}
+      label={labels?.tone ?? L.tone}
+      className={className}
+      swatch={(tone) => ({ ...personaPaletteVars({ ...value, tone }), background: "var(--persona-main)" })}
+    />
+  );
+}
+
+/** The second colour (hat, clothes, held items, patterns), relative to the main one. */
+function PersonaSecondaryPicker({ value, onValueChange, labels, className }: PersonaPickerProps) {
+  return (
+    <SwatchGroup
+      data-slot="persona-secondary-picker"
+      value={value.secondary}
+      onValueChange={(secondary) => onValueChange({ ...value, secondary })}
+      options={PERSONA_SECONDARIES}
+      label={labels?.secondary ?? L.secondary}
+      className={className}
+      swatch={(secondary) => ({
+        ...personaPaletteVars({ ...value, secondary }),
+        background: "var(--persona-second)",
+      })}
+    />
+  );
+}
+
+/** The third colour: eyes on a screen, sparks and effects. */
+function PersonaGlowPicker({ value, onValueChange, labels, className }: PersonaPickerProps) {
+  return (
+    <SwatchGroup
+      data-slot="persona-glow-picker"
+      value={value.glow}
+      onValueChange={(glow) => onValueChange({ ...value, glow })}
+      options={PERSONA_GLOWS}
+      label={labels?.glow ?? L.glow}
+      className={className}
+      swatch={(glow) => ({ ...personaPaletteVars({ ...value, glow }), background: "var(--persona-glow)" })}
+    />
+  );
+}
+
+/** The whole palette: main colour, tone, second colour and glow, one labelled row each. */
+function PersonaPalettePicker({ value, onValueChange, labels, className }: PersonaPickerProps) {
+  const l = { ...L, ...labels };
+  const pickers = { value, onValueChange, labels };
+  const rows = [
+    [l.color, value.color, <PersonaColorPicker key="color" {...pickers} />],
+    [l.tone, value.tone, <PersonaTonePicker key="tone" {...pickers} />],
+    [l.secondary, value.secondary, <PersonaSecondaryPicker key="secondary" {...pickers} />],
+    [l.glow, value.glow, <PersonaGlowPicker key="glow" {...pickers} />],
+  ] as const;
+  return (
+    <div
+      data-slot="persona-palette-picker"
+      className={cn("grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3", className)}
+    >
+      {rows.map(([title, current, picker]) => (
+        <div key={title} className="contents">
+          <span className="flex flex-col leading-tight">
+            <span className="text-xs font-semibold tracking-tight">{title}</span>
+            <span className="text-[0.6875rem] text-muted-foreground">{titleCase(current)}</span>
+          </span>
+          {picker}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export interface PersonaPresetPickerProps extends PersonaPickerProps {
+  /** Default: `PERSONA_PRESETS`. */
+  presets?: readonly { name: string; look: PersonaLook }[];
+}
+
+/** Ready-made characters as chips: a face and a name. Choosing one replaces the whole look. */
+function PersonaPresetPicker({
+  value,
+  onValueChange,
+  presets = PERSONA_PRESETS,
+  labels,
+  className,
+}: PersonaPresetPickerProps) {
+  const current = JSON.stringify(value);
+  return (
+    <div
+      role="group"
+      aria-label={labels?.presets ?? L.presets}
+      data-slot="persona-preset-picker"
+      className={cn("flex min-w-0 flex-wrap items-center gap-1.5", className)}
+    >
+      {presets.map((preset, i) => {
+        const on = JSON.stringify(preset.look) === current;
+        return (
+          <button
+            key={preset.name}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onValueChange(preset.look)}
+            className={cn(
+              "flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card py-0.5 ps-0.5 pe-3 text-xs outline-none",
+              "transition-colors duration-fast ease-standard hover:border-line-strong focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              "aria-pressed:border-foreground aria-pressed:font-medium",
+            )}
+          >
+            <span
+              className="grid size-7 place-items-center overflow-hidden rounded-full"
+              style={{ background: `color-mix(in oklab, ${PERSONA_COLOR_VAR[preset.look.color]} 18%, var(--muted))` }}
+            >
+              <Persona look={preset.look} framing="head" size={28} frozen seed={i} />
+            </span>
+            {preset.name}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export interface PersonaWardrobeProps extends PersonaPickerProps {
+  /** The tabs and their parts. Default: `PERSONA_CREATOR_CATEGORIES` (all thirteen parts). */
+  categories?: readonly PersonaCreatorCategory[];
+  /** A first tab with the design and the kind. Default true. */
+  character?: boolean;
+  /** The open tab: a category id, or `character`. */
+  tab?: string;
+  defaultTab?: string;
+  onTabChange?: (tab: string) => void;
+}
+
+/**
+ * The asset kit: one tab per category, each part of the category as a titled grid of tiles. Only
+ * the open tab is rendered.
+ */
+function PersonaWardrobe({
+  value,
+  onValueChange,
+  categories = PERSONA_CREATOR_CATEGORIES,
+  character = true,
+  tab,
+  defaultTab,
+  onTabChange,
+  labels,
+  className,
+}: PersonaWardrobeProps) {
+  const l = { ...L, ...labels };
+  const support = PERSONA_SUPPORT[value.design];
+  const pickers = { value, onValueChange, labels };
+  const first = character ? "character" : (categories[0]?.id ?? "");
+  return (
+    <Tabs
+      data-slot="persona-wardrobe"
+      {...(tab === undefined ? { defaultValue: defaultTab ?? first } : { value: tab })}
+      {...(onTabChange ? { onValueChange: onTabChange } : {})}
+      className={cn("min-w-0 gap-4", className)}
+      style={colorVar(value)}
+    >
+      <TabsList variant="ghost" aria-label={l.wardrobe} className="h-auto! w-full flex-wrap justify-start gap-0.5">
+        {character ? (
+          <TabsTrigger value="character" className="h-8 flex-none px-2">
+            {l.character}
+          </TabsTrigger>
+        ) : null}
+        {categories.map((category) => (
+          <TabsTrigger key={category.id} value={category.id} className="h-8 flex-none px-2">
+            {l.categories[category.id] ?? titleCase(category.id)}
+            <span className="text-xs font-normal tabular-nums opacity-60">
+              {category.parts.reduce((n, part) => n + support[part].length, 0)}
+            </span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {character ? (
+        <TabsContent value="character" className="flex flex-col gap-5">
+          <PersonaCreatorGroup title={l.design} hint={l.designHint}>
+            <PersonaDesignPicker {...pickers} />
+          </PersonaCreatorGroup>
+          <PersonaCreatorGroup title={l.kind} hint={l.kindHint}>
+            <PersonaKindPicker {...pickers} />
+          </PersonaCreatorGroup>
+        </TabsContent>
+      ) : null}
+      {categories.map((category) => (
+        <TabsContent key={category.id} value={category.id} className="flex flex-col gap-5">
+          {category.parts.map((part) => (
+            <PersonaCreatorGroup
+              key={part}
+              title={l.parts[part]}
+              hint={personaValueLabel(part, value[part], labels)}
+              action={<span className="text-xs text-muted-foreground tabular-nums">{support[part].length}</span>}
+            >
+              <PersonaPartPicker part={part} {...pickers} />
+            </PersonaCreatorGroup>
+          ))}
+        </TabsContent>
+      ))}
+    </Tabs>
   );
 }
 
@@ -311,7 +657,7 @@ export interface PersonaPreviewProps extends Omit<React.ComponentProps<"div">, "
   size?: number;
   /** The row of mood buttons. Default true. */
   controls?: boolean;
-  labels?: Partial<PersonaCreatorLabels>;
+  labels?: Partial<PersonaCreatorLabels> | undefined;
   /** Accessible name of the persona. */
   name?: string;
 }
@@ -337,14 +683,12 @@ function PersonaPreview({
         "relative flex min-w-0 flex-col overflow-hidden rounded-(--card-radius) border border-line",
         className,
       )}
-      style={
-        {
-          "--persona-color": PERSONA_COLOR_VAR[look.color],
-          background:
-            "radial-gradient(70% 80% at 50% 25%, color-mix(in oklab, var(--persona-color) 16%, var(--card)), color-mix(in oklab, var(--persona-color) 4%, var(--muted)) 80%)",
-          ...style,
-        } as React.CSSProperties
-      }
+      style={{
+        ...colorVar(look),
+        background:
+          "radial-gradient(70% 80% at 50% 25%, color-mix(in oklab, var(--persona-color) 16%, var(--card)), color-mix(in oklab, var(--persona-color) 4%, var(--muted)) 80%)",
+        ...style,
+      }}
       {...props}
     >
       <div className="relative grid flex-1 place-items-center px-4 py-6">
@@ -367,26 +711,31 @@ function PersonaPreview({
         />
       </div>
       {controls ? (
-        <RadioGroupPrimitive.Root
-          value={mood}
-          onValueChange={(m) => onMoodChange?.(m as PersonaMood)}
+        <div
+          role="radiogroup"
           aria-label={l.stage}
+          onKeyDown={onRadioKeys}
           className="flex gap-1 overflow-x-auto border-t border-line-subtle bg-card/60 p-1.5 backdrop-blur-sm [scrollbar-width:none]"
         >
           {PERSONA_MOODS.map((m) => (
-            <RadioGroupPrimitive.Item
+            <button
               key={m}
-              value={m}
+              type="button"
+              role="radio"
+              aria-checked={m === mood}
+              tabIndex={m === mood ? 0 : -1}
+              data-state={m === mood ? "checked" : "unchecked"}
+              onClick={() => onMoodChange?.(m)}
               className={cn(
-                "flex-1 rounded-(--field-radius) px-2 py-1.5 text-xs whitespace-nowrap text-muted-foreground outline-none",
+                "flex-1 cursor-pointer rounded-(--field-radius) px-1.5 py-1.5 text-xs whitespace-nowrap text-muted-foreground outline-none",
                 "transition-colors duration-fast hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
                 "data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-xs",
               )}
             >
               {l.moods[m]}
-            </RadioGroupPrimitive.Item>
+            </button>
           ))}
-        </RadioGroupPrimitive.Root>
+        </div>
       ) : null}
     </div>
   );
@@ -394,14 +743,24 @@ function PersonaPreview({
 
 export interface PersonaCreatorProps extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> {
   value?: PersonaLook;
+  /** The starting look, and what Reset returns to. */
   defaultValue?: PersonaLook;
   onValueChange?: (look: PersonaLook) => void;
   /** The live stage. Default true. */
   preview?: boolean;
   mood?: PersonaMood;
   onMoodChange?: (mood: PersonaMood) => void;
-  /** A Random button. Default true. */
+  /** Ready-made characters above the wardrobe: a list, or false for none. Default `PERSONA_PRESETS`. */
+  presets?: readonly { name: string; look: PersonaLook }[] | false;
+  /** A Random button: rolls every part the current design draws, and the colours; keeps the design. Default true. */
   random?: boolean;
+  /** A Reset button: back to `defaultValue`. Default true. */
+  reset?: boolean;
+  /** The wardrobe's tabs. Default `PERSONA_CREATOR_CATEGORIES`. */
+  categories?: readonly PersonaCreatorCategory[];
+  tab?: string;
+  defaultTab?: string;
+  onTabChange?: (tab: string) => void;
   labels?: Partial<PersonaCreatorLabels>;
 }
 
@@ -412,7 +771,13 @@ function PersonaCreator({
   preview = true,
   mood: moodProp,
   onMoodChange,
+  presets = PERSONA_PRESETS,
   random = true,
+  reset = true,
+  categories,
+  tab,
+  defaultTab,
+  onTabChange,
   labels,
   className,
   style,
@@ -428,59 +793,69 @@ function PersonaCreator({
   const [ownMood, setOwnMood] = React.useState<PersonaMood>("idle");
   const mood = moodProp ?? ownMood;
   const pickers = { value: look, onValueChange: set, labels };
+  const palette = (
+    <PersonaPalettePicker
+      {...pickers}
+      className="rounded-(--card-radius) border border-line-subtle bg-surface-sunken p-3"
+    />
+  );
   return (
     <div
       data-slot="persona-creator"
       className={cn("@container/persona min-w-0", className)}
-      style={{ "--persona-color": PERSONA_COLOR_VAR[look.color], ...style } as React.CSSProperties}
+      style={{ ...colorVar(look), ...style }}
       {...props}
     >
       <div className={cn("grid min-w-0 gap-5", preview && "@3xl/persona:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]")}>
         {preview ? (
-          <PersonaPreview
-            look={look}
-            mood={mood}
-            onMoodChange={(m) => {
-              setOwnMood(m);
-              onMoodChange?.(m);
-            }}
-            labels={labels}
-            className="min-h-80 @3xl/persona:sticky @3xl/persona:top-(--persona-sticky-top,1rem) @3xl/persona:self-start"
-          />
-        ) : null}
-        <div className="flex min-w-0 flex-col gap-5">
-          <PersonaCreatorGroup
-            title={l.design}
-            hint={l.designHint}
-            action={
-              random ? (
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => set(randomPersonaLook(Math.random, { design: look.design }))}
-                >
-                  <Dices />
-                  {l.random}
-                </Button>
-              ) : null
-            }
-          >
-            <PersonaDesignPicker {...pickers} />
-          </PersonaCreatorGroup>
-          <PersonaCreatorGroup title={l.kind}>
-            <PersonaKindPicker {...pickers} />
-          </PersonaCreatorGroup>
-          <div className="grid gap-5 @xl/persona:grid-cols-2">
-            <PersonaCreatorGroup title={l.eyes}>
-              <PersonaEyesPicker {...pickers} />
-            </PersonaCreatorGroup>
-            <PersonaCreatorGroup title={l.hat}>
-              <PersonaHatPicker {...pickers} />
-            </PersonaCreatorGroup>
+          <div className="flex min-w-0 flex-col gap-3 @3xl/persona:sticky @3xl/persona:top-(--persona-sticky-top,1rem) @3xl/persona:self-start">
+            <PersonaPreview
+              look={look}
+              mood={mood}
+              onMoodChange={(m) => {
+                setOwnMood(m);
+                onMoodChange?.(m);
+              }}
+              labels={labels}
+              className="min-h-80"
+            />
+            {palette}
           </div>
-          <PersonaCreatorGroup title={l.color} hint={titleCase(look.color)}>
-            <PersonaColorPicker {...pickers} />
-          </PersonaCreatorGroup>
+        ) : null}
+        <div className="flex min-w-0 flex-col gap-4">
+          {presets || random || reset ? (
+            <div data-slot="persona-creator-toolbar" className="flex min-w-0 flex-wrap items-center gap-2">
+              {presets ? <PersonaPresetPicker {...pickers} presets={presets} className="flex-1" /> : null}
+              <div className="ms-auto flex shrink-0 items-center gap-1">
+                {random ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      set(randomPersonaLook(Math.random, { design: look.design }, PERSONA_SUPPORT[look.design]))
+                    }
+                  >
+                    <Dices />
+                    {l.random}
+                  </Button>
+                ) : null}
+                {reset ? (
+                  <Button size="sm" variant="ghost" onClick={() => set(defaultValue)}>
+                    <RotateCcw />
+                    {l.reset}
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+          {preview ? null : palette}
+          <PersonaWardrobe
+            {...pickers}
+            {...(categories ? { categories } : {})}
+            {...(tab === undefined ? {} : { tab })}
+            {...(defaultTab === undefined ? {} : { defaultTab })}
+            {...(onTabChange ? { onTabChange } : {})}
+          />
         </div>
       </div>
     </div>
@@ -492,8 +867,13 @@ export {
   PersonaCreator,
   PersonaCreatorGroup,
   PersonaDesignPicker,
-  PersonaEyesPicker,
-  PersonaHatPicker,
+  PersonaGlowPicker,
   PersonaKindPicker,
+  PersonaPalettePicker,
+  PersonaPartPicker,
+  PersonaPresetPicker,
   PersonaPreview,
+  PersonaSecondaryPicker,
+  PersonaTonePicker,
+  PersonaWardrobe,
 };

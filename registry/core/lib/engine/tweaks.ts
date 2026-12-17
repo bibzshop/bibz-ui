@@ -2,7 +2,8 @@
  * Tweaks: a few numbers and colours laid over the style, so a new look is a
  * five-line JSON instead of a stylesheet. Every field is optional; what is
  * left out stays the style's. Colours are any CSS colour; the rest of the role
- * set (sunken, lines, fills, muted text) is derived from them.
+ * set (sunken, lines, fills, muted text) is derived from them, unless a scale
+ * gives its own steps (`fill`, `line`, `muted`).
  *
  *   { "radius": 18, "shadow": "float",
  *     "colors": { "page": "#0d2436", "surface": "#13324a", "text": "#fff", "accent": "#5ad1ff" } }
@@ -15,7 +16,15 @@ export interface TweakColors {
   readonly accent?: string;
   /** Text on the accent; defaults to the page colour. */
   readonly accentText?: string;
+  /** A component's quiet ground (a well, a secondary control); hover and selection step from it. */
+  readonly fill?: string;
+  /** Borders; the subtle and strong lines step from it. */
+  readonly line?: string;
+  /** Secondary text; defaults to the text mixed into the surface. */
+  readonly muted?: string;
 }
+
+export const TWEAK_COLOR_KEYS = ["page", "surface", "text", "accent", "accentText", "fill", "line", "muted"] as const;
 
 export type ShadowKind = "style" | "none" | "soft" | "float" | "hard" | "glow";
 
@@ -43,7 +52,7 @@ export function parseTweaks(value: unknown): Tweaks {
   const colors = (x: unknown): TweakColors | undefined => {
     if (typeof x !== "object" || x === null) return undefined;
     const out: Record<string, string> = {};
-    for (const k of ["page", "surface", "text", "accent", "accentText"]) {
+    for (const k of TWEAK_COLOR_KEYS) {
       const c = (x as Record<string, unknown>)[k];
       if (typeof c === "string") out[k] = c;
     }
@@ -61,23 +70,41 @@ export function parseTweaks(value: unknown): Tweaks {
 
 const mix = (a: string, p: number, b: string) => `color-mix(in oklab, ${a} ${p}%, ${b})`;
 
-function colorVars(c: TweakColors): Record<string, string> {
+/*
+ * Tweaks are written inline on the themed element, so they outrank the style's
+ * rules. They must also write every role a style may pin to a literal value
+ * (a brand's `--card-radius: 14px`, `--field-fill: white`, `--badge-shadow`):
+ * writing only the upstream scale would leave those untouched, and the style
+ * would win. See "Tweaks" in docs/style-contract.md.
+ */
+
+function colorVars(c: TweakColors, dark: boolean): Record<string, string> {
   const vars: Record<string, string> = {};
-  const page = c.page;
-  const text = c.text;
+  const { page, text } = c;
   const surface = c.surface ?? page;
+  const ink = text ?? "var(--text)";
   if (page) {
     vars["--surface-page"] = page;
-    vars["--surface-sunken"] = text ? mix(text, 4, page) : page;
+    // A well sits below the ground: darker in light mode, darker still in dark mode.
+    vars["--surface-sunken"] = dark ? mix(page, 70, "black") : mix(ink, 4, page);
+    vars["--text-inverse"] = page;
   }
   if (surface) {
+    // In dark mode what floats is lighter than what it floats over; in light mode, the surface itself.
+    const lift = (p: number) => (dark ? mix(ink, p, surface) : surface);
     vars["--surface-base"] = page ? mix(surface, 50, page) : surface;
     vars["--surface-raised"] = surface;
-    vars["--surface-overlay"] = surface;
-    vars["--surface-floating"] = surface;
+    vars["--surface-overlay"] = lift(5);
+    vars["--surface-floating"] = lift(6);
+    vars["--fill-thumb"] = lift(16);
+    vars["--field-fill"] = lift(4);
+    vars["--control-fill-outline"] = lift(5);
+    vars["--control-fill-outline-hover"] = mix(ink, dark ? 11 : 6, surface);
+    vars["--fill-selected"] = mix("var(--primary)", dark ? 20 : 12, surface);
   }
   if (text) {
     vars["--text"] = text;
+    vars["--surface-inverse"] = text;
     const ground = surface ?? "transparent";
     vars["--text-muted"] = mix(text, 62, ground);
     vars["--text-subtle"] = mix(text, 45, ground);
@@ -89,6 +116,24 @@ function colorVars(c: TweakColors): Record<string, string> {
     vars["--fill-muted"] = mix(text, 5, ground);
     vars["--fill-hover"] = mix(text, 7, ground);
     vars["--fill-hover-text"] = text;
+    vars["--fill-selected-text"] = text;
+    vars["--secondary-foreground"] = text;
+  }
+  const ground = surface ?? "var(--surface-raised)";
+  if (c.fill) {
+    vars["--fill-muted"] = c.fill;
+    vars["--fill-secondary"] = c.fill;
+    vars["--fill-hover"] = mix(ink, dark ? 6 : 4, c.fill);
+  }
+  if (c.line) {
+    vars["--line"] = c.line;
+    vars["--line-subtle"] = mix(c.line, 55, ground);
+    vars["--line-control"] = mix(ink, 10, c.line);
+    vars["--line-strong"] = mix(ink, 25, c.line);
+  }
+  if (c.muted) {
+    vars["--text-muted"] = c.muted;
+    vars["--text-subtle"] = mix(c.muted, 80, ground);
   }
   if (c.accent) {
     vars["--primary"] = c.accent;
@@ -98,37 +143,66 @@ function colorVars(c: TweakColors): Record<string, string> {
   return vars;
 }
 
+/** Per kind: raised, overlay, floating, control, field, badge. */
+type ShadowSet = readonly [string, string, string, string, string, string];
+
+const NONE = "0 0 0 0 transparent";
+
 function shadowVars(kind: ShadowKind): Record<string, string> {
   const ink = "var(--text)";
-  const sets: Record<Exclude<ShadowKind, "style">, [string, string, string, string]> = {
-    none: ["0 0 0 0 transparent", "0 0 0 0 transparent", "0 0 0 0 transparent", "0 0 0 0 transparent"],
+  const glow = (p: number) => `color-mix(in oklab, var(--primary) ${p}%, transparent)`;
+  const sets: Record<Exclude<ShadowKind, "style">, ShadowSet> = {
+    none: [NONE, NONE, NONE, NONE, NONE, NONE],
     soft: [
       "0 1px 2px oklch(0 0 0 / 0.05), 0 4px 12px oklch(0 0 0 / 0.05)",
       "0 6px 18px -4px oklch(0 0 0 / 0.14)",
       "0 18px 40px -10px oklch(0 0 0 / 0.22)",
       "0 1px 2px oklch(0 0 0 / 0.06)",
+      "0 1px 2px oklch(0 0 0 / 0.04)",
+      NONE,
     ],
     float: [
       "0 10px 30px -10px oklch(0 0 0 / 0.3)",
       "0 14px 40px -8px oklch(0 0 0 / 0.35)",
       "0 24px 60px -12px oklch(0 0 0 / 0.45)",
       "0 4px 12px -4px oklch(0 0 0 / 0.25)",
+      "0 2px 6px -2px oklch(0 0 0 / 0.12)",
+      NONE,
     ],
-    hard: [`5px 5px 0 ${ink}`, `6px 6px 0 ${ink}`, `8px 8px 0 ${ink}`, `3px 3px 0 ${ink}`],
+    hard: [
+      `5px 5px 0 ${ink}`,
+      `6px 6px 0 ${ink}`,
+      `8px 8px 0 ${ink}`,
+      `3px 3px 0 ${ink}`,
+      `2px 2px 0 ${ink}`,
+      `2px 2px 0 ${ink}`,
+    ],
     glow: [
-      "0 0 0 1px color-mix(in oklab, var(--primary) 25%, transparent), 0 8px 30px -8px color-mix(in oklab, var(--primary) 45%, transparent)",
-      "0 0 0 1px color-mix(in oklab, var(--primary) 30%, transparent), 0 12px 40px -8px color-mix(in oklab, var(--primary) 50%, transparent)",
-      "0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent), 0 20px 60px -10px color-mix(in oklab, var(--primary) 55%, transparent)",
-      "0 0 16px -4px color-mix(in oklab, var(--primary) 50%, transparent)",
+      `0 0 0 1px ${glow(25)}, 0 8px 30px -8px ${glow(45)}`,
+      `0 0 0 1px ${glow(30)}, 0 12px 40px -8px ${glow(50)}`,
+      `0 0 0 1px ${glow(35)}, 0 20px 60px -10px ${glow(55)}`,
+      `0 0 16px -4px ${glow(50)}`,
+      `0 0 0 1px ${glow(18)}`,
+      NONE,
     ],
   };
   if (kind === "style") return {};
-  const [raised, overlay, floating, control] = sets[kind];
+  const [raised, overlay, floating, control, field, badge] = sets[kind];
   return {
     "--surface-raised-shadow": raised,
     "--surface-overlay-shadow": overlay,
     "--surface-floating-shadow": floating,
     "--control-shadow": control,
+    // Read by a style's recipe that changes a control's depth at rest (a flat
+    // outline button, a raised badge): `var(--tweak-control-shadow, <its own>)`.
+    "--tweak-control-shadow": control,
+    "--tweak-field-shadow": field,
+    "--tweak-badge-shadow": badge,
+    "--card-shadow": raised,
+    "--overlay-shadow": overlay,
+    "--button-shadow": control,
+    "--field-shadow": field,
+    "--badge-shadow": badge,
   };
 }
 
@@ -141,6 +215,12 @@ function radiusVars(r: number): Record<string, string> {
     "--shape-xl": px(1),
     "--shape-2xl": px(1.33),
     ...(r === 0 ? { "--shape-pill": "0px" } : {}),
+    "--card-radius": px(1),
+    "--overlay-radius": px(0.67),
+    "--button-radius": px(0.5),
+    "--field-radius": px(0.5),
+    "--nav-radius": px(0.5),
+    "--badge-radius": px(0.5),
   };
 }
 
@@ -148,7 +228,7 @@ function radiusVars(r: number): Record<string, string> {
 export function tweakVars(tweaks: Tweaks, dark: boolean): Record<string, string> {
   const colors = dark && tweaks.dark ? tweaks.dark : tweaks.colors;
   return {
-    ...(colors ? colorVars(colors) : {}),
+    ...(colors ? colorVars(colors, dark) : {}),
     ...(tweaks.shadow ? shadowVars(tweaks.shadow) : {}),
     ...(tweaks.radius != null ? radiusVars(tweaks.radius) : {}),
   };

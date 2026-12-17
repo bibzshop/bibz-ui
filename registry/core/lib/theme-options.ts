@@ -385,13 +385,13 @@ export const PALETTES = [
     id: "custom",
     name: "Custom",
     description: "Any hue on the dial, at any intensity.",
-    swatch: ["oklch(0.58 0.17 58)", "oklch(0.72 0.15 58)", "oklch(0.64 0.15 26)"],
+    swatch: ["oklch(0.5 0.17 58)", "oklch(0.72 0.15 58)", "oklch(0.64 0.15 26)"],
   },
   {
     id: "forest",
     name: "Forest",
     description: "Muted green.",
-    swatch: ["oklch(0.55 0.1600 152.0)", "oklch(0.70 0.1400 152.0)", "oklch(0.62 0.1400 120.0)"],
+    swatch: ["oklch(0.51 0.1600 152.0)", "oklch(0.70 0.1400 152.0)", "oklch(0.62 0.1400 120.0)"],
   },
   {
     id: "graphite",
@@ -409,7 +409,7 @@ export const PALETTES = [
     id: "ocean",
     name: "Ocean",
     description: "Deep blue.",
-    swatch: ["oklch(0.55 0.1600 235.0)", "oklch(0.70 0.1400 235.0)", "oklch(0.62 0.1400 203.0)"],
+    swatch: ["oklch(0.51 0.1600 235.0)", "oklch(0.70 0.1400 235.0)", "oklch(0.62 0.1400 203.0)"],
   },
   {
     id: "rose",

@@ -5,22 +5,41 @@
   "chroma": 1,
   "skin": "notion",
   "texture": 1,
-  "icons": { "set": "lucide", "stroke": "light", "duotone": false },
-  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "icons": {
+    "set": "lucide",
+    "stroke": "light",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "style",
+    "display": "style",
+    "code": "style"
+  },
   "mode": "light",
   "motion": "full",
   "animation": "typewriter",
-  "material": { "id": "paper", "params": { "grain": 45 } },
-  "atmosphere": { "backdrop": "plain", "shaders": { "paper": 0.5, "vignette": 0.25 } },
+  "material": {
+    "id": "paper",
+    "params": {
+      "grain": 40
+    }
+  },
+  "atmosphere": { "backdrop": "plain" },
   "tweaks": {
     "radius": 0,
-    "shadow": "none",
     "colors": {
-      "page": "#fbfaf6",
-      "surface": "#fbfaf6",
-      "text": "#141414",
+      "page": "#ebe6dc",
+      "surface": "#fdfbf6",
+      "text": "#161412",
       "accent": "#c8102e",
-      "accentText": "#fbfaf6"
+      "accentText": "#fdfbf6"
+    },
+    "dark": {
+      "page": "#161412",
+      "surface": "#242019",
+      "text": "#f1ebe0",
+      "accent": "#ff4d5e",
+      "accentText": "#161412"
     }
   }
 }

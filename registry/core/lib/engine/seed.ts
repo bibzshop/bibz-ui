@@ -61,7 +61,6 @@ const STYLES_FOR: Record<string, readonly string[]> = {
   glass: ["glass", "modern"],
   liquid: ["modern", "glass"],
   pixel: ["bitmap"],
-  holo: ["modern", "flat"],
   riso: ["flat", "brutalist"],
   paper: ["notion", "flat"],
   clay: ["clay", "neumorph"],
@@ -88,11 +87,17 @@ export function seedTheme(seed: string): Record<string, unknown> {
     else params[k] = v;
   }
 
-  const backdrop =
-    translucent || material === "holo" ? "orbs" : pick(["plain", "mesh", "aurora", "gradient", "shapes", "grid"]);
-  const shaders: Record<string, number> = {};
-  for (const s of ["noise", "paper", "halftone", "scan", "vignette", "glow"])
-    if (r() < 0.22) shaders[s] = Math.round((0.2 + r() * 0.5) * 100) / 100;
+  const backdrop = translucent ? "orbs" : pick(["plain", "mesh", "aurora", "gradient", "shapes", "grid"]);
+  // A finish per target, never on the ground or the film: a textured page reads as noise.
+  // Blocks lean on stock (paper, grain), data on print (dots, lines, pixels).
+  const amount = () => Math.round((0.3 + r() * 0.5) * 100) / 100;
+  const finish = (odds: number, textures: readonly string[]) =>
+    r() < odds ? { texture: pick(textures), amount: amount() } : undefined;
+  const targets = {
+    blocks: finish(0.3, ["paper", "noise"]),
+    primary: finish(0.25, ["noise", "halftone", "scan"]),
+    data: finish(0.55, ["halftone", "scan", "pixel", "paper"]),
+  };
 
   const fonts =
     material === "pixel"
@@ -119,7 +124,7 @@ export function seedTheme(seed: string): Record<string, unknown> {
     fonts,
     animation: pick(ANIMATIONS.map((a) => a.id)),
     material: { id: material, params, reveal: "auto" },
-    atmosphere: { backdrop, colors: orbs, shaders, layer: pick(["under", "under", "over"]) },
+    atmosphere: { backdrop, colors: orbs, targets, vignette: r() < 0.2 ? 0.3 : 0 },
     tweaks: { radius, ...(dark ? {} : { colors: { accent } }) },
   };
 }

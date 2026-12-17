@@ -6,8 +6,8 @@
  *
  *   <AgentMascot look={DEFAULT_BOT_LOOK} mood="working" work="thinking" label="Agent at work" />
  *
- * Main props: `look` (head, eyes, mouth, antenna, ears, hat, face, neck, body, dots, trait,
- * color), `mood` (idle, sleeping, working, attention, celebrating, listening, eating, error),
+ * Main props: `look` (head, eyes, mouth, antenna, ears, hat, face, neck, body, dots, trait, kind,
+ * plate, arms, item, legs, pattern, back, aura, color), `mood` (idle, sleeping, working, attention, celebrating, listening, eating, error),
  * `work` (thinking | typing), `size` (head height in px), `framing` (`stage` | `head`), `frozen`,
  * `seed`, `background`, `label`, `colors`, `render` (dots, dither, pixel, morph, lowpoly, crt:
  * six ways to paint the same grid, so every part, mood and transition works in each).
