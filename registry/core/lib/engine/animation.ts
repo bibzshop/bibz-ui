@@ -23,7 +23,7 @@ export interface Pose {
   readonly rotate?: number;
   readonly rotateX?: number;
   readonly skew?: number;
-  /** Ignored on backdrop materials (glass, liquid, holo): a filter would break their blur. */
+  /** Ignored on backdrop materials (glass, liquid): a filter would break their blur. */
   readonly blur?: number;
 }
 

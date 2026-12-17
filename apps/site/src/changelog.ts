@@ -330,7 +330,7 @@ export const RELEASES: readonly ChangelogRelease[] = [
         category: "added",
         title:
           "Five themes: Crystal, Mercury, Fanzine, Clay, Screen; Liquid, Holo, Riso, Frost, Poster, Soft and Arcade retuned",
-        ref: "preset-crystal · preset-mercury · preset-fanzine · preset-clay · preset-screen · preset-liquid · preset-holo · preset-riso",
+        ref: "preset-crystal · preset-mercury · preset-fanzine · preset-clay · preset-screen · preset-liquid · preset-riso",
       },
       {
         id: "130-3",
@@ -381,7 +381,7 @@ export const RELEASES: readonly ChangelogRelease[] = [
         id: "120-2",
         category: "added",
         title: "Five themes built on the engine: Liquid, Pixel, Riso, Holo, Editorial",
-        ref: "preset-liquid · preset-pixel · preset-riso · preset-holo · preset-editorial",
+        ref: "preset-liquid · preset-pixel · preset-riso · preset-editorial",
       },
       {
         id: "120-3",
