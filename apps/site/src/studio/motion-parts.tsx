@@ -4,6 +4,7 @@
  * and the stagger of five items. Shared by the bubble's presets and the stage.
  */
 import { type CSSProperties, type ReactNode, useState } from "react";
+import { staggerMax } from "@/registry/core/lib/engine";
 import { cn } from "@/registry/core/lib/utils";
 import { type MotionModel, stageVars } from "./motion-model";
 
@@ -33,7 +34,14 @@ export function MotionStage({
   );
 }
 
-/** Three bars arriving one after another; plays on mount and again on hover. */
+/** Three lines of "words", so a colour split or a typed reveal has edges to show. */
+const THUMB_LINES = [
+  [34, 22, 28],
+  [26, 40],
+  [18, 30, 20],
+] as const;
+
+/** Three lines arriving one after another; plays on mount and again on hover. */
 export function MotionThumb({ model }: { model: MotionModel }) {
   const [key, replay] = useReplay();
   return (
@@ -42,12 +50,16 @@ export function MotionThumb({ model }: { model: MotionModel }) {
       className="h-10 overflow-hidden rounded-sm border border-line/70 bg-surface-sunken p-1.5"
     >
       <div key={key} className="flex h-full flex-col justify-center gap-1" onMouseEnter={replay}>
-        {[0.9, 0.6, 0.78].map((w, i) => (
+        {THUMB_LINES.map((words, i) => (
           <span
-            key={w}
-            className="animate-enter block h-1.5 rounded-full bg-primary/80"
-            style={{ width: `${w * 100}%`, "--stagger": i } as CSSProperties}
-          />
+            key={words.join()}
+            className="animate-enter flex h-1.5 gap-1"
+            style={{ "--stagger": i } as CSSProperties}
+          >
+            {words.map((w, j) => (
+              <span key={`${w}${j}`} className="h-full rounded-full bg-primary/80" style={{ width: `${w}%` }} />
+            ))}
+          </span>
         ))}
       </div>
     </MotionStage>
@@ -156,7 +168,9 @@ export function Timings({ model }: { model: MotionModel }) {
 
 export function StaggerChart({ model }: { model: MotionModel }) {
   const n = 5;
-  const total = model.stagger * (n - 1) + model.durations.base || 1;
+  const cap = staggerMax(model.durations.base, model.stagger);
+  const delay = (i: number) => Math.min(model.stagger * i, cap);
+  const total = delay(n - 1) + model.durations.base || 1;
   return (
     <div className="space-y-1">
       {Array.from({ length: n }, (_, i) => (
@@ -166,7 +180,7 @@ export function StaggerChart({ model }: { model: MotionModel }) {
             <div
               className="absolute inset-y-0 rounded-full bg-primary/70"
               style={{
-                left: `${((model.stagger * i) / total) * 100}%`,
+                left: `${(delay(i) / total) * 100}%`,
                 width: `${(model.durations.base / total) * 100}%`,
               }}
             />
@@ -175,7 +189,8 @@ export function StaggerChart({ model }: { model: MotionModel }) {
       ))}
       <p className="pt-0.5 text-[11px] text-muted-foreground">
         {model.stagger} ms between items: five are all in after{" "}
-        <span className="font-mono text-foreground">{total} ms</span>.
+        <span className="font-mono text-foreground">{total} ms</span>. No item waits more than {cap} ms, so a long list
+        is in within about a second.
       </p>
     </div>
   );

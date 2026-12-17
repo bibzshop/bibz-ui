@@ -20,6 +20,7 @@ import {
   parseAtmosphere,
   SHADERS,
   springEasing,
+  staggerMax,
 } from "@/registry/core/lib/engine";
 import { applyTheme, DEFAULT_THEME, parseTheme, themeEngine, themeToCss } from "@/registry/core/lib/theme";
 
@@ -64,8 +65,17 @@ describe("engine", () => {
 
   it("wipes a typed line off forwards, never backwards", () => {
     const vars = animationVars(parseAnimation("typewriter"));
-    expect(vars["--anim-clip-from"]).toBe("inset(-80px 100% -80px -80px)");
-    expect(vars["--anim-clip-exit"]).toBe("inset(-80px -80px -80px 100%)");
+    expect(vars["--anim-clip-from"]).toBe("inset(-80px 100% -80px 0)");
+    expect(vars["--anim-clip-to"]).toBe("inset(-80px 0 -80px 0)");
+    expect(vars["--anim-clip-exit"]).toBe("inset(-80px 0 -80px 100%)");
+  });
+
+  it("caps a cascade so a long list is in within about a second", () => {
+    for (const spec of ANIMATIONS) {
+      const cap = staggerMax(spec.duration, spec.stagger);
+      expect(cap + spec.duration <= 1000 || cap === spec.stagger * 3, spec.id).toBe(true);
+      expect(animationVars(spec, 0.5)["--anim-stagger-max"]).toBe(`${Math.round(cap / 0.5)}ms`);
+    }
   });
 
   it("samples a spring that ends at rest", () => {

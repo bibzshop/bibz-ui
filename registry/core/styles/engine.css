@@ -187,6 +187,46 @@
     filter: none;
   }
 }
+/* A whole page glitches with restraint: a full-screen flicker or tear is
+   tiring on every navigation (and a page snapshot takes no text-shadow, so
+   there is no colour split to show). One jump with scanlines, one thin tear,
+   no flicker and no blank frame, locked within half the time. */
+@keyframes bibz-glitch-page-in {
+  0% {
+    animation-timing-function: steps(1, end);
+    transform: translateX(calc(var(--anim-glitch, 0) * -6px));
+    clip-path: none;
+    mask-image: var(--glitch-scan);
+    mask-clip: no-clip;
+  }
+  22% {
+    animation-timing-function: steps(1, end);
+    transform: translateX(calc(var(--anim-glitch, 0) * 3px));
+    clip-path: var(--glitch-tear-c);
+    mask-image: none;
+  }
+  44%,
+  100% {
+    transform: none;
+    clip-path: none;
+  }
+}
+/* The old page jumps once and is cut: the two snapshots add up (the UA
+   blends them `plus-lighter`), so a lingering old page would stripe the new. */
+@keyframes bibz-glitch-page-out {
+  0% {
+    animation-timing-function: steps(1, end);
+    transform: translateX(calc(var(--anim-glitch, 0) * 4px));
+    mask-image: var(--glitch-scan);
+    mask-clip: no-clip;
+  }
+  35%,
+  100% {
+    opacity: 0;
+    transform: none;
+    mask-image: none;
+  }
+}
 /* Declared on the animated element itself, so a reduced-motion zero on its
    `--anim-glitch` reaches every frame. */
 [data-animation-kind="glitch"] :is(.animate-enter, [data-entering], [data-slot$="-content"]),
@@ -259,6 +299,7 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
 
 [data-animation] .animate-enter {
   animation-name: bibz-pose-in;
+  animation-delay: min(calc(var(--motion-stagger) * var(--stagger, 0)), var(--anim-stagger-max, 1s));
   transform-origin: var(--anim-origin-fold, 50% 50%);
   --anim-o: var(--anim-enter-opacity);
   --anim-d: var(--anim-enter-distance);
@@ -284,6 +325,16 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
   --anim-rx: var(--anim-overlay-rotate-x);
   --anim-k: var(--anim-overlay-skew);
   --anim-b: var(--anim-overlay-blur);
+  /* A menu is used many times a day: whatever the preset, it opens within
+     450ms and leaves faster than it came. */
+  --anim-overlay-time: min(var(--motion-duration-base), 450ms);
+  /* A dialog is large and centred: half the travel, turn and zoom of a menu. */
+  &:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+    --anim-d: calc(var(--anim-overlay-distance) * 0.5);
+    --anim-s: calc(1 - (1 - var(--anim-overlay-scale)) * 0.5);
+    --anim-r: calc(var(--anim-overlay-rotate) * 0.5);
+    --anim-rx: calc(var(--anim-overlay-rotate-x) * 0.5);
+  }
   &[data-side="bottom"] {
     --anim-dx: 0;
     --anim-dy: -1;
@@ -302,9 +353,11 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
   }
   &[class*="animate-in"]:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) {
     animation-name: bibz-pose-in;
+    animation-duration: var(--anim-overlay-time);
   }
   &[class*="animate-out"][data-state="closed"] {
     animation-name: bibz-pose-out;
+    animation-duration: calc(var(--anim-overlay-time) * 0.6);
   }
   /* Nested, so it outranks the two rules above. */
   [data-animation-kind="glitch"]
@@ -319,7 +372,7 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
 /* Entrance cascade: the runtime marks the items of a `[data-enter]` container. */
 [data-animation] [data-entering] {
   animation: bibz-pose-in var(--motion-duration-base) var(--motion-ease-enter) both;
-  animation-delay: calc(var(--motion-stagger) * var(--enter-i, 0));
+  animation-delay: min(calc(var(--motion-stagger) * var(--enter-i, 0)), var(--anim-stagger-max, 1s));
   transform-origin: var(--anim-origin-fold, 50% 50%);
   --anim-o: var(--anim-enter-opacity);
   --anim-d: var(--anim-enter-distance);
@@ -395,17 +448,19 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
 }
 
 /* Page transitions (View Transitions API): the old page leaves in the exit
-   pose, the new one arrives in the entrance pose of the preset. */
+   pose, the new one arrives in the entrance pose of the preset. A page is
+   the largest thing that moves and the user asked for it: it leaves within
+   250ms and arrives within 500ms whatever the preset. */
 html[data-animation]::view-transition-old(root) {
-  animation: bibz-pose-out var(--motion-duration-fast) var(--motion-ease-exit) both;
+  animation: bibz-pose-out min(var(--motion-duration-fast), 250ms) var(--motion-ease-exit) both;
   --anim-o: 0;
   --anim-d: calc(var(--anim-enter-distance) * -0.6);
   --anim-s: 1;
   --anim-b: 0px;
 }
 html[data-animation]::view-transition-new(root) {
-  animation: bibz-pose-in var(--motion-duration-base) var(--motion-ease-enter) both;
-  animation-delay: calc(var(--motion-duration-fast) * 0.5);
+  animation: bibz-pose-in min(var(--motion-duration-base), 500ms) var(--motion-ease-enter) both;
+  animation-delay: calc(min(var(--motion-duration-fast), 250ms) * 0.5);
   --anim-o: var(--anim-enter-opacity);
   --anim-d: var(--anim-enter-distance);
   --anim-s: var(--anim-enter-scale);
@@ -414,10 +469,11 @@ html[data-animation]::view-transition-new(root) {
   --anim-b: var(--anim-enter-blur);
 }
 html[data-animation-kind="glitch"]::view-transition-old(root) {
-  animation-name: bibz-glitch-out;
+  animation-name: bibz-glitch-page-out;
 }
 html[data-animation-kind="glitch"]::view-transition-new(root) {
-  animation-name: bibz-glitch-in;
+  animation-name: bibz-glitch-page-in;
+  animation-delay: 0s;
 }
 
 /* Pressed controls follow the preset (`press` utility reads the scale). */

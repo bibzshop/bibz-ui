@@ -73,7 +73,7 @@ export const ANIMATIONS = [
     stagger: 55,
     easing: { type: "spring", bounce: 0.35 },
     enter: { opacity: 0, distance: 18, scale: 0.92 },
-    overlay: { opacity: 0, scale: 0.82 },
+    overlay: { opacity: 0, scale: 0.9 },
     press: { scale: 0.92 },
     lift: 4,
   },
@@ -167,18 +167,18 @@ export function easingCss(easing: Easing): string {
   return `cubic-bezier(${easing.value.join(", ")})`;
 }
 
-const OPEN = "inset(-80px -80px -80px -80px)";
-
 /**
- * Hidden, shown, and gone again. A directional wipe leaves the way it came in
- * (a typed line is wiped on to the right, not un-typed back to its start);
- * the bars and the iris close on themselves.
+ * Hidden, shown, and gone again. The moving edge sweeps the element's own box,
+ * so every step of a wipe uncovers content; the other sides keep 80px of room
+ * for the shadow. A directional wipe leaves the way it came in (a typed line
+ * is wiped on to the right, not un-typed back to its start); the bars and the
+ * iris close on themselves.
  */
 const WIPES: Record<Wipe, readonly [from: string, to: string, exit: string]> = {
   none: ["none", "none", "none"],
-  left: ["inset(-80px 100% -80px -80px)", OPEN, "inset(-80px -80px -80px 100%)"],
-  top: ["inset(-80px -80px 100% -80px)", OPEN, "inset(100% -80px -80px -80px)"],
-  letterbox: ["inset(50% -80px 50% -80px)", OPEN, "inset(50% -80px 50% -80px)"],
+  left: ["inset(-80px 100% -80px 0)", "inset(-80px 0 -80px 0)", "inset(-80px 0 -80px 100%)"],
+  top: ["inset(0 -80px 100% -80px)", "inset(0 -80px 0 -80px)", "inset(100% -80px 0 -80px)"],
+  letterbox: ["inset(50% -80px 50% -80px)", "inset(0 -80px 0 -80px)", "inset(50% -80px 50% -80px)"],
   iris: [
     "circle(0% at var(--anim-origin-x, 50%) var(--anim-origin-y, 50%))",
     "circle(150% at var(--anim-origin-x, 50%) var(--anim-origin-y, 50%))",
@@ -258,6 +258,7 @@ export function animationVars(spec: AnimationSpec, speed = 1, amplitude = 1): Re
     "--motion-press-scale": n(press.scale ?? 0.97),
     "--motion-lift": `${n((spec.lift ?? 2) * amplitude)}px`,
     "--motion-stagger": `${Math.round(spec.stagger / Math.max(0.1, speed))}ms`,
+    "--anim-stagger-max": `${Math.round(staggerMax(spec.duration, spec.stagger) / Math.max(0.1, speed))}ms`,
     ...poseVars("--anim-enter", enter),
     ...poseVars("--anim-overlay", overlay),
     "--anim-press-y": `${n(press.y ?? 0)}px`,
@@ -269,6 +270,13 @@ export function animationVars(spec: AnimationSpec, speed = 1, amplitude = 1): Re
     "--anim-origin-fold": (spec.overlay.rotateX ?? spec.enter.rotateX) ? "50% 0" : "50% 50%",
   };
 }
+
+/**
+ * The longest wait in a cascade: a list is in within about a second, however
+ * long it is (items past the cap arrive together), but at least three items
+ * always cascade.
+ */
+export const staggerMax = (duration: number, stagger: number) => Math.max(stagger * 3, 1000 - duration);
 
 /** Which keyframes the preset needs (`engine.css` ships both). */
 export const animationKind = (spec: AnimationSpec): "pose" | "glitch" => ((spec.glitch ?? 0) > 0 ? "glitch" : "pose");
