@@ -98,6 +98,18 @@ Use one only when no role can express the change. They go in `@layer bibz-recipe
 
 That layer sits after Tailwind's utilities, so a recipe beats a component's own classes — and a `className` passed by a project too, unless it is marked important (`!rounded-full`). That is the price of a recipe; it is why there should be few.
 
+A recipe draws its corners, shadows and colours from roles (`var(--line)`, `var(--shape-md)`, `var(--control-shadow)`), or `0` / `none` / `transparent`; never a literal. `pnpm style:check` refuses `border-radius: 14px` or `box-shadow: 0 1px 2px black` in a recipe. A recipe that changes a control's depth on hover or press sets a role on the element (`--control-shadow-quiet`, `--button-shadow-active`), not a raw `box-shadow`, so the focus ring survives.
+
+## Tweaks over a style
+
+A theme's `tweaks` (corner radius, shadow kind, exact colours; `lib/engine/tweaks.ts`) are written inline on the themed element, so they outrank every style rule. They write the whole chain, not only its top:
+
+- the radius sets the shape scale **and** `--card-radius`, `--overlay-radius`, `--button-radius`, `--field-radius`, `--nav-radius`, `--badge-radius`;
+- a shadow kind sets the surface shadows **and** `--card-shadow`, `--overlay-shadow`, `--button-shadow`, `--field-shadow`, `--badge-shadow`;
+- exact colours set every surface, text, line and fill role, fields, outline buttons, the segmented thumb, the selected row and the inverse surface included.
+
+So a style may pin any of these to a literal (`--card-radius: 14px` is fine) and the user's tweak still wins, on every style. What a style must not do is draw a corner, shadow or colour where a tweak cannot reach it: a literal in a recipe, or a recipe that sets `--button-shadow` / `--badge-shadow` on a component at rest (it would hide the tweak written on the root; a disabled control flattened by its style is fine). An effect that lights a component (`data-effect`) appends Tailwind's composed ring and shadow to its own `box-shadow`, so the focus ring and the tweak's shadow stay under it.
+
 ## Known limits
 
 Found by the first styles written against this contract; each needs a change in the components, so each is a decision for the library:
