@@ -103,6 +103,16 @@
           "path": "ui/model-viewer/model-viewer-toolbar.tsx",
           "type": "registry:ui",
           "target": "@ui/model-viewer/model-viewer-toolbar.tsx"
+        },
+        {
+          "path": "ui/model-viewer/model-bvh.ts",
+          "type": "registry:ui",
+          "target": "@ui/model-viewer/model-bvh.ts"
+        },
+        {
+          "path": "ui/model-viewer/model-viewer-gizmo.tsx",
+          "type": "registry:ui",
+          "target": "@ui/model-viewer/model-viewer-gizmo.tsx"
         }
       ],
       "meta": {
@@ -112,7 +122,9 @@
           "model-geometry": "ModelPart and ModelBed types, bounds, explode offsets, view poses, BufferGeometry",
           "model-viewer-scene": "inside the canvas: light, camera controls, parts, section caps, grid, volume, dimensions",
           "model-viewer-panel": "ModelViewerPanel, a surface pinned to a corner of the viewer",
-          "model-viewer-toolbar": "toolbar parts: views, fit, overlay toggles, section and explode controls"
+          "model-viewer-toolbar": "toolbar parts: views, fit, overlay toggles, section and explode controls",
+          "model-bvh": "a light BVH over a part's triangles: fast picking and hover at 500k triangles",
+          "model-viewer-gizmo": "ModelViewerGizmo: move or turn the selected part, onTransformChange"
         }
       },
       "categories": ["three", "viewer"]

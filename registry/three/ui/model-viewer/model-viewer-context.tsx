@@ -5,7 +5,7 @@
 "use client";
 
 import * as React from "react";
-import type { Box3, Vector3 } from "three";
+import type { Box3, Object3D, Vector3 } from "three";
 import type { SceneTheme } from "@/registry/three/lib/three-core";
 import {
   formatMillimetres,
@@ -93,10 +93,36 @@ export type ModelViewerLabelsInput = Partial<Omit<ModelViewerLabels, "view">> & 
   view?: Partial<ModelViewerLabels["view"]>;
 };
 
+export type Vec3 = [number, number, number];
+
+/** Where a pointer met a part. `faceIndex` counts triangles in the part's `indices` order. */
+export interface ModelPick {
+  partId: string;
+  faceIndex: number;
+  /** The point hit, as drawn: the bed's frame in mm, `transform` and explode applied. */
+  point: Vec3;
+  /** The triangle's unit normal, as drawn. */
+  normal: Vec3;
+  /** The same point in the part's own frame (its `positions`, before `transform`). */
+  partPoint: Vec3;
+  /** The same normal in the part's own frame. */
+  partNormal: Vec3;
+  /** The pointer event: button, modifier keys. */
+  event: MouseEvent | PointerEvent;
+}
+
 export interface ModelViewerApi {
   /** Frames the visible parts from the current direction. */
   frame: (animate?: boolean) => void;
   setView: (view: ModelView, animate?: boolean) => void;
+  /**
+   * Moves parts now, without a React render: each value is a 4×4 matrix
+   * (column-major) replacing the part's `transform` until a new one comes by props.
+   * Made for animation, every frame; bounds, framing and explode keep the props' transforms.
+   */
+  setTransforms: (transforms: Readonly<Record<string, ArrayLike<number>>>) => void;
+  /** A part's matrix as drawn now (props or `setTransforms`). */
+  getTransform: (partId: string) => number[] | undefined;
 }
 
 export interface ModelViewerContextValue extends ModelViewerApi {
@@ -125,6 +151,14 @@ export interface ModelViewerContextValue extends ModelViewerApi {
   fitKey: unknown;
   /** Where the canvas registers its camera commands. */
   api: React.RefObject<ModelViewerApi | null>;
+  /** A click on a part, with the point and the triangle. */
+  onPick?: (pick: ModelPick) => void;
+  /** The pointer over a part (or `null` when it leaves them all). */
+  onHover?: (pick: ModelPick | null) => void;
+  /** Each part's matrix group, for `setTransforms` and the gizmo. */
+  partObjects: Map<string, Object3D>;
+  /** Set while the gizmo is being used, so its click does not clear the selection. */
+  gizmoBusy: React.RefObject<boolean>;
   /** The DOM labels of the dimensions, placed by the scene each frame. */
   dimensionLabels: React.RefObject<(HTMLElement | null)[]>;
 }

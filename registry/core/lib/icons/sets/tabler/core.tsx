@@ -175,6 +175,7 @@ import IconCircleMinus from "@tabler/icons-react/icons/IconCircleMinus";
 import IconDeviceDesktop from "@tabler/icons-react/icons/IconDeviceDesktop";
 import IconMoon from "@tabler/icons-react/icons/IconMoon";
 import IconMountain from "@tabler/icons-react/icons/IconMountain";
+import IconArrowsMove from "@tabler/icons-react/icons/IconArrowsMove";
 import IconMusic from "@tabler/icons-react/icons/IconMusic";
 import IconNetwork from "@tabler/icons-react/icons/IconNetwork";
 import IconNotebook from "@tabler/icons-react/icons/IconNotebook";
@@ -467,6 +468,7 @@ export const icons: Table = {
   Moon: IconMoon,
   MoreHorizontal: IconDots,
   Mountain: IconMountain,
+  Move: IconArrowsMove,
   Music: IconMusic,
   Network: IconNetwork,
   Notebook: IconNotebook,

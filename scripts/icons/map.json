@@ -1500,6 +1500,12 @@
     "hugeicons": "MoreVerticalCircle01Icon",
     "remix": "RiMore2Line"
   },
+  "Move": {
+    "tabler": "IconArrowsMove",
+    "phosphor": "ArrowsOutCardinal",
+    "hugeicons": "Move01Icon",
+    "remix": "RiDragMove2Line"
+  },
   "Music": {
     "hugeicons": "MusicIcon",
     "remix": "RiMusicLine"

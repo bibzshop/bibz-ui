@@ -21,6 +21,9 @@ import {
   FrontSide,
   IncrementWrapStencilOp,
   LineBasicMaterial,
+  type Group,
+  Matrix3,
+  type Object3D,
   Matrix4,
   type Mesh,
   MeshBasicMaterial,
@@ -38,8 +41,9 @@ import {
   bedRect,
   dimensionMarks,
   framingBox,
-  sectionCapPose,
+  placeSectionCap,
   sectionPlane,
+  highlightGeometry,
   syncCapColor,
   vertexColorSize,
   type ModelPart,
@@ -47,8 +51,9 @@ import {
   toBufferGeometry,
   viewPose,
 } from "@/registry/three/ui/model-viewer/model-geometry";
-import { useModelViewer } from "@/registry/three/ui/model-viewer/model-viewer-context";
+import { type ModelPick, useModelViewer, type Vec3 } from "@/registry/three/ui/model-viewer/model-viewer-context";
 import { printMaterialKey, setPrintHighlight, usePrintMaterial } from "@/registry/three/ui/print-material";
+import { bvhRaycast, prepareRaycast, triangleNormal } from "@/registry/three/ui/model-viewer/model-bvh";
 
 /* ── light ──────────────────────────────────────────────────────────────── */
 
@@ -132,6 +137,12 @@ function Controls() {
         const pose = viewPose(content(), direction, camera.fov, aspect());
         go(pose.position, pose.target, pose.distance, animate && !latest.current.reduced);
       },
+      setTransforms(transforms) {
+        if (applyTransforms(latest.current.ctx.partObjects, transforms) > 0) invalidate();
+      },
+      getTransform(partId) {
+        return latest.current.ctx.partObjects.get(partId)?.matrix.toArray();
+      },
     };
   }, [camera, invalidate]);
 
@@ -156,7 +167,16 @@ function Controls() {
 /* ── parts ──────────────────────────────────────────────────────────────── */
 
 function PartMesh({ part, plane, order }: { part: ModelPart; plane: Plane | null; order: number }) {
-  const { theme, selectedId, select, offsets, creaseAngle: viewerCrease } = useModelViewer();
+  const {
+    theme,
+    selectedId,
+    select,
+    offsets,
+    creaseAngle: viewerCrease,
+    onPick,
+    onHover,
+    partObjects,
+  } = useModelViewer();
   const invalidate = useThree((s) => s.invalidate);
   const { positions, indices, normals, colors } = part;
   const creaseAngle = part.creaseAngle ?? viewerCrease;
@@ -186,28 +206,62 @@ function PartMesh({ part, plane, order }: { part: ModelPart; plane: Plane | null
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new look needs a new frame.
   React.useEffect(() => invalidate(), [look, invalidate]);
 
+  // The matrix group is what `setTransforms` and the gizmo move.
+  const holder = React.useRef<Group>(null);
+  React.useLayoutEffect(() => {
+    const object = holder.current;
+    if (!object) return;
+    partObjects.set(part.id, object);
+    return () => {
+      if (partObjects.get(part.id) === object) partObjects.delete(part.id);
+    };
+  }, [partObjects, part.id]);
+
+  // Picking wired: build the BVH while the browser is idle, before the first click.
+  const picking = !!onPick || !!onHover;
+  React.useEffect(() => {
+    if (!picking) return;
+    const id = setTimeout(() => prepareRaycast(geometry), 0);
+    return () => clearTimeout(id);
+  }, [picking, geometry]);
+
   const offset = offsets.get(part.id);
+  const mesh = React.useRef<Mesh>(null);
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 4) return;
     e.stopPropagation();
     select(part.id);
+    if (onPick && mesh.current) onPick(pickOf(part.id, mesh.current, e));
   };
+  const hover = onHover
+    ? {
+        onPointerMove: (e: ThreeEvent<PointerEvent>) => {
+          e.stopPropagation();
+          if (mesh.current) onHover(pickOf(part.id, mesh.current, e));
+        },
+        onPointerOut: () => onHover(null),
+      }
+    : {};
 
-  const mesh = React.useRef<Mesh>(null);
   const visible = part.visible !== false;
   return (
     <>
       <group position={offset ?? ORIGIN} visible={visible}>
-        <group matrix={matrix} matrixAutoUpdate={false}>
+        <group ref={holder} matrix={matrix} matrixAutoUpdate={false}>
           {plane ? <SectionStencil geometry={geometry} plane={plane} order={order} /> : null}
           <mesh
             ref={mesh}
             geometry={geometry}
             material={material}
             renderOrder={10000}
+            raycast={bvhRaycast}
             onClick={onClick}
+            {...hover}
             name={part.name ?? part.id}
           />
+          {part.highlightedFaces && part.highlightedFaces.length > 0 ? (
+            <FaceHighlight geometry={geometry} faces={part.highlightedFaces} plane={plane} color={theme.accent} />
+          ) : null}
         </group>
       </group>
       {plane && visible ? (
@@ -215,6 +269,81 @@ function PartMesh({ part, plane, order }: { part: ModelPart; plane: Plane | null
       ) : null}
     </>
   );
+}
+
+/** Writes matrices into the parts' matrix groups; returns how many parts moved. */
+export function applyTransforms(
+  objects: ReadonlyMap<string, Object3D>,
+  transforms: Readonly<Record<string, ArrayLike<number>>>,
+): number {
+  let moved = 0;
+  for (const id in transforms) {
+    const object = objects.get(id);
+    const matrix = transforms[id];
+    if (!object || !matrix || matrix.length < 16) continue;
+    object.matrix.fromArray(matrix as number[]);
+    object.matrixWorldNeedsUpdate = true;
+    moved++;
+  }
+  return moved;
+}
+
+const normalMatrix = new Matrix3();
+
+/** The pick of an R3F event on a part's mesh: world and part frames. */
+export function pickOf(partId: string, mesh: Mesh, e: ThreeEvent<MouseEvent | PointerEvent>): ModelPick {
+  const geometry = mesh.geometry;
+  const faceIndex = e.faceIndex ?? 0;
+  const partNormal = triangleNormal(geometry.getAttribute("position").array, geometry.index?.array ?? null, faceIndex);
+  const normal = partNormal.clone().applyMatrix3(normalMatrix.getNormalMatrix(mesh.matrixWorld)).normalize();
+  const partPoint = e.point.clone().applyMatrix4(mesh.matrixWorld.clone().invert());
+  return {
+    partId,
+    faceIndex,
+    point: e.point.toArray() as Vec3,
+    normal: normal.toArray() as Vec3,
+    partPoint: partPoint.toArray() as Vec3,
+    partNormal: partNormal.toArray() as Vec3,
+    event: e.nativeEvent,
+  };
+}
+
+/** A set of triangles over the part, in the accent colour (sharing the part's vertices). */
+function FaceHighlight({
+  geometry,
+  faces,
+  plane,
+  color,
+}: {
+  geometry: BufferGeometry;
+  faces: ArrayLike<number>;
+  plane: Plane | null;
+  color: string;
+}) {
+  const overlay = React.useMemo(() => highlightGeometry(geometry, faces), [geometry, faces]);
+  React.useEffect(() => () => overlay.dispose(), [overlay]);
+  const material = React.useMemo(
+    () =>
+      new MeshBasicMaterial({
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+        side: DoubleSide,
+        toneMapped: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+      }),
+    [],
+  );
+  React.useEffect(() => () => material.dispose(), [material]);
+  const invalidate = useThree((s) => s.invalidate);
+  React.useLayoutEffect(() => {
+    material.color.set(color);
+    material.clippingPlanes = plane ? [plane] : null;
+    invalidate();
+  }, [material, color, plane, invalidate]);
+  return <mesh geometry={overlay} material={material} renderOrder={10001} raycast={noRaycast} />;
 }
 
 const ORIGIN = new Vector3();
@@ -258,10 +387,13 @@ function SectionStencil({ geometry, plane, order }: { geometry: BufferGeometry; 
     },
     [back, front],
   );
+  // A new plane needs its own frame: with `frameloop="demand"` nothing else asks for one.
+  const invalidate = useThree((st) => st.invalidate);
   React.useLayoutEffect(() => {
     back.clippingPlanes = [plane];
     front.clippingPlanes = [plane];
-  }, [plane, back, front]);
+    invalidate();
+  }, [plane, back, front, invalidate]);
   return (
     <>
       <mesh geometry={geometry} material={back} renderOrder={order * 2 + 1} raycast={noRaycast} />
@@ -307,10 +439,7 @@ function SectionCap({
     const target = part.current;
     if (!mesh || !target || !geometry.boundingSphere) return;
     syncCapColor(cap.color, source.color);
-    const pose = sectionCapPose(geometry.boundingSphere, target.matrixWorld, plane);
-    mesh.position.copy(pose.position);
-    mesh.scale.setScalar(pose.size);
-    mesh.lookAt(pose.position.add(plane.normal));
+    placeSectionCap(mesh, target, geometry.boundingSphere, plane);
   });
   return (
     <mesh
