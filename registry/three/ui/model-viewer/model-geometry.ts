@@ -3,7 +3,7 @@
  * app (Z up, millimetres), their bounds, explode offsets, camera poses for the
  * preset views, and the conversion to a three.js `BufferGeometry`.
  */
-import { Box3, BufferAttribute, BufferGeometry, type Color, Matrix4, Plane, Sphere, Vector3 } from "three";
+import { Box3, BufferAttribute, BufferGeometry, type Color, Matrix4, Plane, type Sphere, Vector3 } from "three";
 import type { ModelAxis, ModelSection } from "@/registry/three/ui/model-viewer/model-viewer-context";
 import type { PrintMaterialProps } from "@/registry/three/ui/print-material";
 
@@ -29,6 +29,8 @@ export interface ModelPart {
   visible?: boolean;
   /** Drawn in the accent colour, like the selection. */
   highlighted?: boolean;
+  /** Without `normals`: smooth across edges gentler than this angle (degrees), sharp beyond. Default: the viewer's `creaseAngle`. */
+  creaseAngle?: number;
 }
 
 /** A printer's bed in mm; `z` is the build height (for the build volume). */
@@ -126,29 +128,44 @@ export function bedRect(bed: ModelBed): [number, number, number, number] {
 }
 
 /** What the camera frames: the content, or the bed when there is none. */
-export function framingSphere(content: Box3, bed?: ModelBed): Sphere {
-  if (!content.isEmpty()) return content.getBoundingSphere(new Sphere());
+export function framingBox(content: Box3, bed?: ModelBed): Box3 {
+  if (!content.isEmpty()) return content.clone();
   if (bed) {
     const [x0, y0, x1, y1] = bedRect(bed);
-    return new Box3(new Vector3(x0, y0, 0), new Vector3(x1, y1, (bed.z ?? 0) * 0.25)).getBoundingSphere(new Sphere());
+    return new Box3(new Vector3(x0, y0, 0), new Vector3(x1, y1, (bed.z ?? 0) * 0.25));
   }
-  return new Sphere(new Vector3(), 50);
+  return new Box3(new Vector3(-50, -50, 0), new Vector3(50, 50, 50));
 }
 
-/** Camera position and target that frame `sphere` from `view`, for a vertical field of view in degrees. */
+/**
+ * Camera position and target that frame `box` tightly from `view` (a preset
+ * or a direction from the target to the camera, Z up): every corner of the box
+ * fits the view, for a vertical field of view in degrees and the view's aspect,
+ * with `margin` (a fraction of the view) kept free on each side.
+ */
 export function viewPose(
-  sphere: Sphere,
-  view: ModelView,
+  box: Box3,
+  view: ModelView | Vector3,
   fov: number,
   aspect = 1,
+  margin = 0.08,
 ): { position: Vector3; target: Vector3; distance: number } {
-  const vFov = (fov * Math.PI) / 180;
-  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
-  const radius = Math.max(sphere.radius, 1e-3);
-  const distance = (radius / Math.sin(Math.min(vFov, hFov) / 2)) * 1.08;
-  const dir = new Vector3(...VIEW_DIRECTIONS[view]).normalize();
-  const target = sphere.center.clone();
-  return { position: target.clone().addScaledVector(dir, distance), target, distance };
+  const back = (typeof view === "string" ? new Vector3(...VIEW_DIRECTIONS[view]) : view.clone()).normalize();
+  const right = new Vector3(0, 0, 1).cross(back);
+  if (right.lengthSq() < 1e-8) right.set(1, 0, 0);
+  right.normalize();
+  const up = back.clone().cross(right).normalize();
+  const target = box.getCenter(new Vector3());
+  const tanV = Math.tan((fov * Math.PI) / 360) * (1 - 2 * margin);
+  const tanH = tanV * aspect;
+  let distance = 1e-3;
+  const corner = new Vector3();
+  for (let i = 0; i < 8; i++) {
+    corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(target);
+    const z = corner.dot(back);
+    distance = Math.max(distance, z + Math.abs(corner.dot(right)) / tanH, z + Math.abs(corner.dot(up)) / tanV);
+  }
+  return { position: target.clone().addScaledVector(back, distance), target, distance };
 }
 
 /** 4 when the part's colours carry alpha (r, g, b, a per vertex), 3 otherwise, 0 without colours. */
@@ -160,25 +177,164 @@ export function vertexColorSize(part: Pick<ModelPart, "positions" | "colors">): 
 /** A three.js geometry over the part's arrays (no copy); dispose it when the part goes. */
 export function toBufferGeometry(
   part: Pick<ModelPart, "positions" | "indices" | "normals" | "colors">,
+  options: { creaseAngle?: number } = {},
 ): BufferGeometry {
+  const { creaseAngle = DEFAULT_CREASE_ANGLE } = options;
   const geometry = new BufferGeometry();
-  geometry.setAttribute("position", new BufferAttribute(part.positions, 3));
-  if (part.indices) geometry.setIndex(new BufferAttribute(part.indices, 1));
-  if (part.normals && part.normals.length === part.positions.length)
+  const size = vertexColorSize(part);
+  if (part.normals && part.normals.length === part.positions.length) {
+    geometry.setAttribute("position", new BufferAttribute(part.positions, 3));
+    if (part.indices) geometry.setIndex(new BufferAttribute(part.indices, 1));
     geometry.setAttribute("normal", new BufferAttribute(part.normals, 3));
-  else geometry.computeVertexNormals();
-  if (part.colors) {
-    geometry.setAttribute("color", new BufferAttribute(part.colors, vertexColorSize(part)));
+    if (part.colors) geometry.setAttribute("color", new BufferAttribute(part.colors, size));
+  } else if (part.indices && creaseAngle < 180) {
+    // A welded CAD mesh: smooth across gentle angles, split at sharp edges.
+    const split = creaseNormals(part.positions, part.indices, creaseAngle);
+    geometry.setAttribute("position", new BufferAttribute(split.positions, 3));
+    geometry.setIndex(new BufferAttribute(split.indices, 1));
+    geometry.setAttribute("normal", new BufferAttribute(split.normals, 3));
+    if (part.colors) geometry.setAttribute("color", new BufferAttribute(remap(part.colors, size, split.source), size));
+  } else {
+    geometry.setAttribute("position", new BufferAttribute(part.positions, 3));
+    if (part.indices) geometry.setIndex(new BufferAttribute(part.indices, 1));
+    geometry.computeVertexNormals();
+    if (part.colors) geometry.setAttribute("color", new BufferAttribute(part.colors, size));
   }
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return geometry;
 }
 
-/** "80 mm", "12.5 mm": one decimal below 100. */
-export function formatMillimetres(value: number): string {
-  const v = Math.abs(value) < 100 ? Math.round(value * 10) / 10 : Math.round(value);
-  return `${v} mm`;
+/** Normals of a welded mesh are smoothed across edges gentler than this, in degrees. */
+export const DEFAULT_CREASE_ANGLE = 30;
+
+function remap(values: Float32Array, size: number, source: Uint32Array): Float32Array {
+  const out = new Float32Array(source.length * size);
+  for (let i = 0; i < source.length; i++)
+    for (let k = 0; k < size; k++) out[i * size + k] = values[(source[i] as number) * size + k] as number;
+  return out;
+}
+
+/**
+ * Vertex normals with a crease angle: each corner of a triangle averages (by
+ * area) the faces around its vertex that turn less than `angle` from its own,
+ * and a vertex is split where its corners disagree. Linear in the triangles
+ * (one pass over each vertex's faces): 500,000 triangles take a fraction of a second.
+ * `source[i]` is the input vertex a new vertex comes from (to carry colours over).
+ */
+export function creaseNormals(
+  positions: Float32Array,
+  indices: Uint32Array,
+  angle = DEFAULT_CREASE_ANGLE,
+): { positions: Float32Array; indices: Uint32Array; normals: Float32Array; source: Uint32Array } {
+  const vertexCount = positions.length / 3;
+  const triangles = Math.floor(indices.length / 3);
+  // Face normals, area-weighted (fw) and unit (fu).
+  const fw = new Float32Array(triangles * 3);
+  const fu = new Float32Array(triangles * 3);
+  for (let t = 0; t < triangles; t++) {
+    const a = (indices[3 * t] as number) * 3;
+    const b = (indices[3 * t + 1] as number) * 3;
+    const c = (indices[3 * t + 2] as number) * 3;
+    const ux = (positions[b] as number) - (positions[a] as number);
+    const uy = (positions[b + 1] as number) - (positions[a + 1] as number);
+    const uz = (positions[b + 2] as number) - (positions[a + 2] as number);
+    const vx = (positions[c] as number) - (positions[a] as number);
+    const vy = (positions[c + 1] as number) - (positions[a + 1] as number);
+    const vz = (positions[c + 2] as number) - (positions[a + 2] as number);
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    fw[3 * t] = nx;
+    fw[3 * t + 1] = ny;
+    fw[3 * t + 2] = nz;
+    fu[3 * t] = nx / len;
+    fu[3 * t + 1] = ny / len;
+    fu[3 * t + 2] = nz / len;
+  }
+  // The faces around each vertex (compressed rows).
+  const start = new Uint32Array(vertexCount + 1);
+  for (let i = 0; i < triangles * 3; i++) {
+    const slot = (indices[i] as number) + 1;
+    start[slot] = (start[slot] as number) + 1;
+  }
+  for (let v = 0; v < vertexCount; v++) start[v + 1] = (start[v + 1] as number) + (start[v] as number);
+  const fill = start.slice(0, vertexCount);
+  const around = new Uint32Array(triangles * 3);
+  for (let i = 0; i < triangles * 3; i++) {
+    const v = indices[i] as number;
+    around[fill[v] as number] = Math.floor(i / 3);
+    fill[v] = (fill[v] as number) + 1;
+  }
+  const limit = Math.cos((Math.min(Math.max(angle, 0), 180) * Math.PI) / 180) - 1e-6;
+  const outPositions = new Float32Array(triangles * 9);
+  const outNormals = new Float32Array(triangles * 9);
+  const source = new Uint32Array(triangles * 3);
+  const outIndices = new Uint32Array(triangles * 3);
+  // Per input vertex, a linked list of the vertices made for it.
+  const head = new Int32Array(vertexCount).fill(-1);
+  const next = new Int32Array(triangles * 3);
+  let made = 0;
+  for (let i = 0; i < triangles * 3; i++) {
+    const v = indices[i] as number;
+    const t = Math.floor(i / 3);
+    const tx = fu[3 * t] as number;
+    const ty = fu[3 * t + 1] as number;
+    const tz = fu[3 * t + 2] as number;
+    let nx = 0;
+    let ny = 0;
+    let nz = 0;
+    for (let k = start[v] as number; k < (start[v + 1] as number); k++) {
+      const f = around[k] as number;
+      if (tx * (fu[3 * f] as number) + ty * (fu[3 * f + 1] as number) + tz * (fu[3 * f + 2] as number) < limit)
+        continue;
+      nx += fw[3 * f] as number;
+      ny += fw[3 * f + 1] as number;
+      nz += fw[3 * f + 2] as number;
+    }
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len;
+    ny /= len;
+    nz /= len;
+    let found = -1;
+    for (let n = head[v] as number; n >= 0; n = next[n] as number) {
+      if (
+        nx * (outNormals[3 * n] as number) +
+          ny * (outNormals[3 * n + 1] as number) +
+          nz * (outNormals[3 * n + 2] as number) >
+        0.99999
+      ) {
+        found = n;
+        break;
+      }
+    }
+    if (found < 0) {
+      found = made++;
+      outPositions[3 * found] = positions[3 * v] as number;
+      outPositions[3 * found + 1] = positions[3 * v + 1] as number;
+      outPositions[3 * found + 2] = positions[3 * v + 2] as number;
+      outNormals[3 * found] = nx;
+      outNormals[3 * found + 1] = ny;
+      outNormals[3 * found + 2] = nz;
+      source[found] = v;
+      next[found] = head[v] as number;
+      head[v] = found;
+    }
+    outIndices[i] = found;
+  }
+  return {
+    positions: outPositions.slice(0, made * 3),
+    normals: outNormals.slice(0, made * 3),
+    source: source.slice(0, made),
+    indices: outIndices,
+  };
+}
+
+/** "80 mm", "12.5 mm" (in `locale`'s digits: "12,5 mm" in French): one decimal below 100. */
+export function formatMillimetres(value: number, locale = "en-US"): string {
+  const digits = Math.abs(value) < 100 ? 1 : 0;
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits, useGrouping: false }).format(value)} mm`;
 }
 
 export interface DimensionMarks {
@@ -188,7 +344,7 @@ export interface DimensionMarks {
 }
 
 /** The three measures of a bounding box, set a little away from it. */
-export function dimensionMarks(box: Box3): DimensionMarks {
+export function dimensionMarks(box: Box3, format: (mm: number) => string = formatMillimetres): DimensionMarks {
   if (box.isEmpty()) return { lines: [], labels: [] };
   const { min, max } = box;
   const size = box.getSize(new Vector3());
@@ -200,9 +356,9 @@ export function dimensionMarks(box: Box3): DimensionMarks {
   return {
     lines: [xs, ys, zs].flatMap(([a, b]) => [a.x, a.y, a.z, b.x, b.y, b.z]),
     labels: [
-      { position: mid(...xs), text: formatMillimetres(size.x) },
-      { position: mid(...ys), text: formatMillimetres(size.y) },
-      { position: mid(...zs), text: formatMillimetres(size.z) },
+      { position: mid(...xs), text: format(size.x) },
+      { position: mid(...ys), text: format(size.y) },
+      { position: mid(...zs), text: format(size.z) },
     ],
   };
 }

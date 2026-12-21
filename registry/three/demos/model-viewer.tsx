@@ -1,7 +1,9 @@
 import * as React from "react";
-import { enclosureParts, heavyPart, stressPart, translated } from "./fixtures";
+import { enclosureParts, heavyPart, stressPart, translated, weldedParts } from "./fixtures";
 import {
+  formatMillimetres,
   type ModelBed,
+  type ModelViewerLabelsInput,
   ModelViewer,
   ModelViewerCanvas,
   ModelViewerFrameButton,
@@ -11,6 +13,38 @@ import {
 } from "@/registry/three/ui/model-viewer/model-viewer";
 
 const BED: ModelBed = { x: 256, y: 256, z: 256 };
+
+const FRENCH: ModelViewerLabelsInput = {
+  figure: "Modèle 3D",
+  unavailable: "Aperçu 3D indisponible",
+  parts: (n) => `${n} pièce${n > 1 ? "s" : ""}`,
+  length: (mm) => formatMillimetres(mm, "fr-FR"),
+  toolbar: "Outils de la vue 3D",
+  views: "Vues",
+  view: {
+    front: "Face",
+    back: "Arrière",
+    left: "Gauche",
+    right: "Droite",
+    top: "Dessus",
+    bottom: "Dessous",
+    iso: "Iso",
+  },
+  frame: "Recadrer",
+  grid: "Grille du plateau",
+  volume: "Volume d'impression",
+  dimensions: "Cotes",
+  section: "Coupe",
+  sectionAxis: "Axe de coupe",
+  flipSection: "Garder l'autre côté",
+  clearSection: "Retirer",
+  position: "Position",
+  sectionPosition: "Position de la coupe",
+  explode: "Vue éclatée",
+  explodeAmount: "Éclatement",
+  explodeFactor: "Facteur d'éclatement",
+  factor: (v) => `×${v.toFixed(2).replace(".", ",")}`,
+};
 
 /** A three-part kit on a 256 mm bed: orbit, views, section, explode, click a part. */
 export default function ModelViewerDemo() {
@@ -52,6 +86,26 @@ export const variants = {
         defaultSection={{ axis: "z", offset: 15 }}
         defaultExplode={0.3}
         className="h-[420px] w-full"
+      />
+    );
+  },
+  "Welded CAD mesh (crease 30°)": () => {
+    const parts = React.useMemo(() => weldedParts(), []);
+    return <ModelViewer parts={parts} bed={{ x: 180, y: 180 }} className="h-80 w-full" />;
+  },
+  "Same mesh smoothed through (crease 180°)": () => {
+    const parts = React.useMemo(() => weldedParts(), []);
+    return <ModelViewer parts={parts} bed={{ x: 180, y: 180 }} creaseAngle={180} className="h-80 w-full" />;
+  },
+  "French labels": () => {
+    const parts = React.useMemo(() => enclosureParts(), []);
+    return (
+      <ModelViewer
+        parts={parts}
+        bed={BED}
+        defaultOverlays={{ dimensions: true }}
+        labels={FRENCH}
+        className="h-80 w-full"
       />
     );
   },
@@ -128,6 +182,19 @@ export const props = [
   },
   { name: "fitKey", type: "unknown", description: "Frames the parts again when it changes (a new model)." },
   { name: "renderer", type: '"auto" | "static"', default: '"auto"', description: "`static` never starts WebGL." },
+  {
+    name: "creaseAngle",
+    type: "number",
+    default: "30",
+    description:
+      "For parts without `normals`: smooth across edges gentler than this (degrees), sharp beyond; a part's own `creaseAngle` wins.",
+  },
+  {
+    name: "labels",
+    type: "Partial<ModelViewerLabels>",
+    description:
+      'Every text, to translate (`MODEL_VIEWER_LABELS`); `length(mm)` formats lengths, e.g. `formatMillimetres(mm, "fr-FR")`.',
+  },
 ];
 
 export const layout = "padded";

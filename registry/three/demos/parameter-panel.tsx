@@ -114,7 +114,51 @@ function WithViewer() {
   );
 }
 
-export const variants = { "Some values modified": Modified, "Driving a model viewer": WithViewer };
+function French() {
+  const [values, setValues] = React.useState<ParameterValues>({ length: 92.5, clearance: 0.15 });
+  return (
+    <ParameterPanel
+      parameters={[
+        { key: "length", label: "Longueur", unit: "mm", min: 30, max: 200, step: 0.5, default: 80 },
+        {
+          key: "clearance",
+          label: "Jeu",
+          unit: "mm",
+          min: 0,
+          max: 0.6,
+          step: 0.05,
+          default: 0.2,
+          description: "Écart entre la lèvre du couvercle et les parois.",
+        },
+        { key: "engrave", label: "Graver le couvercle", type: "bool", default: true },
+      ]}
+      values={values}
+      onChange={setValues}
+      presets={[{ name: "Serré", values: { clearance: 0.1 } }]}
+      onSavePreset={() => {}}
+      locale="fr-FR"
+      labels={{
+        title: "Paramètres",
+        resetAll: (n) => (n > 0 ? `Réinitialiser (${n})` : "Réinitialiser"),
+        custom: "Personnalisé",
+        noPresets: "Aucun jeu pour l'instant.",
+        saveAs: "Enregistrer sous…",
+        presetName: "Nom du jeu",
+        save: "Enregistrer",
+        resetField: (label) => `Réinitialiser ${label}`,
+        resetTo: (value) => `Revenir à ${value}`,
+        about: (label) => `À propos de ${label}`,
+      }}
+      className="w-full max-w-xs rounded-(--card-radius) border bg-card surface-card"
+    />
+  );
+}
+
+export const variants = {
+  "Some values modified": Modified,
+  "Driving a model viewer": WithViewer,
+  "French labels and digits": French,
+};
 
 export const props = [
   {
@@ -146,6 +190,17 @@ export const props = [
   },
   { name: "onSavePreset", type: "(name, values) => void", description: "Shows a name field under the presets." },
   { name: "title", type: "ReactNode", default: '"Parameters"', description: "The header's title." },
+  {
+    name: "labels",
+    type: "Partial<ParameterPanelLabels>",
+    description: "Every text, to translate (`PARAMETER_PANEL_LABELS`).",
+  },
+  {
+    name: "locale",
+    type: "string",
+    default: '"en-US"',
+    description: "Digits shown (`fr-FR` writes 2,5); a comma or a point are read either way.",
+  },
 ];
 
 export const layout = "center";

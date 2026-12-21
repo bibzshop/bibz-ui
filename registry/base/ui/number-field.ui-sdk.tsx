@@ -58,7 +58,12 @@ export interface NumberFieldProps
   children?: React.ReactNode;
 }
 
-const NumberFieldContext = React.createContext<{ effect?: EffectProp; id?: string }>({});
+const NumberFieldContext = React.createContext<{
+  effect?: EffectProp;
+  id?: string;
+  /** `aria-label`, `aria-labelledby`, `aria-describedby` given to the root: they name the input. */
+  naming?: Pick<React.AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby">;
+}>({});
 
 const slot = (name: string) => () => ({ "data-slot": name });
 
@@ -70,10 +75,14 @@ function NumberField({
   effect,
   className,
   children,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  "aria-describedby": ariaDescribedby,
   ...props
 }: NumberFieldProps) {
+  const naming = { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby };
   return (
-    <NumberFieldContext.Provider value={{ effect, id }}>
+    <NumberFieldContext.Provider value={{ effect, id, naming }}>
       <NumberInputPrimitive
         value={value}
         defaultValue={defaultValue}
@@ -123,6 +132,7 @@ function NumberFieldInput({ className, id, ...props }: React.ComponentProps<"inp
   return (
     <NumberInputControl
       id={id ?? context.id}
+      {...context.naming}
       className={cn(
         "h-full w-full min-w-0 flex-1 bg-transparent px-3 text-center text-base tabular-nums outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm",
         className,

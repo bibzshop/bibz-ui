@@ -56,6 +56,41 @@ export const RELEASES: readonly ChangelogRelease[] = [
           "Package: three, @react-three/fiber, @react-three/drei and @types/three are optional peers of @bibzshop/ui; install them to use @bibzshop/ui/three (the registry items bring them)",
         ref: "model-viewer · print-material · material-swatch",
       },
+      {
+        id: "1140-7",
+        category: "added",
+        title:
+          "Model viewer and parameter panel: `labels` for every text (to translate) and digits in a `locale`; `formatMillimetres(mm, locale)`",
+        ref: "model-viewer · parameter-panel",
+      },
+      {
+        id: "1140-8",
+        category: "added",
+        title:
+          "Model viewer: `creaseAngle` (30° by default) splits the normals of a welded mesh at sharp edges, and framing fits the content's box to the view's aspect",
+        ref: "model-viewer",
+      },
+      {
+        id: "1140-9",
+        category: "improved",
+        title:
+          "Material swatch: a rim light and a hairline in the style's strong line colour, so black and white filaments stand out",
+        ref: "material-swatch",
+      },
+      {
+        id: "1140-10",
+        category: "fixed",
+        title:
+          "Number field: `aria-label`, `aria-labelledby` and `aria-describedby` on the root now name the input, on the three primitive libraries",
+        ref: "number-field",
+      },
+      {
+        id: "1140-11",
+        category: "improved",
+        title:
+          "Color picker: documented that values are normalised to lowercase `#rrggbb`, without rewriting a controlled value",
+        ref: "color-picker",
+      },
     ],
   },
   {

@@ -7,7 +7,12 @@
 import * as React from "react";
 import type { Box3, Vector3 } from "three";
 import type { SceneTheme } from "@/registry/three/lib/three-core";
-import type { ModelBed, ModelPart, ModelView } from "@/registry/three/ui/model-viewer/model-geometry";
+import {
+  formatMillimetres,
+  type ModelBed,
+  type ModelPart,
+  type ModelView,
+} from "@/registry/three/ui/model-viewer/model-geometry";
 
 export type ModelAxis = "x" | "y" | "z";
 
@@ -27,6 +32,67 @@ export interface ModelOverlays {
   dimensions?: boolean;
 }
 
+/** Every text the viewer shows or reads to screen readers; pass `labels` to translate (any subset). */
+export interface ModelViewerLabels {
+  /** The figure's accessible name. */
+  figure: string;
+  unavailable: string;
+  parts: (count: number) => string;
+  /** A length in mm, for the dimensions, the section position and the fallback. */
+  length: (mm: number) => string;
+  toolbar: string;
+  views: string;
+  view: Record<ModelView, string>;
+  frame: string;
+  grid: string;
+  volume: string;
+  dimensions: string;
+  section: string;
+  sectionAxis: string;
+  flipSection: string;
+  clearSection: string;
+  position: string;
+  sectionPosition: string;
+  explode: string;
+  explodeAmount: string;
+  explodeFactor: string;
+  /** The explode factor as shown: "×0.40". */
+  factor: (value: number) => string;
+}
+
+export const MODEL_VIEWER_LABELS: ModelViewerLabels = {
+  figure: "3D model",
+  unavailable: "3D preview unavailable",
+  parts: (count) => `${count} ${count === 1 ? "part" : "parts"}`,
+  length: (mm) => formatMillimetres(mm),
+  toolbar: "3D view tools",
+  views: "Views",
+  view: { front: "Front", back: "Back", left: "Left", right: "Right", top: "Top", bottom: "Bottom", iso: "Iso" },
+  frame: "Fit to content",
+  grid: "Bed grid",
+  volume: "Build volume",
+  dimensions: "Dimensions",
+  section: "Section",
+  sectionAxis: "Section axis",
+  flipSection: "Keep the other side",
+  clearSection: "Clear",
+  position: "Position",
+  sectionPosition: "Section position",
+  explode: "Exploded view",
+  explodeAmount: "Explode",
+  explodeFactor: "Explode factor",
+  factor: (value) => `×${value.toFixed(2)}`,
+};
+
+/** The defaults with `labels` over them (`view` merged name by name). */
+export function modelViewerLabels(labels?: ModelViewerLabelsInput): ModelViewerLabels {
+  return { ...MODEL_VIEWER_LABELS, ...labels, view: { ...MODEL_VIEWER_LABELS.view, ...labels?.view } };
+}
+
+export type ModelViewerLabelsInput = Partial<Omit<ModelViewerLabels, "view">> & {
+  view?: Partial<ModelViewerLabels["view"]>;
+};
+
 export interface ModelViewerApi {
   /** Frames the visible parts from the current direction. */
   frame: (animate?: boolean) => void;
@@ -37,6 +103,9 @@ export interface ModelViewerContextValue extends ModelViewerApi {
   parts: readonly ModelPart[];
   bed?: ModelBed;
   theme: SceneTheme;
+  labels: ModelViewerLabels;
+  /** Normals of parts without `normals` smooth across edges gentler than this (degrees). */
+  creaseAngle: number;
   /** The canvas is up. */
   webgl: boolean;
   /** `pending` until mounted (nothing drawn), then `webgl` or `static` (the fallback). */

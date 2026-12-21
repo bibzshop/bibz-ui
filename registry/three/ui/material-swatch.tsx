@@ -136,6 +136,10 @@ function makeStage(): Stage {
   const key = new DirectionalLight("#ffffff", 1.2);
   key.position.set(-3, -6, 8);
   scene.add(key);
+  // A rim from behind: a black or white filament keeps its outline on any page.
+  const rim = new DirectionalLight("#ffffff", 1.6);
+  rim.position.set(2, 10, 5);
+  scene.add(rim);
   const camera = new PerspectiveCamera(24, 1, 0.1, 100);
   camera.up.set(0, 0, 1);
   camera.position.set(0, -11, 4.2);
@@ -191,6 +195,10 @@ export function disposeSwatchRenderer(): void {
   stage.renderer.forceContextLoss();
   stage = null;
 }
+
+/** A hairline in the style's strong line colour that follows the image's silhouette. */
+export const SWATCH_OUTLINE =
+  "[filter:drop-shadow(0_0_0.5px_var(--line-strong))_drop-shadow(0_0_0.5px_var(--line-strong))]";
 
 function useInView(node: Element | null): boolean {
   const [seen, setSeen] = React.useState(false);
@@ -261,11 +269,20 @@ function MaterialSwatch({
       {...props}
     >
       {src ? (
-        <img data-slot="material-swatch-image" src={src} alt="" draggable={false} className="size-full animate-enter" />
+        <img
+          data-slot="material-swatch-image"
+          src={src}
+          alt=""
+          draggable={false}
+          className={cn("size-full animate-enter", SWATCH_OUTLINE)}
+        />
       ) : (
         <span
           data-slot="material-swatch-placeholder"
-          className={cn("block size-[78%] bg-muted", shape === "sphere" ? "rounded-full" : "rounded-[18%]")}
+          className={cn(
+            "block size-[78%] bg-muted ring-1 ring-line-strong",
+            shape === "sphere" ? "rounded-full" : "rounded-[18%]",
+          )}
           style={
             color
               ? {

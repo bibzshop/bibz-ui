@@ -37,7 +37,7 @@ import { createStudioEnvironment } from "@/registry/three/lib/three-core";
 import {
   bedRect,
   dimensionMarks,
-  framingSphere,
+  framingBox,
   sectionCapPose,
   sectionPlane,
   syncCapColor,
@@ -104,9 +104,9 @@ function Controls() {
   latest.current = { ctx, size, reduced: motion.reduced };
 
   React.useImperativeHandle(ctx.api, () => {
-    const sphere = () => {
+    const content = () => {
       const { parts, offsets, bed } = latest.current.ctx;
-      return framingSphere(modelBounds(parts, offsets), bed);
+      return framingBox(modelBounds(parts, offsets), bed);
     };
     const go = (position: Vector3, target: Vector3, distance: number, animate: boolean) => {
       const c = controls.current;
@@ -122,21 +122,15 @@ function Controls() {
     const aspect = () => latest.current.size.width / Math.max(1, latest.current.size.height);
     return {
       setView(view, animate = true) {
-        const pose = viewPose(sphere(), view, camera.fov, aspect());
+        const pose = viewPose(content(), view, camera.fov, aspect());
         go(pose.position, pose.target, pose.distance, animate && !latest.current.reduced);
       },
       frame(animate = true) {
         const c = controls.current;
         if (!c) return;
-        const s = sphere();
-        const pose = viewPose(s, "iso", camera.fov, aspect());
-        const dir = c.getPosition(new Vector3()).sub(c.getTarget(new Vector3())).normalize();
-        go(
-          s.center.clone().addScaledVector(dir, pose.distance),
-          s.center,
-          pose.distance,
-          animate && !latest.current.reduced,
-        );
+        const direction = c.getPosition(new Vector3()).sub(c.getTarget(new Vector3()));
+        const pose = viewPose(content(), direction, camera.fov, aspect());
+        go(pose.position, pose.target, pose.distance, animate && !latest.current.reduced);
       },
     };
   }, [camera, invalidate]);
@@ -162,12 +156,13 @@ function Controls() {
 /* ── parts ──────────────────────────────────────────────────────────────── */
 
 function PartMesh({ part, plane, order }: { part: ModelPart; plane: Plane | null; order: number }) {
-  const { theme, selectedId, select, offsets } = useModelViewer();
+  const { theme, selectedId, select, offsets, creaseAngle: viewerCrease } = useModelViewer();
   const invalidate = useThree((s) => s.invalidate);
   const { positions, indices, normals, colors } = part;
+  const creaseAngle = part.creaseAngle ?? viewerCrease;
   const geometry = React.useMemo(
-    () => toBufferGeometry({ positions, indices, normals, colors }),
-    [positions, indices, normals, colors],
+    () => toBufferGeometry({ positions, indices, normals, colors }, { creaseAngle }),
+    [positions, indices, normals, colors, creaseAngle],
   );
   React.useEffect(() => () => geometry.dispose(), [geometry]);
   const material = usePrintMaterial({
@@ -430,9 +425,9 @@ function BuildVolume() {
 }
 
 function Dimensions() {
-  const { parts, offsets, theme, dimensionLabels } = useModelViewer();
+  const { parts, offsets, theme, dimensionLabels, labels } = useModelViewer();
   const box = React.useMemo(() => modelBounds(parts, offsets), [parts, offsets]);
-  const marks = React.useMemo(() => dimensionMarks(box), [box]);
+  const marks = React.useMemo(() => dimensionMarks(box, labels.length), [box, labels.length]);
   const frame = useLines(box.isEmpty() ? [] : boxEdges(box.min, box.max));
   const measures = useLines(marks.lines);
   const frameMaterial = useLineMaterial(theme.frame, 0.5);

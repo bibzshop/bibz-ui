@@ -6,11 +6,17 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Color, Matrix4, Sphere, Vector3 } from "three";
+import { BoxGeometry, Color, Matrix4, PerspectiveCamera, Sphere, TorusKnotGeometry, Vector3 } from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RELEASES } from "../apps/site/src/changelog";
-import { createSwatchCache } from "@/registry/three/ui/material-swatch";
+import { ColorPicker, parseColor } from "@/registry/base/ui/color-picker";
+import { NumberField } from "@/registry/base/ui/number-field";
+import { NumberField as BaseUiNumberField } from "@/registry/base/ui/number-field.base-ui";
+import { NumberField as UiSdkNumberField } from "@/registry/base/ui/number-field.ui-sdk";
+import { createSwatchCache, MaterialSwatch, SWATCH_OUTLINE } from "@/registry/three/ui/material-swatch";
 import {
+  creaseNormals,
   dimensionMarks,
   explodeOffsets,
   formatMillimetres,
@@ -66,8 +72,7 @@ describe("model geometry", () => {
   });
 
   it("frames from the front along −Y, Z up", () => {
-    const sphere = modelBounds([cube("a")]).getBoundingSphere(new Sphere());
-    const pose = viewPose(sphere, "front", 30);
+    const pose = viewPose(modelBounds([cube("a")]), "front", 30);
     expect(pose.position.y).toBeLessThan(pose.target.y);
     expect(Math.abs(pose.position.x - pose.target.x)).toBeLessThan(1e-6);
   });
@@ -320,5 +325,123 @@ describe("parameter panel: switches, text and choices", () => {
     fireEvent.change(screen.getByLabelText("Closure"), { target: { value: "snap" } });
     expect(onCommit).toHaveBeenLastCalledWith({ lid: true, text: "M3", closure: "snap" }, "closure");
     expect(isModified(PARAMS[2] as ParameterDef, "snap")).toBe(true);
+  });
+});
+
+/** A welded box (8 shared corners, no normals), as a CAD kernel hands it over. */
+function weldedBox(x = 2, y = 2, z = 2) {
+  const g = new BoxGeometry(x, y, z);
+  g.deleteAttribute("normal");
+  g.deleteAttribute("uv");
+  const m = mergeVertices(g);
+  return {
+    positions: m.getAttribute("position").array as Float32Array,
+    indices: Uint32Array.from(m.index?.array ?? []),
+  };
+}
+
+describe("Myne feedback (AT9)", () => {
+  it("1: the viewer and the panel speak the labels they are given", () => {
+    render(
+      <ModelViewer
+        parts={[cube("a")]}
+        renderer="static"
+        labels={{ figure: "Modèle 3D", unavailable: "Aperçu 3D indisponible", parts: (n) => `${n} pièce` }}
+      />,
+    );
+    expect(screen.getByRole("figure", { name: "Modèle 3D" })).toBeTruthy();
+    expect(screen.getByText("Aperçu 3D indisponible")).toBeTruthy();
+    expect(screen.getByText(/1 pièce/)).toBeTruthy();
+    cleanup();
+    render(
+      <ParameterPanel
+        parameters={[{ key: "w", label: "Paroi", min: 0, max: 4, step: 0.1, default: 2 }]}
+        values={{ w: 2.5 }}
+        locale="fr-FR"
+        labels={{
+          title: "Paramètres",
+          resetAll: (n) => `Réinitialiser (${n})`,
+          resetField: (l) => `Réinitialiser ${l}`,
+        }}
+      />,
+    );
+    expect(screen.getByText("Paramètres")).toBeTruthy();
+    expect(screen.getByText("Réinitialiser (1)")).toBeTruthy();
+    expect(screen.getByLabelText("Réinitialiser Paroi")).toBeTruthy();
+    expect((screen.getByLabelText("Paroi", { selector: "input" }) as HTMLInputElement).value).toBe("2,5");
+    expect(formatMillimetres(12.5, "fr-FR")).toBe("12,5 mm");
+  });
+
+  it("2: splits normals at sharp edges and keeps them smooth on curves, fast at 500k triangles", () => {
+    const box = weldedBox();
+    expect(box.positions.length / 3).toBe(8);
+    const split = creaseNormals(box.positions, box.indices, 30);
+    expect(split.positions.length / 3).toBe(24);
+    for (let i = 0; i < split.normals.length; i += 3) {
+      const n = [split.normals[i], split.normals[i + 1], split.normals[i + 2]].map((v) => Math.abs(v as number));
+      expect(Math.max(...n)).toBeCloseTo(1, 5);
+    }
+    expect(creaseNormals(box.positions, box.indices, 180).positions.length / 3).toBe(8);
+    // A smooth torus knot keeps every vertex shared (~500k triangles).
+    const knot = new TorusKnotGeometry(40, 12, 1000, 250);
+    const positions = knot.getAttribute("position").array as Float32Array;
+    const indices = Uint32Array.from(knot.index?.array ?? []);
+    const t0 = performance.now();
+    const smooth = creaseNormals(positions, indices, 30);
+    const ms = performance.now() - t0;
+    expect(indices.length / 3).toBe(500_000);
+    expect(smooth.positions.length).toBeLessThan(positions.length * 1.05);
+    expect(ms).toBeLessThan(3000);
+    console.info(`creaseNormals: 500k triangles in ${Math.round(ms)} ms`);
+  });
+
+  it("4: frames the content tightly, for the view's aspect", () => {
+    const box = modelBounds([cube("a", 0, 0, 0), { ...cube("b", 40, 0, 0) }]);
+    for (const aspect of [0.6, 1, 2.2]) {
+      const pose = viewPose(box, "iso", 30, aspect, 0.08);
+      const camera = new PerspectiveCamera(30, aspect, 0.1, 1e5);
+      camera.up.set(0, 0, 1);
+      camera.position.copy(pose.position);
+      camera.lookAt(pose.target);
+      camera.updateMatrixWorld();
+      let extent = 0;
+      for (let i = 0; i < 8; i++) {
+        const p = new Vector3(
+          i & 1 ? box.max.x : box.min.x,
+          i & 2 ? box.max.y : box.min.y,
+          i & 4 ? box.max.z : box.min.z,
+        );
+        p.project(camera);
+        expect(Math.abs(p.x)).toBeLessThanOrEqual(0.84 + 1e-6);
+        expect(Math.abs(p.y)).toBeLessThanOrEqual(0.84 + 1e-6);
+        extent = Math.max(extent, Math.abs(p.x), Math.abs(p.y));
+      }
+      // tight: the content reaches the margin on one side
+      expect(extent).toBeGreaterThan(0.8);
+    }
+  });
+
+  it("3: a swatch is outlined in the style's strong line colour", () => {
+    const { container } = render(<MaterialSwatch material={{ color: "#111111" }} />);
+    expect(SWATCH_OUTLINE).toContain("var(--line-strong)");
+    expect(container.querySelector("[data-slot=material-swatch-placeholder]")?.className).toContain("ring-line-strong");
+  });
+
+  it("5: NumberField names its input, on the three primitive libraries", () => {
+    for (const Field of [NumberField, BaseUiNumberField, UiSdkNumberField]) {
+      render(<Field aria-label="Quantity" defaultValue={2} />);
+      const input = screen.getByLabelText("Quantity");
+      expect(input.tagName).toBe("INPUT");
+      cleanup();
+    }
+  });
+
+  it("6: ColorPicker normalises hex to lowercase #rrggbb, without rewriting a controlled value", () => {
+    expect(parseColor("#FF8800")).toBe("#ff8800");
+    expect(parseColor("F80")).toBe("#ff8800");
+    const onValueChange = vi.fn();
+    const { container } = render(<ColorPicker value="#FF8800" onValueChange={onValueChange} name="c" />);
+    expect((container.querySelector("input[name=c]") as HTMLInputElement).value).toBe("#ff8800");
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

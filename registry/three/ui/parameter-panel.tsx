@@ -10,7 +10,8 @@
  * description?, group? }` for numbers; `{ type: "bool" | "text" | "select", … }`),
  * `values`, `onChange(values, key)`,
  * `onCommit(values, key)`, `presets` (`{ id?, name, values }[]`),
- * `onApplyPreset`, `onSavePreset(name, values)`, `title`, `disabled`.
+ * `onApplyPreset`, `onSavePreset(name, values)`, `title`, `disabled`, `labels`
+ * (every text, to translate), `locale` (digits shown).
  * Parts: ParameterPanel, ParameterPanelHeader, ParameterPanelTitle,
  * ParameterPanelPresets, ParameterPanelReset, ParameterPanelGroups,
  * ParameterGroup, ParameterField; helpers `parameterDefaults`, `parameterValue`,
@@ -161,7 +162,61 @@ export function isModified(p: ParameterDef, value: ParameterValue | undefined): 
   return v !== p.default;
 }
 
+/** Every text the panel shows or reads to screen readers; pass `labels` to translate (any subset). */
+export interface ParameterPanelLabels {
+  title: string;
+  /** The reset-all button, with how many values are modified. */
+  resetAll: (modified: number) => string;
+  /** The presets button when no preset matches the values. */
+  custom: string;
+  noPresets: string;
+  saveAs: string;
+  presetName: string;
+  save: string;
+  /** Accessible name of a field's reset button. */
+  resetField: (label: string) => string;
+  /** Its tooltip: the default, as shown (unit included). */
+  resetTo: (value: string) => string;
+  /** Accessible name of a field's info button. */
+  about: (label: string) => string;
+}
+
+export const PARAMETER_PANEL_LABELS: ParameterPanelLabels = {
+  title: "Parameters",
+  resetAll: (modified) => (modified > 0 ? `Reset (${modified})` : "Reset"),
+  custom: "Custom",
+  noPresets: "No presets yet.",
+  saveAs: "Save current as…",
+  presetName: "Preset name",
+  save: "Save",
+  resetField: (label) => `Reset ${label}`,
+  resetTo: (value) => `Reset to ${value}`,
+  about: (label) => `About ${label}`,
+};
+
+/** A number as the field shows it, in `locale`'s digits (no grouping). */
+export function formatParameterNumber(value: number, decimals: number, locale = "en-US"): string {
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+    useGrouping: false,
+  }).format(value);
+}
+
+/** What a person typed (`2,5`, `2.5`, `−1`) → a number, or `NaN`. */
+export function parseParameterNumber(text: string): number {
+  return Number.parseFloat(
+    text
+      .trim()
+      .replace(/\u2212/g, "-")
+      .replace(/\s/g, "")
+      .replace(",", "."),
+  );
+}
+
 interface ParameterPanelContextValue {
+  labels: ParameterPanelLabels;
+  locale: string;
   parameters: readonly ParameterDef[];
   values: ParameterValues;
   readValue: (key: string) => ParameterValue | undefined;
@@ -195,9 +250,13 @@ export interface ParameterPanelProps extends Omit<React.ComponentProps<"div">, "
   onApplyPreset?: (preset: ParameterPreset) => void;
   /** Shows a name field under the presets. */
   onSavePreset?: (name: string, values: ParameterValues) => void;
-  /** The header's title. Default `Parameters`. */
+  /** The header's title. Default `labels.title`. */
   title?: React.ReactNode;
   disabled?: boolean;
+  /** The panel's texts, any subset (see `PARAMETER_PANEL_LABELS`). */
+  labels?: Partial<ParameterPanelLabels>;
+  /** Digits of the numbers shown (`"fr"` writes 2,5). Typing accepts a comma or a point either way. Default `en-US`. */
+  locale?: string;
 }
 
 function ParameterPanel({
@@ -210,6 +269,8 @@ function ParameterPanel({
   onSavePreset,
   title,
   disabled = false,
+  labels: labelsProp,
+  locale = "en-US",
   className,
   children,
   ...props
@@ -240,8 +301,11 @@ function ParameterPanel({
     },
     [defaults, onApplyPreset, onChange, onCommit],
   );
+  const labels = React.useMemo(() => ({ ...PARAMETER_PANEL_LABELS, ...labelsProp }), [labelsProp]);
   const value = React.useMemo(
     () => ({
+      labels,
+      locale,
       parameters,
       values: full,
       readValue,
@@ -253,7 +317,20 @@ function ParameterPanel({
       onSavePreset,
       disabled,
     }),
-    [parameters, full, readValue, change, commit, presets, activePreset, applyPreset, onSavePreset, disabled],
+    [
+      labels,
+      locale,
+      parameters,
+      full,
+      readValue,
+      change,
+      commit,
+      presets,
+      activePreset,
+      applyPreset,
+      onSavePreset,
+      disabled,
+    ],
   );
   return (
     <ParameterPanelContext.Provider value={value}>
@@ -267,7 +344,7 @@ function ParameterPanel({
           {children ?? (
             <>
               <ParameterPanelHeader>
-                <ParameterPanelTitle>{title ?? "Parameters"}</ParameterPanelTitle>
+                <ParameterPanelTitle>{title ?? labels.title}</ParameterPanelTitle>
                 {presets.length > 0 || onSavePreset ? <ParameterPanelPresets /> : null}
                 <ParameterPanelReset />
               </ParameterPanelHeader>
@@ -294,7 +371,7 @@ function ParameterPanelTitle({ className, ...props }: React.ComponentProps<"h3">
   return (
     <h3
       data-slot="parameter-panel-title"
-      className={cn("mr-auto truncate text-sm font-medium text-foreground", className)}
+      className={cn("mr-auto max-w-[55%] shrink-0 truncate text-sm font-medium text-foreground", className)}
       {...props}
     />
   );
@@ -302,7 +379,7 @@ function ParameterPanelTitle({ className, ...props }: React.ComponentProps<"h3">
 
 /** Resets every parameter to its default; shows how many are modified. */
 function ParameterPanelReset({ className, ...props }: React.ComponentProps<typeof Button>) {
-  const { parameters, values, change, commit, disabled } = useParameterPanel();
+  const { parameters, values, change, commit, disabled, labels } = useParameterPanel();
   const modified = parameters.filter((p) => isModified(p, values[p.key])).length;
   const reset = () => {
     const next = parameterDefaults(parameters);
@@ -320,14 +397,14 @@ function ParameterPanelReset({ className, ...props }: React.ComponentProps<typeo
       {...props}
     >
       <RotateCcw />
-      Reset{modified > 0 ? ` (${modified})` : ""}
+      {labels.resetAll(modified)}
     </Button>
   );
 }
 
 /** The named presets: a menu to apply one, and a field to save the current values. */
 function ParameterPanelPresets({ className }: { className?: string }) {
-  const { presets, activePreset, applyPreset, onSavePreset, values, disabled } = useParameterPanel();
+  const { presets, activePreset, applyPreset, onSavePreset, values, disabled, labels } = useParameterPanel();
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState("");
   const save = (e: React.FormEvent) => {
@@ -346,10 +423,10 @@ function ParameterPanelPresets({ className }: { className?: string }) {
           variant="ghost"
           size="xs"
           disabled={disabled}
-          className={cn("max-w-40 text-muted-foreground", className)}
+          className={cn("min-w-0 max-w-40 shrink text-muted-foreground", className)}
         >
           <Bookmark />
-          <span className="truncate">{activePreset?.name ?? "Custom"}</span>
+          <span className="truncate">{activePreset?.name ?? labels.custom}</span>
           <ChevronDown className="opacity-60" />
         </Button>
       </PopoverTrigger>
@@ -373,19 +450,19 @@ function ParameterPanelPresets({ className }: { className?: string }) {
             ))}
           </ul>
         ) : (
-          <p className="px-2 py-1.5 text-xs text-muted-foreground">No presets yet.</p>
+          <p className="px-2 py-1.5 text-xs text-muted-foreground">{labels.noPresets}</p>
         )}
         {onSavePreset ? (
           <form onSubmit={save} className="mt-1 flex gap-1 border-t border-line p-1 pt-2">
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Save current as…"
-              aria-label="Preset name"
+              placeholder={labels.saveAs}
+              aria-label={labels.presetName}
               className="h-7 px-2 text-xs md:text-xs"
             />
             <Button type="submit" size="xs" variant="secondary" disabled={!name.trim()}>
-              Save
+              {labels.save}
             </Button>
           </form>
         ) : null}
@@ -446,11 +523,16 @@ export interface ParameterFieldProps extends React.ComponentProps<"div"> {
 
 /** One parameter: label, modified mark, reset, and its control (slider and field, switch, text or choice). */
 function ParameterField({ parameter, className, ...props }: ParameterFieldProps) {
-  const { parameters, values, change, commit, disabled } = useParameterPanel();
+  const { parameters, values, change, commit, disabled, labels, locale } = useParameterPanel();
   const def = parameters.find((p) => p.key === parameter);
   const id = React.useId();
   if (!def) return null;
   const value = parameterValue(def, values[def.key]);
+  const shownDefault = isNumber(def)
+    ? `${formatParameterNumber(def.default, numberRange(def).decimals, locale)}${def.unit ? ` ${def.unit}` : ""}`
+    : def.type === "select"
+      ? optionLabel(def.options.find((o) => optionValue(o) === def.default) ?? def.default)
+      : String(def.default);
   const modified = isModified(def, value);
   const send = (next: ParameterValue, done: boolean) => {
     const all = { ...values, [def.key]: next };
@@ -484,7 +566,7 @@ function ParameterField({ parameter, className, ...props }: ParameterFieldProps)
             <TooltipTrigger asChild>
               <button
                 type="button"
-                aria-label={`About ${def.label}`}
+                aria-label={labels.about(def.label)}
                 className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none [&_svg]:size-3"
               >
                 <Info />
@@ -500,8 +582,8 @@ function ParameterField({ parameter, className, ...props }: ParameterFieldProps)
             data-slot="parameter-field-reset"
             variant="ghost"
             size="icon-xs"
-            aria-label={`Reset ${def.label}`}
-            title={`Reset to ${String(def.default)}${isNumber(def) && def.unit ? ` ${def.unit}` : ""}`}
+            aria-label={labels.resetField(def.label)}
+            title={labels.resetTo(shownDefault)}
             disabled={disabled || !usable}
             onClick={reset}
             className={cn("text-muted-foreground", modified ? "visible" : "invisible")}
@@ -561,11 +643,12 @@ function NumberInput({
   disabled: boolean;
   send: Send;
 }) {
+  const { locale } = useParameterPanel();
   const { step, decimals, usable } = numberRange(def);
   const [draft, setDraft] = React.useState<string | null>(null);
   const confirm = () => {
     if (draft === null) return;
-    const parsed = Number.parseFloat(draft.replace(",", "."));
+    const parsed = parseParameterNumber(draft);
     setDraft(null);
     if (Number.isFinite(parsed) && snapParameter(def, parsed) !== value) send(snapParameter(def, parsed), true);
   };
@@ -576,7 +659,7 @@ function NumberInput({
         data-slot="parameter-field-input"
         inputMode="decimal"
         disabled={disabled}
-        value={usable ? (draft ?? value.toFixed(decimals)) : "–"}
+        value={usable ? (draft ?? formatParameterNumber(value, decimals, locale)) : "–"}
         onChange={(e) => setDraft(e.target.value)}
         onFocus={(e) => e.currentTarget.select()}
         onBlur={confirm}

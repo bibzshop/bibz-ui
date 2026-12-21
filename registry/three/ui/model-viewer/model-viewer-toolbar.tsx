@@ -18,7 +18,7 @@ import { Slider } from "@/registry/base/ui/slider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
 import { FlipVertical, Box, Expand, Focus, Grid3x3, Rotate3d, Ruler, Scissors } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
-import { formatMillimetres, type ModelView, sectionRange } from "@/registry/three/ui/model-viewer/model-geometry";
+import { type ModelView, sectionRange } from "@/registry/three/ui/model-viewer/model-geometry";
 import {
   type ModelAxis,
   type ModelOverlays,
@@ -72,16 +72,6 @@ function ModelViewerToolbarSeparator({ className, ...props }: React.ComponentPro
   );
 }
 
-const VIEW_LABELS: Record<ModelView, string> = {
-  front: "Front",
-  back: "Back",
-  left: "Left",
-  right: "Right",
-  top: "Top",
-  bottom: "Bottom",
-  iso: "Iso",
-};
-
 export interface ModelViewerViewsProps {
   /** The views offered, in order. Default front, top, right, iso. */
   views?: readonly ModelView[];
@@ -89,12 +79,12 @@ export interface ModelViewerViewsProps {
 
 /** Preset cameras behind one button. */
 function ModelViewerViews({ views = ["front", "top", "right", "iso"] }: ModelViewerViewsProps) {
-  const { setView } = useModelViewer();
+  const { setView, labels } = useModelViewer();
   const [open, setOpen] = React.useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <ModelViewerButton label="Views" active={open}>
+        <ModelViewerButton label={labels.views} active={open}>
           <Rotate3d />
         </ModelViewerButton>
       </PopoverTrigger>
@@ -110,7 +100,7 @@ function ModelViewerViews({ views = ["front", "top", "right", "iso"] }: ModelVie
               setOpen(false);
             }}
           >
-            {VIEW_LABELS[view]}
+            {labels.view[view]}
           </Button>
         ))}
       </PopoverContent>
@@ -119,18 +109,18 @@ function ModelViewerViews({ views = ["front", "top", "right", "iso"] }: ModelVie
 }
 
 function ModelViewerFrameButton(props: Partial<ModelViewerButtonProps>) {
-  const { frame } = useModelViewer();
+  const { frame, labels } = useModelViewer();
   return (
-    <ModelViewerButton label="Fit to content" onClick={() => frame()} {...props}>
+    <ModelViewerButton label={labels.frame} onClick={() => frame()} {...props}>
       <Focus />
     </ModelViewerButton>
   );
 }
 
-const OVERLAYS: Record<keyof ModelOverlays, { label: string; icon: React.ComponentType }> = {
-  grid: { label: "Bed grid", icon: Grid3x3 },
-  volume: { label: "Build volume", icon: Box },
-  dimensions: { label: "Dimensions", icon: Ruler },
+const OVERLAY_ICONS: Record<keyof ModelOverlays, React.ComponentType> = {
+  grid: Grid3x3,
+  volume: Box,
+  dimensions: Ruler,
 };
 
 /** Shows or hides one overlay; hidden when the viewer has nothing to draw it with. */
@@ -138,9 +128,10 @@ function ModelViewerOverlayToggle({
   overlay,
   ...props
 }: { overlay: keyof ModelOverlays } & Partial<ModelViewerButtonProps>) {
-  const { overlays, setOverlays, bed } = useModelViewer();
+  const { overlays, setOverlays, bed, labels } = useModelViewer();
   if ((overlay === "grid" && !bed) || (overlay === "volume" && !bed?.z)) return null;
-  const { label, icon: Icon } = OVERLAYS[overlay];
+  const Icon = OVERLAY_ICONS[overlay];
+  const label = labels[overlay];
   const on = overlays[overlay];
   return (
     <ModelViewerButton label={label} active={on} onClick={() => setOverlays({ [overlay]: !on })} {...props}>
@@ -157,7 +148,7 @@ const AXIS_OPTIONS: { value: ModelAxis; label: string }[] = [
 
 /** The section plane: axis, position and side, in a popover. Opening it cuts at the middle. */
 function ModelViewerSectionControl() {
-  const { section, setSection, bounds, parts, offsets } = useModelViewer();
+  const { section, setSection, bounds, parts, offsets, labels } = useModelViewer();
   const empty = bounds.isEmpty();
   const range = (axis: ModelAxis) => sectionRange(parts, offsets, axis);
   const middle = (axis: ModelAxis) => {
@@ -173,14 +164,14 @@ function ModelViewerSectionControl() {
   return (
     <Popover onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <ModelViewerButton label="Section" active={!!section} disabled={empty}>
+        <ModelViewerButton label={labels.section} active={!!section} disabled={empty}>
           <Scissors />
         </ModelViewerButton>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-60 space-y-3 p-3" data-slot="model-viewer-section">
         <div className="flex items-center justify-between gap-2">
           <SegmentedControl
-            label="Section axis"
+            label={labels.sectionAxis}
             size="sm"
             options={AXIS_OPTIONS}
             value={axis}
@@ -188,7 +179,7 @@ function ModelViewerSectionControl() {
           />
           <div className="flex items-center gap-0.5">
             <ModelViewerButton
-              label="Keep the other side"
+              label={labels.flipSection}
               active={!!section?.flip}
               disabled={!section}
               onClick={() => section && setSection({ ...section, flip: !section.flip })}
@@ -196,14 +187,14 @@ function ModelViewerSectionControl() {
               <FlipVertical />
             </ModelViewerButton>
             <Button variant="ghost" size="xs" disabled={!section} onClick={() => setSection(null)}>
-              Clear
+              {labels.clearSection}
             </Button>
           </div>
         </div>
         <div className="space-y-1.5">
           <div className="flex justify-between text-xs text-muted-foreground">
-            <span>Position</span>
-            <span className="font-mono tabular-nums">{formatMillimetres(section?.offset ?? middle(axis))}</span>
+            <span>{labels.position}</span>
+            <span className="font-mono tabular-nums">{labels.length(section?.offset ?? middle(axis))}</span>
           </div>
           <Slider
             min={min}
@@ -211,7 +202,7 @@ function ModelViewerSectionControl() {
             step={step}
             value={[section?.offset ?? middle(axis)]}
             onValueChange={([offset = 0]) => setSection({ axis, offset, flip: section?.flip })}
-            aria-label="Section position"
+            aria-label={labels.sectionPosition}
           />
         </div>
       </PopoverContent>
@@ -221,19 +212,19 @@ function ModelViewerSectionControl() {
 
 /** The exploded view's factor, in a popover. */
 function ModelViewerExplodeControl({ max = 1.5 }: { max?: number }) {
-  const { explode, setExplode, parts } = useModelViewer();
+  const { explode, setExplode, parts, labels } = useModelViewer();
   const several = parts.filter((p) => p.visible !== false).length > 1;
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <ModelViewerButton label="Exploded view" active={explode > 0} disabled={!several}>
+        <ModelViewerButton label={labels.explode} active={explode > 0} disabled={!several}>
           <Expand />
         </ModelViewerButton>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-56 space-y-1.5 p-3" data-slot="model-viewer-explode">
         <div className="flex justify-between text-xs text-muted-foreground">
-          <span>Explode</span>
-          <span className="font-mono tabular-nums">×{explode.toFixed(2)}</span>
+          <span>{labels.explodeAmount}</span>
+          <span className="font-mono tabular-nums">{labels.factor(explode)}</span>
         </div>
         <Slider
           min={0}
@@ -241,7 +232,7 @@ function ModelViewerExplodeControl({ max = 1.5 }: { max?: number }) {
           step={0.01}
           value={[explode]}
           onValueChange={([v = 0]) => setExplode(v)}
-          aria-label="Explode factor"
+          aria-label={labels.explodeFactor}
         />
       </PopoverContent>
     </Popover>
@@ -252,14 +243,14 @@ export interface ModelViewerToolbarProps extends Omit<ModelViewerPanelProps, "as
 
 /** A row of tools over the viewer; with no children: views, fit, overlays, section, explode. */
 function ModelViewerToolbar({ position = "top-left", className, children, ...props }: ModelViewerToolbarProps) {
-  const { webgl } = useModelViewer();
+  const { webgl, labels } = useModelViewer();
   if (!webgl) return null;
   return (
     <TooltipProvider delayDuration={300}>
       <ModelViewerPanel
         position={position}
         role="toolbar"
-        aria-label="3D view tools"
+        aria-label={labels.toolbar}
         data-slot="model-viewer-toolbar"
         className={cn("flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-0.5 p-1", className)}
         {...props}

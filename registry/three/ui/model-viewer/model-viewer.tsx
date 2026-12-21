@@ -11,7 +11,9 @@
  * `selectedId` / `onSelect`, `explode` / `onExplodeChange` (0–1.5),
  * `section` / `onSectionChange` (`{ axis, offset, flip? }` or `null`),
  * `overlays` / `onOverlaysChange` (`{ grid, volume, dimensions }`), `view`
- * (the first view), `fitKey` (frame again when it changes).
+ * (the first view), `fitKey` (frame again when it changes), `creaseAngle`
+ * (normals of welded meshes: sharp beyond it, 30° by default), `labels` (every
+ * text, to translate; `length(mm)` formats lengths).
  * Parts: ModelViewer, ModelViewerCanvas (`scene` takes extra three.js
  * children), ModelViewerFallback, ModelViewerPanel, the toolbar's parts;
  * `useModelViewer()` gives `frame()`, `setView()` and the state.
@@ -30,9 +32,9 @@ import {
   watchSceneTheme,
 } from "@/registry/three/lib/three-core";
 import {
+  DEFAULT_CREASE_ANGLE,
   dimensionMarks,
   explodeOffsets,
-  formatMillimetres,
   type ModelBed,
   type ModelPart,
   type ModelView,
@@ -40,6 +42,8 @@ import {
 } from "@/registry/three/ui/model-viewer/model-geometry";
 import {
   ModelViewerContext,
+  type ModelViewerLabelsInput,
+  modelViewerLabels,
   type ModelViewerApi,
   type ModelViewerContextValue,
   type ModelOverlays,
@@ -112,6 +116,10 @@ export interface ModelViewerProps extends Omit<React.ComponentProps<"div">, "onS
   fitKey?: unknown;
   /** `"static"` never starts WebGL (print, thumbnails). Default `"auto"`. */
   renderer?: "auto" | "static";
+  /** The viewer's texts, any subset (see `MODEL_VIEWER_LABELS`); `length` formats millimetres. */
+  labels?: ModelViewerLabelsInput;
+  /** For parts given without `normals`: smooth across edges gentler than this, in degrees; sharp beyond. Default 30. */
+  creaseAngle?: number;
 }
 
 /** The root: state and context; with no children, a canvas and the default toolbar. */
@@ -133,6 +141,8 @@ function ModelViewer({
   view = "iso",
   fitKey,
   renderer = "auto",
+  labels: labelsProp,
+  creaseAngle = DEFAULT_CREASE_ANGLE,
   className,
   children,
   ...props
@@ -143,6 +153,7 @@ function ModelViewer({
   const [support, setSupport] = React.useState<boolean | null>(null);
   React.useEffect(() => setSupport(renderer !== "static" && hasWebGL2()), [renderer]);
   const webgl = support === true;
+  const labels = React.useMemo(() => modelViewerLabels(labelsProp), [labelsProp]);
   const mode = support === null ? "pending" : support ? "webgl" : "static";
 
   const [selectedId, select] = useControllable(selectedProp, defaultSelectedId, onSelect);
@@ -171,6 +182,8 @@ function ModelViewer({
       parts,
       bed,
       theme,
+      labels,
+      creaseAngle,
       webgl,
       mode,
       selectedId,
@@ -194,6 +207,8 @@ function ModelViewer({
       parts,
       bed,
       theme,
+      labels,
+      creaseAngle,
       webgl,
       mode,
       selectedId,
@@ -220,7 +235,7 @@ function ModelViewer({
         data-slot="model-viewer"
         data-renderer={mode}
         role="figure"
-        aria-label={props["aria-label"] ?? "3D model"}
+        aria-label={props["aria-label"] ?? labels.figure}
         className={cn(
           "relative isolate min-h-64 overflow-hidden rounded-(--card-radius) border bg-surface-sunken surface-sunken font-sans text-foreground",
           className,
@@ -273,8 +288,11 @@ function ModelViewerCanvas({ className, scene, ...props }: ModelViewerCanvasProp
 
 /** The dimensions' values over the canvas; the scene moves each one over its line. */
 function ModelViewerDimensionLabels() {
-  const { overlays, parts, offsets, dimensionLabels } = useModelViewer();
-  const marks = React.useMemo(() => dimensionMarks(modelBounds(parts, offsets)), [parts, offsets]);
+  const { overlays, parts, offsets, dimensionLabels, labels } = useModelViewer();
+  const marks = React.useMemo(
+    () => dimensionMarks(modelBounds(parts, offsets), labels.length),
+    [parts, offsets, labels.length],
+  );
   if (!overlays.dimensions) return null;
   return (
     <div
@@ -300,7 +318,7 @@ function ModelViewerDimensionLabels() {
 
 /** Without WebGL: the parts and their sizes, centred over the sunken surface. */
 function ModelViewerFallback({ className, ...props }: React.ComponentProps<"div">) {
-  const { parts, bounds } = useModelViewer();
+  const { parts, bounds, labels } = useModelViewer();
   const size = bounds.isEmpty() ? null : bounds.getSize(bounds.min.clone());
   const visible = parts.filter((p) => p.visible !== false);
   return (
@@ -309,12 +327,10 @@ function ModelViewerFallback({ className, ...props }: React.ComponentProps<"div"
       className={cn("flex size-full flex-col items-center justify-center gap-1 p-4 text-center", className)}
       {...props}
     >
-      <p className="text-sm text-muted-foreground">3D preview unavailable</p>
+      <p className="text-sm text-muted-foreground">{labels.unavailable}</p>
       <p className="text-xs text-subtle-foreground tabular-nums">
-        {visible.length} {visible.length === 1 ? "part" : "parts"}
-        {size
-          ? ` · ${formatMillimetres(size.x).replace(" mm", "")} × ${formatMillimetres(size.y).replace(" mm", "")} × ${formatMillimetres(size.z)}`
-          : ""}
+        {labels.parts(visible.length)}
+        {size ? ` · ${labels.length(size.x)} × ${labels.length(size.y)} × ${labels.length(size.z)}` : ""}
       </p>
     </div>
   );

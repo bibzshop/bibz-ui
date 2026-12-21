@@ -2,8 +2,18 @@
  * Parts for the 3D demos, made from three.js geometries the way an app would
  * hand them over: flat arrays, Z up, millimetres, standing on z = 0.
  */
-import { type BufferGeometry, CylinderGeometry, LatheGeometry, Matrix4, TorusKnotGeometry, Vector2 } from "three";
+import {
+  type BufferGeometry,
+  CylinderGeometry,
+  ExtrudeGeometry,
+  LatheGeometry,
+  Matrix4,
+  Shape,
+  TorusKnotGeometry,
+  Vector2,
+} from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { ModelPart } from "@/registry/three/ui/model-viewer/model-viewer";
 import type { PrintMaterialProps } from "@/registry/three/ui/print-material";
 
@@ -126,4 +136,39 @@ export function blockPart(length: number, width: number, height: number, radius:
   const r = Math.min(radius, length / 2, width / 2, height / 2) || 0.01;
   const geometry = placed(new RoundedBoxGeometry(length, width, height, 4, r), 0, 0, height / 2);
   return { id: "block", name: "Block", ...arrays(geometry), material: { color: "#2c6be8", finish: "matte" } };
+}
+
+/**
+ * How a CAD kernel hands a part over: one welded mesh, no normals. A plate with
+ * filleted corners (sharp top and bottom edges) and a boss.
+ */
+export function weldedParts(): ModelPart[] {
+  const outline = new Shape();
+  const [w, h, r] = [60, 40, 8];
+  outline.moveTo(-w / 2 + r, -h / 2);
+  outline.lineTo(w / 2 - r, -h / 2);
+  outline.absarc(w / 2 - r, -h / 2 + r, r, -Math.PI / 2, 0, false);
+  outline.lineTo(w / 2, h / 2 - r);
+  outline.absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2, false);
+  outline.lineTo(-w / 2 + r, h / 2);
+  outline.absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI, false);
+  outline.lineTo(-w / 2, -h / 2 + r);
+  outline.absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5, false);
+  const plate = new ExtrudeGeometry(outline, { depth: 8, bevelEnabled: false, curveSegments: 10 });
+  const boss = new CylinderGeometry(9, 9, 14, 48);
+  boss.rotateX(Math.PI / 2);
+  boss.translate(12, 0, 15);
+  const welded = (g: BufferGeometry) => {
+    g.deleteAttribute("normal");
+    g.deleteAttribute("uv");
+    const merged = mergeVertices(g, 1e-4);
+    return {
+      positions: merged.getAttribute("position").array as Float32Array,
+      indices: Uint32Array.from(merged.index?.array ?? []),
+    };
+  };
+  return [
+    { id: "plate", name: "Plate", ...welded(plate), material: { color: "#d9d9de", finish: "matte" } },
+    { id: "boss", name: "Boss", ...welded(boss), material: { color: "#e8762c", finish: "matte" } },
+  ];
 }
