@@ -13,7 +13,11 @@
  * `overlays` / `onOverlaysChange` (`{ grid, volume, dimensions }`), `view`
  * (the first view), `fitKey` (frame again when it changes), `creaseAngle`
  * (normals of welded meshes: sharp beyond it, 30° by default), `labels` (every
- * text, to translate; `length(mm)` formats lengths).
+ * text, to translate; `length(mm)` formats lengths), `onPick` / `onHover`
+ * (point, normal and triangle under the pointer, through a BVH), `apiRef`
+ * (`setTransforms` to animate without React renders). A part's
+ * `highlightedFaces` draws some triangles in the accent colour; `ModelViewerGizmo`
+ * moves or turns the selected part.
  * Parts: ModelViewer, ModelViewerCanvas (`scene` takes extra three.js
  * children), ModelViewerFallback, ModelViewerPanel, the toolbar's parts;
  * `useModelViewer()` gives `frame()`, `setView()` and the state.
@@ -22,7 +26,7 @@
 
 import { Canvas } from "@react-three/fiber";
 import * as React from "react";
-import { NeutralToneMapping } from "three";
+import { NeutralToneMapping, type Object3D } from "three";
 import { cn } from "@/registry/core/lib/utils";
 import {
   FALLBACK_SCENE_THEME,
@@ -43,6 +47,7 @@ import {
 import {
   ModelViewerContext,
   type ModelViewerLabelsInput,
+  type ModelPick,
   modelViewerLabels,
   type ModelViewerApi,
   type ModelViewerContextValue,
@@ -53,8 +58,10 @@ import {
 import { ModelViewerScene } from "@/registry/three/ui/model-viewer/model-viewer-scene";
 import { ModelViewerToolbar } from "@/registry/three/ui/model-viewer/model-viewer-toolbar";
 
+export * from "@/registry/three/ui/model-viewer/model-bvh";
 export * from "@/registry/three/ui/model-viewer/model-geometry";
 export * from "@/registry/three/ui/model-viewer/model-viewer-context";
+export * from "@/registry/three/ui/model-viewer/model-viewer-gizmo";
 export * from "@/registry/three/ui/model-viewer/model-viewer-panel";
 export * from "@/registry/three/ui/model-viewer/model-viewer-toolbar";
 
@@ -118,6 +125,12 @@ export interface ModelViewerProps extends Omit<React.ComponentProps<"div">, "onS
   renderer?: "auto" | "static";
   /** The viewer's texts, any subset (see `MODEL_VIEWER_LABELS`); `length` formats millimetres. */
   labels?: ModelViewerLabelsInput;
+  /** A click on a part, with the point hit, its normal and the triangle (world and part frames). `onSelect` still fires. */
+  onPick?: (pick: ModelPick) => void;
+  /** The pointer over a part, or `null` when it leaves them; free when not passed (no ray on move). */
+  onHover?: (pick: ModelPick | null) => void;
+  /** Commands from outside: `frame`, `setView`, `setTransforms` (animation without React renders), `getTransform`. */
+  apiRef?: React.Ref<ModelViewerApi>;
   /** For parts given without `normals`: smooth across edges gentler than this, in degrees; sharp beyond. Default 30. */
   creaseAngle?: number;
 }
@@ -143,6 +156,9 @@ function ModelViewer({
   renderer = "auto",
   labels: labelsProp,
   creaseAngle = DEFAULT_CREASE_ANGLE,
+  onPick,
+  onHover,
+  apiRef,
   className,
   children,
   ...props
@@ -176,6 +192,19 @@ function ModelViewer({
   const dimensionLabels = React.useRef<(HTMLElement | null)[]>([]);
   const frame = React.useCallback((animate?: boolean) => api.current?.frame(animate), []);
   const setView = React.useCallback((v: ModelView, animate?: boolean) => api.current?.setView(v, animate), []);
+  const setTransforms = React.useCallback(
+    (transforms: Readonly<Record<string, ArrayLike<number>>>) => api.current?.setTransforms(transforms),
+    [],
+  );
+  const getTransform = React.useCallback((partId: string) => api.current?.getTransform(partId), []);
+  React.useImperativeHandle(apiRef, () => ({ frame, setView, setTransforms, getTransform }), [
+    frame,
+    setView,
+    setTransforms,
+    getTransform,
+  ]);
+  const [partObjects] = React.useState(() => new Map<string, Object3D>());
+  const gizmoBusy = React.useRef(false);
 
   const value = React.useMemo<ModelViewerContextValue>(
     () => ({
@@ -202,6 +231,12 @@ function ModelViewer({
       dimensionLabels,
       frame,
       setView,
+      setTransforms,
+      getTransform,
+      onPick,
+      onHover,
+      partObjects,
+      gizmoBusy,
     }),
     [
       parts,
@@ -225,6 +260,11 @@ function ModelViewer({
       fitKey,
       frame,
       setView,
+      setTransforms,
+      getTransform,
+      onPick,
+      onHover,
+      partObjects,
     ],
   );
 
@@ -260,7 +300,7 @@ export interface ModelViewerCanvasProps extends React.ComponentProps<"div"> {
 
 /** The WebGL canvas filling the viewer, or the still fallback without WebGL. */
 function ModelViewerCanvas({ className, scene, ...props }: ModelViewerCanvasProps) {
-  const { webgl, mode, select } = useModelViewer();
+  const { webgl, mode, select, gizmoBusy } = useModelViewer();
   return (
     <div data-slot="model-viewer-canvas" className={cn("absolute inset-0", className)} {...props}>
       {webgl ? (
@@ -275,7 +315,9 @@ function ModelViewerCanvas({ className, scene, ...props }: ModelViewerCanvasProp
             toneMapping: NeutralToneMapping,
           }}
           camera={{ fov: 30, up: [0, 0, 1], position: [220, -260, 200], near: 0.5, far: 20000 }}
-          onPointerMissed={() => select(null)}
+          onPointerMissed={() => {
+            if (!gizmoBusy.current) select(null);
+          }}
         >
           <ModelViewerScene>{scene}</ModelViewerScene>
         </Canvas>

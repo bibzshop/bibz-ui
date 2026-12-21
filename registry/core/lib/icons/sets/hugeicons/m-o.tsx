@@ -92,7 +92,6 @@ import MouseOffIcon from "@hugeicons/core-free-icons/MouseOffIcon";
 import MousePointerIcon from "@hugeicons/core-free-icons/MousePointerIcon";
 import MousePointerBanIcon from "@hugeicons/core-free-icons/MousePointerBanIcon";
 import MouseRightIcon from "@hugeicons/core-free-icons/MouseRightIcon";
-import MoveIcon from "@hugeicons/core-free-icons/MoveIcon";
 import MoveDiagonalIcon from "@hugeicons/core-free-icons/MoveDiagonalIcon";
 import Move02Icon from "@hugeicons/core-free-icons/Move02Icon";
 import MoveDownIcon from "@hugeicons/core-free-icons/MoveDownIcon";
@@ -214,7 +213,6 @@ export const icons: Table = {
   MousePointer: hi(MousePointerIcon),
   MousePointerBan: hi(MousePointerBanIcon),
   MouseRight: hi(MouseRightIcon),
-  Move: hi(MoveIcon),
   MoveDiagonal: hi(MoveDiagonalIcon),
   MoveDiagonal2: hi(Move02Icon),
   MoveDown: hi(MoveDownIcon),

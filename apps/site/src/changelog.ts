@@ -8,6 +8,56 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-15-0",
+    version: "1.15.0",
+    date: "Dec 21, 2026",
+    title: "Pick, move, animate",
+    summary:
+      "The model viewer learns what an assembly tool needs: the point, normal and triangle under the pointer (world and part frames), fast at half a million triangles through a light BVH; highlighted faces; parts moved every frame without React renders; and a gizmo to move or turn the selected part. The parameter panel's header fits a 280 px column in French.",
+    changes: [
+      {
+        id: "1150-1",
+        category: "added",
+        title:
+          "Model viewer: `onPick` and `onHover` with `{ partId, faceIndex, point, normal, partPoint, partNormal, event }`, through a BVH (78 ms to build, 0.01 ms per ray at 500k triangles); hover costs nothing unwired; `coplanarFaces` finds the flat face around a triangle",
+        ref: "model-viewer",
+      },
+      {
+        id: "1150-2",
+        category: "added",
+        title: "Model viewer: `highlightedFaces` per part, drawn in the accent colour from the part's own vertices",
+        ref: "model-viewer",
+      },
+      {
+        id: "1150-3",
+        category: "added",
+        title:
+          "Model viewer: `apiRef` with `setTransforms` and `getTransform` to animate parts every frame without React renders or new geometries; `ModelViewerGizmo` moves or turns the selected part (`onTransformChange`)",
+        ref: "model-viewer",
+      },
+      {
+        id: "1150-4",
+        category: "fixed",
+        title:
+          "Model viewer: a section's caps read the part's world matrix up to date, and a new plane asks for its own frame, so the first frame after cutting is right",
+        ref: "model-viewer",
+      },
+      {
+        id: "1150-5",
+        category: "improved",
+        title:
+          "Parameter panel: below 24rem the presets and reset buttons shrink to icons (the count kept) with tooltips; `labels.presets` names the presets button",
+        ref: "parameter-panel",
+      },
+      {
+        id: "1150-6",
+        category: "added",
+        title: "Icons: Move, in the five sets",
+        ref: "icons",
+      },
+    ],
+  },
+  {
     id: "v1-14-0",
     version: "1.14.0",
     date: "Dec 21, 2026",

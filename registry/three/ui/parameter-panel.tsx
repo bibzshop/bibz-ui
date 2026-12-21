@@ -167,6 +167,8 @@ export interface ParameterPanelLabels {
   title: string;
   /** The reset-all button, with how many values are modified. */
   resetAll: (modified: number) => string;
+  /** The presets button's name (its tooltip and screen readers). */
+  presets: string;
   /** The presets button when no preset matches the values. */
   custom: string;
   noPresets: string;
@@ -184,6 +186,7 @@ export interface ParameterPanelLabels {
 export const PARAMETER_PANEL_LABELS: ParameterPanelLabels = {
   title: "Parameters",
   resetAll: (modified) => (modified > 0 ? `Reset (${modified})` : "Reset"),
+  presets: "Presets",
   custom: "Custom",
   noPresets: "No presets yet.",
   saveAs: "Save current as…",
@@ -338,7 +341,7 @@ function ParameterPanel({
         <div
           data-slot="parameter-panel"
           data-disabled={disabled ? "" : undefined}
-          className={cn("flex min-w-0 flex-col text-sm", className)}
+          className={cn("@container/panel flex min-w-0 flex-col text-sm", className)}
           {...props}
         >
           {children ?? (
@@ -387,18 +390,28 @@ function ParameterPanelReset({ className, ...props }: React.ComponentProps<typeo
     commit(next, null);
   };
   return (
-    <Button
-      data-slot="parameter-panel-reset"
-      variant="ghost"
-      size="xs"
-      disabled={disabled || modified === 0}
-      onClick={reset}
-      className={cn("text-muted-foreground", className)}
-      {...props}
-    >
-      <RotateCcw />
-      {labels.resetAll(modified)}
-    </Button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          data-slot="parameter-panel-reset"
+          variant="ghost"
+          size="xs"
+          disabled={disabled || modified === 0}
+          onClick={reset}
+          aria-label={labels.resetAll(modified)}
+          className={cn("shrink-0 text-muted-foreground", className)}
+          {...props}
+        >
+          <RotateCcw />
+          {/* Narrow panel: the icon and the count; the words from 24rem. */}
+          <span className="hidden @sm/panel:inline">{labels.resetAll(modified)}</span>
+          {modified > 0 ? <span className="tabular-nums @sm/panel:hidden">{modified}</span> : null}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" className="@sm/panel:hidden">
+        {labels.resetAll(modified)}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -417,19 +430,28 @@ function ParameterPanelPresets({ className }: { className?: string }) {
   };
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          data-slot="parameter-panel-presets"
-          variant="ghost"
-          size="xs"
-          disabled={disabled}
-          className={cn("min-w-0 max-w-40 shrink text-muted-foreground", className)}
-        >
-          <Bookmark />
-          <span className="truncate">{activePreset?.name ?? labels.custom}</span>
-          <ChevronDown className="opacity-60" />
-        </Button>
-      </PopoverTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <Button
+              data-slot="parameter-panel-presets"
+              variant="ghost"
+              size="xs"
+              disabled={disabled}
+              aria-label={`${labels.presets}: ${activePreset?.name ?? labels.custom}`}
+              className={cn("min-w-0 max-w-40 shrink text-muted-foreground", className)}
+            >
+              <Bookmark />
+              {/* Narrow panel: the icon only, the preset's name in the tooltip; the name from 24rem. */}
+              <span className="hidden truncate @sm/panel:inline">{activePreset?.name ?? labels.custom}</span>
+              <ChevronDown className="opacity-60" />
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">
+          {labels.presets}: {activePreset?.name ?? labels.custom}
+        </TooltipContent>
+      </Tooltip>
       <PopoverContent align="end" className="w-56 p-1" data-slot="parameter-panel-presets-menu">
         {presets.length > 0 ? (
           <ul className="flex flex-col">
