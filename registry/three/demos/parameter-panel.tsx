@@ -28,6 +28,20 @@ const PARAMETERS: ParameterDef[] = [
     description: "Gap between the lid's lip and the walls: 0.15 to 0.25 mm for PLA.",
   },
   { key: "lip", label: "Lip depth", unit: "mm", min: 1, max: 8, step: 0.5, default: 3, group: "Lid" },
+  {
+    key: "closure",
+    label: "Closure",
+    type: "select",
+    options: [
+      { value: "press", label: "Press fit" },
+      { value: "snap", label: "Snap" },
+      { value: "magnet", label: "Magnets" },
+    ],
+    default: "press",
+    group: "Lid",
+  },
+  { key: "engrave", label: "Engrave the lid", type: "bool", default: true, group: "Lid" },
+  { key: "text", label: "Engraving", type: "text", default: "VIS M3", maxLength: 24, group: "Lid" },
 ];
 
 const PRESETS: ParameterPreset[] = [
@@ -76,7 +90,14 @@ function WithViewer() {
   const parameters = PARAMETERS.slice(0, 3).concat(PARAMETERS[4] as ParameterDef);
   const [values, setValues] = React.useState<ParameterValues>(() => parameterDefaults(parameters));
   const parts = React.useMemo(
-    () => [blockPart(values.length ?? 80, values.width ?? 50, values.height ?? 30, values.fillet ?? 4)],
+    () => [
+      blockPart(
+        Number(values.length ?? 80),
+        Number(values.width ?? 50),
+        Number(values.height ?? 30),
+        Number(values.fillet ?? 4),
+      ),
+    ],
     [values],
   );
   return (
@@ -99,9 +120,14 @@ export const props = [
   {
     name: "parameters",
     type: "ParameterDef[]",
-    description: "`{ key, label, unit?, min, max, step?, default, description?, group? }`.",
+    description:
+      'Numbers `{ key, label, unit?, min, max, step?, default, description?, group? }`; `{ type: "bool", default }` (switch), `{ type: "text", default, placeholder?, maxLength? }`, `{ type: "select", options, default }`. `min > max` is swapped and a non-finite bound disables the field, with a console warning.',
   },
-  { name: "values", type: "Record<string, number>", description: "Controlled; a missing key reads as its default." },
+  {
+    name: "values",
+    type: "Record<string, number | boolean | string>",
+    description: "Controlled; a missing or mistyped value reads as its default.",
+  },
   { name: "onChange", type: "(values, key | null) => void", description: "Live, while a value moves." },
   {
     name: "onCommit",

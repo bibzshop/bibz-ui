@@ -1,5 +1,5 @@
 import * as React from "react";
-import { enclosureParts, heavyPart, stressPart } from "./fixtures";
+import { enclosureParts, heavyPart, stressPart, translated } from "./fixtures";
 import {
   type ModelBed,
   ModelViewer,
@@ -38,6 +38,19 @@ export const variants = {
         defaultSection={{ axis: "y", offset: 0, flip: true }}
         defaultExplode={0.6}
         defaultOverlays={{ dimensions: true }}
+        className="h-[420px] w-full"
+      />
+    );
+  },
+  "Off the origin, corner bed": () => {
+    // The kit placed by matrices at (150, 110) on a bed whose (0, 0) is its front-left corner, cut through the box.
+    const parts = React.useMemo(() => enclosureParts().map((p) => translated(p, 150, 110, 0)), []);
+    return (
+      <ModelViewer
+        parts={parts}
+        bed={{ x: 256, y: 256, z: 256, origin: "corner" }}
+        defaultSection={{ axis: "z", offset: 15 }}
+        defaultExplode={0.3}
         className="h-[420px] w-full"
       />
     );
@@ -81,7 +94,7 @@ export const props = [
     name: "parts",
     type: "ModelPart[]",
     description:
-      "`{ id, name?, positions: Float32Array, indices?: Uint32Array, normals?, colors? (per vertex), material? (print-material props), transform? (4×4, column-major), visible?, highlighted? }`, in mm, Z up.",
+      "`{ id, name?, positions: Float32Array, indices?: Uint32Array, normals?, colors? (rgb or rgba per vertex, replaces the colour), material? (print-material props), transform? (4×4, column-major), visible?, highlighted? }`, in mm, Z up.",
   },
   {
     name: "bed",

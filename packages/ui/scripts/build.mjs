@@ -50,6 +50,7 @@ const rootReg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
 rmSync(out, { recursive: true, force: true });
 rmSync(join(pkgDir, "dist"), { recursive: true, force: true });
 const deps = new Set();
+const exactVersions = new Map();
 const entries = [];
 
 /**
@@ -65,8 +66,11 @@ function buildFamily(family, lib) {
   const base = join(out, lib.path);
   const exportsOf = [];
   for (const item of reg.items) {
-    for (const d of item.dependencies ?? [])
-      deps.add(d.startsWith("@") ? `@${d.slice(1).split("@")[0]}` : d.split("@")[0]);
+    for (const d of item.dependencies ?? []) {
+      const name = d.startsWith("@") ? `@${d.slice(1).split("@")[0]}` : d.split("@")[0];
+      deps.add(name);
+      exactVersions.set(name, d.slice(name.length + 1));
+    }
     for (const f of item.files ?? []) {
       if (lib.path && family === "core" && !lib.core.has(f.path.replace(/\.tsx?$/, ""))) continue;
       const src = resolveFile(join(root, "registry", family, f.path), lib.id);
@@ -112,6 +116,20 @@ writeFileSync(
 
 const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
 const missing = [...deps].filter((d) => !pkg.dependencies?.[d] && !pkg.peerDependencies?.[d]);
+// An optional peer (the 3D stack) must accept the exact version the registry installs.
+const minor = (v) =>
+  v
+    .replace(/^[\^~]/, "")
+    .split(".")
+    .slice(0, 2)
+    .join(".");
+const peerDrift = [...exactVersions].filter(
+  ([name, v]) => pkg.peerDependenciesMeta?.[name]?.optional && minor(pkg.peerDependencies[name]) !== minor(v),
+);
+if (peerDrift.length) {
+  console.error(`optional peers out of step with the registry: ${peerDrift.map(([n, v]) => `${n}@${v}`).join(", ")}`);
+  process.exit(1);
+}
 if (missing.length) {
   console.error(`packages/ui/package.json lacks: ${missing.join(", ")}`);
   process.exit(1);

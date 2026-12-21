@@ -121,14 +121,16 @@
       "name": "parameter-panel",
       "type": "registry:ui",
       "title": "Parameter panel",
-      "description": "Declared numeric parameters as sliders with typed fields: modified marks, resets, named presets, live and committed changes.",
+      "description": "Declared parameters (numbers, switches, text, choices) as a dense list: modified marks, resets, named presets, live and committed changes.",
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
         "@bibz/button",
         "@bibz/input",
+        "@bibz/native-select",
         "@bibz/popover",
         "@bibz/slider",
+        "@bibz/switch",
         "@bibz/tooltip"
       ],
       "files": [

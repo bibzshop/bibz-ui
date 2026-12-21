@@ -28,7 +28,7 @@ import {
   MeshStandardMaterial,
   NotEqualStencilFunc,
   type PerspectiveCamera,
-  Plane,
+  type Plane,
   ReplaceStencilOp,
   Vector3,
 } from "three";
@@ -38,21 +38,17 @@ import {
   bedRect,
   dimensionMarks,
   framingSphere,
+  sectionCapPose,
+  sectionPlane,
+  syncCapColor,
+  vertexColorSize,
   type ModelPart,
   modelBounds,
   toBufferGeometry,
   viewPose,
 } from "@/registry/three/ui/model-viewer/model-geometry";
-import { type ModelSection, useModelViewer } from "@/registry/three/ui/model-viewer/model-viewer-context";
+import { useModelViewer } from "@/registry/three/ui/model-viewer/model-viewer-context";
 import { printMaterialKey, setPrintHighlight, usePrintMaterial } from "@/registry/three/ui/print-material";
-
-const AXES = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) } as const;
-
-/** The clipping plane of a section: keeps `axis ≤ offset`, or `≥` when flipped. */
-export function sectionPlane(section: ModelSection): Plane {
-  const normal = AXES[section.axis].clone().multiplyScalar(section.flip ? 1 : -1);
-  return new Plane(normal, section.flip ? -section.offset : section.offset);
-}
 
 /* ── light ──────────────────────────────────────────────────────────────── */
 
@@ -174,7 +170,12 @@ function PartMesh({ part, plane, order }: { part: ModelPart; plane: Plane | null
     [positions, indices, normals, colors],
   );
   React.useEffect(() => () => geometry.dispose(), [geometry]);
-  const material = usePrintMaterial({ ...part.material, vertexColors: !!part.colors, doubleSided: !!plane });
+  const material = usePrintMaterial({
+    ...part.material,
+    vertexColors: !!colors,
+    vertexAlpha: vertexColorSize(part) === 4,
+    doubleSided: !!plane,
+  });
   const matrix = React.useMemo(
     () => (part.transform ? new Matrix4().fromArray(Array.from(part.transform)) : new Matrix4()),
     [part.transform],
@@ -197,19 +198,27 @@ function PartMesh({ part, plane, order }: { part: ModelPart; plane: Plane | null
     select(part.id);
   };
 
+  const mesh = React.useRef<Mesh>(null);
+  const visible = part.visible !== false;
   return (
-    <group position={offset ?? ORIGIN} visible={part.visible !== false}>
-      <group matrix={matrix} matrixAutoUpdate={false}>
-        {plane ? <SectionStencil geometry={geometry} plane={plane} source={material} order={order} /> : null}
-        <mesh
-          geometry={geometry}
-          material={material}
-          renderOrder={10000}
-          onClick={onClick}
-          name={part.name ?? part.id}
-        />
+    <>
+      <group position={offset ?? ORIGIN} visible={visible}>
+        <group matrix={matrix} matrixAutoUpdate={false}>
+          {plane ? <SectionStencil geometry={geometry} plane={plane} order={order} /> : null}
+          <mesh
+            ref={mesh}
+            geometry={geometry}
+            material={material}
+            renderOrder={10000}
+            onClick={onClick}
+            name={part.name ?? part.id}
+          />
+        </group>
       </group>
-    </group>
+      {plane && visible ? (
+        <SectionCap geometry={geometry} plane={plane} source={material} part={mesh} order={order} />
+      ) : null}
+    </>
   );
 }
 
@@ -219,20 +228,10 @@ const scratch = new Vector3();
 /**
  * Filled caps on the cut (three.js' `webgl_clipping_stencil`): back faces add
  * to the stencil, front faces subtract, and a plane draws where it is odd.
+ * Each part fills and clears the stencil in turn (`order`), so caps keep their part's colour.
  */
-function SectionStencil({
-  geometry,
-  plane,
-  source,
-  order,
-}: {
-  geometry: BufferGeometry;
-  plane: Plane;
-  source: MeshPhysicalMaterial;
-  /** Each part fills and clears the stencil in turn, so caps keep their part's colour. */
-  order: number;
-}) {
-  const [back, front, cap] = React.useMemo(() => {
+function SectionStencil({ geometry, plane, order }: { geometry: BufferGeometry; plane: Plane; order: number }) {
+  const [back, front] = React.useMemo(() => {
     const base = {
       depthWrite: false,
       depthTest: false,
@@ -240,72 +239,94 @@ function SectionStencil({
       stencilWrite: true,
       stencilFunc: AlwaysStencilFunc,
     } as const;
-    const back = new MeshBasicMaterial({
-      ...base,
-      side: BackSide,
-      stencilFail: IncrementWrapStencilOp,
-      stencilZFail: IncrementWrapStencilOp,
-      stencilZPass: IncrementWrapStencilOp,
-    });
-    const front = new MeshBasicMaterial({
-      ...base,
-      side: FrontSide,
-      stencilFail: DecrementWrapStencilOp,
-      stencilZFail: DecrementWrapStencilOp,
-      stencilZPass: DecrementWrapStencilOp,
-    });
-    const cap = new MeshStandardMaterial({
-      roughness: 0.9,
-      metalness: 0,
-      side: DoubleSide,
-      stencilWrite: true,
-      stencilRef: 0,
-      stencilFunc: NotEqualStencilFunc,
-      stencilFail: ReplaceStencilOp,
-      stencilZFail: ReplaceStencilOp,
-      stencilZPass: ReplaceStencilOp,
-    });
-    return [back, front, cap];
+    return [
+      new MeshBasicMaterial({
+        ...base,
+        side: BackSide,
+        stencilFail: IncrementWrapStencilOp,
+        stencilZFail: IncrementWrapStencilOp,
+        stencilZPass: IncrementWrapStencilOp,
+      }),
+      new MeshBasicMaterial({
+        ...base,
+        side: FrontSide,
+        stencilFail: DecrementWrapStencilOp,
+        stencilZFail: DecrementWrapStencilOp,
+        stencilZPass: DecrementWrapStencilOp,
+      }),
+    ];
   }, []);
   React.useEffect(
     () => () => {
       back.dispose();
       front.dispose();
-      cap.dispose();
     },
-    [back, front, cap],
+    [back, front],
   );
   React.useLayoutEffect(() => {
     back.clippingPlanes = [plane];
     front.clippingPlanes = [plane];
-    cap.color.copy(source.color).multiplyScalar(0.72);
-  }, [plane, back, front, cap, source.color]);
-
-  const capMesh = React.useRef<Mesh>(null);
-  const radius = geometry.boundingSphere?.radius ?? 100;
-  useFrame(() => {
-    const mesh = capMesh.current;
-    if (!mesh?.parent) return;
-    // The cap lies on the plane in world space, whatever the part's transform.
-    const point = plane.coplanarPoint(new Vector3());
-    mesh.position.copy(point).applyMatrix4(mesh.parent.matrixWorld.clone().invert());
-    mesh.lookAt(point.add(plane.normal));
-  });
-
+  }, [plane, back, front]);
   return (
     <>
       <mesh geometry={geometry} material={back} renderOrder={order * 2 + 1} raycast={noRaycast} />
       <mesh geometry={geometry} material={front} renderOrder={order * 2 + 1} raycast={noRaycast} />
-      <mesh
-        ref={capMesh}
-        material={cap}
-        renderOrder={order * 2 + 1.5}
-        raycast={noRaycast}
-        onAfterRender={(renderer) => renderer.clearStencil()}
-      >
-        <planeGeometry args={[radius * 6, radius * 6]} />
-      </mesh>
     </>
+  );
+}
+
+/** The cap itself, in world space: on the plane, under the part as it stands (transform and explode applied). */
+function SectionCap({
+  geometry,
+  plane,
+  source,
+  part,
+  order,
+}: {
+  geometry: BufferGeometry;
+  plane: Plane;
+  source: MeshPhysicalMaterial;
+  part: React.RefObject<Mesh | null>;
+  order: number;
+}) {
+  const cap = React.useMemo(
+    () =>
+      new MeshStandardMaterial({
+        roughness: 0.9,
+        metalness: 0,
+        side: DoubleSide,
+        stencilWrite: true,
+        stencilRef: 0,
+        stencilFunc: NotEqualStencilFunc,
+        stencilFail: ReplaceStencilOp,
+        stencilZFail: ReplaceStencilOp,
+        stencilZPass: ReplaceStencilOp,
+      }),
+    [],
+  );
+  React.useEffect(() => () => cap.dispose(), [cap]);
+  const capMesh = React.useRef<Mesh>(null);
+  // Every frame: the part's colour may change during a cut, and so may its place.
+  useFrame(() => {
+    const mesh = capMesh.current;
+    const target = part.current;
+    if (!mesh || !target || !geometry.boundingSphere) return;
+    syncCapColor(cap.color, source.color);
+    const pose = sectionCapPose(geometry.boundingSphere, target.matrixWorld, plane);
+    mesh.position.copy(pose.position);
+    mesh.scale.setScalar(pose.size);
+    mesh.lookAt(pose.position.add(plane.normal));
+  });
+  return (
+    <mesh
+      ref={capMesh}
+      material={cap}
+      renderOrder={order * 2 + 1.5}
+      raycast={noRaycast}
+      onAfterRender={(renderer) => renderer.clearStencil()}
+    >
+      <planeGeometry args={[1, 1]} />
+    </mesh>
   );
 }
 

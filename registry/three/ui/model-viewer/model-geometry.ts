@@ -3,7 +3,8 @@
  * app (Z up, millimetres), their bounds, explode offsets, camera poses for the
  * preset views, and the conversion to a three.js `BufferGeometry`.
  */
-import { Box3, BufferAttribute, BufferGeometry, Matrix4, Sphere, Vector3 } from "three";
+import { Box3, BufferAttribute, BufferGeometry, type Color, Matrix4, Plane, Sphere, Vector3 } from "three";
+import type { ModelAxis, ModelSection } from "@/registry/three/ui/model-viewer/model-viewer-context";
 import type { PrintMaterialProps } from "@/registry/three/ui/print-material";
 
 export interface ModelPart {
@@ -16,7 +17,10 @@ export interface ModelPart {
   indices?: Uint32Array;
   /** x, y, z per vertex; computed when absent. */
   normals?: Float32Array;
-  /** r, g, b (0–1) per vertex, or r, g, b, a: multiplies the material (heat map, flagged zones). */
+  /**
+   * r, g, b (0–1) per vertex, or r, g, b, a: replaces the material's colour (finish
+   * and layer lines stay) for a heat map or flagged zones; with alpha the part blends.
+   */
   colors?: Float32Array;
   material?: PrintMaterialProps;
   /** A 4×4 matrix, column-major (three.js `Matrix4.elements`). */
@@ -97,15 +101,22 @@ export function modelBounds(parts: readonly ModelPart[], offsets?: ReadonlyMap<s
   return box;
 }
 
-/** Each part moved away from the assembly's centre by `factor` times its own centre's distance to it. */
+/**
+ * Each part moved away from the assembly's centre by `factor` times its own
+ * centre's distance to it, then the whole raised so its lowest point stays put.
+ */
 export function explodeOffsets(parts: readonly ModelPart[], factor: number): Map<string, Vector3> {
   const offsets = new Map<string, Vector3>();
   if (factor <= 0) return offsets;
-  const centre = modelBounds(parts).getCenter(new Vector3());
+  const assembled = modelBounds(parts);
+  const centre = assembled.getCenter(new Vector3());
   for (const part of parts) {
     if (part.visible === false || part.positions.length < 3) continue;
     offsets.set(part.id, partBounds(part).getCenter(new Vector3()).sub(centre).multiplyScalar(factor));
   }
+  // The assembly keeps its lowest point: no part sinks through the bed.
+  const lift = assembled.min.z - modelBounds(parts, offsets).min.z;
+  if (lift !== 0) for (const offset of offsets.values()) offset.z += lift;
   return offsets;
 }
 
@@ -140,6 +151,12 @@ export function viewPose(
   return { position: target.clone().addScaledVector(dir, distance), target, distance };
 }
 
+/** 4 when the part's colours carry alpha (r, g, b, a per vertex), 3 otherwise, 0 without colours. */
+export function vertexColorSize(part: Pick<ModelPart, "positions" | "colors">): 0 | 3 | 4 {
+  if (!part.colors) return 0;
+  return part.colors.length === (part.positions.length / 3) * 4 ? 4 : 3;
+}
+
 /** A three.js geometry over the part's arrays (no copy); dispose it when the part goes. */
 export function toBufferGeometry(
   part: Pick<ModelPart, "positions" | "indices" | "normals" | "colors">,
@@ -151,9 +168,7 @@ export function toBufferGeometry(
     geometry.setAttribute("normal", new BufferAttribute(part.normals, 3));
   else geometry.computeVertexNormals();
   if (part.colors) {
-    const vertices = part.positions.length / 3;
-    const size = part.colors.length === vertices * 4 ? 4 : 3;
-    geometry.setAttribute("color", new BufferAttribute(part.colors, size));
+    geometry.setAttribute("color", new BufferAttribute(part.colors, vertexColorSize(part)));
   }
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
@@ -190,4 +205,40 @@ export function dimensionMarks(box: Box3): DimensionMarks {
       { position: mid(...zs), text: formatMillimetres(size.z) },
     ],
   };
+}
+
+const AXES = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) } as const;
+
+/** The clipping plane of a section: keeps `axis ≤ offset`, or `≥` when flipped. */
+export function sectionPlane(section: ModelSection): Plane {
+  const normal = AXES[section.axis].clone().multiplyScalar(section.flip ? 1 : -1);
+  return new Plane(normal, section.flip ? -section.offset : section.offset);
+}
+
+/**
+ * Where a part's cap goes, in world space: the centre of the part's bounding
+ * sphere as it stands (`matrixWorld`: transform and explode), projected on the
+ * plane; `size` covers the sphere's widest cut.
+ */
+export function sectionCapPose(local: Sphere, matrixWorld: Matrix4, plane: Plane): { position: Vector3; size: number } {
+  const centre = local.center.clone().applyMatrix4(matrixWorld);
+  return {
+    position: plane.projectPoint(centre, new Vector3()),
+    size: 2.1 * local.radius * matrixWorld.getMaxScaleOnAxis(),
+  };
+}
+
+/** A cut face reads a little darker than the part's surface. */
+export function syncCapColor(cap: Color, part: Color): Color {
+  return cap.copy(part).multiplyScalar(0.72);
+}
+
+/** The section slider's range on `axis`: the visible parts as they stand (exploded or not). */
+export function sectionRange(
+  parts: readonly ModelPart[],
+  offsets: ReadonlyMap<string, Vector3> | undefined,
+  axis: ModelAxis,
+): [number, number] {
+  const box = modelBounds(parts, offsets);
+  return box.isEmpty() ? [0, 1] : [box.min[axis], box.max[axis]];
 }

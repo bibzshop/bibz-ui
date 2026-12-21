@@ -2,9 +2,14 @@
  * The 3D family without WebGL: geometry helpers of the model viewer, the print
  * material's parameters, and the parameter panel's behaviour.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Matrix4, Sphere, Vector3 } from "three";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Color, Matrix4, Sphere, Vector3 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { RELEASES } from "../apps/site/src/changelog";
+import { createSwatchCache } from "@/registry/three/ui/material-swatch";
 import {
   dimensionMarks,
   explodeOffsets,
@@ -12,11 +17,28 @@ import {
   type ModelPart,
   modelBounds,
   partBounds,
+  sectionCapPose,
+  sectionPlane,
+  sectionRange,
+  syncCapColor,
+  vertexColorSize,
   viewPose,
 } from "@/registry/three/ui/model-viewer/model-geometry";
-import { sectionPlane } from "@/registry/three/ui/model-viewer/model-viewer-scene";
-import { type ParameterDef, ParameterPanel, isModified } from "@/registry/three/ui/parameter-panel";
+import { ModelViewer } from "@/registry/three/ui/model-viewer/model-viewer";
+import {
+  isModified,
+  type NumberParameter,
+  numberRange,
+  type ParameterDef,
+  ParameterPanel,
+  parameterValue,
+  snapParameter,
+} from "@/registry/three/ui/parameter-panel";
 import { applyPrintMaterial, createPrintMaterial, printMaterialKey } from "@/registry/three/ui/print-material";
+
+const root = join(import.meta.dirname, "..");
+// A plain .mjs script, loaded by path so the typechecker needs no declarations for it.
+const { thinDependencies } = await import(/* @vite-ignore */ join(root, "scripts/registry-split.mjs"));
 
 afterEach(cleanup);
 
@@ -131,5 +153,172 @@ describe("parameter panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Thick" }));
     expect(onCommit).toHaveBeenLastCalledWith({ length: 50, wall: 3.5 }, null);
     expect(isModified(PARAMS[1] as ParameterDef, 2.00001)).toBe(false);
+  });
+});
+
+describe("review fixes (AT9)", () => {
+  it("A1: puts a section cap under the part as it stands, far from the origin", () => {
+    // a 20 mm cube centred on its own origin, moved to (100, 80, 10), then exploded by (5, 0, 0)
+    const local = new Sphere(new Vector3(), Math.sqrt(300));
+    const world = new Matrix4().makeTranslation(105, 80, 10);
+    const pose = sectionCapPose(local, world, sectionPlane({ axis: "z", offset: 10 }));
+    expect(pose.position.toArray()).toEqual([105, 80, 10]);
+    expect(pose.size).toBeGreaterThanOrEqual(2 * Math.sqrt(300));
+    const scaled = sectionCapPose(local, new Matrix4().makeScale(3, 3, 3), sectionPlane({ axis: "x", offset: 2 }));
+    expect(scaled.position.toArray()).toEqual([2, 0, 0]);
+    expect(scaled.size).toBeGreaterThanOrEqual(6 * Math.sqrt(300));
+  });
+
+  it("A2: keeps the 3D stack as optional peers, installed by the items that use it", () => {
+    const pkg = JSON.parse(readFileSync(join(root, "packages/ui/package.json"), "utf8"));
+    for (const name of ["three", "@react-three/fiber", "@react-three/drei", "@types/three"]) {
+      expect(pkg.dependencies[name], name).toBeUndefined();
+      expect(pkg.peerDependencies[name], name).toMatch(/^\^/);
+      expect(pkg.peerDependenciesMeta[name]?.optional, name).toBe(true);
+    }
+    const peers = new Set(["three", "@react-three/fiber", "@react-three/drei", "@types/three"]);
+    expect(thinDependencies(["three@0.186.1", "class-variance-authority@0.7.1"], "1.14.0", peers)).toEqual([
+      "@bibzshop/ui@^1.14.0",
+      "three@0.186.1",
+    ]);
+    expect(thinDependencies(["clsx@2.1.1"], "1.14.0", peers)).toEqual(["@bibzshop/ui@^1.14.0"]);
+  });
+
+  it("A3: a cap follows its part's colour", () => {
+    const part = new Color("#ff0000");
+    const cap = new Color();
+    syncCapColor(cap, part);
+    part.set("#0000ff");
+    syncCapColor(cap, part);
+    expect(cap.r).toBe(0);
+    expect(cap.b).toBeGreaterThan(0);
+  });
+
+  it("A4: resets a field to an off-grid default exactly", () => {
+    const onCommit = vi.fn();
+    const param: ParameterDef = { key: "gap", label: "Gap", min: 0, max: 2, step: 0.5, default: 0.2 };
+    render(<ParameterPanel parameters={[param]} values={{ gap: 1 }} onCommit={onCommit} />);
+    fireEvent.click(screen.getByLabelText("Reset Gap"));
+    expect(onCommit).toHaveBeenLastCalledWith({ gap: 0.2 }, "gap");
+    expect(isModified(param, 0.2)).toBe(false);
+  });
+
+  it("A5: snaps on the grid of min, with min's decimals", () => {
+    const p: NumberParameter = { key: "c", label: "C", min: 0.05, max: 1, step: 0.1, default: 0.25 };
+    expect(snapParameter(p, 0.15)).toBe(0.15);
+    expect(snapParameter(p, 0.19)).toBe(0.15);
+    expect(numberRange(p).decimals).toBe(2);
+  });
+
+  it("A6: draws nothing before it knows whether WebGL is there", () => {
+    const html = renderToStaticMarkup(<ModelViewer parts={[]} />);
+    expect(html).toContain('data-renderer="pending"');
+    expect(html).not.toContain("unavailable");
+  });
+
+  it("A7: an rgba colour per vertex makes the part blend", () => {
+    const part = { positions: new Float32Array(9), colors: new Float32Array(12) };
+    expect(vertexColorSize(part)).toBe(4);
+    expect(vertexColorSize({ ...part, colors: new Float32Array(9) })).toBe(3);
+    const m = createPrintMaterial({ color: "#ff0000", vertexColors: true, vertexAlpha: true });
+    expect(m.transparent).toBe(true);
+    expect(m.color.getHex()).toBe(0xffffff);
+    applyPrintMaterial(m, { vertexColors: true });
+    expect(m.transparent).toBe(false);
+    m.dispose();
+  });
+
+  it("keeps an exploded assembly on the bed", () => {
+    const parts = [cube("base"), cube("lid", 0, 0, 4)];
+    const offsets = explodeOffsets(parts, 1);
+    expect(modelBounds(parts, offsets).min.z).toBeCloseTo(0);
+    expect(offsets.get("lid")!.z - offsets.get("base")!.z).toBeCloseTo(4);
+  });
+
+  it("A8: the section range follows the exploded parts", () => {
+    const parts = [cube("a"), cube("b", 9)];
+    expect(sectionRange(parts, undefined, "x")).toEqual([0, 10]);
+    expect(sectionRange(parts, explodeOffsets(parts, 1), "x")[1]).toBeCloseTo(14.5);
+  });
+
+  it("A9: swaps min > max and disables a non-finite parameter, with a warning", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const swapped: NumberParameter = { key: "swap", label: "Swap", min: 10, max: 0, default: 5 };
+    expect(numberRange(swapped)).toMatchObject({ min: 0, max: 10, usable: true });
+    expect(snapParameter(swapped, 50)).toBe(10);
+    const broken: NumberParameter = { key: "nan", label: "Broken", min: 0, max: Number.NaN, default: 1 };
+    expect(numberRange(broken).usable).toBe(false);
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(parameterValue(swapped, Number.NaN)).toBe(5);
+    render(<ParameterPanel parameters={[broken]} values={{}} />);
+    const input = screen.getByLabelText("Broken", { selector: "input" }) as HTMLInputElement;
+    expect(input.disabled).toBe(true);
+    expect(input.value).toBe("–");
+    warn.mockRestore();
+  });
+
+  it("A10: never evicts a swatch image that is on screen", async () => {
+    const revoked: string[] = [];
+    const cache = createSwatchCache(2, (url) => revoked.push(url));
+    await cache.get("shown", async () => "url:shown");
+    cache.retain("shown");
+    for (const k of ["a", "b", "c"]) await cache.get(k, async () => `url:${k}`);
+    await Promise.resolve();
+    expect(revoked).not.toContain("url:shown");
+    expect(revoked).toContain("url:a");
+    cache.release("shown");
+    await cache.get("d", async () => "url:d");
+    await Promise.resolve();
+    expect(revoked).toContain("url:shown");
+  });
+
+  it("A11: the 1.14.0 release names the icons it adds", () => {
+    const release = RELEASES.find((r) => r.version === "1.14.0");
+    const refs = release?.changes.flatMap((c) => c.ref?.split(" · ") ?? []) ?? [];
+    expect(refs).toEqual(expect.arrayContaining(["icons", "model-viewer", "print-material", "material-swatch"]));
+  });
+});
+
+describe("parameter panel: switches, text and choices", () => {
+  const PARAMS: ParameterDef[] = [
+    { key: "lid", label: "Lid", type: "bool", default: true },
+    { key: "text", label: "Engraving", type: "text", default: "M3" },
+    {
+      key: "closure",
+      label: "Closure",
+      type: "select",
+      options: ["press", { value: "snap", label: "Snap" }],
+      default: "press",
+    },
+  ];
+
+  it("commits a switch at once", () => {
+    const onCommit = vi.fn();
+    render(<ParameterPanel parameters={PARAMS} values={{}} onCommit={onCommit} />);
+    fireEvent.click(screen.getByRole("switch"));
+    expect(onCommit).toHaveBeenLastCalledWith({ lid: false, text: "M3", closure: "press" }, "lid");
+  });
+
+  it("sends text live and commits it on Enter", () => {
+    const onChange = vi.fn();
+    const onCommit = vi.fn();
+    render(<ParameterPanel parameters={PARAMS} values={{}} onChange={onChange} onCommit={onCommit} />);
+    const input = screen.getByLabelText("Engraving");
+    fireEvent.change(input, { target: { value: "M4" } });
+    expect(onChange).toHaveBeenLastCalledWith({ lid: true, text: "M4", closure: "press" }, "text");
+    expect(onCommit).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onCommit).toHaveBeenLastCalledWith({ lid: true, text: "M4", closure: "press" }, "text");
+  });
+
+  it("commits a choice and reads an unknown one as the default", () => {
+    const onCommit = vi.fn();
+    const { container } = render(
+      <ParameterPanel parameters={PARAMS} values={{ closure: "glue" }} onCommit={onCommit} />,
+    );
+    expect(container.querySelector("[data-slot=parameter-field][data-modified]")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Closure"), { target: { value: "snap" } });
+    expect(onCommit).toHaveBeenLastCalledWith({ lid: true, text: "M3", closure: "snap" }, "closure");
+    expect(isModified(PARAMS[2] as ParameterDef, "snap")).toBe(true);
   });
 });

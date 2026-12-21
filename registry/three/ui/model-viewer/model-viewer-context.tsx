@@ -37,7 +37,10 @@ export interface ModelViewerContextValue extends ModelViewerApi {
   parts: readonly ModelPart[];
   bed?: ModelBed;
   theme: SceneTheme;
+  /** The canvas is up. */
   webgl: boolean;
+  /** `pending` until mounted (nothing drawn), then `webgl` or `static` (the fallback). */
+  mode: "pending" | "webgl" | "static";
   selectedId: string | null;
   select: (id: string | null) => void;
   explode: number;

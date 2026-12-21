@@ -1,32 +1,46 @@
 /**
- * Parameter panel — numeric parameters declared as data, rendered as a dense
- * list of sliders with a typed field: modified values are marked and reset one
+ * Parameter panel — parameters declared as data, rendered as a dense list:
+ * numbers as a slider with a typed field, `bool` as a switch, `text` as a
+ * field, `select` as a choice. Modified values are marked and reset one
  * by one or all at once, and named presets are listed, applied and saved.
  * Values are controlled; `onChange` fires live while dragging or typing
  * arrows, `onCommit` once the gesture ends (slider released, field confirmed).
  *
  * Props: `parameters` (`{ key, label, unit?, min, max, step?, default,
- * description?, group? }[]`), `values`, `onChange(values, key)`,
+ * description?, group? }` for numbers; `{ type: "bool" | "text" | "select", … }`),
+ * `values`, `onChange(values, key)`,
  * `onCommit(values, key)`, `presets` (`{ id?, name, values }[]`),
  * `onApplyPreset`, `onSavePreset(name, values)`, `title`, `disabled`.
  * Parts: ParameterPanel, ParameterPanelHeader, ParameterPanelTitle,
  * ParameterPanelPresets, ParameterPanelReset, ParameterPanelGroups,
- * ParameterGroup, ParameterField; helpers `parameterDefaults`, `isModified`.
+ * ParameterGroup, ParameterField; helpers `parameterDefaults`, `parameterValue`,
+ * `isModified`, `numberRange`, `snapParameter`.
  */
 "use client";
 
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/registry/base/ui/native-select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { Slider } from "@/registry/base/ui/slider";
+import { Switch } from "@/registry/base/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
 import { Bookmark, Check, ChevronDown, Info, RotateCcw } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 
-export interface ParameterDef {
+interface ParameterBase {
   key: string;
   label: string;
+  /** Behind the info button. */
+  description?: string;
+  /** Parameters of a group are listed together under its name, groups in order of first appearance. */
+  group?: string;
+}
+
+/** A number on a slider with a typed field (the default type). */
+export interface NumberParameter extends ParameterBase {
+  type?: "number";
   /** Shown after the value: `mm`, `°`, `%`. */
   unit?: string;
   min: number;
@@ -34,13 +48,32 @@ export interface ParameterDef {
   /** Default: a hundredth of the range, rounded to a power of ten. */
   step?: number;
   default: number;
-  /** Behind the info button. */
-  description?: string;
-  /** Parameters of a group are listed together under its name, groups in order of first appearance. */
-  group?: string;
 }
 
-export type ParameterValues = Record<string, number>;
+/** On or off, on a switch. */
+export interface BoolParameter extends ParameterBase {
+  type: "bool";
+  default: boolean;
+}
+
+/** Free text (an engraving, a label). */
+export interface TextParameter extends ParameterBase {
+  type: "text";
+  default: string;
+  placeholder?: string;
+  maxLength?: number;
+}
+
+/** One choice among a few. */
+export interface SelectParameter extends ParameterBase {
+  type: "select";
+  options: readonly (string | { value: string; label?: string })[];
+  default: string;
+}
+
+export type ParameterDef = NumberParameter | BoolParameter | TextParameter | SelectParameter;
+export type ParameterValue = number | boolean | string;
+export type ParameterValues = Record<string, ParameterValue>;
 
 export interface ParameterPreset {
   id?: string;
@@ -49,38 +82,89 @@ export interface ParameterPreset {
   values: ParameterValues;
 }
 
+const isNumber = (p: ParameterDef): p is NumberParameter => p.type === undefined || p.type === "number";
+const optionValue = (o: SelectParameter["options"][number]) => (typeof o === "string" ? o : o.value);
+const optionLabel = (o: SelectParameter["options"][number]) => (typeof o === "string" ? o : (o.label ?? o.value));
+
+const warned = new Set<string>();
+function warnOnce(key: string, message: string) {
+  if (warned.has(key)) return;
+  warned.add(key);
+  console.warn(`[parameter-panel] ${message}`);
+}
+
+/**
+ * A number parameter as the panel uses it. `min > max` is swapped (with a
+ * warning); a bound or default that is not a finite number makes the field
+ * unusable (`usable: false`, shown disabled with a dash, with a warning).
+ */
+export function numberRange(p: NumberParameter): {
+  min: number;
+  max: number;
+  step: number;
+  decimals: number;
+  usable: boolean;
+} {
+  if (![p.min, p.max, p.default].every(Number.isFinite)) {
+    warnOnce(`${p.key}:nan`, `"${p.key}": min, max and default must be finite numbers; the field is disabled.`);
+    return { min: 0, max: 1, step: 1, decimals: 0, usable: false };
+  }
+  let { min, max } = p;
+  if (min > max) {
+    warnOnce(`${p.key}:order`, `"${p.key}": min (${p.min}) is above max (${p.max}); they are swapped.`);
+    [min, max] = [max, min];
+  }
+  const step =
+    p.step && p.step > 0 && Number.isFinite(p.step)
+      ? p.step
+      : 10 ** Math.floor(Math.log10(Math.max((max - min) / 100, 1e-6)));
+  const decimals = Math.max(decimalsOf(step), decimalsOf(min), decimalsOf(p.default));
+  return { min, max, step, decimals, usable: true };
+}
+
+function decimalsOf(n: number): number {
+  const s = String(n);
+  if (s.includes("e-")) return Number(s.split("e-")[1]);
+  return s.includes(".") ? (s.split(".")[1]?.length ?? 0) : 0;
+}
+
+/** Clamped to the range and set on the grid of `min + k × step`. */
+export function snapParameter(p: NumberParameter, value: number): number {
+  const { min, max, step, decimals } = numberRange(p);
+  const clamped = Math.min(max, Math.max(min, value));
+  const snapped = min + Math.round((clamped - min) / step) * step;
+  return Number(Math.min(max, snapped).toFixed(decimals));
+}
+
+/** The value a parameter shows: `value` when it fits the parameter's type (and options), else the default. */
+export function parameterValue(p: ParameterDef, value: ParameterValue | undefined): ParameterValue {
+  if (p.type === "bool") return typeof value === "boolean" ? value : p.default;
+  if (p.type === "text") return typeof value === "string" ? value : p.default;
+  if (p.type === "select")
+    return typeof value === "string" && p.options.some((o) => optionValue(o) === value) ? value : p.default;
+  return typeof value === "number" && Number.isFinite(value) ? value : p.default;
+}
+
 /** Every parameter at its default. */
 export function parameterDefaults(parameters: readonly ParameterDef[]): ParameterValues {
   return Object.fromEntries(parameters.map((p) => [p.key, p.default]));
 }
 
-function stepOf(p: ParameterDef): number {
-  if (p.step && p.step > 0) return p.step;
-  return 10 ** Math.floor(Math.log10(Math.max((p.max - p.min) / 100, 1e-6)));
-}
-
-function decimalsOf(step: number): number {
-  const s = String(step);
-  if (s.includes("e-")) return Number(s.split("e-")[1]);
-  return s.includes(".") ? (s.split(".")[1]?.length ?? 0) : 0;
-}
-
-function snap(p: ParameterDef, value: number): number {
-  const step = stepOf(p);
-  const clamped = Math.min(p.max, Math.max(p.min, value));
-  const snapped = p.min + Math.round((clamped - p.min) / step) * step;
-  return Number(Math.min(p.max, snapped).toFixed(decimalsOf(step)));
-}
-
-/** Differs from its default (by more than a thousandth of a step). */
-export function isModified(p: ParameterDef, value: number | undefined): boolean {
-  return value !== undefined && Math.abs(value - p.default) > stepOf(p) / 1000;
+/** Differs from its default (a number by more than a thousandth of a step). */
+export function isModified(p: ParameterDef, value: ParameterValue | undefined): boolean {
+  if (value === undefined) return false;
+  const v = parameterValue(p, value);
+  if (isNumber(p)) {
+    const { step, usable } = numberRange(p);
+    return usable && Math.abs((v as number) - p.default) > step / 1000;
+  }
+  return v !== p.default;
 }
 
 interface ParameterPanelContextValue {
   parameters: readonly ParameterDef[];
   values: ParameterValues;
-  readValue: (key: string) => number;
+  readValue: (key: string) => ParameterValue | undefined;
   change: (next: ParameterValues, key: string | null) => void;
   commit: (next: ParameterValues, key: string | null) => void;
   presets: readonly ParameterPreset[];
@@ -131,14 +215,19 @@ function ParameterPanel({
   ...props
 }: ParameterPanelProps) {
   const defaults = React.useMemo(() => parameterDefaults(parameters), [parameters]);
-  const full = React.useMemo(() => ({ ...defaults, ...values }), [defaults, values]);
-  const readValue = React.useCallback((key: string) => full[key] ?? 0, [full]);
+  const full = React.useMemo(
+    () => Object.fromEntries(parameters.map((p) => [p.key, parameterValue(p, values[p.key])])),
+    [parameters, values],
+  );
+  const readValue = React.useCallback((key: string) => full[key], [full]);
   const change = React.useCallback((next: ParameterValues, key: string | null) => onChange?.(next, key), [onChange]);
   const commit = React.useCallback((next: ParameterValues, key: string | null) => onCommit?.(next, key), [onCommit]);
   const activePreset = React.useMemo(
     () =>
       presets.find((preset) =>
-        parameters.every((p) => !isModified({ ...p, default: preset.values[p.key] ?? p.default }, full[p.key])),
+        parameters.every(
+          (p) => !isModified({ ...p, default: parameterValue(p, preset.values[p.key]) } as ParameterDef, full[p.key]),
+        ),
       ),
     [presets, parameters, full],
   );
@@ -355,31 +444,25 @@ export interface ParameterFieldProps extends React.ComponentProps<"div"> {
   parameter: string;
 }
 
-/** One parameter: label, modified mark, reset, typed value with its unit, slider. */
+/** One parameter: label, modified mark, reset, and its control (slider and field, switch, text or choice). */
 function ParameterField({ parameter, className, ...props }: ParameterFieldProps) {
-  const { parameters, values, readValue, change, commit, disabled } = useParameterPanel();
+  const { parameters, values, change, commit, disabled } = useParameterPanel();
   const def = parameters.find((p) => p.key === parameter);
   const id = React.useId();
-  const value = readValue(parameter);
-  const step = def ? stepOf(def) : 1;
-  const decimals = decimalsOf(step);
-  const [draft, setDraft] = React.useState<string | null>(null);
   if (!def) return null;
+  const value = parameterValue(def, values[def.key]);
   const modified = isModified(def, value);
-  const set = (raw: number, done: boolean) => {
-    const next = { ...values, [def.key]: snap(def, raw) };
-    change(next, def.key);
-    if (done) commit(next, def.key);
+  const send = (next: ParameterValue, done: boolean) => {
+    const all = { ...values, [def.key]: next };
+    change(all, def.key);
+    if (done) commit(all, def.key);
   };
-  const confirm = () => {
-    if (draft === null) return;
-    const parsed = Number.parseFloat(draft.replace(",", "."));
-    setDraft(null);
-    if (Number.isFinite(parsed) && snap(def, parsed) !== value) set(parsed, true);
-  };
+  const reset = () => send(def.default, true);
+  const usable = isNumber(def) ? numberRange(def).usable : true;
   return (
     <div
       data-slot="parameter-field"
+      data-type={def.type ?? "number"}
       data-modified={modified ? "" : undefined}
       className={cn("group/field flex flex-col gap-1.5 px-3 py-1.5 hover:bg-fill-hover/40", className)}
       {...props}
@@ -418,47 +501,169 @@ function ParameterField({ parameter, className, ...props }: ParameterFieldProps)
             variant="ghost"
             size="icon-xs"
             aria-label={`Reset ${def.label}`}
-            title={`Reset to ${def.default.toFixed(decimals)}${def.unit ? ` ${def.unit}` : ""}`}
-            disabled={disabled}
-            onClick={() => set(def.default, true)}
+            title={`Reset to ${String(def.default)}${isNumber(def) && def.unit ? ` ${def.unit}` : ""}`}
+            disabled={disabled || !usable}
+            onClick={reset}
             className={cn("text-muted-foreground", modified ? "visible" : "invisible")}
           >
             <RotateCcw />
           </Button>
-          <Input
-            id={id}
-            data-slot="parameter-field-input"
-            inputMode="decimal"
-            disabled={disabled}
-            value={draft ?? value.toFixed(decimals)}
-            onChange={(e) => setDraft(e.target.value)}
-            onFocus={(e) => e.currentTarget.select()}
-            onBlur={confirm}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") confirm();
-              else if (e.key === "Escape") setDraft(null);
-              else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                e.preventDefault();
-                setDraft(null);
-                set(value + (e.key === "ArrowUp" ? 1 : -1) * step * (e.shiftKey ? 10 : 1), true);
-              }
-            }}
-            className="h-6 w-16 px-1.5 text-right font-mono text-xs tabular-nums md:text-xs"
-          />
-          <span className="w-6 truncate text-xs text-muted-foreground">{def.unit ?? ""}</span>
+          {def.type === "bool" ? (
+            <Switch
+              id={id}
+              data-slot="parameter-field-switch"
+              checked={value as boolean}
+              disabled={disabled}
+              onCheckedChange={(checked) => send(checked, true)}
+            />
+          ) : def.type === "select" ? (
+            <NativeSelect
+              id={id}
+              data-slot="parameter-field-select"
+              size="sm"
+              disabled={disabled}
+              value={value as string}
+              onChange={(e) => send(e.target.value, true)}
+              className="h-7 max-w-40 py-0.5 text-xs data-[size=sm]:h-7"
+            >
+              {def.options.map((o) => (
+                <NativeSelectOption key={optionValue(o)} value={optionValue(o)}>
+                  {optionLabel(o)}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          ) : isNumber(def) ? (
+            <NumberInput id={id} def={def} value={value as number} disabled={disabled || !usable} send={send} />
+          ) : null}
         </span>
       </div>
-      <Slider
-        min={def.min}
-        max={def.max}
-        step={step}
-        value={[value]}
-        disabled={disabled}
-        aria-label={def.label}
-        onValueChange={([v = value]) => set(v, false)}
-        onValueCommit={([v = value]) => commit({ ...values, [def.key]: snap(def, v) }, def.key)}
-      />
+      {def.type === "text" ? (
+        <TextInput id={id} def={def} value={value as string} disabled={disabled} send={send} />
+      ) : isNumber(def) && usable ? (
+        <NumberSlider def={def} value={value as number} disabled={disabled} send={send} />
+      ) : null}
     </div>
+  );
+}
+
+type Send = (next: ParameterValue, done: boolean) => void;
+
+function NumberInput({
+  id,
+  def,
+  value,
+  disabled,
+  send,
+}: {
+  id: string;
+  def: NumberParameter;
+  value: number;
+  disabled: boolean;
+  send: Send;
+}) {
+  const { step, decimals, usable } = numberRange(def);
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const confirm = () => {
+    if (draft === null) return;
+    const parsed = Number.parseFloat(draft.replace(",", "."));
+    setDraft(null);
+    if (Number.isFinite(parsed) && snapParameter(def, parsed) !== value) send(snapParameter(def, parsed), true);
+  };
+  return (
+    <>
+      <Input
+        id={id}
+        data-slot="parameter-field-input"
+        inputMode="decimal"
+        disabled={disabled}
+        value={usable ? (draft ?? value.toFixed(decimals)) : "–"}
+        onChange={(e) => setDraft(e.target.value)}
+        onFocus={(e) => e.currentTarget.select()}
+        onBlur={confirm}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") confirm();
+          else if (e.key === "Escape") setDraft(null);
+          else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            setDraft(null);
+            send(snapParameter(def, value + (e.key === "ArrowUp" ? 1 : -1) * step * (e.shiftKey ? 10 : 1)), true);
+          }
+        }}
+        className="h-6 w-16 px-1.5 text-right font-mono text-xs tabular-nums md:text-xs"
+      />
+      <span className="w-6 truncate text-xs text-muted-foreground">{def.unit ?? ""}</span>
+    </>
+  );
+}
+
+function NumberSlider({
+  def,
+  value,
+  disabled,
+  send,
+}: {
+  def: NumberParameter;
+  value: number;
+  disabled: boolean;
+  send: Send;
+}) {
+  const { min, max, step } = numberRange(def);
+  return (
+    <Slider
+      min={min}
+      max={max}
+      step={step}
+      value={[value]}
+      disabled={disabled}
+      aria-label={def.label}
+      onValueChange={([v = value]) => send(snapParameter(def, v), false)}
+      onValueCommit={([v = value]) => send(snapParameter(def, v), true)}
+    />
+  );
+}
+
+/** Live on every keystroke, committed on Enter or when the field is left. */
+function TextInput({
+  id,
+  def,
+  value,
+  disabled,
+  send,
+}: {
+  id: string;
+  def: TextParameter;
+  value: string;
+  disabled: boolean;
+  send: Send;
+}) {
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const confirm = () => {
+    if (draft === null) return;
+    setDraft(null);
+    send(draft, true);
+  };
+  return (
+    <Input
+      id={id}
+      data-slot="parameter-field-text"
+      disabled={disabled}
+      value={draft ?? value}
+      placeholder={def.placeholder}
+      maxLength={def.maxLength}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        send(e.target.value, false);
+      }}
+      onBlur={confirm}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") confirm();
+        else if (e.key === "Escape") {
+          setDraft(null);
+          send(value, false);
+        }
+      }}
+      className="h-7 px-2 text-xs md:text-xs"
+    />
   );
 }
 

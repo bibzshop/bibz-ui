@@ -139,8 +139,11 @@ function ModelViewer({
 }: ModelViewerProps) {
   const [host, setHost] = React.useState<HTMLDivElement | null>(null);
   const theme = useSceneTheme(host);
-  const [webgl, setWebgl] = React.useState(false);
-  React.useEffect(() => setWebgl(renderer !== "static" && hasWebGL2()), [renderer]);
+  // `null` until mounted: nothing shows, so the fallback never flashes before the canvas.
+  const [support, setSupport] = React.useState<boolean | null>(null);
+  React.useEffect(() => setSupport(renderer !== "static" && hasWebGL2()), [renderer]);
+  const webgl = support === true;
+  const mode = support === null ? "pending" : support ? "webgl" : "static";
 
   const [selectedId, select] = useControllable(selectedProp, defaultSelectedId, onSelect);
   const [explode, setExplode] = useControllable(explodeProp, defaultExplode, onExplodeChange);
@@ -169,6 +172,7 @@ function ModelViewer({
       bed,
       theme,
       webgl,
+      mode,
       selectedId,
       select,
       explode,
@@ -191,6 +195,7 @@ function ModelViewer({
       bed,
       theme,
       webgl,
+      mode,
       selectedId,
       select,
       explode,
@@ -213,7 +218,7 @@ function ModelViewer({
       <div
         ref={setHost}
         data-slot="model-viewer"
-        data-renderer={webgl ? "webgl" : "static"}
+        data-renderer={mode}
         role="figure"
         aria-label={props["aria-label"] ?? "3D model"}
         className={cn(
@@ -240,7 +245,7 @@ export interface ModelViewerCanvasProps extends React.ComponentProps<"div"> {
 
 /** The WebGL canvas filling the viewer, or the still fallback without WebGL. */
 function ModelViewerCanvas({ className, scene, ...props }: ModelViewerCanvasProps) {
-  const { webgl, select } = useModelViewer();
+  const { webgl, mode, select } = useModelViewer();
   return (
     <div data-slot="model-viewer-canvas" className={cn("absolute inset-0", className)} {...props}>
       {webgl ? (
@@ -260,7 +265,8 @@ function ModelViewerCanvas({ className, scene, ...props }: ModelViewerCanvasProp
           <ModelViewerScene>{scene}</ModelViewerScene>
         </Canvas>
       ) : null}
-      {webgl ? <ModelViewerDimensionLabels /> : <ModelViewerFallback />}
+      {webgl ? <ModelViewerDimensionLabels /> : null}
+      {mode === "static" ? <ModelViewerFallback /> : null}
     </div>
   );
 }

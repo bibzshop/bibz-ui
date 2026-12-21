@@ -321,7 +321,7 @@ Primitives land in `@/components/ui`, patterns in `@/components`, templates in `
 
 ### controls
 
-- parameter-panel: Declared numeric parameters as sliders with typed fields: modified marks, resets, named presets, live and committed changes.
+- parameter-panel: Declared parameters (numbers, switches, text, choices) as a dense list: modified marks, resets, named presets, live and committed changes.
 
 ## Editor (17)
 

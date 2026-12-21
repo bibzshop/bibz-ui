@@ -129,7 +129,13 @@ export const props = [
     name: "vertexColors",
     type: "boolean",
     default: "false",
-    description: "Multiply by the geometry's colour attribute.",
+    description: "Colour from the geometry's colour attribute instead of `color`; finish and layer lines stay.",
+  },
+  {
+    name: "vertexAlpha",
+    type: "boolean",
+    default: "false",
+    description: "The colour attribute is rgba: blend by its alpha.",
   },
   { name: "doubleSided", type: "boolean", default: "false", description: "Render back faces too." },
 ];

@@ -40,8 +40,21 @@ export const RELEASES: readonly ChangelogRelease[] = [
         id: "1140-4",
         category: "added",
         title:
-          "Parameter panel: sliders and typed fields from declared parameters, modified marks, resets, named presets, live and committed changes",
+          "Parameter panel: numbers (slider and typed field), switches, text and choices from declared parameters, modified marks, resets, named presets, live and committed changes",
         ref: "parameter-panel",
+      },
+      {
+        id: "1140-5",
+        category: "added",
+        title: "Icons: Ruler, Expand and Rotate3d, in the five sets",
+        ref: "icons",
+      },
+      {
+        id: "1140-6",
+        category: "improved",
+        title:
+          "Package: three, @react-three/fiber, @react-three/drei and @types/three are optional peers of @bibzshop/ui; install them to use @bibzshop/ui/three (the registry items bring them)",
+        ref: "model-viewer · print-material · material-swatch",
       },
     ],
   },

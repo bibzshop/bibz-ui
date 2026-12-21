@@ -18,7 +18,7 @@ import { Slider } from "@/registry/base/ui/slider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
 import { FlipVertical, Box, Expand, Focus, Grid3x3, Rotate3d, Ruler, Scissors } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
-import { formatMillimetres, type ModelView } from "@/registry/three/ui/model-viewer/model-geometry";
+import { formatMillimetres, type ModelView, sectionRange } from "@/registry/three/ui/model-viewer/model-geometry";
 import {
   type ModelAxis,
   type ModelOverlays,
@@ -157,9 +157,9 @@ const AXIS_OPTIONS: { value: ModelAxis; label: string }[] = [
 
 /** The section plane: axis, position and side, in a popover. Opening it cuts at the middle. */
 function ModelViewerSectionControl() {
-  const { section, setSection, bounds } = useModelViewer();
+  const { section, setSection, bounds, parts, offsets } = useModelViewer();
   const empty = bounds.isEmpty();
-  const range = (axis: ModelAxis) => (empty ? [0, 1] : [bounds.min[axis], bounds.max[axis]]) as [number, number];
+  const range = (axis: ModelAxis) => sectionRange(parts, offsets, axis);
   const middle = (axis: ModelAxis) => {
     const [a, b] = range(axis);
     return (a + b) / 2;

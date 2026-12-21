@@ -5,7 +5,7 @@
  *
  * Props (`PrintMaterialProps`): `color`, `finish` (`matte` | `glossy` | `silk` |
  * `translucent` | `carbon` | `metallic`), `layerHeight` (mm, 0 = none),
- * `layerStrength` (0–1), `opacity`, `vertexColors`, `doubleSided`.
+ * `layerStrength` (0–1), `opacity`, `vertexColors`, `vertexAlpha`, `doubleSided`.
  * Use it anywhere three.js runs: `createPrintMaterial(props)` and
  * `applyPrintMaterial(material, props)` imperatively, `usePrintMaterial(props)`
  * in React (disposed on unmount), or `<PrintMaterial {...props} />` inside a
@@ -31,8 +31,10 @@ export interface PrintMaterialProps {
   layerStrength?: number;
   /** Below 1 the material is blended. Default `1`. */
   opacity?: number;
-  /** Multiply by the geometry's `color` attribute (a heat map, flagged zones). */
+  /** Take the colour from the geometry's `color` attribute instead of `color` (a heat map, flagged zones); the finish and the layer lines stay. */
   vertexColors?: boolean;
+  /** The `color` attribute is r, g, b, a: the part blends by that alpha. Needs `vertexColors`. */
+  vertexAlpha?: boolean;
   /** Render back faces too (open shells, cut views). Default `false`. */
   doubleSided?: boolean;
 }
@@ -232,8 +234,9 @@ export function applyPrintMaterial(material: MeshPhysicalMaterial, props: PrintM
   material.attenuationColor.set(base);
   material.vertexColors = !!props.vertexColors;
   material.opacity = opacity;
-  material.transparent = opacity < 1;
-  material.depthWrite = opacity >= 1;
+  const blended = opacity < 1 || (!!props.vertexColors && !!props.vertexAlpha);
+  material.transparent = blended;
+  material.depthWrite = !blended;
   material.side = props.doubleSided ? DoubleSide : FrontSide;
   material.defines = carbon ? { STANDARD: "", PHYSICAL: "", PRINT_CARBON: "" } : { STANDARD: "", PHYSICAL: "" };
   uniforms.uLayerHeight.value = Math.max(0, layerHeight);
@@ -266,9 +269,16 @@ export function createPrintMaterial(props: PrintMaterialProps = {}): MeshPhysica
 /** A stable string for a set of props: a cache key for renders of the same look. */
 export function printMaterialKey(props: PrintMaterialProps = {}): string {
   const { color = "#b8b8bc", finish = "matte", layerHeight = 0.2, layerStrength = 0.5, opacity = 1 } = props;
-  return [String(color), finish, layerHeight, layerStrength, opacity, !!props.vertexColors, !!props.doubleSided].join(
-    "|",
-  );
+  return [
+    String(color),
+    finish,
+    layerHeight,
+    layerStrength,
+    opacity,
+    !!props.vertexColors,
+    !!props.vertexAlpha,
+    !!props.doubleSided,
+  ].join("|");
 }
 
 /** One print material for a component's life, updated when the props change, disposed on unmount. */

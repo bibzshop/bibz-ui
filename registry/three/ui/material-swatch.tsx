@@ -8,7 +8,8 @@
  *
  * Props: `material` (`PrintMaterialProps`), `shape` (`sphere` | `cube` | `wall`),
  * `size` (CSS px, default 40), `label` (accessible name).
- * Also: `renderMaterialSwatch(options)` → an image URL, `disposeSwatchRenderer()`.
+ * Also: `renderMaterialSwatch(options)` → an image URL, `disposeSwatchRenderer()`,
+ * `createSwatchCache()` (the policy: least recently used, never what is on screen).
  */
 "use client";
 
@@ -56,8 +57,71 @@ interface Stage {
 
 let stage: Stage | null = null;
 let queue: Promise<unknown> = Promise.resolve();
-const cache = new Map<string, Promise<string>>();
-const MAX_CACHED = 400;
+export interface SwatchCache {
+  /** The image for `key`, made once by `make`; a failed one is forgotten. */
+  get: (key: string, make: () => Promise<string>) => Promise<string>;
+  /** An image on screen is never evicted: retain it while shown, release it after. */
+  retain: (key: string) => void;
+  release: (key: string) => void;
+  clear: () => void;
+  readonly size: number;
+}
+
+/**
+ * A least-recently-used cache of swatch images (object URLs). Beyond `max`,
+ * the oldest images no swatch shows are revoked; shown ones stay, even past `max`.
+ */
+export function createSwatchCache(max = 400, revoke: (url: string) => void = URL.revokeObjectURL): SwatchCache {
+  const entries = new Map<string, { image: Promise<string>; refs: number }>();
+  const drop = (key: string) => {
+    const entry = entries.get(key);
+    entries.delete(key);
+    void entry?.image.then(revoke, () => undefined);
+  };
+  const evict = () => {
+    for (const [key, entry] of entries) {
+      if (entries.size <= max) return;
+      if (entry.refs === 0) drop(key);
+    }
+  };
+  return {
+    get(key, make) {
+      const hit = entries.get(key);
+      if (hit) {
+        entries.delete(key);
+        entries.set(key, hit);
+        return hit.image;
+      }
+      const image = make();
+      entries.set(key, { image, refs: 0 });
+      image.catch(() => entries.get(key)?.image === image && entries.delete(key));
+      evict();
+      return image;
+    },
+    retain(key) {
+      const entry = entries.get(key);
+      if (entry) entry.refs++;
+    },
+    release(key) {
+      const entry = entries.get(key);
+      if (!entry) return;
+      entry.refs = Math.max(0, entry.refs - 1);
+      if (entry.refs === 0) evict();
+    },
+    clear() {
+      for (const key of [...entries.keys()]) drop(key);
+    },
+    get size() {
+      return entries.size;
+    },
+  };
+}
+
+const cache = createSwatchCache();
+
+function swatchKey(options: RenderSwatchOptions): string {
+  return `${printMaterialKey(options.material)}|${options.shape ?? "sphere"}|${Math.round(options.pixels ?? 80)}`;
+}
 
 // Shapes a few mm across, so 0.1–0.3 mm layers read at thumbnail size.
 function makeStage(): Stage {
@@ -109,24 +173,15 @@ function draw(options: RenderSwatchOptions): Promise<string> {
 
 /** The swatch as an image URL (an object URL, owned by the cache: do not revoke it). One render per look and size. */
 export function renderMaterialSwatch(options: RenderSwatchOptions = {}): Promise<string> {
-  const key = `${printMaterialKey(options.material)}|${options.shape ?? "sphere"}|${options.pixels ?? 80}`;
-  const hit = cache.get(key);
-  if (hit) return hit;
-  const job = queue.then(() => draw(options));
-  queue = job.catch(() => undefined);
-  cache.set(key, job);
-  if (cache.size > MAX_CACHED) {
-    const [oldest, url] = cache.entries().next().value as [string, Promise<string>];
-    cache.delete(oldest);
-    void url.then(URL.revokeObjectURL, () => undefined);
-  }
-  job.catch(() => cache.delete(key));
-  return job;
+  return cache.get(swatchKey(options), () => {
+    const job = queue.then(() => draw(options));
+    queue = job.catch(() => undefined);
+    return job;
+  });
 }
 
 /** Frees the shared renderer and every cached image. */
 export function disposeSwatchRenderer(): void {
-  for (const url of cache.values()) void url.then(URL.revokeObjectURL, () => undefined);
   cache.clear();
   if (!stage) return;
   for (const g of Object.values(stage.shapes)) g.dispose();
@@ -181,12 +236,17 @@ function MaterialSwatch({
     if (!inView || !hasWebGL2()) return;
     let live = true;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    renderMaterialSwatch({ material, shape, pixels: size * dpr }).then(
+    const options = { material, shape, pixels: size * dpr };
+    const cacheKey = swatchKey(options);
+    // Held from the request on, so an image cannot be evicted between its render and its display.
+    renderMaterialSwatch(options).then(
       (url) => live && setSrc(url),
       () => undefined,
     );
+    cache.retain(cacheKey);
     return () => {
       live = false;
+      cache.release(cacheKey);
     };
   }, [inView, key, shape, size]);
 
