@@ -31,7 +31,7 @@ pnpm waits a day before taking a new version (`minimumReleaseAge`); add `@bibzsh
 ```tsx
 import { ThemeProvider } from "@bibzshop/ui/core";
 import { Button } from "@bibzshop/ui/base";
-// also /patterns /data /gantt /ai /agents /motion /fx /blocks /flow /editor /whiteboard /graph
+// also /patterns /data /gantt /ai /agents /motion /fx /blocks /flow /editor /whiteboard /graph /three
 // on Base UI or UI SDK: @bibzshop/ui/base-ui/base, @bibzshop/ui/ui-sdk/base (and every family); /core is shared
 ```
 

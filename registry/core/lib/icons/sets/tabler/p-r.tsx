@@ -57,12 +57,10 @@ import IconArrowBackUpDouble from "@tabler/icons-react/icons/IconArrowBackUpDoub
 import IconRoad from "@tabler/icons-react/icons/IconRoad";
 import IconRockingChair from "@tabler/icons-react/icons/IconRockingChair";
 import IconRollercoaster from "@tabler/icons-react/icons/IconRollercoaster";
-import IconRotate3d from "@tabler/icons-react/icons/IconRotate3d";
 import IconHistory from "@tabler/icons-react/icons/IconHistory";
 import IconRouteOff from "@tabler/icons-react/icons/IconRouteOff";
 import IconRouter from "@tabler/icons-react/icons/IconRouter";
 import IconRss from "@tabler/icons-react/icons/IconRss";
-import IconRuler from "@tabler/icons-react/icons/IconRuler";
 
 export const icons: Table = {
   Package2: IconPackage,
@@ -123,10 +121,8 @@ export const icons: Table = {
   Road: IconRoad,
   RockingChair: IconRockingChair,
   RollerCoaster: IconRollercoaster,
-  Rotate3d: IconRotate3d,
   RotateCcwClock: IconHistory,
   RouteOff: IconRouteOff,
   Router: IconRouter,
   Rss: IconRss,
-  Ruler: IconRuler,
 };

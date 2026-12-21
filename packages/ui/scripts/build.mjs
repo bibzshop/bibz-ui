@@ -9,7 +9,7 @@
  *  3. copy the stylesheet (styles/) and compile to dist/ with tsc, then let every
  *     optional property of the declarations accept `undefined` (optional-undefined.mjs).
  *
- * Entries: @bibzshop/ui/core, /base, /ai, /data, /fx, /gantt, /motion, /patterns, /agents, /editor, /whiteboard, /blocks, /flow, /graph, /styles.css.
+ * Entries: @bibzshop/ui/core, /base, /ai, /data, /fx, /gantt, /motion, /patterns, /agents, /editor, /whiteboard, /blocks, /flow, /graph, /three, /styles.css.
  * The default primitive library (docs/primitives.md) is the unprefixed tree; each
  * other one gets the same families under its own folder, built from the twins:
  * @bibzshop/ui/base-ui/base, @bibzshop/ui/ui-sdk/base… `core` stays shared (one
@@ -43,6 +43,7 @@ const FAMILIES = [
   "blocks",
   "flow",
   "graph",
+  "three",
 ];
 const rootReg = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
 

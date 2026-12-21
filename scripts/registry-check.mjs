@@ -52,6 +52,7 @@ const FAMILY_CATEGORIES = {
   ],
   "registry/gantt/registry.json": ["calendars"],
   "registry/flow/registry.json": ["canvas", "nodes", "edges"],
+  "registry/three/registry.json": ["viewer", "materials", "controls"],
   "registry/ai/registry.json": ["chat", "inputs", "activity", "citations", "developer"],
   "registry/agents/registry.json": ["identity", "workspace", "management"],
   "registry/motion/registry.json": ["text", "reveal", "interaction", "svg"],

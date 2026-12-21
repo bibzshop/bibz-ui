@@ -75,7 +75,7 @@ Copy only from MIT / Apache-2.0 / ISC sources and record them in `THIRD_PARTY_NO
 
 **Animation.** Motion (`motion/react`) for a component's life: open, close, layout, gestures — things tied to React's render. **Anime.js** (`animejs` 4.5.0; v5 came out a week before this decision with breaking changes, to adopt once it settles) for choreography: animated text, staggered reveals, SVG drawing, counters, scroll scenes — the `motion` family and the showcase. Both read the style's motion roles and obey reduced motion.
 
-**3D.** three.js / React Three Fiber only in `apps/site`, never in the library.
+**3D.** three.js / React Three Fiber only in `apps/site`, never in the library. *Superseded on 2026-12-21 (Leo):* the `three` family brings three 0.186.1, `@react-three/fiber` 9.8.2 and `@react-three/drei` 10.7.9 into the library for the 3D views of printed parts (model viewer, print material, swatch, parameter panel). They take triangles and numbers only: no CAD kernel, no app, no API.
 
 **Icons and fonts.** Every Lucide name, with generated equivalents in the other four sets; an icon explorer on the site. About fifty fonts sorted by genre (sans, serif, mono, display, pixel).
 

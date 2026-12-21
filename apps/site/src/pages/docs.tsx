@@ -133,7 +133,7 @@ export function DocsPage() {
           </p>
           <CodeBlock
             file="tsx"
-            code={`import { ThemeProvider } from "@bibzshop/ui/core";\nimport { Button } from "@bibzshop/ui/base";\nimport { Kanban } from "@bibzshop/ui/data";\n// also /patterns /gantt /ai /agents /motion /fx /blocks /flow /editor /whiteboard /graph`}
+            code={`import { ThemeProvider } from "@bibzshop/ui/core";\nimport { Button } from "@bibzshop/ui/base";\nimport { Kanban } from "@bibzshop/ui/data";\n// also /patterns /gantt /ai /agents /motion /fx /blocks /flow /editor /whiteboard /graph /three`}
           />
           <CodeBlock
             file="index.css"
