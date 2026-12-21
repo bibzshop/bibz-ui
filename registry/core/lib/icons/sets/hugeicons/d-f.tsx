@@ -64,7 +64,6 @@ import EthernetPortIcon from "@hugeicons/core-free-icons/EthernetPortIcon";
 import EuroIcon from "@hugeicons/core-free-icons/EuroIcon";
 import EvChargerIcon from "@hugeicons/core-free-icons/EvChargerIcon";
 import ExclamationMarkIcon from "@hugeicons/core-free-icons/ExclamationMarkIcon";
-import ExpandIcon from "@hugeicons/core-free-icons/ExpandIcon";
 import EyeClosedIcon from "@hugeicons/core-free-icons/EyeClosedIcon";
 import AngryIcon from "@hugeicons/core-free-icons/AngryIcon";
 import AnnoyedIcon from "@hugeicons/core-free-icons/AnnoyedIcon";
@@ -139,9 +138,7 @@ import FlashlightOffIcon from "@hugeicons/core-free-icons/FlashlightOffIcon";
 import FlaskConicalOffIcon from "@hugeicons/core-free-icons/FlaskConicalOffIcon";
 import FlaskRoundIcon from "@hugeicons/core-free-icons/FlaskRoundIcon";
 import FlipHorizontalIcon from "@hugeicons/core-free-icons/FlipHorizontalIcon";
-import FlipVerticalIcon from "@hugeicons/core-free-icons/FlipVerticalIcon";
 import FlowerIcon from "@hugeicons/core-free-icons/FlowerIcon";
-import FocusIcon from "@hugeicons/core-free-icons/FocusIcon";
 import FolderArchiveIcon from "@hugeicons/core-free-icons/FolderArchiveIcon";
 import FolderCheckIcon from "@hugeicons/core-free-icons/FolderCheckIcon";
 import FolderClockIcon from "@hugeicons/core-free-icons/FolderClockIcon";
@@ -244,7 +241,6 @@ export const icons: Table = {
   Euro: hi(EuroIcon),
   EvCharger: hi(EvChargerIcon),
   ExclamationMark: hi(ExclamationMarkIcon),
-  Expand: hi(ExpandIcon),
   EyeClosed: hi(EyeClosedIcon),
   FaceAngry: hi(AngryIcon),
   FaceExpressionless: hi(AnnoyedIcon),
@@ -324,10 +320,8 @@ export const icons: Table = {
   FlaskConicalOff: hi(FlaskConicalOffIcon),
   FlaskRound: hi(FlaskRoundIcon),
   FlipHorizontal: hi(FlipHorizontalIcon),
-  FlipVertical: hi(FlipVerticalIcon),
   Flower: hi(FlowerIcon),
   Flower2: hi(FlowerIcon),
-  Focus: hi(FocusIcon),
   FolderArchive: hi(FolderArchiveIcon),
   FolderCheck: hi(FolderCheckIcon),
   FolderClock: hi(FolderClockIcon),

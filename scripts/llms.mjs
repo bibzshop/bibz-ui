@@ -29,6 +29,7 @@ const COMPONENT_SHELVES = [
   "Data",
   "Flow",
   "Graph",
+  "3D",
   "Editor",
   "Whiteboard",
   "AI",

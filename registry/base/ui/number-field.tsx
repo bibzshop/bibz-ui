@@ -10,7 +10,8 @@
  * Props: `value` / `defaultValue` / `onValueChange` (`number | null`, null when
  * empty), `min`, `max`, `step` (1), `largeStep` (10), `smallStep` (0.1), `format`,
  * `locale`, `wheel` (the mouse wheel steps while focused), `disabled`, `readOnly`,
- * `required`, `name`, `id` (the input's).
+ * `required`, `name`, `id` (the input's). `aria-label`, `aria-labelledby` and
+ * `aria-describedby` given to the root name and describe the input, not its wrapper.
  * Parts: NumberField, NumberFieldScrubArea, NumberFieldGroup, NumberFieldDecrement,
  * NumberFieldInput, NumberFieldIncrement. Without children it renders the group.
  *
@@ -49,6 +50,8 @@ export interface NumberFieldProps
 }
 
 interface NumberFieldContextValue {
+  /** `aria-label`, `aria-labelledby`, `aria-describedby` given to the root: they name the input. */
+  naming: Pick<React.AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby">;
   value: number | null;
   min?: number;
   max?: number;
@@ -113,6 +116,9 @@ function NumberField({
   effect,
   className,
   children,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  "aria-describedby": ariaDescribedby,
   ...props
 }: NumberFieldProps) {
   const [value, setValue] = useControllableState<number | null>({
@@ -134,6 +140,7 @@ function NumberField({
   };
 
   const context: NumberFieldContextValue = {
+    naming: { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby },
     value,
     min,
     max,
@@ -219,7 +226,7 @@ function NumberFieldGroup({
 }
 
 function NumberFieldInput({ className, onKeyDown, onBlur, ref, ...props }: React.ComponentProps<"input">) {
-  const { min, max, disabled, readOnly, required, wheel, inputId, text, setText, stepBy, setEdge, commit } =
+  const { naming, min, max, disabled, readOnly, required, wheel, inputId, text, setText, stepBy, setEdge, commit } =
     useNumberField();
   const input = React.useRef<HTMLInputElement | null>(null);
   const latest = React.useRef(stepBy);
@@ -253,6 +260,7 @@ function NumberFieldInput({ className, onKeyDown, onBlur, ref, ...props }: React
       autoCorrect="off"
       spellCheck={false}
       aria-roledescription="Number field"
+      {...naming}
       disabled={disabled}
       readOnly={readOnly}
       required={required}

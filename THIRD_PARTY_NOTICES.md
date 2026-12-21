@@ -98,3 +98,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 - Dependencies, not copied: **sigma** 4.0.6 — https://github.com/jacomyal/sigma.js — MIT, Copyright (C) 2012-2026 Alexis Jacomy, Guillaume Plique, Benoît Simard. The React wrapper is Bibz's own (thin context and hooks); `@react-sigma/core` is not used.
 - **graphology** 0.26.0, **graphology-types** 0.24.8, **graphology-layout** 0.6.1, **graphology-layout-forceatlas2** 0.10.1, **graphology-communities-louvain** 2.0.2 — https://github.com/graphology/graphology — MIT, Copyright (c) 2016-2021 Guillaume Plique (Yomguithereal).
+
+## three.js and React Three Fiber (three family)
+
+- Dependencies, not copied: **three** 0.186.1 — https://github.com/mrdoob/three.js — MIT, Copyright © 2010-2026 three.js authors. `RoomEnvironment` and `RoundedBoxGeometry` are imported from its `examples/jsm`. The section caps follow the technique of its `webgl_clipping_stencil` example (written anew, not copied).
+- **@react-three/fiber** 9.8.2 and **@react-three/drei** 10.7.9 — https://github.com/pmndrs — MIT, Copyright (c) 2019-2026 Poimandres. Only drei's `CameraControls` is used (on **camera-controls**, MIT, Copyright © 2017 yomotsu).
+- **@types/three** 0.186.0 — https://github.com/DefinitelyTyped/DefinitelyTyped — MIT.

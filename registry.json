@@ -18,6 +18,7 @@
     "registry/blocks/registry.json",
     "registry/flow/registry.json",
     "registry/graph/registry.json",
+    "registry/three/registry.json",
     "skills/registry.json"
   ]
 }

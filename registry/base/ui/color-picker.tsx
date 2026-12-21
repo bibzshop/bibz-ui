@@ -3,7 +3,10 @@
 /**
  * ColorPicker — a colour in a popover: a saturation/brightness area, a hue
  * slider, swatches, a hex or OKLCH field and, where the browser has it, the
- * EyeDropper. Values are hex (`#rrggbb`) in and out.
+ * EyeDropper. Values are hex in and out, always normalised to lowercase
+ * `#rrggbb`: `#FF8800`, `ff8800` and `#F80` all read as `#ff8800`, which is what
+ * the field shows and what `onValueChange` sends. A controlled value is never
+ * rewritten by the picker itself: `onValueChange` fires only on a change made in it.
  *
  * Props: `value` / `defaultValue` / `onValueChange` (hex), `swatches` (hex[]),
  * `format` / `defaultFormat` (`hex` | `oklch`, what the text field shows; the trigger shows hex), `disabled`,

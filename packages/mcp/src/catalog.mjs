@@ -34,6 +34,7 @@ const SHELVES = [
   "Data",
   "Flow",
   "Graph",
+  "3D",
   "Editor",
   "Whiteboard",
   "AI",
@@ -55,6 +56,7 @@ const COMPONENT_SHELVES = new Set([
   "Data",
   "Flow",
   "Graph",
+  "3D",
   "Editor",
   "Whiteboard",
   "AI",
@@ -69,6 +71,7 @@ const GROUP_ORDER = {
   Templates: ["shells", "auth", "ai", "data", "ops", "product"],
   Data: ["tables", "boards", "calendars", "charts", "grids", "views", "collaboration", "editors"],
   Flow: ["canvas", "nodes", "edges"],
+  "3D": ["viewer", "materials", "controls"],
   AI: ["chat", "inputs", "activity", "citations", "developer"],
   Agents: ["identity", "workspace", "management"],
   Motion: ["text", "reveal", "interaction", "svg"],
@@ -83,6 +86,7 @@ export const CATEGORY_DESCRIPTIONS = {
   Data: "Rich data experiences: tables, boards, calendars, Gantt timelines, charts, visual grids, multi-views and editors.",
   Flow: "Interactive node graphs, workflow builders, pipelines and diagrams built on React Flow.",
   Graph: "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details and minimap.",
+  "3D": "3D parts on react-three-fiber: a model viewer for printed parts, print materials, swatches and a parameter panel.",
   Editor: "Rich text editor on TipTap: toolbar, bubble menus, slash commands, mentions, tables, code and blocks.",
   Whiteboard: "Hand-drawn canvas on Excalidraw: toolbar, shape library, export, collaborators and static viewer.",
   AI: "Conversational and agentic UI primitives: chat, prompt inputs, reasoning traces, tool calls, citations and dev viewers.",
@@ -205,6 +209,8 @@ function shelfOf(family, item) {
       return ["Flow", cats[1]];
     case "graph":
       return ["Graph", cats[1]];
+    case "three":
+      return ["3D", cats[1]];
     case "editor":
       return ["Editor", cats[1]];
     case "whiteboard":

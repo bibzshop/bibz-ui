@@ -83,6 +83,7 @@ import IconDumbbell from "@tabler/icons-react/icons/IconDumbbell";
 import IconDots from "@tabler/icons-react/icons/IconDots";
 import IconEqual from "@tabler/icons-react/icons/IconEqual";
 import IconEraser from "@tabler/icons-react/icons/IconEraser";
+import IconArrowsDiagonal from "@tabler/icons-react/icons/IconArrowsDiagonal";
 import IconExternalLink from "@tabler/icons-react/icons/IconExternalLink";
 import IconEye from "@tabler/icons-react/icons/IconEye";
 import IconEyeOff from "@tabler/icons-react/icons/IconEyeOff";
@@ -102,6 +103,8 @@ import IconFingerprint from "@tabler/icons-react/icons/IconFingerprint";
 import IconFlag from "@tabler/icons-react/icons/IconFlag";
 import IconFlame from "@tabler/icons-react/icons/IconFlame";
 import IconFlask from "@tabler/icons-react/icons/IconFlask";
+import IconFlipVertical from "@tabler/icons-react/icons/IconFlipVertical";
+import IconFocus2 from "@tabler/icons-react/icons/IconFocus2";
 import IconFolder from "@tabler/icons-react/icons/IconFolder";
 import IconFolderOpen from "@tabler/icons-react/icons/IconFolderOpen";
 import IconFolderPlus from "@tabler/icons-react/icons/IconFolderPlus";
@@ -204,10 +207,12 @@ import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
 import IconRepeat from "@tabler/icons-react/icons/IconRepeat";
 import IconArrowBackUp from "@tabler/icons-react/icons/IconArrowBackUp";
 import IconRocket from "@tabler/icons-react/icons/IconRocket";
+import Icon3dRotate from "@tabler/icons-react/icons/Icon3dRotate";
 import IconRotateClockwise2 from "@tabler/icons-react/icons/IconRotateClockwise2";
 import IconRotateClockwise from "@tabler/icons-react/icons/IconRotateClockwise";
 import IconRoute from "@tabler/icons-react/icons/IconRoute";
 import IconLayoutRows from "@tabler/icons-react/icons/IconLayoutRows";
+import IconRuler from "@tabler/icons-react/icons/IconRuler";
 import IconScan from "@tabler/icons-react/icons/IconScan";
 import IconScissors from "@tabler/icons-react/icons/IconScissors";
 import IconSearch from "@tabler/icons-react/icons/IconSearch";
@@ -361,6 +366,7 @@ export const icons: Table = {
   Ellipsis: IconDots,
   Equal: IconEqual,
   Eraser: IconEraser,
+  Expand: IconArrowsDiagonal,
   ExternalLink: IconExternalLink,
   Eye: IconEye,
   EyeOff: IconEyeOff,
@@ -380,6 +386,8 @@ export const icons: Table = {
   Flag: IconFlag,
   Flame: IconFlame,
   FlaskConical: IconFlask,
+  FlipVertical: IconFlipVertical,
+  Focus: IconFocus2,
   Folder: IconFolder,
   FolderOpen: IconFolderOpen,
   FolderPlus: IconFolderPlus,
@@ -494,11 +502,13 @@ export const icons: Table = {
   Repeat: IconRepeat,
   Reply: IconArrowBackUp,
   Rocket: IconRocket,
+  Rotate3d: Icon3dRotate,
   RotateCcw: IconRotateClockwise2,
   RotateCw: IconRotateClockwise,
   Route: IconRoute,
   Rows2: IconLayoutRows,
   Rows3: IconLayoutRows,
+  Ruler: IconRuler,
   Scan: IconScan,
   ScanSearch: IconScan,
   Scissors: IconScissors,

@@ -726,6 +726,12 @@
     "hugeicons": "EraserIcon",
     "remix": "RiEraserLine"
   },
+  "Expand": {
+    "tabler": "IconArrowsDiagonal",
+    "phosphor": "ArrowsOut",
+    "hugeicons": "ArrowExpandIcon",
+    "remix": "RiExpandDiagonalLine"
+  },
   "ExternalLink": {
     "tabler": "IconExternalLink",
     "phosphor": "ArrowSquareOut",
@@ -1767,6 +1773,12 @@
     "hugeicons": "RocketIcon",
     "remix": "RiRocketLine"
   },
+  "Rotate3d": {
+    "tabler": "Icon3dRotate",
+    "phosphor": "CubeFocus",
+    "hugeicons": "Rotate360Icon",
+    "remix": "RiBox3Line"
+  },
   "RotateCcw": {
     "tabler": "IconRotateClockwise2",
     "phosphor": "ArrowCounterClockwise",
@@ -1793,6 +1805,12 @@
     "tabler": "IconLayoutRows",
     "phosphor": "Rows",
     "hugeicons": "Rows3Icon"
+  },
+  "Ruler": {
+    "tabler": "IconRuler",
+    "phosphor": "Ruler",
+    "hugeicons": "RulerIcon",
+    "remix": "RiRulerLine"
   },
   "Save": {
     "tabler": "IconDeviceFloppy",

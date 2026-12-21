@@ -55,6 +55,8 @@ export interface NumberFieldProps
 
 const NumberFieldContext = React.createContext<{
   effect?: EffectProp;
+  /** `aria-label`, `aria-labelledby`, `aria-describedby` given to the root: they name the input. */
+  naming?: Pick<React.AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby">;
   /** Page Up and Page Down, which Base UI leaves to the browser: one `largeStep`. */
   page?: (direction: 1 | -1) => void;
 }>({});
@@ -73,8 +75,12 @@ function NumberField({
   effect,
   className,
   children,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  "aria-describedby": ariaDescribedby,
   ...props
 }: NumberFieldProps) {
+  const naming = { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby };
   const [value, setValue] = useControllableState<number | null>({
     value: valueProp,
     defaultValue,
@@ -85,7 +91,7 @@ function NumberField({
     setValue((previous) => clamp(addExact(previous ?? clamp(0, min, max), direction * largeStep), min, max));
   };
   return (
-    <NumberFieldContext.Provider value={{ effect, page }}>
+    <NumberFieldContext.Provider value={{ effect, page, naming }}>
       <NumberFieldPrimitive.Root
         data-slot="number-field"
         id={id}
@@ -137,10 +143,11 @@ function NumberFieldGroup({
 }
 
 function NumberFieldInput({ className, onKeyDown, ...props }: React.ComponentProps<"input">) {
-  const { page } = React.useContext(NumberFieldContext);
+  const { page, naming } = React.useContext(NumberFieldContext);
   return (
     <NumberFieldPrimitive.Input
       data-slot="number-field-input"
+      {...naming}
       onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || (event.key !== "PageUp" && event.key !== "PageDown")) return;
