@@ -110,6 +110,11 @@ export const FAMILIES: readonly { id: string; name: string; blurb: string }[] = 
     blurb: "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details, minimap.",
   },
   {
+    id: "three",
+    name: "3D",
+    blurb: "Printed parts in 3D on react-three-fiber: model viewer, print materials, swatches, parameter panel.",
+  },
+  {
     id: "editor",
     name: "Editor",
     blurb: "Rich text on TipTap: toolbar, menus, slash commands, mentions, tables, code, block editor.",
@@ -405,6 +410,12 @@ export const SHELVES: readonly Shelf[] = [
     ["graph"],
     "Graph",
     "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details, minimap.",
+    "Apps & kits",
+  ),
+  family(
+    ["three"],
+    "3D",
+    "Printed parts in 3D on react-three-fiber: model viewer, print materials, swatches, parameter panel.",
     "Apps & kits",
   ),
   family(

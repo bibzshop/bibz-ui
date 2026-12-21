@@ -40,9 +40,7 @@ import { FireExtinguisher as PFireExtinguisher } from "@phosphor-icons/react/dis
 import { Fish as PFish } from "@phosphor-icons/react/dist/csr/Fish";
 import { Flashlight as PFlashlight } from "@phosphor-icons/react/dist/csr/Flashlight";
 import { ArrowsHorizontal as PArrowsHorizontal } from "@phosphor-icons/react/dist/csr/ArrowsHorizontal";
-import { ArrowsVertical as PArrowsVertical } from "@phosphor-icons/react/dist/csr/ArrowsVertical";
 import { Flower as PFlower } from "@phosphor-icons/react/dist/csr/Flower";
-import { Crosshair as PCrosshair } from "@phosphor-icons/react/dist/csr/Crosshair";
 import { Folder as PFolder } from "@phosphor-icons/react/dist/csr/Folder";
 import { FolderLock as PFolderLock } from "@phosphor-icons/react/dist/csr/FolderLock";
 import { FolderMinus as PFolderMinus } from "@phosphor-icons/react/dist/csr/FolderMinus";
@@ -108,10 +106,8 @@ export const icons: Table = {
   Fish: PFish,
   Flashlight: PFlashlight,
   FlipHorizontal: PArrowsHorizontal,
-  FlipVertical: PArrowsVertical,
   Flower: PFlower,
   Flower2: PFlower,
-  Focus: PCrosshair,
   FolderClosed: PFolder,
   FolderLock: PFolderLock,
   FolderMinus: PFolderMinus,

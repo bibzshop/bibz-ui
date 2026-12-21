@@ -8,6 +8,92 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v1-14-0",
+    version: "1.14.0",
+    date: "Dec 21, 2026",
+    title: "Printed parts in 3D",
+    summary:
+      "A new 3D family on react-three-fiber, for apps that design parts to print: a model viewer that takes triangles and shows them on a printer's bed, the look of a printed filament as a material, swatches by the dozen from one shared renderer, and a panel of declared parameters. The scene takes its colours from the style, light and dark; nothing in it knows an app, an API or a CAD engine.",
+    changes: [
+      {
+        id: "1140-1",
+        category: "added",
+        title:
+          "Model viewer: parts as arrays (mm, Z up) with their material, matrix and vertex colours; orbit, framing, preset views, bed grid and build volume, dimensions, section with filled caps, exploded view, click to select; a toolbar of parts",
+        ref: "model-viewer",
+      },
+      {
+        id: "1140-2",
+        category: "added",
+        title:
+          "Print material: matte, glossy, silk (anisotropy along the layers), translucent, carbon and metallic finishes with layer lines, as a factory, a hook and an element",
+        ref: "print-material",
+      },
+      {
+        id: "1140-3",
+        category: "added",
+        title:
+          "Material swatch: sphere, cube or thin wall, drawn once per look by one shared renderer and kept as an image",
+        ref: "material-swatch",
+      },
+      {
+        id: "1140-4",
+        category: "added",
+        title:
+          "Parameter panel: numbers (slider and typed field), switches, text and choices from declared parameters, modified marks, resets, named presets, live and committed changes",
+        ref: "parameter-panel",
+      },
+      {
+        id: "1140-5",
+        category: "added",
+        title: "Icons: Ruler, Expand and Rotate3d, in the five sets",
+        ref: "icons",
+      },
+      {
+        id: "1140-6",
+        category: "improved",
+        title:
+          "Package: three, @react-three/fiber, @react-three/drei and @types/three are optional peers of @bibzshop/ui; install them to use @bibzshop/ui/three (the registry items bring them)",
+        ref: "model-viewer · print-material · material-swatch",
+      },
+      {
+        id: "1140-7",
+        category: "added",
+        title:
+          "Model viewer and parameter panel: `labels` for every text (to translate) and digits in a `locale`; `formatMillimetres(mm, locale)`",
+        ref: "model-viewer · parameter-panel",
+      },
+      {
+        id: "1140-8",
+        category: "added",
+        title:
+          "Model viewer: `creaseAngle` (30° by default) splits the normals of a welded mesh at sharp edges, and framing fits the content's box to the view's aspect",
+        ref: "model-viewer",
+      },
+      {
+        id: "1140-9",
+        category: "improved",
+        title:
+          "Material swatch: a rim light and a hairline in the style's strong line colour, so black and white filaments stand out",
+        ref: "material-swatch",
+      },
+      {
+        id: "1140-10",
+        category: "fixed",
+        title:
+          "Number field: `aria-label`, `aria-labelledby` and `aria-describedby` on the root now name the input, on the three primitive libraries",
+        ref: "number-field",
+      },
+      {
+        id: "1140-11",
+        category: "improved",
+        title:
+          "Color picker: documented that values are normalised to lowercase `#rrggbb`, without rewriting a controlled value",
+        ref: "color-picker",
+      },
+    ],
+  },
+  {
     id: "v1-13-0",
     version: "1.13.0",
     date: "Dec 17, 2026",

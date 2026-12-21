@@ -65,9 +65,7 @@ import IconFish from "@tabler/icons-react/icons/IconFish";
 import IconFishOff from "@tabler/icons-react/icons/IconFishOff";
 import IconFlagOff from "@tabler/icons-react/icons/IconFlagOff";
 import IconFlipHorizontal from "@tabler/icons-react/icons/IconFlipHorizontal";
-import IconFlipVertical from "@tabler/icons-react/icons/IconFlipVertical";
 import IconFlower from "@tabler/icons-react/icons/IconFlower";
-import IconFocus2 from "@tabler/icons-react/icons/IconFocus2";
 import IconFolderCheck from "@tabler/icons-react/icons/IconFolderCheck";
 import IconFolder from "@tabler/icons-react/icons/IconFolder";
 import IconFolderCode from "@tabler/icons-react/icons/IconFolderCode";
@@ -168,10 +166,8 @@ export const icons: Table = {
   FishOff: IconFishOff,
   FlagOff: IconFlagOff,
   FlipHorizontal: IconFlipHorizontal,
-  FlipVertical: IconFlipVertical,
   Flower: IconFlower,
   Flower2: IconFlower,
-  Focus: IconFocus2,
   FolderCheck: IconFolderCheck,
   FolderClosed: IconFolder,
   FolderCode: IconFolderCode,

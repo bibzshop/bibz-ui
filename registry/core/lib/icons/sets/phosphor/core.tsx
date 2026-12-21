@@ -78,6 +78,7 @@ import { Download as PDownload } from "@phosphor-icons/react/dist/csr/Download";
 import { DotsThree as PDotsThree } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { Equals as PEquals } from "@phosphor-icons/react/dist/csr/Equals";
 import { Eraser as PEraser } from "@phosphor-icons/react/dist/csr/Eraser";
+import { ArrowsOut as PArrowsOut } from "@phosphor-icons/react/dist/csr/ArrowsOut";
 import { ArrowSquareOut as PArrowSquareOut } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { Eye as PEye } from "@phosphor-icons/react/dist/csr/Eye";
 import { EyeSlash as PEyeSlash } from "@phosphor-icons/react/dist/csr/EyeSlash";
@@ -96,6 +97,7 @@ import { Fingerprint as PFingerprint } from "@phosphor-icons/react/dist/csr/Fing
 import { Flag as PFlag } from "@phosphor-icons/react/dist/csr/Flag";
 import { Flame as PFlame } from "@phosphor-icons/react/dist/csr/Flame";
 import { Flask as PFlask } from "@phosphor-icons/react/dist/csr/Flask";
+import { ArrowsVertical as PArrowsVertical } from "@phosphor-icons/react/dist/csr/ArrowsVertical";
 import { Folder as PFolder } from "@phosphor-icons/react/dist/csr/Folder";
 import { FolderOpen as PFolderOpen } from "@phosphor-icons/react/dist/csr/FolderOpen";
 import { FolderPlus as PFolderPlus } from "@phosphor-icons/react/dist/csr/FolderPlus";
@@ -149,7 +151,6 @@ import { Envelope as PEnvelope } from "@phosphor-icons/react/dist/csr/Envelope";
 import { EnvelopeOpen as PEnvelopeOpen } from "@phosphor-icons/react/dist/csr/EnvelopeOpen";
 import { MapTrifold as PMapTrifold } from "@phosphor-icons/react/dist/csr/MapTrifold";
 import { MapPin as PMapPin } from "@phosphor-icons/react/dist/csr/MapPin";
-import { ArrowsOut as PArrowsOut } from "@phosphor-icons/react/dist/csr/ArrowsOut";
 import { ArrowsOutSimple as PArrowsOutSimple } from "@phosphor-icons/react/dist/csr/ArrowsOutSimple";
 import { Medal as PMedal } from "@phosphor-icons/react/dist/csr/Medal";
 import { ArrowsMerge as PArrowsMerge } from "@phosphor-icons/react/dist/csr/ArrowsMerge";
@@ -191,10 +192,12 @@ import { ArrowsClockwise as PArrowsClockwise } from "@phosphor-icons/react/dist/
 import { Repeat as PRepeat } from "@phosphor-icons/react/dist/csr/Repeat";
 import { ArrowBendUpLeft as PArrowBendUpLeft } from "@phosphor-icons/react/dist/csr/ArrowBendUpLeft";
 import { Rocket as PRocket } from "@phosphor-icons/react/dist/csr/Rocket";
+import { CubeFocus as PCubeFocus } from "@phosphor-icons/react/dist/csr/CubeFocus";
 import { ArrowCounterClockwise as PArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
 import { ArrowClockwise as PArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
 import { Path as PPath } from "@phosphor-icons/react/dist/csr/Path";
 import { Rows as PRows } from "@phosphor-icons/react/dist/csr/Rows";
+import { Ruler as PRuler } from "@phosphor-icons/react/dist/csr/Ruler";
 import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
 import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { PaperPlaneRight as PPaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
@@ -345,6 +348,7 @@ export const icons: Table = {
   Ellipsis: PDotsThree,
   Equal: PEquals,
   Eraser: PEraser,
+  Expand: PArrowsOut,
   ExternalLink: PArrowSquareOut,
   Eye: PEye,
   EyeOff: PEyeSlash,
@@ -364,6 +368,8 @@ export const icons: Table = {
   Flag: PFlag,
   Flame: PFlame,
   FlaskConical: PFlask,
+  FlipVertical: PArrowsVertical,
+  Focus: PCrosshair,
   Folder: PFolder,
   FolderOpen: PFolderOpen,
   FolderPlus: PFolderPlus,
@@ -472,11 +478,13 @@ export const icons: Table = {
   Repeat: PRepeat,
   Reply: PArrowBendUpLeft,
   Rocket: PRocket,
+  Rotate3d: PCubeFocus,
   RotateCcw: PArrowCounterClockwise,
   RotateCw: PArrowClockwise,
   Route: PPath,
   Rows2: PRows,
   Rows3: PRows,
+  Ruler: PRuler,
   Scan: PScan,
   ScanSearch: PScan,
   Scissors: PScissors,

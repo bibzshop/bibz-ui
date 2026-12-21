@@ -1,0 +1,146 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "three-core",
+      "type": "registry:lib",
+      "title": "3D core",
+      "description": "What the 3D items share: WebGL detection, the style's colours for a scene, and a studio environment made on the GPU.",
+      "dependencies": ["three@0.186.1", "@types/three@0.186.0"],
+      "files": [
+        {
+          "path": "lib/three-core.ts",
+          "type": "registry:lib",
+          "target": "@lib/three-core.ts"
+        }
+      ],
+      "meta": { "internal": true }
+    },
+    {
+      "name": "print-material",
+      "type": "registry:ui",
+      "title": "Print material",
+      "description": "A printed filament's look on MeshPhysicalMaterial: colour, finish (matte, glossy, silk, translucent, carbon, metallic) and layer lines.",
+      "dependencies": ["three@0.186.1", "@react-three/fiber@9.8.2", "@types/three@0.186.0"],
+      "registryDependencies": ["@bibz/three-core"],
+      "files": [
+        {
+          "path": "ui/print-material.tsx",
+          "type": "registry:ui",
+          "target": "@ui/print-material.tsx"
+        }
+      ],
+      "categories": ["three", "materials"]
+    },
+    {
+      "name": "material-swatch",
+      "type": "registry:ui",
+      "title": "Material swatch",
+      "description": "A sphere, cube or thin wall in a print material, as a cached image from one shared WebGL renderer: dozens per list.",
+      "dependencies": ["three@0.186.1", "@types/three@0.186.0"],
+      "registryDependencies": ["@bibz/utils", "@bibz/three-core", "@bibz/print-material"],
+      "files": [
+        {
+          "path": "ui/material-swatch.tsx",
+          "type": "registry:ui",
+          "target": "@ui/material-swatch.tsx"
+        }
+      ],
+      "categories": ["three", "materials"]
+    },
+    {
+      "name": "model-viewer",
+      "type": "registry:ui",
+      "title": "Model viewer",
+      "description": "Parts as triangles on a printer bed: orbit, preset views, grid and build volume, dimensions, section, exploded view, selection.",
+      "dependencies": [
+        "three@0.186.1",
+        "@react-three/fiber@9.8.2",
+        "@react-three/drei@10.7.9",
+        "@types/three@0.186.0",
+        "class-variance-authority@0.7.1"
+      ],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/slot",
+        "@bibz/motion",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/popover",
+        "@bibz/segmented-control",
+        "@bibz/slider",
+        "@bibz/tooltip",
+        "@bibz/three-core",
+        "@bibz/print-material"
+      ],
+      "files": [
+        {
+          "path": "ui/model-viewer/model-viewer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/model-viewer/model-viewer.tsx"
+        },
+        {
+          "path": "ui/model-viewer/model-viewer-context.tsx",
+          "type": "registry:ui",
+          "target": "@ui/model-viewer/model-viewer-context.tsx"
+        },
+        {
+          "path": "ui/model-viewer/model-geometry.ts",
+          "type": "registry:ui",
+          "target": "@ui/model-viewer/model-geometry.ts"
+        },
+        {
+          "path": "ui/model-viewer/model-viewer-scene.tsx",
+          "type": "registry:ui",
+          "target": "@ui/model-viewer/model-viewer-scene.tsx"
+        },
+        {
+          "path": "ui/model-viewer/model-viewer-panel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/model-viewer/model-viewer-panel.tsx"
+        },
+        {
+          "path": "ui/model-viewer/model-viewer-toolbar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/model-viewer/model-viewer-toolbar.tsx"
+        }
+      ],
+      "meta": {
+        "parts": {
+          "model-viewer": "ModelViewer root, ModelViewerCanvas and the still fallback",
+          "model-viewer-context": "useModelViewer: state, frame() and setView(); section and overlay types",
+          "model-geometry": "ModelPart and ModelBed types, bounds, explode offsets, view poses, BufferGeometry",
+          "model-viewer-scene": "inside the canvas: light, camera controls, parts, section caps, grid, volume, dimensions",
+          "model-viewer-panel": "ModelViewerPanel, a surface pinned to a corner of the viewer",
+          "model-viewer-toolbar": "toolbar parts: views, fit, overlay toggles, section and explode controls"
+        }
+      },
+      "categories": ["three", "viewer"]
+    },
+    {
+      "name": "parameter-panel",
+      "type": "registry:ui",
+      "title": "Parameter panel",
+      "description": "Declared parameters (numbers, switches, text, choices) as a dense list: modified marks, resets, named presets, live and committed changes.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/input",
+        "@bibz/native-select",
+        "@bibz/popover",
+        "@bibz/slider",
+        "@bibz/switch",
+        "@bibz/tooltip"
+      ],
+      "files": [
+        {
+          "path": "ui/parameter-panel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/parameter-panel.tsx"
+        }
+      ],
+      "categories": ["three", "controls"]
+    }
+  ]
+}

@@ -90,6 +90,7 @@ import Dumbbell01Icon from "@hugeicons/core-free-icons/Dumbbell01Icon";
 import EllipsisIcon from "@hugeicons/core-free-icons/EllipsisIcon";
 import EqualIcon from "@hugeicons/core-free-icons/EqualIcon";
 import EraserIcon from "@hugeicons/core-free-icons/EraserIcon";
+import ArrowExpandIcon from "@hugeicons/core-free-icons/ArrowExpandIcon";
 import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon";
 import EyeIcon from "@hugeicons/core-free-icons/EyeIcon";
 import ViewOffIcon from "@hugeicons/core-free-icons/ViewOffIcon";
@@ -107,6 +108,8 @@ import FingerPrintIcon from "@hugeicons/core-free-icons/FingerPrintIcon";
 import Flag01Icon from "@hugeicons/core-free-icons/Flag01Icon";
 import FlameIcon from "@hugeicons/core-free-icons/FlameIcon";
 import FlaskConicalIcon from "@hugeicons/core-free-icons/FlaskConicalIcon";
+import FlipVerticalIcon from "@hugeicons/core-free-icons/FlipVerticalIcon";
+import FocusIcon from "@hugeicons/core-free-icons/FocusIcon";
 import Folder01Icon from "@hugeicons/core-free-icons/Folder01Icon";
 import FolderOpenIcon from "@hugeicons/core-free-icons/FolderOpenIcon";
 import FolderAddIcon from "@hugeicons/core-free-icons/FolderAddIcon";
@@ -231,11 +234,13 @@ import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
 import RepeatIcon from "@hugeicons/core-free-icons/RepeatIcon";
 import ReplyIcon from "@hugeicons/core-free-icons/ReplyIcon";
 import RocketIcon from "@hugeicons/core-free-icons/RocketIcon";
+import Rotate360Icon from "@hugeicons/core-free-icons/Rotate360Icon";
 import RotateCcwIcon from "@hugeicons/core-free-icons/RotateCcwIcon";
 import Rotate01Icon from "@hugeicons/core-free-icons/Rotate01Icon";
 import Route01Icon from "@hugeicons/core-free-icons/Route01Icon";
 import Rows2Icon from "@hugeicons/core-free-icons/Rows2Icon";
 import Rows3Icon from "@hugeicons/core-free-icons/Rows3Icon";
+import RulerIcon from "@hugeicons/core-free-icons/RulerIcon";
 import ScanIcon from "@hugeicons/core-free-icons/ScanIcon";
 import ScanSearchIcon from "@hugeicons/core-free-icons/ScanSearchIcon";
 import ScissorIcon from "@hugeicons/core-free-icons/ScissorIcon";
@@ -404,6 +409,7 @@ export const icons: Table = {
   Ellipsis: hi(EllipsisIcon),
   Equal: hi(EqualIcon),
   Eraser: hi(EraserIcon),
+  Expand: hi(ArrowExpandIcon),
   ExternalLink: hi(LinkSquare02Icon),
   Eye: hi(EyeIcon),
   EyeOff: hi(ViewOffIcon),
@@ -424,6 +430,8 @@ export const icons: Table = {
   Flag: hi(Flag01Icon),
   Flame: hi(FlameIcon),
   FlaskConical: hi(FlaskConicalIcon),
+  FlipVertical: hi(FlipVerticalIcon),
+  Focus: hi(FocusIcon),
   Folder: hi(Folder01Icon),
   FolderOpen: hi(FolderOpenIcon),
   FolderPlus: hi(FolderAddIcon),
@@ -555,11 +563,13 @@ export const icons: Table = {
   Repeat: hi(RepeatIcon),
   Reply: hi(ReplyIcon),
   Rocket: hi(RocketIcon),
+  Rotate3d: hi(Rotate360Icon),
   RotateCcw: hi(RotateCcwIcon),
   RotateCw: hi(Rotate01Icon),
   Route: hi(Route01Icon),
   Rows2: hi(Rows2Icon),
   Rows3: hi(Rows3Icon),
+  Ruler: hi(RulerIcon),
   Scan: hi(ScanIcon),
   ScanSearch: hi(ScanSearchIcon),
   Scissors: hi(ScissorIcon),

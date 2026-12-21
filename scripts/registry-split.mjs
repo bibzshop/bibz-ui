@@ -24,18 +24,36 @@
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { coreOn, PRIMITIVES } from "./primitives/index.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PKG = "@bibzshop/ui";
-const { version } = JSON.parse(readFileSync(join(root, "packages/ui/package.json"), "utf8"));
+const pkg = JSON.parse(readFileSync(join(root, "packages/ui/package.json"), "utf8"));
+const { version } = pkg;
+/** Optional peers of the package (the 3D stack): a following item installs the ones it uses itself. */
+const OPTIONAL_PEERS = new Set(
+  Object.entries(pkg.peerDependenciesMeta ?? {})
+    .filter(([, meta]) => meta?.optional)
+    .map(([name]) => name),
+);
 // The families @bibzshop/ui builds (packages/ui/scripts/build.mjs).
 const buildScript = readFileSync(join(root, "packages/ui/scripts/build.mjs"), "utf8");
 const FAMILIES = new Set(
   [...buildScript.match(/const FAMILIES = \[([^\]]+)\]/)[1].matchAll(/"([a-z-]+)"/g)].map((m) => m[1]),
 );
 export const SRC = "-src";
+
+const depName = (d) => (d.startsWith("@") ? `@${d.slice(1).split("@")[0]}` : d.split("@")[0]);
+
+/**
+ * What a following item installs: the package, plus those of its own npm
+ * dependencies the package only declares as optional peers (three.js and
+ * react-three for the 3D family), at the registry's exact version.
+ */
+export function thinDependencies(dependencies = [], pkgVersion, optionalPeers) {
+  return [`${PKG}@^${pkgVersion}`, ...dependencies.filter((d) => optionalPeers.has(depName(d)))];
+}
 
 const familyOf = (path) => /^registry\/([^/]+)\//.exec(path)?.[1];
 const inPackage = (item) =>
@@ -98,7 +116,7 @@ function split(out, lib) {
     const { devDependencies: _dev, ...rest } = item;
     const thin = {
       ...rest,
-      dependencies: [`${PKG}@^${version}`],
+      dependencies: thinDependencies(item.dependencies, version, OPTIONAL_PEERS),
       files: item.files.map((f) => ({ ...f, content: thinFile(f, item.name, lib) })),
     };
     writeFileSync(file, `${JSON.stringify(thin, null, 2)}\n`);
@@ -124,5 +142,8 @@ function split(out, lib) {
 }
 
 const libraryOf = (p) => ({ id: p.id, path: p.path, core: coreOn(p.id) });
-split(join(root, "apps/site/public/r"), libraryOf(PRIMITIVES.find((p) => p.default)));
-for (const p of PRIMITIVES) split(join(root, "apps/site/public/r", p.id), libraryOf(p));
+// Run as a script (registry:build); imported, it only lends `thinDependencies`.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  split(join(root, "apps/site/public/r"), libraryOf(PRIMITIVES.find((p) => p.default)));
+  for (const p of PRIMITIVES) split(join(root, "apps/site/public/r", p.id), libraryOf(p));
+}
