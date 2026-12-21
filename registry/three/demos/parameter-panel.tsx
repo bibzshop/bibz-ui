@@ -140,6 +140,7 @@ function French() {
       labels={{
         title: "Paramètres",
         resetAll: (n) => (n > 0 ? `Réinitialiser (${n})` : "Réinitialiser"),
+        presets: "Jeux de valeurs",
         custom: "Personnalisé",
         noPresets: "Aucun jeu pour l'instant.",
         saveAs: "Enregistrer sous…",

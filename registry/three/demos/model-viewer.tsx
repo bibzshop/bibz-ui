@@ -1,14 +1,23 @@
 import * as React from "react";
 import { enclosureParts, heavyPart, stressPart, translated, weldedParts } from "./fixtures";
+import { Matrix4 } from "three";
+import { Move, RotateCw } from "@/registry/core/lib/icons";
 import {
+  coplanarFaces,
   formatMillimetres,
   type ModelBed,
-  type ModelViewerLabelsInput,
+  type ModelPart,
+  type ModelPick,
   ModelViewer,
+  type ModelViewerApi,
+  ModelViewerButton,
   ModelViewerCanvas,
   ModelViewerFrameButton,
+  ModelViewerGizmo,
+  type ModelViewerLabelsInput,
   ModelViewerPanel,
   ModelViewerToolbar,
+  ModelViewerToolbarSeparator,
   ModelViewerViews,
 } from "@/registry/three/ui/model-viewer/model-viewer";
 
@@ -62,7 +71,151 @@ export default function ModelViewerDemo() {
   );
 }
 
+/** Hover shows the flat face under the pointer; a click picks it and reads its point and normal. */
+function PickAFace() {
+  const base = React.useMemo(() => enclosureParts(), []);
+  const [hovered, setHovered] = React.useState<{ partId: string; faces: Uint32Array } | null>(null);
+  const [picked, setPicked] = React.useState<ModelPick | null>(null);
+  const [pickedFaces, setPickedFaces] = React.useState<Uint32Array | null>(null);
+  const faceOf = React.useCallback(
+    (pick: ModelPick) => coplanarFaces(base.find((p) => p.id === pick.partId) as ModelPart, pick.faceIndex),
+    [base],
+  );
+  const parts = React.useMemo(
+    () =>
+      base.map((p) => ({
+        ...p,
+        highlightedFaces:
+          picked?.partId === p.id && pickedFaces ? pickedFaces : hovered?.partId === p.id ? hovered.faces : undefined,
+      })),
+    [base, hovered, picked, pickedFaces],
+  );
+  const last = React.useRef("");
+  const onHover = React.useCallback(
+    (pick: ModelPick | null) => {
+      const key = pick ? `${pick.partId}:${pick.faceIndex}` : "";
+      if (key === last.current) return;
+      last.current = key;
+      setHovered(pick ? { partId: pick.partId, faces: faceOf(pick) } : null);
+    },
+    [faceOf],
+  );
+  const round = (v: number[]) => v.map((x) => Math.round(x * 10) / 10).join(", ");
+  return (
+    <ModelViewer
+      parts={parts}
+      bed={BED}
+      onHover={onHover}
+      onPick={(pick) => {
+        setPicked(pick);
+        setPickedFaces(faceOf(pick));
+      }}
+      className="h-[420px] w-full"
+    >
+      <ModelViewerCanvas />
+      <ModelViewerToolbar />
+      <ModelViewerPanel position="bottom-left" className="px-2 py-1 font-mono text-[11px] text-muted-foreground">
+        {picked
+          ? `${picked.partId} · face ${picked.faceIndex} · point ${round(picked.point)} · normal ${round(picked.normal)}`
+          : "Hover a face, click to pick it"}
+      </ModelViewerPanel>
+    </ModelViewer>
+  );
+}
+
+/** Twenty parts moved every frame through `apiRef.setTransforms`: no React render, no new geometry. */
+function AnimatedAssembly() {
+  const parts = React.useMemo(() => {
+    const [cube] = enclosureParts();
+    return Array.from({ length: 20 }, (_, i) => ({
+      ...(cube as ModelPart),
+      id: `p${i}`,
+      name: `Part ${i + 1}`,
+      material: { color: `hsl(${i * 18} 65% 55%)`, finish: "matte" as const },
+      transform: new Matrix4().makeScale(0.3, 0.3, 0.3).setPosition(Math.cos(i) * 60, Math.sin(i) * 60, 0).elements,
+    }));
+  }, []);
+  const api = React.useRef<ModelViewerApi>(null);
+  const [cost, setCost] = React.useState("");
+  React.useEffect(() => {
+    let frame = 0;
+    let count = 0;
+    let spent = 0;
+    const m = new Matrix4();
+    const s = new Matrix4().makeScale(0.3, 0.3, 0.3);
+    const tick = (now: number) => {
+      const t0 = performance.now();
+      const transforms: Record<string, number[]> = {};
+      for (let i = 0; i < 20; i++) {
+        const a = now / 1500 + (i / 20) * Math.PI * 2;
+        m.makeRotationZ(a * 2).premultiply(
+          new Matrix4().makeTranslation(Math.cos(a) * 70, Math.sin(a) * 70, 10 + 10 * Math.sin(a * 3 + i)),
+        );
+        transforms[`p${i}`] = m.clone().multiply(s).toArray();
+      }
+      api.current?.setTransforms(transforms);
+      spent += performance.now() - t0;
+      if (++count === 60) {
+        setCost(`${(spent / count).toFixed(3)} ms / frame to move 20 parts`);
+        count = 0;
+        spent = 0;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <ModelViewer parts={parts} bed={BED} apiRef={api} className="h-[420px] w-full">
+      <ModelViewerCanvas />
+      <ModelViewerPanel
+        position="bottom-left"
+        className="px-2 py-1 font-mono text-[11px] text-muted-foreground"
+        data-cost
+      >
+        {cost || "…"}
+      </ModelViewerPanel>
+    </ModelViewer>
+  );
+}
+
+/** Select a part, then move or turn it; the new transform comes back on release. */
+function MoveAndTurn() {
+  const [parts, setParts] = React.useState(() => enclosureParts());
+  const [mode, setMode] = React.useState<"translate" | "rotate">("translate");
+  return (
+    <ModelViewer parts={parts} bed={BED} defaultSelectedId="lid" className="h-[420px] w-full">
+      <ModelViewerCanvas
+        scene={
+          <ModelViewerGizmo
+            mode={mode}
+            translationSnap={1}
+            rotationSnap={15}
+            onTransformChange={(id, matrix, phase) => {
+              if (phase === "end") setParts((list) => list.map((p) => (p.id === id ? { ...p, transform: matrix } : p)));
+            }}
+          />
+        }
+      />
+      <ModelViewerToolbar>
+        <ModelViewerViews />
+        <ModelViewerFrameButton />
+        <ModelViewerToolbarSeparator />
+        <ModelViewerButton label="Move" active={mode === "translate"} onClick={() => setMode("translate")}>
+          <Move />
+        </ModelViewerButton>
+        <ModelViewerButton label="Turn" active={mode === "rotate"} onClick={() => setMode("rotate")}>
+          <RotateCw />
+        </ModelViewerButton>
+      </ModelViewerToolbar>
+    </ModelViewer>
+  );
+}
+
 export const variants = {
+  "Pick and hover a face": PickAFace,
+  "Animated assembly (20 parts)": AnimatedAssembly,
+  "Move and turn (gizmo)": MoveAndTurn,
   "Section, exploded, dimensions": () => {
     const parts = React.useMemo(() => enclosureParts(), []);
     return (
@@ -181,6 +334,22 @@ export const props = [
     description: "The first camera.",
   },
   { name: "fitKey", type: "unknown", description: "Frames the parts again when it changes (a new model)." },
+  {
+    name: "onPick",
+    type: "(pick: ModelPick) => void",
+    description:
+      "A click on a part: `{ partId, faceIndex, point, normal, partPoint, partNormal, event }`, world (as drawn) and part frames, in mm. `onSelect` still fires.",
+  },
+  {
+    name: "onHover",
+    type: "(pick: ModelPick | null) => void",
+    description: "The pointer over a part; costs nothing when not passed.",
+  },
+  {
+    name: "apiRef",
+    type: "Ref<ModelViewerApi>",
+    description: "`frame`, `setView`, `setTransforms(record)` to animate without React renders, `getTransform(id)`.",
+  },
   { name: "renderer", type: '"auto" | "static"', default: '"auto"', description: "`static` never starts WebGL." },
   {
     name: "creaseAngle",

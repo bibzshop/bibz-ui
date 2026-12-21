@@ -3,7 +3,17 @@
  * app (Z up, millimetres), their bounds, explode offsets, camera poses for the
  * preset views, and the conversion to a three.js `BufferGeometry`.
  */
-import { Box3, BufferAttribute, BufferGeometry, type Color, Matrix4, Plane, type Sphere, Vector3 } from "three";
+import {
+  Box3,
+  BufferAttribute,
+  BufferGeometry,
+  type Color,
+  Matrix4,
+  type Object3D,
+  Plane,
+  type Sphere,
+  Vector3,
+} from "three";
 import type { ModelAxis, ModelSection } from "@/registry/three/ui/model-viewer/model-viewer-context";
 import type { PrintMaterialProps } from "@/registry/three/ui/print-material";
 
@@ -29,6 +39,8 @@ export interface ModelPart {
   visible?: boolean;
   /** Drawn in the accent colour, like the selection. */
   highlighted?: boolean;
+  /** Triangles (indices in the part's `indices` order) drawn in the accent colour: a face hovered or chosen. */
+  highlightedFaces?: ArrayLike<number>;
   /** Without `normals`: smooth across edges gentler than this angle (degrees), sharp beyond. Default: the viewer's `creaseAngle`. */
   creaseAngle?: number;
 }
@@ -384,6 +396,20 @@ export function sectionCapPose(local: Sphere, matrixWorld: Matrix4, plane: Plane
   };
 }
 
+/**
+ * Puts a cap mesh (a unit plane, at the scene's root) on the plane under
+ * `part`. The part's world matrix is brought up to date first: the frame that
+ * turns a section on (or the first frame of a scene) runs before three.js
+ * updates matrices, and a stale one would leave the cut looking hollow.
+ */
+export function placeSectionCap(cap: Object3D, part: Object3D, local: Sphere, plane: Plane): void {
+  part.updateWorldMatrix(true, false);
+  const pose = sectionCapPose(local, part.matrixWorld, plane);
+  cap.position.copy(pose.position);
+  cap.scale.setScalar(pose.size);
+  cap.lookAt(pose.position.add(plane.normal));
+}
+
 /** A cut face reads a little darker than the part's surface. */
 export function syncCapColor(cap: Color, part: Color): Color {
   return cap.copy(part).multiplyScalar(0.72);
@@ -397,4 +423,83 @@ export function sectionRange(
 ): [number, number] {
   const box = modelBounds(parts, offsets);
   return box.isEmpty() ? [0, 1] : [box.min[axis], box.max[axis]];
+}
+
+/** A geometry of some of `geometry`'s triangles, sharing its vertex buffers (cheap to rebuild on hover). */
+export function highlightGeometry(geometry: BufferGeometry, faces: ArrayLike<number>): BufferGeometry {
+  const overlay = new BufferGeometry();
+  overlay.setAttribute("position", geometry.getAttribute("position"));
+  const source = geometry.index?.array;
+  const triangles = Math.floor((source ? source.length : geometry.getAttribute("position").count) / 3);
+  const index: number[] = [];
+  for (let i = 0; i < faces.length; i++) {
+    const f = faces[i] as number;
+    if (f < 0 || f >= triangles) continue;
+    for (let k = 0; k < 3; k++) index.push(source ? (source[3 * f + k] as number) : 3 * f + k);
+  }
+  overlay.setIndex(index);
+  return overlay;
+}
+
+/**
+ * The flat face around triangle `faceIndex`: the triangles reachable from it
+ * across shared edges whose normals stay within `tolerance` degrees of its
+ * own (a CAD face, for "lay this face on the bed" or "load this face").
+ * Edges are matched by position (to 1 µm), so welded and unwelded meshes work alike.
+ */
+export function coplanarFaces(
+  part: Pick<ModelPart, "positions" | "indices">,
+  faceIndex: number,
+  tolerance = 1,
+): Uint32Array {
+  const { positions, indices } = part;
+  const triangles = Math.floor((indices ? indices.length : positions.length / 3) / 3);
+  if (faceIndex < 0 || faceIndex >= triangles) return new Uint32Array();
+  const vertexOf = (t: number, k: number) => (indices ? (indices[3 * t + k] as number) : 3 * t + k);
+  // One id per distinct position.
+  const ids = new Map<string, number>();
+  const idOf = new Uint32Array(positions.length / 3);
+  for (let v = 0; v < idOf.length; v++) {
+    const key = `${Math.round((positions[3 * v] as number) * 1000)},${Math.round((positions[3 * v + 1] as number) * 1000)},${Math.round((positions[3 * v + 2] as number) * 1000)}`;
+    let id = ids.get(key);
+    if (id === undefined) {
+      id = ids.size;
+      ids.set(key, id);
+    }
+    idOf[v] = id;
+  }
+  // Triangles by edge (a pair of position ids).
+  const byEdge = new Map<string, number[]>();
+  const edgeKey = (a: number, b: number) => (a < b ? `${a}:${b}` : `${b}:${a}`);
+  for (let t = 0; t < triangles; t++)
+    for (let k = 0; k < 3; k++) {
+      const key = edgeKey(idOf[vertexOf(t, k)] as number, idOf[vertexOf(t, (k + 1) % 3)] as number);
+      const list = byEdge.get(key);
+      if (list) list.push(t);
+      else byEdge.set(key, [t]);
+    }
+  const normal = (t: number) => {
+    const p = (k: number) => new Vector3().fromArray(positions, vertexOf(t, k) * 3);
+    const a = p(0);
+    return p(1).sub(a).cross(p(2).sub(a)).normalize();
+  };
+  const reference = normal(faceIndex);
+  const limit = Math.cos((tolerance * Math.PI) / 180);
+  const seen = new Uint8Array(triangles);
+  const out: number[] = [];
+  const queue = [faceIndex];
+  seen[faceIndex] = 1;
+  while (queue.length) {
+    const t = queue.pop() as number;
+    out.push(t);
+    for (let k = 0; k < 3; k++) {
+      const key = edgeKey(idOf[vertexOf(t, k)] as number, idOf[vertexOf(t, (k + 1) % 3)] as number);
+      for (const n of byEdge.get(key) ?? []) {
+        if (seen[n]) continue;
+        seen[n] = 1;
+        if (normal(n).dot(reference) >= limit) queue.push(n);
+      }
+    }
+  }
+  return Uint32Array.from(out.sort((p, q) => p - q));
 }

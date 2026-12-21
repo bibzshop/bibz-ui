@@ -192,6 +192,7 @@ import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizonta
 import MountainIcon from "@hugeicons/core-free-icons/MountainIcon";
 import Cursor02Icon from "@hugeicons/core-free-icons/Cursor02Icon";
 import MousePointerClickIcon from "@hugeicons/core-free-icons/MousePointerClickIcon";
+import Move01Icon from "@hugeicons/core-free-icons/Move01Icon";
 import MoveHorizontalIcon from "@hugeicons/core-free-icons/MoveHorizontalIcon";
 import MoveUpRightIcon from "@hugeicons/core-free-icons/MoveUpRightIcon";
 import MoveVerticalIcon from "@hugeicons/core-free-icons/MoveVerticalIcon";
@@ -519,6 +520,7 @@ export const icons: Table = {
   Mountain: hi(MountainIcon),
   MousePointer2: hi(Cursor02Icon),
   MousePointerClick: hi(MousePointerClickIcon),
+  Move: hi(Move01Icon),
   MoveHorizontal: hi(MoveHorizontalIcon),
   MoveUpRight: hi(MoveUpRightIcon),
   MoveVertical: hi(MoveVerticalIcon),

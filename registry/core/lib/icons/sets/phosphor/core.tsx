@@ -163,6 +163,7 @@ import { Minus as PMinus } from "@phosphor-icons/react/dist/csr/Minus";
 import { MinusCircle as PMinusCircle } from "@phosphor-icons/react/dist/csr/MinusCircle";
 import { Monitor as PMonitor } from "@phosphor-icons/react/dist/csr/Monitor";
 import { Moon as PMoon } from "@phosphor-icons/react/dist/csr/Moon";
+import { ArrowsOutCardinal as PArrowsOutCardinal } from "@phosphor-icons/react/dist/csr/ArrowsOutCardinal";
 import { Network as PNetwork } from "@phosphor-icons/react/dist/csr/Network";
 import { Newspaper as PNewspaper } from "@phosphor-icons/react/dist/csr/Newspaper";
 import { Notebook as PNotebook } from "@phosphor-icons/react/dist/csr/Notebook";
@@ -446,6 +447,7 @@ export const icons: Table = {
   Monitor: PMonitor,
   Moon: PMoon,
   MoreHorizontal: PDotsThree,
+  Move: PArrowsOutCardinal,
   Network: PNetwork,
   Newspaper: PNewspaper,
   Notebook: PNotebook,
