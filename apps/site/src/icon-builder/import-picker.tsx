@@ -206,7 +206,7 @@ export function SourceDeck({
   };
 
   return (
-    <div className="space-y-3 rounded-(--card-radius) border border-line bg-card p-3 sm:p-4">
+    <div className="space-y-3 min-w-0">
       {/* Hidden offscreen icon renderer for rasterization */}
       <div ref={hiddenHostRef} aria-hidden="true" className="pointer-events-none fixed -left-[9999px] opacity-0">
         {SelectedSvgComp && <SelectedSvgComp className="size-12" strokeWidth={2} />}
@@ -232,7 +232,7 @@ export function SourceDeck({
                 "inline-flex items-center gap-1.5 rounded-pill border px-3 py-1 text-xs font-medium transition-colors",
                 active
                   ? "border-primary bg-primary text-primary-foreground"
-                  : "border-line bg-surface-sunken text-muted-foreground hover:border-line-strong hover:text-foreground",
+                  : "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
               <TabIcon className="size-3.5" />
@@ -252,7 +252,7 @@ export function SourceDeck({
                 key={tpl.id}
                 type="button"
                 onClick={() => onApplyTemplate(tpl)}
-                className="group flex flex-col items-center gap-1 rounded-md border border-line bg-surface-sunken/70 p-2 text-muted-foreground transition-colors hover:border-primary hover:bg-accent hover:text-foreground"
+                className="group flex flex-col items-center gap-1 rounded-md p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <PixelIconSvg
                   grid={previewGrid}
@@ -295,7 +295,7 @@ export function SourceDeck({
           </div>
 
           {/* Controls: Threshold, Padding, Invert */}
-          <div className="grid gap-3 rounded-md border border-line bg-surface-sunken p-2.5 sm:grid-cols-3">
+          <div className="grid gap-3 rounded-md bg-surface-sunken p-2.5 sm:grid-cols-3">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-2xs">
                 <span className="text-muted-foreground">Threshold</span>
@@ -388,7 +388,7 @@ export function SourceDeck({
           </div>
 
           {/* Seed, Symmetry & Density controls */}
-          <div className="grid gap-2.5 rounded-md border border-line bg-surface-sunken p-2.5 sm:grid-cols-3">
+          <div className="grid gap-2.5 rounded-md bg-surface-sunken p-2.5 sm:grid-cols-3">
             <div className="space-y-1">
               <span className="text-2xs text-muted-foreground">Seed</span>
               <div className="flex gap-1">

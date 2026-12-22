@@ -85,7 +85,7 @@ const AA = 4.5;
 const AAA = 7;
 
 /** `step` moved towards the far end of its mode (darker in light, lighter in dark) until it clears `min` on every ground. */
-function reach(step: Lch, grounds: readonly string[], min: number, dark: boolean): string {
+export function reach(step: Lch, grounds: readonly string[], min: number, dark: boolean): string {
   let t = step;
   for (let i = 0; i < 50; i++) {
     const hex = toHex(t);
@@ -317,7 +317,8 @@ export function primaryPalette(
 
 /** The theme's primary as a hex: its exact accent, else its palette's. */
 export function primaryOf(theme: Theme): string {
-  const exact = theme.tweaks.colors?.accent;
+  // A look drawn for the dark only says its accent there.
+  const exact = theme.tweaks.colors?.accent ?? (theme.mode === "dark" ? theme.tweaks.dark?.accent : undefined);
   if (exact?.startsWith("#")) return exact;
   if (theme.palette === "custom") return toHex({ l: 0.5, c: Math.min(0.17 * theme.chroma, 0.19), h: theme.hue });
   const swatch = PALETTES.find((p) => p.id === theme.palette)?.swatch[0];

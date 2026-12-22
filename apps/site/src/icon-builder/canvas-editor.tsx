@@ -177,7 +177,7 @@ export function CanvasEditor({
 
   return (
     <div className="flex flex-col items-center gap-2.5">
-      <div className="relative w-full max-w-[440px] aspect-square overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken shadow-inner select-none">
+      <div className="relative w-full max-w-[440px] aspect-square overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken select-none">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${size} ${size}`}

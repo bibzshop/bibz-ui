@@ -3,14 +3,13 @@
  * controls, compare 2–4 faces side-by-side or overlaid, and compose multi-font
  * pairings across realistic UI and editorial blocks.
  */
-import { useState } from "react";
-import { Badge } from "@/registry/base/ui/badge";
+import { lazy, Suspense, useState } from "react";
 import { Button } from "@/registry/base/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { FONTS, type FontId } from "@/registry/core/lib/fonts";
-import { ArrowLeftRight, Compass, RotateCcw, Sparkles } from "@/registry/core/lib/icons";
+import { RotateCcw } from "@/registry/core/lib/icons";
 import { useTheme } from "@/registry/core/lib/theme";
-import { CompareView } from "../fonts-studio/compare-view";
+import { SKINS, type StyleDefaults } from "@/registry/core/lib/theme-options";
 import {
   CURATED_PAIRINGS,
   DEFAULT_COMPARE_IDS,
@@ -19,9 +18,13 @@ import {
   ROLE_META,
   type TypographyControls,
 } from "../fonts-studio/data";
-import { ExploreView } from "../fonts-studio/explore-view";
-import { type ActivePairing, PairingsView } from "../fonts-studio/pairings-view";
-import { Page, PageHeader, Panel } from "../page";
+import type { ActivePairing } from "../fonts-studio/pairings-view";
+import { Meta } from "../meta";
+import { Page, PageHeader } from "../page";
+
+const ExploreView = lazy(async () => ({ default: (await import("../fonts-studio/explore-view")).ExploreView }));
+const CompareView = lazy(async () => ({ default: (await import("../fonts-studio/compare-view")).CompareView }));
+const PairingsView = lazy(async () => ({ default: (await import("../fonts-studio/pairings-view")).PairingsView }));
 
 type StudioMode = "explore" | "compare" | "pairings";
 
@@ -37,8 +40,11 @@ export function FontsPage() {
       : { display: "plus-jakarta-sans", body: "inter", code: "jetbrains-mono" };
   });
 
-  const hasCustomThemeFonts =
-    theme.fonts.display !== "style" || theme.fonts.body !== "style" || theme.fonts.code !== "style";
+  // What the site or its style proposes is no change of the reader's.
+  const style = SKINS.find((k) => k.id === theme.skin)?.defaults as StyleDefaults | undefined;
+  const hasCustomThemeFonts = ROLE_META.some(
+    ({ role }) => !["style", "geist", "geist-mono", style?.fonts?.[role]].includes(theme.fonts[role]),
+  );
 
   const toggleCompare = (id: FontId) => {
     setCompareIds((prev) => {
@@ -54,106 +60,83 @@ export function FontsPage() {
     setTheme((t) => ({ ...t, fonts: { display: "style", body: "style", code: "style" } }));
   };
 
+  const worn = ROLE_META.map(
+    ({ role, label }) => `${label} ${getFontOrNull(theme.fonts[role])?.name ?? "from the style"}`,
+  );
   return (
     <Page>
+      <Meta title="Fonts" description={`${FONTS.length} self-hosted faces to explore, compare and pair.`} />
       <PageHeader
         title="Fonts"
         lead={
-          <>
-            {FONTS.length} self-hosted Fontsource faces across five genres. Explore and inspect type scales, compare
-            faces side-by-side or overlaid, and compose Display, Body, and Code pairings across live UI blocks.
-          </>
+          mode === "compare"
+            ? "Up to four faces on the same words. Type your own."
+            : mode === "pairings"
+              ? "Three faces at work together: titles, text and code."
+              : `${FONTS.length} faces, all self-hosted. Set the words, pick the ones to compare.`
         }
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-muted-foreground">Active site fonts:</span>
-          {ROLE_META.map(({ role, label }) => {
-            const picked = getFontOrNull(theme.fonts[role]);
-            return (
-              <Badge key={role} variant={picked ? "soft" : "outline"} size="md">
-                <span className="text-muted-foreground">{label}:</span>
-                <span className="font-medium text-foreground">{picked ? picked.name : "Style default"}</span>
-              </Badge>
-            );
-          })}
-          {hasCustomThemeFonts && (
-            <Button type="button" size="xs" variant="ghost" onClick={resetThemeFonts}>
-              <RotateCcw className="size-3" />
-              Reset to style
-            </Button>
-          )}
-        </div>
+        <SegmentedControl
+          label="Fonts"
+          value={mode}
+          onValueChange={setMode}
+          options={[
+            { value: "explore", label: "Explore" },
+            { value: "compare", label: `Compare ${compareIds.length}` },
+            { value: "pairings", label: "Pair" },
+          ]}
+        />
       </PageHeader>
 
-      <Panel className="pt-4 sm:pt-6">
-        <Tabs value={mode} onValueChange={(v) => setMode(v as StudioMode)}>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-            <TabsList variant="pills" size="lg">
-              <TabsTrigger value="explore">
-                <Compass />
-                Explore
-                <span className="ml-0.5 font-mono text-2xs opacity-75">{FONTS.length}</span>
-              </TabsTrigger>
-              <TabsTrigger value="compare">
-                <ArrowLeftRight />
-                Compare
-                <span className="ml-0.5 font-mono text-2xs opacity-75">{compareIds.length}</span>
-              </TabsTrigger>
-              <TabsTrigger value="pairings">
-                <Sparkles />
-                Pairings &amp; Blocks
-              </TabsTrigger>
-            </TabsList>
+      {hasCustomThemeFonts && (
+        <p className="-mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          The site wears: {worn.join(", ")}.
+          <Button type="button" size="xs" variant="outline" onClick={resetThemeFonts}>
+            <RotateCcw />
+            Reset
+          </Button>
+        </p>
+      )}
 
-            <p className="text-xs text-muted-foreground">
-              {mode === "explore" &&
-                `Browse all ${FONTS.length} faces, adjust live controls, or pick up to 4 to compare.`}
-              {mode === "compare" && "Edit specimen text in any card to compare rhythm, width, glyphs, and UI."}
-              {mode === "pairings" && "Preview curated or custom Display + Body + Mono trios across real blocks."}
-            </p>
-          </div>
-
-          <TabsContent value="explore">
-            <ExploreView
-              controls={controls}
-              onControlsChange={setControls}
-              compareIds={compareIds}
-              onToggleCompare={toggleCompare}
-              onOpenCompare={() => {
-                if (compareIds.length < 2) {
-                  const fallback: FontId[] = [...compareIds];
-                  for (const id of DEFAULT_COMPARE_IDS) {
-                    if (fallback.length >= 2) break;
-                    if (!fallback.includes(id)) fallback.push(id);
-                  }
-                  setCompareIds(fallback);
+      <Suspense fallback={<div className="h-[36rem]" />}>
+        {mode === "explore" && (
+          <ExploreView
+            controls={controls}
+            onControlsChange={setControls}
+            compareIds={compareIds}
+            onToggleCompare={toggleCompare}
+            onOpenCompare={() => {
+              if (compareIds.length < 2) {
+                const fallback: FontId[] = [...compareIds];
+                for (const id of DEFAULT_COMPARE_IDS) {
+                  if (fallback.length >= 2) break;
+                  if (!fallback.includes(id)) fallback.push(id);
                 }
-                setMode("compare");
-              }}
-            />
-          </TabsContent>
-
-          <TabsContent value="compare">
-            <CompareView
-              compareIds={compareIds}
-              onCompareIdsChange={setCompareIds}
-              controls={controls}
-              onControlsChange={setControls}
-            />
-          </TabsContent>
-
-          <TabsContent value="pairings">
-            <PairingsView
-              pairing={pairing}
-              onPairingChange={setPairing}
-              onSendToCompare={(ids) => {
-                setCompareIds(ids.slice(0, 4));
-                setMode("compare");
-              }}
-            />
-          </TabsContent>
-        </Tabs>
-      </Panel>
+                setCompareIds(fallback);
+              }
+              setMode("compare");
+            }}
+          />
+        )}
+        {mode === "compare" && (
+          <CompareView
+            compareIds={compareIds}
+            onCompareIdsChange={setCompareIds}
+            controls={controls}
+            onControlsChange={setControls}
+          />
+        )}
+        {mode === "pairings" && (
+          <PairingsView
+            pairing={pairing}
+            onPairingChange={setPairing}
+            onSendToCompare={(ids) => {
+              setCompareIds(ids.slice(0, 4));
+              setMode("compare");
+            }}
+          />
+        )}
+      </Suspense>
     </Page>
   );
 }

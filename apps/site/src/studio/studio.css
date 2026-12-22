@@ -1,0 +1,54 @@
+/* The studio: rules its utilities cannot say. */
+
+/* The stage wears the film itself: the page's own would cover the tool too. */
+html:has([data-studio])::after {
+  content: none;
+}
+
+/* The panel is a tool: its controls stay plain while the atmosphere textures the stage. */
+[data-studio-panel] {
+  --atmosphere-primary: none;
+  --atmosphere-secondary: none;
+  --atmosphere-surface: none;
+  --atmosphere-data: none;
+}
+
+/* Tiles out of sight are not styled: a new theme restyles only what shows. Such a tile clips what
+   it draws, so it keeps room around it for the ring of the selected one. */
+[data-studio-tiles] {
+  margin: -5px;
+}
+[data-studio-tiles] > * {
+  padding: 5px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 7.5rem;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group\/pick:hover [data-studio-bar] {
+    animation: studio-grow var(--motion-duration-slow) var(--motion-ease-enter) backwards;
+    animation-delay: calc(var(--i) * 30ms);
+    transform-origin: bottom;
+  }
+}
+@keyframes studio-grow {
+  from {
+    transform: scaleY(0.1);
+  }
+}
+[data-studio-tiles] button::after {
+  outline-offset: -2px;
+}
+
+/* On a touch screen, the tool's buttons grow to the size of a finger. */
+@media (pointer: coarse) {
+  [data-tool-bar] [data-slot="icon-button"],
+  [data-tool-bar] [data-slot="popover-trigger"] {
+    min-width: 2.5rem;
+    height: 2.5rem;
+  }
+  [data-tool-bar] select,
+  [data-tool-bar] > button {
+    height: 2.5rem;
+  }
+}

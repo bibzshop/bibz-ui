@@ -4,6 +4,8 @@
  */
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import {
   Select,
   SelectContent,
@@ -14,8 +16,9 @@ import {
   SelectValue,
 } from "@/registry/base/ui/select";
 import { Slider } from "@/registry/base/ui/slider";
+import { ToggleChip } from "@/registry/base/ui/toggle-chip";
 import { FONT_GENRES, FONTS, type FontId } from "@/registry/core/lib/fonts";
-import { RotateCcw } from "@/registry/core/lib/icons";
+import { RotateCcw, SlidersHorizontal } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { DEFAULT_TYPOGRAPHY, SAMPLE_PRESETS, type TypographyControls, WEIGHT_OPTIONS } from "./data";
 
@@ -108,112 +111,100 @@ export function TypographyControlBar({
   showSampleInput?: boolean;
   className?: string;
 }) {
-  const isModified =
-    controls.size !== DEFAULT_TYPOGRAPHY.size ||
+  const modified =
     controls.weight !== DEFAULT_TYPOGRAPHY.weight ||
     controls.tracking !== DEFAULT_TYPOGRAPHY.tracking ||
     controls.leading !== DEFAULT_TYPOGRAPHY.leading;
-
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-3", className)}>
       {showSampleInput && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            className="h-8 min-w-56 flex-1"
-            value={controls.sample}
-            onChange={(e) => onChange({ ...controls, sample: e.target.value })}
-            aria-label="Global sample text"
-            placeholder="Type any phrase, headline, or numerals to preview live…"
-          />
-          <div className="flex flex-wrap items-center gap-1">
-            {SAMPLE_PRESETS.map((preset) => {
-              const active = controls.sample === preset.text;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onChange({ ...controls, sample: preset.text })}
-                  className={cn(
-                    "cursor-pointer rounded-pill border border-line px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-                    active && "border-primary/40 bg-primary/10 font-medium text-primary hover:bg-primary/15",
-                  )}
-                >
-                  {preset.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <Input
+          className="min-w-0 flex-1 basis-60"
+          value={controls.sample}
+          onChange={(e) => onChange({ ...controls, sample: e.target.value })}
+          aria-label="Sample text"
+          placeholder="Type the words to see"
+        />
       )}
-
-      <div className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-(--card-radius) border border-line bg-surface-sunken/60 px-3.5 py-2.5">
-        <ControlSlider
-          label="Size"
-          valueText={`${controls.size}px`}
-          value={controls.size}
+      <div className="flex w-52 items-center gap-3">
+        <Slider
+          aria-label="Size"
           min={sizeRange.min}
           max={sizeRange.max}
           step={1}
-          onChange={(size) => onChange({ ...controls, size })}
+          value={[controls.size]}
+          onValueChange={([size]) => size !== undefined && onChange({ ...controls, size })}
         />
-
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">Weight</span>
-            <span className="font-mono text-2xs text-foreground tabular-nums">{controls.weight}</span>
+        <span className="w-10 shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums">
+          {controls.size}px
+        </span>
+      </div>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="outline" size="sm">
+            <SlidersHorizontal />
+            Adjust
+            {modified && <span className="size-1.5 rounded-full bg-primary" />}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-80 space-y-5">
+          {showSampleInput && (
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">Sample</p>
+              <div className="flex flex-wrap gap-1.5">
+                {SAMPLE_PRESETS.map((preset) => (
+                  <ToggleChip
+                    key={preset.id}
+                    size="sm"
+                    pressed={controls.sample === preset.text}
+                    onClick={() => onChange({ ...controls, sample: preset.text })}
+                  >
+                    {preset.label}
+                  </ToggleChip>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">Weight</p>
+            <SegmentedControl
+              label="Weight"
+              size="sm"
+              stretch
+              value={String(controls.weight)}
+              onValueChange={(w) => onChange({ ...controls, weight: Number(w) })}
+              options={WEIGHT_OPTIONS.map((w) => ({ value: String(w), label: String(w) }))}
+            />
           </div>
-          <div className="flex items-center gap-0.5 rounded-md border border-line bg-background p-0.5">
-            {WEIGHT_OPTIONS.map((w) => (
-              <button
-                key={w}
-                type="button"
-                aria-pressed={controls.weight === w}
-                onClick={() => onChange({ ...controls, weight: w })}
-                className={cn(
-                  "cursor-pointer rounded-sm px-1.5 py-0.5 font-mono text-2xs text-muted-foreground tabular-nums transition-colors hover:text-foreground",
-                  controls.weight === w && "bg-primary text-primary-foreground hover:text-primary-foreground",
-                )}
-              >
-                {w}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <ControlSlider
-          label="Tracking"
-          valueText={`${controls.tracking >= 0 ? "+" : ""}${controls.tracking.toFixed(3)}em`}
-          value={controls.tracking}
-          min={-0.06}
-          max={0.16}
-          step={0.005}
-          onChange={(tracking) => onChange({ ...controls, tracking })}
-        />
-
-        <ControlSlider
-          label="Line height"
-          valueText={controls.leading.toFixed(2)}
-          value={controls.leading}
-          min={1.0}
-          max={2.0}
-          step={0.05}
-          onChange={(leading) => onChange({ ...controls, leading })}
-        />
-
-        {isModified && (
+          <ControlSlider
+            label="Tracking"
+            valueText={`${controls.tracking >= 0 ? "+" : ""}${controls.tracking.toFixed(3)}em`}
+            value={controls.tracking}
+            min={-0.06}
+            max={0.16}
+            step={0.005}
+            onChange={(tracking) => onChange({ ...controls, tracking })}
+          />
+          <ControlSlider
+            label="Line height"
+            valueText={controls.leading.toFixed(2)}
+            value={controls.leading}
+            min={1}
+            max={2}
+            step={0.05}
+            onChange={(leading) => onChange({ ...controls, leading })}
+          />
           <Button
-            type="button"
-            size="xs"
+            size="sm"
             variant="ghost"
-            onClick={() => onChange({ ...DEFAULT_TYPOGRAPHY, sample: controls.sample })}
-            className="shrink-0"
+            disabled={!modified}
+            onClick={() => onChange({ ...DEFAULT_TYPOGRAPHY, sample: controls.sample, size: controls.size })}
           >
-            <RotateCcw className="size-3" />
+            <RotateCcw />
             Reset
           </Button>
-        )}
-      </div>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }

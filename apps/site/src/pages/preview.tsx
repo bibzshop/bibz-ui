@@ -11,10 +11,10 @@ import { setIconAppearance } from "@/registry/core/lib/icons";
 import { applyTheme, type Theme, useTheme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
 import { EffectSurface, type EffectSurfaceKind } from "@/registry/fx/ui/effect-surface";
-import { entry, loadDemo } from "../catalog";
+import { entry, loadDemo, type PrimitivesId } from "../catalog";
 import { DemoBoundary, useAsync } from "../demo";
 import { loadFont } from "../fonts";
-import { NotFound } from "./not-found";
+import { primitives } from "../stores";
 
 const STAGE_DOTS = {
   backgroundImage:
@@ -33,6 +33,8 @@ export interface PreviewSyncPayload {
   readonly glassBackdrop?: boolean;
   readonly backdrop?: EffectSurfaceKind;
   readonly backdropIntensity?: number;
+  /** The library the demo runs on; the one chosen on the site by default. */
+  readonly primitives?: PrimitivesId;
   readonly trame?: "dot" | "block" | "led" | "ascii";
 }
 
@@ -40,9 +42,11 @@ export function PreviewPage() {
   const { name = "" } = useParams();
   const [params] = useSearchParams();
   const item = entry(name);
-  const demo = useAsync(() => (item ? loadDemo(item) : undefined), [name]);
   const { theme: fallbackTheme } = useTheme();
   const [synced, setSynced] = useState<PreviewSyncPayload | null>(null);
+  const chosen = primitives.use();
+  const lib = synced?.primitives ?? chosen;
+  const demo = useAsync(() => (item ? loadDemo(item, lib) : undefined), [name, lib]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -74,7 +78,22 @@ export function PreviewPage() {
     }
   }, [activeTheme.fonts]);
 
-  if (!item) return <NotFound />;
+  // Opened full screen from the site, Escape goes back to it, unless the demo used the key.
+  useEffect(() => {
+    if (window.parent === window) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented)
+        window.parent.postMessage({ type: "bibz-preview-escape" }, window.location.origin);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useLayoutEffect(() => {
+    document.title = `${item?.title ?? name} · Bibz UI`;
+  }, [item, name]);
+
+  if (!item) return <p className="p-6 text-sm text-muted-foreground">No component by the name of “{name}”.</p>;
 
   const runKey = params.get("run") ?? "0";
   const glassBackdrop = synced?.glassBackdrop ?? false;
@@ -93,7 +112,8 @@ export function PreviewPage() {
     <div
       key={runKey}
       data-enter
-      className={cn("relative isolate w-full", full ? "min-h-dvh" : "min-h-dvh p-4", !full && !padded && "flex")}
+      // A full-screen demo gets a real height, so that its own `h-full` resolves; longer, it scrolls.
+      className={cn("relative isolate w-full", full ? "h-dvh" : "min-h-dvh p-4", !full && !padded && "flex")}
     >
       {!full && backdrop === "none" && !glassBackdrop && (
         <div aria-hidden data-stage-dots className="pointer-events-none fixed inset-0 -z-10" style={STAGE_DOTS} />
@@ -121,7 +141,7 @@ export function PreviewPage() {
   if (backdrop !== "none") {
     if (isCanvasBackdrop) {
       return (
-        <div className="relative isolate min-h-dvh w-full overflow-x-auto bg-surface-page text-foreground surface-page">
+        <div className="relative isolate min-h-dvh w-full bg-surface-page text-foreground surface-page">
           <EffectSurface
             aria-hidden="true"
             effect={backdrop}
@@ -142,7 +162,7 @@ export function PreviewPage() {
         gain={activeTheme.texture}
         opacity={backdropIntensity}
         active
-        className="min-h-dvh w-full overflow-x-auto bg-surface-page text-foreground surface-page"
+        className="min-h-dvh w-full bg-surface-page text-foreground surface-page"
       >
         {stageContent}
       </EffectSurface>
@@ -151,7 +171,7 @@ export function PreviewPage() {
 
   if (glassBackdrop) {
     return (
-      <div className="relative isolate min-h-dvh w-full overflow-x-auto bg-surface-sunken/70 text-foreground">
+      <div className="relative isolate min-h-dvh w-full bg-surface-sunken/70 text-foreground">
         <div aria-hidden className="pointer-events-none fixed inset-0" style={GLASS_STAGE_SURFACE} />
         <div className="relative z-10">{stageContent}</div>
       </div>
@@ -159,7 +179,7 @@ export function PreviewPage() {
   }
 
   return (
-    <div data-preview-ground className="min-h-dvh w-full overflow-x-auto bg-surface-page text-foreground surface-page">
+    <div data-preview-ground className="min-h-dvh w-full bg-surface-page text-foreground surface-page">
       {stageContent}
     </div>
   );

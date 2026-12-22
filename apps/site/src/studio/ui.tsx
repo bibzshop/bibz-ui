@@ -1,27 +1,23 @@
 /**
- * The studio's building blocks. For the bubble: `Group`, `Control` (says what
- * it reaches so the stage can point at it, and what it does so the bubble's
- * footer can explain it), `SliderRow`, `Tile`, `Note`. For the stage: `Spot`
- * (a region that lights up when a control reaching it is hovered or moved) and
- * `ThemeTile` (a box that renders its children in any theme).
+ * What the studio's panel is made of: `Section`, `Fold` (advanced settings,
+ * closed), `SliderRow` (paints while it moves, writes when it is let go),
+ * `Pick` (a choice shown by its preview), `ColorDot`, and `Mini`, a small
+ * living screen in any theme.
  */
-import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useState } from "react";
+import { Badge } from "@/registry/base/ui/badge";
+import { Button } from "@/registry/base/ui/button";
+import { Card } from "@/registry/base/ui/card";
+import { ColorPicker, ColorPickerContent, ColorPickerTrigger } from "@/registry/base/ui/color-picker";
 import { Slider } from "@/registry/base/ui/slider";
-import type { FontId } from "@/registry/core/lib/fonts";
-import { Check, Info, RotateCcw } from "@/registry/core/lib/icons";
-import { applyTheme, type Theme } from "@/registry/core/lib/theme";
+import { Switch } from "@/registry/base/ui/switch";
+import { Check, ChevronDown, RotateCcw } from "@/registry/core/lib/icons";
+import type { Theme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
-import { loadFont } from "../fonts";
-import { focus, type ThemeUpdate, useFocused, useTouched } from "./state";
+import { ThemeFrame } from "./live";
+import { useStudioContext } from "./state";
 
-export interface PanelProps {
-  readonly theme: Theme;
-  readonly onChange: (next: ThemeUpdate) => void;
-}
-
-/* ── the bubble ──────────────────────────────────────────────────────────── */
-
-export function Group({
+export function Section({
   title,
   action,
   children,
@@ -33,9 +29,9 @@ export function Group({
   className?: string;
 }) {
   return (
-    <section className={cn("space-y-2.5 border-b border-line px-3.5 py-3.5 last:border-b-0", className)}>
-      <div className="flex min-h-5 items-center justify-between gap-2">
-        <h3 className="font-mono text-2xs tracking-[0.09em] text-muted-foreground uppercase">{title}</h3>
+    <section aria-label={title} className={cn("space-y-2.5", className)}>
+      <div className="flex min-h-6 items-center justify-between gap-2">
+        <h3 className="text-[13px] font-medium">{title}</h3>
         {action}
       </div>
       {children}
@@ -43,246 +39,275 @@ export function Group({
   );
 }
 
-export interface Explain {
-  /** What it reaches on the stage: `material.frost`, `radius`… */
-  readonly k: string;
-  /** Its name and what it does, shown in the bubble's footer while it is under the pointer. */
-  readonly label: string;
-  readonly hint?: string;
-}
-
-/** Wraps a control: while the pointer or the focus is on it, the stage points at what it reaches. */
-export function Control({
-  k,
-  label,
-  hint,
-  className,
-  children,
-}: Explain & { className?: string; children: ReactNode }) {
-  const on = () => focus.set({ key: k, label, hint });
-  const off = () => focus.set((f) => (f.key === k ? { key: null } : f));
-  return (
-    <div className={className} onPointerEnter={on} onPointerLeave={off} onFocus={on} onBlur={off}>
-      {children}
-    </div>
-  );
-}
-
-/** A small text button in a group's header (`Reset`, `Play`). */
-export function GroupAction({
-  onClick,
-  disabled,
-  children,
-}: {
-  onClick: () => void;
-  disabled?: boolean;
-  children: ReactNode;
-}) {
+/** A quiet text button in a section's header: reset, replay. */
+export function SectionAction({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
-      disabled={disabled}
       onClick={onClick}
-      className="inline-flex items-center gap-1 font-mono text-2xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3"
+      className="-mr-1.5 inline-flex h-6 items-center gap-1 rounded-sm px-1.5 text-xs text-muted-foreground transition-colors duration-fast hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&_svg]:size-3"
     >
       {children}
     </button>
   );
 }
 
+export const ResetAction = ({ onClick, children = "Reset" }: { onClick: () => void; children?: ReactNode }) => (
+  <SectionAction onClick={onClick}>
+    <RotateCcw /> {children}
+  </SectionAction>
+);
+
+/** Advanced settings: one line until it is opened. */
+export function Fold({ title, summary, children }: { title: string; summary?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="border-t border-line">
+      <summary className="-mx-2 flex h-11 cursor-pointer list-none items-center gap-2 rounded-(--field-radius) px-2 text-[13px] font-medium transition-colors duration-fast hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        <span className="shrink-0">{title}</span>
+        <span className="ml-auto truncate text-xs font-normal text-muted-foreground">{summary}</span>
+        <ChevronDown
+          className={cn(
+            "size-3.5 shrink-0 text-muted-foreground transition-transform duration-fast motion-reduced:transition-none",
+            open && "rotate-180",
+          )}
+        />
+      </summary>
+      {open && <div className="space-y-4 pt-1 pb-4">{children}</div>}
+    </details>
+  );
+}
+
+export const Folds = ({ children }: { children: ReactNode }) => (
+  <div className="border-b border-line empty:hidden">{children}</div>
+);
+
 export function SliderRow({
-  k,
   label,
-  hint,
   value,
   min,
   max,
   step = 1,
-  format = (v: number) => String(v),
-  onChange,
+  format = String,
+  update,
   onReset,
-  track,
-}: Explain & {
+  shown,
+}: {
+  label: string;
   value: number;
   min: number;
   max: number;
   step?: number;
   format?: (v: number) => string;
-  onChange: (v: number) => void;
-  /** Shown when the value overrides a default: back to it. */
+  /** The theme with this value. */
+  update: (theme: Theme, value: number) => Theme;
+  /** Given while the value overrides a default. */
   onReset?: () => void;
-  /** A gradient shown as the slider's scale (a hue wheel, an intensity ramp). */
-  track?: string;
+  /** What to read at rest instead of the number ("style's own"). */
+  shown?: string;
 }) {
+  const { draft, commit } = useStudioContext();
+  const [moving, setMoving] = useState<number | null>(null);
   return (
-    <Control k={k} label={label} hint={hint} className="space-y-1.5">
-      <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="font-medium text-foreground">{label}</span>
-        <span className="flex items-center gap-1.5 font-mono text-2xs text-muted-foreground tabular-nums">
-          {format(value)}
+    <div className="space-y-2">
+      <div className="flex h-5 items-center justify-between gap-2 text-[13px]">
+        <span>{label}</span>
+        <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
           {onReset && (
             <button
               type="button"
-              aria-label={`Reset ${label}`}
-              title="Back to the default"
+              aria-label={`Reset ${label.toLowerCase()}`}
               onClick={onReset}
-              className="text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="grid size-6 place-items-center rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               <RotateCcw className="size-3" />
             </button>
           )}
+          {moving === null && shown ? shown : format(moving ?? value)}
         </span>
       </div>
-      {track && <div className="h-1.5 rounded-full border border-line/60" style={{ background: track }} />}
       <Slider
-        thumbProps={{ "aria-label": label }}
-        value={[value]}
+        aria-label={label}
+        formatValue={format}
+        value={[moving ?? value]}
         min={min}
         max={max}
         step={step}
-        onValueChange={([v]) => v !== undefined && onChange(v)}
+        onValueChange={([v]) => {
+          if (v === undefined) return;
+          setMoving(v);
+          draft((t) => update(t, v));
+        }}
+        onValueCommit={() => {
+          commit();
+          setMoving(null);
+        }}
       />
-    </Control>
-  );
-}
-
-/** A choice: an optional preview, a name, a line of meta. */
-export function Tile({
-  k,
-  label,
-  hint,
-  selected,
-  onSelect,
-  title,
-  meta,
-  preview,
-  className,
-}: Omit<Explain, "label"> & {
-  label?: string;
-  selected: boolean;
-  onSelect: () => void;
-  title: ReactNode;
-  meta?: ReactNode;
-  preview?: ReactNode;
-  className?: string;
-}) {
-  return (
-    <Control k={k} label={label ?? (typeof title === "string" ? title : k)} hint={hint} className="min-w-0">
-      <button
-        type="button"
-        aria-pressed={selected}
-        onClick={onSelect}
-        className={cn(
-          "group relative flex w-full min-w-0 flex-col gap-1.5 rounded-(--field-radius) border border-line bg-card p-1.5 text-left transition-[border-color,background-color] duration-fast hover:border-line-strong focus-visible:outline-2 focus-visible:outline-ring",
-          selected && "border-primary bg-selected/60 ring-1 ring-primary/40",
-          className,
-        )}
-      >
-        {preview}
-        <span className="flex min-w-0 items-center justify-between gap-1 px-0.5">
-          <span className="min-w-0">
-            <span className="block truncate text-xs leading-tight font-medium text-foreground">{title}</span>
-            {meta && (
-              <span className="block truncate font-mono text-2xs leading-tight text-muted-foreground">{meta}</span>
-            )}
-          </span>
-          {selected && <Check className="size-3 shrink-0 text-primary" />}
-        </span>
-      </button>
-    </Control>
-  );
-}
-
-/** Why a control may show nothing, with the way out. */
-export function Note({ children, action }: { children: ReactNode; action?: ReactNode }) {
-  return (
-    <div className="flex items-start gap-2 rounded-(--field-radius) border border-warning/40 bg-warning/10 px-2.5 py-2 text-xs leading-snug text-foreground">
-      <Info className="mt-0.5 size-3.5 shrink-0 text-warning" />
-      <div className="min-w-0 flex-1">{children}</div>
-      {action}
     </div>
   );
 }
 
-/* ── the stage ───────────────────────────────────────────────────────────── */
-
-/**
- * A region of the stage. It carries a dashed outline and its name while a
- * control that reaches it is under the pointer, and flashes when that control
- * moves: where to look, and proof that something changed.
- */
-export function Spot({
-  on,
+/** A choice shown by its preview: the preview is a picture, the button lies over it. */
+export function Pick({
   label,
-  className,
+  title,
+  selected,
+  onSelect,
   children,
+  caption = true,
+  className,
 }: {
-  /** The keys that reach it (`material`, `radius`, `color.surface`…). */
-  on: readonly string[];
   label: string;
+  /** Said on hover: what it does. */
+  title?: string;
+  selected: boolean;
+  onSelect: () => void;
+  children?: ReactNode;
+  /** Writes the label under the preview. */
+  caption?: boolean;
   className?: string;
-  children: ReactNode;
 }) {
-  const tick = useTouched(on);
-  const focused = useFocused(on);
   return (
-    <div className={cn("relative", className)}>
-      {children}
-      {tick > 0 && <span key={tick} aria-hidden className="studio-flash" />}
-      {focused && (
-        <span aria-hidden className="studio-point">
-          <span>{label}</span>
+    <div className={cn("group/pick relative min-w-0", className)}>
+      {children && (
+        <div
+          className={cn(
+            "relative overflow-hidden rounded-(--field-radius) border border-line transition-[border-color,box-shadow] duration-fast group-hover/pick:border-line-strong",
+            selected && "ring-2 ring-primary ring-offset-2 ring-offset-background",
+          )}
+        >
+          {children}
+        </div>
+      )}
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={selected}
+        title={title}
+        onClick={onSelect}
+        className={cn(
+          "w-full rounded-(--field-radius) text-left outline-none after:absolute after:inset-0 after:z-10 after:rounded-(--field-radius) focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring",
+          caption
+            ? cn(
+                "block truncate pt-1.5 text-xs text-muted-foreground transition-colors duration-fast group-hover/pick:text-foreground",
+                selected && "font-medium text-foreground",
+              )
+            : "absolute inset-0",
+        )}
+      >
+        {caption && label}
+      </button>
+      {selected && !caption && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute right-2.5 bottom-2.5 z-10 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground shadow-(--card-shadow)"
+        >
+          <Check className="size-3" />
         </span>
       )}
     </div>
   );
 }
 
-/** Renders its children in `theme`, scoped to the box (style, palette, mode, material, backdrop, fonts). */
-export function ThemeTile({
-  theme,
+/** A colour: its swatch opens the picker, the stage follows while it moves. */
+export function ColorDot({
+  label,
+  value,
+  update,
   className,
-  style,
-  live = false,
-  children,
 }: {
-  theme: Theme;
+  label: string;
+  value: string | undefined;
+  update: (theme: Theme, hex: string) => Theme;
   className?: string;
-  style?: CSSProperties;
-  /** The content stays interactive (a stage panel) instead of being a picture (a choice's preview). */
-  live?: boolean;
-  children: ReactNode;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (ref.current) applyTheme(ref.current, theme);
-    for (const face of [theme.fonts.display, theme.fonts.body]) if (face !== "style") void loadFont(face as FontId);
-  }, [theme]);
+  const { draft } = useStudioContext();
   return (
-    <div
-      ref={ref}
-      aria-hidden={live ? undefined : true}
-      inert={!live}
-      style={style}
-      className={cn("relative overflow-hidden bg-background text-foreground", className)}
+    <ColorPicker
+      label={label}
+      value={value?.startsWith("#") ? value : "#808080"}
+      onValueChange={(hex) => draft((t) => update(t, hex), true)}
     >
-      {children}
+      <ColorPickerTrigger asChild>
+        <button
+          type="button"
+          aria-label={value ? `${label}: ${value}` : `${label}: the style's own`}
+          className={cn(
+            "size-7 shrink-0 rounded-(--field-radius) border border-line-strong outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            !value && "bg-[repeating-linear-gradient(45deg,var(--line-strong)_0_2px,transparent_2px_6px)]",
+            className,
+          )}
+          style={value ? { backgroundColor: value } : undefined}
+        />
+      </ColorPickerTrigger>
+      <ColorPickerContent />
+    </ColorPicker>
+  );
+}
+
+/** Why a setting would show nothing, with the way out. */
+export function Hint({ children, action, onAction }: { children: ReactNode; action: string; onAction: () => void }) {
+  return (
+    <div className="flex items-center gap-3 rounded-(--field-radius) bg-muted px-3 py-2 text-xs text-pretty text-muted-foreground">
+      <p className="min-w-0 flex-1">{children}</p>
+      <Button type="button" size="xs" variant="outline" onClick={onAction}>
+        {action}
+      </Button>
     </div>
   );
 }
 
-/** A miniature screen: a card with a heading, a line of text and two buttons. */
-export function TileSample({ title }: { title?: string }) {
+/* ── miniatures ──────────────────────────────────────────────────────────── */
+
+const BARS = [38, 62, 46, 80, 58, 100, 72] as const;
+
+/** The real components at half size, wearing any theme. Its bars grow in that theme's own motion on hover. */
+export function Mini({ theme, name, className }: { theme: Theme; name?: string; className?: string }) {
   return (
-    <div className="flex h-full flex-col justify-end p-1.5">
-      <div className="space-y-1 rounded-(--card-radius) border border-line bg-card surface-card p-1.5 shadow-(--card-shadow)">
-        {title && <div className="truncate text-2xs leading-none font-semibold type-display">{title}</div>}
-        <div className="h-1 w-3/4 rounded-full bg-muted-foreground/30" />
-        <div className="flex gap-1">
-          <span className="h-2.5 w-6 rounded-(--button-radius) bg-primary" />
-          <span className="h-2.5 w-6 rounded-(--button-radius) border border-line bg-background" />
-        </div>
+    <ThemeFrame theme={theme} className={cn("h-28", className)}>
+      <div className="absolute top-0 left-0 flex size-[200%] origin-top-left scale-50 flex-col p-3.5">
+        <Card padding="none" className="min-h-0 flex-1 justify-between gap-2 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="truncate text-[26px] leading-tight font-semibold type-display">{name ?? "Aa"}</span>
+            {name ? <Switch defaultChecked tabIndex={-1} /> : <Badge>New</Badge>}
+          </div>
+          <div className="flex min-h-0 flex-1 items-end gap-1.5">
+            {BARS.map((h, i) => (
+              <span
+                key={h}
+                data-studio-bar
+                className={cn("flex-1 rounded-[2px]", i === 5 ? "bg-primary" : "bg-chart-1/45")}
+                style={{ height: `${h}%`, "--i": i } as React.CSSProperties}
+              />
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" tabIndex={-1}>
+              Publish
+            </Button>
+            <Button size="sm" variant="outline" tabIndex={-1}>
+              Later
+            </Button>
+          </div>
+        </Card>
       </div>
-    </div>
+    </ThemeFrame>
+  );
+}
+
+/** A card, a line and two buttons: enough to tell a style or a material apart at the size of a stamp. */
+export function Stamp({ theme, className }: { theme: Theme; className?: string }) {
+  return (
+    <ThemeFrame theme={theme} className={cn("h-16", className)}>
+      <div className="absolute top-0 left-0 flex size-[200%] origin-top-left scale-50 p-3">
+        <Card padding="none" className="flex-1 justify-center gap-3 p-4">
+          <span className="text-xl leading-none font-semibold type-display">Aa</span>
+          <div className="flex gap-2">
+            <Button size="xs" tabIndex={-1} className="min-w-0 flex-1" />
+            <Button size="xs" variant="outline" tabIndex={-1} className="min-w-0 flex-1" />
+          </div>
+        </Card>
+      </div>
+    </ThemeFrame>
   );
 }

@@ -107,9 +107,9 @@ function CompareColumn({
   };
 
   return (
-    <article className="flex min-w-0 flex-col gap-4 rounded-(--card-radius) border border-line bg-card p-4 shadow-(--card-shadow)">
+    <article className="flex min-w-0 flex-col gap-5">
       {/* Card Header */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+      <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm bg-surface-sunken font-mono text-2xs font-medium text-muted-foreground">
             {String.fromCharCode(65 + index)}
@@ -169,7 +169,7 @@ function CompareColumn({
       </header>
 
       {/* Synchronized Editable Specimen */}
-      <div className={cn("transition-opacity duration-base", !ready && "opacity-40")}>
+      <div className={cn("transition-opacity duration-base", !ready && "opacity-0")}>
         <label className="sr-only" htmlFor={`compare-specimen-${id}`}>
           Editable specimen for {font.name}
         </label>
@@ -180,7 +180,7 @@ function CompareColumn({
           value={controls.sample}
           onChange={(e) => onSampleChange(e.target.value)}
           spellCheck={false}
-          className="w-full resize-y rounded-md border border-line/70 bg-surface-sunken/40 px-3.5 py-3 text-foreground outline-none transition-colors focus:border-primary/50 focus:bg-surface-sunken/70"
+          className="w-full resize-y rounded-md border border-line bg-transparent px-3 py-3 text-foreground outline-none transition-colors duration-fast focus-visible:border-ring"
           style={{
             fontFamily: font.family,
             fontSize: `${controls.size}px`,
@@ -196,16 +196,16 @@ function CompareColumn({
         className={cn(
           "grid gap-4 transition-opacity duration-base",
           layout === "stacked" ? "md:grid-cols-3" : "grid-cols-1",
-          !ready && "opacity-40",
+          !ready && "opacity-0",
         )}
       >
         {/* Paragraph Readability */}
-        <div className="space-y-2 rounded-md border border-line/60 bg-background/60 p-3">
+        <div className="space-y-2 border-t border-line pt-4">
           <div className="flex items-center justify-between text-2xs font-medium text-muted-foreground">
             <span>Paragraph readability</span>
             <span className="font-mono">14px / 1.6</span>
           </div>
-          <p className="text-sm leading-relaxed text-foreground/90" style={{ fontFamily: font.family }}>
+          <p className="text-sm leading-relaxed text-foreground" style={{ fontFamily: font.family }}>
             {READABILITY_COPY}
           </p>
           {widthPct !== undefined && (
@@ -216,7 +216,7 @@ function CompareColumn({
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-primary/70 transition-[width] duration-base"
+                  className="h-full rounded-full bg-primary transition-[width] duration-base"
                   style={{ width: `${Math.min(100, Math.round((widthPct / 135) * 100))}%` }}
                 />
               </div>
@@ -225,7 +225,7 @@ function CompareColumn({
         </div>
 
         {/* Glyph & Ligature Strip */}
-        <div className="space-y-2 rounded-md border border-line/60 bg-background/60 p-3">
+        <div className="space-y-2 border-t border-line pt-4">
           <div className="flex items-center justify-between text-2xs font-medium text-muted-foreground">
             <span>Glyphs & ligatures</span>
             <span className="font-mono">A–Z · 0–9</span>
@@ -235,8 +235,8 @@ function CompareColumn({
             style={{ fontFamily: font.family, fontWeight: controls.weight }}
           >
             <p className="tracking-wide">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
-            <p className="text-foreground/85">abcdefghijklmnopqrstuvwxyz</p>
-            <p className="tabular-nums text-foreground/85">0123456789 !?&amp;@#$%€£¥—…</p>
+            <p className="text-foreground">abcdefghijklmnopqrstuvwxyz</p>
+            <p className="tabular-nums text-foreground">0123456789 !?&amp;@#$%€£¥—…</p>
             <p className="rounded bg-surface-sunken px-2 py-1 text-xs text-muted-foreground">
               {"fi fl ff ffi · -> => !== === <= >= :: //"}
             </p>
@@ -245,7 +245,7 @@ function CompareColumn({
 
         {/* UI Control Preview */}
         <div
-          className="flex flex-col justify-between gap-3 rounded-md border border-line/60 bg-background/60 p-3"
+          className="flex flex-col justify-between gap-3 border-t border-line pt-4"
           style={{ fontFamily: font.family }}
         >
           <div className="flex items-center justify-between gap-2">
@@ -260,7 +260,7 @@ function CompareColumn({
               Subtle hierarchy across buttons, badges, and KPI figures.
             </p>
           </div>
-          <div className="flex items-baseline justify-between rounded-md bg-surface-sunken/70 px-2.5 py-1.5">
+          <div className="flex items-baseline justify-between rounded-md bg-surface-sunken px-2.5 py-1.5">
             <span className="text-lg font-semibold tabular-nums text-foreground">$48,290</span>
             <span className="inline-flex items-center gap-0.5 text-xs font-medium text-success tabular-nums">
               <TrendingUp className="size-3" />
@@ -321,7 +321,7 @@ function OverlayBench({ fonts, controls }: { fonts: readonly FontOption[]; contr
   const sampleText = controls.sample.trim() || "Hamburgefonstiv 0123456789";
 
   return (
-    <div className="space-y-4 rounded-(--card-radius) border border-line bg-card p-5 shadow-(--card-shadow)">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
@@ -376,7 +376,7 @@ function OverlayBench({ fonts, controls }: { fonts: readonly FontOption[]; contr
         ascenders, kerning, and horizontal width directly.
       </p>
 
-      <div className="relative overflow-x-auto rounded-lg border border-line bg-surface-sunken/50 px-6 py-10">
+      <div className="relative overflow-x-auto rounded-lg border border-line bg-surface-sunken px-6 py-10">
         {showGuides && (
           <div
             aria-hidden="true"
@@ -420,7 +420,7 @@ function OverlayBench({ fonts, controls }: { fonts: readonly FontOption[]; contr
           { label: "Layer A", dot: "bg-primary", font: fontA },
           { label: "Layer B", dot: "bg-destructive", font: fontB },
         ].map(({ label, dot, font }) => (
-          <div key={label} className="rounded-md border border-line/70 bg-background p-3">
+          <div key={label} className="border-t border-line pt-4">
             <div className="mb-1.5 flex items-center gap-2 text-xs">
               <span className={cn("size-2 rounded-full", dot)} aria-hidden="true" />
               <span className="font-medium text-foreground">{font.name}</span>

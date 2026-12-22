@@ -1,17 +1,20 @@
 /**
- * The calm side of the Signal design: a content page is a column of solid,
- * outlined panels on the still sunken ground the frame lays off the home page
- * (the animated field is the home page's alone). Text always sits on a panel.
+ * The grammar of a page: a title and one line on the page's own ground, then sections a hairline
+ * apart. No panel around the content: what is framed on this site is a component.
  */
 import type { ComponentProps, ReactNode } from "react";
-import { Link } from "react-router";
+import { ArrowLeft, ArrowRight } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
-import { NAV } from "./nav";
+import { SiteLink } from "./link";
 
-/** A panel's ground and outline: what separates it from the page ground in every style. */
+/** A framed area: what separates a stage from the page in every style. */
 export const PANEL = "border border-line bg-background";
 
-const WIDTHS = { text: "max-w-4xl", wide: "max-w-[92rem]", full: "max-w-none" } as const;
+/** The column on the left of a page: it stays while the page scrolls. */
+export const RAIL =
+  "sticky top-12 hidden h-fit max-h-[calc(100svh-3rem)] w-52 shrink-0 overflow-y-auto overscroll-contain [scrollbar-width:thin] lg:block";
+
+const WIDTHS = { text: "max-w-[52rem]", wide: "max-w-[92rem]", full: "max-w-none" } as const;
 
 export function Page({
   width = "wide",
@@ -20,8 +23,9 @@ export function Page({
 }: ComponentProps<"main"> & { width?: keyof typeof WIDTHS }) {
   return (
     <main
+      tabIndex={-1}
       className={cn(
-        "mx-auto flex w-full flex-col gap-2 px-2 pt-2 pb-2 sm:gap-3 sm:px-6 sm:pt-6 sm:pb-6 lg:px-8",
+        "mx-auto flex w-full min-w-0 flex-col gap-8 px-4 pt-6 pb-16 outline-none sm:px-6 sm:pt-10 lg:px-8",
         WIDTHS[width],
         className,
       )}
@@ -38,42 +42,53 @@ export function PageHeader({
 }: {
   title: ReactNode;
   lead?: ReactNode;
-  /** What sits under the lead: actions, counts, a switch. */
+  /** Beside the title on a wide screen, under it on a phone: actions, a switch. */
   children?: ReactNode;
   className?: string;
 }) {
   return (
-    <header className={cn(PANEL, "p-5 sm:p-10", className)}>
-      <h1 className="max-w-[18ch] text-[clamp(2rem,5vw,4.25rem)] leading-[0.95] font-semibold text-balance type-display">
-        {title}
-      </h1>
-      {lead && <p className="mt-4 max-w-[62ch] text-pretty text-muted-foreground">{lead}</p>}
-      {children && <div className="mt-6">{children}</div>}
+    <header className={cn("flex flex-wrap items-end justify-between gap-x-8 gap-y-4", className)}>
+      <div className="min-w-0">
+        <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance type-display sm:text-4xl">
+          {title}
+        </h1>
+        {lead && <p className="mt-1.5 max-w-[60ch] text-pretty text-muted-foreground">{lead}</p>}
+      </div>
+      {children && <div className="min-w-0 max-w-full">{children}</div>}
     </header>
   );
 }
 
+/** A section of a page, a hairline under the one before. */
 export function Panel({ className, ...props }: ComponentProps<"section">) {
-  return <section className={cn(PANEL, "p-4 sm:p-8", className)} {...props} />;
+  return <section className={cn("min-w-0 border-t border-line bg-background pt-6", className)} {...props} />;
 }
 
-export function SiteFooter({ className }: { className?: string }) {
+interface Neighbour {
+  readonly to: string;
+  readonly label: string;
+}
+
+/** Where to go when the page is read: the one before, the one after. */
+export function Neighbours({ previous, next }: { previous?: Neighbour | undefined; next?: Neighbour | undefined }) {
+  const link =
+    "group flex min-w-0 items-center gap-2 rounded-sm py-2 text-muted-foreground transition-colors duration-fast hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
   return (
-    <footer
-      className={cn(
-        "relative mt-auto flex flex-wrap gap-x-6 gap-y-2 border-t border-line bg-background px-4 py-5 font-mono text-xs text-muted-foreground sm:px-8",
-        className,
+    <nav aria-label="Previous and next" className="mt-16 flex justify-between gap-6 border-t border-line pt-4 text-sm">
+      {previous ? (
+        <SiteLink to={previous.to} rel="prev" className={link}>
+          <ArrowLeft className="size-4 shrink-0" />
+          <span className="truncate">{previous.label}</span>
+        </SiteLink>
+      ) : (
+        <span />
       )}
-    >
-      <span className="text-foreground">Bibz UI</span>
-      {NAV.map((n) => (
-        <Link key={n.to} to={n.to} className="hover:text-foreground">
-          {n.label}
-        </Link>
-      ))}
-      <a href="/llms.txt" className="hover:text-foreground sm:ml-auto">
-        llms.txt
-      </a>
-    </footer>
+      {next && (
+        <SiteLink to={next.to} rel="next" className={cn(link, "text-right")}>
+          <span className="truncate">{next.label}</span>
+          <ArrowRight className="size-4 shrink-0" />
+        </SiteLink>
+      )}
+    </nav>
   );
 }

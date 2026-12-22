@@ -9,16 +9,12 @@ import {
   BACKDROPS,
   type Easing,
   MATERIALS,
-  type Pose,
   parseAnimation,
   REVEALS,
-  resolveMaterial,
-  resolveReveal,
   SHADOW_KINDS,
   springEasing,
   TARGETS,
   TEXTURES,
-  type Wipe,
 } from "@/registry/core/lib/engine";
 import { FONTS, type FontChoice } from "@/registry/core/lib/fonts";
 import { EFFECT_STYLES, resolveThemeEffect, type Theme } from "@/registry/core/lib/theme";
@@ -59,39 +55,7 @@ export function finishWords(theme: Theme): string {
 
 /* ── motion in words ─────────────────────────────────────────────────────── */
 
-const px = (n: number) => `${Math.round(n * 10) / 10}px`;
-const deg = (n: number) => `${Math.round(n * 10) / 10}°`;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
-
-/** What a pose does on the way to rest, one short clause per property that moves. */
-export function describePose(pose: Pose, what: "enter" | "overlay"): string[] {
-  const out: string[] = [];
-  const opacity = pose.opacity ?? 0;
-  if (opacity < 1) out.push(opacity === 0 ? "fades in from invisible" : `fades in from ${pct(opacity)} opacity`);
-  const d = pose.distance ?? 0;
-  if (d !== 0)
-    out.push(
-      what === "overlay"
-        ? `travels ${px(Math.abs(d))} out of its trigger`
-        : `rises ${px(Math.abs(d))} into place${d < 0 ? " (from above)" : ""}`,
-    );
-  const s = pose.scale ?? 1;
-  if (s !== 1) out.push(s < 1 ? `grows from ${pct(s)} of its size` : `shrinks down from ${pct(s)}`);
-  if (pose.rotate) out.push(`turns ${deg(pose.rotate)} back to straight`);
-  if (pose.rotateX) out.push(`folds down from ${deg(Math.abs(pose.rotateX))} (tilted on its top edge)`);
-  if (pose.skew) out.push(`straightens from a ${deg(pose.skew)} slant`);
-  if (pose.blur) out.push(`comes into focus from a ${px(pose.blur)} blur`);
-  if (out.length === 0) out.push("appears at once, with no movement of its own");
-  return out;
-}
-
-export const WIPE_WORDS: Record<Wipe, string> = {
-  none: "No clip: the whole element is visible as it moves.",
-  left: "Clipped from the left edge, uncovered like a line being typed.",
-  top: "Clipped from the top, uncovered downwards.",
-  letterbox: "Two bars open from the middle, like a cinema letterbox.",
-  iris: "A circle opens from the trigger, like a camera iris.",
-};
 
 export function describeEasing(easing: Easing): { title: string; body: string } {
   if (easing.type === "spring") {
@@ -153,43 +117,6 @@ export function sampleEasing(easing: Easing, count = 60): [number, number][] {
     out.push([cubic(x1, x2, t), cubic(y1, y2, t)]);
   }
   return out;
-}
-
-/* ── layer summaries ─────────────────────────────────────────────────────── */
-
-export function materialSummary(theme: Theme): string {
-  const resolved = resolveMaterial(theme.material);
-  const name = MATERIALS.find((m) => m.id === resolved)?.name ?? resolved;
-  return theme.material.id === "auto" ? `As styled (${name})` : name;
-}
-
-export function revealSummary(theme: Theme): string {
-  const r = resolveReveal(theme.material);
-  return REVEALS.find((x) => x.id === r)?.name ?? r;
-}
-
-export function atmosphereSummary(theme: Theme): string {
-  const backdrop = backdropName(theme.atmosphere.backdrop);
-  const finishes = TARGETS.filter((t) => theme.atmosphere.targets[t.id].texture !== "none").length;
-  return finishes ? `${backdrop} + ${finishes} finish${finishes > 1 ? "es" : ""}` : backdrop;
-}
-
-export function colorSummary(theme: Theme): string {
-  const scheme = schemeOf(theme.tweaks.colors, theme.tweaks.dark);
-  const palette = scheme
-    ? `${scheme.name} · ${theme.tweaks.colors?.accent?.toUpperCase()}`
-    : theme.palette === "custom"
-      ? `Custom ${theme.hue}°`
-      : paletteName(theme.palette);
-  const mode = theme.mode === "system" ? "system mode" : theme.mode;
-  return `${palette} · ${mode}`;
-}
-
-export function typeSummary(theme: Theme): string {
-  const display = theme.fonts.display === "style" ? null : fontName(theme.fonts.display);
-  const body = theme.fonts.body === "style" ? null : fontName(theme.fonts.body);
-  const faces = display || body ? [display, body].filter(Boolean).join(" / ") : "Style's faces";
-  return `${faces} · ${theme.icons.set}`;
 }
 
 /* ── change log ──────────────────────────────────────────────────────────── */

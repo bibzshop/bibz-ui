@@ -91,11 +91,11 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       {/* Live Multi-Size Preview */}
-      <div className="space-y-3 rounded-(--card-radius) border border-line bg-card p-3 sm:p-4">
+      <div className="space-y-3 min-w-0">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Live Preview</h3>
+          <h2 className="text-xs font-medium text-foreground">Preview</h2>
           {isMultiFrame && (
             <span className="rounded-pill bg-primary/10 px-2 py-0.5 font-mono text-2xs text-primary">
               {playing ? `Playing ${doc.fps}fps` : `${doc.frames.length}f paused`}
@@ -104,7 +104,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
         </div>
 
         {/* Scale ruler: 16 / 24 / 32 / 48 / 64 */}
-        <div className="flex flex-wrap items-end justify-between gap-2 rounded-md border border-line bg-surface-sunken px-3 py-4">
+        <div className="flex flex-wrap items-end justify-between gap-2 rounded-md bg-surface-sunken px-3 py-4">
           {PREVIEW_SIZES.map((px) => (
             <div key={px} className="flex flex-col items-center gap-1.5">
               <div className="grid place-items-center text-foreground">
@@ -140,7 +140,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
             <span className="text-2xs text-muted-foreground">Surface</span>
           </div>
 
-          <div className="flex flex-col items-center justify-center gap-1.5 rounded-md border border-line bg-foreground p-2.5 text-background">
+          <div className="flex flex-col items-center justify-center gap-1.5 rounded-md bg-foreground p-2.5 text-background">
             <AnimatedPixelIcon
               frames={doc.frames}
               activeFrameIndex={activeFrame}
@@ -151,7 +151,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
               playbackMode={doc.playbackMode}
               pixelSize={28}
             />
-            <span className="text-2xs opacity-75">Inverted</span>
+            <span className="text-2xs">Inverted</span>
           </div>
 
           <div className="flex flex-col items-center justify-center gap-1.5 rounded-md bg-primary p-2.5 text-primary-foreground">
@@ -165,7 +165,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
               playbackMode={doc.playbackMode}
               pixelSize={28}
             />
-            <span className="text-2xs opacity-80">Accent</span>
+            <span className="text-2xs">Accent</span>
           </div>
         </div>
 
@@ -213,9 +213,9 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
       </div>
 
       {/* Production Exports */}
-      <div className="space-y-3 rounded-(--card-radius) border border-line bg-card p-3 sm:p-4">
+      <div className="space-y-3 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Export Code</h3>
+          <h2 className="text-xs font-medium text-foreground">Export</h2>
           <div className="flex items-center gap-1">
             <Button type="button" size="xs" variant="outline" onClick={() => copyText(exportTab, activeCode)}>
               {copiedKey === exportTab ? <Check className="size-3" /> : <Copy className="size-3" />}
@@ -229,7 +229,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
         </div>
 
         {/* Export format tabs */}
-        <div className="flex flex-wrap items-center gap-1 rounded-md border border-line bg-surface-sunken p-0.5">
+        <div className="flex flex-wrap items-center gap-1 rounded-md bg-surface-sunken p-0.5">
           {(
             [
               { id: "svg", label: isMultiFrame && animateSvg ? "Animated SVG" : "SVG", icon: FileCode },
@@ -259,7 +259,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
 
         {/* Toggle Static vs Animated SVG when multi-frame */}
         {exportTab === "svg" && isMultiFrame && (
-          <div className="flex items-center justify-between rounded-md border border-line bg-surface-sunken px-2.5 py-1.5 text-xs">
+          <div className="flex items-center justify-between rounded-md bg-surface-sunken px-2.5 py-1.5 text-xs">
             <span className="text-muted-foreground">SVG Mode</span>
             <div className="flex gap-1">
               <button
@@ -305,7 +305,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
               </Button>
             </div>
             {showImportBox && (
-              <div className="space-y-2 rounded-md border border-line bg-surface-sunken p-2">
+              <div className="space-y-2 rounded-md bg-surface-sunken p-2">
                 <textarea
                   rows={5}
                   value={importDraft}

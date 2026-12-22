@@ -1,13 +1,13 @@
 /**
- * Explore tab: searchable, genre-filterable catalog of all Fontsource faces
- * with live typography controls, card vs waterfall preview, one-click role
- * assignment to the live theme, and "+ Compare" selection.
+ * Explore: every face on the same words, one line each, by genre. A face opens on its scale, what
+ * the site can use it for, and the line that installs it. Up to four go to the comparison.
  */
-import { useMemo, useRef, useState } from "react";
-import { Badge } from "@/registry/base/ui/badge";
+import { type CSSProperties, useDeferredValue, useMemo, useRef, useState } from "react";
 import { Button } from "@/registry/base/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/base/ui/collapsible";
 import { Input } from "@/registry/base/ui/input";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
+import { ToggleChip } from "@/registry/base/ui/toggle-chip";
 import {
   FONT_GENRES,
   FONTS,
@@ -16,10 +16,10 @@ import {
   type FontOption,
   type FontRole,
 } from "@/registry/core/lib/fonts";
-import { ArrowLeftRight, Check, LayoutGrid, LayoutList, Plus, Search, X } from "@/registry/core/lib/icons";
+import { Check, ChevronRight, Plus, Search } from "@/registry/core/lib/icons";
 import { useTheme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
-import { CopyButton } from "../code-block";
+import { CopyLine } from "../copy-line";
 import { TypographyControlBar } from "./controls";
 import {
   fontInstallCommand,
@@ -30,148 +30,103 @@ import {
   useLazyFont,
 } from "./data";
 
-type ExploreLayout = "grid" | "waterfall";
+const STEPS = [42, 28, 20, 15, 12] as const;
+const ROLES: Readonly<Record<FontRole, string>> = { display: "Titles", body: "Text", code: "Code" };
 
-const WATERFALL_STEPS = [42, 28, 20, 15, 12] as const;
-
-function FontSpecimenCard({
+function Face({
   font,
   controls,
-  layout,
-  inCompare,
-  compareFull,
-  onToggleCompare,
+  picked,
+  full,
+  onPick,
 }: {
   font: FontOption;
   controls: TypographyControls;
-  layout: ExploreLayout;
-  inCompare: boolean;
-  compareFull: boolean;
-  onToggleCompare: (id: FontId) => void;
+  /** In the comparison. */
+  picked: boolean;
+  /** The comparison takes no more. */
+  full: boolean;
+  onPick: (id: FontId) => void;
 }) {
   const { theme, setTheme } = useTheme();
   const ref = useRef<HTMLElement>(null);
   const id = font.id as FontId;
   const ready = useLazyFont(id, ref);
-  const install = fontInstallCommand([id]);
-  const sampleText = controls.sample.trim() || font.name;
-  const variable = isVariableFont(font);
-
-  const applyRole = (role: FontRole) => {
-    setTheme((t) => ({
-      ...t,
-      fonts: {
-        ...t.fonts,
-        [role]: t.fonts[role] === id ? "style" : id,
-      },
-    }));
+  const text = controls.sample.trim() || font.name;
+  const type: CSSProperties = {
+    fontFamily: font.family,
+    fontWeight: controls.weight,
+    letterSpacing: `${controls.tracking}em`,
   };
-
+  const wear = (role: FontRole) =>
+    setTheme((t) => ({ ...t, fonts: { ...t.fonts, [role]: t.fonts[role] === id ? "style" : id } }));
   return (
-    <article
-      ref={ref}
-      className={cn(
-        "flex flex-col gap-3 rounded-(--card-radius) border border-line bg-card p-4 shadow-(--card-shadow) transition-colors",
-        inCompare && "border-primary/50 ring-1 ring-primary/20",
-      )}
-    >
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <h3 className="truncate text-sm font-semibold text-foreground">{font.name}</h3>
-          <Badge variant="outline" size="sm">
-            {GENRE_SHORT[font.genre]}
-          </Badge>
-          <span className="font-mono text-2xs text-muted-foreground">{variable ? "var" : "static"}</span>
+    <article ref={ref} className="border-b border-line">
+      <Collapsible>
+        <div className="relative flex items-center gap-4">
+          <CollapsibleTrigger className="group/face flex min-w-0 flex-1 cursor-pointer items-center gap-x-6 gap-y-1 rounded-sm py-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:flex-col max-sm:items-stretch">
+            <span className="flex w-44 shrink-0 items-center gap-2 text-sm font-medium max-sm:w-full">
+              <ChevronRight className="size-4 shrink-0 text-subtle-foreground transition-transform duration-fast group-hover/face:text-foreground group-data-[state=open]/face:rotate-90 motion-reduced:transition-none" />
+              <span className="truncate">{font.name}</span>
+            </span>
+            <span
+              className={cn(
+                "block min-w-0 flex-1 truncate transition-opacity duration-base motion-reduced:transition-none",
+                !ready && "opacity-0",
+              )}
+              style={{ ...type, fontSize: controls.size, lineHeight: controls.leading }}
+            >
+              {text}
+            </span>
+          </CollapsibleTrigger>
+          <Button
+            size="sm"
+            variant={picked ? "secondary" : "ghost"}
+            disabled={!picked && full}
+            aria-pressed={picked}
+            aria-label={`Compare ${font.name}`}
+            title={!picked && full ? "Four faces at most" : undefined}
+            onClick={() => onPick(id)}
+            className={cn("max-sm:absolute max-sm:top-1.5 max-sm:right-0", !picked && "text-muted-foreground")}
+          >
+            {picked ? <Check /> : <Plus />}
+            Compare
+          </Button>
         </div>
-        <Button
-          type="button"
-          size="xs"
-          variant={inCompare ? "soft" : "outline"}
-          disabled={!inCompare && compareFull}
-          aria-pressed={inCompare}
-          title={!inCompare && compareFull ? "Maximum of 4 fonts in compare bench" : undefined}
-          onClick={() => onToggleCompare(id)}
-        >
-          {inCompare ? <Check className="size-3" /> : <Plus className="size-3" />}
-          {inCompare ? "In compare" : "Compare"}
-        </Button>
-      </header>
-
-      {layout === "grid" ? (
-        <div
-          className={cn(
-            "min-h-24 overflow-hidden rounded-md border border-line/60 bg-surface-sunken/40 px-3.5 py-3 break-words transition-opacity duration-base",
-            !ready && "opacity-40",
-          )}
-          style={{
-            fontFamily: font.family,
-            fontSize: `${controls.size}px`,
-            fontWeight: controls.weight,
-            letterSpacing: `${controls.tracking}em`,
-            lineHeight: controls.leading,
-          }}
-        >
-          {sampleText}
-        </div>
-      ) : (
-        <div
-          className={cn(
-            "space-y-2 overflow-hidden rounded-md border border-line/60 bg-surface-sunken/40 px-4 py-3 transition-opacity duration-base",
-            !ready && "opacity-40",
-          )}
-        >
-          {WATERFALL_STEPS.map((px) => (
-            <div key={px} className="flex items-baseline gap-3">
-              <span className="w-9 shrink-0 font-mono text-2xs text-muted-foreground tabular-nums">{px}px</span>
-              <p
-                className="min-w-0 flex-1 truncate"
-                style={{
-                  fontFamily: font.family,
-                  fontSize: `${px}px`,
-                  fontWeight: controls.weight,
-                  letterSpacing: `${controls.tracking}em`,
-                  lineHeight: Math.max(1.1, controls.leading - 0.1),
-                }}
-              >
-                {sampleText}
-              </p>
+        <CollapsibleContent>
+          <div className="grid gap-x-10 gap-y-6 pt-2 pb-8 sm:pl-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="min-w-0 space-y-2">
+              {STEPS.map((px) => (
+                <p key={px} className="flex items-baseline gap-4">
+                  <span className="w-8 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">{px}</span>
+                  <span
+                    className="min-w-0 flex-1 truncate"
+                    style={{ ...type, fontSize: px, lineHeight: Math.max(1.1, controls.leading - 0.1) }}
+                  >
+                    {text}
+                  </span>
+                </p>
+              ))}
             </div>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-0.5 text-2xs text-muted-foreground">Set as:</span>
-          {ROLE_META.map(({ role, label }) => {
-            const active = theme.fonts[role] === id;
-            const natural = (font.roles as readonly FontRole[]).includes(role);
-            return (
-              <Button
-                key={role}
-                type="button"
-                size="xs"
-                variant={active ? "default" : natural ? "outline" : "ghost"}
-                aria-pressed={active}
-                title={
-                  active
-                    ? `Reset ${label.toLowerCase()} to style default`
-                    : `Apply ${font.name} as site ${label.toLowerCase()}`
-                }
-                onClick={() => applyRole(role)}
-              >
-                {active && <Check className="size-3" />}
-                {label}
-              </Button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex items-center gap-1 rounded-md bg-surface-sunken py-1 pr-1 pl-2.5 font-mono text-2xs text-muted-foreground">
-        <span className="flex-1 truncate">{install}</span>
-        <CopyButton text={install} />
-      </div>
+            <div className="min-w-0 space-y-4 text-sm">
+              <p className="text-muted-foreground">
+                {GENRE_SHORT[font.genre]}, {isVariableFont(font) ? "every weight in one file" : "one file a weight"}.
+              </p>
+              <div className="space-y-2">
+                <p className="text-muted-foreground">Use it on this site for</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {ROLE_META.map(({ role }) => (
+                    <ToggleChip key={role} pressed={theme.fonts[role] === id} onClick={() => wear(role)}>
+                      {ROLES[role]}
+                    </ToggleChip>
+                  ))}
+                </div>
+              </div>
+              <CopyLine text={fontInstallCommand([id])} />
+            </div>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </article>
   );
 }
@@ -191,138 +146,61 @@ export function ExploreView({
 }) {
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState<FontGenre | "all">("all");
-  const [layout, setLayout] = useState<ExploreLayout>("grid");
-
-  const genreCounts = useMemo(() => {
-    const map: Record<FontGenre, number> = { sans: 0, serif: 0, mono: 0, display: 0, pixel: 0 };
-    for (const f of FONTS) map[f.genre] += 1;
-    return map;
-  }, []);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return FONTS.filter((f) => {
-      if (genre !== "all" && f.genre !== genre) return false;
-      if (!q) return true;
-      return (
-        f.name.toLowerCase().includes(q) ||
-        f.id.toLowerCase().includes(q) ||
-        f.genre.toLowerCase().includes(q) ||
-        f.pkg.toLowerCase().includes(q)
-      );
-    });
-  }, [query, genre]);
+  const drawn = useDeferredValue(controls);
 
   const sections = useMemo(() => {
-    const targetGenres = genre === "all" ? FONT_GENRES : FONT_GENRES.filter((g) => g.id === genre);
-    return targetGenres
+    const q = query.trim().toLowerCase();
+    return FONT_GENRES.filter((g) => genre === "all" || g.id === genre)
       .map((g) => ({
         genre: g,
-        fonts: filtered.filter((f) => f.genre === g.id),
+        fonts: FONTS.filter(
+          (f) => f.genre === g.id && `${f.name} ${f.id} ${f.genre} ${f.pkg}`.toLowerCase().includes(q),
+        ),
       }))
       .filter((s) => s.fonts.length > 0);
-  }, [filtered, genre]);
-
-  const compareSet = useMemo(() => new Set(compareIds), [compareIds]);
-  const compareFull = compareIds.length >= 4;
+  }, [query, genre]);
 
   return (
-    <div className="space-y-6">
-      {/* Sticky toolbar */}
-      <div className="z-20 -mx-4 space-y-3 border-b border-line bg-background px-4 pb-4 sm:-mx-8 sm:px-8 md:sticky md:top-12 md:pt-3">
-        <div className="flex flex-wrap items-center gap-2">
+    <div>
+      <div className="z-20 -mx-2 space-y-3 bg-background px-2 py-3 md:sticky md:top-12">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              className="h-8 pr-7 pl-8"
+              type="search"
+              className="pl-9"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Search ${FONTS.length} fonts…`}
+              placeholder="Search fonts"
               aria-label="Search fonts"
             />
-            {query && (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => setQuery("")}
-                className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
-              >
-                <X className="size-3.5" />
-              </button>
-            )}
           </div>
-
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by genre">
-            <button
-              type="button"
-              aria-pressed={genre === "all"}
-              onClick={() => setGenre("all")}
-              className={cn(
-                "cursor-pointer rounded-pill border border-line px-3 py-1 text-xs font-medium transition-colors hover:bg-accent",
-                genre === "all" && "border-primary bg-primary text-primary-foreground hover:bg-primary",
-              )}
-            >
-              All <span className="opacity-70">{FONTS.length}</span>
-            </button>
-            {FONT_GENRES.map((g) => {
-              const active = genre === g.id;
-              return (
-                <button
-                  key={g.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setGenre(g.id)}
-                  className={cn(
-                    "cursor-pointer rounded-pill border border-line px-3 py-1 text-xs font-medium transition-colors hover:bg-accent",
-                    active && "border-primary bg-primary text-primary-foreground hover:bg-primary",
-                  )}
-                >
-                  {GENRE_SHORT[g.id]} <span className="opacity-70">{genreCounts[g.id]}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            {compareIds.length > 0 && (
-              <Button type="button" size="xs" variant="soft" onClick={onOpenCompare}>
-                <ArrowLeftRight className="size-3" />
-                Compare ({compareIds.length}/4)
-              </Button>
-            )}
-            <SegmentedControl<ExploreLayout>
-              label="Preview layout"
-              size="sm"
-              value={layout}
-              onValueChange={setLayout}
+          <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
+            <SegmentedControl
+              label="Genre"
+              value={genre}
+              onValueChange={setGenre}
               options={[
-                { value: "grid", label: "Cards", icon: <LayoutGrid /> },
-                { value: "waterfall", label: "Waterfall", icon: <LayoutList /> },
+                { value: "all", label: "All" },
+                ...FONT_GENRES.map((g) => ({ value: g.id, label: GENRE_SHORT[g.id] })),
               ]}
             />
           </div>
+          {compareIds.length > 1 && (
+            <Button className="ml-auto" variant="outline" onClick={onOpenCompare}>
+              Compare {compareIds.length}
+            </Button>
+          )}
         </div>
-
         <TypographyControlBar controls={controls} onChange={onControlsChange} />
-
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"
-          aria-live="polite"
-        >
-          <span>
-            Showing <strong className="font-medium text-foreground">{filtered.length}</strong> of {FONTS.length} faces
-          </span>
-          <span>Click any role button to preview live across the entire site.</span>
-        </div>
       </div>
 
-      {/* Results */}
       {sections.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-(--card-radius) border border-dashed border-line bg-surface-sunken/40 py-14 text-center">
-          <p className="text-sm font-medium text-foreground">No fonts match “{query}”</p>
-          <p className="text-xs text-muted-foreground">Try another name or clear your active genre filter.</p>
+        <div className="flex flex-col items-center gap-4 py-16 text-center text-sm text-muted-foreground">
+          <p>
+            No face by the name of “{query.trim()}”{genre !== "all" && ` in ${GENRE_SHORT[genre]}`}.
+          </p>
           <Button
-            type="button"
             size="sm"
             variant="outline"
             onClick={() => {
@@ -330,37 +208,27 @@ export function ExploreView({
               setGenre("all");
             }}
           >
-            Clear filters
+            Show every face
           </Button>
         </div>
       ) : (
-        <div className="space-y-10">
-          {sections.map(({ genre: g, fonts }) => (
-            <section key={g.id}>
-              <div className="mb-3 flex items-baseline justify-between gap-2">
-                <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  {g.name} · {fonts.length}
-                </h2>
-              </div>
-              <div className={cn("grid gap-3", layout === "grid" ? "sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-1")}>
-                {fonts.map((font) => {
-                  const id = font.id as FontId;
-                  return (
-                    <FontSpecimenCard
-                      key={font.id}
-                      font={font}
-                      controls={controls}
-                      layout={layout}
-                      inCompare={compareSet.has(id)}
-                      compareFull={compareFull}
-                      onToggleCompare={onToggleCompare}
-                    />
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
+        sections.map(({ genre: g, fonts }) => (
+          <section key={g.id} aria-label={g.name} className="mt-6">
+            <h2 className="flex gap-2 border-b border-line pb-2 font-mono text-xs text-muted-foreground">
+              {g.name} <span className="tabular-nums">{fonts.length}</span>
+            </h2>
+            {fonts.map((font) => (
+              <Face
+                key={font.id}
+                font={font}
+                controls={drawn}
+                picked={compareIds.includes(font.id as FontId)}
+                full={compareIds.length >= 4}
+                onPick={onToggleCompare}
+              />
+            ))}
+          </section>
+        ))
       )}
     </div>
   );
