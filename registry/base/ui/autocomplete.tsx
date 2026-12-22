@@ -21,8 +21,18 @@
  */
 import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import {
+  type FieldSize,
+  fieldHeight,
+  fieldList,
+  fieldListNote,
+  fieldOption,
+  fieldPane,
+  fieldSearchFrame,
+  fieldSearchInput,
+} from "@/registry/base/lib/field-styles";
 import { Command, CommandEmpty, CommandItem, CommandList } from "@/registry/base/ui/command";
-import { filterOptions, SearchFieldInput, searchFieldFrameClassName } from "@/registry/base/ui/multi-select";
+import { filterOptions, SearchFieldInput } from "@/registry/base/ui/multi-select";
 import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popover";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -48,6 +58,8 @@ export interface AutocompleteProps {
   placeholder?: string;
   emptyLabel?: React.ReactNode;
   disabled?: boolean;
+  /** Height, on the scale shared by every control. */
+  size?: FieldSize;
   /** Material surface effect modifier. */
   effect?: EffectProp;
   name?: string;
@@ -131,6 +143,9 @@ function Autocomplete(props: AutocompleteProps) {
         loop
         value={current}
         onValueChange={(next) => setHighlight({ signature, value: next })}
+        // Behaviour only: the frame inside draws the surface.
+        data-fx-aware={undefined}
+        data-fx-surface={undefined}
         className="h-auto overflow-visible bg-transparent"
       >
         <Popover open={context.open} onOpenChange={setOpen}>
@@ -160,15 +175,11 @@ function AutocompleteInput({
       <div
         ref={anchor}
         data-slot="autocomplete-input"
+        data-size={ctx.size ?? "default"}
+        data-field=""
         data-state={open ? "open" : "closed"}
         {...effectProps(effect)}
-        className={cn(
-          searchFieldFrameClassName,
-          "h-9 flex-nowrap",
-          disabled && "pointer-events-none opacity-50",
-          effectClass(effect),
-          className,
-        )}
+        className={cn(fieldSearchFrame, fieldHeight[ctx.size ?? "default"], effectClass(effect), className)}
         {...props}
       >
         <SearchFieldInput
@@ -193,7 +204,7 @@ function AutocompleteInput({
               setOpen(false);
             }
           }}
-          className="h-7 min-w-0 flex-1 bg-transparent px-1.5 text-base outline-none placeholder:text-muted-foreground md:text-sm"
+          className={fieldSearchInput}
         />
       </div>
     </PopoverAnchor>
@@ -211,7 +222,7 @@ function AutocompleteContent({
     <PopoverContent
       align="start"
       effect={effect}
-      className={cn("w-(--radix-popover-trigger-width) p-1", className)}
+      className={cn(fieldPane, className)}
       onOpenAutoFocus={(event) => event.preventDefault()}
       onInteractOutside={(event) => {
         if (event.target instanceof Node && anchor.current?.contains(event.target)) event.preventDefault();
@@ -223,7 +234,7 @@ function AutocompleteContent({
       }}
       {...props}
     >
-      <CommandList ref={list} data-slot="autocomplete-content">
+      <CommandList ref={list} data-slot="autocomplete-content" className={fieldList}>
         {children ?? (
           <>
             <AutocompleteEmpty />
@@ -252,10 +263,14 @@ function AutocompleteItem({
       data-slot="autocomplete-item"
       value={value}
       onSelect={() => pick(value)}
-      className={cn("truncate", className)}
+      className={cn(fieldOption, "pr-2", className)}
       {...props}
     >
-      {children ?? value}
+      {typeof (children ?? value) === "string" ? (
+        <span className="min-w-0 truncate">{children ?? value}</span>
+      ) : (
+        children
+      )}
     </CommandItem>
   );
 }
@@ -263,11 +278,7 @@ function AutocompleteItem({
 function AutocompleteEmpty({ className, children, ...props }: React.ComponentProps<typeof CommandEmpty>) {
   const { loading, loadingLabel = "Loading…", emptyLabel = "No suggestions." } = useAutocomplete();
   return (
-    <CommandEmpty
-      data-slot="autocomplete-empty"
-      className={cn("px-2 py-1.5 text-sm text-muted-foreground", className)}
-      {...props}
-    >
+    <CommandEmpty data-slot="autocomplete-empty" className={cn(fieldListNote, className)} {...props}>
       {children ?? (loading ? loadingLabel : emptyLabel)}
     </CommandEmpty>
   );

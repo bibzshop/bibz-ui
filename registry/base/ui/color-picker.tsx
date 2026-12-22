@@ -10,7 +10,8 @@
  *
  * Props: `value` / `defaultValue` / `onValueChange` (hex), `swatches` (hex[]),
  * `format` / `defaultFormat` (`hex` | `oklch`, what the text field shows; the trigger shows hex), `disabled`,
- * `label` (accessible name of the trigger), `name` (hidden input).
+ * `label` (accessible name of the trigger), `size` (`sm` | `default` | `lg`), `id`,
+ * `aria-invalid`, `aria-describedby`, `name` (hidden input).
  *
  * Parts: ColorPicker, ColorPickerTrigger (`asChild`), ColorPickerContent (the
  * popover), ColorPickerPanel (the same content, inline), ColorPickerArea,
@@ -22,6 +23,7 @@
  */
 import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { type FieldStateProps, fieldHeight, fieldTrigger } from "@/registry/base/lib/field-styles";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
@@ -137,7 +139,7 @@ const DEFAULT_SWATCHES = [
 
 export type ColorFormat = "hex" | "oklch";
 
-export interface ColorPickerProps {
+export interface ColorPickerProps extends FieldStateProps {
   value?: string;
   defaultValue?: string;
   onValueChange?(value: string): void;
@@ -150,6 +152,7 @@ export interface ColorPickerProps {
   /** Material surface effect modifier. */
   effect?: EffectProp;
   name?: string;
+  id?: string;
   open?: boolean;
   onOpenChange?(open: boolean): void;
   children?: React.ReactNode;
@@ -243,12 +246,17 @@ function ColorPickerTrigger({
     <PopoverTrigger
       data-slot="color-picker-trigger"
       disabled={root.disabled}
+      id={root.id}
       aria-label={root.label ? `${root.label}: ${hex}` : undefined}
+      aria-invalid={root["aria-invalid"]}
+      aria-describedby={root["aria-describedby"]}
+      data-field=""
+      data-size={root.size ?? "default"}
       {...effectProps(root.effect)}
       className={cn(
-        "flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-(--field-radius) border border-input bg-field px-2 text-start text-base shadow-(--field-shadow) transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard outline-none hover:border-line-strong md:text-sm",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+        fieldTrigger,
+        fieldHeight[root.size ?? "default"],
+        "w-full min-w-0 justify-start",
         effectClass(root.effect),
         className,
       )}
@@ -256,10 +264,10 @@ function ColorPickerTrigger({
     >
       <span
         data-slot="color-picker-swatch"
-        className="size-5 shrink-0 rounded-(--badge-radius) border border-line"
+        className="size-4 shrink-0 rounded-[min(var(--badge-radius),0.25rem)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_20%,transparent)]"
         style={{ background: hex }}
       />
-      <span className="truncate font-mono text-sm">{children ?? hex}</span>
+      <span className="truncate tabular-nums">{children ?? hex}</span>
     </PopoverTrigger>
   );
 }
@@ -267,16 +275,7 @@ function ColorPickerTrigger({
 function ColorPickerContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
   const { props: root } = useColorPicker();
   return (
-    <PopoverContent
-      align="start"
-      collisionPadding={8}
-      effect={root.effect}
-      className={cn(
-        "max-h-(--radix-popover-content-available-height) w-72 max-w-[calc(100vw-1rem)] overflow-y-auto p-3",
-        className,
-      )}
-      {...props}
-    >
+    <PopoverContent align="start" effect={root.effect} className={cn("p-3", className)} {...props}>
       <ColorPickerPanel>{children}</ColorPickerPanel>
     </PopoverContent>
   );
@@ -394,7 +393,7 @@ function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
         }
       }}
       className={cn(
-        "relative h-3 cursor-pointer touch-none rounded-(--badge-radius) outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "relative h-3 cursor-pointer touch-none before:absolute before:inset-x-0 before:-inset-y-1.5 pointer-coarse:before:-inset-y-3.5 rounded-(--badge-radius) outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
       style={{
@@ -438,7 +437,7 @@ function ColorPickerSwatches({
             aria-label={value}
             aria-pressed={value === hex}
             onClick={() => setHex(value)}
-            className="aspect-square rounded-(--badge-radius) border border-line outline-none transition-transform hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:ring-2 aria-pressed:ring-ring aria-pressed:ring-offset-1 aria-pressed:ring-offset-background"
+            className="aspect-square rounded-(--badge-radius) border border-line cursor-pointer outline-none transition-transform duration-fast ease-standard hover:scale-110 motion-reduced:hover:scale-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:ring-2 aria-pressed:ring-ring aria-pressed:ring-offset-1 aria-pressed:ring-offset-background"
             style={{ background: value }}
           />
         );
@@ -470,7 +469,7 @@ function ColorPickerInput({ className, ...props }: React.ComponentProps<"input">
         type="button"
         variant="outline"
         size="sm"
-        className="w-14 shrink-0 font-mono text-xs uppercase"
+        className="w-16 shrink-0 text-xs uppercase"
         aria-label={`Format: ${format}. Switch`}
         onClick={() => setFormat(format === "hex" ? "oklch" : "hex")}
       >
@@ -493,7 +492,8 @@ function ColorPickerInput({ className, ...props }: React.ComponentProps<"input">
             commit();
           }
         }}
-        className="h-8 min-w-0 font-mono text-xs md:text-xs"
+        size="sm"
+        className="min-w-0 tabular-nums"
         {...props}
       />
     </div>

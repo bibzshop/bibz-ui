@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * MoneyField — an amount of money, formatted at rest and typed as a plain number. At rest it shows the formatted amount
  * ("$0.10", "0,10 €"); while typing, the bare number, comma or dot accepted.
@@ -5,14 +7,16 @@
  *
  * Props: `label` (required accessible name), `value`, `onValueChange`,
  * `currency` (ISO code, default `USD`), `locale`, `step` (default 0.01),
- * `min`, `max`, `zeroLabel` (a word shown instead of 0).
+ * `min`, `max`, `zeroLabel` (a word shown instead of 0), `size`, `name` (a hidden input
+ * with the bare number), `aria-invalid`, `aria-describedby`.
  */
 import * as React from "react";
+import type { FieldStateProps } from "@/registry/base/lib/field-styles";
 import { addExact, clamp, decimalsOf, normalizeNumber, parseDecimal } from "@/registry/base/lib/number-math";
 import { Input } from "@/registry/base/ui/input";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
-export interface MoneyFieldProps {
+export interface MoneyFieldProps extends FieldStateProps {
   label: string;
   value: number;
   onValueChange(value: number): void;
@@ -25,6 +29,7 @@ export interface MoneyFieldProps {
   disabled?: boolean;
   /** Material surface effect modifier. */
   effect?: EffectProp;
+  name?: string;
   id?: string;
   className?: string;
   ref?: React.Ref<HTMLInputElement>;
@@ -42,9 +47,13 @@ function MoneyField({
   zeroLabel,
   disabled = false,
   effect,
+  size,
+  name,
   id,
   className,
   ref,
+  "aria-invalid": invalid,
+  "aria-describedby": describedBy,
 }: MoneyFieldProps) {
   const [draft, setDraft] = React.useState<string | null>(null);
   const [focused, setFocused] = React.useState(false);
@@ -87,29 +96,35 @@ function MoneyField({
   };
 
   return (
-    <Input
-      ref={ref}
-      id={id}
-      type="text"
-      inputMode="decimal"
-      autoComplete="off"
-      aria-label={label}
-      disabled={disabled}
-      value={shown}
-      onFocus={(event) => {
-        setFocused(true);
-        event.currentTarget.select();
-      }}
-      onChange={(event) => setDraft(event.currentTarget.value)}
-      onBlur={() => {
-        commitDraft();
-        setFocused(false);
-      }}
-      onKeyDown={onKeyDown}
-      effect={effect}
-      data-slot="money-field"
-      className={cn("w-32 text-right tabular-nums", className)}
-    />
+    <>
+      <Input
+        ref={ref}
+        size={size}
+        aria-invalid={invalid}
+        aria-describedby={describedBy}
+        id={id}
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        aria-label={label}
+        disabled={disabled}
+        value={shown}
+        onFocus={(event) => {
+          setFocused(true);
+          event.currentTarget.select();
+        }}
+        onChange={(event) => setDraft(event.currentTarget.value)}
+        onBlur={() => {
+          commitDraft();
+          setFocused(false);
+        }}
+        onKeyDown={onKeyDown}
+        effect={effect}
+        data-slot="money-field"
+        className={cn("w-32 text-right tabular-nums", className)}
+      />
+      {name ? <input type="hidden" name={name} value={value} /> : null}
+    </>
   );
 }
 

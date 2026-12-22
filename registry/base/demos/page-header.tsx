@@ -19,14 +19,15 @@ import {
   PageHeaderTabs,
   PageHeaderTitle,
 } from "@/registry/base/ui/page-header";
-import { Tabs, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
 import { ClockIcon, ExternalLinkIcon, GitBranchIcon, PlusIcon, UsersIcon } from "@/registry/core/lib/icons";
-
-export const layout = "padded";
 
 export default function PageHeaderDemo() {
   return (
-    <div className="w-full overflow-hidden rounded-(--card-radius) border border-line bg-background">
+    <Tabs
+      defaultValue="overview"
+      className="w-full max-w-4xl gap-0 overflow-hidden rounded-(--card-radius) border border-line bg-background"
+    >
       <PageHeader>
         <PageHeaderBreadcrumb>
           <Breadcrumb>
@@ -82,39 +83,42 @@ export default function PageHeaderDemo() {
         </PageHeaderMeta>
 
         <PageHeaderTabs>
-          <Tabs defaultValue="overview">
-            <TabsList variant="line">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="components">Components</TabsTrigger>
-              <TabsTrigger value="tokens">Tokens</TabsTrigger>
-              <TabsTrigger value="changelog">Changelog</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <TabsList variant="line">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="tokens">Tokens</TabsTrigger>
+            <TabsTrigger value="releases">Releases</TabsTrigger>
+          </TabsList>
         </PageHeaderTabs>
       </PageHeader>
-      <div className="grid gap-3 bg-background p-4 sm:grid-cols-3 sm:p-6">
+      <TabsContent value="overview" className="grid grid-cols-3 divide-x divide-line">
         {[
           ["Components", "184"],
           ["Tokens", "1,260"],
           ["Open issues", "7"],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-(--card-radius) border border-line bg-surface-raised p-4">
+          <div key={label} className="p-4 sm:px-6">
             <p className="text-xs text-muted-foreground">{label}</p>
             <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
           </div>
         ))}
-      </div>
-    </div>
+      </TabsContent>
+      <TabsContent value="tokens" className="p-4 text-sm text-muted-foreground sm:px-6">
+        1,260 tokens across 19 styles, light and dark.
+      </TabsContent>
+      <TabsContent value="releases" className="p-4 text-sm text-muted-foreground sm:px-6">
+        v7.0 shipped 14 minutes ago.
+      </TabsContent>
+    </Tabs>
   );
 }
 
 export const variants = {
   "Minimal (title + actions)": () => (
-    <div className="w-full overflow-hidden rounded-(--card-radius) border border-line bg-background">
-      <PageHeader>
+    <div className="w-full max-w-4xl overflow-hidden rounded-(--card-radius) border border-line bg-background">
+      <PageHeader bordered={false}>
         <PageHeaderHeading>
           <div className="flex min-w-0 flex-col gap-1">
-            <PageHeaderTitle>API Keys</PageHeaderTitle>
+            <PageHeaderTitle>API keys</PageHeaderTitle>
             <PageHeaderDescription>Create and revoke scoped tokens for automated deployments.</PageHeaderDescription>
           </div>
           <PageHeaderActions>

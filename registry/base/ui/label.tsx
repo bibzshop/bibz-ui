@@ -14,7 +14,9 @@ function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimiti
     <LabelPrimitive.Root
       data-slot="label"
       className={cn(
-        "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        "flex items-center gap-2 text-sm leading-snug font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        // A box beside its text sits on the first line, however long the text gets.
+        "has-[>[role=checkbox],>[role=radio],>[role=switch]]:items-start has-[>[role=checkbox],>[role=radio],>[role=switch]]:leading-5 [&>[role=checkbox]]:mt-0.5 [&>[role=radio]]:mt-0.5",
         className,
       )}
       {...props}

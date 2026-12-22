@@ -192,11 +192,11 @@ function MeterIndicator({ className, style, ...props }: React.ComponentProps<"di
     <MeterPrimitive.Indicator
       data-slot="meter-indicator"
       className={cn(
-        "h-full rounded-full transition-[width] duration-base ease-standard motion-reduced:transition-none",
+        "h-full w-full rounded-full transition-transform duration-slow ease-standard motion-reduced:transition-none",
         METER_FILL_TONE[tone],
         className,
       )}
-      style={{ width: `${percent}%`, ...style }}
+      style={{ transform: `translateX(-${100 - percent}%)`, ...style }}
       {...props}
     />
   );

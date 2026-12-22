@@ -8,19 +8,24 @@
  * (every keystroke), `onSearch(query)` (after `debounce` ms, default 300;
  * Enter and clear call it at once), `loading`, `shortcut` (key names for
  * `KbdShortcut`, e.g. `["mod", "K"]` or `["/"]`; set `shortcutFocus={false}` to
- * show it without binding it), `clearLabel`.
+ * show it without binding it), `clearLabel`, `size` (`sm` | `default` | `lg`).
+ * While `loading`, the spinner takes the icon's place, so nothing moves.
  *
  *   <SearchInput aria-label="Search issues" shortcut={["mod", "K"]} onSearch={setQuery} loading={isFetching} />
  */
 import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import type { FieldSize } from "@/registry/base/lib/field-styles";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/registry/base/ui/input-group";
 import { detectPlatform, KbdShortcut } from "@/registry/base/ui/kbd";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { Search, X } from "@/registry/core/lib/icons";
 import type { EffectProp } from "@/registry/core/lib/utils";
 
-export interface SearchInputProps extends Omit<React.ComponentProps<"input">, "value" | "defaultValue" | "type"> {
+export interface SearchInputProps
+  extends Omit<React.ComponentProps<"input">, "value" | "defaultValue" | "type" | "size"> {
+  /** Height, on the scale shared by every control: 32, 36 or 40 px. */
+  size?: FieldSize;
   value?: string;
   defaultValue?: string;
   onValueChange?(value: string): void;
@@ -71,6 +76,7 @@ function SearchInput({
   onSearch,
   debounce = 300,
   loading = false,
+  size,
   shortcut,
   shortcutFocus = true,
   clearLabel = "Clear search",
@@ -120,9 +126,15 @@ function SearchInput({
   };
 
   return (
-    <InputGroup data-slot="search-input" data-disabled={disabled} effect={effect} className={className}>
+    <InputGroup
+      data-slot="search-input"
+      data-disabled={disabled || undefined}
+      size={size}
+      effect={effect}
+      className={className}
+    >
       <InputGroupAddon>
-        <Search aria-hidden />
+        {loading ? <Spinner data-slot="search-input-loading" className="size-4" /> : <Search aria-hidden />}
       </InputGroupAddon>
       <InputGroupInput
         ref={(node) => {
@@ -152,7 +164,6 @@ function SearchInput({
         {...props}
       />
       <InputGroupAddon align="inline-end">
-        {loading ? <Spinner data-slot="search-input-loading" className="text-muted-foreground" /> : null}
         {value !== "" && !disabled ? (
           <InputGroupButton size="icon-xs" aria-label={clearLabel} onClick={clear}>
             <X aria-hidden />

@@ -27,6 +27,12 @@ export const variants = {
 };
 
 export const props = [
+  {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
   { name: "label", type: "string", description: "Required accessible name." },
   { name: "value / onValueChange", type: "string / (value: string) => void", description: "PathListField: string[]." },
   {

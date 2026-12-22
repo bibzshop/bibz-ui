@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * PathField — a file-system path typed by hand, with a "Browse…" button when
  * the caller can open a folder picker. The value is written on Enter or blur;
@@ -6,11 +8,12 @@
  *
  * Props: `label` (required accessible name), `value`, `onValueChange`,
  * `onBrowse` (async, resolves to a path or `undefined` when cancelled),
- * `placeholder`, `browseLabel`; PathListField adds `emptyLabel`, `addLabel`,
+ * `placeholder`, `browseLabel`, `size`, `aria-invalid`, `aria-describedby`; PathListField adds `emptyLabel`, `addLabel`,
  * `addFieldLabel` and `removeLabel(path)`.
  */
 import * as React from "react";
 
+import type { FieldStateProps } from "@/registry/base/lib/field-styles";
 import { Button } from "@/registry/base/ui/button";
 import { IconButton } from "@/registry/base/ui/icon-button";
 import { Input } from "@/registry/base/ui/input";
@@ -20,7 +23,7 @@ import { cn, type EffectProp } from "@/registry/core/lib/utils";
 /** Opens the system folder picker; `undefined` when cancelled. */
 export type BrowsePath = () => Promise<string | undefined>;
 
-export interface PathFieldProps {
+export interface PathFieldProps extends FieldStateProps {
   label: string;
   value: string;
   onValueChange(value: string): void;
@@ -44,9 +47,12 @@ function PathField({
   browseLabel = "Browse…",
   disabled = false,
   effect,
+  size = "default",
   id,
   className,
   ref,
+  "aria-invalid": invalid,
+  "aria-describedby": describedBy,
 }: PathFieldProps) {
   const [draft, setDraft] = React.useState<string | null>(null);
   const commit = () => {
@@ -66,6 +72,9 @@ function PathField({
     <div data-slot="path-field" className={cn("flex w-full items-center gap-1.5", className)}>
       <Input
         ref={ref}
+        size={size}
+        aria-invalid={invalid}
+        aria-describedby={describedBy}
         id={id}
         aria-label={label}
         value={draft ?? value}
@@ -88,7 +97,14 @@ function PathField({
         className="font-mono"
       />
       {onBrowse ? (
-        <Button variant="secondary" effect={effect} disabled={disabled} onClick={() => void browse()}>
+        <Button
+          type="button"
+          size={size}
+          variant="secondary"
+          effect={effect}
+          disabled={disabled}
+          onClick={() => void browse()}
+        >
           <FolderOpen />
           {browseLabel}
         </Button>
@@ -158,7 +174,7 @@ function PathListField({
           {value.map((path) => (
             <li
               key={path}
-              className="flex items-center gap-1.5 rounded-(--field-radius) border border-line bg-field ps-2.5 pe-1"
+              className="flex min-h-9 items-center gap-1.5 rounded-(--field-radius) border border-line ps-3 pe-1.5"
             >
               <span className="min-w-0 flex-1 truncate py-1 font-mono text-sm" title={path}>
                 {path}
@@ -193,11 +209,17 @@ function PathListField({
           effect={effect}
           className="font-mono"
         />
-        <Button variant="secondary" effect={effect} disabled={disabled || draft.trim() === ""} onClick={submit}>
+        <Button
+          type="button"
+          variant="secondary"
+          effect={effect}
+          disabled={disabled || draft.trim() === ""}
+          onClick={submit}
+        >
           {addLabel}
         </Button>
         {onBrowse ? (
-          <Button variant="secondary" effect={effect} disabled={disabled} onClick={() => void browse()}>
+          <Button type="button" variant="secondary" effect={effect} disabled={disabled} onClick={() => void browse()}>
             <FolderOpen />
             {browseLabel}
           </Button>

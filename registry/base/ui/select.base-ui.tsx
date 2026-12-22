@@ -2,7 +2,7 @@
 
 /**
  * Select — pick one value from a list.
- * Parts: Select, SelectTrigger (`size`), SelectValue, SelectContent, SelectGroup, SelectLabel, SelectItem, SelectSeparator.
+ * Parts: Select, SelectTrigger (`size`: sm | default | lg), SelectValue, SelectContent, SelectGroup, SelectLabel, SelectItem, SelectSeparator.
  *
  * Base UI twin of `select.tsx` (docs/primitives.md): same parts, props and classes, with Radix's
  * `data-state`, `--radix-select-*` variables and both positions (`item-aligned` is Base UI's
@@ -13,6 +13,8 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
+import { type FieldSize, fieldHeight, fieldOptionCheck, fieldTrigger } from "@/registry/base/lib/field-styles";
+import { floatingMotion, floatingSurface, menuLabel, menuRow, menuSeparator } from "@/registry/base/lib/overlay";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "@/registry/core/lib/icons";
 import { openState, renderPart } from "@/registry/core/lib/render-part";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -127,7 +129,8 @@ function SelectTrigger({
   children,
   ...props
 }: React.ComponentProps<"button"> & {
-  size?: "sm" | "default";
+  /** Height, on the scale shared by every control. */
+  size?: FieldSize;
   effect?: EffectProp;
   asChild?: boolean;
 }) {
@@ -136,9 +139,12 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
+      data-field=""
       {...effectProps(effect)}
       className={cn(
-        "flex w-fit cursor-pointer items-center justify-between gap-2 rounded-(--field-radius) border border-input bg-field px-3 py-2 text-sm whitespace-nowrap shadow-(--field-shadow) transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard outline-none hover:border-line-strong focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[placeholder]:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
+        fieldTrigger,
+        fieldHeight[size],
+        "w-fit data-[placeholder]:text-muted-foreground *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2",
         effectClass(effect),
         className,
       )}
@@ -151,7 +157,7 @@ function SelectTrigger({
       {asChild ? undefined : (
         <>
           {children}
-          <ChevronDownIcon aria-hidden className="size-4 opacity-50" />
+          <ChevronDownIcon aria-hidden className="-mr-0.5 size-4" />
         </>
       )}
     </SelectPrimitive.Trigger>
@@ -162,10 +168,10 @@ function SelectContent({
   className,
   style,
   children,
-  position = "item-aligned",
+  position = "popper",
   side = "bottom",
-  align = "center",
-  sideOffset = 0,
+  align = "start",
+  sideOffset = 4,
   alignOffset = 0,
   collisionPadding = 10,
   avoidCollisions = true,
@@ -202,9 +208,10 @@ function SelectContent({
             data-fx-surface=""
             {...effectProps(effect)}
             className={cn(
-              "relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-(--overlay-radius) border bg-popover text-popover-foreground shadow-(--overlay-shadow) surface-overlay data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-              position === "popper" &&
-                "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
+              floatingSurface,
+              floatingMotion,
+              "relative max-h-(--radix-select-content-available-height) min-w-[max(8rem,var(--radix-select-trigger-width,0px))] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto",
+              position === "popper" && "max-h-[min(20.5rem,var(--radix-select-content-available-height))]",
               effectClass(effect),
               className,
             )}
@@ -230,8 +237,7 @@ function SelectContent({
             <SelectPrimitive.List
               className={cn(
                 "p-1",
-                position === "popper" &&
-                  "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)] scroll-my-1",
+                position === "popper" && "h-[var(--radix-select-trigger-height)] w-full scroll-my-1",
               )}
               style={{ position: "relative", flex: 1, overflowX: "hidden", overflowY: "auto" }}
             >
@@ -247,13 +253,7 @@ function SelectContent({
 
 function SelectLabel({ className, ...props }: React.ComponentProps<"div">) {
   if (React.useContext(CollectContext)) return null;
-  return (
-    <SelectPrimitive.GroupLabel
-      data-slot="select-label"
-      className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
-      {...props}
-    />
-  );
+  return <SelectPrimitive.GroupLabel data-slot="select-label" className={cn(menuLabel, className)} {...props} />;
 }
 
 function SelectItem({
@@ -274,7 +274,8 @@ function SelectItem({
       disabled={disabled}
       label={textValue}
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        menuRow,
+        "w-full pr-8 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className,
       )}
       render={renderPart("div", {}, (s: { selected: boolean }) => ({
@@ -282,9 +283,9 @@ function SelectItem({
       }))}
       {...props}
     >
-      <span data-slot="select-item-indicator" className="absolute right-2 flex size-3.5 items-center justify-center">
+      <span data-slot="select-item-indicator" className={fieldOptionCheck}>
         <SelectPrimitive.ItemIndicator>
-          <CheckIcon className="size-4" />
+          <CheckIcon />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
@@ -297,7 +298,7 @@ function SelectSeparator({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn("pointer-events-none -mx-1 my-1 h-px bg-border", className)}
+      className={cn("pointer-events-none", menuSeparator, className)}
       {...props}
     />
   );
@@ -313,7 +314,7 @@ function SelectScrollUpButton({ className, style, ...props }: React.ComponentPro
   return (
     <SelectPrimitive.ScrollUpArrow
       data-slot="select-scroll-up-button"
-      className={cn("flex cursor-default items-center justify-center py-1", className)}
+      className={cn("flex cursor-default items-center justify-center py-1 text-muted-foreground", className)}
       style={{ ...SCROLL_BUTTON_STYLE, top: 0, ...style }}
       {...props}
     >
@@ -326,7 +327,7 @@ function SelectScrollDownButton({ className, style, ...props }: React.ComponentP
   return (
     <SelectPrimitive.ScrollDownArrow
       data-slot="select-scroll-down-button"
-      className={cn("flex cursor-default items-center justify-center py-1", className)}
+      className={cn("flex cursor-default items-center justify-center py-1 text-muted-foreground", className)}
       style={{ ...SCROLL_BUTTON_STYLE, bottom: 0, ...style }}
       {...props}
     >

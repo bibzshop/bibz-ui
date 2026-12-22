@@ -18,3 +18,13 @@ export default function SeparatorDemo() {
     </div>
   );
 }
+
+export const props = [
+  { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"' },
+  {
+    name: "decorative",
+    type: "boolean",
+    default: "true",
+    description: "False when it separates two groups of content for screen readers too.",
+  },
+];

@@ -44,6 +44,12 @@ export const variants = {
 
 export const props = [
   {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
+  {
     name: "visible / defaultVisible / onVisibleChange",
     type: "boolean",
     default: "false",

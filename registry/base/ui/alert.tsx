@@ -8,6 +8,7 @@ import { cva, type VariantProps } from "class-variance-authority";
  */
 import * as React from "react";
 
+import { XIcon } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const alertVariants = cva(
@@ -17,12 +18,12 @@ const alertVariants = cva(
       variant: {
         default: "bg-card text-card-foreground",
         destructive:
-          "border-destructive/30 bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 [&>svg]:text-current",
-        info: "border-info/30 bg-[color-mix(in_oklab,var(--card)_90%,var(--info))] text-info *:data-[slot=alert-description]:text-foreground/80 [&>svg]:text-info",
+          "border-destructive/30 bg-[color-mix(in_oklab,var(--card)_92%,var(--destructive))] text-destructive",
+        info: "border-info/30 bg-[color-mix(in_oklab,var(--card)_90%,var(--info))] text-info [&>svg]:text-info",
         success:
-          "border-success/30 bg-[color-mix(in_oklab,var(--card)_90%,var(--success))] text-success *:data-[slot=alert-description]:text-foreground/80 [&>svg]:text-success",
+          "border-success/30 bg-[color-mix(in_oklab,var(--card)_90%,var(--success))] text-success [&>svg]:text-success",
         warning:
-          "border-warning/35 bg-[color-mix(in_oklab,var(--card)_88%,var(--warning))] text-warning-ink dark:text-warning *:data-[slot=alert-description]:text-foreground/80 [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
+          "border-warning/35 bg-[color-mix(in_oklab,var(--card)_88%,var(--warning))] text-warning [&>svg]:text-warning",
       },
     },
     defaultVariants: {
@@ -53,11 +54,32 @@ function Alert({
   ...props
 }: AlertProps) {
   const [dismissed, setDismissed] = React.useState(false);
+  const root = React.useRef<HTMLDivElement>(null);
+
+  const dismiss = () => {
+    const done = () => {
+      setDismissed(true);
+      onDismiss?.();
+    };
+    const el = root.current;
+    if (typeof el?.animate !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+    // Fade, then give the space back, so what sits below does not jump.
+    const animation = el.animate(
+      [
+        { height: `${el.offsetHeight}px`, opacity: 1, overflow: "hidden" },
+        { opacity: 0, offset: 0.5 },
+        { height: "0px", opacity: 0, paddingBlock: "0px", borderBlockWidth: "0px", overflow: "hidden" },
+      ],
+      { duration: 200, easing: "ease-out", fill: "forwards" },
+    );
+    animation.onfinish = done;
+  };
 
   if (dismissed) return null;
 
   return (
     <div
+      ref={root}
       data-slot="alert"
       data-variant={variant}
       data-fx-surface=""
@@ -72,25 +94,10 @@ function Alert({
           type="button"
           data-slot="alert-dismiss"
           aria-label={dismissLabel}
-          onClick={() => {
-            setDismissed(true);
-            onDismiss?.();
-          }}
-          className="absolute top-2.5 right-2.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-(--button-radius) text-current/70 outline-none transition-[color,background-color] duration-fast ease-standard hover:bg-current/10 hover:text-current focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          onClick={dismiss}
+          className="absolute top-2.5 right-2.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-(--button-radius) text-current outline-none transition-[background-color] duration-fast ease-standard after:absolute after:-inset-2 hover:bg-current/10 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-3.5"
-          >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
+          <XIcon aria-hidden className="size-3.5" />
         </button>
       ) : null}
     </div>
@@ -99,11 +106,7 @@ function Alert({
 
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      data-slot="alert-title"
-      className={cn("col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight", className)}
-      {...props}
-    />
+    <div data-slot="alert-title" className={cn("col-start-2 min-h-4 font-medium text-pretty", className)} {...props} />
   );
 }
 

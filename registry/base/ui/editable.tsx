@@ -171,13 +171,13 @@ function EditablePreview({
       onClick={edit}
       {...effectProps(effect)}
       className={cn(
-        "flex h-9 min-w-0 flex-1 cursor-text items-center truncate rounded-(--field-radius) border border-transparent px-3 text-start text-base transition-[background-color,border-color,box-shadow] duration-fast ease-standard outline-none hover:bg-accent/60 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[empty]:text-muted-foreground md:text-sm",
+        "flex h-9 min-w-0 flex-1 cursor-text items-center rounded-(--field-radius) border border-transparent px-3 text-start text-base transition-[background-color,border-color,box-shadow] duration-fast ease-standard outline-none hover:bg-accent/60 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[empty]:text-muted-foreground md:text-sm",
         effectClass(effect),
         className,
       )}
       {...props}
     >
-      {children ?? (value || placeholder)}
+      {children ?? <span className="truncate">{value || placeholder}</span>}
     </Comp>
   );
 }

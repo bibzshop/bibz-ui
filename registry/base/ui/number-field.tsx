@@ -10,8 +10,8 @@
  * Props: `value` / `defaultValue` / `onValueChange` (`number | null`, null when
  * empty), `min`, `max`, `step` (1), `largeStep` (10), `smallStep` (0.1), `format`,
  * `locale`, `wheel` (the mouse wheel steps while focused), `disabled`, `readOnly`,
- * `required`, `name`, `id` (the input's). `aria-label`, `aria-labelledby` and
- * `aria-describedby` given to the root name and describe the input, not its wrapper.
+ * `required`, `name`, `size` (`sm` | `default` | `lg`), `id` (the input's). `aria-label`, `aria-labelledby`,
+ * `aria-describedby` and `aria-invalid` given to the root go to the input, not to its wrapper.
  * Parts: NumberField, NumberFieldScrubArea, NumberFieldGroup, NumberFieldDecrement,
  * NumberFieldInput, NumberFieldIncrement. Without children it renders the group.
  *
@@ -20,6 +20,7 @@
 import * as React from "react";
 
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { type FieldSize, fieldFrame, fieldHeight } from "@/registry/base/lib/field-styles";
 import { addExact, clamp, normalizeNumber } from "@/registry/base/lib/number-math";
 import { Minus, Plus } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -41,6 +42,8 @@ export interface NumberFieldProps
   disabled?: boolean;
   readOnly?: boolean;
   required?: boolean;
+  /** Height, on the scale shared by every control. */
+  size?: FieldSize;
   name?: string;
   /** The input's id, for `<label htmlFor>`. */
   id?: string;
@@ -50,8 +53,9 @@ export interface NumberFieldProps
 }
 
 interface NumberFieldContextValue {
-  /** `aria-label`, `aria-labelledby`, `aria-describedby` given to the root: they name the input. */
-  naming: Pick<React.AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby">;
+  size: FieldSize;
+  /** What the root is given for the input: its name, its description and its validity. */
+  naming: Pick<React.AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid">;
   value: number | null;
   min?: number;
   max?: number;
@@ -119,6 +123,8 @@ function NumberField({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   "aria-describedby": ariaDescribedby,
+  "aria-invalid": ariaInvalid,
+  size = "default",
   ...props
 }: NumberFieldProps) {
   const [value, setValue] = useControllableState<number | null>({
@@ -140,7 +146,13 @@ function NumberField({
   };
 
   const context: NumberFieldContextValue = {
-    naming: { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby },
+    naming: {
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledby,
+      "aria-describedby": ariaDescribedby,
+      "aria-invalid": ariaInvalid,
+    },
+    size,
     value,
     min,
     max,
@@ -204,19 +216,19 @@ function NumberFieldGroup({
   effect: effectProp,
   ...props
 }: React.ComponentProps<"div"> & { effect?: EffectProp }) {
-  const { disabled, effect: contextEffect } = useNumberField();
+  const { disabled, size, effect: contextEffect } = useNumberField();
   const effect = effectProp ?? contextEffect;
   return (
     <div
       role="group"
       data-slot="number-field-group"
+      data-field=""
       data-disabled={disabled ? "" : undefined}
       {...effectProps(effect)}
       className={cn(
-        "flex h-9 w-full min-w-0 items-stretch overflow-hidden rounded-(--field-radius) border border-input bg-field shadow-(--field-shadow) transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard hover:border-line-strong",
-        "focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
-        "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40",
-        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        fieldFrame,
+        fieldHeight[size],
+        "flex w-full min-w-0 items-stretch overflow-hidden",
         effectClass(effect),
         className,
       )}
@@ -291,7 +303,7 @@ function NumberFieldInput({ className, onKeyDown, onBlur, ref, ...props }: React
         action();
       }}
       className={cn(
-        "h-full w-full min-w-0 flex-1 bg-transparent px-3 text-center text-base tabular-nums outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm",
+        "h-full w-full min-w-0 flex-1 bg-transparent px-3 text-center tabular-nums outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed",
         className,
       )}
       {...props}
@@ -343,14 +355,14 @@ function useStepButton(direction: 1 | -1) {
 }
 
 const stepButtonClassName =
-  "inline-flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-muted-foreground outline-none select-none transition-colors duration-fast ease-standard hover:bg-accent hover:text-accent-foreground active:bg-accent/80 disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "inline-flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-muted-foreground outline-none select-none transition-colors duration-fast ease-standard hover:bg-accent hover:text-accent-foreground active:bg-selected active:text-selected-foreground disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 pointer-coarse:w-10";
 
 function NumberFieldDecrement({ className, children, ...props }: React.ComponentProps<"button">) {
   return (
     <button
       aria-label="Decrease"
       data-slot="number-field-decrement"
-      className={cn(stepButtonClassName, "border-e border-input", className)}
+      className={cn(stepButtonClassName, "border-e border-line", className)}
       {...useStepButton(-1)}
       {...props}
     >
@@ -364,7 +376,7 @@ function NumberFieldIncrement({ className, children, ...props }: React.Component
     <button
       aria-label="Increase"
       data-slot="number-field-increment"
-      className={cn(stepButtonClassName, "border-s border-input", className)}
+      className={cn(stepButtonClassName, "border-s border-line", className)}
       {...useStepButton(1)}
       {...props}
     >

@@ -9,7 +9,7 @@
  * label points at it), `placeholder`, `emptyLabel`, `clearable` (default true),
  * `loading` + `onSearchChange(query)` for options fetched by the app (local
  * filtering turns off), `onCreate(query)` to offer "Create …" for a typed
- * value, `name` (a hidden input for native forms), `disabled`.
+ * value, `name` (a hidden input for native forms), `size` (`sm` | `default` | `lg`), `disabled`.
  *
  * Parts, for a custom layout: Combobox, ComboboxInput, ComboboxContent,
  * ComboboxItem, ComboboxEmpty, ComboboxLoading, ComboboxCreate; `useCombobox()`
@@ -20,6 +20,17 @@
  */
 import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import {
+  type FieldSize,
+  fieldButton,
+  fieldHeight,
+  fieldList,
+  fieldListNote,
+  fieldOption,
+  fieldPane,
+  fieldSearchFrame,
+  fieldSearchInput,
+} from "@/registry/base/lib/field-styles";
 import { Command, CommandEmpty, CommandItem, CommandList } from "@/registry/base/ui/command";
 import {
   filterOptions,
@@ -27,11 +38,10 @@ import {
   MultiSelectItem,
   type MultiSelectOption,
   SearchFieldInput,
-  searchFieldFrameClassName,
 } from "@/registry/base/ui/multi-select";
 import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popover";
 import { Spinner } from "@/registry/base/ui/spinner";
-import { ChevronsUpDown, Plus, X } from "@/registry/core/lib/icons";
+import { ChevronDown, Plus, X } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type ComboboxOption = MultiSelectOption;
@@ -55,6 +65,8 @@ export interface ComboboxProps {
   clearable?: boolean;
   clearLabel?: string;
   disabled?: boolean;
+  /** Height, on the scale shared by every control. */
+  size?: FieldSize;
   /** Material surface effect modifier. */
   effect?: EffectProp;
   name?: string;
@@ -160,6 +172,9 @@ function Combobox(props: ComboboxProps) {
         loop
         value={highlighted}
         onValueChange={(next) => setHighlight({ signature, value: next })}
+        // Behaviour only: the frame inside draws the surface.
+        data-fx-aware={undefined}
+        data-fx-surface={undefined}
         className="h-auto overflow-visible bg-transparent"
       >
         <Popover open={context.open} onOpenChange={setOpen}>
@@ -187,6 +202,7 @@ function ComboboxInput({
     label,
     placeholder = "Search…",
     disabled,
+    size = "default",
     loading,
     clearable = true,
     clearLabel = "Clear",
@@ -207,14 +223,10 @@ function ComboboxInput({
         ref={anchor}
         data-slot="combobox-input"
         data-state={open ? "open" : "closed"}
+        data-size={size}
+        data-field=""
         {...effectProps(effect)}
-        className={cn(
-          searchFieldFrameClassName,
-          "h-9 flex-nowrap pe-1",
-          disabled && "pointer-events-none opacity-50",
-          effectClass(effect),
-          className,
-        )}
+        className={cn(fieldSearchFrame, fieldHeight[size], "gap-0.5 pe-2", effectClass(effect), className)}
         {...props}
       >
         <SearchFieldInput
@@ -235,7 +247,7 @@ function ComboboxInput({
             if (event.key === "Escape") setOpen(false);
             else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !open) setOpen(true);
           }}
-          className="h-7 min-w-0 flex-1 bg-transparent px-1.5 text-base outline-none placeholder:text-muted-foreground md:text-sm"
+          className={fieldSearchInput}
         />
         {loading ? <Spinner data-slot="combobox-loading-indicator" className="mx-1 text-muted-foreground" /> : null}
         {clearable && value !== null && !disabled ? (
@@ -244,9 +256,9 @@ function ComboboxInput({
             data-slot="combobox-clear"
             aria-label={clearLabel}
             onClick={() => select(null)}
-            className="inline-flex size-6 shrink-0 items-center justify-center rounded-(--button-radius) text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className={fieldButton}
           >
-            <X className="size-3.5" aria-hidden />
+            <X aria-hidden />
           </button>
         ) : null}
         <button
@@ -256,9 +268,9 @@ function ComboboxInput({
           data-slot="combobox-trigger"
           disabled={disabled}
           onClick={() => setOpen(!open)}
-          className="inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground outline-none"
+          className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center text-muted-foreground outline-none"
         >
-          <ChevronsUpDown className="size-4 opacity-60" />
+          <ChevronDown className="size-4" />
         </button>
       </div>
     </PopoverAnchor>
@@ -271,14 +283,14 @@ function ComboboxContent({ className, children, ...props }: React.ComponentProps
     <PopoverContent
       align="start"
       effect={effect}
-      className={cn("w-(--radix-popover-trigger-width) p-1", className)}
+      className={cn(fieldPane, className)}
       onOpenAutoFocus={(event) => event.preventDefault()}
       onInteractOutside={(event) => {
         if (event.target instanceof Node && anchor.current?.contains(event.target)) event.preventDefault();
       }}
       {...props}
     >
-      <CommandList ref={list} data-slot="combobox-content">
+      <CommandList ref={list} data-slot="combobox-content" className={fieldList}>
         {children ?? (
           <>
             <ComboboxLoading />
@@ -328,11 +340,7 @@ function ComboboxEmpty({ className, children, ...props }: React.ComponentProps<t
   const { loading, emptyLabel = "No results." } = useCombobox();
   if (loading) return null;
   return (
-    <CommandEmpty
-      data-slot="combobox-empty"
-      className={cn("px-2 py-1.5 text-sm text-muted-foreground", className)}
-      {...props}
-    >
+    <CommandEmpty data-slot="combobox-empty" className={cn(fieldListNote, className)} {...props}>
       {children ?? emptyLabel}
     </CommandEmpty>
   );
@@ -342,12 +350,7 @@ function ComboboxLoading({ className, children, ...props }: React.ComponentProps
   const { loading, loadingLabel = "Loading…" } = useCombobox();
   if (!loading) return null;
   return (
-    <div
-      data-slot="combobox-loading"
-      role="status"
-      className={cn("flex items-center gap-2 px-2 py-1.5 text-sm text-muted-foreground", className)}
-      {...props}
-    >
+    <div data-slot="combobox-loading" role="status" className={cn(fieldListNote, className)} {...props}>
       <Spinner aria-hidden />
       {children ?? loadingLabel}
     </div>
@@ -355,7 +358,7 @@ function ComboboxLoading({ className, children, ...props }: React.ComponentProps
 }
 
 /** "Create …" for a typed value no option matches; shown only with `onCreate`. */
-function ComboboxCreate(props: Omit<React.ComponentProps<typeof CommandItem>, "value" | "onSelect">) {
+function ComboboxCreate({ className, ...props }: Omit<React.ComponentProps<typeof CommandItem>, "value" | "onSelect">) {
   const {
     onCreate,
     createLabel = (query) => `Create "${query}"`,
@@ -372,6 +375,7 @@ function ComboboxCreate(props: Omit<React.ComponentProps<typeof CommandItem>, "v
     <CommandItem
       data-slot="combobox-create"
       value={`create:${typed}`}
+      className={cn(fieldOption, className)}
       onSelect={() => {
         onCreate(typed);
         select(typed, typed);

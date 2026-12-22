@@ -158,6 +158,7 @@ function LightboxContent({
   } | null>(null);
   const [dragging, setDragging] = React.useState(false);
   const strip = React.useRef<HTMLDivElement>(null);
+  const picture = React.useRef<HTMLImageElement>(null);
   const scale = ZOOMS[zoom] ?? 1;
 
   // A new image starts unzoomed, and its thumbnail scrolls into view.
@@ -169,6 +170,14 @@ function LightboxContent({
       ?.querySelector<HTMLElement>('[aria-current="true"]')
       ?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   }, [index]);
+
+  React.useEffect(() => {
+    // The two neighbours load ahead, so that the next picture is there when it is asked for.
+    for (const near of [index + 1, index - 1]) {
+      const src = images[near]?.src;
+      if (src) new Image().src = src;
+    }
+  }, [index, images]);
 
   const canPrev = loop ? count > 1 : index > 0;
   const canNext = loop ? count > 1 : index < count - 1;
@@ -269,34 +278,43 @@ function LightboxContent({
           const dy = event.clientY - d.y;
           if (Math.abs(dx) + Math.abs(dy) > 4) d.moved = true;
           if (scale > 1) setPan({ x: d.panX + dx / scale, y: d.panY + dy / scale });
+          // Unzoomed, the picture follows the finger, with resistance where there is nothing more to see.
+          else if (picture.current) {
+            const free = dx < 0 ? canNext : canPrev;
+            picture.current.style.translate = `${free ? dx : dx * 0.2}px ${Math.max(0, dy)}px`;
+          }
         }}
         onPointerUp={(event) => {
           const d = drag.current;
           drag.current = null;
           setDragging(false);
+          if (picture.current) picture.current.style.translate = "";
           if (!d || scale > 1) return;
           const dx = event.clientX - d.x;
-          // A swipe when not zoomed; a plain click beside the image closes, as on a scrim.
-          if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+          const dy = event.clientY - d.y;
+          // A swipe when not zoomed: sideways to change, down to close; a plain click beside the image closes too.
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+          else if (dy > 90) close();
           else if (!d.moved && d.backdrop) close();
         }}
         onPointerCancel={() => {
           drag.current = null;
           setDragging(false);
+          if (picture.current) picture.current.style.translate = "";
         }}
       >
         {image ? (
           <img
             key={image.src}
+            ref={picture}
             src={image.src}
             alt={image.alt}
             draggable={false}
             data-zoomed={scale > 1 || undefined}
-            className="max-h-full max-w-full animate-in object-contain select-none fade-in-0 duration-base ease-enter data-zoomed:cursor-grab"
+            data-dragging={dragging || undefined}
+            className="max-h-full max-w-full animate-in cursor-zoom-in object-contain transition-[transform,translate] duration-base ease-enter select-none fade-in-0 motion-reduced:animate-none motion-reduced:transition-none data-dragging:transition-none data-zoomed:cursor-grab data-zoomed:data-dragging:cursor-grabbing"
             style={{
               transform: `scale(${scale}) translate(${pan.x}px, ${pan.y}px)`,
-              transition: dragging ? "none" : "transform var(--motion-duration-base) var(--motion-ease-standard)",
-              cursor: scale > 1 ? undefined : "zoom-in",
             }}
             onDoubleClick={() => zoomTo(zoom === 0 ? 1 : 0)}
           />
@@ -349,7 +367,7 @@ function LightboxContent({
                 aria-label={img.alt}
                 aria-current={i === index}
                 onClick={() => setIndex(i)}
-                className="size-12 shrink-0 overflow-hidden rounded-(--button-radius) opacity-60 outline-none transition-opacity duration-fast hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-current:opacity-100 aria-current:ring-2 aria-current:ring-primary"
+                className="size-12 shrink-0 overflow-hidden rounded-[max(4px,calc(var(--overlay-radius)-0.375rem))] opacity-60 outline-none transition-opacity duration-fast hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-current:opacity-100 aria-current:ring-2 aria-current:ring-primary"
               >
                 <img src={img.thumbnail ?? img.src} alt="" className="size-full object-cover" draggable={false} />
               </button>

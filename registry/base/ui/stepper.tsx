@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Stepper — a small number with − and + buttons, direct typing and the up/down
  * arrows. Typing is rounded to the step and bounded when the field is left
@@ -5,16 +7,20 @@
  *
  * Props: `label` (required accessible name), `value`, `onValueChange`, `min`,
  * `max`, `step` (default 1), `unit` (shown after the number), `zeroLabel`
- * (a word shown instead of 0), `locale`, `decreaseLabel` / `increaseLabel`.
+ * (a word shown instead of 0), `locale`, `decreaseLabel` / `increaseLabel`,
+ * `size` (`sm` | `default` | `lg`), `aria-invalid`, `aria-describedby`.
  */
 import * as React from "react";
+import type { FieldStateProps } from "@/registry/base/lib/field-styles";
 import { addExact, clamp, decimalsOf, normalizeNumber, parseDecimal } from "@/registry/base/lib/number-math";
 import { IconButton } from "@/registry/base/ui/icon-button";
 import { Input } from "@/registry/base/ui/input";
 import { Minus, Plus } from "@/registry/core/lib/icons";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
-export interface StepperProps {
+const BUTTON_SIZE = { sm: "sm", default: "md", lg: "lg" } as const;
+
+export interface StepperProps extends FieldStateProps {
   label: string;
   value: number;
   onValueChange(value: number): void;
@@ -48,9 +54,12 @@ function Stepper({
   increaseLabel = "Increase",
   disabled = false,
   effect,
+  size = "default",
   id,
   className,
   ref,
+  "aria-invalid": invalid,
+  "aria-describedby": describedBy,
 }: StepperProps) {
   const [draft, setDraft] = React.useState<string | null>(null);
 
@@ -88,14 +97,11 @@ function Stepper({
   };
 
   return (
-    <div
-      data-slot="stepper"
-      className={cn("inline-flex items-center gap-1 text-sm", disabled && "opacity-50", className)}
-    >
+    <div data-slot="stepper" data-size={size} className={cn("inline-flex items-center gap-1 text-sm", className)}>
       <IconButton
         label={decreaseLabel}
         variant="outline"
-        size="sm"
+        size={BUTTON_SIZE[size]}
         effect={effect}
         disabled={disabled || (min !== undefined && value <= min)}
         tabIndex={-1}
@@ -105,6 +111,9 @@ function Stepper({
       </IconButton>
       <Input
         ref={ref}
+        size={size}
+        aria-invalid={invalid}
+        aria-describedby={describedBy}
         id={id}
         type="text"
         role="spinbutton"
@@ -122,12 +131,12 @@ function Stepper({
         onChange={(event) => setDraft(event.currentTarget.value)}
         onBlur={commitDraft}
         onKeyDown={onKeyDown}
-        className={cn("h-8 w-16 px-2 text-center tabular-nums md:text-sm", showsZeroLabel && "w-auto min-w-16")}
+        className={cn("w-16 px-2 text-center tabular-nums", showsZeroLabel && "w-auto min-w-16")}
       />
       <IconButton
         label={increaseLabel}
         variant="outline"
-        size="sm"
+        size={BUTTON_SIZE[size]}
         effect={effect}
         disabled={disabled || (max !== undefined && value >= max)}
         tabIndex={-1}
@@ -135,7 +144,9 @@ function Stepper({
       >
         <Plus />
       </IconButton>
-      {unit !== undefined && !showsZeroLabel ? <span className="text-muted-foreground">{unit}</span> : null}
+      {unit !== undefined && !showsZeroLabel ? (
+        <span className={cn("ml-1 text-muted-foreground", disabled && "opacity-50")}>{unit}</span>
+      ) : null}
     </div>
   );
 }

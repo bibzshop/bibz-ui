@@ -10,7 +10,7 @@
  * `{ id, file, progress?, status?: "idle" | "uploading" | "done" | "error", error? }`),
  * `onFilesAdd(entries)` (the accepted new ones: start uploads here),
  * `accept` (as the input's: `image/*,.pdf`), `maxSize` (bytes), `maxFiles`,
- * `multiple` (default true), `disabled`, `messages` (`type`, `size`, `count`).
+ * `multiple` (default true), `disabled`, `locale` (file sizes), `messages` (`type`, `size`, `count`).
  * A refused file joins the list with `status: "error"` and its reason, so
  * the user sees why; skip those when uploading.
  *
@@ -76,6 +76,8 @@ export interface FileUploadProps extends Omit<React.ComponentProps<"div">, "defa
   /** Material surface effect modifier. */
   effect?: EffectProp;
   name?: string;
+  /** Formats the file sizes; the browser's language by default. */
+  locale?: string;
 }
 
 interface FileUploadContextValue {
@@ -152,6 +154,7 @@ function FileUpload({
   layout,
   effect,
   name,
+  locale,
   className,
   children,
   ...props
@@ -177,7 +180,7 @@ function FileUpload({
         accept && !accepts(file, accept)
           ? (messages?.type?.(file, accept) ?? `${file.name}: this type of file is not accepted.`)
           : maxSize !== undefined && file.size > maxSize
-            ? (messages?.size?.(file, maxSize) ?? `${file.name} is over ${formatBytes(maxSize)}.`)
+            ? (messages?.size?.(file, maxSize) ?? `${file.name} is over ${formatBytes(maxSize, locale)}.`)
             : room <= 0
               ? (messages?.count?.(maxFiles ?? 0) ?? `${maxFiles} files at most.`)
               : undefined;
@@ -204,7 +207,7 @@ function FileUpload({
     },
     dragging,
     setDragging,
-    props: { accept, maxSize, maxFiles, multiple, disabled, messages, layout, effect },
+    props: { accept, maxSize, maxFiles, multiple, disabled, messages, layout, effect, locale },
     inputId,
   };
 
@@ -261,7 +264,7 @@ function FileUploadDropzone({ className, children, ...props }: React.ComponentPr
       ?.split(",")
       .map((token) => readableType(token.trim()))
       .join(", "),
-    root.maxSize === undefined ? undefined : `up to ${formatBytes(root.maxSize)}`,
+    root.maxSize === undefined ? undefined : `up to ${formatBytes(root.maxSize, root.locale)}`,
     root.maxFiles === undefined ? undefined : `${root.maxFiles} files max`,
   ]
     .filter(Boolean)
@@ -299,7 +302,7 @@ function FileUploadDropzone({ className, children, ...props }: React.ComponentPr
         addFiles(event.dataTransfer.files);
       }}
       className={cn(
-        "group/dropzone flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-(--card-radius) border border-dashed border-line-strong bg-field/50 p-6 text-center text-sm transition-[background-color,border-color,box-shadow,transform] duration-base ease-enter outline-none motion-reduced:transition-none",
+        "group/dropzone flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-(--card-radius) border border-dashed border-line-strong bg-field/50 p-6 text-center text-sm transition-[background-color,border-color,box-shadow,scale] duration-base ease-enter outline-none motion-reduced:transition-none",
         "hover:border-line-strong hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "data-[dragging]:scale-[1.01] data-[dragging]:border-primary data-[dragging]:bg-primary/5 data-[dragging]:ring-4 data-[dragging]:ring-primary/15",
         "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
@@ -310,7 +313,7 @@ function FileUploadDropzone({ className, children, ...props }: React.ComponentPr
     >
       {children ?? (
         <>
-          <span className="flex size-10 items-center justify-center rounded-(--badge-radius) bg-muted text-muted-foreground transition-[transform,background-color,color] duration-base ease-enter group-hover/dropzone:-translate-y-0.5 group-data-[dragging]/dropzone:-translate-y-1 group-data-[dragging]/dropzone:scale-105 group-data-[dragging]/dropzone:bg-primary/15 group-data-[dragging]/dropzone:text-primary motion-reduced:transition-none">
+          <span className="flex size-10 items-center justify-center rounded-(--field-radius) bg-muted text-muted-foreground transition-[translate,scale,background-color,color] duration-base ease-enter group-hover/dropzone:-translate-y-0.5 group-data-[dragging]/dropzone:-translate-y-1 group-data-[dragging]/dropzone:scale-105 group-data-[dragging]/dropzone:bg-primary/15 group-data-[dragging]/dropzone:text-primary motion-reduced:transition-none">
             <Upload className="size-5" aria-hidden />
           </span>
           <span className="font-medium">
@@ -726,6 +729,7 @@ function FileUploadItemPreview({ className, children, ...props }: React.Componen
 /** Name, size and status (or the error), and the progress bar while uploading. */
 function FileUploadItemMetadata({ className, children, ...props }: React.ComponentProps<"div">) {
   const entry = useFileUploadItem();
+  const { props: root } = useFileUpload();
   const status = entry.status ?? "idle";
   return (
     <div data-slot="file-upload-item-metadata" className={cn("grid min-w-0 flex-1 gap-1", className)} {...props}>
@@ -744,7 +748,7 @@ function FileUploadItemMetadata({ className, children, ...props }: React.Compone
             </span>
           ) : (
             <span className="text-xs text-muted-foreground tabular-nums">
-              {formatBytes(entry.file.size)}
+              {formatBytes(entry.file.size, root.locale)}
               {status === "uploading" ? ` · ${Math.round(entry.progress ?? 0)}%` : null}
             </span>
           )}

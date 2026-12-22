@@ -261,6 +261,7 @@ function useSwipe({
       }
       if (g.axis !== "horizontal") return;
       g.samples.push({ t: timeStamp, x: clientX });
+      if (g.samples.length > 40) g.samples.shift();
       setLive(displayOffset(g.base + dx, widthOf(), latest.current.reveal, latest.current.elastic, g.base));
     },
     [widthOf],
@@ -279,9 +280,6 @@ function useSwipe({
       pointerId: event.pointerId,
       samples: [{ t: event.timeStamp, x: event.clientX }],
     };
-  };
-  const onPointerMove = (event: React.PointerEvent<HTMLElement>) => {
-    movePointer(event.pointerId, event.clientX, event.clientY, event.timeStamp);
   };
 
   React.useEffect(() => {
@@ -477,7 +475,6 @@ function useSwipe({
     openSide,
     handlers: {
       onPointerDown,
-      onPointerMove,
       onPointerUp: (event: React.PointerEvent<HTMLElement>) => endPointer(event.pointerId, event.clientX, false),
       onPointerCancel: (event: React.PointerEvent<HTMLElement>) => endPointer(event.pointerId, event.clientX, true),
       onClickCapture,
@@ -632,7 +629,7 @@ function SwipeActionsContent({ className, style, children, ...props }: React.Com
       data-slot="swipe-actions-content"
       className={cn(
         "relative z-10 flex items-center gap-2 bg-background",
-        !swipe.dragging && "transition-transform duration-base ease-standard",
+        !swipe.dragging && "transition-transform duration-base ease-standard motion-reduced:transition-none",
         className,
       )}
       style={{ transform: swipe.offset ? `translateX(${swipe.offset}px)` : undefined, ...style }}
@@ -716,7 +713,7 @@ function SwipeActionsMenu({ className, ...props }: Omit<React.ComponentProps<typ
           size="sm"
           disabled={disabled || swipe.busy}
           className={cn(
-            "shrink-0 opacity-0 group-hover/swipe:opacity-100 group-focus-within/swipe:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100",
+            "shrink-0 opacity-0 transition-opacity duration-fast group-hover/swipe:opacity-100 group-focus-within/swipe:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100",
             className,
           )}
           {...props}

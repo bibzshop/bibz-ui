@@ -1,12 +1,13 @@
 "use client";
 
 /**
- * Switch — an on/off toggle with elastic spring thumb motion and optional material effects.
+ * Switch — an on/off setting that applies at once; the thumb stretches under the press, then slides.
  * Props: `checked`, `defaultChecked`, `onCheckedChange`, `effect`, `disabled`.
  */
 import { Switch as SwitchPrimitive } from "radix-ui";
 import type * as React from "react";
 
+import { switchPress, switchThumb, switchTrack } from "@/registry/base/lib/control-styles";
 import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const SWITCH_EFFECT_POLISH: Record<ComponentEffect, string> = {
@@ -31,19 +32,10 @@ function Switch({ className, effect, ...props }: SwitchProps) {
     <SwitchPrimitive.Root
       data-slot="switch"
       {...effectProps(effect)}
-      className={cn(
-        "peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-transparent px-px shadow-(--field-shadow) transition-[background-color,border-color,box-shadow] duration-base ease-standard outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input",
-        "[&:active:not(:disabled)_[data-slot=switch-thumb]]:w-5 [&:active:not(:disabled)_[data-slot=switch-thumb][data-state=checked]]:translate-x-3 motion-reduced:[&:active:not(:disabled)_[data-slot=switch-thumb]]:w-4 motion-reduced:[&:active:not(:disabled)_[data-slot=switch-thumb][data-state=checked]]:translate-x-4",
-        effect && SWITCH_EFFECT_POLISH[effect],
-        effectClass(effect),
-        className,
-      )}
+      className={cn(switchTrack, switchPress, effect && SWITCH_EFFECT_POLISH[effect], effectClass(effect), className)}
       {...props}
     >
-      <SwitchPrimitive.Thumb
-        data-slot="switch-thumb"
-        className="pointer-events-none block size-4 rounded-full bg-background shadow-control ring-0 transition-[transform,width] duration-base ease-spring motion-reduced:transition-none data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0"
-      />
+      <SwitchPrimitive.Thumb data-slot="switch-thumb" className={switchThumb} />
     </SwitchPrimitive.Root>
   );
 }

@@ -5,18 +5,18 @@ export default function SliderDemo() {
   return (
     <div className="grid w-full max-w-sm gap-8 pt-6">
       <div className="grid gap-3">
-        <Label>Volume</Label>
+        <Label id="slider-volume">Volume</Label>
         <Slider
           defaultValue={[50]}
           max={100}
           step={1}
           showValue="hover"
           formatValue={(v) => `${v}%`}
-          aria-label="Volume"
+          aria-labelledby="slider-volume"
         />
       </div>
       <div className="grid gap-3">
-        <Label>Price range</Label>
+        <Label id="slider-price">Price range</Label>
         <Slider
           className="mt-7"
           defaultValue={[40, 180]}
@@ -25,7 +25,8 @@ export default function SliderDemo() {
           step={10}
           showValue="always"
           formatValue={(v) => `$${v}`}
-          aria-label="Price range"
+          aria-labelledby="slider-price"
+          thumbLabels={["Lowest price", "Highest price"]}
         />
       </div>
     </div>
@@ -74,6 +75,7 @@ export const variants = {
         showValue="always"
         formatValue={(v) => `$${v}`}
         aria-label="Price range"
+        thumbLabels={["Lowest price", "Highest price"]}
       />
     </div>
   ),
@@ -120,7 +122,12 @@ export const props = [
   {
     name: "formatValue",
     type: "(value: number) => ReactNode",
-    description: "Formats the number rendered inside the floating value pill.",
+    description: "Formats the value in the bubble and for screen readers.",
+  },
+  {
+    name: "thumbLabels",
+    type: "readonly string[]",
+    description: 'One name per thumb of a range; "Minimum" and "Maximum" by default.',
   },
   {
     name: "effect",

@@ -3,7 +3,7 @@ import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "@/reg
 export default function MeterDemo() {
   return (
     <div className="w-80 max-w-full rounded-(--card-radius) border border-line bg-surface-raised p-5 shadow-(--card-shadow) surface-raised">
-      <Meter value={72} max={128} format={{ style: "unit", unit: "gigabyte" }}>
+      <Meter value={72} max={128} locale="en-US" format={{ style: "unit", unit: "gigabyte" }}>
         <MeterLabel>Storage</MeterLabel>
         <MeterValue>{(formatted) => `${formatted} of 128 GB`}</MeterValue>
         <MeterTrack>
@@ -15,7 +15,7 @@ export default function MeterDemo() {
 }
 
 const reading = (label: string, value: number, tone: "success" | "warning" | "destructive") => (
-  <Meter value={value} tone={tone}>
+  <Meter value={value} tone={tone} locale="en-US">
     <MeterLabel>{label}</MeterLabel>
     <MeterValue />
     <MeterTrack>

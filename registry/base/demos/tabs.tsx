@@ -15,7 +15,7 @@ export default function TabsDemo() {
         Choose a password of at least 12 characters. You will be signed out of other devices.
       </TabsContent>
       <TabsContent value="billing" className="text-sm text-pretty text-muted-foreground">
-        Your Team plan renews on 3 March. Invoices are emailed to billing@acme.co.
+        Your Team plan renews on March 3. Invoices are emailed to billing@acme.co.
       </TabsContent>
     </Tabs>
   );
@@ -33,6 +33,11 @@ function Row({ variant }: { variant: "line" | "underline" | "pills" | "ghost" })
           </TabsTrigger>
         ))}
       </TabsList>
+      {sections.map((section) => (
+        <TabsContent key={section} value={section.toLowerCase()} className="text-sm text-muted-foreground">
+          {section} of the last 30 days.
+        </TabsContent>
+      ))}
     </Tabs>
   );
 }
@@ -43,12 +48,17 @@ export const variants = {
   Pills: () => <Row variant="pills" />,
   Ghost: () => <Row variant="ghost" />,
   Vertical: () => (
-    <Tabs defaultValue="profile" orientation="vertical" className="w-72">
+    <Tabs defaultValue="profile" orientation="vertical" className="w-96 max-w-full gap-4">
       <TabsList variant="line">
         <TabsTrigger value="profile">Profile</TabsTrigger>
         <TabsTrigger value="security">Security</TabsTrigger>
         <TabsTrigger value="notifications">Notifications</TabsTrigger>
       </TabsList>
+      {["profile", "security", "notifications"].map((value) => (
+        <TabsContent key={value} value={value} className="pt-1.5 text-sm text-muted-foreground">
+          Your {value} settings.
+        </TabsContent>
+      ))}
     </Tabs>
   ),
 };

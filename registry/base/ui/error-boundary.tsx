@@ -115,10 +115,17 @@ function ErrorFallbackDetails({
       {...props}
     >
       <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-(--button-radius) text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
-        <ChevronRight aria-hidden className="size-3.5 transition-transform group-open/details:rotate-90" />
+        <ChevronRight
+          aria-hidden
+          className="size-3.5 transition-transform duration-fast ease-standard group-open/details:rotate-90 motion-reduced:transition-none"
+        />
         {label}
       </summary>
-      <pre className="mt-2 max-h-48 overflow-auto rounded-(--field-radius) bg-muted p-3 font-mono text-2xs leading-relaxed break-all whitespace-pre-wrap text-muted-foreground">
+      <pre
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll container needs the keyboard
+        tabIndex={0}
+        className="mt-2 max-h-48 overflow-auto rounded-(--field-radius) bg-muted p-3 font-mono outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 text-2xs leading-relaxed break-all whitespace-pre-wrap text-muted-foreground"
+      >
         {stack ?? messageOf(error)}
       </pre>
     </details>

@@ -99,8 +99,8 @@ const TONE_CLASS: Record<Tone, string> = {
 const TREND_ICON = { up: TrendingUpIcon, down: TrendingDownIcon, flat: MinusIcon } as const;
 const TREND_WORD = { up: "Up", down: "Down", flat: "Unchanged" } as const;
 
-const defaultFormat = (n: number) =>
-  `${n > 0 ? "+" : n < 0 ? "−" : ""}${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(Math.abs(n))}%`;
+const defaultFormat = (n: number, locale?: string) =>
+  `${n > 0 ? "+" : n < 0 ? "−" : ""}${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(Math.abs(n))}%`;
 
 /**
  * The change, as a chip: an arrow, the signed value, coloured by whether it is good news.
@@ -108,7 +108,8 @@ const defaultFormat = (n: number) =>
  */
 function StatCardDelta({
   value,
-  format = defaultFormat,
+  format,
+  locale,
   trend: trendProp,
   tone: toneProp,
   invert = false,
@@ -119,6 +120,8 @@ function StatCardDelta({
   /** The change; its sign sets the trend. */
   value?: number;
   format?: (value: number) => string;
+  /** Locale of the default format. */
+  locale?: string;
   trend?: Trend;
   tone?: Tone;
   /** Down is the good direction. */
@@ -127,7 +130,7 @@ function StatCardDelta({
   const trend: Trend = trendProp ?? (value === undefined || value === 0 ? "flat" : value > 0 ? "up" : "down");
   const tone: Tone = toneProp ?? (trend === "flat" ? "neutral" : (trend === "up") !== invert ? "positive" : "negative");
   const Icon = TREND_ICON[trend];
-  const text = children ?? (value === undefined ? null : format(value));
+  const text = children ?? (value === undefined ? null : format ? format(value) : defaultFormat(value, locale));
   return (
     <span
       data-slot="stat-card-delta"

@@ -63,7 +63,7 @@ function LayoutDemo({
   const upload = useFakeUpload(setFiles);
   return (
     <div className="w-full max-w-md">
-      <FileUpload files={files} onFilesChange={setFiles} onFilesAdd={upload} maxSize={10_000_000}>
+      <FileUpload files={files} onFilesChange={setFiles} onFilesAdd={upload} locale="en-US" maxSize={10_000_000}>
         <FileUploadDropzone />
         <FileUploadList layout={layout} max={max} />
       </FileUpload>
@@ -110,7 +110,14 @@ export default function FileUploadDemo() {
   React.useEffect(() => upload(files.filter((f) => f.status === "uploading")), []);
   return (
     <div className="w-full max-w-md">
-      <FileUpload files={files} onFilesChange={setFiles} onFilesAdd={upload} maxSize={10_000_000} maxFiles={5} />
+      <FileUpload
+        files={files}
+        onFilesChange={setFiles}
+        onFilesAdd={upload}
+        locale="en-US"
+        maxSize={10_000_000}
+        maxFiles={5}
+      />
     </div>
   );
 }
@@ -139,7 +146,14 @@ export const variants = {
     const upload = useFakeUpload(setFiles);
     return (
       <div className="w-full max-w-md">
-        <FileUpload accept="image/*" maxSize={1_000_000} files={files} onFilesChange={setFiles} onFilesAdd={upload} />
+        <FileUpload
+          locale="en-US"
+          accept="image/*"
+          maxSize={1_000_000}
+          files={files}
+          onFilesChange={setFiles}
+          onFilesAdd={upload}
+        />
       </div>
     );
   },
@@ -192,5 +206,6 @@ export const props = [
     default: "5",
     description: 'On FileUploadList. Row: thumbnails before "+N". Stack: cards drawn in the deck.',
   },
+  { name: "locale", type: "string", description: "Formats the file sizes; the browser's by default." },
   { name: "disabled", type: "boolean", default: "false" },
 ];

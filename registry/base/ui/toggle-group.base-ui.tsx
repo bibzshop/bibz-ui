@@ -76,7 +76,7 @@ function ToggleGroup({
       }}
       {...effectProps(effect)}
       className={cn(
-        "group/toggle-group flex w-fit items-center gap-[--spacing(var(--gap))] rounded-(--button-radius) data-[spacing=default]:data-[variant=outline]:shadow-(--button-shadow)",
+        "group/toggle-group flex w-fit items-center gap-[--spacing(var(--gap))] rounded-(--button-radius) data-[spacing=0]:[--motion-press-scale:1] data-[spacing=0]:data-[variant=outline]:shadow-(--button-shadow)",
         effectClass(effect),
         className,
       )}

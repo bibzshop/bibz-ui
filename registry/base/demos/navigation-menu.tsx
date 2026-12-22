@@ -19,12 +19,12 @@ const components = [
 export default function NavigationMenuDemo() {
   return (
     <div className="flex w-full max-w-3xl flex-col gap-4">
-      <div className="flex items-center gap-3 rounded-(--card-radius) border border-line bg-surface-raised px-3 py-2 shadow-(--card-shadow) surface-raised">
-        <span className="px-1 text-sm font-semibold tracking-tight">Bibz</span>
+      <div className="flex items-center gap-1 rounded-(--card-radius) border border-line bg-surface-raised px-2 py-2 shadow-(--card-shadow) surface-raised">
+        <span className="px-2 text-sm font-semibold tracking-tight">Bibz</span>
         <NavigationMenu className="max-w-full justify-start">
-          <NavigationMenuList className="flex-wrap justify-start">
+          <NavigationMenuList className="justify-start">
             <NavigationMenuItem>
-              <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+              <NavigationMenuTrigger>Start</NavigationMenuTrigger>
               <NavigationMenuContent>
                 <ul className="grid w-72 max-w-[calc(100vw-3rem)] gap-1 p-1 sm:w-80">
                   <li>
@@ -57,7 +57,7 @@ export default function NavigationMenuDemo() {
                 </ul>
               </NavigationMenuContent>
             </NavigationMenuItem>
-            <NavigationMenuItem>
+            <NavigationMenuItem className="max-sm:hidden">
               <NavigationMenuLink href="#docs" className={navigationMenuTriggerStyle()}>
                 Docs
               </NavigationMenuLink>
@@ -77,8 +77,6 @@ export default function NavigationMenuDemo() {
     </div>
   );
 }
-
-export const layout = "padded";
 
 export const props = [
   { name: "viewport", type: "boolean", default: "true", description: "Render the panels in one shared viewport." },

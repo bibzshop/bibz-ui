@@ -11,6 +11,7 @@
 import { PreviewCard as HoverCardPrimitive } from "@base-ui/react/preview-card";
 import * as React from "react";
 
+import { floatingMotion, floatingSurface } from "@/registry/base/lib/overlay";
 import { openState, renderPart } from "@/registry/core/lib/render-part";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -69,7 +70,7 @@ function HoverCardContent({
   align = "center",
   sideOffset = 4,
   alignOffset = 0,
-  collisionPadding,
+  collisionPadding = 8,
   avoidCollisions = true,
   forceMount,
   effect,
@@ -101,7 +102,9 @@ function HoverCardContent({
           data-fx-surface=""
           {...effectProps(effect)}
           className={cn(
-            "z-50 w-64 origin-(--radix-hover-card-content-transform-origin) rounded-(--overlay-radius) border bg-popover p-4 text-popover-foreground shadow-(--overlay-shadow) surface-overlay outline-hidden data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+            floatingSurface,
+            floatingMotion,
+            "w-64 origin-(--radix-hover-card-content-transform-origin) p-4",
             effectClass(effect),
             className,
           )}

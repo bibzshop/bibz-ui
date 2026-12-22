@@ -23,6 +23,13 @@ export default function InputDemo() {
 }
 
 export const variants = {
+  Sizes: () => (
+    <div className="grid w-full max-w-sm gap-3">
+      <Input size="sm" aria-label="Small" placeholder="Small, 32 px" />
+      <Input aria-label="Default" placeholder="Default, 36 px" />
+      <Input size="lg" aria-label="Large" placeholder="Large, 40 px" />
+    </div>
+  ),
   Variants: () => (
     <div className="grid w-full max-w-sm gap-5">
       <div className="grid gap-1.5">
@@ -53,17 +60,23 @@ export const variants = {
       </div>
     </div>
   ),
-  Disabled: () => <Input disabled placeholder="Disabled" className="max-w-sm" />,
+  Disabled: () => <Input disabled aria-label="Workspace" placeholder="Disabled" className="max-w-sm" />,
   Invalid: () => (
     <div className="grid w-full max-w-sm gap-4">
-      <Input aria-invalid defaultValue="not an email" />
-      <Input variant="underline" aria-invalid defaultValue="invalid-handle" />
+      <Input aria-label="Email" aria-invalid defaultValue="not an email" />
+      <Input variant="underline" aria-label="Handle" aria-invalid defaultValue="invalid-handle" />
     </div>
   ),
-  File: () => <Input type="file" className="max-w-sm" />,
+  File: () => <Input type="file" aria-label="File" className="max-w-sm" />,
 };
 
 export const props = [
+  {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
   {
     name: "variant",
     type: '"default" | "filled" | "underline"',

@@ -98,7 +98,7 @@ function PosterCardCorner({
   );
 }
 
-/** Content laid over the bottom of the media, on a themed backdrop; shown on hover or focus (`always` keeps it visible). */
+/** Content laid over the bottom of the media, on a themed backdrop; shown on hover or focus (`always` keeps it visible, and so does a touch screen). */
 function PosterCardOverlay({
   className,
   always = false,
@@ -109,7 +109,7 @@ function PosterCardOverlay({
       data-slot="poster-card-overlay"
       data-always={always || undefined}
       className={cn(
-        "absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-linear-to-t from-background/95 via-background/75 to-transparent p-3 pt-10 text-foreground opacity-0 backdrop-blur-[2px] transition-opacity duration-base ease-enter group-focus-within/poster:opacity-100 group-hover/poster:opacity-100 data-always:opacity-100",
+        "absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-linear-to-t from-background/95 via-background/75 to-transparent p-3 pt-10 text-foreground opacity-0 backdrop-blur-[2px] transition-opacity duration-base ease-enter group-focus-within/poster:opacity-100 group-hover/poster:opacity-100 data-always:opacity-100 pointer-coarse:opacity-100",
         className,
       )}
       {...props}

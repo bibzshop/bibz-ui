@@ -15,7 +15,7 @@ function CollapsibleTrigger({ ...props }: React.ComponentProps<typeof Collapsibl
 }
 
 const PANEL =
-  "overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down motion-reduced:animate-none";
+  "overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down motion-reduced:animate-none!";
 
 function CollapsibleContent({
   className,

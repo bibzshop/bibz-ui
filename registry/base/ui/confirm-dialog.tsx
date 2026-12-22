@@ -273,7 +273,9 @@ function ChoiceDialogOption({
       {...props}
     >
       <span className="font-medium">{children}</span>
-      {description ? <span className="text-xs font-normal opacity-75">{description}</span> : null}
+      {description ? (
+        <span className={cn("text-xs font-normal", tone === "default" && "text-muted-foreground")}>{description}</span>
+      ) : null}
     </Button>
   );
 }

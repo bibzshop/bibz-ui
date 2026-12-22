@@ -411,7 +411,7 @@ function AuthAside({ eyebrow, headline, tagline, meta, footer, className, childr
       </div>
       <CornerTicks />
       <div className="mt-auto flex flex-col gap-5 p-10 @6xl/auth:p-14">
-        {eyebrow ? <p className="font-mono text-xs tracking-[0.3em] text-primary uppercase">{eyebrow}</p> : null}
+        {eyebrow ? <p className="text-sm font-medium text-primary">{eyebrow}</p> : null}
         {headline ? (
           <h2 className="type-display max-w-lg text-3xl leading-tight font-semibold text-balance @6xl/auth:text-4xl">
             {headline}
@@ -421,10 +421,10 @@ function AuthAside({ eyebrow, headline, tagline, meta, footer, className, childr
           <p className="max-w-md text-sm leading-relaxed text-pretty text-muted-foreground">{tagline}</p>
         ) : null}
         {meta?.length ? (
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-foreground/15 pt-5 font-mono text-2xs tracking-[0.18em] text-muted-foreground uppercase">
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-5 text-xs text-muted-foreground">
             {meta.map((entry) => (
               <li key={entry} className="flex items-center gap-2">
-                <span aria-hidden className="size-1 bg-primary" />
+                <span aria-hidden className="size-1 rounded-full bg-primary" />
                 {entry}
               </li>
             ))}

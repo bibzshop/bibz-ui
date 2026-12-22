@@ -55,8 +55,7 @@ const bannerVariants = cva(
       {
         variant: "soft",
         tone: "warning",
-        className:
-          "border-warning/30 bg-[color-mix(in_oklab,var(--card)_83%,var(--warning))] [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
+        className: "border-warning/30 bg-[color-mix(in_oklab,var(--card)_83%,var(--warning))] [&>svg]:text-warning",
       },
       {
         variant: "soft",
@@ -82,8 +81,7 @@ const bannerVariants = cva(
       {
         variant: "subtle",
         tone: "warning",
-        className:
-          "border-warning/25 bg-[color-mix(in_oklab,var(--card)_88%,var(--warning))] [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
+        className: "border-warning/25 bg-[color-mix(in_oklab,var(--card)_88%,var(--warning))] [&>svg]:text-warning",
       },
       {
         variant: "subtle",
@@ -97,7 +95,7 @@ const bannerVariants = cva(
       {
         variant: "outline",
         tone: "warning",
-        className: "border-warning/50 [&>svg]:text-warning-ink dark:[&>svg]:text-warning",
+        className: "border-warning/50 [&>svg]:text-warning",
       },
       { variant: "outline", tone: "danger", className: "border-destructive/40 [&>svg]:text-destructive" },
       { variant: "solid", tone: "neutral", className: "bg-inverse text-inverse-foreground" },
@@ -226,7 +224,7 @@ function BannerDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="banner-description"
       className={cn(
-        "min-w-0 opacity-80 [[data-variant=outline]_&]:text-muted-foreground [[data-variant=outline]_&]:opacity-100 [[data-variant=soft]_&]:text-muted-foreground [[data-variant=soft]_&]:opacity-100 [[data-variant=subtle]_&]:text-muted-foreground [[data-variant=subtle]_&]:opacity-100",
+        "min-w-0 text-pretty [[data-variant=outline]_&]:text-muted-foreground [[data-variant=soft]_&]:text-muted-foreground [[data-variant=subtle]_&]:text-muted-foreground",
         className,
       )}
       {...props}
@@ -254,7 +252,7 @@ function BannerClose({
       aria-label={label}
       title={label}
       className={cn(
-        "-my-1 -mr-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-(--button-radius) opacity-70 outline-none transition-opacity hover:bg-current/10 hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4",
+        "-my-1 -mr-1.5 inline-flex size-7 shrink-0 items-center justify-center relative cursor-pointer rounded-(--button-radius) outline-none transition-[background-color] duration-fast ease-standard after:absolute after:-inset-1.5 hover:bg-current/10 focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4",
         className,
       )}
       onClick={(event) => {

@@ -13,10 +13,10 @@ import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/l
 
 const toggleChipVariants = cva(
   [
-    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 select-none",
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 select-none",
     "border leading-none font-medium whitespace-nowrap",
     "rounded-(--badge-radius) shadow-(--badge-shadow) press",
-    "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
+    "pointer-coarse:after:absolute pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:-inset-y-2",
     "outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -79,7 +79,7 @@ function ToggleChip({
     >
       {icon}
       {children}
-      {count === undefined ? null : <span className="text-2xs font-normal tabular-nums opacity-70">{count}</span>}
+      {count === undefined ? null : <span className="text-2xs font-normal tabular-nums">{count}</span>}
     </button>
   );
 }

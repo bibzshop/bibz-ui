@@ -29,7 +29,7 @@ const statusColor = cva("", {
   variants: {
     status: {
       working: "text-info",
-      waiting: "text-warning-ink dark:text-warning",
+      waiting: "text-warning",
       error: "text-destructive",
       done: "text-success",
       idle: "text-muted-foreground",
@@ -56,7 +56,7 @@ export interface StatusIndicatorProps {
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 function Glow() {
-  return <span className="absolute inset-0 rounded-full bg-current opacity-50 blur-sm" />;
+  return <span className="absolute -inset-0.5 rounded-full bg-current opacity-20" />;
 }
 
 function StatusIndicator({
@@ -143,7 +143,7 @@ function StatusIndicator({
           />
         </span>
       )}
-      <span className={cn("text-xs font-medium whitespace-nowrap", labelVisibility)}>{text}</span>
+      <span className={cn("text-xs font-medium whitespace-nowrap tabular-nums", labelVisibility)}>{text}</span>
     </span>
   );
 }

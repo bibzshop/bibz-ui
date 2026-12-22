@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -218,7 +218,7 @@ describe("Sidebar (modular multi-slot, animated designs & mobile dock)", () => {
     expect(onFlyoutChange).toHaveBeenCalledWith(false);
   });
 
-  it("transforms automatically into MobileDock on mobile when mobileMode='dock'", () => {
+  it("transforms automatically into MobileDock on mobile when mobileMode='dock'", async () => {
     const onHome = vi.fn();
     const { container } = render(
       <SidebarProvider contained disableShortcut forceMobile>
@@ -237,11 +237,12 @@ describe("Sidebar (modular multi-slot, animated designs & mobile dock)", () => {
     );
 
     expect(container.querySelector('[data-slot="mobile-dock"]')).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Home" }));
+    // The phone rendering is loaded on demand.
+    fireEvent.click(await screen.findByRole("button", { name: "Home" }));
     expect(onHome).toHaveBeenCalledTimes(1);
   });
 
-  it("auto-extracts SidebarMenuButton items into MobileDock with zero boilerplate", () => {
+  it("auto-extracts SidebarMenuButton items into MobileDock with zero boilerplate", async () => {
     const onInbox = vi.fn();
     const { container } = render(
       <SidebarProvider contained disableShortcut forceMobile>
@@ -275,8 +276,8 @@ describe("Sidebar (modular multi-slot, animated designs & mobile dock)", () => {
       </SidebarProvider>,
     );
 
+    fireEvent.click(await screen.findByRole("button", { name: "Inbox" }));
     expect(container.querySelector('[data-slot="mobile-dock"]')?.getAttribute("data-variant")).toBe("floating");
-    fireEvent.click(screen.getByRole("button", { name: "Inbox" }));
     expect(onInbox).toHaveBeenCalledTimes(1);
   });
 
@@ -307,7 +308,7 @@ describe("Sidebar (modular multi-slot, animated designs & mobile dock)", () => {
     expect(onReorder).toHaveBeenCalledWith("footer", "up");
   });
 
-  it("supports contained swipeable mobile sheet drawer and new mobile dock styles without a '...' button", () => {
+  it("supports contained swipeable mobile sheet drawer and new mobile dock styles without a '...' button", async () => {
     const { container, rerender } = render(
       <SidebarProvider contained disableShortcut forceMobile>
         <Sidebar mobileMode="sheet">
@@ -319,7 +320,7 @@ describe("Sidebar (modular multi-slot, animated designs & mobile dock)", () => {
       </SidebarProvider>,
     );
 
-    expect(container.querySelector('[data-slot="sidebar-mobile-edge"]')).not.toBeNull();
+    await waitFor(() => expect(container.querySelector('[data-slot="sidebar-mobile-edge"]')).not.toBeNull());
     fireEvent.click(screen.getByLabelText("Open menu"));
     expect(screen.getByText("Drawer navigation")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Close navigation"));

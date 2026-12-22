@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Kbd — a keyboard key (`Kbd`), a row of keys (`KbdGroup`), and a whole
  * shortcut from key names (`KbdShortcut`).
@@ -13,7 +15,7 @@
  * KeyChord and `chordKeys` come from Maestro (`commands/key-chord-label.tsx`,
  * `chord-display.ts`).
  */
-import type * as React from "react";
+import * as React from "react";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -83,6 +85,14 @@ function detectPlatform(): KbdPlatform {
   return /mac|iphone|ipad/i.test(id) ? "mac" : "other";
 }
 
+const subscribeNever = () => () => {};
+
+/** The given platform, or the detected one: the server says `other`, then the browser corrects it without a mismatch. */
+function usePlatform(platform?: KbdPlatform): KbdPlatform {
+  const detected = React.useSyncExternalStore(subscribeNever, detectPlatform, () => "other" as const);
+  return platform ?? detected;
+}
+
 function KbdShortcut({
   keys,
   platform,
@@ -94,7 +104,7 @@ function KbdShortcut({
   platform?: KbdPlatform;
   labels?: Partial<Record<NamedKey, string>>;
 }) {
-  const current = platform ?? detectPlatform();
+  const current = usePlatform(platform);
   const label = (key: string): string => {
     const symbol = ARROWS[key] ?? (current === "mac" ? MAC_SYMBOLS[key] : undefined);
     if (symbol) return symbol;
@@ -185,7 +195,7 @@ function KeyChord({
   platform?: KbdPlatform;
   labels?: Partial<Record<NamedKey, string>>;
 }) {
-  const current = platform ?? detectPlatform();
+  const current = usePlatform(platform);
   return (
     <span
       data-slot="key-chord"

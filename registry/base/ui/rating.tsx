@@ -9,7 +9,7 @@
  * `disabled`, `clearable` (default true), `icon` (an icon component, default
  * `Star`), `size` (`sm` | `default` | `lg`), `label` (the group's accessible
  * name), `getValueLabel(value, max)`, `name` (hidden input).
- * The lit colour is `text-warning`; change it with a class on `Rating`
+ * The lit colour is `--warning`; change it with a class on `Rating`
  * (e.g. `**:data-[slot=rating-fill]:text-primary`).
  *
  *   <Rating label="Your rating" value={stars} onValueChange={setStars} allowHalf />
@@ -21,6 +21,12 @@ import { Star } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const SIZES = { sm: "size-4", default: "size-5", lg: "size-7" } as const;
+/** Room around each star: 24 px to press, 40 on touch. */
+const HIT = {
+  sm: "p-1 pointer-coarse:p-3",
+  default: "p-0.5 pointer-coarse:p-2.5",
+  lg: "p-0.5 pointer-coarse:p-1.5",
+} as const;
 
 export interface RatingProps extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> {
   value?: number;
@@ -103,9 +109,12 @@ function Rating({
       aria-disabled={disabled || undefined}
       onKeyDown={interactive ? onKeyDown : undefined}
       onPointerLeave={() => setHover(null)}
-      {...effectProps(effect)}
+      // Bare stars have no surface: only an effect asked for draws one.
+      {...(effect ? effectProps(effect) : {})}
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-(--field-radius) px-1 py-0.5 transition-[border-color,box-shadow] duration-fast ease-standard",
+        "inline-flex items-center rounded-(--field-radius)",
+        readOnly && "gap-0.5",
+        effect && "px-1 py-0.5",
         disabled && "opacity-50",
         effectClass(effect),
         className,
@@ -120,19 +129,20 @@ function Rating({
             key={star}
             data-slot="rating-star"
             className={cn(
-              "relative inline-flex shrink-0 transition-transform duration-fast ease-standard",
-              interactive && "hover:scale-110 motion-reduced:hover:scale-100",
-              SIZES[size],
+              "relative inline-flex shrink-0 transition-[scale] duration-fast ease-standard",
+              interactive && "hover:scale-110 active:scale-95 motion-reduced:hover:scale-100",
+              !readOnly && HIT[size],
             )}
           >
-            <Icon aria-hidden className={cn("text-muted-foreground/40", SIZES[size])} />
-            <span
-              data-slot="rating-fill"
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 start-0 overflow-hidden text-warning"
-              style={{ width: `${fill}%` }}
-            >
-              <Icon className={cn("fill-current", SIZES[size])} />
+            <span aria-hidden className={cn("relative", SIZES[size])}>
+              <Icon className={cn("text-muted-foreground/50", SIZES[size])} />
+              <span
+                data-slot="rating-fill"
+                className="pointer-events-none absolute inset-y-0 start-0 overflow-hidden text-(--warning)"
+                style={{ width: `${fill}%` }}
+              >
+                <Icon className={cn("fill-current", SIZES[size])} />
+              </span>
             </span>
             {readOnly
               ? null

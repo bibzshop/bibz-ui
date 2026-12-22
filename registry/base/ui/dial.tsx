@@ -1125,7 +1125,7 @@ function DialHub({ geo }: { geo: Geometry }) {
       exit={{ scale: 0.6, opacity: 0 }}
       transition={m.spring.soft}
     >
-      <span className="text-2xs font-medium tracking-[0.14em] text-muted-foreground uppercase">{shown.label}</span>
+      <span className="text-xs font-medium text-muted-foreground">{shown.label}</span>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={shown.value}
@@ -1171,7 +1171,7 @@ function DialContent({ hub }: { hub: Point }) {
       exit={{ opacity: 0 }}
       transition={m.spring.soft}
     >
-      <p className="text-2xs font-medium tracking-[0.14em] text-muted-foreground uppercase">{shown.label}</p>
+      <p className="text-xs font-medium text-muted-foreground">{shown.label}</p>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
           key={shown.value}
@@ -1219,7 +1219,7 @@ function DialReadout({ geo, outer, hub }: { geo: Geometry; outer: number; hub: P
           exit={{ opacity: 0, scale: 0.8 }}
           transition={m.spring.snappy}
         >
-          <span className="text-2xs font-medium tracking-[0.14em] text-muted-foreground uppercase">{shown.label}</span>
+          <span className="text-xs font-medium text-muted-foreground">{shown.label}</span>
           <span className="text-sm font-semibold text-foreground tabular-nums">{shown.value}</span>
         </motion.div>
       ) : null}
@@ -1843,8 +1843,8 @@ function Slot({
           {active && label && !item.icon && width >= 64 ? (
             <span
               className={cn(
-                "text-2xs font-medium tracking-[0.14em] whitespace-nowrap uppercase",
-                onLens ? "text-primary-foreground/75" : "text-muted-foreground",
+                "text-2xs font-normal whitespace-nowrap",
+                onLens ? "text-primary-foreground" : "text-muted-foreground",
               )}
             >
               {label}
@@ -1858,7 +1858,7 @@ function Slot({
                 ? "font-semibold text-primary-foreground"
                 : active
                   ? "font-semibold text-foreground"
-                  : "font-medium text-foreground/70",
+                  : "font-medium text-muted-foreground",
             )}
           >
             {item.color ? (
@@ -1995,7 +1995,7 @@ function DialSlider({
           <motion.path data-slot="dial-slider-fill" d={fill} className="fill-primary" />
         </svg>
         <span
-          className="absolute -translate-1/2 text-2xs font-medium tracking-[0.14em] whitespace-nowrap text-muted-foreground uppercase"
+          className="absolute -translate-1/2 text-xs font-medium whitespace-nowrap text-muted-foreground"
           style={{ left: at(g, u1, mid).x, top: at(g, u1, mid).y }}
         >
           {label}

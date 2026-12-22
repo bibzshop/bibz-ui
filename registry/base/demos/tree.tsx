@@ -48,7 +48,7 @@ export default function TreeDemo() {
       defaultIcons
       defaultExpanded={["src", "components"]}
       defaultSelected={["tree.tsx"]}
-      className="w-64"
+      className="w-72 rounded-(--card-radius) border border-line bg-card p-2"
     />
   );
 }
@@ -124,15 +124,26 @@ export const variants = {
       defaultIcons
       defaultExpanded={["src", "lib"]}
       defaultSelected={["utils.ts", "icons.ts"]}
-      className="w-64"
+      className="w-72 rounded-(--card-radius) border border-line bg-card p-2"
     />
   ),
   Checkboxes: CheckboxesDemo,
   "Lazy children": () => (
-    <Tree aria-label="Remote" data={ROOTS} loadChildren={fakeLoad} defaultIcons className="w-64" />
+    <Tree
+      aria-label="Remote"
+      data={ROOTS}
+      loadChildren={fakeLoad}
+      defaultIcons
+      className="w-72 rounded-(--card-radius) border border-line bg-card p-2"
+    />
   ),
   Composed: () => (
-    <Tree aria-label="Settings" guides={false} defaultExpanded={["docs"]} className="w-64">
+    <Tree
+      aria-label="Settings"
+      guides={false}
+      defaultExpanded={["docs"]}
+      className="w-72 rounded-(--card-radius) border border-line bg-card p-2"
+    >
       <TreeItem id="docs" label="Documents" icon={<FileTextIcon />}>
         <TreeItem id="spec" label="Spec.md" icon={<FileCodeIcon />} />
         <TreeItem id="cover" label="Cover.png" icon={<ImageIcon />} />

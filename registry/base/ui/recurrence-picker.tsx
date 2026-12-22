@@ -167,9 +167,10 @@ function RecurrencePicker(props: RecurrencePickerProps) {
     <RecurrencePickerContext.Provider value={{ rule, text, setRule, preset, setPreset, start, labels, props }}>
       <div
         data-slot="recurrence-picker"
+        data-disabled={props.disabled || undefined}
         className={cn(
           "grid w-full max-w-md gap-3 text-sm",
-          props.disabled && "pointer-events-none opacity-50",
+          "group/recurrence data-disabled:pointer-events-none",
           className,
         )}
         {...rest}
@@ -190,7 +191,9 @@ function RecurrencePicker(props: RecurrencePickerProps) {
 function Row({ label, className, children, ...props }: React.ComponentProps<"div"> & { label?: React.ReactNode }) {
   return (
     <div className={cn("flex min-h-9 flex-wrap items-center gap-x-3 gap-y-2", className)} {...props}>
-      {label ? <span className="w-16 shrink-0 text-muted-foreground">{label}</span> : null}
+      {label ? (
+        <span className="w-16 shrink-0 text-muted-foreground group-data-disabled/recurrence:opacity-50">{label}</span>
+      ) : null}
       {children}
     </div>
   );
@@ -215,8 +218,9 @@ function RecurrencePickerFrequency({ className, ...props }: React.ComponentProps
       </Select>
       {preset === "custom" ? (
         <span className="flex items-center gap-2">
-          <span className="text-muted-foreground">{labels.every}</span>
+          <span className="text-muted-foreground group-data-disabled/recurrence:opacity-50">{labels.every}</span>
           <Stepper
+            size="sm"
             label={labels.every}
             value={rule.interval}
             min={1}
@@ -224,7 +228,11 @@ function RecurrencePickerFrequency({ className, ...props }: React.ComponentProps
             onValueChange={(interval) => setRule({ ...rule, interval })}
             disabled={root.disabled}
           />
-          <Select value={rule.freq} onValueChange={(v) => setRule({ ...rule, freq: v as RuleFrequency })}>
+          <Select
+            value={rule.freq}
+            onValueChange={(v) => setRule({ ...rule, freq: v as RuleFrequency })}
+            disabled={root.disabled}
+          >
             <SelectTrigger size="sm" aria-label={labels.units[rule.freq]} className="min-w-24">
               <SelectValue />
             </SelectTrigger>
@@ -311,6 +319,7 @@ function RecurrencePickerOptions({ className, ...props }: React.ComponentProps<"
         </Select>
         {monthly.by === "day" && monthly.day > 0 ? (
           <Stepper
+            size="sm"
             label={labels.monthDay(monthly.day)}
             value={monthly.day}
             min={1}
@@ -369,8 +378,9 @@ function RecurrencePickerEnd({ className, ...props }: React.ComponentProps<"div"
       </Select>
       {rule.end.type === "until" ? (
         <DatePicker
+          size="sm"
           aria-label={labels.untilDate}
-          locale={root.locale}
+          locale={root.locale ?? "en-US"}
           min={start}
           clearable={false}
           disabled={root.disabled}
@@ -381,6 +391,7 @@ function RecurrencePickerEnd({ className, ...props }: React.ComponentProps<"div"
       ) : null}
       {rule.end.type === "count" ? (
         <Stepper
+          size="sm"
           label={labels.after}
           unit={labels.times}
           value={rule.end.count}
@@ -394,10 +405,10 @@ function RecurrencePickerEnd({ className, ...props }: React.ComponentProps<"div"
   );
 }
 
-/** The rule in words and the next occurrences, as a short timeline; announced politely. */
+/** The rule in words (announced politely) and the next occurrences, as a short timeline. */
 function RecurrencePickerPreview({ className, ...props }: React.ComponentProps<"div">) {
   const { rule, text, start, labels, props: root } = useRecurrencePicker();
-  const { from, previewCount = 5, locale, showTime = false, getOccurrences, describe } = root;
+  const { from, previewCount = 5, locale = "en-US", showTime = false, getOccurrences, describe } = root;
   const after = from ?? (start > new Date() ? undefined : new Date());
   const runs = getOccurrences
     ? getOccurrences(text, start, { after, limit: previewCount })
@@ -414,11 +425,17 @@ function RecurrencePickerPreview({ className, ...props }: React.ComponentProps<"
   return (
     <div
       data-slot="recurrence-picker-preview"
-      aria-live="polite"
-      className={cn("rounded-(--card-radius) border border-line bg-muted/40 p-3", className)}
+      className={cn(
+        "rounded-(--card-radius) border border-line bg-muted/40 p-3 group-data-disabled/recurrence:opacity-50",
+        className,
+      )}
       {...props}
     >
-      <p data-slot="recurrence-picker-description" className="font-medium text-foreground">
+      <p
+        data-slot="recurrence-picker-description"
+        aria-live="polite"
+        className="font-medium text-pretty text-foreground"
+      >
         {sentence}
       </p>
       {runs && runs.length > 0 ? (

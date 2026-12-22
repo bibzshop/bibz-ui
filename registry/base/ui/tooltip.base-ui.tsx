@@ -3,6 +3,8 @@
 /**
  * Tooltip — a short label shown on hover or focus.
  * Parts: TooltipProvider, Tooltip, TooltipTrigger, TooltipContent (`side`, `sideOffset`).
+ * A TooltipProvider sets the delay (300 ms) and groups its tooltips: once one is open, the next
+ * shows at once. A lone Tooltip works without one.
  *
  * Base UI twin of `tooltip.tsx` (docs/primitives.md): same parts, props and classes.
  * Radix's `data-state` (`closed`, `delayed-open`, `instant-open`), `--radix-tooltip-*` variables,
@@ -12,6 +14,7 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import * as React from "react";
 
+import { tooltipSurface } from "@/registry/base/lib/overlay";
 import { renderPart } from "@/registry/core/lib/render-part";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -25,7 +28,7 @@ const TooltipContext = React.createContext<{
 } | null>(null);
 
 function TooltipProvider({
-  delayDuration = 0,
+  delayDuration = 300,
   skipDelayDuration = 300,
   disableHoverableContent: _disableHoverableContent,
   children,
@@ -113,7 +116,7 @@ function TooltipContent({
   align = "center",
   sideOffset = 0,
   alignOffset = 0,
-  collisionPadding,
+  collisionPadding = 8,
   avoidCollisions = true,
   forceMount,
   effect,
@@ -147,7 +150,8 @@ function TooltipContent({
           data-fx-no-clip=""
           {...effectProps(effect)}
           className={cn(
-            "z-50 w-fit origin-(--radix-tooltip-content-transform-origin) animate-in duration-fast ease-enter rounded-(--overlay-radius) bg-inverse px-3 py-1.5 text-xs text-balance text-inverse-foreground [[data-mat-fill]_&]:text-foreground shadow-overlay surface-overlay fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+            tooltipSurface,
+            "origin-(--radix-tooltip-content-transform-origin)",
             effect === "glass" && "text-foreground",
             effectClass(effect),
             className,

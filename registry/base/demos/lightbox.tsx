@@ -25,8 +25,6 @@ const IMAGES: LightboxImage[] = [
   { src: landscape(45, 700), alt: "Golden afternoon" },
 ];
 
-export const layout = "padded";
-
 export default function LightboxDemo() {
   return <Gallery images={IMAGES} columns={3} className="w-full max-w-xl" />;
 }

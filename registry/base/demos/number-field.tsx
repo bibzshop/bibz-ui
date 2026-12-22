@@ -74,6 +74,12 @@ export const variants = {
 };
 
 export const props = [
+  {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
   { name: "value / defaultValue", type: "number | null", description: "The value; null when the field is empty." },
   {
     name: "onValueChange",

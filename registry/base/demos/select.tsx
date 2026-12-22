@@ -56,5 +56,5 @@ export const variants = {
 };
 
 export const props = [
-  { name: "size", type: '"default" | "sm"', default: '"default"', description: "On SelectTrigger." },
+  { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "On SelectTrigger." },
 ];

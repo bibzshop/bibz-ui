@@ -9,7 +9,7 @@ export default function AlertDemo() {
       <Alert>
         <Terminal />
         <AlertTitle>New CLI available</AlertTitle>
-        <AlertDescription>Run `npx bibz add alert` to add this component to your project.</AlertDescription>
+        <AlertDescription>Update with one command to get faster installs and offline search.</AlertDescription>
       </Alert>
       <Alert variant="success">
         <CircleCheck />

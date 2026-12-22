@@ -4,17 +4,32 @@ import { Tooltip as TooltipPrimitive } from "radix-ui";
 /**
  * Tooltip — a short label shown on hover or focus.
  * Parts: TooltipProvider, Tooltip, TooltipTrigger, TooltipContent (`side`, `sideOffset`).
+ * A TooltipProvider sets the delay (300 ms) and groups its tooltips: once one is open, the next
+ * shows at once. A lone Tooltip works without one.
  */
-import type * as React from "react";
+import * as React from "react";
 
+import { tooltipSurface } from "@/registry/base/lib/overlay";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
-function TooltipProvider({ delayDuration = 0, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
-  return <TooltipPrimitive.Provider data-slot="tooltip-provider" delayDuration={delayDuration} {...props} />;
+const ProviderContext = React.createContext(false);
+
+function TooltipProvider({
+  delayDuration = 300,
+  children,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
+  return (
+    <TooltipPrimitive.Provider data-slot="tooltip-provider" delayDuration={delayDuration} {...props}>
+      <ProviderContext.Provider value={true}>{children}</ProviderContext.Provider>
+    </TooltipPrimitive.Provider>
+  );
 }
 
 function Tooltip({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
+  const provided = React.useContext(ProviderContext);
+  const tooltip = <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
+  return provided ? tooltip : <TooltipProvider>{tooltip}</TooltipProvider>;
 }
 
 function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
@@ -24,6 +39,7 @@ function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimiti
 function TooltipContent({
   className,
   sideOffset = 0,
+  collisionPadding = 8,
   effect,
   children,
   ...props
@@ -37,9 +53,11 @@ function TooltipContent({
         data-slot="tooltip-content"
         data-fx-no-clip=""
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         {...effectProps(effect)}
         className={cn(
-          "z-50 w-fit origin-(--radix-tooltip-content-transform-origin) animate-in duration-fast ease-enter rounded-(--overlay-radius) bg-inverse px-3 py-1.5 text-xs text-balance text-inverse-foreground [[data-mat-fill]_&]:text-foreground shadow-overlay surface-overlay fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          tooltipSurface,
+          "origin-(--radix-tooltip-content-transform-origin)",
           effect === "glass" && "text-foreground",
           effectClass(effect),
           className,

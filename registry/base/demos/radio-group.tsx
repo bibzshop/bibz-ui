@@ -10,7 +10,7 @@ const options = [
 export default function RadioGroupDemo() {
   return (
     <fieldset className="grid w-full max-w-sm gap-3">
-      <legend className="mb-1 text-sm font-medium">Density</legend>
+      <legend className="mb-3 text-sm font-medium">Density</legend>
       <RadioGroup defaultValue="comfortable" aria-label="Density">
         {options.map((o) => (
           <div key={o.value} className="flex items-start gap-3">

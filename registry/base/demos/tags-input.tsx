@@ -79,6 +79,12 @@ export const variants = {
 };
 
 export const props = [
+  {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
   { name: "value / defaultValue / onValueChange", type: "string[]" },
   { name: "suggestions", type: "string[]", description: "A list under the field, filtered by what is typed." },
   { name: "max", type: "number", description: "Maximum number of tags; displays a live count badge." },

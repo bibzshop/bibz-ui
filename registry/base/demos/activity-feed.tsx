@@ -63,11 +63,11 @@ const EVENTS: ActivityEvent[] = [
 ];
 
 export default function ActivityFeedDemo() {
-  return <ActivityFeed events={EVENTS} groupByDay className="w-full max-w-md" />;
+  return <ActivityFeed events={EVENTS} groupByDay locale="en-US" className="w-full max-w-md" />;
 }
 
 export const variants = {
-  Compact: () => <ActivityFeed events={EVENTS} variant="compact" className="w-full max-w-sm" />,
+  Compact: () => <ActivityFeed events={EVENTS} variant="compact" locale="en-US" className="w-full max-w-sm" />,
   Composed: () => (
     <ActivityFeed className="w-full max-w-md">
       <ActivityFeedItem>
@@ -121,7 +121,8 @@ export const props = [
   },
   { name: "groupByDay", type: "boolean", default: "false", description: "With events: a group per day." },
   { name: "formatDay", type: "(day: Date) => string", default: "Today / Yesterday / long date" },
-  { name: "formatTime", type: "(time: Date) => string", default: "HH:MM in the user's locale" },
+  { name: "formatTime", type: "(time: Date) => string", default: "hour and minutes" },
+  { name: "locale", type: "string", description: "Locale of the default day and time formats." },
   {
     name: "tone",
     type: '"default" | "primary" | "info" | "success" | "warning" | "danger"',

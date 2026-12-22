@@ -28,6 +28,7 @@
  */
 import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { type FieldStateProps, fieldHeight, fieldTrigger } from "@/registry/base/lib/field-styles";
 import { IconButton } from "@/registry/base/ui/icon-button";
 import { detectPlatform, type KbdPlatform, KeyChord } from "@/registry/base/ui/kbd";
 import { RotateCcw, TriangleAlert, X } from "@/registry/core/lib/icons";
@@ -76,7 +77,7 @@ const hasPrimary = (step: string) => /(^|\+)(Mod|Ctrl|Meta)\+/.test(step);
 const DEFAULT_LABELS = {
   empty: "No shortcut",
   record: "Record a shortcut",
-  change: (chord: string) => `Change shortcut, currently ${chord}`,
+  change: "Change shortcut",
   recording: "Press keys…",
   hint: "Press the new shortcut. Esc cancels, Backspace clears.",
   needsModifier: "Add Ctrl or ⌘ (F1–F12 work alone).",
@@ -85,7 +86,9 @@ const DEFAULT_LABELS = {
 };
 export type ShortcutRecorderLabels = typeof DEFAULT_LABELS;
 
-export interface ShortcutRecorderProps extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> {
+export interface ShortcutRecorderProps
+  extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange" | keyof FieldStateProps>,
+    FieldStateProps {
   value?: string;
   defaultValue?: string;
   onValueChange?(chord: string): void;
@@ -145,6 +148,9 @@ function ShortcutRecorder(props: ShortcutRecorderProps) {
     conflict: _conflict,
     disabled: _disabled,
     effect: _effect,
+    size: _size,
+    "aria-invalid": _invalid,
+    "aria-describedby": _describedBy,
     ...rest
   } = props;
   const [chord, setChord] = useControllableState({ value, defaultValue, onChange: onValueChange });
@@ -270,9 +276,14 @@ function ShortcutRecorderTrigger({ className, onClick, onBlur, ...props }: React
       data-slot="shortcut-recorder-trigger"
       data-recording={recording || undefined}
       aria-pressed={recording}
-      aria-label={recording ? labels.recording : chord ? labels.change(chord) : labels.record}
-      aria-describedby={recording || refusal || root.conflict ? messageId : undefined}
-      aria-invalid={refusal ? true : undefined}
+      aria-describedby={
+        [recording || refusal || root.conflict ? messageId : undefined, root["aria-describedby"]]
+          .filter(Boolean)
+          .join(" ") || undefined
+      }
+      aria-invalid={refusal ? true : root["aria-invalid"]}
+      data-field=""
+      data-size={root.size ?? "default"}
       disabled={root.disabled}
       onClick={(event) => {
         onClick?.(event);
@@ -284,10 +295,9 @@ function ShortcutRecorderTrigger({ className, onClick, onBlur, ...props }: React
       }}
       {...effectProps(root.effect)}
       className={cn(
-        "inline-flex h-9 min-w-32 cursor-pointer items-center justify-center gap-2 rounded-(--field-radius) border border-input bg-field px-3 text-sm shadow-(--field-shadow) outline-none transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard hover:border-line-strong",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
-        "data-recording:border-ring data-recording:ring-[3px] data-recording:ring-ring/30",
-        "aria-invalid:border-destructive",
+        fieldTrigger,
+        fieldHeight[root.size ?? "default"],
+        "inline-flex min-w-32 justify-center data-recording:border-ring data-recording:ring-[3px] data-recording:ring-ring/50",
         effectClass(root.effect),
         className,
       )}
@@ -300,6 +310,7 @@ function ShortcutRecorderTrigger({ className, onClick, onBlur, ...props }: React
       ) : (
         <span className="text-muted-foreground">{labels.empty}</span>
       )}
+      {recording ? null : <span className="sr-only">{shown ? labels.change : labels.record}</span>}
     </button>
   );
 }
