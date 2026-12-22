@@ -33,6 +33,7 @@ import SendHorizontalIcon from "@hugeicons/core-free-icons/SendHorizontalIcon";
 import SendToBackIcon from "@hugeicons/core-free-icons/SendToBackIcon";
 import SeparatorHorizontalIcon from "@hugeicons/core-free-icons/SeparatorHorizontalIcon";
 import SeparatorVerticalIcon from "@hugeicons/core-free-icons/SeparatorVerticalIcon";
+import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon";
 import ServerCogIcon from "@hugeicons/core-free-icons/ServerCogIcon";
 import ServerCrashIcon from "@hugeicons/core-free-icons/ServerCrashIcon";
 import ServerOffIcon from "@hugeicons/core-free-icons/ServerOffIcon";
@@ -193,6 +194,7 @@ import SwatchBookIcon from "@hugeicons/core-free-icons/SwatchBookIcon";
 import SwissFrancIcon from "@hugeicons/core-free-icons/SwissFrancIcon";
 import SwitchCameraIcon from "@hugeicons/core-free-icons/SwitchCameraIcon";
 import Sword01Icon from "@hugeicons/core-free-icons/Sword01Icon";
+import SwordsIcon from "@hugeicons/core-free-icons/SwordsIcon";
 import SyringeIcon from "@hugeicons/core-free-icons/SyringeIcon";
 
 export const icons: Table = {
@@ -228,6 +230,7 @@ export const icons: Table = {
   SendToBack: hi(SendToBackIcon),
   SeparatorHorizontal: hi(SeparatorHorizontalIcon),
   SeparatorVertical: hi(SeparatorVerticalIcon),
+  Server: hi(ServerStack01Icon),
   ServerCog: hi(ServerCogIcon),
   ServerCrash: hi(ServerCrashIcon),
   ServerOff: hi(ServerOffIcon),
@@ -392,5 +395,6 @@ export const icons: Table = {
   SwissFranc: hi(SwissFrancIcon),
   SwitchCamera: hi(SwitchCameraIcon),
   Sword: hi(Sword01Icon),
+  Swords: hi(SwordsIcon),
   Syringe: hi(SyringeIcon),
 };

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FilterBar, type FilterCondition, type FilterField, filterItems } from "./filter-bar";
-import { describeFilter, valueForOperator } from "./filter-model";
+import { describeCondition, valueForOperator } from "./filter-model";
 
 interface Row {
   id: number;
@@ -58,9 +58,9 @@ describe("filterItems", () => {
 describe("conditions in words", () => {
   it("says the operator in the singular or the plural", () => {
     const tags = FIELDS[1] as FilterField;
-    expect(describeFilter(tags, cond("tags", "any_of", ["wood"]))).toBe("Tags is Wood");
-    expect(describeFilter(tags, cond("tags", "none_of", ["wood", "light"]))).toBe("Tags is none of Wood, Light");
-    expect(describeFilter(FIELDS[2] as FilterField, cond("price", "gte", 1200))).toBe("Price is at least 1,200 €");
+    expect(describeCondition(tags, cond("tags", "any_of", ["wood"]))).toBe("Tags is Wood");
+    expect(describeCondition(tags, cond("tags", "none_of", ["wood", "light"]))).toBe("Tags is none of Wood, Light");
+    expect(describeCondition(FIELDS[2] as FilterField, cond("price", "gte", 1200))).toBe("Price is at least 1,200 €");
   });
 
   it("keeps a value that still fits the new operator", () => {

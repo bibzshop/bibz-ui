@@ -183,6 +183,7 @@ function useBibzCalendar<TEvent extends object, TResource extends object>(props:
     components,
     eventPropGetter,
     formats,
+    messages,
     views = ["month", "week", "day", "agenda"],
     ...rest
   } = props;
@@ -273,6 +274,7 @@ function useBibzCalendar<TEvent extends object, TResource extends object>(props:
   const toolbarValue = React.useMemo<ToolbarContextValue>(() => ({ count, countLabel }), [count, countLabel]);
 
   const mergedComponents = React.useMemo(() => ({ toolbar: BigCalendarToolbar, ...components }), [components]);
+  const mergedMessages = React.useMemo(() => ({ allDay: "All day", ...messages }), [messages]);
   const mergedFormats = React.useMemo(() => ({ ...BIBZ_FORMATS, ...formats }), [formats]);
 
   const propGetter = React.useCallback(
@@ -309,6 +311,7 @@ function useBibzCalendar<TEvent extends object, TResource extends object>(props:
       onView: handleView,
       components: mergedComponents,
       formats: mergedFormats,
+      messages: mergedMessages,
       eventPropGetter: propGetter,
     },
   };

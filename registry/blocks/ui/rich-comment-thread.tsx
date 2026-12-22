@@ -78,8 +78,8 @@ const initials = (name: string) =>
     .map((w) => w[0] ?? "")
     .join("");
 
-let seq = 0;
-const nextId = () => `c-new-${++seq}`;
+// `randomUUID` only exists on https and localhost.
+const nextId = () => `c-${crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join("-")}`;
 
 export interface RichCommentThreadProps extends Omit<React.ComponentProps<"section">, "title"> {
   comments?: RichComment[];

@@ -4,8 +4,6 @@ import { EditorTableControls, EditorTableMenu, tableActions, tableExtensions } f
 import { EditorToolbar, EditorToolbarAction, EditorToolbarSeparator } from "@/registry/editor/ui/editor-toolbar";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-export const layout = "padded";
-
 const PLAN = `<p>Click a cell: row and column controls float under the table. Drag a column border to resize.</p>
 <table><tbody>
 <tr><th><p>Milestone</p></th><th><p>Owner</p></th><th><p>Due</p></th></tr>
@@ -16,7 +14,7 @@ const PLAN = `<p>Click a cell: row and column controls float under the table. Dr
 
 export default function EditorTableDemo() {
   return (
-    <RichTextEditor defaultValue={PLAN} extensions={tableExtensions()} className="mx-auto max-w-3xl">
+    <RichTextEditor defaultValue={PLAN} extensions={tableExtensions()} className="mx-auto w-full max-w-3xl">
       <RichTextEditorContent className="min-h-56" />
       <EditorTableMenu />
     </RichTextEditor>
@@ -28,7 +26,7 @@ export const variants = {
     <RichTextEditor
       defaultValue={PLAN}
       extensions={tableExtensions({ resizable: false })}
-      className="mx-auto max-w-3xl"
+      className="mx-auto w-full max-w-3xl"
     >
       <EditorToolbar>
         <EditorToolbarAction action={tableActions[0]!} />

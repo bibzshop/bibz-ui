@@ -19,7 +19,6 @@ import {
 } from "@xyflow/react";
 import * as React from "react";
 
-import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { Button } from "@/registry/base/ui/button";
 import { Clock, GitBranch, Hand, Play } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
@@ -179,7 +178,6 @@ export function FlowCiPipeline({
       }),
     ),
   );
-  const phone = useIsMobile();
   const [running, setRunning] = React.useState(false);
   const [gate, setGate] = React.useState<string | null>(null);
   const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -259,8 +257,6 @@ export function FlowCiPipeline({
         nodesConnectable={false}
         minZoom={0.15}
         fitView
-        // On a phone it opens legible, on its first nodes, and pans.
-        fitViewOptions={phone ? { minZoom: 0.75 } : undefined}
       >
         <FlowLayout engine="elk" direction="LR" spacing={16} rankSpacing={36} groupPadding={[44, 12, 12, 12]}>
           <FlowLayoutControls engines={[]} algorithms={[]} directions={["LR", "TB"]} className="max-sm:hidden" />

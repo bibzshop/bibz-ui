@@ -266,11 +266,13 @@ export function ActivityThread({
     ) : (
       <Sparkles className={failures > 0 ? "text-destructive" : undefined} />
     ),
-    verb: live ? (
+    // The headline can be a whole sentence: as the label, it gives way to the clock.
+    label: live ? (
       <Shimmer as="span" duration={1.6} className="max-w-full truncate align-bottom">
         {liveHeadline(steps, labels)}
       </Shimmer>
-    ) : (
+    ) : undefined,
+    verb: live ? undefined : (
       <>
         {summary}
         {failures > 0 ? <span className="text-destructive"> · {failuresText}</span> : null}

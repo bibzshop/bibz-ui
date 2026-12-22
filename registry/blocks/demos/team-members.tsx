@@ -14,6 +14,11 @@ export const variants = {
 
 export const props = [
   {
+    name: "members / invites",
+    type: "TeamMember[] / TeamInvite[]",
+    description: "The app holds the lists: update them from the callbacks.",
+  },
+  {
     name: "initialMembers",
     type: "TeamMember[]",
     description: "Name, email, role, status, two-factor and last activity of each person.",

@@ -14,6 +14,7 @@ import {
   modalScrim,
   sheetPanel,
   sheetSide,
+  useReturnFocus,
 } from "@/registry/base/lib/overlay";
 import { XIcon } from "@/registry/core/lib/icons";
 
@@ -62,6 +63,7 @@ function SheetContent({
   side = "right",
   showCloseButton = true,
   effect,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
@@ -70,6 +72,7 @@ function SheetContent({
   effect?: EffectProp;
 }) {
   const contained = React.useContext(ContainerContext);
+  const focus = useReturnFocus(onCloseAutoFocus);
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -78,8 +81,10 @@ function SheetContent({
         data-fx-surface=""
         {...effectProps(effect)}
         className={cn(sheetPanel, sheetSide[side], contained && containedEdge, effectClass(effect), className)}
+        onCloseAutoFocus={focus.onCloseAutoFocus}
         {...props}
       >
+        {focus.focusOrigin}
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close className={modalClose}>

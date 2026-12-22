@@ -84,7 +84,10 @@ const DEFAULT_LABELS = {
   clear: "Clear shortcut",
   reset: "Reset to default",
 };
-export type ShortcutRecorderLabels = typeof DEFAULT_LABELS;
+export type ShortcutRecorderLabels = Omit<typeof DEFAULT_LABELS, "change"> & {
+  /** Read after the keycaps; a function receives the chord (`Mod+Shift+KeyK`). */
+  change: string | ((chord: string) => string);
+};
 
 export interface ShortcutRecorderProps
   extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange" | keyof FieldStateProps>,
@@ -163,7 +166,7 @@ function ShortcutRecorder(props: ShortcutRecorderProps) {
   const [refusal, setRefusal] = React.useState<string | null>(null);
   const [platform, setPlatform] = React.useState<KbdPlatform>(platformProp ?? "other");
   React.useEffect(() => setPlatform(platformProp ?? detectPlatform()), [platformProp]);
-  const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const labels: ShortcutRecorderLabels = { ...DEFAULT_LABELS, ...labelsProp };
   const root = React.useRef<HTMLDivElement>(null);
   const messageId = React.useId();
 
@@ -270,6 +273,7 @@ function ShortcutRecorderTrigger({ className, onClick, onBlur, ...props }: React
     props: root,
   } = useShortcutRecorder();
   const shown = partial || chord;
+  const change = typeof labels.change === "function" ? labels.change(shown) : labels.change;
   return (
     <button
       type="button"
@@ -310,7 +314,7 @@ function ShortcutRecorderTrigger({ className, onClick, onBlur, ...props }: React
       ) : (
         <span className="text-muted-foreground">{labels.empty}</span>
       )}
-      {recording ? null : <span className="sr-only">{shown ? labels.change : labels.record}</span>}
+      {recording ? null : <span className="sr-only">{shown ? change : labels.record}</span>}
     </button>
   );
 }

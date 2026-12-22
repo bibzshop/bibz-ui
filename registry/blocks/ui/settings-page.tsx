@@ -244,16 +244,10 @@ function ProfilePanel({
           </Button>
         </SettingsRow>
         <SettingsRow label="Full name" htmlFor={`${id}-name`}>
-          <Input id={`${id}-name`} value={draft.name} onChange={set("name")} className="w-full @md/settings:w-72" />
+          <Input id={`${id}-name`} value={draft.name} onChange={set("name")} className="w-72" />
         </SettingsRow>
         <SettingsRow label="Email" htmlFor={`${id}-email`} badge={<Badge variant="secondary">Verified</Badge>}>
-          <Input
-            id={`${id}-email`}
-            type="email"
-            value={draft.email}
-            onChange={set("email")}
-            className="w-full @md/settings:w-72"
-          />
+          <Input id={`${id}-email`} type="email" value={draft.email} onChange={set("email")} className="w-72" />
         </SettingsRow>
         <SettingsRow label="Bio" htmlFor={`${id}-bio`} orientation="vertical">
           <Textarea id={`${id}-bio`} value={draft.bio} onChange={set("bio")} maxLength={160} />
@@ -276,15 +270,14 @@ function ProfilePanel({
           </Select>
         </SettingsRow>
         <SettingsRow label="Time zone">
-          <div className="w-56">
-            <Combobox
-              label="Time zone"
-              options={TIME_ZONES}
-              value={draft.timeZone}
-              clearable={false}
-              onValueChange={(tz) => tz && setDraft((d) => ({ ...d, timeZone: tz }))}
-            />
-          </div>
+          <Combobox
+            label="Time zone"
+            options={TIME_ZONES}
+            value={draft.timeZone}
+            clearable={false}
+            onValueChange={(tz) => tz && setDraft((d) => ({ ...d, timeZone: tz }))}
+            className="w-56"
+          />
         </SettingsRow>
       </SettingsSection>
 

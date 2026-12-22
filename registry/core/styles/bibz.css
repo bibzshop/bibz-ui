@@ -249,16 +249,19 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
-  --color-warning-ink: var(--warning-ink);
+  --color-warning-ink: var(--warning-plain, oklch(from var(--warning) clamp(var(--ink-floor), l, var(--ink-ceiling)) calc(c * 0.8) calc(h - 10)));
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
 
-  /* As text, the accent and the status colours use their readable ink (roles.css). */
-  --text-color-primary: var(--primary-ink);
-  --text-color-destructive: var(--destructive-ink);
-  --text-color-success: var(--success-ink);
-  --text-color-warning: var(--warning-ink);
-  --text-color-info: var(--info-ink);
+  /* As text, the accent and the status colours are held to a readable lightness (roles.css
+     sets the two limits). The formula is written out here, not read from `--primary-ink`: it
+     then resolves on the element itself, so a wrapper that restates `--primary` or a bare
+     `.dark` island gets its own ink. `--*-plain` exists only without relative colours. */
+  --text-color-primary: var(--primary-plain, oklch(from var(--primary) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h));
+  --text-color-destructive: var(--destructive-plain, oklch(from var(--destructive) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h));
+  --text-color-success: var(--success-plain, oklch(from var(--success) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h));
+  --text-color-warning: var(--warning-plain, oklch(from var(--warning) clamp(var(--ink-floor), l, var(--ink-ceiling)) calc(c * 0.8) calc(h - 10)));
+  --text-color-info: var(--info-plain, oklch(from var(--info) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h));
 
   /* The smallest text there is: 11px. No line height, like an arbitrary size. */
   --text-2xs: 0.6875rem;

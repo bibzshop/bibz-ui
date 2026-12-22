@@ -205,7 +205,7 @@ function NumberField({
             <NumberFieldIncrement />
           </NumberFieldGroup>
         )}
-        {name ? <input type="hidden" name={name} value={value ?? ""} /> : null}
+        {name ? <input type="hidden" name={name} disabled={disabled} value={value ?? ""} /> : null}
       </div>
     </NumberFieldContext.Provider>
   );

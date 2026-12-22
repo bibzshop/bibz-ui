@@ -210,7 +210,7 @@ function DatePicker(props: DatePickerProps) {
           </>
         )}
       </Popover>
-      {props.name ? <input type="hidden" name={props.name} value={serialize(value)} /> : null}
+      {props.name ? <input type="hidden" name={props.name} disabled={props.disabled} value={serialize(value)} /> : null}
     </DatePickerContext.Provider>
   );
 }
@@ -333,6 +333,7 @@ function DatePickerContent({ className, children, onKeyDown, ...props }: React.C
   return (
     <PopoverContent
       align="start"
+      aria-label={root["aria-label"] ?? (mode === "range" ? "Choose dates" : "Choose a date")}
       collisionPadding={8}
       {...effectProps(root.effect)}
       onKeyDown={handleKeyDown}
@@ -441,7 +442,10 @@ function DatePickerCalendar({ className }: { className?: string }) {
     className: cn("mx-auto bg-transparent", calendarProps?.className, className),
     modifiers: { ...calendarProps?.modifiers, ...(preview ? { preview } : {}) },
     modifiersClassNames: { preview: "bg-selected/60", ...calendarProps?.modifiersClassNames },
-    onDayMouseEnter: from ? (date: Date) => setHovered(date) : undefined,
+    onDayMouseEnter: (...args: Parameters<NonNullable<React.ComponentProps<typeof Calendar>["onDayMouseEnter"]>>) => {
+      calendarProps?.onDayMouseEnter?.(...args);
+      if (from) setHovered(args[0]);
+    },
     month,
     onMonthChange: setMonth,
     numberOfMonths: months,

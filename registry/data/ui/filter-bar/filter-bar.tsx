@@ -34,7 +34,7 @@ import { Check, ChevronDown, ChevronLeft, Layers, ListFilter, X } from "@/regist
 import { cn } from "@/registry/core/lib/utils";
 import {
   createFilterId,
-  describeFilter,
+  describeCondition,
   FILTER_BAR_LABELS,
   FILTER_OPERATORS,
   type FilterBarLabels,
@@ -289,7 +289,7 @@ function FilterChip({
   const { labels, locale, setFilters, disabled } = useFilterBar();
   const [open, setOpen] = React.useState(false);
   const operators = operatorsOf(field);
-  const sentence = describeFilter(field, condition, labels, locale);
+  const sentence = describeCondition(field, condition, labels, locale);
   const text = formatFilterValue(field, condition, labels, locale);
   const operator = operatorLabel(condition.operator, condition.value, labels);
   const update = (patch: Partial<FilterCondition>) =>
@@ -643,7 +643,7 @@ function FilterBar<T>({
 
   const say = (kind: "added" | "removed", condition: FilterCondition) => {
     const field = fields.find((f) => f.id === condition.field);
-    if (field) setSaid(labels[kind](describeFilter(field as FilterField, condition, labels, locale)));
+    if (field) setSaid(labels[kind](describeCondition(field as FilterField, condition, labels, locale)));
   };
   const remove = (condition: FilterCondition) => {
     const at = filters.findIndex((c) => c.id === condition.id);
@@ -753,7 +753,7 @@ function FilterBar<T>({
 }
 
 export {
-  describeFilter,
+  describeCondition,
   FILTER_BAR_LABELS,
   FILTER_OPERATORS,
   type FilterBarLabels,

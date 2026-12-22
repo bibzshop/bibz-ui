@@ -282,14 +282,18 @@ export function InboxThread({ thread, locale }: { thread: InboxMail[]; locale?: 
   );
 }
 
-export interface InboxReplyProps extends Omit<React.ComponentProps<"form">, "onSubmit"> {
+export interface InboxReplyProps extends Omit<React.ComponentProps<"form">, "onSubmit" | "defaultValue"> {
   to: string;
+  /** The draft to start from. */
+  defaultValue?: string | undefined;
+  /** Every change of the draft, `""` once sent. */
+  onValueChange?: ((text: string) => void) | undefined;
   onSend: (text: string) => void;
 }
 
 /** The reply field: grows with the text, sends with ⌘ Enter. */
-export function InboxReply({ to, onSend, className, ...props }: InboxReplyProps) {
-  const [text, setText] = React.useState("");
+export function InboxReply({ to, defaultValue = "", onValueChange, onSend, className, ...props }: InboxReplyProps) {
+  const [text, setText] = useControllableState({ value: undefined, defaultValue, onChange: onValueChange });
   const send = () => {
     if (!text.trim()) return;
     onSend(text.trim());
@@ -392,7 +396,10 @@ export function Inbox({
   const [reading, setReading] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [show, setShow] = React.useState<"all" | "unread">("all");
-  const [undo, setUndo] = React.useState<string | null>(null);
+  // An object, not the word: a second "Archived" is a new one, and starts its time again.
+  const [undo, setUndo] = React.useState<{ done: string } | null>(null);
+  // What was typed under each message, by its id. Nothing here renders for it.
+  const [drafts] = React.useState(() => new Map<string, string>());
   const [today] = React.useState(() => new Date());
   const now = nowProp ?? today;
 
@@ -423,7 +430,7 @@ export function Inbox({
     const i = list.findIndex((m) => m.id === id);
     const next = list[i + 1] ?? list[i - 1];
     action(id);
-    setUndo(onUndo ? done : null);
+    setUndo(onUndo ? { done } : null);
     if (id === openId) {
       setOpenId(next?.id ?? "");
       setReading(false);
@@ -480,7 +487,8 @@ export function Inbox({
     const action = run[key];
     if (action) {
       event.preventDefault();
-      action();
+      // A key held down acts once: it would archive the whole list.
+      if (!event.repeat) action();
     }
   };
 
@@ -664,7 +672,7 @@ export function Inbox({
               role="status"
               className="flex animate-enter items-center justify-between gap-3 border-t border-line px-4 py-2 text-sm"
             >
-              {undo}
+              {undo.done}
               <Button size="sm" variant="ghost" className="-mr-2" onClick={runUndo}>
                 Undo <KbdShortcut keys={["Z"]} />
               </Button>
@@ -734,6 +742,8 @@ export function Inbox({
                     <InboxReply
                       className="pt-2"
                       to={current.from.name.split(" ")[0] ?? current.from.name}
+                      defaultValue={drafts.get(current.id)}
+                      onValueChange={(text) => (text ? drafts.set(current.id, text) : drafts.delete(current.id))}
                       onSend={(text) => onReply(current.id, text)}
                     />
                   ) : null}

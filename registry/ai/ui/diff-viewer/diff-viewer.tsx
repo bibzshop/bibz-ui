@@ -3,8 +3,6 @@
 import type * as React from "react";
 import { createContext, memo, useCallback, useContext, useMemo, useState } from "react";
 import type { ThemedToken } from "shiki";
-
-import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
 import { CodeTokens, useHighlighted } from "@/registry/ai/lib/code-tokens";
 import { resolveLanguage } from "@/registry/ai/lib/highlighter";
 import {
@@ -24,6 +22,7 @@ import {
   type UnifiedRow,
   unifiedRows,
 } from "@/registry/ai/ui/diff-viewer/diff-model";
+import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
 import { Button } from "@/registry/base/ui/button";
 import { ChevronsUpDownIcon, Columns2Icon, Rows2Icon } from "@/registry/core/lib/icons";
 /**

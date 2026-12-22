@@ -13,7 +13,13 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
-import { type FieldSize, fieldHeight, fieldOptionCheck, fieldTrigger } from "@/registry/base/lib/field-styles";
+import {
+  type FieldSize,
+  fieldHeight,
+  fieldOptionCheck,
+  fieldTrigger,
+  fieldValue,
+} from "@/registry/base/lib/field-styles";
 import { floatingMotion, floatingSurface, menuLabel, menuRow, menuSeparator } from "@/registry/base/lib/overlay";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "@/registry/core/lib/icons";
 import { openState, renderPart } from "@/registry/core/lib/render-part";
@@ -144,7 +150,8 @@ function SelectTrigger({
       className={cn(
         fieldTrigger,
         fieldHeight[size],
-        "w-fit data-[placeholder]:text-muted-foreground *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2",
+        fieldValue,
+        "w-fit data-[placeholder]:text-muted-foreground",
         effectClass(effect),
         className,
       )}

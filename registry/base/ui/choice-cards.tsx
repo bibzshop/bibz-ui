@@ -261,9 +261,9 @@ function ChoiceCards(props: ChoiceCardsProps) {
           ))}
         {name ? (
           isMultiple ? (
-            multiValue.map((entry) => <input key={entry} type="hidden" name={name} value={entry} />)
+            multiValue.map((entry) => <input key={entry} type="hidden" name={name} disabled={disabled} value={entry} />)
           ) : (
-            <input type="hidden" name={name} value={singleValue} />
+            <input type="hidden" name={name} disabled={disabled} value={singleValue} />
           )
         ) : null}
       </div>

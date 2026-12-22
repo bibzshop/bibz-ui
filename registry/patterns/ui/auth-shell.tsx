@@ -107,7 +107,8 @@ function AuthShell({
       <Card
         data-slot="auth-shell-content"
         effect={effect}
-        className="w-full max-w-sm gap-6 px-6 py-7 @md/auth:px-8 @md/auth:py-8"
+        // On a phone the page is the card: no frame, and the fields reach the page's margins.
+        className="w-full max-w-sm gap-6 px-8 py-8 @max-md/auth:border-0 @max-md/auth:bg-transparent! @max-md/auth:bg-none! @max-md/auth:p-0 @max-md/auth:shadow-none! @max-md/auth:backdrop-filter-none!"
       >
         {children}
       </Card>

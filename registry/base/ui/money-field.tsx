@@ -123,7 +123,7 @@ function MoneyField({
         data-slot="money-field"
         className={cn("w-32 text-right tabular-nums", className)}
       />
-      {name ? <input type="hidden" name={name} value={value} /> : null}
+      {name ? <input type="hidden" name={name} disabled={disabled} value={value} /> : null}
     </>
   );
 }

@@ -16,18 +16,28 @@ const today = new Date(2026, 11, 8);
 
 export default function DatePickerDemo() {
   const [date, setDate] = React.useState<Date | null>(today);
+  const stage = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState(false);
+  // Shown open, except in a copy that is hidden or inert (the catalogue's miniatures).
+  React.useEffect(() => {
+    if (stage.current?.offsetParent && !stage.current.closest("[inert]")) setOpen(true);
+  }, []);
   return (
-    <Field className="w-64">
-      <FieldLabel htmlFor="date-picker-due">Due date</FieldLabel>
-      <DatePicker
-        id="date-picker-due"
-        locale="en-US"
-        value={date}
-        onValueChange={setDate}
-        presets={datePickerPresets.single(today)}
-      />
-      <FieldDescription>Click to pick a day, or press T for today.</FieldDescription>
-    </Field>
+    <div ref={stage} className="flex h-[27rem] w-full items-start justify-center">
+      <Field className="w-64">
+        <FieldLabel htmlFor="date-picker-due">Due date</FieldLabel>
+        <DatePicker
+          open={open}
+          onOpenChange={setOpen}
+          id="date-picker-due"
+          locale="en-US"
+          value={date}
+          onValueChange={setDate}
+          presets={datePickerPresets.single(today)}
+        />
+        <FieldDescription>Click to pick a day, or press T for today.</FieldDescription>
+      </Field>
+    </div>
   );
 }
 

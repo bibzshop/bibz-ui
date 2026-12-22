@@ -8,18 +8,28 @@ const referenceDate = new Date(2026, 11, 9, 14, 30);
 
 export default function DateTimePickerDemo() {
   const [value, setValue] = React.useState<Date | undefined>(referenceDate);
+  const stage = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState(false);
+  // Shown open, except in a copy that is hidden or inert (the catalogue's miniatures).
+  React.useEffect(() => {
+    if (stage.current?.offsetParent && !stage.current.closest("[inert]")) setOpen(true);
+  }, []);
   return (
-    <Field className="w-full max-w-80">
-      <FieldLabel htmlFor="dtp-release">Release window</FieldLabel>
-      <DateTimePicker
-        locale="en-US"
-        id="dtp-release"
-        value={value}
-        onValueChange={setValue}
-        presets={dateTimePickerPresets(referenceDate)}
-      />
-      <FieldDescription>Pick a day, then a time slot, or type the time.</FieldDescription>
-    </Field>
+    <div ref={stage} className="flex h-[30rem] w-full items-start justify-center">
+      <Field className="w-full max-w-80">
+        <FieldLabel htmlFor="dtp-release">Release window</FieldLabel>
+        <DateTimePicker
+          open={open}
+          onOpenChange={setOpen}
+          locale="en-US"
+          id="dtp-release"
+          value={value}
+          onValueChange={setValue}
+          presets={dateTimePickerPresets(referenceDate)}
+        />
+        <FieldDescription>Pick a day, then a time slot, or type the time.</FieldDescription>
+      </Field>
+    </div>
   );
 }
 

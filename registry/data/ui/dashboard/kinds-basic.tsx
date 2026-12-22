@@ -79,16 +79,18 @@ function Figure({
   value,
   format,
   currency,
+  decimals,
   className,
 }: {
   readonly value: number;
   readonly format?: StatItem["format"];
   readonly currency?: string | undefined;
+  readonly decimals?: number | undefined;
   readonly className?: string | undefined;
 }) {
-  const options = numberFormatOf(value, format, currency);
+  const options = numberFormatOf(value, format, currency, decimals);
   if (!options) {
-    return <CountUp value={value} format={(v) => formatValue(v, format, currency)} className={className} />;
+    return <CountUp value={value} format={(v) => formatValue(v, format, currency, decimals)} className={className} />;
   }
   return <NumberRoll value={value} format={options} locale={LOCALE} from={0} className={className} />;
 }
@@ -117,12 +119,15 @@ export function StatWidget({ data }: { readonly data: Served<StatData> }) {
           >
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-xs text-muted-foreground">{item.label}</span>
-              {item.delta !== undefined ? <DashDeltaChip delta={item.delta} tone={item.tone} /> : null}
+              {item.delta !== undefined ? (
+                <DashDeltaChip delta={item.delta} tone={item.tone} lowerIsBetter={item.lowerIsBetter} />
+              ) : null}
             </div>
             <Figure
               value={item.value}
               format={item.format}
               currency={item.currency}
+              decimals={item.decimals}
               className={cn(
                 "type-display block truncate leading-none font-medium tracking-[-0.03em]",
                 one ? "mt-2 text-4xl @xs/tile:text-5xl" : "mt-1 text-2xl @xs/tile:text-3xl",
@@ -236,9 +241,10 @@ export function ProgressWidget({ data }: { readonly data: Served<ProgressData> }
                       value={item.value}
                       format={item.format}
                       currency={item.currency}
+                      decimals={item.decimals}
                       className={cn("type-display text-lg font-medium tracking-[-0.02em]", TONE_TEXT[tone])}
                     />{" "}
-                    / {formatValue(item.max, item.format, item.currency)}
+                    / {formatValue(item.max, item.format, item.currency, item.decimals)}
                   </span>
                 </div>
                 <TrameBar
@@ -255,7 +261,7 @@ export function ProgressWidget({ data }: { readonly data: Served<ProgressData> }
                         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", k.ink)} />
                         {k.label}{" "}
                         <span className="text-foreground tabular-nums">
-                          {formatValue(k.value, item.format, item.currency)}
+                          {formatValue(k.value, item.format, item.currency, item.decimals)}
                         </span>
                       </span>
                     ))}
@@ -328,9 +334,12 @@ function ProgressRings({ data, pattern }: { readonly data: Served<ProgressData>;
             </span>
             <span className="text-sm tabular-nums">
               <span className={cn("type-display", TONE_TEXT[it.tone ?? "default"])}>
-                {formatValue(it.value, it.format, it.currency)}
+                {formatValue(it.value, it.format, it.currency, it.decimals)}
               </span>
-              <span className="text-subtle-foreground"> / {formatValue(it.max, it.format, it.currency)}</span>
+              <span className="text-subtle-foreground">
+                {" "}
+                / {formatValue(it.max, it.format, it.currency, it.decimals)}
+              </span>
             </span>
             {it.hint ? <span className="truncate text-xs text-subtle-foreground">{it.hint}</span> : null}
           </li>

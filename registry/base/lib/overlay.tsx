@@ -9,6 +9,7 @@
  * Reduced motion: no animation at all.
  */
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/registry/core/lib/utils";
 
 /** The pane of a popover, a hover card or a menu. */
@@ -86,6 +87,12 @@ export const ContainerContext = React.createContext<HTMLElement | null | undefin
 export const containedPanel = "absolute max-h-[calc(100%-2rem)]";
 export const containedEdge = "absolute max-h-full!";
 
+/** Moves its children into the container, when there is one. For a library that opens in the browser's top layer. */
+export function ContainerPortal({ children }: { children?: React.ReactNode }) {
+  const container = React.useContext(ContainerContext);
+  return container ? createPortal(children, container) : children;
+}
+
 /** The corner close button of a modal: 28 px to the eye, 40 px to the finger. */
 export const modalClose =
   "absolute top-3 right-3 z-10 grid size-7 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors duration-fast outline-none after:absolute after:-inset-1.5 hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
@@ -130,6 +137,36 @@ export function ModalBody({ className, ref, onScroll, children, ...props }: Reac
       <div data-slot="modal-body-content">{children}</div>
     </div>
   );
+}
+
+/** Notes what had focus as the panel around it mounts, before anything inside takes it. */
+function FocusOrigin({ origin }: { origin: React.RefObject<Element | null> }) {
+  const [element] = React.useState(() => (typeof document === "undefined" ? null : document.activeElement));
+  React.useLayoutEffect(() => {
+    origin.current = element;
+  }, [element, origin]);
+  return null;
+}
+
+/**
+ * Radix gives focus back to a dialog's Trigger only. This gives it back to whatever had it, so a
+ * panel opened from a row, a shortcut or a state does not drop the keyboard at the top of the page.
+ * Render `focusOrigin` inside the panel and pass it the returned `onCloseAutoFocus`.
+ */
+export function useReturnFocus(onCloseAutoFocus?: (event: Event) => void) {
+  const origin = React.useRef<Element | null>(null);
+  return {
+    focusOrigin: <FocusOrigin origin={origin} />,
+    onCloseAutoFocus: (event: Event) => {
+      onCloseAutoFocus?.(event);
+      const from = origin.current;
+      if (event.defaultPrevented || !(from instanceof HTMLElement) || from === document.body || !from.isConnected)
+        return;
+      event.preventDefault();
+      // Around a panel that is not modal, the user may already be somewhere else.
+      if (!document.activeElement || document.activeElement === document.body) from.focus();
+    },
+  };
 }
 
 const NamedByTitle = React.createContext<((id: string | undefined) => void) | null>(null);

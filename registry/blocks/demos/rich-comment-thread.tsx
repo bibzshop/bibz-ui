@@ -2,8 +2,6 @@ import "@/registry/editor/ui/rich-text-editor/editor.css";
 
 import { RichCommentThread } from "@/registry/blocks/ui/rich-comment-thread";
 
-export const layout = "padded";
-
 export default function RichCommentThreadDemo() {
   return <RichCommentThread />;
 }

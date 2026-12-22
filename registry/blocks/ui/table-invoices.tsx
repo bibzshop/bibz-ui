@@ -6,6 +6,9 @@
  * that status on every query.
  *
  *   <TableInvoices fetcher={(q, { signal }) => api.invoices(gridQueryToParams(q), signal)} />
+ *
+ * `fetcher` may be an inline function: a new one is used by the next request and starts none. To load
+ * again (another workspace, an invoice created), change `refreshKey`.
  */
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
@@ -116,6 +119,8 @@ const TABS: { status: InvoiceStatus | ""; label: string }[] = [
 
 export interface TableInvoicesProps {
   fetcher?: (q: GridQuery, opts: { readonly signal: AbortSignal }) => Promise<Paginated<Invoice>>;
+  /** Change it to load again: a new `fetcher` alone does not. */
+  refreshKey?: number;
   /** Totals by status for the summary; default computed from the fixtures. */
   totals?: Partial<Record<InvoiceStatus, number>>;
   /** Initial active status tab. Default `""` (All). */
@@ -136,6 +141,7 @@ export interface TableInvoicesProps {
 
 export function TableInvoices({
   fetcher = (q, { signal }) => fakeInvoiceApi(q, signal),
+  refreshKey,
   totals: given,
   defaultTab = "",
   onCreate,
@@ -214,6 +220,7 @@ export function TableInvoices({
       <DataTable
         profile={profile}
         fetcher={scoped}
+        refreshKey={refreshKey}
         searchable
         enableRowColor={false}
         locale={locale}

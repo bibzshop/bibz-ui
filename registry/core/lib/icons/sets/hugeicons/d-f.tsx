@@ -110,7 +110,6 @@ import FileTypeIcon from "@hugeicons/core-free-icons/FileTypeIcon";
 import FileTypeCornerIcon from "@hugeicons/core-free-icons/FileTypeCornerIcon";
 import FileUpIcon from "@hugeicons/core-free-icons/FileUpIcon";
 import FileUserIcon from "@hugeicons/core-free-icons/FileUserIcon";
-import FileVideoCameraIcon from "@hugeicons/core-free-icons/FileVideoCameraIcon";
 import FileVolumeIcon from "@hugeicons/core-free-icons/FileVolumeIcon";
 import FileXIcon from "@hugeicons/core-free-icons/FileXIcon";
 import FileXCornerIcon from "@hugeicons/core-free-icons/FileXCornerIcon";
@@ -142,7 +141,6 @@ import FolderDownIcon from "@hugeicons/core-free-icons/FolderDownIcon";
 import FolderGitIcon from "@hugeicons/core-free-icons/FolderGitIcon";
 import FolderGit2Icon from "@hugeicons/core-free-icons/FolderGit2Icon";
 import FolderHeartIcon from "@hugeicons/core-free-icons/FolderHeartIcon";
-import FolderInputIcon from "@hugeicons/core-free-icons/FolderInputIcon";
 import FolderKanbanIcon from "@hugeicons/core-free-icons/FolderKanbanIcon";
 import FolderKeyIcon from "@hugeicons/core-free-icons/FolderKeyIcon";
 import FolderLockIcon from "@hugeicons/core-free-icons/FolderLockIcon";
@@ -284,7 +282,6 @@ export const icons: Table = {
   FileTypeCorner: hi(FileTypeCornerIcon),
   FileUp: hi(FileUpIcon),
   FileUser: hi(FileUserIcon),
-  FileVideoCamera: hi(FileVideoCameraIcon),
   FileVolume: hi(FileVolumeIcon),
   FileWarning: hi(FileCorruptIcon),
   FileX: hi(FileXIcon),
@@ -318,7 +315,6 @@ export const icons: Table = {
   FolderGit: hi(FolderGitIcon),
   FolderGit2: hi(FolderGit2Icon),
   FolderHeart: hi(FolderHeartIcon),
-  FolderInput: hi(FolderInputIcon),
   FolderKanban: hi(FolderKanbanIcon),
   FolderKey: hi(FolderKeyIcon),
   FolderLock: hi(FolderLockIcon),

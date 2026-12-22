@@ -18,6 +18,7 @@
  *     <WhiteboardOverlay position="top"><WhiteboardToolbar /></WhiteboardOverlay>
  *   </Whiteboard>
  */
+import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { ExcalidrawImperativeAPI, ExcalidrawProps, ToolType } from "@excalidraw/excalidraw/types";
 import * as React from "react";
 import { Slot } from "@/registry/core/lib/slot";
@@ -36,7 +37,7 @@ import {
 
 export type WhiteboardTool = ToolType;
 
-interface WhiteboardContextValue {
+export interface WhiteboardContextValue {
   module: ExcalidrawModule | null;
   status: WhiteboardStatus;
   api: ExcalidrawImperativeAPI | null;
@@ -60,7 +61,7 @@ interface WhiteboardContextValue {
 const WhiteboardContext = React.createContext<WhiteboardContextValue | null>(null);
 
 /** The whiteboard's state and Excalidraw API, for parts and custom controls inside `<Whiteboard>`. */
-function useWhiteboard() {
+function useWhiteboard(): WhiteboardContextValue {
   const ctx = React.useContext(WhiteboardContext);
   if (!ctx) throw new Error("useWhiteboard must be used inside <Whiteboard>");
   return ctx;
@@ -409,7 +410,10 @@ export interface WhiteboardInsertOptions {
 }
 
 /** `insert(skeleton)`: adds shorthand elements to the canvas, centred, as one undoable step. */
-function useWhiteboardInsert() {
+function useWhiteboardInsert(): (
+  skeleton: readonly ExcalidrawElementSkeleton[],
+  options?: WhiteboardInsertOptions,
+) => ExcalidrawElement[] {
   const { api, module } = useWhiteboard();
   return React.useCallback(
     (skeleton: readonly ExcalidrawElementSkeleton[], { at, select = true }: WhiteboardInsertOptions = {}) => {

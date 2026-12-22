@@ -34,6 +34,20 @@ function Command({
   );
 }
 
+/** What the list inside a `CommandDialog` takes: its filter, the highlighted value, how the keys move. */
+type CommandBehaviour = Pick<
+  React.ComponentProps<typeof CommandPrimitive>,
+  | "label"
+  | "shouldFilter"
+  | "filter"
+  | "value"
+  | "defaultValue"
+  | "onValueChange"
+  | "loop"
+  | "disablePointerSelection"
+  | "vimBindings"
+>;
+
 function CommandDialog({
   title = "Command Palette",
   description = "Search for a command to run...",
@@ -41,15 +55,25 @@ function CommandDialog({
   className,
   showCloseButton = true,
   effect,
+  label,
+  shouldFilter,
+  filter,
+  value,
+  defaultValue,
+  onValueChange,
+  loop,
+  disablePointerSelection,
+  vimBindings,
   ...props
-}: React.ComponentProps<typeof Dialog> & {
-  title?: string;
-  description?: string;
-  className?: string;
-  showCloseButton?: boolean;
-  /** Material surface effect modifier. */
-  effect?: EffectProp;
-}) {
+}: React.ComponentProps<typeof Dialog> &
+  CommandBehaviour & {
+    title?: string;
+    description?: string;
+    className?: string;
+    showCloseButton?: boolean;
+    /** Material surface effect modifier. */
+    effect?: EffectProp;
+  }) {
   return (
     <Dialog {...props}>
       {/* Held near the top: the palette does not jump when the results get fewer. */}
@@ -66,6 +90,8 @@ function CommandDialog({
             translucent style frosts it instead of a popover-grey card sitting
             inside the pane. */}
         <Command
+          {...{ label, shouldFilter, filter, value, defaultValue, onValueChange, loop, vimBindings }}
+          disablePointerSelection={disablePointerSelection}
           className={cn(
             "bg-transparent **:data-[slot=command-input-wrapper]:h-13 **:data-[slot=command-input-wrapper]:px-4 **:data-[slot=command-item]:min-h-10 **:data-[slot=command-item]:px-3 **:data-[slot=command-list]:max-h-[min(24rem,60dvh)] [&_[cmdk-group-heading]]:px-3",
             showCloseButton && "**:data-[slot=command-input-wrapper]:pr-12",

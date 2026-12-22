@@ -550,9 +550,9 @@ function LogStreamTickTape({ maxTicks = 80, className, ...props }: LogStreamTick
       .join(", ");
 
   // The nearest tick answers: a bar 4px wide is never the target.
-  const pointAt = (clientX: number) => {
+  const nearest = (clientX: number) => {
     const bars = tapeRef.current?.children;
-    if (!bars?.length) return;
+    if (!bars?.length) return undefined;
     let best = 0;
     let distance = Number.POSITIVE_INFINITY;
     for (let i = 0; i < bars.length; i++) {
@@ -563,7 +563,7 @@ function LogStreamTickTape({ maxTicks = 80, className, ...props }: LogStreamTick
         best = i;
       }
     }
-    point(best);
+    return ticks[best];
   };
 
   return (
@@ -609,12 +609,15 @@ function LogStreamTickTape({ maxTicks = 80, className, ...props }: LogStreamTick
               "aria-valuetext": describe(pointed ?? (ticks[ticks.length - 1] as LogStreamEntry)),
             }
           : {})}
-        onPointerMove={(event) => pointAt(event.clientX)}
+        onPointerMove={(event) => setPointedId(nearest(event.clientX)?.id ?? null)}
         onPointerLeave={() => setPointedId(null)}
         onBlur={() => setPointedId(null)}
         onClick={(event) => {
-          pointAt(event.clientX);
-          if (pointed) jumpToEntry(pointed.id);
+          // Read from the click itself: a finger points at nothing before it taps.
+          const entry = nearest(event.clientX);
+          if (!entry) return;
+          setPointedId(entry.id);
+          jumpToEntry(entry.id);
         }}
         onKeyDown={(event) => {
           const from = at < 0 ? ticks.length - 1 : at;
@@ -828,9 +831,12 @@ const RowView = memo(function RowView({
       data-level={entry.level}
       data-expanded={expanded || undefined}
       data-highlighted={highlighted || undefined}
-      style={lazy ? { contentVisibility: "auto", containIntrinsicHeight: "auto 28px", ...style } : style}
+      style={style}
       className={cn(
         "relative transition-colors duration-fast",
+        // The height a line has before it is laid out: the message goes under the rest in a narrow box.
+        lazy &&
+          "[content-visibility:auto] [contain-intrinsic-height:auto_39px] @lg/log-stream:[contain-intrinsic-height:auto_28px]",
         LEVEL_ROW_CLASSES[entry.level],
         highlighted && "bg-accent",
         className,
@@ -939,17 +945,38 @@ function LogStreamList({ className, ...props }: LogStreamListProps) {
   const m = useMotionPreset();
   const programmaticRef = useRef(false);
 
-  // Auto-follow newest entry at bottom when live
+  // Auto-follow newest entry at bottom when live. The lines that come into view may be taller than the height
+  // they were given before being laid out: the end moves, so go on until it holds still. Again when the box
+  // changes size (a tab that opens, a phone that turns).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new entries are the trigger
   useEffect(() => {
-    if (!follow || filteredEntries.length === 0) return;
     const el = listViewportRef.current;
-    if (!el) return;
-    programmaticRef.current = true;
-    el.scrollTop = el.scrollHeight;
-    requestAnimationFrame(() => {
+    if (!follow || !el) return;
+    let frame = 0;
+    const pin = () => {
+      cancelAnimationFrame(frame);
+      programmaticRef.current = true;
+      let end = -1;
+      let frames = 0;
+      const step = () => {
+        const moved = el.scrollHeight !== end;
+        end = el.scrollHeight;
+        el.scrollTop = end;
+        frames += 1;
+        if ((moved || frames < 3) && frames < 30) frame = requestAnimationFrame(step);
+        else programmaticRef.current = false;
+      };
+      step();
+    };
+    pin();
+    const observer = new ResizeObserver(pin);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
       programmaticRef.current = false;
-    });
-  }, [follow, filteredEntries.length, listViewportRef]);
+    };
+  }, [follow, filteredEntries, listViewportRef]);
 
   const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     if (event.deltaY < 0 && follow) {

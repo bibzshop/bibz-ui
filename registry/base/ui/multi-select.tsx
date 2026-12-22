@@ -74,7 +74,9 @@ function MultiSelect(props: MultiSelectProps) {
     <>
       {combobox ? <ComboboxMultiSelect {...props} /> : <ChipsMultiSelect {...props} />}
       {props.name
-        ? props.value.map((entry) => <input key={entry} type="hidden" name={props.name} value={entry} />)
+        ? props.value.map((entry) => (
+            <input key={entry} type="hidden" name={props.name} disabled={props.disabled} value={entry} />
+          ))
         : null}
     </>
   );

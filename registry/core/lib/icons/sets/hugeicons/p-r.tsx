@@ -16,7 +16,9 @@ import PanelBottomIcon from "@hugeicons/core-free-icons/PanelBottomIcon";
 import PanelBottomCloseIcon from "@hugeicons/core-free-icons/PanelBottomCloseIcon";
 import PanelBottomDashedIcon from "@hugeicons/core-free-icons/PanelBottomDashedIcon";
 import PanelBottomOpenIcon from "@hugeicons/core-free-icons/PanelBottomOpenIcon";
+import PanelLeftCloseIcon from "@hugeicons/core-free-icons/PanelLeftCloseIcon";
 import PanelLeftDashedIcon from "@hugeicons/core-free-icons/PanelLeftDashedIcon";
+import PanelLeftOpenIcon from "@hugeicons/core-free-icons/PanelLeftOpenIcon";
 import PanelLeftRightDashedIcon from "@hugeicons/core-free-icons/PanelLeftRightDashedIcon";
 import PanelRightCloseIcon from "@hugeicons/core-free-icons/PanelRightCloseIcon";
 import PanelRightDashedIcon from "@hugeicons/core-free-icons/PanelRightDashedIcon";
@@ -152,7 +154,9 @@ export const icons: Table = {
   PanelBottomClose: hi(PanelBottomCloseIcon),
   PanelBottomDashed: hi(PanelBottomDashedIcon),
   PanelBottomOpen: hi(PanelBottomOpenIcon),
+  PanelLeftClose: hi(PanelLeftCloseIcon),
   PanelLeftDashed: hi(PanelLeftDashedIcon),
+  PanelLeftOpen: hi(PanelLeftOpenIcon),
   PanelLeftRightDashed: hi(PanelLeftRightDashedIcon),
   PanelRightClose: hi(PanelRightCloseIcon),
   PanelRightDashed: hi(PanelRightDashedIcon),

@@ -231,6 +231,7 @@ interface GanttProposedUpdate<TData = unknown> {
 }
 
 /** false = reject/revert; void or true = accept; object = accept with adjustment. */
+// biome-ignore lint/suspicious/noConfusingVoidType: a handler that returns nothing accepts the update
 type GanttUpdateResult = boolean | void | { start?: Date; end?: Date; allDay?: boolean };
 
 /** A click is a point, not a range; `end` is reserved for future gestures. */

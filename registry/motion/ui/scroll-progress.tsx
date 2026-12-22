@@ -51,7 +51,19 @@ export function ScrollProgress({
         update();
         source.addEventListener("scroll", update, { passive: true });
         window.addEventListener("resize", update);
+        // Content that loads or unfolds changes what is left to read, without a scroll or a resize.
+        const content = scroller ?? document.body;
+        const sizes = new ResizeObserver(update);
+        const watch = () => {
+          sizes.disconnect();
+          for (const box of [content, ...content.children]) sizes.observe(box);
+        };
+        const nodes = new MutationObserver(watch);
+        nodes.observe(content, { childList: true });
+        watch();
         stop = () => {
+          sizes.disconnect();
+          nodes.disconnect();
           source.removeEventListener("scroll", update);
           window.removeEventListener("resize", update);
         };

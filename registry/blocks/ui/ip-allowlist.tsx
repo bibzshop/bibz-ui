@@ -208,10 +208,10 @@ export const DEFAULT_IP_RULES: IpRule[] = [
   },
 ];
 
-let ruleCounter = 100;
+/** Unique across page loads: a counter would start again and meet the ids already saved. */
 function nextRuleId(): string {
-  ruleCounter += 1;
-  return `ip-${ruleCounter}`;
+  // `randomUUID` only exists on https and localhost.
+  return `ip-${crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join("-")}`;
 }
 
 interface BulkPreviewItem {

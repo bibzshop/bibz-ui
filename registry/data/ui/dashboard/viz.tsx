@@ -96,12 +96,20 @@ export function DashSparkline({
 /* ── delta chip ────────────────────────────────────────────────────────── */
 
 /**
- * ▲ / ▼ and the signed change. Up reads `success`, down `destructive` — unless the item
- * carries its own tone (spending going UP is not good news), which then colours both.
+ * ▲ / ▼ and the signed change. Up reads `success`, down `destructive`, the other way round with
+ * `lowerIsBetter` — unless the item carries its own tone, which then colours both.
  */
-export function DashDeltaChip({ delta, tone }: { readonly delta: number; readonly tone?: WidgetTone | undefined }) {
-  const t: WidgetTone =
-    tone && tone !== "default" ? tone : delta > 0 ? "success" : delta < 0 ? "destructive" : "default";
+export function DashDeltaChip({
+  delta,
+  tone,
+  lowerIsBetter = false,
+}: {
+  readonly delta: number;
+  readonly tone?: WidgetTone | undefined;
+  readonly lowerIsBetter?: boolean | undefined;
+}) {
+  const good = lowerIsBetter ? delta < 0 : delta > 0;
+  const t: WidgetTone = tone && tone !== "default" ? tone : delta === 0 ? "default" : good ? "success" : "destructive";
   const tint = {
     default: "bg-muted text-muted-foreground",
     success: "bg-success/10 text-success",

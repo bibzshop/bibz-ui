@@ -200,8 +200,6 @@ function LiveCard({
   );
 }
 
-export const layout = "padded";
-
 export default function AgentCardDemo() {
   const [selected, setSelected] = React.useState("builder");
   return (

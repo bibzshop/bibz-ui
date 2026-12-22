@@ -4,8 +4,6 @@ import { Callout, calloutActions } from "@/registry/editor/ui/editor-callout";
 import { EditorToolbar, EditorToolbarActions } from "@/registry/editor/ui/editor-toolbar";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-export const layout = "padded";
-
 const NOTES = `<div data-callout="info"><p><strong>Heads up.</strong> The API moves to v2 on March 1.</p></div>
 <div data-callout="tip"><p>Click a callout's icon to change its kind.</p></div>
 <div data-callout="warning"><p>Tokens created before 2024 must be rotated.</p></div>
@@ -15,7 +13,7 @@ const NOTES = `<div data-callout="info"><p><strong>Heads up.</strong> The API mo
 
 export default function EditorCalloutDemo() {
   return (
-    <RichTextEditor defaultValue={NOTES} extensions={[Callout]} className="mx-auto max-w-2xl">
+    <RichTextEditor defaultValue={NOTES} extensions={[Callout]} className="mx-auto w-full max-w-2xl">
       <EditorToolbar>
         <EditorToolbarActions actions={calloutActions} />
       </EditorToolbar>

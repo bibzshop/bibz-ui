@@ -1037,7 +1037,6 @@
         "@bibz/flow-node",
         "@bibz/flow-nodes",
         "@bibz/icons",
-        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [
@@ -1085,7 +1084,6 @@
         "@bibz/flow-layout",
         "@bibz/flow-node",
         "@bibz/icons",
-        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [
@@ -1111,7 +1109,6 @@
         "@bibz/flow-node",
         "@bibz/flow-nodes",
         "@bibz/icons",
-        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [
@@ -1135,7 +1132,6 @@
         "@bibz/flow-layout",
         "@bibz/flow-node",
         "@bibz/icons",
-        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [
@@ -1160,7 +1156,6 @@
         "@bibz/flow-editor",
         "@bibz/flow-node-kinds",
         "@bibz/icons",
-        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [
@@ -1212,7 +1207,6 @@
         "@bibz/flow-node-kinds",
         "@bibz/flow-nodes",
         "@bibz/icons",
-        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [

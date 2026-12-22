@@ -282,9 +282,15 @@ export function FileManager({
   const depth = React.useRef(0);
 
   const byId = React.useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
-  const path: FileItem[] = [];
-  for (let at = folder ? byId.get(folder) : undefined; at; at = at.parentId ? byId.get(at.parentId) : undefined)
-    path.unshift(at);
+  /** From the root down to `id`. A loop in the data (a folder inside itself) stops at the first repeat. */
+  const pathOf = (id: string | null) => {
+    const chain: FileItem[] = [];
+    for (let at = id ? byId.get(id) : undefined; at && !chain.includes(at); at = byId.get(at.parentId ?? "")) {
+      chain.unshift(at);
+    }
+    return chain;
+  };
+  const path = pathOf(folder);
   const words = query.trim().toLowerCase();
   // A search looks everywhere, not only in the folder on screen.
   const visible = items
@@ -756,7 +762,8 @@ export function FileManager({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="center" side="top" className="max-h-72 overflow-y-auto">
               {[{ id: null, name: rootLabel }, ...items.filter((item) => item.kind === "folder")]
-                .filter((item) => item.id !== folder && !(item.id && selected.includes(item.id)))
+                // Never into itself, nor into a folder it holds.
+                .filter((item) => item.id !== folder && !pathOf(item.id).some((at) => selected.includes(at.id)))
                 .map((item) => (
                   <DropdownMenuItem
                     key={item.id ?? "root"}

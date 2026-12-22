@@ -6,11 +6,12 @@
  *
  * Base UI twin of `alert-dialog.tsx` (docs/primitives.md): same parts, props and classes.
  * Radix's `data-state`, its focus on Cancel at open and the content handlers
- * (`onOpenAutoFocus`, `onCloseAutoFocus`, `onEscapeKeyDown`) are kept.
+ * (`onOpenAutoFocus`, `onCloseAutoFocus`, `onEscapeKeyDown`) are kept. On Base UI's Dialog: its
+ * AlertDialog is always modal, so it cannot live in a `container`.
  */
-import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
+import { Dialog as AlertDialogPrimitive } from "@base-ui/react/dialog";
 import * as React from "react";
-import { modalPanel, modalScrim } from "@/registry/base/lib/overlay";
+import { ContainerContext, containedPanel, modalPanel, modalScrim } from "@/registry/base/lib/overlay";
 import { Button } from "@/registry/base/ui/button";
 import { openState, renderPart } from "@/registry/core/lib/render-part";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -42,32 +43,39 @@ function AlertDialog({
   open,
   defaultOpen,
   onOpenChange,
+  container,
   children,
 }: {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Keeps it inside this `relative` element instead of the window; the page around stays usable. */
+  container?: HTMLElement | null;
   children?: React.ReactNode;
 }) {
   const cancel = React.useRef<HTMLElement | null>(null);
   const onEscapeKeyDown = React.useRef<((event: KeyboardEvent) => void) | undefined>(undefined);
   const context = React.useMemo(() => ({ cancel, onEscapeKeyDown }), []);
   return (
-    <AlertDialogContext.Provider value={context}>
-      <AlertDialogPrimitive.Root
-        open={open}
-        defaultOpen={defaultOpen}
-        onOpenChange={(next, details) => {
-          if (!next && details.reason === "escape-key" && onEscapeKeyDown.current) {
-            onEscapeKeyDown.current(details.event);
-            if (details.event.defaultPrevented) return details.cancel();
-          }
-          onOpenChange?.(next);
-        }}
-      >
-        {children}
-      </AlertDialogPrimitive.Root>
-    </AlertDialogContext.Provider>
+    <ContainerContext.Provider value={container}>
+      <AlertDialogContext.Provider value={context}>
+        <AlertDialogPrimitive.Root
+          open={open}
+          modal={container === undefined}
+          disablePointerDismissal
+          defaultOpen={defaultOpen}
+          onOpenChange={(next, details) => {
+            if (!next && details.reason === "escape-key" && onEscapeKeyDown.current) {
+              onEscapeKeyDown.current(details.event);
+              if (details.event.defaultPrevented) return details.cancel();
+            }
+            onOpenChange?.(next);
+          }}
+        >
+          {children}
+        </AlertDialogPrimitive.Root>
+      </AlertDialogContext.Provider>
+    </ContainerContext.Provider>
   );
 }
 
@@ -92,10 +100,12 @@ function AlertDialogPortal({
   container?: HTMLElement | null;
   forceMount?: true;
 }) {
-  return <AlertDialogPrimitive.Portal keepMounted={forceMount} {...props} />;
+  const container = React.useContext(ContainerContext);
+  return <AlertDialogPrimitive.Portal keepMounted={forceMount} container={container} {...props} />;
 }
 
 function AlertDialogOverlay({ className, ...props }: React.ComponentProps<"div">) {
+  const contained = React.useContext(ContainerContext);
   return (
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
@@ -103,6 +113,7 @@ function AlertDialogOverlay({ className, ...props }: React.ComponentProps<"div">
         modalScrim,
         // The scrim stays mounted until the panel has left: it holds its faded-out end.
         "data-[state=closed]:fill-mode-forwards",
+        contained && "absolute",
         className,
       )}
       render={renderPart("div", {}, openState)}
@@ -131,10 +142,12 @@ function AlertDialogContent({
 }) {
   const context = React.useContext(AlertDialogContext);
   if (context) context.onEscapeKeyDown.current = onEscapeKeyDown;
+  const contained = React.useContext(ContainerContext);
   return (
     <AlertDialogPortal forceMount={forceMount}>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Popup
+        role="alertdialog"
         data-slot="alert-dialog-content"
         data-size={size}
         data-fx-surface=""
@@ -143,6 +156,7 @@ function AlertDialogContent({
         {...effectProps(effect)}
         className={cn(
           modalPanel,
+          contained && containedPanel,
           "group/alert-dialog-content grid gap-4 p-6 data-[size=default]:sm:max-w-lg data-[size=sm]:max-w-xs",
           effectClass(effect),
           className,

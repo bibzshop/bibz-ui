@@ -365,7 +365,7 @@ function MobileDock({
                     setDialOpen(false);
                     setExpanded(!expanded);
                   }}
-                  className="group relative flex h-2.5 w-12 items-center justify-center rounded-full after:absolute after:-inset-x-3 after:-top-6 after:bottom-0 focus-visible:outline-2 focus-visible:outline-ring"
+                  className="group relative flex h-2.5 w-12 items-center justify-center rounded-full after:absolute after:-inset-x-3 after:-top-3.5 after:bottom-0 focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <span
                     aria-hidden
@@ -483,7 +483,7 @@ function MobileDockBar({ carved, className, children, ref, ...props }: MobileDoc
         setDialOpen(false);
         setExpanded(!expanded);
       }}
-      className="group pointer-events-auto relative -mb-1 flex h-3 w-12 items-center justify-center rounded-full after:absolute after:-inset-x-3 after:-top-6 after:bottom-0 focus-visible:outline-2 focus-visible:outline-ring"
+      className="group pointer-events-auto relative -mb-1 flex h-3 w-12 items-center justify-center rounded-full after:absolute after:-inset-x-3 after:-top-3 after:bottom-0 focus-visible:outline-2 focus-visible:outline-ring"
     >
       <span
         aria-hidden

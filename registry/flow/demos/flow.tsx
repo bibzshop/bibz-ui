@@ -567,8 +567,9 @@ export const props = [
   {
     name: "fitViewOptions",
     type: "FitViewOptions",
-    default: '{ padding: "48px" }',
-    description: "Used by fitView and by the fit buttons of FlowControls and FlowZoomSlider; timed by the style.",
+    default: '{ padding: "48px", minZoom: 0.45 }',
+    description:
+      "24px and 0.75 on a canvas narrower than 480px, so the text stays legible. Used by fitView and by the fit buttons of FlowControls and FlowZoomSlider; timed by the style.",
   },
   {
     name: "minZoom",

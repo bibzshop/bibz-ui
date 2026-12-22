@@ -2,7 +2,8 @@
 
 /**
  * TimeField — a time of day typed or stepped segment by segment (digits, arrows, the wheel
- * once focused, a pasted "9h30"), with the hours and minutes to pick in a popover.
+ * once focused, a pasted "9h30"), with the hours and minutes to pick in a popover. On a touch
+ * screen a segment opens the numeric keyboard, and the clock opens the list.
  *
  * Props: `value` (`HH:MM` or `""`), `onChange`, `format` (`"24h"` | `"12h"`), `picker`
  * (default true; false leaves only the typed field), `presets` (`string[]`), `showNow`
@@ -138,7 +139,8 @@ export function TimeField({
 }: TimeFieldProps) {
   const [open, setOpenState] = React.useState(false);
   const anchor = React.useRef<HTMLDivElement | null>(null);
-  const segments = React.useRef<(HTMLSpanElement | null)[]>([]);
+  const segments = React.useRef<(HTMLInputElement | null)[]>([]);
+  const touch = React.useRef(false);
   /** The first digit of a two-digit entry in progress. */
   const typed = React.useRef("");
 
@@ -179,7 +181,7 @@ export function TimeField({
     if (typed.current === "" && index === 0) focusSegment(1);
   };
 
-  const onKeyDown = (index: number) => (event: React.KeyboardEvent<HTMLSpanElement>) => {
+  const onKeyDown = (index: number) => (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (disabled || event.metaKey || event.ctrlKey) return;
     const { key } = event;
     if (key === "ArrowDown" && event.altKey) setOpen(true);
@@ -198,6 +200,19 @@ export function TimeField({
     event.preventDefault();
   };
 
+  // Soft keyboards that report no key (Android) are read from what they typed.
+  const onInput = (index: number) => (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { data, inputType } = event.nativeEvent as InputEvent;
+    if (inputType?.startsWith("delete")) {
+      typed.current = "";
+      onChange("");
+      return;
+    }
+    const char = (data ?? event.target.value).at(-1) ?? "";
+    if (index < 2 && /\d/.test(char)) typeDigit(index, char);
+    else if (index === 2 && /[ap]/i.test(char)) setPeriod(char.toLowerCase() === "a" ? "AM" : "PM");
+  };
+
   // The wheel steps the segment that has the focus; anywhere else it scrolls the page.
   const latestStep = React.useRef(step);
   latestStep.current = step;
@@ -205,7 +220,7 @@ export function TimeField({
     const node = anchor.current;
     if (!node) return;
     const onWheel = (event: WheelEvent) => {
-      const index = segments.current.indexOf(document.activeElement as HTMLSpanElement);
+      const index = segments.current.indexOf(document.activeElement as HTMLInputElement);
       if (index < 0 || event.deltaY === 0) return;
       event.preventDefault();
       latestStep.current(index, event.deltaY < 0 ? 1 : -1);
@@ -214,22 +229,30 @@ export function TimeField({
     return () => node.removeEventListener("wheel", onWheel);
   }, []);
 
-  const segment = (index: number, name: string) => ({
-    ref: (node: HTMLSpanElement | null) => {
+  const segment = (index: number, name: string, text: string) => ({
+    type: "text",
+    autoComplete: "off",
+    // AM and PM need no keyboard: a tap switches them.
+    inputMode: index === 2 ? ("none" as const) : ("numeric" as const),
+    value: time ? text : "",
+    placeholder: "--",
+    disabled,
+    onChange: onInput(index),
+    ref: (node: HTMLInputElement | null) => {
       segments.current[index] = node;
     },
-    tabIndex: disabled ? undefined : 0,
     "aria-label": name,
-    "aria-disabled": disabled || undefined,
     "aria-invalid": invalid,
     "aria-describedby": describedBy,
-    onFocus: () => {
+    onFocus: (event: React.FocusEvent<HTMLInputElement>) => {
       typed.current = "";
+      // After the text, where a soft keyboard's delete key has something to delete.
+      event.currentTarget.setSelectionRange(2, 2);
     },
     onKeyDown: onKeyDown(index),
     className: cn(
-      "rounded-sm px-0.5 text-center outline-none select-none focus:bg-selected focus:text-selected-foreground",
-      !time && "text-muted-foreground",
+      "box-content rounded-sm bg-transparent px-0.5 pointer-coarse:px-1.5 pointer-coarse:py-0.5 text-center caret-transparent outline-none placeholder:text-muted-foreground focus:bg-selected focus:text-selected-foreground focus:placeholder:text-selected-foreground disabled:cursor-not-allowed",
+      index === 2 ? "w-[1.75em]" : "w-[2ch]",
     ),
   });
 
@@ -249,15 +272,25 @@ export function TimeField({
           data-disabled={disabled ? "true" : undefined}
           title={disabled ? disabledHint : undefined}
           onPaste={(event) => {
-            const { committed } = normaliseTimeInput(event.clipboardData.getData("text"));
-            if (disabled || !committed) return;
             event.preventDefault();
-            onChange(committed);
+            const { committed } = normaliseTimeInput(event.clipboardData.getData("text"));
+            if (!disabled && committed) onChange(committed);
+          }}
+          onPointerDown={(event) => {
+            touch.current = event.pointerType === "touch";
           }}
           onClick={(event) => {
             if (disabled) return;
-            if (!segments.current.includes((event.target as HTMLElement).closest<HTMLSpanElement>("[role=spinbutton]")))
-              focusSegment(0);
+            const index = segments.current.indexOf(event.target as HTMLInputElement);
+            segments.current[index]?.setSelectionRange(2, 2);
+            // A finger gets the keyboard or the list, never one over the other.
+            if (touch.current && picker) {
+              if (index < 0) setOpen(!open);
+              else if (index === 2) setOpen(true);
+              return;
+            }
+            if (index < 0) focusSegment(0);
+            else if (index === 2 && touch.current) step(2, 1);
             setOpen(true);
           }}
           {...effectProps(effect)}
@@ -271,43 +304,37 @@ export function TimeField({
         >
           <Clock className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="-mx-0.5 inline-flex items-center tabular-nums">
-            <span
+            <input
               role="spinbutton"
               data-slot="time-field-hours"
-              {...segment(0, hoursLabel)}
+              {...segment(0, hoursLabel, pad(twelve ? hour12 : (time?.h ?? 0)))}
               aria-valuenow={time ? (twelve ? hour12 : time.h) : undefined}
               aria-valuemin={twelve ? 1 : 0}
               aria-valuemax={twelve ? 12 : 23}
               aria-valuetext={time ? undefined : "Empty"}
-            >
-              {time ? pad(twelve ? hour12 : time.h) : "--"}
-            </span>
+            />
             <span aria-hidden className="text-muted-foreground select-none">
               :
             </span>
-            <span
+            <input
               role="spinbutton"
               data-slot="time-field-minutes"
-              {...segment(1, minutesLabel)}
+              {...segment(1, minutesLabel, pad(time?.m ?? 0))}
               aria-valuenow={time?.m}
               aria-valuemin={0}
               aria-valuemax={59}
               aria-valuetext={time ? undefined : "Empty"}
-            >
-              {time ? pad(time.m) : "--"}
-            </span>
+            />
             {twelve ? (
-              <span
+              <input
                 role="spinbutton"
                 data-slot="time-field-period"
-                {...segment(2, periodLabel)}
+                {...segment(2, periodLabel, period)}
                 aria-valuenow={time ? (period === "PM" ? 1 : 0) : undefined}
                 aria-valuemin={0}
                 aria-valuemax={1}
                 aria-valuetext={time ? period : "Empty"}
-              >
-                {time ? period : "--"}
-              </span>
+              />
             ) : null}
           </span>
         </div>

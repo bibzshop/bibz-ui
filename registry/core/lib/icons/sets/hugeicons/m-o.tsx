@@ -103,6 +103,7 @@ import MoveUpLeftIcon from "@hugeicons/core-free-icons/MoveUpLeftIcon";
 import NavigationIcon from "@hugeicons/core-free-icons/NavigationIcon";
 import NavigationOffIcon from "@hugeicons/core-free-icons/NavigationOffIcon";
 import Navigation2OffIcon from "@hugeicons/core-free-icons/Navigation2OffIcon";
+import NetworkIcon from "@hugeicons/core-free-icons/NetworkIcon";
 import NfcIcon from "@hugeicons/core-free-icons/NfcIcon";
 import NonBinaryIcon from "@hugeicons/core-free-icons/NonBinaryIcon";
 import NotebookTabsIcon from "@hugeicons/core-free-icons/NotebookTabsIcon";
@@ -224,6 +225,7 @@ export const icons: Table = {
   NavigationOff: hi(NavigationOffIcon),
   NavigationVertical: hi(NavigationIcon),
   NavigationVerticalOff: hi(Navigation2OffIcon),
+  Network: hi(NetworkIcon),
   Nfc: hi(NfcIcon),
   NonBinary: hi(NonBinaryIcon),
   NotebookTabs: hi(NotebookTabsIcon),

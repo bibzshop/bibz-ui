@@ -16,8 +16,6 @@ import {
   type KanbanValue,
 } from "@/registry/data/ui/kanban";
 
-export const layout = "padded";
-
 type Status = "backlog" | "todo" | "doing" | "done";
 
 interface Task {
@@ -77,7 +75,7 @@ export default function KanbanDemo() {
   const [collapsed, setCollapsed] = React.useState<Set<string>>(new Set());
   const [last, setLast] = React.useState("Drag a card, or focus one and press Space.");
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex w-full min-w-0 flex-col gap-3">
       <Kanban
         value={tasks}
         onValueChange={setTasks}

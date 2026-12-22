@@ -8,18 +8,19 @@
  * Radix's `data-state`, its focus on Cancel at open and the content handlers
  * (`onOpenAutoFocus`, `onCloseAutoFocus`, `onEscapeKeyDown`) are kept. The content opens
  * in the browser's top layer, rendered into the body; `AlertDialogPortal` only groups its children.
+ * On UI SDK's Dialog: its AlertDialog is always modal, so it cannot live in a `container`.
  */
 import {
-  AlertDialogBackdrop as AlertDialogBackdropPrimitive,
-  AlertDialogClose as AlertDialogClosePrimitive,
-  AlertDialogContent as AlertDialogContentPrimitive,
-  AlertDialogDescription as AlertDialogDescriptionPrimitive,
-  AlertDialog as AlertDialogPrimitive,
-  AlertDialogTitle as AlertDialogTitlePrimitive,
-  AlertDialogTrigger as AlertDialogTriggerPrimitive,
-} from "@ui-sdk/react/alert-dialog";
+  DialogBackdrop as AlertDialogBackdropPrimitive,
+  DialogClose as AlertDialogClosePrimitive,
+  DialogContent as AlertDialogContentPrimitive,
+  DialogDescription as AlertDialogDescriptionPrimitive,
+  Dialog as AlertDialogPrimitive,
+  DialogTitle as AlertDialogTitlePrimitive,
+  DialogTrigger as AlertDialogTriggerPrimitive,
+} from "@ui-sdk/react/dialog";
 import * as React from "react";
-import { modalPanel, modalScrim } from "@/registry/base/lib/overlay";
+import { ContainerContext, ContainerPortal, containedPanel, modalPanel, modalScrim } from "@/registry/base/lib/overlay";
 import { Button } from "@/registry/base/ui/button";
 import { renderPart } from "@/registry/core/lib/render-part";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -51,11 +52,14 @@ function AlertDialog({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  container,
   children,
 }: {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Keeps it inside this `relative` element instead of the window; the page around stays usable. */
+  container?: HTMLElement | null;
   children?: React.ReactNode;
 }) {
   const trigger = React.useRef<HTMLElement | null>(null);
@@ -65,23 +69,27 @@ function AlertDialog({
   const open = openProp ?? uncontrolled;
   const context = React.useMemo(() => ({ open, trigger, cancel, onEscapeKeyDown }), [open]);
   return (
-    <AlertDialogContext.Provider value={context}>
-      <AlertDialogPrimitive
-        open={open}
-        // Into the body, as Radix's portal: nothing of the page around it is inherited.
-        container={typeof document === "undefined" ? undefined : document.body}
-        onOpenChange={(next, details) => {
-          if (!next && details.reason === "escape-key" && onEscapeKeyDown.current) {
-            onEscapeKeyDown.current(details.event as KeyboardEvent);
-            if ((details.event as KeyboardEvent).defaultPrevented) return details.cancel();
-          }
-          setUncontrolled(next);
-          onOpenChange?.(next);
-        }}
-      >
-        {children}
-      </AlertDialogPrimitive>
-    </AlertDialogContext.Provider>
+    <ContainerContext.Provider value={container}>
+      <AlertDialogContext.Provider value={context}>
+        <AlertDialogPrimitive
+          open={open}
+          // Into the body, as Radix's portal: nothing of the page around it is inherited.
+          container={container || typeof document === "undefined" ? undefined : document.body}
+          modal={container === undefined}
+          closeOnOutsidePress={false}
+          onOpenChange={(next, details) => {
+            if (!next && details.reason === "escape-key" && onEscapeKeyDown.current) {
+              onEscapeKeyDown.current(details.event as KeyboardEvent);
+              if ((details.event as KeyboardEvent).defaultPrevented) return details.cancel();
+            }
+            setUncontrolled(next);
+            onOpenChange?.(next);
+          }}
+        >
+          {children}
+        </AlertDialogPrimitive>
+      </AlertDialogContext.Provider>
+    </ContainerContext.Provider>
   );
 }
 
@@ -114,16 +122,18 @@ function AlertDialogPortal({
   container?: Element | null;
   forceMount?: true;
 }) {
-  return <>{children}</>;
+  return <ContainerPortal>{children}</ContainerPortal>;
 }
 
 function AlertDialogOverlay({ className, ...props }: React.ComponentProps<"div">) {
+  const contained = React.useContext(ContainerContext);
   return (
     <AlertDialogBackdropPrimitive
       className={cn(
         modalScrim,
         // The scrim stays mounted until the panel has left: it holds its faded-out end.
         "data-[state=closed]:fill-mode-forwards",
+        contained && "absolute",
         className,
       )}
       render={renderPart("div", {}, (s: { open: boolean }) => ({
@@ -158,18 +168,21 @@ function AlertDialogContent({
 }) {
   const context = React.useContext(AlertDialogContext);
   if (context) context.onEscapeKeyDown.current = onEscapeKeyDown;
+  const contained = React.useContext(ContainerContext);
   const content = React.useRef<HTMLDivElement | null>(null);
   const open = context?.open ?? false;
   const handlers = React.useRef({ onOpenAutoFocus, onCloseAutoFocus });
   handlers.current = { onOpenAutoFocus, onCloseAutoFocus };
   // Starts closed, so a dialog mounted open (a confirm host) still takes focus.
   const wasOpen = React.useRef(false);
+  const opener = React.useRef<Element | null>(null);
   // Radix's contract: the handler runs, then focus goes to Cancel (or the first
   // tabbable) at open and back to the trigger at close, unless it was prevented.
   React.useEffect(() => {
     if (open === wasOpen.current) return;
     wasOpen.current = open;
-    if (open)
+    if (open) {
+      opener.current = document.activeElement;
       autoFocus(
         handlers.current.onOpenAutoFocus,
         () =>
@@ -179,8 +192,11 @@ function AlertDialogContent({
           ) ??
           content.current,
       );
-    else if (handlers.current.onCloseAutoFocus)
-      autoFocus(handlers.current.onCloseAutoFocus, () => context?.trigger.current);
+    } else if (handlers.current.onCloseAutoFocus)
+      autoFocus(
+        handlers.current.onCloseAutoFocus,
+        () => context?.trigger.current ?? (opener.current as HTMLElement | null),
+      );
   }, [open, context]);
   return (
     <AlertDialogPortal>
@@ -189,17 +205,24 @@ function AlertDialogContent({
         ref={(node: HTMLDivElement | null) => setRefs(node, ref, content)}
         data-size={size}
         data-fx-surface=""
+        // Out of the top layer, or no frame could hold it.
+        inline={contained ? true : undefined}
         keepMounted={forceMount}
         initialFocus="none"
         finalFocus={onCloseAutoFocus ? "none" : undefined}
         {...effectProps(effect)}
         className={cn(
           modalPanel,
+          contained && containedPanel,
           "group/alert-dialog-content grid gap-4 p-6 data-[size=default]:sm:max-w-lg data-[size=sm]:max-w-xs",
           effectClass(effect),
           className,
         )}
-        render={renderPart("div", {}, (s: { open: boolean }) => ({ "data-slot": slot, "data-state": state(s) }))}
+        render={renderPart("div", {}, (s: { open: boolean }) => ({
+          role: "alertdialog",
+          "data-slot": slot,
+          "data-state": state(s),
+        }))}
         {...props}
       />
     </AlertDialogPortal>

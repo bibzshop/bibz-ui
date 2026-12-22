@@ -151,13 +151,13 @@ function Autocomplete(props: AutocompleteProps) {
         <Popover open={context.open} onOpenChange={setOpen}>
           {children ?? (
             <>
-              <AutocompleteInput />
+              <AutocompleteInput className={props.className} />
               <AutocompleteContent />
             </>
           )}
         </Popover>
       </Command>
-      {props.name ? <input type="hidden" name={props.name} value={value} /> : null}
+      {props.name ? <input type="hidden" name={props.name} disabled={disabled} value={value} /> : null}
     </AutocompleteContext.Provider>
   );
 }

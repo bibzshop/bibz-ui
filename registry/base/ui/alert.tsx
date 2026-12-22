@@ -55,8 +55,12 @@ function Alert({
 }: AlertProps) {
   const [dismissed, setDismissed] = React.useState(false);
   const root = React.useRef<HTMLDivElement>(null);
+  const leaving = React.useRef(false);
 
   const dismiss = () => {
+    // A second click during the fade is the same dismissal.
+    if (leaving.current) return;
+    leaving.current = true;
     const done = () => {
       setDismissed(true);
       onDismiss?.();

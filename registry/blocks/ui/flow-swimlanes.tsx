@@ -11,7 +11,6 @@
 import { type EdgeTypes, type Node, type NodeProps, type NodeTypes, Position } from "@xyflow/react";
 import * as React from "react";
 
-import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { CircleDot, CircleStop, CreditCard, LifeBuoy, Package, ShoppingBag, User } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { Flow, FlowControls } from "@/registry/flow/ui/flow/flow";
@@ -197,7 +196,6 @@ export interface FlowSwimlanesProps {
 }
 
 export function FlowSwimlanes({ lanes = LANES, steps = STEPS, links = LINKS, className }: FlowSwimlanesProps) {
-  const phone = useIsMobile();
   const { nodes, edges } = React.useMemo(() => {
     const nodes: Node[] = [
       ...lanes.map(
@@ -244,8 +242,6 @@ export function FlowSwimlanes({ lanes = LANES, steps = STEPS, links = LINKS, cla
         nodesConnectable={false}
         minZoom={0.15}
         fitView
-        // On a phone it opens legible, on its first steps, and pans.
-        fitViewOptions={phone ? { minZoom: 0.75 } : undefined}
       >
         <FlowLayout
           engine="dagre"

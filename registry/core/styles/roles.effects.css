@@ -223,18 +223,62 @@
 
 /* 1. Glass: a crisp 1px specular rim on every control that has a body, and a gentle
    frosted surface on cards, overlays, panels and explicit `[data-fx-surface]` elements.
-   What has no body at rest (a ghost button, a link, a tab, a row) gets no rim: a lit edge
-   with nothing under it reads as a stray line. The blur is on the surfaces only: behind
-   a filled control it shows nothing and still costs one layer each. */
+   What has no body at rest (a ghost button, a link, a tab, a row, the wrapper of a table, a
+   breadcrumb or a player) gets no rim: a lit edge with nothing under it reads as a stray
+   line. The blur is on the surfaces only: behind a filled control it shows nothing and
+   still costs one layer each. */
 [data-effect="glass"]
   [data-fx-aware]:not(
     [data-fx-effect],
     [data-variant="ghost"],
     [data-variant="link"],
+    [data-variant="line"],
+    [data-slot="accordion-item"],
+    [data-slot="accordion-trigger"],
+    [data-slot="action"],
+    [data-slot="action-loader"],
+    [data-slot="activity-feed"],
+    [data-slot="app-shell-home"],
+    [data-slot="auth-shell-main"],
+    [data-slot="avatar"],
+    [data-slot="big-calendar"],
+    [data-slot="branched-menu"],
+    [data-slot="breadcrumb"],
+    [data-slot="changelog-timeline"],
+    [data-slot="description-list"],
+    [data-slot="editable-preview"],
+    [data-slot="empty"],
+    [data-slot="gantt"],
+    [data-slot="integrations"],
+    [data-slot="markdown-editor-toolbar"],
+    [data-slot="media-player-seek"],
+    [data-slot="message-scroller"],
+    [data-slot="meter"],
+    [data-slot="mobile-dock"],
+    [data-slot="navigation-menu"],
+    [data-slot="notification-panel"],
+    [data-slot="onboarding"],
+    [data-slot="pace-bar"],
+    [data-slot="pagination"],
+    [data-slot="pagination-link"],
+    [data-slot="pricing"],
+    [data-slot="reasoning-trigger"],
+    [data-slot="run-row"],
+    [data-slot="sand-away"],
+    [data-slot="session-list-item"],
+    [data-slot="slider"],
+    [data-slot="spinner"],
+    [data-slot="status-indicator"],
+    [data-slot="status-mark"],
+    [data-slot="swipe-actions"],
+    [data-slot="table-container"],
     [data-slot="tabs-list"],
     [data-slot="tabs-trigger"],
-    [data-slot="accordion-trigger"],
-    [data-slot="accordion-item"]
+    [data-slot="toggle"],
+    [data-slot="toggle-group"],
+    [data-slot="user-avatar"],
+    [data-slot="user-menu-trigger"],
+    [data-slot="workspace-switcher-trigger"]
   ) {
   box-shadow:
     inset 0 1px 0 0 var(--fx-rim),

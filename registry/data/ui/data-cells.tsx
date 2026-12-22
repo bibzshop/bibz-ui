@@ -444,7 +444,7 @@ function AvatarStackCell({ users, max = 3, className, ...props }: AvatarStackCel
       data-slot="data-cell-avatar-stack"
       role="group"
       aria-label={users.map((u) => u.name).join(", ")}
-      className={cn("-space-x-1 *:data-[slot=avatar]:ring-card", className)}
+      className={cn("-space-x-0.5 *:data-[slot=avatar]:ring-card", className)}
       {...props}
     >
       {users.slice(0, max).map((u) => (

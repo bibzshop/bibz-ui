@@ -1,11 +1,13 @@
-import { DEFAULT_INTEGRATIONS, Integrations } from "@/registry/blocks/ui/integrations";
+import { DEFAULT_INTEGRATIONS, type IntegrationItem, Integrations } from "@/registry/blocks/ui/integrations";
 
 export const layout = "padded";
+
+const test = async (item: IntegrationItem) => ({ ok: true, detail: `${item.name} answered in 84 ms.` });
 
 export default function IntegrationsDemo() {
   return (
     <div className="mx-auto w-full max-w-5xl">
-      <Integrations />
+      <Integrations onTestConnection={test} />
     </div>
   );
 }
@@ -13,7 +15,7 @@ export default function IntegrationsDemo() {
 export const variants = {
   "Settings open": () => (
     <div className="mx-auto w-full max-w-5xl">
-      <Integrations defaultSelectedId="github-actions" />
+      <Integrations defaultSelectedId="github-actions" onTestConnection={test} />
     </div>
   ),
   "All working": () => (
@@ -57,7 +59,7 @@ export const props = [
   {
     name: "onTestConnection",
     type: "(item) => Promise<{ ok, detail }>",
-    description: "Runs behind “Test connection”.",
+    description: "Runs behind “Test connection”; no button without it.",
   },
   {
     name: "defaultSelectedId",

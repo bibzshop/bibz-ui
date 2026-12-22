@@ -246,7 +246,9 @@ export function ImageSelect({
       className={cn("grid w-full gap-3", COLUMN_CLASSES[columns], className)}
       {...props}
     >
-      {name ? selected.map((val) => <input key={val} type="hidden" name={name} value={val} />) : null}
+      {name
+        ? selected.map((val) => <input key={val} type="hidden" name={name} disabled={disabled} value={val} />)
+        : null}
 
       {options.map((opt, idx) => {
         const isSelected = selectedSet.has(opt.value);

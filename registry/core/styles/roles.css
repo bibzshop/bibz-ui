@@ -200,9 +200,12 @@
 /* ── inks: the accent and the status colours, as text ───────────────────────────
    A fill is picked to carry a label, so it is often too light to be read as text. Each
    ink is its fill, held to a lightness that clears 4.5:1 on a surface and on its own
-   tint. `text-primary`, `text-success`… resolve to these (bibz.css); fills and borders
-   keep the plain colour. Derived, so a palette, a style or a custom accent follows. */
+   tint. `text-primary`, `text-success`… compute the same formula where they are used
+   (bibz.css); fills and borders keep the plain colour. The variables below are for custom
+   CSS: they are computed on the elements listed here, so under a wrapper that restates
+   `--primary` alone, use the class. */
 :root,
+.dark,
 [data-skin],
 [data-palette],
 [data-light] {
@@ -215,12 +218,26 @@
   --warning-ink: var(--warning);
   --info-ink: var(--info);
 }
+@supports not (color: oklch(from red l c h)) {
+  :root,
+  .dark,
+  [data-skin],
+  [data-palette],
+  [data-light] {
+    --primary-plain: var(--primary);
+    --destructive-plain: var(--destructive);
+    --success-plain: var(--success);
+    --warning-plain: var(--warning);
+    --info-plain: var(--info);
+  }
+}
 @supports (color: oklch(from red l c h)) {
   :root,
   [data-skin] {
     --shade: oklch(from var(--surface-page) calc(l * 0.22) calc(c * 1.6) h);
   }
   :root,
+  .dark,
   [data-skin],
   [data-palette],
   [data-light] {

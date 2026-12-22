@@ -19,7 +19,6 @@ import {
 } from "@xyflow/react";
 import * as React from "react";
 
-import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { AppWindow, Package, Wrench } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { Flow, FlowControls, FlowPanel } from "@/registry/flow/ui/flow/flow";
@@ -177,7 +176,6 @@ export function FlowDependencyGraph({ packages = PACKAGES, imports = IMPORTS, cl
   const deps = focus ? imports.filter(([a]) => a === focus).length : 0;
   const dependents = focus ? imports.filter(([, b]) => b === focus).length : 0;
 
-  const phone = useIsMobile();
   const select = (id: string | null) => {
     setFocus(id);
     const linked = new Set(imports.flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : [])));
@@ -228,8 +226,6 @@ export function FlowDependencyGraph({ packages = PACKAGES, imports = IMPORTS, cl
         nodesConnectable={false}
         minZoom={0.2}
         fitView
-        // On a phone it opens legible, on its first nodes, and pans.
-        fitViewOptions={phone ? { minZoom: 0.75 } : undefined}
       >
         <FlowLayout engine="elk" direction="TB" spacing={32} rankSpacing={64}>
           <FlowLayoutControls

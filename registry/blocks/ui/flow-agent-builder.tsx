@@ -12,7 +12,6 @@
 import { type ReactFlowJsonObject, useNodesStore, useReactFlow } from "@xyflow/react";
 import * as React from "react";
 
-import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { Bot, Play, Rocket } from "@/registry/core/lib/icons";
@@ -177,7 +176,6 @@ export function FlowAgentBuilder({
   onPublish,
   className,
 }: FlowAgentBuilderProps) {
-  const phone = useIsMobile();
   return (
     <FlowEditor
       execute={execute}
@@ -189,12 +187,7 @@ export function FlowAgentBuilder({
       <Header name={name} onPublish={onPublish} />
       <div className="flex min-h-0 flex-1">
         <FlowPalette categories={["ai", "trigger", "logic", "action", "human", "io"]} compact className="w-56" />
-        <FlowEditorCanvas
-          defaultNodes={nodes}
-          defaultEdges={edges}
-          fitView
-          fitViewOptions={phone ? { minZoom: 0.75 } : undefined}
-        >
+        <FlowEditorCanvas defaultNodes={nodes} defaultEdges={edges} fitView>
           <FlowEditorToolbar />
           <RunPanel />
         </FlowEditorCanvas>

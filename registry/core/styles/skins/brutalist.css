@@ -193,7 +193,13 @@
   }
 
   /* Selected rows are a solid accent: muted cells take the row's ink. */
-  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] {
+  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"],
+  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] :is([class~="text-muted-foreground"], [class~="text-subtle-foreground"]):not([data-slot^="badge"], [data-slot^="avatar"], [data-slot^="avatar"] *, [data-slot^="data-cell-badge"], [data-slot^="data-cell-tag"], [data-slot="data-cell-delta"]) {
     color: inherit;
+  }
+
+  /* A see-through badge there would put its colour on the accent: it brings its own paper. */
+  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] :is([data-slot="badge"]:is([data-variant="success"], [data-variant="warning"], [data-variant="info"], [data-variant="outline"], [data-variant="soft"]), [data-slot="data-cell-badge"], [data-slot="data-cell-tag"], [data-slot="data-cell-tags-more"], [data-slot="data-cell-delta"]) {
+    background: color-mix(in oklab, currentColor 10%, var(--surface-raised));
   }
 }

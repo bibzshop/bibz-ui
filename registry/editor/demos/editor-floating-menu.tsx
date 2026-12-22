@@ -10,8 +10,6 @@ import {
   useRichTextEditor,
 } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-export const layout = "padded";
-
 /** Puts the caret on the empty line, so the menu is there at first sight; it does not take the focus. */
 function CaretOnEmptyLine() {
   const editor = useRichTextEditor();
@@ -30,7 +28,7 @@ export default function EditorFloatingMenuDemo() {
       placeholder="Click an empty line: quick blocks appear below it"
       defaultValue="<p>Press Enter at the end of this line.</p><p></p>"
       extensions={taskListExtensions()}
-      className="mx-auto max-w-2xl"
+      className="mx-auto w-full max-w-2xl"
     >
       <RichTextEditorContent className="min-h-48" />
       <EditorFloatingMenu

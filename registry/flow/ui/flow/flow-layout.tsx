@@ -19,6 +19,7 @@
 
 import {
   type Edge,
+  type FitViewOptions,
   type Node,
   type PanelProps,
   Position,
@@ -38,7 +39,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, LoaderCircle, WandSparkles } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
-import { FlowPanel, FlowPlacingContext, useFlowFit } from "@/registry/flow/ui/flow/flow";
+import { FlowPanel, FlowPlacingContext, useFitOptions, useFlowFit } from "@/registry/flow/ui/flow/flow";
 
 export type FlowLayoutEngine = "dagre" | "elk";
 export type FlowLayoutDirection = "TB" | "LR" | "BT" | "RL";
@@ -68,8 +69,11 @@ export interface UseFlowLayoutOptions extends FlowLayoutOptions {
   auto?: boolean;
   /** Move the nodes to their new place (off under reduced motion). Default `true`. */
   animate?: boolean;
-  /** Fit the view after a layout. Default `true`. */
-  fitView?: boolean;
+  /**
+   * Fit the view after a layout. Default `true`: with the canvas's `fitViewOptions`, else a margin and
+   * a smallest zoom that follow its width. Pass options (`{ padding, minZoom, maxZoom }`) to override.
+   */
+  fitView?: boolean | FitViewOptions;
   /** Nodes left out of the layout besides hidden ones (a backdrop, a legend); `transform` may still move them. */
   ignore?: (node: Node) => boolean;
   /** Last word on the laid-out nodes, before they move (snap to lanes, pin a node…). */
@@ -241,6 +245,7 @@ function useFlowLayout(options: UseFlowLayoutOptions = {}) {
   const m = useMotionPreset();
   const { getNodes, getEdges, setNodes } = useReactFlow();
   const fitGraph = useFlowFit();
+  const fit = useFitOptions(typeof options.fitView === "object" ? options.fitView : undefined);
   const setPlacing = React.useContext(FlowPlacingContext);
   const updateNodeInternals = useUpdateNodeInternals();
   const initialized = useNodesInitialized();
@@ -249,8 +254,8 @@ function useFlowLayout(options: UseFlowLayoutOptions = {}) {
   );
   const edgesKey = useEdgesStore((s) => s.edges.map((e) => `${e.source}>${e.target}`).join(","));
   const [running, setRunning] = React.useState(false);
-  const latest = React.useRef({ options, m });
-  latest.current = { options, m };
+  const latest = React.useRef({ options, m, fit });
+  latest.current = { options, m, fit };
   const runId = React.useRef(0);
   const motion = React.useRef<AnimationPlaybackControls | null>(null);
   const frame = React.useRef(0);
@@ -311,9 +316,8 @@ function useFlowLayout(options: UseFlowLayoutOptions = {}) {
           if (opts.fitView ?? true) {
             const direction = opts.direction ?? "TB";
             void fitGraph({
-              padding: "48px",
-              minZoom: 0.45,
-              duration: first ? 0 : preset.duration.slower * 1000,
+              ...latest.current.fit,
+              ...(first && { duration: 0 }),
               anchor: { x: direction === "RL" ? "end" : "start", y: direction === "BT" ? "end" : "start" },
             });
           }

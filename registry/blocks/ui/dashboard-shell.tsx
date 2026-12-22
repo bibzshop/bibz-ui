@@ -6,9 +6,13 @@
  * against the period before. The others follow revenue from its source to the plan (`sankey-chart`)
  * and the uptime of each service (`status-bars`).
  *
- *   <DashboardShell contained data={snapshots} onPeriodChange={load} />
+ *   <DashboardShell contained data={snapshots} sources={flow} uptime={health} onPeriodChange={load} />
  *
- * Props: `data` (metrics per period), `period` / `defaultPeriod`, `defaultView`, `defaultMetric`,
+ * With nothing it shows sample figures. Once it has `data` (or is `loading`), a view you give no `sources` or
+ * `uptime` for is left out.
+ *
+ * Props: `data` (metrics per period), `sources` (`{ nodes, links, title?, formatValue? }`), `uptime`
+ * (`{ services, title?, status?, sla? }`), `period` / `defaultPeriod`, `defaultView`, `defaultMetric`,
  * `chartMode` (`dot` or `dither` for a textured chart), `loading`, `onExport`, `locale`, `currency`.
  * `sidebarAppearance` sets the sidebar's design and modes; the toggle hides when it cannot fold.
  */
@@ -47,7 +51,7 @@ import {
   DotArea,
 } from "@/registry/data/ui/chart";
 import { SankeyChart, type SankeyLink, type SankeyNode } from "@/registry/data/ui/sankey-chart";
-import { StatusBars, StatusBarsGroup, type StatusDay } from "@/registry/data/ui/status-bars";
+import { type ServiceStatus, StatusBars, StatusBarsGroup, type StatusDay } from "@/registry/data/ui/status-bars";
 import { NumberTicker } from "@/registry/motion/ui/number-ticker";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -75,11 +79,34 @@ export interface DashboardMetric {
   readonly points: readonly DashboardPoint[];
 }
 
+/** The Sources view: where the revenue comes from, up to the plan. */
+export interface DashboardSources {
+  readonly nodes: readonly SankeyNode[];
+  readonly links: readonly SankeyLink[];
+  readonly title?: string;
+  readonly formatValue?: (value: number) => string;
+}
+
+/** The Uptime view: one line of days per service. */
+export interface DashboardUptime {
+  readonly services: readonly { readonly name: string; readonly days: readonly StatusDay[] }[];
+  /** The banner's sentence. Default: the one of `status`. */
+  readonly title?: string;
+  /** Default `"operational"`. */
+  readonly status?: ServiceStatus;
+  /** Of all the services, 0 to 100. */
+  readonly sla?: number;
+}
+
 export interface DashboardShellProps extends React.ComponentProps<"div"> {
   /** The name at the top of the sidebar. */
   readonly brand?: string;
   /** The metrics of each period, in reading order (four fit on a line). */
-  readonly data?: Partial<Record<DashboardPeriod, readonly DashboardMetric[]>>;
+  readonly data?: Partial<Record<DashboardPeriod, readonly DashboardMetric[]>> | undefined;
+  /** The Sources view; without it, no such view next to your `data`. */
+  readonly sources?: DashboardSources | undefined;
+  /** The Uptime view; without it, no such view next to your `data`. */
+  readonly uptime?: DashboardUptime | undefined;
   readonly period?: DashboardPeriod;
   /** Default `"30d"`. */
   readonly defaultPeriod?: DashboardPeriod;
@@ -286,6 +313,22 @@ const WEBHOOK_DAYS = makeUptimeDays(30, {
   },
 });
 
+const SAMPLE_SOURCES: DashboardSources = {
+  nodes: SANKEY_NODES,
+  links: SANKEY_LINKS,
+  title: "Yearly revenue, from the first visit to the plan",
+  formatValue: (value) => `$${value}k`,
+};
+const SAMPLE_UPTIME: DashboardUptime = {
+  title: "Everything is working",
+  sla: 99.94,
+  services: [
+    { name: "API", days: API_DAYS },
+    { name: "Assistant", days: INFERENCE_DAYS },
+    { name: "Webhooks", days: WEBHOOK_DAYS },
+  ],
+};
+
 const VIEWS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "sources", label: "Sources", icon: GitBranch },
@@ -453,29 +496,39 @@ function Overview({
   );
 }
 
-function Sources({ chartMode, locale, effect }: { chartMode: ChartMode; locale: string; effect: EffectProp }) {
+function Sources({
+  sources: { nodes, links, title = "Revenue, from its source to the plan", formatValue },
+  chartMode,
+  locale,
+  effect,
+}: {
+  sources: DashboardSources;
+  chartMode: ChartMode;
+  locale: string;
+  effect: EffectProp;
+}) {
   return (
     <section {...effectProps(effect)} className={cn("space-y-4", effectClass(effect))}>
-      <h2 className="text-sm font-semibold text-balance">Yearly revenue, from the first visit to the plan</h2>
+      <h2 className="text-sm font-semibold text-balance">{title}</h2>
       <SankeyChart
-        nodes={SANKEY_NODES}
-        links={SANKEY_LINKS}
+        nodes={nodes}
+        links={links}
         mode={chartMode === "default" ? "default" : "dot"}
-        formatValue={(value) => `$${value}k`}
+        formatValue={formatValue}
         height={360}
         locale={locale}
-        label="Revenue from the source to the plan"
+        label={title}
       />
     </section>
   );
 }
 
-function Uptime({ locale }: { locale: string }) {
+function Uptime({ uptime: { services, ...group }, locale }: { uptime: DashboardUptime; locale: string }) {
   return (
-    <StatusBarsGroup title="Everything is working" status="operational" sla={99.94} locale={locale}>
-      <StatusBars name="API" days={API_DAYS} locale={locale} />
-      <StatusBars name="Assistant" days={INFERENCE_DAYS} locale={locale} />
-      <StatusBars name="Webhooks" days={WEBHOOK_DAYS} locale={locale} />
+    <StatusBarsGroup {...group} locale={locale}>
+      {services.map((service) => (
+        <StatusBars key={service.name} name={service.name} days={service.days} locale={locale} />
+      ))}
     </StatusBarsGroup>
   );
 }
@@ -484,7 +537,9 @@ function Uptime({ locale }: { locale: string }) {
 
 export function DashboardShell({
   brand = "Halden",
-  data = DEFAULT_DASHBOARD_DATA,
+  data: dataProp,
+  sources: sourcesProp,
+  uptime: uptimeProp,
   period: periodProp,
   defaultPeriod = "30d",
   onPeriodChange,
@@ -508,7 +563,14 @@ export function DashboardShell({
     if (periodProp === undefined) setInnerPeriod(next);
     onPeriodChange?.(next);
   };
-  const [view, setView] = React.useState<DashboardView>(defaultView);
+  // Sample figures only ever stand together: never next to real ones, nor while those load.
+  const sample = dataProp === undefined && !loading;
+  const data = dataProp ?? DEFAULT_DASHBOARD_DATA;
+  const sources = sourcesProp ?? (sample ? SAMPLE_SOURCES : undefined);
+  const uptime = uptimeProp ?? (sample ? SAMPLE_UPTIME : undefined);
+  const views = VIEWS.filter(({ id }) => (id === "sources" ? sources : id === "uptime" ? uptime : true));
+  const [chosen, setView] = React.useState<DashboardView>(defaultView);
+  const view = views.some((item) => item.id === chosen) ? chosen : "overview";
 
   return (
     <div data-slot="dashboard-shell" className={cn("h-full w-full", className)} {...props}>
@@ -531,7 +593,7 @@ export function DashboardShell({
           <SidebarContent>
             <SidebarGroup>
               <SidebarMenu>
-                {VIEWS.map((item) => (
+                {views.map((item) => (
                   <SidebarMenuItem key={item.id}>
                     <SidebarMenuButton
                       isActive={view === item.id}
@@ -587,7 +649,11 @@ export function DashboardShell({
             className="@container/dash min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6"
           >
             <div className="mx-auto w-full max-w-6xl">
-              {view === "overview" ? (
+              {view === "sources" && sources ? (
+                <Sources sources={sources} chartMode={chartMode} locale={locale} effect={effect} />
+              ) : view === "uptime" && uptime ? (
+                <Uptime uptime={uptime} locale={locale} />
+              ) : (
                 <Overview
                   metrics={data[period] ?? []}
                   defaultMetric={defaultMetric}
@@ -597,10 +663,6 @@ export function DashboardShell({
                   currency={currency}
                   effect={effect}
                 />
-              ) : view === "sources" ? (
-                <Sources chartMode={chartMode} locale={locale} effect={effect} />
-              ) : (
-                <Uptime locale={locale} />
               )}
             </div>
           </div>

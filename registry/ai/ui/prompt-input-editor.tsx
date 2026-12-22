@@ -275,6 +275,8 @@ function PromptInputEditor({
   const chipCount = useRef(0);
   const lastEmitted = useRef<PromptDraft | undefined>(undefined);
   const composing = useRef(false);
+  /** What the last send took away, in case it fails. */
+  const sent = useRef<PromptDraft | undefined>(undefined);
 
   const [inner, setInner] = useState<PromptDraft>(defaultValue ?? EMPTY_DRAFT);
   const draft = value ?? inner;
@@ -504,11 +506,17 @@ function PromptInputEditor({
         return { text: draftToText(current), mentions: current.mentions };
       },
       clear: () => {
+        sent.current = latest.current.draft;
         root.current?.replaceChildren();
         emit(EMPTY_DRAFT);
       },
+      restore: () => {
+        if (!root.current || !sent.current || latest.current.draft.text !== "") return;
+        renderDraft(root.current, sent.current, (mention) => chipElement(mention));
+        emit(sent.current);
+      },
     });
-  }, [bind, emit]);
+  }, [bind, emit, chipElement]);
 
   // ── The menu ────────────────────────────────────────────────────────────────
   const match = caret === undefined ? undefined : findTriggerMatch(draft.text.slice(0, caret), triggers);

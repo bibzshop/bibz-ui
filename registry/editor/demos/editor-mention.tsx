@@ -3,8 +3,6 @@ import "@/registry/editor/ui/rich-text-editor/editor.css";
 import { type MentionUser, mentionExtension } from "@/registry/editor/ui/editor-mention";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-export const layout = "padded";
-
 const TEAM: MentionUser[] = [
   { id: "u1", name: "Ada Lovelace", hint: "Engineering" },
   { id: "u2", name: "Grace Hopper", hint: "Compilers" },
@@ -20,7 +18,7 @@ export default function EditorMentionDemo() {
       placeholder="Type @ and a name"
       extensions={[mentionExtension({ users: TEAM })]}
       defaultValue={`<p>Thanks <span data-type="mention" data-id="u2" data-label="Grace Hopper"></span> for the review! Type @ to mention someone else.</p>`}
-      className="mx-auto max-w-2xl"
+      className="mx-auto w-full max-w-2xl"
     >
       <RichTextEditorContent className="min-h-32" />
     </RichTextEditor>
@@ -37,7 +35,7 @@ export const variants = {
     <RichTextEditor
       placeholder="@ searches after a short delay"
       extensions={[mentionExtension({ onSearch: search })]}
-      className="mx-auto max-w-2xl"
+      className="mx-auto w-full max-w-2xl"
     >
       <RichTextEditorContent className="min-h-24" />
     </RichTextEditor>

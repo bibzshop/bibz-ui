@@ -10,8 +10,8 @@
  * Props: `needs` (`{ id, agent, title, since, content }[]`, oldest first: `content` is what answers it,
  * an `approval-card` for instance), `runs` (`{ id, agent, title, action, step, done?, total?,
  * startedAt }[]`), `recent` (`{ id, title, status, result?, at }[]`), `agents` (the choice under the
- * prompt), `agentId` / `defaultAgentId` / `onAgentChange`, `onSubmit({ text, agentId })`, `onOpen(id)`,
- * `onStop(id)`, `suggestions` (shown when all is quiet), `offline`, `loading`, `locale`.
+ * prompt), `agentId` / `defaultAgentId` / `onAgentChange`, `onSubmit({ text, agentId })`, `onOpen(id)`
+ * (without it the runs and the results are plain text), `onStop(id)`, `suggestions` (shown when all is quiet), `offline`, `loading`, `locale`.
  * Parts: CommandCenter, CommandCenterNeed, CommandCenterRun, CommandCenterRecent, CommandCenterPrompt.
  * `/` goes to the prompt.
  */
@@ -174,13 +174,17 @@ export function CommandCenterRun({
     >
       <AgentAvatar name={run.agent.name} look={run.agent.look} status="working" render="lowpoly" className="ml-[3px]" />
       <div className="min-w-0 flex-1">
-        <button
-          type="button"
-          onClick={() => onOpen?.(run.id)}
-          className={cn(rowButton, "block max-w-full truncate text-[15px] font-medium hover:underline")}
-        >
-          {run.title}
-        </button>
+        {onOpen ? (
+          <button
+            type="button"
+            onClick={() => onOpen(run.id)}
+            className={cn(rowButton, "block max-w-full truncate text-[15px] font-medium hover:underline")}
+          >
+            {run.title}
+          </button>
+        ) : (
+          <p className="truncate text-[15px] font-medium">{run.title}</p>
+        )}
         <ActionLoader action={run.action ?? "think"} size="sm" label={run.step} className="max-w-full text-[13px]" />
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1.5">
@@ -214,13 +218,10 @@ export function CommandCenterRecent({
 }: React.ComponentProps<"ul"> & { items: CommandResult[]; locale?: string; onOpen?: (id: string) => void }) {
   return (
     <ul data-slot="command-center-recent" className={cn("-mx-2 grid grid-cols-1", className)} {...props}>
-      {items.map((item) => (
-        <li key={item.id}>
-          <button
-            type="button"
-            onClick={() => onOpen?.(item.id)}
-            className={cn(rowButton, "flex w-full items-start gap-2.5 px-2 py-2 hover:bg-accent/60")}
-          >
+      {items.map((item) => {
+        const row = "flex w-full items-start gap-2.5 px-2 py-2";
+        const line = (
+          <>
             <span className="flex h-5 shrink-0 items-center">
               <RunStatusMark status={item.status} />
             </span>
@@ -244,9 +245,24 @@ export function CommandCenterRecent({
               tooltip={false}
               className="shrink-0 pt-0.5 text-xs text-muted-foreground tabular-nums"
             />
-          </button>
-        </li>
-      ))}
+          </>
+        );
+        return (
+          <li key={item.id}>
+            {onOpen ? (
+              <button
+                type="button"
+                onClick={() => onOpen(item.id)}
+                className={cn(rowButton, row, "hover:bg-accent/60")}
+              >
+                {line}
+              </button>
+            ) : (
+              <div className={row}>{line}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

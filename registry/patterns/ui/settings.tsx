@@ -331,7 +331,10 @@ function SettingsRow({
           data-slot="settings-row-control"
           className={cn(
             "flex min-w-0 items-center gap-2",
-            orientation === "horizontal" ? "max-w-full flex-none justify-end" : "w-full",
+            orientation === "horizontal"
+              ? // Narrow, a field takes its own line, as wide as the row.
+                "max-w-full flex-none justify-end @max-2xl/settings:has-[[data-slot=combobox-input],>[data-slot=input],>[data-slot=select-trigger]]:w-full @max-2xl/settings:[&_[data-slot=combobox-input]]:w-full @max-2xl/settings:[&>[data-slot=input]]:w-full @max-2xl/settings:[&>[data-slot=select-trigger]]:w-full"
+              : "w-full",
           )}
         >
           {children}

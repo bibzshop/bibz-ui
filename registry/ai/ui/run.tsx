@@ -197,7 +197,7 @@ export function RunRow({
 
   if (still) {
     return (
-      <div data-slot="run-row" className={cn(ROW, className)}>
+      <div data-slot="run-row" className={cn(ROW, className)} {...(props as ComponentProps<"div">)}>
         {line}
         {actions}
       </div>

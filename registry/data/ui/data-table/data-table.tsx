@@ -146,6 +146,16 @@ const DEFAULT_PAGE_SIZES = [10, 25, 50, 100];
 const VIRTUAL_THRESHOLD = 200;
 const NO_ROWS: never[] = [];
 
+/** The edits of one row the caller's data does not hold yet: what is on screen, and what each cell held before. */
+interface RowPatch<T> {
+  readonly values: Partial<T>;
+  readonly before: Partial<T>;
+}
+
+/** The same cell value, also when the caller builds a new date or list at each render. */
+const sameValue = (a: unknown, b: unknown) =>
+  Object.is(a, b) || (typeof a === "object" && typeof b === "object" && JSON.stringify(a) === JSON.stringify(b));
+
 export function DataTable<T>(props: DataTableProps<T>) {
   const labels = React.useMemo(() => ({ ...DATA_TABLE_LABELS, ...props.labels }), [props.labels]);
   return (
@@ -211,21 +221,68 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
   const [total, setTotal] = React.useState(0);
   const [fetching, setFetching] = React.useState(manual);
   const [error, setError] = React.useState<string | null>(null);
-  const [patch, setPatch] = React.useState<Record<string, Partial<T>>>({});
-  const [removed, setRemoved] = React.useState<ReadonlySet<string>>(new Set());
+  const [patch, setPatch] = React.useState<Record<string, RowPatch<T>>>({});
+  /** Rows deleted on screen, as they were then. */
+  const [removed, setRemoved] = React.useState<ReadonlyMap<string, T | undefined>>(new Map());
   // Edits and deletes still on their way (`id field`, `id`): fresh rows must not undo them on screen.
   const pending = React.useRef(new Set<string>());
-  /** Fresh rows are the truth: drop every optimistic value that is no longer in flight. */
-  const settle = React.useCallback(() => {
-    setPatch((all) => {
-      const kept = Object.entries(all).flatMap(([id, entry]) => {
-        const fields = Object.entries(entry as object).filter(([field]) => pending.current.has(`${id} ${field}`));
-        return fields.length ? [[id, Object.fromEntries(fields) as Partial<T>] as const] : [];
+  // A tree's children come from the caller.
+  const getSubRowsRef = React.useRef(getSubRows);
+  getSubRowsRef.current = getSubRows;
+  const staticRef = React.useRef(staticData);
+  staticRef.current = staticData;
+  /** A row as the caller holds it, without the edits on screen. */
+  const callerRow = React.useCallback(
+    (id: string) => {
+      const find = (list: readonly T[]): T | undefined => {
+        for (const row of list) {
+          if (getRowId(row) === id) return row;
+          const found = find(getSubRowsRef.current?.(row) ?? NO_ROWS);
+          if (found) return found;
+        }
+        return undefined;
+      };
+      return find(staticRef.current);
+    },
+    [getRowId],
+  );
+  /**
+   * Drops the optimistic values that are no longer in flight and that the rows overtook. A fetched page
+   * overtakes them all. The caller's `data` only where it moved: an inline array is new at each render and
+   * may hold the old value still.
+   */
+  const settle = React.useCallback(
+    (fetched: boolean) => {
+      setPatch((all) => {
+        const next: Record<string, RowPatch<T>> = {};
+        let dropped = false;
+        for (const [id, { values, before }] of Object.entries(all)) {
+          const row = fetched ? undefined : callerRow(id);
+          const fields = (Object.keys(values) as (keyof T & string)[]).filter(
+            (field) => pending.current.has(`${id} ${field}`) || (row && sameValue(row[field], before[field])),
+          );
+          if (fields.length < Object.keys(values).length) dropped = true;
+          if (!fields.length) continue;
+          const pick = (from: Partial<T>) => Object.fromEntries(fields.map((f) => [f, from[f]])) as Partial<T>;
+          next[id] = { values: pick(values), before: pick(before) };
+        }
+        return dropped ? next : all;
       });
-      return Object.keys(all).length ? Object.fromEntries(kept) : all;
-    });
-    setRemoved((all) => (all.size ? new Set([...all].filter((id) => pending.current.has(id))) : all));
-  }, []);
+      setRemoved((all) => {
+        const kept = [...all].filter(([id, before]) => {
+          if (pending.current.has(id)) return true;
+          const row = fetched ? undefined : callerRow(id);
+          return (
+            row &&
+            before &&
+            config.columns.every(({ id: field }) => sameValue(row[field as keyof T], before[field as keyof T]))
+          );
+        });
+        return kept.length < all.size ? new Map(kept) : all;
+      });
+    },
+    [callerRow, config],
+  );
   const [query, setQuery] = React.useState<GridQuery | null>(null);
 
   // Only the LATEST request may land. Typing a search fires one request per
@@ -249,7 +306,7 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
         if (!current()) return;
         setServerRows(res.rows);
         setTotal(res.total);
-        settle();
+        settle(true);
       } catch (e) {
         if (!current()) return; // superseded or unmounted — an abort is not an error
         setError(e instanceof Error ? e.message : "Failed to load");
@@ -271,7 +328,9 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
     if (manual && query) void doFetch(query);
   }, [manual, query, refreshKey, doFetch]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: new rows are the trigger
-  React.useEffect(settle, [staticData, settle]);
+  React.useEffect(() => {
+    if (!manual) settle(false);
+  }, [staticData, manual, settle]);
 
   const overlay = React.useCallback(
     (list: T[]): T[] => {
@@ -279,7 +338,7 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
       return list
         .filter((r) => !removed.has(getRowId(r)))
         .map((r) => {
-          const p = patch[getRowId(r)];
+          const p = patch[getRowId(r)]?.values;
           return p ? { ...r, ...p } : r;
         });
     },
@@ -289,9 +348,7 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
   const sourceRef = React.useRef(source);
   sourceRef.current = source;
   const rows = React.useMemo(() => overlay(source), [overlay, source]);
-  // A tree's children come from the caller, so they get the same optimistic pass.
-  const getSubRowsRef = React.useRef(getSubRows);
-  getSubRowsRef.current = getSubRows;
+  // A tree's children get the same optimistic pass.
   const subRows = React.useCallback(
     (row: T) => {
       const children = getSubRowsRef.current?.(row);
@@ -325,11 +382,11 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
     setPatch((p) => {
       const entry = p[id];
       if (!entry) return p;
-      const rest = { ...entry };
-      delete (rest as Record<string, unknown>)[field];
+      const values = { ...entry.values };
+      delete values[field as keyof T];
       const next = { ...p };
-      if (Object.keys(rest).length === 0) delete next[id];
-      else next[id] = rest;
+      if (Object.keys(values).length === 0) delete next[id];
+      else next[id] = { ...entry, values };
       return next;
     });
   }, []);
@@ -339,11 +396,24 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
       const key = `${id} ${field}`;
       const before = sourceRef.current;
       pending.current.add(key);
-      setPatch((p) => ({ ...p, [id]: { ...(p[id] ?? {}), [field]: value } }));
+      setPatch((p) => {
+        const entry = p[id];
+        // Edited twice: what the caller holds is still the value before the first edit.
+        const held = entry && field in entry.values ? entry.before[field as keyof T] : row[field as keyof T];
+        return {
+          ...p,
+          [id]: {
+            values: { ...entry?.values, [field]: value } as Partial<T>,
+            before: { ...entry?.before, [field]: held } as Partial<T>,
+          },
+        };
+      });
       try {
         await onUpdate?.(id, field, value, row);
-        // The caller's rows already moved on: they say what the cell holds now.
-        if (sourceRef.current !== before) dropPatch(id, field);
+        pending.current.delete(key);
+        // The rows may have moved on meanwhile: then they say what the cell holds now.
+        if (!manual) settle(false);
+        else if (sourceRef.current !== before) dropPatch(id, field);
         // No refetch here on purpose — the optimistic overlay already shows the
         // committed value, and a page-wide GET per cell edit is pure waste. The
         // overlay retires on the next real fetch (sort/filter/page/refreshKey).
@@ -354,34 +424,37 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
         pending.current.delete(key);
       }
     },
-    [onUpdate, dropPatch],
+    [onUpdate, dropPatch, settle, manual],
   );
 
   const rowSelection = engine.table.getState().rowSelection;
   // `row.id` IS getRowId(row.original) — TanStack is fed getRowId by the engine.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the table is one stable object; rowSelection is the change signal
   const selected = React.useMemo(
-    () => engine.table.getSelectedRowModel().rows.map((r) => r.id),
+    // Flat: in a tree, `rows` stops at the top level and would count a ticked branch as one.
+    () => engine.table.getSelectedRowModel().flatRows.map((r) => r.id),
     [engine.table, rowSelection],
   );
   const handleBulkDelete = React.useCallback(async () => {
     const ids = selected;
     for (const id of ids) pending.current.add(id);
-    setRemoved((s) => new Set([...s, ...ids]));
+    setRemoved((all) => new Map([...all, ...ids.map((id) => [id, callerRow(id)] as const)]));
     try {
       await onDelete?.(ids);
+      for (const id of ids) pending.current.delete(id);
+      if (!manual) settle(false);
       engine.table.resetRowSelection();
       onRefresh?.();
     } catch {
-      setRemoved((s) => {
-        const next = new Set(s);
+      setRemoved((all) => {
+        const next = new Map(all);
         for (const i of ids) next.delete(i);
         return next;
       }); // reinstate
     } finally {
       for (const id of ids) pending.current.delete(id);
     }
-  }, [selected, onDelete, onRefresh, engine.table]);
+  }, [selected, onDelete, onRefresh, engine.table, callerRow, settle, manual]);
 
   // The row outlives `open`, so the sheet does not empty itself while it slides away.
   const [detail, setDetailState] = React.useState<{ row: T; open: boolean } | null>(null);
@@ -500,7 +573,7 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
     colorColumn,
     config,
   };
-  const head = (
+  const header = (
     <GridHeader
       table={engine.table}
       selectable={selectable}
@@ -509,6 +582,17 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
       tree={tree}
       actions={!!overrides.rowActions}
     />
+  );
+  // Around the header alone: when the drag code arrives, only the header mounts again. The box keeps
+  // its scroll and a cell its edit.
+  const head = reorderableColumns ? (
+    <React.Suspense fallback={header}>
+      <ReorderProvider table={engine.table} columns={config.columns}>
+        {header}
+      </ReorderProvider>
+    </React.Suspense>
+  ) : (
+    header
   );
   const skeleton = (
     <tbody>
@@ -658,15 +742,7 @@ function DataGrid<T>(props: DataTableProps<T> & { labels: DataTableLabels }) {
             <span className="sr-only">{labels.loading}</span>
           </div>
         )}
-        {reorderableColumns ? (
-          <React.Suspense fallback={grid}>
-            <ReorderProvider table={engine.table} columns={config.columns}>
-              {grid}
-            </ReorderProvider>
-          </React.Suspense>
-        ) : (
-          grid
-        )}
+        {grid}
       </div>
 
       {selectable && (

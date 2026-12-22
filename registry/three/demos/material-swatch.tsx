@@ -86,5 +86,3 @@ export const props = [
   { name: "size", type: "number", default: "40", description: "Width and height in CSS px." },
   { name: "label", type: "string", description: "Accessible name; without it the swatch is decorative." },
 ];
-
-export const layout = "padded";

@@ -180,13 +180,13 @@ function Combobox(props: ComboboxProps) {
         <Popover open={context.open} onOpenChange={setOpen}>
           {children ?? (
             <>
-              <ComboboxInput />
+              <ComboboxInput className={props.className} />
               <ComboboxContent />
             </>
           )}
         </Popover>
       </Command>
-      {props.name ? <input type="hidden" name={props.name} value={value ?? ""} /> : null}
+      {props.name ? <input type="hidden" name={props.name} disabled={disabled} value={value ?? ""} /> : null}
     </ComboboxContext.Provider>
   );
 }

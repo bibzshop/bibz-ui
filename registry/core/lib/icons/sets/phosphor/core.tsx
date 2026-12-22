@@ -90,6 +90,7 @@ import { FileImage as PFileImage } from "@phosphor-icons/react/dist/csr/FileImag
 import { FilePlus as PFilePlus } from "@phosphor-icons/react/dist/csr/FilePlus";
 import { FileMagnifyingGlass as PFileMagnifyingGlass } from "@phosphor-icons/react/dist/csr/FileMagnifyingGlass";
 import { FileText as PFileText } from "@phosphor-icons/react/dist/csr/FileText";
+import { FileVideo as PFileVideo } from "@phosphor-icons/react/dist/csr/FileVideo";
 import { Files as PFiles } from "@phosphor-icons/react/dist/csr/Files";
 import { FilmStrip as PFilmStrip } from "@phosphor-icons/react/dist/csr/FilmStrip";
 import { Funnel as PFunnel } from "@phosphor-icons/react/dist/csr/Funnel";
@@ -166,7 +167,6 @@ import { MinusCircle as PMinusCircle } from "@phosphor-icons/react/dist/csr/Minu
 import { Monitor as PMonitor } from "@phosphor-icons/react/dist/csr/Monitor";
 import { Moon as PMoon } from "@phosphor-icons/react/dist/csr/Moon";
 import { ArrowsOutCardinal as PArrowsOutCardinal } from "@phosphor-icons/react/dist/csr/ArrowsOutCardinal";
-import { Network as PNetwork } from "@phosphor-icons/react/dist/csr/Network";
 import { Newspaper as PNewspaper } from "@phosphor-icons/react/dist/csr/Newspaper";
 import { Notebook as PNotebook } from "@phosphor-icons/react/dist/csr/Notebook";
 import { WarningOctagon as PWarningOctagon } from "@phosphor-icons/react/dist/csr/WarningOctagon";
@@ -204,7 +204,6 @@ import { Ruler as PRuler } from "@phosphor-icons/react/dist/csr/Ruler";
 import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
 import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { PaperPlaneRight as PPaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
-import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDrives";
 import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { Share as PShare } from "@phosphor-icons/react/dist/csr/Share";
 import { Shield as PShield } from "@phosphor-icons/react/dist/csr/Shield";
@@ -367,6 +366,7 @@ export const icons: Table = {
   FilePlus: PFilePlus,
   FileSearch: PFileMagnifyingGlass,
   FileText: PFileText,
+  FileVideoCamera: PFileVideo,
   Files: PFiles,
   Film: PFilmStrip,
   Filter: PFunnel,
@@ -455,7 +455,6 @@ export const icons: Table = {
   Moon: PMoon,
   MoreHorizontal: PDotsThree,
   Move: PArrowsOutCardinal,
-  Network: PNetwork,
   Newspaper: PNewspaper,
   Notebook: PNotebook,
   OctagonAlert: PWarningOctagon,
@@ -464,7 +463,6 @@ export const icons: Table = {
   Paintbrush: PPaintBrush,
   Palette: PPalette,
   PanelLeft: PSidebarSimple,
-  PanelLeftClose: PSidebarSimple,
   Paperclip: PPaperclip,
   PartyPopper: PConfetti,
   Pause: PPause,
@@ -500,7 +498,6 @@ export const icons: Table = {
   Search: PMagnifyingGlass,
   SearchX: PMagnifyingGlass,
   Send: PPaperPlaneRight,
-  Server: PHardDrives,
   Settings: PGear,
   Settings2: PSlidersHorizontal,
   Share: PShare,

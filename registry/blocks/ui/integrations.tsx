@@ -74,7 +74,7 @@ export interface IntegrationsProps extends Omit<React.ComponentProps<"section">,
   defaultItems?: IntegrationItem[];
   /** Called whenever a connection or configuration changes. */
   onItemsChange?: (items: IntegrationItem[]) => void;
-  /** Runs behind “Test connection”. Without it the block only checks that the address is a URL. */
+  /** Runs behind “Test connection”; without it there is no such button. */
   onTestConnection?: (item: IntegrationItem) => Promise<{ ok: boolean; detail: string }>;
   /** The integration whose settings are open at first. */
   defaultSelectedId?: string | null;
@@ -452,15 +452,14 @@ function IntegrationSettings({
   const valid = /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(endpoint.trim());
 
   const run = async () => {
+    if (!onTest) return;
     if (!valid) {
       setTest({ ok: false, detail: "This is not a web address." });
       return;
     }
     setTest("running");
     try {
-      setTest(
-        onTest ? await onTest({ ...item, endpoint: endpoint.trim(), autoSync }) : { ok: true, detail: "It answers." },
-      );
+      setTest(await onTest({ ...item, endpoint: endpoint.trim(), autoSync }));
     } catch {
       setTest({ ok: false, detail: "No answer. Check the address, then try again." });
     }
@@ -499,20 +498,28 @@ function IntegrationSettings({
               }}
             />
           </Field>
-          <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2">
-            <Button type="button" size="sm" variant="outline" disabled={test === "running"} onClick={() => void run()}>
-              {test === "running" ? <Spinner /> : null}
-              Test connection
-            </Button>
-            <span role="status" className="text-sm">
-              {test && test !== "running" ? (
-                <span className={cn("flex items-center gap-1.5", test.ok ? "text-success" : "text-destructive")}>
-                  {test.ok ? <CircleCheck className="size-4" /> : <CircleAlert className="size-4" />}
-                  {test.detail}
-                </span>
-              ) : null}
-            </span>
-          </div>
+          {onTest ? (
+            <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={test === "running"}
+                onClick={() => void run()}
+              >
+                {test === "running" ? <Spinner /> : null}
+                Test connection
+              </Button>
+              <span role="status" className="text-sm">
+                {test && test !== "running" ? (
+                  <span className={cn("flex items-center gap-1.5", test.ok ? "text-success" : "text-destructive")}>
+                    {test.ok ? <CircleCheck className="size-4" /> : <CircleAlert className="size-4" />}
+                    {test.detail}
+                  </span>
+                ) : null}
+              </span>
+            </div>
+          ) : null}
           <label htmlFor={`${id}-sync`} className="flex cursor-pointer items-center justify-between gap-4 text-sm">
             <span className="grid gap-0.5">
               <span className="font-medium">Keep in sync</span>

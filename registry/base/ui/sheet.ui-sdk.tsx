@@ -21,6 +21,7 @@ import {
 import * as React from "react";
 import {
   ContainerContext,
+  ContainerPortal,
   containedEdge,
   ModalBody,
   modalClose,
@@ -106,7 +107,7 @@ function Sheet({
         <SheetPrimitive
           open={open}
           // Into the body, as Radix's portal: nothing of the page around it is inherited.
-          container={container ?? (typeof document === "undefined" ? undefined : document.body)}
+          container={container || typeof document === "undefined" ? undefined : document.body}
           modal={modal}
           closeOnOutsidePress
           onOpenChange={(next, details) => {
@@ -202,19 +203,25 @@ function SheetContent({
   handlers.current = { onOpenAutoFocus, onCloseAutoFocus };
   const ownsFocus = Boolean(onOpenAutoFocus || onCloseAutoFocus);
   const wasOpen = React.useRef(false);
+  const opener = React.useRef<Element | null>(null);
   React.useEffect(() => {
     if (!ownsFocus || open === wasOpen.current) return;
     wasOpen.current = open;
-    if (open)
+    if (open) {
+      opener.current = document.activeElement;
       autoFocus(
         handlers.current.onOpenAutoFocus,
         () => content.current?.querySelector<HTMLElement>(TABBABLE) ?? content.current,
       );
-    else autoFocus(handlers.current.onCloseAutoFocus, () => context?.trigger.current);
+    } else
+      autoFocus(
+        handlers.current.onCloseAutoFocus,
+        () => context?.trigger.current ?? (opener.current as HTMLElement | null),
+      );
   }, [open, ownsFocus, context]);
   const contained = React.useContext(ContainerContext);
   return (
-    <>
+    <ContainerPortal>
       <SheetBackdropPrimitive
         className={cn(
           modalScrim,
@@ -251,7 +258,7 @@ function SheetContent({
           </SheetClosePrimitive>
         )}
       </SheetContentPrimitive>
-    </>
+    </ContainerPortal>
   );
 }
 

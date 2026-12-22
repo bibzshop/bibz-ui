@@ -21,7 +21,7 @@ import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/registry/base/ui/sheet";
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/registry/base/ui/sheet";
 import { ArrowUpDown, Check, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -402,7 +402,7 @@ export function DataViews<T>({
       {searchable || facetMeta.length > 0 || sorts.length > 0 ? (
         <div data-slot="data-view-toolbar" className="flex flex-wrap items-center gap-2">
           {searchable ? (
-            <div className="relative w-full max-w-xs">
+            <div className="relative w-full sm:max-w-xs">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
@@ -630,12 +630,12 @@ export function DataViews<T>({
       {/* Shared detail sheet */}
       {renderDetail ? (
         <Sheet open={detailItem !== null} onOpenChange={(open) => !open && setDetailItem(null)}>
-          <SheetContent className="overflow-y-auto sm:max-w-md">
+          <SheetContent className="w-full sm:max-w-md">
             <SheetHeader>
               <SheetTitle>{detailItem && getDetailTitle ? getDetailTitle(detailItem) : "Details"}</SheetTitle>
               <SheetDescription className="sr-only">Item inspector</SheetDescription>
             </SheetHeader>
-            {detailItem ? <div className="mt-4">{renderDetail(detailItem, () => setDetailItem(null))}</div> : null}
+            <SheetBody>{detailItem ? renderDetail(detailItem, () => setDetailItem(null)) : null}</SheetBody>
           </SheetContent>
         </Sheet>
       ) : null}

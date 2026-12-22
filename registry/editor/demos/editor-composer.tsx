@@ -13,8 +13,6 @@ import { EditorEmojiPicker } from "@/registry/editor/ui/editor-emoji";
 import type { MentionUser } from "@/registry/editor/ui/editor-mention";
 import { RichTextViewer } from "@/registry/editor/ui/rich-text-viewer";
 
-export const layout = "padded";
-
 const TEAM: MentionUser[] = [
   { id: "u1", name: "Ada Lovelace", hint: "@ada" },
   { id: "u2", name: "Grace Hopper", hint: "@grace" },
@@ -24,7 +22,7 @@ const TEAM: MentionUser[] = [
 export default function EditorComposerDemo() {
   const [sent, setSent] = React.useState<string[]>(["<p>Can someone review the <strong>migration</strong> today?</p>"]);
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
       <ul className="flex flex-col gap-2">
         {sent.map((html, i) => (
           <li key={i} className="rounded-(--card-radius) border border-line bg-surface-raised px-3 py-2 text-sm">
@@ -43,7 +41,12 @@ export default function EditorComposerDemo() {
 
 export const variants = {
   "Custom layout, ⌘/Ctrl+Enter": () => (
-    <EditorComposer users={TEAM} submitOnEnter={false} placeholder="Write a comment…" className="mx-auto max-w-xl">
+    <EditorComposer
+      users={TEAM}
+      submitOnEnter={false}
+      placeholder="Write a comment…"
+      className="mx-auto w-full max-w-xl"
+    >
       <EditorComposerContent className="min-h-20" />
       <EditorComposerFooter>
         <EditorComposerActions>
@@ -53,7 +56,7 @@ export const variants = {
       </EditorComposerFooter>
     </EditorComposer>
   ),
-  Disabled: () => <EditorComposer disabled placeholder="Read-only thread" className="mx-auto max-w-xl" />,
+  Disabled: () => <EditorComposer disabled placeholder="Read-only thread" className="mx-auto w-full max-w-xl" />,
 };
 
 export const props = [

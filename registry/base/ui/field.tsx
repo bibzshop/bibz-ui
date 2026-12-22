@@ -55,14 +55,14 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
 const fieldVariants = cva("group/field flex w-full gap-2 data-[invalid=true]:text-destructive", {
   variants: {
     orientation: {
-      vertical: ["flex-col [&>*]:w-full [&>.sr-only]:w-auto"],
+      vertical: ["flex-col [&>*:where(:not([popover]))]:w-full [&>.sr-only]:w-auto"],
       horizontal: [
         "flex-row items-center gap-3",
         "[&>[data-slot=field-label]]:flex-auto",
         "has-[>[data-slot=field-content]]:items-start has-[>[role=checkbox],>[role=radio]]:items-start [&>[role=checkbox]]:mt-[0.1rem] [&>[role=radio]]:mt-[0.1rem]",
       ],
       responsive: [
-        "flex-col @md/field-group:flex-row @md/field-group:items-center @md/field-group:gap-3 [&>*]:w-full @md/field-group:[&>*]:w-auto [&>.sr-only]:w-auto",
+        "flex-col @md/field-group:flex-row @md/field-group:items-center @md/field-group:gap-3 [&>*:where(:not([popover]))]:w-full @md/field-group:[&>*:where(:not([popover]))]:w-auto [&>.sr-only]:w-auto",
         "@md/field-group:[&>[data-slot=field-label]]:flex-auto",
         "@md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:has-[>[role=checkbox],>[role=radio]]:items-start @md/field-group:[&>[role=checkbox]]:mt-[0.1rem] @md/field-group:[&>[role=radio]]:mt-[0.1rem]",
       ],

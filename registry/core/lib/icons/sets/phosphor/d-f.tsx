@@ -99,7 +99,6 @@ export const icons: Table = {
   FilePlusCorner: PFilePlus,
   FileSearchCorner: PFileMagnifyingGlass,
   FileUp: PFileArrowUp,
-  FileVideoCamera: PFileVideo,
   FileWarning: PFileX,
   FileX: PFileX,
   FileXCorner: PFileX,

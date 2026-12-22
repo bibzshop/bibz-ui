@@ -1,3 +1,5 @@
+import * as React from "react";
+
 import { Button } from "@/registry/base/ui/button";
 import {
   NavigationMenu,
@@ -17,11 +19,17 @@ const components = [
 ];
 
 export default function NavigationMenuDemo() {
+  const stage = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState("");
+  // Shown open, except in a copy that is hidden or inert (the catalogue's miniatures).
+  React.useEffect(() => {
+    if (stage.current?.offsetParent && !stage.current.closest("[inert]")) setOpen("components");
+  }, []);
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-4">
+    <div ref={stage} className="flex w-full max-w-3xl flex-col gap-4">
       <div className="flex items-center gap-1 rounded-(--card-radius) border border-line bg-surface-raised px-2 py-2 shadow-(--card-shadow) surface-raised">
         <span className="px-2 text-sm font-semibold tracking-tight">Bibz</span>
-        <NavigationMenu className="max-w-full justify-start">
+        <NavigationMenu value={open} onValueChange={setOpen} className="max-w-full justify-start">
           <NavigationMenuList className="justify-start">
             <NavigationMenuItem>
               <NavigationMenuTrigger>Start</NavigationMenuTrigger>
@@ -42,7 +50,7 @@ export default function NavigationMenuDemo() {
                 </ul>
               </NavigationMenuContent>
             </NavigationMenuItem>
-            <NavigationMenuItem>
+            <NavigationMenuItem value="components">
               <NavigationMenuTrigger>Components</NavigationMenuTrigger>
               <NavigationMenuContent>
                 <ul className="grid w-72 max-w-[calc(100vw-3rem)] grid-cols-1 gap-1 p-1 sm:w-[28rem] sm:grid-cols-2">
@@ -71,7 +79,7 @@ export default function NavigationMenuDemo() {
       <div className="flex h-72 flex-col justify-end rounded-(--card-radius) border border-dashed border-line p-6 text-sm text-muted-foreground">
         <h2 className="text-xl font-semibold tracking-tight text-foreground text-balance">Build the interface once.</h2>
         <p className="mt-2 max-w-sm text-pretty">
-          Open a menu above: panels glide between triggers instead of reopening.
+          Slide to another menu above: panels glide between triggers instead of reopening.
         </p>
       </div>
     </div>

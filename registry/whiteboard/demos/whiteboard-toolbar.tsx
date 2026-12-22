@@ -20,6 +20,15 @@ export const layout = "padded";
 /** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
 const ASSETS = "/excalidraw/";
 
+/** Something to pick, move and erase. */
+const SCENE = {
+  skeleton: [
+    { type: "rectangle" as const, x: 40, y: 120, width: 180, height: 90, label: { text: "Search" } },
+    { type: "ellipse" as const, x: 320, y: 110, width: 180, height: 110, label: { text: "Results" } },
+    { type: "arrow" as const, x: 224, y: 165, width: 90, height: 0 },
+  ],
+};
+
 function ClearButton() {
   const { api } = useWhiteboard();
   return (
@@ -31,7 +40,7 @@ function ClearButton() {
 
 export default function WhiteboardToolbarDemo() {
   return (
-    <Whiteboard assetPath={ASSETS} nativeToolbar={false} className="h-[480px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={SCENE} nativeToolbar={false} className="h-[480px]">
       <WhiteboardCanvas />
       <WhiteboardOverlay position="top">
         <WhiteboardToolbar>

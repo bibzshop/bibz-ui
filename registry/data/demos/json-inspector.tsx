@@ -1,8 +1,6 @@
 import * as React from "react";
 import { JsonInspector } from "@/registry/data/ui/json-inspector";
 
-export const layout = "padded";
-
 const WEBHOOK_PAYLOAD = {
   id: "evt_1P9xK2LkdIwHu7ix90mN",
   type: "invoice.paid",

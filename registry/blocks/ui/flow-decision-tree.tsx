@@ -236,7 +236,6 @@ export function FlowDecisionTree({ tree = TREE, onSelect, className }: FlowDecis
         nodesConnectable={false}
         minZoom={0.2}
         fitView
-        fitViewOptions={phone ? { minZoom: 0.75 } : undefined}
       >
         <FlowLayout key={flow} engine="dagre" direction={flow} spacing={28} rankSpacing={68}>
           <FlowLayoutControls engines={[]} directions={["TB", "LR"]} algorithms={[]} className="max-sm:hidden" />

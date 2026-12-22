@@ -12,8 +12,6 @@ import {
   filterItems,
 } from "@/registry/data/ui/filter-bar/filter-bar";
 
-export const layout = "padded";
-
 interface Invoice {
   id: string;
   client: string;

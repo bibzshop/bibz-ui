@@ -147,11 +147,12 @@ function RelativeTime({
   const at = new Date(date).getTime();
   const valid = !Number.isNaN(at);
   const text = () => formatRelativeTime(at, { locale, format, maxDays });
-  // A string snapshot: a tick re-renders only the times whose words changed.
-  const shown = React.useSyncExternalStore(
+  // A string snapshot: a tick re-renders only the times whose words changed. `null` on the server and while
+  // hydrating, so that a first live snapshot always follows.
+  const live = React.useSyncExternalStore<string | null>(
     React.useCallback((update: () => void) => (valid ? subscribe({ at, update }) : () => {}), [at, valid]),
     text,
-    text,
+    () => null,
   );
   if (!valid) return null;
 
@@ -164,7 +165,8 @@ function RelativeTime({
       className={cn("whitespace-nowrap tabular-nums", className)}
       {...props}
     >
-      {shown}
+      {/* The key swaps the server's words for the browser's: React keeps a text it was told not to compare. */}
+      <React.Fragment key={live === null ? "server" : "live"}>{live ?? text()}</React.Fragment>
     </time>
   );
   if (tooltip === false || tooltip === null) return time;

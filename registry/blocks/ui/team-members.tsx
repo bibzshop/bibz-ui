@@ -6,9 +6,13 @@
  *
  *   <TeamMembers seatLimit={12} planName="Business plan" />
  *
- * Props: `initialMembers`, `initialInvites`, `seatLimit`, `planName`, `defaultTab`, `loading`,
- * `error`, `onRetry`, `onInvite`, `onRoleChange`, `onSuspendChange`, `onRemoveMember`,
- * `onRevokeInvite`, `onResendInvite`.
+ * Your own data: `members` and `invites`, updated from the callbacks. `undefined` while they load.
+ *
+ *   <TeamMembers members={data?.members} invites={data?.invites} loading={!data} onRoleChange={save} />
+ *
+ * Props: `members`, `invites` (or `initialMembers`, `initialInvites`, read once, then kept here),
+ * `seatLimit`, `planName`, `defaultTab`, `loading`, `error`, `onRetry`, `onInvite`, `onRoleChange`,
+ * `onSuspendChange`, `onRemoveMember`, `onRevokeInvite`, `onResendInvite`.
  */
 import * as React from "react";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
@@ -57,6 +61,11 @@ export interface TeamInvite {
 export interface TeamMembersProps extends Omit<React.ComponentProps<"section">, "title"> {
   /** Material effect modifier. Default `"inherit"`. */
   effect?: EffectProp;
+  /** The members, from your data: a change goes out in the callbacks and shows once you pass it back. */
+  readonly members?: readonly TeamMember[] | undefined;
+  /** The invitations, from your data, in the same way. */
+  readonly invites?: readonly TeamInvite[] | undefined;
+  /** Members to start from, when the block keeps them itself. Read once. */
   readonly initialMembers?: readonly TeamMember[];
   readonly initialInvites?: readonly TeamInvite[];
   /** Seats of the plan: members and invitations fill them. Default `12`. */
@@ -176,6 +185,8 @@ function initialsOf(name: string): string {
 const ROLES = Object.entries(ROLE_LABELS) as [TeamRole, string][];
 
 export function TeamMembers({
+  members: membersProp,
+  invites: invitesProp,
   initialMembers = DEFAULT_MEMBERS,
   initialInvites = DEFAULT_INVITES,
   seatLimit = 12,
@@ -195,8 +206,12 @@ export function TeamMembers({
   effect = "inherit",
   ...props
 }: TeamMembersProps) {
-  const [members, setMembers] = React.useState<readonly TeamMember[]>(initialMembers);
-  const [invites, setInvites] = React.useState<readonly TeamInvite[]>(initialInvites);
+  const [ownMembers, setMembers] = React.useState<readonly TeamMember[]>(initialMembers);
+  const [ownInvites, setInvites] = React.useState<readonly TeamInvite[]>(initialInvites);
+  const members = membersProp ?? ownMembers;
+  const invites = invitesProp ?? ownInvites;
+  // Nothing to count before the lists are there.
+  const known = !loading && !error;
   const [tab, setTab] = React.useState(defaultTab);
   const [query, setQuery] = React.useState("");
   const [leaving, setLeaving] = React.useState<TeamMember>();
@@ -246,17 +261,15 @@ export function TeamMembers({
         <div data-slot="team-seats" className="w-full space-y-1.5 @lg/panel:w-52">
           <div className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground tabular-nums">
             <span>{planName}</span>
-            <span>
-              {used} of {seatLimit} seats
-            </span>
+            <span>{known ? `${used} of ${seatLimit} seats` : `${seatLimit} seats`}</span>
           </div>
           <Meter
             size="sm"
-            value={used}
+            value={known ? used : 0}
             max={seatLimit}
-            tone={left === 0 ? "destructive" : left <= 1 ? "warning" : "default"}
+            tone={!known ? "default" : left === 0 ? "destructive" : left <= 1 ? "warning" : "default"}
             aria-label="Seats"
-            getValueLabel={() => `${used} of ${seatLimit} seats taken`}
+            getValueLabel={() => (known ? `${used} of ${seatLimit} seats taken` : `${seatLimit} seats`)}
           />
         </div>
       }
@@ -267,8 +280,8 @@ export function TeamMembers({
         <SegmentedControl
           label="List"
           options={[
-            { value: "members", label: `Members ${members.length}` },
-            { value: "invites", label: `Invited ${invites.length}` },
+            { value: "members", label: known ? `Members ${members.length}` : "Members" },
+            { value: "invites", label: known ? `Invited ${invites.length}` : "Invited" },
           ]}
           value={tab}
           onValueChange={setTab}
@@ -298,8 +311,10 @@ export function TeamMembers({
           ) : (
             <PanelEmpty
               icon={<Mail />}
-              title="No invitation waiting"
-              description="People you invite show here until they join."
+              title={tab === "members" ? "Nobody here yet" : "No invitation waiting"}
+              description={
+                tab === "members" ? "People show here once they join." : "People you invite show here until they join."
+              }
             />
           )
         ) : tab === "members" ? (

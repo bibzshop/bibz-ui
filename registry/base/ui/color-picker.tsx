@@ -214,7 +214,7 @@ function ColorPicker(props: ColorPickerProps) {
           </>
         )}
       </Popover>
-      {props.name ? <input type="hidden" name={props.name} value={hex} /> : null}
+      {props.name ? <input type="hidden" name={props.name} disabled={props.disabled} value={hex} /> : null}
     </ColorPickerContext.Provider>
   );
 }
@@ -275,7 +275,13 @@ function ColorPickerTrigger({
 function ColorPickerContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
   const { props: root } = useColorPicker();
   return (
-    <PopoverContent align="start" effect={root.effect} className={cn("p-3", className)} {...props}>
+    <PopoverContent
+      align="start"
+      aria-label={root.label ?? "Choose a colour"}
+      effect={root.effect}
+      className={cn("p-3", className)}
+      {...props}
+    >
       <ColorPickerPanel>{children}</ColorPickerPanel>
     </PopoverContent>
   );

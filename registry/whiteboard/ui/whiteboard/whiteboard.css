@@ -121,6 +121,10 @@
   [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-toolbar-container > * {
     flex: none;
   }
+  /* Its side tools hang 16px out of the row, over the board's edge. */
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .mobile-misc-tools-container {
+    right: 0;
+  }
 
   /* Presence is WhiteboardCollaborators': Excalidraw's own avatar list stays hidden. */
   [data-slot="whiteboard"] .excalidraw .layer-ui__wrapper .UserList__wrapper {

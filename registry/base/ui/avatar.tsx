@@ -143,7 +143,7 @@ function AvatarGroup({ className, size, ...props }: React.ComponentProps<"div"> 
         data-slot="avatar-group"
         data-size={size}
         className={cn(
-          "group/avatar-group flex -space-x-1.5 data-[size=xs]:-space-x-1 data-[size=sm]:-space-x-1 data-[size=lg]:-space-x-2 data-[size=xl]:-space-x-2.5 *:hover:z-10 *:focus-visible:z-10 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
+          "group/avatar-group flex -space-x-1.5 data-[size=xs]:-space-x-0.5 data-[size=sm]:-space-x-0.5 data-[size=lg]:-space-x-2 data-[size=xl]:-space-x-2.5 *:hover:z-10 *:focus-visible:z-10 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
           className,
         )}
         {...props}

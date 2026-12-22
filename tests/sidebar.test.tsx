@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -35,6 +36,14 @@ import {
 import { Home, Inbox, Plus, Settings } from "@/registry/core/lib/icons";
 
 afterEach(cleanup);
+
+function OwnMenu() {
+  return (
+    <SidebarContent>
+      <a href="/inbox">Inbox</a>
+    </SidebarContent>
+  );
+}
 
 function LayoutProbe() {
   const layout = useSidebarLayout();
@@ -350,6 +359,41 @@ describe("Sidebar (modular multi-slot, animated designs & mobile dock)", () => {
     expect(container.querySelector('[data-slot="mobile-dock"]')?.getAttribute("data-variant")).toBe("glass-island");
     expect(container.querySelectorAll('[data-slot="mobile-dock-bar"] [data-slot="mobile-dock-item"]').length).toBe(5);
     expect(container.querySelector('[data-slot="mobile-dock-drawer-trigger"]')).toBeNull();
+  });
+
+  it("keeps the dock when the menu lives in a component of its own, and opens it from the bar", async () => {
+    const { container } = render(
+      <SidebarProvider contained forceMobile disableShortcut>
+        <Sidebar mobileMode="dock">
+          <OwnMenu />
+        </Sidebar>
+        <SidebarInset>Body</SidebarInset>
+      </SidebarProvider>,
+    );
+    const open = await screen.findByRole("button", { name: "Full menu" });
+    expect(container.querySelector('[data-slot="mobile-dock-bar"]')?.contains(open)).toBe(true);
+    expect(screen.queryByText("Inbox")).toBeNull();
+    fireEvent.click(open);
+    expect(await screen.findByText("Inbox")).toBeTruthy();
+  });
+
+  it("gives a pinned sidebar its parent's height, margins included", () => {
+    const pinned = (props: Partial<React.ComponentProps<typeof Sidebar>>, contained = true) => {
+      const { container, unmount } = render(
+        <SidebarProvider contained={contained} disableShortcut>
+          <Sidebar collapsible="none" {...props}>
+            <SidebarContent>Nav</SidebarContent>
+          </Sidebar>
+        </SidebarProvider>,
+      );
+      const classes = container.querySelector('[data-slot="sidebar"]')?.className.split(" ") ?? [];
+      unmount();
+      return classes;
+    };
+    expect(pinned({})).toEqual(expect.arrayContaining(["h-full", "min-h-0"]));
+    expect(pinned({ variant: "floating" })).toEqual(expect.arrayContaining(["h-[calc(100%-1rem)]", "m-2"]));
+    expect(pinned({ variant: "floating" }, false)).not.toContain("min-h-full");
+    expect(pinned({ design: "organic" }, false)).not.toContain("min-h-full");
   });
 });
 

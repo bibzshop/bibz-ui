@@ -17,9 +17,8 @@ import {
   ScrollAreaViewport,
 } from "@ui-sdk/react/scroll-area";
 import * as React from "react";
-
-import { renderPart } from "@/registry/core/lib/render-part";
 import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
+import { renderPart } from "@/registry/core/lib/render-part";
 import { cn } from "@/registry/core/lib/utils";
 
 type ScrollAreaType = "auto" | "always" | "scroll" | "hover";

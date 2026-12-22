@@ -30,7 +30,7 @@ export default function HoverCardDemo() {
               <p className="font-medium">Grace Hopper</p>
               <p className="mt-0.5 text-pretty text-muted-foreground">Compilers, standards, and the odd moth.</p>
               <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-                <CalendarDays className="size-3.5" /> Joined December 2026
+                <CalendarDays className="size-3.5" /> Joined March 2023
               </p>
             </div>
           </div>

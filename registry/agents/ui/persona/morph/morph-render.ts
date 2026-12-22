@@ -6,7 +6,7 @@ import type { PersonaPaletteName, PersonaRgb } from "../palette";
 import type { PersonaLook } from "../types";
 import { buildGoo, morphRig, type Rig } from "./morph-body";
 import type { Inks, Pen } from "./morph-draw";
-import { drawGooEyes, drawFaceAcc, drawFacePlate, drawGooMouth } from "./morph-face";
+import { drawFaceAcc, drawFacePlate, drawGooEyes, drawGooMouth } from "./morph-face";
 import { evalField, Goo, type View } from "./morph-field";
 import { easePose, GOO_FLOOR, type Pose, poseWarp } from "./morph-pose";
 import { type GooPaint, type Rgb, shadeGoo } from "./morph-shade";

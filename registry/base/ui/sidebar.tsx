@@ -639,12 +639,19 @@ function Sidebar({
           {...effectProps(effect)}
           style={widthStyle}
           className={cn(
-            "group relative flex min-h-full w-(--sidebar-width) shrink-0 flex-col self-stretch bg-sidebar text-sidebar-foreground",
+            "group relative flex w-(--sidebar-width) shrink-0 flex-col bg-sidebar text-sidebar-foreground",
+            // Exactly as tall as its parent, whatever the menu holds. In the viewport layout the wrapper has only a
+            // minimum height, where `h-full` counts for nothing: the sidebar stretches to the page instead.
+            contained ? "h-full min-h-0" : "max-h-full min-h-full self-stretch",
             side === "right" && "order-last",
-            variant === "floating" &&
-              "m-2 h-[calc(100%-1rem)] rounded-(--rail-radius) border border-sidebar-border shadow-raised",
-            design === "organic" &&
-              "m-2.5 h-[calc(100%-1.25rem)] rounded-[24px] border border-line/60 bg-(--sb-organic-bg) text-foreground shadow-raised",
+            variant === "floating" && [
+              "m-2 rounded-(--rail-radius) border border-sidebar-border shadow-raised",
+              contained ? "h-[calc(100%-1rem)]" : "max-h-[calc(100%-1rem)] min-h-[calc(100%-1rem)]",
+            ],
+            design === "organic" && [
+              contained ? "h-[calc(100%-1.25rem)]" : "max-h-[calc(100%-1.25rem)] min-h-[calc(100%-1.25rem)]",
+              "m-2.5 rounded-[24px] border border-line/60 bg-(--sb-organic-bg) text-foreground shadow-raised",
+            ],
             effectClass(effect),
             className,
           )}
@@ -654,7 +661,7 @@ function Sidebar({
             ref={innerRef}
             data-sidebar="sidebar"
             data-slot="sidebar-inner"
-            className="relative isolate flex h-full w-full flex-col"
+            className="relative isolate flex min-h-0 w-full flex-1 flex-col"
           >
             {children}
           </div>

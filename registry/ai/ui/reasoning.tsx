@@ -119,6 +119,7 @@ export function ReasoningTrigger(props: {
   const ctx = useContext(ReasoningContext);
   const streaming = props.streaming ?? ctx.streaming;
   const label = props.label ?? (streaming ? "Thinking…" : thoughtFor(ctx.duration));
+  const shimmers = streaming && typeof label === "string";
   const resolvedEffect = props.effect ?? ctx.effect;
   return (
     <RunRow
@@ -127,14 +128,13 @@ export function ReasoningTrigger(props: {
       {...effectProps(resolvedEffect)}
       className={cn(effectClass(resolvedEffect), props.className)}
       icon={streaming ? <DotGrid className="size-3" /> : <Lightbulb className="size-3.5" />}
-      verb={
-        streaming && typeof label === "string" ? (
+      verb={shimmers ? undefined : label}
+      label={
+        shimmers ? (
           <Shimmer as="span" className="max-w-full truncate align-bottom">
-            {label}
+            {label as string}
           </Shimmer>
-        ) : (
-          label
-        )
+        ) : undefined
       }
       meta={streaming ? <RunElapsed /> : undefined}
     />

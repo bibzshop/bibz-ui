@@ -52,6 +52,11 @@ export const props = [
     default: '"30d"',
     description: "The period of the top bar.",
   },
+  {
+    name: "sources / uptime",
+    type: "DashboardSources / DashboardUptime",
+    description: "The two other views; with your own `data`, a view without its prop is not shown.",
+  },
   { name: "defaultView", type: '"overview" | "sources" | "uptime"', default: '"overview"' },
   { name: "defaultMetric", type: "string", description: "The metric drawn first; default the first one." },
   {

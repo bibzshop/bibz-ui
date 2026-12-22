@@ -172,13 +172,27 @@ function formatDate(date: string, locale: string): string {
     : new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(parsed);
 }
 
+/** Text with its `code` between backticks set as code. */
+function withCode(text: string): React.ReactNode {
+  if (!text.includes("`")) return text;
+  return text.split(/`([^`]+)`/).map((part, i) =>
+    i % 2 ? (
+      <code key={i} className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground">
+        {part}
+      </code>
+    ) : (
+      part
+    ),
+  );
+}
+
 function Change({ change }: { change: ChangelogChange }) {
-  if (!change.detail) return <li className="py-1.5 text-sm text-pretty">{change.title}</li>;
+  if (!change.detail) return <li className="py-1.5 text-sm text-pretty">{withCode(change.title)}</li>;
   return (
     <li>
       <Collapsible>
         <CollapsibleTrigger className="group/change flex w-full cursor-pointer items-start justify-between gap-3 rounded-sm py-1.5 text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="text-pretty">{change.title}</span>
+          <span className="text-pretty">{withCode(change.title)}</span>
           <ChevronDown
             aria-hidden
             className="mt-0.5 size-4 shrink-0 text-subtle-foreground transition-transform duration-fast ease-standard group-hover/change:text-foreground group-data-[state=open]/change:rotate-180 motion-reduced:transition-none"
@@ -224,7 +238,7 @@ function Release({ release, locale }: { release: ChangelogRelease; locale: strin
             {release.title}
           </h3>
           {release.summary ? (
-            <p className="max-w-prose text-base text-pretty text-muted-foreground">{release.summary}</p>
+            <p className="max-w-prose text-base text-pretty text-muted-foreground">{withCode(release.summary)}</p>
           ) : null}
         </div>
         {release.media}

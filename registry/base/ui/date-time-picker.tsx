@@ -228,7 +228,9 @@ function DateTimePicker({
     setMonth(next);
   };
   const at = (hours: number, minutes: number) => withTime(value ?? min ?? new Date(), hours, minutes);
-  const allowed = (date: Date) => !(min && date < min) && !(max && date > endOf(max));
+  // To the minute, like the value: with `max={new Date()}`, this very minute is allowed.
+  const minute = (date: Date) => withTime(date, date.getHours(), date.getMinutes()).getTime();
+  const allowed = (date: Date) => !(min && minute(date) < minute(min)) && !(max && minute(date) > minute(endOf(max)));
 
   const dateText = value ? formatDatePart(value, locale) : "";
   const timeText = value ? formatTimePart(value, format) : "";
@@ -295,6 +297,7 @@ function DateTimePicker({
 
       <PopoverContent
         align="start"
+        aria-label={ariaLabel ?? "Choose a date and time"}
         onOpenAutoFocus={(event) => focusCalendarDay(event, body.current)}
         {...effectProps(effect)}
         className={cn("w-auto overflow-x-hidden p-0", effectClass(effect))}
@@ -403,7 +406,7 @@ function DateTimePicker({
         </div>
       </PopoverContent>
 
-      {name ? <input type="hidden" name={name} value={value ? value.toISOString() : ""} /> : null}
+      {name ? <input type="hidden" name={name} disabled={disabled} value={value ? value.toISOString() : ""} /> : null}
     </Popover>
   );
 }

@@ -141,6 +141,7 @@ interface GanttCallbacks<TData = unknown> {
    * reject; apply the move by adopting proposal.resources into your
    * `resources` state (controlled - the calendar never self-mutates).
    */
+  // biome-ignore lint/suspicious/noConfusingVoidType: a handler that returns nothing accepts the move
   onResourceReorder?: (proposal: GanttResourceReorder) => void | false;
   /** Live validity predicate while a resource row is being dragged. */
   canReorderResource?: (proposal: GanttResourceReorder) => boolean;
@@ -464,7 +465,7 @@ function createGanttStore<TData>(initial: UseGanttStateOptions<TData>): GanttSto
       invalidate();
     }
     if (!controlled) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: the key picks the value's type
       (internal as any)[key] = value;
       invalidate();
     }
@@ -825,7 +826,7 @@ function useGanttState<TData = unknown>(options: UseGanttStateOptions<TData> = {
 }
 
 const GanttContext =
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: a context cannot be generic; its hook gives the type back
   createContext<GanttInstance<any> | null>(null);
 
 /** The stable calendar instance; throws outside <Gantt>. */
@@ -1487,7 +1488,7 @@ const DEFAULT_VIEW_CONFIG: GanttViewConfig = {
 
 const GanttViewConfigContext =
   createContext<
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: a context cannot be generic; its hook gives the type back
     GanttViewConfig<any>
   >(DEFAULT_VIEW_CONFIG);
 

@@ -45,6 +45,10 @@ export const fieldFrame = `${fieldSurface} ${fieldFrameStates} ${fieldText}`;
 /** A button that looks like a field and opens a list, a calendar or a palette. */
 export const fieldTrigger = `${fieldControl} flex cursor-pointer items-center justify-between gap-2 px-3 text-start whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground`;
 
+/** The value inside a trigger: one line cut by an ellipsis; an icon, a dot or a picture sits inline before the text. */
+export const fieldValue =
+  "*:data-[slot=select-value]:block *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate [&_[data-slot=select-value]_:is(svg,img,span:empty)]:me-2 [&_[data-slot=select-value]_:is(svg,img,span:empty)]:inline-block [&_[data-slot=select-value]_:is(svg,img,span:empty)]:align-[-0.15em] [&_[data-slot=select-value]_span:not(:empty)+span]:ms-2";
+
 /** The bare input inside a frame: the frame draws everything and fades as one. */
 export const fieldPart =
   "rounded-none border-0 bg-transparent shadow-none outline-none backdrop-filter-none focus-visible:ring-0 disabled:opacity-100";

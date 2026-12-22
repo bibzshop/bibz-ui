@@ -64,8 +64,6 @@ export default function DotMatrixDemo() {
   );
 }
 
-export const layout = "padded";
-
 export const variants = {
   Digits: () => (
     <div className="flex flex-col gap-3 text-primary">

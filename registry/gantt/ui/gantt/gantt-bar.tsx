@@ -148,7 +148,7 @@ interface GanttBarContextValue<TData = unknown> {
 }
 
 const GanttBarContext =
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: a context cannot be generic; useGanttBarContext gives the type back
   createContext<GanttBarContextValue<any> | null>(null);
 
 /** The bar's subject; usable inside renderEvent content and bar children. */

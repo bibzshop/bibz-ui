@@ -47,7 +47,7 @@ export default function MicroChartDemo() {
   const [active, setActive] = React.useState<number | null>(null);
   const shown = active == null ? null : CHANNELS[active];
   return (
-    <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mx-auto grid w-full max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <Tile title="Revenue · 12 weeks">
         <div className="flex items-end justify-between gap-3">
           <span className="text-2xl font-semibold tabular-nums">€81k</span>

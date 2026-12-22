@@ -5,14 +5,12 @@ import { EditorToolbar, EditorToolbarActions } from "@/registry/editor/ui/editor
 import { markActions } from "@/registry/editor/ui/rich-text-editor/actions";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-export const layout = "padded";
-
 export default function EditorEmojiDemo() {
   return (
     <RichTextEditor
       placeholder="Type :rocket or :) — or use the picker"
       extensions={[emojiExtension()]}
-      className="mx-auto max-w-2xl"
+      className="mx-auto w-full max-w-2xl"
     >
       <EditorToolbar>
         <EditorToolbarActions actions={markActions.slice(0, 3)} />

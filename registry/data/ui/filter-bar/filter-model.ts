@@ -204,7 +204,7 @@ export function formatFilterValue(
 }
 
 /** The whole condition in words: "Status is any of Open, Paused". */
-export function describeFilter(
+export function describeCondition(
   field: FilterField<never> | FilterField,
   condition: Pick<FilterCondition, "operator" | "value">,
   labels: FilterBarLabels = FILTER_BAR_LABELS,

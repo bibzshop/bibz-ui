@@ -609,7 +609,7 @@ function RadialChart({ mode: modeProp }: { mode?: ChartMode }) {
   );
 }
 
-/* ── combo ────────────────────────────────────────────────────────────── */
+/* ── two measures: one chart each, on the same months ─────────────────── */
 
 const COMBO = MONTHS.map((month, i) => ({
   month,
@@ -621,7 +621,7 @@ const comboConfig = {
   rate: { label: "Conversion", color: "var(--chart-1)" },
 } satisfies ChartConfig;
 
-function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
+function TwoMeasuresChart({ mode: modeProp }: { mode?: ChartMode }) {
   const mode = useChartMode(modeProp);
   const [index, setIndex] = React.useState<number | null>(null);
   const motion = useChartMotion();
@@ -649,17 +649,15 @@ function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
         config={comboConfig}
         mode={mode}
         reveal="rise"
-        className="aspect-auto h-52 w-full @md/chart-card:h-64"
+        className="aspect-auto h-40 w-full @md/chart-card:h-48"
       >
-        <ComposedChart data={COMBO} margin={{ top: 8, right: 0, left: 0, bottom: 0 }} barCategoryGap="28%">
+        <BarChart data={COMBO} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap="28%">
           <ChartPatternDefs />
           <CartesianGrid vertical={false} />
-          <XAxis dataKey="month" {...axisX} />
-          <YAxis yAxisId="orders" {...axisY} />
-          <YAxis yAxisId="rate" orientation="right" {...axisY} width={36} tickFormatter={(v: number) => `${v}%`} />
+          <XAxis dataKey="month" hide />
+          <YAxis {...axisY} />
           <ChartScrub onIndexChange={setIndex} />
           <Bar
-            yAxisId="orders"
             dataKey="orders"
             fill={mode === "dither" ? chartFill("orders", "dither") : "var(--color-orders)"}
             radius={[4, 4, 1, 1]}
@@ -671,8 +669,16 @@ function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
               <Cell key={r.month} fillOpacity={index == null || index === i ? 0.9 : 0.35} />
             ))}
           </Bar>
+        </BarChart>
+      </ChartContainer>
+      <ChartContainer config={comboConfig} mode={mode} reveal="rise" className="aspect-auto h-28 w-full">
+        <LineChart data={COMBO} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <CartesianGrid vertical={false} />
+          {/* `scale="band"` puts each point under the middle of its bar. */}
+          <XAxis dataKey="month" scale="band" {...axisX} />
+          <YAxis {...axisY} tickCount={3} tickFormatter={(v: number) => `${v}%`} />
+          <ChartScrub onIndexChange={setIndex} />
           <Line
-            yAxisId="rate"
             dataKey="rate"
             type="monotone"
             stroke="var(--color-rate)"
@@ -681,7 +687,7 @@ function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
             activeDot={chartActiveDot}
             {...motion}
           />
-        </ComposedChart>
+        </LineChart>
       </ChartContainer>
     </ChartCard>
   );
@@ -730,7 +736,7 @@ export const variants = {
   "Stacked areas": () => <StackedChart />,
   Donut: () => <DonutChart />,
   Radial: () => <RadialChart />,
-  Combo: () => <ComboChart />,
+  "Two measures": () => <TwoMeasuresChart />,
   Empty: () => (
     <ChartCard>
       <ChartCardHeader>

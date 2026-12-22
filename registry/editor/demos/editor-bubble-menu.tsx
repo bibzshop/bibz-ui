@@ -6,8 +6,6 @@ import { EditorBlockTypeMenu, EditorToolbarActions, EditorToolbarSeparator } fro
 import { markActions } from "@/registry/editor/ui/rich-text-editor/actions";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-export const layout = "padded";
-
 const CONTENT = `<h3>Select any words</h3>
 <p>The bar has <strong>bold</strong>, <em>italic</em>, underline, strike, code, highlight and a link form.</p>
 <p></p>
@@ -23,7 +21,11 @@ const selectWords = ({ editor }: { editor: Editor }) => {
 
 export default function EditorBubbleMenuDemo() {
   return (
-    <RichTextEditor defaultValue={CONTENT} className="mx-auto max-w-2xl" editorOptions={{ onCreate: selectWords }}>
+    <RichTextEditor
+      defaultValue={CONTENT}
+      className="mx-auto w-full max-w-2xl"
+      editorOptions={{ onCreate: selectWords }}
+    >
       <RichTextEditorContent className="min-h-40" />
       <EditorBubbleMenu />
     </RichTextEditor>
@@ -32,7 +34,7 @@ export default function EditorBubbleMenuDemo() {
 
 export const variants = {
   "Custom content": () => (
-    <RichTextEditor defaultValue={CONTENT} className="mx-auto max-w-2xl">
+    <RichTextEditor defaultValue={CONTENT} className="mx-auto w-full max-w-2xl">
       <RichTextEditorContent className="min-h-40" />
       <EditorBubbleMenu placement="bottom">
         <EditorBlockTypeMenu className="w-28" />

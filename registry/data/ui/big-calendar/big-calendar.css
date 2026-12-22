@@ -434,15 +434,6 @@ button.rbc-input::-moz-focus-inner {
 .rbc-rtl .rbc-agenda-view table.rbc-agenda-table thead > tr > th {
   text-align: right;
 }
-.rbc-agenda-time-cell {
-  text-transform: lowercase;
-}
-.rbc-agenda-time-cell .rbc-continues-after:after {
-  content: " »";
-}
-.rbc-agenda-time-cell .rbc-continues-prior:before {
-  content: "« ";
-}
 .rbc-agenda-date-cell,
 .rbc-agenda-time-cell {
   white-space: nowrap;

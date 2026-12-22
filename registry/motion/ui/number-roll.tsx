@@ -255,7 +255,8 @@ export function NumberRoll({
     >
       <span className="sr-only">{formatter.format(value)}</span>
       {prefix != null && <span aria-hidden>{prefix}</span>}
-      <span aria-hidden className="inline-flex">
+      {/* A number reads left to right on a right-to-left page too. */}
+      <span aria-hidden dir="ltr" className="inline-flex">
         {glyphs.map((glyph) => (
           <GlyphSlot
             key={glyph.key}

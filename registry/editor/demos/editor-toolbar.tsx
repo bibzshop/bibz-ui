@@ -28,8 +28,6 @@ import {
   useRichTextEditor,
 } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-export const layout = "padded";
-
 const CONTENT =
   "<p>Select some text and use the bar above: marks, blocks, lists, alignment, links, tables, images and emoji.</p>";
 
@@ -38,7 +36,7 @@ export default function EditorToolbarDemo() {
     <RichTextEditor
       defaultValue={CONTENT}
       extensions={[...tableExtensions(), ...taskListExtensions(), ...mediaExtensions(), emojiExtension()]}
-      className="mx-auto max-w-3xl"
+      className="mx-auto w-full max-w-3xl"
     >
       <EditorToolbar>
         <EditorToolbarActions actions={historyActions} />
@@ -66,7 +64,7 @@ export default function EditorToolbarDemo() {
 
 function Minimal() {
   return (
-    <RichTextEditor defaultValue="<p>A short toolbar with a custom button.</p>" className="mx-auto max-w-xl">
+    <RichTextEditor defaultValue="<p>A short toolbar with a custom button.</p>" className="mx-auto w-full max-w-xl">
       <EditorToolbar>
         <EditorToolbarActions actions={markActions.slice(0, 3)} />
         <EditorToolbarSeparator />
@@ -91,7 +89,7 @@ function ClearButton() {
 
 function Sticky() {
   return (
-    <div className="mx-auto h-72 max-w-2xl overflow-auto rounded-(--card-radius) border border-line">
+    <div className="mx-auto h-72 w-full max-w-2xl overflow-auto rounded-(--card-radius) border border-line">
       <RichTextEditor
         variant="ghost"
         defaultValue={`<h2>Scroll me</h2>${"<p>The toolbar stays at the top of its scroll container while you write a long document.</p>".repeat(12)}`}

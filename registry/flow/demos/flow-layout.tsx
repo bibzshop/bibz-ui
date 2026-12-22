@@ -217,10 +217,16 @@ export const props = [
     description: "URL of elkjs/lib/elk-worker.min.js: run ELK in a web worker instead of the main thread.",
   },
   {
-    name: "auto / animate / fitView",
+    name: "auto / animate",
     type: "boolean",
     default: "true",
-    description: "Lay out on measure and on change; move nodes with the style's tempo; fit the view after.",
+    description: "Lay out on measure and on change; move nodes with the style's tempo.",
+  },
+  {
+    name: "fitView",
+    type: "boolean | { padding, minZoom, maxZoom }",
+    default: "true",
+    description: "Fit the view after a layout, with the canvas's fitViewOptions or these.",
   },
   {
     name: "ignore / transform",

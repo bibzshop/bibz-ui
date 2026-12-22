@@ -14,10 +14,9 @@
 import type { ComponentProps, CSSProperties, HTMLAttributes } from "react";
 import { createContext, memo, useContext, useMemo, useState } from "react";
 import type { ThemedToken } from "shiki";
-
-import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
 import { CodeTokens, useHighlighted } from "@/registry/ai/lib/code-tokens";
 import { highlightCached } from "@/registry/ai/lib/highlighter";
+import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
 import { Button } from "@/registry/base/ui/button";
 import { useCopy } from "@/registry/base/ui/copy-button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
@@ -44,6 +43,7 @@ const Line = memo(({ tokens, numbered, wrap }: { tokens: ThemedToken[]; numbered
 Line.displayName = "CodeBlockLine";
 
 export interface CodeBlockLabels {
+  /** The name of the code's box, before its language: "Code, typescript". */
   readonly code: string;
   readonly showAll: (lines: number) => string;
   readonly showLess: string;
@@ -219,7 +219,7 @@ export const CodeBlockContent = ({
   // The line break that ends a file is not a line of code.
   const code = source.endsWith("\n") ? source.slice(0, -1) : source;
   const lines = useHighlighted(code, language);
-  const ref = useScrollFocus<HTMLDivElement>(undefined, l.code);
+  const ref = useScrollFocus<HTMLDivElement>();
   const [unfolded, setUnfolded] = useState(false);
   // A fold that would hide two or three lines costs more than it saves.
   const folds = maxLines !== undefined && lines.length > maxLines + 3;
@@ -229,6 +229,9 @@ export const CodeBlockContent = ({
     <>
       <div
         ref={ref}
+        // A named group, not a region: an answer with ten snippets would put ten landmarks on the page.
+        role="group"
+        aria-label={language && language !== "text" ? `${l.code}, ${language}` : l.code}
         data-slot="code-block-content"
         className={cn(
           "relative overflow-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",

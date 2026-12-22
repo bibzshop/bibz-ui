@@ -12,17 +12,25 @@ import { Popover } from "@/registry/base/ui/popover";
 
 export default function IconPickerDemo() {
   const [value, setValue] = React.useState<IconPickerValue>({ icon: "rocket", color: "oklch(0.66 0.16 250)" });
+  const stage = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState(false);
+  // Shown open, except in a copy that is hidden or inert (the catalogue's miniatures).
+  React.useEffect(() => {
+    if (stage.current?.offsetParent && !stage.current.closest("[inert]")) setOpen(true);
+  }, []);
   return (
-    <div className="grid w-full max-w-sm gap-2">
-      <span className="text-sm leading-none font-medium">Project icon</span>
-      <div className="flex items-center gap-3">
-        <IconPicker value={value} onValueChange={setValue} />
-        <span className="flex min-w-0 items-center gap-2 text-sm">
-          <IconPickerIcon icon={value.icon} color={value.color} />
-          <span className="truncate">Launch plan</span>
-        </span>
+    <div ref={stage} className="flex h-[27rem] w-full items-start justify-center">
+      <div className="grid w-full max-w-sm gap-2">
+        <span className="text-sm leading-none font-medium">Project icon</span>
+        <div className="flex items-center gap-3">
+          <IconPicker open={open} onOpenChange={setOpen} value={value} onValueChange={setValue} />
+          <span className="flex min-w-0 items-center gap-2 text-sm">
+            <IconPickerIcon icon={value.icon} color={value.color} />
+            <span className="truncate">Launch plan</span>
+          </span>
+        </div>
+        <p className="text-sm text-muted-foreground">Shown next to the project in the sidebar.</p>
       </div>
-      <p className="text-sm text-muted-foreground">Shown next to the project in the sidebar.</p>
     </div>
   );
 }

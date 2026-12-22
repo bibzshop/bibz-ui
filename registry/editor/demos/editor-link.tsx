@@ -5,14 +5,12 @@ import { EditorToolbar, EditorToolbarActions } from "@/registry/editor/ui/editor
 import { markActions } from "@/registry/editor/ui/rich-text-editor/actions";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-export const layout = "padded";
-
 const CONTENT =
   '<p>Select a word and press the link button. Put the caret on <a href="https://example.com/docs">this link</a> to edit, open or remove it.</p>';
 
 export default function EditorLinkDemo() {
   return (
-    <RichTextEditor defaultValue={CONTENT} className="mx-auto max-w-2xl">
+    <RichTextEditor defaultValue={CONTENT} className="mx-auto w-full max-w-2xl">
       <EditorToolbar>
         <EditorToolbarActions actions={markActions.slice(0, 3)} />
         <EditorLinkPopover />
@@ -24,7 +22,7 @@ export default function EditorLinkDemo() {
 
 export const variants = {
   "Inline form": () => (
-    <RichTextEditor defaultValue={CONTENT} className="mx-auto max-w-2xl">
+    <RichTextEditor defaultValue={CONTENT} className="mx-auto w-full max-w-2xl">
       <div className="border-b border-line-subtle p-1.5">
         <EditorLinkEditor autoFocus={false} />
       </div>

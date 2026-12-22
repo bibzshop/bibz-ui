@@ -2,8 +2,6 @@ import "@/registry/editor/ui/rich-text-editor/editor.css";
 
 import { EmailComposer } from "@/registry/blocks/ui/email-composer";
 
-export const layout = "padded";
-
 export default function EmailComposerDemo() {
   return <EmailComposer />;
 }

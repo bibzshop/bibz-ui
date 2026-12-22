@@ -1,7 +1,5 @@
 import { DEFAULT_IP_RULES, IpAllowlist } from "@/registry/blocks/ui/ip-allowlist";
 
-export const layout = "padded";
-
 export default function IpAllowlistDemo() {
   return (
     <div className="mx-auto w-full max-w-3xl">

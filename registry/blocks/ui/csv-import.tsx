@@ -260,13 +260,19 @@ interface CheckedRow {
   valid: boolean;
 }
 
+/** The column each field reads. */
+type ColumnOf = ReadonlyMap<string | null, number>;
+
+/** A correction belongs to the column it was made on: a field sent to another column starts from the file again. */
+const editKey = (row: number, field: CsvFieldSpec, columnOf: ColumnOf) =>
+  `${row}:${field.key}:${columnOf.get(field.key) ?? ""}`;
+
 function checkRows(
   rows: string[][],
   fields: CsvFieldSpec[],
-  matches: ColumnMatch[],
+  columnOf: ColumnOf,
   edits: Record<string, string>,
 ): CheckedRow[] {
-  const columnOf = new Map(matches.map((match) => [match.fieldKey, match.columnIndex]));
   return rows.map((row, index) => {
     const values: Record<string, string> = {};
     const errors: Record<string, string> = {};
@@ -275,7 +281,7 @@ function checkRows(
       const column = columnOf.get(field.key);
       const original = column === undefined ? "" : (row[column] ?? "");
       if (validateCell(field, original)) flagged = true;
-      const value = edits[`${index}:${field.key}`] ?? original;
+      const value = edits[editKey(index, field, columnOf)] ?? original;
       values[field.key] = value;
       const error = validateCell(field, value);
       if (error) errors[field.key] = error;
@@ -291,7 +297,7 @@ const summarize = (rows: CheckedRow[]): CsvImportSummary => {
 
 const count = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
-/** The rows drawn at once: a long file stays quick, and its problems come first anyway. */
+/** The rows drawn at once, and added by "Show more": a long file stays quick. */
 const SHOWN_ROWS = 50;
 
 function Footer({ className, ...props }: React.ComponentProps<"div">) {
@@ -333,6 +339,7 @@ export function CsvImport({
   const [overrides, setOverrides] = React.useState<Record<number, string | null>>({});
   const [edits, setEdits] = React.useState<Record<string, string>>({});
   const [view, setView] = React.useState<"problems" | "all">("problems");
+  const [shown, setShown] = React.useState(SHOWN_ROWS);
   const [importing, setImporting] = React.useState(false);
   const [importError, setImportError] = React.useState<string | null>(null);
 
@@ -350,9 +357,13 @@ export function CsvImport({
       }),
     [parsed.headers, fields, overrides],
   );
+  const columnOf = React.useMemo<ColumnOf>(
+    () => new Map(matches.map((match) => [match.fieldKey, match.columnIndex])),
+    [matches],
+  );
   const rows = React.useMemo(
-    () => checkRows(parsed.rows, fields, matches, edits),
-    [parsed.rows, fields, matches, edits],
+    () => checkRows(parsed.rows, fields, columnOf, edits),
+    [parsed.rows, fields, columnOf, edits],
   );
   const [summary, setSummary] = React.useState<CsvImportSummary | null>(() =>
     defaultStep === 4 ? summarize(rows) : null,
@@ -379,6 +390,7 @@ export function CsvImport({
     setCsvText(text);
     setFileName(name);
     setView("problems");
+    setShown(SHOWN_ROWS);
     setStep(2);
   };
 
@@ -654,7 +666,10 @@ export function CsvImport({
                     size="sm"
                     label="Rows shown"
                     value={view}
-                    onValueChange={setView}
+                    onValueChange={(next) => {
+                      setView(next);
+                      setShown(SHOWN_ROWS);
+                    }}
                     options={[
                       { value: "problems", label: "To check" },
                       { value: "all", label: "All rows" },
@@ -684,13 +699,13 @@ export function CsvImport({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {listed.slice(0, SHOWN_ROWS).map((row) => (
+                    {listed.slice(0, shown).map((row) => (
                       <TableRow key={row.index}>
                         <TableCell className="ps-4 align-top text-muted-foreground tabular-nums @lg/panel:ps-5">
                           <span className="flex h-8 items-center">{row.index + 1}</span>
                         </TableCell>
                         {usedFields.map((field) => {
-                          const id = `${row.index}:${field.key}`;
+                          const id = editKey(row.index, field, columnOf);
                           const error = row.errors[field.key];
                           const value = row.values[field.key] ?? "";
                           // A cell being corrected stays a field once it is right.
@@ -723,10 +738,21 @@ export function CsvImport({
                     ))}
                   </TableBody>
                 </Table>
-                {listed.length > SHOWN_ROWS ? (
-                  <p className="border-t border-line px-4 py-3 text-xs text-muted-foreground @lg/panel:px-5">
-                    And {count(listed.length - SHOWN_ROWS, "more row", "more rows")}
-                  </p>
+                {listed.length > shown ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2 text-sm text-muted-foreground @lg/panel:px-5">
+                    <p role="status" className="tabular-nums">
+                      {shown.toLocaleString("en-US")} of {count(listed.length, "row")}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="-me-2"
+                      onClick={() => setShown((n) => n + SHOWN_ROWS)}
+                    >
+                      Show more
+                    </Button>
+                  </div>
                 ) : null}
               </div>
               <Footer>

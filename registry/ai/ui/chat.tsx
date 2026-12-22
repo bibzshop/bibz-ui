@@ -4,7 +4,7 @@
  * Chat — a full chat screen assembled from the AI parts: the conversation (user and
  * agent turns, activity threads, sources, citations, actions, follow-ups), an empty
  * state with starter prompts, and the composer (attachments, dictation, model
- * picker, submit/stop). It holds only the draft (in the composer: typing renders nothing of the
+ * picker, submit/stop; the draft and its files stay when the thread fills or empties). It holds only the draft (in the composer: typing renders nothing of the
  * thread); messages, status and every action
  * come in as props, so any runtime (the AI SDK, your own stream) can drive it.
  * Props: `turns`, `status`, `onSubmit({ text, files })`, `onStop`, `suggestions`,
@@ -30,7 +30,9 @@ import {
   ConversationComposer,
   ConversationContent,
   ConversationEmptyState,
+  type ConversationProps,
   ConversationScrollButton,
+  useConversationComposer,
 } from "@/registry/ai/ui/conversation";
 import { type ModelOption, ModelSelector } from "@/registry/ai/ui/model-selector";
 import {
@@ -212,6 +214,25 @@ function ChatComposer({
   );
 }
 
+type ThreadHandle = Extract<ConversationProps["contextRef"], React.RefObject<unknown>>;
+
+/** Stands in for the thread while it is empty: its own scroller, which reads from the top. */
+function EmptyThread({ thread, children }: { thread: ThreadHandle; children: React.ReactNode }) {
+  const { reveal } = useConversationComposer();
+  const show = React.useRef(reveal);
+  show.current = reveal;
+  // A thread cleared while its reader was scrolled up: the composer comes back, and the next answer is followed.
+  React.useEffect(() => {
+    show.current();
+    void thread.current?.scrollToBottom("instant");
+  }, [thread]);
+  return (
+    <div className="flex size-full flex-col overflow-y-auto px-3 pt-6 pb-[calc(var(--conversation-composer-space,0px)+1.5rem)] @md/chat:px-4">
+      {children}
+    </div>
+  );
+}
+
 export function Chat({
   turns,
   status = "ready",
@@ -256,33 +277,16 @@ export function Chat({
   }));
 
   const lastAgent = turns.findLastIndex((t) => t.kind === "agent");
-
-  const composer = (
-    <ChatComposer
-      attachments={attachments}
-      contextUsage={contextUsage}
-      effect={effect}
-      models={models}
-      onAudioRecorded={onAudioRecorded}
-      onSelectModel={onSelectModel}
-      onSend={onSubmit}
-      onStop={onStop}
-      placeholder={placeholder}
-      queue={queue}
-      selectedModelId={selectedModelId}
-      speech={speech}
-      status={status}
-      tools={tools}
-    />
-  );
+  const empty = turns.length === 0;
+  const thread: ThreadHandle = React.useRef(null);
 
   return (
     <div className={cn("@container/chat flex size-full min-h-0 flex-col", className)}>
       {header}
-      {turns.length === 0 ? (
-        <>
-          {/* Outside the sticky scroller: an empty thread reads from the top. */}
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-6 @md/chat:px-4">
+      {/* One place for the composer, thread or no thread: moved, it would lose the draft and the files. */}
+      <Conversation contextRef={thread} className="min-h-0">
+        {empty ? (
+          <EmptyThread thread={thread}>
             {emptyState ?? (
               <ConversationEmptyState className="min-h-64 p-2 md:p-4">
                 <div className="flex w-full max-w-lg flex-col items-center gap-4 text-center">
@@ -309,13 +313,8 @@ export function Chat({
                 </div>
               </ConversationEmptyState>
             )}
-          </div>
-          <div className="mx-auto w-full max-w-3xl shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] @md/chat:px-4 @md/chat:pb-4">
-            {composer}
-          </div>
-        </>
-      ) : (
-        <Conversation className="min-h-0">
+          </EmptyThread>
+        ) : (
           <ConversationContent className="mx-auto w-full max-w-3xl gap-6 px-3 pt-6 @md/chat:px-4">
             {turns.map((turn, i) =>
               turn.kind === "user" ? (
@@ -337,12 +336,29 @@ export function Chat({
               ),
             )}
           </ConversationContent>
-          <ConversationScrollButton streaming={busy} />
-          <ConversationComposer autoHide={autoHideComposer}>
-            <div className="mx-auto w-full max-w-3xl px-3 @md/chat:px-4 @md/chat:pb-1">{composer}</div>
-          </ConversationComposer>
-        </Conversation>
-      )}
+        )}
+        {empty ? null : <ConversationScrollButton streaming={busy} />}
+        <ConversationComposer autoHide={autoHideComposer && !empty}>
+          <div className="mx-auto w-full max-w-3xl px-3 @md/chat:px-4 @md/chat:pb-1">
+            <ChatComposer
+              attachments={attachments}
+              contextUsage={contextUsage}
+              effect={effect}
+              models={models}
+              onAudioRecorded={onAudioRecorded}
+              onSelectModel={onSelectModel}
+              onSend={onSubmit}
+              onStop={onStop}
+              placeholder={placeholder}
+              queue={queue}
+              selectedModelId={selectedModelId}
+              speech={speech}
+              status={status}
+              tools={tools}
+            />
+          </div>
+        </ConversationComposer>
+      </Conversation>
     </div>
   );
 }

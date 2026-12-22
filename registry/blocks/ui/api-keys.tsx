@@ -176,18 +176,15 @@ const EXPIRY_LABELS: Record<ApiKeyExpiryPreset, string> = {
   never: "Never",
 };
 
-const ALPHABET = "0123456789abcdef";
-let mintCounter = 200;
+/** Unique across page loads: a counter would start again and meet the ids already saved. */
+function nextKeyId(): string {
+  // `randomUUID` only exists on https and localhost.
+  return `key-${crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join("-")}`;
+}
 
 function generateSecretToken(env: ApiKeyEnvironment): { prefix: string; secret: string; last4: string } {
-  mintCounter += 1;
   const prefix = env === "live" ? "sk_live_" : "sk_test_";
-  let body = "";
-  let seed = (mintCounter * 2654435761) >>> 0;
-  for (let i = 0; i < 28; i += 1) {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    body += ALPHABET[(seed >>> 24) % ALPHABET.length];
-  }
+  const body = Array.from(crypto.getRandomValues(new Uint8Array(14)), (n) => n.toString(16).padStart(2, "0")).join("");
   const secret = `${prefix}${body}`;
   return { prefix, secret, last4: body.slice(-4) };
 }
@@ -453,7 +450,7 @@ function CreateKeyDialog({
     const { prefix, secret, last4 } = generateSecretToken(environment);
     onCreate(
       {
-        id: `key-${mintCounter}`,
+        id: nextKeyId(),
         name: name.trim(),
         prefix,
         last4,

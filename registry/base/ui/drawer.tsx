@@ -13,6 +13,7 @@ import {
   drawerPanel,
   ModalBody,
   modalScrim,
+  useReturnFocus,
 } from "@/registry/base/lib/overlay";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -56,12 +57,14 @@ function DrawerContent({
   className,
   children,
   effect,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content> & {
   /** Material surface effect modifier. */
   effect?: EffectProp;
 }) {
   const contained = React.useContext(ContainerContext);
+  const focus = useReturnFocus(onCloseAutoFocus);
   return (
     <DrawerPortal data-slot="drawer-portal">
       <DrawerOverlay />
@@ -77,8 +80,10 @@ function DrawerContent({
           effectClass(effect),
           className,
         )}
+        onCloseAutoFocus={focus.onCloseAutoFocus}
         {...props}
       >
+        {focus.focusOrigin}
         <div aria-hidden className={drawerHandle} />
         {children}
       </DrawerPrimitive.Content>

@@ -1,7 +1,7 @@
 // The limbs: nine kinds of hands (each arm is one motion group pivoting at the shoulder, ids
 // starting with `arm-`), the fifteen items the right hand holds, and the eleven kinds of feet.
 import type { Pt } from "../geometry";
-import { FLOOR, type BodyFrame } from "./frame";
+import { type BodyFrame, FLOOR } from "./frame";
 import { maker, P, type Shape, starPts, TAU, wavePts } from "./shape";
 
 interface Arm {

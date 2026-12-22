@@ -11,7 +11,7 @@ import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-(--button-radius) text-sm font-medium tracking-[-0.005em] whitespace-nowrap press transition-[translate,scale,box-shadow,background-color,border-color,color] duration-fast ease-standard active:duration-instant outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-loading:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-(--button-radius) text-sm font-medium tracking-[-0.005em] whitespace-nowrap press transition-[translate,scale,box-shadow,background-color,border-color,color] duration-fast ease-standard active:duration-instant outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-loading:cursor-progress data-loading:[--motion-press-scale:1] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -73,6 +73,21 @@ export interface ButtonProps extends React.ComponentProps<"button">, VariantProp
   loadingText?: React.ReactNode;
 }
 
+/** Also stops the submit an Enter in the form would send while the first one is in flight, and the row around it. */
+const stop = (event: React.SyntheticEvent) => {
+  event.preventDefault();
+  event.stopPropagation();
+};
+
+/** While loading, the keys that press the button or open its menu do nothing; Tab and the others still move the focus. */
+function guardKey(
+  event: React.KeyboardEvent<HTMLButtonElement>,
+  onKeyDown: React.KeyboardEventHandler<HTMLButtonElement> | undefined,
+) {
+  if (event.key === "Enter" || event.key === " ") stop(event);
+  else if (event.key !== "ArrowDown" && event.key !== "ArrowUp") onKeyDown?.(event);
+}
+
 function Button({
   className,
   variant = "default",
@@ -84,6 +99,9 @@ function Button({
   disabled,
   children,
   onPointerMove,
+  onPointerDown,
+  onMouseDown,
+  onKeyDown,
   onClick,
   ...props
 }: ButtonProps) {
@@ -140,8 +158,10 @@ function Button({
       // A ghost or a link has no surface for a style-wide effect to finish.
       {...((variant === "ghost" || variant === "link") && !activeEffect ? {} : effectProps(effect))}
       onPointerMove={handlePointerMove}
-      // Also stops the submit an Enter in the form would send while the first one is in flight.
-      onClick={loading ? (event) => event.preventDefault() : onClick}
+      onPointerDown={loading ? undefined : onPointerDown}
+      onMouseDown={loading ? undefined : onMouseDown}
+      onKeyDown={loading ? (event) => guardKey(event, onKeyDown) : onKeyDown}
+      onClick={loading ? stop : onClick}
       className={cn(
         activeEffect === "afterglow" && "border border-transparent",
         buttonVariants({ variant, size }),

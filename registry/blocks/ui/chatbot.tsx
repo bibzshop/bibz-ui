@@ -392,8 +392,11 @@ export function Chatbot({
   className,
   ...props
 }: ChatbotProps) {
-  const [sessions, setSessions] = React.useState<ChatbotSession[]>(() => [...initialSessions]);
-  const [activeSessionId, setActiveSessionId] = React.useState<string>(() => initialSessions[0]?.id ?? "sess-new");
+  // There is always one to write in: with no past conversation, a new one.
+  const [sessions, setSessions] = React.useState<ChatbotSession[]>(() =>
+    initialSessions.length ? [...initialSessions] : [freshSession(defaultModelId)],
+  );
+  const [activeSessionId, setActiveSessionId] = React.useState(sessions[0]?.id);
   const [sidebarOpen, setSidebarOpen] = React.useState(() => {
     if (!defaultSidebarOpen) return false;
     if (typeof window !== "undefined" && window.matchMedia?.("(max-width: 767px)").matches) return false;
@@ -448,22 +451,17 @@ export function Chatbot({
 
   const deleteSession = React.useCallback(
     (id: string) => {
-      setSessions((prev) => {
-        const next = prev.filter((s) => s.id !== id);
-        if (id === activeSessionId) {
-          const fallback = next[0];
-          if (fallback) {
-            setActiveSessionId(fallback.id);
-          } else {
-            const fresh = freshSession(defaultModelId);
-            setActiveSessionId(fresh.id);
-            return [fresh];
-          }
-        }
-        return next;
-      });
+      const left = sessions.filter((session) => session.id !== id);
+      const next = left.length ? left : [freshSession(defaultModelId)];
+      if (id === activeSession?.id) {
+        // Its answer may still be coming.
+        stopStreaming();
+        setActiveSessionId(next[0]?.id);
+      }
+      // From the latest list: an answer may have grown another one since this render.
+      setSessions((prev) => (left.length ? prev.filter((session) => session.id !== id) : next));
     },
-    [activeSessionId, defaultModelId],
+    [sessions, activeSession?.id, defaultModelId, stopStreaming],
   );
 
   const handleModelChange = React.useCallback(
@@ -675,8 +673,10 @@ export function Chatbot({
                             <button
                               type="button"
                               onClick={() => {
-                                stopStreaming();
-                                setActiveSessionId(session.id);
+                                if (!isActive) {
+                                  stopStreaming();
+                                  setActiveSessionId(session.id);
+                                }
                                 if (window.matchMedia?.("(max-width: 767px)").matches) setSidebarOpen(false);
                               }}
                               aria-current={isActive ? "page" : undefined}

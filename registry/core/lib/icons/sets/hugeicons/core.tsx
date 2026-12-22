@@ -100,6 +100,7 @@ import FilePenIcon from "@hugeicons/core-free-icons/FilePenIcon";
 import FilePlusIcon from "@hugeicons/core-free-icons/FilePlusIcon";
 import FileSearchIcon from "@hugeicons/core-free-icons/FileSearchIcon";
 import FileSpreadsheetIcon from "@hugeicons/core-free-icons/FileSpreadsheetIcon";
+import FileVideoCameraIcon from "@hugeicons/core-free-icons/FileVideoCameraIcon";
 import Files01Icon from "@hugeicons/core-free-icons/Files01Icon";
 import Film01Icon from "@hugeicons/core-free-icons/Film01Icon";
 import FilterIcon from "@hugeicons/core-free-icons/FilterIcon";
@@ -110,6 +111,7 @@ import FlaskConicalIcon from "@hugeicons/core-free-icons/FlaskConicalIcon";
 import FlipVerticalIcon from "@hugeicons/core-free-icons/FlipVerticalIcon";
 import FocusIcon from "@hugeicons/core-free-icons/FocusIcon";
 import Folder01Icon from "@hugeicons/core-free-icons/Folder01Icon";
+import FolderInputIcon from "@hugeicons/core-free-icons/FolderInputIcon";
 import FolderOpenIcon from "@hugeicons/core-free-icons/FolderOpenIcon";
 import FolderAddIcon from "@hugeicons/core-free-icons/FolderAddIcon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
@@ -150,7 +152,6 @@ import LaptopIcon from "@hugeicons/core-free-icons/LaptopIcon";
 import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon";
 import DashboardSquare01Icon from "@hugeicons/core-free-icons/DashboardSquare01Icon";
 import GridIcon from "@hugeicons/core-free-icons/GridIcon";
-import LayoutTemplateIcon from "@hugeicons/core-free-icons/LayoutTemplateIcon";
 import Leaf01Icon from "@hugeicons/core-free-icons/Leaf01Icon";
 import LibraryIcon from "@hugeicons/core-free-icons/LibraryIcon";
 import ChartRingIcon from "@hugeicons/core-free-icons/ChartRingIcon";
@@ -196,7 +197,6 @@ import MoveHorizontalIcon from "@hugeicons/core-free-icons/MoveHorizontalIcon";
 import MoveUpRightIcon from "@hugeicons/core-free-icons/MoveUpRightIcon";
 import MoveVerticalIcon from "@hugeicons/core-free-icons/MoveVerticalIcon";
 import MusicIcon from "@hugeicons/core-free-icons/MusicIcon";
-import NetworkIcon from "@hugeicons/core-free-icons/NetworkIcon";
 import NewspaperIcon from "@hugeicons/core-free-icons/NewspaperIcon";
 import NotebookIcon from "@hugeicons/core-free-icons/NotebookIcon";
 import NotebookPenIcon from "@hugeicons/core-free-icons/NotebookPenIcon";
@@ -206,8 +206,6 @@ import Orbit01Icon from "@hugeicons/core-free-icons/Orbit01Icon";
 import PackageIcon from "@hugeicons/core-free-icons/PackageIcon";
 import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon";
 import SidebarLeftIcon from "@hugeicons/core-free-icons/SidebarLeftIcon";
-import PanelLeftCloseIcon from "@hugeicons/core-free-icons/PanelLeftCloseIcon";
-import PanelLeftOpenIcon from "@hugeicons/core-free-icons/PanelLeftOpenIcon";
 import PanelRightIcon from "@hugeicons/core-free-icons/PanelRightIcon";
 import AttachmentIcon from "@hugeicons/core-free-icons/AttachmentIcon";
 import PartyPopperIcon from "@hugeicons/core-free-icons/PartyPopperIcon";
@@ -246,7 +244,6 @@ import ScanSearchIcon from "@hugeicons/core-free-icons/ScanSearchIcon";
 import ScissorIcon from "@hugeicons/core-free-icons/ScissorIcon";
 import SearchXIcon from "@hugeicons/core-free-icons/SearchXIcon";
 import SentIcon from "@hugeicons/core-free-icons/SentIcon";
-import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon";
 import Settings05Icon from "@hugeicons/core-free-icons/Settings05Icon";
 import Share03Icon from "@hugeicons/core-free-icons/Share03Icon";
 import Share01Icon from "@hugeicons/core-free-icons/Share01Icon";
@@ -273,7 +270,6 @@ import StickyNote01Icon from "@hugeicons/core-free-icons/StickyNote01Icon";
 import StrikethroughIcon from "@hugeicons/core-free-icons/StrikethroughIcon";
 import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon";
 import SunMoonIcon from "@hugeicons/core-free-icons/SunMoonIcon";
-import SwordsIcon from "@hugeicons/core-free-icons/SwordsIcon";
 import TableIcon from "@hugeicons/core-free-icons/TableIcon";
 import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import Target02Icon from "@hugeicons/core-free-icons/Target02Icon";
@@ -303,6 +299,7 @@ import UserMinus01Icon from "@hugeicons/core-free-icons/UserMinus01Icon";
 import UserPlusIcon from "@hugeicons/core-free-icons/UserPlusIcon";
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon";
 import UtensilsIcon from "@hugeicons/core-free-icons/UtensilsIcon";
+import VariableIcon from "@hugeicons/core-free-icons/VariableIcon";
 import VolumeHighIcon from "@hugeicons/core-free-icons/VolumeHighIcon";
 import VolumeXIcon from "@hugeicons/core-free-icons/VolumeXIcon";
 import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
@@ -425,6 +422,7 @@ export const icons: Table = {
   FileSearch: hi(FileSearchIcon),
   FileSpreadsheet: hi(FileSpreadsheetIcon),
   FileText: hi(File01Icon),
+  FileVideoCamera: hi(FileVideoCameraIcon),
   Files: hi(Files01Icon),
   Film: hi(Film01Icon),
   Filter: hi(FilterIcon),
@@ -435,6 +433,7 @@ export const icons: Table = {
   FlipVertical: hi(FlipVerticalIcon),
   Focus: hi(FocusIcon),
   Folder: hi(Folder01Icon),
+  FolderInput: hi(FolderInputIcon),
   FolderOpen: hi(FolderOpenIcon),
   FolderPlus: hi(FolderAddIcon),
   FolderSearch: hi(Search01Icon),
@@ -477,7 +476,6 @@ export const icons: Table = {
   Layers: hi(Layers01Icon),
   LayoutDashboard: hi(DashboardSquare01Icon),
   LayoutGrid: hi(GridIcon),
-  LayoutTemplate: hi(LayoutTemplateIcon),
   Leaf: hi(Leaf01Icon),
   Library: hi(LibraryIcon),
   LifeBuoy: hi(ChartRingIcon),
@@ -527,7 +525,6 @@ export const icons: Table = {
   MoveUpRight: hi(MoveUpRightIcon),
   MoveVertical: hi(MoveVerticalIcon),
   Music: hi(MusicIcon),
-  Network: hi(NetworkIcon),
   Newspaper: hi(NewspaperIcon),
   Notebook: hi(NotebookIcon),
   NotebookPen: hi(NotebookPenIcon),
@@ -538,8 +535,6 @@ export const icons: Table = {
   Paintbrush: hi(PaintBoardIcon),
   Palette: hi(PaintBoardIcon),
   PanelLeft: hi(SidebarLeftIcon),
-  PanelLeftClose: hi(PanelLeftCloseIcon),
-  PanelLeftOpen: hi(PanelLeftOpenIcon),
   PanelRight: hi(PanelRightIcon),
   Paperclip: hi(AttachmentIcon),
   PartyPopper: hi(PartyPopperIcon),
@@ -580,7 +575,6 @@ export const icons: Table = {
   Search: hi(Search01Icon),
   SearchX: hi(SearchXIcon),
   Send: hi(SentIcon),
-  Server: hi(ServerStack01Icon),
   Settings: hi(Settings01Icon),
   Settings2: hi(Settings05Icon),
   Share: hi(Share03Icon),
@@ -609,7 +603,6 @@ export const icons: Table = {
   Strikethrough: hi(StrikethroughIcon),
   Sun: hi(Sun03Icon),
   SunMoon: hi(SunMoonIcon),
-  Swords: hi(SwordsIcon),
   Table: hi(TableIcon),
   Table2: hi(TableIcon),
   Tag: hi(Tag01Icon),
@@ -640,6 +633,7 @@ export const icons: Table = {
   UserPlus: hi(UserPlusIcon),
   Users: hi(UserGroupIcon),
   Utensils: hi(UtensilsIcon),
+  Variable: hi(VariableIcon),
   Video: hi(RecordIcon),
   Volume2: hi(VolumeHighIcon),
   VolumeX: hi(VolumeXIcon),

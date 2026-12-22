@@ -91,8 +91,8 @@ export function TextTypewriter({
       <span className="sr-only">{lines.join(" ")}</span>
       {/* Every line is laid out, unseen, in the same cell: typing never moves what is around. */}
       <span aria-hidden className="inline-grid whitespace-pre-wrap *:col-start-1 *:row-start-1">
-        {lines.map((line) => (
-          <span key={line} className={cn("invisible", caret && "pe-[0.2em]")}>
+        {lines.map((line, index) => (
+          <span key={index} className={cn("invisible", caret && "pe-[0.2em]")}>
             {line}
           </span>
         ))}

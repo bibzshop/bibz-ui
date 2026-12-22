@@ -47,7 +47,6 @@ import IconUserShield from "@tabler/icons-react/icons/IconUserShield";
 import IconUserSquare from "@tabler/icons-react/icons/IconUserSquare";
 import IconUserStar from "@tabler/icons-react/icons/IconUserStar";
 import IconUsers from "@tabler/icons-react/icons/IconUsers";
-import IconVariable from "@tabler/icons-react/icons/IconVariable";
 import IconVault from "@tabler/icons-react/icons/IconVault";
 import IconVenus from "@tabler/icons-react/icons/IconVenus";
 import IconVideoOff from "@tabler/icons-react/icons/IconVideoOff";
@@ -132,7 +131,6 @@ export const icons: Table = {
   UserStar: IconUserStar,
   UserX: IconUserX,
   UsersRound: IconUsers,
-  Variable: IconVariable,
   Vault: IconVault,
   Venus: IconVenus,
   VideoOff: IconVideoOff,

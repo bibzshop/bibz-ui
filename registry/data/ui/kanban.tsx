@@ -377,7 +377,8 @@ export function KanbanBoard({ label, fill = false, className, onKeyDown, childre
             to.focus();
           }}
           className={cn(
-            "flex min-w-0 flex-1 gap-3",
+            // `relative` holds the hidden text of its cards: without it, that text widens the page.
+            "relative flex min-w-0 flex-1 gap-3",
             lanes
               ? "flex-col overflow-x-auto"
               : "snap-x snap-mandatory data-dragging:snap-none flex-row overflow-x-auto overscroll-x-contain pb-1 @2xl/kanban:snap-none",

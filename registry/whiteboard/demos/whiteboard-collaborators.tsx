@@ -9,9 +9,9 @@ export const layout = "padded";
 const ASSETS = "/excalidraw/";
 
 const PEOPLE: WhiteboardPresence[] = [
-  { id: "ada", name: "Ada Lovelace", pointer: { x: 120, y: 60 } },
-  { id: "alan", name: "Alan Turing", pointer: { x: 420, y: 180 } },
-  { id: "grace", name: "Grace Hopper", pointer: { x: 260, y: 300 }, idle: true },
+  { id: "ada", name: "Ada Lovelace", pointer: { x: 200, y: 112 } },
+  { id: "alan", name: "Alan Turing", pointer: { x: 300, y: 190 } },
+  { id: "grace", name: "Grace Hopper", pointer: { x: 90, y: 210 }, idle: true },
   { id: "linus", name: "Linus Torvalds" },
   { id: "margaret", name: "Margaret Hamilton" },
   { id: "ken", name: "Ken Thompson" },

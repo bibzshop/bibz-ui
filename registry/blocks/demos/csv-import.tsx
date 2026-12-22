@@ -1,7 +1,5 @@
 import { CsvImport, SAMPLE_CSV_DATA } from "@/registry/blocks/ui/csv-import";
 
-export const layout = "padded";
-
 const send = () => new Promise<void>((resolve) => setTimeout(resolve, 1400));
 
 export default function CsvImportDemo() {

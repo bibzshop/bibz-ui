@@ -108,7 +108,6 @@ import UsersRoundIcon from "@hugeicons/core-free-icons/UsersRoundIcon";
 import UtensilsCrossedIcon from "@hugeicons/core-free-icons/UtensilsCrossedIcon";
 import UtilityPoleIcon from "@hugeicons/core-free-icons/UtilityPoleIcon";
 import VanIcon from "@hugeicons/core-free-icons/VanIcon";
-import VariableIcon from "@hugeicons/core-free-icons/VariableIcon";
 import VaultIcon from "@hugeicons/core-free-icons/VaultIcon";
 import VectorSquareIcon from "@hugeicons/core-free-icons/VectorSquareIcon";
 import VeganIcon from "@hugeicons/core-free-icons/VeganIcon";
@@ -283,7 +282,6 @@ export const icons: Table = {
   UtensilsCrossed: hi(UtensilsCrossedIcon),
   UtilityPole: hi(UtilityPoleIcon),
   Van: hi(VanIcon),
-  Variable: hi(VariableIcon),
   Vault: hi(VaultIcon),
   VectorSquare: hi(VectorSquareIcon),
   Vegan: hi(VeganIcon),

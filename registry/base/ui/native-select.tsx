@@ -19,14 +19,17 @@ function NativeSelect({
   effect?: EffectProp;
 }) {
   return (
-    <div className="group/native-select relative w-fit has-[select.w-full]:w-full" data-slot="native-select-wrapper">
+    <div
+      className="group/native-select relative w-fit max-w-full min-w-0 has-[select.w-full]:w-full"
+      data-slot="native-select-wrapper"
+    >
       <select
         data-slot="native-select"
         data-size={size}
         data-field=""
         {...effectProps(effect)}
         className={cn(
-          "peer w-full min-w-0 cursor-pointer appearance-none truncate py-0 pr-9 pl-3",
+          "peer max-w-full min-w-full cursor-pointer appearance-none truncate py-0 pr-9 pl-3",
           fieldControl,
           fieldHeight[size],
           effectClass(effect),

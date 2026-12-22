@@ -227,10 +227,10 @@ export const DEFAULT_ENV_ENTRIES: EnvEntry[] = [
   },
 ];
 
-let envCounter = 100;
+/** Unique across page loads: a counter would start again and meet the ids already saved. */
 function nextEnvId(): string {
-  envCounter += 1;
-  return `env-${envCounter}`;
+  // `randomUUID` only exists on https and localhost.
+  return `env-${crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join("-")}`;
 }
 
 const SCOPE_IDS = ENV_SCOPES.map((scope) => scope.id);
@@ -307,24 +307,31 @@ export function EnvEditor({
   };
 
   const importAll = (lines: readonly ParsedEnvLine[], scopes: EnvScope[]) => {
-    const next = [...entries];
+    let next = [...entries];
     for (const line of lines) {
-      const at = next.findIndex(
+      const touched = next.filter(
         (entry) => entry.key.trim() === line.key && entry.scopes.some((s) => scopes.includes(s)),
       );
-      const before = next[at];
+      // An entry that also applies elsewhere keeps its value there: only one all in the pasted places is replaced.
+      const replaced = touched.find((entry) => entry.scopes.every((s) => scopes.includes(s)));
+      const before = replaced ?? touched[0];
       const entry: EnvEntry = {
-        id: before?.id ?? nextEnvId(),
+        id: replaced?.id ?? nextEnvId(),
         key: line.key,
         value: line.value,
-        scopes: SCOPE_IDS.filter((id) => scopes.includes(id) || before?.scopes.includes(id)),
+        scopes: SCOPE_IDS.filter((id) => scopes.includes(id)),
         secret: before?.secret || line.secret,
         updatedAt: "just now",
       };
       const comment = line.comment ?? before?.comment;
       if (comment) entry.comment = comment;
-      if (before) next[at] = entry;
-      else next.unshift(entry);
+      next = next.flatMap((other) => {
+        if (other === replaced) return [entry];
+        if (!touched.includes(other)) return [other];
+        const left = other.scopes.filter((s) => !scopes.includes(s));
+        return left.length ? [{ ...other, scopes: left }] : [];
+      });
+      if (!replaced) next.unshift(entry);
     }
     setEntries(next);
     setPasting(false);

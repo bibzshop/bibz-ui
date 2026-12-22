@@ -5,10 +5,14 @@
  * runs full width. Parts: `MessageContent`, `MessageResponse` (streaming markdown via
  * Streamdown; its code fences are `CodeBlock`s, coloured as they stream), `MessageActions` / `MessageAction`,
  * `MessageBranch*` (switch between alternative answers), `MessageToolbar`.
+ * `MessageResponse` takes Streamdown's props. Its code options hold for the `CodeBlock`s: `lineNumbers` (off by
+ * default), `codeBlockMaxHeight` (none by default), `controls` (`code.copy`), `codeBlockRawLanguages` and
+ * `plugins.renderers`. Not `shikiTheme` (the colours are the style's), the code's download button, nor a fence's
+ * `startLine`: for those give your own `components={{ code }}`. Keep `components` out of the render, or memoised.
  * `MessageContent` takes `effect`: the user's bubble wears it (inherits the global effect);
  * the assistant's prose, which has no bubble, never does.
  */
-import type { ComponentProps, HTMLAttributes, ReactElement } from "react";
+import type { ComponentProps, CSSProperties, HTMLAttributes, ReactElement } from "react";
 import {
   Children,
   createContext,
@@ -20,7 +24,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { type Components, defaultComponents, Streamdown } from "streamdown";
+import { type Components, defaultComponents, Streamdown, StreamdownContext } from "streamdown";
 import type { MessageRole } from "@/registry/ai/lib/ai-types";
 import { streamdownCode } from "@/registry/ai/lib/streamdown-code";
 import {
@@ -30,6 +34,7 @@ import {
   CodeBlockHeader,
   CodeBlockLanguage,
 } from "@/registry/ai/ui/code-block";
+import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
 import { Button } from "@/registry/base/ui/button";
 import { ButtonGroup, ButtonGroupText } from "@/registry/base/ui/button-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
@@ -319,9 +324,13 @@ const textOf = (children: unknown): string => {
 
 /** Fences the markdown's own renderer keeps: a diagram is drawn, not listed. */
 const DIAGRAM = "mermaid";
+/** The languages the app draws itself (`plugins.renderers`). */
+const RenderedLanguages = createContext<readonly string[]>([]);
 
 /** A fence is a `CodeBlock`; code in a sentence is a quiet chip that wraps with it. */
 function MarkdownCode({ node, className, children, ...props }: CodeProps) {
+  const { codeBlockMaxHeight, codeBlockRawLanguages, controls, lineNumbers } = useContext(StreamdownContext);
+  const rendered = useContext(RenderedLanguages);
   if (!("data-block" in props)) {
     return (
       <code
@@ -335,53 +344,92 @@ function MarkdownCode({ node, className, children, ...props }: CodeProps) {
   }
   const language = /language-(\S+)/.exec(className ?? "")?.[1] ?? "";
   const Default = defaultComponents.code;
-  if (language === DIAGRAM && Default) {
+  const theirs = language === DIAGRAM || rendered.includes(language) || codeBlockRawLanguages?.includes(language);
+  if (theirs && Default) {
     return (
       <Default className={className} {...({ node } as object)} {...props}>
         {children}
       </Default>
     );
   }
+  const options = typeof controls === "object" ? (controls.code ?? true) : controls;
+  const copy = typeof options === "object" ? (options.copy ?? true) : options;
+  // Streamdown's own rule: 0 and Infinity mean no limit.
+  const limited = codeBlockMaxHeight !== 0 && codeBlockMaxHeight !== Number.POSITIVE_INFINITY;
+  const maxHeight = typeof codeBlockMaxHeight === "number" ? `${codeBlockMaxHeight}px` : codeBlockMaxHeight;
   return (
-    <CodeBlock code={textOf(children)} language={language || "text"} effect="none" className="my-3">
+    <CodeBlock
+      code={textOf(children)}
+      language={language || "text"}
+      showLineNumbers={lineNumbers}
+      effect="none"
+      className={cn("my-3", limited && "[&_[data-slot=code-block-content]]:max-h-(--code-max-height)")}
+      style={limited ? ({ "--code-max-height": maxHeight } as CSSProperties) : undefined}
+    >
       <CodeBlockHeader>
         <CodeBlockLanguage />
-        <CodeBlockActions>
-          <CodeBlockCopyButton />
-        </CodeBlockActions>
+        {copy ? (
+          <CodeBlockActions>
+            <CodeBlockCopyButton onCopy={typeof copy === "object" ? copy.onCopy : undefined} />
+          </CodeBlockActions>
+        ) : null}
       </CodeBlockHeader>
     </CodeBlock>
   );
 }
 
-const responseComponents = { code: MarkdownCode } as Components;
+/** Streamdown's table, in a box the keyboard can scroll. */
+function MarkdownTable({ node, ...props }: ComponentProps<"table"> & { node?: unknown }) {
+  const focusable = useScrollFocus<HTMLElement>();
+  const ref = useCallback(
+    (box: HTMLDivElement | null) => focusable(box?.querySelector("table")?.parentElement ?? null),
+    [focusable],
+  );
+  const Default = defaultComponents.table;
+  return Default ? (
+    <div ref={ref} className="my-4 *:my-0">
+      <Default {...({ node } as object)} {...props} />
+    </div>
+  ) : (
+    <table {...props} />
+  );
+}
+
+const responseComponents = { code: MarkdownCode, table: MarkdownTable } as Components;
 
 export const MessageResponse = memo(
-  ({ className, components, ...props }: MessageResponseProps) => {
+  ({ className, components, plugins = streamdownPlugins, ...props }: MessageResponseProps) => {
     const merged = useMemo(
       () => (components ? { ...responseComponents, ...components } : responseComponents),
       [components],
     );
+    const rendered = useMemo(() => plugins.renderers?.flatMap((renderer) => renderer.language) ?? [], [plugins]);
     return (
-      <Streamdown
-        className={cn(
-          "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
-          // Tailwind's reset strips the list markers, and Streamdown leaves them to the page.
-          "[&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5",
-          "[&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5",
-          "[&_li]:my-1 [&_li]:marker:text-muted-foreground",
-          "[&_ul_ul]:my-1 [&_ol_ol]:my-1",
-          "[&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground",
-          className,
-        )}
-        plugins={streamdownPlugins}
-        components={merged}
-        {...props}
-      />
+      <RenderedLanguages.Provider value={rendered}>
+        <Streamdown
+          lineNumbers={false}
+          codeBlockMaxHeight={0}
+          className={cn(
+            "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+            // Tailwind's reset strips the list markers, and Streamdown leaves them to the page.
+            "[&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5",
+            "[&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5",
+            "[&_li]:my-1 [&_li]:marker:text-muted-foreground",
+            "[&_ul_ul]:my-1 [&_ol_ol]:my-1",
+            "[&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground",
+            className,
+          )}
+          plugins={plugins}
+          components={merged}
+          {...props}
+        />
+      </RenderedLanguages.Provider>
     );
   },
   (prevProps, nextProps) =>
-    prevProps.children === nextProps.children && nextProps.isAnimating === prevProps.isAnimating,
+    prevProps.children === nextProps.children &&
+    prevProps.isAnimating === nextProps.isAnimating &&
+    prevProps.components === nextProps.components,
 );
 
 MessageResponse.displayName = "MessageResponse";

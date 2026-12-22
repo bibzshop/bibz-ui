@@ -236,7 +236,7 @@ function TagsInput(props: TagsInputProps) {
             )}
           </Popover>
         </Command>
-        {name ? <input type="hidden" name={name} value={tags.join(",")} /> : null}
+        {name ? <input type="hidden" name={name} disabled={disabled} value={tags.join(",")} /> : null}
       </div>
     </TagsInputContext.Provider>
   );

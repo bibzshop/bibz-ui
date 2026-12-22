@@ -13,6 +13,7 @@ import {
   modalClose,
   modalPanel,
   modalScrim,
+  useReturnFocus,
 } from "@/registry/base/lib/overlay";
 import { Button } from "@/registry/base/ui/button";
 import { XIcon } from "@/registry/core/lib/icons";
@@ -61,6 +62,7 @@ function DialogContent({
   children,
   showCloseButton = true,
   effect,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
@@ -70,6 +72,7 @@ function DialogContent({
   effect?: EffectProp;
 }) {
   const contained = React.useContext(ContainerContext);
+  const focus = useReturnFocus(onCloseAutoFocus);
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay className={overlayClassName} />
@@ -86,8 +89,10 @@ function DialogContent({
           effectClass(effect),
           className,
         )}
+        onCloseAutoFocus={focus.onCloseAutoFocus}
         {...props}
       >
+        {focus.focusOrigin}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" className={modalClose}>

@@ -338,7 +338,7 @@ function NumberScrubber({
         ) : null}
       </div>
 
-      {name ? <input type="hidden" name={name} value={String(value)} /> : null}
+      {name ? <input type="hidden" name={name} disabled={disabled} value={String(value)} /> : null}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import * as React from "react";
 
 import { Button } from "@/registry/base/ui/button";
 import { ChoiceDialog, ConfirmDialog, ConfirmHost, choose, confirm } from "@/registry/base/ui/confirm-dialog";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/registry/base/ui/item";
 import { CalendarIcon, FileTextIcon } from "@/registry/core/lib/icons";
 
 function Result({ children }: { children: React.ReactNode }) {
@@ -13,6 +14,52 @@ function Result({ children }: { children: React.ReactNode }) {
 }
 
 export default function ConfirmDialogDemo() {
+  // Shown open, inside a frame, except in a copy that is hidden or inert (the catalogue's miniatures).
+  const [frame, setFrame] = React.useState<HTMLDivElement | null>(null);
+  const [open, setOpen] = React.useState(false);
+  React.useEffect(() => {
+    if (frame?.offsetParent && !frame.closest("[inert]")) setOpen(true);
+  }, [frame]);
+  const [result, setResult] = React.useState("4 comments, edited yesterday");
+  return (
+    <div
+      ref={setFrame}
+      className="relative h-104 w-full max-w-2xl overflow-hidden rounded-(--card-radius) border border-line bg-background p-4"
+    >
+      <Item variant="outline">
+        <ItemMedia variant="icon">
+          <FileTextIcon />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Q3 report</ItemTitle>
+          <ItemDescription aria-live="polite">{result}</ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <ConfirmDialog
+            open={open}
+            onOpenChange={setOpen}
+            container={frame}
+            title="Delete “Q3 report”?"
+            description="The file and its 4 comments go to the trash for 30 days."
+            tone="danger"
+            confirmLabel="Delete"
+            onConfirm={async () => {
+              await new Promise((resolve) => setTimeout(resolve, 700));
+              setResult("In the trash for 30 days");
+            }}
+            onCancel={() => setResult("Kept, 4 comments")}
+          >
+            <Button variant="outline" size="sm">
+              Delete…
+            </Button>
+          </ConfirmDialog>
+        </ItemActions>
+      </Item>
+    </div>
+  );
+}
+
+function Imperative() {
   const [result, setResult] = React.useState("Click a button: the answer shows here.");
   return (
     <div className="w-full max-w-md space-y-3">
@@ -71,6 +118,7 @@ export default function ConfirmDialogDemo() {
 }
 
 export const variants = {
+  "confirm() and choose()": Imperative,
   "Typed confirmation": () => (
     <ConfirmDialog
       title="Delete the workspace?"
@@ -114,5 +162,11 @@ export const props = [
   { name: "icon", type: "ReactNode | false", description: "Replaces the tone's mark." },
   { name: "confirmationText", type: "string", description: 'Typed before confirming, e.g. "DELETE".' },
   { name: "onConfirm", type: "() => void | Promise<void>", description: "Declarative; a promise keeps it busy." },
+  {
+    name: "container",
+    type: "HTMLElement | null",
+    default: "the window",
+    description: "Keeps it inside this `relative` element; the page around stays usable.",
+  },
   { name: "open / defaultOpen / onOpenChange", type: "boolean / boolean / (open) => void" },
 ];

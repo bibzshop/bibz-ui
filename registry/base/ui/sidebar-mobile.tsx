@@ -410,18 +410,24 @@ function SidebarMobile({
     [itemsProp, dockVariant, children],
   );
   const hasAction = (actions?.length ?? 0) > 0;
-  // Nothing to put in the bar (the menu lives in a component of its own, and no `mobileItems`): the drawer alone.
-  const hasDock = dockVariant !== null && (items.length > 0 || overflowItems.length > 0 || hasAction);
   const panel = contained ? (
-    <ContainedDrawer showEdge={!hasDock}>{children}</ContainedDrawer>
+    <ContainedDrawer showEdge={dockVariant === null}>{children}</ContainedDrawer>
   ) : (
     <PortalledSheet>{children}</PortalledSheet>
   );
-  if (!dockVariant || !hasDock) return panel;
+  if (!dockVariant) return panel;
 
   const visibleCount = hasAction ? 4 : (tabCount ?? (items.length === 5 ? 5 : 4));
   const tabs = items.slice(0, visibleCount);
   const overflow = [...items.slice(visibleCount), ...overflowItems];
+  const fullMenu = (captioned?: boolean) => (
+    <DockTab
+      item={{ id: "full-menu", icon: <MenuIcon />, label: "Full menu", onSelect: () => provider?.setOpenMobile(true) }}
+      captioned={captioned}
+    />
+  );
+  // No tab to show (the menu lives in a component of its own, and no `mobileItems`): the bar itself opens the menu.
+  const menuInBar = tabs.length === 0 && !hasAction;
 
   return (
     <>
@@ -433,18 +439,16 @@ function SidebarMobile({
           ))}
           {hasAction ? <MobileDockAction actions={actions} /> : null}
           {hasAction ? tabs.slice(2).map((item) => <DockTab key={item.id} item={item} />) : null}
+          {menuInBar ? fullMenu() : null}
         </MobileDockBar>
-        <MobileDockDrawer heading="More">
-          {overflow.map((item) => (
-            <DockTab key={item.id} item={item} captioned />
-          ))}
-          <MobileDockItem
-            icon={<MenuIcon />}
-            label="Full menu"
-            captioned
-            onClick={() => provider?.setOpenMobile(true)}
-          />
-        </MobileDockDrawer>
+        {menuInBar && overflow.length === 0 ? null : (
+          <MobileDockDrawer heading="More">
+            {overflow.map((item) => (
+              <DockTab key={item.id} item={item} captioned />
+            ))}
+            {menuInBar ? null : fullMenu(true)}
+          </MobileDockDrawer>
+        )}
       </MobileDock>
     </>
   );

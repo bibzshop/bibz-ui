@@ -10,7 +10,6 @@
  */
 import { type Node, type NodeProps, type NodeTypes, useNodesStore } from "@xyflow/react";
 
-import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { Badge } from "@/registry/base/ui/badge";
 import { CalendarClock, Database } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
@@ -177,7 +176,6 @@ export function FlowEtlPipeline({
   execute = runStep,
   className,
 }: FlowEtlPipelineProps) {
-  const phone = useIsMobile();
   return (
     <FlowEditor
       execute={execute}
@@ -204,14 +202,7 @@ export function FlowEtlPipeline({
       </header>
       <div className="flex min-h-0 flex-1">
         <FlowPalette categories={["data", "action", "logic", "trigger", "io"]} compact className="w-56" />
-        <FlowEditorCanvas
-          defaultNodes={nodes}
-          defaultEdges={edges}
-          nodeTypes={NODE_TYPES}
-          fitView
-          fitViewOptions={phone ? { minZoom: 0.75 } : undefined}
-          acyclic
-        >
+        <FlowEditorCanvas defaultNodes={nodes} defaultEdges={edges} nodeTypes={NODE_TYPES} fitView acyclic>
           <FlowEditorToolbar />
           <FlowRunPanel position="bottom-center" />
         </FlowEditorCanvas>

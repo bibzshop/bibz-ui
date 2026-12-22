@@ -218,16 +218,24 @@ export function useGridRows<T>({ table, columns, ...rest }: GridBodyProps<T>) {
     (row, checked, range) => {
       const rows = table.getRowModel().rows;
       const from = range ? rows.findIndex((r) => r.id === last.current) : -1;
-      last.current = row.id;
-      if (from < 0) return row.toggleSelected(checked);
       const to = rows.findIndex((r) => r.id === row.id);
-      const span = rows.slice(Math.min(from, to), Math.max(from, to) + 1);
+      last.current = row.id;
+      const span = from < 0 ? [row] : rows.slice(Math.min(from, to), Math.max(from, to) + 1);
       table.setRowSelection((prev) => {
         const next = { ...prev };
-        for (const r of span) {
+        const mark = (r: Row<T>) => {
+          if (!r.getCanSelect()) return;
           if (checked) next[r.id] = true;
           else delete next[r.id];
-        }
+          for (const child of r.subRows) mark(child);
+        };
+        for (const r of span) mark(r);
+        // In a tree, a parent is ticked when all its rows are, nearest parent first.
+        for (const r of span)
+          for (const parent of r.getParentRows().reverse()) {
+            if (parent.subRows.every((child) => next[child.id])) next[parent.id] = true;
+            else delete next[parent.id];
+          }
         return next;
       });
     },

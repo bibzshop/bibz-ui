@@ -6,8 +6,6 @@ import {
   CommentThread,
 } from "@/registry/data/ui/comment-thread";
 
-export const layout = "padded";
-
 const NOW = new Date("2026-12-08T15:30:00Z");
 const ME: CommentAuthor = { id: "u-ana", name: "Ana Ruiz" };
 const MEI: CommentAuthor = { id: "u-mei", name: "Mei Lin" };

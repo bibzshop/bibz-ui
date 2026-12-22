@@ -9,8 +9,10 @@
  * to dismiss toward `direction` (UI SDK moves the sheet itself, with its own spring). Of
  * Vaul's root props, `open`, `defaultOpen`, `onOpenChange`, `direction`, `modal` and
  * `dismissible` are kept; snap points are not. The content opens in the browser's top
- * layer, rendered into the body; `DrawerPortal` only groups its children.
+ * layer, rendered into the body; `DrawerPortal` only groups its children. No element can hold that
+ * layer: with a `container`, the same parts run on UI SDK's Dialog, inline, without the drag.
  */
+import * as dialogKit from "@ui-sdk/react/dialog";
 import {
   DrawerBackdrop as DrawerBackdropPrimitive,
   DrawerClose as DrawerClosePrimitive,
@@ -21,13 +23,42 @@ import {
   DrawerTrigger as DrawerTriggerPrimitive,
 } from "@ui-sdk/react/drawer";
 import * as React from "react";
-import { drawerHandle, drawerPanel, ModalBody, modalScrim } from "@/registry/base/lib/overlay";
+import {
+  ContainerContext,
+  ContainerPortal,
+  containedEdge,
+  drawerHandle,
+  drawerPanel,
+  ModalBody,
+  modalScrim,
+  sheetPanel,
+  sheetSide,
+} from "@/registry/base/lib/overlay";
 import { renderPart } from "@/registry/core/lib/render-part";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 type Direction = "top" | "bottom" | "left" | "right";
 
 const DirectionContext = React.createContext<Direction>("bottom");
+
+/** The parts of UI SDK's Drawer, or of its Dialog when the drawer lives in a container. */
+const drawerKit = {
+  Backdrop: DrawerBackdropPrimitive,
+  Close: DrawerClosePrimitive,
+  Content: DrawerContentPrimitive,
+  Description: DrawerDescriptionPrimitive,
+  Title: DrawerTitlePrimitive,
+  Trigger: DrawerTriggerPrimitive,
+};
+const containedKit = {
+  Backdrop: dialogKit.DialogBackdrop,
+  Close: dialogKit.DialogClose,
+  Content: dialogKit.DialogContent,
+  Description: dialogKit.DialogDescription,
+  Title: dialogKit.DialogTitle,
+  Trigger: dialogKit.DialogTrigger,
+} as unknown as typeof drawerKit;
+const useKit = () => (React.useContext(ContainerContext) === undefined ? drawerKit : containedKit);
 
 const state = (s: { open?: boolean }) => (s.open ? "open" : "closed");
 
@@ -46,15 +77,32 @@ function Drawer({
   onOpenChange?: (open: boolean) => void;
   direction?: Direction;
   modal?: boolean;
-  /**
-   * Not followed here: UI SDK opens its drawers in the browser's top layer, which no element can
-   * hold. The page around stays usable, as on the other libraries.
-   */
+  /** Keeps it inside this `relative` element instead of the window; the page around stays usable. */
   container?: HTMLElement | null;
   /** `false`: only a Close part or the controlled `open` closes it (no Escape, outside press or drag). */
   dismissible?: boolean;
   children?: React.ReactNode;
 }) {
+  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen ?? false);
+  if (container !== undefined)
+    return (
+      <ContainerContext.Provider value={container}>
+        <DirectionContext.Provider value={direction}>
+          <dialogKit.Dialog
+            open={open ?? uncontrolled}
+            modal={modal}
+            closeOnOutsidePress
+            dismissible={dismissible}
+            onOpenChange={(next) => {
+              setUncontrolled(next);
+              onOpenChange?.(next);
+            }}
+          >
+            {children}
+          </dialogKit.Dialog>
+        </DirectionContext.Provider>
+      </ContainerContext.Provider>
+    );
   return (
     <DirectionContext.Provider value={direction}>
       <DrawerPrimitive
@@ -81,8 +129,9 @@ function DrawerTrigger({
   "data-slot": slot = "drawer-trigger",
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean; "data-slot"?: string }) {
+  const Kit = useKit();
   return (
-    <DrawerTriggerPrimitive
+    <Kit.Trigger
       render={renderPart("button", { asChild, children }, (s: { open: boolean }) => ({
         "data-slot": slot,
         "data-state": state(s),
@@ -90,12 +139,12 @@ function DrawerTrigger({
       {...props}
     >
       {asChild ? undefined : children}
-    </DrawerTriggerPrimitive>
+    </Kit.Trigger>
   );
 }
 
 function DrawerPortal({ children }: { children?: React.ReactNode; container?: Element | null; forceMount?: true }) {
-  return <>{children}</>;
+  return <ContainerPortal>{children}</ContainerPortal>;
 }
 
 function DrawerClose({
@@ -104,23 +153,24 @@ function DrawerClose({
   "data-slot": slot = "drawer-close",
   ...props
 }: Omit<React.ComponentProps<"button">, "value"> & { asChild?: boolean; "data-slot"?: string }) {
+  const Kit = useKit();
   return (
-    <DrawerClosePrimitive
-      render={renderPart("button", { asChild, children }, () => ({ "data-slot": slot }))}
-      {...props}
-    >
+    <Kit.Close render={renderPart("button", { asChild, children }, () => ({ "data-slot": slot }))} {...props}>
       {asChild ? undefined : children}
-    </DrawerClosePrimitive>
+    </Kit.Close>
   );
 }
 
 function DrawerOverlay({ className, ...props }: React.ComponentProps<"div">) {
+  const contained = React.useContext(ContainerContext);
+  const Kit = useKit();
   return (
-    <DrawerBackdropPrimitive
+    <Kit.Backdrop
       className={cn(
         modalScrim,
         // The scrim stays mounted until the panel has left: it holds its faded-out end.
         "data-[state=closed]:fill-mode-forwards",
+        contained && "absolute",
         className,
       )}
       render={renderPart("div", {}, (s: { open: boolean }) => ({
@@ -144,13 +194,24 @@ function DrawerContent({
   "data-slot"?: string;
 }) {
   const direction = React.useContext(DirectionContext);
+  const contained = React.useContext(ContainerContext);
+  const Kit = useKit();
   return (
     <DrawerPortal>
       <DrawerOverlay />
-      <DrawerContentPrimitive
+      <Kit.Content
         data-fx-surface=""
         {...effectProps(effect)}
-        className={cn(drawerPanel, effectClass(effect), className)}
+        // Out of the top layer, or no frame could hold it. It has no drawer to slide it: the sheet's motion does.
+        // As Vaul, it leaves focus on what opened it.
+        {...(contained ? { inline: true, initialFocus: "none" } : null)}
+        className={cn(
+          contained && [sheetPanel, sheetSide[direction]],
+          drawerPanel,
+          contained && containedEdge,
+          effectClass(effect),
+          className,
+        )}
         render={renderPart("div", {}, (s: { open: boolean }) => ({
           "data-slot": slot,
           "data-state": state(s),
@@ -160,7 +221,7 @@ function DrawerContent({
       >
         <div aria-hidden className={drawerHandle} />
         {children}
-      </DrawerContentPrimitive>
+      </Kit.Content>
     </DrawerPortal>
   );
 }
@@ -189,8 +250,9 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function DrawerTitle({ className, ...props }: React.ComponentProps<"h2">) {
+  const Kit = useKit();
   return (
-    <DrawerTitlePrimitive
+    <Kit.Title
       data-slot="drawer-title"
       className={cn("type-display leading-snug font-heading text-balance text-foreground", className)}
       {...props}
@@ -199,8 +261,9 @@ function DrawerTitle({ className, ...props }: React.ComponentProps<"h2">) {
 }
 
 function DrawerDescription({ className, ...props }: React.ComponentProps<"p">) {
+  const Kit = useKit();
   return (
-    <DrawerDescriptionPrimitive
+    <Kit.Description
       data-slot="drawer-description"
       className={cn("text-sm text-pretty text-muted-foreground", className)}
       {...props}

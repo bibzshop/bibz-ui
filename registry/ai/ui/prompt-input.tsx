@@ -10,15 +10,15 @@
  * `halo` forces it on or off. Files come in by the add menu, paste or drop (the surface says so
  * while a file hovers it).
  * Keyboard: Enter sends, Shift+Enter breaks the line, Escape stops the answer, Backspace in an empty
- * field drops the last file. While an answer streams Enter keeps the draft; with `queue` it sends it.
- * A send that fails gives the draft back.
+ * field drops the last file. While an answer streams nothing is sent and the draft stays in the field;
+ * with `queue` it is sent. A send that fails gives the draft back.
  * Props: `onSubmit({ text, files, mentions? })`, `status` (drives the submit button and the halo),
  * `queue`, `effect`, `halo`, `accept`, `multiple`, `maxFiles`, `maxFileSize`, `globalDrop`, `onError`.
  * Parts: `PromptInputHeader`, `PromptInputAttachments` (image tiles and file chips),
- * `PromptInputTextarea`, `PromptInputFooter`, `PromptInputTools`, `PromptInputButton` (`tooltip`,
+ * `PromptInputTextarea` (or your own `<textarea name="message">`), `PromptInputFooter`, `PromptInputTools`, `PromptInputButton` (`tooltip`,
  * `pressed`), `PromptInputActionMenu` + `Trigger` (a "+" that turns into "×") + `Content` +
  * `PromptInputActionMenuItem` / `PromptInputActionAddAttachments`, `PromptInputUsage` (a context
- * ring), `PromptInputSubmit` (`status`, `onStop`: send and stop cross-fade in place; empty → disabled).
+ * ring), `PromptInputSubmit` (`status`, `onStop` or `onClick`: send and stop cross-fade in place; empty → disabled).
  */
 import { nanoid } from "nanoid";
 import type {
@@ -135,10 +135,10 @@ const GRAIN_MASK =
 
 // The glow ring around the surface, per effect: how far, how soft, which trame.
 const GLOW_BY_EFFECT: Record<ComponentEffect, string> = {
-  none: "-inset-1.5 blur-lg opacity-25 group-data-busy/prompt:opacity-45",
-  glass: "-inset-1.5 blur-xl opacity-20 group-data-busy/prompt:opacity-35",
-  shimmer: "-inset-1.5 blur-lg opacity-25 group-data-busy/prompt:opacity-45",
-  afterglow: "-inset-2.5 blur-xl opacity-35 group-data-busy/prompt:opacity-55",
+  none: "-inset-1.5 blur-lg opacity-15 group-data-busy/prompt:opacity-35",
+  glass: "-inset-1.5 blur-xl opacity-10 group-data-busy/prompt:opacity-25",
+  shimmer: "-inset-1.5 blur-lg opacity-15 group-data-busy/prompt:opacity-35",
+  afterglow: "-inset-2.5 blur-xl opacity-25 group-data-busy/prompt:opacity-45",
   grainient: "-inset-2.5 blur-sm opacity-60 group-data-busy/prompt:opacity-90",
   dither: "-inset-1.5 dither-mask-50 opacity-55 group-data-busy/prompt:opacity-90",
   dot: "-inset-2 trame-dot opacity-60 group-data-busy/prompt:opacity-95",
@@ -197,6 +197,8 @@ export interface PromptInputMessage {
 export interface PromptInputEditorBinding {
   read: () => { text: string; mentions: PromptMentionItem[] };
   clear: () => void;
+  /** Puts back what `clear` took, when the send failed. Not over new words. */
+  restore?: () => void;
 }
 
 const EditorBindingContext = createContext<((binding: PromptInputEditorBinding) => () => void) | null>(null);
@@ -235,6 +237,8 @@ export type PromptInputProps = Omit<HTMLAttributes<HTMLFormElement>, "onSubmit" 
 };
 
 const CONTROL = "[data-slot=prompt-input-control]";
+/** A field the app draws itself, in place of ours. */
+const OWN_FIELD = "[name=message]:not([data-slot=prompt-input-control])";
 const INTERACTIVE = "button, a, input, textarea, select, [contenteditable=true], [role=menuitem], [data-no-focus]";
 
 export const PromptInput = ({
@@ -258,6 +262,7 @@ export const PromptInput = ({
   onFocus,
   onBlur,
   onKeyDown,
+  onInput,
   ...props
 }: PromptInputProps) => {
   // Refs
@@ -279,6 +284,28 @@ export const PromptInput = ({
       if (editorRef.current === binding) editorRef.current = null;
     };
   }, []);
+
+  // The app's own field says nothing here: its text is read when it is typed in, and at each render.
+  const readOwnField = useCallback((field: Element | null | undefined) => {
+    if (field?.matches(OWN_FIELD)) setHasText((field as HTMLTextAreaElement).value.trim() !== "");
+  }, []);
+  useEffect(() => readOwnField(formRef.current?.querySelector(OWN_FIELD)));
+
+  // The words of a send that failed. They go back after a render, not at once: an app that clears its own
+  // `value` while sending has not emptied the field yet when the send fails straight away.
+  const [failed, setFailed] = useState<{ text: string } | null>(null);
+  useEffect(() => {
+    if (!failed) return;
+    if (editorRef.current) {
+      editorRef.current.restore?.();
+      return;
+    }
+    const textarea = formRef.current?.querySelector<HTMLTextAreaElement>("textarea[name='message']");
+    // New words were typed meanwhile: they win.
+    if (textarea?.value !== "") return;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(textarea, failed.text);
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  }, [failed]);
 
   // Keep a ref to files for cleanup on unmount (avoids stale closure)
   const filesRef = useRef(files);
@@ -506,13 +533,7 @@ export const PromptInput = ({
       form.reset();
       editorRef.current?.clear();
       if (!fromEditor) setHasText(false);
-      // A send that fails gives the words back, unless new ones were typed meanwhile.
-      const restore = () => {
-        const textarea = form.querySelector<HTMLTextAreaElement>("textarea[name='message']");
-        if (fromEditor || !textarea || textarea.value !== "") return;
-        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(textarea, text);
-        textarea.dispatchEvent(new Event("input", { bubbles: true }));
-      };
+      const restore = () => setFailed({ text });
 
       void (async () => {
         try {
@@ -595,6 +616,10 @@ export const PromptInput = ({
               onBlur?.(event);
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
             }}
+            onInput={(event) => {
+              onInput?.(event);
+              readOwnField(event.target as Element);
+            }}
             onKeyDown={(event) => {
               onKeyDown?.(event);
               if (event.key !== "Escape" || event.defaultPrevented || !busy) return;
@@ -626,7 +651,7 @@ export const PromptInput = ({
                 >
                   <HaloSpinner />
                 </span>
-                <span className="-inset-px absolute overflow-hidden rounded-[calc(var(--prompt-radius)+1px)] p-px [mask:linear-gradient(var(--background)_0_0)_content-box_exclude,linear-gradient(var(--background)_0_0)]">
+                <span className="-inset-px absolute overflow-hidden rounded-[calc(var(--prompt-radius)+1px)] p-px opacity-60 group-data-busy/prompt:opacity-100 [mask:linear-gradient(var(--background)_0_0)_content-box_exclude,linear-gradient(var(--background)_0_0)]">
                   <HaloSpinner />
                 </span>
               </span>
@@ -1323,6 +1348,7 @@ export const PromptInputUsage = ({
 
 export type PromptInputSubmitProps = Omit<ComponentProps<"button">, "size"> & {
   status?: ChatStatus;
+  /** Stops the answer. Without it, `onClick` gets the click while an answer comes. */
   onStop?: () => void;
   submitLabel?: string;
   stopLabel?: string;
@@ -1360,7 +1386,8 @@ export const PromptInputSubmit = ({
   const generating = status === "submitted" || status === "streaming";
   const empty = state !== null && !state.hasText && (attachments?.files.length ?? 0) === 0;
   const stops = generating && !(state?.queue && !empty);
-  const isDisabled = disabled ?? (stops ? !onStop : empty);
+  const canStop = Boolean(onStop ?? onClick);
+  const isDisabled = disabled ?? (stops ? !canStop : empty);
   const label = stops ? stopLabel : submitLabel;
 
   const handleClick = useCallback(
@@ -1381,7 +1408,7 @@ export const PromptInputSubmit = ({
       title={label}
       data-slot="prompt-input-submit"
       data-status={status}
-      data-stop={(stops && Boolean(onStop)) || undefined}
+      data-stop={(stops && canStop) || undefined}
       className={cn(
         "relative inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none pointer-coarse:size-10",
         "transition-[background-color,color,scale] duration-fast ease-standard hover:bg-primary/90 active:scale-95 motion-reduced:active:scale-100",

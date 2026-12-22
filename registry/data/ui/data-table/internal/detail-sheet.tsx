@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/registry/base/ui/sheet";
+import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@/registry/base/ui/sheet";
 
 export function DetailSheet({
   open,
@@ -14,11 +14,13 @@ export function DetailSheet({
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-md">
-        <SheetHeader className="border-b border-line-subtle">
+      <SheetContent side="right" className="w-full sm:max-w-md">
+        <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>
-        <div className="flex flex-col gap-4 p-4">{children}</div>
+        <SheetBody>
+          <div className="flex flex-col gap-4 pb-4">{children}</div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

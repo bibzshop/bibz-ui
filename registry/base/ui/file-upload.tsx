@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 /**
  * FileUpload — a dropzone and a file list: drag and drop, click (or Enter) to
  * browse, `accept` and `maxSize` checks with error states, image thumbnails,
@@ -30,7 +31,6 @@
  *   <FileUpload layout="stack" accept="image/*" files={files} onFilesChange={setFiles} />
  */
 import * as React from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
 
 import { Button } from "@/registry/base/ui/button";
@@ -814,12 +814,12 @@ export {
   FileUpload,
   FileUploadDropzone,
   FileUploadItem,
-  FileUploadTile,
   FileUploadItemMetadata,
   FileUploadItemPreview,
   FileUploadItemProgress,
   FileUploadItemRemove,
   FileUploadList,
+  FileUploadTile,
   FileUploadTrigger,
   formatBytes,
   useFileUpload,

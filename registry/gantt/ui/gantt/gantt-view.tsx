@@ -650,9 +650,6 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
   const canZoomOut = zoom > zoomRange.min + 1e-9;
   const trackRemWidth = units.length * unitWidthRem * zoom;
   const trackWidth = `${trackRemWidth}rem`;
-  // unequal weights (year months, DST-containing day/week ranges) draw
-  // boundaries from weight fractions instead of the uniform gradient
-  const uniform = units.every((unit) => Math.abs(unit.weight - units[0]!.weight) < 1e-9);
   const totalWeight = units.reduce((sum, unit) => sum + unit.weight, 0);
   /** Cumulative start/width fractions per unit, for backdrop stripes/lines. */
   const unitFractions = useMemo(() => {
@@ -1989,7 +1986,6 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
   const loading = useGanttSelector<unknown, boolean>((state) => state.loading);
   const customScrollbars = viewConfig.scrollbars !== "native";
   const gridLines = resolveTimelineLines(viewConfig.timelineLines);
-  const showVerticalLines = gridLines.vertical !== null;
   const offDayClassName = (typeof viewConfig.offDays === "object" && viewConfig.offDays.className) || "bg-muted/40";
   // Body texture: default off-days carry a whisper-faint diagonal hatch over
   // a lighter wash (header cells stay flat). A custom offDays.className
@@ -1997,14 +1993,6 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
   const offDayBodyClassName =
     (typeof viewConfig.offDays === "object" && viewConfig.offDays.className) ||
     "bg-muted/25 bg-[repeating-linear-gradient(135deg,transparent,transparent_5px,color-mix(in_oklab,var(--color-border)_35%,transparent)_5px,color-mix(in_oklab,var(--color-border)_35%,transparent)_6px)]";
-
-  // Header-only unit lines, and ONE mechanism for every vertical line in the
-  // header: positioned spans at calc(fraction% - 1px). A background gradient
-  // rasterizes stripe positions differently from element layout at fractional
-  // unit widths, which shifted the group-row boundaries 1px off the unit
-  // lines below them mid-track - identical span formulas snap identically.
-  // The body stays bare - rows separate by whitespace, never vertical borders.
-  const showUnitLines = !uniform || showVerticalLines;
 
   // ----- tree pane content -----
   // Header label offset = the row cell's ps-3 (0.75rem) left gutter + the
@@ -2019,16 +2007,13 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
         customScrollbars && "pb-2.5",
       )}
     >
-      {/* Same 65px height as the two-row timeline header so the panes align.
-          The head keeps its own bottom rule (under the Resources label), but
-          the header/body boundary line is transparent so the first tree node
-          has no rule directly above it - the 1px is kept only to preserve the
-          65px height, matching the timeline. */}
+      {/* Same 65px height as the two-row timeline header, so the panes align;
+          the labels sit on its second row, over the line both panes share. */}
       <div
         data-slot="gantt-tree-header"
-        className="bg-(--gantt-surface,var(--color-background)) sticky top-0 z-30 box-content h-16 shrink-0 border-b border-b-transparent"
+        className="bg-(--gantt-surface,var(--color-background)) border-line sticky top-0 z-30 box-content h-8 shrink-0 border-b pt-8"
       >
-        <div className="border-line-subtle flex h-8 border-b">
+        <div className="flex h-8">
           <div className="flex h-full min-w-0 flex-1">
             <div
               className="flex h-full shrink-0 items-center"
@@ -2135,8 +2120,8 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
         style={{ minWidth: trackWidth }}
         onPointerDown={beginHeaderPan}
       >
-        {/* group sectors; boundaries painted like the body lines */}
-        <div className="border-line-subtle relative h-8 border-b">
+        {/* group sectors: a short tick opens each one, the only lines of the header */}
+        <div className="relative h-8">
           <div className="flex h-full">
             {groups.map((group) => (
               <div
@@ -2144,7 +2129,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                 data-slot="gantt-axis-group"
                 // no `truncate` here: overflow-hidden would make this the
                 // sticky label's scrollport and the stick would never fire
-                className="text-foreground/75 flex min-w-0 items-center ps-3 pe-2 text-2xs font-medium"
+                className="text-foreground flex min-w-0 items-center ps-3 pe-2 text-2xs font-medium"
                 style={{ flex: `${group.span} 0 0px` }}
               >
                 {/* Pure-CSS sticky: the label rides the leading edge for as
@@ -2165,7 +2150,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
             <span
               key={fraction}
               aria-hidden
-              className="bg-line-subtle absolute inset-y-0 w-px"
+              className="bg-line absolute inset-y-2 w-px"
               style={{ insetInlineStart: `calc(${fraction * 100}% - 1px)` }}
             />
           ))}
@@ -2203,40 +2188,14 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                 className={cn(
                   "flex min-w-0 items-center justify-center truncate px-1.5 text-center text-2xs tabular-nums",
                   "text-muted-foreground",
-                  unit.isToday && "text-foreground overflow-visible font-medium",
+                  unit.isToday && "text-foreground overflow-visible font-semibold whitespace-nowrap",
                 )}
                 style={{ flex: `${unit.weight} 0 0px` }}
               >
-                {/* today reads as a soft pill, not just tinted text */}
-                {unit.isToday ? (
-                  <span className="bg-foreground text-background shrink-0 rounded-full px-1.5 py-px whitespace-nowrap">
-                    {unit.label}
-                  </span>
-                ) : (
-                  unit.label
-                )}
+                {unit.label}
               </div>
             ))}
           </div>
-          {showUnitLines &&
-            unitFractions.slice(1).map(({ unit, start }) => (
-              <span
-                key={unit.key}
-                aria-hidden
-                data-slot="gantt-grid-line"
-                data-axis="vertical"
-                className={cn(
-                  "absolute inset-y-0 w-px",
-                  // a dashed rule is a repeating gradient, not a border: the
-                  // line is a 1px span, and border-dashed on a zero-width box
-                  // paints nothing
-                  gridLines.vertical === "dashed"
-                    ? "bg-[repeating-linear-gradient(to_bottom,var(--color-line)_0,var(--color-line)_3px,transparent_3px,transparent_6px)]"
-                    : "bg-line-subtle",
-                )}
-                style={{ insetInlineStart: `calc(${start * 100}% - 1px)` }}
-              />
-            ))}
           {viewConfig.nowIndicator && <GanttNowDot rangeStartMs={rangeStartMs} rangeEndMs={rangeEndMs} />}
         </div>
       </div>

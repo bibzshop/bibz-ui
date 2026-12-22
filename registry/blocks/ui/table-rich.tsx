@@ -16,7 +16,7 @@
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Download, Pause, Play, Plus } from "@/registry/core/lib/icons";
-import { cn, type EffectProp } from "@/registry/core/lib/utils";
+import type { EffectProp } from "@/registry/core/lib/utils";
 import {
   AvatarStackCell,
   BadgeCell,
@@ -227,11 +227,7 @@ export function TableRich({
       label="Campaigns"
       variant={variant}
       effect={effect}
-      // On a phone the filters and the actions share their lines.
-      className={cn(
-        "max-sm:[&_[data-slot=data-table-toolbar]]:justify-start max-sm:[&_[data-slot=data-table-toolbar]>div]:contents max-sm:[&_[data-slot=data-table-toolbar]_div:has(>input)]:order-first",
-        className,
-      )}
+      className={className}
       {...(views ? { views } : { defaultViews: VIEWS })}
       onViewsChange={onViewsChange}
       labels={{ search: "Search campaigns…", empty: "No campaigns yet.", delete: "Archive" }}
