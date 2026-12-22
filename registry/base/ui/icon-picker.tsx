@@ -423,6 +423,7 @@ function IconPickerContent({ className, children, ...props }: React.ComponentPro
   const search = React.useRef<HTMLInputElement>(null);
   return (
     <PopoverContent
+      aria-label={labels.trigger}
       align="start"
       sideOffset={6}
       collisionPadding={8}

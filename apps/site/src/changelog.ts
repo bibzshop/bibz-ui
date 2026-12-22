@@ -172,7 +172,7 @@ export const RELEASES: readonly ChangelogRelease[] = [
       {
         id: "300-26",
         category: "fixed",
-        title: "About 110 accessibility problems in the demos: names, roles, contrast and focus",
+        title: "Names, roles, contrast and focus: 121 demos had an accessibility finding, 2 are left",
       },
       {
         id: "300-27",
@@ -184,6 +184,30 @@ export const RELEASES: readonly ChangelogRelease[] = [
         category: "fixed",
         title: "The arrow keys move through a calendar in every library, and the UI SDK drawer opens on touch screens",
         ref: "calendar · drawer",
+      },
+      {
+        id: "300-29",
+        category: "fixed",
+        title: "Dialogs, sheets and drawers return focus to what opened them, even without a trigger",
+        ref: "dialog · sheet · drawer · alert-dialog",
+      },
+      {
+        id: "300-30",
+        category: "fixed",
+        title: "A rolling number reads in the right order on a right-to-left page",
+        ref: "number-roll",
+      },
+      {
+        id: "300-31",
+        category: "fixed",
+        title: "A disabled field is no longer sent with its form; a long value in a select ends with an ellipsis",
+        ref: "select · multi-select · combobox · money-field · date-picker",
+      },
+      {
+        id: "300-32",
+        category: "fixed",
+        title: "Environment variables: pasting a development file no longer changes a value shared with production",
+        ref: "env-editor",
       },
     ],
     technicalNotes: ["Follow the upgrade guide, /docs/upgrade: packages to add, names that changed, new defaults."],
