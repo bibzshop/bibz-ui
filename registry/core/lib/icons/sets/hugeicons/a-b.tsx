@@ -47,13 +47,9 @@ import ArchiveArrowDownIcon from "@hugeicons/core-free-icons/ArchiveArrowDownIco
 import ArchiveArrowUpIcon from "@hugeicons/core-free-icons/ArchiveArrowUpIcon";
 import ArchiveIcon from "@hugeicons/core-free-icons/ArchiveIcon";
 import ArmchairIcon from "@hugeicons/core-free-icons/ArmchairIcon";
-import ArrowDownBigIcon from "@hugeicons/core-free-icons/ArrowDownBigIcon";
 import ArrowBigDownDashIcon from "@hugeicons/core-free-icons/ArrowBigDownDashIcon";
-import ArrowLeftBigIcon from "@hugeicons/core-free-icons/ArrowLeftBigIcon";
 import ArrowBigLeftDashIcon from "@hugeicons/core-free-icons/ArrowBigLeftDashIcon";
-import ArrowRightBigIcon from "@hugeicons/core-free-icons/ArrowRightBigIcon";
 import ArrowBigRightDashIcon from "@hugeicons/core-free-icons/ArrowBigRightDashIcon";
-import ArrowUpBigIcon from "@hugeicons/core-free-icons/ArrowUpBigIcon";
 import ArrowBigUpDashIcon from "@hugeicons/core-free-icons/ArrowBigUpDashIcon";
 import ArrowDownAZIcon from "@hugeicons/core-free-icons/ArrowDownAZIcon";
 import ArrowDownFromLineIcon from "@hugeicons/core-free-icons/ArrowDownFromLineIcon";
@@ -61,7 +57,6 @@ import ArrowDownLeft01Icon from "@hugeicons/core-free-icons/ArrowDownLeft01Icon"
 import ArrowDownNarrowWideIcon from "@hugeicons/core-free-icons/ArrowDownNarrowWideIcon";
 import ArrowDownRight01Icon from "@hugeicons/core-free-icons/ArrowDownRight01Icon";
 import ArrowDownToDotIcon from "@hugeicons/core-free-icons/ArrowDownToDotIcon";
-import ArrowUpDownIcon from "@hugeicons/core-free-icons/ArrowUpDownIcon";
 import ArrowDownWideNarrowIcon from "@hugeicons/core-free-icons/ArrowDownWideNarrowIcon";
 import ArrowDownZaIcon from "@hugeicons/core-free-icons/ArrowDownZaIcon";
 import CircleArrowLeft02Icon from "@hugeicons/core-free-icons/CircleArrowLeft02Icon";
@@ -164,7 +159,6 @@ import BoltIcon from "@hugeicons/core-free-icons/BoltIcon";
 import BombIcon from "@hugeicons/core-free-icons/BombIcon";
 import Bone01Icon from "@hugeicons/core-free-icons/Bone01Icon";
 import BookAIcon from "@hugeicons/core-free-icons/BookAIcon";
-import AudioBook01Icon from "@hugeicons/core-free-icons/AudioBook01Icon";
 import BookBookmark01Icon from "@hugeicons/core-free-icons/BookBookmark01Icon";
 import BookCheckIcon from "@hugeicons/core-free-icons/BookCheckIcon";
 import BookCopyIcon from "@hugeicons/core-free-icons/BookCopyIcon";
@@ -211,7 +205,6 @@ import BroccoliIcon from "@hugeicons/core-free-icons/BroccoliIcon";
 import BrushIcon from "@hugeicons/core-free-icons/BrushIcon";
 import BrushCleaningIcon from "@hugeicons/core-free-icons/BrushCleaningIcon";
 import BubblesIcon from "@hugeicons/core-free-icons/BubblesIcon";
-import Bug02Icon from "@hugeicons/core-free-icons/Bug02Icon";
 import BuildingIcon from "@hugeicons/core-free-icons/BuildingIcon";
 import BankIcon from "@hugeicons/core-free-icons/BankIcon";
 import Bus01Icon from "@hugeicons/core-free-icons/Bus01Icon";
@@ -264,13 +257,9 @@ export const icons: Table = {
   ArchiveArrowUp: hi(ArchiveArrowUpIcon),
   ArchiveX: hi(ArchiveIcon),
   Armchair: hi(ArmchairIcon),
-  ArrowBigDown: hi(ArrowDownBigIcon),
   ArrowBigDownDash: hi(ArrowBigDownDashIcon),
-  ArrowBigLeft: hi(ArrowLeftBigIcon),
   ArrowBigLeftDash: hi(ArrowBigLeftDashIcon),
-  ArrowBigRight: hi(ArrowRightBigIcon),
   ArrowBigRightDash: hi(ArrowBigRightDashIcon),
-  ArrowBigUp: hi(ArrowUpBigIcon),
   ArrowBigUpDash: hi(ArrowBigUpDashIcon),
   ArrowDownAz: hi(ArrowDownAZIcon),
   ArrowDownFromLine: hi(ArrowDownFromLineIcon),
@@ -278,7 +267,6 @@ export const icons: Table = {
   ArrowDownNarrowWide: hi(ArrowDownNarrowWideIcon),
   ArrowDownRight: hi(ArrowDownRight01Icon),
   ArrowDownToDot: hi(ArrowDownToDotIcon),
-  ArrowDownUp: hi(ArrowUpDownIcon),
   ArrowDownWideNarrow: hi(ArrowDownWideNarrowIcon),
   ArrowDownZa: hi(ArrowDownZaIcon),
   ArrowLeftCircle: hi(CircleArrowLeft02Icon),
@@ -381,7 +369,6 @@ export const icons: Table = {
   Bomb: hi(BombIcon),
   Bone: hi(Bone01Icon),
   BookA: hi(BookAIcon),
-  BookAudio: hi(AudioBook01Icon),
   BookBookmark: hi(BookBookmark01Icon),
   BookCheck: hi(BookCheckIcon),
   BookCopy: hi(BookCopyIcon),
@@ -428,7 +415,6 @@ export const icons: Table = {
   Brush: hi(BrushIcon),
   BrushCleaning: hi(BrushCleaningIcon),
   Bubbles: hi(BubblesIcon),
-  BugPlay: hi(Bug02Icon),
   Building: hi(BuildingIcon),
   BuildingComplex: hi(BankIcon),
   Bus: hi(Bus01Icon),

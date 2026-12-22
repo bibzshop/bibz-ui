@@ -424,7 +424,7 @@
       "type": "registry:ui",
       "title": "Animated icons",
       "description": "36 icons that animate on hover or on demand: a bell rings, a heart beats, a gear turns.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [
         {
@@ -444,7 +444,7 @@
       "type": "registry:ui",
       "title": "Stamp",
       "description": "A rubber stamp that slams onto a document (approved, paid, void, confidential…), with date and code.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion"],
       "files": [
         {
@@ -464,7 +464,7 @@
       "type": "registry:ui",
       "title": "Refine frame",
       "description": "A frame that shows an AI image or video being made: queued, generating, refining, then done or failed.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [
         {
@@ -503,7 +503,7 @@
       "type": "registry:ui",
       "title": "Image reveal",
       "description": "Shows an image with a styled entrance: reeded glass, mist, dither, film develop, curtain, mosaic or sand.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/dither-image", "@bibz/sand-away"],
       "files": [
         {

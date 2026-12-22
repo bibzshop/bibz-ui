@@ -96,6 +96,7 @@ import IconClockHour2 from "@tabler/icons-react/icons/IconClockHour2";
 import IconClockExclamation from "@tabler/icons-react/icons/IconClockExclamation";
 import IconClockCheck from "@tabler/icons-react/icons/IconClockCheck";
 import IconClockPlus from "@tabler/icons-react/icons/IconClockPlus";
+import IconClockX from "@tabler/icons-react/icons/IconClockX";
 import IconCloud from "@tabler/icons-react/icons/IconCloud";
 import IconCloudCheck from "@tabler/icons-react/icons/IconCloudCheck";
 import IconCloudCog from "@tabler/icons-react/icons/IconCloudCog";
@@ -231,6 +232,7 @@ export const icons: Table = {
   ClockCheck: IconClockCheck,
   ClockExclamationPoint: IconClockExclamation,
   ClockPlus: IconClockPlus,
+  ClockX: IconClockX,
   Cloud: IconCloud,
   CloudCheck: IconCloudCheck,
   CloudCog: IconCloudCog,

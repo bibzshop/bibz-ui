@@ -26,9 +26,9 @@
       "description": "A profile-driven data grid on TanStack Table: typed cells, inline edit, sort, faceted filters with chips, saved views, density, tree rows, selection with a bulk bar, virtual rows.",
       "dependencies": [
         "@tanstack/react-table@8.21.3",
-        "@tanstack/react-virtual@3.14.28",
-        "@dnd-kit/react@0.5.3",
-        "@dnd-kit/helpers@0.5.3"
+        "@tanstack/react-virtual@3.15.4",
+        "@dnd-kit/react@0.5.4",
+        "@dnd-kit/helpers@0.5.4"
       ],
       "registryDependencies": [
         "@bibz/utils",
@@ -182,7 +182,7 @@
       "type": "registry:ui",
       "title": "Sortable",
       "description": "Drag-and-drop reordering on @dnd-kit/react: lists and grids, a handle, an overlay, keyboard and touch, screen-reader announcements.",
-      "dependencies": ["@dnd-kit/react@0.5.3", "@dnd-kit/helpers@0.5.3", "@dnd-kit/dom@0.5.3"],
+      "dependencies": ["@dnd-kit/react@0.5.4", "@dnd-kit/helpers@0.5.4", "@dnd-kit/dom@0.5.4"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/slot"],
       "files": [
         {
@@ -202,7 +202,7 @@
       "type": "registry:ui",
       "title": "Kanban",
       "description": "A composable drag-and-drop board on @dnd-kit/react: any card, column reorder, swimlanes, collapse, overlay, keyboard and touch.",
-      "dependencies": ["@dnd-kit/react@0.5.3", "@dnd-kit/helpers@0.5.3", "@dnd-kit/dom@0.5.3"],
+      "dependencies": ["@dnd-kit/react@0.5.4", "@dnd-kit/helpers@0.5.4", "@dnd-kit/dom@0.5.4"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/sortable"],
       "files": [
         {
@@ -331,8 +331,8 @@
         "@codemirror/lang-markdown@6.5.3",
         "@codemirror/language@6.13.1",
         "@codemirror/state@6.7.6",
-        "@codemirror/view@6.44.2",
-        "streamdown@2.8.0"
+        "@codemirror/view@6.44.3",
+        "streamdown@2.8.3"
       ],
       "files": [
         {
@@ -624,7 +624,7 @@
       "type": "registry:ui",
       "title": "Accordion gallery",
       "description": "Expanding horizontal or vertical gallery panels with internal image parallax, collapsed 3D tilt, optional grayscale focus, selection and keyboard navigation.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [
         {
@@ -725,7 +725,7 @@
       "type": "registry:ui",
       "title": "Data view",
       "description": "Notion-style multi-view data orchestrator aggregating any views behind shared tabs, search, faceted filters with chips, sorting, selection, pagination and detail sheet.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",

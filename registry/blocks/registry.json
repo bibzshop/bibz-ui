@@ -605,7 +605,7 @@
       "type": "registry:block",
       "title": "Changelog timeline",
       "description": "Versioned release notes timeline with sticky version scrubber, category filter pills, release highlights, expandable technical notes and motion transitions.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
@@ -668,7 +668,7 @@
       "type": "registry:block",
       "title": "Env editor",
       "description": "Scoped .env and secrets manager: Production/Preview/Development filters, DitherVeil secret masking, key validation, bulk .env paste and export.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
@@ -699,7 +699,7 @@
       "type": "registry:block",
       "title": "API keys",
       "description": "API credentials manager: scoped key minting with reveal-once DitherVeil banner and CopyButton, status filters, last-used readouts and two-step revoke.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
@@ -731,7 +731,7 @@
       "type": "registry:block",
       "title": "IP allowlist",
       "description": "IPv4 and IPv6 CIDR firewall manager: live subnet host-count parser, wildcard exposure warning gate, bulk paste, current-IP shortcut and rule toggles.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
@@ -763,7 +763,7 @@
       "type": "registry:block",
       "title": "Job queue",
       "description": "Background worker queue monitor grouped by attention priority with live StatusMark glyphs, retry/approve/cancel actions and JsonInspector drawers.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
@@ -793,7 +793,7 @@
       "type": "registry:block",
       "title": "CSV import",
       "description": "4-step RFC-4180 CSV importer: drop or paste with sample loader, auto column matching, validation preview with skip toggle and Stamp summary.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
@@ -824,7 +824,7 @@
       "type": "registry:block",
       "title": "Integrations",
       "description": "Third-party integrations hub: category tabs, search, live StatusCapsule health, connect switches and inline config drawer with DitherVeil secrets.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
@@ -854,7 +854,7 @@
       "type": "registry:block",
       "title": "Duel",
       "description": "Tinder-style swipe comparison block with versus and 3-card stack physics, slanted drag stamps, ELO podium summary, and glass/dither/afterglow effects.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",

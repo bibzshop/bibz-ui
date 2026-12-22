@@ -36,12 +36,11 @@ import GrapeIcon from "@hugeicons/core-free-icons/GrapeIcon";
 import Grid2x2CheckIcon from "@hugeicons/core-free-icons/Grid2x2CheckIcon";
 import Grid2x2PlusIcon from "@hugeicons/core-free-icons/Grid2x2PlusIcon";
 import Grid2x2XIcon from "@hugeicons/core-free-icons/Grid2x2XIcon";
-import Grid3x2Icon from "@hugeicons/core-free-icons/Grid3x2Icon";
 import GripIcon from "@hugeicons/core-free-icons/GripIcon";
 import GripHorizontalIcon from "@hugeicons/core-free-icons/GripHorizontalIcon";
 import GroupIcon from "@hugeicons/core-free-icons/GroupIcon";
 import GuitarIcon from "@hugeicons/core-free-icons/GuitarIcon";
-import MusicNote03Icon from "@hugeicons/core-free-icons/MusicNote03Icon";
+import MusicIcon from "@hugeicons/core-free-icons/MusicIcon";
 import HamIcon from "@hugeicons/core-free-icons/HamIcon";
 import Hamburger01Icon from "@hugeicons/core-free-icons/Hamburger01Icon";
 import HammerIcon from "@hugeicons/core-free-icons/HammerIcon";
@@ -62,9 +61,6 @@ import HatGlassesIcon from "@hugeicons/core-free-icons/HatGlassesIcon";
 import HazeIcon from "@hugeicons/core-free-icons/HazeIcon";
 import HdIcon from "@hugeicons/core-free-icons/HdIcon";
 import HdmiPortIcon from "@hugeicons/core-free-icons/HdmiPortIcon";
-import Heading04Icon from "@hugeicons/core-free-icons/Heading04Icon";
-import Heading05Icon from "@hugeicons/core-free-icons/Heading05Icon";
-import Heading06Icon from "@hugeicons/core-free-icons/Heading06Icon";
 import HeadphoneOffIcon from "@hugeicons/core-free-icons/HeadphoneOffIcon";
 import HeadsetIcon from "@hugeicons/core-free-icons/HeadsetIcon";
 import HeartCrackIcon from "@hugeicons/core-free-icons/HeartCrackIcon";
@@ -122,7 +118,7 @@ import LaptopMinimalIcon from "@hugeicons/core-free-icons/LaptopMinimalIcon";
 import LaptopMinimalCheckIcon from "@hugeicons/core-free-icons/LaptopMinimalCheckIcon";
 import LassoIcon from "@hugeicons/core-free-icons/LassoIcon";
 import LassoSelectIcon from "@hugeicons/core-free-icons/LassoSelectIcon";
-import Layers02Icon from "@hugeicons/core-free-icons/Layers02Icon";
+import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon";
 import LayersPlusIcon from "@hugeicons/core-free-icons/LayersPlusIcon";
 import Layout01Icon from "@hugeicons/core-free-icons/Layout01Icon";
 import LayoutListIcon from "@hugeicons/core-free-icons/LayoutListIcon";
@@ -142,9 +138,8 @@ import LighthouseIcon from "@hugeicons/core-free-icons/LighthouseIcon";
 import LineDotRightHorizontalIcon from "@hugeicons/core-free-icons/LineDotRightHorizontalIcon";
 import LineSquiggleIcon from "@hugeicons/core-free-icons/LineSquiggleIcon";
 import LineStyleIcon from "@hugeicons/core-free-icons/LineStyleIcon";
-import Link02Icon from "@hugeicons/core-free-icons/Link02Icon";
+import LinkIcon from "@hugeicons/core-free-icons/LinkIcon";
 import Unlink01Icon from "@hugeicons/core-free-icons/Unlink01Icon";
-import Unlink02Icon from "@hugeicons/core-free-icons/Unlink02Icon";
 import LinkOffIcon from "@hugeicons/core-free-icons/LinkOffIcon";
 import ListChevronsDownUpIcon from "@hugeicons/core-free-icons/ListChevronsDownUpIcon";
 import ListCollapseIcon from "@hugeicons/core-free-icons/ListCollapseIcon";
@@ -207,12 +202,11 @@ export const icons: Table = {
   Grid2x2Check: hi(Grid2x2CheckIcon),
   Grid2x2Plus: hi(Grid2x2PlusIcon),
   Grid2x2X: hi(Grid2x2XIcon),
-  Grid3x2: hi(Grid3x2Icon),
   Grip: hi(GripIcon),
   GripHorizontal: hi(GripHorizontalIcon),
   Group: hi(GroupIcon),
   Guitar: hi(GuitarIcon),
-  HalfNote: hi(MusicNote03Icon),
+  HalfNote: hi(MusicIcon),
   Ham: hi(HamIcon),
   Hamburger: hi(Hamburger01Icon),
   Hammer: hi(HammerIcon),
@@ -233,9 +227,6 @@ export const icons: Table = {
   Haze: hi(HazeIcon),
   Hd: hi(HdIcon),
   HdmiPort: hi(HdmiPortIcon),
-  Heading4: hi(Heading04Icon),
-  Heading5: hi(Heading05Icon),
-  Heading6: hi(Heading06Icon),
   HeadphoneOff: hi(HeadphoneOffIcon),
   Headset: hi(HeadsetIcon),
   HeartCrack: hi(HeartCrackIcon),
@@ -293,7 +284,7 @@ export const icons: Table = {
   LaptopMinimalCheck: hi(LaptopMinimalCheckIcon),
   Lasso: hi(LassoIcon),
   LassoSelect: hi(LassoSelectIcon),
-  Layers2: hi(Layers02Icon),
+  Layers2: hi(Layers01Icon),
   LayersPlus: hi(LayersPlusIcon),
   Layout: hi(Layout01Icon),
   LayoutList: hi(LayoutListIcon),
@@ -313,10 +304,10 @@ export const icons: Table = {
   LineDotRightHorizontal: hi(LineDotRightHorizontalIcon),
   LineSquiggle: hi(LineSquiggleIcon),
   LineStyle: hi(LineStyleIcon),
-  Link2: hi(Link02Icon),
+  Link2: hi(LinkIcon),
   LinkBroken: hi(Unlink01Icon),
-  LinkHorizontal: hi(Link02Icon),
-  LinkHorizontalBroken: hi(Unlink02Icon),
+  LinkHorizontal: hi(LinkIcon),
+  LinkHorizontalBroken: hi(Unlink01Icon),
   LinkOff: hi(LinkOffIcon),
   ListChevronsDownUp: hi(ListChevronsDownUpIcon),
   ListCollapse: hi(ListCollapseIcon),

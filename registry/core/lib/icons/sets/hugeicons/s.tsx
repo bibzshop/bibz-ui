@@ -12,7 +12,6 @@ import SaveAllIcon from "@hugeicons/core-free-icons/SaveAllIcon";
 import SaveOffIcon from "@hugeicons/core-free-icons/SaveOffIcon";
 import ScaleIcon from "@hugeicons/core-free-icons/ScaleIcon";
 import ScalingIcon from "@hugeicons/core-free-icons/ScalingIcon";
-import BarcodeScanIcon from "@hugeicons/core-free-icons/BarcodeScanIcon";
 import ScanEyeIcon from "@hugeicons/core-free-icons/ScanEyeIcon";
 import ScanFaceIcon from "@hugeicons/core-free-icons/ScanFaceIcon";
 import ScanHeartIcon from "@hugeicons/core-free-icons/ScanHeartIcon";
@@ -74,7 +73,6 @@ import SignatureIcon from "@hugeicons/core-free-icons/SignatureIcon";
 import SignpostIcon from "@hugeicons/core-free-icons/SignpostIcon";
 import SignpostBigIcon from "@hugeicons/core-free-icons/SignpostBigIcon";
 import SirenIcon from "@hugeicons/core-free-icons/SirenIcon";
-import MusicNote04Icon from "@hugeicons/core-free-icons/MusicNote04Icon";
 import SkipBackIcon from "@hugeicons/core-free-icons/SkipBackIcon";
 import SkipForwardIcon from "@hugeicons/core-free-icons/SkipForwardIcon";
 import SkullIcon from "@hugeicons/core-free-icons/SkullIcon";
@@ -210,7 +208,6 @@ export const icons: Table = {
   SaveOff: hi(SaveOffIcon),
   Scale: hi(ScaleIcon),
   Scaling: hi(ScalingIcon),
-  ScanBarcode: hi(BarcodeScanIcon),
   ScanEye: hi(ScanEyeIcon),
   ScanFace: hi(ScanFaceIcon),
   ScanHeart: hi(ScanHeartIcon),
@@ -273,7 +270,6 @@ export const icons: Table = {
   Signpost: hi(SignpostIcon),
   SignpostBig: hi(SignpostBigIcon),
   Siren: hi(SirenIcon),
-  SixteenthNotes: hi(MusicNote04Icon),
   SkipBack: hi(SkipBackIcon),
   SkipForward: hi(SkipForwardIcon),
   Skull: hi(SkullIcon),

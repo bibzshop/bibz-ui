@@ -403,7 +403,7 @@
       "type": "registry:ui",
       "title": "Dither veil",
       "description": "Hides sensitive content behind a dithered veil: click or hold to reveal, auto-locks again.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -430,7 +430,7 @@
       "type": "registry:ui",
       "title": "Afterglow",
       "description": "A glowing aura that trails the pointer, a light ribbon that sweeps, and a halo that fades when a task completes.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/slot"],
       "files": [
         {
@@ -450,7 +450,7 @@
       "type": "registry:ui",
       "title": "Dot meter",
       "description": "A quota meter made of dots that pour in to the value, one or several goals, with a hover readout.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion"],
       "files": [
         {

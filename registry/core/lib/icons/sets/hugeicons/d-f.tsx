@@ -13,15 +13,8 @@ import DiameterIcon from "@hugeicons/core-free-icons/DiameterIcon";
 import DiamondMinusIcon from "@hugeicons/core-free-icons/DiamondMinusIcon";
 import DiamondPercentIcon from "@hugeicons/core-free-icons/DiamondPercentIcon";
 import DiamondPlusIcon from "@hugeicons/core-free-icons/DiamondPlusIcon";
-import DiceFaces01Icon from "@hugeicons/core-free-icons/DiceFaces01Icon";
-import DiceFaces02Icon from "@hugeicons/core-free-icons/DiceFaces02Icon";
-import DiceFaces03Icon from "@hugeicons/core-free-icons/DiceFaces03Icon";
-import DiceFaces04Icon from "@hugeicons/core-free-icons/DiceFaces04Icon";
-import DiceFaces05Icon from "@hugeicons/core-free-icons/DiceFaces05Icon";
-import DiceFaces06Icon from "@hugeicons/core-free-icons/DiceFaces06Icon";
 import DiffIcon from "@hugeicons/core-free-icons/DiffIcon";
 import DiscIcon from "@hugeicons/core-free-icons/DiscIcon";
-import Vynil02Icon from "@hugeicons/core-free-icons/Vynil02Icon";
 import Disc3Icon from "@hugeicons/core-free-icons/Disc3Icon";
 import DiscAlbumIcon from "@hugeicons/core-free-icons/DiscAlbumIcon";
 import DivideIcon from "@hugeicons/core-free-icons/DivideIcon";
@@ -54,7 +47,6 @@ import Pen01Icon from "@hugeicons/core-free-icons/Pen01Icon";
 import EggIcon from "@hugeicons/core-free-icons/EggIcon";
 import EggFriedIcon from "@hugeicons/core-free-icons/EggFriedIcon";
 import EggOffIcon from "@hugeicons/core-free-icons/EggOffIcon";
-import MusicNote02Icon from "@hugeicons/core-free-icons/MusicNote02Icon";
 import MusicIcon from "@hugeicons/core-free-icons/MusicIcon";
 import EllipseIcon from "@hugeicons/core-free-icons/EllipseIcon";
 import MoreVerticalCircle01Icon from "@hugeicons/core-free-icons/MoreVerticalCircle01Icon";
@@ -159,7 +151,7 @@ import FolderOpenDotIcon from "@hugeicons/core-free-icons/FolderOpenDotIcon";
 import FolderOutputIcon from "@hugeicons/core-free-icons/FolderOutputIcon";
 import FolderPenIcon from "@hugeicons/core-free-icons/FolderPenIcon";
 import FolderRootIcon from "@hugeicons/core-free-icons/FolderRootIcon";
-import FolderSearch2Icon from "@hugeicons/core-free-icons/FolderSearch2Icon";
+import FolderSearchIcon from "@hugeicons/core-free-icons/FolderSearchIcon";
 import FolderSymlinkIcon from "@hugeicons/core-free-icons/FolderSymlinkIcon";
 import FolderSyncIcon from "@hugeicons/core-free-icons/FolderSyncIcon";
 import FolderTreeIcon from "@hugeicons/core-free-icons/FolderTreeIcon";
@@ -172,7 +164,6 @@ import ForkliftIcon from "@hugeicons/core-free-icons/ForkliftIcon";
 import FormIcon from "@hugeicons/core-free-icons/FormIcon";
 import Forward01Icon from "@hugeicons/core-free-icons/Forward01Icon";
 import FuelIcon from "@hugeicons/core-free-icons/FuelIcon";
-import FullScreenIcon from "@hugeicons/core-free-icons/FullScreenIcon";
 import FilterIcon from "@hugeicons/core-free-icons/FilterIcon";
 import FunnelPlusIcon from "@hugeicons/core-free-icons/FunnelPlusIcon";
 import FunnelXIcon from "@hugeicons/core-free-icons/FunnelXIcon";
@@ -190,15 +181,9 @@ export const icons: Table = {
   DiamondMinus: hi(DiamondMinusIcon),
   DiamondPercent: hi(DiamondPercentIcon),
   DiamondPlus: hi(DiamondPlusIcon),
-  Dice1: hi(DiceFaces01Icon),
-  Dice2: hi(DiceFaces02Icon),
-  Dice3: hi(DiceFaces03Icon),
-  Dice4: hi(DiceFaces04Icon),
-  Dice5: hi(DiceFaces05Icon),
-  Dice6: hi(DiceFaces06Icon),
   Diff: hi(DiffIcon),
   Disc: hi(DiscIcon),
-  Disc2: hi(Vynil02Icon),
+  Disc2: hi(DiscIcon),
   Disc3: hi(Disc3Icon),
   DiscAlbum: hi(DiscAlbumIcon),
   Divide: hi(DivideIcon),
@@ -231,7 +216,7 @@ export const icons: Table = {
   Egg: hi(EggIcon),
   EggFried: hi(EggFriedIcon),
   EggOff: hi(EggOffIcon),
-  EighthNote: hi(MusicNote02Icon),
+  EighthNote: hi(MusicIcon),
   EighthNotes: hi(MusicIcon),
   Ellipse: hi(EllipseIcon),
   EllipsisVertical: hi(MoreVerticalCircle01Icon),
@@ -342,7 +327,7 @@ export const icons: Table = {
   FolderOutput: hi(FolderOutputIcon),
   FolderPen: hi(FolderPenIcon),
   FolderRoot: hi(FolderRootIcon),
-  FolderSearch2: hi(FolderSearch2Icon),
+  FolderSearch2: hi(FolderSearchIcon),
   FolderSymlink: hi(FolderSymlinkIcon),
   FolderSync: hi(FolderSyncIcon),
   FolderTree: hi(FolderTreeIcon),
@@ -355,7 +340,6 @@ export const icons: Table = {
   Form: hi(FormIcon),
   Forward: hi(Forward01Icon),
   Fuel: hi(FuelIcon),
-  Fullscreen: hi(FullScreenIcon),
   Funnel: hi(FilterIcon),
   FunnelPlus: hi(FunnelPlusIcon),
   FunnelX: hi(FunnelXIcon),

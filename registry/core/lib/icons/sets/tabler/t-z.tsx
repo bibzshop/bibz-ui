@@ -27,6 +27,7 @@ import IconTrendingUpDown from "@tabler/icons-react/icons/IconTrendingUpDown";
 import IconTriangle from "@tabler/icons-react/icons/IconTriangle";
 import IconTriangleDashed from "@tabler/icons-react/icons/IconTriangleDashed";
 import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
+import IconTrowel from "@tabler/icons-react/icons/IconTrowel";
 import IconTruck from "@tabler/icons-react/icons/IconTruck";
 import IconDeviceTv from "@tabler/icons-react/icons/IconDeviceTv";
 import IconUmbrella from "@tabler/icons-react/icons/IconUmbrella";
@@ -53,6 +54,7 @@ import IconVenus from "@tabler/icons-react/icons/IconVenus";
 import IconVideoOff from "@tabler/icons-react/icons/IconVideoOff";
 import IconVirus from "@tabler/icons-react/icons/IconVirus";
 import IconVirusOff from "@tabler/icons-react/icons/IconVirusOff";
+import IconVolcano from "@tabler/icons-react/icons/IconVolcano";
 import IconVolume from "@tabler/icons-react/icons/IconVolume";
 import IconWallet from "@tabler/icons-react/icons/IconWallet";
 import IconWallpaper from "@tabler/icons-react/icons/IconWallpaper";
@@ -106,6 +108,7 @@ export const icons: Table = {
   Triangle: IconTriangle,
   TriangleDashed: IconTriangleDashed,
   TriangleExclamationPoint: IconAlertTriangle,
+  Trowel: IconTrowel,
   Truck: IconTruck,
   Tv: IconDeviceTv,
   TvMinimal: IconDeviceTv,
@@ -136,6 +139,7 @@ export const icons: Table = {
   VideoOff: IconVideoOff,
   Virus: IconVirus,
   VirusOff: IconVirusOff,
+  Volcano: IconVolcano,
   Volume: IconVolume,
   VolumeOff: IconVolume,
   WalletMinimal: IconWallet,

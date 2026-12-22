@@ -512,7 +512,7 @@
         }
       ],
       "categories": ["agents", "identity"],
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "meta": {
         "tags": ["agent-avatar", "face", "state-ring", "working", "mascot"],
         "useCases": ["compact agent avatar with live status", "chat header agent identity"]
@@ -544,7 +544,7 @@
         }
       ],
       "categories": ["agents", "identity"],
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "meta": {
         "tags": ["agent-card", "profile", "tools", "model", "activity", "directory"],
         "useCases": ["agent directory tile", "live agent status and capability card"]
@@ -623,7 +623,7 @@
         "tags": ["agent-editor", "wizard", "builder", "prompt", "permissions", "config"],
         "useCases": ["create or customize an ai agent", "step-by-step agent setup wizard"]
       },
-      "dependencies": ["motion@15.0.2"]
+      "dependencies": ["motion@15.0.3"]
     },
     {
       "name": "agent-roster",

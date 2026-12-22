@@ -39,7 +39,6 @@ import PencilOffIcon from "@hugeicons/core-free-icons/PencilOffIcon";
 import PencilRulerIcon from "@hugeicons/core-free-icons/PencilRulerIcon";
 import PentagonIcon from "@hugeicons/core-free-icons/PentagonIcon";
 import PercentIcon from "@hugeicons/core-free-icons/PercentIcon";
-import UserIcon from "@hugeicons/core-free-icons/UserIcon";
 import PersonStandingIcon from "@hugeicons/core-free-icons/PersonStandingIcon";
 import BikeIcon from "@hugeicons/core-free-icons/BikeIcon";
 import AccessibilityIcon from "@hugeicons/core-free-icons/AccessibilityIcon";
@@ -63,7 +62,7 @@ import PinOffIcon from "@hugeicons/core-free-icons/PinOffIcon";
 import Pizza01Icon from "@hugeicons/core-free-icons/Pizza01Icon";
 import PlaneLandingIcon from "@hugeicons/core-free-icons/PlaneLandingIcon";
 import PlaneTakeoffIcon from "@hugeicons/core-free-icons/PlaneTakeoffIcon";
-import Plug02Icon from "@hugeicons/core-free-icons/Plug02Icon";
+import PlugIcon from "@hugeicons/core-free-icons/PlugIcon";
 import PlugZapIcon from "@hugeicons/core-free-icons/PlugZapIcon";
 import AddCircleIcon from "@hugeicons/core-free-icons/AddCircleIcon";
 import PocketKnifeIcon from "@hugeicons/core-free-icons/PocketKnifeIcon";
@@ -116,7 +115,6 @@ import RefreshCwOffIcon from "@hugeicons/core-free-icons/RefreshCwOffIcon";
 import RefrigeratorIcon from "@hugeicons/core-free-icons/RefrigeratorIcon";
 import RegexIcon from "@hugeicons/core-free-icons/RegexIcon";
 import RemoveFormattingIcon from "@hugeicons/core-free-icons/RemoveFormattingIcon";
-import RepeatOne01Icon from "@hugeicons/core-free-icons/RepeatOne01Icon";
 import RepeatIcon from "@hugeicons/core-free-icons/RepeatIcon";
 import RepeatOffIcon from "@hugeicons/core-free-icons/RepeatOffIcon";
 import ReplaceIcon from "@hugeicons/core-free-icons/ReplaceIcon";
@@ -177,7 +175,6 @@ export const icons: Table = {
   PencilRuler: hi(PencilRulerIcon),
   Pentagon: hi(PentagonIcon),
   Percent: hi(PercentIcon),
-  Person: hi(UserIcon),
   PersonArmsSpread: hi(PersonStandingIcon),
   PersonCycling: hi(BikeIcon),
   PersonStanding: hi(PersonStandingIcon),
@@ -202,7 +199,7 @@ export const icons: Table = {
   Pizza: hi(Pizza01Icon),
   PlaneLanding: hi(PlaneLandingIcon),
   PlaneTakeoff: hi(PlaneTakeoffIcon),
-  Plug2: hi(Plug02Icon),
+  Plug2: hi(PlugIcon),
   PlugZap: hi(PlugZapIcon),
   PlusCircle: hi(AddCircleIcon),
   PocketKnife: hi(PocketKnifeIcon),
@@ -255,7 +252,6 @@ export const icons: Table = {
   Refrigerator: hi(RefrigeratorIcon),
   Regex: hi(RegexIcon),
   RemoveFormatting: hi(RemoveFormattingIcon),
-  Repeat1: hi(RepeatOne01Icon),
   Repeat2: hi(RepeatIcon),
   RepeatOff: hi(RepeatOffIcon),
   Replace: hi(ReplaceIcon),

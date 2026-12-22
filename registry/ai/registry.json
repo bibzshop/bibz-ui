@@ -23,7 +23,7 @@
       "type": "registry:lib",
       "title": "Code highlighter",
       "description": "A fine-grained Shiki bundle with a token cache, plus the Streamdown code plugin built on it.",
-      "dependencies": ["shiki@4.6.1", "streamdown@2.8.0"],
+      "dependencies": ["shiki@4.7.0", "streamdown@2.8.3"],
       "files": [
         {
           "path": "lib/highlighter.ts",
@@ -46,7 +46,7 @@
       "type": "registry:ui",
       "title": "Shimmer",
       "description": "A label with a highlight sweeping across it, for work in progress.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion"],
       "files": [
         {
@@ -66,7 +66,7 @@
       "type": "registry:ui",
       "title": "Action loader",
       "description": "An animated glyph for what an agent is doing (think, tool, write, search, success, error), six designs, with a shimmering label.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/shimmer", "@bibz/dither-kit"],
       "files": [
         {
@@ -105,7 +105,7 @@
       "type": "registry:ui",
       "title": "Code Block",
       "description": "Highlighted code with light and dark themes, line numbers, a header, copy and a language selector.",
-      "dependencies": ["shiki@4.6.1"],
+      "dependencies": ["shiki@4.7.0"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -152,7 +152,7 @@
       "type": "registry:ui",
       "title": "Message",
       "description": "A chat message (user bubble or full-width answer) with streaming markdown, actions and branches.",
-      "dependencies": ["streamdown@2.8.0"],
+      "dependencies": ["streamdown@2.8.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -441,7 +441,7 @@
       "type": "registry:ui",
       "title": "Activity Thread",
       "description": "What the agent did, as a collapsible thread of steps: live headline, elapsed time, sources, nested runs.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -476,7 +476,7 @@
       "type": "registry:ui",
       "title": "Chat Bubble",
       "description": "A draggable liquid orb that opens a chat panel, anchored on the side it rests on.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/button"],
       "files": [
         {
@@ -537,7 +537,7 @@
       ],
       "categories": ["ai", "chat"],
       "docs": "Markdown is rendered by Streamdown, which styles itself with Tailwind classes: let Tailwind scan it by adding `@source \"<path to>/node_modules/streamdown/dist/*.js\";` to your CSS.",
-      "dependencies": ["streamdown@2.8.0"],
+      "dependencies": ["streamdown@2.8.3"],
       "meta": {
         "replaces": ["user-turn", "agent-turn", "turn-actions"],
         "parts": {
@@ -604,7 +604,7 @@
         "tags": ["approval", "permission", "human-in-the-loop", "hitl", "guard", "confirm"],
         "useCases": ["approve dangerous tool execution", "human-in-the-loop decision prompt"]
       },
-      "dependencies": ["motion@15.0.2"]
+      "dependencies": ["motion@15.0.3"]
     },
     {
       "name": "context-gauge",
@@ -630,7 +630,7 @@
       "type": "registry:ui",
       "title": "Diff Viewer",
       "description": "A file diff, unified or side by side, highlighted, with line numbers, folded unchanged runs, a file header and a list of changed files.",
-      "dependencies": ["shiki@4.6.1"],
+      "dependencies": ["shiki@4.7.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/highlighter", "@bibz/button", "@bibz/slot"],
       "files": [
         {
@@ -665,7 +665,7 @@
       "type": "registry:ui",
       "title": "Log View",
       "description": "Terminal-like output without a terminal: ANSI colours in theme roles, virtualised lines, follow with jump to bottom, search, copy, wrap and a status bar.",
-      "dependencies": ["@tanstack/react-virtual@3.14.28"],
+      "dependencies": ["@tanstack/react-virtual@3.15.4"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button", "@bibz/copy-button", "@bibz/slot"],
       "files": [
         {
@@ -734,7 +734,7 @@
       "type": "registry:ui",
       "title": "Voice Pill",
       "description": "A microphone trigger that expands into a recording capsule with live equalizer bars, an elapsed timer, a partial transcript chip, and cancel/send controls.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/button", "@bibz/spinner"],
       "files": [
         {
@@ -754,7 +754,7 @@
       "type": "registry:ui",
       "title": "Message Scroller",
       "description": "An agentic conversation scroller with turn anchoring, smart stream tracking, jitter-free history prepend, a hairline jump rail and a jump-to-latest pill.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/button", "@bibz/spinner"],
       "files": [
         {
@@ -774,7 +774,7 @@
       "type": "registry:ui",
       "title": "Log Stream",
       "description": "A structured log stream viewer with a latency tick-tape strip, level filters, search, live pause buffering, and expandable inline JSON metadata drawers.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
