@@ -1,29 +1,100 @@
 ---
-
 name: bibz-ui
-description: Build React UI with Bibz UI, the `@bibz` shadcn registry (also the `@bibzshop/ui` package) - find, install, compose and theme its components. Use whenever you create or change UI (a page, form, table, kanban, calendar, chart, dashboard, chat, animation, background effect, theme) in a project that has `@bibz` in components.json, a `src/styles/bibz/` folder or `@bibzshop/ui` in package.json, or when asked to use Bibz UI. Read it before writing any component by hand.
+description: Build React UI with Bibz UI, the `@bibz` shadcn registry (also the `@bibzshop/ui` package) - find, install, compose and theme its components. Use whenever you create or change UI (a page, form, table, kanban, calendar, chart, dashboard, chat, landing page, animation, background effect, theme) in a project that has `@bibz` in components.json, a `src/styles/bibz/` folder or `@bibzshop/ui` in package.json, or when asked to use Bibz UI. Read it before writing any component by hand.
 ---
 
 # Building with Bibz UI
 
-Bibz UI is about 140 React components (React 19, Tailwind 4, TypeScript strict, on Radix, Base UI or UI SDK) served as a shadcn registry named `@bibz` backed by the npm package `@bibzshop/ui`: `shadcn add @bibz/<name>` writes a one-line re-export of the package where the component would sit (it follows the library: `pnpm update @bibzshop/ui` brings new versions), and `@bibz/<name>-src` copies the source instead (to change it from the inside; it stops following). Import from `@/components/...` either way. Prefer the plain name; take `-src` only when a component must change inside, never for the theme, the icons or a provider alone. A theme made of independent layers (below) gives them their look. Your job is to **find the component that exists, install it, compose it** — not to write one.
+About 330 React components, blocks included (React 19, Tailwind 4, TypeScript strict; on Radix, Base UI or UI SDK). Your job is to **find the component that exists, install it, compose it**, not to write one.
 
-Next to this file: `components.md` (every item, one line each: grep it) and `recipes.md` (ten worked screens: theme root, app shell, settings form, CRUD table, kanban, chat, dashboard, landing, agents, app with login and settings).
+A project takes them in one of two ways; look at which one it uses and keep it:
+
+- **Registry** (`@bibz` in `components.json`): `npx shadcn@latest add @bibz/<name> -y -o`, then import from `@/components/…`. The file written is a one-line re-export of `@bibzshop/ui`, so `pnpm update @bibzshop/ui` brings new versions. `@bibz/<name>-src` copies the source instead, only for a component you must change inside; never for the theme or the icons.
+- **Package** (`@bibzshop/ui` in `package.json`, no `@bibz`): `import { Button } from "@bibzshop/ui/button"`, one path per item name below, or a family (`@bibzshop/ui/base`). See "By import".
+
+Next to this file: `components.md` (every item, one line each: grep it) and `recipes.md` (twelve worked screens: theme root, app shell, settings form, CRUD table, kanban, chat, dashboard, landing, agents, login and settings, chart card, list page).
 
 ## Three rules
 
-1. **Icons only from `@/lib/icons`**, under their Lucide names (`import { ChevronDown, Search } from "@/lib/icons"`). Never `lucide-react` or any icon package: the theme swaps the set.
-2. **Tokens and roles only, never a raw colour.** `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-primary`, `border-border`, `bg-surface-raised`, `border-line`, `rounded-(--card-radius)`, `shadow-(--card-shadow)`, `text-success|warning|info|destructive`, `var(--chart-1)`…`--chart-5`. No `bg-white`, `text-gray-500`, `#hex`, `dark:` colour pairs: they break every style, palette and dark mode.
+1. **Icons only from `@/lib/icons`** (package: `@bibzshop/ui/icons`), under their Lucide names (`import { ChevronDown, Search } from "@/lib/icons"`). Never `lucide-react` or any icon package: the theme swaps the set.
+2. **Tokens and roles only, never a raw colour.** `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-primary`, `border-border`, `bg-surface-raised`, `border-line`, `rounded-(--card-radius)`, `shadow-(--card-shadow)`, `text-success|warning|info|destructive`, `var(--chart-1)`…`--chart-5`. No `bg-white`, `text-gray-500`, `#hex`, `dark:` colour pairs: they break every style, palette and dark mode. The smallest text is `text-2xs`.
 3. **The style owns the look.** Do not restyle a component to change its identity (corners, shadows, borders, fonts): pick or write a style. `className` is for layout (size, spacing, grid).
+
+## Find a component
+
+| I need | Use |
+| --- | --- |
+| A button, a choice among a few | `button` `icon-button` `button-group`; one of two to five views: `segmented-control`; on or off: `switch` `toggle` `toggle-chip` (a filter); one of a list: `radio-group`, or `toggle-group` in a toolbar; a value in a range: `slider` |
+| A form | `field` (layout) + `input` `select` `checkbox` `switch` `textarea`…; `form` for react-hook-form validation |
+| A typed field | `number-field` `money-field` `duration-field` `time-field` `stepper` `number-scrubber` `weekday-picker` `input-otp` `rating` `color-picker` `password-input` `path-field`; a key chord: `shortcut-recorder` (shown with `kbd`); an icon and its colour: `icon-picker` |
+| Pick from a list, dates, files | `combobox` `autocomplete` (free text + suggestions) `multi-select` `tags-input` `choice-cards` `image-select` `date-picker` `date-time-picker` `calendar` `mini-calendar` `recurrence-picker` `file-upload`; a round menu you turn: `dial` |
+| Search, edit in place | `search-input` (debounced, shortcut) `editable` |
+| A data table (sort, filter, edit, 10k rows, server mode, saved views, tree rows) | `data-table`; ready-made: `table-users` `table-invoices` `table-virtual` `table-rich` `table-tree`. Static rows: `table` |
+| Filters as chips over any list or board | `filter-bar` (field, operator, value, saved views; `filterItems` runs them). `data-table` has its own |
+| Something to do on selected rows | `action-bar` (floats up with the count and the actions) |
+| A long list, thousands of rows, infinite loading | `virtual-list` (sticky groups, keyboard); a table: `data-table`; a short list row: `item` |
+| One data set in several views | `data-view` (tabs, search, facets, detail sheet) with `views-roadmap` `views-catalog` ready-made; visual grids: `media-grid` (bento, masonry) `accordion-gallery` `flex-carousel` `constellation-grid` |
+| Rich cells: progress, sparkline, delta, avatars, money, dates, tags | `data-cells`; inline charts: `micro-chart` |
+| A kanban, a sortable list | `kanban` (`kanban-issues` `kanban-crm` `kanban-swimlanes`), `sortable` |
+| A calendar of events, a planning, a timeline of tasks | `big-calendar` (`calendar-planning`), `gantt` (`gantt-roadmap`) |
+| A chart | `chart` (Recharts; `ChartCard` + `ChartReadout` + `ChartScrub` for a header that reads the hovered point); `sankey-chart`; uptime: `status-bars`; activity by day: `activity-heatmap`; allocation: `ratio-balancer`; inline: `micro-chart` |
+| A dashboard | `stat-card` + `chart` + `number-ticker`; whole: `dashboard-shell`; tiles to drag and resize: `dashboard` (`dashboard-analytics`) |
+| A node graph or workflow editor | canvas and parts: `flow` `flow-node` `flow-handle` `flow-edge` `flow-nodes`; a builder (n8n-like): `flow-editor` + `flow-node-kinds`; ready: `flow-agent-builder` `flow-automation-builder` `flow-etl-pipeline` |
+| A laid-out diagram | `flow-layout`; ready: `flow-org-chart` `flow-mind-map` `flow-state-machine` `flow-data-lineage` `flow-decision-tree` `flow-dependency-graph` `flow-ci-pipeline` `flow-swimlanes` |
+| A network graph (knowledge, social, dependencies) | `graph` + `graph-layout` `graph-controls` `graph-search` `graph-legend` `graph-tooltip` `graph-node-details` `graph-minimap`; ready: `graph-knowledge` `graph-social-network` `graph-service-map` `graph-citations` |
+| A 3D part to show or tune | `model-viewer` `print-material` `material-swatch` `parameter-panel` |
+| A chat | `chat` (screen) or `chatbot` (whole workspace); parts: `message-scroller` `conversation` `message` `chat-bubble` `prompt-input` `suggestion` `actions` `sources` `citations` `model-selector` `speech-input` `voice-pill` |
+| What an agent does | its steps on one rail: `run` (`tool`, `reasoning`, `plan` and `task` are its rows; `activity-thread` draws it all from data); right now: `action-loader`; approve a call, a plan, a question: `approval-card`; tokens: `context-gauge` |
+| Code, changes, output, files | `code-block` `diff-viewer` `log-view` (terminal) `log-stream` (structured) `file-tree` `json-inspector` |
+| The home of an agent app | `command-center` (what needs you, runs in progress, a prompt) |
+| An agent's face, card, team, settings | `persona` (its character, plain JSON) `persona-creator` `agent-mascot` `agent-avatar` `agent-card` `agent-roster` `agent-icon` (provider marks) `agent-editor` `agent-launcher` `session-list`; MCP servers and skills: `connector-card` |
+| An app frame | `sidebar` + `page-header` or `view-header`, `mobile-dock` `breadcrumb` `branched-menu` `toolbar`; ready: `app-shell` `page-shell`; parts: `workspace-switcher` `user-menu` |
+| Move around | `tabs` `navigation-menu` `menubar` `pagination` `table-of-contents` (follows the reading) `command` (palette) `resizable` |
+| Something over the page | `dialog` `sheet` `drawer` `popover` `dropdown-menu` `context-menu` `hover-card` `tooltip` `sonner` (toasts); "are you sure": `confirm-dialog` (`await confirm()`) or `alert-dialog`; images: `lightbox`; a guided tour: `tour` |
+| Status, empty, loading | `badge` `status-indicator` `status-capsule` `status-mark` `alert` (inline) `banner` (page-wide) `empty` `skeleton` `spinner` `progress`; a reading in a range: `meter`; against a target: `pace-bar`; a crash in one part: `error-boundary` |
+| A block of content | `card` `accordion` `collapsible` `carousel` `separator` `scroll-area` `aspect-ratio` |
+| Text, dates, facts | `relative-time` ("5 minutes ago", live) `show-more` (cut long text or lists) `description-list` `activity-feed` (events by day) `timeline` `tree` `avatar` `avatar-group` `copy-button` |
+| Notifications, comments | `notification-center` `comment-thread` |
+| Mail, files | `inbox` (three panes) `file-manager` (grid or list, upload, preview) |
+| Row gestures, A-or-B choice | `swipe-actions` `duel` |
+| Media, images, codes | `media-player` `image-viewer` `image-compare` `image-reveal` `dither-image` `sand-away` `qr-code` |
+| A markdown editor | `markdown-editor` |
+| A rich text editor (Notion-like, comments, e-mail) | `block-editor` (all of it) or `rich-text-editor` + `editor-toolbar` `editor-bubble-menu` `editor-slash-command` `editor-mention` `editor-table`…; chat field: `editor-composer`; read-only: `rich-text-viewer`; ready: `document-page` `rich-comment-thread` `email-composer` |
+| A whiteboard | `whiteboard` + `whiteboard-toolbar` `whiteboard-library` `whiteboard-export-menu` `whiteboard-collaborators`; static: `whiteboard-viewer`; ready: `brainstorm-board` `wireframe-sketch` `retro-board` |
+| A landing page | `landing-hero` `landing-features` `pricing` `landing-footer` |
+| Login, sign-up, 2FA, password reset | `auth-login` `auth-signup` `auth-otp` `auth-forgot-password`; your own: `auth-shell` |
+| Settings, billing, admin | `settings-page` (your own: `settings`) `billing` (plan, usage, invoices) `team-members` `api-keys` `env-editor` `ip-allowlist` `job-queue` `integrations` `csv-import` |
+| Onboarding, changelog, error pages | `onboarding` `changelog-timeline` `error-pages` |
+| Animated text, icons, numbers | `text-reveal` `text-scramble` `text-typewriter` `text-shimmer` `text-rotate` `number-ticker` `number-roll` `animated-icons` `stamp` |
+| Entrances, scroll, pointer | `reveal` `stagger` `marquee` `parallax` `scroll-progress`; `magnetic` `tilt` `spotlight` `ripple`; SVG: `draw` `morph` |
+| A glass, liquid, pixel or paper look everywhere; other motion; a gradient or grid behind the page | not a component: the theme's material, animation and atmosphere (below) |
+| A background or effect in one place | `effect-surface` (any effect, one wrapper) `grainient` `mesh-gradient` `ambient-background` `dither` `ascii` `liquid-glass` `afterglow` `dot-matrix`; hide a secret: `dither-veil` |
+| A media card (film, book, album) | `poster-card` |
+
+Not in the table: with a `bibz` MCP server, `search_components("<two or three words>")` then `get_component(name)` for props and a snippet. Without it, `grep -i "<word>" components.md`. With only the shadcn MCP server, `search_items_in_registries` with `registries: ["@bibz"]` and **one word**, and `get_item_examples_from_registries` with an exact item name only (a broad word returns 200 kB). If nothing fits, compose primitives; only then write a component, with the same rules.
+
+## Install and use
+
+- `npx shadcn@latest add @bibz/<name> [@bibz/<name>…] -y -o < /dev/null`. Dependencies (items and npm packages) come along. `-o` also writes over a `-src` copy the project owns when it is a dependency: check `git status` after.
+- Where it lands: primitives `@/components/ui/<name>`, patterns `@/components/<name>`, templates `@/components/blocks/<name>`, libraries `@/lib/…`. Multi-file components import by file (`@/components/ui/data-table/data-table`, `…/data-table/types`).
+- **Know the parts and props before using it**: `get_component(name)`; or the types of the file it re-exports, whose header comment gives the parts, the main props and a sketch: `@bibzshop/ui/data/ui/filter-bar/filter-bar` is `node_modules/@bibzshop/ui/dist/data/ui/filter-bar/filter-bar.d.ts`.
+- A **template** (`kanban-issues`, `table-users`, `chat`…) renders with fixture data: give it your data through its props. To change its structure, add its `-src`.
+
+### By import
+
+- `pnpm add @bibzshop/ui`; CSS: `@import "tailwindcss"; @import "@bibzshop/ui/styles.css";`.
+- `@bibzshop/ui/<item>` for one component; families: `/core /base /patterns /agents /data /gantt /flow /graph /three /editor /whiteboard /ai /motion /fx /blocks`. Theme: `@bibzshop/ui/theme`.
+- Base UI: `@bibzshop/ui/base-ui/<item>`; UI SDK: `@bibzshop/ui/ui-sdk/<item>`.
+- Charts, the big calendar, markdown, code, flow, graph, 3D, editor and whiteboard need their own packages: `get_component` or the package's README gives the `pnpm add` line. `Can't resolve 'recharts'` and `Could not resolve "recharts" imported by "@bibzshop/ui"` mean that.
 
 ## Set a project up (once)
 
 Already done if `components.json` declares `@bibz` and `src/lib/theme.tsx` exists. Otherwise:
 
 1. `npx shadcn@latest init` (needs the `@/` alias on `src/`).
-2. In `components.json`: `"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }`. That is Radix, the default; for Base UI use `https://ui.bibz-lab.fr/r/base-ui/{name}.json`, for UI SDK (beta) `https://ui.bibz-lab.fr/r/ui-sdk/{name}.json` (then `@import "@ui-sdk/core/layer.css";` first in the main CSS). Same items, names, props (`asChild`, `onOpenChange`…) and look on all three: keep the URL the project already has, and never mix two libraries. With the package: `@bibzshop/ui/base-ui/<family>`, `@bibzshop/ui/ui-sdk/<family>`.
-3. `npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o < /dev/null` — styles: flat, modern, notion, tonal, glass, neumorph, clay, brutalist, myne, bitmap, nothing (`@bibz/styles-all` for all). `-o` is required: `-y` alone stops at "file already exists".
-4. Main CSS: keep exactly these lines and delete what `shadcn init` wrote (`@import "shadcn/tailwind.css"`, the `@theme inline`, `:root`, `.dark` and `@layer base` blocks). Bibz defines every token; shadcn's copies would override the theme.
+2. In `components.json`: `"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }`: Radix, the default. Base UI: `…/r/base-ui/{name}.json`; UI SDK (beta): `…/r/ui-sdk/{name}.json`, then `@import "@ui-sdk/core/layer.css";` first in the main CSS. Same items, props and look: keep the URL a project already has, never mix two.
+3. `npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o < /dev/null`. Styles: flat, modern, tonal, glass, neumorph, clay, brutalist, bitmap, notion, nothing, myne, and after a brand: apple, claude, perplexity, linear, vercel, stripe, raycast, supabase (`@bibz/styles-all` for all). `-o` is required: `-y` alone stops at "file already exists".
+4. Main CSS: keep exactly these lines and delete what `shadcn init` wrote (`@import "shadcn/tailwind.css"`, the `@theme inline`, `:root`, `.dark` and `@layer base` blocks): shadcn's tokens would override the theme.
 
    ```css
    @import "tailwindcss";
@@ -37,76 +108,18 @@ Already done if `components.json` declares `@bibz` and `src/lib/theme.tsx` exist
    ```tsx
    import { DEFAULT_THEME, ThemeProvider, withStyle } from "@/lib/theme";
 
-   <ThemeProvider defaultTheme={withStyle(DEFAULT_THEME, "notion")}>
-     <App />
-   </ThemeProvider>
+   const defaultTheme = withStyle(DEFAULT_THEME, "notion");
+   <ThemeProvider defaultTheme={defaultTheme}><App /></ThemeProvider>
    ```
 
-By import instead of by copy: `import { Button } from "@bibzshop/ui/base"` (entries `/core /base /patterns /agents /data /gantt /flow /graph /three /editor /whiteboard /ai /motion /fx /blocks`), with `@import "@bibzshop/ui/styles.css";` after Tailwind. Same components, same rules; the theme and the icons come from `@bibzshop/ui/core`.
-
-## Find a component
-
-| I need                                                                           | Use                                                                                                                                                                                                                                                                                |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A form                                                                           | `field` (layout) + `input` `select` `checkbox` `switch` `textarea`…; `form` for react-hook-form validation                                                                                                                                                                         |
-| Typed fields                                                                     | `number-field` (spin-button keys, hold-to-repeat, Intl format) `money-field` `duration-field` `time-field` `stepper` `number-scrubber` `weekday-picker` `input-otp` `rating` `color-picker` `password-input`; a chord: `shortcut-recorder` (display: `KeyChord` in `kbd`); an icon id and colour: `icon-picker`                                    |
-| Pick from a list, dates, files                                                   | `combobox` `autocomplete` (free text + suggestions) `multi-select` `tags-input` `choice-cards` `image-select` `date-picker` `date-time-picker` `calendar` `mini-calendar` `recurrence-picker` `file-upload`; a radial menu of rings you turn live: `dial` (a round button, a `DialHotspot` gesture or any event via its handle; rings or a `DialSlider`; arc, oval or line)                                                                                                                 |
-| Search, edit in place                                                            | `search-input` (debounced, shortcut) `editable` (click-to-edit text)                                                                                                                                                                                                               |
-| A data table (sort, filter, edit, 10k rows, server mode, saved views, tree rows) | `data-table`; ready-made: `table-users` `table-invoices` `table-virtual` `table-rich` `table-tree`. Static rows: `table`                                                                                                                                                           |
-| Multi-view Notion-style data switcher & visual grids                             | `data-view` (shared tabs, search, facets, pagination, detail sheet); views: `constellation-grid` (Constellation ↔ Sphere WebGL2) `flex-carousel` (liquid-glass edge distortion) `accordion-gallery` `media-grid` (bento, masonry, cards, list); combos: `views-roadmap` `views-catalog` |
-| Rich cells: progress, sparkline, delta, avatars, money, dates, tags              | `data-cells` (on the raw value); inline charts: `micro-chart`                                                                                                                                                                                                                      |
-| A kanban, a sortable list                                                        | `kanban` (`kanban-issues` `kanban-crm` `kanban-swimlanes`), `sortable`                                                                                                                                                                                                             |
-| A calendar of events, a planning                                                 | `big-calendar` (`calendar-planning`); a timeline of tasks: `gantt` (`gantt-roadmap`)                                                                                                                                                                                               |
-| A node graph, workflow editor, pipeline diagram                                  | `flow` (canvas, controls, zoom slider, minimap, `flow.css`), `flow-node` (status comet/flash/shake, toolbar), `flow-handle` (typed ports), `flow-edge` (pulse, current, draw-in, connection line), `flow-nodes` (placeholder, annotation, resizable group, data schema)                |
-| A laid-out graph: org chart, mind map, state machine, lineage, DAG, swimlanes     | `flow-layout` (`FlowLayout` + `FlowLayoutControls`, `useFlowLayout`, `layoutFlow`: Dagre or ELK, animated, groups as sub-flows); ready views: `flow-org-chart`, `flow-mind-map`, `flow-state-machine`, `flow-data-lineage`, `flow-decision-tree`, `flow-dependency-graph`, `flow-ci-pipeline`, `flow-swimlanes` |
-| A network graph: knowledge map, social network, dependencies, citations          | `graph` (Sigma.js WebGL, colours from the style, `colorBy`, `nodeSize`/`edgeSize` mappings, neighbour highlight, SVG fallback) + `graph-layout` (ForceAtlas2 in a worker, circular, circlepack, Louvain `GraphCommunities`) `graph-controls` `graph-search` `graph-legend` `graph-tooltip` `graph-node-details` `graph-minimap`; ready-made: `graph-knowledge` `graph-social-network` `graph-service-map` `graph-citations` |
-| A 3D part to show or tune: printed parts, assemblies, filaments                  | `model-viewer` (parts as arrays in mm, Z up: orbit, views, bed grid, build volume, dimensions, section, explode, selection; toolbar parts), `print-material` (filament finishes and layer lines; `createPrintMaterial`, `usePrintMaterial`), `material-swatch` (dozens of swatches, one shared renderer), `parameter-panel` (declared parameters: numbers, switches, text, choices; presets, `onChange`/`onCommit`). By import, `@bibzshop/ui/three` needs `three @react-three/fiber @react-three/drei` (optional peers) |
-| A workflow builder (n8n, Zapier, LangGraph-like)                                | `flow-node-kinds` (17 kinds from one spec each, typed ports, in-node params; `FLOW_KINDS`, `defineFlowKind`), `flow-editor` (`FlowEditor`, `FlowEditorCanvas`, `FlowPalette`, `FlowInspector`, `FlowRunPanel`, menu, undo, clipboard, shortcuts, run); ready: `flow-agent-builder`, `flow-automation-builder`, `flow-etl-pipeline` |
-| A chart                                                                          | `chart` (Recharts, with `mode="default" \| "dot" \| "dither"`; `ChartCard` + `ChartReadout` + `ChartScrub` for a header that reads the hovered point); flow: `sankey-chart`; uptime: `status-bars`; calendar activity: `activity-heatmap`; allocation: `ratio-balancer`; JSON tree & diff: `json-inspector`; inline: `micro-chart`                                        |
-| Notifications, comments                                                          | `notification-center`, `comment-thread`                                                                                                                                                                                                                                            |
-| A dashboard                                                                      | `stat-card` (KPI, delta, sparkline) + `chart` + `number-ticker`; ready-made shell: `dashboard-shell`; tile grid (static, drag, resize, free): `dashboard` (`dashboard-analytics`)                                                                                                  |
-| A chat or agent UI                                                               | `chatbot` (complete drop-in workspace block) or `chat` (screen); parts: `message-scroller` (turn anchoring + jump rail) `conversation` `message` `prompt-input` `voice-pill` (live waveform capsule) `activity-thread` `tool` `reasoning` `sources` `model-selector` `chat-bubble` |
-| An AI agent's face, card or team list | `persona` (the agent's character: five designs — pixel, bitmap, morph, paper, line — × five kinds × thirteen parts, eight moods; `PersonaLook` is plain JSON) `persona-creator` (build one) `agent-mascot` (the pixel bot) `agent-avatar` `agent-card` `agent-roster` (all take `persona`); provider marks: `agent-icon` |
-| What an agent is doing right now (think, tool, write…)                           | `action-loader` (six designs, shimmering label, success and error hold)                                                                                                                                                                                                            |
-| Create or edit an agent                                                          | `agent-editor` (character sheet: sections, persona stage, inventory; `draft.persona`; `AgentWizard` step by step from templates; pickers usable alone); launch one: `agent-launcher`                                                                                                                                                               |
-| MCP servers, skills, plugins; an agent's sessions                                | `connector-card`; `session-list` (by date, live elapsed time, rename, search)                                                                                                                                                                                                      |
-| An agent at work                                                                 | approve a tool call, plan or question: `approval-card`; context and token use: `context-gauge`; changes: `diff-viewer`; structured logs: `log-stream`; terminal output: `log-view`; files: `file-tree`                                                                             |
-| An app frame                                                                     | `sidebar` (multi-slot, 5 animated designs, branched sub-menus, flyout, hover-expand, appearance customizer, mobile dock mode; header toggle in `SidebarTriggerGroup` so its separator hides with it; `useSidebarLayout()` for the effective design) + `mobile-dock` (standalone bottom bar) + `page-header` / `view-header`; `branched-menu` `breadcrumb` `tabs` `command` (palette) `resizable` `toolbar` (buttons and toggles, one tab stop); ready-made: `app-shell` `page-shell` |
-| Something over the page                                                          | `dialog` `sheet` `drawer` `popover` `dropdown-menu` `alert-dialog` `confirm-dialog` (`await confirm()`, `await choose()`) `tooltip` `sonner` (toasts); images: `lightbox`; a guided tour: `tour`                                                                                   |
-| Status, empty, loading                                                           | `badge` `status-indicator` `status-capsule` `status-mark` `alert` (inline) `banner` (page-wide) `empty` `skeleton` `spinner` `progress`; a reading in a range: `meter`; against a target and a date: `pace-bar`; a crash in one part: `error-boundary`                                                            |
-| Row gestures, A-or-B choice                                                      | `swipe-actions` (swipe a list row to reveal actions) `duel` (Tinder-style swipeable versus/stack block with effects)                                                                                                                                                               |
-| Media, images, codes                                                             | `media-player` (`VideoPlayer`, `AudioPlayer`) `image-reveal` (7 reveal styles incl. sand) `sand-away` (Canvas2D grain dissolve/reform for images & DOM cards) `image-viewer` (zoom, loupe, HUD) `image-compare` (before/after & dither split) `dither-image` (Bayer 8×8 image dithering) `qr-code` `refine-frame` |
-| Details, history, hierarchy                                                      | `description-list` (term/value) `activity-feed` (events by day) `tree` (files, nested items) `avatar-group` (people); copy a value: `copy-button`                                                                                                                                  |
-| A markdown or code editor                                                        | `markdown-editor`; show code: `code-block`; inspect JSON/diff: `json-inspector`                                                                                                                                                                                                    |
-| A rich text editor (WYSIWYG, Notion-like, comments, e-mail)                     | `rich-text-editor` (root, prose, `editor.css`) + `editor-toolbar` `editor-bubble-menu` `editor-floating-menu` `editor-slash-command` `editor-mention` `editor-emoji` `editor-link` `editor-table` `editor-media` `editor-code-block` `editor-task-list` `editor-callout` `editor-drag-handle`; all of it: `block-editor`; chat field: `editor-composer`; read-only: `rich-text-viewer`; ready-made: `document-page` `rich-comment-thread` `email-composer` |
-| A whiteboard, a sketch, a diagram drawn by hand                                  | `whiteboard` (Excalidraw, `whiteboard.css`) + `whiteboard-toolbar` `whiteboard-library` `whiteboard-export-menu` `whiteboard-collaborators`; static preview: `whiteboard-viewer`; ready-made: `brainstorm-board` `wireframe-sketch` `retro-board` |
-| Animated text, icons or numbers                                                  | `animated-icons` (36 animated glyphs) `stamp` `text-reveal` `text-scramble` `text-typewriter` `text-shimmer` `text-rotate` `number-ticker`                                                                                                                                         |
-| Entrances and scroll                                                             | `reveal` `stagger` `marquee` `parallax` `scroll-progress` `timeline`; pointer: `magnetic` `tilt` `spotlight` `ripple`; SVG: `draw` `morph`                                                                                                                                         |
-| A glass / liquid / pixel / paper look for every surface | a **material** in the theme (`material: { id: "liquid" }`), not component edits |
-| Different motion everywhere (calm, spring, cinema, glitch) | an **animation** preset in the theme (`animation: "spring"`) |
-| A gradient, aurora or grid page background; paper cards, dotted charts | **atmosphere** in the theme (`atmosphere: { backdrop, targets }`) |
-| A background, texture or composable effect                                       | `effect-surface` (one-line wrapper for any effect) `grainient` `dither` `dither-veil` (privacy mask) `afterglow` `dot-meter` `mesh-gradient` `ambient-background` `ascii` `dot-matrix` `liquid-glass`                                                                              |
-| A media card (film, book, album)                                                 | `poster-card` (a pattern over `card`)                                                                                                                                                                                                                                              |
-| A login, sign-up, 2FA code, password reset                                       | `auth-login` `auth-signup` `auth-otp` `auth-forgot-password`; your own auth screen: `auth-shell` (centred or split, provider buttons, submit)                                                                                                                                      |
-| A whole app frame                                                                | `app-shell` `page-shell` `dashboard-shell` `chatbot`; parts: `workspace-switcher` `user-menu`                                                                                                                                                                                      |
-| A settings, ops or developer console page                                        | `settings-page` `env-editor` `api-keys` `ip-allowlist` `team-members` `job-queue` `csv-import` `integrations`; your own settings: `settings`                                                                                                                                       |
-| Onboarding, changelog, error pages, pricing                                      | `onboarding` `changelog-timeline` `error-pages` `pricing`                                                                                                                                                                                                                          |
-
-Not in the table, or preparing a new screen: if a `bibz` MCP server is connected, start with `list_categories` to see every shelf and sub-category, drill in with `browse_category(shelf, category?)`, refine with `search_components(query, shelf?, category?, effectAware?)` (searches names, tags and use-cases in English or French), then call `get_component(name)` for props, effect support and a usage snippet. Without MCP, `grep -i "<word>" components.md` (in this folder, grouped by shelf and sub-category). With only the shadcn MCP server: `search_items_in_registries` with `registries: ["@bibz"]` and a **one-word** query (it matches names fuzzily; "animated text" finds nothing useful), then `get_add_command_for_items`; never call `get_item_examples_from_registries` with a broad word (it returns the full source of every match: 200 kB for "kanban"), give it an exact item name. If nothing fits, compose primitives; only then write a new component, following the same rules.
-
-## Install and use
-
-- `npx shadcn@latest add @bibz/<name> [@bibz/<name>…] -y -o < /dev/null`. Dependencies (other items, npm packages) come along.
-- Where it lands: primitives `@/components/ui/<name>`, patterns `@/components/<name>`, templates `@/components/blocks/<name>`, libraries `@/lib/…`. Multi-file components import by file (`@/components/ui/data-table/data-table`, `…/data-table/types`).
-- **Read the header comment of the installed file before using it**: it gives the parts, the main props and usually a usage sketch. That is the API reference.
-- A **template** (`kanban-issues`, `table-users`, `chat`…) is a finished component with fixture data at the top: install it, replace the fixtures with props or real data, keep the structure.
+6. Server-rendered (Next): `<html suppressHydrationWarning>`, and in `<head>` `<script dangerouslySetInnerHTML={{ __html: themeScript({ defaultTheme }) }} />` (`themeScript` from `@/lib/theme`), so the saved theme is there before the first paint. Components work from server components; import icons in client components.
 
 ## Compose
 
 - Components are made of named parts, as in shadcn: `Card` `CardHeader` `CardTitle` `CardContent`; `Kanban` `KanbanBoard` `KanbanColumn` `KanbanCard`. Assemble the parts you need; leave out the others.
-- Every part takes `className` and its element's props, and sets `data-slot="<component>-<part>"` (the hook for tests and for a style's recipes).
-- `asChild` turns a part into your element: `<Button asChild><a href="/x">Open</a></Button>`, `<PosterCard asChild><Link …/></PosterCard>`.
-- Containers render what you give them: a kanban column takes any card, a card any header or media. Need a specialised version (a product card)? Write a **pattern**: a small component of your own composed from the primitives. Do not edit the installed primitive or add a one-off variant to it.
+- Every part takes `className` and its element's props, and sets `data-slot="<component>-<part>"`.
+- `asChild` turns a part into your element: `<Button asChild><a href="/x">Open</a></Button>`.
+- Containers render what you give them: a kanban column takes any card. A specialised version (a product card) is a small component of your own composed from the primitives, not an edit of the primitive.
 
 ## Theme
 
@@ -115,7 +128,7 @@ Not in the table, or preparing a new screen: if a `bibz` MCP server is connected
 | Layer | Field | Decides |
 | --- | --- | --- |
 | Primitives | registry URL | Radix, Base UI or UI SDK (install time) |
-| Style | `skin` | the design language: the eleven above, each needs `@bibz/style-<id>` and its CSS import |
+| Style | `skin` | the design language: the styles above, each needs `@bibz/style-<id>` and its CSS import |
 | Tweaks | `tweaks` | `radius`, `shadow`, `colors` / `dark` (page, surface, text, accent) over the style |
 | Material | `material` | what surfaces are made of, and how overlays appear |
 | Animation | `animation` | how things move |

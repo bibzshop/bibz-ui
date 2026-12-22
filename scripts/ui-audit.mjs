@@ -59,18 +59,25 @@ function inspect() {
     const ownText = [...el.childNodes].some((node) => node.nodeType === 3 && node.data.trim());
     if (ownText) {
       if (Number.parseFloat(style.fontSize) < 11) found.tiny.push(`${style.fontSize} ${label(el)}`);
-      const cut = el.scrollWidth - el.clientWidth > 2 && style.overflowX === "hidden" && style.textOverflow !== "ellipsis";
+      const cut =
+        el.scrollWidth - el.clientWidth > 2 && style.overflowX === "hidden" && style.textOverflow !== "ellipsis";
       if (cut && style.webkitLineClamp === "none" && box.width > 4) found.clipped.push(label(el));
     }
     const parent = el.parentElement;
     if (parent && style.position === "static" && style.transform === "none" && style.display !== "inline") {
       const outer = parent.getBoundingClientRect();
       const margins = Number.parseFloat(style.marginLeft) < 0 || Number.parseFloat(style.marginRight) < 0;
-      if (outer.width > 24 && box.right - outer.right > 3 && !margins && getComputedStyle(parent).overflowX === "visible")
+      if (
+        outer.width > 24 &&
+        box.right - outer.right > 3 &&
+        !margins &&
+        getComputedStyle(parent).overflowX === "visible"
+      )
         found.escaping.push(`${Math.round(box.right - outer.right)}px ${label(el)}`);
     }
     if (el.matches("button, [role=button], a[href], input:not([type=hidden]), select") && ownText === false)
-      if (box.width < 20 || box.height < 20) found.target.push(`${Math.round(box.width)}x${Math.round(box.height)} ${label(el)}`);
+      if (box.width < 20 || box.height < 20)
+        found.target.push(`${Math.round(box.width)}x${Math.round(box.height)} ${label(el)}`);
   }
   for (const key of Object.keys(found)) found[key] = [...new Set(found[key])].slice(0, 6);
   // The preview's ground scrolls sideways on its own: read it, not only the page.
@@ -107,7 +114,22 @@ await Promise.all(
         Object.assign(entry, await page.evaluate(inspect));
         await page.evaluate(axe);
         entry.axe = await page.evaluate(async () => {
-          const off = ["region", "page-has-heading-one", "landmark-one-main", "document-title", "html-has-lang", "landmark-unique", "landmark-no-duplicate-banner", "landmark-no-duplicate-main", "landmark-banner-is-top-level", "landmark-main-is-top-level", "landmark-contentinfo-is-top-level", "landmark-complementary-is-top-level", "heading-order", "bypass"];
+          const off = [
+            "region",
+            "page-has-heading-one",
+            "landmark-one-main",
+            "document-title",
+            "html-has-lang",
+            "landmark-unique",
+            "landmark-no-duplicate-banner",
+            "landmark-no-duplicate-main",
+            "landmark-banner-is-top-level",
+            "landmark-main-is-top-level",
+            "landmark-contentinfo-is-top-level",
+            "landmark-complementary-is-top-level",
+            "heading-order",
+            "bypass",
+          ];
           const rules = Object.fromEntries(off.map((id) => [id, { enabled: false }]));
           const { violations } = await window.axe.run(document, { rules, resultTypes: ["violations"] });
           return violations.map((v) => `${v.id} x${v.nodes.length} ${v.nodes[0].target.join(" ").slice(0, 90)}`);
@@ -135,6 +157,8 @@ for (const entry of report) {
 const count = (test) => report.filter(test).length;
 console.log(
   `\n${report.length} demos (${opt.mode}, ${opt.width}px${opt.skin ? `, ${opt.skin}` : ""}): ` +
-    [`sideways ${count((e) => e.sideways > 0)}`, ...KEYS.map((key) => `${key} ${count((e) => e[key]?.length)}`)].join(" · "),
+    [`sideways ${count((e) => e.sideways > 0)}`, ...KEYS.map((key) => `${key} ${count((e) => e[key]?.length)}`)].join(
+      " · ",
+    ),
 );
 process.exit(count((e) => e.errors.length || e.sideways > 0) ? 1 : 0);

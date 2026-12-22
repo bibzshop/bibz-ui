@@ -14,8 +14,10 @@ export const SETUP = `1. shadcn: \`npx shadcn@latest init\` (React 19, Tailwind 
 3. \`npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o\` (styles: see below; \`-o\` because \`-y\` alone stops on an existing file).
 4. Main CSS, in this order, and nothing else from shadcn's init (delete its \`@theme inline\`, \`:root\` and \`.dark\` blocks: Bibz owns the tokens):
    \`@import "tailwindcss"; @import "tw-animate-css"; @import "./styles/bibz/bibz.css"; @import "./styles/bibz/skins/<id>.css";\`
-5. Wrap the app: \`<ThemeProvider defaultTheme={withStyle(DEFAULT_THEME, "<id>")}>\` from \`@/lib/theme\`.
-6. Add components: \`npx shadcn@latest add @bibz/<name> -y -o\`. Their dependencies (other items, npm packages) come with them.`;
+5. Wrap the app: \`<ThemeProvider defaultTheme={withStyle(DEFAULT_THEME, "<id>")}>\` from \`@/lib/theme\`. Server-rendered (Next): also \`<html suppressHydrationWarning>\` and, in \`<head>\`, \`<script dangerouslySetInnerHTML={{ __html: themeScript({ defaultTheme }) }} />\`: the saved theme is there before the first paint.
+6. Add components: \`npx shadcn@latest add @bibz/<name> -y -o\`. Their dependencies (other items, npm packages) come with them.
+
+Without shadcn, by import: \`pnpm add @bibzshop/ui\`; CSS \`@import "tailwindcss"; @import "@bibzshop/ui/styles.css";\`; \`import { Button } from "@bibzshop/ui/button"\` (one path per item, or a family: \`@bibzshop/ui/base\`); theme and icons from \`@bibzshop/ui/core\`. Charts, calendar, markdown, code, editor, flow, graph, 3D and whiteboard need their own packages: get_component names them.`;
 
 /** How a project picks the headless library under the components (docs/primitives.md). */
 export const PRIMITIVES_GUIDE = `Every component exists on ${PRIMITIVES.map((p) => `${p.title}${p.beta ? " (beta)" : ""}`).join(", ")}: same item names, parts, props (\`asChild\`, \`onOpenChange\`, \`onValueChange\`…), \`data-slot\`s and classes, so code and styles do not change. Pick one per project, by the \`@bibz\` URL in \`components.json\`:
@@ -250,6 +252,19 @@ function importPathOf(target) {
   return /\.css$/.test(path) ? path : path.replace(/\.(tsx?|mjs)$/, "").replace(/\/index$/, "");
 }
 
+/** `^3.11.0` → `3`, `^0.188.0` → `0.188`, a pinned beta as it is: what to write after `pnpm add <name>@`. */
+const addSpec = (name, range) => {
+  const version = range.replace(/^[^\d]*/, "");
+  if (version.includes("-")) return `${name}@${version}`;
+  const [major, minor] = version.split(".");
+  return `${name}@${major === "0" ? `0.${minor}` : major}`;
+};
+const depName = (d) => (d.startsWith("@") ? `@${d.slice(1).split("@")[0]}` : d.split("@")[0]);
+
+/** Multi-line imports on one line: in a snippet the usage matters, not twenty lines of names. */
+const packImports = (code) =>
+  code.replace(/^import [\s\S]*?;$/gm, (i) => i.replace(/\s*\n\s*/g, " ").replace(/, \}/, " }"));
+
 const firstComment = (src) => /\/\*\*[\s\S]*?\*\//.exec(src.slice(0, 6000))?.[0] ?? "";
 const plainComment = (comment) =>
   comment
@@ -301,6 +316,7 @@ export function loadCatalog(root) {
         description: raw.description ?? "",
         install: `npx shadcn@latest add @bibz/${raw.name}`,
         dependencies: raw.dependencies ?? [],
+        devDependencies: raw.devDependencies ?? [],
         registryDependencies: raw.registryDependencies ?? [],
         files,
         docs: raw.docs,
@@ -350,7 +366,7 @@ export function loadCatalog(root) {
       .map((m) => m[0])
       .filter((i) => !/^import type |from "\.\.?\//.test(i));
     const code = `${imports.join("\n")}\n\n${body}`.replace(/<Replay[^>]*>/g, "<>").replace(/<\/Replay>/g, "</>");
-    const lines = rewriteImports(code).split("\n");
+    const lines = packImports(rewriteImports(code)).split("\n");
     const snippet =
       lines.length > maxLines
         ? `${lines.slice(0, maxLines).join("\n")}\n// … (${lines.length - maxLines} more lines in the demo)`
@@ -361,7 +377,45 @@ export function loadCatalog(root) {
   const byName = new Map(items.map((i) => [i.name, i]));
   /** An item by name, or by a former name it replaces (`gantt-view` → `gantt`). */
   const resolve = (name) => byName.get(name) ?? items.find((i) => i.replaces.includes(name));
-  return { root, items, shelves: SHELVES, rewriteImports, usageOf, byName, resolve };
+
+  const { peerDependencies, peerDependenciesMeta } = JSON.parse(
+    readFileSync(join(root, "packages/ui/package.json"), "utf8"),
+  );
+  /**
+   * The optional packages an item needs when it is used by import, with everything it is
+   * made of (`shadcn add` installs them itself): `["recharts@3"]` for `chart`.
+   */
+  const packagesOf = (item) => {
+    const seen = new Set();
+    const packages = new Set();
+    const queue = [item.name];
+    for (let name = queue.pop(); name; name = queue.pop()) {
+      const it = byName.get(name);
+      if (!it || seen.has(name)) continue;
+      seen.add(name);
+      for (const d of [...it.dependencies, ...it.devDependencies].map(depName))
+        if (peerDependenciesMeta[d]?.optional) packages.add(addSpec(d, peerDependencies[d]));
+      queue.push(...it.registryDependencies.map((d) => d.replace("@bibz/", "")));
+    }
+    return [...packages].sort();
+  };
+  /** What an item is imported from without the registry. */
+  const packagePathOf = (item, lib = "") =>
+    /^registry\//.test(item.files[0]?.source ?? "") && item.family !== "themes" && !/\.css$/.test(item.files[0].source)
+      ? `@bibzshop/ui/${item.family === "core" ? "core" : `${lib}${item.name}`}`
+      : undefined;
+  return {
+    root,
+    items,
+    shelves: SHELVES,
+    rewriteImports,
+    usageOf,
+    byName,
+    resolve,
+    packagesOf,
+    packagePathOf,
+    addSpec: (name) => addSpec(name, peerDependencies[name]),
+  };
 }
 
 /** Structured summary of shelves and their sub-categories: `{ shelf, group, count, description, examples }`. */
@@ -470,8 +524,15 @@ export function renderEngine(e) {
 
 /** One item as markdown: what an agent needs to install and use it, nothing else. */
 export function describeItem(catalog, item, options) {
-  const { header, props, snippet } = catalog.usageOf(item, options);
+  const { header, props, snippet } = catalog.usageOf(item, {
+    ...(options?.compact ? {} : { maxLines: 48 }),
+    ...options,
+  });
   const out = [`## ${item.name}`, "", item.description, "", `Install: \`${item.install} -y -o\``];
+  const lib = PRIMITIVES.find((p) => p.id === options?.primitives);
+  const path = catalog.packagePathOf(item, lib?.path);
+  const packages = catalog.packagesOf(item);
+  if (path) out.push(`Or by import: \`${path}\`${packages.length ? `, with \`pnpm add ${packages.join(" ")}\`` : ""}`);
   if (!options?.compact) {
     const catPath = [item.shelf, item.group, item.categories?.[2]].filter(Boolean).join(" / ");
     if (catPath) out.push(`Category: ${catPath}`);
@@ -483,7 +544,6 @@ export function describeItem(catalog, item, options) {
     if (item.registryDependencies.length) out.push(`Brings: ${item.registryDependencies.join(", ")}`);
     if (item.docs) out.push(`After install: ${item.docs}`);
     if (item.replaces.length) out.push(`Includes (former items, now files of this one): ${item.replaces.join(", ")}`);
-    const lib = PRIMITIVES.find((p) => p.id === options?.primitives);
     if (lib?.path) {
       const own = item.ownCode.find((o) => o.id === lib.id);
       out.push(

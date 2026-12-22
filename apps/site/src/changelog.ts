@@ -8,6 +8,187 @@ import type { ChangelogRelease } from "@/registry/blocks/ui/changelog-timeline";
 
 export const RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "v3-0-0",
+    version: "3.0.0",
+    date: "Dec 22, 2026",
+    title: "Everything, redone",
+    summary:
+      "Every component, block and style was reviewed and redrawn, the package installs a third of the dependencies, and the site has a new Studio and a new Lab. There is no 2.x. Import paths of 1.x still work.",
+    changes: [
+      {
+        id: "300-1",
+        category: "breaking",
+        title:
+          "The package installs 27 dependencies instead of 83. Charts, the rich text editor, flow, graph, 3D, whiteboard and code colouring are optional: one install line per family in the upgrade guide",
+        detail: "Read /docs/upgrade. An item added from the registry brings its own packages.",
+      },
+      {
+        id: "300-2",
+        category: "breaking",
+        title: "React 19.2 is the oldest version supported",
+      },
+      {
+        id: "300-3",
+        category: "breaking",
+        title: 'A select opens under its trigger; `position="item-aligned"` brings the old behaviour back',
+        ref: "select",
+      },
+      {
+        id: "300-4",
+        category: "breaking",
+        title: "Tooltips wait 300 ms before they open, and no longer need a provider",
+        ref: "tooltip",
+      },
+      {
+        id: "300-5",
+        category: "breaking",
+        title:
+          "`text-primary`, `text-success`, `text-warning`, `text-info` and `text-destructive` are inks readable on the page, in every style, light and dark",
+        detail: "For the raw fill use the variable, `var(--success)`.",
+        ref: "theme",
+      },
+      {
+        id: "300-6",
+        category: "breaking",
+        title:
+          "Props renamed or removed in a few blocks (dashboard shell, page shell, team members, changelog) and in the inputs' `size`: the upgrade guide lists each one",
+        ref: "dashboard-shell · page-shell · team-members · changelog-timeline · input",
+      },
+      {
+        id: "300-7",
+        category: "added",
+        title:
+          "One import path per component, `@bibzshop/ui/button`, and lighter CSS by parts: `theme.css`, `skins/<id>.css`, `<family>.css`",
+      },
+      {
+        id: "300-8",
+        category: "added",
+        title:
+          "`themeScript()` paints the visitor's theme before the first paint: no flash on reload or under server rendering",
+        ref: "theme",
+      },
+      {
+        id: "300-9",
+        category: "added",
+        title: "Filter bar and Virtual list",
+        ref: "filter-bar · virtual-list",
+      },
+      {
+        id: "300-10",
+        category: "added",
+        title: "Action bar, Relative time, Show more and Table of contents",
+        ref: "action-bar · relative-time · show-more · table-of-contents",
+      },
+      {
+        id: "300-11",
+        category: "added",
+        title: "Seven blocks: Inbox, File manager, Billing, Command center, and a landing page in three parts",
+        ref: "inbox · file-manager · billing · command-center · landing-hero · landing-features · landing-footer",
+      },
+      {
+        id: "300-12",
+        category: "added",
+        title:
+          "Dialogs, sheets and drawers have a body that scrolls between a fixed header and footer, and a `container` to open inside a part of the page",
+        ref: "dialog · sheet · drawer",
+      },
+      {
+        id: "300-13",
+        category: "added",
+        title: "A new palette, Lagoon",
+        ref: "theme",
+      },
+      {
+        id: "300-14",
+        category: "improved",
+        title:
+          "The nineteen styles were redrawn: shades, borders, depth and chart colours, with no text under the AA contrast ratio",
+        ref: "theme",
+      },
+      {
+        id: "300-15",
+        category: "improved",
+        title: "Fields and buttons share one look and one height scale: 32, 36 and 40 px",
+        ref: "input · select · button · date-picker · time-field",
+      },
+      {
+        id: "300-16",
+        category: "improved",
+        title:
+          "Data table: half the JavaScript, sticky header and first column, density, loading and empty states, and edits that show at once",
+        ref: "data-table",
+      },
+      {
+        id: "300-17",
+        category: "improved",
+        title: "Sidebar: half the JavaScript; the phone version loads when it is needed",
+        ref: "sidebar",
+      },
+      {
+        id: "300-18",
+        category: "improved",
+        title:
+          "Chat, tools, plans and approvals share one quiet row; code takes its colours from the theme; a streaming answer keeps your place",
+        ref: "chat · message · tool · prompt-input · code-block · approval-card",
+      },
+      {
+        id: "300-19",
+        category: "improved",
+        title: "Dashboard tiles move and resize from the keyboard; every chart has an empty state",
+        ref: "dashboard · chart",
+      },
+      {
+        id: "300-20",
+        category: "improved",
+        title: "Animations share one frame loop, stop when they are off screen and follow reduced motion",
+        ref: "theme",
+      },
+      {
+        id: "300-21",
+        category: "improved",
+        title: "All blocks redone, with loading, empty and error states",
+      },
+      {
+        id: "300-22",
+        category: "improved",
+        title: "Site: new home, Blocks page, search and navigation. The first load is 70 % lighter",
+      },
+      {
+        id: "300-23",
+        category: "improved",
+        title:
+          "Studio: a live stage with real screens. Pick a look, type a word or shuffle, lock what you like, and export a command, CSS, JSON or a link",
+      },
+      {
+        id: "300-24",
+        category: "improved",
+        title: "Lab: any component at any width and in any style, two styles side by side, every state at once",
+      },
+      {
+        id: "300-25",
+        category: "improved",
+        title: "MCP: search gives fewer, better lines and names the packages to add; the skill is a third shorter",
+      },
+      {
+        id: "300-26",
+        category: "fixed",
+        title: "About 110 accessibility problems in the demos: names, roles, contrast and focus",
+      },
+      {
+        id: "300-27",
+        category: "fixed",
+        title: "Components work from Next server components, with webpack and Turbopack",
+      },
+      {
+        id: "300-28",
+        category: "fixed",
+        title: "The arrow keys move through a calendar in every library, and the UI SDK drawer opens on touch screens",
+        ref: "calendar · drawer",
+      },
+    ],
+    technicalNotes: ["Follow the upgrade guide, /docs/upgrade: packages to add, names that changed, new defaults."],
+  },
+  {
     id: "v1-15-0",
     version: "1.15.0",
     date: "Dec 21, 2026",

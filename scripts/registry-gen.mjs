@@ -124,6 +124,8 @@ const core = {
       registryDependencies: ["@bibz/utils", "@bibz/icons"],
       files: [
         lib("lib/theme.tsx"),
+        lib("lib/theme-provider.tsx"),
+        lib("lib/theme-script.ts"),
         lib("lib/theme-options.ts"),
         lib("lib/fonts.ts"),
         ...ls("registry/core/lib/engine", ".ts").map((f) => lib(`lib/engine/${f}`)),
