@@ -177,9 +177,11 @@ function SettingsShell({
                           : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
                       )}
                     >
-                      {s.icon ? <s.icon className={cn("size-4 shrink-0", on && "text-primary")} /> : null}
+                      {s.icon ? <s.icon className="size-4 shrink-0" /> : null}
                       <span className="min-w-0 flex-1 truncate">{s.label}</span>
-                      {s.badge != null ? <span className="text-xs text-muted-foreground">{s.badge}</span> : null}
+                      {s.badge != null ? (
+                        <span className={cn("text-xs tabular-nums", !on && "text-muted-foreground")}>{s.badge}</span>
+                      ) : null}
                     </button>
                   );
                 })}

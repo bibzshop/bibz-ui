@@ -935,7 +935,7 @@ const DELTA_TINT = {
   neutral: { chip: "bg-muted text-muted-foreground", text: "text-muted-foreground" },
   success: { chip: "bg-success/10 text-success", text: "text-success" },
   destructive: { chip: "bg-destructive/10 text-destructive", text: "text-destructive" },
-  warning: { chip: "bg-warning/15 text-warning-ink", text: "text-warning-ink" },
+  warning: { chip: "bg-warning/15 text-warning", text: "text-warning" },
   info: { chip: "bg-info/12 text-info", text: "text-info" },
 } as const;
 

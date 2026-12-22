@@ -14,9 +14,9 @@ const noop = () => {};
 
 export default function AuthLoginDemo() {
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-svh overflow-y-auto">
       <AuthLogin
-        lastUsed="google"
+        lastUsed="passkey"
         onSubmit={signIn}
         onMagicLink={() => wait(600)}
         onProvider={() => wait(1500)}
@@ -29,17 +29,17 @@ export default function AuthLoginDemo() {
 
 export const variants = {
   "Split screen": () => (
-    <div className="h-full overflow-y-auto">
+    <div>
       <AuthLogin layout="split" onSubmit={signIn} onForgotPassword={noop} onSignUp={noop} />
     </div>
   ),
   "Magic link": () => (
-    <div className="h-full overflow-y-auto">
+    <div>
       <AuthLogin defaultMode="magic-link" onMagicLink={() => wait(600)} onSignUp={noop} />
     </div>
   ),
   "Error from the server": () => (
-    <div className="h-full overflow-y-auto">
+    <div>
       <AuthLogin
         defaultEmail="camille@halden.io"
         error="Your session expired after 30 days. Sign in again to continue."
@@ -49,7 +49,7 @@ export const variants = {
     </div>
   ),
   "Email only": () => (
-    <div className="h-full overflow-y-auto">
+    <div>
       <AuthLogin providers={[]} onPasskey={null} onMagicLink={null} onSubmit={signIn} onForgotPassword={noop} />
     </div>
   ),

@@ -2,83 +2,73 @@ import { DashboardShell } from "@/registry/blocks/ui/dashboard-shell";
 
 export const layout = "fullscreen";
 
+const frame = "h-[36rem] w-full";
+
 export default function DashboardShellDemo() {
   return (
-    <div className="h-svh min-h-[44rem] w-full">
-      <DashboardShell contained />
+    <div className="h-svh w-full">
+      <DashboardShell contained onExport={() => {}} />
     </div>
   );
 }
 
 export const variants = {
-  "Dot chart mode": () => (
-    <div className="h-[46rem] w-full">
-      <DashboardShell contained defaultChartMode="dot" defaultPeriod="7d" />
+  Sources: () => (
+    <div className={frame}>
+      <DashboardShell contained defaultView="sources" />
     </div>
   ),
-  "Dither mode on Revenue Flow": () => (
-    <div className="h-[46rem] w-full">
-      <DashboardShell contained defaultChartMode="dither" defaultTab="flow" />
+  Uptime: () => (
+    <div className={frame}>
+      <DashboardShell contained defaultView="uptime" />
     </div>
   ),
-  "Service Uptime view": () => (
-    <div className="h-[46rem] w-full">
-      <DashboardShell contained defaultTab="uptime" />
+  "Dithered chart, floating sidebar": () => (
+    <div className={frame}>
+      <DashboardShell
+        contained
+        chartMode="dither"
+        defaultMetric="customers"
+        sidebarAppearance={{ design: "flyout", variant: "floating" }}
+      />
     </div>
   ),
-  "Flyout sidebar": () => (
-    <div className="h-[46rem] w-full">
-      <DashboardShell contained sidebarAppearance={{ design: "flyout", variant: "floating" }} />
+  Loading: () => (
+    <div className={frame}>
+      <DashboardShell contained loading />
     </div>
   ),
 };
 
 export const props = [
   {
-    name: "brand",
-    type: "string",
-    default: '"Halden Telemetry"',
-    description: "Workspace brand label shown in the sidebar header.",
+    name: "data",
+    type: "Partial<Record<DashboardPeriod, DashboardMetric[]>>",
+    description: "Per period: label, value, delta, format, `lowerIsBetter`, and the points of the chart.",
   },
   {
-    name: "defaultPeriod",
+    name: "period / defaultPeriod / onPeriodChange",
     type: '"7d" | "30d" | "90d" | "12m"',
     default: '"30d"',
-    description: "Initial reporting period for KPI cards and charts.",
+    description: "The period of the top bar.",
   },
+  { name: "defaultView", type: '"overview" | "sources" | "uptime"', default: '"overview"' },
+  { name: "defaultMetric", type: "string", description: "The metric drawn first; default the first one." },
   {
-    name: "defaultChartMode",
+    name: "chartMode",
     type: '"default" | "dot" | "dither"',
     default: '"default"',
-    description: "Initial visual mode for Recharts and Sankey panels.",
+    description: "How the charts are filled.",
   },
-  {
-    name: "defaultTab",
-    type: '"overview" | "flow" | "uptime"',
-    default: '"overview"',
-    description: "Initial active analytics panel.",
-  },
-  {
-    name: "contained",
-    type: "boolean",
-    default: "false",
-    description: "Keeps the collapsible sidebar contained inside its parent box.",
-  },
+  { name: "loading", type: "boolean", default: "false", description: "Skeletons in place of the figures." },
+  { name: "onExport", type: "(period) => void", description: "Adds the export button." },
+  { name: "locale / currency", type: "string", default: '"en-US" / "USD"' },
+  { name: "brand", type: "string", default: '"Halden"' },
+  { name: "contained", type: "boolean", default: "false", description: "Keeps the sidebar inside its parent box." },
   {
     name: "sidebarAppearance / onSidebarAppearanceChange",
     type: "Partial<SidebarAppearance> / (appearance) => void",
     default: '{ collapsible: "icon" }',
-    description:
-      "The sidebar's design, collapse, hover and mobile modes; the toggle and its separator hide when it cannot fold.",
-  },
-  {
-    name: "onChartModeChange",
-    type: "(mode: ChartMode) => void",
-    description: "Fires when the user toggles Default, Dot, or Dither mode.",
-  },
-  {
-    name: "onPeriodChange",
-    type: "(period: DashboardPeriod) => void",
-    description: "Fires when the user selects a new reporting period.",
+    description: "The sidebar's design, collapse, hover and mobile modes.",
   },
 ];

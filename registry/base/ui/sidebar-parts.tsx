@@ -526,8 +526,15 @@ function SidebarMenuButton({
 
   const designClasses = cn(
     !isOrganic && !isBento && !isFlyout && "px-2.5",
-    // Fallback active surfaces when `asChild` prevents injecting the indicator
-    isActive && asChild && !isOrganic && !isFlyout && !isBento && "bg-selected text-selected-foreground",
+    isActive &&
+      !isOrganic &&
+      !isFlyout &&
+      !isBento &&
+      cn(
+        "hover:text-selected-foreground data-[active=true]:text-selected-foreground",
+        // `asChild` has no room for the sliding highlight: the row paints itself.
+        asChild && "bg-selected hover:bg-selected",
+      ),
     // Organic sculpted capsule styling (calm tonal capsule + crisp elevated disc)
     isOrganic &&
       cn(
@@ -535,7 +542,7 @@ function SidebarMenuButton({
         "[&>svg]:transition-transform [&>svg]:duration-base [&>svg]:ease-spring",
         isActive &&
           cn(
-            "text-foreground hover:text-foreground [&>svg]:scale-110 [&>svg]:text-primary",
+            "hover:text-foreground data-[active=true]:text-foreground [&>svg]:scale-110 [&>svg]:text-primary",
             asChild
               ? "bg-background shadow-sm ring-1 ring-line/80 hover:bg-background"
               : "bg-transparent hover:bg-transparent",
@@ -549,9 +556,10 @@ function SidebarMenuButton({
       cn(
         "rounded-full hover:bg-accent [&>svg]:transition-transform [&>svg]:duration-fast [&>svg]:ease-spring hover:[&>svg]:scale-105",
         isActive &&
-          (asChild
-            ? "bg-selected text-selected-foreground ring-1 ring-line"
-            : "bg-transparent text-selected-foreground"),
+          cn(
+            "hover:text-selected-foreground data-[active=true]:text-selected-foreground",
+            asChild ? "bg-selected ring-1 ring-line hover:bg-selected" : "bg-transparent",
+          ),
       ),
     // Bento modular card styling (crisp tactile rows inside bento cards)
     isBento &&
@@ -560,7 +568,7 @@ function SidebarMenuButton({
         "[&>svg]:transition-transform [&>svg]:duration-fast [&>svg]:ease-spring hover:[&>svg]:scale-108 active:[&>svg]:scale-95",
         isActive &&
           cn(
-            "text-foreground [&>svg]:text-primary",
+            "data-[active=true]:text-foreground [&>svg]:text-primary",
             asChild ? "bg-background shadow-sm ring-1 ring-line/80" : "bg-transparent",
           ),
       ),

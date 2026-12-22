@@ -4,7 +4,7 @@ import type * as React from "react";
 import { createContext, memo, useCallback, useContext, useMemo, useState } from "react";
 import type { ThemedToken } from "shiki";
 
-import { useOverflow } from "@/registry/ai/hooks/use-overflow";
+import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
 import { CodeTokens, useHighlighted } from "@/registry/ai/lib/code-tokens";
 import { resolveLanguage } from "@/registry/ai/lib/highlighter";
 import {
@@ -88,7 +88,7 @@ const KIND_MARK = { add: "+", del: "−", context: " " } as const;
 
 const STATUS_TONE: Record<DiffFileStatus, string> = {
   A: "bg-success/12 text-success",
-  M: "bg-warning/15 text-warning-ink",
+  M: "bg-warning/15 text-warning",
   D: "bg-destructive/12 text-destructive",
   R: "bg-info/12 text-info",
   C: "bg-info/12 text-info",
@@ -574,7 +574,7 @@ const LINE_PX = 20;
 function DiffViewerBody({ className, ...props }: React.ComponentProps<"div">) {
   const { file, mode, context, wrap, lineNumbers, language, labels } = useDiffViewer();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-  const [scroller, scrolls] = useOverflow<HTMLDivElement>();
+  const scroller = useScrollFocus<HTMLDivElement>(undefined, file.path);
   const old = useSideTokens(file.hunks, "old", language);
   const next = useSideTokens(file.hunks, "new", language);
   const rows = useMemo<Row[]>(
@@ -630,7 +630,6 @@ function DiffViewerBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       ref={scroller}
       data-slot="diff-viewer-body"
-      {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": file.path } : {})}
       className={cn(
         "overflow-auto overscroll-x-contain font-mono text-xs leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         className,

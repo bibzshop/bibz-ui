@@ -250,8 +250,10 @@
     background-image: var(--neumorph-convex-ink);
     --button-shadow-active: var(--neumorph-press-ink);
   }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="outline"] {
+  [data-skin="neumorph"] [data-slot="button"][data-variant="outline"]:not([aria-invalid="true"]) {
     border-color: color-mix(in oklab, var(--text) 45%, var(--surface-raised));
+  }
+  [data-skin="neumorph"] [data-slot="button"][data-variant="outline"] {
     --button-shadow: var(--tweak-control-shadow, 0 0 0 0 transparent);
   }
   [data-skin="neumorph"] [data-slot="button"][data-variant="outline"]:hover {

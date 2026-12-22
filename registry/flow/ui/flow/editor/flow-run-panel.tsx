@@ -20,7 +20,7 @@ import type { FlowNodeStatus } from "@/registry/flow/ui/flow/flow-node";
 
 const STEP: Partial<Record<FlowNodeStatus, { icon: typeof Check; className: string }>> = {
   success: { icon: Check, className: "text-success" },
-  warning: { icon: TriangleAlert, className: "text-warning-ink" },
+  warning: { icon: TriangleAlert, className: "text-warning" },
   error: { icon: X, className: "text-destructive" },
   disabled: { icon: Ban, className: "text-muted-foreground" },
   running: { icon: LoaderCircle, className: "text-primary [&_svg]:animate-spin" },

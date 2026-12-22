@@ -19,6 +19,7 @@ import {
 } from "@xyflow/react";
 import * as React from "react";
 
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { AppWindow, Package, Wrench } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { Flow, FlowControls, FlowPanel } from "@/registry/flow/ui/flow/flow";
@@ -176,6 +177,7 @@ export function FlowDependencyGraph({ packages = PACKAGES, imports = IMPORTS, cl
   const deps = focus ? imports.filter(([a]) => a === focus).length : 0;
   const dependents = focus ? imports.filter(([, b]) => b === focus).length : 0;
 
+  const phone = useIsMobile();
   const select = (id: string | null) => {
     setFocus(id);
     const linked = new Set(imports.flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : [])));
@@ -209,7 +211,7 @@ export function FlowDependencyGraph({ packages = PACKAGES, imports = IMPORTS, cl
   return (
     <div
       className={cn(
-        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        "h-[clamp(28rem,calc(100dvh-6rem),46rem)] w-full overflow-hidden rounded-(--card-radius) border border-line",
         className,
       )}
     >
@@ -226,11 +228,18 @@ export function FlowDependencyGraph({ packages = PACKAGES, imports = IMPORTS, cl
         nodesConnectable={false}
         minZoom={0.2}
         fitView
+        // On a phone it opens legible, on its first nodes, and pans.
+        fitViewOptions={phone ? { minZoom: 0.75 } : undefined}
       >
         <FlowLayout engine="elk" direction="TB" spacing={32} rankSpacing={64}>
-          <FlowLayoutControls algorithms={["layered", "stress", "force"]} directions={["TB", "LR"]} />
+          <FlowLayoutControls
+            engines={[]}
+            algorithms={["layered", "stress", "force"]}
+            directions={["TB", "LR"]}
+            className="max-sm:hidden"
+          />
         </FlowLayout>
-        <FlowPanel position="top-left" className="flex flex-col gap-1 px-3 py-2 text-xs max-sm:top-16">
+        <FlowPanel position="top-left" className="flex flex-col gap-1 px-3 py-2 text-xs">
           {focus ? (
             <>
               <span className="font-mono font-medium">{packages.find((p) => p.id === focus)?.name}</span>

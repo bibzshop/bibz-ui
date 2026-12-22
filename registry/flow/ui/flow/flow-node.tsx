@@ -179,7 +179,7 @@ const toneVariants = {
   primary: "bg-primary/12 text-primary",
   muted: "bg-muted text-muted-foreground",
   success: "bg-success/15 text-success",
-  warning: "bg-warning/15 text-warning-ink",
+  warning: "bg-warning/15 text-warning",
   info: "bg-info/15 text-info",
   destructive: "bg-destructive/12 text-destructive",
 };

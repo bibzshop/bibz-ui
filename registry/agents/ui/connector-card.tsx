@@ -60,7 +60,7 @@ const DEFAULT_LABELS: ConnectorCardLabels = {
 /** The status colour: theme roles only. */
 const STATUS_TONE: Record<ConnectorStatus, string> = {
   connected: "text-success",
-  "needs-auth": "text-warning-ink",
+  "needs-auth": "text-warning",
   error: "text-destructive",
   disconnected: "text-muted-foreground",
   available: "text-muted-foreground",

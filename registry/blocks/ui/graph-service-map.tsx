@@ -13,7 +13,7 @@
 "use client";
 
 import * as React from "react";
-
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { cn } from "@/registry/core/lib/utils";
 import {
   Graph,
@@ -157,6 +157,7 @@ export function GraphServiceMap({
     applyLayout(g, "force", { iterations: 200, settings: { linLogMode: true } });
     return g;
   }, [nodes, edges]);
+  const phone = useIsMobile();
   const down = React.useMemo(() => graph.filterNodes((_, a) => a.status !== "healthy").length, [graph]);
 
   return (
@@ -170,9 +171,9 @@ export function GraphServiceMap({
       <Graph
         graph={graph}
         categories={TIERS}
-        nodeSize={{ by: "dependents", range: [4, 18] }}
+        nodeSize={{ by: "dependents", range: phone ? [2, 10] : [4, 16] }}
         edgeSize={{ by: "weight", range: [0.4, 3.5] }}
-        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)]"
+        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)] max-sm:h-[30rem]"
       >
         <GraphLayout
           autoStart={false}

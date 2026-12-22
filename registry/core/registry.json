@@ -384,6 +384,16 @@
           "target": "@lib/theme.tsx"
         },
         {
+          "path": "lib/theme-provider.tsx",
+          "type": "registry:lib",
+          "target": "@lib/theme-provider.tsx"
+        },
+        {
+          "path": "lib/theme-script.ts",
+          "type": "registry:lib",
+          "target": "@lib/theme-script.ts"
+        },
+        {
           "path": "lib/theme-options.ts",
           "type": "registry:lib",
           "target": "@lib/theme-options.ts"

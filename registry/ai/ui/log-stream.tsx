@@ -87,7 +87,7 @@ const LEVEL_NAME: Record<LogStreamLevel, string> = {
 const LEVEL_TEXT: Record<LogStreamLevel, string> = {
   debug: "text-subtle-foreground",
   info: "text-muted-foreground",
-  warn: "text-warning-ink",
+  warn: "text-warning",
   error: "text-destructive",
 };
 
@@ -136,13 +136,13 @@ export function formatLogDuration(durationMs: number): string {
 
 function statusCodeTone(statusCode: number): string {
   if (statusCode >= 500) return "text-destructive";
-  if (statusCode >= 400) return "text-warning-ink";
+  if (statusCode >= 400) return "text-warning";
   return "text-muted-foreground";
 }
 
 function durationTone(durationMs: number): string {
   if (durationMs >= 1000) return "text-destructive";
-  if (durationMs >= 300) return "text-warning-ink";
+  if (durationMs >= 300) return "text-warning";
   return "text-muted-foreground";
 }
 

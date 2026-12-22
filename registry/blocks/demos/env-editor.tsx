@@ -4,15 +4,15 @@ export const layout = "padded";
 
 export default function EnvEditorDemo() {
   return (
-    <div className="mx-auto w-full max-w-5xl">
+    <div className="mx-auto w-full max-w-3xl">
       <EnvEditor />
     </div>
   );
 }
 
 export const variants = {
-  "With validation warnings": () => (
-    <div className="mx-auto w-full max-w-5xl">
+  "Something to fix": () => (
+    <div className="mx-auto w-full max-w-3xl">
       <EnvEditor
         defaultValue={[
           ...DEFAULT_ENV_ENTRIES.slice(0, 2),
@@ -36,18 +36,19 @@ export const variants = {
       />
     </div>
   ),
-  "Read-only audit": () => (
-    <div className="mx-auto w-full max-w-5xl">
-      <EnvEditor
-        readOnly
-        title="Production snapshot"
-        description="Read-only environment audit; secrets stay veiled until revealed."
-      />
+  "Read only": () => (
+    <div className="mx-auto w-full max-w-3xl">
+      <EnvEditor readOnly description="Only an admin can change these." />
     </div>
   ),
   Empty: () => (
-    <div className="mx-auto w-full max-w-5xl">
+    <div className="mx-auto w-full max-w-3xl">
       <EnvEditor defaultValue={[]} />
+    </div>
+  ),
+  Loading: () => (
+    <div className="mx-auto w-full max-w-3xl">
+      <EnvEditor loading />
     </div>
   ),
 };
@@ -80,5 +81,11 @@ export const props = [
     type: "boolean",
     default: "false",
     description: "Locks edits and deletions while keeping reveal and copy actions active.",
+  },
+  { name: "loading", type: "boolean", description: "Skeleton rows instead of the list." },
+  {
+    name: "error / onRetry",
+    type: "ReactNode / () => void",
+    description: "Said instead of the list, with “Try again”.",
   },
 ];

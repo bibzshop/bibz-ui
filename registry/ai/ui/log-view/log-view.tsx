@@ -69,7 +69,7 @@ const FG: Record<AnsiColor, string> = {
   black: "text-muted-foreground",
   red: "text-destructive",
   green: "text-success",
-  yellow: "text-warning-ink",
+  yellow: "text-warning",
   blue: "text-info",
   // Chart colours are drawn to be seen, not read: pulled to the text colour they clear 4.5:1.
   magenta: "text-[color-mix(in_oklab,var(--chart-1)_50%,var(--foreground))]",

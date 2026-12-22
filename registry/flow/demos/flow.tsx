@@ -92,7 +92,7 @@ const STATUS_LABEL: Record<FlowNodeStatus, string> = {
 const STATUS_INK: Partial<Record<FlowNodeStatus, string>> = {
   running: "text-primary",
   success: "text-success",
-  warning: "text-warning-ink",
+  warning: "text-warning",
   error: "text-destructive",
 };
 

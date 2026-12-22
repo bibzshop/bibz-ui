@@ -301,7 +301,7 @@ const LABEL_TONE: Record<FlowEdgeStatus, string> = {
   idle: "",
   active: "border-primary/40 text-primary",
   success: "border-success/40 text-success",
-  warning: "border-warning/50 text-warning-ink",
+  warning: "border-warning/50 text-warning",
   error: "border-destructive/40 text-destructive",
   muted: "opacity-55",
 };

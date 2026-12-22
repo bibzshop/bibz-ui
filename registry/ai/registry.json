@@ -52,23 +52,6 @@
       }
     },
     {
-      "name": "use-overflow",
-      "type": "registry:hook",
-      "title": "useOverflow",
-      "description": "Whether a box has more content than it shows, to make a scrolling region reachable by keyboard.",
-      "files": [
-        {
-          "path": "hooks/use-overflow.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-overflow.ts"
-        }
-      ],
-      "categories": ["ai"],
-      "meta": {
-        "internal": true
-      }
-    },
-    {
       "name": "shimmer",
       "type": "registry:ui",
       "title": "Shimmer",
@@ -139,7 +122,7 @@
         "@bibz/button",
         "@bibz/copy-button",
         "@bibz/select",
-        "@bibz/use-overflow"
+        "@bibz/scroll-focus"
       ],
       "files": [
         {
@@ -673,7 +656,7 @@
         "@bibz/highlighter",
         "@bibz/icons",
         "@bibz/slot",
-        "@bibz/use-overflow",
+        "@bibz/scroll-focus",
         "@bibz/utils"
       ],
       "files": [

@@ -1,3 +1,4 @@
+import "@/registry/data/ui/big-calendar/big-calendar.css";
 import { ViewsRoadmap } from "@/registry/blocks/ui/views-roadmap";
 
 export default function ViewsRoadmapDemo() {

@@ -11,17 +11,8 @@
 import { type EdgeTypes, type Node, type NodeProps, type NodeTypes, Position } from "@xyflow/react";
 import * as React from "react";
 
-import {
-  CircleDot,
-  CircleStop,
-  CreditCard,
-  LifeBuoy,
-  Package,
-  RotateCcw,
-  ShoppingBag,
-  ShoppingCart,
-  User,
-} from "@/registry/core/lib/icons";
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
+import { CircleDot, CircleStop, CreditCard, LifeBuoy, Package, ShoppingBag, User } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { Flow, FlowControls } from "@/registry/flow/ui/flow/flow";
 import { FlowEdge, type FlowEdgeType } from "@/registry/flow/ui/flow/flow-edge";
@@ -58,16 +49,15 @@ const LANES: SwimLane[] = [
 
 const STEPS: SwimStep[] = [
   { id: "order", lane: "customer", label: "Places order", kind: "start" },
-  { id: "validate", lane: "store", label: "Validate cart", icon: ShoppingCart },
-  { id: "authorize", lane: "payments", label: "Authorize card", icon: CreditCard },
-  { id: "declined", lane: "customer", label: "Retry payment", icon: RotateCcw },
-  { id: "reserve", lane: "warehouse", label: "Reserve stock", icon: Package },
-  { id: "confirm", lane: "store", label: "Send confirmation", icon: ShoppingBag },
-  { id: "capture", lane: "payments", label: "Capture payment", icon: CreditCard },
-  { id: "pick", lane: "warehouse", label: "Pick & pack", icon: Package },
-  { id: "ship", lane: "warehouse", label: "Hand to carrier", icon: Package },
+  { id: "validate", lane: "store", label: "Validate cart" },
+  { id: "authorize", lane: "payments", label: "Authorize card" },
+  { id: "declined", lane: "customer", label: "Retry payment" },
+  { id: "reserve", lane: "warehouse", label: "Reserve stock" },
+  { id: "confirm", lane: "store", label: "Send confirmation" },
+  { id: "capture", lane: "payments", label: "Capture payment" },
+  { id: "ship", lane: "warehouse", label: "Pack and ship" },
   { id: "receive", lane: "customer", label: "Receives parcel", kind: "end" },
-  { id: "issue", lane: "support", label: "Damage reported", icon: LifeBuoy },
+  { id: "issue", lane: "support", label: "Damage reported" },
   { id: "refund", lane: "payments", label: "Partial refund", kind: "end" },
 ];
 
@@ -79,8 +69,7 @@ const LINKS: SwimLink[] = [
   ["authorize", "reserve", "ok"],
   ["reserve", "confirm"],
   ["reserve", "capture"],
-  ["capture", "pick"],
-  ["pick", "ship"],
+  ["capture", "ship"],
   ["ship", "receive"],
   ["ship", "issue", "damaged"],
   ["issue", "refund"],
@@ -88,7 +77,7 @@ const LINKS: SwimLink[] = [
 
 // ── Nodes ───────────────────────────────────────────────────────────────────
 
-const LABEL_W = 136;
+const LABEL_W = 116;
 const PAD = 20;
 const GAP = 16;
 
@@ -107,7 +96,7 @@ function Lane({ data }: NodeProps<LaneNode>) {
         data.index % 2 === 1 && "bg-surface-base/50 surface-base",
       )}
     >
-      <div className="flex w-34 shrink-0 items-center gap-2 border-r border-line-subtle px-4 text-xs font-medium tracking-wide text-muted-foreground uppercase select-none [&_svg]:size-3.5">
+      <div className="flex w-29 shrink-0 items-center gap-2 border-r border-line-subtle px-3 text-sm font-medium text-muted-foreground select-none [&_svg]:size-3.5">
         {Icon ? <Icon aria-hidden /> : null}
         {data.label}
       </div>
@@ -135,9 +124,9 @@ function Step({ data, sourcePosition = Position.Right, targetPosition = Position
       </div>
     );
   return (
-    <FlowNode index={data.index} className="w-48 min-w-0">
+    <FlowNode index={data.index} className="w-38 min-w-0">
       <FlowHandle type="target" position={targetPosition} isConnectable={false} />
-      <FlowNodeHeader className="py-2">
+      <FlowNodeHeader className="justify-center py-2 text-center">
         {Icon ? (
           <FlowNodeIcon tone="muted" className="size-7">
             <Icon />
@@ -177,7 +166,7 @@ function intoLanes(nodes: Node[]): Node[] {
       placed.set(s.id, { x, y: row });
       height = Math.max(height, (row + 1) * (h + GAP));
     }
-    const h = Math.max(96, height - GAP + PAD * 2);
+    const h = Math.max(88, height - GAP + PAD * 2);
     laneBox.set(lane.id, { y: top, h });
     for (const s of own) {
       const p = placed.get(s.id);
@@ -208,6 +197,7 @@ export interface FlowSwimlanesProps {
 }
 
 export function FlowSwimlanes({ lanes = LANES, steps = STEPS, links = LINKS, className }: FlowSwimlanesProps) {
+  const phone = useIsMobile();
   const { nodes, edges } = React.useMemo(() => {
     const nodes: Node[] = [
       ...lanes.map(
@@ -241,7 +231,7 @@ export function FlowSwimlanes({ lanes = LANES, steps = STEPS, links = LINKS, cla
   return (
     <div
       className={cn(
-        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        "h-[clamp(26rem,calc(100dvh-14rem),38rem)] w-full overflow-hidden rounded-(--card-radius) border border-line",
         className,
       )}
     >
@@ -254,16 +244,18 @@ export function FlowSwimlanes({ lanes = LANES, steps = STEPS, links = LINKS, cla
         nodesConnectable={false}
         minZoom={0.15}
         fitView
+        // On a phone it opens legible, on its first steps, and pans.
+        fitViewOptions={phone ? { minZoom: 0.75 } : undefined}
       >
         <FlowLayout
           engine="dagre"
           direction="LR"
-          spacing={24}
-          rankSpacing={40}
+          spacing={16}
+          rankSpacing={32}
           ignore={(n) => n.type === "lane"}
           transform={intoLanes}
         >
-          <FlowLayoutControls algorithms={[]} directions={[]} />
+          <FlowLayoutControls engines={[]} algorithms={[]} directions={[]} className="max-sm:hidden" />
         </FlowLayout>
         <FlowControls showLock={false} />
       </Flow>

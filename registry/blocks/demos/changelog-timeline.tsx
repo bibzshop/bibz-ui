@@ -7,29 +7,27 @@ export default function ChangelogTimelineDemo() {
 }
 
 export const variants = {
-  "Breaking changes filter": () => <ChangelogTimeline defaultCategory="breaking" />,
-  "Compact without scrubber": () => <ChangelogTimeline showScrubber={false} searchable={false} />,
+  "One kind of change": () => <ChangelogTimeline defaultCategory="breaking" />,
+  Loading: () => <ChangelogTimeline loading />,
+  "Nothing yet": () => <ChangelogTimeline releases={[]} searchable={false} />,
 };
 
 export const props = [
   {
     name: "releases",
     type: "ChangelogRelease[]",
-    description: "Versioned release entries with changes, highlights, and technical notes.",
+    description:
+      "Newest first: version, date (ISO), title, summary, changes; `media` for a picture, `technicalNotes` for the upgrade.",
   },
-  { name: "title", type: "ReactNode", default: '"Changelog"', description: "Heading rendered above the timeline." },
-  { name: "description", type: "ReactNode", description: "Optional subtitle describing the product stream." },
+  { name: "title", type: "ReactNode", default: '"What’s new"' },
+  { name: "description", type: "ReactNode", description: "One sentence under the title." },
   {
     name: "defaultCategory",
     type: '"all" | "added" | "improved" | "fixed" | "breaking"',
     default: '"all"',
-    description: "Initial active category filter pill.",
+    description: "Filter chosen at the start.",
   },
-  { name: "searchable", type: "boolean", default: "true", description: "Shows the inline search input." },
-  {
-    name: "showScrubber",
-    type: "boolean",
-    default: "true",
-    description: "Displays the sticky version index rail on desktop containers.",
-  },
+  { name: "searchable", type: "boolean", default: "true", description: "Shows the search field." },
+  { name: "loading", type: "boolean", default: "false", description: "Skeletons in place of the releases." },
+  { name: "locale", type: "string", default: '"en-US"', description: "Language of the dates." },
 ];

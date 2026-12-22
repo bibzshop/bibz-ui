@@ -1,18 +1,20 @@
 /**
  * CRUD table screen: search, sort, filter, inline edit, delete, create in a dialog
- * Add: data-table dialog input button
- * Describe the columns once with `defineGrid`; the table builds search, filters, editors and bulk delete from it. Server data: pass `fetcher` instead of `data`.
+ * Add: data-table dialog field input button
+ * Describe the columns once with `defineGrid`; the table builds search, filters, editors and bulk delete from it. A dialog is a header, a `DialogBody` that scrolls, and a footer. Server data: pass `fetcher` instead of `data`.
  */
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/registry/base/ui/dialog";
+import { Field, FieldLabel } from "@/registry/base/ui/field";
 import { Input } from "@/registry/base/ui/input";
 import { Plus } from "@/registry/core/lib/icons";
 import { DataTable } from "@/registry/data/ui/data-table/data-table";
@@ -67,7 +69,7 @@ export default function CustomersScreen() {
           </DialogTrigger>
           <DialogContent>
             <form
-              className="grid gap-4"
+              className="contents"
               onSubmit={(e) => {
                 e.preventDefault();
                 const name = String(new FormData(e.currentTarget).get("name"));
@@ -78,7 +80,12 @@ export default function CustomersScreen() {
               <DialogHeader>
                 <DialogTitle>New customer</DialogTitle>
               </DialogHeader>
-              <Input name="name" placeholder="Name" aria-label="Name" required />
+              <DialogBody>
+                <Field>
+                  <FieldLabel htmlFor="customer-name">Name</FieldLabel>
+                  <Input id="customer-name" name="name" autoComplete="organization" required />
+                </Field>
+              </DialogBody>
               <DialogFooter>
                 <Button type="submit">Create</Button>
               </DialogFooter>

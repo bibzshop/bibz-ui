@@ -23,7 +23,7 @@ import {
   Table2,
   Wind,
 } from "@/registry/core/lib/icons";
-import type { EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { AccordionGallery } from "@/registry/data/ui/accordion-gallery";
 import { ConstellationGrid } from "@/registry/data/ui/constellation-grid/constellation-grid";
 import { DataTable } from "@/registry/data/ui/data-table/data-table";
@@ -275,7 +275,7 @@ const SCRIM_ACTION_CLASS =
 export function ViewsCatalog({
   items: initialItems = DEFAULT_CATALOG,
   title = "Curated archive",
-  description = "Explore one collection through Constellation ↔ Sphere, Bento, Accordion Gallery, Flex Carousel, Masonry, or Table.",
+  description,
   defaultView = "constellation",
   effect = "inherit",
   className,
@@ -361,7 +361,7 @@ export function ViewsCatalog({
             renderActions={(item) => (
               <button
                 type="button"
-                title="Sand away archive"
+                title="Archive"
                 aria-label={`Archive ${item.title}`}
                 onClick={() => triggerSandArchive([item.id])}
                 className={SCRIM_ACTION_CLASS}
@@ -400,7 +400,7 @@ export function ViewsCatalog({
       },
       {
         id: "carousel",
-        label: "Flex Carousel",
+        label: "Carousel",
         icon: <GalleryHorizontal className="size-3.5" />,
         kind: "stream",
         render: (ctx) => (
@@ -447,7 +447,7 @@ export function ViewsCatalog({
             renderActions={(item) => (
               <button
                 type="button"
-                title="Sand away archive"
+                title="Archive"
                 aria-label={`Archive ${item.title}`}
                 onClick={() => triggerSandArchive([item.id])}
                 className={SCRIM_ACTION_CLASS}
@@ -491,7 +491,7 @@ export function ViewsCatalog({
       defaultView={defaultView}
       pageSize={8}
       selectable
-      searchPlaceholder="Search titles, tags, synopsis..."
+      searchPlaceholder="Search…"
       searchBy={(item) => `${item.title} ${item.subtitle} ${item.category} ${item.tags.join(" ")}`}
       facets={[
         {
@@ -537,7 +537,7 @@ export function ViewsCatalog({
           }}
         >
           <Archive className="size-3" />
-          Sand away ({picked.length})
+          Archive ({picked.length})
         </Button>
       )}
       getDetailTitle={(item) => item.title}
@@ -558,7 +558,7 @@ export function ViewsCatalog({
           />
           <div className="flex items-center gap-2">
             <Badge variant="secondary">{CATEGORY_LABELS[item.category]}</Badge>
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="text-xs text-muted-foreground tabular-nums">
               {item.year} · ★ {item.rating.toFixed(1)}
             </span>
           </div>
@@ -567,7 +567,7 @@ export function ViewsCatalog({
             {item.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-md border border-line bg-surface-sunken surface-sunken px-2 py-0.5 font-mono text-2xs text-muted-foreground"
+                className="rounded-md border border-line bg-surface-sunken surface-sunken px-2 py-0.5 text-2xs text-muted-foreground"
               >
                 {tag}
               </span>
@@ -580,11 +580,15 @@ export function ViewsCatalog({
             onClick={() => triggerSandArchive([item.id])}
           >
             <Wind className="size-3.5" />
-            Dissolve & archive
+            Archive
           </Button>
         </div>
       )}
-      className={className}
+      // Six views: on a phone the tabs scroll on one line instead of wrapping.
+      className={cn(
+        "max-sm:[&_[data-slot=data-view-tabs]]:-mx-1 max-sm:[&_[data-slot=data-view-tabs]]:flex-nowrap max-sm:[&_[data-slot=data-view-tabs]]:overflow-x-auto max-sm:[&_[data-slot=data-view-tabs]]:px-1 max-sm:[&_[data-slot=data-view-tabs]]:[scrollbar-width:none] max-sm:[&_[data-slot=data-view-tabs]>*]:shrink-0",
+        className,
+      )}
     />
   );
 }

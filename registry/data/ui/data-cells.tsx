@@ -110,7 +110,7 @@ const TONE_BADGE: Record<CellTone, { badge: string; dot: string }> = {
   neutral: { badge: "bg-muted text-muted-foreground", dot: "bg-subtle-foreground" },
   primary: { badge: "bg-primary/12 text-primary", dot: "bg-primary" },
   success: { badge: "bg-success/12 text-success", dot: "bg-success" },
-  warning: { badge: "bg-warning/18 text-warning-ink", dot: "bg-warning" },
+  warning: { badge: "bg-warning/18 text-warning", dot: "bg-warning" },
   destructive: { badge: "bg-destructive/12 text-destructive", dot: "bg-destructive" },
   info: { badge: "bg-info/12 text-info", dot: "bg-info" },
   "chart-1": { badge: "bg-muted text-foreground", dot: "bg-chart-1" },
@@ -772,7 +772,7 @@ function ValueCell({ value, thresholds, format, className, ...props }: ValueCell
       data-tone={tone}
       className={cn(
         "whitespace-nowrap tabular-nums",
-        tone === "warning" && "text-warning-ink",
+        tone === "warning" && "text-warning",
         tone === "destructive" && "font-medium text-destructive",
         className,
       )}

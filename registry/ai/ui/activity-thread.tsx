@@ -64,7 +64,7 @@ export const stepToneClasses: Record<StepTone, { readonly chip: string; readonly
     },
     error: { chip: "bg-destructive/12 text-destructive", dot: "bg-destructive", ink: "text-destructive" },
     done: { chip: "bg-success/12 text-success", dot: "bg-success", ink: "text-success" },
-    approval: { chip: "bg-warning/18 text-warning-ink", dot: "bg-warning", ink: "text-warning" },
+    approval: { chip: "bg-warning/18 text-warning", dot: "bg-warning", ink: "text-warning" },
   };
 
 const SEARCH_VERB = /search|look|find|query|brows|read|fetch|open|visit|crawl|scrap/i;

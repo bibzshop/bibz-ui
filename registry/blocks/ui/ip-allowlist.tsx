@@ -1,48 +1,34 @@
 "use client";
 
 /**
- * IpAllowlist — CIDR and firewall allowlist rule manager block.
+ * IpAllowlist — the addresses that may reach a workspace. Each range is a row with a switch; adding
+ * takes one address or a pasted list, checked as you type, and opening the door to everyone asks for
+ * an explicit yes.
  *
- * Features: real IPv4 & IPv6 CIDR parser and validator, live subnet host-count
- * computation (`/32` → `1 host`, `/24` → `256 hosts`, `/32` IPv6 → `2^96 hosts`),
- * wildcard exposure warning banner (`0.0.0.0/0` or `::/0`) with explicit risk
- * acknowledgement, bulk paste dialog, "Add current IP" shortcut, per-rule
- * label, enable/disable switch, and delete.
- *
- * Props: `rules`, `defaultRules`, `onRulesChange`, `currentIp`, `title`,
- * `description`.
+ * Props: `rules` / `defaultRules` / `onRulesChange`, `currentIp`, `loading`, `error`, `onRetry`,
+ * `title`, `description`. Also exported: `parseCidr(text)`, for IPv4 and IPv6.
  */
-import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-
+import { Alert, AlertDescription, AlertTitle } from "@/registry/base/ui/alert";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { Checkbox } from "@/registry/base/ui/checkbox";
+import { ConfirmDialog } from "@/registry/base/ui/confirm-dialog";
 import { CopyButton } from "@/registry/base/ui/copy-button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/registry/base/ui/dialog";
-import { Input } from "@/registry/base/ui/input";
 import { Switch } from "@/registry/base/ui/switch";
 import { Textarea } from "@/registry/base/ui/textarea";
-import {
-  AlertTriangle,
-  Check,
-  ClipboardPaste,
-  Globe,
-  Network,
-  Plus,
-  ShieldAlert,
-  ShieldCheck,
-  Trash2,
-} from "@/registry/core/lib/icons";
-import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { Panel, PanelEmpty, PanelFact, PanelFacts, PanelList, PanelRow, PanelState } from "@/registry/blocks/ui/panel";
+import { Check, Globe, Plus, ShieldAlert, X } from "@/registry/core/lib/icons";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export interface IpRule {
   id: string;
@@ -78,10 +64,15 @@ export interface IpAllowlistProps extends Omit<React.ComponentProps<"section">, 
   defaultRules?: IpRule[];
   /** Called whenever rules change. */
   onRulesChange?: (rules: IpRule[]) => void;
-  /** Caller IP shown by the "Add current IP" shortcut. Default `"198.51.100.24"`. */
+  /** The visitor's own address: offered in the dialog, marked in the list. Default `"198.51.100.24"`. */
   currentIp?: string;
   title?: string;
   description?: string;
+  /** Skeleton rows instead of the list. */
+  loading?: boolean;
+  /** Said instead of the list, with a way to try again. */
+  error?: React.ReactNode;
+  onRetry?: () => void;
 }
 
 function isValidIpv4(addr: string): boolean {
@@ -115,23 +106,23 @@ function isValidIpv6(addr: string): boolean {
 }
 
 function formatHostCount(hostCount: bigint, hostBits: number): string {
-  if (hostCount === 1n) return "1 host";
-  if (hostBits <= 20) return `${Number(hostCount).toLocaleString("en-US")} hosts`;
+  if (hostCount === 1n) return "1 address";
+  if (hostBits <= 20) return `${Number(hostCount).toLocaleString("en-US")} addresses`;
   if (hostBits <= 32) {
     const n = Number(hostCount);
-    if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B hosts`;
-    return `${(n / 1_000_000).toFixed(2)}M hosts`;
+    if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B addresses`;
+    return `${(n / 1_000_000).toFixed(2)}M addresses`;
   }
-  return `2^${hostBits} hosts`;
+  return `2^${hostBits} addresses`;
 }
 
-/** Validates an IPv4 or IPv6 address or CIDR block and computes subnet host capacity. */
+/** Validates an IPv4 or IPv6 address or CIDR block and computes how many addresses it covers. */
 export function parseCidr(rawInput: string): ParsedCidr {
   const trimmed = rawInput.trim();
-  if (!trimmed) return { valid: false, error: "Enter an IPv4/IPv6 address or CIDR block" };
+  if (!trimmed) return { valid: false, error: "Enter an address or a range" };
 
   const slashParts = trimmed.split("/");
-  if (slashParts.length > 2) return { valid: false, error: "Only one '/' prefix separator is allowed" };
+  if (slashParts.length > 2) return { valid: false, error: "Only one “/” is allowed" };
 
   const address = slashParts[0]!.trim();
   const rawPrefix = slashParts[1]?.trim();
@@ -140,14 +131,14 @@ export function parseCidr(rawInput: string): ParsedCidr {
   const isV6 = address.includes(":");
 
   if (!isV4 && !isV6) {
-    return { valid: false, error: "Not a valid IPv4 or IPv6 address" };
+    return { valid: false, error: "Not an IPv4 or IPv6 address" };
   }
 
   if (isV4) {
-    if (!isValidIpv4(address)) return { valid: false, error: "Invalid IPv4 octets (expected 0–255)" };
+    if (!isValidIpv4(address)) return { valid: false, error: "Each part must be between 0 and 255" };
     const prefix = rawPrefix === undefined ? 32 : Number(rawPrefix);
     if (rawPrefix !== undefined && (!/^\d+$/.test(rawPrefix) || prefix < 0 || prefix > 32)) {
-      return { valid: false, error: "IPv4 prefix must be between /0 and /32" };
+      return { valid: false, error: "The range must be between /0 and /32" };
     }
     const hostBits = 32 - prefix;
     const hostCount = 1n << BigInt(hostBits);
@@ -163,10 +154,10 @@ export function parseCidr(rawInput: string): ParsedCidr {
     };
   }
 
-  if (!isValidIpv6(address)) return { valid: false, error: "Invalid IPv6 hextets or zero-compression" };
+  if (!isValidIpv6(address)) return { valid: false, error: "Not a valid IPv6 address" };
   const prefix = rawPrefix === undefined ? 128 : Number(rawPrefix);
   if (rawPrefix !== undefined && (!/^\d+$/.test(rawPrefix) || prefix < 0 || prefix > 128)) {
-    return { valid: false, error: "IPv6 prefix must be between /0 and /128" };
+    return { valid: false, error: "The range must be between /0 and /128" };
   }
   const hostBits = 128 - prefix;
   const hostCount = 1n << BigInt(hostBits);
@@ -186,7 +177,7 @@ export const DEFAULT_IP_RULES: IpRule[] = [
   {
     id: "ip-1",
     cidr: "203.0.113.42/32",
-    label: "Paris HQ egress",
+    label: "Paris office",
     enabled: true,
     createdAt: "Mar 18, 2026",
     lastMatchedAt: "4m ago",
@@ -194,7 +185,7 @@ export const DEFAULT_IP_RULES: IpRule[] = [
   {
     id: "ip-2",
     cidr: "192.168.1.0/24",
-    label: "WireGuard VPN subnet",
+    label: "VPN",
     enabled: true,
     createdAt: "Feb 22, 2026",
     lastMatchedAt: "18m ago",
@@ -202,7 +193,7 @@ export const DEFAULT_IP_RULES: IpRule[] = [
   {
     id: "ip-3",
     cidr: "2001:db8:85a3::/48",
-    label: "EU-West build cluster (IPv6)",
+    label: "EU build cluster",
     enabled: true,
     createdAt: "Jan 30, 2026",
     lastMatchedAt: "2h ago",
@@ -210,7 +201,7 @@ export const DEFAULT_IP_RULES: IpRule[] = [
   {
     id: "ip-4",
     cidr: "198.51.100.0/28",
-    label: "Staging NAT gateway",
+    label: "Staging gateway",
     enabled: false,
     createdAt: "Jan 11, 2026",
     lastMatchedAt: "14d ago",
@@ -241,12 +232,23 @@ function parseBulkCidrs(text: string): BulkPreviewItem[] {
     for (const token of cidrChunk.split(/[,\s]+/).filter(Boolean)) {
       out.push({
         raw: token,
-        label: inlineLabel || "Imported rule",
+        label: inlineLabel,
         parsed: parseCidr(token),
       });
     }
   }
   return out;
+}
+
+/** What a rule covers, whichever way it was written. */
+function normalize(cidr: string): string {
+  const parsed = parseCidr(cidr);
+  return parsed.valid ? parsed.normalized : cidr;
+}
+
+function isOpenToAll(rule: IpRule): boolean {
+  const parsed = parseCidr(rule.cidr);
+  return parsed.valid && parsed.isWildcard;
 }
 
 export function IpAllowlist({
@@ -255,499 +257,296 @@ export function IpAllowlist({
   onRulesChange,
   currentIp = "198.51.100.24",
   title = "IP allowlist",
-  description = "Restrict administrative and API ingress to verified IPv4 and IPv6 CIDR ranges.",
+  description = "Only these addresses can sign in or call the API.",
+  loading,
+  error,
+  onRetry,
   effect = "inherit",
-  className,
   ...props
 }: IpAllowlistProps) {
-  const m = useMotionPreset();
   const [uncontrolled, setUncontrolled] = React.useState<IpRule[]>(defaultRules);
-  const isControlled = rulesProp !== undefined;
-  const rules = isControlled ? rulesProp : uncontrolled;
-
-  const updateRules = React.useCallback(
-    (updater: (prev: IpRule[]) => IpRule[]) => {
-      const next = updater(rules);
-      if (!isControlled) setUncontrolled(next);
-      onRulesChange?.(next);
-    },
-    [rules, isControlled, onRulesChange],
-  );
-
-  // Inline add state
-  const [cidrInput, setCidrInput] = React.useState("");
-  const [labelInput, setLabelInput] = React.useState("");
-  const [wildcardAck, setWildcardAck] = React.useState(false);
-
-  // Bulk paste dialog state
-  const [bulkOpen, setBulkOpen] = React.useState(false);
-  const [bulkText, setBulkText] = React.useState("");
-  const [bulkWildcardAck, setBulkWildcardAck] = React.useState(false);
-
-  const liveParsed = React.useMemo(() => (cidrInput.trim() ? parseCidr(cidrInput) : null), [cidrInput]);
-
-  React.useEffect(() => {
-    if (!liveParsed?.valid || !liveParsed.isWildcard) {
-      setWildcardAck(false);
-    }
-  }, [liveParsed]);
-
-  const parsedBulk = React.useMemo(() => parseBulkCidrs(bulkText), [bulkText]);
-  const validBulk = React.useMemo(() => parsedBulk.filter((i) => i.parsed.valid), [parsedBulk]);
-  const invalidBulkCount = parsedBulk.length - validBulk.length;
-  const bulkHasWildcard = validBulk.some((i) => i.parsed.valid && i.parsed.isWildcard);
-
-  const currentIpParsed = React.useMemo(() => parseCidr(currentIp), [currentIp]);
-  const currentIpNormalized = currentIpParsed.valid ? currentIpParsed.normalized : `${currentIp}/32`;
-  const hasCurrentIp = rules.some((r) => {
-    const p = parseCidr(r.cidr);
-    return p.valid && p.normalized === currentIpNormalized;
-  });
-
-  const activeWildcardRules = React.useMemo(
-    () =>
-      rules.filter((r) => {
-        if (!r.enabled) return false;
-        const p = parseCidr(r.cidr);
-        return p.valid && p.isWildcard;
-      }),
-    [rules],
-  );
-
-  const enabledCount = rules.filter((r) => r.enabled).length;
-
-  const isDuplicateDraft =
-    liveParsed?.valid === true &&
-    rules.some((r) => {
-      const p = parseCidr(r.cidr);
-      return p.valid && p.normalized === liveParsed.normalized;
-    });
-
-  const canAddDraft = liveParsed?.valid === true && !isDuplicateDraft && (!liveParsed.isWildcard || wildcardAck);
-
-  const handleAddRule = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!liveParsed?.valid || !canAddDraft) return;
-    const rule: IpRule = {
-      id: nextRuleId(),
-      cidr: liveParsed.normalized,
-      label: labelInput.trim() || (liveParsed.isWildcard ? "Open wildcard ingress" : "Allowed range"),
-      enabled: true,
-      createdAt: "Just now",
-    };
-    updateRules((prev) => [rule, ...prev]);
-    setCidrInput("");
-    setLabelInput("");
-    setWildcardAck(false);
+  const rules = rulesProp ?? uncontrolled;
+  const setRules = (next: IpRule[]) => {
+    if (rulesProp === undefined) setUncontrolled(next);
+    onRulesChange?.(next);
   };
+  const [adding, setAdding] = React.useState(false);
+  const [leaving, setLeaving] = React.useState<IpRule>();
+  const [fresh, setFresh] = React.useState<ReadonlySet<string>>(new Set());
 
-  const handleAddCurrentIp = () => {
-    if (hasCurrentIp || !currentIpParsed.valid) return;
-    updateRules((prev) => [
-      {
+  const open = rules.filter((rule) => rule.enabled && isOpenToAll(rule));
+  const enabled = rules.filter((rule) => rule.enabled).length;
+  const own = normalize(currentIp);
+
+  const add = (items: readonly BulkPreviewItem[]) => {
+    const known = new Set(rules.map((rule) => normalize(rule.cidr)));
+    const added: IpRule[] = [];
+    for (const { parsed, label } of items) {
+      if (!parsed.valid || known.has(parsed.normalized)) continue;
+      known.add(parsed.normalized);
+      added.push({
         id: nextRuleId(),
-        cidr: currentIpParsed.normalized,
-        label: "Current workstation",
+        cidr: parsed.normalized,
+        label: label || (parsed.normalized === own ? "This computer" : "No label"),
         enabled: true,
         createdAt: "Just now",
-        lastMatchedAt: "Just now",
-      },
-      ...prev,
-    ]);
-  };
-
-  const handleToggleRule = (id: string, enabled: boolean) => {
-    updateRules((prev) => prev.map((r) => (r.id === id ? { ...r, enabled } : r)));
-  };
-
-  const handleDisableWildcards = () => {
-    const wildcardIds = new Set(activeWildcardRules.map((r) => r.id));
-    updateRules((prev) => prev.map((r) => (wildcardIds.has(r.id) ? { ...r, enabled: false } : r)));
-  };
-
-  const handleDeleteRule = (id: string) => {
-    updateRules((prev) => prev.filter((r) => r.id !== id));
-  };
-
-  const handleBulkImport = () => {
-    if (validBulk.length === 0 || (bulkHasWildcard && !bulkWildcardAck)) return;
-    updateRules((prev) => {
-      const existingSet = new Set(
-        prev.map((r) => {
-          const p = parseCidr(r.cidr);
-          return p.valid ? p.normalized : r.cidr;
-        }),
-      );
-      const additions: IpRule[] = [];
-      for (const item of validBulk) {
-        if (!item.parsed.valid) continue;
-        if (existingSet.has(item.parsed.normalized)) continue;
-        existingSet.add(item.parsed.normalized);
-        additions.push({
-          id: nextRuleId(),
-          cidr: item.parsed.normalized,
-          label: item.label,
-          enabled: true,
-          createdAt: "Just now",
-        });
-      }
-      return [...additions, ...prev];
-    });
-    setBulkText("");
-    setBulkWildcardAck(false);
-    setBulkOpen(false);
+      });
+    }
+    setRules([...added, ...rules]);
+    setFresh(new Set(added.map((rule) => rule.id)));
+    setAdding(false);
   };
 
   return (
-    <section
+    <Panel
       data-slot="ip-allowlist"
-      {...effectProps(effect)}
-      className={cn(
-        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
-        effectClass(effect),
-        className,
-      )}
+      title={title}
+      meta={loading || error || rules.length === 0 ? undefined : `${enabled} of ${rules.length} on`}
+      description={description}
+      effect={effect}
+      action={
+        <Button type="button" size="sm" onClick={() => setAdding(true)}>
+          <Plus />
+          Add addresses
+        </Button>
+      }
       {...props}
     >
-      {/* Header */}
-      <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
-            <Badge
-              variant="outline"
-              className={cn(
-                "gap-1 tabular-nums",
-                activeWildcardRules.length > 0
-                  ? "border-destructive/30 bg-destructive/10 text-destructive"
-                  : "border-success/30 bg-success/10 text-success",
-              )}
-            >
-              {activeWildcardRules.length > 0 ? <ShieldAlert className="size-3" /> : <ShieldCheck className="size-3" />}
-              {enabledCount} / {rules.length} active
-            </Badge>
-          </div>
-          {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
-        </div>
-
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleAddCurrentIp}
-            disabled={hasCurrentIp || !currentIpParsed.valid}
-          >
-            {hasCurrentIp ? <Check className="size-3.5 text-success" /> : <Globe className="size-3.5" />}
-            {hasCurrentIp ? "Current IP added" : `Add current IP (${currentIp})`}
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => setBulkOpen(true)}>
-            <ClipboardPaste className="size-3.5" />
-            Bulk paste
-          </Button>
-        </div>
-      </div>
-
-      {/* Active wildcard exposure warning banner */}
-      <AnimatePresence initial={false}>
-        {activeWildcardRules.length > 0 ? (
-          <motion.div
-            key="wildcard-warning"
-            data-slot="ip-allowlist-wildcard-banner"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={m.transition.fast}
-            className="overflow-hidden border-b border-destructive/30 bg-destructive/10"
-          >
-            <div className="flex flex-col gap-2.5 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-2.5 text-xs text-destructive">
-                <ShieldAlert className="mt-0.5 size-4 shrink-0" />
-                <div>
-                  <p className="font-semibold">Public wildcard exposure detected</p>
-                  <p className="opacity-90">
-                    {activeWildcardRules.map((r) => r.cidr).join(", ")} permits traffic from every IP address on the
-                    internet, bypassing IP allowlist enforcement.
-                  </p>
-                </div>
-              </div>
+      {open.length > 0 && !loading && !error ? (
+        <div className="px-4 pb-4 @lg/panel:px-5">
+          <Alert variant="destructive" data-slot="ip-allowlist-open">
+            <ShieldAlert />
+            <AlertTitle>Anyone can get in</AlertTitle>
+            <AlertDescription>
+              {open.map((rule) => rule.cidr).join(" and ")} lets the whole internet through, so the other rules change
+              nothing.
               <Button
                 type="button"
-                variant="destructive"
-                size="xs"
-                onClick={handleDisableWildcards}
-                className="shrink-0"
+                variant="outline"
+                size="sm"
+                className="mt-2 text-foreground"
+                onClick={() =>
+                  setRules(
+                    rules.map((rule) => (isOpenToAll(rule) && rule.enabled ? { ...rule, enabled: false } : rule)),
+                  )
+                }
               >
-                Disable wildcard
+                Turn it off
               </Button>
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-
-      {/* Add rule bar with live CIDR parser */}
-      <form
-        onSubmit={handleAddRule}
-        className="space-y-2.5 border-b border-line bg-surface-sunken/40 surface-sunken px-5 py-3.5"
-      >
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto]">
-          <div className="relative min-w-0">
-            <Input
-              value={cidrInput}
-              onChange={(e) => setCidrInput(e.target.value)}
-              placeholder="192.168.1.0/24 or 2001:db8::/32"
-              aria-label="IP address or CIDR range"
-              aria-invalid={liveParsed?.valid === false || isDuplicateDraft || undefined}
-              className="h-9 font-mono text-xs"
-            />
-          </div>
-          <Input
-            value={labelInput}
-            onChange={(e) => setLabelInput(e.target.value)}
-            placeholder="Label (e.g. Office NAT, CI runners)"
-            aria-label="Rule label"
-            className="h-9 text-xs"
-          />
-          <Button type="submit" size="sm" className="h-9" disabled={!canAddDraft}>
-            <Plus className="size-3.5" />
-            Add rule
-          </Button>
+            </AlertDescription>
+          </Alert>
         </div>
+      ) : null}
 
-        {/* Live CIDR readout */}
-        {liveParsed ? (
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            {liveParsed.valid ? (
-              <>
-                <Badge variant="outline" className="font-mono text-2xs">
-                  IPv{liveParsed.version}
-                </Badge>
-                <span className="font-mono text-foreground">{liveParsed.normalized}</span>
-                <Badge
-                  variant="secondary"
-                  className={cn(
-                    "tabular-nums",
-                    liveParsed.isWildcard && "border-destructive/30 bg-destructive/10 text-destructive",
-                  )}
-                >
-                  <Network className="size-3" />
-                  {liveParsed.hostCountLabel}
-                </Badge>
-                {isDuplicateDraft ? <span className="text-warning">Already in allowlist</span> : null}
-              </>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-destructive">
-                <AlertTriangle className="size-3.5" />
-                {liveParsed.error}
-              </span>
-            )}
-          </div>
-        ) : (
-          <p className="text-2xs text-muted-foreground">
-            Accepts single IPs (auto-normalized to <code>/32</code> or <code>/128</code>) and IPv4/IPv6 CIDR blocks.
-          </p>
-        )}
-
-        {/* Explicit wildcard acknowledgement gate */}
-        <AnimatePresence initial={false}>
-          {liveParsed?.valid && liveParsed.isWildcard && !isDuplicateDraft ? (
-            <motion.div
-              key="draft-wildcard-gate"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={m.transition.fast}
-              className="overflow-hidden"
-            >
-              <label
-                htmlFor="ip-draft-wildcard-ack"
-                className="flex cursor-pointer items-start gap-2.5 rounded-(--field-radius) border border-destructive/35 bg-destructive/10 p-3 text-xs text-destructive"
-              >
-                <Checkbox
-                  id="ip-draft-wildcard-ack"
-                  checked={wildcardAck}
-                  onCheckedChange={(v) => setWildcardAck(v === true)}
-                  className="mt-0.5"
-                />
-                <span>
-                  <strong>Wildcard warning:</strong> <code>{liveParsed.normalized}</code> allows{" "}
-                  <strong>{liveParsed.hostCountLabel}</strong> (all public traffic). Acknowledge to permit adding this
-                  rule.
-                </span>
-              </label>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </form>
-
-      {/* Rules list */}
-      <div className="divide-y divide-line">
-        <AnimatePresence initial={false}>
-          {rules.map((rule) => {
-            const parsed = parseCidr(rule.cidr);
-            const isWildcard = parsed.valid && parsed.isWildcard;
-            return (
-              <motion.div
-                key={rule.id}
-                layout="position"
-                initial={{ opacity: 0, y: m.reduced ? 0 : -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, height: 0, overflow: "hidden" }}
-                transition={m.transition.fast}
-                data-slot="ip-allowlist-row"
-                className={cn(
-                  "flex flex-col gap-3 px-5 py-3.5 transition-colors hover:bg-muted/25 sm:flex-row sm:items-center sm:justify-between",
-                  !rule.enabled && "opacity-60",
-                  isWildcard && rule.enabled && "bg-destructive/5",
-                )}
-              >
-                <div className="flex min-w-0 items-start gap-3">
-                  <Switch
-                    checked={rule.enabled}
-                    onCheckedChange={(checked) => handleToggleRule(rule.id, checked)}
-                    aria-label={`Toggle ${rule.cidr}`}
-                    className="mt-0.5"
-                  />
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <code className="font-mono text-xs font-semibold text-foreground">{rule.cidr}</code>
-                      {parsed.valid ? (
-                        <>
-                          <Badge variant="outline" className="font-mono text-2xs">
-                            IPv{parsed.version}
-                          </Badge>
-                          <Badge
-                            variant="secondary"
-                            className={cn("text-2xs tabular-nums", isWildcard && "bg-destructive/15 text-destructive")}
-                          >
-                            {parsed.hostCountLabel}
-                          </Badge>
-                        </>
-                      ) : (
-                        <Badge variant="destructive" className="text-2xs">
-                          Invalid CIDR
-                        </Badge>
-                      )}
-                      {isWildcard ? (
-                        <Badge variant="outline" className="gap-1 border-destructive/40 text-2xs text-destructive">
-                          <AlertTriangle className="size-2.5" />
-                          Open to all
-                        </Badge>
-                      ) : null}
-                    </div>
-                    <p className="truncate text-xs text-muted-foreground">
-                      <span className="text-foreground/90">{rule.label}</span>
-                      {rule.lastMatchedAt ? ` · Last matched ${rule.lastMatchedAt}` : null}
-                      {!rule.lastMatchedAt && rule.createdAt ? ` · Added ${rule.createdAt}` : null}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center justify-end gap-1">
-                  <CopyButton value={rule.cidr} label={`Copy ${rule.cidr}`} variant="ghost" size="sm" />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => handleDeleteRule(rule.id)}
-                    aria-label={`Delete ${rule.cidr}`}
-                    className="text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </Button>
-                </div>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
-
+      <PanelState loading={loading} error={error} onRetry={onRetry}>
         {rules.length === 0 ? (
-          <div className="px-5 py-10 text-center text-xs text-muted-foreground">
-            No allowlist rules configured. Add your current IP or paste CIDR blocks above.
-          </div>
-        ) : null}
-      </div>
+          <PanelEmpty
+            icon={<Globe />}
+            title="Open to every address"
+            description="Add the first one and everyone else is kept out. Start with your own."
+          />
+        ) : (
+          <PanelList>
+            {rules.map((rule) => {
+              const parsed = parseCidr(rule.cidr);
+              return (
+                <PanelRow
+                  key={rule.id}
+                  data-slot="ip-allowlist-row"
+                  highlighted={fresh.has(rule.id)}
+                  quiet={!rule.enabled}
+                  leading={
+                    <Switch
+                      checked={rule.enabled}
+                      onCheckedChange={(on) =>
+                        setRules(rules.map((other) => (other.id === rule.id ? { ...other, enabled: on } : other)))
+                      }
+                      aria-label={`Allow ${rule.label}, ${rule.cidr}`}
+                    />
+                  }
+                  title={rule.label}
+                  badge={
+                    !parsed.valid ? (
+                      <Badge variant="destructive">Not valid</Badge>
+                    ) : parsed.isWildcard ? (
+                      <Badge variant="destructive">Everyone</Badge>
+                    ) : parsed.normalized === own ? (
+                      <Badge variant="secondary">You</Badge>
+                    ) : null
+                  }
+                  description={<span className="font-mono">{rule.cidr}</span>}
+                  aside={rule.lastMatchedAt ? `Used ${rule.lastMatchedAt}` : "Not used yet"}
+                >
+                  <PanelFacts>
+                    <PanelFact label="Covers">{parsed.valid ? parsed.hostCountLabel : parsed.error}</PanelFact>
+                    {parsed.valid ? <PanelFact label="Version">IPv{parsed.version}</PanelFact> : null}
+                    {rule.createdAt ? <PanelFact label="Added">{rule.createdAt}</PanelFact> : null}
+                    <div className="col-span-2 flex items-center gap-2 self-end @2xl/panel:ms-auto">
+                      <CopyButton value={rule.cidr} label="Copy address" variant="outline" size="sm" />
+                      <Button type="button" variant="outline" size="sm" onClick={() => setLeaving(rule)}>
+                        Remove
+                      </Button>
+                    </div>
+                  </PanelFacts>
+                </PanelRow>
+              );
+            })}
+          </PanelList>
+        )}
+      </PanelState>
 
-      {/* Bulk paste dialog */}
-      <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Bulk paste IPs &amp; CIDRs</DialogTitle>
-            <DialogDescription>
-              Paste one IPv4/IPv6 CIDR per line (or comma-separated). Append <code># label</code> to name a rule.
-            </DialogDescription>
-          </DialogHeader>
+      <AddAddressesDialog open={adding} onOpenChange={setAdding} rules={rules} currentIp={currentIp} onAdd={add} />
+      <ConfirmDialog
+        open={leaving !== undefined}
+        onOpenChange={(next) => {
+          if (!next) setLeaving(undefined);
+        }}
+        tone="danger"
+        title={`Remove “${leaving?.label ?? ""}”?`}
+        description={
+          leaving && normalize(leaving.cidr) === own
+            ? "This is the address you are using now: you may lose access at once."
+            : "Anyone connected from there loses access."
+        }
+        confirmLabel="Remove"
+        onConfirm={() => {
+          if (leaving) setRules(rules.filter((rule) => rule.id !== leaving.id));
+        }}
+      />
+    </Panel>
+  );
+}
 
-          <div className="space-y-3">
+function AddAddressesDialog({
+  open,
+  onOpenChange,
+  rules,
+  currentIp,
+  onAdd,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  rules: readonly IpRule[];
+  currentIp: string;
+  onAdd: (items: readonly BulkPreviewItem[]) => void;
+}) {
+  const id = React.useId();
+  const [text, setText] = React.useState("");
+  const [accepted, setAccepted] = React.useState(false);
+  const items = React.useMemo(() => parseBulkCidrs(text), [text]);
+  const known = React.useMemo(() => new Set(rules.map((rule) => normalize(rule.cidr))), [rules]);
+  const ready = items.filter((item) => item.parsed.valid && !known.has(item.parsed.normalized));
+  const everyone = ready.some((item) => item.parsed.valid && item.parsed.isWildcard);
+  const mine = known.has(normalize(currentIp)) || items.some((item) => normalize(item.raw) === normalize(currentIp));
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add addresses</DialogTitle>
+          <DialogDescription>One per line, alone or as a range. Text after # becomes the label.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <div className="space-y-3 py-1">
             <Textarea
-              value={bulkText}
-              onChange={(e) => setBulkText(e.target.value)}
-              rows={6}
-              placeholder={
-                "203.0.113.10/32 # CI Runner 1\n198.51.100.0/24 # Office NAT\n2001:db8:abcd::/48 # IPv6 Edge"
-              }
-              className="min-h-32 font-mono text-xs"
+              aria-label="Addresses"
+              value={text}
+              onChange={(event) => {
+                setText(event.target.value);
+                setAccepted(false);
+              }}
+              rows={4}
+              spellCheck={false}
+              placeholder={"203.0.113.10  # CI runner\n198.51.100.0/24  # Office"}
+              className="min-h-28 font-mono md:text-xs"
             />
-
-            {parsedBulk.length > 0 ? (
-              <div className="space-y-2 rounded-(--field-radius) border border-line bg-surface-sunken/50 surface-sunken p-3 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-medium text-foreground tabular-nums">
-                    {validBulk.length} valid CIDR{validBulk.length === 1 ? "" : "s"}
-                  </span>
-                  {invalidBulkCount > 0 ? (
-                    <span className="text-destructive tabular-nums">{invalidBulkCount} invalid (will be skipped)</span>
-                  ) : null}
-                </div>
-                <div className="max-h-28 space-y-1 overflow-y-auto font-mono text-2xs">
-                  {parsedBulk.slice(0, 8).map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between gap-2">
-                      <span className={item.parsed.valid ? "text-foreground" : "text-destructive line-through"}>
+            {mine ? null : (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="-ms-2"
+                onClick={() =>
+                  setText((all) => `${all}${all && !all.endsWith("\n") ? "\n" : ""}${currentIp}  # This computer\n`)
+                }
+              >
+                <Plus />
+                Add mine, {currentIp}
+              </Button>
+            )}
+            {items.length > 0 ? (
+              <ul data-slot="ip-allowlist-preview" aria-live="polite" className="grid gap-2 text-sm">
+                {items.slice(0, 12).map((item, index) => {
+                  const repeated = item.parsed.valid && known.has(item.parsed.normalized);
+                  const good = item.parsed.valid && !repeated;
+                  return (
+                    <li key={index} className="flex items-center gap-2">
+                      {good ? (
+                        <Check aria-hidden className="size-4 shrink-0 text-success" />
+                      ) : (
+                        <X
+                          aria-hidden
+                          className={cn("size-4 shrink-0", repeated ? "text-subtle-foreground" : "text-destructive")}
+                        />
+                      )}
+                      <span className="min-w-0 truncate font-mono text-xs">
                         {item.parsed.valid ? item.parsed.normalized : item.raw}
                       </span>
-                      <span className="text-muted-foreground">
-                        {item.parsed.valid ? item.parsed.hostCountLabel : item.parsed.error}
+                      <span
+                        className={cn(
+                          "ms-auto shrink-0 text-xs",
+                          item.parsed.valid ? "text-muted-foreground" : "text-destructive",
+                        )}
+                      >
+                        {item.parsed.valid
+                          ? repeated
+                            ? "Already there"
+                            : item.parsed.hostCountLabel
+                          : item.parsed.error}
                       </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                    </li>
+                  );
+                })}
+                {items.length > 12 ? (
+                  <li className="text-xs text-muted-foreground">and {items.length - 12} more</li>
+                ) : null}
+              </ul>
             ) : null}
-
-            {bulkHasWildcard ? (
+            {everyone ? (
               <label
-                htmlFor="ip-bulk-wildcard-ack"
-                className="flex cursor-pointer items-start gap-2.5 rounded-(--field-radius) border border-destructive/35 bg-destructive/10 p-3 text-xs text-destructive"
+                htmlFor={`${id}-all`}
+                className="flex cursor-pointer items-start gap-3 rounded-(--field-radius) bg-destructive/10 p-3 text-sm"
               >
                 <Checkbox
-                  id="ip-bulk-wildcard-ack"
-                  checked={bulkWildcardAck}
-                  onCheckedChange={(v) => setBulkWildcardAck(v === true)}
+                  id={`${id}-all`}
+                  checked={accepted}
+                  onCheckedChange={(on) => setAccepted(on === true)}
                   className="mt-0.5"
                 />
                 <span>
-                  This import contains a public wildcard range (<code>0.0.0.0/0</code> or <code>::/0</code>).
-                  Acknowledge to import it.
+                  <span className="font-medium text-destructive">This lets everyone in.</span> I want the whole internet
+                  to have access.
                 </span>
               </label>
             ) : null}
           </div>
-
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setBulkOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              onClick={handleBulkImport}
-              disabled={validBulk.length === 0 || (bulkHasWildcard && !bulkWildcardAck)}
-            >
-              Import {validBulk.length > 0 ? `${validBulk.length} ` : ""}
-              {validBulk.length === 1 ? "rule" : "rules"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </section>
+        </DialogBody>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            disabled={ready.length === 0 || (everyone && !accepted)}
+            onClick={() => {
+              onAdd(ready);
+              setText("");
+            }}
+          >
+            {ready.length > 1 ? `Add ${ready.length} addresses` : "Add address"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

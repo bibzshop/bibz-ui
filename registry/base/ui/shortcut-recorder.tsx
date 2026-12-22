@@ -371,7 +371,7 @@ function ShortcutRecorderMessage({ className, children, ...props }: React.Compon
         <div
           role="alert"
           data-slot="shortcut-recorder-conflict"
-          className="flex items-start gap-2 rounded-(--card-radius) border border-warning/30 bg-warning/15 px-2.5 py-2 text-foreground [&>svg]:mt-px [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:text-warning-ink dark:[&>svg]:text-warning"
+          className="flex items-start gap-2 rounded-(--card-radius) border border-warning/30 bg-warning/15 px-2.5 py-2 text-foreground [&>svg]:mt-px [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:text-warning dark:[&>svg]:text-warning"
         >
           <TriangleAlert aria-hidden />
           <div className="min-w-0 flex-1">{conflict}</div>

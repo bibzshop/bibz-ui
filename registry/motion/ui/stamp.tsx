@@ -44,7 +44,7 @@ const TONE_CLASS: Record<StampTone, string> = {
   paid: "text-success",
   used: "text-muted-foreground",
   void: "text-destructive",
-  draft: "text-warning-ink",
+  draft: "text-warning",
   confidential: "text-destructive",
   custom: "text-info",
 };

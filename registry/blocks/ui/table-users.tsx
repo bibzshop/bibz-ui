@@ -3,7 +3,7 @@
  * Table users — a workspace members table: avatar and email, role and status
  * filters, search, inline role edit, selection with bulk actions (suspend,
  * resend invites, remove). The fixtures at the top are the only data; pass
- * yours through `users` and wire the callbacks to your API.
+ * yours through `users` and wire the callbacks to your API. `locale` writes the dates.
  *
  *   <TableUsers users={members} onRoleChange={(id, role) => api.setRole(id, role)} />
  */
@@ -11,7 +11,7 @@ import * as React from "react";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
 import { Button } from "@/registry/base/ui/button";
 import { Ban, Send, UserPlus } from "@/registry/core/lib/icons";
-import type { EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
 
@@ -90,7 +90,7 @@ const profile = defineGrid<Member>({
       type: "enum",
       label: "Role",
       sort: true,
-      filter: true,
+      filter: "multi",
       edit: true,
       options: [
         { value: "owner", label: "Owner", color: "violet" },
@@ -103,7 +103,7 @@ const profile = defineGrid<Member>({
       type: "enum",
       label: "Status",
       sort: true,
-      filter: true,
+      filter: "multi",
       options: [
         { value: "active", label: "Active", color: "green" },
         { value: "invited", label: "Invited", color: "amber" },
@@ -115,7 +115,6 @@ const profile = defineGrid<Member>({
   },
   ops: { update: true, delete: true },
   defaultSort: { id: "lastSeen", desc: true },
-  rowColor: (u) => (u.status === "suspended" ? "red" : null),
   pageSize: 10,
 });
 
@@ -130,6 +129,12 @@ export interface TableUsersProps {
   onRoleChange?: (id: string, role: MemberRole) => Promise<void>;
   onRemove?: (ids: string[]) => Promise<void>;
   onInvite?: () => void;
+  onResendInvite?: (ids: string[]) => void;
+  onSuspend?: (ids: string[]) => void;
+  /** The members are on their way: skeleton rows. */
+  loading?: boolean;
+  /** Dates and numbers. Default `"en-US"`. */
+  locale?: string;
   /** Table framing variant. Default `"default"`. */
   variant?: DataTableVariant;
   /** Material effect modifier. Default `"inherit"`. */
@@ -142,6 +147,10 @@ export function TableUsers({
   onRoleChange,
   onRemove,
   onInvite,
+  onResendInvite,
+  onSuspend,
+  loading = false,
+  locale = "en-US",
   variant = "default",
   effect = "inherit",
   className,
@@ -156,9 +165,17 @@ export function TableUsers({
       searchable
       selectable
       enableColumnVisibility
+      enableRowColor={false}
+      loading={loading}
+      locale={locale}
+      label="Members"
       variant={variant}
       effect={effect}
-      className={className}
+      // On a phone the filters and the actions share their lines.
+      className={cn(
+        "max-sm:[&_[data-slot=data-table-toolbar]]:justify-start max-sm:[&_[data-slot=data-table-toolbar]>div]:contents",
+        className,
+      )}
       labels={{ search: "Search members…", empty: "No members yet." }}
       actions={
         <Button size="sm" onClick={onInvite}>
@@ -194,10 +211,7 @@ export function TableUsers({
             size="sm"
             variant="outline"
             onClick={() => {
-              setStatus(
-                ids.filter((id) => rows.find((u) => u.id === id)?.status === "invited"),
-                "invited",
-              );
+              onResendInvite?.(ids.filter((id) => rows.find((u) => u.id === id)?.status === "invited"));
               clear();
             }}
           >
@@ -207,6 +221,7 @@ export function TableUsers({
             size="sm"
             variant="outline"
             onClick={() => {
+              onSuspend?.(ids);
               setStatus(ids, "suspended");
               clear();
             }}

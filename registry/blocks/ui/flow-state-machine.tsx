@@ -1,10 +1,10 @@
 "use client";
 /**
- * Flow state machine — a finite state machine you can drive: states with their
- * entry action, an initial dot and a double ring on final states, transitions
- * labelled with their event. The current state glows; the panel lists the
- * events it accepts and firing one lights the transition taken. ELK layered,
- * left to right. The fixtures at the top are the only data (`states`,
+ * Flow state machine — a finite state machine you can drive: an initial dot,
+ * a double ring on final states, transitions labelled with their event. The
+ * current state glows; the panel says what it runs on entry and lists the
+ * events it accepts, and firing one lights the transition taken. ELK layered,
+ * left to right, top to bottom on a phone. The fixtures at the top are the only data (`states`,
  * `transitions`, `initial`).
  *
  *   <FlowStateMachine states={states} transitions={transitions} initial="idle" onTransition={log} />
@@ -20,6 +20,7 @@ import {
 } from "@xyflow/react";
 import * as React from "react";
 
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { Button } from "@/registry/base/ui/button";
 import { RotateCcw } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
@@ -33,7 +34,7 @@ import { FlowLayout, FlowLayoutControls, type FlowLayoutDirection } from "@/regi
 export type MachineState = {
   id: string;
   label: string;
-  /** Action run on entry, shown under the name. */
+  /** Action run on entry, shown in the panel while the state is current. */
   entry?: string;
   final?: boolean;
 };
@@ -85,7 +86,7 @@ function StateCard({ data, sourcePosition = Position.Right, targetPosition = Pos
       data-current={data.current || undefined}
       style={{ "--stagger": data.index } as React.CSSProperties}
       className={cn(
-        "relative min-w-36 animate-enter rounded-(--card-radius) border bg-card surface-card px-4 py-2.5 text-card-foreground shadow-(--card-shadow)",
+        "relative min-w-28 text-center animate-enter rounded-(--card-radius) border bg-card surface-card px-4 py-2.5 text-card-foreground shadow-(--card-shadow)",
         "transition-[border-color,box-shadow,background-color] duration-base ease-standard",
         data.final && "outline-2 outline-offset-2 outline-line-strong outline-double",
         data.current && "border-primary bg-primary/8 ring-[3px] ring-ring/30",
@@ -103,7 +104,6 @@ function StateCard({ data, sourcePosition = Position.Right, targetPosition = Pos
         />
       ) : null}
       <p className={cn("text-sm font-medium", data.current && "text-primary")}>{data.label}</p>
-      {data.entry ? <p className="font-mono text-2xs text-muted-foreground">entry / {data.entry}</p> : null}
       <FlowHandle id="out" type="source" position={sourcePosition} isConnectable={false} />
     </div>
   );
@@ -116,7 +116,7 @@ export interface FlowStateMachineProps {
   states?: MachineState[];
   transitions?: MachineTransition[];
   initial?: string;
-  /** Layout direction. Default "LR". */
+  /** Default: left to right, top to bottom on a phone. */
   direction?: FlowLayoutDirection;
   onTransition?: (transition: MachineTransition) => void;
   className?: string;
@@ -128,10 +128,12 @@ export function FlowStateMachine({
   states = STATES,
   transitions = TRANSITIONS,
   initial = "draft",
-  direction = "LR",
+  direction,
   onTransition,
   className,
 }: FlowStateMachineProps) {
+  const phone = useIsMobile();
+  const flow = direction ?? (phone ? "TB" : "LR");
   const [current, setCurrent] = React.useState(initial);
   const [last, setLast] = React.useState<string | null>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState<StateNode>(
@@ -173,6 +175,7 @@ export function FlowStateMachine({
     );
   }, [current, last, setEdges, setNodes]);
 
+  const state = states.find((s) => s.id === current);
   const available = transitions.filter((t) => t.from === current);
   const fire = (t: MachineTransition) => {
     setCurrent(t.to);
@@ -183,7 +186,7 @@ export function FlowStateMachine({
   return (
     <div
       className={cn(
-        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        "h-[clamp(28rem,calc(100dvh-6rem),46rem)] w-full overflow-hidden rounded-(--card-radius) border border-line",
         className,
       )}
     >
@@ -200,18 +203,23 @@ export function FlowStateMachine({
         fitView
       >
         <FlowLayout
+          key={flow}
           engine="elk"
-          direction={direction}
-          spacing={48}
-          rankSpacing={96}
+          direction={flow}
+          spacing={40}
+          rankSpacing={flow === "LR" ? 88 : 72}
           elkOptions={{ "elk.layered.cycleBreaking.strategy": "MODEL_ORDER" }}
         >
-          <FlowLayoutControls engines={["elk", "dagre"]} algorithms={[]} directions={["LR", "TB"]} />
+          <FlowLayoutControls engines={[]} algorithms={[]} directions={["LR", "TB"]} className="max-sm:hidden" />
         </FlowLayout>
-        <FlowPanel position="top-left" className="flex max-w-sm flex-col gap-2 p-3 max-sm:top-16">
-          <p className="text-xs text-muted-foreground">
-            State <span className="font-medium text-foreground">{states.find((s) => s.id === current)?.label}</span>
-          </p>
+        <FlowPanel
+          position={phone ? "bottom-center" : "top-left"}
+          className="flex max-w-sm flex-col gap-2 p-3 max-sm:w-[calc(100%-1.5rem)]"
+        >
+          <div aria-live="polite" className="flex items-baseline justify-between gap-4">
+            <p className="font-medium">{state?.label}</p>
+            {state?.entry ? <p className="font-mono text-2xs text-muted-foreground">{state.entry}</p> : null}
+          </div>
           <div className="flex flex-wrap gap-1">
             {available.length ? (
               available.map((t) => (
@@ -220,7 +228,7 @@ export function FlowStateMachine({
                 </Button>
               ))
             ) : (
-              <span className="text-xs text-muted-foreground">Final state: no event accepted.</span>
+              <span className="text-xs text-muted-foreground">Final state: nothing left to do.</span>
             )}
             <Button
               size="xs"
@@ -235,7 +243,7 @@ export function FlowStateMachine({
             </Button>
           </div>
         </FlowPanel>
-        <FlowControls showLock={false} />
+        <FlowControls showLock={false} className="max-sm:hidden" />
       </Flow>
     </div>
   );

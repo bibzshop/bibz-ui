@@ -82,7 +82,7 @@ const defaultLabels: ContextGaugeLabels = {
 
 const TONE_TEXT: Record<ContextTone, string> = {
   ok: "text-foreground",
-  warning: "text-warning-ink",
+  warning: "text-warning",
   danger: "text-destructive",
 };
 const TONE_FILL: Record<ContextTone, string> = {

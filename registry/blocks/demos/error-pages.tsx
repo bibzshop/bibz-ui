@@ -15,8 +15,16 @@ export default function ErrorPagesDemo() {
 export const variants = {
   "500, server error": () => <ErrorPage kind="server-error" errorId="req_9f3c21ab7e" onRetry={noop} onHome={noop} />,
   Offline: () => <ErrorPage kind="offline" onRetry={noop} />,
-  Maintenance: () => <ErrorPage kind="maintenance" />,
-  "403, no access": () => <ErrorPage kind="forbidden" onRequestAccess={noop} onSwitchAccount={noop} onHome={noop} />,
+  Maintenance: () => <ErrorPage kind="maintenance" notice="We expect to be back at 14:00 CET." />,
+  "403, no access": () => (
+    <ErrorPage
+      kind="forbidden"
+      account="camille@halden.io"
+      onRequestAccess={noop}
+      onSwitchAccount={noop}
+      onHome={noop}
+    />
+  ),
   "404, dither": () => <ErrorPage kind="not-found" visual="dither" onHome={noop} onBack={noop} />,
   "500, dither": () => <ErrorPage kind="server-error" visual="dither" errorId="req_9f3c21ab7e" onRetry={noop} />,
 };
@@ -51,6 +59,7 @@ export const props = [
     description: "403.",
   },
   { name: "errorId", type: "string", description: "500: an id to copy for support." },
+  { name: "notice", type: "ReactNode", description: "Maintenance: when it ends." },
   { name: "statusHref", type: "string", default: '"#status"', description: "The status page, on 500 and maintenance." },
   { name: "actions / brand / footer", type: "ReactNode" },
 ];

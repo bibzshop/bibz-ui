@@ -2,7 +2,8 @@
 /**
  * Gantt roadmap — a product roadmap over four quarters: one group per
  * product area, initiatives as bars with progress, launches as milestones
- * (start = end), a year scale in quarters and a legend of the areas. Dates are laid
+ * (start = end), a year scale in quarters, a legend of the areas where the
+ * names are folded away (a phone). Dates are laid
  * out from the current quarter so the plan always reads as "now and next".
  * The fixtures at the top are the only data; pass yours through `areas`/`items`.
  *
@@ -144,7 +145,7 @@ export function GanttRoadmap({
           {description ? <p className="m-0 text-xs text-muted-foreground">{description}</p> : null}
         </div>
       ) : null}
-      <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground">
+      <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground sm:hidden">
         {areas.map((a) => (
           <li key={a.id} className="inline-flex items-center gap-1.5">
             <span aria-hidden className="size-2.5 rounded-full" style={{ background: a.color }} />

@@ -2,15 +2,18 @@
 
 /**
  * Wireframe sketch — a page wireframe on a whiteboard: a desktop frame with a
- * nav, a hero, a call to action and cards; a UI kit to drop more blocks; a
- * Sketchy/Clean switch that redraws every shape; export. On the `whiteboard`
- * family (Excalidraw).
+ * nav, a hero, a call to action and cards; a UI kit beside the canvas (behind
+ * a button on a phone) to drop more blocks; a Sketchy/Clean switch that redraws
+ * every shape; export. On a phone the sample page is a phone screen. On the
+ * `whiteboard` family (Excalidraw).
  * Props: `title`, `scene` (defaults to a landing page), `kit` (library entries), `onSceneChange`.
  */
 import * as React from "react";
 
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
+import { Button } from "@/registry/base/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
-import { LayoutTemplate } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import {
   type ExcalidrawElementSkeleton,
@@ -22,6 +25,12 @@ import {
 } from "@/registry/whiteboard/ui/whiteboard/whiteboard";
 import { WhiteboardExportMenu } from "@/registry/whiteboard/ui/whiteboard-export-menu";
 import { WhiteboardLibrary, type WhiteboardLibraryEntry } from "@/registry/whiteboard/ui/whiteboard-library";
+import {
+  WhiteboardToolbar,
+  WhiteboardToolbarSeparator,
+  WhiteboardTools,
+  whiteboardTools,
+} from "@/registry/whiteboard/ui/whiteboard-toolbar";
 
 const MUTED = "#868e96";
 
@@ -105,6 +114,43 @@ const landing: WhiteboardScene = {
   ],
 };
 
+/** The first scene is drawn once, for the screen it opens on. */
+const opensOnPhone = () => typeof window !== "undefined" && window.innerWidth < 768;
+
+/** The same page as a phone screen: readable where a desktop frame is not. */
+const phoneLanding: WhiteboardScene = {
+  skeleton: [
+    box("nav", 16, 16, 328, 48),
+    text(32, 28, "◆ Acme", 18),
+    text(292, 26, "≡", 22),
+    ...image("hero", 16, 80, 328, 170),
+    text(16, 270, "Ship faster with less", 28),
+    text(16, 312, "A short promise in one line.", 18, MUTED),
+    box("cta", 16, 352, 328, 48, "Get started"),
+    box("card", 16, 424, 328, 90),
+    ...image("card-img", 28, 436, 90, 66),
+    text(134, 440, "Feature 1", 20),
+    text(134, 472, "One line of detail", 16, MUTED),
+    {
+      type: "frame",
+      x: 0,
+      y: 0,
+      width: 360,
+      height: 532,
+      name: "Phone · Landing",
+      children: ["nav", "hero", "cta", "card", "card-img"],
+    },
+  ],
+};
+
+/** Room for the frame to breathe: the shapes a wireframe is drawn with. */
+const DRAW_TOOLS = whiteboardTools.filter((t) =>
+  ["hand", "selection", "rectangle", "ellipse", "arrow", "line", "freedraw", "text", "eraser"].includes(t.tool),
+);
+const PHONE_TOOLS = DRAW_TOOLS.filter((t) =>
+  ["selection", "rectangle", "line", "freedraw", "text", "eraser"].includes(t.tool),
+);
+
 /** UI kit entries for the library panel. */
 const wireframeKit: readonly WhiteboardLibraryEntry[] = [
   { id: "button", name: "Button", skeleton: [box("k-button", 0, 0, 140, 44, "Button")] },
@@ -166,6 +212,9 @@ function SketchStyleSwitch() {
   );
 }
 
+/** The kit without its own frame: it already sits in a panel. */
+const FLAT_KIT = "w-full rounded-none border-0 bg-transparent p-0 shadow-none backdrop-filter-none";
+
 export interface WireframeSketchProps extends React.ComponentProps<"section"> {
   /** Where Excalidraw's `fonts/` folder is served (see `whiteboard`); otherwise a CDN. */
   assetPath?: string;
@@ -178,12 +227,14 @@ export interface WireframeSketchProps extends React.ComponentProps<"section"> {
 function WireframeSketch({
   assetPath,
   title = "Landing page",
-  scene = landing,
+  scene,
   kit = wireframeKit,
   onSceneChange,
   className,
   ...props
 }: WireframeSketchProps) {
+  const [initial] = React.useState(() => scene ?? (opensOnPhone() ? phoneLanding : landing));
+  const phone = useIsMobile();
   return (
     <section
       data-slot="wireframe-sketch"
@@ -195,25 +246,43 @@ function WireframeSketch({
     >
       <Whiteboard
         assetPath={assetPath}
-        defaultScene={scene}
+        defaultScene={initial}
+        nativeToolbar={false}
         onSceneChange={onSceneChange}
         name={title}
-        className="flex h-[clamp(28rem,calc(100dvh-9rem),52rem)] flex-col rounded-none border-0"
+        className="flex h-[clamp(28rem,calc(100dvh-9rem),52rem)] flex-col rounded-none border-0 max-sm:h-[38rem] [&_.App-bottom-bar]:hidden [&_.default-sidebar-trigger]:hidden"
       >
-        <header className="flex items-center gap-3 sm:flex-wrap border-b border-line px-4 py-2.5">
-          <LayoutTemplate className="size-4 text-muted-foreground" />
+        <header className="flex items-center gap-2 border-b border-line px-4 py-2.5">
           <div className="min-w-0 flex-1">
             <h2 className="truncate font-display text-sm font-semibold">{title}</h2>
-            <p className="text-xs text-muted-foreground max-sm:hidden">Wireframe · drop blocks from the kit</p>
+            <p className="text-xs text-muted-foreground max-sm:hidden">Wireframe</p>
           </div>
           <SketchStyleSwitch />
           <WhiteboardExportMenu fileName={`wireframe-${title.toLowerCase().replace(/\s+/g, "-")}`} />
         </header>
-        <div className="relative flex-1">
-          <WhiteboardCanvas />
-          <WhiteboardOverlay position="right" className="max-sm:hidden">
-            <WhiteboardLibrary title="UI kit" items={kit} />
-          </WhiteboardOverlay>
+        <div className="flex min-h-0 flex-1">
+          <div className="relative min-w-0 flex-1">
+            <WhiteboardCanvas />
+            <WhiteboardOverlay position="bottom">
+              <WhiteboardToolbar>
+                <WhiteboardTools tools={phone ? PHONE_TOOLS : DRAW_TOOLS} />
+                <WhiteboardToolbarSeparator className="md:hidden" />
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" size="sm" className="shrink-0 md:hidden">
+                      UI kit
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent side="top" align="end" className="w-64 p-2">
+                    <WhiteboardLibrary title={null} items={kit} className={FLAT_KIT} />
+                  </PopoverContent>
+                </Popover>
+              </WhiteboardToolbar>
+            </WhiteboardOverlay>
+          </div>
+          <aside className="w-56 shrink-0 overflow-y-auto border-l border-line p-3 max-md:hidden">
+            <WhiteboardLibrary title="UI kit" items={kit} className={FLAT_KIT} />
+          </aside>
         </div>
       </Whiteboard>
     </section>

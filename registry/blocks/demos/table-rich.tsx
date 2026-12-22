@@ -8,6 +8,7 @@ export default function TableRichDemo() {
 
 export const variants = {
   Empty: () => <TableRich campaigns={[]} />,
+  Loading: () => <TableRich campaigns={[]} loading />,
 };
 
 export const props = [
@@ -18,4 +19,6 @@ export const props = [
   { name: "onArchive", type: "(ids) => Promise<void>", description: "Bulk archive; the rows leave the table." },
   { name: "onExport", type: "(ids) => void" },
   { name: "onCreate", type: "() => void", description: "The New campaign button." },
+  { name: "loading", type: "boolean", default: "false", description: "Skeleton rows while the first rows load." },
+  { name: "locale", type: "string", default: '"en-US"' },
 ];

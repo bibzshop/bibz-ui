@@ -3,9 +3,9 @@
  * Table rich — a marketing campaigns table with rich cells: status badges,
  * budget burn as a progress bar (warning at 85 %, red past 100 %), a 14-day
  * clicks sparkline, the week's CTR change, revenue, the team as an avatar
- * stack and channel tags. Faceted filters (status, channel, tags), ranges
- * (budget used, start date), saved views, a density switch, a column picker,
- * and a bulk bar (pause, resume, export, archive) on selection.
+ * stack and tags. Faceted filters (status, channel), a range (budget used), saved
+ * views, a density switch, a column picker, and a bulk bar (pause, resume,
+ * export, archive) on selection.
  *
  * Every column keeps its raw value (a number, an ISO date, an array), so sort
  * and filters work on the data; the cells only draw it. The fixtures at the top
@@ -16,7 +16,7 @@
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Download, Pause, Play, Plus } from "@/registry/core/lib/icons";
-import type { EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import {
   AvatarStackCell,
   BadgeCell,
@@ -26,7 +26,6 @@ import {
   ProgressCell,
   SparklineCell,
   TagsCell,
-  UserCell,
 } from "@/registry/data/ui/data-cells";
 import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
 import { type DataTableView, defineGrid } from "@/registry/data/ui/data-table/types";
@@ -159,8 +158,8 @@ const profile = defineGrid<Campaign>({
     ctrChange: { type: "number", label: "CTR 7 d", sort: true, width: 100 },
     revenue: { type: "number", label: "Revenue", sort: true, width: 110 },
     team: { type: "text", label: "Team", width: 110 },
-    tags: { type: "text", label: "Tags", filter: "multi", width: 170 },
-    start: { type: "date", label: "Start", sort: true, filter: "range", hidden: true, width: 110 },
+    tags: { type: "text", label: "Tags", width: 150 },
+    start: { type: "date", label: "Start", sort: true, hidden: true, width: 110 },
   },
   ops: { update: true, delete: true },
   defaultSort: { id: "revenue", desc: true },
@@ -172,11 +171,7 @@ const profile = defineGrid<Campaign>({
 const VIEWS: DataTableView[] = [
   { id: "running", name: "Running", state: { filters: { status: ["live"] }, sort: { id: "budgetUsed", desc: true } } },
   { id: "overspent", name: "Over budget", state: { filters: { budgetUsed: [100, null] } } },
-  {
-    id: "q1",
-    name: "Starting in 2027",
-    state: { filters: { start: ["2027-01-01", null] }, sort: { id: "start", desc: false } },
-  },
+  { id: "social", name: "Social and video", state: { filters: { channel: ["social", "video"] } } },
 ];
 
 export interface TableRichProps {
@@ -188,6 +183,10 @@ export interface TableRichProps {
   onArchive?: (ids: string[]) => Promise<void>;
   onExport?: (ids: string[]) => void;
   onCreate?: () => void;
+  /** The campaigns are on their way: skeleton rows. */
+  loading?: boolean;
+  /** Dates and numbers. Default `"en-US"`. */
+  locale?: string;
   /** Table framing variant. Default `"default"`. */
   variant?: DataTableVariant;
   /** Material effect modifier. Default `"inherit"`. */
@@ -203,6 +202,8 @@ export function TableRich({
   onArchive,
   onExport,
   onCreate,
+  loading = false,
+  locale = "en-US",
   variant = "default",
   effect = "inherit",
   className,
@@ -221,9 +222,16 @@ export function TableRich({
       enableColumnVisibility
       enableDensity
       enableRowColor={false}
+      loading={loading}
+      locale={locale}
+      label="Campaigns"
       variant={variant}
       effect={effect}
-      className={className}
+      // On a phone the filters and the actions share their lines.
+      className={cn(
+        "max-sm:[&_[data-slot=data-table-toolbar]]:justify-start max-sm:[&_[data-slot=data-table-toolbar]>div]:contents max-sm:[&_[data-slot=data-table-toolbar]_div:has(>input)]:order-first",
+        className,
+      )}
       {...(views ? { views } : { defaultViews: VIEWS })}
       onViewsChange={onViewsChange}
       labels={{ search: "Search campaigns…", empty: "No campaigns yet.", delete: "Archive" }}
@@ -234,7 +242,12 @@ export function TableRich({
       }
       overrides={{
         cell: {
-          name: (c) => <UserCell name={c.name} description={CHANNEL_LABEL[c.channel]} />,
+          name: (c) => (
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate font-medium">{c.name}</span>
+              <span className="truncate text-xs text-muted-foreground">{CHANNEL_LABEL[c.channel]}</span>
+            </span>
+          ),
           status: (c) => <BadgeCell value={c.status} options={STATUS} />,
           budgetUsed: (c) => (
             <ProgressCell
@@ -245,10 +258,10 @@ export function TableRich({
           ),
           clicks: (c) => <SparklineCell values={c.clicks} variant="area" tone="chart-2" />,
           ctrChange: (c) => <DeltaCell value={c.ctrChange} format={(n) => `${n.toFixed(1)} pt`} />,
-          revenue: (c) => <MoneyCell value={c.revenue} />,
+          revenue: (c) => <MoneyCell value={c.revenue} locale={locale} />,
           team: (c) => <AvatarStackCell users={c.team.map((name) => ({ name }))} />,
           tags: (c) => <TagsCell tags={c.tags} max={1} />,
-          start: (c) => <DateCell value={c.start} />,
+          start: (c) => <DateCell value={c.start} locale={locale} />,
         },
       }}
       onDelete={async (ids) => {
@@ -277,7 +290,7 @@ export function TableRich({
           >
             <Play /> Resume
           </Button>
-          <Button size="sm" variant="outline" onClick={() => onExport?.(ids)}>
+          <Button size="sm" variant="outline" onClick={() => onExport?.(ids)} className="max-sm:hidden">
             <Download /> Export
           </Button>
         </>

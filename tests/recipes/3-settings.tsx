@@ -1,55 +1,77 @@
 /**
- * Settings page: a form with fields, a select, a switch and a toast
- * Add: field input select switch button sonner
- * `Field` lays out label, control, description and error. For validation, use `form` (react-hook-form) with the same controls.
+ * Settings page: sections, rows and a save bar
+ * Add: settings input select switch sonner
+ * One row per setting: label left, control right, under it on a phone. `SettingsSaveBar` appears once something changed. Give each control the `id` its row names in `htmlFor`. A form with validation: `field` and `form`; a full page: the `settings-page` template.
  */
+import * as React from "react";
 import { toast } from "sonner";
-import { Button } from "@/registry/base/ui/button";
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/registry/base/ui/field";
 import { Input } from "@/registry/base/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { Toaster } from "@/registry/base/ui/sonner";
 import { Switch } from "@/registry/base/ui/switch";
+import { Bell, Settings } from "@/registry/core/lib/icons";
+import {
+  SettingsHeader,
+  SettingsRow,
+  SettingsSaveBar,
+  SettingsSection,
+  SettingsShell,
+} from "@/registry/patterns/ui/settings";
+
+const SECTIONS = [
+  { id: "general", label: "General", icon: Settings },
+  { id: "alerts", label: "Alerts", icon: Bell },
+];
+const SAVED = { name: "Acme", language: "en", digest: true };
 
 export default function SettingsPage() {
+  const [section, setSection] = React.useState("general");
+  const [saved, setSaved] = React.useState(SAVED);
+  const [draft, setDraft] = React.useState(SAVED);
+  const edit = (change: Partial<typeof SAVED>) => setDraft((all) => ({ ...all, ...change }));
   return (
-    <form
-      className="mx-auto w-full max-w-lg p-6"
-      onSubmit={(e) => {
-        e.preventDefault();
-        toast.success("Settings saved");
-      }}
-    >
-      <FieldSet>
-        <FieldLegend>Workspace</FieldLegend>
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="name">Name</FieldLabel>
-            <Input id="name" name="name" defaultValue="Acme" />
-            <FieldDescription>Shown in the sidebar and in emails.</FieldDescription>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="language">Language</FieldLabel>
-            <Select name="language" defaultValue="en">
-              <SelectTrigger id="language">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="en">English</SelectItem>
-                <SelectItem value="fr">Français</SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field orientation="horizontal">
-            <Switch id="digest" name="digest" defaultChecked />
-            <FieldLabel htmlFor="digest">Weekly digest</FieldLabel>
-          </Field>
-        </FieldGroup>
-      </FieldSet>
-      <Button type="submit" className="mt-6">
-        Save
-      </Button>
+    <>
+      <SettingsShell sections={SECTIONS} value={section} onValueChange={setSection}>
+        <SettingsHeader title={SECTIONS.find((s) => s.id === section)?.label} />
+        {section === "general" ? (
+          <SettingsSection title="Workspace">
+            <SettingsRow label="Name" hint="Shown in the sidebar and in emails." htmlFor="name">
+              <Input
+                id="name"
+                value={draft.name}
+                onChange={(event) => edit({ name: event.target.value })}
+                className="w-64 max-w-full"
+              />
+            </SettingsRow>
+            <SettingsRow label="Language" htmlFor="language">
+              <Select value={draft.language} onValueChange={(language) => edit({ language })}>
+                <SelectTrigger id="language" className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="fr">Français</SelectItem>
+                </SelectContent>
+              </Select>
+            </SettingsRow>
+          </SettingsSection>
+        ) : (
+          <SettingsSection title="Email">
+            <SettingsRow label="Weekly digest" hint="Every Monday at 9:00 AM." htmlFor="digest">
+              <Switch id="digest" checked={draft.digest} onCheckedChange={(digest) => edit({ digest })} />
+            </SettingsRow>
+          </SettingsSection>
+        )}
+        <SettingsSaveBar
+          dirty={JSON.stringify(draft) !== JSON.stringify(saved)}
+          onDiscard={() => setDraft(saved)}
+          onSave={() => {
+            setSaved(draft); // and send it to your server
+            toast.success("Settings saved");
+          }}
+        />
+      </SettingsShell>
       <Toaster />
-    </form>
+    </>
   );
 }

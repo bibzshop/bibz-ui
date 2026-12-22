@@ -33,7 +33,7 @@ export interface FileLook {
 }
 
 const code = (tone: string): FileLook => ({ icon: FileCodeIcon, tone });
-const data: FileLook = { icon: BracesIcon, tone: "text-warning-ink" };
+const data: FileLook = { icon: BracesIcon, tone: "text-warning" };
 const image: FileLook = { icon: ImageIcon, tone: "text-chart-1" };
 const style: FileLook = { icon: PaintbrushIcon, tone: "text-chart-3" };
 const shell: FileLook = { icon: SquareTerminalIcon, tone: "text-success" };
@@ -44,10 +44,10 @@ const BY_EXT: Record<string, FileLook> = {
   tsx: code("text-info"),
   mts: code("text-info"),
   cts: code("text-info"),
-  js: code("text-warning-ink"),
-  jsx: code("text-warning-ink"),
-  mjs: code("text-warning-ink"),
-  cjs: code("text-warning-ink"),
+  js: code("text-warning"),
+  jsx: code("text-warning"),
+  mjs: code("text-warning"),
+  cjs: code("text-warning"),
   vue: code("text-success"),
   svelte: code("text-chart-1"),
   swift: code("text-chart-1"),
@@ -158,7 +158,7 @@ export function GitStatusMark({
       title={label ?? GIT_STATUS_LABELS[status]}
       className={cn(
         "flex size-4 shrink-0 items-center justify-center rounded-[3px] font-medium font-mono text-2xs",
-        GIT_MARK[status] ?? "bg-warning/15 text-warning-ink",
+        GIT_MARK[status] ?? "bg-warning/15 text-warning",
         className,
       )}
       {...props}

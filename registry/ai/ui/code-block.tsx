@@ -15,7 +15,7 @@ import type { ComponentProps, CSSProperties, HTMLAttributes } from "react";
 import { createContext, memo, useContext, useMemo, useState } from "react";
 import type { ThemedToken } from "shiki";
 
-import { useOverflow } from "@/registry/ai/hooks/use-overflow";
+import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
 import { CodeTokens, useHighlighted } from "@/registry/ai/lib/code-tokens";
 import { highlightCached } from "@/registry/ai/lib/highlighter";
 import { Button } from "@/registry/base/ui/button";
@@ -219,7 +219,7 @@ export const CodeBlockContent = ({
   // The line break that ends a file is not a line of code.
   const code = source.endsWith("\n") ? source.slice(0, -1) : source;
   const lines = useHighlighted(code, language);
-  const [ref, scrolls] = useOverflow<HTMLDivElement>();
+  const ref = useScrollFocus<HTMLDivElement>(undefined, l.code);
   const [unfolded, setUnfolded] = useState(false);
   // A fold that would hide two or three lines costs more than it saves.
   const folds = maxLines !== undefined && lines.length > maxLines + 3;
@@ -230,7 +230,6 @@ export const CodeBlockContent = ({
       <div
         ref={ref}
         data-slot="code-block-content"
-        {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": l.code } : {})}
         className={cn(
           "relative overflow-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
           folds && !unfolded && "[mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]",

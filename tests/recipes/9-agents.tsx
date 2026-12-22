@@ -1,7 +1,7 @@
 /**
  * Agents screen: a team roster beside the agent editor, and a wizard to create one
  * Add: agent-roster agent-editor button
- * The roster selects; the editor edits a plain `AgentDraft` you own (save it where you like). "New agent" swaps the editor for `AgentWizard`, which starts from your templates. Option lists (models, tools, skills…) are props.
+ * The roster selects; the editor edits a plain `AgentDraft` you own (save it where you like). "New agent" swaps the editor for `AgentWizard`, which starts from your templates. The two columns stack on a phone. Option lists (models, tools, skills…) are props.
  */
 import * as React from "react";
 import {
@@ -55,14 +55,14 @@ export default function AgentsScreen() {
   ];
 
   return (
-    <div className="grid h-dvh grid-cols-[16rem_1fr] gap-6 p-6">
+    <div className="grid gap-6 p-4 md:h-dvh md:grid-cols-[16rem_1fr] md:p-6">
       <aside className="flex flex-col gap-2">
         <Button size="sm" variant="outline" onClick={() => setSelected("new")}>
           <Plus /> New agent
         </Button>
         <AgentRoster teams={teams} value={selected === "new" ? undefined : selected} onValueChange={setSelected} />
       </aside>
-      <main className="min-w-0 overflow-y-auto">
+      <main className="min-w-0 md:overflow-y-auto">
         {selected === "new" ? (
           <AgentWizard
             options={OPTIONS}

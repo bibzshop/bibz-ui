@@ -318,7 +318,7 @@ function SessionListItem({
           )}
         </span>
         {session.attention ? (
-          <span data-slot="session-list-item-attention" className="font-medium text-warning-ink">
+          <span data-slot="session-list-item-attention" className="font-medium text-warning">
             {labels.attention}
           </span>
         ) : session.unread ? (

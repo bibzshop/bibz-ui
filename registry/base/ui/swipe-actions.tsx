@@ -75,8 +75,7 @@ const plateVariants = cva(
         primary: "bg-primary/15 text-primary data-armed:bg-primary data-armed:text-primary-foreground",
         info: "bg-info/15 text-info data-armed:bg-info data-armed:text-info-foreground",
         success: "bg-success/15 text-success data-armed:bg-success data-armed:text-success-foreground",
-        warning:
-          "bg-warning/20 text-warning-ink data-armed:bg-warning data-armed:text-warning-foreground dark:text-warning",
+        warning: "bg-warning/20 text-warning data-armed:bg-warning data-armed:text-warning-foreground",
         danger:
           "bg-destructive/15 text-destructive data-armed:bg-destructive-fill data-armed:text-destructive-foreground",
       },

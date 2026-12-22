@@ -3,7 +3,7 @@
  * Onboarding — a multi-step welcome flow: welcome, a choice step with cards
  * (what the workspace is for), a form step (workspace name, address, team
  * size), an invite step (emails in a `tags-input`, a role, a share link) and
- * a done step with a summary. A progress bar and step dots, Back, Next and
+ * a done step with a summary. Step dots, Back, Next and
  * "Skip this step", "Skip setup" in the corner; Escape skips a step. The
  * structure follows Maestro's onboarding flow (`features/onboarding/
  * onboarding-flow.tsx`, `ui.tsx`): header, one screen at a time, footer with
@@ -20,7 +20,6 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/r
 import { Input } from "@/registry/base/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/registry/base/ui/input-group";
 import { Kbd } from "@/registry/base/ui/kbd";
-import { Progress } from "@/registry/base/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/registry/base/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { TagsInput } from "@/registry/base/ui/tags-input";
@@ -186,7 +185,7 @@ export function Onboarding({
       {...effectProps(effect)}
       data-step={step}
       className={cn(
-        "@container/onboarding flex min-h-full w-full flex-col bg-background text-foreground",
+        "@container/onboarding flex min-h-full w-full flex-col text-foreground",
         effectClass(effect),
         className,
       )}
@@ -212,11 +211,6 @@ export function Onboarding({
           </Button>
         ) : null}
       </header>
-      <Progress
-        value={(index / (STEPS.length - 1)) * 100}
-        aria-label={`Step ${index + 1} of ${STEPS.length}`}
-        className="h-1 rounded-none"
-      />
 
       <main className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 py-10 @md/onboarding:px-6">
         <form
@@ -234,9 +228,8 @@ export function Onboarding({
             <StepHeader
               ref={titleRef}
               icon={<Sparkles />}
-              eyebrow="Welcome to Fieldnote"
               title={`Hi ${name}, let’s set up your workspace.`}
-              description="Three short questions, about a minute. You can change every answer later in Settings."
+              description="Three questions, about a minute."
             />
           ) : null}
 
@@ -244,9 +237,8 @@ export function Onboarding({
             <>
               <StepHeader
                 ref={titleRef}
-                eyebrow={`Step ${index} of ${STEPS.length - 2}`}
                 title="What will you use Fieldnote for?"
-                description="We’ll start you with templates that fit. Pick the closest one."
+                description="You start with templates that fit."
               />
               <RadioGroup
                 value={values.use}
@@ -277,12 +269,7 @@ export function Onboarding({
 
           {step === "workspace" ? (
             <>
-              <StepHeader
-                ref={titleRef}
-                eyebrow={`Step ${index} of ${STEPS.length - 2}`}
-                title="Name your workspace"
-                description="Usually your company or team name. It’s what teammates see when they join."
-              />
+              <StepHeader ref={titleRef} title="Name your workspace" description="Teammates see it when they join." />
               <FieldGroup className="gap-5">
                 <Field data-invalid={workspaceError ? true : undefined}>
                   <FieldLabel htmlFor="onboarding-workspace">Workspace name</FieldLabel>
@@ -312,7 +299,6 @@ export function Onboarding({
                       onChange={(e) => set({ slug: slugify(e.target.value) })}
                     />
                   </InputGroup>
-                  <FieldDescription>Lowercase letters, numbers and dashes.</FieldDescription>
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="onboarding-size">Team size</FieldLabel>
@@ -337,9 +323,8 @@ export function Onboarding({
             <>
               <StepHeader
                 ref={titleRef}
-                eyebrow={`Step ${index} of ${STEPS.length - 2}`}
                 title="Invite your teammates"
-                description="Fieldnote works best together. They’ll get an email with a link to join."
+                description="They get an email with a link to join."
               />
               <FieldGroup className="gap-5">
                 <Field>
@@ -355,7 +340,7 @@ export function Onboarding({
                     max={20}
                     validate={(tag) => (EMAIL.test(tag) ? undefined : `“${tag}” isn’t an email address.`)}
                   />
-                  <FieldDescription>Paste a list: commas, spaces and new lines all work.</FieldDescription>
+                  <FieldDescription>You can paste a whole list.</FieldDescription>
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="onboarding-role">They join as</FieldLabel>
@@ -392,14 +377,10 @@ export function Onboarding({
               <StepHeader
                 ref={titleRef}
                 icon={<PartyPopper />}
-                eyebrow="All set"
                 title={`${values.workspace.trim() || "Your workspace"} is ready.`}
-                description="We added a few starter pages. Here’s what you chose:"
+                description="A few starter pages are waiting for you."
               />
-              <ul
-                data-slot="onboarding-summary"
-                className="surface-card flex flex-col rounded-(--card-radius) border border-line bg-card text-sm shadow-(--card-shadow)"
-              >
+              <ul data-slot="onboarding-summary" className="flex flex-col border-y border-line text-sm">
                 <SummaryRow
                   label="Used for"
                   value={
@@ -454,7 +435,7 @@ export function Onboarding({
             </Button>
           ) : null}
         </span>
-        <nav aria-label={`Step ${index + 1} of ${STEPS.length}`} className="flex items-center gap-1.5">
+        <nav aria-label={`Step ${index + 1} of ${STEPS.length}`} className="flex items-center">
           {STEPS.map((id, i) => (
             <button
               key={id}
@@ -463,16 +444,23 @@ export function Onboarding({
               aria-current={id === step ? "step" : undefined}
               disabled={i > index}
               onClick={() => go(id)}
-              className={cn(
-                "h-1.5 rounded-full transition-all duration-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default",
-                id === step ? "w-6 bg-primary" : i < index ? "w-1.5 bg-primary/60" : "w-1.5 bg-muted-foreground/30",
-              )}
-            />
+              className="group/dot grid h-8 min-w-6 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "h-1.5 rounded-full transition-colors duration-base",
+                  id === step
+                    ? "w-6 bg-primary"
+                    : i < index
+                      ? "w-1.5 bg-muted-foreground group-hover/dot:bg-foreground"
+                      : "w-1.5 bg-line-strong",
+                )}
+              />
+            </button>
           ))}
         </nav>
-        <span className="text-end text-xs text-muted-foreground tabular-nums">
-          {index + 1} / {STEPS.length}
-        </span>
+        <span />
       </footer>
     </div>
   );
@@ -480,13 +468,11 @@ export function Onboarding({
 
 function StepHeader({
   icon,
-  eyebrow,
   title,
   description,
   ref,
 }: {
   icon?: React.ReactNode;
-  eyebrow: string;
   title: string;
   description: string;
   ref?: React.Ref<HTMLHeadingElement>;
@@ -498,7 +484,6 @@ function StepHeader({
           {icon}
         </span>
       ) : null}
-      <p className="text-sm font-medium text-primary">{eyebrow}</p>
       <h1
         ref={ref}
         tabIndex={-1}
@@ -513,7 +498,7 @@ function StepHeader({
 
 function SummaryRow({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
   return (
-    <li className="flex items-center gap-3 border-t border-line px-4 py-3 first:border-t-0">
+    <li className="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0">
       <Check aria-hidden className="size-4 shrink-0 text-success" />
       <span className="w-24 shrink-0 text-muted-foreground">{label}</span>
       <span className="min-w-0 flex-1 truncate font-medium">{value}</span>

@@ -1,24 +1,24 @@
-import { ApiKeys, DEFAULT_API_KEYS } from "@/registry/blocks/ui/api-keys";
+import { ApiKeys } from "@/registry/blocks/ui/api-keys";
 
 export const layout = "padded";
 
 export default function ApiKeysDemo() {
   return (
-    <div className="mx-auto w-full max-w-5xl">
+    <div className="mx-auto w-full max-w-3xl">
       <ApiKeys />
     </div>
   );
 }
 
 export const variants = {
-  "Newly minted reveal": () => (
-    <div className="mx-auto w-full max-w-5xl">
+  "Shown once": () => (
+    <div className="mx-auto w-full max-w-3xl">
       <ApiKeys
         defaultMinted={{
           secret: "sk_live_7f4c9a1e0b82d65f3a91c4e820f7b3a1",
           record: {
             id: "key-minted-preview",
-            name: "Edge Worker Deploy",
+            name: "Edge worker deploy",
             prefix: "sk_live_",
             last4: "b3a1",
             scopes: ["deployments:read", "deployments:write"],
@@ -26,20 +26,25 @@ export const variants = {
             environment: "live",
             createdAt: "Just now",
             lastUsedAt: null,
-            expiresAt: "Jul 07, 2026",
+            expiresAt: "Mar 22, 2027",
           },
         }}
       />
     </div>
   ),
-  "Active keys only": () => (
-    <div className="mx-auto w-full max-w-5xl">
-      <ApiKeys defaultKeys={DEFAULT_API_KEYS.filter((k) => k.status === "active")} />
+  Empty: () => (
+    <div className="mx-auto w-full max-w-3xl">
+      <ApiKeys defaultKeys={[]} />
     </div>
   ),
-  Empty: () => (
-    <div className="mx-auto w-full max-w-5xl">
-      <ApiKeys defaultKeys={[]} />
+  Loading: () => (
+    <div className="mx-auto w-full max-w-3xl">
+      <ApiKeys loading />
+    </div>
+  ),
+  Error: () => (
+    <div className="mx-auto w-full max-w-3xl">
+      <ApiKeys error="The server took too long to answer." onRetry={() => {}} />
     </div>
   ),
 };
@@ -66,11 +71,17 @@ export const props = [
     name: "defaultMinted",
     type: "MintedApiKey | null",
     default: "null",
-    description: "Optional reveal-once banner state shown above the table.",
+    description: "The key shown once, above the list.",
   },
   {
     name: "onCreateKey / onRevokeKey",
     type: "(key) => void",
     description: "Lifecycle callbacks when a key is minted or revoked.",
+  },
+  { name: "loading", type: "boolean", description: "Skeleton rows instead of the list." },
+  {
+    name: "error / onRetry",
+    type: "ReactNode / () => void",
+    description: "Said instead of the list, with “Try again”.",
   },
 ];

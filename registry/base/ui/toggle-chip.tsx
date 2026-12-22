@@ -31,7 +31,7 @@ const toggleChipVariants = cva(
         accent: "aria-pressed:border-primary/50 aria-pressed:bg-primary/15 aria-pressed:text-primary",
         subtle:
           "border-transparent bg-muted/60 hover:bg-muted aria-pressed:border-line aria-pressed:bg-selected aria-pressed:text-selected-foreground",
-        warning: "aria-pressed:border-warning/50 aria-pressed:bg-warning/15 aria-pressed:text-warning-ink",
+        warning: "aria-pressed:border-warning/50 aria-pressed:bg-warning/15 aria-pressed:text-warning",
       },
       size: {
         sm: "h-6 px-2 text-xs [&_svg]:size-3",

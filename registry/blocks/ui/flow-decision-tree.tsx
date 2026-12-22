@@ -18,6 +18,7 @@ import {
 } from "@xyflow/react";
 import * as React from "react";
 
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { CircleCheck, CircleHelp, OctagonAlert, TriangleAlert } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { Flow, FlowControls } from "@/registry/flow/ui/flow/flow";
@@ -195,6 +196,9 @@ export function FlowDecisionTree({ tree = TREE, onSelect, className }: FlowDecis
     walk(tree);
     return { nodes, edges, parent, steps };
   }, [tree]);
+  // Top to bottom, the root of a wide tree is off a phone's screen: there it starts at the left.
+  const phone = useIsMobile();
+  const flow = phone ? "LR" : "TB";
   const [nodes, setNodes, onNodesChange] = useNodesState<StepNode>(graph.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<FlowEdgeType>(graph.edges);
 
@@ -215,7 +219,7 @@ export function FlowDecisionTree({ tree = TREE, onSelect, className }: FlowDecis
   return (
     <div
       className={cn(
-        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        "h-[clamp(28rem,calc(100dvh-6rem),46rem)] w-full overflow-hidden rounded-(--card-radius) border border-line",
         className,
       )}
     >
@@ -232,9 +236,10 @@ export function FlowDecisionTree({ tree = TREE, onSelect, className }: FlowDecis
         nodesConnectable={false}
         minZoom={0.2}
         fitView
+        fitViewOptions={phone ? { minZoom: 0.75 } : undefined}
       >
-        <FlowLayout engine="dagre" direction="TB" spacing={32} rankSpacing={72}>
-          <FlowLayoutControls directions={["TB", "LR"]} algorithms={["mrtree", "layered"]} />
+        <FlowLayout key={flow} engine="dagre" direction={flow} spacing={28} rankSpacing={68}>
+          <FlowLayoutControls engines={[]} directions={["TB", "LR"]} algorithms={[]} className="max-sm:hidden" />
         </FlowLayout>
         <FlowControls showLock={false} />
       </Flow>

@@ -22,7 +22,7 @@ const TABLE: Record<GridColor, { badge: string; row: string; dot: string }> = {
     dot: "bg-success",
   },
   amber: {
-    badge: "bg-warning/20 text-warning-ink",
+    badge: "bg-warning/20 text-warning",
     row: "[--row-wash:color-mix(in_oklab,var(--color-warning)_8%,transparent)] [--row-edge:var(--color-warning)]",
     dot: "bg-warning",
   },

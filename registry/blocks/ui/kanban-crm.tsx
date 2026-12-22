@@ -7,7 +7,7 @@
  *   <KanbanCrm deals={byStage} onDealMove={({ item, to }) => updateStage(item.id, to)} />
  */
 import * as React from "react";
-import { Building2, CalendarClock, Trophy } from "@/registry/core/lib/icons";
+import { CalendarClock } from "@/registry/core/lib/icons";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import {
   Kanban,
@@ -88,11 +88,8 @@ const sum = (deals: Deal[]) => deals.reduce((n, d) => n + d.amount, 0);
 function DealTile({ deal }: { deal: Deal }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:text-subtle-foreground">
-        <Building2 aria-hidden />
-        <span className="min-w-0 truncate font-medium">{deal.company}</span>
-      </div>
-      <p className="m-0 text-lg font-semibold tabular-nums">{money.format(deal.amount)}</p>
+      <p className="m-0 truncate font-medium">{deal.company}</p>
+      <p className="m-0 text-base font-semibold tabular-nums">{money.format(deal.amount)}</p>
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5">
         <span className="min-w-0 truncate">{deal.contact}</span>
         <span className="ml-auto inline-flex shrink-0 items-center gap-1">
@@ -125,7 +122,7 @@ export function KanbanCrm({
   const forecast = open.reduce((n, [s, list]) => n + sum(list) * (STAGES[s as DealStage]?.probability ?? 0), 0);
   return (
     <div data-slot="kanban-crm" className={cn("flex min-w-0 flex-col gap-3", className)}>
-      <dl className="m-0 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+      <dl className="m-0 flex flex-wrap gap-x-6 gap-y-2 text-sm sm:gap-x-10">
         <div>
           <dt className="text-xs text-muted-foreground">Open pipeline</dt>
           <dd className="m-0 text-lg font-semibold tabular-nums">{money.format(sum(open.flatMap(([, l]) => l)))}</dd>
@@ -136,10 +133,7 @@ export function KanbanCrm({
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">Won this quarter</dt>
-          <dd className="m-0 inline-flex items-center gap-1.5 text-lg font-semibold text-success tabular-nums">
-            <Trophy aria-hidden className="size-4" />
-            {money.format(sum(value.won ?? []))}
-          </dd>
+          <dd className="m-0 text-lg font-semibold text-success tabular-nums">{money.format(sum(value.won ?? []))}</dd>
         </div>
       </dl>
       <Kanban

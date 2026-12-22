@@ -2,27 +2,38 @@ import { CsvImport, SAMPLE_CSV_DATA } from "@/registry/blocks/ui/csv-import";
 
 export const layout = "padded";
 
+const send = () => new Promise<void>((resolve) => setTimeout(resolve, 1400));
+
 export default function CsvImportDemo() {
   return (
-    <div className="mx-auto w-full max-w-4xl">
-      <CsvImport />
+    <div className="mx-auto w-full max-w-3xl">
+      <CsvImport onImport={send} />
     </div>
   );
 }
 
 export const variants = {
-  "Step 2 — Column matching": () => (
-    <div className="mx-auto w-full max-w-4xl">
-      <CsvImport defaultCsv={SAMPLE_CSV_DATA} defaultStep={2} />
+  "Match columns": () => (
+    <div className="mx-auto w-full max-w-3xl">
+      <CsvImport defaultCsv={SAMPLE_CSV_DATA} defaultStep={2} onImport={send} />
     </div>
   ),
-  "Step 3 — Validation issues": () => (
-    <div className="mx-auto w-full max-w-4xl">
-      <CsvImport defaultCsv={SAMPLE_CSV_DATA} defaultStep={3} />
+  "Check rows": () => (
+    <div className="mx-auto w-full max-w-3xl">
+      <CsvImport defaultCsv={SAMPLE_CSV_DATA} defaultStep={3} onImport={send} />
     </div>
   ),
-  "Step 4 — Stamped summary": () => (
-    <div className="mx-auto w-full max-w-4xl">
+  "Import fails": () => (
+    <div className="mx-auto w-full max-w-3xl">
+      <CsvImport
+        defaultCsv={SAMPLE_CSV_DATA}
+        defaultStep={3}
+        onImport={() => new Promise((_, reject) => setTimeout(() => reject(new Error("The workspace is full.")), 700))}
+      />
+    </div>
+  ),
+  Imported: () => (
+    <div className="mx-auto w-full max-w-3xl">
       <CsvImport defaultCsv={SAMPLE_CSV_DATA} defaultStep={4} />
     </div>
   ),
@@ -33,29 +44,24 @@ export const props = [
     name: "fields",
     type: "CsvFieldSpec[]",
     default: "DEFAULT_CSV_FIELDS",
-    description: "Destination fields with required flag, validation type, and auto-match aliases.",
+    description: "What you accept: key, label, required, type (text, email, number, enum) and the names it may have.",
+  },
+  {
+    name: "onImport",
+    type: "(records) => Promise<void> | void",
+    description: "Sends the accepted records. The block shows the wait, and the reason when it rejects.",
+  },
+  {
+    name: "onComplete",
+    type: "(summary: CsvImportSummary) => void",
+    description: "Called after a successful import with the records and the number of rows left out.",
   },
   {
     name: "sampleCsv",
     type: "string",
     default: "SAMPLE_CSV_DATA",
-    description: "Fixture CSV populated when clicking 'Load sample CSV'.",
+    description: "Loaded by “Try a sample file”; an empty string hides it.",
   },
-  {
-    name: "defaultCsv",
-    type: "string",
-    default: '""',
-    description: "Initial CSV text loaded into the importer.",
-  },
-  {
-    name: "defaultStep",
-    type: "1 | 2 | 3 | 4",
-    default: "1",
-    description: "Initial step of the 4-step import wizard.",
-  },
-  {
-    name: "onComplete",
-    type: "(summary: CsvImportSummary) => void",
-    description: "Fires after import finishes with imported rows and skipped count.",
-  },
+  { name: "defaultCsv", type: "string", default: '""', description: "Text loaded at the start." },
+  { name: "defaultStep", type: "1 | 2 | 3 | 4", default: "1", description: "First step shown." },
 ];

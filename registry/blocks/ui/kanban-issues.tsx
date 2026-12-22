@@ -234,7 +234,7 @@ const ISSUES: KanbanValue<Issue> = {
 
 const COLUMNS: Record<IssueStatus, { title: string; icon: React.ReactNode; line: string }> = {
   backlog: { title: "Backlog", icon: <CircleDashed className="text-subtle-foreground" />, line: "border-line-strong" },
-  todo: { title: "Todo", icon: <Circle className="text-info" />, line: "border-info" },
+  todo: { title: "To do", icon: <Circle className="text-info" />, line: "border-info" },
   "in-progress": { title: "In progress", icon: <CircleDot className="text-warning" />, line: "border-warning" },
   review: { title: "In review", icon: <Eye className="text-primary" />, line: "border-primary" },
   done: { title: "Done", icon: <CircleCheck className="text-success" />, line: "border-success" },
@@ -257,7 +257,7 @@ const initials = (name: string) =>
 function IssueTile({ issue, className }: { issue: Issue; className?: string }) {
   const priority = PRIORITY[issue.priority];
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className={cn("relative flex flex-col gap-2", className)}>
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5">
         <span className="font-mono">{issue.key}</span>
         <span className="ml-auto inline-flex items-center gap-1" title={`Priority: ${priority.label}`}>
@@ -276,13 +276,16 @@ function IssueTile({ issue, className }: { issue: Issue; className?: string }) {
         </div>
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           {issue.points !== undefined && (
-            <span className="rounded-sm bg-muted px-1 font-mono text-2xs text-muted-foreground">{issue.points}</span>
+            <span className="text-xs text-muted-foreground tabular-nums" title={`${issue.points} points`}>
+              {issue.points}
+              <span className="sr-only"> points</span>
+            </span>
           )}
           {issue.assignees.length > 0 && (
-            <AvatarGroup>
+            <AvatarGroup size="sm" className="-space-x-1">
               {issue.assignees.map((a) => (
-                <Avatar key={a} className="size-6" title={a}>
-                  <AvatarFallback className="text-2xs">{initials(a)}</AvatarFallback>
+                <Avatar key={a} title={a}>
+                  <AvatarFallback>{initials(a)}</AvatarFallback>
                 </Avatar>
               ))}
             </AvatarGroup>

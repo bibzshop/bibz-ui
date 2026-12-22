@@ -14,12 +14,12 @@ export default function AuthForgotPasswordDemo() {
 
 export const variants = {
   "New password (the link's page)": () => (
-    <div className="h-full overflow-y-auto">
+    <div>
       <AuthForgotPassword step="reset" onReset={() => wait(700)} onBack={() => {}} />
     </div>
   ),
   "Link expired": () => (
-    <div className="h-full overflow-y-auto">
+    <div>
       <AuthForgotPassword
         error="This reset link has expired. Enter your email to get a new one."
         defaultEmail="camille@halden.io"

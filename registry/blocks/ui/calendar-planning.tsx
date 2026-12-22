@@ -1,8 +1,8 @@
 "use client";
 /**
- * Calendar planning — a team's week: events coloured by person, a sidebar
- * to show or hide each person, drag and resize to reschedule, drag on an
- * empty slot to add a block. The fixtures are laid out on the current week;
+ * Calendar planning — a team's week: events coloured by person, each person
+ * shown or hidden by name (a column, chips on a phone), drag and resize to
+ * reschedule, drag on an empty slot to add a block. A phone opens on the agenda. The fixtures are laid out on the current week;
  * pass yours through `people`/`events`. Needs `big-calendar.css` (see the
  * big-calendar item).
  *
@@ -110,9 +110,9 @@ export function CalendarPlanning({
   const visible = events.filter((e) => !hidden.has(e.person));
   const firstShown = people.find((p) => !hidden.has(p.id));
   return (
-    <div data-slot="calendar-planning" className={cn("flex min-w-0 flex-col gap-4 md:flex-row", className)}>
-      <aside className="flex shrink-0 flex-col gap-2 md:w-48">
-        <h3 className="m-0 text-xs font-medium text-muted-foreground">{title}</h3>
+    <div data-slot="calendar-planning" className={cn("flex min-w-0 flex-col gap-3 md:flex-row md:gap-4", className)}>
+      <aside className="flex shrink-0 flex-wrap gap-1.5 md:w-44 md:flex-col md:gap-0.5">
+        <h3 className="m-0 mb-1.5 px-1.5 text-xs font-medium text-muted-foreground max-md:sr-only">{title}</h3>
         {people.map((p) => {
           const id = `planning-${p.id}`;
           const hours = events
@@ -122,10 +122,11 @@ export function CalendarPlanning({
             <label
               key={p.id}
               htmlFor={id}
-              className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm transition-colors duration-fast hover:bg-accent/50"
+              className="relative flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm transition-colors duration-fast hover:bg-accent/50 max-md:h-8 max-md:rounded-full max-md:border max-md:border-line max-md:bg-card max-md:px-3 max-md:text-xs max-md:has-data-[state=unchecked]:bg-transparent max-md:has-data-[state=unchecked]:text-muted-foreground max-md:has-data-[state=unchecked]:line-through max-md:has-focus-visible:ring-2 max-md:has-focus-visible:ring-ring/50"
             >
               <Checkbox
                 id={id}
+                className="max-md:absolute max-md:inset-0 max-md:size-full max-md:opacity-0"
                 checked={!hidden.has(p.id)}
                 onCheckedChange={(on) =>
                   setHidden((s) => {
@@ -136,9 +137,13 @@ export function CalendarPlanning({
                   })
                 }
               />
-              <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: p.color }} />
+              <span
+                aria-hidden
+                className="size-2.5 shrink-0 rounded-full max-md:size-2"
+                style={{ background: p.color }}
+              />
               <span className="min-w-0 flex-1 truncate">{p.name}</span>
-              <span className="text-xs text-muted-foreground tabular-nums">{hours}h</span>
+              <span className="text-xs text-muted-foreground tabular-nums max-md:hidden">{hours} h</span>
             </label>
           );
         })}
@@ -153,7 +158,7 @@ export function CalendarPlanning({
         <DragAndDropCalendar<PlanningEvent>
           events={visible}
           defaultView="work_week"
-          views={["day", "work_week", "week", "month"]}
+          views={["day", "work_week", "month", "agenda"]}
           scrollToTime={setHours(new Date(), 8)}
           effect={effect}
           onEventDrop={move}

@@ -2,7 +2,7 @@
 /**
  * Error pages — the screens an app shows when something is not there: 404
  * (with a search), 500 (with an error id to copy), offline, maintenance (with
- * the expected return) and no access (with "Request access" and the account
+ * the expected return in `notice`) and no access (with "Request access" and the account
  * in use). Built on the library's `empty`; `visual="dither"` swaps the icon
  * for the `dither-empty-state` motif in a terminal-like layout. The copy for
  * each kind is in `ERROR_PAGE_CONTENT`; override any of it by props.
@@ -13,7 +13,6 @@
  */
 import type * as React from "react";
 
-import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { CopyButton } from "@/registry/base/ui/copy-button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/registry/base/ui/empty";
@@ -21,11 +20,9 @@ import { SearchInput } from "@/registry/base/ui/search-input";
 import {
   ArrowLeft,
   ExternalLink,
-  Home,
   LockKeyhole,
   NotebookPen,
   OctagonAlert,
-  RefreshCw,
   SearchX,
   WifiOff,
   Wrench,
@@ -48,31 +45,31 @@ export const ERROR_PAGE_CONTENT: Record<ErrorPageKind, ErrorPageContent> = {
   "not-found": {
     code: "404",
     title: "We can’t find that page",
-    description: "The link may be broken, or the page was moved or deleted. Try a search, or start from home.",
+    description: "It may have moved, or the link is wrong.",
     icon: SearchX,
   },
   "server-error": {
     code: "500",
     title: "Something went wrong on our side",
-    description: "We’ve been notified and are looking into it. Your work is safe; try again in a moment.",
+    description: "Your work is safe. Try again in a moment.",
     icon: OctagonAlert,
   },
   offline: {
     code: "Offline",
     title: "You’re offline",
-    description: "Check your connection. Changes you make now are kept on this device and sync when you’re back.",
+    description: "Keep working: your changes are sent when you’re back.",
     icon: WifiOff,
   },
   maintenance: {
     code: "503",
-    title: "Down for scheduled maintenance",
-    description: "We’re upgrading our database to make search faster. We expect to be back by 14:00 CET.",
+    title: "Back shortly",
+    description: "We’re updating the service.",
     icon: Wrench,
   },
   forbidden: {
     code: "403",
-    title: "You don’t have access to this page",
-    description: "“Q1 board deck” belongs to the Finance team. Ask one of its owners to share it with you.",
+    title: "This page is private",
+    description: "Ask its owner to share it with you.",
     icon: LockKeyhole,
   },
 };
@@ -99,6 +96,8 @@ export interface ErrorPageProps extends Partial<Omit<ErrorPageContent, "icon">> 
   errorId?: string;
   /** A status page link, shown on 500 and maintenance. */
   statusHref?: string;
+  /** Maintenance: when it ends, e.g. "Back around 14:00 CET". */
+  notice?: React.ReactNode;
   /** Extra actions after the built-in ones. */
   actions?: React.ReactNode;
   brand?: React.ReactNode;
@@ -122,9 +121,10 @@ export function ErrorPage({
   onSearch,
   onRequestAccess,
   onSwitchAccount,
-  account = "camille@halden.io",
+  account,
   errorId,
   statusHref = "#status",
+  notice,
   actions,
   brand,
   footer,
@@ -143,16 +143,10 @@ export function ErrorPage({
   const buttons = (
     <div data-slot="error-page-actions" className="flex flex-wrap items-center justify-center gap-2">
       {kind === "forbidden" && onRequestAccess ? <Button onClick={onRequestAccess}>Request access</Button> : null}
-      {(kind === "server-error" || kind === "offline") && onRetry ? (
-        <Button onClick={onRetry}>
-          <RefreshCw aria-hidden />
-          Try again
-        </Button>
-      ) : null}
+      {(kind === "server-error" || kind === "offline") && onRetry ? <Button onClick={onRetry}>Try again</Button> : null}
       {onHome ? (
         <Button variant={kind === "not-found" ? "default" : "outline"} onClick={onHome}>
-          <Home aria-hidden />
-          Go to home
+          Go home
         </Button>
       ) : null}
       {onBack ? (
@@ -183,35 +177,30 @@ export function ErrorPage({
       {kind === "not-found" && onSearch ? (
         <SearchInput
           aria-label="Search"
-          placeholder="Search pages, people and projects"
+          placeholder="Search"
           className="w-full max-w-sm"
           onKeyDown={(e) => {
             if (e.key === "Enter") onSearch(e.currentTarget.value);
           }}
         />
       ) : null}
-      {kind === "forbidden" ? (
+      {kind === "forbidden" && account ? (
         <p className="text-sm text-muted-foreground">
           Signed in as <span className="font-medium text-foreground">{account}</span>
         </p>
       ) : null}
-      {kind === "maintenance" ? (
-        <Badge variant="outline" className="gap-1.5">
-          <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-warning" />
-          Started 13:35 CET · about 25 minutes left
-        </Badge>
-      ) : null}
+      {kind === "maintenance" && notice ? <p className="text-sm tabular-nums">{notice}</p> : null}
       {kind === "server-error" && errorId ? (
         <div
           data-fx-surface=""
           {...effectProps(effect)}
           className={cn(
-            "flex items-center gap-1 rounded-(--field-radius) border border-line bg-muted/50 py-0.5 ps-3 pe-0.5 font-mono text-xs text-muted-foreground transition-colors duration-base ease-standard",
+            "flex items-center gap-1 rounded-(--field-radius) bg-muted py-0.5 ps-3 pe-0.5 text-xs text-muted-foreground transition-colors duration-base ease-standard",
             effectClass(effect),
           )}
         >
-          Error ID <span className="text-foreground">{errorId}</span>
-          <CopyButton value={errorId} label="Copy error ID" size="xs" />
+          Reference <span className="font-mono text-foreground">{errorId}</span>
+          <CopyButton value={errorId} label="Copy the reference" size="xs" />
         </div>
       ) : null}
     </>
@@ -222,7 +211,7 @@ export function ErrorPage({
       data-slot="error-page"
       data-kind={kind}
       data-effect={scopedEffect}
-      className={cn("@container/error flex min-h-full w-full flex-col bg-background text-foreground", className)}
+      className={cn("@container/error flex min-h-full w-full flex-col text-foreground", className)}
     >
       <header className="flex h-14 shrink-0 items-center px-4 @md/error:px-6">
         {brand ?? (
@@ -238,7 +227,7 @@ export function ErrorPage({
       <main className="flex flex-1 items-center justify-center px-4 py-10">
         {visual === "dither" ? (
           <div data-slot="error-page-dither" className="flex w-full max-w-md flex-col gap-6">
-            <p className="font-mono text-6xl font-semibold tracking-tight text-muted-foreground/40 tabular-nums @md/error:text-7xl">
+            <p className="type-display text-6xl font-semibold tracking-tighter tabular-nums @md/error:text-7xl">
               {text.code}
             </p>
             <DitherEmptyState title={text.title} description={text.description} className="items-start text-base" />
@@ -250,19 +239,22 @@ export function ErrorPage({
         ) : (
           <Empty className="max-w-lg gap-5 border-0 p-0 md:p-0">
             <EmptyHeader className="max-w-md gap-3">
-              <p
-                aria-hidden
-                className="font-mono text-sm font-medium tracking-[0.2em] text-muted-foreground uppercase tabular-nums"
-              >
-                {text.code}
-              </p>
-              <EmptyMedia
-                variant="icon"
-                {...effectProps(effect)}
-                className={cn("size-14 rounded-full [&_svg:not([class*='size-'])]:size-6", effectClass(effect))}
-              >
-                {icon ?? <Icon />}
-              </EmptyMedia>
+              {icon || !/^\d+$/.test(text.code) ? (
+                <EmptyMedia
+                  variant="icon"
+                  {...effectProps(effect)}
+                  className={cn("size-14 rounded-full [&_svg:not([class*='size-'])]:size-6", effectClass(effect))}
+                >
+                  {icon ?? <Icon />}
+                </EmptyMedia>
+              ) : (
+                <p
+                  aria-hidden
+                  className="type-display text-7xl leading-none font-semibold tracking-tighter tabular-nums @md/error:text-9xl"
+                >
+                  {text.code}
+                </p>
+              )}
               <EmptyTitle className="text-2xl font-semibold @md/error:text-3xl">{text.title}</EmptyTitle>
               <EmptyDescription className="text-base">{text.description}</EmptyDescription>
             </EmptyHeader>
@@ -277,9 +269,9 @@ export function ErrorPage({
       <footer className="flex shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-5 text-xs text-muted-foreground [&_a:hover]:text-foreground [&_a:hover]:underline [&_a]:underline-offset-4">
         {footer ?? (
           <>
-            <a href="#status">System status</a>
-            <a href="#help">Help centre</a>
-            <a href="#contact">Contact support</a>
+            <a href="#status">Status</a>
+            <a href="#help">Help</a>
+            <a href="#contact">Contact</a>
           </>
         )}
       </footer>

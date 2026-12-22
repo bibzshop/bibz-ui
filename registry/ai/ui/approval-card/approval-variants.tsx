@@ -193,7 +193,7 @@ function PermissionApproval({
           </ul>
         ) : null}
         {review !== undefined ? (
-          <div className="flex flex-wrap items-center gap-2 rounded-(--field-radius) bg-warning/10 px-2.5 py-1.5 font-medium text-warning-ink text-xs">
+          <div className="flex flex-wrap items-center gap-2 rounded-(--field-radius) bg-warning/10 px-2.5 py-1.5 font-medium text-warning text-xs">
             <TriangleAlertIcon className="size-3.5 shrink-0" />
             <span className="min-w-0 flex-1">{review}</span>
             <Button
@@ -312,7 +312,7 @@ function PlanApproval({
             {plan}
           </div>
         ) : (
-          <div className="flex items-center gap-2 text-warning-ink">
+          <div className="flex items-center gap-2 text-warning">
             <TriangleAlertIcon className="size-3.5 shrink-0" />
             {l.unreadable}
           </div>
@@ -749,7 +749,7 @@ function QuestionApproval({
                         aria-hidden
                         className={cn(
                           "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full",
-                          answer ? "bg-success/15 text-success" : "bg-warning/15 text-warning-ink",
+                          answer ? "bg-success/15 text-success" : "bg-warning/15 text-warning",
                         )}
                       >
                         {answer ? (
@@ -760,7 +760,7 @@ function QuestionApproval({
                       </span>
                       <span className="grid min-w-0 flex-1">
                         <span className="truncate text-muted-foreground text-xs">{q.header ?? q.question}</span>
-                        <span className={cn("break-words", answer ? "text-foreground" : "text-warning-ink italic")}>
+                        <span className={cn("break-words", answer ? "text-foreground" : "text-warning italic")}>
                           {answer ?? l.notAnswered}
                         </span>
                       </span>
@@ -773,7 +773,7 @@ function QuestionApproval({
                 );
               })}
             </ol>
-            {answers === undefined ? <div className="text-warning-ink text-xs">{l.unanswered}</div> : null}
+            {answers === undefined ? <div className="text-warning text-xs">{l.unanswered}</div> : null}
           </ApprovalCardContent>
         )}
       </motion.div>

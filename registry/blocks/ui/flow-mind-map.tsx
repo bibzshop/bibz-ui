@@ -80,7 +80,7 @@ const TOPIC: MindMapIdea = {
 const TONES = [
   "border-primary/40 bg-primary/10 text-primary",
   "border-success/40 bg-success/10 text-success",
-  "border-warning/40 bg-warning/10 text-warning-ink",
+  "border-warning/40 bg-warning/10 text-warning",
   "border-info/40 bg-info/10 text-info",
   "border-destructive/40 bg-destructive/10 text-destructive",
 ];
@@ -148,7 +148,7 @@ export function FlowMindMap({ topic = TOPIC, className }: FlowMindMapProps) {
   return (
     <div
       className={cn(
-        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        "h-[clamp(28rem,calc(100dvh-6rem),46rem)] w-full overflow-hidden rounded-(--card-radius) border border-line",
         className,
       )}
     >

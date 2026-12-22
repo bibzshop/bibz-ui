@@ -158,7 +158,7 @@
 
 /* Recipes: planes have no outline, and a field is filled with a rule under it. */
 @layer bibz-recipes {
-  [data-skin="tonal"] :is([data-slot="card"], [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="tabs-indicator"]) {
+  [data-skin="tonal"] :is([data-slot="card"], [data-field], [data-slot="tabs-indicator"]) {
     border-color: transparent;
   }
   [data-skin="tonal"] [data-slot="tabs-list"][data-variant="default"],

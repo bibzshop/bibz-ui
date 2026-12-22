@@ -1,18 +1,17 @@
 "use client";
 
 /**
- * Chatbot — a complete, drop-in AI agent workspace block composing the full Bibz AI
- * suite: collapsible conversation history sidebar, top bar with `ModelSelector`,
- * `ContextGauge` popover and live `StatusMark`, a `MessageScroller` thread with jump
- * rail, `Reasoning`, `Tool`, `Plan`, interactive `PermissionApproval`, `Sources`,
- * `Citations`, `CodeBlock`, and `Actions`, plus a `PromptInput` composer with
- * `VoicePill` dictation, suggestion chips, and simulated streaming replies.
+ * Chatbot — a finished chat with an agent: past conversations on the side (a drawer on a phone), the
+ * thread with what the agent did kept quiet (`reasoning`, `tool`, `plan` open on a click), a card
+ * when it needs a permission, its `sources`, and a composer that holds the `model-selector`.
  *
- *   <Chatbot defaultEffect="none" />
+ *   <Chatbot respond={async function* (prompt, { signal }) { yield* api.stream(prompt, signal); }} />
  *
- * Props: `initialSessions`, `models`, `efforts`, `defaultModelId`, `defaultEffect`
- * (`"none" | "dither" | "grainient"`), `defaultSidebarOpen`, `onSendMessage`,
- * `onApprovalResolve`, `className`.
+ * `respond` answers a prompt: text pieces as they come, or a promise of the whole text. Its `signal`
+ * is aborted by the stop button, and a rejection shows as an error with "Try again". Without it the
+ * block plays a canned reply. Other props: `initialSessions`, `models`, `efforts`, `defaultModelId`,
+ * `defaultSidebarOpen`, `defaultEffect` (behind the welcome screen), `onSendMessage`,
+ * `onApprovalResolve`.
  */
 import * as React from "react";
 import type { ChatStatus, ToolState } from "@/registry/ai/lib/ai-types";
@@ -35,7 +34,6 @@ import {
   ContextGaugeHeader,
   ContextGaugeLegend,
   ContextGaugeRing,
-  ContextGaugeValue,
   type ContextSegment,
   TokenMeter,
 } from "@/registry/ai/ui/context-gauge";
@@ -58,33 +56,18 @@ import {
   PromptInputTools,
 } from "@/registry/ai/ui/prompt-input";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/registry/ai/ui/reasoning";
+import { Shimmer } from "@/registry/ai/ui/shimmer";
 import { SourcesSheet, SourcesStrip } from "@/registry/ai/ui/sources";
 import { Suggestion, Suggestions } from "@/registry/ai/ui/suggestion";
 import { Tool, ToolContent, ToolHeader, ToolInput, ToolOutput } from "@/registry/ai/ui/tool";
-import { VoicePill } from "@/registry/ai/ui/voice-pill";
-import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
-import { Badge } from "@/registry/base/ui/badge";
+import { Alert, AlertDescription } from "@/registry/base/ui/alert";
 import { Button } from "@/registry/base/ui/button";
+import { IconButton } from "@/registry/base/ui/icon-button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { SearchInput } from "@/registry/base/ui/search-input";
 import { Separator } from "@/registry/base/ui/separator";
 import { StatusMark, type StatusMarkStatus } from "@/registry/base/ui/status-mark";
-import {
-  Bot,
-  Check,
-  FileCode,
-  ListChecks,
-  MessageSquare,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Plus,
-  RotateCcw,
-  Sparkles,
-  SquarePen,
-  ThumbsDown,
-  ThumbsUp,
-  Trash2,
-} from "@/registry/core/lib/icons";
+import { ListChecks, PanelLeft, RotateCcw, SquarePen, ThumbsDown, ThumbsUp, Trash2 } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { EffectSurface } from "@/registry/fx/ui/effect-surface";
 
@@ -144,6 +127,8 @@ export interface ChatbotTurn {
   readonly sources?: readonly Source[];
   readonly followUps?: readonly { readonly title: string; readonly description?: string }[];
   readonly rating?: "up" | "down";
+  /** The reply failed: the reason, shown with "Try again". */
+  readonly error?: string;
 }
 
 export interface ChatbotSession {
@@ -169,10 +154,15 @@ export interface ChatbotProps extends React.ComponentProps<"div"> {
   readonly efforts?: readonly EffortOption[];
   /** Initial selected model id when starting a fresh session. */
   readonly defaultModelId?: string;
-  /** Optional ambient FX surface backing the header/welcome area. */
+  /** An effect behind the welcome screen. Default `"none"`. */
   readonly defaultEffect?: ChatbotEffect;
   /** Whether the session history sidebar starts expanded. Default `true`. */
   readonly defaultSidebarOpen?: boolean;
+  /** Answers a prompt: pieces of text as they come, or the whole text. Without it, a canned reply. */
+  readonly respond?: (
+    prompt: string,
+    context: { readonly session: ChatbotSession; readonly signal: AbortSignal },
+  ) => AsyncIterable<string> | Promise<string>;
   /** Called whenever the user sends a prompt. */
   readonly onSendMessage?: (sessionId: string, text: string) => void;
   /** Called when an interactive approval card is resolved. */
@@ -183,33 +173,33 @@ export interface ChatbotProps extends React.ComponentProps<"div"> {
 
 export const DEFAULT_CHATBOT_MODELS: readonly ModelOption[] = [
   {
-    id: "claude-sonnet-4-6",
-    name: "Claude Sonnet 4.6",
-    description: "Balanced reasoning & coding",
+    id: "claude-sonnet-5-6",
+    name: "Claude Sonnet 5.6",
+    description: "For most work",
     contextTokens: 200_000,
     group: "Anthropic",
     efforts: ["low", "medium", "high"],
   },
   {
-    id: "claude-opus-4-6",
-    name: "Claude Opus 4.6",
-    description: "Deep architecture & verification",
+    id: "claude-opus-5-6",
+    name: "Claude Opus 5.6",
+    description: "For hard problems",
     contextTokens: 200_000,
     group: "Anthropic",
     efforts: ["medium", "high"],
   },
   {
-    id: "gpt-5-mini",
-    name: "GPT-5 Mini",
-    description: "Fast low-latency assistant",
-    contextTokens: 128_000,
-    group: "OpenAI",
+    id: "claude-haiku-5-5",
+    name: "Claude Haiku 5.5",
+    description: "For quick answers",
+    contextTokens: 200_000,
+    group: "Anthropic",
     efforts: ["low", "medium"],
   },
   {
     id: "qwen-3-coder",
-    name: "Qwen 3 Coder 32B",
-    description: "Local workstation model",
+    name: "Qwen 3 Coder",
+    description: "Runs on this machine",
     contextTokens: 64_000,
     group: "Local",
     efforts: ["low"],
@@ -217,198 +207,174 @@ export const DEFAULT_CHATBOT_MODELS: readonly ModelOption[] = [
 ];
 
 export const DEFAULT_CHATBOT_EFFORTS: readonly EffortOption[] = [
-  { id: "low", label: "Fast", description: "Minimal trace" },
-  { id: "medium", label: "Balanced", description: "4k reasoning" },
-  { id: "high", label: "Deep", description: "16k reasoning" },
+  { id: "low", label: "Fast", description: "Answers at once" },
+  { id: "medium", label: "Balanced", description: "Thinks a little" },
+  { id: "high", label: "Deep", description: "Takes its time" },
 ];
 
-const MIGRATION_SOURCES: readonly Source[] = [
+const SOURCES: readonly Source[] = [
   {
-    url: "https://docs.bibz.dev/edge-cache/invalidation",
-    title: "Stale-While-Revalidate Tag Invalidation",
-    snippet: "Surrogate keys propagate across edge PoPs in under 180 ms when batched through the regional fanout bus.",
+    url: "https://docs.halden.example/cache/revalidation",
+    title: "How the cache is refreshed",
+    snippet: "An expired entry is served once more while a single request fetches the new one.",
   },
   {
-    url: "https://status.bibz.dev/incidents/2026-11-edge-latency",
-    title: "Post-mortem: EU-West P99 Tail Latency Spike",
-    snippet: "Cache stampedes during cold deploys were eliminated by adding single-flight coalescing on cache misses.",
-  },
-  {
-    url: "https://engineering.bibz.dev/rfc/042-edge-middleware",
-    title: "RFC 042 — Edge Middleware Rate Limiter",
-    snippet: "Token-bucket leases stored in regional memory cut KV round-trips by 74% with zero false positives.",
+    url: "https://status.halden.example/2026-11-slow-catalog",
+    title: "November: the catalog was slow for 19 minutes",
+    snippet: "After a release every server asked the database for the same page at the same time.",
   },
 ];
 
 const DEFAULT_SESSIONS: readonly ChatbotSession[] = [
   {
-    id: "sess-edge-cache",
-    title: "Edge cache stampede & rollout plan",
+    id: "sess-cache",
+    title: "Catalog slow after a release",
     updatedAt: "2m ago",
     group: "Today",
-    modelId: "claude-sonnet-4-6",
+    modelId: "claude-sonnet-5-6",
     tokensUsed: 46_200,
     turns: [
       {
         id: "t-u1",
         role: "user",
         createdAt: "10:14",
-        text: "Our EU-West edge worker hits P99 spikes right after deploys. Diagnose the bottleneck and prepare a safe rollout patch.",
+        text: "The catalog gets slow right after each release. Find out why and prepare a fix.",
       },
       {
         id: "t-a1",
         role: "assistant",
         createdAt: "10:14",
         reasoning: {
-          label: "Thought for 3.2 s",
+          label: "Thought for 3 s",
           trace:
-            "Inspecting telemetry from eu-west-1 workers around deploy windows. Cold isolates fan out duplicate origin queries for hot catalog routes. Single-flight coalescing + surrogate tag revalidation removes the thundering herd without lengthening TTLs.",
+            "The slow minutes start with each release and end when the cache is full again. The same page is fetched many times at once, so the fix is to let one request do the work and share its answer.",
         },
         tools: [
           {
             id: "tool-metrics",
-            name: "query_telemetry",
+            name: "Read the response times",
             state: "output-available",
-            input: { region: "eu-west-1", metric: "origin_fanout_p99", window: "6h" },
-            output: { p50_ms: 28, p99_ms: 842, duplicate_miss_ratio: 0.63, top_route: "/api/v2/catalog" },
+            input: { page: "/catalog", window: "6h" },
+            output: { usual_ms: 28, after_release_ms: 842, same_page_twice: "63%" },
           },
         ],
-        plan: {
-          title: "Rollout plan: Single-flight edge cache",
-          description: "3 steps · canary first in eu-west-1",
-          steps: [
-            { id: "p1", label: "Add in-isolate promise coalescing map for cache misses", status: "done" },
-            { id: "p2", label: "Enable stale-while-revalidate surrogate tags on catalog routes", status: "done" },
-            { id: "p3", label: "Deploy canary worker (10% traffic) and verify P99 < 120 ms", status: "running" },
-          ],
-        },
-        text: "I traced the deploy-time P99 spike (**842 ms**) to a 63% duplicate-miss ratio on `/api/v2/catalog`. Per the [invalidation guide](https://docs.bibz.dev/edge-cache/invalidation) and the [November post-mortem](https://status.bibz.dev/incidents/2026-11-edge-latency), coalescing concurrent misses per isolate eliminates origin stampedes while keeping tags fresh [3](https://engineering.bibz.dev/rfc/042-edge-middleware).",
+        text: "After a release the cache is empty, and **63% of the requests ask for the same page at the same moment**. The [November incident](https://status.halden.example/2026-11-slow-catalog) had the same cause.\n\nThe fix lets the first request do the work and shares its answer with the others, as the [cache guide](https://docs.halden.example/cache/revalidation) suggests.",
         code: {
-          filename: "workers/edge-cache/coalesce.ts",
+          filename: "cache/share.ts",
           language: "typescript",
-          code: `const inflight = new Map<string, Promise<Response>>();
+          code: `const running = new Map();
 
-export async function fetchCoalesced(key: string, loader: () => Promise<Response>) {
-  const existing = inflight.get(key);
-  if (existing) return (await existing).clone();
+export function share(key, load) {
+  const known = running.get(key);
+  if (known) return known;
 
-  const request = loader().finally(() => inflight.delete(key));
-  inflight.set(key, request);
-  return (await request).clone();
+  const request = load();
+  running.set(key, request);
+  return request;
 }`,
         },
-        sources: MIGRATION_SOURCES,
+        plan: {
+          title: "Release it safely",
+          steps: [
+            { id: "p1", label: "Share requests for the same page", status: "done" },
+            { id: "p2", label: "Send it 10% of the traffic", status: "running" },
+            { id: "p3", label: "Watch it for an hour, then open it to all", status: "pending" },
+          ],
+        },
+        sources: SOURCES,
         approval: {
           id: "appr-canary",
-          tool: "deploy_canary",
-          target: "pnpm --filter @edge/worker deploy --region eu-west-1 --traffic 10%",
-          input: { region: "eu-west-1", trafficPercent: 10, rollbackOnP99Ms: 180 },
-          notes: ["Canary scope: 10% of EU-West traffic", "Auto-rollback if P99 > 180 ms for 2m"],
-          proposedRule: "deploy_canary(eu-west-1, <=10%)",
+          tool: "Deploy to production",
+          target: "pnpm deploy catalog --traffic 10%",
+          input: { service: "catalog", traffic: "10%" },
+          notes: ["Goes back on its own if pages take longer than 180 ms"],
+          proposedRule: "deploy catalog, 10% at most",
         },
-        followUps: [
-          { title: "Generate synthetic load test", description: "Simulate 500 concurrent cold misses" },
-          { title: "Draft incident status update", description: "Share findings with the platform channel" },
-        ],
+        followUps: [{ title: "Test it under load" }, { title: "Write the status update" }],
       },
     ],
   },
   {
-    id: "sess-sql-audit",
-    title: "Invoices index cardinality check",
+    id: "sess-index",
+    title: "Invoice list index",
     updatedAt: "Yesterday",
     group: "Yesterday",
-    modelId: "claude-opus-4-6",
+    modelId: "claude-opus-5-6",
     tokensUsed: 28_400,
     turns: [
       {
         id: "t-s2-u1",
         role: "user",
         createdAt: "16:40",
-        text: "Check whether our composite index on `invoices (org_id, status, issued_at)` covers the billing dashboard query.",
+        text: "Does our index on `invoices` cover the billing page?",
       },
       {
         id: "t-s2-a1",
         role: "assistant",
         createdAt: "16:41",
         reasoning: {
-          label: "Thought for 2.1 s",
-          trace:
-            "Verified leftmost prefix alignment: org_id is equality, status is IN-list of 2 values, issued_at is ORDER BY DESC with LIMIT 50. Index-only scan is possible if amount_cents is included.",
+          label: "Thought for 2 s",
+          trace: "The page filters by workspace and status, then sorts by date. The index has the same three columns.",
         },
-        text: "The current index avoids a table sort for single-status filters, but adding `INCLUDE (amount_cents, currency)` turns the billing overview into a pure **Index-Only Scan**, reducing heap fetches by ~82%.",
-        followUps: [{ title: "Write concurrent migration SQL", description: "Zero-lock CREATE INDEX CONCURRENTLY" }],
+        text: "Almost. It finds the rows, but the amount is read from the table each time. Adding `amount` to the index removes that step.",
+        followUps: [{ title: "Write the migration" }],
       },
     ],
   },
   {
-    id: "sess-design-tokens",
-    title: "Dark mode contrast verification",
+    id: "sess-contrast",
+    title: "Contrast in dark mode",
     updatedAt: "Mon",
     group: "Earlier",
-    modelId: "gpt-5-mini",
+    modelId: "claude-haiku-5-5",
     tokensUsed: 11_900,
     turns: [
       {
         id: "t-s3-u1",
         role: "user",
         createdAt: "09:05",
-        text: "Audit our muted foreground contrast on raised cards across all dark themes.",
+        text: "Is our gray text readable on dark cards?",
       },
       {
         id: "t-s3-a1",
         role: "assistant",
         createdAt: "09:05",
-        text: "All 11 dark skins pass **WCAG AA (>= 4.5:1)** for `text-muted-foreground` on `bg-surface-raised`, with the tightest margin at 4.8:1 on `tonal`.",
+        text: "Yes. The lowest contrast is **4.8 to 1**, just above the 4.5 the guidelines ask for.",
       },
     ],
   },
 ];
 
 const STARTER_PROMPTS = [
-  { title: "Profile slow API endpoints", description: "Inspect P99 latency and origin fanout" },
-  { title: "Review a schema migration", description: "Check lock safety and rollback steps" },
-  { title: "Draft release changelog", description: "Summarize merged PRs by impact" },
-  { title: "Explain a failing CI job", description: "Parse logs and propose a minimal fix" },
+  "Find what makes a page slow",
+  "Review a database migration",
+  "Summarize what shipped this week",
+  "Explain a failed build",
 ] as const;
-
-const VOICE_SAMPLES = [
-  "Run the synthetic cold-cache benchmark against EU-West and summarize P95 and P99 latency.",
-  "Check whether we need a circuit breaker around the origin catalog loader.",
-  "Prepare a rollback checklist before promoting the canary to 50%.",
-];
 
 const CITATION_COMPONENTS = { a: CitationLink };
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
-function buildSimulatedReply(prompt: string): {
-  reasoning: string;
-  reply: string;
-  code?: ChatbotCodeSnippet;
-} {
-  const lower = prompt.toLowerCase();
-  if (lower.includes("benchmark") || lower.includes("load") || lower.includes("latency")) {
-    return {
-      reasoning:
-        "Running a dry-run calculation of 500 concurrent cold misses with single-flight coalescing enabled versus uncoalesced origin fetches.",
-      reply:
-        "Under **500 concurrent cold misses**, single-flight coalescing collapses origin requests from 500 down to **1 per PoP isolate**. Expected P95 settles at **41 ms** and P99 at **96 ms** — comfortably inside the 120 ms SLO.",
-      code: {
-        filename: "scripts/bench-edge.ts",
-        language: "typescript",
-        code: `const results = await Promise.all(
-  Array.from({ length: 500 }, () => fetch("https://edge.bibz.dev/api/v2/catalog")),
-);
-console.log("cache-hits:", results.filter((r) => r.headers.get("x-coalesced") === "1").length);`,
-      },
-    };
+/** The canned reply, word by word, so the block can be tried without a server. */
+async function* cannedReply(prompt: string, signal: AbortSignal): AsyncGenerator<string> {
+  const reply = `I looked into **${prompt.trim()}**. Nothing blocks it: no data changes shape, and it can go out to 10% of the traffic first. Connect \`respond\` to get real answers here.`;
+  for (const word of reply.split(/(?<= )/)) {
+    await new Promise((resolve) => setTimeout(resolve, 45));
+    if (signal.aborted) return;
+    yield word;
   }
-  return {
-    reasoning: `Analyzing request "${prompt.slice(0, 72)}" against active workspace context, recent telemetry, and deployment constraints.`,
-    reply: `Got it — I checked the workspace context for **"${prompt.trim()}"**. Everything is scoped cleanly: no breaking schema changes are required, and we can roll this out behind a 10% canary flag with automated P99 health checks.`,
-  };
 }
+
+const freshSession = (modelId: string): ChatbotSession => ({
+  id: `sess-${Date.now()}`,
+  title: "New chat",
+  updatedAt: "Just now",
+  group: "Today",
+  modelId,
+  tokensUsed: 0,
+  turns: [],
+});
 
 // ── Component ────────────────────────────────────────────────────────────────
 
@@ -416,9 +382,10 @@ export function Chatbot({
   initialSessions = DEFAULT_SESSIONS,
   models = DEFAULT_CHATBOT_MODELS,
   efforts = DEFAULT_CHATBOT_EFFORTS,
-  defaultModelId = "claude-sonnet-4-6",
+  defaultModelId = "claude-sonnet-5-6",
   defaultEffect = "none",
   defaultSidebarOpen = true,
+  respond,
   onSendMessage,
   onApprovalResolve,
   effect = "inherit",
@@ -437,21 +404,9 @@ export function Chatbot({
   const [draft, setDraft] = React.useState("");
   const [chatStatus, setChatStatus] = React.useState<ChatStatus>("ready");
   const [sourcesOpenFor, setSourcesOpenFor] = React.useState<readonly Source[] | null>(null);
-  const [voiceIdx, setVoiceIdx] = React.useState(0);
 
-  const streamTimerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
-  const mountedRef = React.useRef(true);
-
-  React.useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      if (streamTimerRef.current !== null) {
-        clearInterval(streamTimerRef.current);
-        streamTimerRef.current = null;
-      }
-    };
-  }, []);
+  const replyRef = React.useRef<AbortController | null>(null);
+  React.useEffect(() => () => replyRef.current?.abort(), []);
 
   const activeSession = React.useMemo(
     () => sessions.find((s) => s.id === activeSessionId) ?? sessions[0],
@@ -463,17 +418,6 @@ export function Chatbot({
     [models, activeSession?.modelId, defaultModelId],
   );
 
-  const hasPendingApproval = React.useMemo(
-    () => Boolean(activeSession?.turns.some((t) => t.approval && !t.approval.decision)),
-    [activeSession],
-  );
-
-  const agentStatus: StatusMarkStatus =
-    chatStatus === "streaming" || chatStatus === "submitted" ? "running" : hasPendingApproval ? "pending" : "done";
-
-  const agentStatusLabel =
-    agentStatus === "running" ? "Streaming" : agentStatus === "pending" ? "Awaiting approval" : "Ready";
-
   const contextTotal = activeModel?.contextTokens ?? 200_000;
   const contextUsed = activeSession?.tokensUsed ?? 0;
   const contextSegments = React.useMemo<ContextSegment[]>(() => {
@@ -481,35 +425,25 @@ export function Chatbot({
     const tools = Math.round(Math.max(0, contextUsed - sys) * 0.32);
     const history = Math.max(0, contextUsed - sys - tools);
     return [
-      { id: "system", label: "System & rules", tokens: sys },
-      { id: "tools", label: "Tool outputs", tokens: tools },
+      { id: "system", label: "Instructions", tokens: sys },
+      { id: "tools", label: "Tools", tokens: tools },
       { id: "messages", label: "Conversation", tokens: history },
     ];
   }, [contextUsed]);
 
   const stopStreaming = React.useCallback(() => {
-    if (streamTimerRef.current !== null) {
-      clearInterval(streamTimerRef.current);
-      streamTimerRef.current = null;
-    }
+    replyRef.current?.abort();
+    replyRef.current = null;
     setChatStatus("ready");
   }, []);
 
   const createNewChat = React.useCallback(() => {
     stopStreaming();
-    const id = `sess-${Date.now()}`;
-    const next: ChatbotSession = {
-      id,
-      title: "New conversation",
-      updatedAt: "Just now",
-      group: "Today",
-      modelId: activeSession?.modelId ?? defaultModelId,
-      tokensUsed: 2_400,
-      turns: [],
-    };
-    setSessions((prev) => [next, ...prev]);
-    setActiveSessionId(id);
+    const next = freshSession(activeSession?.modelId ?? defaultModelId);
+    setSessions((prev) => [next, ...prev.filter((session) => session.turns.length > 0)]);
+    setActiveSessionId(next.id);
     setDraft("");
+    if (window.matchMedia?.("(max-width: 767px)").matches) setSidebarOpen(false);
   }, [activeSession?.modelId, defaultModelId, stopStreaming]);
 
   const deleteSession = React.useCallback(
@@ -521,15 +455,7 @@ export function Chatbot({
           if (fallback) {
             setActiveSessionId(fallback.id);
           } else {
-            const fresh: ChatbotSession = {
-              id: `sess-${Date.now()}`,
-              title: "New conversation",
-              updatedAt: "Just now",
-              group: "Today",
-              modelId: defaultModelId,
-              tokensUsed: 2_400,
-              turns: [],
-            };
+            const fresh = freshSession(defaultModelId);
             setActiveSessionId(fresh.id);
             return [fresh];
           }
@@ -549,96 +475,78 @@ export function Chatbot({
   );
 
   const sendPrompt = React.useCallback(
-    (rawText: string) => {
+    async (rawText: string) => {
       const text = rawText.trim();
       if (!text || !activeSession) return;
       stopStreaming();
+      const controller = new AbortController();
+      replyRef.current = controller;
 
-      const targetSessionId = activeSession.id;
-      const now = new Date();
-      const timeLabel = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      const userTurnId = `turn-u-${Date.now()}`;
-      const assistantTurnId = `turn-a-${Date.now() + 1}`;
-      const sim = buildSimulatedReply(text);
-      const chunks = sim.reply.split(" ");
-
-      onSendMessage?.(targetSessionId, text);
-      setDraft("");
-      setChatStatus("streaming");
-
-      setSessions((prev) =>
-        prev.map((s) => {
-          if (s.id !== targetSessionId) return s;
-          const isUntitled = s.turns.length === 0;
-          return {
-            ...s,
-            title: isUntitled ? (text.length > 42 ? `${text.slice(0, 42)}…` : text) : s.title,
-            updatedAt: "Just now",
-            tokensUsed: Math.min(contextTotal, s.tokensUsed + 1_450),
-            turns: [
-              ...s.turns,
-              { id: userTurnId, role: "user", text, createdAt: timeLabel },
-              {
-                id: assistantTurnId,
-                role: "assistant",
-                text: chunks[0] ?? "",
-                createdAt: timeLabel,
-                reasoning: {
-                  label: "Thinking…",
-                  trace: sim.reasoning,
-                  streaming: true,
-                },
-              },
-            ],
-          };
-        }),
-      );
-
-      let index = 1;
-      streamTimerRef.current = setInterval(() => {
-        if (!mountedRef.current) return;
-        const step = Math.min(chunks.length, index + 3);
-        const partial = chunks.slice(0, step).join(" ");
-        const done = step >= chunks.length;
-        index = step;
-
+      const sessionId = activeSession.id;
+      const stamp = Date.now();
+      const replyId = `turn-a-${stamp}`;
+      const createdAt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(stamp);
+      const patchReply = (patch: (turn: ChatbotTurn) => ChatbotTurn) =>
         setSessions((prev) =>
-          prev.map((s) => {
-            if (s.id !== targetSessionId) return s;
-            return {
-              ...s,
-              tokensUsed: done ? Math.min(contextTotal, s.tokensUsed + 920) : s.tokensUsed,
-              turns: s.turns.map((t) =>
-                t.id === assistantTurnId
-                  ? {
-                      ...t,
-                      text: partial,
-                      reasoning: t.reasoning
-                        ? {
-                            ...t.reasoning,
-                            label: done ? "Thought for 1.8 s" : "Thinking…",
-                            streaming: !done,
-                          }
-                        : undefined,
-                      code: done ? sim.code : undefined,
-                    }
-                  : t,
-              ),
-            };
-          }),
+          prev.map((session) =>
+            session.id === sessionId
+              ? { ...session, turns: session.turns.map((turn) => (turn.id === replyId ? patch(turn) : turn)) }
+              : session,
+          ),
         );
 
-        if (done) {
-          stopStreaming();
+      onSendMessage?.(sessionId, text);
+      setDraft("");
+      setChatStatus("submitted");
+      setSessions((prev) =>
+        prev.map((session) =>
+          session.id === sessionId
+            ? {
+                ...session,
+                title: session.turns.length === 0 ? text.slice(0, 60) : session.title,
+                updatedAt: "Just now",
+                tokensUsed: Math.min(contextTotal, session.tokensUsed + 1_450),
+                turns: [
+                  ...session.turns,
+                  { id: `turn-u-${stamp}`, role: "user", text, createdAt },
+                  { id: replyId, role: "assistant", text: "", createdAt },
+                ],
+              }
+            : session,
+        ),
+      );
+
+      try {
+        const answer = respond
+          ? respond(text, { session: activeSession, signal: controller.signal })
+          : cannedReply(text, controller.signal);
+        if (Symbol.asyncIterator in answer) {
+          for await (const piece of answer) {
+            if (controller.signal.aborted) return;
+            setChatStatus("streaming");
+            patchReply((turn) => ({ ...turn, text: turn.text + piece }));
+          }
+        } else {
+          const whole = await answer;
+          if (controller.signal.aborted) return;
+          patchReply((turn) => ({ ...turn, text: whole }));
         }
-      }, 65);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        const reason = error instanceof Error && error.message ? error.message : "The answer did not arrive.";
+        patchReply((turn) => ({ ...turn, error: reason }));
+      }
+      if (replyRef.current === controller) {
+        replyRef.current = null;
+        setChatStatus("ready");
+      }
     },
-    [activeSession, contextTotal, onSendMessage, stopStreaming],
+    [activeSession, contextTotal, onSendMessage, respond, stopStreaming],
   );
 
   const handlePromptSubmit = React.useCallback(
     (message: PromptInputMessage) => {
-      sendPrompt(message.text);
+      void sendPrompt(message.text);
     },
     [sendPrompt],
   );
@@ -712,12 +620,6 @@ export function Chatbot({
       .filter((g) => g.items.length > 0);
   }, [filteredSessions]);
 
-  const handleVoiceStop = React.useCallback(() => {
-    const sample = VOICE_SAMPLES[voiceIdx % VOICE_SAMPLES.length] ?? VOICE_SAMPLES[0] ?? "";
-    setVoiceIdx((i) => i + 1);
-    setDraft((prev) => (prev.trim() ? `${prev.trim()} ${sample}` : sample));
-  }, [voiceIdx]);
-
   return (
     <div
       data-slot="chatbot-block"
@@ -729,43 +631,30 @@ export function Chatbot({
       )}
       {...props}
     >
-      {/* ── Collapsible Session Sidebar (inline on wide, overlay drawer on narrow) ── */}
       {sidebarOpen && (
         <>
           <button
             type="button"
             aria-label="Close conversation history"
             onClick={() => setSidebarOpen(false)}
-            className="absolute inset-0 z-20 bg-background/60 backdrop-blur-[1px] @2xl/chatbot:hidden"
+            className="absolute inset-0 z-20 animate-in bg-scrim surface-scrim duration-fast fade-in motion-reduce:animate-none @2xl/chatbot:hidden"
           />
           <aside
             aria-label="Conversation history"
             data-slot="chatbot-sidebar"
-            className="absolute inset-y-0 left-0 z-30 flex w-64 max-w-[82%] shrink-0 flex-col border-r border-line bg-surface-sunken surface-sunken shadow-floating @2xl/chatbot:static @2xl/chatbot:z-auto @2xl/chatbot:max-w-none @2xl/chatbot:bg-surface-sunken/70 @2xl/chatbot:shadow-none"
+            className="absolute inset-y-0 left-0 z-30 flex w-64 max-w-[82%] shrink-0 flex-col border-r border-line bg-surface-sunken surface-sunken shadow-floating @2xl/chatbot:static @2xl/chatbot:z-auto @2xl/chatbot:max-w-none @2xl/chatbot:shadow-none"
           >
-            <div className="flex h-13 items-center justify-between gap-2 border-b border-line px-3">
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <span className="flex size-6 items-center justify-center rounded-md bg-primary/12 text-primary">
-                  <Bot className="size-3.5" />
-                </span>
-                <span className="truncate">Workspace AI</span>
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label="New conversation"
-                title="New conversation"
-                onClick={createNewChat}
-              >
-                <SquarePen className="size-4" />
-              </Button>
+            <div className="flex h-13 items-center justify-between gap-2 ps-4 pe-2">
+              <span className="text-sm font-semibold">Chats</span>
+              <IconButton label="New chat" onClick={createNewChat}>
+                <SquarePen />
+              </IconButton>
             </div>
 
-            <div className="p-2.5">
+            <div className="px-2 pb-3">
               <SearchInput
-                aria-label="Filter conversations"
-                placeholder="Search chats…"
+                aria-label="Search the chats"
+                placeholder="Search"
                 value={sessionQuery}
                 onChange={(e) => setSessionQuery(e.target.value)}
               />
@@ -773,12 +662,12 @@ export function Chatbot({
 
             <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
               {groupedSessions.length === 0 ? (
-                <p className="px-2 py-6 text-center text-xs text-muted-foreground">No matching threads.</p>
+                <p className="px-2 py-6 text-center text-xs text-muted-foreground">No chat matches.</p>
               ) : (
                 groupedSessions.map(({ group, items }) => (
                   <div key={group} className="mb-3">
-                    <div className="px-2 py-1 text-2xs font-medium text-muted-foreground">{group}</div>
-                    <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+                    <div className="px-2 py-1.5 text-xs text-muted-foreground">{group}</div>
+                    <ul className="flex flex-col gap-0.5">
                       {items.map((session) => {
                         const isActive = session.id === activeSession?.id;
                         return (
@@ -788,25 +677,25 @@ export function Chatbot({
                               onClick={() => {
                                 stopStreaming();
                                 setActiveSessionId(session.id);
+                                if (window.matchMedia?.("(max-width: 767px)").matches) setSidebarOpen(false);
                               }}
                               aria-current={isActive ? "page" : undefined}
                               className={cn(
-                                "flex w-full min-w-0 items-center gap-2 rounded-(--nav-radius) px-2.5 py-2 pr-8 text-left text-xs transition-colors duration-fast ease-standard outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                "flex w-full min-w-0 cursor-pointer items-center rounded-(--nav-radius) py-1.5 ps-2 pe-8 text-start text-sm transition-colors duration-fast ease-standard outline-none focus-visible:ring-2 focus-visible:ring-ring",
                                 isActive
-                                  ? "bg-accent font-medium text-foreground"
-                                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                                  ? "bg-selected font-medium text-selected-foreground"
+                                  : "text-foreground hover:bg-accent",
                               )}
                             >
-                              <MessageSquare className="size-3.5 shrink-0 opacity-70" />
                               <span className="min-w-0 flex-1 truncate">{session.title}</span>
                             </button>
                             <button
                               type="button"
                               aria-label={`Delete ${session.title}`}
                               onClick={() => deleteSession(session.id)}
-                              className="absolute right-1.5 inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover/sess:opacity-100"
+                              className="absolute end-1 inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity duration-fast outline-none group-hover/sess:opacity-100 hover:text-destructive focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:opacity-100"
                             >
-                              <Trash2 className="size-3" />
+                              <Trash2 className="size-3.5" />
                             </button>
                           </li>
                         );
@@ -816,135 +705,77 @@ export function Chatbot({
                 ))
               )}
             </div>
-
-            <div className="border-t border-line p-2.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full justify-start"
-                onClick={createNewChat}
-              >
-                <Plus className="size-3.5" />
-                New chat
-              </Button>
-            </div>
           </aside>
         </>
       )}
 
-      {/* ── Main Chat Column ─────────────────────────────────────────── */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top bar */}
-        <EffectSurface
-          effect={defaultEffect}
-          opacity={0.18}
-          interactive={false}
-          className="shrink-0 border-b border-line bg-surface-raised/70 surface-raised"
+        <header
+          data-slot="chatbot-header"
+          className="flex h-13 shrink-0 items-center gap-2 border-b border-line px-2 @2xl/chatbot:px-3"
         >
-          <header
-            data-slot="chatbot-header"
-            className="flex min-h-13 flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:px-4"
+          <IconButton
+            label={sidebarOpen ? "Hide the chats" : "Show the chats"}
+            aria-expanded={sidebarOpen}
+            onClick={() => setSidebarOpen((open) => !open)}
           >
-            <div className="flex min-w-0 items-center gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={sidebarOpen ? "Collapse history sidebar" : "Expand history sidebar"}
-                onClick={() => setSidebarOpen((open) => !open)}
-              >
-                {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
-              </Button>
-              <Separator orientation="vertical" className="data-[orientation=vertical]:h-4" />
-              <ModelSelector
-                models={models}
-                selectedModelId={activeSession?.modelId}
-                onSelectModel={handleModelChange}
-                efforts={efforts}
-                selectedEffort={selectedEffort}
-                onSelectEffort={setSelectedEffort}
-                compact
-              />
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <StatusMark
-                status={agentStatus}
-                label={<span className="hidden text-xs text-muted-foreground sm:inline">{agentStatusLabel}</span>}
-                size={16}
-              />
-
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label="Inspect context window usage"
-                    className="inline-flex items-center gap-2 rounded-pill border border-line bg-background/80 px-2.5 py-1 text-xs transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <ContextGauge used={contextUsed} total={contextTotal} segments={contextSegments}>
-                      <div className="flex items-center gap-1.5">
-                        <ContextGaugeRing size={16} thickness={2.5} />
-                        <ContextGaugeValue className="text-2xs" />
-                      </div>
-                    </ContextGauge>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] space-y-3 p-4">
+            <PanelLeft />
+          </IconButton>
+          <h1 className="min-w-0 flex-1 truncate text-sm font-medium">{activeSession?.title}</h1>
+          {contextUsed > 0 ? (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="Memory used by this chat">
                   <ContextGauge used={contextUsed} total={contextTotal} segments={contextSegments}>
-                    <ContextGaugeHeader />
-                    <ContextGaugeBar className="mt-2" />
-                    <ContextGaugeLegend className="mt-3" />
+                    <ContextGaugeRing size={18} thickness={2.5} />
                   </ContextGauge>
-                  <Separator />
-                  <TokenMeter
-                    input={Math.round(contextUsed * 0.72)}
-                    output={Math.round(contextUsed * 0.28)}
-                    cached={Math.round(contextUsed * 0.4)}
-                    cost={(contextUsed / 1_000_000) * 3.8}
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </header>
-        </EffectSurface>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] space-y-3 p-4">
+                <ContextGauge used={contextUsed} total={contextTotal} segments={contextSegments}>
+                  <ContextGaugeHeader />
+                  <ContextGaugeBar className="mt-2" />
+                  <ContextGaugeLegend className="mt-3" />
+                </ContextGauge>
+                <Separator />
+                <TokenMeter
+                  input={Math.round(contextUsed * 0.72)}
+                  output={Math.round(contextUsed * 0.28)}
+                  cached={Math.round(contextUsed * 0.4)}
+                  cost={(contextUsed / 1_000_000) * 3.8}
+                />
+              </PopoverContent>
+            </Popover>
+          ) : null}
+        </header>
 
-        {/* Thread Viewport */}
         <MessageScroller isStreaming={chatStatus === "streaming"} className="min-h-0 flex-1">
-          <MessageScrollerContent innerClassName="mx-auto w-full max-w-3xl gap-6 px-4 py-6 pr-9">
+          <MessageScrollerContent innerClassName="mx-auto w-full max-w-3xl gap-8 px-4 py-8 @2xl/chatbot:pe-9">
             {!activeSession || activeSession.turns.length === 0 ? (
               <EffectSurface
                 effect={defaultEffect}
                 opacity={0.25}
-                className="my-auto rounded-(--card-radius) border border-line bg-surface-raised/60 surface-raised p-6 sm:p-8"
+                className="my-auto rounded-(--card-radius) px-2 py-12"
               >
-                <div className="flex flex-col items-center gap-5 text-center">
-                  <div className="flex size-11 items-center justify-center rounded-xl border border-line bg-background text-primary shadow-xs">
-                    <Sparkles className="size-5" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <h2 className="type-display m-0 text-lg font-semibold tracking-tight">
-                      How can I help with your stack?
-                    </h2>
-                    <p className="m-0 max-w-md text-sm text-muted-foreground">
-                      Ask about production telemetry, code reviews, SQL migrations, or run guarded tool workflows.
-                    </p>
-                  </div>
-                  <Suggestions className="grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="flex flex-col items-center gap-8 text-center">
+                  <h2 className="type-display text-2xl font-semibold tracking-tight text-balance @2xl/chatbot:text-3xl">
+                    What are we working on?
+                  </h2>
+                  <Suggestions className="flex max-w-xl flex-wrap justify-center gap-2">
                     {STARTER_PROMPTS.map((starter) => (
-                      <Suggestion
-                        key={starter.title}
-                        title={starter.title}
-                        description={starter.description}
-                        onClick={() => sendPrompt(starter.title)}
-                      />
+                      <Suggestion key={starter} title={starter} onClick={() => void sendPrompt(starter)} />
                     ))}
                   </Suggestions>
                 </div>
               </EffectSurface>
             ) : (
-              activeSession.turns.map((turn) => {
+              activeSession.turns.map((turn, index) => {
                 const citations = turn.sources ? citationIndex(turn.text, turn.sources) : new Map();
+
+                const last = index === activeSession.turns.length - 1;
+                const writing = last && chatStatus !== "ready";
+                const waiting = Boolean(turn.approval && !turn.approval.decision);
+                const prompt = activeSession.turns[index - 1]?.text;
 
                 return (
                   <MessageScrollerTurn
@@ -956,137 +787,117 @@ export function Chatbot({
                   >
                     <Message from={turn.role}>
                       {turn.role === "user" ? (
-                        <div className="flex items-start justify-end gap-2.5">
-                          <MessageContent>
-                            <p className="m-0 whitespace-pre-wrap leading-relaxed">{turn.text}</p>
-                          </MessageContent>
-                          <Avatar size="sm" className="mt-1 shrink-0">
-                            <AvatarFallback>YO</AvatarFallback>
-                          </Avatar>
-                        </div>
+                        <MessageContent>
+                          <p className="leading-relaxed whitespace-pre-wrap">{turn.text}</p>
+                        </MessageContent>
                       ) : (
-                        <div className="flex items-start gap-3">
-                          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised surface-raised text-primary">
-                            <Bot className="size-3.5" />
-                          </span>
-                          <div className="flex min-w-0 flex-1 flex-col gap-3">
-                            {/* Reasoning */}
-                            {turn.reasoning && (
-                              <Reasoning streaming={turn.reasoning.streaming}>
-                                <ReasoningTrigger label={turn.reasoning.label} streaming={turn.reasoning.streaming} />
-                                <ReasoningContent>{turn.reasoning.trace}</ReasoningContent>
-                              </Reasoning>
-                            )}
+                        <div className="flex min-w-0 flex-1 flex-col gap-3">
+                          {turn.reasoning && (
+                            <Reasoning streaming={turn.reasoning.streaming}>
+                              <ReasoningTrigger label={turn.reasoning.label} streaming={turn.reasoning.streaming} />
+                              <ReasoningContent>{turn.reasoning.trace}</ReasoningContent>
+                            </Reasoning>
+                          )}
 
-                            {/* Tool calls */}
-                            {turn.tools?.map((tool) => (
-                              <Tool key={tool.id} className="mb-0">
-                                <ToolHeader type={`tool-${tool.name}`} title={tool.name} state={tool.state} />
-                                <ToolContent>
-                                  <ToolInput input={tool.input} />
-                                  <ToolOutput output={tool.output} errorText={tool.errorText} />
-                                </ToolContent>
-                              </Tool>
-                            ))}
+                          {turn.tools?.map((tool) => (
+                            <Tool key={tool.id} className="mb-0">
+                              <ToolHeader type={`tool-${tool.name}`} title={tool.name} state={tool.state} />
+                              <ToolContent>
+                                <ToolInput input={tool.input} />
+                                <ToolOutput output={tool.output} errorText={tool.errorText} />
+                              </ToolContent>
+                            </Tool>
+                          ))}
 
-                            {/* Plan */}
-                            {turn.plan && (
-                              <Plan defaultOpen>
-                                <PlanHeader
-                                  icon={<ListChecks className="size-4" />}
-                                  title={turn.plan.title}
-                                  description={turn.plan.description}
-                                  action={
-                                    <Badge variant="outline" className="font-mono text-2xs">
-                                      {turn.plan.steps.filter((s) => s.status === "done").length}/
-                                      {turn.plan.steps.length}
-                                    </Badge>
-                                  }
-                                />
-                                <PlanContent>
-                                  <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                                    {turn.plan.steps.map((step) => (
-                                      <li key={step.id}>
-                                        <StatusMark
-                                          status={step.status}
-                                          label={step.label}
-                                          strikethrough
-                                          size={15}
-                                          className="text-xs"
-                                        />
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </PlanContent>
-                              </Plan>
-                            )}
-
-                            {/* Markdown Answer with Citations */}
+                          {writing && !turn.text ? <Shimmer className="text-sm">Thinking</Shimmer> : null}
+                          {turn.text ? (
                             <MessageContent className="w-full">
                               <CitationProvider value={{ citations }}>
-                                <MessageResponse
-                                  components={CITATION_COMPONENTS}
-                                  isAnimating={chatStatus === "streaming" && turn.reasoning?.streaming === true}
-                                >
+                                <MessageResponse components={CITATION_COMPONENTS} isAnimating={writing}>
                                   {turn.text}
                                 </MessageResponse>
                               </CitationProvider>
                             </MessageContent>
+                          ) : null}
+                          {turn.error ? (
+                            <Alert variant="destructive">
+                              <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+                                {turn.error}
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-foreground"
+                                  onClick={() => prompt && void sendPrompt(prompt)}
+                                >
+                                  Try again
+                                </Button>
+                              </AlertDescription>
+                            </Alert>
+                          ) : null}
 
-                            {/* Code snippet */}
-                            {turn.code && (
-                              <CodeBlock code={turn.code.code} language={turn.code.language} showLineNumbers>
-                                <CodeBlockHeader>
-                                  <CodeBlockTitle>
-                                    <FileCode className="size-3.5" />
-                                    <CodeBlockFilename>{turn.code.filename}</CodeBlockFilename>
-                                  </CodeBlockTitle>
-                                  <CodeBlockActions>
-                                    <CodeBlockCopyButton />
-                                  </CodeBlockActions>
-                                </CodeBlockHeader>
-                              </CodeBlock>
-                            )}
+                          {turn.code && (
+                            <CodeBlock code={turn.code.code} language={turn.code.language}>
+                              <CodeBlockHeader>
+                                <CodeBlockTitle>
+                                  <CodeBlockFilename>{turn.code.filename}</CodeBlockFilename>
+                                </CodeBlockTitle>
+                                <CodeBlockActions>
+                                  <CodeBlockCopyButton />
+                                </CodeBlockActions>
+                              </CodeBlockHeader>
+                            </CodeBlock>
+                          )}
 
-                            {/* Guarded Interactive Approval Card */}
-                            {turn.approval && (
-                              <div data-slot="chatbot-approval">
-                                {turn.approval.decision ? (
-                                  <div className="flex items-center justify-between gap-3 rounded-(--card-radius) border border-line bg-surface-raised surface-raised px-3.5 py-2.5 text-xs">
-                                    <div className="flex items-center gap-2">
-                                      <StatusMark
-                                        status={turn.approval.decision === "deny" ? "cancelled" : "done"}
-                                        size={15}
-                                      />
-                                      <span className="font-medium text-foreground">{turn.approval.tool}</span>
-                                      <span className="font-mono text-muted-foreground">
-                                        {turn.approval.decision === "deny"
-                                          ? "Denied"
-                                          : turn.approval.decision === "allow-always"
-                                            ? "Allowed (rule saved)"
-                                            : "Approved once"}
-                                      </span>
-                                    </div>
-                                    <Badge variant={turn.approval.decision === "deny" ? "destructive" : "secondary"}>
-                                      {turn.approval.decision === "deny" ? "Blocked" : "Executed"}
-                                    </Badge>
-                                  </div>
-                                ) : (
-                                  <PermissionApproval
-                                    tool={turn.approval.tool}
-                                    target={turn.approval.target}
-                                    input={turn.approval.input}
-                                    notes={turn.approval.notes}
-                                    proposedRule={turn.approval.proposedRule}
-                                    armDelayMs={450}
-                                    onResolve={(res) => handleApproval(turn.id, res)}
-                                  />
-                                )}
-                              </div>
-                            )}
+                          {turn.plan ? (
+                            <Plan defaultOpen>
+                              <PlanHeader
+                                icon={<ListChecks className="size-4" />}
+                                title={turn.plan.title}
+                                description={turn.plan.description}
+                              />
+                              <PlanContent>
+                                <ul className="flex flex-col gap-2">
+                                  {turn.plan.steps.map((step) => (
+                                    <li key={step.id}>
+                                      <StatusMark status={step.status} label={step.label} size={15} />
+                                    </li>
+                                  ))}
+                                </ul>
+                              </PlanContent>
+                            </Plan>
+                          ) : null}
 
-                            {/* Sources + Actions row */}
-                            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                          {turn.approval && (
+                            <div data-slot="chatbot-approval">
+                              {turn.approval.decision ? (
+                                <StatusMark
+                                  status={turn.approval.decision === "deny" ? "cancelled" : "done"}
+                                  label={`${turn.approval.tool}: ${
+                                    turn.approval.decision === "deny"
+                                      ? "refused"
+                                      : turn.approval.decision === "allow-always"
+                                        ? "allowed from now on"
+                                        : "allowed once"
+                                  }`}
+                                  size={15}
+                                />
+                              ) : (
+                                <PermissionApproval
+                                  tool={turn.approval.tool}
+                                  target={turn.approval.target}
+                                  input={turn.approval.input}
+                                  notes={turn.approval.notes}
+                                  proposedRule={turn.approval.proposedRule}
+                                  armDelayMs={450}
+                                  onResolve={(res) => handleApproval(turn.id, res)}
+                                />
+                              )}
+                            </div>
+                          )}
+
+                          {writing ? null : (
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
                                 {turn.sources && turn.sources.length > 0 && (
                                   <SourcesStrip
@@ -1094,10 +905,9 @@ export function Chatbot({
                                     onOpen={() => setSourcesOpenFor(turn.sources ?? null)}
                                   />
                                 )}
-                                <span className="font-mono text-2xs text-muted-foreground">{turn.createdAt}</span>
                               </div>
 
-                              <Actions className="opacity-100 sm:opacity-0">
+                              <Actions className="opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover/message:opacity-100 pointer-fine:focus-within:opacity-100">
                                 <CopyAction text={turn.text} />
                                 <Action
                                   label="Helpful"
@@ -1113,29 +923,25 @@ export function Chatbot({
                                 >
                                   <ThumbsDown className="size-3" />
                                 </Action>
-                                <Action
-                                  label="Regenerate response"
-                                  onClick={() => sendPrompt("Regenerate the previous analysis concisely.")}
-                                >
+                                <Action label="Answer again" onClick={() => prompt && void sendPrompt(prompt)}>
                                   <RotateCcw className="size-3" />
                                 </Action>
                               </Actions>
                             </div>
+                          )}
 
-                            {/* Follow-up suggestions */}
-                            {turn.followUps && turn.followUps.length > 0 && (
-                              <Suggestions className="mt-1 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                                {turn.followUps.map((f) => (
-                                  <Suggestion
-                                    key={f.title}
-                                    title={f.title}
-                                    description={f.description}
-                                    onClick={() => sendPrompt(f.title)}
-                                  />
-                                ))}
-                              </Suggestions>
-                            )}
-                          </div>
+                          {last && !writing && !waiting && turn.followUps?.length ? (
+                            <Suggestions className="flex flex-wrap gap-2">
+                              {turn.followUps.map((followUp) => (
+                                <Suggestion
+                                  key={followUp.title}
+                                  title={followUp.title}
+                                  description={followUp.description}
+                                  onClick={() => void sendPrompt(followUp.title)}
+                                />
+                              ))}
+                            </Suggestions>
+                          ) : null}
                         </div>
                       )}
                     </Message>
@@ -1148,32 +954,26 @@ export function Chatbot({
           <MessageScrollerJumpButton />
         </MessageScroller>
 
-        {/* Bottom Composer */}
-        <div
-          data-slot="chatbot-composer"
-          className="shrink-0 border-t border-line bg-surface-raised/60 surface-raised px-3 py-3 sm:px-4"
-        >
+        <div data-slot="chatbot-composer" className="shrink-0 px-3 pb-3 @2xl/chatbot:px-4 @2xl/chatbot:pb-4">
           <div className="mx-auto w-full max-w-3xl">
             <PromptInput onSubmit={handlePromptSubmit}>
               <PromptInputTextarea
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Ask a follow-up, paste logs, or dictate with VoicePill…"
-                aria-label="Message input"
+                placeholder="Ask anything"
+                aria-label="Message"
               />
               <PromptInputFooter>
                 <PromptInputTools>
-                  <VoicePill
-                    mode="simulated"
-                    variant="inline"
-                    size="sm"
-                    onStop={handleVoiceStop}
-                    transcript="Listening for engineering query…"
+                  <ModelSelector
+                    models={models}
+                    selectedModelId={activeSession?.modelId}
+                    onSelectModel={handleModelChange}
+                    efforts={efforts}
+                    selectedEffort={selectedEffort}
+                    onSelectEffort={setSelectedEffort}
+                    compact
                   />
-                  <span className="hidden items-center gap-1 px-2 text-2xs text-muted-foreground sm:inline-flex">
-                    <Check className="size-3 text-success" />
-                    {activeModel?.name ?? "Default model"}
-                  </span>
                 </PromptInputTools>
                 <PromptInputSubmit
                   status={chatStatus}
@@ -1186,7 +986,6 @@ export function Chatbot({
         </div>
       </div>
 
-      {/* Sources Drawer */}
       <SourcesSheet
         sources={sourcesOpenFor ?? []}
         open={sourcesOpenFor !== null}
