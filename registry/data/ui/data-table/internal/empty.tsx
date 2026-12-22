@@ -16,16 +16,16 @@ export function GridSkeleton({
   cols: number;
   density?: "compact" | "comfortable";
 }) {
-  const pad = density === "comfortable" ? "py-3.5" : "py-2.5";
+  const pad = density === "comfortable" ? "py-[1.125rem]" : "py-3";
   return (
     <>
       {Array.from({ length: rows }).map((_, r) => (
-        <tr key={r} className="border-b border-line-subtle last:border-b-0">
+        <tr key={r} aria-hidden className="border-b border-line-subtle last:border-b-0">
           {Array.from({ length: cols }).map((__, c) => (
-            <td key={c} className={cn("px-2", pad)}>
+            <td key={c} className={cn("px-3", pad)}>
               <Skeleton
-                className={cn("h-3 max-w-48 rounded-sm bg-muted", SKELETON_WIDTHS[(r + c) % SKELETON_WIDTHS.length])}
-                style={{ animationDelay: `${(r * cols + c) * 40}ms` }}
+                className={cn("h-3 max-w-48 rounded-sm", SKELETON_WIDTHS[(r + c) % SKELETON_WIDTHS.length])}
+                style={{ animationDelay: `${r * 60}ms` }}
               />
             </td>
           ))}
@@ -40,7 +40,7 @@ function StateRow({ colSpan, children }: { colSpan: number; children: React.Reac
   return (
     <tr className="hover:bg-transparent">
       <td colSpan={colSpan} className="p-0">
-        <div className="flex min-h-44 flex-col items-center justify-center gap-2 px-6 py-10 text-center text-wrap">
+        <div className="sticky left-0 flex min-h-44 w-[100cqw] max-w-full flex-col items-center justify-center gap-2 px-6 py-10 text-center text-wrap">
           {children}
         </div>
       </td>

@@ -341,9 +341,25 @@ function WhiteboardCanvas({
     [module, onSceneChange, setActiveToolState, excalidrawProps?.onChange],
   );
 
+  // Excalidraw leaves its menu button without a name, and names the zoom readout without its figure.
+  const root = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const el = root.current;
+    if (!el || !api) return;
+    const name = () => {
+      const menu = el.querySelector(".main-menu-trigger:not([aria-label])");
+      menu?.setAttribute("aria-label", "Menu");
+      el.querySelector(".reset-zoom-button[aria-label]")?.removeAttribute("aria-label");
+    };
+    name();
+    const observer = new MutationObserver(name);
+    observer.observe(el, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [api]);
+
   const ready = status === "ready" && module && initialData;
   return (
-    <div data-slot="whiteboard-canvas" className={cn("absolute inset-0 isolate", className)} {...props}>
+    <div ref={root} data-slot="whiteboard-canvas" className={cn("absolute inset-0 isolate", className)} {...props}>
       {ready ? (
         <module.Excalidraw
           {...excalidrawProps}

@@ -152,7 +152,7 @@ function SelectToggle({
         onClick();
       }}
       className={cn(
-        "flex size-6 shrink-0 items-center justify-center rounded-full border transition-all press",
+        "flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors press",
         overlay && "backdrop-blur-md",
         selected
           ? "border-primary bg-primary text-primary-foreground opacity-100"
@@ -162,6 +162,19 @@ function SelectToggle({
       )}
     >
       <Check className={cn("size-3.5", !selected && "opacity-35")} />
+    </button>
+  );
+}
+
+/** The keyboard path of a clickable card: the click bubbles to the card's own handler. */
+function CardTitleButton({ active, children }: { active: boolean; children: React.ReactNode }) {
+  if (!active) return children;
+  return (
+    <button
+      type="button"
+      className="cursor-pointer rounded-xs text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      {children}
     </button>
   );
 }
@@ -250,7 +263,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
               onClick={() => onItemClick?.(item, idx)}
               {...effectProps(effect)}
               className={cn(
-                "group/row flex items-center gap-3 rounded-(--card-radius) p-2.5 transition-all duration-base ease-standard hover:border-foreground/20",
+                "group/row flex items-center gap-3 rounded-(--card-radius) p-2.5 transition-[border-color,box-shadow] duration-base ease-standard hover:border-foreground/20",
                 VARIANT_SURFACE[variant],
                 effectClass(effect),
                 onItemClick && "cursor-pointer",
@@ -277,7 +290,9 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
 
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium text-foreground">{item.title}</span>
+                  <span className="truncate text-sm font-medium text-foreground">
+                    <CardTitleButton active={!!onItemClick}>{item.title}</CardTitleButton>
+                  </span>
                   {item.badge ? (
                     <span className="shrink-0 rounded-full border border-line surface-sunken bg-surface-sunken px-2 py-0.5 font-mono text-2xs text-muted-foreground">
                       {item.badge}
@@ -309,7 +324,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                   {renderActions(item, idx)}
                 </div>
               ) : onItemClick ? (
-                <ArrowUpRight className="size-4 shrink-0 text-muted-foreground opacity-50 transition-all group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 group-hover/row:opacity-100" />
+                <ArrowUpRight className="size-4 shrink-0 text-subtle-foreground transition-[transform,color] duration-fast group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 group-hover/row:text-foreground motion-reduced:transition-none" />
               ) : null}
             </div>
           );
@@ -344,7 +359,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
               onClick={() => onItemClick?.(item, idx)}
               {...effectProps(effect)}
               className={cn(
-                "group/tile relative flex size-full flex-col justify-between overflow-hidden rounded-(--card-radius) transition-all duration-base ease-standard lift",
+                "group/tile relative flex size-full flex-col justify-between overflow-hidden rounded-(--card-radius) transition-[border-color,box-shadow,transform] duration-base ease-standard lift",
                 VARIANT_SURFACE[variant],
                 effectClass(effect),
                 onItemClick && "cursor-pointer",
@@ -400,7 +415,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                     item.image ? "text-inverse-foreground dark:text-foreground" : "text-foreground",
                   )}
                 >
-                  {item.title}
+                  <CardTitleButton active={!!onItemClick}>{item.title}</CardTitleButton>
                 </h3>
                 {item.subtitle ? (
                   <p
@@ -452,7 +467,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
               onClick={() => onItemClick?.(item, idx)}
               {...effectProps(effect)}
               className={cn(
-                "group/tile relative overflow-hidden rounded-(--card-radius) transition-all duration-base ease-standard lift",
+                "group/tile relative overflow-hidden rounded-(--card-radius) transition-[border-color,box-shadow,transform] duration-base ease-standard lift",
                 VARIANT_SURFACE[variant],
                 effectClass(effect),
                 onItemClick && "cursor-pointer",
@@ -493,7 +508,9 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
               ) : null}
               <div className="flex flex-col gap-1 p-3">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-foreground">{item.title}</h3>
+                  <h3 className="text-sm font-semibold text-foreground">
+                    <CardTitleButton active={!!onItemClick}>{item.title}</CardTitleButton>
+                  </h3>
                   {item.meta ? (
                     <span className="shrink-0 font-mono text-2xs text-muted-foreground">{item.meta}</span>
                   ) : null}
@@ -527,7 +544,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
             onClick={() => onItemClick?.(item, idx)}
             {...effectProps(effect)}
             className={cn(
-              "group/tile flex h-full flex-col overflow-hidden rounded-(--card-radius) transition-all duration-base ease-standard lift",
+              "group/tile flex h-full flex-col overflow-hidden rounded-(--card-radius) transition-[border-color,box-shadow,transform] duration-base ease-standard lift",
               VARIANT_SURFACE[variant],
               effectClass(effect),
               onItemClick && "cursor-pointer",
@@ -568,7 +585,9 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
             ) : null}
             <div className="flex flex-1 flex-col justify-between gap-2 p-3.5">
               <div className="flex flex-col gap-1">
-                <h3 className="truncate text-sm font-semibold text-foreground">{item.title}</h3>
+                <h3 className="truncate text-sm font-semibold text-foreground">
+                  <CardTitleButton active={!!onItemClick}>{item.title}</CardTitleButton>
+                </h3>
                 {item.subtitle ? <p className="line-clamp-2 text-xs text-muted-foreground">{item.subtitle}</p> : null}
               </div>
               {item.meta || (item.tags && item.tags.length > 0) ? (

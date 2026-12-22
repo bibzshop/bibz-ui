@@ -536,6 +536,7 @@ function NotificationCenter({
       <PopoverTrigger asChild>{bell}</PopoverTrigger>
       <PopoverContent
         align={align}
+        aria-label={t.title}
         data-slot="notification-popover"
         className="w-[min(24rem,calc(100vw-1rem))] overflow-hidden p-0"
       >

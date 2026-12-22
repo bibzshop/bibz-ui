@@ -646,8 +646,9 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
       data-focused={focusedSlot !== null ? "true" : "false"}
       data-variant={variant}
       {...effectProps(effect)}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the stage itself takes the arrow keys
       tabIndex={0}
-      role="listbox"
+      role="group"
       aria-roledescription="carousel"
       aria-label="Flex carousel"
       onKeyDown={handleKeyDown}
@@ -727,7 +728,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
         <div aria-live="polite" className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
           <div
             className={cn(
-              "pointer-events-auto flex w-full max-w-lg items-center justify-between gap-3 rounded-xl border border-line surface-raised bg-surface-raised/90 px-3.5 py-2 shadow-lg backdrop-blur-md transition-all duration-base ease-standard",
+              "pointer-events-auto flex w-full max-w-lg items-center justify-between gap-3 rounded-xl border border-line surface-raised bg-surface-raised/90 px-3.5 py-2 shadow-lg backdrop-blur-md",
               resolvedEffect === "glass" && "fx-glass",
             )}
           >

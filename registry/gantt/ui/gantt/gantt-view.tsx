@@ -2037,7 +2037,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                 paddingInlineStart: namePaddingStart,
               }}
             >
-              <span className="text-muted-foreground/80 truncate text-2xs font-medium">
+              <span className="text-muted-foreground truncate text-2xs font-medium">
                 {settings.i18n.labels.resources}
               </span>
             </div>
@@ -2202,14 +2202,16 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                 data-off={unit.isOff || undefined}
                 className={cn(
                   "flex min-w-0 items-center justify-center truncate px-1.5 text-center text-2xs tabular-nums",
-                  "text-muted-foreground/80",
-                  unit.isToday && "text-foreground font-medium",
+                  "text-muted-foreground",
+                  unit.isToday && "text-foreground overflow-visible font-medium",
                 )}
                 style={{ flex: `${unit.weight} 0 0px` }}
               >
                 {/* today reads as a soft pill, not just tinted text */}
                 {unit.isToday ? (
-                  <span className="bg-foreground text-background truncate rounded-full px-1.5 py-px">{unit.label}</span>
+                  <span className="bg-foreground text-background shrink-0 rounded-full px-1.5 py-px whitespace-nowrap">
+                    {unit.label}
+                  </span>
                 ) : (
                   unit.label
                 )}
@@ -2373,6 +2375,8 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
         {/* Tree pane */}
         <div
           ref={treePaneRef}
+          role="group"
+          aria-label={settings.i18n.labels.resources}
           data-slot="gantt-tree-pane"
           data-open={treeOpen || undefined}
           aria-hidden={!treeOpen || undefined}
@@ -2380,7 +2384,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
           className={cn(
             "relative h-full shrink-0 overflow-hidden",
             // folds like a drawer; never while the splitter drives the width
-            "transition-[width] duration-slow ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none [&:has(+[data-resizing])]:transition-none",
+            "transition-[width] duration-slow ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduced:transition-none [&:has(+[data-resizing])]:transition-none",
           )}
           style={{ width: treeOpen ? (liveTreeWidthRef.current ?? clampedTreeWidth) : 0 }}
         >
@@ -2504,7 +2508,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                       size="icon-xs"
                       aria-label={settings.i18n.labels.zoomIn}
                       aria-disabled={!canZoomIn || undefined}
-                      className="text-muted-foreground hover:text-foreground size-5! rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
+                      className="text-muted-foreground hover:text-foreground size-6! rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
                       onClick={() => {
                         if (!canZoomIn) return;
                         // controlled zoom anchors via fineCenterRef when
@@ -2526,7 +2530,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                       size="icon-xs"
                       aria-label={settings.i18n.labels.zoomOut}
                       aria-disabled={!canZoomOut || undefined}
-                      className="text-muted-foreground hover:text-foreground size-5! rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
+                      className="text-muted-foreground hover:text-foreground size-6! rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
                       onClick={() => {
                         if (!canZoomOut) return;
                         if (viewConfig.zoom === undefined) anchorZoomCenter();
@@ -2944,7 +2948,7 @@ const GanttTreeRow = memo(function GanttTreeRow({
                 // gap before the checkbox so it's easy to grab without catching
                 // the checkbox; the equal start/end margins keep the grip's
                 // footprint net-zero, so the title stays aligned with the header.
-                className="text-muted-foreground/60 hover:text-foreground -ms-1.5 me-1.5 flex w-3.5 shrink-0 cursor-grab touch-none items-center justify-center opacity-0 group-hover/gantt-row:opacity-100 group-data-hover/gantt-row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                className="text-muted-foreground hover:text-foreground -ms-1.5 me-1.5 flex w-3.5 shrink-0 cursor-grab touch-none items-center justify-center opacity-0 group-hover/gantt-row:opacity-100 group-data-hover/gantt-row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                 onPointerDown={(e) => onGripPointerDown(e, row)}
                 onClick={(e) => e.stopPropagation()}
               >

@@ -45,14 +45,14 @@ import {
   modelBounds,
 } from "@/registry/three/ui/model-viewer/model-geometry";
 import {
-  ModelViewerContext,
-  type ModelViewerLabelsInput,
-  type ModelPick,
-  modelViewerLabels,
-  type ModelViewerApi,
-  type ModelViewerContextValue,
   type ModelOverlays,
+  type ModelPick,
   type ModelSection,
+  type ModelViewerApi,
+  ModelViewerContext,
+  type ModelViewerContextValue,
+  type ModelViewerLabelsInput,
+  modelViewerLabels,
   useModelViewer,
 } from "@/registry/three/ui/model-viewer/model-viewer-context";
 import { ModelViewerScene } from "@/registry/three/ui/model-viewer/model-viewer-scene";

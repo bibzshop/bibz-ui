@@ -1,21 +1,22 @@
 import { Badge } from "@/registry/base/ui/badge";
 import { Input } from "@/registry/base/ui/input";
-import { Blank, INLINE_EDITOR } from "./shared";
+import { Blank, editorProps } from "./shared";
 
 interface GraphTypeProps {
   value: unknown;
+  /** The column's name: what the field is called. */
+  label: string;
   isEditing: boolean;
   onChange: (val: string) => void;
   onSave: () => void;
   onCancel: () => void;
 }
 
-export function GraphType({ value, isEditing, onChange, onSave, onCancel }: GraphTypeProps) {
+export function GraphType({ value, label, isEditing, onChange, onSave, onCancel }: GraphTypeProps) {
   if (isEditing) {
     return (
       <Input
-        autoFocus
-        onFocus={(e) => e.target.select()}
+        {...editorProps(label, onSave, onCancel)}
         value={
           value == null
             ? ""
@@ -28,13 +29,6 @@ export function GraphType({ value, isEditing, onChange, onSave, onCancel }: Grap
                   : ""
         }
         onChange={(e) => onChange(e.target.value)}
-        onBlur={onSave}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") onSave();
-          if (e.key === "Escape") onCancel();
-        }}
-        onClick={(e) => e.stopPropagation()}
-        className={INLINE_EDITOR}
         placeholder="Graph JSON..."
       />
     );

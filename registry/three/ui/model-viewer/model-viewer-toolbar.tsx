@@ -16,7 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popo
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Slider } from "@/registry/base/ui/slider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
-import { FlipVertical, Box, Expand, Focus, Grid3x3, Rotate3d, Ruler, Scissors } from "@/registry/core/lib/icons";
+import { Box, Expand, FlipVertical, Focus, Grid3x3, Rotate3d, Ruler, Scissors } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { type ModelView, sectionRange } from "@/registry/three/ui/model-viewer/model-geometry";
 import {

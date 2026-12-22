@@ -573,7 +573,7 @@ function RatioBalancer({
               )}
               <span
                 className={cn(
-                  "flex w-3 items-center justify-center rounded-full border border-line-strong bg-surface-raised surface-raised text-muted-foreground shadow-sm transition-all duration-fast motion-reduced:transition-none",
+                  "flex w-3 items-center justify-center rounded-full border border-line-strong bg-surface-raised surface-raised text-muted-foreground shadow-sm transition-[transform,background-color,border-color,color] duration-fast motion-reduced:transition-none",
                   canDrag && "group-hover:scale-x-110 group-hover:border-foreground/50 group-hover:text-foreground",
                   isDragging && "scale-110 border-primary bg-primary text-primary-foreground shadow-md",
                 )}
@@ -620,11 +620,11 @@ function RatioBalancer({
                     aria-label={seg.locked ? `Unlock ${seg.label}` : `Lock ${seg.label}`}
                     onClick={() => toggleLock(i)}
                     className={cn(
-                      "ml-0.5 inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:text-foreground",
+                      "relative ml-0.5 inline-flex size-4 items-center justify-center rounded-full text-muted-foreground outline-none after:absolute after:-inset-1 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
                       seg.locked && "text-primary",
                     )}
                   >
-                    {seg.locked ? <Lock className="size-2.5" /> : <LockOpen className="size-2.5 opacity-60" />}
+                    {seg.locked ? <Lock className="size-2.5" /> : <LockOpen className="size-2.5" />}
                   </button>
                 )}
               </div>

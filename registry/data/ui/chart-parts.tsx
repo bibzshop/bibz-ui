@@ -12,6 +12,8 @@
  *   give an item `onPressedChange` and it toggles its series.
  * - `ChartScrub`: a `Tooltip` with no box that reports the active index
  *   (mouse, touch, arrow keys) and draws `ChartCursor`, a hairline that glides.
+ * - `ChartEmpty`: stands in for the `ChartContainer` when there is no data; give
+ *   it the same size and the card does not move.
  *
  *   <ChartCard>
  *     <ChartCardHeader>
@@ -70,6 +72,29 @@ function ChartCardHeader({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("flex flex-wrap items-start justify-between gap-x-4 gap-y-3", className)}
       {...props}
     />
+  );
+}
+
+/* ── empty ─────────────────────────────────────────────────────────────── */
+
+/** The plot without its data: four grid lines and a sentence. Same default ratio as `ChartContainer`. */
+function ChartEmpty({ className, children = "No data for this period", ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="chart-empty"
+      className={cn(
+        "relative grid aspect-video place-items-center text-center text-sm text-muted-foreground",
+        className,
+      )}
+      {...props}
+    >
+      <div aria-hidden className="absolute inset-0 flex flex-col justify-between">
+        {["a", "b", "c", "d"].map((line) => (
+          <span key={line} className="h-px bg-line-subtle" />
+        ))}
+      </div>
+      <div className="relative max-w-xs bg-surface-raised px-3 py-1 text-pretty">{children}</div>
+    </div>
   );
 }
 
@@ -176,10 +201,12 @@ export interface ChartDeltaProps extends Omit<React.ComponentProps<"span">, "chi
   decimals?: number;
   /** Read aloud; default "Up 12.4%". */
   label?: string;
+  /** Locale of the figure. Default: the browser's. */
+  locale?: string;
 }
 
 /** The change pill: success up, destructive down (or the reverse with `invert`); the arrow turns. */
-function ChartDelta({ value, invert = false, decimals = 1, label, className, ...props }: ChartDeltaProps) {
+function ChartDelta({ value, invert = false, decimals = 1, label, locale, className, ...props }: ChartDeltaProps) {
   const trend = value > 0 ? "up" : value < 0 ? "down" : "flat";
   const good = invert ? value < 0 : value > 0;
   const magnitude = Math.abs(value);
@@ -213,6 +240,7 @@ function ChartDelta({ value, invert = false, decimals = 1, label, className, ...
       <NumberRoll
         aria-hidden
         value={magnitude}
+        locale={locale}
         duration={600}
         format={{ minimumFractionDigits: decimals, maximumFractionDigits: decimals }}
         suffix="%"
@@ -536,6 +564,7 @@ export {
   ChartCardHeader,
   ChartCursor,
   ChartDelta,
+  ChartEmpty,
   ChartKey,
   ChartKeyItem,
   ChartReadout,

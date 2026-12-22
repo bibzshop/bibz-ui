@@ -393,6 +393,8 @@ function Graph({
                 labelColor: (_a, s, g) => (g.focused && !s.isHighlighted ? e.theme.labelMuted : e.theme.label),
                 labelFont: () => e.theme.font,
                 labelSize: 12,
+                labelBackgroundColor: () => e.theme.labelPlate,
+                labelBackgroundPadding: 2,
                 labelVisibility: (_a, s, g) => {
                   if (s.isHovered || s.isSelected) return "visible";
                   if (e.labels === "none") return "hidden";

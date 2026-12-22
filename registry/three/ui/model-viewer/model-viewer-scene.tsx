@@ -19,17 +19,17 @@ import {
   DoubleSide,
   Float32BufferAttribute,
   FrontSide,
+  type Group,
   IncrementWrapStencilOp,
   LineBasicMaterial,
-  type Group,
   Matrix3,
-  type Object3D,
   Matrix4,
   type Mesh,
   MeshBasicMaterial,
   type MeshPhysicalMaterial,
   MeshStandardMaterial,
   NotEqualStencilFunc,
+  type Object3D,
   type PerspectiveCamera,
   type Plane,
   ReplaceStencilOp,
@@ -37,23 +37,23 @@ import {
 } from "three";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { createStudioEnvironment } from "@/registry/three/lib/three-core";
+import { bvhRaycast, prepareRaycast, triangleNormal } from "@/registry/three/ui/model-viewer/model-bvh";
 import {
   bedRect,
   dimensionMarks,
   framingBox,
-  placeSectionCap,
-  sectionPlane,
   highlightGeometry,
-  syncCapColor,
-  vertexColorSize,
   type ModelPart,
   modelBounds,
+  placeSectionCap,
+  sectionPlane,
+  syncCapColor,
   toBufferGeometry,
+  vertexColorSize,
   viewPose,
 } from "@/registry/three/ui/model-viewer/model-geometry";
 import { type ModelPick, useModelViewer, type Vec3 } from "@/registry/three/ui/model-viewer/model-viewer-context";
 import { printMaterialKey, setPrintHighlight, usePrintMaterial } from "@/registry/three/ui/print-material";
-import { bvhRaycast, prepareRaycast, triangleNormal } from "@/registry/three/ui/model-viewer/model-bvh";
 
 /* ── light ──────────────────────────────────────────────────────────────── */
 

@@ -93,6 +93,35 @@
     border-radius: var(--overlay-radius);
   }
 
+  [data-slot="whiteboard"] .excalidraw .ToolIcon__keybinding {
+    font-size: 0.6875rem;
+  }
+
+  /* Phone: Excalidraw centres a tool row wider than the screen; here it scrolls. */
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .FixedSideContainer_side_top {
+    left: 0.5rem;
+    right: 0.5rem;
+    width: auto;
+  }
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .FixedSideContainer_side_top > :is(section, .Stack),
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .FixedSideContainer_side_top section > .Stack {
+    width: 100%;
+    min-width: 0;
+  }
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-toolbar-container {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-block: 0.25rem;
+  }
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-toolbar-container > * {
+    flex: none;
+  }
+
   /* Presence is WhiteboardCollaborators': Excalidraw's own avatar list stays hidden. */
   [data-slot="whiteboard"] .excalidraw .layer-ui__wrapper .UserList__wrapper {
     display: none;

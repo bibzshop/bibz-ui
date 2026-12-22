@@ -91,6 +91,7 @@ export default function SankeyChartDemo() {
 }
 
 export const variants = {
+  Empty: () => <SankeyChart nodes={[]} links={[]} height={260} empty="No order came through this quarter" />,
   DotMode: () => (
     <SankeyChart
       nodes={FUNNEL_NODES}
@@ -179,6 +180,12 @@ export const props = [
     type: "number",
     default: "320",
     description: "Diagram height in pixels.",
+  },
+  {
+    name: "empty",
+    type: "ReactNode",
+    default: '"No flow to show yet"',
+    description: "What stands in for the diagram when `nodes` is empty.",
   },
   {
     name: "onNodeClick",

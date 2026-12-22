@@ -331,7 +331,7 @@ function JsonInspector({
     let matchCount = 0;
 
     const visit = (node: TreeNode): boolean => {
-      const keyHit = node.keyLabel !== null && node.keyLabel.toLowerCase().includes(q);
+      const keyHit = node.keyLabel?.toLowerCase().includes(q) ?? false;
       const isLeaf = node.children.length === 0;
       const valText = isLeaf ? formatPrimitive(node.value, node.kind).toLowerCase() : "";
       const prevText =
@@ -462,7 +462,11 @@ function JsonInspector({
               aria-expanded={isOpen}
               aria-label={`${isOpen ? "Collapse" : "Expand"} ${node.keyLabel ?? rootName}`}
               onClick={() => toggleNode(node.path)}
-              className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-xs text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(
+                "inline-flex shrink-0 items-center justify-center rounded-xs text-muted-foreground outline-none",
+                compact ? "size-4" : "-mx-1 -my-0.5 size-6",
+                "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              )}
             >
               {isOpen ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
             </button>
@@ -481,10 +485,13 @@ function JsonInspector({
 
             {isContainer ? (
               hasChildren ? (
+                // A second, larger pointer target for the same toggle: the chevron is the keyboard's.
                 <button
                   type="button"
+                  tabIndex={-1}
+                  aria-hidden="true"
                   onClick={() => toggleNode(node.path)}
-                  className="inline-flex items-center gap-1.5 text-left text-muted-foreground outline-none hover:text-foreground focus-visible:underline"
+                  className="inline-flex min-w-6 items-center gap-1.5 text-left text-muted-foreground outline-none hover:text-foreground focus-visible:underline"
                 >
                   <span>{openBrace}</span>
                   {!isOpen && (

@@ -6,7 +6,7 @@
  * style's trame (halftone dot, Bayer block, LED, glyph); a timeline's free time is
  * hatched in the same trame; a spotlight's image sits under the `hero` effect.
  *
- * v2: the year washes in as a diagonal wave and today breathes; the timeline's
+ * The year washes in as a diagonal wave and today breathes; the timeline's
  * "now" glows and the event under it lights up; the spotlight tilts toward the pointer.
  * All of it settles to its final frame under reduced motion.
  */

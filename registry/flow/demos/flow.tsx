@@ -330,7 +330,7 @@ export default function FlowDemo() {
             <RotateCcw />
             Reset
           </Button>
-          <span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
+          <span aria-hidden className="mx-0.5 h-5 w-px bg-border max-sm:hidden" />
           <div role="group" aria-label="Canvas ground" className="flex flex-wrap items-center gap-0.5">
             {BACKGROUNDS.map((pattern) => (
               <Button

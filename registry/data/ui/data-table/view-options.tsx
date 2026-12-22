@@ -65,7 +65,8 @@ export function DataTableColumnPicker<T>({
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className={className} data-slot="data-table-column-picker-trigger">
-          <SlidersHorizontal className="text-muted-foreground" /> {t.columns}
+          <SlidersHorizontal className="text-muted-foreground" />
+          <span className="sr-only @lg:not-sr-only">{t.columns}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-1.5" data-slot="data-table-column-picker">
@@ -239,7 +240,7 @@ export function DataTableViews({
           <Button
             variant="ghost"
             size="icon-xs"
-            className="opacity-0 group-hover/view:opacity-100 focus-visible:opacity-100"
+            className="opacity-0 group-hover/view:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
             onClick={() => onDelete(id)}
             aria-label={t.deleteView(label)}
           >

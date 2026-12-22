@@ -131,7 +131,8 @@ function formatDayDate(date: string, locale: string): string {
   );
 }
 
-function computeSla(days: readonly StatusDay[]): number {
+/** `null` when no day was measured: an unknown uptime is not 100 %. */
+function computeSla(days: readonly StatusDay[]): number | null {
   let sum = 0;
   let count = 0;
   for (const day of days) {
@@ -141,7 +142,7 @@ function computeSla(days: readonly StatusDay[]): number {
       count += 1;
     }
   }
-  return count > 0 ? sum / count : 100;
+  return count > 0 ? sum / count : null;
 }
 
 /* ── StatusBarsIncidents ───────────────────────────────────────────────── */
@@ -432,6 +433,7 @@ function StatusBars({
               {shownUptime !== null ? (
                 <NumberRoll
                   value={shownUptime}
+                  locale={locale}
                   format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
                   suffix="%"
                   from={0}
@@ -453,6 +455,11 @@ function StatusBars({
           className="flex w-full items-stretch gap-px @[26rem]:gap-[2px]"
           style={{ height: barHeight }}
         >
+          {days.length === 0 && (
+            <span className="grid flex-1 place-items-center rounded-(--shape-sm) border border-dashed border-line text-2xs text-muted-foreground">
+              No day recorded yet
+            </span>
+          )}
           {days.map((day, idx) => {
             const meta = STATUS_META[day.status];
             const isActive = activeIndex === idx;
@@ -481,7 +488,7 @@ function StatusBars({
                   revealed && isActive && "scale-y-[1.18]",
                   onSelectDay && "cursor-pointer",
                 )}
-                style={{ ...fill, transitionDelay: settled || reduced ? "0ms" : `${idx * 9}ms` }}
+                style={{ ...fill, transitionDelay: settled || reduced ? "0ms" : `${idx * 3}ms` }}
                 onMouseEnter={() => activateBar(idx)}
                 onFocus={() => activateBar(idx)}
                 onBlur={() => setActiveIndex(null)}
@@ -493,14 +500,16 @@ function StatusBars({
         </div>
       </div>
 
-      {showFooter && (
+      {showFooter && days.length > 0 && (
         <div className="flex items-center gap-3 text-2xs text-muted-foreground">
           <span className="shrink-0">{days.length} days ago</span>
           <span aria-hidden="true" className="h-px flex-1 bg-line-subtle" />
           <span className="shrink-0 tabular-nums">
             {activeDay
               ? `${formatDayDate(activeDay.date, locale)} · ${shownUptime !== null ? `${shownUptime.toFixed(2)}%` : "—"}`
-              : `${resolvedSla.toFixed(2)}% uptime`}
+              : resolvedSla === null
+                ? "No measure yet"
+                : `${resolvedSla.toFixed(2)}% uptime`}
           </span>
           <span aria-hidden="true" className="h-px flex-1 bg-line-subtle" />
           <span className="shrink-0">Today</span>
@@ -523,6 +532,8 @@ export interface StatusBarsGroupProps extends React.ComponentProps<"div"> {
   status?: ServiceStatus;
   /** Aggregate SLA readout override (0–100). */
   sla?: number;
+  /** Locale of the readout. Default `"en-US"`. */
+  locale?: string;
   /** Hide the top aggregate summary banner. Default false. */
   hideBanner?: boolean;
 }
@@ -539,6 +550,7 @@ function StatusBarsGroup({
   title,
   status = "operational",
   sla,
+  locale = "en-US",
   hideBanner = false,
   className,
   children,
@@ -569,6 +581,7 @@ function StatusBarsGroup({
                 <span className="text-[13px] font-medium text-foreground tabular-nums">
                   <NumberRoll
                     value={sla}
+                    locale={locale}
                     format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
                     suffix={<span className="ml-1 text-xs font-normal text-muted-foreground">% SLA</span>}
                     from={0}

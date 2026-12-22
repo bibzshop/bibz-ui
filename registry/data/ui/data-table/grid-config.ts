@@ -50,55 +50,6 @@ const toStr = (v: unknown): string => {
   return "";
 };
 
-function createDefaultRowColor<T>(columns: InternalColumn[]): (row: T) => GridColor | null {
-  const enumCols = columns.filter((c) => c.type === "enum" && c.options && c.options.length > 0);
-
-  return (row: T): GridColor | null => {
-    if (!row || typeof row !== "object") return null;
-    const r = row as Record<string, unknown>;
-
-    // 1. Direct boolean flags for disabled state
-    if (r.enabled === false || r.active === false || r.isDisabled === true) {
-      return "red";
-    }
-
-    // 2. Check enum columns for semantic option colors or status words
-    for (const col of enumCols) {
-      const val = r[col.id];
-      if (val != null) {
-        const strVal = toStr(val);
-        const opt = col.options?.find((o) => o.value === strVal);
-        if (opt?.color && opt.color !== "grey") {
-          return opt.color;
-        }
-
-        const lower = strVal.toLowerCase();
-        // High priority error/disabled words
-        if (lower === "disabled" || lower === "error" || lower === "banned" || lower === "failed") {
-          return "red";
-        }
-        if (lower === "unverified" || lower === "warning" || lower === "pending" || lower === "stale") {
-          return "amber";
-        }
-      }
-    }
-
-    // 3. Fallback check for unmapped status/state string fields
-    const statusVal = r.status ?? r.state;
-    if (typeof statusVal === "string") {
-      const lower = statusVal.toLowerCase();
-      if (lower === "disabled" || lower === "error" || lower === "banned" || lower === "failed") {
-        return "red";
-      }
-      if (lower === "unverified" || lower === "warning" || lower === "pending" || lower === "stale") {
-        return "amber";
-      }
-    }
-
-    return null;
-  };
-}
-
 const PALETTE: GridColor[] = ["blue", "violet", "amber", "green", "sky", "red", "grey"];
 
 const hashString = (str: string): number => {
@@ -190,6 +141,6 @@ export function gridConfig<T>(profile: GridProfile<T>): InternalGridConfig<T> {
     density: profile.density ?? "compact",
     pageSize: profile.pageSize ?? 10,
     defaultSort: profile.defaultSort ?? null,
-    rowColor: profile.rowColor ?? createDefaultRowColor(columns),
+    rowColor: profile.rowColor ?? null,
   };
 }

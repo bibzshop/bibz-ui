@@ -1,7 +1,5 @@
 "use client";
 import * as React from "react";
-import { Loader2 } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
 import { BooleanType } from "../datatype/boolean";
 import { DateType } from "../datatype/date";
 import { EnumType } from "../datatype/enum";
@@ -33,58 +31,96 @@ function asString(v: unknown): string | null | undefined {
 export interface GridCellProps<T> {
   column: InternalColumn;
   row: T;
+  rowId: string;
   value: unknown;
   /** Caller-supplied renderer for this column; wins over the datatype renderer. */
   render?: ((row: T) => React.ReactNode) | undefined;
-  onEdit?: ((field: string, value: unknown) => Promise<void>) | undefined;
+  onEdit?: ((id: string, field: string, value: unknown, row: T) => Promise<void>) | undefined;
 }
 
-function GridCellInner<T>({ column, row, value, render, onEdit }: GridCellProps<T>) {
+const ARROWS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
+/** From one editable cell, the arrow keys reach the next one on the row or in the column. */
+function focusNeighbour(from: HTMLElement, key: string): boolean {
+  const cells = (el: Element | null | undefined) => [
+    ...(el?.querySelectorAll<HTMLElement>("[data-slot=data-table-editable]") ?? []),
+  ];
+  const row = from.closest("tr");
+  let next: HTMLElement | undefined;
+  if (key === "ArrowLeft" || key === "ArrowRight") {
+    const all = cells(row);
+    next = all[all.indexOf(from) + (key === "ArrowRight" ? 1 : -1)];
+  } else {
+    const other = key === "ArrowDown" ? row?.nextElementSibling : row?.previousElementSibling;
+    next = cells(other).find((el) => el.dataset.column === from.dataset.column);
+  }
+  next?.focus();
+  return !!next;
+}
+
+function GridCellInner<T>({ column, row, rowId, value, render, onEdit }: GridCellProps<T>) {
   const t = useDataTableLabels();
   const [isEditing, setIsEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(value);
-  const [saving, setSaving] = React.useState(false);
+  const [status, setStatus] = React.useState<"idle" | "saving" | "failed">("idle");
+  const cellRef = React.useRef<HTMLDivElement>(null);
+  // Enter saves and the field's blur saves again: one commit per edit.
+  const committed = React.useRef(false);
   React.useEffect(() => setDraft(value), [value]);
 
   const editable = column.edit && !!onEdit;
 
+  const open = () => {
+    committed.current = false;
+    setStatus("idle");
+    setIsEditing(true);
+  };
+  // The keyboard goes on from the cell it edited, unless the reader moved elsewhere.
+  const close = () => {
+    setIsEditing(false);
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body) cellRef.current?.focus({ preventScroll: true });
+    });
+  };
   const commit = async (next: unknown = draft) => {
-    if (next === value) {
-      setIsEditing(false);
-      return;
-    }
-    setSaving(true);
+    if (committed.current && column.type !== "boolean") return;
+    committed.current = true;
+    close();
+    if (next === value) return;
+    setStatus("saving");
     try {
-      await onEdit?.(column.id, next);
+      await onEdit?.(rowId, column.id, next, row);
+      setStatus("idle");
     } catch {
-      /* rollback owned by <Data> */
-    } finally {
-      setSaving(false);
-      setIsEditing(false);
+      setDraft(value); // the table rolls the row back
+      setStatus("failed");
     }
   };
   const cancel = () => {
+    committed.current = true;
     setDraft(value);
-    setIsEditing(false);
+    close();
   };
-
-  if (saving) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-primary animate-pulse">
-        <Loader2 className="size-3 animate-spin" />
-      </span>
-    );
-  }
 
   if (render) return <>{render(row)}</>;
 
   const field = (() => {
     switch (column.type) {
       case "boolean":
-        return <BooleanType value={value} disabled={!editable} onChange={(v) => void commit(v)} />;
+        return (
+          <BooleanType
+            value={value}
+            label={column.label}
+            disabled={!editable}
+            busy={status === "saving"}
+            onChange={(v) => void commit(v)}
+          />
+        );
       case "enum":
         return (
           <EnumType
+            label={column.label}
             value={isEditing ? draft : value}
             isEditing={isEditing}
             onChange={(v) => void commit(v)}
@@ -95,6 +131,7 @@ function GridCellInner<T>({ column, row, value, render, onEdit }: GridCellProps<
       case "date":
         return (
           <DateType
+            label={column.label}
             value={asDateValue(isEditing ? draft : value)}
             isEditing={isEditing}
             onChange={setDraft}
@@ -106,6 +143,7 @@ function GridCellInner<T>({ column, row, value, render, onEdit }: GridCellProps<
       case "number":
         return (
           <NumberType
+            label={column.label}
             value={asScalar(isEditing ? draft : value)}
             isEditing={isEditing}
             onChange={setDraft}
@@ -118,6 +156,7 @@ function GridCellInner<T>({ column, row, value, render, onEdit }: GridCellProps<
       case "image":
         return (
           <ImageType
+            label={column.label}
             value={asString(isEditing ? draft : value)}
             isEditing={isEditing}
             onChange={setDraft}
@@ -128,6 +167,7 @@ function GridCellInner<T>({ column, row, value, render, onEdit }: GridCellProps<
       case "graph":
         return (
           <GraphType
+            label={column.label}
             value={isEditing ? draft : value}
             isEditing={isEditing}
             onChange={setDraft}
@@ -138,6 +178,7 @@ function GridCellInner<T>({ column, row, value, render, onEdit }: GridCellProps<
       default:
         return (
           <TextType
+            label={column.label}
             value={asScalar(isEditing ? draft : value)}
             isEditing={isEditing}
             onChange={setDraft}
@@ -149,22 +190,36 @@ function GridCellInner<T>({ column, row, value, render, onEdit }: GridCellProps<
   })();
 
   if (column.type === "boolean") return field;
+  if (!editable || isEditing) return <div className="-mx-1.5 min-w-0 rounded-md px-1.5 py-1">{field}</div>;
 
   return (
     <div
+      ref={cellRef}
+      role="button"
+      tabIndex={0}
+      data-slot="data-table-editable"
+      data-column={column.id}
+      data-status={status}
+      aria-busy={status === "saving" || undefined}
+      title={status === "failed" ? t.saveFailed : t.clickToEdit}
       onClick={(e) => {
-        if (editable && !isEditing) {
-          e.stopPropagation();
-          setIsEditing(true);
-        }
+        e.stopPropagation();
+        open();
       }}
-      className={cn(
-        "-mx-1.5 min-w-0 rounded-md px-1.5 py-1 transition-colors",
-        editable && !isEditing && "cursor-text hover:bg-accent",
-      )}
-      title={editable && !isEditing ? t.clickToEdit : undefined}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === "F2") open();
+        else if (!ARROWS.includes(e.key) || !focusNeighbour(e.currentTarget, e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      className="-mx-1.5 min-w-0 cursor-text rounded-md px-1.5 py-1 outline-none transition-[background-color,box-shadow] duration-fast hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 data-[status=failed]:ring-1 data-[status=failed]:ring-destructive/60 data-[status=saving]:animate-pulse motion-reduced:animate-none"
     >
       {field}
+      {status === "failed" && (
+        <span role="alert" className="sr-only">
+          {t.saveFailed}
+        </span>
+      )}
     </div>
   );
 }
@@ -174,7 +229,4 @@ function GridCellInner<T>({ column, row, value, render, onEdit }: GridCellProps<
  * WHOLE row and closes over caller state, so comparing only `value` would
  * freeze such cells when a sibling field — or the closure — changes.
  */
-export const GridCell = React.memo(
-  GridCellInner,
-  (a, b) => a.value === b.value && a.column === b.column && a.row === b.row && a.render === b.render,
-) as typeof GridCellInner;
+export const GridCell = React.memo(GridCellInner) as typeof GridCellInner;

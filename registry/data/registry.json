@@ -152,6 +152,21 @@
           "target": "@ui/data-table/internal/pagination.tsx"
         },
         {
+          "path": "ui/data-table/internal/reorder.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/reorder.tsx"
+        },
+        {
+          "path": "ui/data-table/internal/reorder-context.ts",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/reorder-context.ts"
+        },
+        {
+          "path": "ui/data-table/internal/virtual-body.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/virtual-body.tsx"
+        },
+        {
           "path": "ui/data-table/internal/toolbar.tsx",
           "type": "registry:ui",
           "target": "@ui/data-table/internal/toolbar.tsx"
@@ -748,6 +763,66 @@
       "meta": {
         "tags": ["multi-view", "notion-database", "switcher", "facets", "filters", "detail-sheet"],
         "useCases": ["notion-style multi-view database", "shared filters across table and board"]
+      }
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:ui",
+      "title": "Filter bar",
+      "description": "Filters as chips of field, operator and value, edited in place: text, number, date, select and yes/no fields, saved views, full keyboard, and filterItems to run them.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/use-controllable-state",
+        "@bibz/field-styles",
+        "@bibz/button",
+        "@bibz/calendar",
+        "@bibz/command",
+        "@bibz/dropdown-menu",
+        "@bibz/input",
+        "@bibz/popover"
+      ],
+      "files": [
+        {
+          "path": "ui/filter-bar/filter-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/filter-bar/filter-bar.tsx"
+        },
+        {
+          "path": "ui/filter-bar/filter-bar-date.tsx",
+          "type": "registry:ui",
+          "target": "@ui/filter-bar/filter-bar-date.tsx"
+        },
+        {
+          "path": "ui/filter-bar/filter-model.ts",
+          "type": "registry:ui",
+          "target": "@ui/filter-bar/filter-model.ts"
+        }
+      ],
+      "categories": ["data", "views"],
+      "meta": {
+        "tags": ["filter", "query-builder", "chips", "operators", "saved-views", "toolbar"],
+        "useCases": ["filter a list by field, operator and value", "saved views over a table or board"]
+      }
+    },
+    {
+      "name": "virtual-list",
+      "type": "registry:ui",
+      "title": "Virtual list",
+      "description": "A list of thousands of rows that mounts only what is in view: measured heights, sticky group headers, keyboard listbox with type-ahead, infinite loading, skeleton and empty states.",
+      "dependencies": ["@tanstack/react-virtual@3.15.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/use-controllable-state", "@bibz/skeleton", "@bibz/spinner"],
+      "files": [
+        {
+          "path": "ui/virtual-list/virtual-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/virtual-list/virtual-list.tsx"
+        }
+      ],
+      "categories": ["data", "views"],
+      "meta": {
+        "tags": ["virtual", "windowing", "infinite-scroll", "sticky-header", "listbox", "long-list"],
+        "useCases": ["contact or log list with thousands of rows", "grouped inbox with sticky day headers"]
       }
     }
   ]

@@ -39,7 +39,7 @@ import { NumberRoll } from "@/registry/motion/ui/number-roll";
 /** The quiet dash of an empty cell, never a gap a reader mistakes for a bug. */
 function EmptyCell({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <span data-slot="data-cell-empty" className={cn("text-subtle-foreground/60", className)} {...props}>
+    <span data-slot="data-cell-empty" className={cn("text-subtle-foreground", className)} {...props}>
       <span aria-hidden>—</span>
       <span className="sr-only">empty</span>
     </span>
@@ -131,10 +131,12 @@ function CellMeter({
   tone,
   thresholds,
   mode,
+  label = "Progress",
   className,
 }: {
   value: number;
   max: number;
+  label?: string;
   tone: MicroTone;
   thresholds: MeterThresholds | undefined;
   mode: FillMode;
@@ -150,6 +152,7 @@ function CellMeter({
   return (
     <span
       role="meter"
+      aria-label={label}
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={max}
@@ -192,6 +195,8 @@ export interface ProgressCellProps extends Omit<React.ComponentProps<"span">, "c
   mode?: FillMode;
   /** Roll the percentage as an odometer when it changes. Default false (a table can hold many cells). */
   roll?: boolean;
+  /** Accessible name of the bar. Default "Progress". */
+  label?: string;
 }
 
 function ProgressCell({
@@ -203,6 +208,7 @@ function ProgressCell({
   layout = "inline",
   mode: modeProp,
   roll = false,
+  label,
   className,
   ...props
 }: ProgressCellProps) {
@@ -228,7 +234,7 @@ function ProgressCell({
       )}
       {...props}
     >
-      <CellMeter value={v} max={max} tone={tone} thresholds={thresholds} mode={mode} className="flex-1" />
+      <CellMeter label={label} value={v} max={max} tone={tone} thresholds={thresholds} mode={mode} className="flex-1" />
       {text != null && (
         <span
           data-slot="data-cell-progress-value"
@@ -652,9 +658,9 @@ function BooleanCell({ value, variant = "icon", labels, className, ...props }: B
     >
       {variant === "icon" ? (
         value ? (
-          <Check aria-label={word} className="size-4 text-success" />
+          <Check role="img" aria-label={word} className="size-4 text-success" />
         ) : (
-          <Minus aria-label={word} className="size-4 text-subtle-foreground" />
+          <Minus role="img" aria-label={word} className="size-4 text-subtle-foreground" />
         )
       ) : (
         <>

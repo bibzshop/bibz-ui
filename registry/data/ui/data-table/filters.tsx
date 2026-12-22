@@ -29,7 +29,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popo
 import { CirclePlus, X } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { gridColorDot } from "./internal/color";
-import { useDataTableLabels } from "./labels";
+import { useDataTableLabels, useDataTableLocale } from "./labels";
 import type { GridColor, GridFilterKind } from "./types";
 
 export interface FacetOption {
@@ -71,7 +71,7 @@ function FilterTrigger({
       className={cn("h-8 border-dashed", active && "border-solid bg-accent/50", className)}
       {...props}
     >
-      <CirclePlus className={cn("text-muted-foreground transition-transform", active && "rotate-45")} />
+      <CirclePlus className="text-muted-foreground" />
       {title}
       {summary != null && (
         <>
@@ -121,7 +121,7 @@ export function DataTableFacetFilter<T>({
   };
   const labelOf = (v: string) => list.find((o) => o.value === v)?.label ?? v;
   const summary =
-    picked.size === 0 ? undefined : picked.size <= 2 ? [...picked].map(labelOf).join(", ") : `${picked.size} selected`;
+    picked.size === 0 ? undefined : picked.size <= 2 ? [...picked].map(labelOf).join(", ") : t.selected(picked.size);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -170,17 +170,22 @@ export interface DataTableRangeFilterProps<T> {
   className?: string;
 }
 
-const fmtDay = (iso: string) => {
+const fmtDay = (iso: string, locale?: string) => {
   const d = new Date(`${iso}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(locale, { month: "short", day: "numeric" });
 };
 
 /** "10 – 50", "≥ 10", "≤ 50" (dates as "Dec 1"). */
-export function formatRange([lo, hi]: Range, kind: "number" | "date" = "number", unit?: string): string {
+export function formatRange(
+  [lo, hi]: Range,
+  kind: "number" | "date" = "number",
+  unit?: string,
+  locale?: string,
+): string {
   const f = (v: number | string) =>
     kind === "date"
-      ? fmtDay(String(v))
-      : `${Number(v).toLocaleString()}${unit ? (unit === "%" ? unit : ` ${unit}`) : ""}`;
+      ? fmtDay(String(v), locale)
+      : `${Number(v).toLocaleString(locale)}${unit ? (unit === "%" ? unit : ` ${unit}`) : ""}`;
   if (isSet(lo) && isSet(hi)) return `${f(lo!)} – ${f(hi!)}`;
   if (isSet(lo)) return `≥ ${f(lo!)}`;
   if (isSet(hi)) return `≤ ${f(hi!)}`;
@@ -196,6 +201,7 @@ export function DataTableRangeFilter<T>({
 }: DataTableRangeFilterProps<T>) {
   "use no memo";
   const t = useDataTableLabels();
+  const locale = useDataTableLocale();
   if (!column) return null;
   const value = (column.getFilterValue() as Range | undefined) ?? [null, null];
   const active = isSet(value[0]) || isSet(value[1]);
@@ -211,7 +217,7 @@ export function DataTableRangeFilter<T>({
       <PopoverTrigger asChild>
         <FilterTrigger
           title={title}
-          summary={active ? formatRange(value, kind, unit) : undefined}
+          summary={active ? formatRange(value, kind, unit, locale) : undefined}
           active={active}
           className={className}
         />
@@ -289,10 +295,11 @@ export function describeFilter(
   col: FilterColumnInfo | undefined,
   value: unknown,
   t = { contains: "contains" },
+  locale?: string,
 ): string {
   const label = (v: unknown) => col?.options?.find((o) => o.value === String(v))?.label ?? String(v);
   if (col?.filter === "range" && Array.isArray(value)) {
-    return formatRange(value as unknown as Range, col.type === "date" ? "date" : "number", col.unit);
+    return formatRange(value as unknown as Range, col.type === "date" ? "date" : "number", col.unit, locale);
   }
   if (Array.isArray(value)) return value.map(label).join(", ");
   if (col?.filter === "text") return `${t.contains} "${String(value)}"`;
@@ -317,13 +324,14 @@ export function DataTableFilterChips<T>({
 }: DataTableFilterChipsProps<T>) {
   "use no memo";
   const t = useDataTableLabels();
+  const locale = useDataTableLocale();
   const filters = table.getState().columnFilters.filter((f) => isSet(f.value));
   if (filters.length === 0 && !search) return null;
   const chip = (key: string, name: string, text: string, onClear: () => void, color?: GridColor) => (
     <span
       key={key}
       data-slot="data-table-filter-chip"
-      className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill border border-line surface-raised bg-surface-raised pr-1 pl-2.5 text-xs shadow-raised animate-enter"
+      className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill border border-line surface-raised bg-surface-raised pr-1 pl-2.5 text-xs animate-enter motion-reduced:animate-none"
     >
       {color && <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", gridColorDot(color))} />}
       <span className="shrink-0 text-muted-foreground">{name}:</span>
@@ -331,7 +339,7 @@ export function DataTableFilterChips<T>({
       <Button
         variant="ghost"
         size="icon"
-        className="size-5 shrink-0 rounded-full text-muted-foreground"
+        className="relative size-5 shrink-0 rounded-full text-muted-foreground after:absolute after:-inset-1 after:content-['']"
         onClick={onClear}
         aria-label={t.clearFilter(name)}
       >
@@ -352,7 +360,7 @@ export function DataTableFilterChips<T>({
         return chip(
           f.id,
           col?.label ?? f.id,
-          describeFilter(col, f.value, { contains: t.contains.replace("…", "").toLowerCase() }),
+          describeFilter(col, f.value, { contains: t.contains.replace("…", "").toLowerCase() }, locale),
           () => table.getColumn(f.id)?.setFilterValue(undefined),
           single?.color,
         );

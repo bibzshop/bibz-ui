@@ -243,8 +243,19 @@ function useBibzCalendar<TEvent extends object, TResource extends object>(props:
       move.kind === "date" && move.dir !== 0
         ? { transform: `translateX(${move.dir * 24}px)`, opacity: 0 }
         : { transform: "translateY(6px) scale(0.995)", opacity: 0 };
-    body.animate([from, { transform: "none", opacity: 1 }], { duration: 460, easing: EASE_OUT });
+    body.animate([from, { transform: "none", opacity: 1 }], { duration: 260, easing: EASE_OUT });
   }, [dateKey, view]);
+
+  // The library puts table roles on a time grid that is no table: its "row" holds no cell.
+  React.useLayoutEffect(() => {
+    const parts = rootRef.current?.querySelectorAll(
+      ".rbc-time-view :is([role=row], [role=rowgroup], [role=columnheader])",
+    );
+    for (const el of parts ?? []) {
+      el.removeAttribute("role");
+      el.removeAttribute("aria-sort");
+    }
+  });
 
   const agendaLength = (rest as { length?: number }).length ?? 30;
   const { events, startAccessor, endAccessor, culture } = rest;
@@ -375,7 +386,7 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
           {label}
         </div>
         <div className="text-muted-foreground flex items-center gap-1 text-2xs leading-5 tabular-nums @md/big-calendar:text-xs">
-          <NumberRoll value={count} from={0} className="text-foreground/80 items-center font-medium" />
+          <NumberRoll value={count} from={0} className="text-foreground items-center font-medium" />
           <span>{countLabel(count)}</span>
         </div>
       </div>

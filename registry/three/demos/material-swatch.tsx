@@ -29,7 +29,7 @@ const FILAMENTS: { name: string; brand: string; material: PrintMaterialProps }[]
 /** A filament library: eighteen swatches, one shared renderer, each look drawn once. */
 export default function MaterialSwatchDemo() {
   return (
-    <ul className="grid w-full max-w-2xl grid-cols-1 gap-x-4 sm:grid-cols-2">
+    <ul className="mx-auto grid w-full max-w-2xl grid-cols-1 gap-x-4 sm:grid-cols-2">
       {FILAMENTS.map((f) => (
         <li key={f.name} className="flex items-center gap-2.5 border-b border-line-subtle py-1.5">
           <MaterialSwatch material={f.material} size={32} label={f.name} />

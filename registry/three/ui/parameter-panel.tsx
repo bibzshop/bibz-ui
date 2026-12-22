@@ -589,7 +589,7 @@ function ParameterField({ parameter, className, ...props }: ParameterFieldProps)
               <button
                 type="button"
                 aria-label={labels.about(def.label)}
-                className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none [&_svg]:size-3"
+                className="-m-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-subtle-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3"
               >
                 <Info />
               </button>

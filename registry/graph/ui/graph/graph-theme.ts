@@ -17,6 +17,8 @@ export interface GraphTheme {
   edgeActive: string;
   label: string;
   labelMuted: string;
+  /** The plate that keeps a label readable over nodes and links. */
+  labelPlate: string;
   /** The hover halo behind a node and its label. */
   halo: string;
   haloBorder: string;
@@ -35,6 +37,7 @@ export const FALLBACK_THEME: GraphTheme = {
   edgeActive: "rgba(80,80,80,0.9)",
   label: "#1a1a1a",
   labelMuted: "#6b6b6b",
+  labelPlate: "rgba(255,255,255,0.8)",
   halo: "#ffffff",
   haloBorder: "rgba(0,0,0,0.12)",
   haloShadow: "rgba(0,0,0,0.25)",
@@ -92,6 +95,7 @@ export function readGraphTheme(host: HTMLElement): GraphTheme {
       edgeActive: read("var(--text-muted)"),
       label: read("var(--text)"),
       labelMuted: read("var(--text-muted)"),
+      labelPlate: read("color-mix(in oklab, var(--surface-sunken) 82%, transparent)"),
       halo: read("var(--surface-overlay)"),
       haloBorder: read("var(--line)"),
       haloShadow: read("color-mix(in oklab, var(--text) 22%, transparent)"),

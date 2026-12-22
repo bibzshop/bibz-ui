@@ -411,6 +411,7 @@ export function DataViews<T>({
                   setPageIndex(0);
                 }}
                 placeholder={searchPlaceholder}
+                aria-label={searchPlaceholder}
                 className="h-8 pl-8 pr-7 text-xs"
               />
               {search ? (
@@ -421,7 +422,7 @@ export function DataViews<T>({
                     setSearch("");
                     setPageIndex(0);
                   }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -452,6 +453,7 @@ export function DataViews<T>({
                         <button
                           key={opt.value}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => toggleFacetValue(facet.id, opt.value)}
                           className={cn(
                             "flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-accent",
@@ -487,7 +489,7 @@ export function DataViews<T>({
                 setPageIndex(0);
               }}
             >
-              <SelectTrigger size="sm" className="h-8 w-auto min-w-36 gap-1.5 text-xs">
+              <SelectTrigger size="sm" aria-label="Sort by" className="h-8 w-auto min-w-36 gap-1.5 text-xs">
                 <ArrowUpDown className="size-3.5 text-muted-foreground" />
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
@@ -512,17 +514,18 @@ export function DataViews<T>({
               key={`${chip.facetId}-${chip.value}`}
               type="button"
               onClick={() => toggleFacetValue(chip.facetId, chip.value)}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised surface-raised px-2.5 py-0.5 text-xs text-foreground transition-colors hover:bg-accent"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised surface-raised px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-accent"
             >
               <span className="text-muted-foreground">{chip.facetLabel}:</span>
               <span className="font-medium">{chip.label}</span>
-              <X className="size-3 text-muted-foreground" />
+              <X aria-hidden className="size-3 text-muted-foreground" />
+              <span className="sr-only">, remove filter</span>
             </button>
           ))}
           <button
             type="button"
             onClick={clearFilters}
-            className="px-1.5 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+            className="rounded-md px-1.5 py-1 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
           >
             Clear all
           </button>
@@ -581,7 +584,7 @@ export function DataViews<T>({
                   setPageIndex(0);
                 }}
               >
-                <SelectTrigger size="sm" className="h-7 w-16 text-xs">
+                <SelectTrigger size="sm" aria-label="Items per page" className="h-7 w-16 text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

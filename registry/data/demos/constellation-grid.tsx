@@ -211,7 +211,7 @@ export default function ConstellationGridDemo() {
   const [mode, setMode] = useState<SpatialMode>("constellation");
   const [filter, setFilter] = useState<string>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [showTuning, setShowTuning] = useState(true);
+  const [showTuning, setShowTuning] = useState(false);
   const [tuning, setTuning] = useState<TuningState>(PRESETS.Balanced!);
 
   const items = TITLES.map((item) => ({
@@ -235,7 +235,7 @@ export default function ConstellationGridDemo() {
         step={step}
         value={Number(tuning[key])}
         onChange={(e) => setTuning((t) => ({ ...t, [key]: Number(e.target.value) }))}
-        className="h-1.5 w-full cursor-pointer accent-primary"
+        className="h-6 w-full cursor-pointer accent-primary"
       />
     </label>
   );
@@ -260,7 +260,7 @@ export default function ConstellationGridDemo() {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {Object.entries(PRESETS).map(([label, preset]) => (
+          {(showTuning ? Object.entries(PRESETS) : []).map(([label, preset]) => (
             <button
               key={label}
               type="button"

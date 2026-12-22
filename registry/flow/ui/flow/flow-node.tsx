@@ -266,9 +266,9 @@ function FlowNodeContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function FlowNodeFooter({ className, ...props }: React.ComponentProps<"footer">) {
+function FlowNodeFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <footer
+    <div
       data-slot="flow-node-footer"
       className={cn(
         "flex items-center gap-2 border-t py-[calc(var(--flow-node-py)*0.8*var(--flow-node-density,1))] text-xs text-muted-foreground",

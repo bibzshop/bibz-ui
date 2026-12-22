@@ -94,7 +94,7 @@ export default function FlexCarouselDemo() {
             aria-label="Flexibility"
             value={flexibility}
             onChange={(e) => setFlexibility(Number(e.target.value))}
-            className="h-1.5 w-28 cursor-pointer accent-primary"
+            className="h-6 w-28 cursor-pointer accent-primary"
           />
           <span className="w-8 font-mono text-xs text-foreground tabular-nums">{flexibility.toFixed(2)}</span>
           <div className="flex items-center gap-1">

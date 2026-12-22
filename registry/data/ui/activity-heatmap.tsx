@@ -132,6 +132,84 @@ function defaultFormatCount(count: number): string {
   return `${count.toLocaleString("en")} ${count === 1 ? "event" : "events"}`;
 }
 
+interface HeatCellHandlers {
+  register: (iso: string, el: HTMLButtonElement | null) => void;
+  inspect: (iso: string | null) => void;
+  focus: (iso: string | null) => void;
+  keyDown: (e: React.KeyboardEvent<HTMLButtonElement>, cell: CalendarCell) => void;
+  select: (cell: CalendarCell) => void;
+}
+
+const HeatCell = React.memo(function HeatCell({
+  cell,
+  column,
+  name,
+  color,
+  mode,
+  shape,
+  tabbable,
+  selected,
+  lifted,
+  revealed,
+  delay,
+  clickable,
+  handlers,
+}: {
+  cell: CalendarCell;
+  column: number;
+  name: string;
+  color: string;
+  mode: FillMode;
+  shape: NonNullable<ActivityHeatmapProps["shape"]>;
+  tabbable: boolean;
+  selected: boolean;
+  lifted: boolean;
+  revealed: boolean;
+  delay: number;
+  clickable: boolean;
+  handlers: HeatCellHandlers;
+}) {
+  const ref = React.useCallback(
+    (el: HTMLButtonElement | null) => handlers.register(cell.iso, el),
+    [handlers, cell.iso],
+  );
+  return (
+    <button
+      ref={ref}
+      type="button"
+      tabIndex={tabbable ? 0 : -1}
+      aria-label={name}
+      aria-pressed={selected || undefined}
+      data-slot="activity-heatmap-cell"
+      data-date={cell.iso}
+      data-level={cell.level}
+      style={{ gridRow: cell.dayIndex + 2, gridColumn: column }}
+      className={cn(
+        "group/cell flex items-center justify-center p-[1.5px] outline-none",
+        clickable && "cursor-pointer",
+      )}
+      onPointerEnter={() => handlers.inspect(cell.iso)}
+      onFocus={() => handlers.focus(cell.iso)}
+      onBlur={() => handlers.focus(null)}
+      onKeyDown={(e) => handlers.keyDown(e, cell)}
+      onClick={() => handlers.select(cell)}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "block transition-[opacity,transform,box-shadow] duration-slower ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-visible/cell:ring-2 group-focus-visible/cell:ring-ring motion-reduced:transition-none",
+          shape === "dot" ? "aspect-square h-full max-h-full rounded-full" : "size-full rounded-[3px]",
+          revealed ? "scale-100 opacity-100" : "scale-50 opacity-0",
+          revealed && delay === 0 && "duration-fast",
+          lifted && "scale-[1.18]",
+          (lifted || selected) && "shadow-[0_0_0_1.5px_var(--color-surface-raised),0_0_0_3px_var(--color-foreground)]",
+        )}
+        style={{ ...levelStyle(color, cell.level, mode), transitionDelay: `${delay}ms` }}
+      />
+    </button>
+  );
+});
+
 function ActivityHeatmap({
   data,
   shape = "square",
@@ -405,6 +483,22 @@ function ActivityHeatmap({
     }
   };
 
+  // One stable object, so inspecting a day re-renders two cells and not the whole year.
+  const live = React.useRef({ handleCellKeyDown, onSelectDate });
+  React.useLayoutEffect(() => {
+    live.current = { handleCellKeyDown, onSelectDate };
+  });
+  const [handlers] = React.useState<HeatCellHandlers>(() => ({
+    register: (iso, el) => {
+      if (el) cellRefs.current.set(iso, el);
+      else cellRefs.current.delete(iso);
+    },
+    inspect: setInspectIso,
+    focus: setFocusedIso,
+    keyDown: (e, cell) => live.current.handleCellKeyDown(e, cell),
+    select: (cell) => live.current.onSelectDate?.({ date: cell.iso, count: cell.count, label: cell.label }),
+  }));
+
   const delta = inspected && average > 0 ? Math.round(((inspected.count - average) / average) * 100) : null;
   const up = delta === null || delta >= 0;
   const readoutValue = inspected ? inspected.count : model.total;
@@ -513,7 +607,7 @@ function ActivityHeatmap({
               <span
                 key={`${m.weekIndex}-${m.label}`}
                 aria-hidden="true"
-                className="self-start text-2xs leading-4 whitespace-nowrap text-muted-foreground/80"
+                className="self-start text-2xs leading-4 whitespace-nowrap text-muted-foreground"
                 style={{ gridRow: 1, gridColumn: m.weekIndex + 1 + (labelCol ? 1 : 0) }}
               >
                 {m.label}
@@ -524,7 +618,7 @@ function ActivityHeatmap({
               <span
                 key={i}
                 aria-hidden="true"
-                className="flex items-center pr-2 text-2xs leading-none text-muted-foreground/80"
+                className="flex items-center pr-2 text-2xs leading-none text-muted-foreground"
                 style={{ gridRow: i + 2, gridColumn: 1 }}
               >
                 {i % 2 === 0 ? dayName.slice(0, 3) : ""}
@@ -533,53 +627,26 @@ function ActivityHeatmap({
 
           <div role="group" aria-label={label} data-slot="activity-heatmap-grid" className="contents">
             {model.weekColumns.flatMap((week, wIdx) =>
-              week.map((cell) => {
-                if (!cell.inRange) return null;
-                const isSelected = selectedDate === cell.iso;
-                const isActive = activeIso === cell.iso;
-                const delay = settled || reduced ? 0 : wIdx * 16 + cell.dayIndex * 6;
-                return (
-                  <button
+              week.map((cell) =>
+                cell.inRange ? (
+                  <HeatCell
                     key={cell.iso}
-                    ref={(el) => {
-                      if (el) cellRefs.current.set(cell.iso, el);
-                      else cellRefs.current.delete(cell.iso);
-                    }}
-                    type="button"
-                    tabIndex={rovingIso === cell.iso ? 0 : -1}
-                    aria-label={`${model.fullDateFmt.format(cell.date)}: ${formatCount(cell.count)}`}
-                    aria-pressed={isSelected || undefined}
-                    data-slot="activity-heatmap-cell"
-                    data-date={cell.iso}
-                    data-level={cell.level}
-                    style={{ gridRow: cell.dayIndex + 2, gridColumn: wIdx + 1 + (labelCol ? 1 : 0) }}
-                    className={cn(
-                      "group/cell flex items-center justify-center p-[1.5px] outline-none",
-                      onSelectDate && "cursor-pointer",
-                    )}
-                    onPointerEnter={() => setInspectIso(cell.iso)}
-                    onFocus={() => setFocusedIso(cell.iso)}
-                    onBlur={() => setFocusedIso(null)}
-                    onKeyDown={(e) => handleCellKeyDown(e, cell)}
-                    onClick={() => onSelectDate?.({ date: cell.iso, count: cell.count, label: cell.label })}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "block transition-[opacity,transform,box-shadow] duration-slower ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-visible/cell:ring-2 group-focus-visible/cell:ring-ring motion-reduced:transition-none",
-                        shape === "dot" ? "aspect-square h-full max-h-full rounded-full" : "size-full rounded-[3px]",
-                        revealed ? "scale-100 opacity-100" : "scale-50 opacity-0",
-                        isActive &&
-                          settled &&
-                          "scale-[1.18] shadow-[0_0_0_1.5px_var(--color-surface-raised),0_0_0_3px_var(--color-foreground)]",
-                        isSelected &&
-                          "shadow-[0_0_0_1.5px_var(--color-surface-raised),0_0_0_3px_var(--color-foreground)]",
-                      )}
-                      style={{ ...levelStyle(color, cell.level, mode), transitionDelay: `${delay}ms` }}
-                    />
-                  </button>
-                );
-              }),
+                    cell={cell}
+                    column={wIdx + 1 + (labelCol ? 1 : 0)}
+                    name={`${model.fullDateFmt.format(cell.date)}: ${formatCount(cell.count)}`}
+                    color={color}
+                    mode={mode}
+                    shape={shape}
+                    tabbable={rovingIso === cell.iso}
+                    selected={selectedDate === cell.iso}
+                    lifted={activeIso === cell.iso && settled}
+                    revealed={revealed}
+                    delay={settled || reduced ? 0 : wIdx * 16 + cell.dayIndex * 6}
+                    clickable={!!onSelectDate}
+                    handlers={handlers}
+                  />
+                ) : null,
+              ),
             )}
           </div>
         </div>

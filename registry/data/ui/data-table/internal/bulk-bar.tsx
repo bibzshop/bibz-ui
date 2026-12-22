@@ -25,15 +25,21 @@ export function BulkBar({
   const t = useDataTableLabels();
   if (count === 0) return null;
   return (
+    // Under the rows, never above: ticking a box must not push the next one away.
+    // Sticky, so on a long table it floats at the bottom of the screen.
     <div
       data-slot="data-table-bulk-bar"
+      role="group"
+      aria-label={t.selected(count)}
       {...effectProps(effect)}
       className={cn(
-        "flex items-center gap-2 rounded-(--card-radius) border border-line bg-surface-floating py-1.5 pr-1.5 pl-3 shadow-floating surface-floating animate-enter",
+        "sticky bottom-3 z-20 flex w-full items-center gap-2 rounded-(--card-radius) border border-line bg-surface-floating py-1.5 pr-1.5 pl-3 shadow-floating surface-floating animate-enter motion-reduced:animate-none @lg:mx-auto @lg:w-fit @lg:gap-6",
         effectClass(effect),
       )}
     >
-      <span className="text-sm font-medium tabular-nums">{t.selected(count)}</span>
+      <span aria-live="polite" className="text-sm font-medium whitespace-nowrap tabular-nums">
+        {t.selected(count)}
+      </span>
       <div className="ml-auto flex items-center gap-1">
         {children}
         {canDelete && (
@@ -42,7 +48,7 @@ export function BulkBar({
           </Button>
         )}
         {onClear && (
-          <Button variant="ghost" size="icon" className="size-8" onClick={onClear} aria-label={t.clearSelection}>
+          <Button variant="ghost" size="icon-sm" onClick={onClear} aria-label={t.clearSelection}>
             <X />
           </Button>
         )}

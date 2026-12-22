@@ -92,22 +92,22 @@ function useThread(initial: CommentData[]) {
 
 export default function CommentThreadDemo() {
   const thread = useThread(THREAD);
-  return <CommentThread {...thread} currentUser={ME} now={NOW} className="w-full max-w-2xl" />;
+  return <CommentThread {...thread} currentUser={ME} now={NOW} className="mx-auto w-full max-w-2xl" />;
 }
 
 function ReadOnly() {
-  return <CommentThread comments={THREAD} now={NOW} className="w-full max-w-2xl" />;
+  return <CommentThread comments={THREAD} now={NOW} className="mx-auto w-full max-w-2xl" />;
 }
 
 function Empty() {
   const thread = useThread([]);
-  return <CommentThread {...thread} currentUser={ME} now={NOW} className="w-full max-w-2xl" />;
+  return <CommentThread {...thread} currentUser={ME} now={NOW} className="mx-auto w-full max-w-2xl" />;
 }
 
 export const variants = {
   "Read only": () => <ReadOnly />,
   Empty: () => <Empty />,
-  "Composer alone": () => <CommentComposer onSubmit={() => {}} className="w-full max-w-xl" />,
+  "Composer alone": () => <CommentComposer onSubmit={() => {}} className="mx-auto w-full max-w-xl" />,
 };
 
 export const props = [

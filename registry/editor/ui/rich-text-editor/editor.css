@@ -53,6 +53,10 @@
     font-size: 1.05em;
   }
 
+  .bibz-prose .bibz-selection {
+    background: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+
   /* ── inline ───────────────────────────────────────────────────────────── */
   .bibz-prose a {
     color: var(--primary);
@@ -197,6 +201,7 @@
   }
   .bibz-prose ul[data-type="taskList"] input[type="checkbox"] {
     appearance: none;
+    position: relative;
     display: grid;
     place-content: center;
     width: 1em;
@@ -207,6 +212,12 @@
     background: var(--field-fill);
     cursor: pointer;
     transition: background-color var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+  /* A 24px target around the 1em box. */
+  .bibz-prose ul[data-type="taskList"] input[type="checkbox"]::before {
+    content: "";
+    position: absolute;
+    inset: -0.35em;
   }
   .bibz-prose ul[data-type="taskList"] input[type="checkbox"]:focus-visible {
     outline: 2px solid var(--ring);

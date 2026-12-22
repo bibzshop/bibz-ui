@@ -380,7 +380,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
                   ) : isHorizontal ? (
                     <span
                       className="mx-auto mb-1 truncate text-xs font-medium tracking-wide text-inverse-foreground/85 dark:text-foreground/85"
-                      style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", maxHeight: "65%" }}
+                      style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", maxHeight: "12rem" }}
                     >
                       {item.title}
                     </span>

@@ -1306,8 +1306,9 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       data-shape={tileShape}
       data-fallback={usingFallback2d ? "canvas2d" : "webgl2"}
       {...effectProps(effect)}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the stage itself takes the arrow keys
       tabIndex={0}
-      role="listbox"
+      role="group"
       aria-label={`Spatial ${mode} explorer`}
       onKeyDown={handleKeyDown}
       className={cn(

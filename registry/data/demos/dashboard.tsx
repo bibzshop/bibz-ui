@@ -194,7 +194,9 @@ export default function DashboardDemo() {
         <div className="min-w-0">
           <h2 className="type-display m-0 text-lg">Good morning, Mei</h2>
           <p className="m-0 text-sm text-muted-foreground">
-            {editing ? "Drag a tile by its header, resize it from its edges." : "Here is what moved since yesterday."}
+            {editing
+              ? "Drag a tile by its header, resize it from its edges, or use the arrow keys on its grip."
+              : "Here is what moved since yesterday."}
           </p>
         </div>
         <div className="flex items-center gap-2">

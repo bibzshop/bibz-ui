@@ -42,6 +42,7 @@ import {
   ChartCard,
   ChartCardHeader,
   ChartDelta,
+  ChartEmpty,
   ChartKey,
   ChartKeyItem,
   ChartReadout,
@@ -157,7 +158,7 @@ function YearOverYearChart({ mode: modeProp, compactCard = false }: { mode?: Cha
           <ChartReadoutLabel>{label}</ChartReadoutLabel>
           <ChartReadoutFigure>
             <ChartReadoutValue value={value} format={metric.format} locale="en" from={0} />
-            {index == null || now != null ? <ChartDelta value={pct(value, before)} /> : null}
+            {index == null || now != null ? <ChartDelta locale="en" value={pct(value, before)} /> : null}
           </ChartReadoutFigure>
           <ChartReadoutCompare>
             {index != null && now == null
@@ -280,7 +281,11 @@ function EarningsChart({ mode: modeProp, compactCard = false }: { mode?: ChartMo
           </ChartReadoutLabel>
           <ChartReadoutFigure>
             <ChartReadoutValue value={value} format={EUR} locale="en" from={0} />
-            {prev != null ? <ChartDelta value={pct(value, prev)} /> : <ChartDelta value={14.2} />}
+            {prev != null ? (
+              <ChartDelta locale="en" value={pct(value, prev)} />
+            ) : (
+              <ChartDelta locale="en" value={14.2} />
+            )}
           </ChartReadoutFigure>
           <ChartReadoutCompare>
             {index == null
@@ -629,7 +634,7 @@ function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
           <ChartReadoutLabel>{`Orders in ${MONTH_NAMES[index ?? COMBO.length - 1]}`}</ChartReadoutLabel>
           <ChartReadoutFigure>
             <ChartReadoutValue value={row.orders} locale="en" from={0} />
-            {before ? <ChartDelta value={pct(row.orders, before.orders)} /> : null}
+            {before ? <ChartDelta locale="en" value={pct(row.orders, before.orders)} /> : null}
           </ChartReadoutFigure>
           <ChartReadoutCompare>{`${row.rate.toFixed(2)}% of visits converted`}</ChartReadoutCompare>
         </ChartReadout>
@@ -726,6 +731,16 @@ export const variants = {
   Donut: () => <DonutChart />,
   Radial: () => <RadialChart />,
   Combo: () => <ComboChart />,
+  Empty: () => (
+    <ChartCard>
+      <ChartCardHeader>
+        <ChartReadout>
+          <ChartReadoutLabel>Revenue</ChartReadoutLabel>
+        </ChartReadout>
+      </ChartCardHeader>
+      <ChartEmpty className="aspect-auto h-56">No sale yet. The first one draws the chart.</ChartEmpty>
+    </ChartCard>
+  ),
   "Every mode": () => (
     <div className="@container flex w-full flex-col gap-5">
       {MODES.map((m) => (
@@ -754,7 +769,7 @@ export const variants = {
   ),
   Radar: () => (
     <ChartContainer config={telemetryConfig} mode="dot" className="mx-auto aspect-square h-72">
-      <RadarChart data={TELEMETRY}>
+      <RadarChart data={TELEMETRY} outerRadius="68%">
         <ChartPatternDefs />
         <PolarGrid />
         <PolarAngleAxis dataKey="metric" />
@@ -806,6 +821,11 @@ export const props = [
     name: "ChartCard / ChartCardHeader",
     type: "component",
     description: "Hairline card that is its own container query; header row for readout and actions.",
+  },
+  {
+    name: "ChartEmpty",
+    type: "component",
+    description: "Stands in for `ChartContainer` when there is no data; give it the same size.",
   },
   {
     name: "ChartReadout…",

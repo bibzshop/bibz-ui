@@ -1,5 +1,4 @@
 import * as React from "react";
-import { blockPart } from "./fixtures";
 import { ModelViewer } from "@/registry/three/ui/model-viewer/model-viewer";
 import {
   type ParameterDef,
@@ -8,6 +7,7 @@ import {
   type ParameterValues,
   parameterDefaults,
 } from "@/registry/three/ui/parameter-panel";
+import { blockPart } from "./fixtures";
 
 const PARAMETERS: ParameterDef[] = [
   { key: "length", label: "Length", unit: "mm", min: 30, max: 200, step: 1, default: 80, description: "Outer length" },

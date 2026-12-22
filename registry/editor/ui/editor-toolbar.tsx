@@ -65,7 +65,9 @@ function EditorToolbar({ sticky, asChild, className, ...props }: EditorToolbarPr
       data-slot="editor-toolbar"
       data-sticky={sticky || undefined}
       className={cn(
-        "flex min-h-11 flex-wrap items-center gap-0.5 border-b border-line-subtle py-1",
+        "flex min-h-11 items-center gap-0.5 border-b border-line-subtle py-1 sm:flex-wrap",
+        // One row on a phone: it scrolls, and fades where more buttons wait.
+        "max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:pr-6! max-sm:[scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-1.75rem),transparent)] max-sm:*:shrink-0",
         variant === "outline" ? "px-1.5" : "px-0",
         sticky && "sticky top-0 z-10 rounded-t-[inherit] bg-field/95 backdrop-blur-sm",
         className,
@@ -144,7 +146,7 @@ function EditorToolbarButton({
         <TooltipTrigger asChild>{button}</TooltipTrigger>
         <TooltipContent sideOffset={6} className="flex items-center gap-2">
           {tooltip}
-          {shortcut && <kbd className="font-sans text-2xs opacity-70">{formatShortcut(shortcut)}</kbd>}
+          {shortcut && <kbd className="font-sans text-2xs">{formatShortcut(shortcut)}</kbd>}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

@@ -1,6 +1,6 @@
 "use client";
 /**
- * DashboardGrid — dashboard tiles on a 12 / 8 / 4 / 2-column grid (react-grid-layout v2,
+ * DashboardGrid — dashboard tiles on a 12 / 8 / 4 / 2-column grid (react-grid-layout 3,
  * columns by container width), each tile sized by its kind. Purely presentational: the
  * caller passes the widgets, each tile's state (`tiles[key]`), the saved layout, and gets
  * the new layout back from `onLayoutChange` to persist. Import `dashboard.css` once.
@@ -8,6 +8,7 @@
  * `interaction` picks what the user may do: `static` (view only), `reorder` (drag, sizes
  * fixed), `resize` (resize, places fixed) or `free` (both). `editing={false}` locks any of
  * them (a "Customize" toggle); without `interaction`, `editing` alone means `free`.
+ * The grip of a tile is a button: arrow keys move it, Shift + arrows resize it.
  * Tiles drag by their header (`dragFrom="tile"`: anywhere but controls), so a tile's body
  * stays scrollable and clickable. `renderTile` draws any tile from the `DashboardTile` parts.
  *
@@ -17,7 +18,7 @@ import * as React from "react";
 import { type Layout, ReactGridLayout, useContainerWidth } from "react-grid-layout";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { DashboardCellProvider, type DashboardCellState } from "./dashboard-tile";
-import { type Breakpoint, breakpointFor, COLS, GAP, placeAll, ROW_HEIGHT, strip } from "./layout";
+import { type Breakpoint, breakpointFor, COLS, GAP, nudge, placeAll, ROW_HEIGHT, strip } from "./layout";
 import type { DashboardGridItem, DashboardGridLayout, DashboardWidget } from "./types";
 import {
   type TileState,
@@ -58,7 +59,15 @@ export interface DashboardGridProps {
   readonly variant?: WidgetTileVariant;
   /** Inner spacing of every tile. Default `"comfortable"`. */
   readonly density?: WidgetTileDensity;
-  readonly labels?: Partial<WidgetTileLabels & { remove: (title: string) => string; move: (title: string) => string }>;
+  readonly labels?: Partial<
+    WidgetTileLabels & {
+      remove: (title: string) => string;
+      /** Name of the grip, which also takes the arrow keys. */
+      move: (title: string) => string;
+      /** Read aloud after a keyboard move. */
+      placed: (title: string, column: number, row: number, width: number, height: number) => string;
+    }
+  >;
   readonly className?: string;
 }
 
@@ -116,6 +125,25 @@ export function DashboardGrid({
   const cells = React.useMemo(() => placeAll(widgets, grid[bp], bp), [widgets, grid, bp]);
   const removeLabel = labels?.remove ?? ((title: string) => `Remove ${title}`);
   const moveLabel = labels?.move ?? ((title: string) => `Move ${title}`);
+  const placedLabel =
+    labels?.placed ?? ((title, x, y, w, h) => `${title}: column ${x}, row ${y}, ${w} wide, ${h} high`);
+  const [said, setSaid] = React.useState("");
+
+  const handleGripKey = (e: React.KeyboardEvent, w: DashboardWidget) => {
+    const dx = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    const dy = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+    if ((!dx && !dy) || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.shiftKey ? !canResize : !canDrag) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const next = nudge(cells, w.key, e.shiftKey ? { w: dx, h: dy } : dx ? { x: dx } : { y: dy }, bp);
+    if (next === cells) return;
+    const updated = { ...grid, [bp]: strip(next) };
+    setGrid(updated);
+    onLayoutChange?.(updated);
+    const at = next.find((c) => c.i === w.key);
+    if (at) setSaid(placedLabel(w.title, at.x + 1, at.y + 1, at.w, at.h));
+  };
 
   const handleLayoutChange = (next: Layout) => {
     if (!live) return;
@@ -136,6 +164,11 @@ export function DashboardGrid({
       data-variant={variant}
       className={cn("min-w-0", className)}
     >
+      {live ? (
+        <span aria-live="polite" className="sr-only">
+          {said}
+        </span>
+      ) : null}
       {mounted ? (
         <ReactGridLayout
           width={width}
@@ -145,7 +178,7 @@ export function DashboardGrid({
             enabled: canDrag,
             bounded: false,
             threshold: 4,
-            cancel: ".dash-no-drag, input, textarea, select, button, [role=slider]",
+            cancel: ".dash-no-drag, input, textarea, select, button:not(.dash-grip), [role=slider]",
             allowMobileScroll: fromHeader,
             ...(fromHeader ? { handle: ".dash-handle" } : {}),
           }}
@@ -163,6 +196,7 @@ export function DashboardGrid({
             const state: DashboardCellState = {
               editing: live,
               draggable: canDrag,
+              onGripKeyDown: (e) => handleGripKey(e, w),
               onRemove: live && onRemove ? () => onRemove(w.key) : undefined,
               removeLabel: removeLabel(w.title),
               moveLabel: moveLabel(w.title),

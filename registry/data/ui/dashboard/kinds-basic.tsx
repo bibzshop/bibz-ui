@@ -5,7 +5,7 @@
  * pure function of its payload — no fetching, no app knowledge — so one renderer serves
  * every app, and the style's roles do the rest.
  *
- * v2: they arrive alive — numbers count up, lines draw themselves, bars and
+ * They arrive alive — numbers count up, lines draw themselves, bars and
  * rings fill — and they fill whatever tile the user resized them into, shedding detail
  * when it is small (a stat drops its sparkline, a chart its axis); a long list scrolls
  * inside its tile.
@@ -147,9 +147,6 @@ export function StatWidget({ data }: { readonly data: Served<StatData> }) {
 
 /* ── list ──────────────────────────────────────────────────────────────── */
 
-/** A tone that wants attention gets a breathing halo on its dot. */
-const URGENT = new Set(["destructive", "warning"]);
-
 export function ListWidget({ data, now }: { readonly data: Served<ListData>; readonly now?: Date | undefined }) {
   const more = data.total !== undefined && data.total > data.items.length ? data.total - data.items.length : 0;
   return (
@@ -168,26 +165,16 @@ export function ListWidget({ data, now }: { readonly data: Served<ListData>; rea
                     className="aspect-[2/3] w-8 shrink-0 rounded-sm bg-muted object-cover shadow-raised"
                   />
                 ) : (
-                  <span aria-hidden className="relative size-2 shrink-0">
-                    {URGENT.has(tone) ? (
-                      <span
-                        className={cn(
-                          "dash-live absolute inset-0 animate-ping rounded-full opacity-50",
-                          TONE_FILL[tone],
-                        )}
-                      />
-                    ) : null}
-                    <span className={cn("absolute inset-0 rounded-full", TONE_FILL[tone])} />
-                  </span>
+                  <span aria-hidden className={cn("size-2 shrink-0 rounded-full", TONE_FILL[tone])} />
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block truncate text-sm", TONE_TEXT[tone])}>{item.title}</span>
+                  <span className="block truncate text-sm text-foreground">{item.title}</span>
                   {item.subtitle ? (
                     <span className="block truncate text-xs text-muted-foreground">{item.subtitle}</span>
                   ) : null}
                 </span>
                 {item.meta || item.at ? (
-                  <span className="shrink-0 rounded-pill bg-muted px-1.5 py-0.5 text-2xs text-muted-foreground tabular-nums">
+                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                     {item.meta ?? (item.at ? relativeTime(item.at, now) : null)}
                   </span>
                 ) : null}

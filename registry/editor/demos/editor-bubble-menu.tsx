@@ -1,3 +1,4 @@
+import type { Editor } from "@tiptap/react";
 import "@/registry/editor/ui/rich-text-editor/editor.css";
 
 import { EditorBubbleMenu, EditorBubbleMenuLink } from "@/registry/editor/ui/editor-bubble-menu";
@@ -8,11 +9,21 @@ import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich
 export const layout = "padded";
 
 const CONTENT = `<h3>Select any words</h3>
-<p>A bar appears over the selection with <strong>bold</strong>, <em>italic</em>, underline, strike, code, highlight and a link form. It stays out of code blocks.</p>`;
+<p>The bar has <strong>bold</strong>, <em>italic</em>, underline, strike, code, highlight and a link form.</p>
+<p></p>
+<p>It appears over the selection and stays out of code blocks.</p>`;
+
+/** Opens on a selection, so the bar is there at first sight; it does not take the focus. */
+const selectWords = ({ editor }: { editor: Editor }) => {
+  editor.state.doc.descendants((node, pos) => {
+    const at = node.isText ? (node.text ?? "").indexOf("over the selection") : -1;
+    if (at >= 0) editor.commands.setTextSelection({ from: pos + at, to: pos + at + "over the selection".length });
+  });
+};
 
 export default function EditorBubbleMenuDemo() {
   return (
-    <RichTextEditor defaultValue={CONTENT} className="mx-auto max-w-2xl">
+    <RichTextEditor defaultValue={CONTENT} className="mx-auto max-w-2xl" editorOptions={{ onCreate: selectWords }}>
       <RichTextEditorContent className="min-h-40" />
       <EditorBubbleMenu />
     </RichTextEditor>

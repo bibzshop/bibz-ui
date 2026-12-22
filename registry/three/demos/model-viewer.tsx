@@ -1,5 +1,4 @@
 import * as React from "react";
-import { enclosureParts, heavyPart, stressPart, translated, weldedParts } from "./fixtures";
 import { Matrix4 } from "three";
 import { Move, RotateCw } from "@/registry/core/lib/icons";
 import {
@@ -20,6 +19,7 @@ import {
   ModelViewerToolbarSeparator,
   ModelViewerViews,
 } from "@/registry/three/ui/model-viewer/model-viewer";
+import { enclosureParts, heavyPart, stressPart, translated, weldedParts } from "./fixtures";
 
 const BED: ModelBed = { x: 256, y: 256, z: 256 };
 
