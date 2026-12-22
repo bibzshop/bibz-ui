@@ -5,8 +5,22 @@
   "chroma": 1,
   "skin": "notion",
   "texture": 0,
-  "icons": { "set": "lucide", "stroke": "regular", "duotone": false },
-  "fonts": { "body": "style", "display": "style", "code": "style" },
+  "icons": {
+    "set": "lucide",
+    "stroke": "regular",
+    "duotone": false
+  },
+  "fonts": {
+    "body": "style",
+    "display": "style",
+    "code": "style"
+  },
   "mode": "light",
-  "motion": "full"
+  "motion": "full",
+  "material": {
+    "id": "paper",
+    "params": {
+      "grain": 25
+    }
+  }
 }

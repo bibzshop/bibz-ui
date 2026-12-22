@@ -22,14 +22,14 @@ export function revealKeyframes(
   roles: MotionRoles,
   distance = 1,
 ): Record<string, (number | string)[]> {
-  const d = roles.distance * 4 * distance;
+  const d = roles.distance * 2.5 * distance;
   switch (effect) {
     case "fade":
       return { opacity: [0, 1] };
     case "scale":
-      return { opacity: [0, 1], scale: [Math.min(roles.scaleEnter, 1) - 0.08 * distance, 1] };
+      return { opacity: [0, 1], scale: [Math.min(roles.scaleEnter, 1) - 0.03 * distance, 1] };
     case "blur":
-      return { opacity: [0, 1], filter: ["blur(12px)", "blur(0px)"], translateY: [d / 2, 0] };
+      return { opacity: [0, 1], filter: ["blur(6px)", "blur(0px)"], translateY: [d / 2, 0] };
     case "clip":
       return { clipPath: ["inset(0% 0% 100% 0%)", "inset(0% 0% 0% 0%)"], translateY: [d / 2, 0] };
     case "slide-left":
@@ -68,7 +68,7 @@ export function Reveal({
     (ctx) => {
       const tween = ctx.animate(ctx.root, {
         ...revealKeyframes(effect, ctx.roles, distance),
-        duration: duration ?? ctx.roles.duration.slower * 2,
+        duration: duration ?? ctx.roles.duration.slower * 1.3,
         delay,
         ease: ctx.roles.ease.enter,
         autoplay: false,

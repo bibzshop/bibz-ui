@@ -484,6 +484,11 @@
           "target": "~/src/styles/bibz/palettes/ink.css"
         },
         {
+          "path": "styles/palettes/lagoon.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/palettes/lagoon.css"
+        },
+        {
           "path": "styles/palettes/ocean.css",
           "type": "registry:file",
           "target": "~/src/styles/bibz/palettes/ocean.css"
@@ -548,7 +553,7 @@
       "name": "style-tonal",
       "type": "registry:item",
       "title": "Style: Tonal",
-      "description": "Material-like tonal planes: tone does the separating, the accent comes in solid blocks, zero depth.",
+      "description": "Material-like tones of the accent: tinted planes instead of borders and shadows, full pill buttons, filled fields.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -564,7 +569,7 @@
       "name": "style-glass",
       "type": "registry:item",
       "title": "Style: Glass",
-      "description": "Frosted pro: near-opaque panes on a quiet ground, real blur only where content slides underneath, 1px edges.",
+      "description": "Translucent panes over a softly lit ground: the accent and its chart colours glow through every card, menu and rail.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -596,7 +601,7 @@
       "name": "style-clay",
       "type": "registry:item",
       "title": "Style: Claymorphism",
-      "description": "Soft spatial clay — airy neutral canvas, smooth sculpted pillows with gentle inner highlights, crisp hairlines and clean drops.",
+      "description": "Plump, soft-lit volumes in the accent's own tint: puffed cards, squeezable buttons, fields pressed into the clay.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {

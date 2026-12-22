@@ -138,13 +138,12 @@ import LighthouseIcon from "@hugeicons/core-free-icons/LighthouseIcon";
 import LineDotRightHorizontalIcon from "@hugeicons/core-free-icons/LineDotRightHorizontalIcon";
 import LineSquiggleIcon from "@hugeicons/core-free-icons/LineSquiggleIcon";
 import LineStyleIcon from "@hugeicons/core-free-icons/LineStyleIcon";
-import LinkIcon from "@hugeicons/core-free-icons/LinkIcon";
 import Unlink01Icon from "@hugeicons/core-free-icons/Unlink01Icon";
+import LinkIcon from "@hugeicons/core-free-icons/LinkIcon";
 import LinkOffIcon from "@hugeicons/core-free-icons/LinkOffIcon";
 import ListChevronsDownUpIcon from "@hugeicons/core-free-icons/ListChevronsDownUpIcon";
 import ListCollapseIcon from "@hugeicons/core-free-icons/ListCollapseIcon";
 import ListEndIcon from "@hugeicons/core-free-icons/ListEndIcon";
-import ListFilterIcon from "@hugeicons/core-free-icons/ListFilterIcon";
 import ListFilterPlusIcon from "@hugeicons/core-free-icons/ListFilterPlusIcon";
 import ListIndentDecreaseIcon from "@hugeicons/core-free-icons/ListIndentDecreaseIcon";
 import ListIndentIncreaseIcon from "@hugeicons/core-free-icons/ListIndentIncreaseIcon";
@@ -304,7 +303,6 @@ export const icons: Table = {
   LineDotRightHorizontal: hi(LineDotRightHorizontalIcon),
   LineSquiggle: hi(LineSquiggleIcon),
   LineStyle: hi(LineStyleIcon),
-  Link2: hi(LinkIcon),
   LinkBroken: hi(Unlink01Icon),
   LinkHorizontal: hi(LinkIcon),
   LinkHorizontalBroken: hi(Unlink01Icon),
@@ -312,7 +310,6 @@ export const icons: Table = {
   ListChevronsDownUp: hi(ListChevronsDownUpIcon),
   ListCollapse: hi(ListCollapseIcon),
   ListEnd: hi(ListEndIcon),
-  ListFilter: hi(ListFilterIcon),
   ListFilterPlus: hi(ListFilterPlusIcon),
   ListIndentDecrease: hi(ListIndentDecreaseIcon),
   ListIndentIncrease: hi(ListIndentIncreaseIcon),

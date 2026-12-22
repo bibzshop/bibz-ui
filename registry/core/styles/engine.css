@@ -63,7 +63,7 @@
 /* A signal locking on, frame by frame: every frame is held (`steps(1)`), so
    the preset's own easing does not smear them. The colour channels split
    (text-shadow on the text, a drop-shadow fringe on the box), slices of the
-   picture drop out while it jumps sideways, it flickers twice, then it sits
+   picture drop out while it jumps sideways, it dips once, then it sits
    at rest. Every offset, slice and flicker scales with `--anim-glitch`: at 0
    it is a plain cut. The fringe is a filter, so backdrop materials turn it
    off (`--glitch-fringe: none`). */
@@ -91,29 +91,11 @@
   18% {
     animation-timing-function: steps(1, end);
     opacity: 1;
-    transform: translateX(calc(var(--anim-glitch, 0) * 12px)) skewX(calc(var(--anim-glitch, 0) * -7deg));
+    transform: translateX(calc(var(--anim-glitch, 0) * 12px)) skewX(calc(var(--anim-glitch, 0) * -3deg));
     clip-path: var(--glitch-tear-a);
     mask-image: var(--glitch-scan);
     text-shadow: var(--glitch-split-3r);
     filter: var(--glitch-fringe, var(--glitch-fringe-3r));
-  }
-  28% {
-    animation-timing-function: steps(1, end);
-    opacity: calc(1 - var(--anim-glitch, 0) * 0.7);
-    transform: translateX(calc(var(--anim-glitch, 0) * -4px));
-    clip-path: none;
-    mask-image: none;
-    text-shadow: var(--glitch-split-2);
-    filter: var(--glitch-fringe, var(--glitch-fringe-2));
-  }
-  38% {
-    animation-timing-function: steps(1, end);
-    opacity: 1;
-    transform: translateX(calc(var(--anim-glitch, 0) * 7px));
-    clip-path: var(--glitch-tear-b);
-    mask-image: var(--glitch-scan);
-    text-shadow: var(--glitch-split-2r);
-    filter: var(--glitch-fringe, var(--glitch-fringe-2r));
   }
   50% {
     animation-timing-function: steps(1, end);
@@ -126,7 +108,7 @@
   }
   62% {
     animation-timing-function: steps(1, end);
-    opacity: calc(1 - var(--anim-glitch, 0) * 0.35);
+    opacity: calc(1 - var(--anim-glitch, 0) * 0.25);
     transform: none;
     clip-path: none;
     text-shadow: var(--glitch-split-1);
@@ -155,7 +137,7 @@
   }
   25% {
     animation-timing-function: steps(1, end);
-    transform: translateX(calc(var(--anim-glitch, 0) * -9px)) skewX(calc(var(--anim-glitch, 0) * 6deg));
+    transform: translateX(calc(var(--anim-glitch, 0) * -9px)) skewX(calc(var(--anim-glitch, 0) * 3deg));
     clip-path: var(--glitch-tear-a);
     mask-image: var(--glitch-scan);
     text-shadow: var(--glitch-split-3r);
@@ -326,8 +308,8 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
   --anim-k: var(--anim-overlay-skew);
   --anim-b: var(--anim-overlay-blur);
   /* A menu is used many times a day: whatever the preset, it opens within
-     450ms and leaves faster than it came. */
-  --anim-overlay-time: min(var(--motion-duration-base), 450ms);
+     300ms and leaves faster than it came. */
+  --anim-overlay-time: min(var(--motion-duration-base), 300ms);
   /* A dialog is large and centred: half the travel, turn and zoom of a menu. */
   &:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
     --anim-d: calc(var(--anim-overlay-distance) * 0.5);
@@ -408,17 +390,17 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
    turning invalid shakes once; a check is drawn. */
 @keyframes bibz-focus {
   from {
-    box-shadow: 0 0 0 10px color-mix(in oklab, var(--ring) 0%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--ring) 0%, transparent);
   }
 }
 @keyframes bibz-shake {
   20%,
   60% {
-    translate: -4px 0;
+    translate: -3px 0;
   }
   40%,
   80% {
-    translate: 4px 0;
+    translate: 3px 0;
   }
 }
 @keyframes bibz-draw {
@@ -431,16 +413,13 @@ html[data-animation-kind="glitch"]::view-transition-new(root) {
 }
 [data-animation]
   :is(
-    [data-slot="input"],
-    [data-slot="textarea"],
-    [data-slot="select-trigger"],
-    [data-slot="input-group"],
-    [data-slot="combobox-trigger"]
-  ):is(:focus-visible, :has(:focus-visible)) {
-  animation: bibz-focus var(--motion-duration-base) var(--motion-ease-spring);
+    :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="combobox-trigger"]):focus-visible,
+    [data-slot="input-group"]:has(:focus-visible)
+  ) {
+  animation: bibz-focus var(--motion-duration-fast) var(--motion-ease-enter);
 }
 [data-animation] :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"])[aria-invalid="true"] {
-  animation: bibz-shake 360ms var(--motion-ease-standard, ease) 1;
+  animation: bibz-shake 280ms var(--motion-ease-standard, ease) 1;
 }
 [data-animation] [data-slot="checkbox-indicator"] svg :is(path, polyline, line) {
   stroke-dasharray: 30;
@@ -592,39 +571,44 @@ html[data-motion="reduced"]::view-transition-new(root) {
     -webkit-backdrop-filter: var(--mat-backdrop);
     backdrop-filter: var(--mat-backdrop);
     border-color: transparent;
-    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), 0 6px 16px -8px oklch(0 0 0 / 0.35);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), 0 6px 16px -8px color-mix(in oklab, var(--shade) 35%, transparent);
     transition-property: color, background-color, border-color, box-shadow, scale, translate;
     transition-timing-function: var(--motion-ease-spring);
     transition-duration: var(--motion-duration-base);
     &:hover:not(:disabled) {
-      scale: 1.04;
+      scale: 1.02;
     }
     &:active:not(:disabled) {
-      scale: 1.06 0.92;
+      scale: 1.03 0.95;
     }
-  }
-  /* Filled: a tinted drop, lit from above, its colour glowing through under it. */
-  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="default"], [data-variant="destructive"]) {
-    --lens: var(--primary);
-    background-image: var(--mat-lens-face);
-    box-shadow:
-      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), 0 1px 1px oklch(0 0 0 / 0.12),
-      0 8px 20px -8px color-mix(in oklab, var(--lens) 75%, transparent);
-  }
-  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="destructive"] {
-    --lens: var(--destructive);
-  }
-  /* Quiet: clear glass that takes the colour of what is behind it. */
-  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"], [data-variant="soft"]) {
-    background-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.08 + l * 0.22));
-    background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.14), transparent 60%);
-    color: var(--foreground);
-    /* White glass on a pale page needs an edge of its own. */
-    box-shadow:
-      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), inset 0 0 0 1px oklch(from var(--surface-raised) 0 0 0 / calc(l * l * 0.13)),
-      0 6px 16px -8px oklch(0 0 0 / 0.3);
-    &:hover:not(:disabled) {
-      background-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.14 + l * 0.3));
+    /* Filled: a tinted drop, lit from above, its colour glowing through under it. */
+    &:is([data-variant="default"], [data-variant="destructive"]) {
+      --lens: var(--primary);
+      background-image: var(--mat-lens-face);
+      box-shadow:
+        var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), 0 1px 1px oklch(0 0 0 / 0.12),
+        0 8px 20px -8px color-mix(in oklab, var(--lens) 75%, transparent);
+    }
+    &[data-variant="destructive"] {
+      --lens: var(--destructive);
+    }
+    /* Quiet: clear glass that takes the colour of what is behind it. */
+    &:is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"], [data-variant="soft"]) {
+      background-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.08 + l * 0.22));
+      background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.14), transparent 60%);
+      color: var(--foreground);
+      /* A small lens, cut by the runtime like a pane's. */
+      &[data-lens] {
+        -webkit-backdrop-filter: var(--mat-lens) blur(1px) saturate(150%);
+        backdrop-filter: var(--mat-lens) blur(1px) saturate(150%);
+      }
+      /* White glass on a pale page needs an edge of its own. */
+      box-shadow:
+        var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control), inset 0 0 0 1px oklch(from var(--surface-raised) 0 0 0 / calc(l * l * 0.13)),
+        0 6px 16px -8px color-mix(in oklab, var(--shade) 30%, transparent);
+      &:hover:not(:disabled) {
+        background-color: oklch(from var(--surface-raised) 1 0 0 / calc(0.14 + l * 0.3));
+      }
     }
   }
   /* Fields are wells in the glass: darker, shaded under the top edge. */
@@ -657,14 +641,15 @@ html[data-motion="reduced"]::view-transition-new(root) {
 [data-material="glass"] {
   &
     :is(
-      :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"], [data-variant="default"]),
+      :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"], [data-variant="default"], [data-variant="destructive"]),
       [data-slot="input"],
       [data-slot="select-trigger"],
       [data-slot="tabs-list"][data-variant="default"]
     ) {
     -webkit-backdrop-filter: var(--mat-backdrop);
     backdrop-filter: var(--mat-backdrop);
-    background-color: color-mix(in oklab, var(--background) 30%, transparent);
+    /* Half opaque: a tinted label has to stay readable over any backdrop colour. */
+    background-color: color-mix(in oklab, var(--background) 56%, transparent);
     box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-rim-control, none);
   }
 }
@@ -687,7 +672,7 @@ html[data-motion="reduced"]::view-transition-new(root) {
   }
   & .surface-floating {
     border-color: transparent;
-    border-radius: max(var(--card-radius), 28px);
+    border-radius: max(var(--card-radius), 26px);
   }
   & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
     border-color: transparent;
@@ -703,15 +688,15 @@ html[data-motion="reduced"]::view-transition-new(root) {
       scale: 0.95;
       translate: 0 1px;
     }
-  }
-  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="default"] {
-    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-primary);
-  }
-  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"]) {
-    background-color: oklch(from var(--surface-raised) min(l, 0.95) c h);
-  }
-  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="destructive"] {
-    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-destructive);
+    &[data-variant="default"] {
+      box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-primary);
+    }
+    &:is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"]) {
+      background-color: oklch(from var(--surface-raised) min(l, 0.95) c h);
+    }
+    &[data-variant="destructive"] {
+      box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-destructive);
+    }
   }
   & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
     border-color: transparent;
@@ -809,7 +794,8 @@ html[data-motion="reduced"]::view-transition-new(root) {
   }
   & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
     box-shadow: inset var(--mat-px) var(--mat-px) 0 0 oklch(0 0 0 / 0.1);
-    &:is(:focus-visible, :has(:focus-visible)) {
+    &:focus-visible,
+    &[data-slot="input-group"]:has(:focus-visible) {
       box-shadow: inset 0 0 0 var(--mat-px) var(--ring);
     }
   }
@@ -886,14 +872,14 @@ html[data-motion="reduced"]::view-transition-new(root) {
       translate: var(--mat-offset) var(--mat-offset);
       box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
     }
-  }
-  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="default"], [data-variant="destructive"]) {
-    --plate: var(--foreground);
-    border-color: transparent;
-    color: var(--primary-foreground);
-  }
-  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"])[data-variant="destructive"] {
-    color: var(--destructive-foreground);
+    &:is([data-variant="default"], [data-variant="destructive"]) {
+      --plate: var(--foreground);
+      border-color: transparent;
+      color: var(--primary-foreground);
+    }
+    &[data-variant="destructive"] {
+      color: var(--destructive-foreground);
+    }
   }
   & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {
     border-color: color-mix(in oklab, var(--foreground) 60%, transparent);
@@ -903,17 +889,36 @@ html[data-motion="reduced"]::view-transition-new(root) {
 /* Paper: matte stock. Edges are a fine ink line, nothing shines, controls
    are printed flat. */
 [data-material="paper"] {
+  /* The page is the desk: a step deeper than the sheets, even where the style gives both one colour. */
+  & :is(body, [data-slot="sidebar-inset"]) {
+    --background: color-mix(in oklab, var(--surface-page) 95%, var(--shade));
+  }
+  &.dark :is(body, [data-slot="sidebar-inset"]) {
+    --background: color-mix(in oklab, var(--surface-page) 78%, var(--shade));
+  }
   & :is(.surface-card, .surface-raised, .surface-overlay, .surface-floating) {
-    border-color: color-mix(in oklab, var(--foreground) 18%, transparent);
+    border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+  }
+  /* The current tab is a slip of paper: it must stand off the desk like a card does. */
+  & [data-slot="tabs-indicator"] {
+    background-color: var(--surface-raised);
+    border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
   }
   & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]) {
     box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
-  }
-  & :is([data-slot="button"], [data-slot$="-trigger"][data-variant]):not([data-variant="ghost"], [data-variant="link"], [data-slot="select-trigger"]):is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"]) {
-    border-color: color-mix(in oklab, var(--foreground) 55%, transparent);
-    background-color: transparent;
-    &:hover:not(:disabled) {
-      background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+    &:is([data-variant="outline"], [data-variant="elevated"]) {
+      border-color: color-mix(in oklab, var(--foreground) 55%, transparent);
+      background-color: transparent;
+      &:hover:not(:disabled) {
+        background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+      }
+    }
+    /* A secondary button draws no outline: a wash of ink is what makes it a button. */
+    &[data-variant="secondary"] {
+      background-color: color-mix(in oklab, var(--foreground) 9%, transparent);
+      &:hover:not(:disabled) {
+        background-color: color-mix(in oklab, var(--foreground) 14%, transparent);
+      }
     }
   }
   & :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"]) {

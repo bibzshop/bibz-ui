@@ -27,19 +27,32 @@
     "backdrop": "shapes",
     "colors": ["#ff3b30", "#1d3fd6", "#000000"],
     "targets": {
-      "primary": { "texture": "halftone", "amount": 0.35 },
-      "data": { "texture": "halftone", "amount": 0.6 }
+      "primary": {
+        "texture": "halftone",
+        "amount": 0.35
+      },
+      "data": {
+        "texture": "halftone",
+        "amount": 0.6
+      }
     }
   },
   "tweaks": {
     "radius": 0,
     "shadow": "hard",
     "colors": {
-      "page": "#ffd400",
+      "page": "#ffdd26",
       "surface": "#ffffff",
       "text": "#000000",
       "accent": "#ff3b30",
       "accentText": "#000000"
+    },
+    "dark": {
+      "page": "#141210",
+      "surface": "#242019",
+      "text": "#fff6e0",
+      "accent": "#ffd400",
+      "accentText": "#141210"
     }
   }
 }

@@ -24,9 +24,7 @@ import { Check, Copy, Eye, EyeOff } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { Slot } from "@/registry/core/lib/slot";
 import { cn } from "@/registry/core/lib/utils";
-import { parseCssColor } from "@/registry/fx/lib/dither-kit/colors";
-import { watchTheme } from "@/registry/fx/lib/dither-kit/theme-watch";
-import { prefersReducedMotion, watchReducedMotion } from "@/registry/fx/lib/fx-core/liveness";
+import { createFrameLoop } from "@/registry/fx/lib/fx-core/frames";
 
 const BAYER_8 = new Uint8Array([
   0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54,
@@ -64,159 +62,66 @@ function BayerVeilCanvas({ animated, cellSize }: { readonly animated: boolean; r
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || typeof window === "undefined") return;
-    let ctx: CanvasRenderingContext2D | null = null;
-    try {
-      ctx = canvas.getContext("2d", { alpha: true });
-    } catch {
-      ctx = null;
-    }
-    if (!ctx) return;
-    const context = ctx;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
 
     const pitch = Math.max(3, Math.round(cellSize));
-    let reduced = prefersReducedMotion(canvas);
-    let visible = true;
-    let raf = 0;
-    let lastTs = -Infinity;
-    let width = 1;
-    let height = 1;
-    let dpr = 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    let cols = 1;
+    let rows = 1;
+    let ink = "#8c8c96";
+    let accent = "#b48c5a";
 
-    let inkRgb: readonly [number, number, number] = [140, 140, 150];
-    let accentRgb: readonly [number, number, number] = [180, 140, 90];
-
-    const readTokens = () => {
-      const win = canvas.ownerDocument.defaultView;
-      if (!win) return;
-      const styles = win.getComputedStyle(canvas);
-      const fg = parseCssColor(styles.getPropertyValue("--foreground"));
-      const pr = parseCssColor(styles.getPropertyValue("--primary"));
-      if (fg) inkRgb = [Math.round(fg[0] * 255), Math.round(fg[1] * 255), Math.round(fg[2] * 255)];
-      if (pr) accentRgb = [Math.round(pr[0] * 255), Math.round(pr[1] * 255), Math.round(pr[2] * 255)];
-    };
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
-    };
-
-    const render = (t: number) => {
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      context.clearRect(0, 0, width, height);
-      const cols = Math.ceil(width / pitch);
-      const rows = Math.ceil(height / pitch);
-      const phase = animated && !reduced ? t * 0.0014 : 0;
-
-      for (let y = 0; y < rows; y += 1) {
-        const bayerRow = (y & 7) << 3;
-        const ny = y / Math.max(1, rows);
-        for (let x = 0; x < cols; x += 1) {
-          const nx = x / Math.max(1, cols);
-          const threshold = (BAYER_8[bayerRow + (x & 7)] ?? 0) / 64;
-          const wave =
-            0.52 +
-            Math.sin(nx * 5.2 + phase) * 0.16 +
-            Math.cos(ny * 4.4 - phase * 0.8) * 0.14 +
-            Math.sin((nx + ny) * 7.0 + phase * 1.2) * 0.1;
-
-          const active = wave > threshold * 0.88;
-          const accentHit = wave > threshold + 0.18;
-          const [r, g, b] = accentHit ? accentRgb : inkRgb;
-          const alpha = active ? (accentHit ? 0.82 : 0.42) : 0.14;
-          const radius = active ? pitch * 0.34 : pitch * 0.2;
-
-          context.fillStyle = `rgb(${r} ${g} ${b} / ${alpha})`;
-          context.beginPath();
-          context.arc(x * pitch + pitch * 0.5, y * pitch + pitch * 0.5, radius, 0, Math.PI * 2);
-          context.fill();
+    const loop = createFrameLoop(canvas, {
+      fps: 12,
+      animated,
+      resize(width, height) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        cols = Math.ceil(width / pitch);
+        rows = Math.ceil(height / pitch);
+      },
+      retint() {
+        const styles = getComputedStyle(canvas);
+        ink = styles.getPropertyValue("--foreground").trim() || ink;
+        accent = styles.getPropertyValue("--primary").trim() || accent;
+      },
+      draw(t) {
+        const phase = animated ? t * 0.0014 : 0;
+        // One path per kind of dot (out, lit, accent): three fills a frame, whatever the size.
+        const paths = [new Path2D(), new Path2D(), new Path2D()] as const;
+        const center = pitch / 2;
+        for (let y = 0; y < rows; y += 1) {
+          const bayerRow = (y & 7) << 3;
+          const ny = y / rows;
+          const rowWave = 0.52 + Math.cos(ny * 4.4 - phase * 0.8) * 0.14;
+          for (let x = 0; x < cols; x += 1) {
+            const nx = x / cols;
+            const threshold = (BAYER_8[bayerRow + (x & 7)] ?? 0) / 64;
+            const wave = rowWave + Math.sin(nx * 5.2 + phase) * 0.16 + Math.sin((nx + ny) * 7 + phase * 1.2) * 0.1;
+            const kind = wave > threshold + 0.18 ? 2 : wave > threshold * 0.88 ? 1 : 0;
+            const radius = pitch * (kind ? 0.34 : 0.2);
+            const cx = x * pitch + center;
+            const cy = y * pitch + center;
+            paths[kind].moveTo(cx + radius, cy);
+            paths[kind].arc(cx, cy, radius, 0, Math.PI * 2);
+          }
         }
-      }
-    };
-
-    const fps = 12;
-    const frame = (ts: number) => {
-      raf = 0;
-      if (!visible || document.hidden) return;
-      if (ts - lastTs >= 1000 / fps) {
-        lastTs = ts;
-        render(ts);
-      }
-      if (animated && !reduced && typeof window.requestAnimationFrame === "function") {
-        raf = window.requestAnimationFrame(frame);
-      }
-    };
-
-    const start = () => {
-      if (raf || !animated || reduced || !visible || document.hidden) return;
-      if (typeof window.requestAnimationFrame !== "function") return;
-      raf = window.requestAnimationFrame(frame);
-    };
-
-    const stop = () => {
-      if (!raf) return;
-      if (typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(raf);
-      raf = 0;
-    };
-
-    readTokens();
-    resize();
-    render(0);
+        context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        context.clearRect(0, 0, cols * pitch, rows * pitch);
+        context.fillStyle = ink;
+        context.globalAlpha = 0.14;
+        context.fill(paths[0]);
+        context.globalAlpha = 0.42;
+        context.fill(paths[1]);
+        context.fillStyle = accent;
+        context.globalAlpha = 0.82;
+        context.fill(paths[2]);
+        context.globalAlpha = 1;
+      },
+    });
     setPainted(true);
-    start();
-
-    const unwatchTheme = watchTheme(() => {
-      readTokens();
-      render(lastTs === -Infinity ? 0 : lastTs);
-    });
-
-    const unwatchMotion = watchReducedMotion(() => {
-      reduced = prefersReducedMotion(canvas);
-      if (reduced) {
-        stop();
-        render(0);
-      } else {
-        start();
-      }
-    });
-
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(() => {
-        resize();
-        render(lastTs === -Infinity ? 0 : lastTs);
-      });
-      ro.observe(canvas);
-    }
-
-    let io: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== "undefined") {
-      io = new IntersectionObserver((entries) => {
-        visible = entries.some((e) => e.isIntersecting);
-        if (visible) start();
-        else stop();
-      });
-      io.observe(canvas);
-    }
-
-    const onVisibility = () => {
-      if (document.hidden) stop();
-      else start();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      stop();
-      unwatchTheme();
-      unwatchMotion();
-      ro?.disconnect();
-      io?.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
+    return loop.dispose;
   }, [animated, cellSize]);
 
   const pitch = Math.max(3, Math.round(cellSize));

@@ -1,6 +1,7 @@
 /** Raw WebGL2 renderer (no library): one full-frame triangle and the shader of `shader.ts`. */
 import { PATTERN_INDEX } from "@/registry/fx/lib/dither-kit/core";
 import { ditherTokens as T } from "@/registry/fx/lib/dither-kit/tokens";
+import { releaseWebgl } from "@/registry/fx/lib/fx-core/gl";
 import type { DitherBackend, DitherFrame } from "./backend";
 import { workWeight } from "./fields";
 import { FRAGMENT_SOURCE, VERTEX_SOURCE } from "./shader";
@@ -97,6 +98,7 @@ export function createWebglBackend(canvas: HTMLCanvasElement): DitherBackend | "
       context.deleteShader(vs);
       context.deleteShader(fs);
       context.deleteVertexArray(vao);
+      releaseWebgl(context);
     },
   };
 }

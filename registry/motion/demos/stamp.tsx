@@ -2,65 +2,55 @@ import * as React from "react";
 
 import { Button } from "@/registry/base/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/registry/base/ui/card";
-import { Stamp as StampIcon } from "@/registry/core/lib/icons";
 import { Stamp, StampFrame, type StampTone } from "@/registry/motion/ui/stamp";
 
 import { Replay } from "./shared/replay";
 
+const LINES = [
+  ["Brand design, 6 days", "$4,200.00"],
+  ["Print proofs", "$600.00"],
+  ["Total", "$4,800.00"],
+] as const;
+
 const TONES: StampTone[] = ["approved", "verified", "paid", "used", "void", "draft", "confidential", "custom"];
 
 export default function StampDemo() {
+  const [tone, setTone] = React.useState<StampTone>("paid");
   const [stamped, setStamped] = React.useState(true);
-  const [tone, setTone] = React.useState<StampTone>("approved");
 
-  const applyTone = (next: StampTone) => {
+  const press = (next: StampTone) => {
     setTone(next);
     setStamped(false);
     requestAnimationFrame(() => setStamped(true));
   };
 
   return (
-    <div className="flex w-full max-w-md flex-col items-center gap-5 overflow-x-clip px-2 py-2">
+    <div className="flex w-full max-w-md flex-col items-center gap-6 px-2 py-4">
       <StampFrame
         className="w-full"
         placement="top-right"
-        stamp={<Stamp tone={tone} date="2026-12-08" code="AUD-4091" stamped={stamped} />}
+        stamp={<Stamp tone={tone} date="Dec 8, 2026" stamped={stamped} />}
       >
         <Card>
           <CardHeader>
-            <CardTitle>Invoice #4091</CardTitle>
-            <CardDescription>Q4 platform architecture & design system audit</CardDescription>
+            <CardTitle>Invoice 4091</CardTitle>
+            <CardDescription>Halyard Studio</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <div className="flex items-center justify-between border-b border-line pb-2">
-              <span className="text-muted-foreground">Subtotal</span>
-              <span className="font-mono text-foreground">$4,800.00</span>
-            </div>
-            <div className="flex items-center justify-between border-b border-line pb-2">
-              <span className="text-muted-foreground">Reviewer</span>
-              <span className="text-foreground">Bibz Systems</span>
-            </div>
-            <div className="flex items-center justify-between font-medium">
-              <span className="text-muted-foreground">Total due</span>
-              <span className="font-mono text-foreground">$4,800.00</span>
-            </div>
+          <CardContent>
+            <dl className="divide-y divide-line text-sm">
+              {LINES.map(([label, amount]) => (
+                <div key={label} className="flex justify-between py-2.5 last:pb-0 last:font-medium">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="tabular-nums">{amount}</dd>
+                </div>
+              ))}
+            </dl>
           </CardContent>
         </Card>
       </StampFrame>
-
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <Button size="sm" onClick={() => setStamped((v) => !v)}>
-          <StampIcon className="size-3.5" />
-          {stamped ? "Clear stamp" : "Stamp document"}
-        </Button>
-        {(["approved", "paid", "draft", "void", "confidential"] as const).map((t) => (
-          <Button
-            key={t}
-            size="xs"
-            variant={tone === t ? "secondary" : "ghost"}
-            onClick={() => applyTone(t)}
-            className="capitalize"
-          >
+      <div className="flex gap-2">
+        {(["paid", "approved", "void"] as const).map((t) => (
+          <Button key={t} size="sm" variant="outline" onClick={() => press(t)} className="capitalize">
             {t}
           </Button>
         ))}
@@ -77,7 +67,7 @@ export const variants = {
           <Stamp
             key={tone}
             tone={tone}
-            date="2026-12-08"
+            date="Dec 8, 2026"
             tilt={i % 2 === 0 ? -7 : 5}
             label={tone === "custom" ? "INTERNAL" : undefined}
           />
@@ -89,16 +79,16 @@ export const variants = {
     <Replay>
       <div className="flex flex-wrap items-center justify-center gap-8 py-4">
         <div className="flex flex-col items-center gap-3">
-          <Stamp tone="verified" frame="double" date="2026-12-08" tilt={-6} />
-          <span className="font-mono text-xs text-muted-foreground">double</span>
+          <Stamp tone="verified" frame="double" date="Dec 8, 2026" tilt={-6} />
+          <span className="text-xs text-muted-foreground">double</span>
         </div>
         <div className="flex flex-col items-center gap-3">
           <Stamp tone="approved" frame="solid" code="OK-204" tilt={4} />
-          <span className="font-mono text-xs text-muted-foreground">solid</span>
+          <span className="text-xs text-muted-foreground">solid</span>
         </div>
         <div className="flex flex-col items-center gap-3">
           <Stamp tone="draft" frame="dashed" date="REV-03" tilt={-5} />
-          <span className="font-mono text-xs text-muted-foreground">dashed</span>
+          <span className="text-xs text-muted-foreground">dashed</span>
         </div>
       </div>
     </Replay>

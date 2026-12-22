@@ -16,7 +16,6 @@ import TennisBallIcon from "@hugeicons/core-free-icons/TennisBallIcon";
 import TentIcon from "@hugeicons/core-free-icons/TentIcon";
 import TentTreeIcon from "@hugeicons/core-free-icons/TentTreeIcon";
 import ComputerTerminal01Icon from "@hugeicons/core-free-icons/ComputerTerminal01Icon";
-import TestTubeIcon from "@hugeicons/core-free-icons/TestTubeIcon";
 import TestTubeDiagonalIcon from "@hugeicons/core-free-icons/TestTubeDiagonalIcon";
 import TestTubesIcon from "@hugeicons/core-free-icons/TestTubesIcon";
 import TextAlignJustifyCenterIcon from "@hugeicons/core-free-icons/TextAlignJustifyCenterIcon";
@@ -42,7 +41,6 @@ import TimelineIcon from "@hugeicons/core-free-icons/TimelineIcon";
 import Clock03Icon from "@hugeicons/core-free-icons/Clock03Icon";
 import TimerOffIcon from "@hugeicons/core-free-icons/TimerOffIcon";
 import TimerResetIcon from "@hugeicons/core-free-icons/TimerResetIcon";
-import ToggleLeftIcon from "@hugeicons/core-free-icons/ToggleLeftIcon";
 import ToggleRightIcon from "@hugeicons/core-free-icons/ToggleRightIcon";
 import Toilet01Icon from "@hugeicons/core-free-icons/Toilet01Icon";
 import ToolCaseIcon from "@hugeicons/core-free-icons/ToolCaseIcon";
@@ -159,6 +157,7 @@ import WifiSyncIcon from "@hugeicons/core-free-icons/WifiSyncIcon";
 import WifiZeroIcon from "@hugeicons/core-free-icons/WifiZeroIcon";
 import WindArrowDownIcon from "@hugeicons/core-free-icons/WindArrowDownIcon";
 import WormIcon from "@hugeicons/core-free-icons/WormIcon";
+import CircleXIcon from "@hugeicons/core-free-icons/CircleXIcon";
 import XLineTopIcon from "@hugeicons/core-free-icons/XLineTopIcon";
 import ZapOffIcon from "@hugeicons/core-free-icons/ZapOffIcon";
 import ZodiacAquariusIcon from "@hugeicons/core-free-icons/ZodiacAquariusIcon";
@@ -191,7 +190,6 @@ export const icons: Table = {
   Tent: hi(TentIcon),
   TentTree: hi(TentTreeIcon),
   TerminalSquare: hi(ComputerTerminal01Icon),
-  TestTube: hi(TestTubeIcon),
   TestTubeDiagonal: hi(TestTubeDiagonalIcon),
   TestTubes: hi(TestTubesIcon),
   TextAlignJustifyCenter: hi(TextAlignJustifyCenterIcon),
@@ -217,7 +215,6 @@ export const icons: Table = {
   Timer: hi(Clock03Icon),
   TimerOff: hi(TimerOffIcon),
   TimerReset: hi(TimerResetIcon),
-  ToggleLeft: hi(ToggleLeftIcon),
   ToggleRight: hi(ToggleRightIcon),
   Toilet: hi(Toilet01Icon),
   ToolCase: hi(ToolCaseIcon),
@@ -336,6 +333,7 @@ export const icons: Table = {
   WifiZero: hi(WifiZeroIcon),
   WindArrowDown: hi(WindArrowDownIcon),
   Worm: hi(WormIcon),
+  XCircle: hi(CircleXIcon),
   XLineTop: hi(XLineTopIcon),
   ZapOff: hi(ZapOffIcon),
   ZodiacAquarius: hi(ZodiacAquariusIcon),

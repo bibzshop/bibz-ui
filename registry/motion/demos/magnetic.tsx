@@ -2,13 +2,26 @@ import { Button } from "@/registry/base/ui/button";
 import { ArrowRight, Bell, Heart, Mail } from "@/registry/core/lib/icons";
 import { Magnetic } from "@/registry/motion/ui/magnetic";
 
+const LINKS = [
+  { Icon: Bell, label: "Notifications" },
+  { Icon: Mail, label: "Messages" },
+  { Icon: Heart, label: "Favorites" },
+];
+
 export default function MagneticDemo() {
   return (
-    <div className="flex max-w-md flex-col items-center gap-5 text-center">
-      <h2 className="text-balance text-3xl font-semibold tracking-tight text-foreground">Ready when you are</h2>
-      <p className="text-pretty text-muted-foreground">Bring the pointer close: the button leans in to meet it.</p>
-      <Magnetic>
-        <Button size="lg" className="rounded-full px-8">
+    <div className="flex h-72 w-full max-w-xl flex-col items-center justify-center gap-10">
+      <div className="flex items-center gap-6">
+        {LINKS.map(({ Icon, label }) => (
+          <Magnetic key={label} strength={0.5} radius={36} asChild>
+            <Button variant="outline" size="icon" aria-label={label} className="size-14 rounded-full [&_svg]:size-5">
+              <Icon />
+            </Button>
+          </Magnetic>
+        ))}
+      </div>
+      <Magnetic radius={90}>
+        <Button size="lg" className="h-14 rounded-full px-8 text-base has-[>svg]:px-8">
           Start free trial <ArrowRight />
         </Button>
       </Magnetic>
@@ -17,20 +30,12 @@ export default function MagneticDemo() {
 }
 
 export const variants = {
-  "Icon row, strong pull": () => (
-    <div className="flex gap-4">
-      {[
-        { Icon: Bell, label: "Notifications" },
-        { Icon: Mail, label: "Messages" },
-        { Icon: Heart, label: "Favourites" },
-      ].map(({ Icon, label }) => (
-        <Magnetic key={label} strength={0.6} radius={40} asChild>
-          <Button variant="outline" size="icon" aria-label={label}>
-            <Icon />
-          </Button>
-        </Magnetic>
-      ))}
-    </div>
+  "Strong pull": () => (
+    <Magnetic strength={0.8} radius={120}>
+      <Button size="lg" variant="outline">
+        Catch me
+      </Button>
+    </Magnetic>
   ),
 };
 

@@ -30,16 +30,18 @@ export function TextShimmer({
 }: TextShimmerProps) {
   const ref = useAnime<HTMLElement>(
     (ctx) => {
-      ctx.animate(
+      const flow = variant === "gradient";
+      const sweep = duration ?? ctx.roles.duration.slower * (flow ? 9 : 4);
+      const rest = flow ? 0 : ctx.roles.duration.slower * 2;
+      const [from, to] = flow ? ["0% 50%", "100% 50%"] : ["150% 50%", "-50% 50%"];
+      ctx.loop(
         ctx.root,
-        {
-          backgroundPosition: variant === "gradient" ? ["0% 50%", "100% 50%"] : ["150% 50%", "-50% 50%"],
-          duration: duration ?? ctx.roles.duration.slower * (variant === "gradient" ? 9 : 5),
-          ease: variant === "gradient" ? "linear" : ctx.roles.ease.standard,
-          loop: true,
-          loopDelay: variant === "gradient" ? 0 : ctx.roles.duration.slower,
-        },
-        { reduced: "skip", whileVisible: true },
+        [
+          { backgroundPosition: from, easing: flow ? "linear" : "ease-in-out" },
+          { backgroundPosition: to, offset: sweep / (sweep + rest) },
+          { backgroundPosition: to },
+        ],
+        { duration: sweep + rest },
       );
       return undefined;
     },

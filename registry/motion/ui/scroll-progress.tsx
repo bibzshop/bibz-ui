@@ -9,7 +9,6 @@
  * `position` ("top" fixed to the viewport, "static" in the flow), `className`
  * (height, colour: `bg-primary` by default).
  */
-import { onScroll } from "animejs";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
@@ -30,31 +29,35 @@ export function ScrollProgress({
   ...props
 }: ScrollProgressProps) {
   const ref = useAnime<HTMLDivElement>(
-    (ctx) =>
+    (ctx) => {
+      let stop = () => {};
       // A ref container is attached after this layout effect when it is a
       // later sibling or a parent: resolve it once the commit is done.
       ctx.defer(() => {
         const given =
           container && typeof container === "object" && "current" in container ? container.current : container;
         const scroller = typeof given === "string" ? document.querySelector<HTMLElement>(given) : given;
-        const target = scroller ? scroller.firstElementChild : document.body;
-        if (!target) return;
-        ctx.animate(
-          ctx.root,
-          {
-            scaleX: [0, 1],
-            ease: "linear",
-            autoplay: onScroll({
-              container: scroller ?? undefined,
-              target,
-              enter: "top top",
-              leave: "bottom bottom",
-              sync: ctx.reduced || smooth <= 0 ? true : Math.min(1, Math.max(0.01, 1 - smooth)),
-            }),
-          },
-          { reduced: "keep" },
-        );
-      }),
+        if (container && !scroller) return;
+        const el = scroller ?? document.documentElement;
+        const source: HTMLElement | Window = scroller ?? window;
+        const lag = ctx.reduced ? 0 : Math.max(0, Math.min(1, smooth)) * 600;
+        const bar = lag > 0 ? ctx.animatable<"scaleX">(ctx.root, { scaleX: lag, ease: "out(3)" }) : null;
+        const update = () => {
+          const room = el.scrollHeight - el.clientHeight;
+          const read = room > 0 ? Math.min(1, Math.max(0, el.scrollTop / room)) : 0;
+          if (bar) bar.scaleX(read);
+          else ctx.root.style.transform = `scaleX(${read})`;
+        };
+        update();
+        source.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        stop = () => {
+          source.removeEventListener("scroll", update);
+          window.removeEventListener("resize", update);
+        };
+      });
+      return () => stop();
+    },
     [container, smooth],
   );
 

@@ -2,20 +2,29 @@ import { TextScramble } from "@/registry/motion/ui/text-scramble";
 
 import { Replay } from "./shared/replay";
 
+const FLIGHTS = [
+  { time: "18:05", to: "OSLO", status: "BOARDING" },
+  { time: "18:20", to: "LISBON", status: "GATE B12" },
+  { time: "18:45", to: "SINGAPORE", status: "ON TIME" },
+  { time: "19:10", to: "MONTREAL", status: "DELAYED" },
+];
+
 export default function TextScrambleDemo() {
   return (
     <Replay>
-      <div className="grid w-full max-w-md gap-3 rounded-(--card-radius) border border-line bg-surface-raised p-6 font-mono">
-        <TextScramble as="span" className="text-xs uppercase tracking-widest text-muted-foreground" delay={100}>
-          Incoming transmission
-        </TextScramble>
-        <TextScramble as="h2" className="text-3xl font-semibold tracking-tight text-foreground" delay={400}>
-          DECRYPTING SIGNAL
-        </TextScramble>
-        <TextScramble as="p" cursor className="text-sm text-primary" from="random" delay={1000}>
-          Relay 7 online. 42 nodes answering.
-        </TextScramble>
-      </div>
+      <dl className="grid w-full max-w-md gap-px overflow-hidden rounded-(--card-radius) border border-line bg-line font-mono shadow-(--card-shadow)">
+        {FLIGHTS.map((f, i) => (
+          <div key={f.to} className="grid grid-cols-[4rem_1fr_auto] items-baseline gap-4 bg-surface-raised px-5 py-3.5">
+            <dt className="text-sm text-muted-foreground tabular-nums">{f.time}</dt>
+            <dd className="text-lg font-semibold">
+              <TextScramble delay={i * 80}>{f.to}</TextScramble>
+            </dd>
+            <dd className="text-sm">
+              <TextScramble delay={i * 80 + 120}>{f.status}</TextScramble>
+            </dd>
+          </div>
+        ))}
+      </dl>
     </Replay>
   );
 }

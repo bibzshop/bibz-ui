@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Button } from "@/registry/base/ui/button";
 import { Dither } from "@/registry/fx/ui/dither";
 
 /** An inline artwork (no network): three soft blobs, dithered into the palette. */
@@ -11,9 +12,11 @@ const ARTWORK = `data:image/svg+xml,${encodeURIComponent(
   </svg>`,
 )}`;
 
+const FRAME = "relative flex h-48 items-end overflow-hidden rounded-(--card-radius) border border-line";
+
 function Caption({ children }: { children: ReactNode }) {
   return (
-    <div className="relative rounded-(--card-radius) border border-line bg-surface-raised/80 px-3 py-1.5 font-mono text-xs shadow-(--card-shadow) backdrop-blur-sm">
+    <div className="relative m-2 rounded-(--card-radius) border border-line bg-surface-raised px-2 py-1 font-mono text-xs">
       {children}
     </div>
   );
@@ -21,14 +24,25 @@ function Caption({ children }: { children: ReactNode }) {
 
 export default function DitherDemo() {
   return (
-    <div className="relative flex h-full items-end p-8">
-      <Dither opacity={0.9} />
-      <div className="relative max-w-sm rounded-(--card-radius) border border-line bg-surface-raised p-5 shadow-(--card-shadow)">
-        <h3 className="font-semibold type-display">Ordered dithering</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          A drifting field through an 8×8 Bayer matrix, tinted from the page to the accent. Change the palette, the mode
-          or the Texture dial: it follows.
+    <div className="relative flex h-full min-h-[inherit] p-6 sm:items-center sm:p-12">
+      <Dither
+        mode="dot"
+        cellSize={4}
+        shape="side-right"
+        wave={0.5}
+        opacity={0.95}
+        interactive
+        className="max-sm:top-1/2"
+      />
+      <div className="relative max-w-sm">
+        <h3 className="text-3xl font-semibold text-balance type-display sm:text-4xl">Every deploy, on the record</h3>
+        <p className="mt-3 text-pretty text-muted-foreground">
+          Release notes, rollbacks and approvals in one timeline your whole team can read.
         </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Button>Start a project</Button>
+          <Button variant="outline">Read the docs</Button>
+        </div>
       </div>
     </div>
   );
@@ -38,48 +52,48 @@ export const layout = "fullscreen";
 
 export const variants = {
   "Halftone dots": () => (
-    <div className="flex h-48 items-end">
+    <div className={FRAME}>
       <Dither mode="dot" cellSize={5} opacity={0.9} />
       <Caption>mode="dot" cellSize=5</Caption>
     </div>
   ),
   "Square cells": () => (
-    <div className="flex h-48 items-end">
+    <div className={FRAME}>
       <Dither mode="block" cellSize={3} levels={4} opacity={0.9} />
       <Caption>mode="block" cellSize=3</Caption>
     </div>
   ),
   "LED panel": () => (
-    <div className="flex h-48 items-end">
+    <div className={FRAME}>
       <Dither mode="led" cellSize={8} wave={0.8} opacity={1} />
       <Caption>mode="led" wave=0.8</Caption>
     </div>
   ),
   Artwork: () => (
-    <div className="flex h-48 items-end">
+    <div className={FRAME}>
       <Dither src={ARTWORK} mode="block" cellSize={3} opacity={1} />
       <Caption>src=artwork</Caption>
     </div>
   ),
   "Corner, quiet": () => (
-    <div className="flex h-48 items-start">
+    <div className="relative flex h-48 items-start overflow-hidden rounded-(--card-radius) border border-line p-4">
       <Dither shape="corner" opacity={0.5} />
       <div className="relative">
         <div className="text-xs text-muted-foreground">Revenue</div>
-        <div className="text-3xl font-semibold tabular-nums">€48,210</div>
+        <div className="text-3xl font-semibold tabular-nums">$48,210</div>
       </div>
     </div>
   ),
   "Two-bit, slow": () => (
-    <div className="flex h-48 items-end">
+    <div className={FRAME}>
       <Dither mode="block" levels={2} cellSize={4} fps={4} wave={0} opacity={0.8} />
       <Caption>levels=2</Caption>
     </div>
   ),
   Interactive: () => (
-    <div className="relative flex h-48 items-end overflow-hidden rounded-(--card-radius)">
+    <div className={FRAME}>
       <Dither mode="dot" cellSize={4} interactive waveRadius={140} opacity={0.95} />
-      <Caption>interactive waveRadius=140 · move pointer</Caption>
+      <Caption>interactive waveRadius=140</Caption>
     </div>
   ),
 };

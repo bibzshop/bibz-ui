@@ -5,7 +5,6 @@ import { CableCar as PCableCar } from "@phosphor-icons/react/dist/csr/CableCar";
 import { Cake as PCake } from "@phosphor-icons/react/dist/csr/Cake";
 import { Calculator as PCalculator } from "@phosphor-icons/react/dist/csr/Calculator";
 import { CalendarCheck as PCalendarCheck } from "@phosphor-icons/react/dist/csr/CalendarCheck";
-import { CalendarDots as PCalendarDots } from "@phosphor-icons/react/dist/csr/CalendarDots";
 import { CalendarHeart as PCalendarHeart } from "@phosphor-icons/react/dist/csr/CalendarHeart";
 import { CalendarMinus as PCalendarMinus } from "@phosphor-icons/react/dist/csr/CalendarMinus";
 import { CalendarSlash as PCalendarSlash } from "@phosphor-icons/react/dist/csr/CalendarSlash";
@@ -23,6 +22,7 @@ import { Certificate as PCertificate } from "@phosphor-icons/react/dist/csr/Cert
 import { ChartBar as PChartBar } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { ChartPie as PChartPie } from "@phosphor-icons/react/dist/csr/ChartPie";
 import { ChartScatter as PChartScatter } from "@phosphor-icons/react/dist/csr/ChartScatter";
+import { CheckCircle as PCheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { Cheese as PCheese } from "@phosphor-icons/react/dist/csr/Cheese";
 import { ChefHat as PChefHat } from "@phosphor-icons/react/dist/csr/ChefHat";
 import { CaretDoubleDown as PCaretDoubleDown } from "@phosphor-icons/react/dist/csr/CaretDoubleDown";
@@ -33,7 +33,6 @@ import { Church as PChurch } from "@phosphor-icons/react/dist/csr/Church";
 import { Cigarette as PCigarette } from "@phosphor-icons/react/dist/csr/Cigarette";
 import { CigaretteSlash as PCigaretteSlash } from "@phosphor-icons/react/dist/csr/CigaretteSlash";
 import { ArrowCircleLeft as PArrowCircleLeft } from "@phosphor-icons/react/dist/csr/ArrowCircleLeft";
-import { CheckCircle as PCheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { CurrencyCircleDollar as PCurrencyCircleDollar } from "@phosphor-icons/react/dist/csr/CurrencyCircleDollar";
 import { DotsThreeCircle as PDotsThreeCircle } from "@phosphor-icons/react/dist/csr/DotsThreeCircle";
 import { WarningCircle as PWarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
@@ -78,7 +77,6 @@ export const icons: Table = {
   Cake: PCake,
   Calculator: PCalculator,
   CalendarCheck: PCalendarCheck,
-  CalendarDays: PCalendarDots,
   CalendarHeart: PCalendarHeart,
   CalendarMinus: PCalendarMinus,
   CalendarOff: PCalendarSlash,
@@ -98,6 +96,7 @@ export const icons: Table = {
   ChartNoAxesColumn: PChartBar,
   ChartPie: PChartPie,
   ChartScatter: PChartScatter,
+  CheckCircle: PCheckCircle,
   Cheese: PCheese,
   ChefHat: PChefHat,
   ChevronsDown: PCaretDoubleDown,

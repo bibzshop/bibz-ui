@@ -20,7 +20,7 @@ import * as React from "react";
 import { cn, effectClass } from "@/registry/core/lib/utils";
 import { parseCssColor } from "@/registry/fx/lib/dither-kit/colors";
 import { BAYER8, clamp01 } from "@/registry/fx/lib/dither-kit/core";
-import { watchTheme } from "@/registry/fx/lib/dither-kit/theme-watch";
+import { createFrameLoop, type FrameLoop } from "@/registry/fx/lib/fx-core/frames";
 import { prefersReducedMotion, watchReducedMotion } from "@/registry/fx/lib/fx-core/liveness";
 import { useComponentEffect, useInsideEffectSurface } from "@/registry/fx/ui/effect-surface";
 
@@ -98,7 +98,9 @@ function buildToneRamp(
   }
 
   let stops: Rgb255[];
-  if (tone === "foreground") {
+  // A neutral accent (black on white) is the ink itself: as a midtone it would paint half the picture black.
+  const neutral = Math.abs(luma255(primary) - luma255(dark ? bg : fg)) < 0.12;
+  if (tone === "foreground" || neutral) {
     stops = dark ? [bg, fg] : [fg, bg];
   } else if (tone === "primary") {
     stops = dark
@@ -123,6 +125,35 @@ function buildToneRamp(
   }
 
   return ramp;
+}
+
+/**
+ * Four tones cannot hold a photo's full range: a dark one comes out solid ink. Stretches the
+ * darkest and lightest 2 % to the ends, then bends the curve so the mean lands near the middle.
+ */
+function autoLevels(px: Uint8ClampedArray): (lum: number) => number {
+  const bins = new Uint32Array(256);
+  let sum = 0;
+  const count = px.length / 4;
+  for (let p = 0; p < px.length; p += 4) {
+    const l = Math.round(0.2126 * px[p]! + 0.7152 * px[p + 1]! + 0.0722 * px[p + 2]!);
+    bins[l] = bins[l]! + 1;
+    sum += l;
+  }
+  const at = (share: number) => {
+    let seen = 0;
+    let i = 0;
+    for (; i < 255; i += 1) {
+      seen += bins[i]!;
+      if (seen >= share * count) break;
+    }
+    return i / 255;
+  };
+  const lo = at(0.02);
+  const range = Math.max(0.35, at(0.98) - lo);
+  const mean = Math.max(0.05, Math.min(0.95, (sum / count / 255 - lo) / range));
+  const gamma = Math.max(0.5, Math.min(1.8, Math.log(0.46) / Math.log(mean)));
+  return (lum) => clamp01((lum - lo) / range) ** gamma;
 }
 
 export interface DitherImageProps extends React.ComponentPropsWithoutRef<"div"> {
@@ -202,104 +233,65 @@ export function DitherImage({
     if (!host || !canvas) return;
 
     const led = effectiveMode === "led";
-    const ctx = canvas.getContext("2d", { alpha: led });
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) {
       setPainted(false);
       return;
     }
 
-    const buf = document.createElement("canvas");
-    const bctx = buf.getContext("2d", { willReadFrequently: true });
-    if (!bctx) {
-      setPainted(false);
-      return;
-    }
+    let gone = false;
+    let width = 1;
+    let height = 1;
+    let loop: FrameLoop | undefined;
 
-    let cancelled = false;
-    let loadedImg: HTMLImageElement | null = null;
+    // One canvas pixel per cell, scaled up by the browser: the same picture as a
+    // full-resolution canvas, for a fraction of the memory.
+    const paintImage = (img: HTMLImageElement) => {
+      const cols = Math.ceil(width / cell);
+      const rows = Math.ceil(height / cell);
+      canvas.width = cols;
+      canvas.height = rows;
+      canvas.style.width = `${cols * cell}px`;
+      canvas.style.height = `${rows * cell}px`;
 
-    const paintImage = () => {
-      if (cancelled || !loadedImg) return;
-      const rect = host.getBoundingClientRect();
-      const natW = loadedImg.naturalWidth || loadedImg.width || 320;
-      const natH = loadedImg.naturalHeight || loadedImg.height || 200;
-      const w = Math.max(1, Math.round(rect.width > 1 ? rect.width : natW));
-      const h = Math.max(1, Math.round(rect.height > 1 ? rect.height : natH));
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const cw = Math.max(1, Math.round(w / cell));
-      const ch = Math.max(1, Math.round(h / cell));
-
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      buf.width = cw;
-      buf.height = ch;
-
-      // Exact object-cover projection into the low-res Bayer cell buffer.
-      const scale = Math.max(cw / natW, ch / natH);
+      // `object-cover`, in cell space.
+      const natW = img.naturalWidth || img.width || 320;
+      const natH = img.naturalHeight || img.height || 200;
+      const scale = Math.max(cols / natW, rows / natH);
       const dw = natW * scale;
       const dh = natH * scale;
-      const dx = (cw - dw) / 2;
-      const dy = (ch - dh) / 2;
 
       try {
-        bctx.clearRect(0, 0, cw, ch);
-        bctx.drawImage(loadedImg, dx, dy, dw, dh);
-        const srcData = bctx.getImageData(0, 0, cw, ch);
-        const px = srcData.data;
-        const out = bctx.createImageData(cw, ch);
-        const dst = out.data;
+        ctx.drawImage(img, (cols - dw) / 2, (rows - dh) / 2, dw, dh);
+        const data = ctx.getImageData(0, 0, cols, rows);
+        const px = data.data;
         const top = steps - 1;
-
-        if (tone === "color") {
-          for (let y = 0; y < ch; y += 1) {
-            const row = (y & 7) << 3;
-            for (let x = 0; x < cw; x += 1) {
-              const p = (y * cw + x) << 2;
-              const bayer = (BAYER8[row + (x & 7)]! - 0.5) / top;
-              const r = clamp01((px[p]! / 255 - 0.5) * safeContrast + 0.5);
-              const g = clamp01((px[p + 1]! / 255 - 0.5) * safeContrast + 0.5);
-              const b = clamp01((px[p + 2]! / 255 - 0.5) * safeContrast + 0.5);
-              const qr = Math.max(0, Math.min(top, Math.round((r + bayer) * top)));
-              const qg = Math.max(0, Math.min(top, Math.round((g + bayer) * top)));
-              const qb = Math.max(0, Math.min(top, Math.round((b + bayer) * top)));
-              dst[p] = Math.round((qr / top) * 255);
-              dst[p + 1] = Math.round((qg / top) * 255);
-              dst[p + 2] = Math.round((qb / top) * 255);
-              if (led) {
-                const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-                dst[p + 3] = Math.round(ledAlpha(lum) * px[p + 3]!);
-              } else {
-                dst[p + 3] = px[p + 3]!;
-              }
+        const quantise = (v: number, threshold: number) =>
+          Math.max(0, Math.min(top, Math.round((clamp01((v - 0.5) * safeContrast + 0.5) + threshold) * top)));
+        const level = autoLevels(px);
+        const ramp = tone === "color" ? null : buildToneRamp(host, tone, steps, led);
+        for (let y = 0, p = 0; y < rows; y += 1) {
+          const row = (y & 7) << 3;
+          for (let x = 0; x < cols; x += 1, p += 4) {
+            const threshold = (BAYER8[row + (x & 7)]! - 0.5) / top;
+            const lum = (0.2126 * px[p]! + 0.7152 * px[p + 1]! + 0.0722 * px[p + 2]!) / 255;
+            if (ramp) {
+              const c = quantise(level(lum), threshold) << 2;
+              px[p] = ramp[c]!;
+              px[p + 1] = ramp[c + 1]!;
+              px[p + 2] = ramp[c + 2]!;
+              px[p + 3] = ramp[c + 3]!;
+              continue;
             }
-          }
-        } else {
-          const ramp = buildToneRamp(host, tone, steps, led);
-          for (let y = 0; y < ch; y += 1) {
-            const row = (y & 7) << 3;
-            for (let x = 0; x < cw; x += 1) {
-              const p = (y * cw + x) << 2;
-              const lum = (0.2126 * px[p]! + 0.7152 * px[p + 1]! + 0.0722 * px[p + 2]!) / 255;
-              const contrasted = clamp01((lum - 0.5) * safeContrast + 0.5);
-              const threshold = (BAYER8[row + (x & 7)]! - 0.5) / top;
-              const level = Math.max(0, Math.min(top, Math.round((contrasted + threshold) * top)));
-              const c = level << 2;
-              dst[p] = ramp[c]!;
-              dst[p + 1] = ramp[c + 1]!;
-              dst[p + 2] = ramp[c + 2]!;
-              dst[p + 3] = ramp[c + 3]!;
-            }
+            for (let k = p; k < p + 3; k += 1) px[k] = (quantise(px[k]! / 255, threshold) / top) * 255;
+            if (led) px[p + 3] = ledAlpha(clamp01((lum - 0.5) * safeContrast + 0.5)) * px[p + 3]!;
           }
         }
-
-        bctx.putImageData(out, 0, 0);
-        ctx.imageSmoothingEnabled = false;
-        if (led) ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(buf, 0, 0, cw, ch, 0, 0, canvas.width, canvas.height);
-        if (!cancelled) setPainted(true);
+        ctx.putImageData(data, 0, 0);
+        setPainted(true);
       } catch {
         // Cross-origin tainted canvas or restricted context: stay on CSS halftone fallback.
-        if (!cancelled) setPainted(false);
+        setPainted(false);
       }
     };
 
@@ -309,27 +301,27 @@ export function DitherImage({
       img.crossOrigin = "anonymous";
     }
     img.onload = () => {
-      if (cancelled) return;
-      loadedImg = img;
-      paintImage();
+      if (gone) return;
+      // A still: painted again when its size or the theme changes, once it is seen.
+      loop = createFrameLoop(host, {
+        fps: 1,
+        animated: false,
+        resize(w, h) {
+          width = w;
+          height = h;
+        },
+        retint() {},
+        draw: () => paintImage(img),
+      });
     };
     img.onerror = () => {
-      if (!cancelled) setPainted(false);
+      if (!gone) setPainted(false);
     };
     img.src = src;
 
-    const unwatchTheme = watchTheme(paintImage);
-
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(paintImage);
-      ro.observe(host);
-    }
-
     return () => {
-      cancelled = true;
-      unwatchTheme();
-      ro?.disconnect();
+      gone = true;
+      loop?.dispose();
     };
   }, [src, effectiveActive, effectiveMode, tone, cell, steps, safeContrast]);
 
@@ -437,11 +429,10 @@ export function DitherImage({
       {/* Genuine 8×8 Bayer ordered dithering canvas. */}
       {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a canvas is not focusable. */}
       <canvas
-        key={effectiveMode === "led" ? "led" : "halftone"}
         ref={canvasRef}
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-0 z-10 block h-full w-full",
+          "pointer-events-none absolute top-0 left-0 z-10 block max-w-none [image-rendering:pixelated]",
           !reducedMotion && "transition-opacity duration-slow",
           effectiveActive && painted ? "opacity-100" : "opacity-0",
         )}

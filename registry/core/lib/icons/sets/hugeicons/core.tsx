@@ -39,6 +39,7 @@ import Bug01Icon from "@hugeicons/core-free-icons/Bug01Icon";
 import BankIcon from "@hugeicons/core-free-icons/BankIcon";
 import Calendar01Icon from "@hugeicons/core-free-icons/Calendar01Icon";
 import CalendarClockIcon from "@hugeicons/core-free-icons/CalendarClockIcon";
+import CalendarDaysIcon from "@hugeicons/core-free-icons/CalendarDaysIcon";
 import Camera01Icon from "@hugeicons/core-free-icons/Camera01Icon";
 import TextCheckIcon from "@hugeicons/core-free-icons/TextCheckIcon";
 import CaptionsOffIcon from "@hugeicons/core-free-icons/CaptionsOffIcon";
@@ -47,7 +48,6 @@ import ChartGanttIcon from "@hugeicons/core-free-icons/ChartGanttIcon";
 import Chart03Icon from "@hugeicons/core-free-icons/Chart03Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import CheckCheckIcon from "@hugeicons/core-free-icons/CheckCheckIcon";
-import CircleCheckBigIcon from "@hugeicons/core-free-icons/CircleCheckBigIcon";
 import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
@@ -158,6 +158,7 @@ import LightbulbIcon from "@hugeicons/core-free-icons/LightbulbIcon";
 import LinkIcon from "@hugeicons/core-free-icons/LinkIcon";
 import Menu01Icon from "@hugeicons/core-free-icons/Menu01Icon";
 import ListChecksIcon from "@hugeicons/core-free-icons/ListChecksIcon";
+import ListFilterIcon from "@hugeicons/core-free-icons/ListFilterIcon";
 import ListOrderedIcon from "@hugeicons/core-free-icons/ListOrderedIcon";
 import ListTodoIcon from "@hugeicons/core-free-icons/ListTodoIcon";
 import Loading03Icon from "@hugeicons/core-free-icons/Loading03Icon";
@@ -255,6 +256,8 @@ import ShieldCheckIcon from "@hugeicons/core-free-icons/ShieldCheckIcon";
 import ShoppingBag01Icon from "@hugeicons/core-free-icons/ShoppingBag01Icon";
 import ShoppingCart01Icon from "@hugeicons/core-free-icons/ShoppingCart01Icon";
 import ShuffleIcon from "@hugeicons/core-free-icons/ShuffleIcon";
+import SkipBackIcon from "@hugeicons/core-free-icons/SkipBackIcon";
+import SkipForwardIcon from "@hugeicons/core-free-icons/SkipForwardIcon";
 import SlashIcon from "@hugeicons/core-free-icons/SlashIcon";
 import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon";
 import SmartphoneIcon from "@hugeicons/core-free-icons/SmartphoneIcon";
@@ -265,7 +268,6 @@ import SquareDashedMousePointerIcon from "@hugeicons/core-free-icons/SquareDashe
 import SquarePenIcon from "@hugeicons/core-free-icons/SquarePenIcon";
 import PlayCircleIcon from "@hugeicons/core-free-icons/PlayCircleIcon";
 import SquareTerminalIcon from "@hugeicons/core-free-icons/SquareTerminalIcon";
-import StampIcon from "@hugeicons/core-free-icons/StampIcon";
 import StarIcon from "@hugeicons/core-free-icons/StarIcon";
 import StickyNote01Icon from "@hugeicons/core-free-icons/StickyNote01Icon";
 import StrikethroughIcon from "@hugeicons/core-free-icons/StrikethroughIcon";
@@ -277,12 +279,14 @@ import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import Target02Icon from "@hugeicons/core-free-icons/Target02Icon";
 import Telescope01Icon from "@hugeicons/core-free-icons/Telescope01Icon";
 import CommandIcon from "@hugeicons/core-free-icons/CommandIcon";
+import TestTubeIcon from "@hugeicons/core-free-icons/TestTubeIcon";
 import TextAlignCenterIcon from "@hugeicons/core-free-icons/TextAlignCenterIcon";
 import TextAlignEndIcon from "@hugeicons/core-free-icons/TextAlignEndIcon";
 import TextAlignJustifyIcon from "@hugeicons/core-free-icons/TextAlignJustifyIcon";
 import TextAlignStartIcon from "@hugeicons/core-free-icons/TextAlignStartIcon";
 import ThumbsDownIcon from "@hugeicons/core-free-icons/ThumbsDownIcon";
 import ThumbsUpIcon from "@hugeicons/core-free-icons/ThumbsUpIcon";
+import ToggleLeftIcon from "@hugeicons/core-free-icons/ToggleLeftIcon";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
 import ChartDownIcon from "@hugeicons/core-free-icons/ChartDownIcon";
 import ChartUpIcon from "@hugeicons/core-free-icons/ChartUpIcon";
@@ -354,6 +358,7 @@ export const icons: Table = {
   Building2: hi(BankIcon),
   Calendar: hi(Calendar01Icon),
   CalendarClock: hi(CalendarClockIcon),
+  CalendarDays: hi(CalendarDaysIcon),
   Camera: hi(Camera01Icon),
   Captions: hi(TextCheckIcon),
   CaptionsOff: hi(CaptionsOffIcon),
@@ -363,7 +368,6 @@ export const icons: Table = {
   ChartLine: hi(Chart03Icon),
   Check: hi(Tick02Icon),
   CheckCheck: hi(CheckCheckIcon),
-  CheckCircle: hi(CircleCheckBigIcon),
   CheckCircle2: hi(CheckmarkCircle02Icon),
   ChevronDown: hi(ArrowDown01Icon),
   ChevronLeft: hi(ArrowLeft01Icon),
@@ -479,8 +483,10 @@ export const icons: Table = {
   LifeBuoy: hi(ChartRingIcon),
   Lightbulb: hi(LightbulbIcon),
   Link: hi(LinkIcon),
+  Link2: hi(LinkIcon),
   List: hi(Menu01Icon),
   ListChecks: hi(ListChecksIcon),
+  ListFilter: hi(ListFilterIcon),
   ListOrdered: hi(ListOrderedIcon),
   ListTodo: hi(ListTodoIcon),
   Loader2: hi(Loading03Icon),
@@ -585,6 +591,8 @@ export const icons: Table = {
   ShoppingBag: hi(ShoppingBag01Icon),
   ShoppingCart: hi(ShoppingCart01Icon),
   Shuffle: hi(ShuffleIcon),
+  SkipBack: hi(SkipBackIcon),
+  SkipForward: hi(SkipForwardIcon),
   Slash: hi(SlashIcon),
   SlidersHorizontal: hi(SlidersHorizontalIcon),
   Smartphone: hi(SmartphoneIcon),
@@ -596,7 +604,6 @@ export const icons: Table = {
   SquarePen: hi(SquarePenIcon),
   SquarePlay: hi(PlayCircleIcon),
   SquareTerminal: hi(SquareTerminalIcon),
-  Stamp: hi(StampIcon),
   Star: hi(StarIcon),
   StickyNote: hi(StickyNote01Icon),
   Strikethrough: hi(StrikethroughIcon),
@@ -609,12 +616,14 @@ export const icons: Table = {
   Target: hi(Target02Icon),
   Telescope: hi(Telescope01Icon),
   Terminal: hi(CommandIcon),
+  TestTube: hi(TestTubeIcon),
   TextAlignCenter: hi(TextAlignCenterIcon),
   TextAlignEnd: hi(TextAlignEndIcon),
   TextAlignJustify: hi(TextAlignJustifyIcon),
   TextAlignStart: hi(TextAlignStartIcon),
   ThumbsDown: hi(ThumbsDownIcon),
   ThumbsUp: hi(ThumbsUpIcon),
+  ToggleLeft: hi(ToggleLeftIcon),
   Trash2: hi(Delete02Icon),
   TrendingDown: hi(ChartDownIcon),
   TrendingUp: hi(ChartUpIcon),
@@ -643,7 +652,6 @@ export const icons: Table = {
   WrapText: hi(TextWrapIcon),
   Wrench: hi(Wrench01Icon),
   X: hi(Cancel01Icon),
-  XCircle: hi(CircleXIcon),
   Zap: hi(ZapIcon),
   ZoomIn: hi(ZoomInAreaIcon),
   ZoomOut: hi(ZoomOutAreaIcon),

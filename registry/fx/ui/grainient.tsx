@@ -10,7 +10,7 @@
  *   </Grainient>
  *
  * Reads live theme tokens (`--primary`, `--chart-1`, `--chart-2`, `--chart-3`,
- * `--background`, `--foreground`) via a MutationObserver so it adapts to every
+ * `--background`, `--foreground`) and follows theme changes, so it adapts to every
  * style, palette and light/dark mode. Respects reduced motion (single still
  * frame), pauses off-screen and on a hidden tab.
  */
@@ -18,9 +18,14 @@ import * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
 import { parseCssColor, type Rgba } from "@/registry/fx/lib/dither-kit/colors";
-import { watchTheme } from "@/registry/fx/lib/dither-kit/theme-watch";
+import { createFrameLoop, type FrameLoop } from "@/registry/fx/lib/fx-core/frames";
+import { releaseWebgl } from "@/registry/fx/lib/fx-core/gl";
 import { fxOpacity } from "@/registry/fx/lib/fx-core/layer";
-import { prefersReducedMotion, watchReducedMotion } from "@/registry/fx/lib/fx-core/liveness";
+
+/** Film grain and a slow flow: 30 frames a second, one pixel per CSS pixel, look the same as 60 at Retina density. */
+const FPS = 30;
+/** How long a click's swirl lasts. */
+const SWIRL_SECONDS = 1.35;
 
 type Vec3 = readonly [number, number, number];
 
@@ -142,12 +147,13 @@ float fbm(vec2 p) {
   float sum = 0.0;
   float amp = 0.5;
   mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-  for (int i = 0; i < 4; i++) {
+  // Two octaves: silk. More of them and the pools turn into clouds.
+  for (int i = 0; i < 2; i++) {
     sum += amp * valueNoise(p);
     p = rot * p * 2.02 + vec2(1.7, 9.2);
-    amp *= 0.5;
+    amp *= 0.36;
   }
-  return sum;
+  return sum * 1.38;
 }
 
 void main() {
@@ -317,6 +323,7 @@ function createWebglRenderer(canvas: HTMLCanvasElement): GrainientRenderer | "un
       context.deleteShader(vs);
       context.deleteShader(fs);
       context.deleteVertexArray(vao);
+      releaseWebgl(context);
     },
   };
 }
@@ -482,6 +489,7 @@ export function Grainient({
   const configRef = React.useRef({ speed, grainAmount, grainAnimated, interactive, clickSwirl, frozen, colors });
   configRef.current = { speed, grainAmount, grainAnimated, interactive, clickSwirl, frozen, colors };
 
+  /** The pointer and the click swirl, in WebGL UV space (0 at the bottom). `swirl`: seconds since the click. */
   const pointerRef = React.useRef({
     targetX: 0.5,
     targetY: 0.5,
@@ -491,197 +499,100 @@ export function Grainient({
     energy: 0,
     swirlX: 0.5,
     swirlY: 0.5,
-    swirlStart: -10,
-    elapsed: 0,
+    swirl: SWIRL_SECONDS,
   });
 
-  const repaintRef = React.useRef<(() => void) | null>(null);
-  const color0 = colors?.[0];
-  const color1 = colors?.[1];
-  const color2 = colors?.[2];
+  const loopRef = React.useRef<FrameLoop | null>(null);
+  const colorKey = colors?.join("|");
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `colors` is compared by value.
   React.useEffect(() => {
-    const resolvedColors: readonly [string, string, string] | undefined =
-      color0 !== undefined && color1 !== undefined && color2 !== undefined ? [color0, color1, color2] : undefined;
-    configRef.current = {
-      speed,
-      grainAmount,
-      grainAnimated,
-      interactive,
-      clickSwirl,
-      frozen,
-      colors: resolvedColors,
-    };
-    repaintRef.current?.();
-  }, [speed, grainAmount, grainAnimated, interactive, clickSwirl, frozen, color0, color1, color2]);
+    loopRef.current?.setAnimated(!frozen);
+    loopRef.current?.retint();
+  }, [speed, grainAmount, grainAnimated, interactive, clickSwirl, frozen, colorKey]);
 
   React.useEffect(() => {
     const host = hostRef.current;
     const canvas = canvasRef.current;
-    if (!host || !canvas || typeof window === "undefined") return;
+    if (!host || !canvas) return;
 
     const webgl = createWebglRenderer(canvas);
-    let renderer: GrainientRenderer | null = null;
-    if (webgl === "unavailable") {
-      renderer = createCanvas2dRenderer(canvas);
-    } else if (webgl !== "tainted") {
-      renderer = webgl;
-    }
+    const renderer = webgl === "unavailable" ? createCanvas2dRenderer(canvas) : webgl === "tainted" ? null : webgl;
     if (!renderer) return;
 
-    let palette = resolvePalette(host, configRef.current.colors);
-    let reduced = prefersReducedMotion(host);
-    let visible = true;
+    let palette = DEFAULT_PALETTE;
     let width = 1;
     let height = 1;
-    let raf = 0;
     let elapsed = 0;
-    let lastTs = 0;
 
-    const measure = () => {
-      const rect = host.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      renderer.resize(width, height, dpr);
-    };
-
-    const drawFrame = () => {
-      const cfg = configRef.current;
-      const p = pointerRef.current;
-      const swirlAge = Math.max(0, (elapsed - p.swirlStart) / 1.35);
-      const swirlStrength = cfg.clickSwirl && swirlAge < 1 ? (1 - swirlAge) * (1 - swirlAge) : 0;
-
-      renderer.draw({
-        width,
-        height,
-        time: elapsed,
-        grain: Math.max(0, Math.min(1, cfg.grainAmount)),
-        grainAnimated: cfg.grainAnimated && !reduced && !cfg.frozen,
-        palette,
-        pointerX: p.x,
-        pointerY: p.y,
-        pointerEnergy: cfg.interactive ? p.energy : 0,
-        swirlX: p.swirlX,
-        swirlY: p.swirlY,
-        swirlAge: Math.min(1, swirlAge),
-        swirlStrength,
-      });
-    };
-
-    const tick = (ts: number) => {
-      raf = 0;
-      if (!visible || document.hidden) return;
-      const dt = lastTs ? Math.min(0.05, Math.max(0, (ts - lastTs) / 1000)) : 0;
-      lastTs = ts;
-
-      const cfg = configRef.current;
-      if (!cfg.frozen && !reduced) {
+    const loop = createFrameLoop(host, {
+      fps: FPS,
+      animated: !configRef.current.frozen,
+      resize(w, h) {
+        width = w;
+        height = h;
+        renderer.resize(w, h, 1);
+      },
+      retint() {
+        palette = resolvePalette(host, configRef.current.colors);
+      },
+      draw(_, ms) {
+        const cfg = configRef.current;
+        const p = pointerRef.current;
+        const dt = ms / 1000;
         elapsed += dt * Math.max(0, cfg.speed);
-      }
-      const p = pointerRef.current;
-      p.elapsed = elapsed;
-      const lerpFactor = Math.min(1, dt * 6);
-      p.x += (p.targetX - p.x) * lerpFactor;
-      p.y += (p.targetY - p.y) * lerpFactor;
-      p.energy += (p.targetEnergy - p.energy) * Math.min(1, dt * 4);
-
-      drawFrame();
-
-      if (!reduced && !cfg.frozen && typeof window.requestAnimationFrame === "function") {
-        raf = window.requestAnimationFrame(tick);
-      }
-    };
-
-    const start = () => {
-      if (raf || reduced || configRef.current.frozen || !visible || document.hidden) return;
-      if (typeof window.requestAnimationFrame !== "function") return;
-      lastTs = 0;
-      raf = window.requestAnimationFrame(tick);
-    };
-
-    const stop = () => {
-      if (!raf) return;
-      if (typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(raf);
-      raf = 0;
-    };
-
-    repaintRef.current = () => {
-      palette = resolvePalette(host, configRef.current.colors);
-      drawFrame();
-      if (configRef.current.frozen || reduced) stop();
-      else start();
-    };
-
-    measure();
-    drawFrame();
+        const follow = Math.min(1, dt * 6);
+        p.x += (p.targetX - p.x) * follow;
+        p.y += (p.targetY - p.y) * follow;
+        p.energy += (p.targetEnergy - p.energy) * Math.min(1, dt * 4);
+        p.swirl = Math.min(SWIRL_SECONDS, p.swirl + dt);
+        const swirlAge = p.swirl / SWIRL_SECONDS;
+        renderer.draw({
+          width,
+          height,
+          time: elapsed,
+          grain: Math.max(0, Math.min(1, cfg.grainAmount)),
+          grainAnimated: cfg.grainAnimated && dt > 0,
+          palette,
+          pointerX: p.x,
+          pointerY: p.y,
+          pointerEnergy: cfg.interactive ? p.energy : 0,
+          swirlX: p.swirlX,
+          swirlY: p.swirlY,
+          swirlAge,
+          swirlStrength: cfg.clickSwirl ? (1 - swirlAge) ** 2 : 0,
+        });
+      },
+    });
+    loopRef.current = loop;
     setPainted(true);
-    start();
 
-    const unwatchMotion = watchReducedMotion(() => {
-      reduced = prefersReducedMotion(host);
-      if (reduced) {
-        stop();
-        drawFrame();
-      } else {
-        start();
-      }
-    });
-
-    const unwatchTheme = watchTheme(() => {
-      palette = resolvePalette(host, configRef.current.colors);
-      drawFrame();
-    });
-
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(() => {
-        measure();
-        drawFrame();
-      });
-      ro.observe(host);
-    }
-
-    let io: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== "undefined") {
-      io = new IntersectionObserver((entries) => {
-        visible = entries.some((e) => e.isIntersecting);
-        if (visible) start();
-        else stop();
-      });
-      io.observe(host);
-    }
-
-    const onVisibility = () => {
-      if (document.hidden) stop();
-      else start();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
+    // The browser took the context back (too many on the page, a GPU reset): the CSS mesh shows.
+    const onLost = () => setPainted(false);
+    canvas.addEventListener("webglcontextlost", onLost);
 
     return () => {
-      repaintRef.current = null;
-      stop();
-      unwatchMotion();
-      unwatchTheme();
-      ro?.disconnect();
-      io?.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
+      canvas.removeEventListener("webglcontextlost", onLost);
+      loopRef.current = null;
+      loop.dispose();
       renderer.dispose();
     };
   }, []);
 
+  /** Where the pointer is over the host, in UV space. */
+  const locate = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) / Math.max(1, rect.width),
+      y: 1 - (e.clientY - rect.top) / Math.max(1, rect.height),
+    };
+  };
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     onPointerMove?.(e);
     if (!interactive) return;
-    const host = hostRef.current;
-    if (!host) return;
-    const rect = host.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const p = pointerRef.current;
-    p.targetX = (e.clientX - rect.left) / rect.width;
-    // Flip Y for WebGL UV space (0 at bottom, 1 at top).
-    p.targetY = 1 - (e.clientY - rect.top) / rect.height;
-    p.targetEnergy = 1;
+    const { x, y } = locate(e);
+    Object.assign(pointerRef.current, { targetX: x, targetY: y, targetEnergy: 1 });
   };
 
   const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -691,16 +602,10 @@ export function Grainient({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     onPointerDown?.(e);
-    if (!clickSwirl) return;
-    const host = hostRef.current;
-    if (!host) return;
-    const rect = host.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const p = pointerRef.current;
-    p.swirlX = (e.clientX - rect.left) / rect.width;
-    p.swirlY = 1 - (e.clientY - rect.top) / rect.height;
-    p.swirlStart = p.elapsed;
-    repaintRef.current?.();
+    // A held frame cannot play the swirl out: it would stay bent.
+    if (!clickSwirl || frozen || loopRef.current?.reduced) return;
+    const { x, y } = locate(e);
+    Object.assign(pointerRef.current, { swirlX: x, swirlY: y, swirl: 0 });
   };
 
   const c1 = colors?.[0] ?? "var(--primary)";
@@ -729,9 +634,9 @@ export function Grainient({
         {painted ? null : (
           <div data-fx-fallback="grainient" className="absolute inset-0" style={{ backgroundImage: fallbackBg }} />
         )}
-        <canvas ref={canvasRef} className="block h-full w-full" />
+        <canvas ref={canvasRef} className={cn("block h-full w-full", !painted && "invisible")} />
       </div>
-      {children ? <div className="relative z-10 h-full w-full">{children}</div> : null}
+      {children ? <div className="relative z-10 h-full min-h-[inherit] w-full">{children}</div> : null}
     </div>
   );
 }

@@ -63,6 +63,7 @@ export const ENGINE_ATTRS = [
   "data-atmosphere",
 ] as const;
 
+const shade = (p: number) => `color-mix(in oklab, var(--shade) ${p}%, transparent)`;
 const SURFACES = ["raised", "overlay", "floating"] as const;
 /** Material values that only feed the roles above, never read directly. */
 const ROLE_ONLY = /^--mat-(sheen|rim$|shadow)/;
@@ -103,9 +104,9 @@ export function engineOutput(config: EngineConfig, dark: boolean): EngineOutput 
   }
   if (mv["--mat-backdrop"]) vars["--rail-backdrop"] = mv["--mat-backdrop"];
   if (mv["--mat-rim"]) {
-    vars["--surface-raised-shadow"] = `${mv["--mat-rim"]}, 0 8px 24px -12px oklch(0 0 0 / 0.25)`;
-    vars["--surface-overlay-shadow"] = `${mv["--mat-rim"]}, 0 14px 40px -10px oklch(0 0 0 / 0.35)`;
-    vars["--surface-floating-shadow"] = `${mv["--mat-rim"]}, 0 24px 60px -12px oklch(0 0 0 / 0.45)`;
+    vars["--surface-raised-shadow"] = `${mv["--mat-rim"]}, 0 1px 2px 0 ${shade(8)}, 0 10px 28px -12px ${shade(28)}`;
+    vars["--surface-overlay-shadow"] = `${mv["--mat-rim"]}, 0 2px 6px 0 ${shade(10)}, 0 18px 44px -12px ${shade(38)}`;
+    vars["--surface-floating-shadow"] = `${mv["--mat-rim"]}, 0 4px 10px 0 ${shade(12)}, 0 32px 72px -18px ${shade(48)}`;
   }
   if (mv["--mat-shadow"])
     for (const level of SURFACES) vars[`--surface-${level}-shadow`] = mv[`--mat-shadow-${level}`] ?? mv["--mat-shadow"];

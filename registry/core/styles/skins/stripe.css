@@ -128,7 +128,7 @@
   --surface-base: oklch(0.145 0.015 258);
   --surface-raised: oklch(0.205 0.018 258);
   --surface-overlay: oklch(0.235 0.02 258);
-  --surface-floating: oklch(0.235 0.02 258);
+  --surface-floating: oklch(0.25 0.021 258);
 
   --text: oklch(0.96 0.006 255);
   --text-muted: oklch(0.75 0.014 255);

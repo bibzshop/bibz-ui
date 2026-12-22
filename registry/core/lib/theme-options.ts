@@ -58,17 +58,20 @@ export const SKINS = [
   {
     id: "tonal",
     name: "Tonal",
-    description: "Material-like tonal planes: tone does the separating, the accent comes in solid blocks, zero depth.",
-    swatch: ["oklch(0.948 0.004 58)", "oklch(1 0 0)", "oklch(0.66 0.16 58)"],
+    description:
+      "Material-like tones of the accent: tinted planes instead of borders and shadows, full pill buttons, filled fields.",
+    swatch: ["oklch(0.975 0.01 155)", "oklch(0.89 0.05 155)", "oklch(0.51 0.13 155)"],
     kind: "aesthetic",
-    defaults: {},
+    defaults: {
+      palette: "forest",
+    },
   },
   {
     id: "glass",
     name: "Glass",
     description:
-      "Frosted pro: near-opaque panes on a quiet ground, real blur only where content slides underneath, 1px edges.",
-    swatch: ["oklch(0.977 0.002 270)", "oklch(0.30 0.006 270)", "oklch(0.165 0.004 270)"],
+      "Translucent panes over a softly lit ground: the accent and its chart colours glow through every card, menu and rail.",
+    swatch: ["oklch(0.955 0.02 252)", "oklch(0.53 0.18 252)", "oklch(0.17 0.02 262)"],
     kind: "aesthetic",
     defaults: {
       palette: "ocean",
@@ -78,27 +81,28 @@ export const SKINS = [
     id: "neumorph",
     name: "Neumorphism",
     description: "Everything extruded from one continuous surface — dual light and shadow, no borders.",
-    swatch: ["oklch(0.92 0.004 250)", "oklch(0.88 0.004 250)", "oklch(0.97 0.002 250)"],
+    swatch: ["oklch(0.9 0.009 255)", "oklch(0.8 0.022 256)", "oklch(0.53 0.18 252)"],
     kind: "aesthetic",
     defaults: {
-      palette: "sand",
+      palette: "ocean",
     },
   },
   {
     id: "clay",
     name: "Claymorphism",
     description:
-      "Soft spatial clay — airy neutral canvas, smooth sculpted pillows with gentle inner highlights, crisp hairlines and clean drops.",
-    swatch: ["oklch(0.96 0.005 260)", "oklch(0.99 0.003 260)", "oklch(0.2 0.012 260)"],
+      "Plump, soft-lit volumes in the accent's own tint: puffed cards, squeezable buttons, fields pressed into the clay.",
+    swatch: ["oklch(0.925 0.038 288)", "oklch(0.978 0.012 288)", "oklch(0.53 0.22 288)"],
     kind: "aesthetic",
     defaults: {
+      palette: "violet",
       icons: {
         set: "lucide",
-        stroke: "regular",
+        stroke: "bold",
       },
       fonts: {
-        body: "inter",
-        display: "plus-jakarta-sans",
+        body: "nunito",
+        display: "nunito",
         code: "jetbrains-mono",
       },
       texture: 0,
@@ -174,7 +178,7 @@ export const SKINS = [
     swatch: ["oklch(0.978 0.008 82)", "oklch(0.996 0.004 82)", "oklch(0.21 0.012 65)"],
     kind: "brand",
     defaults: {
-      palette: "amber",
+      palette: "sand",
       icons: {
         set: "lucide",
         stroke: "regular",
@@ -195,7 +199,7 @@ export const SKINS = [
     swatch: ["oklch(0.985 0.004 205)", "oklch(1 0 0)", "oklch(0.19 0.012 210)"],
     kind: "brand",
     defaults: {
-      palette: "ocean",
+      palette: "lagoon",
       icons: {
         set: "lucide",
         stroke: "regular",
@@ -378,8 +382,8 @@ export const PALETTES = [
   {
     id: "amber",
     name: "Amber",
-    description: "Warm amber: Myne's own accent.",
-    swatch: ["oklch(0.666 0.179 58.318)", "oklch(0.795 0.184 86.047)", "oklch(0.637 0.237 25.331)"],
+    description: "Warm amber on petrol blue: Myne's own accent.",
+    swatch: ["oklch(0.666 0.179 58.318)", "oklch(0.75 0.165 62)", "oklch(0.48 0.09 222)"],
   },
   {
     id: "custom",
@@ -390,14 +394,14 @@ export const PALETTES = [
   {
     id: "forest",
     name: "Forest",
-    description: "Muted green.",
-    swatch: ["oklch(0.51 0.1600 152.0)", "oklch(0.70 0.1400 152.0)", "oklch(0.62 0.1400 120.0)"],
+    description: "Pine green, with gold, slate and moss.",
+    swatch: ["oklch(0.51 0.13 155)", "oklch(0.75 0.15 157)", "oklch(0.45 0.085 235)"],
   },
   {
     id: "graphite",
     name: "Graphite",
-    description: "Near-neutral grey.",
-    swatch: ["oklch(0.55 0.0288 250.0)", "oklch(0.70 0.0252 250.0)", "oklch(0.62 0.0252 218.0)"],
+    description: "Cool slate, with one steel blue.",
+    swatch: ["oklch(0.42 0.025 255)", "oklch(0.82 0.018 255)", "oklch(0.55 0.09 250)"],
   },
   {
     id: "ink",
@@ -406,22 +410,28 @@ export const PALETTES = [
     swatch: ["oklch(0.13 0 0)", "oklch(0.55 0.19 258)", "oklch(0.62 0 0)"],
   },
   {
+    id: "lagoon",
+    name: "Lagoon",
+    description: "Deep teal, with apricot, garnet and indigo.",
+    swatch: ["oklch(0.5 0.09 205)", "oklch(0.77 0.11 200)", "oklch(0.66 0.14 65)"],
+  },
+  {
     id: "ocean",
     name: "Ocean",
-    description: "Deep blue.",
-    swatch: ["oklch(0.51 0.1600 235.0)", "oklch(0.70 0.1400 235.0)", "oklch(0.62 0.1400 203.0)"],
+    description: "A true, deep blue.",
+    swatch: ["oklch(0.53 0.18 252)", "oklch(0.72 0.14 248)", "oklch(0.58 0.15 60)"],
   },
   {
     id: "rose",
     name: "Rose",
-    description: "Warm pink-red.",
-    swatch: ["oklch(0.55 0.1600 15.0)", "oklch(0.70 0.1400 15.0)", "oklch(0.62 0.1400 343.0)"],
+    description: "A clear raspberry pink.",
+    swatch: ["oklch(0.575 0.215 4)", "oklch(0.72 0.17 6)", "oklch(0.63 0.13 255)"],
   },
   {
     id: "sand",
     name: "Sand",
-    description: "Warm ochre — Myne's.",
-    swatch: ["oklch(0.55 0.1600 70.0)", "oklch(0.70 0.1400 70.0)", "oklch(0.62 0.1400 38.0)"],
+    description: "Terracotta and clay, with slate, sage and dusty pink.",
+    swatch: ["oklch(0.57 0.135 40)", "oklch(0.72 0.12 42)", "oklch(0.38 0.06 250)"],
   },
   {
     id: "signal",
@@ -432,8 +442,8 @@ export const PALETTES = [
   {
     id: "violet",
     name: "Violet",
-    description: "Saturated purple.",
-    swatch: ["oklch(0.55 0.1600 296.0)", "oklch(0.70 0.1400 296.0)", "oklch(0.62 0.1400 264.0)"],
+    description: "Electric indigo, between blue and purple.",
+    swatch: ["oklch(0.53 0.22 288)", "oklch(0.72 0.15 292)", "oklch(0.54 0.12 170)"],
   },
 ] as const satisfies readonly ThemeOption[];
 export type PaletteId = (typeof PALETTES)[number]["id"];

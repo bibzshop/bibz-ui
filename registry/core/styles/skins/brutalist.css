@@ -196,4 +196,11 @@
   [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] {
     color: inherit;
   }
+
+  /* The selected navigation row is solid: its label and icon take the ink that reads on it. */
+  [data-skin="brutalist"] [data-slot="sidebar-menu-button"][data-active="true"]:has(> .bg-selected),
+  [data-skin="brutalist"] [data-slot="sidebar-menu-button"][data-active="true"]:has(> .bg-selected) svg,
+  [data-skin="brutalist"] [data-slot="settings-nav-item"][data-active] svg {
+    color: var(--fill-selected-text);
+  }
 }

@@ -61,8 +61,8 @@
 
   /* Lines — hairlines so light they almost vanish; a field keeps a soft edge
      it needs to read as something to type in. */
-  --line-subtle: color-mix(in oklab, var(--notion-ink) 6%, transparent);
-  --line: color-mix(in oklab, var(--notion-ink) 9%, transparent);
+  --line-subtle: color-mix(in oklab, var(--notion-ink) 8%, transparent);
+  --line: color-mix(in oklab, var(--notion-ink) 13%, transparent);
   --line-strong: color-mix(in oklab, var(--notion-ink) 24%, transparent);
   --line-control: color-mix(in oklab, var(--notion-ink) 22%, transparent);
 
@@ -146,8 +146,8 @@
   --text-muted: oklch(0.71 0.006 80);
   --text-subtle: oklch(0.65 0.006 75);
 
-  --line-subtle: color-mix(in oklab, var(--notion-ink) 6%, transparent);
-  --line: color-mix(in oklab, var(--notion-ink) 9%, transparent);
+  --line-subtle: color-mix(in oklab, var(--notion-ink) 8%, transparent);
+  --line: color-mix(in oklab, var(--notion-ink) 13%, transparent);
   --line-strong: color-mix(in oklab, var(--notion-ink) 26%, transparent);
   --line-control: color-mix(in oklab, var(--notion-ink) 22%, transparent);
 

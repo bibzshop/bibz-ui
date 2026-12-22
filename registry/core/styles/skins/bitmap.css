@@ -188,4 +188,11 @@
     color: var(--text);
     border-color: var(--line);
   }
+
+  /* The selected navigation row is solid: its label and icon take the ink that reads on it. */
+  [data-skin="bitmap"] [data-slot="sidebar-menu-button"][data-active="true"]:has(> .bg-selected),
+  [data-skin="bitmap"] [data-slot="sidebar-menu-button"][data-active="true"]:has(> .bg-selected) svg,
+  [data-skin="bitmap"] [data-slot="settings-nav-item"][data-active] svg {
+    color: var(--fill-selected-text);
+  }
 }

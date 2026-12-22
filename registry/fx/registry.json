@@ -34,6 +34,21 @@
           "target": "@lib/fx-core/slots.ts"
         },
         {
+          "path": "lib/fx-core/frames.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/frames.ts"
+        },
+        {
+          "path": "lib/fx-core/field.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/field.ts"
+        },
+        {
+          "path": "lib/fx-core/gl.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/gl.ts"
+        },
+        {
           "path": "lib/fx-core/liveness.ts",
           "type": "registry:lib",
           "target": "@lib/fx-core/liveness.ts"
@@ -187,7 +202,7 @@
       "type": "registry:ui",
       "title": "Dot matrix",
       "description": "Figures and charts on a dot grid: digits, a bar gauge, columns, a calendar heatmap and its legend.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/scroll-focus"],
       "files": [
         {
           "path": "ui/dot-matrix.tsx",
@@ -450,7 +465,6 @@
       "type": "registry:ui",
       "title": "Dot meter",
       "description": "A quota meter made of dots that pour in to the value, one or several goals, with a hover readout.",
-      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion"],
       "files": [
         {

@@ -33,40 +33,24 @@ export function AnimatedIcon({ state = "idle", label, className, ...props }: Ani
       const { roles } = ctx;
       const q = <E extends Element>(s: string) => [...ctx.root.querySelectorAll<E>(s)];
       if (state === "loading") {
-        ctx.animate(
-          q("[data-spin]"),
-          { rotate: [0, 360], duration: roles.duration.slower * 2.2, ease: "linear", loop: true },
-          { reduced: "skip", whileVisible: true },
-        );
-        ctx.animate(
-          q("[data-arc]"),
-          {
-            strokeDashoffset: [0, -0.7],
-            strokeDasharray: ["0.12 1", "0.45 1"],
-            duration: roles.duration.slower * 2,
-            ease: "inOut(2)",
-            loop: true,
-            alternate: true,
-          },
-          { reduced: "skip", whileVisible: true },
-        );
+        ctx.loop(ctx.root, [{ rotate: "0deg" }, { rotate: "360deg" }], { duration: roles.duration.slower * 2 });
         return;
       }
       if (state !== "success" && state !== "error") return;
-      const d = roles.duration.slower;
+      const d = roles.duration.slow;
       const tl = ctx.timeline();
-      tl.add(q("[data-ring]"), { strokeDashoffset: [1, 0], duration: d * 1.4, ease: roles.ease.emphasized })
+      tl.add(q("[data-ring]"), { strokeDashoffset: [1, 0], duration: d * 1.2, ease: roles.ease.standard })
         .add(
           q("[data-mark]"),
-          { strokeDashoffset: [1, 0], duration: d, ease: roles.ease.enter, delay: ctx.stagger(d * 0.3) },
+          { strokeDashoffset: [1, 0], duration: d, ease: roles.ease.enter, delay: ctx.stagger(d * 0.25) },
           `-=${d * 0.5}`,
         )
         .add(
           ctx.root,
           state === "success"
-            ? { scale: [1, 1.12, 1], duration: d * 1.4, ease: roles.ease.standard }
-            : { translateX: [0, -3, 3, -2, 2, 0], duration: d * 1.6, ease: "linear" },
-          `-=${d * 0.6}`,
+            ? { scale: [1, 1.12, 1], duration: d * 1.2, ease: roles.ease.standard }
+            : { translateX: [0, -3, 3, -2, 2, 0], duration: d * 1.4, ease: "linear" },
+          `-=${d * 0.8}`,
         );
     },
     [state],
@@ -94,10 +78,9 @@ export function AnimatedIcon({ state = "idle", label, className, ...props }: Ani
       <React.Fragment key={state}>
         {state === "idle" ? <circle cx="12" cy="12" r="9.5" {...stroke} opacity={0.3} /> : null}
         {state === "loading" ? (
-          <g data-spin style={{ transformOrigin: "12px 12px" }}>
+          <>
             <circle cx="12" cy="12" r="9.5" {...stroke} opacity={0.2} />
             <circle
-              data-arc
               cx="12"
               cy="12"
               r="9.5"
@@ -106,7 +89,7 @@ export function AnimatedIcon({ state = "idle", label, className, ...props }: Ani
               strokeDasharray="0.3 1"
               transform="rotate(-90 12 12)"
             />
-          </g>
+          </>
         ) : null}
         {state === "success" || state === "error" ? (
           <>

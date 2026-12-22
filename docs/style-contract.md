@@ -66,6 +66,8 @@ A root rule may set only these (the lists live in `registry/core/lib/roles.ts`; 
 | Depth            | `--surface-<level>-shadow`, `-sheen`, `-backdrop`                                                                                                                                                                                                       | Per elevation: box-shadow (never `none`: use `0 0 0 0 transparent`), background-image, backdrop-filter                                                                                                                                          |
 | Ground           | `--page-backdrop`, `--page-backdrop-size`, `--scrim`, `--scrim-backdrop`, `--rail-sheen`                                                                                                                                                                | The page's own image; the layer behind a modal; the rail's wash                                                                                                                                                                                 |
 | Text             | `--text`, `--text-muted`, `--text-subtle`, `--text-inverse`                                                                                                                                                                                             | Strongest to faintest; the ink on the inverse surface                                                                                                                                                                                           |
+| Inks             | `--ink-floor`, `--ink-ceiling`, `--primary-ink`, `--success-ink`, `--warning-ink`, `--info-ink`, `--destructive-ink` | The accent and the status colours used as TEXT: their fill, held to a readable lightness. A style whose ground is neither near white nor near black moves the two limits |
+| Seeds            | `--shade`, `--accent-seed` | What every shadow is mixed from (the ground in its own shade); what a style reads to tint its own surfaces and text with the accent |
 | Lines            | `--line-subtle`, `--line`, `--line-strong`, `--line-control`                                                                                                                                                                                            | Rules and borders; `control` is a field's outline                                                                                                                                                                                               |
 | Fills            | `--fill-secondary`, `--fill-muted`, `--fill-hover`, `--fill-hover-text`, `--fill-selected`, `--fill-selected-text`, `--fill-thumb`, `--field-fill`, `--control-fill-outline`, `--control-fill-outline-hover`, `--fill-destructive`, `--surface-inverse` | A secondary control, a well, a hovered row and its ink, a selected row, a segmented control's thumb, a field, the outline button, a destructive fill, a tooltip                                                                                 |
 | Shape            | `--shape-sm`, `-md`, `-lg`, `-xl`, `-2xl`, `--shape-pill`                                                                                                                                                                                               | The radius scale: `rounded-sm…2xl` map onto it                                                                                                                                                                                                  |
@@ -78,8 +80,11 @@ A root rule may set only these (the lists live in `registry/core/lib/roles.ts`; 
 Rules for values:
 
 - Reference **roles**, the palette (`var(--primary)`) or your private variables — never a shadcn alias (`var(--background)`, `var(--border)`): the alias points back at a role, and the reference becomes a cycle.
+- A shadow is mixed from `--shade`, never from black: `0 4px 8px -2px color-mix(in oklab, var(--shade) 6%, transparent)`.
+- A style that derives its **text or surfaces** from the accent reads `var(--accent-seed)`, not `var(--primary)`: two palettes (Ink, Signal) use the text as their accent, and the pair would be circular.
 - Derive rather than repeat: `color-mix(in oklab, var(--text) 8%, transparent)` for a line keeps working in dark and with any palette.
 - Colours in `oklch()`.
+- `--page-backdrop` is painted on `<body>`, fixed: a page or a shell that paints its own opaque ground hides it.
 - In dark, restate only what differs.
 
 ## Recipes
@@ -123,7 +128,7 @@ Found by the first styles written against this contract; each needs a change in 
 
 ## What a style must hold
 
-- Text on every surface at **4.5:1** (WCAG AA), secondary text included; hint text at 3:1. Light and dark.
+- Text on every surface at **4.5:1** (WCAG AA), secondary and hint text included, and the inks on a 15% tint of their own fill. Light and dark, with every palette.
 - Every state visible: hover, focus ring, pressed, selected, disabled, invalid.
 - An overlay must read as above the page (a shadow, a ring, or a tone), a field as something to type in.
 - It works with **every palette** and both modes.
@@ -134,7 +139,7 @@ Found by the first styles written against this contract; each needs a change in 
 1. Write the idea (the header paragraph). Pick the closest existing style and read it.
 2. Create `registry/core/styles/skins/<id>.css`. Start from the roles the idea changes.
 3. `pnpm gen` (registers the style: the picker, the index, its registry item `style-<id>`).
-4. `pnpm style:check <id>` — the static rules above.
+4. `pnpm style:check <id>` — the static rules above. `pnpm style:audit all --palette all` measures every style with every palette in a few seconds.
 5. `pnpm dev`, then `pnpm style:audit <id>` (add `--palette ocean` to try another accent) — contrast in light and dark, and one screenshot per shelf of the style lab (`/lab?skin=<id>`) in `.style-audit/<id>/`: `light-actions.png`, `dark-forms.png`… **Read them all**: actions, forms, menus and overlays, navigation, display, feedback, layout. Open a dialog, a menu, a select by hand at least once.
 6. Iterate until the whole lab is right, not only the buttons.
 7. Optional: a preset in `registry/themes/presets/<name>.json` that wears the style, then `pnpm gen`.

@@ -16,6 +16,9 @@
  */
 [data-palette="ink"][data-palette] {
   --primary: var(--text);
+  /* A literal, since the accent here reads the text: a style that derives its text from
+     the accent (Clay, Tonal) would otherwise chase its own tail. */
+  --accent-seed: oklch(0.2 0 0);
   --primary-foreground: var(--surface-page);
   --ring: oklch(0.5500 0.1900 258.0);
 
@@ -23,7 +26,7 @@
   --chart-2: oklch(0.2600 0 0);
   --chart-3: oklch(0.4600 0 0);
   --chart-4: oklch(0.6400 0 0);
-  --chart-5: oklch(0.8000 0 0);
+  --chart-5: oklch(0.7600 0 0);
 
   --sidebar-primary: var(--text);
   --sidebar-primary-foreground: var(--surface-page);
@@ -35,13 +38,14 @@
 /* Dark: the ring a step brighter so it still reads on black; the ladder
    reverses so series 2 stays the strongest grey. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-palette="ink"][data-palette] {
+  --accent-seed: oklch(0.9 0 0);
   --ring: oklch(0.6800 0.1600 258.0);
 
   --chart-1: oklch(0.6800 0.1600 258.0);
   --chart-2: oklch(0.9300 0 0);
   --chart-3: oklch(0.7400 0 0);
-  --chart-4: oklch(0.5400 0 0);
-  --chart-5: oklch(0.3800 0 0);
+  --chart-4: oklch(0.6000 0 0);
+  --chart-5: oklch(0.4700 0 0);
 
   --sidebar-ring: oklch(0.6800 0.1600 258.0);
 }

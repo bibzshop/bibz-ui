@@ -1,0 +1,50 @@
+/*
+ * @id lagoon
+ * @name Lagoon
+ * @description Deep teal, with apricot, garnet and indigo.
+ * @swatch oklch(0.5 0.09 205) oklch(0.77 0.11 200) oklch(0.66 0.14 65)
+ *
+ * ACCENT ONLY: the primary, its label, the focus ring and five chart series. A
+ * palette never sets a surface, a line, a radius or a shadow; those belong to the
+ * style. See `../skins/flat.css` for the selectors.
+ *
+ * Quiet enough for long reading, warm partners in the charts.
+ *
+ * Checked in both modes: the label clears 4.5:1 on the primary, every series clears
+ * 3:1 on a card, and neighbouring series stay apart under deuteranopia and
+ * protanopia. The hue of a series is the same in light and dark; only its step moves.
+ */
+[data-palette="lagoon"][data-palette] {
+  --primary: oklch(0.5 0.09 205);
+  --primary-foreground: oklch(0.985 0.008 205);
+  --ring: oklch(0.54 0.095 205);
+
+  --chart-1: oklch(0.55 0.095 205);
+  --chart-2: oklch(0.66 0.14 65);
+  --chart-3: oklch(0.5 0.15 15);
+  --chart-4: oklch(0.45 0.12 265);
+  --chart-5: oklch(0.62 0.13 150);
+
+  --sidebar-primary: oklch(0.5 0.09 205);
+  --sidebar-primary-foreground: oklch(0.985 0.008 205);
+  --sidebar-ring: oklch(0.54 0.095 205);
+
+  /* Read by the per-app accent classes. */
+  --app-h: 205;
+}
+
+:is(.dark, .dark :not([data-light], [data-light] *))[data-palette="lagoon"][data-palette] {
+  --primary: oklch(0.77 0.11 200);
+  --primary-foreground: oklch(0.18 0.025 205);
+  --ring: oklch(0.66 0.1 202);
+
+  --chart-1: oklch(0.76 0.11 200);
+  --chart-2: oklch(0.86 0.125 76);
+  --chart-3: oklch(0.66 0.145 16);
+  --chart-4: oklch(0.59 0.13 268);
+  --chart-5: oklch(0.92 0.13 148);
+
+  --sidebar-primary: oklch(0.77 0.11 200);
+  --sidebar-primary-foreground: oklch(0.18 0.025 205);
+  --sidebar-ring: oklch(0.66 0.1 202);
+}

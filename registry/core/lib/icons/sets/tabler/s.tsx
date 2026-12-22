@@ -32,7 +32,6 @@ import IconShoppingCartPlus from "@tabler/icons-react/icons/IconShoppingCartPlus
 import IconShovel from "@tabler/icons-react/icons/IconShovel";
 import IconShredder from "@tabler/icons-react/icons/IconShredder";
 import IconSignature from "@tabler/icons-react/icons/IconSignature";
-import IconPlayerSkipForward from "@tabler/icons-react/icons/IconPlayerSkipForward";
 import IconSkull from "@tabler/icons-react/icons/IconSkull";
 import IconSlice from "@tabler/icons-react/icons/IconSlice";
 import IconDeviceMobileCharging from "@tabler/icons-react/icons/IconDeviceMobileCharging";
@@ -146,7 +145,6 @@ export const icons: Table = {
   Shovel: IconShovel,
   Shredder: IconShredder,
   Signature: IconSignature,
-  SkipForward: IconPlayerSkipForward,
   Skull: IconSkull,
   Slice: IconSlice,
   SmartphoneCharging: IconDeviceMobileCharging,

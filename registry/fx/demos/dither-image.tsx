@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Eye, Image as ImageIcon, Sparkles } from "@/registry/core/lib/icons";
-import { DitherImage, type DitherImageMode, type DitherImageTone } from "@/registry/fx/ui/dither-image";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
+import { DitherImage, type DitherImageMode } from "@/registry/fx/ui/dither-image";
 
 const svgDataUri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 
@@ -112,145 +112,31 @@ const POSTER_ART = svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="64
   <rect x="448" y="332" width="128" height="22" rx="11" fill="hsl(172 86% 74%)"/>
 </svg>`);
 
-const ARTWORKS = [
-  { id: "landscape", label: "Landscape", src: LANDSCAPE_ART, alt: "Sunset alpine ridges over a calm lake" },
-  { id: "portrait", label: "Portrait", src: PORTRAIT_ART, alt: "Chiaroscuro studio portrait silhouette" },
-  { id: "poster", label: "Poster", src: POSTER_ART, alt: "Modernist geometric spheres and prism poster" },
-] as const;
-
-const MODES: readonly DitherImageMode[] = ["dot", "block", "led"];
-const TONES: readonly DitherImageTone[] = ["duotone", "primary", "foreground", "color"];
-const CELLS = [2, 4, 6, 8] as const;
+type Look = DitherImageMode | "off";
+const LOOKS: { value: Look; label: string }[] = [
+  { value: "dot", label: "Halftone" },
+  { value: "block", label: "Blocks" },
+  { value: "led", label: "LED" },
+  { value: "off", label: "Original" },
+];
 
 export default function DitherImageDemo() {
-  const [artworkIdx, setArtworkIdx] = useState(0);
-  const [mode, setMode] = useState<DitherImageMode>("dot");
-  const [tone, setTone] = useState<DitherImageTone>("duotone");
-  const [cellSize, setCellSize] = useState<number>(4);
-  const [revealOnHover, setRevealOnHover] = useState(true);
-  const [active, setActive] = useState(true);
-
-  const artwork = ARTWORKS[artworkIdx] ?? ARTWORKS[0];
-
+  const [look, setLook] = useState<Look>("block");
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {ARTWORKS.map((item, idx) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setArtworkIdx(idx)}
-              className={
-                artworkIdx === idx
-                  ? "inline-flex items-center gap-1.5 rounded-(--button-radius) bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground press"
-                  : "inline-flex items-center gap-1.5 rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 text-xs text-muted-foreground press hover:text-foreground"
-              }
-            >
-              <ImageIcon className="size-3.5" />
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setRevealOnHover((v) => !v)}
-            className={
-              revealOnHover
-                ? "inline-flex items-center gap-1.5 rounded-(--button-radius) bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground press"
-                : "inline-flex items-center gap-1.5 rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 text-xs text-muted-foreground press hover:text-foreground"
-            }
-          >
-            <Eye className="size-3.5" />
-            Reveal on hover
-          </button>
-          <button
-            type="button"
-            onClick={() => setActive((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 font-mono text-xs text-foreground press hover:bg-accent"
-          >
-            <Sparkles className="size-3.5 text-primary" />
-            active={String(active)}
-          </button>
-        </div>
-      </div>
-
+    <figure className="flex w-full max-w-lg flex-col items-center gap-4">
       <DitherImage
-        src={artwork.src}
-        alt={artwork.alt}
-        active={active}
-        mode={mode}
-        tone={tone}
-        cellSize={cellSize}
-        revealOnHover={revealOnHover}
+        src={LANDSCAPE_ART}
+        alt="Sunset over alpine ridges and a calm lake"
+        active={look !== "off"}
+        mode={look === "off" ? "dot" : look}
+        tone="duotone"
+        cellSize={look === "led" ? 6 : 3}
+        revealOnHover
         aspectRatio="16/10"
         className="w-full shadow-(--card-shadow)"
       />
-
-      <div className="grid gap-3 rounded-(--card-radius) border border-line bg-surface-raised p-3 sm:grid-cols-3">
-        <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-2xs uppercase tracking-wider text-muted-foreground">mode</span>
-          <div className="flex flex-wrap gap-1">
-            {MODES.map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setMode(m)}
-                className={
-                  mode === m
-                    ? "rounded-(--button-radius) bg-primary px-2 py-0.5 font-mono text-xs font-medium text-primary-foreground press"
-                    : "rounded-(--button-radius) border border-line bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground press hover:text-foreground"
-                }
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-2xs uppercase tracking-wider text-muted-foreground">tone</span>
-          <div className="flex flex-wrap gap-1">
-            {TONES.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTone(t)}
-                className={
-                  tone === t
-                    ? "rounded-(--button-radius) bg-primary px-2 py-0.5 font-mono text-xs font-medium text-primary-foreground press"
-                    : "rounded-(--button-radius) border border-line bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground press hover:text-foreground"
-                }
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-2xs uppercase tracking-wider text-muted-foreground">cellSize</span>
-          <div className="flex flex-wrap gap-1">
-            {CELLS.map((size) => (
-              <button
-                key={size}
-                type="button"
-                onClick={() => setCellSize(size)}
-                className={
-                  cellSize === size
-                    ? "rounded-(--button-radius) bg-primary px-2 py-0.5 font-mono text-xs font-medium text-primary-foreground press"
-                    : "rounded-(--button-radius) border border-line bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground press hover:text-foreground"
-                }
-              >
-                {size}px
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
+      <SegmentedControl label="Rendering" size="sm" value={look} onValueChange={setLook} options={LOOKS} />
+    </figure>
   );
 }
 
@@ -270,7 +156,7 @@ export const variants = {
       />
     </div>
   ),
-  ColorBayer: () => (
+  "Per-channel color": () => (
     <div className="w-full max-w-md">
       <DitherImage
         src={POSTER_ART}
@@ -284,7 +170,7 @@ export const variants = {
       />
     </div>
   ),
-  RevealOnHover: () => (
+  "Reveal under the pointer": () => (
     <div className="w-full max-w-md space-y-2">
       <DitherImage
         src={LANDSCAPE_ART}
@@ -296,12 +182,9 @@ export const variants = {
         aspectRatio="16/10"
         className="w-full shadow-(--card-shadow)"
       />
-      <p className="text-center font-mono text-xs text-muted-foreground">
-        Move pointer across image to reveal crisp original
-      </p>
     </div>
   ),
-  LedPanel: () => (
+  "LED panel": () => (
     <div className="w-full max-w-md">
       <DitherImage
         src={POSTER_ART}

@@ -89,6 +89,8 @@ export function LiquidGlassPane({ gain = 1, ...p }: LiquidGlassPaneProps) {
       className="absolute inset-0 shadow-raised surface-raised"
       style={{
         borderRadius: radius,
+        // Enough of the surface colour for text and icons to stay legible on anything.
+        backgroundColor: "color-mix(in oklab, var(--surface-raised) 36%, transparent)",
         backdropFilter: backdrop,
         WebkitBackdropFilter: backdrop,
       }}

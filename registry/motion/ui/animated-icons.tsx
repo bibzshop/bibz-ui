@@ -16,6 +16,7 @@ import * as React from "react";
 import { Circle } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
+import { useOnScreen, useReducedMotion } from "@/registry/motion/lib/view";
 
 export const ANIMATED_ICON_NAMES = [
   "bell",
@@ -723,6 +724,9 @@ function AnimatedIconBase({
   ...props
 }: MotionIconProps & { name: AnimatedIconName }) {
   const preset = useMotionPreset();
+  const ref = React.useRef<SVGSVGElement>(null);
+  const reduced = useReducedMotion(ref);
+  const onScreen = useOnScreen(ref, trigger === "loop");
   const [hovered, setHovered] = React.useState(false);
   const [clicked, setClicked] = React.useState(false);
   const [cycle, setCycle] = React.useState(0);
@@ -731,9 +735,9 @@ function AnimatedIconBase({
   React.useEffect(() => () => clearTimeout(timerRef.current), []);
 
   const duration = Math.max(0.35, preset.duration.slower);
-  const loop = trigger === "loop" && !preset.reduced;
+  const loop = trigger === "loop" && !reduced;
   const playing =
-    !preset.reduced && (loop || active || (trigger === "hover" && hovered) || (trigger === "click" && clicked));
+    !reduced && ((loop && onScreen) || active || (trigger === "hover" && hovered) || (trigger === "click" && clicked));
 
   const handleMouseEnter = (event: React.MouseEvent<SVGSVGElement>) => {
     if (trigger === "hover") setHovered(true);
@@ -759,6 +763,7 @@ function AnimatedIconBase({
 
   return (
     <svg
+      ref={ref}
       data-slot="animated-icons"
       data-icon={name}
       data-trigger={trigger}

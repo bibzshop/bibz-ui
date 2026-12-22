@@ -4,7 +4,7 @@
  * @description Anthropic editorial craft — warm alabaster parchment, warm charcoal ink, humanist serif headings, soft taupe hairlines and calm radii.
  * @swatch oklch(0.978 0.008 82) oklch(0.996 0.004 82) oklch(0.21 0.012 65)
  * @kind brand
- * @palette amber
+ * @palette sand
  * @icons lucide regular
  * @font-body inter
  * @font-display source-serif-4
@@ -68,7 +68,7 @@
   --text-subtle: oklch(0.535 0.01 70);
 
   --line-subtle: color-mix(in oklab, var(--claude-ink) 7%, transparent);
-  --line: color-mix(in oklab, var(--claude-ink) 11%, transparent);
+  --line: color-mix(in oklab, var(--claude-ink) 13%, transparent);
   --line-strong: color-mix(in oklab, var(--claude-ink) 24%, transparent);
   --line-control: color-mix(in oklab, var(--claude-ink) 18%, transparent);
 
@@ -126,16 +126,16 @@
   --surface-page: oklch(0.175 0.008 65);
   --surface-sunken: oklch(0.15 0.007 65);
   --surface-base: oklch(0.162 0.007 65);
-  --surface-raised: oklch(0.215 0.009 65);
-  --surface-overlay: oklch(0.24 0.01 65);
-  --surface-floating: oklch(0.24 0.01 65);
+  --surface-raised: oklch(0.225 0.009 65);
+  --surface-overlay: oklch(0.255 0.01 65);
+  --surface-floating: oklch(0.27 0.01 65);
 
   --text: var(--claude-ink);
   --text-muted: oklch(0.73 0.009 75);
   --text-subtle: oklch(0.65 0.008 72);
 
   --line-subtle: color-mix(in oklab, var(--claude-ink) 7%, transparent);
-  --line: color-mix(in oklab, var(--claude-ink) 11%, transparent);
+  --line: color-mix(in oklab, var(--claude-ink) 13%, transparent);
   --line-strong: color-mix(in oklab, var(--claude-ink) 24%, transparent);
   --line-control: color-mix(in oklab, var(--claude-ink) 18%, transparent);
 

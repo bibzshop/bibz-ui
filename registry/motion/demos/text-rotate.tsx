@@ -2,19 +2,9 @@ import { TextRotate } from "@/registry/motion/ui/text-rotate";
 
 export default function TextRotateDemo() {
   return (
-    <div className="flex max-w-xl flex-col items-center gap-4 text-center">
-      <h2 className="text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-        Make it{" "}
-        <TextRotate
-          className="rounded-(--radius) bg-primary px-3 text-primary-foreground"
-          words={["move", "flow", "land", "breathe"]}
-        />{" "}
-        today
-      </h2>
-      <p className="text-pretty text-muted-foreground">
-        Components that animate with your design system, not against it.
-      </p>
-    </div>
+    <h2 className="text-center text-4xl font-semibold text-balance type-display sm:text-6xl">
+      Built for <TextRotate className="text-primary" words={["designers", "founders", "nurses", "everyone"]} />
+    </h2>
   );
 }
 

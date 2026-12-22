@@ -4,7 +4,7 @@
  * @description Scholarly research workspace — crisp cool-white canvas, pure white answer cards, razor-thin slate hairlines and refined serif headings.
  * @swatch oklch(0.985 0.004 205) oklch(1 0 0) oklch(0.19 0.012 210)
  * @kind brand
- * @palette ocean
+ * @palette lagoon
  * @icons lucide regular
  * @font-body inter
  * @font-display newsreader
@@ -122,9 +122,9 @@
   --surface-page: oklch(0.145 0.008 210);
   --surface-sunken: oklch(0.122 0.007 210);
   --surface-base: oklch(0.135 0.008 210);
-  --surface-raised: oklch(0.185 0.01 210);
-  --surface-overlay: oklch(0.215 0.01 210);
-  --surface-floating: oklch(0.215 0.01 210);
+  --surface-raised: oklch(0.195 0.011 210);
+  --surface-overlay: oklch(0.23 0.012 210);
+  --surface-floating: oklch(0.245 0.012 210);
 
   --text: var(--perplexity-ink);
   --text-muted: oklch(0.74 0.009 208);

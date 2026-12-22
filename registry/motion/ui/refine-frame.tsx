@@ -16,6 +16,7 @@ import * as React from "react";
 import { AlertCircle, Check, RotateCcw, Sparkles } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
+import { useReducedMotion } from "@/registry/motion/lib/view";
 
 export type RefineFrameStatus = "queued" | "generating" | "refining" | "complete" | "failed";
 
@@ -68,6 +69,8 @@ export function RefineFrame({
   ...props
 }: RefineFrameProps) {
   const m = useMotionPreset();
+  const ref = React.useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion(ref);
   const pct = clampProgress(progress);
   const displayLabel = label ?? DEFAULT_LABELS[status];
   const [chipVisible, setChipVisible] = React.useState(true);
@@ -84,18 +87,19 @@ export function RefineFrame({
       case "queued":
         return { opacity: 0, scale: 1, filter: "blur(16px)" };
       case "generating":
-        return { opacity: 0.68, scale: m.reduced ? 1 : 1.05, filter: "blur(18px)" };
+        return { opacity: 0.68, scale: reduced ? 1 : 1.05, filter: "blur(18px)" };
       case "refining":
-        return { opacity: 0.96, scale: m.reduced ? 1 : 1.01, filter: "blur(2px)" };
+        return { opacity: 0.96, scale: reduced ? 1 : 1.01, filter: "blur(2px)" };
       case "complete":
         return { opacity: 1, scale: 1, filter: "blur(0px)" };
       case "failed":
         return { opacity: 0.16, scale: 1, filter: "blur(8px) grayscale(1)" };
     }
-  }, [status, m.reduced]);
+  }, [status, reduced]);
 
   return (
     <div
+      ref={ref}
       data-slot="refine-frame"
       data-status={status}
       aria-busy={status === "queued" || status === "generating" || status === "refining"}
@@ -130,11 +134,9 @@ export function RefineFrame({
             className="absolute inset-0 flex items-center justify-center surface-sunken bg-surface-sunken/85"
           >
             <div className="inline-flex items-center gap-2 rounded-pill border border-line surface-overlay bg-surface-overlay/90 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur-sm">
-              <motion.span
+              <span
                 aria-hidden
-                className="size-2 rounded-full bg-muted-foreground"
-                animate={m.reduced ? { opacity: 0.7 } : { opacity: [0.3, 1, 0.3], scale: [0.85, 1.15, 0.85] }}
-                transition={{ duration: 1.6, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
+                className={cn("size-2 rounded-full bg-muted-foreground", !reduced && "animate-pulse")}
               />
               <span>{displayLabel}</span>
             </div>
@@ -152,19 +154,16 @@ export function RefineFrame({
             className="pointer-events-none absolute inset-0 overflow-hidden surface-sunken bg-surface-sunken/35"
           >
             <div style={MOSAIC_VEIL_STYLE} className="absolute inset-0 opacity-80" />
-            {!m.reduced ? (
-              <motion.div
+            {!reduced ? (
+              <div
                 aria-hidden
-                initial={{ x: "-100%" }}
-                animate={{ x: "100%" }}
-                transition={{ duration: 1.8, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
-                className="absolute inset-y-0 -inset-x-1/3 bg-gradient-to-r from-transparent via-foreground/12 to-transparent"
+                className="absolute inset-0 animate-shimmer bg-gradient-to-r from-transparent via-foreground/12 to-transparent"
               />
             ) : null}
           </motion.div>
         ) : null}
 
-        {status === "refining" && sweep && !m.reduced ? (
+        {status === "refining" && sweep && !reduced ? (
           <motion.div
             key="refining-sweep"
             data-slot="refine-frame-sweep"
@@ -178,23 +177,20 @@ export function RefineFrame({
               <motion.div
                 aria-hidden
                 initial={false}
-                animate={{ left: `${pct}%` }}
+                animate={{ x: `${pct}%` }}
                 transition={{ duration: m.duration.slow, ease: m.ease.standard }}
-                className="absolute inset-y-0 right-0 backdrop-blur-md bg-surface-sunken/20"
+                className="absolute inset-0 backdrop-blur-md bg-surface-sunken/20"
               >
                 <div className="absolute inset-y-0 -left-10 w-10 bg-gradient-to-r from-transparent to-primary/20" />
                 <div className="absolute inset-y-0 left-0 w-px bg-primary/80" />
               </motion.div>
             ) : (
-              <motion.div
+              <div
                 aria-hidden
-                initial={{ x: "-30%" }}
-                animate={{ x: "130%" }}
-                transition={{ duration: 2.1, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
-                className="absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-primary/22 to-transparent"
+                className="absolute inset-0 animate-shimmer bg-gradient-to-r from-transparent from-35% via-primary/22 to-transparent to-65%"
               >
                 <div className="absolute inset-y-0 left-1/2 w-px bg-primary/70" />
-              </motion.div>
+              </div>
             )}
           </motion.div>
         ) : null}
@@ -234,24 +230,29 @@ export function RefineFrame({
           <motion.div
             key="active-chip"
             data-slot="refine-frame-status"
-            initial={{ opacity: 0, y: m.reduced ? 0 : 6 }}
+            initial={{ opacity: 0, y: reduced ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: m.reduced ? 0 : 4 }}
+            exit={{ opacity: 0, y: reduced ? 0 : 4 }}
             transition={m.transition.base}
             className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center justify-between gap-3 rounded-(--radius-md) border border-line surface-overlay bg-surface-overlay/90 px-3 py-2 text-xs text-foreground shadow-xs backdrop-blur-md"
           >
             <div className="flex min-w-0 items-center gap-2">
-              <Sparkles aria-hidden className={cn("size-3.5 shrink-0 text-primary", !m.reduced && "animate-pulse")} />
+              <Sparkles aria-hidden className={cn("size-3.5 shrink-0 text-primary", !reduced && "animate-pulse")} />
               <span className="truncate font-medium">{displayLabel}</span>
             </div>
             {pct !== undefined ? (
               <div className="flex shrink-0 items-center gap-2">
-                <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
+                <div
+                  role="progressbar"
+                  aria-label={displayLabel}
+                  aria-valuenow={pct}
+                  className="h-1.5 w-16 overflow-hidden rounded-full bg-muted"
+                >
                   <motion.div
                     initial={false}
-                    animate={{ width: `${pct}%` }}
+                    animate={{ x: `${pct - 100}%` }}
                     transition={{ duration: m.duration.base, ease: m.ease.standard }}
-                    className="h-full rounded-full bg-primary"
+                    className="size-full rounded-full bg-primary"
                   />
                 </div>
                 <span className="w-8 text-right font-mono text-2xs tabular-nums text-muted-foreground">{pct}%</span>
@@ -264,9 +265,9 @@ export function RefineFrame({
           <motion.div
             key="complete-chip"
             data-slot="refine-frame-status"
-            initial={{ opacity: 0, y: m.reduced ? 0 : 6 }}
+            initial={{ opacity: 0, y: reduced ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: m.reduced ? 0 : -4 }}
+            exit={{ opacity: 0, y: reduced ? 0 : -4 }}
             transition={m.transition.base}
             className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-pill border border-line surface-overlay bg-surface-overlay/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-xs backdrop-blur-md"
           >

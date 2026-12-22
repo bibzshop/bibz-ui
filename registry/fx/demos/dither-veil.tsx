@@ -10,7 +10,7 @@ export default function DitherVeilDemo() {
       <div className="space-y-1.5">
         <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <KeyRound className="size-3.5" />
-          <span>Production API key · auto-locks after 8s</span>
+          <span>Production API key</span>
         </div>
         <DitherVeil value={API_KEY} autoLockMs={8000}>
           {API_KEY}
@@ -20,7 +20,7 @@ export default function DitherVeilDemo() {
       <div className="space-y-1.5">
         <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <Shield className="size-3.5" />
-          <span>Webhook signing secret · hold to reveal</span>
+          <span>Webhook signing secret</span>
         </div>
         <DitherVeil value={SIGNING_SECRET} mode="hold">
           <DitherVeilContent className="font-mono text-xs text-foreground">{SIGNING_SECRET}</DitherVeilContent>
@@ -46,12 +46,12 @@ export const variants = {
   ),
   "Account balance": () => (
     <div className="w-full max-w-sm">
-      <DitherVeil value="€142,890.40" autoLockMs={5000}>
+      <DitherVeil value="$142,890.40" autoLockMs={5000}>
         <div className="flex w-full items-center justify-between gap-3 px-1">
           <div className="min-w-0 flex-1">
             <div className="px-3 pt-1 text-2xs uppercase tracking-wider text-muted-foreground">Treasury balance</div>
             <DitherVeilContent className="font-mono text-xl font-semibold tabular-nums text-foreground">
-              €142,890.40
+              $142,890.40
             </DitherVeilContent>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">

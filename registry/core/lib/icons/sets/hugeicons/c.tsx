@@ -10,7 +10,6 @@ import CalendarArrowDownIcon from "@hugeicons/core-free-icons/CalendarArrowDownI
 import CalendarArrowUpIcon from "@hugeicons/core-free-icons/CalendarArrowUpIcon";
 import CalendarCheckIcon from "@hugeicons/core-free-icons/CalendarCheckIcon";
 import CalendarCogIcon from "@hugeicons/core-free-icons/CalendarCogIcon";
-import CalendarDaysIcon from "@hugeicons/core-free-icons/CalendarDaysIcon";
 import CalendarFoldIcon from "@hugeicons/core-free-icons/CalendarFoldIcon";
 import CalendarHeartIcon from "@hugeicons/core-free-icons/CalendarHeartIcon";
 import CalendarMinusIcon from "@hugeicons/core-free-icons/CalendarMinusIcon";
@@ -65,6 +64,7 @@ import ChartNoAxesGanttIcon from "@hugeicons/core-free-icons/ChartNoAxesGanttIco
 import ChartRadarIcon from "@hugeicons/core-free-icons/ChartRadarIcon";
 import ChartScatterIcon from "@hugeicons/core-free-icons/ChartScatterIcon";
 import ChartSplineIcon from "@hugeicons/core-free-icons/ChartSplineIcon";
+import CircleCheckBigIcon from "@hugeicons/core-free-icons/CircleCheckBigIcon";
 import CheckLineIcon from "@hugeicons/core-free-icons/CheckLineIcon";
 import CheeseIcon from "@hugeicons/core-free-icons/CheeseIcon";
 import ChefHatIcon from "@hugeicons/core-free-icons/ChefHatIcon";
@@ -95,7 +95,6 @@ import CircleArrowRight01Icon from "@hugeicons/core-free-icons/CircleArrowRight0
 import CircleArrowUp01Icon from "@hugeicons/core-free-icons/CircleArrowUp01Icon";
 import CircleArrowOutUpLeftIcon from "@hugeicons/core-free-icons/CircleArrowOutUpLeftIcon";
 import CircleArrowOutUpRightIcon from "@hugeicons/core-free-icons/CircleArrowOutUpRightIcon";
-import CircleCheckBigIcon from "@hugeicons/core-free-icons/CircleCheckBigIcon";
 import CircleChevronDownIcon from "@hugeicons/core-free-icons/CircleChevronDownIcon";
 import CircleChevronLeftIcon from "@hugeicons/core-free-icons/CircleChevronLeftIcon";
 import CircleChevronRightIcon from "@hugeicons/core-free-icons/CircleChevronRightIcon";
@@ -214,7 +213,6 @@ export const icons: Table = {
   CalendarArrowUp: hi(CalendarArrowUpIcon),
   CalendarCheck: hi(CalendarCheckIcon),
   CalendarCog: hi(CalendarCogIcon),
-  CalendarDays: hi(CalendarDaysIcon),
   CalendarFold: hi(CalendarFoldIcon),
   CalendarHeart: hi(CalendarHeartIcon),
   CalendarMinus: hi(CalendarMinusIcon),
@@ -271,6 +269,7 @@ export const icons: Table = {
   ChartRadar: hi(ChartRadarIcon),
   ChartScatter: hi(ChartScatterIcon),
   ChartSpline: hi(ChartSplineIcon),
+  CheckCircle: hi(CircleCheckBigIcon),
   CheckLine: hi(CheckLineIcon),
   Cheese: hi(CheeseIcon),
   ChefHat: hi(ChefHatIcon),

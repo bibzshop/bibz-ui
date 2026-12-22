@@ -106,8 +106,8 @@ function colorVars(c: TweakColors, dark: boolean): Record<string, string> {
     vars["--text"] = text;
     vars["--surface-inverse"] = text;
     const ground = surface ?? "transparent";
-    vars["--text-muted"] = mix(text, 62, ground);
-    vars["--text-subtle"] = mix(text, 45, ground);
+    vars["--text-muted"] = mix(text, 74, ground);
+    vars["--text-subtle"] = mix(text, 67, ground);
     vars["--line-subtle"] = mix(text, 6, ground);
     vars["--line"] = mix(text, 12, ground);
     vars["--line-strong"] = mix(text, 28, ground);
@@ -133,10 +133,11 @@ function colorVars(c: TweakColors, dark: boolean): Record<string, string> {
   }
   if (c.muted) {
     vars["--text-muted"] = c.muted;
-    vars["--text-subtle"] = mix(c.muted, 80, ground);
+    vars["--text-subtle"] = mix(c.muted, 90, ground);
   }
   if (c.accent) {
     vars["--primary"] = c.accent;
+    vars["--accent-seed"] = c.accent;
     vars["--ring"] = c.accent;
     vars["--primary-foreground"] = c.accentText ?? page ?? "white";
   }
@@ -148,25 +149,27 @@ type ShadowSet = readonly [string, string, string, string, string, string];
 
 const NONE = "0 0 0 0 transparent";
 
-function shadowVars(kind: ShadowKind): Record<string, string> {
+function shadowVars(kind: ShadowKind, dark: boolean): Record<string, string> {
   const ink = "var(--text)";
+  // The ground's own shade (roles.css), doubled on a dark ground where a drop barely shows.
+  const shade = (p: number) => `color-mix(in oklab, var(--shade) ${Math.min(90, dark ? p * 2.5 : p)}%, transparent)`;
   const glow = (p: number) => `color-mix(in oklab, var(--primary) ${p}%, transparent)`;
   const sets: Record<Exclude<ShadowKind, "style">, ShadowSet> = {
     none: [NONE, NONE, NONE, NONE, NONE, NONE],
     soft: [
-      "0 1px 2px oklch(0 0 0 / 0.05), 0 4px 12px oklch(0 0 0 / 0.05)",
-      "0 6px 18px -4px oklch(0 0 0 / 0.14)",
-      "0 18px 40px -10px oklch(0 0 0 / 0.22)",
-      "0 1px 2px oklch(0 0 0 / 0.06)",
-      "0 1px 2px oklch(0 0 0 / 0.04)",
+      `0 1px 2px ${shade(5)}, 0 4px 12px -2px ${shade(6)}`,
+      `0 2px 4px ${shade(5)}, 0 10px 24px -6px ${shade(13)}`,
+      `0 4px 8px ${shade(5)}, 0 24px 48px -12px ${shade(22)}`,
+      `0 1px 2px ${shade(8)}`,
+      `0 1px 2px ${shade(5)}`,
       NONE,
     ],
     float: [
-      "0 10px 30px -10px oklch(0 0 0 / 0.3)",
-      "0 14px 40px -8px oklch(0 0 0 / 0.35)",
-      "0 24px 60px -12px oklch(0 0 0 / 0.45)",
-      "0 4px 12px -4px oklch(0 0 0 / 0.25)",
-      "0 2px 6px -2px oklch(0 0 0 / 0.12)",
+      `0 2px 4px ${shade(6)}, 0 14px 32px -12px ${shade(28)}`,
+      `0 2px 6px ${shade(8)}, 0 18px 40px -10px ${shade(32)}`,
+      `0 4px 10px ${shade(8)}, 0 32px 64px -16px ${shade(42)}`,
+      `0 1px 2px ${shade(10)}, 0 4px 12px -4px ${shade(22)}`,
+      `0 1px 2px ${shade(6)}, 0 2px 6px -2px ${shade(10)}`,
       NONE,
     ],
     hard: [
@@ -229,7 +232,7 @@ export function tweakVars(tweaks: Tweaks, dark: boolean): Record<string, string>
   const colors = dark && tweaks.dark ? tweaks.dark : tweaks.colors;
   return {
     ...(colors ? colorVars(colors, dark) : {}),
-    ...(tweaks.shadow ? shadowVars(tweaks.shadow) : {}),
+    ...(tweaks.shadow ? shadowVars(tweaks.shadow, dark) : {}),
     ...(tweaks.radius != null ? radiusVars(tweaks.radius) : {}),
   };
 }

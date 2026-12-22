@@ -93,7 +93,7 @@ float fxAmbient(vec2 p, ivec2 ci) {
     float qx = max(z.x - p.x, p.x - z.z);
     float qy = max(z.y - p.y, p.y - z.w);
     float sd = (qx > 0.0 || qy > 0.0) ? length(max(vec2(qx, qy), 0.0)) : max(qx, qy);
-    zm = uD.z + (1.0 - uD.z) * smoothstep(0.0, 22.0, sd);
+    zm = uD.z + (1.0 - uD.z) * smoothstep(0.0, 72.0, sd);
   }
   if (edge * zm < 0.004) return 0.0;
 

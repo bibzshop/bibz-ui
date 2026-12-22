@@ -1,231 +1,237 @@
 /*
  * @id clay
  * @name Claymorphism
- * @description Soft spatial clay — airy neutral canvas, smooth sculpted pillows with gentle inner highlights, crisp hairlines and clean drops.
- * @swatch oklch(0.96 0.005 260) oklch(0.99 0.003 260) oklch(0.2 0.012 260)
+ * @description Plump, soft-lit volumes in the accent's own tint: puffed cards, squeezable buttons, fields pressed into the clay.
+ * @swatch oklch(0.925 0.038 288) oklch(0.978 0.012 288) oklch(0.53 0.22 288)
  * @kind aesthetic
- * @icons lucide regular
- * @font-body inter
- * @font-display plus-jakarta-sans
+ * @palette violet
+ * @icons lucide bold
+ * @font-body nunito
+ * @font-display nunito
  * @font-code jetbrains-mono
  * @texture 0
  *
- * Modern spatial soft-touch clay:
+ * One lump of coloured clay, one light at the top left:
  *
- *  - Airy, clean neutral ground with zero muddy colour casts. Surfaces lift
- *    gently toward pure white in light mode and rich satin charcoal in dark
- *    mode, so every palette harmonizes cleanly without forced pastel tints.
- *  - Sculpted softness through restrained multi-layer lighting: a delicate
- *    top-left inner highlight, a subtle underside inner bevel, and a clean,
- *    airy downward drop — never heavy or dirty shadows.
- *  - Crisp hairline borders remain visible on cards, inputs and checkboxes so
- *    every control boundary reads clearly alongside the soft pillow geometry.
- *  - Generous modern radii (12px controls, 20px cards, 24px dialogs) paired
- *    with Plus Jakarta Sans display type and crisp Inter body text.
+ *  - The canvas takes the accent's hue, so the page and its pillows are the same
+ *    material and every palette gives its own clay. A neutral accent gives grey clay.
+ *  - A volume is three things and no line: a lit inner edge (top left), a shaded
+ *    belly (bottom right) in the clay's own hue, and a short, soft drop.
+ *  - Fields, tracks and tab bars are the same light turned inward.
+ *  - Corners are large and nest: 24px cards, 14px controls.
  */
 [data-skin="clay"][data-skin] {
+  /* Private: the material, its light and its shade. Restated from the accent below. */
+  --clay-ground: oklch(0.925 0.02 288);
+  --clay-body: oklch(0.978 0.008 288);
+  --clay-well: oklch(0.89 0.024 288);
   --clay-lit: oklch(1 0 0);
-  --clay-shade: oklch(0.45 0.018 260);
-  --clay-ink: oklch(0.28 0.016 260);
+  --clay-shade: oklch(0.45 0.08 288);
+  --clay-text: oklch(0.29 0.045 288);
 
-  --surface-page: oklch(0.96 0.005 260);
-  --surface-sunken: oklch(0.935 0.006 260);
-  --surface-base: oklch(0.96 0.005 260);
-  --surface-raised: oklch(0.99 0.003 260);
-  --surface-overlay: oklch(0.996 0.002 260);
-  --surface-floating: oklch(0.998 0.002 260);
+  --shade: var(--clay-shade);
+  --surface-page: var(--clay-ground);
+  --surface-sunken: var(--clay-well);
+  --surface-base: var(--clay-ground);
+  --surface-raised: var(--clay-body);
+  --surface-overlay: color-mix(in oklab, var(--clay-body) 60%, white);
+  --surface-floating: color-mix(in oklab, var(--clay-body) 60%, white);
 
-  --surface-sunken-sheen: none;
-  --surface-sunken-backdrop: none;
   --surface-base-shadow: 0 0 0 0 transparent;
-  --surface-base-sheen: none;
-  --surface-base-backdrop: none;
-  --surface-raised-sheen: none;
-  --surface-raised-backdrop: none;
-  --surface-overlay-sheen: none;
-  --surface-overlay-backdrop: none;
-  --surface-floating-sheen: none;
-  --surface-floating-backdrop: none;
-
   --page-backdrop: none;
   --page-backdrop-size: auto;
-  --scrim: oklch(0.22 0.014 260 / 0.34);
-  --scrim-backdrop: blur(4px);
+  --scrim: color-mix(in oklab, var(--clay-shade) 34%, transparent);
+  --scrim-backdrop: none;
   --rail-sheen: none;
 
-  --text: oklch(0.2 0.012 260);
-  --text-muted: oklch(0.44 0.014 260);
-  --text-subtle: oklch(0.535 0.012 260);
+  /* Accent and status colours as text: held a step further, this ground being off the extremes. */
+  --ink-ceiling: 0.43;
+  --text: var(--clay-text);
+  --text-muted: color-mix(in oklab, var(--clay-text) 80%, var(--clay-body));
+  --text-subtle: color-mix(in oklab, var(--clay-text) 72%, var(--clay-body));
 
-  /* Crisp subtle hairlines so fields, checkboxes and cards read cleanly. */
-  --line-subtle: oklch(0.22 0.012 260 / 0.07);
-  --line: oklch(0.22 0.012 260 / 0.1);
-  --line-strong: oklch(0.22 0.012 260 / 0.22);
-  --line-control: oklch(0.22 0.012 260 / 0.16);
+  --line-subtle: color-mix(in oklab, var(--clay-shade) 9%, transparent);
+  --line: color-mix(in oklab, var(--clay-shade) 15%, transparent);
+  --line-strong: color-mix(in oklab, var(--clay-shade) 40%, transparent);
+  --line-control: color-mix(in oklab, var(--clay-shade) 24%, transparent);
 
-  /* Clean neutral-tinted clay fills that harmonize with every palette. */
-  --fill-secondary: oklch(0.94 0.006 260);
-  --fill-muted: oklch(0.935 0.006 260);
-  --fill-hover: oklch(0.945 0.007 260);
+  --fill-secondary: color-mix(in oklab, var(--clay-body) 82%, var(--primary) 18%);
+  --fill-muted: var(--clay-well);
+  --fill-hover: color-mix(in oklab, var(--clay-shade) 10%, transparent);
   --fill-hover-text: var(--text);
-  --fill-selected: color-mix(in oklab, var(--surface-raised) 86%, var(--primary) 14%);
+  --fill-selected: color-mix(in oklab, var(--clay-body) 80%, var(--primary) 20%);
   --fill-selected-text: var(--text);
-  --fill-thumb: oklch(1 0 0);
-  --field-fill: oklch(0.978 0.004 260);
-  --control-fill-outline: oklch(0.992 0.003 260);
-  --control-fill-outline-hover: oklch(0.968 0.005 260);
+  --fill-thumb: color-mix(in oklab, var(--clay-body) 50%, white);
+  --field-fill: color-mix(in oklab, var(--clay-ground) 70%, var(--clay-body));
+  --control-fill-outline: var(--clay-body);
+  --control-fill-outline-hover: color-mix(in oklab, var(--clay-body) 60%, white);
   --fill-destructive: var(--destructive);
 
-  --surface-inverse: oklch(0.2 0.012 260);
-  --text-inverse: oklch(0.985 0.003 260);
+  --surface-inverse: var(--clay-text);
+  --text-inverse: var(--clay-body);
 
   --shape-sm: 8px;
   --shape-md: 12px;
   --shape-lg: 16px;
-  --shape-xl: 20px;
-  --shape-2xl: 24px;
+  --shape-xl: 24px;
+  --shape-2xl: 28px;
   --shape-pill: 9999px;
 
-  --card-radius: 20px;
+  --card-radius: 24px;
   --overlay-radius: 20px;
-  --button-radius: 12px;
-  --field-radius: 12px;
+  --button-radius: 14px;
+  --field-radius: 14px;
   --badge-radius: 9999px;
-  --nav-radius: 12px;
+  --nav-radius: 14px;
 
-  /* Sculpted soft-touch bevels + clean airy drop shadows. */
+  /* A volume: lit edge, shaded belly, contact, drop. */
   --surface-raised-shadow:
-    inset 0 2px 3px 0 color-mix(in oklab, var(--clay-lit) 92%, transparent),
-    inset 0 -3px 6px -2px color-mix(in oklab, var(--clay-shade) 14%, transparent),
-    0 10px 24px -10px color-mix(in oklab, var(--clay-shade) 22%, transparent),
-    0 2px 5px -1px color-mix(in oklab, var(--clay-shade) 8%, transparent);
+    inset 2px 3px 5px 0 color-mix(in oklab, var(--clay-lit) 95%, transparent),
+    inset -3px -5px 10px 0 color-mix(in oklab, var(--clay-shade) 17%, transparent),
+    0 2px 4px 0 color-mix(in oklab, var(--clay-shade) 10%, transparent),
+    0 14px 26px -10px color-mix(in oklab, var(--clay-shade) 34%, transparent);
   --surface-overlay-shadow:
-    inset 0 2px 3px 0 color-mix(in oklab, var(--clay-lit) 96%, transparent),
-    inset 0 -3px 6px -2px color-mix(in oklab, var(--clay-shade) 12%, transparent),
-    0 16px 32px -12px color-mix(in oklab, var(--clay-shade) 28%, transparent),
-    0 3px 8px -2px color-mix(in oklab, var(--clay-shade) 10%, transparent);
+    inset 2px 3px 5px 0 var(--clay-lit),
+    inset -3px -4px 9px 0 color-mix(in oklab, var(--clay-shade) 13%, transparent),
+    0 3px 6px 0 color-mix(in oklab, var(--clay-shade) 12%, transparent),
+    0 20px 36px -12px color-mix(in oklab, var(--clay-shade) 44%, transparent);
   --surface-floating-shadow:
-    inset 0 2px 4px 0 color-mix(in oklab, var(--clay-lit) 96%, transparent),
-    inset 0 -4px 8px -2px color-mix(in oklab, var(--clay-shade) 14%, transparent),
-    0 24px 48px -16px color-mix(in oklab, var(--clay-shade) 34%, transparent),
-    0 6px 14px -4px color-mix(in oklab, var(--clay-shade) 12%, transparent);
+    inset 3px 4px 7px 0 var(--clay-lit),
+    inset -4px -6px 14px 0 color-mix(in oklab, var(--clay-shade) 14%, transparent),
+    0 6px 12px 0 color-mix(in oklab, var(--clay-shade) 12%, transparent),
+    0 32px 56px -16px color-mix(in oklab, var(--clay-shade) 52%, transparent);
   --surface-sunken-shadow:
-    inset 0 2px 4px -1px color-mix(in oklab, var(--clay-shade) 14%, transparent),
-    inset 0 -1px 2px 0 color-mix(in oklab, var(--clay-lit) 85%, transparent),
-    0 0 0 0 transparent,
-    0 0 0 0 transparent;
+    inset 2px 3px 5px 0 color-mix(in oklab, var(--clay-shade) 20%, transparent),
+    inset -1px -2px 3px 0 color-mix(in oklab, var(--clay-lit) 80%, transparent);
 
+  /* A button is a smaller lump of its own colour: light and shade are mixed over it. */
   --control-shadow:
-    inset 0 1.5px 2px 0 color-mix(in oklab, var(--clay-lit) 48%, transparent),
-    inset 0 -2px 3px -1px color-mix(in oklab, var(--clay-ink) 16%, transparent),
-    0 4px 10px -4px color-mix(in oklab, var(--clay-shade) 24%, transparent),
-    0 1px 2px 0 color-mix(in oklab, var(--clay-shade) 9%, transparent);
+    inset 1px 2px 3px 0 color-mix(in oklab, var(--clay-lit) 50%, transparent),
+    inset -2px -4px 6px 0 color-mix(in oklab, var(--clay-shade) 30%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--clay-shade) 16%, transparent),
+    0 8px 14px -6px color-mix(in oklab, var(--clay-shade) 42%, transparent);
   --control-shadow-pressed:
-    inset 0 2px 4px 0 color-mix(in oklab, var(--clay-ink) 22%, transparent),
-    inset 0 -1px 2px 0 color-mix(in oklab, var(--clay-lit) 30%, transparent),
-    0 1px 2px -1px color-mix(in oklab, var(--clay-shade) 14%, transparent),
-    0 0 0 0 transparent;
+    inset 2px 3px 6px 0 color-mix(in oklab, var(--clay-shade) 42%, transparent),
+    inset -1px -2px 3px 0 color-mix(in oklab, var(--clay-lit) 35%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--clay-shade) 12%, transparent),
+    0 2px 4px -2px color-mix(in oklab, var(--clay-shade) 20%, transparent);
   --control-shadow-quiet: 0 0 0 0 transparent;
   --selected-shadow:
-    inset 0 1px 2px 0 color-mix(in oklab, var(--clay-lit) 65%, transparent),
-    inset 0 -1.5px 3px -1px color-mix(in oklab, var(--clay-shade) 14%, transparent),
-    0 2px 6px -3px color-mix(in oklab, var(--clay-shade) 16%, transparent),
-    0 0 0 0 transparent;
+    inset 1px 2px 3px 0 color-mix(in oklab, var(--clay-lit) 85%, transparent),
+    inset -1px -3px 5px 0 color-mix(in oklab, var(--clay-shade) 16%, transparent),
+    0 4px 8px -4px color-mix(in oklab, var(--clay-shade) 34%, transparent);
   --badge-shadow:
-    inset 0 1px 1.5px 0 color-mix(in oklab, var(--clay-lit) 45%, transparent),
-    inset 0 -1px 2px -1px color-mix(in oklab, var(--clay-ink) 14%, transparent),
-    0 1px 3px -1px color-mix(in oklab, var(--clay-shade) 16%, transparent),
-    0 0 0 0 transparent;
+    inset 1px 1px 2px 0 color-mix(in oklab, var(--clay-lit) 45%, transparent),
+    inset -1px -2px 3px 0 color-mix(in oklab, var(--clay-shade) 18%, transparent);
   --rail-shadow: 0 0 0 0 transparent;
 
-  --type-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --type-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --type-body: var(--font-nunito, "Nunito"), ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --type-display: var(--font-nunito, "Nunito"), ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --type-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --type-tracking: -0.005em;
-  --type-tracking-display: -0.02em;
+  --type-tracking: 0em;
+  --type-tracking-display: -0.015em;
   --type-case-display: none;
-  --type-weight-display: 700;
+  --type-weight-display: 800;
 }
 
-/* Dark clay: clean satin slate canvas with soft sculpted highlights and deep ambient drops. */
+/* Dark clay: the same lump under a low light. The belly goes to near black and the lit
+   edge stays a soft bloom, so a pillow still reads as round. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="clay"][data-skin] {
-  --clay-lit: oklch(1 0 0 / 0.42);
-  --clay-shade: oklch(0.06 0.008 260);
-  --clay-ink: oklch(0.04 0.008 260);
+  --clay-ground: oklch(0.205 0.02 288);
+  --clay-body: oklch(0.295 0.028 288);
+  --clay-well: oklch(0.17 0.018 288);
+  --clay-lit: oklch(0.9 0.04 288 / 0.3);
+  --clay-shade: oklch(0.08 0.02 288);
+  --clay-text: oklch(0.95 0.012 288);
 
-  --surface-page: oklch(0.18 0.008 260);
-  --surface-sunken: oklch(0.155 0.008 260);
-  --surface-base: oklch(0.18 0.008 260);
-  --surface-raised: oklch(0.24 0.01 260);
-  --surface-overlay: oklch(0.27 0.01 260);
-  --surface-floating: oklch(0.285 0.01 260);
+  --surface-overlay: color-mix(in oklab, var(--clay-body) 94%, white);
+  --surface-floating: color-mix(in oklab, var(--clay-body) 92%, white);
+  --scrim: color-mix(in oklab, var(--clay-shade) 62%, transparent);
 
-  --text: oklch(0.96 0.004 260);
-  --text-muted: oklch(0.76 0.008 260);
-  --text-subtle: oklch(0.65 0.01 260);
+  --line-subtle: oklch(1 0 0 / 0.05);
+  --line: oklch(1 0 0 / 0.08);
+  --line-strong: oklch(1 0 0 / 0.24);
+  --line-control: oklch(1 0 0 / 0.14);
 
-  --line-subtle: oklch(1 0 0 / 0.07);
-  --line: oklch(1 0 0 / 0.1);
-  --line-strong: oklch(1 0 0 / 0.2);
-  --line-control: oklch(1 0 0 / 0.16);
-
-  --fill-secondary: oklch(0.29 0.01 260);
-  --fill-muted: oklch(0.265 0.01 260);
-  --fill-hover: oklch(0.3 0.01 260);
-  --fill-hover-text: var(--text);
-  --fill-selected: color-mix(in oklab, var(--surface-raised) 82%, var(--primary) 18%);
-  --fill-selected-text: var(--text);
-  --fill-thumb: oklch(0.32 0.01 260);
-  --field-fill: oklch(0.2 0.009 260);
-  --control-fill-outline: oklch(0.245 0.01 260);
-  --control-fill-outline-hover: oklch(0.285 0.01 260);
+  --fill-secondary: color-mix(in oklab, var(--clay-body) 76%, var(--primary) 24%);
+  --fill-hover: oklch(1 0 0 / 0.07);
+  --fill-selected: color-mix(in oklab, var(--clay-body) 74%, var(--primary) 26%);
+  --fill-thumb: color-mix(in oklab, var(--clay-body) 88%, white);
+  --field-fill: color-mix(in oklab, var(--clay-ground) 75%, var(--clay-well));
+  --control-fill-outline: color-mix(in oklab, var(--clay-body) 96%, white);
+  --control-fill-outline-hover: color-mix(in oklab, var(--clay-body) 90%, white);
   --fill-destructive: color-mix(in oklab, var(--destructive) 68%, black);
-
-  --surface-inverse: oklch(0.95 0.004 260);
-  --text-inverse: oklch(0.16 0.008 260);
+  --text-inverse: var(--clay-ground);
 
   --surface-raised-shadow:
-    inset 0 1.5px 2px 0 color-mix(in oklab, var(--clay-lit) 28%, transparent),
-    inset 0 -3px 6px -2px color-mix(in oklab, var(--clay-shade) 50%, transparent),
-    0 12px 26px -10px color-mix(in oklab, var(--clay-shade) 62%, transparent),
-    0 2px 5px -1px color-mix(in oklab, var(--clay-shade) 34%, transparent);
+    inset 2px 3px 5px 0 color-mix(in oklab, var(--clay-lit) 55%, transparent),
+    inset -4px -6px 12px 0 color-mix(in oklab, var(--clay-shade) 55%, transparent),
+    0 2px 4px 0 color-mix(in oklab, var(--clay-shade) 40%, transparent),
+    0 16px 30px -10px color-mix(in oklab, var(--clay-shade) 85%, transparent);
   --surface-overlay-shadow:
-    inset 0 1.5px 2px 0 color-mix(in oklab, var(--clay-lit) 32%, transparent),
-    inset 0 -3px 6px -2px color-mix(in oklab, var(--clay-shade) 46%, transparent),
-    0 18px 36px -12px color-mix(in oklab, var(--clay-shade) 72%, transparent),
-    0 4px 10px -2px color-mix(in oklab, var(--clay-shade) 40%, transparent);
+    inset 2px 3px 5px 0 color-mix(in oklab, var(--clay-lit) 65%, transparent),
+    inset -3px -5px 10px 0 color-mix(in oklab, var(--clay-shade) 48%, transparent),
+    0 3px 6px 0 color-mix(in oklab, var(--clay-shade) 50%, transparent),
+    0 22px 40px -12px var(--clay-shade);
   --surface-floating-shadow:
-    inset 0 2px 3px 0 color-mix(in oklab, var(--clay-lit) 34%, transparent),
-    inset 0 -4px 8px -2px color-mix(in oklab, var(--clay-shade) 48%, transparent),
-    0 26px 52px -16px color-mix(in oklab, var(--clay-shade) 80%, transparent),
-    0 6px 14px -4px color-mix(in oklab, var(--clay-shade) 46%, transparent);
+    inset 3px 4px 7px 0 color-mix(in oklab, var(--clay-lit) 65%, transparent),
+    inset -4px -7px 14px 0 color-mix(in oklab, var(--clay-shade) 48%, transparent),
+    0 6px 12px 0 color-mix(in oklab, var(--clay-shade) 50%, transparent),
+    0 34px 60px -16px var(--clay-shade);
   --surface-sunken-shadow:
-    inset 0 2px 4px -1px color-mix(in oklab, var(--clay-shade) 50%, transparent),
-    inset 0 -1px 2px 0 color-mix(in oklab, var(--clay-lit) 12%, transparent),
-    0 0 0 0 transparent,
-    0 0 0 0 transparent;
-
+    inset 2px 3px 6px 0 color-mix(in oklab, var(--clay-shade) 70%, transparent),
+    inset -1px -1px 2px 0 color-mix(in oklab, var(--clay-lit) 35%, transparent);
   --control-shadow:
-    inset 0 1.5px 2px 0 color-mix(in oklab, var(--clay-lit) 32%, transparent),
-    inset 0 -2px 3px -1px color-mix(in oklab, var(--clay-ink) 38%, transparent),
-    0 5px 12px -4px color-mix(in oklab, var(--clay-shade) 62%, transparent),
-    0 1px 2px 0 color-mix(in oklab, var(--clay-shade) 34%, transparent);
+    inset 1px 2px 3px 0 color-mix(in oklab, var(--clay-lit) 100%, transparent),
+    inset -2px -4px 6px 0 color-mix(in oklab, var(--clay-shade) 42%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--clay-shade) 40%, transparent),
+    0 8px 16px -6px color-mix(in oklab, var(--clay-shade) 80%, transparent);
   --control-shadow-pressed:
-    inset 0 2px 4px 0 color-mix(in oklab, var(--clay-ink) 50%, transparent),
-    inset 0 -1px 2px 0 color-mix(in oklab, var(--clay-lit) 12%, transparent),
-    0 1px 2px -1px color-mix(in oklab, var(--clay-shade) 40%, transparent),
-    0 0 0 0 transparent;
+    inset 2px 3px 6px 0 color-mix(in oklab, var(--clay-shade) 60%, transparent),
+    inset -1px -1px 2px 0 color-mix(in oklab, var(--clay-lit) 50%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--clay-shade) 40%, transparent),
+    0 2px 4px -2px color-mix(in oklab, var(--clay-shade) 50%, transparent);
   --selected-shadow:
-    inset 0 1px 2px 0 color-mix(in oklab, var(--clay-lit) 22%, transparent),
-    inset 0 -1.5px 3px -1px color-mix(in oklab, var(--clay-shade) 40%, transparent),
-    0 2px 6px -3px color-mix(in oklab, var(--clay-shade) 48%, transparent),
-    0 0 0 0 transparent;
+    inset 1px 2px 3px 0 color-mix(in oklab, var(--clay-lit) 70%, transparent),
+    inset -1px -3px 5px 0 color-mix(in oklab, var(--clay-shade) 45%, transparent),
+    0 4px 8px -4px color-mix(in oklab, var(--clay-shade) 70%, transparent);
   --badge-shadow:
-    inset 0 1px 1.5px 0 color-mix(in oklab, var(--clay-lit) 26%, transparent),
-    inset 0 -1px 2px -1px color-mix(in oklab, var(--clay-ink) 34%, transparent),
-    0 2px 4px -2px color-mix(in oklab, var(--clay-shade) 48%, transparent),
-    0 0 0 0 transparent;
-  --scrim: oklch(0.06 0.008 260 / 0.56);
+    inset 1px 1px 2px 0 color-mix(in oklab, var(--clay-lit) 65%, transparent),
+    inset -1px -2px 3px 0 color-mix(in oklab, var(--clay-shade) 34%, transparent);
+  --ink-floor: 0.8;
+}
+
+/* The clay takes the accent's hue, its chroma held low so text and charts stay readable. */
+@supports (color: oklch(from red l c h)) {
+  [data-skin="clay"][data-skin] {
+    --clay-ground: oklch(from var(--accent-seed) 0.925 min(c * 0.2, 0.038) h);
+    --clay-body: oklch(from var(--accent-seed) 0.978 min(c * 0.07, 0.012) h);
+    --clay-well: oklch(from var(--accent-seed) 0.89 min(c * 0.24, 0.046) h);
+    --clay-shade: oklch(from var(--accent-seed) 0.45 min(c * 0.7, 0.13) h);
+    --clay-text: oklch(from var(--accent-seed) 0.29 min(c * 0.35, 0.06) h);
+  }
+  :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="clay"][data-skin] {
+    --clay-ground: oklch(from var(--accent-seed) 0.205 min(c * 0.18, 0.028) h);
+    --clay-body: oklch(from var(--accent-seed) 0.295 min(c * 0.24, 0.038) h);
+    --clay-well: oklch(from var(--accent-seed) 0.17 min(c * 0.16, 0.024) h);
+    --clay-lit: oklch(from var(--accent-seed) 0.9 min(c * 0.4, 0.06) h / 0.3);
+    --clay-shade: oklch(from var(--accent-seed) 0.08 min(c * 0.15, 0.025) h);
+    --clay-text: oklch(from var(--accent-seed) 0.95 min(c * 0.1, 0.015) h);
+  }
+}
+
+/* Recipes: a volume has no outline; its own shade draws it. */
+@layer bibz-recipes {
+  [data-skin="clay"] :is([data-slot="card"], [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"])) {
+    border-color: transparent;
+  }
+  [data-skin="clay"] :is([data-slot="tabs-list"][data-variant="default"], [data-slot="progress"], [data-slot="slider-track"], [data-slot="switch"]) {
+    box-shadow: var(--surface-sunken-shadow);
+  }
+  [data-skin="clay"] :is([data-slot="tabs-indicator"], [data-slot="switch-thumb"], [data-slot="slider-thumb"]) {
+    border-color: transparent;
+    box-shadow: var(--selected-shadow);
+  }
 }
 
 /* Motion — buoyant, smooth spring with tactile press feedback. */

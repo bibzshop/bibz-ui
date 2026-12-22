@@ -5,7 +5,7 @@
  *
  * Two entry points:
  *
- *   `motionPreset`      the Myne defaults, as plain values — for module scope,
+ *   `motionPreset`      the library defaults, as plain values — for module scope,
  *                       server code, tests, or anything that cannot use a hook.
  *   `useMotionPreset()` the live preset: the roles as resolved on <html> right
  *                       now, re-read when the style, the mode or the motion
@@ -16,13 +16,13 @@
  * nor the OS motion setting, so whatever it renders is the defaults. Hydration
  * therefore renders the defaults too — markup identical on both sides, no
  * mismatch — and React re-renders with the live values right after. The one
- * cost: an entrance that plays during hydration plays at the Myne tempo. Every
+ * cost: an entrance that plays during hydration plays at the default tempo. Every
  * later mount (navigation, a new message, a menu) gets the style's own. This is
  * also why the hook tracks reduced motion itself instead of calling motion's
  * `useReducedMotion()`, which reads the media query on the first client render
  * and would make the first render differ from the server's.
  *
- * Reduced motion is applied twice on purpose. The CSS policy in globals.css
+ * Reduced motion is applied twice on purpose. The CSS policy in bibz.css
  * clamps the spatial roles, so the values read off <html> already carry it;
  * `createMotionPreset({ reduced })` clamps again so the preset is right even
  * where the stylesheet is not loaded. Call sites keep their
@@ -40,7 +40,7 @@ import { useSyncExternalStore } from "react";
 
 import { MOTION_ROLES, type MotionRole } from "./roles";
 
-/** The defaults in `roles.motion.css`, verbatim. `motion.spec.ts` keeps them equal. */
+/** The defaults in `roles.motion.css`, verbatim. `tests/engine.test.ts` keeps them equal. */
 export const MOTION_DEFAULTS: Readonly<Record<MotionRole, string>> = {
   "--motion-duration-instant": "100ms",
   "--motion-duration-fast": "150ms",
@@ -54,11 +54,11 @@ export const MOTION_DEFAULTS: Readonly<Record<MotionRole, string>> = {
   "--motion-ease-spring":
     "linear(0, 0.067, 0.213, 0.38, 0.537, 0.671, 0.777, 0.856, 0.913, 0.952, 0.977, 0.992, 1, 1.005, 1.006, 1.006, 1.005, 1.004, 1.003, 1.002, 1)",
   "--motion-bounce": "0.15",
-  "--motion-distance": "0.5rem",
+  "--motion-distance": "0.375rem",
   "--motion-scale-enter": "0.96",
   "--motion-press-scale": "0.98",
   "--motion-lift": "2px",
-  "--motion-stagger": "50ms",
+  "--motion-stagger": "40ms",
 };
 
 /* ── parsers ──────────────────────────────────────────────────────────────

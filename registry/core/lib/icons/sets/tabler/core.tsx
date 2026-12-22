@@ -37,6 +37,7 @@ import IconBug from "@tabler/icons-react/icons/IconBug";
 import IconBuildingBank from "@tabler/icons-react/icons/IconBuildingBank";
 import IconCalendar from "@tabler/icons-react/icons/IconCalendar";
 import IconCalendarClock from "@tabler/icons-react/icons/IconCalendarClock";
+import IconCalendarEvent from "@tabler/icons-react/icons/IconCalendarEvent";
 import IconCamera from "@tabler/icons-react/icons/IconCamera";
 import IconTextCaption from "@tabler/icons-react/icons/IconTextCaption";
 import IconCar from "@tabler/icons-react/icons/IconCar";
@@ -229,6 +230,7 @@ import IconShieldCheck from "@tabler/icons-react/icons/IconShieldCheck";
 import IconShoppingBag from "@tabler/icons-react/icons/IconShoppingBag";
 import IconShoppingCart from "@tabler/icons-react/icons/IconShoppingCart";
 import IconArrowsShuffle from "@tabler/icons-react/icons/IconArrowsShuffle";
+import IconPlayerSkipForward from "@tabler/icons-react/icons/IconPlayerSkipForward";
 import IconSlash from "@tabler/icons-react/icons/IconSlash";
 import IconAdjustmentsHorizontal from "@tabler/icons-react/icons/IconAdjustmentsHorizontal";
 import IconDeviceMobile from "@tabler/icons-react/icons/IconDeviceMobile";
@@ -251,6 +253,7 @@ import IconTerminal from "@tabler/icons-react/icons/IconTerminal";
 import IconAlignJustified from "@tabler/icons-react/icons/IconAlignJustified";
 import IconThumbDown from "@tabler/icons-react/icons/IconThumbDown";
 import IconThumbUp from "@tabler/icons-react/icons/IconThumbUp";
+import IconToggleLeft from "@tabler/icons-react/icons/IconToggleLeft";
 import IconTrash from "@tabler/icons-react/icons/IconTrash";
 import IconTrendingDown from "@tabler/icons-react/icons/IconTrendingDown";
 import IconTrendingUp from "@tabler/icons-react/icons/IconTrendingUp";
@@ -317,6 +320,7 @@ export const icons: Table = {
   Building2: IconBuildingBank,
   Calendar: IconCalendar,
   CalendarClock: IconCalendarClock,
+  CalendarDays: IconCalendarEvent,
   Camera: IconCamera,
   Captions: IconTextCaption,
   Car: IconCar,
@@ -433,8 +437,10 @@ export const icons: Table = {
   Library: IconLibrary,
   LifeBuoy: IconLifebuoy,
   Link: IconLink,
+  Link2: IconLink,
   List: IconList,
   ListChecks: IconListCheck,
+  ListFilter: IconFilter,
   ListOrdered: IconListNumbers,
   ListTodo: IconListCheck,
   Loader2: IconLoader2,
@@ -528,6 +534,7 @@ export const icons: Table = {
   ShoppingBag: IconShoppingBag,
   ShoppingCart: IconShoppingCart,
   Shuffle: IconArrowsShuffle,
+  SkipForward: IconPlayerSkipForward,
   Slash: IconSlash,
   SlidersHorizontal: IconAdjustmentsHorizontal,
   Smartphone: IconDeviceMobile,
@@ -555,6 +562,7 @@ export const icons: Table = {
   TextAlignStart: IconAlignLeft,
   ThumbsDown: IconThumbDown,
   ThumbsUp: IconThumbUp,
+  ToggleLeft: IconToggleLeft,
   Trash2: IconTrash,
   TrendingDown: IconTrendingDown,
   TrendingUp: IconTrendingUp,
@@ -580,7 +588,6 @@ export const icons: Table = {
   WrapText: IconTextWrap,
   Wrench: IconTool,
   X: IconX,
-  XCircle: IconCircleX,
   Zap: IconBolt,
   ZoomIn: IconZoomIn,
   ZoomOut: IconZoomOut,

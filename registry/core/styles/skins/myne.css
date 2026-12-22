@@ -84,7 +84,7 @@
   --line-control: oklch(0.7090 0.0100 56.2590);
 
   /* Fills: a secondary control's ground, a muted well, a hovered row. */
-  --fill-secondary: oklch(0.9850 0.0010 106.4230);
+  --fill-secondary: oklch(0.9350 0.0030 70);
   --fill-muted: oklch(0.9230 0.0030 48.7170);
   --fill-hover: oklch(0.9850 0.0010 106.4230);
   /* The ink on a hovered/highlighted row (`hover:text-accent-foreground`). A
@@ -175,7 +175,7 @@
   --line-subtle: oklch(0.2680 0.0070 34.2980);
   --line: oklch(0.3740 0.0100 67.5580);
   --line-strong: oklch(0.4900 0.0120 62.0000);
-  --line-control: oklch(0.2680 0.0070 34.2980);
+  --line-control: oklch(0.3400 0.0080 40);
 
   --fill-secondary: oklch(0.2680 0.0070 34.2980);
   --fill-muted: oklch(0.2160 0.0060 56.0430);

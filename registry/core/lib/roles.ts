@@ -1,7 +1,7 @@
 /**
  * The semantic roles a style may set — mirrored from `roles.css`, which holds
  * their default values and the aliases that map the shadcn/component tokens
- * onto them. `appearance.spec.ts` keeps the two in step and checks that no style
+ * onto them. `scripts/style-check.mjs` checks that no style
  * declares anything outside {@link THEME_ROLES} ∪ {@link STYLE_COMPONENT_TOKENS}.
  */
 
@@ -11,7 +11,7 @@ export type Elevation = (typeof ELEVATIONS)[number];
 
 /**
  * How a style moves — defaults in `roles.motion.css`, read by the Tailwind
- * motion utilities in globals.css and, parsed, by `theme/motion.ts`.
+ * motion utilities in bibz.css and, parsed, by `lib/motion.ts`.
  */
 export const MOTION_ROLES = [
   "--motion-duration-instant",
@@ -73,6 +73,21 @@ export const EFFECT_ROLES = [
   ...EFFECT_SLOTS.flatMap((slot) => [`--fx-${slot}`, `--fx-${slot}-gain`]),
 ];
 
+/**
+ * The accent and the status colours as TEXT (`text-primary`, `text-success`…). Derived in
+ * `roles.css` from the fill, clamped between a floor and a ceiling lightness; a style whose
+ * surfaces are unusual moves the clamp, and sets an ink itself only for a one-ink look.
+ */
+export const INK_ROLES = [
+  "--ink-floor",
+  "--ink-ceiling",
+  "--primary-ink",
+  "--destructive-ink",
+  "--success-ink",
+  "--warning-ink",
+  "--info-ink",
+] as const;
+
 export const THEME_ROLES = [
   "--surface-page",
   ...ELEVATIONS.map((level) => `--surface-${level}`),
@@ -81,6 +96,8 @@ export const THEME_ROLES = [
     `--surface-${level}-sheen`,
     `--surface-${level}-backdrop`,
   ]),
+  "--shade",
+  "--accent-seed",
   "--page-backdrop",
   "--page-backdrop-size",
   "--scrim",
@@ -90,6 +107,7 @@ export const THEME_ROLES = [
   "--text",
   "--text-muted",
   "--text-subtle",
+  ...INK_ROLES,
 
   "--line-subtle",
   "--line",
@@ -187,7 +205,9 @@ export const ALIAS_TOKENS = [
   "--border",
   "--input",
   "--sidebar",
+  "--sidebar-foreground",
   "--sidebar-accent",
+  "--sidebar-accent-foreground",
   "--sidebar-border",
   "--font-sans",
   "--font-serif",

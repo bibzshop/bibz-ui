@@ -11,7 +11,6 @@ import { ArrowUDownLeft as PArrowUDownLeft } from "@phosphor-icons/react/dist/cs
 import { Thermometer as PThermometer } from "@phosphor-icons/react/dist/csr/Thermometer";
 import { Ticket as PTicket } from "@phosphor-icons/react/dist/csr/Ticket";
 import { Timer as PTimer } from "@phosphor-icons/react/dist/csr/Timer";
-import { ToggleLeft as PToggleLeft } from "@phosphor-icons/react/dist/csr/ToggleLeft";
 import { ToggleRight as PToggleRight } from "@phosphor-icons/react/dist/csr/ToggleRight";
 import { Toilet as PToilet } from "@phosphor-icons/react/dist/csr/Toilet";
 import { Toolbox as PToolbox } from "@phosphor-icons/react/dist/csr/Toolbox";
@@ -55,13 +54,13 @@ import { WebcamSlash as PWebcamSlash } from "@phosphor-icons/react/dist/csr/Webc
 import { WifiHigh as PWifiHigh } from "@phosphor-icons/react/dist/csr/WifiHigh";
 import { WifiLow as PWifiLow } from "@phosphor-icons/react/dist/csr/WifiLow";
 import { Wine as PWine } from "@phosphor-icons/react/dist/csr/Wine";
+import { XCircle as PXCircle } from "@phosphor-icons/react/dist/csr/XCircle";
 
 export const icons: Table = {
   Tablet: PDeviceTablet,
   TennisBall: PTennisBall,
   Tent: PTent,
   TerminalSquare: PTerminalWindow,
-  TestTube: PTestTube,
   TestTubeDiagonal: PTestTube,
   TextQuote: PQuotes,
   TextSearch: PListMagnifyingGlass,
@@ -69,7 +68,6 @@ export const icons: Table = {
   Thermometer: PThermometer,
   Ticket: PTicket,
   Timer: PTimer,
-  ToggleLeft: PToggleLeft,
   ToggleRight: PToggleRight,
   Toilet: PToilet,
   Toolbox: PToolbox,
@@ -118,4 +116,5 @@ export const icons: Table = {
   WifiHigh: PWifiHigh,
   WifiLow: PWifiLow,
   Wine: PWine,
+  XCircle: PXCircle,
 };

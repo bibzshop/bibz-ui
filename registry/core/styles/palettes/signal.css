@@ -17,6 +17,9 @@
  */
 [data-palette="signal"][data-palette] {
   --primary: var(--text);
+  /* A literal, since the accent here reads the text: a style that derives its text from
+     the accent (Clay, Tonal) would otherwise chase its own tail. */
+  --accent-seed: oklch(0.2 0 0);
   --primary-foreground: var(--surface-page);
   --ring: oklch(0.5750 0.2150 27.0);
 
@@ -24,7 +27,7 @@
   --chart-2: oklch(0.2600 0 0);
   --chart-3: oklch(0.4600 0 0);
   --chart-4: oklch(0.6400 0 0);
-  --chart-5: oklch(0.8000 0 0);
+  --chart-5: oklch(0.7600 0 0);
 
   --sidebar-primary: var(--text);
   --sidebar-primary-foreground: var(--surface-page);
@@ -36,13 +39,14 @@
 /* Dark: a hair brighter so the red still glows on black instead of sinking
    into it — but not pinker; the hue stays put. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-palette="signal"][data-palette] {
-  --ring: oklch(0.6150 0.2250 27.0);
+  --accent-seed: oklch(0.9 0 0);
+  --ring: oklch(0.6500 0.2250 27.0);
 
-  --chart-1: oklch(0.6150 0.2250 27.0);
+  --chart-1: oklch(0.6500 0.2250 27.0);
   --chart-2: oklch(0.9300 0 0);
   --chart-3: oklch(0.7400 0 0);
-  --chart-4: oklch(0.5400 0 0);
-  --chart-5: oklch(0.3800 0 0);
+  --chart-4: oklch(0.6000 0 0);
+  --chart-5: oklch(0.4700 0 0);
 
-  --sidebar-ring: oklch(0.6150 0.2250 27.0);
+  --sidebar-ring: oklch(0.6500 0.2250 27.0);
 }

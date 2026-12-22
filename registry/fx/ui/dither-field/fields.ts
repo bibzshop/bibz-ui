@@ -54,7 +54,7 @@ function ambient(x: number, y: number, col: number, row: number, p: FieldParams)
     const qy = Math.max(z.y0 - y, y - z.y1);
     const sd = qx > 0 || qy > 0 ? Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) : Math.max(qx, qy);
     const floor = p.zoneFloor ?? 0;
-    zm = floor + (1 - floor) * smoothstep(0, 22, sd);
+    zm = floor + (1 - floor) * smoothstep(0, 72, sd);
   }
   if (edge * zm < 0.004) return 0;
 

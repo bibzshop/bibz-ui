@@ -73,8 +73,6 @@ import SignatureIcon from "@hugeicons/core-free-icons/SignatureIcon";
 import SignpostIcon from "@hugeicons/core-free-icons/SignpostIcon";
 import SignpostBigIcon from "@hugeicons/core-free-icons/SignpostBigIcon";
 import SirenIcon from "@hugeicons/core-free-icons/SirenIcon";
-import SkipBackIcon from "@hugeicons/core-free-icons/SkipBackIcon";
-import SkipForwardIcon from "@hugeicons/core-free-icons/SkipForwardIcon";
 import SkullIcon from "@hugeicons/core-free-icons/SkullIcon";
 import SliceIcon from "@hugeicons/core-free-icons/SliceIcon";
 import SlidersVerticalIcon from "@hugeicons/core-free-icons/SlidersVerticalIcon";
@@ -172,6 +170,7 @@ import SquaresUniteIcon from "@hugeicons/core-free-icons/SquaresUniteIcon";
 import SquircleIcon from "@hugeicons/core-free-icons/SquircleIcon";
 import SquircleDashedIcon from "@hugeicons/core-free-icons/SquircleDashedIcon";
 import SquirrelIcon from "@hugeicons/core-free-icons/SquirrelIcon";
+import StampIcon from "@hugeicons/core-free-icons/StampIcon";
 import StarHalfIcon from "@hugeicons/core-free-icons/StarHalfIcon";
 import StarOffIcon from "@hugeicons/core-free-icons/StarOffIcon";
 import StepBackIcon from "@hugeicons/core-free-icons/StepBackIcon";
@@ -270,8 +269,6 @@ export const icons: Table = {
   Signpost: hi(SignpostIcon),
   SignpostBig: hi(SignpostBigIcon),
   Siren: hi(SirenIcon),
-  SkipBack: hi(SkipBackIcon),
-  SkipForward: hi(SkipForwardIcon),
   Skull: hi(SkullIcon),
   Slice: hi(SliceIcon),
   SlidersVertical: hi(SlidersVerticalIcon),
@@ -372,6 +369,7 @@ export const icons: Table = {
   Squircle: hi(SquircleIcon),
   SquircleDashed: hi(SquircleDashedIcon),
   Squirrel: hi(SquirrelIcon),
+  Stamp: hi(StampIcon),
   StarHalf: hi(StarHalfIcon),
   StarOff: hi(StarOffIcon),
   StepBack: hi(StepBackIcon),

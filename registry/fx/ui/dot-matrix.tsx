@@ -17,6 +17,7 @@
  */
 import * as React from "react";
 
+import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
 import { cn } from "@/registry/core/lib/utils";
 
 /** Unlit dot, then the four lit levels. */
@@ -208,13 +209,12 @@ export function DotColumns({
   const height = rows * pitch;
   const [hover, setHover] = React.useState<number | null>(null);
   return (
-    <div className={cn("w-full", className)}>
+    <div className={cn("w-full", className)} style={{ maxWidth: columns.length * maxPitch }}>
       <svg
         role="img"
         aria-label={columns.map((c) => c.detail).join(" · ")}
-        viewBox={`0 0 ${width} ${height + 12}`}
+        viewBox={`0 0 ${width} ${height}`}
         className="text-primary block h-auto w-full"
-        style={{ maxWidth: columns.length * maxPitch }}
         onPointerLeave={() => {
           setHover(null);
           onHover(null);
@@ -230,7 +230,7 @@ export function DotColumns({
                 onHover(c);
               }}
             >
-              <rect x={x * pitch} y={0} width={pitch} height={height + 12} fill="transparent" />
+              <rect x={x * pitch} y={0} width={pitch} height={height} fill="transparent" />
               {Array.from({ length: rows }, (_, y) => {
                 const on = rows - y <= lit;
                 return (
@@ -244,20 +244,21 @@ export function DotColumns({
                   />
                 );
               })}
-              {x % labelEvery === 0 ? (
-                <text
-                  x={x * pitch + pitch / 2}
-                  y={height + 10}
-                  textAnchor="middle"
-                  className={cn("font-mono text-2xs", hover === x ? "fill-foreground" : "fill-muted-foreground")}
-                >
-                  {c.label}
-                </text>
-              ) : null}
             </g>
           );
         })}
       </svg>
+      {/* HTML, not SVG text: the drawing scales with the card, the labels do not. */}
+      <div aria-hidden className="mt-1 flex font-mono text-2xs text-muted-foreground tabular-nums">
+        {columns.map((c, x) => (
+          <span
+            key={`${c.label}-${x}`}
+            className={cn("flex w-0 flex-1 justify-center whitespace-nowrap", hover === x && "text-foreground")}
+          >
+            {x % labelEvery === 0 ? c.label : null}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -296,6 +297,7 @@ export function DotHeatmap({
   readonly locale?: string;
 }) {
   const { months, weekdays } = React.useMemo(() => calendarNames(locale), [locale]);
+  const scroller = useScrollFocus<HTMLDivElement>();
   const maxCount = React.useMemo(() => {
     let m = 0;
     for (const w of weeks) for (const d of w) if (d) m = Math.max(m, valueOf(d));
@@ -317,7 +319,10 @@ export function DotHeatmap({
   });
 
   return (
-    <div className="-mx-1 overflow-x-auto px-1 pb-1">
+    <div
+      ref={scroller}
+      className="-mx-1 overflow-x-auto rounded-sm px-1 pb-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
       <svg
         role="img"
         aria-label={label}

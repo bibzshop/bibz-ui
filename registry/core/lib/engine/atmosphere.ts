@@ -298,7 +298,7 @@ function pixelRamp(a: number, color: string, coverage: (i: number, rows: number)
 function overlay(id: TextureId, a: number): Layer[] {
   switch (id) {
     case "noise":
-      return [{ image: grain(0.12 + a * 0.43), size: "auto" }];
+      return [{ image: grain(0.02 + a * 0.5), size: "auto" }];
     case "paper":
       return [{ image: paper(0.08 + a * 0.26), size: "auto" }];
     case "halftone":

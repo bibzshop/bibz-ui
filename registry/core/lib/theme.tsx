@@ -235,33 +235,33 @@ export const themeEngine = (theme: Theme, dark = isDark(theme)) => engineOutput(
  * fonts and mode to that subtree (`dark` class included).
  */
 export function applyTheme(element: HTMLElement, theme: Theme): void {
-  element.setAttribute("data-skin", theme.skin);
-  const resolvedEffect = resolveThemeEffect(theme);
-  if (resolvedEffect === "none") element.removeAttribute("data-effect");
-  else element.setAttribute("data-effect", resolvedEffect);
-  if (theme.palette === "default") element.removeAttribute("data-palette");
-  else element.setAttribute("data-palette", theme.palette);
-  if (theme.motion === "reduced") element.setAttribute("data-motion", "reduced");
-  else element.removeAttribute("data-motion");
-  for (const prop of FONT_VARS) element.style.removeProperty(prop);
-  for (const [prop, value] of Object.entries(themeVars(theme))) element.style.setProperty(prop, value);
+  const isRoot = element === element.ownerDocument.documentElement;
   const dark = isDark(theme);
+  const effect = resolveThemeEffect(theme);
   const engine = themeEngine(theme, dark);
-  for (const prop of engineVarsOf.get(element) ?? []) element.style.removeProperty(prop);
-  for (const [prop, value] of Object.entries(engine.vars)) element.style.setProperty(prop, value);
-  engineVarsOf.set(element, Object.keys(engine.vars));
-  for (const name of ENGINE_ATTRS) {
-    const value = engine.attrs[name];
-    if (value == null) element.removeAttribute(name);
+  const vars = themeVars(theme);
+  // Only what changed is written: every write to <html> restyles the page.
+  const attr = (name: string, value: string | null) => {
+    if (element.getAttribute(name) === value) return;
+    if (value === null) element.removeAttribute(name);
     else element.setAttribute(name, value);
-  }
+  };
+  attr("data-skin", theme.skin);
+  attr("data-effect", effect === "none" ? null : effect);
+  attr("data-palette", theme.palette === "default" ? null : theme.palette);
+  attr("data-motion", theme.motion === "reduced" ? "reduced" : null);
+  for (const name of ENGINE_ATTRS) attr(name, engine.attrs[name] ?? null);
+  const next = { ...vars, ...engine.vars };
+  for (const prop of [...FONT_VARS, ...(engineVarsOf.get(element) ?? [])])
+    if (!(prop in next)) element.style.removeProperty(prop);
+  for (const [prop, value] of Object.entries(next))
+    if (element.style.getPropertyValue(prop) !== value) element.style.setProperty(prop, value);
+  engineVarsOf.set(element, Object.keys(engine.vars));
   element.classList.toggle("dark", dark);
   // A light tile inside a dark page: no dark rule may reach into it (see bibz.css).
-  element.toggleAttribute("data-light", !dark && element !== element.ownerDocument.documentElement);
+  element.toggleAttribute("data-light", !dark && !isRoot);
   element.style.colorScheme = dark ? "dark" : "light";
-  if (element === element.ownerDocument.documentElement) {
-    void setIconAppearance(theme.icons.set, theme.icons.stroke, theme.icons.duotone);
-  }
+  if (isRoot) void setIconAppearance(theme.icons.set, theme.icons.stroke, theme.icons.duotone);
 }
 
 /**
@@ -399,13 +399,6 @@ export function ThemeProvider({ children, defaultTheme, iconSets, storageKey = S
     return () => engine.destroy();
   }, []);
   useEffect(() => {
-    runtime?.update(
-      { id: resolveMaterial(theme.material), params: theme.material.params },
-      resolveReveal(theme.material),
-    );
-  }, [runtime, theme.material]);
-
-  useEffect(() => {
     applyTheme(document.documentElement, theme);
     if (storageKey) localStorage.setItem(storageKey, JSON.stringify(theme));
     if (theme.mode !== "system") return;
@@ -414,6 +407,14 @@ export function ThemeProvider({ children, defaultTheme, iconSets, storageKey = S
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, [theme, storageKey]);
+
+  // After `applyTheme`: the runtime reads what it wrote on <html>.
+  useEffect(() => {
+    runtime?.update(
+      { id: resolveMaterial(theme.material), params: theme.material.params },
+      resolveReveal(theme.material),
+    );
+  }, [runtime, theme]);
 
   // Stable across renders, so an effect may depend on it without looping.
   const setTheme = useCallback<ThemeContextValue["setTheme"]>(

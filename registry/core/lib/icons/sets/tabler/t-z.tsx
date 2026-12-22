@@ -14,7 +14,6 @@ import IconThermometer from "@tabler/icons-react/icons/IconThermometer";
 import IconTicket from "@tabler/icons-react/icons/IconTicket";
 import IconTimeline from "@tabler/icons-react/icons/IconTimeline";
 import IconStopwatch from "@tabler/icons-react/icons/IconStopwatch";
-import IconToggleLeft from "@tabler/icons-react/icons/IconToggleLeft";
 import IconToggleRight from "@tabler/icons-react/icons/IconToggleRight";
 import IconTornado from "@tabler/icons-react/icons/IconTornado";
 import IconTractor from "@tabler/icons-react/icons/IconTractor";
@@ -66,6 +65,7 @@ import IconWeight from "@tabler/icons-react/icons/IconWeight";
 import IconWheat from "@tabler/icons-react/icons/IconWheat";
 import IconWheatOff from "@tabler/icons-react/icons/IconWheatOff";
 import IconWifi from "@tabler/icons-react/icons/IconWifi";
+import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
 import IconBoltOff from "@tabler/icons-react/icons/IconBoltOff";
 import IconZodiacAquarius from "@tabler/icons-react/icons/IconZodiacAquarius";
 import IconZodiacAries from "@tabler/icons-react/icons/IconZodiacAries";
@@ -95,7 +95,6 @@ export const icons: Table = {
   Ticket: IconTicket,
   Timeline: IconTimeline,
   Timer: IconStopwatch,
-  ToggleLeft: IconToggleLeft,
   ToggleRight: IconToggleRight,
   Tornado: IconTornado,
   Tractor: IconTractor,
@@ -153,6 +152,7 @@ export const icons: Table = {
   Wheat: IconWheat,
   WheatOff: IconWheatOff,
   Wifi: IconWifi,
+  XCircle: IconCircleX,
   ZapOff: IconBoltOff,
   ZodiacAquarius: IconZodiacAquarius,
   ZodiacAries: IconZodiacAries,

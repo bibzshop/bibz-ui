@@ -22,13 +22,10 @@ function SubmitButton({ outcome }: { outcome: "success" | "error" }) {
 
 export default function AnimatedIconDemo() {
   return (
-    <div className="flex flex-col items-center gap-8">
-      <div className="flex items-center gap-8">
-        {(["idle", "loading", "success", "error"] as const).map((s) => (
-          <div key={s} className="flex flex-col items-center gap-2">
-            <AnimatedIcon state={s} className="size-12" />
-            <span className="text-xs text-muted-foreground">{s}</span>
-          </div>
+    <div className="flex flex-col items-center gap-10">
+      <div className="flex items-center gap-10">
+        {(["loading", "success", "error"] as const).map((s) => (
+          <AnimatedIcon key={s} state={s} className="size-20" />
         ))}
       </div>
       <div className="flex gap-3">

@@ -18,7 +18,9 @@ export default function FxCoreDemo() {
               backgroundSize: "5px 5px",
             }}
           />
-          <span className="absolute top-2 left-2 font-mono text-xs">{shape}</span>
+          <span className="absolute top-2 left-2 rounded-(--card-radius) border border-line bg-surface-raised px-1.5 py-0.5 font-mono text-xs">
+            {shape}
+          </span>
         </div>
       ))}
     </div>

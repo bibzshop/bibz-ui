@@ -1,6 +1,6 @@
 "use client";
 /**
- * The bridge between Anime.js (v4) and Bibz UI: every component of the
+ * The bridge between Anime.js (v5) and Bibz UI: every component of the
  * `motion` family animates through it, so all of them follow the active
  * style's tempo and obey reduced motion the same way.
  *
@@ -11,14 +11,17 @@
  *   `useAnime(setup, deps)`  runs `setup` inside an Anime.js scope bound to the
  *                       returned ref and reverts it on unmount or when `deps`
  *                       (or the style) change — StrictMode-safe.
+ *   `ctx.loop(…)`       an endless decoration as a native Web Animation: the
+ *                       browser runs it, no JavaScript frame.
+ *   `cascade` `graphemes` `scrollSync`  small helpers the components share.
  *
  * Reduced motion lives here and nowhere else. When the OS asks for it, or
  * `data-motion="reduced"` is set on <html> or an ancestor, every animation
  * created through the context jumps to its end state (`reduced: "end"`, the
  * default) or is not played at all (`reduced: "skip"`, for decoration such as
- * loops and scroll-linked drift). Loops created with `whileVisible` pause while
- * their root is off-screen; Anime.js already pauses everything while the tab is
- * hidden.
+ * loops and scroll-linked drift). Loops pause while their root is off-screen
+ * (one IntersectionObserver per threshold for the whole page); Anime.js already
+ * pauses everything while the tab is hidden.
  */
 import {
   type AnimatableObject,
@@ -44,6 +47,9 @@ import {
 import * as React from "react";
 
 import { type MotionPreset, motionPreset, useMotionPreset } from "@/registry/core/lib/motion";
+import { isReducedMotion, watchView } from "@/registry/motion/lib/view";
+
+export { isReducedMotion };
 
 /** The style's motion roles, in Anime.js units. */
 export interface MotionRoles {
@@ -148,14 +154,36 @@ export const animeEnv = {
   instant: typeof navigator !== "undefined" && /HappyDOM|jsdom/i.test(navigator.userAgent),
 };
 
-/** Reduced motion for one element: the OS setting, or `data-motion="reduced"`
- *  on its nearest ancestor that sets it (a preview tile, or <html>). */
-export function isReducedMotion(el?: Element | null): boolean {
-  if (typeof window === "undefined") return false;
-  if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-    return true;
-  const host = el?.closest("[data-motion]") ?? document.documentElement;
-  return host.getAttribute("data-motion") === "reduced";
+/**
+ * The gap between `count` siblings, ms: `gap`, shortened when the list is long so
+ * the last one never waits more than about half a second.
+ */
+export const cascade = (gap: number, count: number): number => Math.min(gap, 480 / Math.max(1, count - 1));
+
+/** A text as its visible characters (an emoji or an accented letter is one). */
+export function graphemes(text: string): string[] {
+  if (typeof Intl === "undefined" || !("Segmenter" in Intl)) return Array.from(text);
+  return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), (s) => s.segment);
+}
+
+/**
+ * Anime.js `onScroll({ sync })` for a `smooth` of 0 (locked to the scroll) to 1
+ * (about four seconds behind). Anime.js 5 changed what the number means; this
+ * keeps the lag `smooth` always had (0.5: about 0.4 s to catch up).
+ */
+export function scrollSync(smooth: number): true | number {
+  if (smooth <= 0) return true;
+  const kept = 0.99 - 0.19 * Math.max(0.01, 1 - smooth);
+  return Math.log(-150 * Math.log(kept)) / Math.log(227);
+}
+
+/** An endless decoration started by `ctx.loop`. */
+export interface Loop {
+  /** Pause it (a hover), or let it go on. Off-screen pauses are separate. */
+  readonly hold: (on: boolean) => void;
+  /** Where it is, ms from its start; set it to carry on after a rebuild. */
+  readonly animation: Animation;
+  readonly cancel: () => void;
 }
 
 export interface PlayOptions {
@@ -196,6 +224,9 @@ export interface AnimeContext<T extends Element = HTMLElement> {
     targets: TargetsParam,
     params: AnimatableParams,
   ) => (AnimatableObject & Record<K, AnimatableProperty>) | null;
+  /** An endless native animation (compositor-driven for transforms and opacity):
+   *  paused off-screen, cancelled on cleanup, `null` under reduced motion. */
+  readonly loop: (target: Element, keyframes: Keyframe[], timing: KeyframeAnimationOptions) => Loop | null;
   /** Anime.js `stagger`, the gap defaulting to the style's. */
   readonly stagger: (gap?: number, params?: StaggerParams) => StaggerFunction<number>;
   /** Calls `onEnter` when the root scrolls into view. Not called under
@@ -242,7 +273,7 @@ export function useAnime<T extends Element = HTMLDivElement>(
     const scope = createScope({ root: root as unknown as HTMLElement });
     const loops = new Set<JSAnimation | Timeline>();
     const heldByView = new Set<JSAnimation | Timeline>();
-    const observers: IntersectionObserver[] = [];
+    const stops: (() => void)[] = [];
     let alive = true;
     let onScreen = true;
 
@@ -270,12 +301,7 @@ export function useAnime<T extends Element = HTMLDivElement>(
     };
 
     const observe = (amount: number, cb: (visible: boolean) => void) => {
-      if (typeof IntersectionObserver === "undefined") return cb(true);
-      const io = new IntersectionObserver((entries) => cb(entries.some((e) => e.isIntersecting)), {
-        threshold: amount,
-      });
-      io.observe(root);
-      observers.push(io);
+      stops.push(watchView(root, amount, cb));
     };
 
     // Loops pause while the root is off-screen, and resume only if they were
@@ -308,6 +334,31 @@ export function useAnime<T extends Element = HTMLDivElement>(
           ? null
           : (scope.execute(() => createAnimatable(targets, params)) as AnimatableObject &
               Record<K, AnimatableProperty>),
+      loop: (target, keyframes, timing) => {
+        if (reduced || typeof target.animate !== "function") return null;
+        const animation = target.animate(keyframes, { iterations: Number.POSITIVE_INFINITY, ...timing });
+        let held = false;
+        let seen = false;
+        const sync = () => (seen && !held ? animation.play() : animation.pause());
+        sync();
+        const unwatch = watchView(root, 0, (visible) => {
+          seen = visible;
+          sync();
+        });
+        const cancel = () => {
+          unwatch();
+          animation.cancel();
+        };
+        stops.push(cancel);
+        return {
+          animation,
+          cancel,
+          hold: (on) => {
+            held = on;
+            if (animation.playState !== "idle") sync();
+          },
+        };
+      },
       stagger: (gap = roles.stagger, params) => animeStagger(reduced ? 0 : gap, params),
       onView: (onEnter, { once = true, amount = 0.25, onLeave } = {}) => {
         if (reduced) return;
@@ -343,7 +394,7 @@ export function useAnime<T extends Element = HTMLDivElement>(
 
     return () => {
       alive = false;
-      for (const io of observers) io.disconnect();
+      for (const stop of stops) stop();
       scope.revert();
     };
   }, [roles, ...deps]);

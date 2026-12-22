@@ -8,11 +8,10 @@
  * Assistive tech reads every line once; under reduced motion the first line
  * shows, typed.
  */
-import { steps } from "animejs";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
-import { useAnime } from "@/registry/motion/lib/anime";
+import { graphemes, useAnime } from "@/registry/motion/lib/anime";
 
 export interface TextTypewriterProps extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
   words: string | readonly string[];
@@ -28,8 +27,8 @@ export interface TextTypewriterProps extends Omit<React.HTMLAttributes<HTMLEleme
 export function TextTypewriter({
   words,
   as: Comp = "span",
-  speed = 55,
-  deleteSpeed = 28,
+  speed = 45,
+  deleteSpeed = 20,
   hold = 1600,
   loop = true,
   caret = true,
@@ -49,9 +48,14 @@ export function TextTypewriter({
       const cycling = lines.length > 1 && loop;
       const tl = ctx.timeline({ loop: cycling, delay }, { reduced: "skip", whileVisible: cycling });
       const state = { n: 0 };
-      lines.forEach((line, i) => {
+      if (!ctx.reduced) out.textContent = "";
+      lines.map(graphemes).forEach((line, i) => {
+        let typed = -1;
         const show = () => {
-          out.textContent = line.slice(0, Math.round(state.n));
+          const n = Math.round(state.n);
+          if (n === typed) return;
+          typed = n;
+          out.textContent = line.slice(0, n).join("");
         };
         tl.add(state, { n: [0, line.length], duration: line.length * speed, ease: "linear", onUpdate: show });
         const last = i === lines.length - 1;
@@ -65,10 +69,15 @@ export function TextTypewriter({
         });
       });
       if (cursor)
-        ctx.animate(
+        ctx.loop(
           cursor,
-          { opacity: [1, 0], duration: 530, ease: steps(1), loop: true, alternate: true },
-          { reduced: "skip", whileVisible: true },
+          [
+            { opacity: 1, offset: 0 },
+            { opacity: 1, offset: 0.5 },
+            { opacity: 0, offset: 0.5 },
+            { opacity: 0, offset: 1 },
+          ],
+          { duration: 1060 },
         );
       return () => {
         out.textContent = initial;
@@ -80,16 +89,22 @@ export function TextTypewriter({
   return (
     <Comp ref={ref} data-slot="text-typewriter" className={cn("inline-block", className)} {...props}>
       <span className="sr-only">{lines.join(" ")}</span>
-      <span aria-hidden className="whitespace-pre-wrap">
-        <span key={key} data-text>
-          {lines[0]}
+      {/* Every line is laid out, unseen, in the same cell: typing never moves what is around. */}
+      <span aria-hidden className="inline-grid whitespace-pre-wrap *:col-start-1 *:row-start-1">
+        {lines.map((line) => (
+          <span key={line} className={cn("invisible", caret && "pe-[0.2em]")}>
+            {line}
+          </span>
+        ))}
+        <span key={key} className="text-start">
+          <span data-text>{lines[0]}</span>
+          {caret ? (
+            <span
+              data-caret
+              className="ml-[0.08em] inline-block h-[1.05em] w-[0.08em] min-w-0.5 translate-y-[0.15em] bg-current"
+            />
+          ) : null}
         </span>
-        {caret ? (
-          <span
-            data-caret
-            className="ml-[0.08em] inline-block h-[1.05em] w-[0.08em] min-w-0.5 translate-y-[0.15em] bg-current"
-          />
-        ) : null}
       </span>
     </Comp>
   );

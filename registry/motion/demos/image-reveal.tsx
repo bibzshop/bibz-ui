@@ -1,7 +1,8 @@
 import { useState } from "react";
 
-import { RotateCcw, Sparkles } from "@/registry/core/lib/icons";
-import type { EffectProp } from "@/registry/core/lib/utils";
+import { Button } from "@/registry/base/ui/button";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
+import { RotateCcw } from "@/registry/core/lib/icons";
 import { ImageReveal, type ImageRevealStyle } from "@/registry/motion/ui/image-reveal";
 
 const svgDataUri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -101,95 +102,29 @@ const BOTANICAL_ART =
   <circle cx="222" cy="134" r="46" fill="hsl(44 96% 86%)" opacity="0.85"/>
 </svg>`);
 
-const REVEAL_STYLES: readonly ImageRevealStyle[] = [
-  "auto",
-  "reeded",
-  "mist",
-  "dither",
-  "film",
-  "curtain",
-  "dissolve",
-  "sand",
-];
-const EFFECTS: readonly EffectProp[] = ["inherit", "none", "glass", "dither", "afterglow", "grainient", "dot"];
+const REVEALS = (["reeded", "mist", "dither", "film", "curtain", "sand"] as const satisfies ImageRevealStyle[]).map(
+  (value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }),
+);
 
 export default function ImageRevealDemo() {
   const [reveal, setReveal] = useState<ImageRevealStyle>("reeded");
-  const [effect, setEffect] = useState<EffectProp>("inherit");
-  const [replayKey, setReplayKey] = useState(0);
+  const [run, setRun] = useState(0);
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1">
-          {REVEAL_STYLES.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => {
-                setReveal(item);
-                setReplayKey((k) => k + 1);
-              }}
-              className={
-                reveal === item
-                  ? "rounded-(--button-radius) bg-primary px-2.5 py-1 font-mono text-xs font-medium text-primary-foreground press"
-                  : "rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 font-mono text-xs text-muted-foreground press hover:text-foreground"
-              }
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setReplayKey((k) => k + 1)}
-          className="inline-flex items-center gap-1.5 rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 text-xs font-medium text-foreground press hover:bg-accent"
-        >
-          <RotateCcw className="size-3.5" />
-          Replay
-        </button>
-      </div>
-
+    <div className="flex w-full max-w-xl flex-col items-center gap-6">
       <ImageReveal
-        key={`${reveal}-${effect}-${replayKey}`}
+        key={`${reveal}-${run}`}
+        className="w-full"
         src={PAVILION_ART}
-        alt="Modernist lakeside pavilion silhouetted against a warm twilight horizon"
+        alt="A lakeside pavilion at dusk"
         reveal={reveal}
-        effect={effect}
         aspectRatio="16 / 10"
-        caption={
-          <>
-            <span>Pavilion Study 04 — Horizon Light</span>
-            <span className="font-mono text-2xs">
-              reveal={reveal} · effect={effect}
-            </span>
-          </>
-        }
       />
-
-      <div className="flex flex-wrap items-center gap-1.5 rounded-(--card-radius) border border-line bg-surface-raised p-2.5">
-        <span className="inline-flex items-center gap-1 px-1 font-mono text-2xs uppercase tracking-wider text-muted-foreground">
-          <Sparkles className="size-3 text-primary" />
-          effect
-        </span>
-        {EFFECTS.map((fx) => (
-          <button
-            key={fx}
-            type="button"
-            onClick={() => {
-              setEffect(fx);
-              setReplayKey((k) => k + 1);
-            }}
-            className={
-              effect === fx
-                ? "rounded-(--button-radius) bg-primary px-2 py-0.5 font-mono text-xs font-medium text-primary-foreground press"
-                : "rounded-(--button-radius) border border-line bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground press hover:text-foreground"
-            }
-          >
-            {fx}
-          </button>
-        ))}
+      <div className="flex max-w-full flex-wrap items-center justify-center gap-3">
+        <SegmentedControl label="Reveal" value={reveal} onValueChange={setReveal} options={REVEALS} />
+        <Button size="icon-sm" variant="ghost" aria-label="Replay" onClick={() => setRun((n) => n + 1)}>
+          <RotateCcw />
+        </Button>
       </div>
     </div>
   );
@@ -197,76 +132,19 @@ export default function ImageRevealDemo() {
 
 export const layout = "center";
 
+const PLATES: { reveal: ImageRevealStyle; src: string; alt: string; caption: string }[] = [
+  { reveal: "dither", src: MONOLITH_ART, alt: "A stone slab in front of a teal glow", caption: "Dither" },
+  { reveal: "film", src: BOTANICAL_ART, alt: "Two large leaves in evening light", caption: "Film" },
+  { reveal: "dissolve", src: BOTANICAL_ART, alt: "Two large leaves in evening light", caption: "Dissolve" },
+  { reveal: "sand", src: PAVILION_ART, alt: "A lakeside pavilion at dusk", caption: "Sand" },
+];
+
 export const variants = {
-  Reeded: () => (
-    <div className="w-full max-w-md">
-      <ImageReveal
-        src={PAVILION_ART}
-        alt="Lakeside pavilion revealed through fluted reeded glass ribs"
-        reveal="reeded"
-        effect="glass"
-        aspectRatio="16 / 10"
-        caption={<span>Reeded Glass · Fluted Rib Reveal</span>}
-      />
-    </div>
-  ),
-  DitherReveal: () => (
-    <div className="w-full max-w-md">
-      <ImageReveal
-        src={MONOLITH_ART}
-        alt="Teal architectural monolith stepping from coarse Bayer dithering into detail"
-        reveal="dither"
-        effect="dither"
-        aspectRatio="16 / 10"
-        caption={<span>Bayer Dither · Coarse 8px → Fine 4px</span>}
-      />
-    </div>
-  ),
-  Film: () => (
-    <div className="w-full max-w-md">
-      <ImageReveal
-        src={BOTANICAL_ART}
-        alt="Botanical study developing from monochrome darkroom exposure"
-        reveal="film"
-        effect="grainient"
-        aspectRatio="16 / 10"
-        caption={<span>Film Develop · Darkroom Exposure</span>}
-      />
-    </div>
-  ),
-  Curtain: () => (
-    <div className="w-full max-w-md">
-      <ImageReveal
-        src={MONOLITH_ART}
-        alt="Monolith revealed by a crisp luminous hairline scanline wipe"
-        reveal="curtain"
-        effect="afterglow"
-        aspectRatio="16 / 10"
-        caption={<span>Curtain Wipe · Luminous Scanline</span>}
-      />
-    </div>
-  ),
-  Dissolve: () => (
-    <div className="w-full max-w-md">
-      <ImageReveal
-        src={BOTANICAL_ART}
-        alt="Botanical plate clearing through a staggered diagonal mosaic wave"
-        reveal="dissolve"
-        effect="dot"
-        aspectRatio="16 / 10"
-        caption={<span>Mosaic Dissolve · Diagonal Grid Wave</span>}
-      />
-    </div>
-  ),
-  Sand: () => (
-    <div className="w-full max-w-md">
-      <ImageReveal
-        src={PAVILION_ART}
-        alt="Lakeside pavilion reforming from drifting sand grains"
-        reveal="sand"
-        aspectRatio="16 / 10"
-        caption={<span>Sand Away · Grain Reform</span>}
-      />
+  "Side by side": () => (
+    <div className="grid w-full max-w-2xl gap-6 sm:grid-cols-2">
+      {PLATES.map((plate) => (
+        <ImageReveal key={plate.reveal} {...plate} aspectRatio="16 / 10" />
+      ))}
     </div>
   ),
 };
