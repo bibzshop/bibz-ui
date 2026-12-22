@@ -49,7 +49,7 @@ export const variants = {
       <DitherVeil value="€142,890.40" autoLockMs={5000}>
         <div className="flex w-full items-center justify-between gap-3 px-1">
           <div className="min-w-0 flex-1">
-            <div className="px-3 pt-1 text-[11px] uppercase tracking-wider text-muted-foreground">Treasury balance</div>
+            <div className="px-3 pt-1 text-2xs uppercase tracking-wider text-muted-foreground">Treasury balance</div>
             <DitherVeilContent className="font-mono text-xl font-semibold tabular-nums text-foreground">
               €142,890.40
             </DitherVeilContent>

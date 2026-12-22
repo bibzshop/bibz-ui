@@ -53,7 +53,7 @@ function Monogram({ letter }: { letter: string }) {
   return (
     <span
       aria-hidden
-      className="flex size-4 items-center justify-center rounded-sm bg-foreground text-[0.6rem] font-bold text-background"
+      className="flex size-4 items-center justify-center rounded-sm bg-foreground text-2xs font-bold text-background"
     >
       {letter}
     </span>

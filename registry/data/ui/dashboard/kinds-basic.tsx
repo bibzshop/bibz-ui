@@ -187,7 +187,7 @@ export function ListWidget({ data, now }: { readonly data: Served<ListData>; rea
                   ) : null}
                 </span>
                 {item.meta || item.at ? (
-                  <span className="shrink-0 rounded-pill bg-muted px-1.5 py-0.5 text-[0.7rem] text-muted-foreground tabular-nums">
+                  <span className="shrink-0 rounded-pill bg-muted px-1.5 py-0.5 text-2xs text-muted-foreground tabular-nums">
                     {item.meta ?? (item.at ? relativeTime(item.at, now) : null)}
                   </span>
                 ) : null}
@@ -498,7 +498,7 @@ function DonutChart({ data }: { readonly data: Served<ChartData> }) {
           currency={data.currency}
           className="type-display text-lg leading-none font-medium tracking-[-0.03em]"
         />
-        <span className="mt-0.5 max-w-[70%] truncate text-[0.65rem] text-muted-foreground">
+        <span className="mt-0.5 max-w-[70%] truncate text-2xs text-muted-foreground">
           {focus ? focus.label : (data.series[0]?.label ?? "Total")}
         </span>
       </DashDonut>

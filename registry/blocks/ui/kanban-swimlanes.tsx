@@ -87,9 +87,9 @@ function StoryTile({ story }: { story: Story }) {
     <div className="flex items-start gap-2">
       <p className="m-0 min-w-0 flex-1 font-medium leading-snug">{story.title}</p>
       <span className="flex shrink-0 items-center gap-1.5">
-        <span className="rounded-sm bg-muted px-1 font-mono text-[11px] text-muted-foreground">{story.points}</span>
+        <span className="rounded-sm bg-muted px-1 font-mono text-2xs text-muted-foreground">{story.points}</span>
         <Avatar className="size-6" title={story.assignee}>
-          <AvatarFallback className="text-[10px]">{initials(story.assignee)}</AvatarFallback>
+          <AvatarFallback className="text-2xs">{initials(story.assignee)}</AvatarFallback>
         </Avatar>
       </span>
     </div>

@@ -7,17 +7,7 @@ import type { Raster, Role } from "./pixel-raster";
 export type PixelState = "idle" | "listen" | "think" | "speak" | "type" | "eat" | "cheer";
 /** How it feels about it (Myne's moods, plus `yum` for a happy chew). */
 export type PixelMood =
-  | "neutral"
-  | "happy"
-  | "proud"
-  | "love"
-  | "surprised"
-  | "sad"
-  | "confused"
-  | "error"
-  | "angry"
-  | "sleepy"
-  | "yum";
+  "neutral" | "happy" | "proud" | "love" | "surprised" | "sad" | "confused" | "error" | "angry" | "sleepy" | "yum";
 
 /** A body silhouette as a signed distance in body-local cells (negative = inside). */
 export interface PixelShape {

@@ -383,7 +383,7 @@ function ChoiceCard({
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             {title ? <span className="text-sm font-semibold leading-snug text-foreground">{title}</span> : null}
             {badge ? (
-              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary">
+              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-2xs font-medium leading-none text-primary">
                 {badge}
               </span>
             ) : null}
@@ -406,7 +406,7 @@ function ChoiceCard({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-sm font-semibold leading-snug text-foreground">{title}</span>
             {badge ? (
-              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary">
+              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-2xs font-medium leading-none text-primary">
                 {badge}
               </span>
             ) : null}

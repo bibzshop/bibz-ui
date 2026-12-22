@@ -55,7 +55,7 @@
 
   --text: oklch(0.2 0.012 260);
   --text-muted: oklch(0.44 0.014 260);
-  --text-subtle: oklch(0.55 0.012 260);
+  --text-subtle: oklch(0.535 0.012 260);
 
   /* Crisp subtle hairlines so fields, checkboxes and cards read cleanly. */
   --line-subtle: oklch(0.22 0.012 260 / 0.07);
@@ -162,7 +162,7 @@
 
   --text: oklch(0.96 0.004 260);
   --text-muted: oklch(0.76 0.008 260);
-  --text-subtle: oklch(0.62 0.01 260);
+  --text-subtle: oklch(0.65 0.01 260);
 
   --line-subtle: oklch(1 0 0 / 0.07);
   --line: oklch(1 0 0 / 0.1);

@@ -438,7 +438,7 @@ export function DataViews<T>({
                     <SlidersHorizontal className="size-3.5 text-muted-foreground" />
                     <span>{facet.label}</span>
                     {picked.length > 0 ? (
-                      <Badge variant="secondary" className="ml-0.5 h-4 rounded-sm px-1 font-mono text-[10px]">
+                      <Badge variant="secondary" className="ml-0.5 h-4 rounded-sm px-1 font-mono text-2xs">
                         {picked.length}
                       </Badge>
                     ) : null}
@@ -469,9 +469,7 @@ export function DataViews<T>({
                             </span>
                             <span className="truncate">{opt.label}</span>
                           </span>
-                          <span className="font-mono text-[10px] text-muted-foreground">
-                            {counts.get(opt.value) ?? 0}
-                          </span>
+                          <span className="font-mono text-2xs text-muted-foreground">{counts.get(opt.value) ?? 0}</span>
                         </button>
                       );
                     })}

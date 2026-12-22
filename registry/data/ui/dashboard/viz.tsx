@@ -113,7 +113,7 @@ export function DashDeltaChip({ delta, tone }: { readonly delta: number; readonl
     <span
       role="img"
       className={cn(
-        "inline-flex animate-pop-in items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-[11.5px] leading-none font-medium tabular-nums",
+        "inline-flex animate-pop-in items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-xs leading-none font-medium tabular-nums",
         tint,
       )}
       // Read aloud without the sign — "Up" already says it.

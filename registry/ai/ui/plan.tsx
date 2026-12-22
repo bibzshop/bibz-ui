@@ -55,7 +55,7 @@ export function PlanHeader(props: {
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="line-clamp-2 break-words text-sm font-medium text-foreground">{props.title}</span>
         {props.description !== undefined && (
-          <span className="truncate text-[11px] text-muted-foreground">{props.description}</span>
+          <span className="truncate text-2xs text-muted-foreground">{props.description}</span>
         )}
       </span>
       {props.action}

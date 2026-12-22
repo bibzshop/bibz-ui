@@ -149,7 +149,7 @@ export function HeatmapWidget({ data }: { readonly data: Served<HeatmapData> }) 
           {hover ? (
             <div
               role="tooltip"
-              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full animate-enter rounded-md border border-line-subtle bg-popover px-2 py-1 text-[0.7rem] whitespace-nowrap text-popover-foreground shadow-raised surface-overlay"
+              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full animate-enter rounded-md border border-line-subtle bg-popover px-2 py-1 text-2xs whitespace-nowrap text-popover-foreground shadow-raised surface-overlay"
               style={{ left: hover.x, top: hover.y - 4 }}
             >
               <span className="font-medium">{shortDay(hover.date)}</span>
@@ -307,7 +307,7 @@ export function TimelineWidget({ data }: { readonly data: Served<TimelineData> }
           </span>
         ) : null}
       </div>
-      <div className="relative h-4 text-[0.65rem] text-subtle-foreground tabular-nums">
+      <div className="relative h-4 text-2xs text-subtle-foreground tabular-nums">
         {ticks.map((t) => (
           <span
             key={t.iso}
@@ -376,7 +376,7 @@ export function SpotlightWidget({ data }: { readonly data: Served<SpotlightData>
       <div className="relative flex min-w-0 flex-1 flex-col gap-2">
         {data.kicker ? (
           <span
-            className="w-fit animate-enter rounded-pill px-2 py-0.5 text-[0.7rem] font-medium tracking-wide uppercase bg-[color-mix(in_oklab,var(--dash-accent,var(--primary))_10%,transparent)] text-[color:var(--dash-accent,var(--primary))]"
+            className="w-fit animate-enter rounded-pill px-2 py-0.5 text-2xs font-medium tracking-wide uppercase bg-[color-mix(in_oklab,var(--dash-accent,var(--primary))_10%,transparent)] text-[color:var(--dash-accent,var(--primary))]"
             style={{ "--stagger": 1 } as React.CSSProperties}
           >
             {data.kicker}

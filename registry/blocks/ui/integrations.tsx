@@ -46,15 +46,7 @@ import { DitherVeil, DitherVeilContent, DitherVeilCopy, DitherVeilTrigger } from
 export type IntegrationCategory = "Data" | "Messaging" | "Auth" | "CI/CD" | "AI";
 export type IntegrationStatus = "connected" | "disconnected" | "degraded";
 export type IntegrationIconKey =
-  | "database"
-  | "message"
-  | "shield"
-  | "git"
-  | "bot"
-  | "webhook"
-  | "terminal"
-  | "layers"
-  | "cpu";
+  "database" | "message" | "shield" | "git" | "bot" | "webhook" | "terminal" | "layers" | "cpu";
 
 export interface IntegrationItem {
   id: string;
@@ -565,7 +557,7 @@ export function Integrations({
                           <IntegrationMark iconKey={item.iconKey} connected={item.connected} />
                           <div className="min-w-0">
                             <h3 className="truncate text-sm font-semibold text-foreground">{item.name}</h3>
-                            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                            <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
                               <span>{item.category}</span>
                               {item.connected ? (
                                 <>
@@ -573,9 +565,7 @@ export function Integrations({
                                   <span
                                     className={cn(
                                       "inline-flex items-center gap-1 font-medium",
-                                      item.status === "degraded"
-                                        ? "text-warning-ink dark:text-warning"
-                                        : "text-success",
+                                      item.status === "degraded" ? "text-warning" : "text-success",
                                     )}
                                   >
                                     <span className="size-1.5 rounded-full bg-current" />
@@ -598,7 +588,7 @@ export function Integrations({
 
                       <div className="flex flex-wrap gap-1">
                         {item.scopes.map((scope) => (
-                          <Badge key={scope} variant="secondary" className="font-mono text-[10px] font-normal">
+                          <Badge key={scope} variant="secondary" className="font-mono text-2xs font-normal">
                             {scope}
                           </Badge>
                         ))}
@@ -606,7 +596,7 @@ export function Integrations({
                     </div>
 
                     <div className="flex items-center justify-between border-t border-line pt-3">
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-2xs text-muted-foreground">
                         {item.connected && item.lastSyncAt ? `Synced ${item.lastSyncAt}` : "Not configured"}
                       </span>
                       <Button
@@ -647,7 +637,7 @@ export function Integrations({
                   <IntegrationMark iconKey={selectedItem.iconKey} connected={selectedItem.connected} />
                   <div className="min-w-0">
                     <h3 className="truncate text-sm font-semibold text-foreground">{selectedItem.name}</h3>
-                    <p className="text-[11px] text-muted-foreground">{selectedItem.category} configuration</p>
+                    <p className="text-2xs text-muted-foreground">{selectedItem.category} configuration</p>
                   </div>
                 </div>
                 <Button
@@ -666,7 +656,7 @@ export function Integrations({
                 <div className="flex items-center justify-between rounded-(--field-radius) border border-line bg-surface-raised surface-raised px-3.5 py-2.5">
                   <div>
                     <p className="text-xs font-medium text-foreground">Connection enabled</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       {selectedItem.connected ? "Receiving live traffic" : "Paused — credentials kept"}
                     </p>
                   </div>
@@ -698,7 +688,7 @@ export function Integrations({
                     <button
                       type="button"
                       onClick={handleRotateSecret}
-                      className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+                      className="inline-flex items-center gap-1 text-2xs text-muted-foreground hover:text-foreground"
                     >
                       <RefreshCw className="size-3" />
                       Rotate
@@ -723,7 +713,7 @@ export function Integrations({
                 <div className="flex items-center justify-between rounded-(--field-radius) border border-line bg-surface-raised surface-raised px-3.5 py-2.5">
                   <div>
                     <p className="text-xs font-medium text-foreground">Automatic background sync</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       {selectedItem.lastSyncAt ? `Last synced ${selectedItem.lastSyncAt}` : "Syncs every 5 minutes"}
                     </p>
                   </div>
@@ -758,7 +748,7 @@ export function Integrations({
                   <span className="text-xs font-medium text-foreground">Granted scopes</span>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedItem.scopes.map((scope) => (
-                      <Badge key={scope} variant="outline" className="font-mono text-[10px]">
+                      <Badge key={scope} variant="outline" className="font-mono text-2xs">
                         {scope}
                       </Badge>
                     ))}

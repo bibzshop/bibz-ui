@@ -238,7 +238,7 @@ function FlowNodeDescription({
 }
 
 const badgeVariants = cva(
-  "inline-flex shrink-0 items-center gap-1 rounded-(--badge-radius) px-1.5 py-0.5 font-mono text-[0.625rem] leading-none font-medium shadow-(--badge-shadow) select-none [&_svg]:size-3",
+  "inline-flex shrink-0 items-center gap-1 rounded-(--badge-radius) px-1.5 py-0.5 font-mono text-2xs leading-none font-medium shadow-(--badge-shadow) select-none [&_svg]:size-3",
   { variants: { tone: toneVariants }, defaultVariants: { tone: "muted" } },
 );
 

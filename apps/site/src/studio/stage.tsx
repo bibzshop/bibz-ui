@@ -93,7 +93,7 @@ export function Stage({
 
         <p
           aria-live="polite"
-          className="ml-auto min-w-0 flex-1 truncate text-right font-mono text-[11px] text-muted-foreground max-md:hidden"
+          className="ml-auto min-w-0 flex-1 truncate text-right font-mono text-2xs text-muted-foreground max-md:hidden"
         >
           {s.peeking ? (
             <span className="text-primary">Showing the theme before the last change</span>

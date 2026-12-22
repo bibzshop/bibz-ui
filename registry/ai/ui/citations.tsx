@@ -99,7 +99,7 @@ const isBareRef = (text: string, href: string): boolean => {
 };
 
 const pill =
-  "not-prose mx-0.5 inline-flex h-4 min-w-4 translate-y-[-1px] items-center justify-center gap-1 rounded-full bg-muted px-1.5 align-middle font-medium text-[10px] text-muted-foreground tabular-nums no-underline transition-[background-color,color,scale] duration-fast hover:bg-muted-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "not-prose mx-0.5 inline-flex h-4 min-w-4 translate-y-[-1px] items-center justify-center gap-1 rounded-full bg-muted px-1.5 align-middle font-medium text-2xs text-muted-foreground tabular-nums no-underline transition-[background-color,color,scale] duration-fast hover:bg-muted-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** A numbered source pill in its domain's accent: it lights up while its card is open. */
 const sourcePill = cn(pill, "px-1 data-[state=open]:scale-110 data-[state=open]:ring-1 data-[state=open]:ring-current");
@@ -154,7 +154,7 @@ export function CitationLink({ href, children }: AnchorProps) {
               <span className="truncate">{domainOf(source.url)}</span>
               <span
                 className={cn(
-                  "ml-auto flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-medium text-[10px] tabular-nums",
+                  "ml-auto flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-medium text-2xs tabular-nums",
                   sourceTintClass(source.url),
                 )}
               >

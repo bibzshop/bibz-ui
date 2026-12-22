@@ -100,7 +100,7 @@ function Card({ look, hint }: { look: ReturnType<typeof useLook>; hint: string }
     >
       <div className="mb-3 h-1.5 w-14 rounded-full transition-colors duration-base" style={{ background: color }} />
       <p className="text-sm font-semibold text-foreground">{hint}</p>
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 font-mono text-[11px] text-muted-foreground">
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 font-mono text-2xs text-muted-foreground">
         <dt>accent</dt>
         <dd className="text-foreground">{look.accent}</dd>
         <dt>font</dt>

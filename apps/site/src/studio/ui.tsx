@@ -35,7 +35,7 @@ export function Group({
   return (
     <section className={cn("space-y-2.5 border-b border-line px-3.5 py-3.5 last:border-b-0", className)}>
       <div className="flex min-h-5 items-center justify-between gap-2">
-        <h3 className="font-mono text-[10.5px] tracking-[0.09em] text-muted-foreground uppercase">{title}</h3>
+        <h3 className="font-mono text-2xs tracking-[0.09em] text-muted-foreground uppercase">{title}</h3>
         {action}
       </div>
       {children}
@@ -83,7 +83,7 @@ export function GroupAction({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="inline-flex items-center gap-1 font-mono text-[10.5px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3"
+      className="inline-flex items-center gap-1 font-mono text-2xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3"
     >
       {children}
     </button>
@@ -118,7 +118,7 @@ export function SliderRow({
     <Control k={k} label={label} hint={hint} className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2 text-xs">
         <span className="font-medium text-foreground">{label}</span>
-        <span className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+        <span className="flex items-center gap-1.5 font-mono text-2xs text-muted-foreground tabular-nums">
           {format(value)}
           {onReset && (
             <button
@@ -181,9 +181,9 @@ export function Tile({
         {preview}
         <span className="flex min-w-0 items-center justify-between gap-1 px-0.5">
           <span className="min-w-0">
-            <span className="block truncate text-[11.5px] leading-tight font-medium text-foreground">{title}</span>
+            <span className="block truncate text-xs leading-tight font-medium text-foreground">{title}</span>
             {meta && (
-              <span className="block truncate font-mono text-[9.5px] leading-tight text-muted-foreground">{meta}</span>
+              <span className="block truncate font-mono text-2xs leading-tight text-muted-foreground">{meta}</span>
             )}
           </span>
           {selected && <Check className="size-3 shrink-0 text-primary" />}
@@ -196,7 +196,7 @@ export function Tile({
 /** Why a control may show nothing, with the way out. */
 export function Note({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex items-start gap-2 rounded-(--field-radius) border border-warning/40 bg-warning/10 px-2.5 py-2 text-[11.5px] leading-snug text-foreground">
+    <div className="flex items-start gap-2 rounded-(--field-radius) border border-warning/40 bg-warning/10 px-2.5 py-2 text-xs leading-snug text-foreground">
       <Info className="mt-0.5 size-3.5 shrink-0 text-warning" />
       <div className="min-w-0 flex-1">{children}</div>
       {action}
@@ -276,7 +276,7 @@ export function TileSample({ title }: { title?: string }) {
   return (
     <div className="flex h-full flex-col justify-end p-1.5">
       <div className="space-y-1 rounded-(--card-radius) border border-line bg-card surface-card p-1.5 shadow-(--card-shadow)">
-        {title && <div className="truncate text-[10px] leading-none font-semibold type-display">{title}</div>}
+        {title && <div className="truncate text-2xs leading-none font-semibold type-display">{title}</div>}
         <div className="h-1 w-3/4 rounded-full bg-muted-foreground/30" />
         <div className="flex gap-1">
           <span className="h-2.5 w-6 rounded-(--button-radius) bg-primary" />

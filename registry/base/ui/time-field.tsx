@@ -468,7 +468,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({
                     disabled={disabled}
                     onClick={() => togglePeriod(item)}
                     className={cn(
-                      "relative inline-flex h-5 items-center justify-center rounded-[calc(var(--button-radius)-2px)] px-1.5 text-[10px] font-semibold tracking-wide outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60",
+                      "relative inline-flex h-5 items-center justify-center rounded-[calc(var(--button-radius)-2px)] px-1.5 text-2xs font-semibold tracking-wide outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60",
                       visuallySelected ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
@@ -529,7 +529,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({
                       }
                     }}
                     className={cn(
-                      "inline-flex h-6 items-center rounded-(--button-radius) border px-2 font-mono text-[11px] tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                      "inline-flex h-6 items-center rounded-(--button-radius) border px-2 font-mono text-2xs tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                       active
                         ? "border-primary/40 bg-primary text-primary-foreground shadow-xs"
                         : "border-border/70 bg-background/70 text-foreground hover:border-primary/30 hover:bg-accent",
@@ -544,7 +544,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({
                   type="button"
                   data-slot="time-field-now"
                   onClick={pickNow}
-                  className="ms-auto inline-flex h-6 items-center gap-1 rounded-(--button-radius) border border-primary/25 bg-primary/10 px-2 text-[11px] font-medium text-primary transition-colors outline-none hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring/60"
+                  className="ms-auto inline-flex h-6 items-center gap-1 rounded-(--button-radius) border border-primary/25 bg-primary/10 px-2 text-2xs font-medium text-primary transition-colors outline-none hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring/60"
                 >
                   <Clock className="size-3" aria-hidden />
                   <span>{nowLabel}</span>
@@ -553,7 +553,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({
             </div>
           ) : null}
 
-          <div className="grid grid-cols-2 border-b border-border/40 bg-muted/15 px-1 py-1 text-center text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+          <div className="grid grid-cols-2 border-b border-border/40 bg-muted/15 px-1 py-1 text-center text-2xs font-medium tracking-wider text-muted-foreground uppercase">
             <span>{hoursLabel}</span>
             <span>{minutesLabel}</span>
           </div>

@@ -408,7 +408,7 @@ export function TeamMembers({
             title={
               <span className="inline-flex items-center gap-1.5">
                 <span>Seat allocation</span>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-2xs">
                   {planName}
                 </Badge>
               </span>
@@ -427,14 +427,14 @@ export function TeamMembers({
               <TabsTrigger value="members" className="gap-1.5">
                 <UserCheck className="size-3.5" />
                 <span>Members</span>
-                <Badge variant="secondary" className="h-4 min-w-4 px-1 font-mono text-[10px] tabular-nums">
+                <Badge variant="secondary" className="h-4 min-w-4 px-1 font-mono text-2xs tabular-nums">
                   {members.length}
                 </Badge>
               </TabsTrigger>
               <TabsTrigger value="invites" className="gap-1.5">
                 <Send className="size-3.5" />
                 <span>Pending invites</span>
-                <Badge variant="secondary" className="h-4 min-w-4 px-1 font-mono text-[10px] tabular-nums">
+                <Badge variant="secondary" className="h-4 min-w-4 px-1 font-mono text-2xs tabular-nums">
                   {invites.length}
                 </Badge>
               </TabsTrigger>
@@ -494,18 +494,18 @@ export function TeamMembers({
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="truncate text-sm font-medium text-foreground">{member.name}</span>
                             {member.currentUser && (
-                              <Badge variant="outline" className="text-[10px]">
+                              <Badge variant="outline" className="text-2xs">
                                 You
                               </Badge>
                             )}
                             {member.status === "suspended" ? (
-                              <Badge variant="destructive" className="text-[10px]">
+                              <Badge variant="destructive" className="text-2xs">
                                 Suspended
                               </Badge>
                             ) : (
                               <Badge
                                 variant="outline"
-                                className="border-success/30 bg-success/10 text-[10px] text-success"
+                                className="border-success/30 bg-success/10 text-2xs text-success"
                               >
                                 Active
                               </Badge>
@@ -513,7 +513,7 @@ export function TeamMembers({
                             {member.twoFactor && (
                               <span
                                 title="Two-factor authentication enabled"
-                                className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground"
+                                className="inline-flex items-center gap-0.5 text-2xs text-muted-foreground"
                               >
                                 <ShieldCheck className="size-3.5 text-success" />
                                 <span className="sr-only">2FA enabled</span>
@@ -617,13 +617,10 @@ export function TeamMembers({
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="truncate text-sm font-medium text-foreground">{invite.email}</span>
-                            <Badge variant="secondary" className="text-[10px]">
+                            <Badge variant="secondary" className="text-2xs">
                               {ROLE_LABELS[invite.role]}
                             </Badge>
-                            <Badge
-                              variant="outline"
-                              className="border-warning/30 bg-warning/10 text-[10px] text-warning-ink dark:text-warning"
-                            >
+                            <Badge variant="outline" className="border-warning/30 bg-warning/10 text-2xs text-warning">
                               Pending
                             </Badge>
                           </div>

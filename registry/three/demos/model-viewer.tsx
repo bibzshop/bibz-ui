@@ -114,7 +114,7 @@ function PickAFace() {
     >
       <ModelViewerCanvas />
       <ModelViewerToolbar />
-      <ModelViewerPanel position="bottom-left" className="px-2 py-1 font-mono text-[11px] text-muted-foreground">
+      <ModelViewerPanel position="bottom-left" className="px-2 py-1 font-mono text-2xs text-muted-foreground">
         {picked
           ? `${picked.partId} · face ${picked.faceIndex} · point ${round(picked.point)} · normal ${round(picked.normal)}`
           : "Hover a face, click to pick it"}
@@ -168,11 +168,7 @@ function AnimatedAssembly() {
   return (
     <ModelViewer parts={parts} bed={BED} apiRef={api} className="h-[420px] w-full">
       <ModelViewerCanvas />
-      <ModelViewerPanel
-        position="bottom-left"
-        className="px-2 py-1 font-mono text-[11px] text-muted-foreground"
-        data-cost
-      >
+      <ModelViewerPanel position="bottom-left" className="px-2 py-1 font-mono text-2xs text-muted-foreground" data-cost>
         {cost || "…"}
       </ModelViewerPanel>
     </ModelViewer>

@@ -519,7 +519,7 @@ export function IpAllowlist({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {liveParsed.valid ? (
               <>
-                <Badge variant="outline" className="font-mono text-[10px]">
+                <Badge variant="outline" className="font-mono text-2xs">
                   IPv{liveParsed.version}
                 </Badge>
                 <span className="font-mono text-foreground">{liveParsed.normalized}</span>
@@ -533,9 +533,7 @@ export function IpAllowlist({
                   <Network className="size-3" />
                   {liveParsed.hostCountLabel}
                 </Badge>
-                {isDuplicateDraft ? (
-                  <span className="text-warning-ink dark:text-warning">Already in allowlist</span>
-                ) : null}
+                {isDuplicateDraft ? <span className="text-warning">Already in allowlist</span> : null}
               </>
             ) : (
               <span className="inline-flex items-center gap-1 text-destructive">
@@ -545,7 +543,7 @@ export function IpAllowlist({
             )}
           </div>
         ) : (
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-2xs text-muted-foreground">
             Accepts single IPs (auto-normalized to <code>/32</code> or <code>/128</code>) and IPv4/IPv6 CIDR blocks.
           </p>
         )}
@@ -615,26 +613,23 @@ export function IpAllowlist({
                       <code className="font-mono text-xs font-semibold text-foreground">{rule.cidr}</code>
                       {parsed.valid ? (
                         <>
-                          <Badge variant="outline" className="font-mono text-[10px]">
+                          <Badge variant="outline" className="font-mono text-2xs">
                             IPv{parsed.version}
                           </Badge>
                           <Badge
                             variant="secondary"
-                            className={cn(
-                              "text-[10px] tabular-nums",
-                              isWildcard && "bg-destructive/15 text-destructive",
-                            )}
+                            className={cn("text-2xs tabular-nums", isWildcard && "bg-destructive/15 text-destructive")}
                           >
                             {parsed.hostCountLabel}
                           </Badge>
                         </>
                       ) : (
-                        <Badge variant="destructive" className="text-[10px]">
+                        <Badge variant="destructive" className="text-2xs">
                           Invalid CIDR
                         </Badge>
                       )}
                       {isWildcard ? (
-                        <Badge variant="outline" className="gap-1 border-destructive/40 text-[10px] text-destructive">
+                        <Badge variant="outline" className="gap-1 border-destructive/40 text-2xs text-destructive">
                           <AlertTriangle className="size-2.5" />
                           Open to all
                         </Badge>
@@ -704,7 +699,7 @@ export function IpAllowlist({
                     <span className="text-destructive tabular-nums">{invalidBulkCount} invalid (will be skipped)</span>
                   ) : null}
                 </div>
-                <div className="max-h-28 space-y-1 overflow-y-auto font-mono text-[11px]">
+                <div className="max-h-28 space-y-1 overflow-y-auto font-mono text-2xs">
                   {parsedBulk.slice(0, 8).map((item, idx) => (
                     <div key={idx} className="flex items-center justify-between gap-2">
                       <span className={item.parsed.valid ? "text-foreground" : "text-destructive line-through"}>

@@ -92,16 +92,16 @@ export function EasingCurve({ model, speed = 1, playing }: { model: MotionModel;
               strokeDasharray="3 3"
               strokeWidth={1}
             />
-            <text x={W - pad} y={y(v) - 3} textAnchor="end" className="fill-muted-foreground font-mono text-[8px]">
+            <text x={W - pad} y={y(v) - 3} textAnchor="end" className="fill-muted-foreground font-mono text-2xs">
               {v ? "rest" : "start"}
             </text>
           </g>
         ))}
         <path d={path} fill="none" className="stroke-primary" strokeWidth={2} strokeLinejoin="round" />
-        <text x={pad} y={H - 1} className="fill-muted-foreground font-mono text-[8px]">
+        <text x={pad} y={H - 1} className="fill-muted-foreground font-mono text-2xs">
           0 ms
         </text>
-        <text x={W - pad} y={H - 1} textAnchor="end" className="fill-muted-foreground font-mono text-[8px]">
+        <text x={W - pad} y={H - 1} textAnchor="end" className="fill-muted-foreground font-mono text-2xs">
           {model.durations.base} ms
         </text>
       </svg>
@@ -111,7 +111,7 @@ export function EasingCurve({ model, speed = 1, playing }: { model: MotionModel;
           { label: "eased", ease: model.easeCss },
         ].map((row) => (
           <div key={row.label} className="flex items-center gap-2">
-            <span className="w-9 shrink-0 font-mono text-[10px] text-muted-foreground">{row.label}</span>
+            <span className="w-9 shrink-0 font-mono text-2xs text-muted-foreground">{row.label}</span>
             <div className="relative h-3 flex-1">
               <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
               <span
@@ -147,7 +147,7 @@ export function Timings({ model }: { model: MotionModel }) {
     <div className="space-y-1.5">
       {DURATION_ROWS.map(([key, use]) => (
         <div key={key} className="grid grid-cols-[3.25rem_minmax(0,1fr)_3.25rem] items-center gap-2 text-xs">
-          <span className="font-mono text-[11px] text-foreground">{key}</span>
+          <span className="font-mono text-2xs text-foreground">{key}</span>
           <div className="space-y-0.5">
             <div className="h-1.5 rounded-full bg-surface-sunken">
               <div
@@ -155,9 +155,9 @@ export function Timings({ model }: { model: MotionModel }) {
                 style={{ width: `${(model.durations[key] / max) * 100}%` }}
               />
             </div>
-            <div className="truncate text-[10px] text-muted-foreground">{use}</div>
+            <div className="truncate text-2xs text-muted-foreground">{use}</div>
           </div>
-          <span className="text-right font-mono text-[11px] text-muted-foreground tabular-nums">
+          <span className="text-right font-mono text-2xs text-muted-foreground tabular-nums">
             {model.durations[key]} ms
           </span>
         </div>
@@ -175,7 +175,7 @@ export function StaggerChart({ model }: { model: MotionModel }) {
     <div className="space-y-1">
       {Array.from({ length: n }, (_, i) => (
         <div key={i} className="flex items-center gap-2">
-          <span className="w-9 shrink-0 font-mono text-[10px] text-muted-foreground">#{i + 1}</span>
+          <span className="w-9 shrink-0 font-mono text-2xs text-muted-foreground">#{i + 1}</span>
           <div className="relative h-2 flex-1 rounded-full bg-surface-sunken">
             <div
               className="absolute inset-y-0 rounded-full bg-primary/70"
@@ -187,7 +187,7 @@ export function StaggerChart({ model }: { model: MotionModel }) {
           </div>
         </div>
       ))}
-      <p className="pt-0.5 text-[11px] text-muted-foreground">
+      <p className="pt-0.5 text-2xs text-muted-foreground">
         {model.stagger} ms between items: five are all in after{" "}
         <span className="font-mono text-foreground">{total} ms</span>. No item waits more than {cap} ms, so a long list
         is in within about a second.

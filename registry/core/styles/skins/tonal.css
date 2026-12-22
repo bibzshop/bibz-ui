@@ -59,7 +59,7 @@
   --scrim-backdrop: none;
   --text: oklch(0.2050 0 0);
   --text-muted: oklch(0.2160 0.0060 56.0430);
-  --text-subtle: oklch(0.5560 0.0100 56.2590);
+  --text-subtle: oklch(0.535 0.0100 56.2590);
   --fill-hover-text: oklch(0.3740 0.0100 67.5580);
   --fill-selected-text: var(--text);
   --fill-destructive: var(--destructive);
@@ -74,7 +74,7 @@
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="tonal"][data-skin] {
   --text: oklch(0.9700 0 0);
   --text-muted: oklch(0.7090 0.0100 56.2590);
-  --text-subtle: oklch(0.5530 0.0130 58.0710);
+  --text-subtle: oklch(0.65 0.0130 58.0710);
   --fill-hover-text: oklch(0.9700 0.0010 106.4240);
   --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
 }

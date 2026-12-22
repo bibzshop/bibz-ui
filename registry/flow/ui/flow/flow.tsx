@@ -388,7 +388,7 @@ function FlowControls({
             aria-label={`Zoom ${percent}%, reset to 100%`}
             className={cn(
               "relative h-8 overflow-hidden rounded-(--button-radius) font-mono text-xs text-muted-foreground tabular-nums press outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              vertical ? "w-8 text-[0.625rem]" : "w-12",
+              vertical ? "w-8 text-2xs" : "w-12",
             )}
           >
             <AnimatePresence mode="popLayout" initial={false}>

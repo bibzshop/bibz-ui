@@ -293,7 +293,7 @@ export function ImageSelect({
                 >
                   <span
                     data-slot="image-select-badge"
-                    className="fx-glass inline-flex items-center rounded-pill border border-line px-2 py-0.5 font-mono text-[10px] font-medium text-foreground shadow-xs"
+                    className="fx-glass inline-flex items-center rounded-pill border border-line px-2 py-0.5 font-mono text-2xs font-medium text-foreground shadow-xs"
                   >
                     {opt.badge}
                   </span>
@@ -336,7 +336,7 @@ export function ImageSelect({
                   >
                     <span className="truncate text-xs font-medium text-foreground">{opt.label}</span>
                     {opt.description ? (
-                      <span className="line-clamp-1 text-[11px] text-muted-foreground">{opt.description}</span>
+                      <span className="line-clamp-1 text-2xs text-muted-foreground">{opt.description}</span>
                     ) : null}
                   </div>
                 </div>
@@ -351,7 +351,7 @@ export function ImageSelect({
               >
                 <span className="truncate text-xs font-medium text-foreground">{opt.label}</span>
                 {opt.description ? (
-                  <span className="line-clamp-1 text-[11px] text-muted-foreground">{opt.description}</span>
+                  <span className="line-clamp-1 text-2xs text-muted-foreground">{opt.description}</span>
                 ) : null}
               </div>
             ) : null}

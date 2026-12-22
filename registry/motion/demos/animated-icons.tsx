@@ -61,7 +61,7 @@ export default function AnimatedIconsDemo() {
               active={playAll || hovered === name}
               size={22}
             />
-            <span className="truncate font-mono text-[11px] text-muted-foreground">{name}</span>
+            <span className="truncate font-mono text-2xs text-muted-foreground">{name}</span>
           </button>
         ))}
       </div>
@@ -95,7 +95,7 @@ function TriggersVariant() {
         <span className="font-mono text-xs text-muted-foreground">active: {active ? "on" : "off"}</span>
       </button>
       <div className="flex flex-col items-center gap-2 rounded-(--card-radius) border border-line bg-surface-raised p-4">
-        <AnimatedGlyph name="sparkles" trigger="loop" size={26} className="text-warning-ink dark:text-warning" />
+        <AnimatedGlyph name="sparkles" trigger="loop" size={26} className="text-warning" />
         <span className="font-mono text-xs text-muted-foreground">loop</span>
       </div>
     </div>

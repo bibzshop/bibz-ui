@@ -48,7 +48,7 @@ export function StyleStrip() {
     <div role="group" aria-label="Design style" className="flex flex-col gap-2">
       {STYLE_GROUPS.map((group) => (
         <div key={group.kind} className="flex flex-wrap items-center gap-1">
-          <span className="mr-1 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+          <span className="mr-1 font-mono text-2xs tracking-wider text-muted-foreground uppercase">
             {group.label}
           </span>
           {group.skins.map((s) => (

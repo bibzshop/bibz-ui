@@ -279,7 +279,7 @@ export const CodeBlockLanguage = ({ children, className, ...props }: HTMLAttribu
       data-slot="code-block-language"
       data-language={key}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface-base/60 surface-base px-2 py-0.5 font-mono text-[11px] text-muted-foreground lowercase",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface-base/60 surface-base px-2 py-0.5 font-mono text-2xs text-muted-foreground lowercase",
         className,
       )}
       {...props}

@@ -599,7 +599,7 @@ function ColumnShell({
         )}
       >
         {caption && (
-          <span className="px-3 pt-2 text-[11px] font-medium text-muted-foreground @2xl/kanban:hidden">{caption}</span>
+          <span className="px-3 pt-2 text-2xs font-medium text-muted-foreground @2xl/kanban:hidden">{caption}</span>
         )}
         {children}
       </section>

@@ -226,7 +226,7 @@ function CustomTriggerDemo() {
           <PromptInputSubmit />
         </PromptInputFooter>
       </PromptInput>
-      <pre className="overflow-x-auto rounded-(--card-radius) bg-muted/50 p-3 font-mono text-[0.75rem] text-muted-foreground leading-relaxed">
+      <pre className="overflow-x-auto rounded-(--card-radius) bg-muted/50 p-3 font-mono text-xs text-muted-foreground leading-relaxed">
         {`const actions: PromptInputTrigger = {
   char: "!", title: "Actions", icon: <ZapIcon />, tone: "success",
   items: [{ id: "deploy", label: "deploy", detail: "Ship to staging" }],

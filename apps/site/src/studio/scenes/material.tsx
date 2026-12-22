@@ -70,7 +70,7 @@ function Level({ name, use, children }: { name: string; use: string; children: R
       <Spot on={MATERIAL_KEYS} label={name} className="w-fit max-w-full">
         {children}
       </Spot>
-      <div className="w-fit rounded-sm bg-background/85 px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">
+      <div className="w-fit rounded-sm bg-background/85 px-1.5 py-0.5 font-mono text-2xs text-muted-foreground">
         <span className="text-foreground">{name}</span> · {use}
       </div>
     </div>

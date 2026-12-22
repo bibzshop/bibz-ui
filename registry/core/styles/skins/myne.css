@@ -74,7 +74,7 @@
   /* Text, strongest to faintest. */
   --text: oklch(0.2050 0 0);
   --text-muted: oklch(0.2160 0.0060 56.0430);
-  --text-subtle: oklch(0.5560 0.0100 56.2590);
+  --text-subtle: oklch(0.535 0.0100 56.2590);
 
   /* Lines. `control` is the outline of a form control, which is not always the
      strongest line — on a dark page it is the faintest. */
@@ -170,7 +170,7 @@
 
   --text: oklch(0.9700 0 0);
   --text-muted: oklch(0.7090 0.0100 56.2590);
-  --text-subtle: oklch(0.5530 0.0130 58.0710);
+  --text-subtle: oklch(0.65 0.0130 58.0710);
 
   --line-subtle: oklch(0.2680 0.0070 34.2980);
   --line: oklch(0.3740 0.0100 67.5580);

@@ -734,7 +734,7 @@ function MessageScrollerRail({ maxTicks = 40, className, ...props }: MessageScro
               fx === "glass" && effectClass("glass"),
             )}
           >
-            <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <div className="mb-1 flex items-center justify-between gap-2 text-2xs font-medium uppercase tracking-wide text-muted-foreground">
               <span>{roleLabel(hoveredTurn.role)}</span>
               <span className="font-mono tabular-nums">#{hoveredIndex + 1}</span>
             </div>

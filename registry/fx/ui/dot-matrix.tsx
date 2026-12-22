@@ -122,7 +122,7 @@ export function StatCard({
     <section className={cn("relative min-w-0 rounded-xl border bg-card/40 surface-card p-4 md:p-5", className)}>
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          {kicker ? <p className="text-primary font-mono text-[10px] tracking-[0.18em] uppercase">{kicker}</p> : null}
+          {kicker ? <p className="text-primary font-mono text-2xs tracking-[0.18em] uppercase">{kicker}</p> : null}
           <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         </div>
         {aside}
@@ -249,7 +249,7 @@ export function DotColumns({
                   x={x * pitch + pitch / 2}
                   y={height + 10}
                   textAnchor="middle"
-                  className={cn("font-mono text-[7px]", hover === x ? "fill-foreground" : "fill-muted-foreground")}
+                  className={cn("font-mono text-2xs", hover === x ? "fill-foreground" : "fill-muted-foreground")}
                 >
                   {c.label}
                 </text>
@@ -328,7 +328,7 @@ export function DotHeatmap({
         onPointerLeave={() => onHover(null)}
       >
         {labels.map((l) => (
-          <text key={`${l.x}-${l.text}`} x={l.x} y={10} className="fill-muted-foreground font-mono text-[9px]">
+          <text key={`${l.x}-${l.text}`} x={l.x} y={10} className="fill-muted-foreground font-mono text-2xs">
             {l.text}
           </text>
         ))}
@@ -338,7 +338,7 @@ export function DotHeatmap({
               key={`wd-${i}`}
               x={0}
               y={top + i * pitch + pitch * 0.7}
-              className="fill-muted-foreground font-mono text-[9px]"
+              className="fill-muted-foreground font-mono text-2xs"
             >
               {d}
             </text>
@@ -380,7 +380,7 @@ export function DotLegend({
   readonly more?: string;
 }) {
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
+    <span className="inline-flex items-center gap-1.5 font-mono text-2xs text-muted-foreground">
       {less}
       <svg aria-hidden width={5 * pitch} height={pitch} className="text-primary">
         {DOT_LEVEL_OPACITY.map((o, i) => (

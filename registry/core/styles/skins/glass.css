@@ -91,7 +91,7 @@
   --surface-page: oklch(0.9770 0.0020 270);
   --text: oklch(0.2200 0.0060 270);
   --text-muted: oklch(0.4600 0.0100 270);
-  --text-subtle: oklch(0.5350 0.0100 270);
+  --text-subtle: oklch(0.535 0.0100 270);
 
   /* Surfaces by elevation. Base (the rail, flush rows) is a step darker than
      the page, the way a sidebar sits in a Linear window; raised is a white
@@ -178,7 +178,7 @@
   --surface-page: oklch(0.1650 0.0040 270);
   --text: oklch(0.9550 0.0030 270);
   --text-muted: oklch(0.7300 0.0080 270);
-  --text-subtle: oklch(0.6400 0.0100 270);
+  --text-subtle: oklch(0.65 0.0100 270);
 
   --surface-sunken: color-mix(in oklab, black 18%, transparent);
   --surface-base: color-mix(in oklab, color-mix(in oklab, black 22%, var(--surface-page)) 80%, transparent);

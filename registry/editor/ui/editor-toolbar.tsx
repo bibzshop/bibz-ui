@@ -144,7 +144,7 @@ function EditorToolbarButton({
         <TooltipTrigger asChild>{button}</TooltipTrigger>
         <TooltipContent sideOffset={6} className="flex items-center gap-2">
           {tooltip}
-          {shortcut && <kbd className="font-sans text-[0.7rem] opacity-70">{formatShortcut(shortcut)}</kbd>}
+          {shortcut && <kbd className="font-sans text-2xs opacity-70">{formatShortcut(shortcut)}</kbd>}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

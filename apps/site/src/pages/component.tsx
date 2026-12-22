@@ -480,7 +480,7 @@ function DeckCard({
       className={cn("sticky top-0 flex h-svh flex-col bg-background", !shown && "invisible")}
     >
       {label ? (
-        <p className="pt-[calc(env(safe-area-inset-top)+1.05rem)] pl-16 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+        <p className="pt-[calc(env(safe-area-inset-top)+1.05rem)] pl-16 font-mono text-2xs tracking-wide text-muted-foreground uppercase">
           {label}
         </p>
       ) : null}
@@ -545,7 +545,7 @@ function MobileStage({
           aria-label="All components"
           className="pointer-events-auto size-9 rounded-full bg-background/70 shadow-sm backdrop-blur-md"
         />
-        <span className="rounded-full bg-background/70 px-2.5 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur-md">
+        <span className="rounded-full bg-background/70 px-2.5 py-1 font-mono text-2xs text-muted-foreground backdrop-blur-md">
           {index + 1} / {total}
         </span>
       </div>
@@ -799,7 +799,7 @@ function BrowseControls({
             <ArrowLeft className="size-3.5" />
           </span>
         )}
-        <span className="border-x border-line px-2 text-[11px] text-muted-foreground tabular-nums">
+        <span className="border-x border-line px-2 text-2xs text-muted-foreground tabular-nums">
           {at + 1}/{total}
         </span>
         {next ? (

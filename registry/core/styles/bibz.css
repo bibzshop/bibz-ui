@@ -81,10 +81,6 @@
   --success-foreground: oklch(0.9850 0.0100 152);
   --warning: oklch(0.7600 0.1550 86);
   --warning-foreground: oklch(0.2600 0.0500 86);
-  /* Warning as TEXT on a light ground: the fill above is a light yellow (made
-     for dark ink on it), which as ink on white stays under 2:1. This step
-     clears 4.5:1 on the page and on a card. `text-warning-ink`. */
-  --warning-ink: oklch(0.5300 0.1200 75);
   --info: oklch(0.5700 0.1400 248);
   --info-foreground: oklch(0.9850 0.0100 248);
   --ring: oklch(0.708 0 0);
@@ -190,7 +186,6 @@
   --success-foreground: oklch(0.2000 0.0400 152);
   --warning: oklch(0.8200 0.1450 86);
   --warning-foreground: oklch(0.2400 0.0500 86);
-  --warning-ink: oklch(0.8200 0.1450 86);
   --info: oklch(0.7200 0.1300 248);
   --info-foreground: oklch(0.2000 0.0400 248);
   --ring: oklch(0.556 0 0);
@@ -259,6 +254,16 @@
   --color-warning-ink: var(--warning-ink);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+
+  /* As text, the accent and the status colours use their readable ink (roles.css). */
+  --text-color-primary: var(--primary-ink);
+  --text-color-destructive: var(--destructive-ink);
+  --text-color-success: var(--success-ink);
+  --text-color-warning: var(--warning-ink);
+  --text-color-info: var(--info-ink);
+
+  /* The smallest text there is: 11px. No line height, like an arbitrary size. */
+  --text-2xs: 0.6875rem;
 
   /* Roles with no shadcn name: `bg-surface-raised`, `border-line-strong`,
      `text-subtle-foreground`. */

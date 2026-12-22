@@ -62,7 +62,7 @@ function TurnBubble({ turn }: { turn: DemoTurn }) {
   const isUser = turn.role === "user";
   return (
     <div className={cn("flex flex-col gap-1.5", isUser ? "items-end" : "items-start")}>
-      <span className="text-[11px] font-medium text-muted-foreground">{isUser ? "You" : "Agent"}</span>
+      <span className="text-2xs font-medium text-muted-foreground">{isUser ? "You" : "Agent"}</span>
       <div
         className={cn(
           "max-w-[85%] break-words rounded-(--card-radius) px-3.5 py-2.5 text-sm leading-relaxed @max-sm/scroller:max-w-[92%]",
@@ -136,10 +136,10 @@ export default function MessageScrollerDemo() {
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <SparklesIcon className="size-3.5 text-muted-foreground" />
           <span className="whitespace-nowrap font-medium text-foreground text-xs">Agent Thread</span>
-          <Badge variant="secondary" className="font-mono text-[10px] tabular-nums">
+          <Badge variant="secondary" className="font-mono text-2xs tabular-nums">
             {turns.length} turns
           </Badge>
-          <Badge variant={tracking ? "outline" : "secondary"} className="text-[10px]">
+          <Badge variant={tracking ? "outline" : "secondary"} className="text-2xs">
             {tracking ? "Following" : "Scroll paused"}
           </Badge>
         </div>

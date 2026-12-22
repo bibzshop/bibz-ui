@@ -159,7 +159,7 @@ function ChartReadoutCompare({ className, children, ...props }: React.ComponentP
     <span
       ref={ref}
       data-slot="chart-readout-compare"
-      className={cn("text-[12px] leading-tight text-muted-foreground tabular-nums", className)}
+      className={cn("text-xs leading-tight text-muted-foreground tabular-nums", className)}
       {...props}
     >
       {children}
@@ -189,7 +189,7 @@ function ChartDelta({ value, invert = false, decimals = 1, label, className, ...
       data-slot="chart-delta"
       data-trend={trend}
       className={cn(
-        "inline-flex shrink-0 items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-[11.5px] leading-none font-medium whitespace-nowrap tabular-nums transition-colors duration-base",
+        "inline-flex shrink-0 items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-xs leading-none font-medium whitespace-nowrap tabular-nums transition-colors duration-base",
         trend === "flat"
           ? "bg-muted text-muted-foreground"
           : good
@@ -317,7 +317,7 @@ function ChartSwitch<T extends string = string>({
       onKeyDown={onKeyDown}
       className={cn(
         "relative inline-flex shrink-0 items-center rounded-pill bg-muted p-0.5",
-        size === "sm" ? "h-7 text-[12px]" : "h-8 text-[13px]",
+        size === "sm" ? "h-7 text-xs" : "h-8 text-[13px]",
         className,
       )}
       {...props}
@@ -367,7 +367,7 @@ function ChartKey({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="chart-key"
-      className={cn("flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-muted-foreground", className)}
+      className={cn("flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground", className)}
       {...props}
     />
   );

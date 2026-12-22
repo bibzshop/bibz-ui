@@ -170,7 +170,7 @@ export function TableUsers({
           name: (u) => (
             <span className="flex min-w-0 items-center gap-2.5">
               <Avatar className="size-7">
-                <AvatarFallback className="text-[11px]">{initials(u.name)}</AvatarFallback>
+                <AvatarFallback className="text-2xs">{initials(u.name)}</AvatarFallback>
               </Avatar>
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium">{u.name}</span>

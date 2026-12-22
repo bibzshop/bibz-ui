@@ -222,7 +222,7 @@ function ModelMark({ model, className }: { model: ModelOption | undefined; class
 function Badge({ tone, icon, children }: { tone: string; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
     <span
-      className="inline-flex h-4.5 shrink-0 items-center gap-0.5 rounded-full bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] px-1.5 font-medium text-[0.625rem] text-[color-mix(in_oklab,var(--tone)_70%,var(--foreground))] leading-none [&_svg]:size-2.5 [&_svg]:text-(--tone)!"
+      className="inline-flex h-4.5 shrink-0 items-center gap-0.5 rounded-full bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] px-1.5 font-medium text-2xs text-[color-mix(in_oklab,var(--tone)_70%,var(--foreground))] leading-none [&_svg]:size-2.5 [&_svg]:text-(--tone)!"
       style={{ "--tone": tone } as React.CSSProperties}
     >
       {icon}
@@ -403,7 +403,7 @@ export function ModelSelector({
             key={`${group.title ?? "models"}-${index}`}
             heading={group.title}
             data-slot="model-selector-group"
-            className="p-0 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[0.6875rem] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wide"
+            className="p-0 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-2xs [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wide"
           >
             {group.models.map((model) => {
               const isSelected = model.id === currentModel?.id;

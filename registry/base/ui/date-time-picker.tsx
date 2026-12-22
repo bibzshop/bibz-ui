@@ -327,7 +327,7 @@ function DateTimePicker({
             {showTimezone ? (
               <span
                 data-slot="date-time-picker-timezone"
-                className="hidden shrink-0 items-center gap-1 rounded-(--badge-radius) border border-border/70 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground sm:inline-flex"
+                className="hidden shrink-0 items-center gap-1 rounded-(--badge-radius) border border-border/70 bg-muted/60 px-1.5 py-0.5 font-mono text-2xs leading-none text-muted-foreground sm:inline-flex"
               >
                 {shortTz}
               </span>
@@ -388,7 +388,7 @@ function DateTimePicker({
                     setValue(next);
                     setMonth(next);
                   }}
-                  className="inline-flex h-6 items-center rounded-(--button-radius) border border-border/70 bg-background/70 px-2 text-[11px] font-medium text-foreground transition-colors outline-none hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/60"
+                  className="inline-flex h-6 items-center rounded-(--button-radius) border border-border/70 bg-background/70 px-2 text-2xs font-medium text-foreground transition-colors outline-none hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/60"
                 >
                   {preset.label}
                 </button>
@@ -425,7 +425,7 @@ function DateTimePicker({
               className="flex flex-col border-t border-border/60 sm:w-46 sm:border-s sm:border-t-0"
             >
               <div className="flex items-center justify-between border-b border-border/50 bg-muted/20 px-3 py-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                <span className="inline-flex items-center gap-1.5 text-2xs font-medium tracking-wide text-muted-foreground uppercase">
                   <Clock className="size-3.5" aria-hidden />
                   <span>Time</span>
                 </span>
@@ -445,7 +445,7 @@ function DateTimePicker({
                           aria-checked={active}
                           onClick={() => togglePeriod(period)}
                           className={cn(
-                            "relative inline-flex h-5 items-center justify-center rounded-[calc(var(--button-radius)-2px)] px-1.5 text-[10px] font-semibold outline-none transition-colors",
+                            "relative inline-flex h-5 items-center justify-center rounded-[calc(var(--button-radius)-2px)] px-1.5 text-2xs font-semibold outline-none transition-colors",
                             active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                           )}
                         >
@@ -525,7 +525,7 @@ function DateTimePicker({
             className="flex items-center justify-between gap-2 border-t border-border/60 bg-muted/25 px-3 py-2"
           >
             {showTimezone ? (
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
                 <Globe className="size-3.5 shrink-0" aria-hidden />
                 <span className="truncate font-mono">{timezone}</span>
               </span>

@@ -43,7 +43,7 @@ const TONE_CLASS: Record<StampTone, string> = {
   paid: "text-success bg-success/5",
   used: "text-muted-foreground bg-muted/40",
   void: "text-destructive bg-destructive/5",
-  draft: "text-warning-ink dark:text-warning bg-warning/10",
+  draft: "text-warning bg-warning/10",
   confidential: "text-destructive bg-destructive/5",
   custom: "text-info bg-info/5",
 };
@@ -64,19 +64,19 @@ const SIZE_CLASS: Record<StampSize, { outer: string; inner: string; label: strin
     outer: "p-0.5 rounded-(--radius-sm)",
     inner: "px-2.5 py-1 rounded-[calc(var(--radius-sm)-2px)]",
     label: "text-xs tracking-[0.18em]",
-    meta: "text-[9px] tracking-[0.14em]",
+    meta: "text-2xs tracking-[0.14em]",
   },
   md: {
     outer: "p-1 rounded-(--radius-md)",
     inner: "px-3.5 py-1.5 rounded-[calc(var(--radius-md)-2px)]",
     label: "text-sm tracking-[0.2em]",
-    meta: "text-[10px] tracking-[0.16em]",
+    meta: "text-2xs tracking-[0.16em]",
   },
   lg: {
     outer: "p-1 rounded-(--radius-lg)",
     inner: "px-5 py-2 rounded-[calc(var(--radius-lg)-2px)]",
     label: "text-base tracking-[0.22em]",
-    meta: "text-[11px] tracking-[0.16em]",
+    meta: "text-2xs tracking-[0.16em]",
   },
 };
 

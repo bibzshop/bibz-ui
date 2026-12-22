@@ -152,7 +152,7 @@ function PermissionApproval({
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span
             data-slot="approval-card-tool"
-            className="inline-flex h-5 shrink-0 items-center rounded-full bg-chart-2/12 px-2 font-medium font-mono text-[0.6875rem] text-[color-mix(in_oklab,var(--color-chart-2)_70%,var(--color-foreground))]"
+            className="inline-flex h-5 shrink-0 items-center rounded-full bg-chart-2/12 px-2 font-medium font-mono text-2xs text-[color-mix(in_oklab,var(--color-chart-2)_70%,var(--color-foreground))]"
           >
             {l.tool(tool)}
           </span>

@@ -61,7 +61,7 @@
 
   --text: var(--perplexity-ink);
   --text-muted: oklch(0.44 0.012 210);
-  --text-subtle: oklch(0.56 0.01 210);
+  --text-subtle: oklch(0.535 0.01 210);
 
   --line-subtle: color-mix(in oklab, var(--perplexity-ink) 7%, transparent);
   --line: color-mix(in oklab, var(--perplexity-ink) 11%, transparent);
@@ -128,7 +128,7 @@
 
   --text: var(--perplexity-ink);
   --text-muted: oklch(0.74 0.009 208);
-  --text-subtle: oklch(0.6 0.009 208);
+  --text-subtle: oklch(0.65 0.009 208);
 
   --line-subtle: color-mix(in oklab, var(--perplexity-ink) 7%, transparent);
   --line: color-mix(in oklab, var(--perplexity-ink) 11%, transparent);

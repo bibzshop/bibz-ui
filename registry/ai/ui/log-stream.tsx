@@ -141,7 +141,7 @@ const HTTP_METHOD = /^(GET|HEAD|POST|PUT|PATCH|DELETE)\s/;
 
 /** Pill and touch sizing shared by the toolbar's controls. */
 const PILL =
-  "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-pill border px-2 text-[11px] font-medium transition-colors duration-fast pointer-coarse:h-11 pointer-coarse:px-3";
+  "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-pill border px-2 text-2xs font-medium transition-colors duration-fast pointer-coarse:h-11 pointer-coarse:px-3";
 const TOUCH_HIT =
   "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3 pointer-coarse:after:content-['']";
 
@@ -587,7 +587,7 @@ function LogStreamTickTape({ maxTicks = 80, className, ...props }: LogStreamTick
       )}
       {...props}
     >
-      <div className="flex min-h-4 items-center justify-between gap-2 text-[11px] text-muted-foreground">
+      <div className="flex min-h-4 items-center justify-between gap-2 text-2xs text-muted-foreground">
         <div className="flex min-w-0 items-center gap-2 truncate font-mono">
           <ActivityIcon className="size-3 shrink-0 text-info" />
           {hovered ? (
@@ -614,14 +614,14 @@ function LogStreamTickTape({ maxTicks = 80, className, ...props }: LogStreamTick
             </span>
           )}
         </div>
-        <span className="shrink-0 font-mono text-[10px] text-subtle-foreground tabular-nums">
+        <span className="shrink-0 font-mono text-2xs text-subtle-foreground tabular-nums">
           {ticks.length} {ticks.length === 1 ? "event" : "events"}
         </span>
       </div>
 
       <div className="flex h-7 items-end gap-[2px] overflow-hidden rounded-sm bg-surface-sunken surface-sunken px-1.5 py-1">
         {ticks.length === 0 ? (
-          <div className="flex h-full w-full items-center justify-center text-[10px] text-subtle-foreground">—</div>
+          <div className="flex h-full w-full items-center justify-center text-2xs text-subtle-foreground">—</div>
         ) : (
           ticks.map((entry) => {
             const ratio =
@@ -703,7 +703,7 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
           )}
         >
           <span>{labels.allLevels}</span>
-          <span className="font-mono text-[10px] opacity-75 tabular-nums">{visibleEntries.length}</span>
+          <span className="font-mono text-2xs opacity-75 tabular-nums">{visibleEntries.length}</span>
         </button>
 
         {LEVELS.map((level) => {
@@ -725,7 +725,7 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
             >
               <span aria-hidden className={cn("size-1.5 rounded-full", LEVEL_DOT_CLASSES[level])} />
               <span className="uppercase">{LEVEL_SHORT[level]}</span>
-              <span className="font-mono text-[10px] opacity-75 tabular-nums">{counts[level]}</span>
+              <span className="font-mono text-2xs opacity-75 tabular-nums">{counts[level]}</span>
             </button>
           );
         })}
@@ -783,7 +783,7 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
               <PlayIcon className="size-3 text-foreground" />
               <span>{labels.paused}</span>
               {bufferedCount > 0 && (
-                <Badge variant="default" className="h-4 px-1.5 font-mono text-[10px] tabular-nums">
+                <Badge variant="default" className="h-4 px-1.5 font-mono text-2xs tabular-nums">
                   +{bufferedCount}
                 </Badge>
               )}
@@ -854,14 +854,14 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
           />
         </button>
 
-        <span className="shrink-0 text-[11px] text-subtle-foreground tabular-nums">
+        <span className="shrink-0 text-2xs text-subtle-foreground tabular-nums">
           {formatTimestamp(entry.timestamp)}
         </span>
 
         <span
           data-slot="log-stream-level-badge"
           className={cn(
-            "inline-flex w-9 shrink-0 items-center justify-center rounded-sm border px-1 py-0.5 text-[10px] font-semibold leading-none tracking-tight",
+            "inline-flex w-9 shrink-0 items-center justify-center rounded-sm border px-1 py-0.5 text-2xs font-semibold leading-none tracking-tight",
             LEVEL_BADGE_CLASSES[entry.level],
           )}
         >
@@ -873,7 +873,7 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
           <span className="flex min-w-0 grow basis-0 @lg/log-stream:max-w-28 @lg/log-stream:shrink-0 @lg/log-stream:grow-0 @lg/log-stream:basis-auto">
             <span
               data-slot="log-stream-service"
-              className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-sm bg-muted/70 px-1.5 py-0.5 text-[11px] text-muted-foreground"
+              className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-sm bg-muted/70 px-1.5 py-0.5 text-2xs text-muted-foreground"
             >
               <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", serviceDot(entry.service))} />
               <span className="truncate">
@@ -898,7 +898,7 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
         {entry.statusCode !== undefined && (
           <span
             className={cn(
-              "ml-auto shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] font-medium leading-none tabular-nums @lg/log-stream:ml-0",
+              "ml-auto shrink-0 rounded-sm border px-1.5 py-0.5 text-2xs font-medium leading-none tabular-nums @lg/log-stream:ml-0",
               statusCodeTone(entry.statusCode),
             )}
           >
@@ -909,7 +909,7 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
         {entry.durationMs !== undefined && (
           <span
             className={cn(
-              "shrink-0 text-right text-[11px] tabular-nums @lg/log-stream:w-14",
+              "shrink-0 text-right text-2xs tabular-nums @lg/log-stream:w-14",
               entry.statusCode === undefined && "ml-auto @lg/log-stream:ml-0",
               durationTone(entry.durationMs),
             )}
@@ -946,7 +946,7 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
             transition={m.transition.fast}
             className="overflow-hidden border-line-subtle border-t bg-surface-sunken surface-sunken"
           >
-            <div className="flex items-center justify-between gap-2 border-line-subtle border-b px-3 py-1 text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between gap-2 border-line-subtle border-b px-3 py-1 text-2xs text-muted-foreground">
               <span className="font-mono">
                 {entry.metadata && Object.keys(entry.metadata).length > 0 ? "metadata" : "entry"} · id={entry.id}
               </span>
@@ -955,13 +955,13 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
                 variant="ghost"
                 size="xs"
                 onClick={() => void copy(serialized)}
-                className="h-5 gap-1 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+                className="h-5 gap-1 px-1.5 text-2xs text-muted-foreground hover:text-foreground"
               >
                 {copied ? <CheckIcon className="size-3 text-success" /> : <CopyIcon className="size-3" />}
                 <span>{copied ? labels.copiedJson : labels.copyJson}</span>
               </Button>
             </div>
-            <pre className="m-0 overflow-x-auto px-3 py-2 font-mono text-[11px] leading-relaxed text-foreground">
+            <pre className="m-0 overflow-x-auto px-3 py-2 font-mono text-2xs leading-relaxed text-foreground">
               <JsonValue value={drawerPayload} />
             </pre>
           </motion.div>

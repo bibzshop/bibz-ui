@@ -152,7 +152,7 @@ function DismissibleCardsVariant() {
             <SandAway key={c.id} dissolved={isGone} direction="up" duration={0.95} grainSize={3}>
               <div className="flex h-full flex-col justify-between gap-4 rounded-(--card-radius) border border-line bg-surface-raised p-4 shadow-(--card-shadow)">
                 <div className="flex flex-col gap-1.5">
-                  <span className="w-fit rounded-full bg-primary/12 px-2 py-0.5 font-mono text-[10px] font-medium text-primary">
+                  <span className="w-fit rounded-full bg-primary/12 px-2 py-0.5 font-mono text-2xs font-medium text-primary">
                     {c.tag}
                   </span>
                   <h4 className="text-sm font-semibold text-foreground">{c.title}</h4>

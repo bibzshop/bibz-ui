@@ -66,7 +66,7 @@ function MiniCalendarDayButton({ children, className, ...props }: React.Componen
         <span
           aria-hidden
           data-slot="mini-calendar-count"
-          className="-mt-0.5 text-[0.6rem]! leading-none font-medium tabular-nums"
+          className="-mt-0.5 text-2xs! leading-none font-medium tabular-nums"
         >
           {count > 99 ? "99+" : count}
         </span>
@@ -144,8 +144,8 @@ function MiniCalendar({
         }}
         classNames={{
           today: "font-semibold text-primary *:data-[selected-single=true]:text-primary-foreground",
-          weekday: "flex-1 text-[0.7rem] font-normal text-muted-foreground select-none",
-          week_number: "text-[0.7rem] text-muted-foreground select-none",
+          weekday: "flex-1 text-2xs font-normal text-muted-foreground select-none",
+          week_number: "text-2xs text-muted-foreground select-none",
           ...classNames,
         }}
         components={{ ...COMPONENTS, ...components }}

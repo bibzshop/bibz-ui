@@ -10,16 +10,7 @@
 import * as React from "react";
 
 export type FlowEditorCommand =
-  | "undo"
-  | "redo"
-  | "copy"
-  | "cut"
-  | "paste"
-  | "duplicate"
-  | "selectAll"
-  | "toggleDisabled"
-  | "delete"
-  | "run";
+  "undo" | "redo" | "copy" | "cut" | "paste" | "duplicate" | "selectAll" | "toggleDisabled" | "delete" | "run";
 
 export const FLOW_EDITOR_SHORTCUTS: readonly { command: FlowEditorCommand; keys: string[]; label: string }[] = [
   { command: "undo", keys: ["mod", "z"], label: "Undo" },

@@ -94,7 +94,7 @@ function Job({ data, sourcePosition = Position.Right, targetPosition = Position.
           {data.manual ? <Hand className="size-3.5 text-warning-ink" aria-label="Manual" /> : null}
           {data.name}
         </span>
-        <span className="flex items-center justify-between text-[0.6875rem] text-muted-foreground">
+        <span className="flex items-center justify-between text-2xs text-muted-foreground">
           <span
             className={cn(
               data.status === "success" && "text-success",

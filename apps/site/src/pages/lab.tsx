@@ -447,12 +447,12 @@ function DirectImplementBar({
           <span className="font-mono text-xs text-muted-foreground">Direct install</span>
           <span className="font-mono text-xs text-foreground">@bibz/{item.id}</span>
           {effect !== "none" && (
-            <span className="rounded-md border border-line bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+            <span className="rounded-md border border-line bg-background px-1.5 py-0.5 font-mono text-2xs text-muted-foreground">
               data-effect=&quot;{effect}&quot;
             </span>
           )}
           {backdrop !== "none" && (
-            <span className="rounded-md border border-line bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+            <span className="rounded-md border border-line bg-background px-1.5 py-0.5 font-mono text-2xs text-muted-foreground">
               + @bibz/effect-surface ({backdrop})
             </span>
           )}
@@ -544,7 +544,7 @@ function AppExamplesView() {
                 {STYLE_GROUPS.map((group, gi) => (
                   <SelectGroup key={group.kind}>
                     {gi > 0 && <SelectSeparator />}
-                    <SelectLabel className="font-mono text-[11px] tracking-wider uppercase">{group.label}</SelectLabel>
+                    <SelectLabel className="font-mono text-2xs tracking-wider uppercase">{group.label}</SelectLabel>
                     {group.skins.map((s) => (
                       <SelectItem key={s.id} value={s.id}>
                         <span className="inline-flex items-center gap-2">
@@ -743,7 +743,7 @@ function AppExamplesView() {
                   return (
                     <ToggleGroupItem key={sub.id} value={sub.id}>
                       <span>{sub.label}</span>
-                      {!available && <span className="font-mono text-[10px] text-muted-foreground">soon</span>}
+                      {!available && <span className="font-mono text-2xs text-muted-foreground">soon</span>}
                     </ToggleGroupItem>
                   );
                 })}
@@ -888,7 +888,7 @@ function PrimitivesAuditView({ only }: { only: string | null }) {
       <Panel className="space-y-3 py-4 sm:py-4">
         {STYLE_GROUPS.map((group) => (
           <div key={group.kind} className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+            <span className="mr-1 font-mono text-2xs tracking-wider text-muted-foreground uppercase">
               {group.label}
             </span>
             {group.skins.map((s) => (

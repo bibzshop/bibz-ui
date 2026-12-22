@@ -78,8 +78,8 @@ function Target({
   return (
     <Spot on={[`finish.${id}`, "texture", ...extra]} label={name} className={className}>
       <div className="mb-2.5 flex items-baseline justify-between gap-2 border-b border-line pb-1.5">
-        <span className="font-mono text-[10.5px] tracking-[0.09em] text-muted-foreground uppercase">{name}</span>
-        <span className="font-mono text-[10.5px] text-muted-foreground tabular-nums">
+        <span className="font-mono text-2xs tracking-[0.09em] text-muted-foreground uppercase">{name}</span>
+        <span className="font-mono text-2xs text-muted-foreground tabular-nums">
           {finish.texture === "none" ? "plain" : `${texture} ${Math.round(finish.amount * 100)}%`}
         </span>
       </div>

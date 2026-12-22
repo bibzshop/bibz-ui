@@ -466,10 +466,7 @@ export function EnvEditor({
               {secretCount} secrets
             </Badge>
             {issueCounts.total > 0 ? (
-              <Badge
-                variant="outline"
-                className="gap-1 border-warning/40 bg-warning/15 text-warning-ink dark:text-warning tabular-nums"
-              >
+              <Badge variant="outline" className="gap-1 border-warning/40 bg-warning/15 text-warning tabular-nums">
                 <AlertTriangle className="size-3" />
                 {issueCounts.total} {issueCounts.total === 1 ? "warning" : "warnings"}
               </Badge>
@@ -586,7 +583,7 @@ export function EnvEditor({
             transition={m.transition.fast}
             className="overflow-hidden border-b border-warning/30 bg-warning/15"
           >
-            <div className="flex items-center gap-2.5 px-5 py-2.5 text-xs text-warning-ink dark:text-warning">
+            <div className="flex items-center gap-2.5 px-5 py-2.5 text-xs text-warning">
               <AlertTriangle className="size-4 shrink-0" />
               <span>
                 {issueCounts.duplicates > 0
@@ -632,7 +629,7 @@ export function EnvEditor({
                   onClick={() => toggleDraftScope(scope.id)}
                   aria-pressed={selected}
                   className={cn(
-                    "inline-flex h-8 items-center rounded-(--button-radius) border px-2 text-[11px] font-medium transition-colors",
+                    "inline-flex h-8 items-center rounded-(--button-radius) border px-2 text-2xs font-medium transition-colors",
                     selected
                       ? "border-primary/35 bg-primary/10 text-foreground"
                       : "border-line bg-transparent text-muted-foreground hover:text-foreground",
@@ -651,9 +648,9 @@ export function EnvEditor({
               aria-pressed={draftSecret}
               title={draftSecret ? "Stored as secret (DitherVeil)" : "Stored as plain text"}
               className={cn(
-                "inline-flex h-8 items-center gap-1 rounded-(--button-radius) border px-2 text-[11px] font-medium transition-colors",
+                "inline-flex h-8 items-center gap-1 rounded-(--button-radius) border px-2 text-2xs font-medium transition-colors",
                 draftSecret
-                  ? "border-warning/40 bg-warning/15 text-warning-ink dark:text-warning"
+                  ? "border-warning/40 bg-warning/15 text-warning"
                   : "border-line bg-transparent text-muted-foreground hover:text-foreground",
               )}
             >
@@ -702,7 +699,7 @@ export function EnvEditor({
                       className="h-8 font-mono text-xs font-medium"
                     />
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-2xs">
                     {validation?.invalidKey ? (
                       <span className="inline-flex items-center gap-1 text-destructive">
                         <AlertTriangle className="size-3" />
@@ -710,7 +707,7 @@ export function EnvEditor({
                       </span>
                     ) : null}
                     {validation?.duplicate ? (
-                      <span className="inline-flex items-center gap-1 text-warning-ink dark:text-warning">
+                      <span className="inline-flex items-center gap-1 text-warning">
                         <AlertTriangle className="size-3" />
                         Duplicate in overlapping scope
                       </span>
@@ -792,7 +789,7 @@ export function EnvEditor({
                           aria-pressed={active}
                           onClick={() => handleToggleEntryScope(entry.id, scope.id)}
                           className={cn(
-                            "inline-flex h-6 items-center rounded-(--badge-radius) border px-2 text-[11px] font-medium transition-colors disabled:opacity-60",
+                            "inline-flex h-6 items-center rounded-(--badge-radius) border px-2 text-2xs font-medium transition-colors disabled:opacity-60",
                             active
                               ? scope.id === "production"
                                 ? "border-info/35 bg-info/10 text-info"
@@ -820,7 +817,7 @@ export function EnvEditor({
                         }}
                         aria-label={entry.secret ? `Unmark ${entry.key} as secret` : `Mark ${entry.key} as secret`}
                         title={entry.secret ? "Secret (veiled)" : "Mark as secret"}
-                        className={cn(entry.secret ? "text-warning-ink dark:text-warning" : "text-muted-foreground")}
+                        className={cn(entry.secret ? "text-warning" : "text-muted-foreground")}
                       >
                         {entry.secret ? <Lock className="size-3.5" /> : <LockOpen className="size-3.5" />}
                       </Button>
@@ -891,7 +888,7 @@ export function EnvEditor({
                         )
                       }
                       className={cn(
-                        "inline-flex h-6 items-center rounded-(--badge-radius) border px-2 text-[11px] font-medium transition-colors",
+                        "inline-flex h-6 items-center rounded-(--badge-radius) border px-2 text-2xs font-medium transition-colors",
                         selected
                           ? "border-primary/35 bg-primary/10 text-foreground"
                           : "border-line text-muted-foreground hover:text-foreground",

@@ -286,7 +286,7 @@ function PromptInputMenu({
               <div
                 id={headingId}
                 role="presentation"
-                className="px-2 pt-1 pb-1 font-medium text-[0.6875rem] text-subtle-foreground uppercase tracking-wide"
+                className="px-2 pt-1 pb-1 font-medium text-2xs text-subtle-foreground uppercase tracking-wide"
               >
                 {section.title}
               </div>

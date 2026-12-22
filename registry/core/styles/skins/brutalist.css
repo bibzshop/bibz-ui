@@ -124,7 +124,7 @@
 
   --text: oklch(0.955 0.008 90);
   --text-muted: oklch(0.78 0.008 90);
-  --text-subtle: oklch(0.64 0.008 90);
+  --text-subtle: oklch(0.65 0.008 90);
 
   --line-subtle: color-mix(in oklab, var(--brutalist-ink) 18%, transparent);
   --line: color-mix(in oklab, var(--brutalist-ink) 88%, transparent);

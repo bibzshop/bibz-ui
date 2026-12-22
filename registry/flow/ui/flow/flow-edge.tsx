@@ -284,7 +284,7 @@ function FlowEdgeLabel({ x, y, className, style, children, ...props }: FlowEdgeL
       <div
         data-slot="flow-edge-label"
         className={cn(
-          "nodrag nopan pointer-events-auto absolute inline-flex items-center gap-1 rounded-(--badge-radius) border bg-popover px-2 py-0.5 text-[0.6875rem] font-medium text-foreground shadow-(--badge-shadow) surface-overlay",
+          "nodrag nopan pointer-events-auto absolute inline-flex items-center gap-1 rounded-(--badge-radius) border bg-popover px-2 py-0.5 text-2xs font-medium text-foreground shadow-(--badge-shadow) surface-overlay",
           "transition-[border-color,box-shadow,color] duration-fast ease-standard",
           className,
         )}

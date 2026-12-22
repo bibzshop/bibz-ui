@@ -50,9 +50,7 @@ function FlowRunLog({ className, ...props }: React.ComponentProps<"ol">) {
               </span>
               <span className="shrink-0 font-medium">{entry.label}</span>
               <span className="min-w-0 flex-1 truncate text-muted-foreground">{entry.note}</span>
-              <span className="shrink-0 font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
-                {ms(entry.ms)}
-              </span>
+              <span className="shrink-0 font-mono text-2xs text-muted-foreground tabular-nums">{ms(entry.ms)}</span>
             </button>
           </li>
         );

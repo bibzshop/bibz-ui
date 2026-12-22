@@ -696,7 +696,7 @@ function PromptInputEditor({
         aria-hidden
         className="flex size-5 items-center justify-center rounded-(--badge-radius) bg-[color-mix(in_oklab,var(--tone)_14%,transparent)] text-(--tone) [&_svg]:size-3"
       >
-        {trigger.icon ?? <span className="font-mono font-semibold text-[0.6875rem] leading-none">{trigger.char}</span>}
+        {trigger.icon ?? <span className="font-mono font-semibold text-2xs leading-none">{trigger.char}</span>}
       </span>
       <span className="font-medium text-foreground">{trigger.title ?? trigger.char}</span>
       {query ? <span className="min-w-0 truncate text-subtle-foreground">“{query}”</span> : null}

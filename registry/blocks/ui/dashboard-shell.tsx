@@ -402,7 +402,7 @@ export function DashboardShell({
                   </span>
                   <div className="flex min-w-0 flex-col leading-tight">
                     <span className="truncate text-sm font-semibold">{brand}</span>
-                    <span className="truncate text-[11px] text-muted-foreground">Live ops console</span>
+                    <span className="truncate text-2xs text-muted-foreground">Live ops console</span>
                   </div>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -483,7 +483,7 @@ export function DashboardShell({
                 <h1 className="type-display m-0 truncate text-sm font-semibold tracking-tight sm:text-base">
                   {heading}
                 </h1>
-                <Badge variant="outline" className="hidden font-mono text-[11px] sm:inline-flex">
+                <Badge variant="outline" className="hidden font-mono text-2xs sm:inline-flex">
                   {snapshot.label}
                 </Badge>
               </div>
@@ -610,7 +610,7 @@ export function DashboardShell({
                     </TabsTrigger>
                   </TabsList>
 
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="font-mono text-2xs text-muted-foreground">
                     Mode: <strong className="text-foreground capitalize">{chartMode}</strong>
                   </span>
                 </div>
@@ -625,7 +625,7 @@ export function DashboardShell({
                           Recurring vs usage-based billing ({snapshot.label.toLowerCase()})
                         </CardDescription>
                         <CardAction>
-                          <Badge variant="secondary" className="font-mono text-[11px] capitalize">
+                          <Badge variant="secondary" className="font-mono text-2xs capitalize">
                             {chartMode}
                           </Badge>
                         </CardAction>
@@ -676,7 +676,7 @@ export function DashboardShell({
                         <CardTitle className="text-base">Edge Throughput</CardTitle>
                         <CardDescription>Total requests vs cache hits in thousands</CardDescription>
                         <CardAction>
-                          <Badge variant="outline" className="font-mono text-[11px]">
+                          <Badge variant="outline" className="font-mono text-2xs">
                             78% hit ratio
                           </Badge>
                         </CardAction>

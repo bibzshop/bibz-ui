@@ -103,7 +103,7 @@ function StateCard({ data, sourcePosition = Position.Right, targetPosition = Pos
         />
       ) : null}
       <p className={cn("text-sm font-medium", data.current && "text-primary")}>{data.label}</p>
-      {data.entry ? <p className="font-mono text-[0.6875rem] text-muted-foreground">entry / {data.entry}</p> : null}
+      {data.entry ? <p className="font-mono text-2xs text-muted-foreground">entry / {data.entry}</p> : null}
       <FlowHandle id="out" type="source" position={sourcePosition} isConnectable={false} />
     </div>
   );

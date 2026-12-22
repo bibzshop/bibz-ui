@@ -777,7 +777,7 @@ export function Chatbot({
               ) : (
                 groupedSessions.map(({ group, items }) => (
                   <div key={group} className="mb-3">
-                    <div className="px-2 py-1 text-[11px] font-medium text-muted-foreground">{group}</div>
+                    <div className="px-2 py-1 text-2xs font-medium text-muted-foreground">{group}</div>
                     <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
                       {items.map((session) => {
                         const isActive = session.id === activeSession?.id;
@@ -885,7 +885,7 @@ export function Chatbot({
                     <ContextGauge used={contextUsed} total={contextTotal} segments={contextSegments}>
                       <div className="flex items-center gap-1.5">
                         <ContextGaugeRing size={16} thickness={2.5} />
-                        <ContextGaugeValue className="text-[11px]" />
+                        <ContextGaugeValue className="text-2xs" />
                       </div>
                     </ContextGauge>
                   </button>
@@ -997,7 +997,7 @@ export function Chatbot({
                                   title={turn.plan.title}
                                   description={turn.plan.description}
                                   action={
-                                    <Badge variant="outline" className="font-mono text-[11px]">
+                                    <Badge variant="outline" className="font-mono text-2xs">
                                       {turn.plan.steps.filter((s) => s.status === "done").length}/
                                       {turn.plan.steps.length}
                                     </Badge>
@@ -1094,7 +1094,7 @@ export function Chatbot({
                                     onOpen={() => setSourcesOpenFor(turn.sources ?? null)}
                                   />
                                 )}
-                                <span className="font-mono text-[11px] text-muted-foreground">{turn.createdAt}</span>
+                                <span className="font-mono text-2xs text-muted-foreground">{turn.createdAt}</span>
                               </div>
 
                               <Actions className="opacity-100 sm:opacity-0">
@@ -1170,7 +1170,7 @@ export function Chatbot({
                     onStop={handleVoiceStop}
                     transcript="Listening for engineering query…"
                   />
-                  <span className="hidden items-center gap-1 px-2 text-[11px] text-muted-foreground sm:inline-flex">
+                  <span className="hidden items-center gap-1 px-2 text-2xs text-muted-foreground sm:inline-flex">
                     <Check className="size-3 text-success" />
                     {activeModel?.name ?? "Default model"}
                   </span>

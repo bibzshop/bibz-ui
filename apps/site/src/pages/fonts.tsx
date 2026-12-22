@@ -92,12 +92,12 @@ export function FontsPage() {
               <TabsTrigger value="explore">
                 <Compass />
                 Explore
-                <span className="ml-0.5 font-mono text-[11px] opacity-75">{FONTS.length}</span>
+                <span className="ml-0.5 font-mono text-2xs opacity-75">{FONTS.length}</span>
               </TabsTrigger>
               <TabsTrigger value="compare">
                 <ArrowLeftRight />
                 Compare
-                <span className="ml-0.5 font-mono text-[11px] opacity-75">{compareIds.length}</span>
+                <span className="ml-0.5 font-mono text-2xs opacity-75">{compareIds.length}</span>
               </TabsTrigger>
               <TabsTrigger value="pairings">
                 <Sparkles />

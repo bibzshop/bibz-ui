@@ -77,13 +77,13 @@ export function GraphType({ value, isEditing, onChange, onSave, onCancel }: Grap
     <div className="flex items-center gap-1">
       <Badge
         variant="outline"
-        className="border-line px-1.5 py-0 font-mono text-[11px] text-muted-foreground tabular-nums"
+        className="border-line px-1.5 py-0 font-mono text-2xs text-muted-foreground tabular-nums"
       >
         V: {nodesCount}
       </Badge>
       <Badge
         variant="outline"
-        className="border-line px-1.5 py-0 font-mono text-[11px] text-muted-foreground tabular-nums"
+        className="border-line px-1.5 py-0 font-mono text-2xs text-muted-foreground tabular-nums"
       >
         E: {edgesCount}
       </Badge>

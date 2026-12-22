@@ -66,7 +66,7 @@ export function TaskTrigger(props: {
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-medium text-foreground">{props.title}</span>
           {props.subtitle !== undefined && (
-            <span className="line-clamp-2 break-words text-[11px] text-muted-foreground">{props.subtitle}</span>
+            <span className="line-clamp-2 break-words text-2xs text-muted-foreground">{props.subtitle}</span>
           )}
         </span>
         {props.meta}

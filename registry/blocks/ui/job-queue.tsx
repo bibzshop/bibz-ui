@@ -87,7 +87,7 @@ const ATTENTION_GROUPS: readonly {
   label: string;
   toneClass: string;
 }[] = [
-  { id: "needs_review", label: "Needs review", toneClass: "text-warning-ink dark:text-warning" },
+  { id: "needs_review", label: "Needs review", toneClass: "text-warning" },
   { id: "failed", label: "Failed", toneClass: "text-destructive" },
   { id: "running", label: "Running", toneClass: "text-info" },
   { id: "queued", label: "Queued", toneClass: "text-muted-foreground" },
@@ -387,10 +387,7 @@ export function JobQueue({
               {groupCounts.running} running
             </Badge>
             {attentionCount > 0 ? (
-              <Badge
-                variant="outline"
-                className="gap-1 border-warning/40 bg-warning/15 text-warning-ink dark:text-warning tabular-nums"
-              >
+              <Badge variant="outline" className="gap-1 border-warning/40 bg-warning/15 text-warning tabular-nums">
                 <AlertTriangle className="size-3" />
                 {attentionCount} need attention
               </Badge>
@@ -479,10 +476,10 @@ export function JobQueue({
           {visibleGroups.map((group) => (
             <div key={group.id} data-slot="job-queue-group" data-group={group.id}>
               <div className="flex items-center justify-between bg-surface-sunken/35 surface-sunken px-5 py-2">
-                <span className={cn("text-[11px] font-semibold tracking-wider uppercase", group.toneClass)}>
+                <span className={cn("text-2xs font-semibold tracking-wider uppercase", group.toneClass)}>
                   {group.label}
                 </span>
-                <span className="text-[11px] text-muted-foreground tabular-nums">
+                <span className="text-2xs text-muted-foreground tabular-nums">
                   {group.items.length} {group.items.length === 1 ? "job" : "jobs"}
                 </span>
               </div>
@@ -515,26 +512,26 @@ export function JobQueue({
                               >
                                 {job.name}
                               </button>
-                              <code className="text-[11px] text-muted-foreground">{job.id}</code>
-                              <Badge variant="secondary" className="font-mono text-[10px]">
+                              <code className="text-2xs text-muted-foreground">{job.id}</code>
+                              <Badge variant="secondary" className="font-mono text-2xs">
                                 {job.queue}
                               </Badge>
                               {job.status === "needs_review" ? (
                                 <Badge
                                   variant="outline"
-                                  className="border-warning/40 bg-warning/15 text-[10px] text-warning-ink dark:text-warning"
+                                  className="border-warning/40 bg-warning/15 text-2xs text-warning"
                                 >
                                   Approval gate
                                 </Badge>
                               ) : null}
                               {job.status === "cancelled" ? (
-                                <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                                <Badge variant="outline" className="text-2xs text-muted-foreground">
                                   Cancelled
                                 </Badge>
                               ) : null}
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground tabular-nums">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-muted-foreground tabular-nums">
                               <span>
                                 Attempts {job.attempts}/{job.maxAttempts}
                               </span>
@@ -555,10 +552,10 @@ export function JobQueue({
                             </div>
 
                             {job.reviewReason && job.status === "needs_review" ? (
-                              <p className="text-xs text-warning-ink dark:text-warning">{job.reviewReason}</p>
+                              <p className="text-xs text-warning">{job.reviewReason}</p>
                             ) : null}
                             {job.error && job.status === "failed" ? (
-                              <p className="truncate font-mono text-[11px] text-destructive">
+                              <p className="truncate font-mono text-2xs text-destructive">
                                 {job.error.code}: {job.error.message}
                               </p>
                             ) : null}
@@ -659,7 +656,7 @@ export function JobQueue({
                                   ) : null}
                                 </div>
 
-                                <span className="font-mono text-[11px] text-muted-foreground">
+                                <span className="font-mono text-2xs text-muted-foreground">
                                   queue={job.queue} · id={job.id}
                                 </span>
                               </div>

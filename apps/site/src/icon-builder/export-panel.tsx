@@ -97,7 +97,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Live Preview</h3>
           {isMultiFrame && (
-            <span className="rounded-pill bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary">
+            <span className="rounded-pill bg-primary/10 px-2 py-0.5 font-mono text-2xs text-primary">
               {playing ? `Playing ${doc.fps}fps` : `${doc.frames.length}f paused`}
             </span>
           )}
@@ -119,7 +119,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
                   pixelSize={px}
                 />
               </div>
-              <span className="font-mono text-[10px] text-muted-foreground">{px}</span>
+              <span className="font-mono text-2xs text-muted-foreground">{px}</span>
             </div>
           ))}
         </div>
@@ -137,7 +137,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
               playbackMode={doc.playbackMode}
               pixelSize={28}
             />
-            <span className="text-[10px] text-muted-foreground">Surface</span>
+            <span className="text-2xs text-muted-foreground">Surface</span>
           </div>
 
           <div className="flex flex-col items-center justify-center gap-1.5 rounded-md border border-line bg-foreground p-2.5 text-background">
@@ -151,7 +151,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
               playbackMode={doc.playbackMode}
               pixelSize={28}
             />
-            <span className="text-[10px] opacity-75">Inverted</span>
+            <span className="text-2xs opacity-75">Inverted</span>
           </div>
 
           <div className="flex flex-col items-center justify-center gap-1.5 rounded-md bg-primary p-2.5 text-primary-foreground">
@@ -165,7 +165,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
               playbackMode={doc.playbackMode}
               pixelSize={28}
             />
-            <span className="text-[10px] opacity-80">Accent</span>
+            <span className="text-2xs opacity-80">Accent</span>
           </div>
         </div>
 
@@ -266,7 +266,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
                 type="button"
                 onClick={() => setAnimateSvg(true)}
                 className={cn(
-                  "rounded px-2 py-0.5 text-[11px]",
+                  "rounded px-2 py-0.5 text-2xs",
                   animateSvg ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -276,7 +276,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
                 type="button"
                 onClick={() => setAnimateSvg(false)}
                 className={cn(
-                  "rounded px-2 py-0.5 text-[11px]",
+                  "rounded px-2 py-0.5 text-2xs",
                   !animateSvg ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -290,7 +290,7 @@ export function ExportPanel({ doc, activeFrame, playing, onImportDocument }: Exp
         {exportTab === "json" && (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-muted-foreground">Share or restore pattern JSON</span>
+              <span className="text-2xs text-muted-foreground">Share or restore pattern JSON</span>
               <Button
                 type="button"
                 size="xs"

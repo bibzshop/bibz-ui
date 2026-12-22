@@ -672,7 +672,7 @@ export function DuelCard({
           {item.category ? (
             <span
               className={cn(
-                "inline-flex items-center rounded-(--badge-radius) border px-2.5 py-1 text-[11px] font-medium tracking-wide",
+                "inline-flex items-center rounded-(--badge-radius) border px-2.5 py-1 text-2xs font-medium tracking-wide",
                 isGlass
                   ? "border-inverse-foreground/22 bg-inverse/38 text-inverse-foreground backdrop-blur-xl shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--text-inverse)_24%,transparent)] dark:border-foreground/20 dark:bg-background/38 dark:text-foreground dark:shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_22%,transparent)]"
                   : "border-inverse-foreground/15 bg-inverse/68 text-inverse-foreground backdrop-blur-md dark:border-foreground/15 dark:bg-background/70 dark:text-foreground",
@@ -687,7 +687,7 @@ export function DuelCard({
           {item.badge ? (
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-(--badge-radius) border px-2.5 py-1 font-mono text-[11px] font-medium",
+                "inline-flex items-center gap-1 rounded-(--badge-radius) border px-2.5 py-1 font-mono text-2xs font-medium",
                 isGlass
                   ? "border-inverse-foreground/22 bg-inverse/38 text-inverse-foreground backdrop-blur-xl shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--text-inverse)_24%,transparent)] dark:border-foreground/20 dark:bg-background/38 dark:text-foreground"
                   : "border-inverse-foreground/15 bg-inverse/68 text-inverse-foreground backdrop-blur-md dark:border-foreground/15 dark:bg-background/70 dark:text-foreground",
@@ -731,7 +731,7 @@ export function DuelCard({
                   <span
                     key={pill}
                     className={cn(
-                      "inline-flex items-center rounded-(--badge-radius) border px-2 py-0.5 font-mono text-[11px]",
+                      "inline-flex items-center rounded-(--badge-radius) border px-2 py-0.5 font-mono text-2xs",
                       isGlass
                         ? "border-inverse-foreground/18 bg-inverse-foreground/12 text-inverse-foreground/95 dark:border-foreground/18 dark:bg-foreground/10 dark:text-foreground/95"
                         : "border-inverse-foreground/15 bg-inverse-foreground/10 text-inverse-foreground/90 dark:border-foreground/15 dark:bg-foreground/10 dark:text-foreground/90",
@@ -799,7 +799,7 @@ export function DuelCard({
                 {item.category ? (
                   <span
                     className={cn(
-                      "inline-flex items-center rounded-(--badge-radius) border px-2 py-0.5 text-[10px] font-medium tracking-wide",
+                      "inline-flex items-center rounded-(--badge-radius) border px-2 py-0.5 text-2xs font-medium tracking-wide",
                       isGlass
                         ? "border-foreground/15 bg-surface-overlay/70 surface-overlay text-foreground backdrop-blur-md"
                         : "border-line bg-muted/60 text-muted-foreground",
@@ -809,12 +809,12 @@ export function DuelCard({
                   </span>
                 ) : null}
                 {item.badge ? (
-                  <span className="inline-flex items-center gap-1 rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-medium text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-2xs font-medium text-primary">
                     {item.badge}
                   </span>
                 ) : null}
                 {item.meta ? (
-                  <span className="ml-auto font-mono text-[10px] text-muted-foreground">{item.meta}</span>
+                  <span className="ml-auto font-mono text-2xs text-muted-foreground">{item.meta}</span>
                 ) : null}
               </div>
 
@@ -834,10 +834,10 @@ export function DuelCard({
           {(item.stats && item.stats.length > 0) || onSelect ? (
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-2.5">
               {item.stats && item.stats.length > 0 ? (
-                <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px]">
+                <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-2xs">
                   {item.stats.slice(0, 3).map((stat) => (
                     <div key={stat.label} className="inline-flex items-baseline gap-1.5">
-                      <dt className="text-[10px] tracking-wider text-muted-foreground uppercase">{stat.label}</dt>
+                      <dt className="text-2xs tracking-wider text-muted-foreground uppercase">{stat.label}</dt>
                       <dd className="font-semibold text-card-foreground">{stat.value}</dd>
                     </div>
                   ))}
@@ -896,7 +896,7 @@ export function DuelCard({
               {item.category ? (
                 <span
                   className={cn(
-                    "inline-flex items-center rounded-(--badge-radius) border px-2.5 py-0.5 text-[11px] font-medium tracking-wide",
+                    "inline-flex items-center rounded-(--badge-radius) border px-2.5 py-0.5 text-2xs font-medium tracking-wide",
                     isGlass
                       ? "border-inverse-foreground/22 bg-inverse/42 text-inverse-foreground backdrop-blur-xl dark:border-foreground/20 dark:bg-background/42 dark:text-foreground"
                       : "border-inverse-foreground/15 bg-inverse/72 text-inverse-foreground backdrop-blur-md dark:border-foreground/15 dark:bg-background/75 dark:text-foreground",
@@ -911,7 +911,7 @@ export function DuelCard({
               {item.badge ? (
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-(--badge-radius) border px-2.5 py-0.5 font-mono text-[11px] font-medium",
+                    "inline-flex items-center gap-1 rounded-(--badge-radius) border px-2.5 py-0.5 font-mono text-2xs font-medium",
                     isGlass
                       ? "border-inverse-foreground/22 bg-inverse/42 text-inverse-foreground backdrop-blur-xl dark:border-foreground/20 dark:bg-background/42 dark:text-foreground"
                       : "border-inverse-foreground/15 bg-inverse/72 text-inverse-foreground backdrop-blur-md dark:border-foreground/15 dark:bg-background/75 dark:text-foreground",
@@ -938,7 +938,7 @@ export function DuelCard({
       <div className="relative z-10 flex flex-1 flex-col gap-3.5 bg-card surface-card p-4 sm:p-5">
         <div className="space-y-1">
           {item.meta && item.image ? (
-            <p className="font-mono text-[11px] tracking-wide text-muted-foreground">{item.meta}</p>
+            <p className="font-mono text-2xs tracking-wide text-muted-foreground">{item.meta}</p>
           ) : null}
           <h3 className="font-display text-base font-semibold tracking-tight text-card-foreground sm:text-lg">
             {item.title}
@@ -955,7 +955,7 @@ export function DuelCard({
           <dl className="mt-auto grid grid-cols-3 divide-x divide-line border-t border-line pt-3">
             {item.stats.slice(0, 3).map((stat, idx) => (
               <div key={stat.label} className={cn("flex flex-col gap-0.5", idx > 0 && "pl-3", idx < 2 && "pr-2")}>
-                <dt className="truncate font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                <dt className="truncate font-mono text-2xs tracking-wider text-muted-foreground uppercase">
                   {stat.label}
                 </dt>
                 <dd className="truncate font-mono text-xs font-semibold text-card-foreground">{stat.value}</dd>
@@ -1957,7 +1957,7 @@ export function DuelControls({ showShortcuts = true, className, ...props }: Duel
       {showShortcuts ? (
         <div
           aria-hidden="true"
-          className="hidden flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[11px] text-muted-foreground sm:flex pointer-coarse:hidden"
+          className="hidden flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-2xs text-muted-foreground sm:flex pointer-coarse:hidden"
         >
           <span className="inline-flex items-center gap-1">
             <Kbd>←</Kbd>
@@ -2082,7 +2082,7 @@ export function DuelSummary({
                     />
                     <span
                       className={cn(
-                        "absolute top-2 left-2 z-20 inline-flex items-center gap-1 rounded-(--badge-radius) border px-2 py-0.5 font-mono text-[11px] font-bold",
+                        "absolute top-2 left-2 z-20 inline-flex items-center gap-1 rounded-(--badge-radius) border px-2 py-0.5 font-mono text-2xs font-bold",
                         isChampion
                           ? "border-primary/40 bg-primary text-primary-foreground"
                           : isGlass
@@ -2108,7 +2108,7 @@ export function DuelSummary({
                     </Badge>
                   </div>
 
-                  <div className="mt-auto flex items-center gap-3 pt-1 font-mono text-[11px] text-muted-foreground">
+                  <div className="mt-auto flex items-center gap-3 pt-1 font-mono text-2xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1 text-success">
                       <Flame className="size-3" />
                       {entry.wins}W
@@ -2497,12 +2497,12 @@ export function Duel({
 
                   <div className="flex items-center gap-2">
                     {leader && votes.length > 0 ? (
-                      <Badge variant="secondary" className="gap-1 font-mono text-[11px]">
+                      <Badge variant="secondary" className="gap-1 font-mono text-2xs">
                         <ArrowUp className="size-3 text-success" />
                         {leader.item.title} · {leader.elo}
                       </Badge>
                     ) : (
-                      <span className="font-mono text-[11px] text-muted-foreground">
+                      <span className="font-mono text-2xs text-muted-foreground">
                         {layout === "stack" ? "Drag right to pick · left to pass" : "Drag a card or tap to pick"}
                       </span>
                     )}

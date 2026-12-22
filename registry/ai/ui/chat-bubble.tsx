@@ -359,7 +359,7 @@ export function ChatBubble({
             )}
 
             {badge > 0 && !open ? (
-              <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-background bg-warning px-1 font-semibold text-[10px] text-warning-foreground leading-none">
+              <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-background bg-warning px-1 font-semibold text-2xs text-warning-foreground leading-none">
                 {badge > 9 ? "9+" : badge}
               </span>
             ) : null}

@@ -236,8 +236,8 @@ export function ComponentsSidebar() {
           <span
             className={
               browsing
-                ? "rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground"
-                : "rounded-full border border-line px-1.5 py-0.5 text-[10px]"
+                ? "rounded-full bg-primary px-1.5 py-0.5 text-2xs font-semibold text-primary-foreground"
+                : "rounded-full border border-line px-1.5 py-0.5 text-2xs"
             }
           >
             {browsing ? "ON" : "OFF"}

@@ -79,9 +79,7 @@ function ToggleChip({
     >
       {icon}
       {children}
-      {count === undefined ? null : (
-        <span className="text-[0.6875rem] font-normal tabular-nums opacity-70">{count}</span>
-      )}
+      {count === undefined ? null : <span className="text-2xs font-normal tabular-nums opacity-70">{count}</span>}
     </button>
   );
 }

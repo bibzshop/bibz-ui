@@ -70,7 +70,7 @@ export function TeamPanel() {
           <AvatarGroup>
             {["LZ", "MA", "TK", "RB"].map((n) => (
               <Avatar key={n} className="size-7">
-                <AvatarFallback className="text-[11px]">{n}</AvatarFallback>
+                <AvatarFallback className="text-2xs">{n}</AvatarFallback>
               </Avatar>
             ))}
           </AvatarGroup>

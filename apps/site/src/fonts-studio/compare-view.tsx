@@ -111,7 +111,7 @@ function CompareColumn({
       {/* Card Header */}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm bg-surface-sunken font-mono text-[11px] font-medium text-muted-foreground">
+          <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm bg-surface-sunken font-mono text-2xs font-medium text-muted-foreground">
             {String.fromCharCode(65 + index)}
           </span>
           <div className="min-w-0">
@@ -121,7 +121,7 @@ function CompareColumn({
                 {GENRE_SHORT[font.genre]}
               </Badge>
             </div>
-            <p className="font-mono text-[11px] text-muted-foreground">
+            <p className="font-mono text-2xs text-muted-foreground">
               {variable ? "Variable" : "Static"}
               {widthPct !== undefined && (
                 <>
@@ -201,7 +201,7 @@ function CompareColumn({
       >
         {/* Paragraph Readability */}
         <div className="space-y-2 rounded-md border border-line/60 bg-background/60 p-3">
-          <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
+          <div className="flex items-center justify-between text-2xs font-medium text-muted-foreground">
             <span>Paragraph readability</span>
             <span className="font-mono">14px / 1.6</span>
           </div>
@@ -210,7 +210,7 @@ function CompareColumn({
           </p>
           {widthPct !== undefined && (
             <div className="space-y-1 pt-1">
-              <div className="flex items-center justify-between font-mono text-[10px] text-muted-foreground tabular-nums">
+              <div className="flex items-center justify-between font-mono text-2xs text-muted-foreground tabular-nums">
                 <span>Horizontal economy</span>
                 <span>{widthPct}%</span>
               </div>
@@ -226,7 +226,7 @@ function CompareColumn({
 
         {/* Glyph & Ligature Strip */}
         <div className="space-y-2 rounded-md border border-line/60 bg-background/60 p-3">
-          <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
+          <div className="flex items-center justify-between text-2xs font-medium text-muted-foreground">
             <span>Glyphs & ligatures</span>
             <span className="font-mono">A–Z · 0–9</span>
           </div>
@@ -249,7 +249,7 @@ function CompareColumn({
           style={{ fontFamily: font.family }}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-muted-foreground">UI preview</span>
+            <span className="text-2xs font-medium text-muted-foreground">UI preview</span>
             <Badge variant="success" size="sm" dot>
               Live
             </Badge>
@@ -301,7 +301,7 @@ function CompareColumn({
             );
           })}
         </div>
-        <div className="flex items-center gap-1 rounded-md bg-surface-sunken py-0.5 pr-1 pl-2 font-mono text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-1 rounded-md bg-surface-sunken py-0.5 pr-1 pl-2 font-mono text-2xs text-muted-foreground">
           <span className="max-w-44 truncate">{`@bibz/font-${font.id}`}</span>
           <CopyButton text={install} />
         </div>
@@ -497,7 +497,7 @@ export function CompareView({
                 key={font.id}
                 className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface-raised py-1 pr-1.5 pl-2.5 text-xs"
               >
-                <span className="font-mono text-[10px] text-muted-foreground">{String.fromCharCode(65 + index)}</span>
+                <span className="font-mono text-2xs text-muted-foreground">{String.fromCharCode(65 + index)}</span>
                 <span className="font-medium text-foreground">{font.name}</span>
                 {fonts.length > 2 && (
                   <button

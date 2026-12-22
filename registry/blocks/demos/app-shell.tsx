@@ -65,6 +65,7 @@ export const props = [
     name: "sidebarAppearance / onSidebarAppearanceChange",
     type: "Partial<SidebarAppearance> / (appearance) => void",
     default: '{ collapsible: "icon" }',
-    description: "The sidebar's design, collapse, hover and mobile modes; the toggle and its separator hide when it cannot fold.",
+    description:
+      "The sidebar's design, collapse, hover and mobile modes; the toggle and its separator hide when it cannot fold.",
   },
 ];

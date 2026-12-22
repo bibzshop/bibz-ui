@@ -65,7 +65,7 @@ export function Bench({
         )}
       >
         <div className="min-w-0">
-          <h3 className="font-mono text-[11px] tracking-[0.09em] text-muted-foreground uppercase">{title}</h3>
+          <h3 className="font-mono text-2xs tracking-[0.09em] text-muted-foreground uppercase">{title}</h3>
           {lead && <p className="mt-1 text-[13px] leading-snug text-foreground">{lead}</p>}
         </div>
         {action}
@@ -191,7 +191,7 @@ export function TeamCard({ className }: { className?: string }) {
         {TEAM.map((m) => (
           <div key={m.id} className="flex items-center gap-2.5">
             <Avatar size="md">
-              <AvatarFallback className="text-[11px] uppercase">{m.id}</AvatarFallback>
+              <AvatarFallback className="text-2xs uppercase">{m.id}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium">{m.name}</div>

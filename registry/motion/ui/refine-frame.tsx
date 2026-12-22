@@ -254,7 +254,7 @@ export function RefineFrame({
                     className="h-full rounded-full bg-primary"
                   />
                 </div>
-                <span className="w-8 text-right font-mono text-[11px] tabular-nums text-muted-foreground">{pct}%</span>
+                <span className="w-8 text-right font-mono text-2xs tabular-nums text-muted-foreground">{pct}%</span>
               </div>
             ) : null}
           </motion.div>

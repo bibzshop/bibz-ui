@@ -107,7 +107,7 @@ const CATEGORY_META: Record<
   },
   fixed: {
     label: "Fixed",
-    badgeClass: "border-warning/30 bg-warning/12 text-warning-ink dark:text-warning",
+    badgeClass: "border-warning/30 bg-warning/12 text-warning",
     dotClass: "bg-warning",
     icon: Wrench,
   },
@@ -395,7 +395,7 @@ export function ChangelogTimeline({
                 <span>{item.label}</span>
                 <span
                   className={cn(
-                    "font-mono text-[10px] tabular-nums",
+                    "font-mono text-2xs tabular-nums",
                     active ? "text-background/75" : "text-muted-foreground",
                   )}
                 >
@@ -413,7 +413,7 @@ export function ChangelogTimeline({
         {showScrubber && (
           <nav aria-label="Release versions" data-slot="changelog-scrubber" className="hidden @3xl/changelog:block">
             <div className="sticky top-6 flex flex-col gap-1 border-l border-line pl-3">
-              <span className="mb-1.5 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+              <span className="mb-1.5 text-2xs font-medium tracking-wider text-muted-foreground uppercase">
                 Versions
               </span>
               {filteredReleases.map((rel) => {
@@ -447,7 +447,7 @@ export function ChangelogTimeline({
                         </>
                       )}
                     </span>
-                    <span className="text-[11px] text-muted-foreground">{rel.date}</span>
+                    <span className="text-2xs text-muted-foreground">{rel.date}</span>
                   </button>
                 );
               })}
@@ -526,7 +526,7 @@ export function ChangelogTimeline({
                             {release.version}
                           </Badge>
                           {release.latest && (
-                            <Badge variant="outline" className="border-success/30 text-success text-[11px]">
+                            <Badge variant="outline" className="border-success/30 text-success text-2xs">
                               Latest
                             </Badge>
                           )}
@@ -576,7 +576,7 @@ export function ChangelogTimeline({
                             >
                               <Badge
                                 variant="outline"
-                                className={cn("mt-0.5 shrink-0 gap-1 text-[10px] uppercase", meta.badgeClass)}
+                                className={cn("mt-0.5 shrink-0 gap-1 text-2xs uppercase", meta.badgeClass)}
                               >
                                 <Icon className="size-2.5" />
                                 {meta.label}
@@ -585,7 +585,7 @@ export function ChangelogTimeline({
                                 <div className="flex flex-wrap items-baseline gap-x-2">
                                   <span className="font-medium text-foreground">{change.title}</span>
                                   {change.ref && (
-                                    <span className="font-mono text-[11px] text-muted-foreground">{change.ref}</span>
+                                    <span className="font-mono text-2xs text-muted-foreground">{change.ref}</span>
                                   )}
                                 </div>
                                 {change.detail && (

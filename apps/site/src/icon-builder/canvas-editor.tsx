@@ -302,7 +302,7 @@ export function CanvasEditor({
       </div>
 
       {/* Subtle status HUD */}
-      <div className="flex w-full max-w-[440px] flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+      <div className="flex w-full max-w-[440px] flex-wrap items-center justify-between gap-2 font-mono text-2xs text-muted-foreground">
         <span>
           {hoverCell ? `x:${hoverCell[0]} y:${hoverCell[1]}` : `${size}×${size} grid`}
           {" · "}

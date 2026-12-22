@@ -266,7 +266,7 @@ function AuthProviderButton({
       {!pending && lastUsed ? (
         <Badge
           variant="secondary"
-          className="pointer-events-none absolute -top-2 end-2 border border-line px-1.5 py-0 text-[0.65rem]"
+          className="pointer-events-none absolute -top-2 end-2 border border-line px-1.5 py-0 text-2xs"
         >
           {typeof lastUsed === "string" ? lastUsed : "Last used"}
         </Badge>
@@ -421,7 +421,7 @@ function AuthAside({ eyebrow, headline, tagline, meta, footer, className, childr
           <p className="max-w-md text-sm leading-relaxed text-pretty text-muted-foreground">{tagline}</p>
         ) : null}
         {meta?.length ? (
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-foreground/15 pt-5 font-mono text-[0.68rem] tracking-[0.18em] text-muted-foreground uppercase">
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-foreground/15 pt-5 font-mono text-2xs tracking-[0.18em] text-muted-foreground uppercase">
             {meta.map((entry) => (
               <li key={entry} className="flex items-center gap-2">
                 <span aria-hidden className="size-1 bg-primary" />

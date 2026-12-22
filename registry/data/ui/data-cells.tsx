@@ -406,7 +406,7 @@ function UserCell({ name, description, src, size = "sm", className, ...props }: 
     <span data-slot="data-cell-user" className={cn("flex min-w-0 items-center gap-2", className)} {...props}>
       <Avatar size={size}>
         {src && <AvatarImage src={src} alt="" />}
-        <AvatarFallback className="bg-secondary text-[0.65rem] font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-[0.65rem]">
+        <AvatarFallback className="bg-secondary text-2xs font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-2xs">
           {initials(name)}
         </AvatarFallback>
       </Avatar>
@@ -444,14 +444,14 @@ function AvatarStackCell({ users, max = 3, className, ...props }: AvatarStackCel
       {users.slice(0, max).map((u) => (
         <Avatar key={u.name} size="sm" title={u.name}>
           {u.src && <AvatarImage src={u.src} alt="" />}
-          <AvatarFallback className="bg-secondary text-[0.55rem] font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-[0.55rem]">
+          <AvatarFallback className="bg-secondary text-2xs font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-2xs">
             {initials(u.name)}
           </AvatarFallback>
         </Avatar>
       ))}
       {rest > 0 && (
         <AvatarGroupCount
-          className="size-6 text-[0.6rem] ring-card"
+          className="size-6 text-2xs ring-card"
           title={users
             .slice(max)
             .map((u) => u.name)

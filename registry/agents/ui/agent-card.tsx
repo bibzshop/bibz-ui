@@ -443,7 +443,7 @@ function AgentCardActivity({
   const compact = variant === "compact";
   const tone =
     status === "waiting"
-      ? "bg-[color-mix(in_oklab,var(--warning)_12%,transparent)] text-warning-ink dark:text-warning"
+      ? "bg-[color-mix(in_oklab,var(--warning)_12%,transparent)] text-warning"
       : status === "done"
         ? "bg-[color-mix(in_oklab,var(--success)_10%,transparent)] text-foreground"
         : status === "error" || shown === "error"
@@ -493,9 +493,7 @@ function AgentCardActivity({
         </motion.span>
       </AnimatePresence>
       {trailing && !compact ? (
-        <span className="ms-auto shrink-0 ps-2 font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
-          {trailing}
-        </span>
+        <span className="ms-auto shrink-0 ps-2 font-mono text-2xs text-muted-foreground tabular-nums">{trailing}</span>
       ) : null}
     </div>
   );
@@ -572,8 +570,7 @@ function AgentCardStage({
 
 /** A tool, skill or connector: a name, or a name and its icon. */
 export type AgentCardAsset =
-  | string
-  | { name: string; kind?: "tool" | "skill" | "connector"; icon?: React.ReactNode; label?: string };
+  string | { name: string; kind?: "tool" | "skill" | "connector"; icon?: React.ReactNode; label?: string };
 
 const TOOL_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
   read: FileText,
@@ -645,7 +642,7 @@ function AgentCardTools({
       {hidden.length > 0 ? (
         <li
           title={hidden.map((h) => h.label ?? h.name).join(", ")}
-          className={cn(chip, "w-auto px-1.5 font-mono text-[0.6875rem] font-medium tabular-nums")}
+          className={cn(chip, "w-auto px-1.5 font-mono text-2xs font-medium tabular-nums")}
         >
           {moreLabel(hidden.length)}
           <span className="sr-only">: {hidden.map((h) => h.label ?? h.name).join(", ")}</span>
@@ -689,9 +686,9 @@ function AgentCardMeta({
           ·
         </span>
       ) : null}
-      {model ? <span className="truncate font-mono text-[0.6875rem]">{model}</span> : null}
+      {model ? <span className="truncate font-mono text-2xs">{model}</span> : null}
       {effort && variant !== "compact" ? (
-        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-line px-1.5 py-px text-[0.625rem] leading-none">
+        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-line px-1.5 py-px text-2xs leading-none">
           <Gauge aria-hidden="true" className="size-2.5" />
           {effort}
         </span>
@@ -806,7 +803,7 @@ function AgentCardStat({
 }: Omit<React.ComponentProps<"div">, "children"> & { label: React.ReactNode; value: React.ReactNode }) {
   return (
     <div data-slot="agent-card-stat" className={cn("flex flex-col-reverse", className)} {...props}>
-      <dt className="text-[0.6875rem] text-muted-foreground">{label}</dt>
+      <dt className="text-2xs text-muted-foreground">{label}</dt>
       <dd className="m-0 text-sm font-medium tabular-nums">{value}</dd>
     </div>
   );

@@ -591,7 +591,7 @@ function InventoryItem({
         </button>
       ) : null}
       <div className="pointer-events-none relative flex items-center gap-2">
-        <span className="font-mono text-[0.625rem] font-medium tracking-[0.08em] text-muted-foreground uppercase">
+        <span className="font-mono text-2xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
           {label}
         </span>
         {action ? <div className="pointer-events-auto relative z-10 ms-auto">{action}</div> : null}
@@ -706,7 +706,7 @@ function AgentEditorInventory({
             <p className="m-0 line-clamp-3 font-mono text-xs leading-relaxed whitespace-pre-line text-muted-foreground">
               {draft.systemPrompt}
             </p>
-            <span className="mt-1.5 block font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+            <span className="mt-1.5 block font-mono text-2xs text-muted-foreground tabular-nums">
               {l.tokens(approximateTokens(draft.systemPrompt))}
             </span>
           </>
@@ -718,7 +718,7 @@ function AgentEditorInventory({
         <div className="flex min-w-0 items-center gap-2">
           {draft.harness ? <AgentIcon agent={draft.harness} size="sm" /> : null}
           <span className="truncate font-mono text-xs">{model}</span>
-          <span className="ms-auto shrink-0 rounded-full border border-line px-1.5 py-px text-[0.625rem] text-muted-foreground">
+          <span className="ms-auto shrink-0 rounded-full border border-line px-1.5 py-px text-2xs text-muted-foreground">
             {l.efforts[draft.effort]}
           </span>
         </div>

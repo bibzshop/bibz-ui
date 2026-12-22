@@ -269,20 +269,20 @@ function IssueTile({ issue, className }: { issue: Issue; className?: string }) {
       <div className="flex min-w-0 items-center gap-1.5">
         <div className="flex min-w-0 flex-wrap gap-1">
           {issue.labels.map((l) => (
-            <Badge key={l} variant="outline" className="px-1.5 text-[11px]">
+            <Badge key={l} variant="outline" className="px-1.5 text-2xs">
               {l}
             </Badge>
           ))}
         </div>
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           {issue.points !== undefined && (
-            <span className="rounded-sm bg-muted px-1 font-mono text-[11px] text-muted-foreground">{issue.points}</span>
+            <span className="rounded-sm bg-muted px-1 font-mono text-2xs text-muted-foreground">{issue.points}</span>
           )}
           {issue.assignees.length > 0 && (
             <AvatarGroup>
               {issue.assignees.map((a) => (
                 <Avatar key={a} className="size-6" title={a}>
-                  <AvatarFallback className="text-[10px]">{initials(a)}</AvatarFallback>
+                  <AvatarFallback className="text-2xs">{initials(a)}</AvatarFallback>
                 </Avatar>
               ))}
             </AvatarGroup>

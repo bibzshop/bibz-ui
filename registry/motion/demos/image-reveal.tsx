@@ -161,7 +161,7 @@ export default function ImageRevealDemo() {
         caption={
           <>
             <span>Pavilion Study 04 — Horizon Light</span>
-            <span className="font-mono text-[11px]">
+            <span className="font-mono text-2xs">
               reveal={reveal} · effect={effect}
             </span>
           </>
@@ -169,7 +169,7 @@ export default function ImageRevealDemo() {
       />
 
       <div className="flex flex-wrap items-center gap-1.5 rounded-(--card-radius) border border-line bg-surface-raised p-2.5">
-        <span className="inline-flex items-center gap-1 px-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+        <span className="inline-flex items-center gap-1 px-1 font-mono text-2xs uppercase tracking-wider text-muted-foreground">
           <Sparkles className="size-3 text-primary" />
           effect
         </span>

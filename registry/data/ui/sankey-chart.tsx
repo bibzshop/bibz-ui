@@ -653,9 +653,7 @@ function SankeyChart({
               prefix={valuePrefix}
               suffix={
                 valueSuffix ? (
-                  <span className="ml-1 text-[12px] font-normal tracking-normal text-muted-foreground">
-                    {valueSuffix}
-                  </span>
+                  <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">{valueSuffix}</span>
                 ) : undefined
               }
               from={0}
@@ -663,7 +661,7 @@ function SankeyChart({
             />
           </span>
           {readout?.share && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11.5px] font-medium text-muted-foreground tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
               <NumberRoll
                 value={readout.share.pct}
                 locale={locale}
@@ -838,7 +836,7 @@ function SankeyChart({
                       y={ln.y + ln.height / 2 + 9}
                       dy="0.35em"
                       textAnchor={textAnchor}
-                      className="pointer-events-none fill-muted-foreground font-mono text-[10px] tabular-nums"
+                      className="pointer-events-none fill-muted-foreground font-mono text-2xs tabular-nums"
                       style={{
                         paintOrder: "stroke",
                         stroke: "var(--color-surface-raised)",

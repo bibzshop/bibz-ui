@@ -231,7 +231,7 @@ function WorkspaceSwitcher({
           <span
             role="img"
             aria-label={`${invitations.length} ${l.invitations.toLowerCase()}`}
-            className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] font-medium text-primary-foreground tabular-nums group-data-[collapsible=icon]:hidden"
+            className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-medium text-primary-foreground tabular-nums group-data-[collapsible=icon]:hidden"
           >
             {invitations.length}
           </span>

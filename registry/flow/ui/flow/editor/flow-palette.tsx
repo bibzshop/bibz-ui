@@ -98,7 +98,7 @@ function FlowPaletteGroup({
 }: React.ComponentProps<"section"> & { label: React.ReactNode }) {
   return (
     <section data-slot="flow-palette-group" className={cn("flex flex-col gap-0.5", className)} {...props}>
-      <h4 className="px-2 pt-2 pb-1 text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase select-none">
+      <h4 className="px-2 pt-2 pb-1 text-2xs font-medium tracking-wide text-muted-foreground uppercase select-none">
         {label}
       </h4>
       {children}

@@ -72,7 +72,7 @@ export function SourceIcon({
   return (
     <span
       aria-hidden
-      className={cn(box, "font-semibold text-[9px] uppercase leading-none", sourceTintClass(url))}
+      className={cn(box, "font-semibold text-2xs uppercase leading-none", sourceTintClass(url))}
       style={style}
     >
       {domain.charAt(0)}
@@ -105,7 +105,7 @@ export function SourceFaces({
         ))}
       </span>
       {rest > 0 ? (
-        <span key={rest} className="ml-1 animate-enter text-[10px] text-muted-foreground tabular-nums">
+        <span key={rest} className="ml-1 animate-enter text-2xs text-muted-foreground tabular-nums">
           +{rest}
         </span>
       ) : null}
@@ -209,12 +209,12 @@ export function SourceCards({
               title={s.title ?? s.url}
             >
               <span className="line-clamp-2 text-foreground text-xs leading-snug">{s.title ?? domainOf(s.url)}</span>
-              <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+              <span className="flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
                 <SourceIcon url={s.url} faviconUrl={faviconUrl} className="size-3.5 ring-0" />
                 <span className="truncate">{domainOf(s.url)}</span>
                 <span
                   className={cn(
-                    "ml-auto flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 font-medium text-[10px] tabular-nums",
+                    "ml-auto flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 font-medium text-2xs tabular-nums",
                     sourceTintClass(s.url),
                   )}
                 >
@@ -231,7 +231,7 @@ export function SourceCards({
           >
             <button type="button" onClick={onOpen} {...effectProps(effect)} className={card}>
               <SourceFaces sources={rest} faviconUrl={faviconUrl} />
-              <span className="text-[11px] text-muted-foreground">{moreLabel(rest.length)}</span>
+              <span className="text-2xs text-muted-foreground">{moreLabel(rest.length)}</span>
             </button>
           </li>
         ) : null}
@@ -275,7 +275,7 @@ export function SourcesSheet({
               >
                 <span
                   className={cn(
-                    "mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 font-medium text-[11px] tabular-nums",
+                    "mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 font-medium text-2xs tabular-nums",
                     sourceTintClass(s.url),
                   )}
                 >

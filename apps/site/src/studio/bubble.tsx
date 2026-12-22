@@ -245,7 +245,7 @@ export function StudioBubble({
                   )}
                 >
                   <m.icon className={cn("size-4", on && "text-primary")} />
-                  <span className="max-w-full truncate text-[10px] leading-none">{m.label}</span>
+                  <span className="max-w-full truncate text-2xs leading-none">{m.label}</span>
                 </button>
               );
             })}
@@ -257,7 +257,7 @@ export function StudioBubble({
 
           <footer
             aria-live="polite"
-            className="h-[4.4rem] shrink-0 overflow-hidden border-t border-line bg-surface-sunken/70 px-3.5 py-2 text-[11.5px] leading-snug text-muted-foreground max-sm:h-auto"
+            className="h-[4.4rem] shrink-0 overflow-hidden border-t border-line bg-surface-sunken/70 px-3.5 py-2 text-xs leading-snug text-muted-foreground max-sm:h-auto"
           >
             {f.key && f.label ? (
               <p className="line-clamp-3">

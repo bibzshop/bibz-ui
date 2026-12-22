@@ -65,10 +65,10 @@ function VarGroup({ label, vars }: { label: string; vars: [string, string][] }) 
           {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
           {label}
         </span>
-        <span className="font-mono text-[10px] text-muted-foreground">{vars.length}</span>
+        <span className="font-mono text-2xs text-muted-foreground">{vars.length}</span>
       </button>
       {open && (
-        <dl className="max-h-64 space-y-0.5 overflow-auto border-t border-line px-2.5 py-2 font-mono text-[10px]">
+        <dl className="max-h-64 space-y-0.5 overflow-auto border-t border-line px-2.5 py-2 font-mono text-2xs">
           {vars.map(([k, v]) => (
             <div key={k} className="grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)] gap-2">
               <dt className="truncate text-foreground" title={k}>
@@ -136,7 +136,7 @@ export function Inspector({ theme, log }: { theme: Theme; log: readonly LogEntry
               <tr key={layer} className="border-b border-line last:border-b-0">
                 <th className="py-1.5 pr-2 text-left font-medium whitespace-nowrap">{layer}</th>
                 <td className="py-1.5 pr-2">{chose}</td>
-                <td className="py-1.5 text-right font-mono text-[10px] text-muted-foreground">{gets}</td>
+                <td className="py-1.5 text-right font-mono text-2xs text-muted-foreground">{gets}</td>
               </tr>
             ))}
           </tbody>
@@ -175,13 +175,13 @@ export function Inspector({ theme, log }: { theme: Theme; log: readonly LogEntry
           <ol className="space-y-1">
             {log.map((entry) => (
               <li key={entry.id} className="flex gap-2 text-xs">
-                <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
+                <span className="shrink-0 font-mono text-2xs text-muted-foreground tabular-nums">
                   {time(entry.at)}
                 </span>
                 <span className="min-w-0 space-y-0.5">
                   {entry.changes.map((c) => (
                     <span key={c.key} className="flex items-baseline gap-1.5">
-                      <span className="shrink-0 font-mono text-[10px] text-primary">{c.layer}</span>
+                      <span className="shrink-0 font-mono text-2xs text-primary">{c.layer}</span>
                       <span>{c.text}</span>
                     </span>
                   ))}

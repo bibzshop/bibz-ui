@@ -76,7 +76,7 @@ export default function MicroChartDemo() {
             <span className="text-sm font-semibold tabular-nums">
               {shown ? shown.value.toLocaleString("en") : "8,690"}
             </span>
-            <span className="text-[0.6rem] text-muted-foreground">{shown?.label ?? "visits"}</span>
+            <span className="text-2xs text-muted-foreground">{shown?.label ?? "visits"}</span>
           </Donut>
           <ul className="flex flex-col gap-1 text-xs">
             {CHANNELS.map((c, i) => (
@@ -194,7 +194,7 @@ export const variants = {
       {(["primary", "success", "warning", "destructive", "info", "chart-2", "muted"] as const).map((t) => (
         <span key={t} className="flex flex-col items-center gap-1">
           <Sparkline values={REVENUE} tone={t} variant="area" />
-          <span className="text-[0.65rem] text-muted-foreground">{t}</span>
+          <span className="text-2xs text-muted-foreground">{t}</span>
         </span>
       ))}
     </div>

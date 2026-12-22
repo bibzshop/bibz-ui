@@ -110,7 +110,7 @@ function PipelineNodeCard({ data }: NodeProps<PipelineNode>) {
           <FlowNodeDescription>{data.description}</FlowNodeDescription>
         </div>
       </FlowNodeHeader>
-      <FlowNodeFooter className="justify-between font-mono text-[0.6875rem]">
+      <FlowNodeFooter className="justify-between font-mono text-2xs">
         <span>{data.metric}</span>
         <span className={STATUS_INK[data.status] ?? "text-muted-foreground"}>{STATUS_LABEL[data.status]}</span>
       </FlowNodeFooter>

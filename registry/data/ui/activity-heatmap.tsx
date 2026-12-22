@@ -411,7 +411,7 @@ function ActivityHeatmap({
 
   const stat = (name: string, value: number, icon?: React.ReactNode) => (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+      <span className="inline-flex items-center gap-1 text-2xs text-muted-foreground">
         {icon}
         {name}
       </span>
@@ -419,7 +419,7 @@ function ActivityHeatmap({
         <NumberRoll
           value={value}
           locale={locale}
-          suffix={<span className="ml-px text-[11px] font-normal text-muted-foreground">d</span>}
+          suffix={<span className="ml-px text-2xs font-normal text-muted-foreground">d</span>}
           duration={700}
         />
       </span>
@@ -450,7 +450,7 @@ function ActivityHeatmap({
               </span>
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium tabular-nums transition-colors",
+                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums transition-colors",
                   inspected
                     ? delta === null
                       ? "bg-muted text-muted-foreground"
@@ -473,7 +473,7 @@ function ActivityHeatmap({
                 )}
               </span>
             </div>
-            <p className="mt-1.5 min-h-4 truncate text-[11.5px] text-muted-foreground">
+            <p className="mt-1.5 min-h-4 truncate text-xs text-muted-foreground">
               {inspected
                 ? (inspected.label ?? `Level ${inspected.level} of 4`)
                 : `Average ${average.toLocaleString(locale, { maximumFractionDigits: 1 })} per active day`}
@@ -513,7 +513,7 @@ function ActivityHeatmap({
               <span
                 key={`${m.weekIndex}-${m.label}`}
                 aria-hidden="true"
-                className="self-start text-[10px] leading-4 whitespace-nowrap text-muted-foreground/80"
+                className="self-start text-2xs leading-4 whitespace-nowrap text-muted-foreground/80"
                 style={{ gridRow: 1, gridColumn: m.weekIndex + 1 + (labelCol ? 1 : 0) }}
               >
                 {m.label}
@@ -524,7 +524,7 @@ function ActivityHeatmap({
               <span
                 key={i}
                 aria-hidden="true"
-                className="flex items-center pr-2 text-[10px] leading-none text-muted-foreground/80"
+                className="flex items-center pr-2 text-2xs leading-none text-muted-foreground/80"
                 style={{ gridRow: i + 2, gridColumn: 1 }}
               >
                 {i % 2 === 0 ? dayName.slice(0, 3) : ""}
@@ -588,7 +588,7 @@ function ActivityHeatmap({
       {showLegend && (
         <div
           data-slot="activity-heatmap-legend"
-          className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground"
+          className="flex items-center justify-between gap-2 text-2xs text-muted-foreground"
         >
           <span className="hidden truncate @sm:block">
             {showSummary

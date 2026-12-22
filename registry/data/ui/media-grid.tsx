@@ -279,7 +279,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                 <div className="flex items-center gap-2">
                   <span className="truncate text-sm font-medium text-foreground">{item.title}</span>
                   {item.badge ? (
-                    <span className="shrink-0 rounded-full border border-line surface-sunken bg-surface-sunken px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                    <span className="shrink-0 rounded-full border border-line surface-sunken bg-surface-sunken px-2 py-0.5 font-mono text-2xs text-muted-foreground">
                       {item.badge}
                     </span>
                   ) : null}
@@ -292,7 +292,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                   {item.tags.slice(0, 2).map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                      className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-2xs text-muted-foreground"
                     >
                       {tag}
                     </span>
@@ -370,7 +370,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                   {item.badge ? (
                     <span
                       className={cn(
-                        "rounded-full px-2 py-0.5 font-mono text-[10px] font-medium",
+                        "rounded-full px-2 py-0.5 font-mono text-2xs font-medium",
                         item.image ? SCRIM_PILL : "border border-line surface-sunken bg-surface-sunken text-foreground",
                       )}
                     >
@@ -415,7 +415,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                 {item.meta ? (
                   <span
                     className={cn(
-                      "mt-0.5 font-mono text-[11px]",
+                      "mt-0.5 font-mono text-2xs",
                       item.image ? "text-inverse-foreground/65 dark:text-foreground/65" : "text-muted-foreground",
                     )}
                   >
@@ -471,7 +471,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                   />
                   <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
                     {item.badge ? (
-                      <span className={cn("rounded-full px-2 py-0.5 font-mono text-[10px] font-medium", SCRIM_PILL)}>
+                      <span className={cn("rounded-full px-2 py-0.5 font-mono text-2xs font-medium", SCRIM_PILL)}>
                         {item.badge}
                       </span>
                     ) : (
@@ -495,7 +495,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-sm font-semibold text-foreground">{item.title}</h3>
                   {item.meta ? (
-                    <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{item.meta}</span>
+                    <span className="shrink-0 font-mono text-2xs text-muted-foreground">{item.meta}</span>
                   ) : null}
                 </div>
                 {item.subtitle ? <p className="line-clamp-2 text-xs text-muted-foreground">{item.subtitle}</p> : null}
@@ -546,7 +546,7 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                 />
                 <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
                   {item.badge ? (
-                    <span className={cn("rounded-full px-2 py-0.5 font-mono text-[10px] font-medium", SCRIM_PILL)}>
+                    <span className={cn("rounded-full px-2 py-0.5 font-mono text-2xs font-medium", SCRIM_PILL)}>
                       {item.badge}
                     </span>
                   ) : (
@@ -577,14 +577,14 @@ export function MediaGrid<T extends MediaGridItem = MediaGridItem>({
                     {(item.tags ?? []).slice(0, 2).map((tag) => (
                       <span
                         key={tag}
-                        className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                        className="rounded bg-muted px-1.5 py-0.5 font-mono text-2xs text-muted-foreground"
                       >
                         {tag}
                       </span>
                     ))}
                   </div>
                   {item.meta ? (
-                    <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{item.meta}</span>
+                    <span className="shrink-0 font-mono text-2xs text-muted-foreground">{item.meta}</span>
                   ) : null}
                 </div>
               ) : null}

@@ -196,7 +196,7 @@ function formatExpiryLabel(preset: ApiKeyExpiryPreset): string | null {
 
 function statusBadgeClass(status: ApiKeyStatus): string {
   if (status === "active") return "border-success/30 bg-success/10 text-success";
-  if (status === "expired") return "border-warning/35 bg-warning/15 text-warning-ink dark:text-warning";
+  if (status === "expired") return "border-warning/35 bg-warning/15 text-warning";
   return "border-destructive/30 bg-destructive/10 text-destructive";
 }
 
@@ -375,10 +375,7 @@ export function ApiKeys({
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-semibold text-foreground">{minted.record.name}</p>
-                      <Badge
-                        variant="outline"
-                        className="border-warning/40 bg-warning/15 text-warning-ink dark:text-warning"
-                      >
+                      <Badge variant="outline" className="border-warning/40 bg-warning/15 text-warning">
                         Shown once
                       </Badge>
                     </div>
@@ -421,10 +418,10 @@ export function ApiKeys({
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-1.5 text-2xs text-muted-foreground">
                 <span>Scopes:</span>
                 {minted.record.scopes.map((scope) => (
-                  <Badge key={scope} variant="secondary" className="font-mono text-[10px]">
+                  <Badge key={scope} variant="secondary" className="font-mono text-2xs">
                     {scope}
                   </Badge>
                 ))}
@@ -509,7 +506,7 @@ export function ApiKeys({
                     <Badge variant="outline" className={cn("capitalize", statusBadgeClass(record.status))}>
                       {record.status}
                     </Badge>
-                    <code className="inline-flex items-center gap-1 rounded-(--badge-radius) border border-line bg-surface-sunken surface-sunken px-2 py-0.5 font-mono text-[11px] text-foreground">
+                    <code className="inline-flex items-center gap-1 rounded-(--badge-radius) border border-line bg-surface-sunken surface-sunken px-2 py-0.5 font-mono text-2xs text-foreground">
                       {maskedToken}
                     </code>
                     <CopyButton
@@ -522,12 +519,12 @@ export function ApiKeys({
 
                   <div className="flex flex-wrap items-center gap-1.5">
                     {record.scopes.slice(0, 3).map((scope) => (
-                      <Badge key={scope} variant="secondary" className="font-mono text-[10px] font-normal">
+                      <Badge key={scope} variant="secondary" className="font-mono text-2xs font-normal">
                         {scope}
                       </Badge>
                     ))}
                     {record.scopes.length > 3 ? (
-                      <Badge variant="outline" className="text-[10px] text-muted-foreground tabular-nums">
+                      <Badge variant="outline" className="text-2xs text-muted-foreground tabular-nums">
                         +{record.scopes.length - 3} more
                       </Badge>
                     ) : null}
@@ -541,7 +538,7 @@ export function ApiKeys({
                       <Clock className="size-3" />
                       {record.lastUsedAt ? `Used ${record.lastUsedAt}` : "Never used"}
                     </span>
-                    <span className="text-[11px] opacity-80">
+                    <span className="text-2xs opacity-80">
                       Created {record.createdAt}
                       {record.expiresAt ? ` · Exp ${record.expiresAt}` : " · No expiry"}
                     </span>
@@ -689,7 +686,7 @@ export function ApiKeys({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-foreground">Permission scopes</span>
-                <span className="text-[11px] text-muted-foreground tabular-nums">{newScopes.length} selected</span>
+                <span className="text-2xs text-muted-foreground tabular-nums">{newScopes.length} selected</span>
               </div>
               <div className="grid gap-1.5">
                 {availableScopes.map((scope) => {
@@ -713,7 +710,7 @@ export function ApiKeys({
                       <div className="min-w-0">
                         <p className="font-mono text-xs font-medium text-foreground">{scope.id}</p>
                         {scope.description ? (
-                          <p className="text-[11px] text-muted-foreground">{scope.description}</p>
+                          <p className="text-2xs text-muted-foreground">{scope.description}</p>
                         ) : null}
                       </div>
                     </label>

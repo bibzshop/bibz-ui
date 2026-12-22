@@ -257,7 +257,7 @@ const STEPS: readonly { step: CsvImportStep; label: string }[] = [
 function confidenceBadgeClass(confidence: CsvMatchConfidence): string {
   if (confidence === "exact") return "border-success/30 bg-success/10 text-success";
   if (confidence === "high") return "border-info/30 bg-info/10 text-info";
-  if (confidence === "suggested") return "border-warning/35 bg-warning/15 text-warning-ink dark:text-warning";
+  if (confidence === "suggested") return "border-warning/35 bg-warning/15 text-warning";
   return "border-line bg-surface-sunken surface-sunken text-muted-foreground";
 }
 
@@ -456,7 +456,7 @@ export function CsvImport({
             {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
           </div>
           {fileName ? (
-            <Badge variant="outline" className="w-fit gap-1.5 font-mono text-[11px] text-muted-foreground">
+            <Badge variant="outline" className="w-fit gap-1.5 font-mono text-2xs text-muted-foreground">
               <FileSpreadsheet className="size-3.5 text-primary" />
               {fileName}
             </Badge>
@@ -482,7 +482,7 @@ export function CsvImport({
               >
                 <span
                   className={cn(
-                    "inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums",
+                    "inline-flex size-5 shrink-0 items-center justify-center rounded-full text-2xs font-semibold tabular-nums",
                     done
                       ? "bg-success text-success-foreground"
                       : active
@@ -614,7 +614,7 @@ export function CsvImport({
               className="space-y-4"
             >
               {missingRequiredFields.length > 0 ? (
-                <div className="flex items-center gap-2 rounded-(--field-radius) border border-warning/35 bg-warning/15 px-3.5 py-2.5 text-xs text-warning-ink dark:text-warning">
+                <div className="flex items-center gap-2 rounded-(--field-radius) border border-warning/35 bg-warning/15 px-3.5 py-2.5 text-xs text-warning">
                   <AlertTriangle className="size-4 shrink-0" />
                   <span>
                     Map all required fields to continue:{" "}
@@ -647,12 +647,12 @@ export function CsvImport({
                           </code>
                           <Badge
                             variant="outline"
-                            className={cn("capitalize text-[10px]", confidenceBadgeClass(match.confidence))}
+                            className={cn("capitalize text-2xs", confidenceBadgeClass(match.confidence))}
                           >
                             {match.confidence}
                           </Badge>
                         </div>
-                        <p className="truncate font-mono text-[11px] text-muted-foreground">
+                        <p className="truncate font-mono text-2xs text-muted-foreground">
                           {samples.length > 0 ? samples.join(" · ") : "(empty column)"}
                         </p>
                       </div>
@@ -765,22 +765,19 @@ export function CsvImport({
                               <div className={cn("font-mono", cellErr ? "text-destructive" : "text-foreground")}>
                                 {val || <span className="italic opacity-60">empty</span>}
                               </div>
-                              {cellErr ? <p className="mt-0.5 text-[10px] text-destructive">{cellErr}</p> : null}
+                              {cellErr ? <p className="mt-0.5 text-2xs text-destructive">{cellErr}</p> : null}
                             </td>
                           );
                         })}
                         <td className="px-3 py-2 align-top whitespace-nowrap">
                           {row.isValid ? (
-                            <Badge
-                              variant="outline"
-                              className="border-success/30 bg-success/10 text-[10px] text-success"
-                            >
+                            <Badge variant="outline" className="border-success/30 bg-success/10 text-2xs text-success">
                               Ready
                             </Badge>
                           ) : (
                             <Badge
                               variant="outline"
-                              className="border-destructive/30 bg-destructive/10 text-[10px] text-destructive"
+                              className="border-destructive/30 bg-destructive/10 text-2xs text-destructive"
                             >
                               {skipInvalid ? "Will skip" : "Blocked"}
                             </Badge>
@@ -849,19 +846,19 @@ export function CsvImport({
 
                     <div className="grid grid-cols-3 gap-2.5">
                       <div className="rounded-(--field-radius) border border-line bg-surface-raised surface-raised p-3">
-                        <p className="text-[11px] text-muted-foreground">Imported</p>
+                        <p className="text-2xs text-muted-foreground">Imported</p>
                         <p className="mt-1 font-mono text-lg font-semibold text-success tabular-nums">
                           {summary.imported.length}
                         </p>
                       </div>
                       <div className="rounded-(--field-radius) border border-line bg-surface-raised surface-raised p-3">
-                        <p className="text-[11px] text-muted-foreground">Skipped</p>
-                        <p className="mt-1 font-mono text-lg font-semibold text-warning-ink dark:text-warning tabular-nums">
+                        <p className="text-2xs text-muted-foreground">Skipped</p>
+                        <p className="mt-1 font-mono text-lg font-semibold text-warning tabular-nums">
                           {summary.skipped}
                         </p>
                       </div>
                       <div className="rounded-(--field-radius) border border-line bg-surface-raised surface-raised p-3">
-                        <p className="text-[11px] text-muted-foreground">Columns</p>
+                        <p className="text-2xs text-muted-foreground">Columns</p>
                         <p className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums">
                           {matches.filter((cm) => cm.fieldKey !== null).length}
                         </p>

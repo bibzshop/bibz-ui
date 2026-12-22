@@ -152,7 +152,7 @@ export function PersonasPage() {
               className="group/cell relative grid aspect-square cursor-pointer place-items-center rounded-(--card-radius) border border-line-subtle bg-surface-sunken transition-colors hover:border-line-strong"
             >
               <Persona look={member} size={84} seed={i} frozen />
-              <span className="absolute inset-x-0 bottom-1 text-center font-mono text-[0.625rem] text-muted-foreground opacity-0 transition-opacity group-hover/cell:opacity-100">
+              <span className="absolute inset-x-0 bottom-1 text-center font-mono text-2xs text-muted-foreground opacity-0 transition-opacity group-hover/cell:opacity-100">
                 {DESIGN_NAME[member.design]}
               </span>
             </button>

@@ -57,8 +57,7 @@ import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 /** One turn of the conversation: a user message, or everything the agent did after it. */
 export type ChatTurn =
-  | { readonly kind: "user"; readonly key: string; readonly text: string }
-  | ({ readonly kind: "agent" } & AgentTurnData);
+  { readonly kind: "user"; readonly key: string; readonly text: string } | ({ readonly kind: "agent" } & AgentTurnData);
 
 export interface ChatStarter {
   readonly title: string;

@@ -113,7 +113,7 @@ function PersonCard({
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{data.name}</p>
           <p className="truncate text-xs text-muted-foreground">{data.role}</p>
-          <p className="mt-1 truncate text-[0.6875rem] text-muted-foreground/80">{data.team}</p>
+          <p className="mt-1 truncate text-2xs text-muted-foreground/80">{data.team}</p>
         </div>
       </div>
       {data.reports > 0 ? (

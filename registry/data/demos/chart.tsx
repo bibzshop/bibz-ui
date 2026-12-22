@@ -506,7 +506,7 @@ function DonutChart({ mode: modeProp }: { mode?: ChartMode }) {
             </PieChart>
           </ChartContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
-            <span className="text-[11.5px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {focus ? spendConfig[focus.key as SpendKey].label : "Total"}
             </span>
             <NumberRoll
@@ -517,7 +517,7 @@ function DonutChart({ mode: modeProp }: { mode?: ChartMode }) {
               duration={700}
               className="text-[22px] leading-none font-medium tracking-[-0.03em]"
             />
-            <span className="text-[11px] text-muted-foreground tabular-nums">
+            <span className="text-2xs text-muted-foreground tabular-nums">
               {focus ? `${Math.round((focus.value / total) * 100)}% of spend` : "5 categories"}
             </span>
           </div>
@@ -588,7 +588,7 @@ function RadialChart({ mode: modeProp }: { mode?: ChartMode }) {
               from={0}
               className="text-[22px] leading-none font-medium tracking-[-0.03em]"
             />
-            <span className="mt-1 text-[11px] text-muted-foreground">on average</span>
+            <span className="mt-1 text-2xs text-muted-foreground">on average</span>
           </div>
         </div>
         <ChartKey className="flex-col items-start gap-2 text-[13px]">

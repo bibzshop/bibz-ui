@@ -118,7 +118,7 @@ function ErrorFallbackDetails({
         <ChevronRight aria-hidden className="size-3.5 transition-transform group-open/details:rotate-90" />
         {label}
       </summary>
-      <pre className="mt-2 max-h-48 overflow-auto rounded-(--field-radius) bg-muted p-3 font-mono text-[0.7rem] leading-relaxed break-all whitespace-pre-wrap text-muted-foreground">
+      <pre className="mt-2 max-h-48 overflow-auto rounded-(--field-radius) bg-muted p-3 font-mono text-2xs leading-relaxed break-all whitespace-pre-wrap text-muted-foreground">
         {stack ?? messageOf(error)}
       </pre>
     </details>

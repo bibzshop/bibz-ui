@@ -191,7 +191,7 @@ function Slider({
                   data-visible={isPillVisible ? "true" : "false"}
                   aria-hidden="true"
                   className={cn(
-                    "pointer-events-none absolute z-10 inline-flex items-center justify-center rounded-(--badge-radius) bg-inverse px-2 py-0.5 text-[11px] font-medium leading-tight whitespace-nowrap text-inverse-foreground tabular-nums shadow-overlay transition-[opacity,transform] duration-base ease-spring motion-reduced:transition-none",
+                    "pointer-events-none absolute z-10 inline-flex items-center justify-center rounded-(--badge-radius) bg-inverse px-2 py-0.5 text-2xs font-medium leading-tight whitespace-nowrap text-inverse-foreground tabular-nums shadow-overlay transition-[opacity,transform] duration-base ease-spring motion-reduced:transition-none",
                     orientation === "vertical"
                       ? "top-1/2 left-6 origin-left -translate-y-1/2"
                       : "-top-8 left-1/2 origin-bottom -translate-x-1/2",

@@ -365,7 +365,7 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
       className="border-line flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b px-4 pt-4 pb-3 @md/big-calendar:px-5 @md/big-calendar:pt-5"
     >
       <div className="min-w-0">
-        <div className="text-muted-foreground text-[0.75rem] leading-5 @md/big-calendar:text-[0.8125rem]">
+        <div className="text-muted-foreground text-xs leading-5 @md/big-calendar:text-[0.8125rem]">
           {messages[view] ?? view}
         </div>
         <div
@@ -374,7 +374,7 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
         >
           {label}
         </div>
-        <div className="text-muted-foreground flex items-center gap-1 text-[0.6875rem] leading-5 tabular-nums @md/big-calendar:text-[0.75rem]">
+        <div className="text-muted-foreground flex items-center gap-1 text-2xs leading-5 tabular-nums @md/big-calendar:text-xs">
           <NumberRoll value={count} from={0} className="text-foreground/80 items-center font-medium" />
           <span>{countLabel(count)}</span>
         </div>
@@ -423,7 +423,7 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
                   tabIndex={active ? 0 : -1}
                   data-active={active || undefined}
                   onClick={() => onView(name)}
-                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-active:text-foreground relative h-6 rounded-full px-2.5 text-[0.71875rem] font-medium transition-colors duration-base outline-none focus-visible:ring-2"
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-active:text-foreground relative h-6 rounded-full px-2.5 text-xs font-medium transition-colors duration-base outline-none focus-visible:ring-2"
                 >
                   {active && (
                     <motion.span

@@ -105,7 +105,7 @@ export function DepthLadder({ className }: { className?: string }) {
             l.cls,
           )}
         >
-          <span className="font-mono text-[10px] text-muted-foreground">{i}</span>
+          <span className="font-mono text-2xs text-muted-foreground">{i}</span>
           <span>
             <span className="block text-sm font-medium">{l.name}</span>
             <span className="block text-xs text-muted-foreground">{l.use}</span>
@@ -141,7 +141,7 @@ export function StyleScene({ theme, anatomy }: { theme: Theme; anatomy: boolean 
                 <div key={s.name} className="space-y-1.5">
                   <div className={cn("border-2 border-primary/70 bg-primary/10", s.cls, s.box)} />
                   <div className="text-xs font-medium">{s.name}</div>
-                  <div className="text-[11px] text-muted-foreground">{s.use}</div>
+                  <div className="text-2xs text-muted-foreground">{s.use}</div>
                 </div>
               ))}
             </Spot>
@@ -253,7 +253,7 @@ function Ratio({ name, value }: { name: string; value: number }) {
     <span
       title={pass ? "Passes WCAG AA for text (4.5:1)" : "Below WCAG AA for text (4.5:1)"}
       className={cn(
-        "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[10.5px] normal-case tabular-nums",
+        "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-2xs normal-case tabular-nums",
         pass ? "border-line text-foreground" : "border-destructive/50 bg-destructive/10 text-destructive",
       )}
     >
@@ -268,7 +268,7 @@ function ModeSample({ theme, mode, active }: { theme: Theme; mode: "light" | "da
   const { ref, measured } = useContrast(shown);
   return (
     <div className="min-w-0 space-y-1.5">
-      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground uppercase">
+      <div className="flex flex-wrap items-center gap-2 font-mono text-2xs text-muted-foreground uppercase">
         {mode}
         {active && (
           <Badge variant="soft" size="sm">
@@ -339,18 +339,18 @@ function ScaleRow({ theme, mode }: { theme: Theme; mode: "light" | "dark" }) {
   const set = mode === "dark" ? (theme.tweaks.dark ?? theme.tweaks.colors) : theme.tweaks.colors;
   return (
     <div className="min-w-0 space-y-1.5">
-      <div className="font-mono text-[11px] text-muted-foreground uppercase">{mode}</div>
+      <div className="font-mono text-2xs text-muted-foreground uppercase">{mode}</div>
       <ThemeTile theme={{ ...theme, mode }} className="rounded-(--card-radius) border border-line p-3">
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
           {SCALE_STEPS.map((step, i) => (
             <div key={step.key} className="min-w-0 space-y-1">
               <div className={cn("h-12 rounded-md border border-line/60", STEP_CLASS[step.key])} />
-              <div className="flex items-baseline gap-1 text-[11px] leading-tight font-medium">
-                <span className="font-mono text-[9.5px] text-muted-foreground">{i + 1}</span>
+              <div className="flex items-baseline gap-1 text-2xs leading-tight font-medium">
+                <span className="font-mono text-2xs text-muted-foreground">{i + 1}</span>
                 {step.name}
               </div>
-              <div className="text-[10px] leading-tight text-muted-foreground">{step.use}</div>
-              <div className="font-mono text-[10px] text-muted-foreground uppercase">
+              <div className="text-2xs leading-tight text-muted-foreground">{step.use}</div>
+              <div className="font-mono text-2xs text-muted-foreground uppercase">
                 {set?.[step.key] ?? "style's"}
               </div>
             </div>
@@ -384,7 +384,7 @@ export function ColorScene({ theme, dark }: { theme: Theme; dark: boolean }) {
             <Spot key={r.name} on={r.on} label={r.name}>
               <div className={cn("flex h-20 flex-col justify-end rounded-md border border-line/70 p-2", r.cls)}>
                 <span className="text-xs leading-tight font-semibold">{r.name}</span>
-                <span className="text-[10px] leading-tight opacity-75">{r.use}</span>
+                <span className="text-2xs leading-tight opacity-75">{r.use}</span>
               </div>
             </Spot>
           ))}
@@ -407,7 +407,7 @@ export function ColorScene({ theme, dark }: { theme: Theme; dark: boolean }) {
             {SERIES.map((s, i) => (
               <div key={s.cls} className="flex flex-1 flex-col items-center gap-1">
                 <div className={cn("w-full rounded-t-sm", s.cls)} style={{ height: s.h }} />
-                <span className="font-mono text-[10px] text-muted-foreground">{i + 1}</span>
+                <span className="font-mono text-2xs text-muted-foreground">{i + 1}</span>
               </div>
             ))}
           </Spot>
@@ -526,7 +526,7 @@ applyTheme(document.documentElement, theme);
               {[16, 20, 24, 32].map((px) => (
                 <span key={px} className="flex flex-col items-center gap-1">
                   <Sparkles style={{ width: px, height: px }} className="text-foreground" />
-                  <span className="font-mono text-[10px]">{px}</span>
+                  <span className="font-mono text-2xs">{px}</span>
                 </span>
               ))}
             </div>

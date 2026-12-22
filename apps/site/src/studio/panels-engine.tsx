@@ -243,7 +243,7 @@ function Fold({
     <details open={open} className="group/fold border-b border-line last:border-b-0">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium hover:bg-accent/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
         <span>{title}</span>
-        <span className="flex min-w-0 items-center gap-1.5 font-mono text-[10.5px] font-normal text-muted-foreground">
+        <span className="flex min-w-0 items-center gap-1.5 font-mono text-2xs font-normal text-muted-foreground">
           <span className="truncate">{summary}</span>
           <ChevronDown className="size-3.5 shrink-0 transition-transform group-open/fold:rotate-180" />
         </span>
@@ -694,7 +694,7 @@ function FinishRow({
     >
       <div className="flex items-baseline justify-between gap-2 text-xs">
         <span className="font-medium text-foreground">{name}</span>
-        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+        <span className="font-mono text-2xs text-muted-foreground tabular-nums">
           {on ? `${texture?.name.toLowerCase()} ${Math.round(finish.amount * 100)}%` : "plain"}
         </span>
       </div>
@@ -827,7 +827,7 @@ export function AtmospherePanel({ theme, onChange }: PanelProps) {
               <Plus className="size-3" />
             </button>
           )}
-          {colors.length === 0 && <span className="font-mono text-[11px] text-muted-foreground">accent</span>}
+          {colors.length === 0 && <span className="font-mono text-2xs text-muted-foreground">accent</span>}
         </Control>
       </Group>
 

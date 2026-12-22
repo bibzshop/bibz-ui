@@ -2037,7 +2037,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                 paddingInlineStart: namePaddingStart,
               }}
             >
-              <span className="text-muted-foreground/80 truncate text-[0.6875rem] font-medium">
+              <span className="text-muted-foreground/80 truncate text-2xs font-medium">
                 {settings.i18n.labels.resources}
               </span>
             </div>
@@ -2144,7 +2144,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                 data-slot="gantt-axis-group"
                 // no `truncate` here: overflow-hidden would make this the
                 // sticky label's scrollport and the stick would never fire
-                className="text-foreground/75 flex min-w-0 items-center ps-3 pe-2 text-[0.6875rem] font-medium"
+                className="text-foreground/75 flex min-w-0 items-center ps-3 pe-2 text-2xs font-medium"
                 style={{ flex: `${group.span} 0 0px` }}
               >
                 {/* Pure-CSS sticky: the label rides the leading edge for as
@@ -2201,7 +2201,7 @@ function GanttView({ className, asChild = false, interval: intervalProp, ...prop
                 data-today={unit.isToday || undefined}
                 data-off={unit.isOff || undefined}
                 className={cn(
-                  "flex min-w-0 items-center justify-center truncate px-1.5 text-center text-[0.6875rem] tabular-nums",
+                  "flex min-w-0 items-center justify-center truncate px-1.5 text-center text-2xs tabular-nums",
                   "text-muted-foreground/80",
                   unit.isToday && "text-foreground font-medium",
                 )}
@@ -2895,7 +2895,7 @@ const GanttTreeRow = memo(function GanttTreeRow({
       data-gantt-row-id={row.resource.id}
       data-selected={selected || undefined}
       className={cn(
-        "group/gantt-row data-hover:bg-muted/40 data-selected:bg-primary/5 data-selected:data-hover:bg-primary/5 border-line-subtle flex border-b text-[0.75rem]",
+        "group/gantt-row data-hover:bg-muted/40 data-selected:bg-primary/5 data-selected:data-hover:bg-primary/5 border-line-subtle flex border-b text-xs",
         dimmed && "opacity-50",
       )}
       style={{ height: `${heightRem}rem` }}
@@ -3660,7 +3660,7 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
                   data-slot="gantt-bar-label"
                   data-placement={placement}
                   className={cn(
-                    "text-foreground/85 pointer-events-none absolute top-1/2 z-10 max-w-60 -translate-y-1/2 truncate text-[0.6875rem] font-medium",
+                    "text-foreground/85 pointer-events-none absolute top-1/2 z-10 max-w-60 -translate-y-1/2 truncate text-2xs font-medium",
                     // one label at a time: the resize ghost carries it while
                     // this bar is the faded placeholder
                     "group-data-[drag-kind^=resize]/gantt-seg:opacity-0",
@@ -3726,7 +3726,7 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
                   )}
                 </div>
                 {(bars.summary.progress !== null || !treeOpen) && (
-                  <span className="text-muted-foreground absolute start-full top-1/2 ms-2 -translate-y-1/2 text-[0.6875rem] whitespace-nowrap tabular-nums">
+                  <span className="text-muted-foreground absolute start-full top-1/2 ms-2 -translate-y-1/2 text-2xs whitespace-nowrap tabular-nums">
                     {/* the task list is folded: the rollup names its group */}
                     {!treeOpen && <span className="text-foreground/85 me-1.5 font-medium">{row.resource.title}</span>}
                     {bars.summary.progress !== null && `${bars.summary.progress}%`}

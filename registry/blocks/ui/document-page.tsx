@@ -207,7 +207,7 @@ function DocumentPage({
                 <span className="flex -space-x-1.5">
                   {doc.authors.map((a) => (
                     <Avatar key={a.id} className="size-6 ring-2 ring-background">
-                      <AvatarFallback className="text-[0.6rem]">{initials(a.name)}</AvatarFallback>
+                      <AvatarFallback className="text-2xs">{initials(a.name)}</AvatarFallback>
                     </Avatar>
                   ))}
                 </span>

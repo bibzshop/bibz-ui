@@ -120,7 +120,7 @@ function FlowLabeledHandle({
     >
       <FlowHandle position={position} className={handleClassName} {...props} />
       <span className={cn("text-foreground select-none", labelClassName)}>{title}</span>
-      {hint ? <span className="font-mono text-[0.6875rem] text-muted-foreground">{hint}</span> : null}
+      {hint ? <span className="font-mono text-2xs text-muted-foreground">{hint}</span> : null}
     </div>
   );
 }

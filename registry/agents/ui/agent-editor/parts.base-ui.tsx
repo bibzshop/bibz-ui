@@ -142,7 +142,7 @@ function Tile({
       </span>
       <span
         className={cn(
-          "w-full truncate text-[0.6875rem] leading-none text-muted-foreground",
+          "w-full truncate text-2xs leading-none text-muted-foreground",
           selected && "font-medium text-foreground",
         )}
       >

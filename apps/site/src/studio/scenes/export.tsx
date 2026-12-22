@@ -48,7 +48,7 @@ function JsonEditor({ theme, onChange }: { theme: Theme; onChange: (next: ThemeU
         }}
         className="font-mono text-xs leading-snug"
       />
-      {error && <p className="font-mono text-[11px] text-destructive">{error}</p>}
+      {error && <p className="font-mono text-2xs text-destructive">{error}</p>}
     </div>
   );
 }

@@ -569,9 +569,7 @@ function IconPickerGrid({ className, ...props }: React.ComponentProps<"div">) {
     >
       {categories.map((category) => (
         <div key={category.name} className="mb-2.5 last:mb-0 [content-visibility:auto]">
-          <p className="mb-1 text-[0.65rem] font-medium tracking-wider text-muted-foreground uppercase">
-            {category.name}
-          </p>
+          <p className="mb-1 text-2xs font-medium tracking-wider text-muted-foreground uppercase">{category.name}</p>
           <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
             {category.items.map(({ id, icon: Icon }) => (
               <button

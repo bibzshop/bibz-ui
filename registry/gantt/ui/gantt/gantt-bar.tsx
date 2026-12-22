@@ -414,7 +414,7 @@ function GanttBar<TData = unknown>({
         props.onBlur?.(e);
       }}
       className={cn(
-        "group/gantt-bar-group text-foreground @container relative flex w-full min-w-0 cursor-pointer touch-none items-center gap-1.5 overflow-hidden rounded-[0.3125rem] px-1.5 text-start text-[0.6875rem] leading-none font-medium tracking-[-0.005em] select-none",
+        "group/gantt-bar-group text-foreground @container relative flex w-full min-w-0 cursor-pointer touch-none items-center gap-1.5 overflow-hidden rounded-[0.3125rem] px-1.5 text-start text-2xs leading-none font-medium tracking-[-0.005em] select-none",
         "transition-[background-color,box-shadow] duration-fast",
         "focus-visible:ring-ring/50 outline-none focus-visible:ring-2",
         // hairline body: a light tint inside a 1px ring of the series colour,

@@ -2111,14 +2111,14 @@ function SidebarMenuBadge({ className, ...props }: React.ComponentProps<"div">) 
       data-slot="sidebar-menu-badge"
       data-sidebar="menu-badge"
       className={cn(
-        "pointer-events-none absolute right-2 z-10 flex h-5 min-w-5 items-center justify-center rounded-(--badge-radius) px-1.5 text-[11px] font-medium text-sidebar-foreground/70 tabular-nums select-none transition-colors duration-fast",
+        "pointer-events-none absolute right-2 z-10 flex h-5 min-w-5 items-center justify-center rounded-(--badge-radius) px-1.5 text-2xs font-medium text-sidebar-foreground/70 tabular-nums select-none transition-colors duration-fast",
         "peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[active=true]/menu-button:text-sidebar-accent-foreground",
         "peer-data-[size=sm]/menu-button:top-1",
         "peer-data-[size=default]/menu-button:top-1.75",
         "peer-data-[size=lg]/menu-button:top-3.5",
         "group-data-[design=organic]:text-muted-foreground peer-data-[active=true]/menu-button:group-data-[design=organic]:text-foreground",
         // In flyout / icon mode show compact corner pill badge
-        "group-data-[collapsible=icon]:-top-1! group-data-[collapsible=icon]:-right-1! group-data-[collapsible=icon]:h-4 group-data-[collapsible=icon]:min-w-4 group-data-[collapsible=icon]:rounded-full group-data-[collapsible=icon]:bg-primary group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:text-[10px] group-data-[collapsible=icon]:font-semibold group-data-[collapsible=icon]:text-primary-foreground",
+        "group-data-[collapsible=icon]:-top-1! group-data-[collapsible=icon]:-right-1! group-data-[collapsible=icon]:h-4 group-data-[collapsible=icon]:min-w-4 group-data-[collapsible=icon]:rounded-full group-data-[collapsible=icon]:bg-primary group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:text-2xs group-data-[collapsible=icon]:font-semibold group-data-[collapsible=icon]:text-primary-foreground",
         className,
       )}
       {...props}
@@ -2280,7 +2280,7 @@ function SidebarBranchTrigger({
       {icon}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {badge !== undefined ? (
-        <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted/80 px-1.5 py-0.5 text-[11px] leading-none font-medium text-muted-foreground tabular-nums group-data-[collapsible=icon]:hidden">
+        <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted/80 px-1.5 py-0.5 text-2xs leading-none font-medium text-muted-foreground tabular-nums group-data-[collapsible=icon]:hidden">
           {badge}
         </span>
       ) : null}
@@ -2635,7 +2635,7 @@ function SidebarBranchItem({
             ) : null}
             <span className="min-w-0 flex-1 truncate">{children}</span>
             {badge !== undefined ? (
-              <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted/80 px-1.5 py-0.5 text-[10px] leading-none font-medium text-muted-foreground tabular-nums">
+              <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted/80 px-1.5 py-0.5 text-2xs leading-none font-medium text-muted-foreground tabular-nums">
                 {badge}
               </span>
             ) : null}
@@ -2996,7 +2996,7 @@ function SidebarFlyoutItem({
         ) : null}
       </span>
       {badge !== undefined ? (
-        <span className="shrink-0 rounded-(--badge-radius) bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+        <span className="shrink-0 rounded-(--badge-radius) bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground tabular-nums">
           {badge}
         </span>
       ) : null}
@@ -3147,10 +3147,10 @@ function ChoiceRow<T extends string>({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span id={labelId} className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+        <span id={labelId} className="text-2xs font-medium tracking-wide text-muted-foreground uppercase">
           {label}
         </span>
-        {note ? <span className="text-[10px] text-muted-foreground/80">{note}</span> : null}
+        {note ? <span className="text-2xs text-muted-foreground/80">{note}</span> : null}
       </div>
       <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-1">
         {options.map((opt) => {
@@ -3230,12 +3230,12 @@ function SidebarCustomizer({
     >
       <div className="flex flex-col gap-1.5 border-b border-line pb-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Presets</span>
+          <span className="text-2xs font-medium tracking-wide text-muted-foreground uppercase">Presets</span>
           <button
             type="button"
             data-slot="sidebar-customizer-copy"
             onClick={handleCopyConfig}
-            className="inline-flex items-center gap-1 rounded-(--button-radius) border border-line bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex items-center gap-1 rounded-(--button-radius) border border-line bg-background px-2 py-0.5 text-2xs font-medium text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             {copied ? <CheckIcon className="size-3 text-primary" /> : <CopyIcon className="size-3" />}
             <span>{copied ? "Copied" : "Copy config"}</span>
@@ -3317,9 +3317,7 @@ function SidebarCustomizer({
       />
       {sections && sections.length > 0 && onToggleSection ? (
         <div className="flex flex-col gap-1.5 border-t border-line pt-3">
-          <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-            Compose sections
-          </span>
+          <span className="text-2xs font-medium tracking-wide text-muted-foreground uppercase">Compose sections</span>
           <div className="flex flex-wrap gap-1.5">
             {sections.map((section, index) =>
               onReorderSection ? (

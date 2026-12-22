@@ -367,7 +367,7 @@ export function ViewsRoadmap({
                           >
                             <div className="flex flex-col gap-2">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-[10px] text-muted-foreground">{task.key}</span>
+                                <span className="font-mono text-2xs text-muted-foreground">{task.key}</span>
                                 <span
                                   className="size-2 rounded-full"
                                   style={{ background: AREA_META[task.area].token }}
@@ -375,7 +375,7 @@ export function ViewsRoadmap({
                                 />
                               </div>
                               <p className="text-xs font-medium leading-snug text-foreground">{task.title}</p>
-                              <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                              <div className="flex items-center justify-between gap-2 text-2xs text-muted-foreground">
                                 <span className="truncate">{task.owner}</span>
                                 <span className="font-mono tabular-nums">{task.progress}%</span>
                               </div>
@@ -390,7 +390,7 @@ export function ViewsRoadmap({
               <KanbanOverlay<RoadmapTask>>
                 {(task) => (
                   <div className="rounded-(--card-radius) border border-primary/40 bg-surface-raised surface-raised p-3 shadow-lg">
-                    <span className="font-mono text-[10px] text-muted-foreground">{task.key}</span>
+                    <span className="font-mono text-2xs text-muted-foreground">{task.key}</span>
                     <p className="mt-1 text-xs font-medium text-foreground">{task.title}</p>
                   </div>
                 )}

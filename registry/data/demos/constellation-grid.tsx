@@ -220,7 +220,7 @@ export default function ConstellationGridDemo() {
   }));
 
   const slider = (label: string, key: keyof TuningState, min: number, max: number, step: number, unit = "") => (
-    <label className="flex flex-col gap-1 text-[11px]">
+    <label className="flex flex-col gap-1 text-2xs">
       <span className="flex items-center justify-between font-mono text-muted-foreground">
         <span>{label}</span>
         <span className="text-foreground tabular-nums">
@@ -265,7 +265,7 @@ export default function ConstellationGridDemo() {
               key={label}
               type="button"
               onClick={() => setTuning(preset)}
-              className="rounded-(--button-radius) border border-line bg-surface-raised px-2 py-1 font-mono text-[11px] text-muted-foreground press hover:text-foreground"
+              className="rounded-(--button-radius) border border-line bg-surface-raised px-2 py-1 font-mono text-2xs text-muted-foreground press hover:text-foreground"
             >
               {label}
             </button>
@@ -291,7 +291,7 @@ export default function ConstellationGridDemo() {
           {/* Shape selector row */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle pb-2.5">
             <div className="flex flex-wrap items-center gap-1">
-              <span className="mr-1 font-mono text-[11px] text-muted-foreground">shape</span>
+              <span className="mr-1 font-mono text-2xs text-muted-foreground">shape</span>
               {SHAPES.map((s) => (
                 <button
                   key={s.id}
@@ -299,8 +299,8 @@ export default function ConstellationGridDemo() {
                   onClick={() => setTuning((t) => ({ ...t, tileShape: s.id }))}
                   className={
                     tuning.tileShape === s.id
-                      ? "rounded-(--button-radius) bg-primary px-2 py-0.5 font-mono text-[11px] font-medium text-primary-foreground press"
-                      : "rounded-(--button-radius) border border-line bg-background px-2 py-0.5 font-mono text-[11px] text-muted-foreground press hover:text-foreground"
+                      ? "rounded-(--button-radius) bg-primary px-2 py-0.5 font-mono text-2xs font-medium text-primary-foreground press"
+                      : "rounded-(--button-radius) border border-line bg-background px-2 py-0.5 font-mono text-2xs text-muted-foreground press hover:text-foreground"
                   }
                 >
                   {s.label}
@@ -311,7 +311,7 @@ export default function ConstellationGridDemo() {
               <button
                 type="button"
                 onClick={() => setTuning((t) => ({ ...t, layout: t.layout === "brick" ? "grid" : "brick" }))}
-                className="h-6 rounded-(--button-radius) border border-line bg-background px-2 font-mono text-[11px] text-foreground hover:bg-accent"
+                className="h-6 rounded-(--button-radius) border border-line bg-background px-2 font-mono text-2xs text-foreground hover:bg-accent"
               >
                 layout:{tuning.layout}
               </button>
@@ -320,8 +320,8 @@ export default function ConstellationGridDemo() {
                 onClick={() => setTuning((t) => ({ ...t, snap: !t.snap }))}
                 className={
                   tuning.snap
-                    ? "h-6 rounded-(--button-radius) border border-primary/40 bg-primary/10 px-2 font-mono text-[11px] text-primary"
-                    : "h-6 rounded-(--button-radius) border border-line bg-background px-2 font-mono text-[11px] text-muted-foreground"
+                    ? "h-6 rounded-(--button-radius) border border-primary/40 bg-primary/10 px-2 font-mono text-2xs text-primary"
+                    : "h-6 rounded-(--button-radius) border border-line bg-background px-2 font-mono text-2xs text-muted-foreground"
                 }
               >
                 snap:{tuning.snap ? "on" : "off"}

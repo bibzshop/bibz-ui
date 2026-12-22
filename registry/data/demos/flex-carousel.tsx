@@ -105,8 +105,8 @@ export default function FlexCarouselDemo() {
                 onClick={() => setFlexibility(p.value)}
                 className={
                   Math.abs(flexibility - p.value) < 0.01
-                    ? "rounded-(--button-radius) bg-primary px-2 py-1 font-mono text-[11px] font-medium text-primary-foreground press"
-                    : "rounded-(--button-radius) border border-line bg-surface-raised px-2 py-1 font-mono text-[11px] text-muted-foreground press hover:text-foreground"
+                    ? "rounded-(--button-radius) bg-primary px-2 py-1 font-mono text-2xs font-medium text-primary-foreground press"
+                    : "rounded-(--button-radius) border border-line bg-surface-raised px-2 py-1 font-mono text-2xs text-muted-foreground press hover:text-foreground"
                 }
               >
                 {p.label}

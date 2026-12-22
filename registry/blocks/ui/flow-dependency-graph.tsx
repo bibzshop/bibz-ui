@@ -116,7 +116,7 @@ function PackageChip({
         <kind.icon aria-hidden />
       </span>
       <span className="font-mono text-xs font-medium whitespace-nowrap">{data.name}</span>
-      <span className="font-mono text-[0.6875rem] text-muted-foreground">{data.version}</span>
+      <span className="font-mono text-2xs text-muted-foreground">{data.version}</span>
       {data.dependencies ? <FlowHandle type="source" position={sourcePosition} isConnectable={false} /> : null}
     </div>
   );

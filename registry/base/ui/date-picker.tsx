@@ -394,16 +394,16 @@ function DatePickerContent({ className, children, onKeyDown, ...props }: React.C
         {showShortcutHint ? (
           <div
             data-slot="date-picker-hint"
-            className="flex items-center justify-between gap-3 border-t border-border/60 bg-muted/25 px-3 py-1.5 text-[11px] text-muted-foreground"
+            className="flex items-center justify-between gap-3 border-t border-border/60 bg-muted/25 px-3 py-1.5 text-2xs text-muted-foreground"
           >
             <span className="inline-flex items-center gap-1.5">
-              <kbd className="inline-flex h-4 min-w-4 items-center justify-center rounded border border-border/80 bg-background/70 px-1 font-mono text-[10px] text-foreground">
+              <kbd className="inline-flex h-4 min-w-4 items-center justify-center rounded border border-border/80 bg-background/70 px-1 font-mono text-2xs text-foreground">
                 T
               </kbd>
               <span>Today</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <kbd className="inline-flex h-4 items-center justify-center rounded border border-border/80 bg-background/70 px-1 font-mono text-[10px] text-foreground">
+              <kbd className="inline-flex h-4 items-center justify-center rounded border border-border/80 bg-background/70 px-1 font-mono text-2xs text-foreground">
                 Esc
               </kbd>
               <span>Close</span>
@@ -436,7 +436,7 @@ function DatePickerPresets({
       )}
       {...props}
     >
-      <span className="hidden px-2 pt-0.5 pb-1 text-[10px] font-medium tracking-wider text-muted-foreground uppercase sm:block">
+      <span className="hidden px-2 pt-0.5 pb-1 text-2xs font-medium tracking-wider text-muted-foreground uppercase sm:block">
         Quick select
       </span>
       {presets.map((preset) => {

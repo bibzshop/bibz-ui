@@ -250,7 +250,7 @@ function IconExplorerPanel({ onEditInBuilder }: { onEditInBuilder: (name: string
                   )}
                 >
                   {Icon && <Icon className="size-6" />}
-                  <span className="w-full truncate text-center text-[11px]">{name}</span>
+                  <span className="w-full truncate text-center text-2xs">{name}</span>
                   {own === false && (
                     <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-muted-foreground/60" />
                   )}
@@ -328,7 +328,7 @@ export function IconsPage() {
           >
             <Search className="size-4" />
             <span>Explorer</span>
-            <span className="rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+            <span className="rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-2xs text-muted-foreground">
               {Icons.ICON_NAMES.length}
             </span>
           </button>
@@ -347,7 +347,7 @@ export function IconsPage() {
           >
             <Grid3x3 className="size-4" />
             <span>Icon Builder</span>
-            <span className="inline-flex items-center gap-0.5 rounded bg-primary/12 px-1.5 py-0.5 font-mono text-[10px] text-primary">
+            <span className="inline-flex items-center gap-0.5 rounded bg-primary/12 px-1.5 py-0.5 font-mono text-2xs text-primary">
               <Sparkles className="size-2.5" />
               Studio
             </span>

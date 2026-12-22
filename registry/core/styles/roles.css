@@ -81,11 +81,11 @@
   /* The sidebar rail's own ground wash. */
   --rail-sheen: none;
 
-  /* Text, strongest to faintest. `muted` clears 4.5:1 on every surface;
-     `subtle` is for hints and placeholders only. */
+  /* Text, strongest to faintest. `muted` and `subtle` both clear 4.5:1 on every
+     surface: a style may go quieter, never unreadable. */
   --text: oklch(0.145 0 0);
-  --text-muted: oklch(0.5 0 0);
-  --text-subtle: oklch(0.62 0 0);
+  --text-muted: oklch(0.47 0 0);
+  --text-subtle: oklch(0.535 0 0);
 
   /* Lines. `control` is the outline of a form control. */
   --line-subtle: oklch(0.95 0 0);
@@ -158,7 +158,7 @@
 
   --text: oklch(0.985 0 0);
   --text-muted: oklch(0.708 0 0);
-  --text-subtle: oklch(0.556 0 0);
+  --text-subtle: oklch(0.65 0 0);
 
   --line-subtle: oklch(1 0 0 / 0.06);
   --line: oklch(1 0 0 / 0.1);
@@ -174,6 +174,29 @@
   --control-fill-outline: color-mix(in oklab, var(--line-control) 30%, transparent);
   --control-fill-outline-hover: color-mix(in oklab, var(--line-control) 55%, transparent);
   --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
+}
+
+/* ── inks: the accent and the status colours, as text ───────────────────────────
+   A fill is picked to carry a label, so it is often too light to be read as text. Each
+   ink is its fill, held to a lightness that clears 4.5:1 on a surface and on its own
+   tint. `text-primary`, `text-success`… resolve to these (bibz.css); fills and borders
+   keep the plain colour. Derived, so a palette, a style or a custom accent follows. */
+:root,
+[data-skin],
+[data-palette],
+[data-light] {
+  --ink-floor: 0;
+  --ink-ceiling: 0.47;
+  --primary-ink: oklch(from var(--primary) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h);
+  --destructive-ink: oklch(from var(--destructive) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h);
+  --success-ink: oklch(from var(--success) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h);
+  --warning-ink: oklch(from var(--warning) clamp(var(--ink-floor), l, var(--ink-ceiling)) calc(c * 0.8) calc(h - 10));
+  --info-ink: oklch(from var(--info) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h);
+}
+.dark,
+:where(.dark, .dark :not([data-light], [data-light] *)):is([data-skin], [data-palette]) {
+  --ink-floor: 0.74;
+  --ink-ceiling: 1;
 }
 
 /* ── aliases: shadcn + component tokens, expressed as roles ───────────────── */

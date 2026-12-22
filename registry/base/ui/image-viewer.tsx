@@ -411,7 +411,7 @@ function ViewerStage({
           <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-primary/55" />
           <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-primary/55" />
           <div className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary bg-background/40" />
-          <span className="fx-glass absolute bottom-2 left-1/2 -translate-x-1/2 rounded-pill border border-line px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-foreground">
+          <span className="fx-glass absolute bottom-2 left-1/2 -translate-x-1/2 rounded-pill border border-line px-1.5 py-0.5 font-mono text-2xs font-medium tabular-nums text-foreground">
             {loupeZoom.toFixed(1)}×
           </span>
         </div>
@@ -424,7 +424,7 @@ function ViewerStage({
       >
         <div className="pointer-events-auto flex items-center gap-1.5">
           {itemCount > 1 ? (
-            <span className="fx-glass inline-flex items-center rounded-pill border border-line px-2.5 py-1 font-mono text-[11px] font-medium tabular-nums text-foreground">
+            <span className="fx-glass inline-flex items-center rounded-pill border border-line px-2.5 py-1 font-mono text-2xs font-medium tabular-nums text-foreground">
               {String(activeIndex + 1).padStart(2, "0")} / {String(itemCount).padStart(2, "0")}
             </span>
           ) : null}
@@ -452,7 +452,7 @@ function ViewerStage({
                 aria-pressed={active}
                 onClick={() => onMediaModeChange(opt.value)}
                 className={cn(
-                  "rounded-pill px-2 py-0.5 text-[11px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "rounded-pill px-2 py-0.5 text-2xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "bg-primary text-primary-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground",
@@ -512,7 +512,7 @@ function ViewerStage({
 
           <span
             aria-live="polite"
-            className="min-w-12 text-center font-mono text-[11px] font-medium tabular-nums text-foreground"
+            className="min-w-12 text-center font-mono text-2xs font-medium tabular-nums text-foreground"
           >
             {Math.round(zoom * 100)}%
           </span>
@@ -545,7 +545,7 @@ function ViewerStage({
             aria-pressed={loupeEnabled}
             onClick={onToggleLoupe}
             className={cn(
-              "inline-flex h-7 items-center gap-1 rounded-pill px-2 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex h-7 items-center gap-1 rounded-pill px-2 text-2xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring",
               loupeEnabled ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-accent",
             )}
           >
@@ -690,7 +690,7 @@ export function ImageViewer({
               {metaItems.map((entry, idx) => (
                 <span
                   key={entry.key ?? `${entry.value}-${idx}`}
-                  className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface-sunken surface-sunken px-2 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground"
+                  className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface-sunken surface-sunken px-2 py-0.5 font-mono text-2xs tabular-nums text-muted-foreground"
                 >
                   {entry.key ? <span className="text-foreground/70">{entry.key}:</span> : null}
                   <span className="text-foreground">{entry.value}</span>
@@ -732,7 +732,7 @@ export function ImageViewer({
                   data-dither-raw={mediaMode === "original" ? "true" : undefined}
                   className="block size-full object-cover"
                 />
-                <span className="absolute right-1 bottom-1 rounded-xs bg-surface-overlay/85 surface-overlay px-1 font-mono text-[9px] tabular-nums text-foreground">
+                <span className="absolute right-1 bottom-1 rounded-xs bg-surface-overlay/85 surface-overlay px-1 font-mono text-2xs tabular-nums text-foreground">
                   {String(idx + 1).padStart(2, "0")}
                 </span>
               </button>

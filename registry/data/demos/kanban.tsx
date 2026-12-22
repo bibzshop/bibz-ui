@@ -59,7 +59,7 @@ function TaskBody({ task }: { task: Task }) {
       <p className="font-medium leading-snug">{task.title}</p>
       <div className="mt-2 flex items-center justify-between">
         <Badge variant="secondary">{task.tag}</Badge>
-        <span className="grid size-6 place-items-center rounded-full bg-muted text-[10px] font-semibold text-muted-foreground">
+        <span className="grid size-6 place-items-center rounded-full bg-muted text-2xs font-semibold text-muted-foreground">
           {task.owner}
         </span>
       </div>

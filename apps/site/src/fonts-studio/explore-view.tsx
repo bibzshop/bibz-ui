@@ -81,7 +81,7 @@ function FontSpecimenCard({
           <Badge variant="outline" size="sm">
             {GENRE_SHORT[font.genre]}
           </Badge>
-          <span className="font-mono text-[11px] text-muted-foreground">{variable ? "var" : "static"}</span>
+          <span className="font-mono text-2xs text-muted-foreground">{variable ? "var" : "static"}</span>
         </div>
         <Button
           type="button"
@@ -122,7 +122,7 @@ function FontSpecimenCard({
         >
           {WATERFALL_STEPS.map((px) => (
             <div key={px} className="flex items-baseline gap-3">
-              <span className="w-9 shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">{px}px</span>
+              <span className="w-9 shrink-0 font-mono text-2xs text-muted-foreground tabular-nums">{px}px</span>
               <p
                 className="min-w-0 flex-1 truncate"
                 style={{
@@ -142,7 +142,7 @@ function FontSpecimenCard({
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-0.5 text-[11px] text-muted-foreground">Set as:</span>
+          <span className="mr-0.5 text-2xs text-muted-foreground">Set as:</span>
           {ROLE_META.map(({ role, label }) => {
             const active = theme.fonts[role] === id;
             const natural = (font.roles as readonly FontRole[]).includes(role);
@@ -168,7 +168,7 @@ function FontSpecimenCard({
         </div>
       </div>
 
-      <div className="flex items-center gap-1 rounded-md bg-surface-sunken py-1 pr-1 pl-2.5 font-mono text-[11px] text-muted-foreground">
+      <div className="flex items-center gap-1 rounded-md bg-surface-sunken py-1 pr-1 pl-2.5 font-mono text-2xs text-muted-foreground">
         <span className="flex-1 truncate">{install}</span>
         <CopyButton text={install} />
       </div>

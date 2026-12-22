@@ -343,7 +343,7 @@ export default function SidebarDemo() {
                     <DropdownMenuContent align="start" className="w-52">
                       {WORKSPACES.map((ws) => (
                         <DropdownMenuItem key={ws.id} onSelect={() => setWorkspaceId(ws.id)}>
-                          <span className="flex size-5 shrink-0 items-center justify-center rounded bg-muted text-[10px] font-semibold">
+                          <span className="flex size-5 shrink-0 items-center justify-center rounded bg-muted text-2xs font-semibold">
                             {ws.code}
                           </span>
                           <span className="flex-1 truncate">{ws.name}</span>
@@ -387,7 +387,7 @@ export default function SidebarDemo() {
                 ) : headerKind === "cta" ? (
                   <div className="flex flex-col gap-1.5 px-1 py-0.5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
                     <div className="flex items-center gap-2">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-[11px] font-bold text-primary-foreground">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-2xs font-bold text-primary-foreground">
                         BU
                       </span>
                       <span className="truncate text-sm font-semibold group-data-[collapsible=icon]:hidden">
@@ -499,7 +499,7 @@ export default function SidebarDemo() {
                   </Avatar>
                   <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
                     <p className="truncate text-xs leading-tight font-medium">Nadia Rahman</p>
-                    <p className="truncate text-[11px] opacity-60">nadia@bibz.dev</p>
+                    <p className="truncate text-2xs opacity-60">nadia@bibz.dev</p>
                   </div>
                 </div>
               </SidebarFooter>
@@ -575,7 +575,7 @@ export default function SidebarDemo() {
                   {appearance.design}
                 </Badge>
                 {sidebarWidthPx && !mobilePreview ? (
-                  <Badge variant="outline" className="hidden font-mono text-[10px] sm:inline-flex">
+                  <Badge variant="outline" className="hidden font-mono text-2xs sm:inline-flex">
                     {sidebarWidthPx}px
                   </Badge>
                 ) : null}
@@ -616,7 +616,7 @@ export default function SidebarDemo() {
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 rounded-(--card-radius) border border-line bg-surface-raised p-3 text-xs">
-                <span className="mr-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                <span className="mr-1 text-2xs font-medium tracking-wide text-muted-foreground uppercase">
                   Header slot
                 </span>
                 {HEADER_OPTIONS.map((opt) => (
@@ -635,7 +635,7 @@ export default function SidebarDemo() {
                     {opt.label}
                   </button>
                 ))}
-                <span className="ml-auto hidden text-[11px] text-muted-foreground lg:inline">
+                <span className="ml-auto hidden text-2xs text-muted-foreground lg:inline">
                   Drag the sidebar edge to resize
                 </span>
               </div>
@@ -648,7 +648,7 @@ export default function SidebarDemo() {
 
               {mobilePreview && appearance.mobileMode !== "sheet" ? (
                 <div className="flex flex-wrap items-center gap-1.5 rounded-(--card-radius) border border-line bg-surface-raised p-3 text-xs">
-                  <span className="mr-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                  <span className="mr-1 text-2xs font-medium tracking-wide text-muted-foreground uppercase">
                     Bar layout
                   </span>
                   <button
@@ -872,7 +872,7 @@ function FlyoutRailVariant() {
             </div>
             <SidebarFlyoutFooter>
               <span>Jump to a section</span>
-              <span className="rounded-md border border-line bg-background px-1.5 py-0.5 font-mono text-[11px]">
+              <span className="rounded-md border border-line bg-background px-1.5 py-0.5 font-mono text-2xs">
                 1 to 5
               </span>
             </SidebarFlyoutFooter>
@@ -1052,10 +1052,10 @@ function MultiSidebarMailVariant() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className={cn("truncate text-xs", t.unread ? "font-semibold" : "font-medium")}>{t.from}</span>
-                  <span className="shrink-0 text-[10px] text-muted-foreground">{t.time}</span>
+                  <span className="shrink-0 text-2xs text-muted-foreground">{t.time}</span>
                 </div>
                 <span className="truncate text-xs font-medium text-foreground">{t.subject}</span>
-                <span className="truncate text-[11px] text-muted-foreground">{t.preview}</span>
+                <span className="truncate text-2xs text-muted-foreground">{t.preview}</span>
               </button>
             ))}
           </SidebarContent>
@@ -1098,7 +1098,7 @@ function MultiSidebarMailVariant() {
             <p className="font-medium text-foreground">{selected.from}</p>
             <p className="text-muted-foreground">Product Design</p>
             <SidebarSeparator className="mx-0 my-2" />
-            <p className="text-[11px] text-muted-foreground">3 shared threads · 2 attachments</p>
+            <p className="text-2xs text-muted-foreground">3 shared threads · 2 attachments</p>
           </SidebarContent>
         </Sidebar>
       </SidebarProvider>

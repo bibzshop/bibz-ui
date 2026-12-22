@@ -157,7 +157,7 @@ export function GitStatusMark({
       data-status={status}
       title={label ?? GIT_STATUS_LABELS[status]}
       className={cn(
-        "flex size-4 shrink-0 items-center justify-center rounded-[3px] font-medium font-mono text-[10px]",
+        "flex size-4 shrink-0 items-center justify-center rounded-[3px] font-medium font-mono text-2xs",
         GIT_MARK[status] ?? "bg-warning/15 text-warning-ink",
         className,
       )}

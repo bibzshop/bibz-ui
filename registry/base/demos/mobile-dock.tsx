@@ -77,7 +77,7 @@ function PhoneStage({
 
       <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-4 pb-24">
         <div className="rounded-xl border border-line bg-surface-raised p-3.5">
-          <p className="text-[11px] font-medium text-muted-foreground uppercase">Swipe up on the dock</p>
+          <p className="text-2xs font-medium text-muted-foreground uppercase">Swipe up on the dock</p>
           <p className="mt-1 text-base font-semibold">{activeLabel}</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Drag the bar upward (or tap its grip handle) to reveal the overflow sheet underneath — no &ldquo;...&rdquo;
@@ -93,11 +93,11 @@ function PhoneStage({
 
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-xl border border-line bg-surface-raised p-3">
-            <p className="text-[11px] text-muted-foreground">Velocity</p>
+            <p className="text-2xs text-muted-foreground">Velocity</p>
             <p className="mt-0.5 text-sm font-semibold">+18.4%</p>
           </div>
           <div className="rounded-xl border border-line bg-surface-raised p-3">
-            <p className="text-[11px] text-muted-foreground">Active tasks</p>
+            <p className="text-2xs text-muted-foreground">Active tasks</p>
             <p className="mt-0.5 text-sm font-semibold">14 open</p>
           </div>
         </div>

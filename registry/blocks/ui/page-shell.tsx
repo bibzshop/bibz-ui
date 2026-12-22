@@ -303,7 +303,7 @@ export function PageShell({
           <Separator />
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">Rollout policy</span>
-            <Badge variant="outline" className="text-[11px]">
+            <Badge variant="outline" className="text-2xs">
               10% canary
             </Badge>
           </div>
@@ -414,7 +414,7 @@ export function PageShell({
                   <TabsTrigger key={tab.id} value={tab.id} className="gap-1.5">
                     <span>{tab.label}</span>
                     {tab.count !== undefined && (
-                      <Badge variant="secondary" className="h-4 min-w-4 px-1 font-mono text-[10px] tabular-nums">
+                      <Badge variant="secondary" className="h-4 min-w-4 px-1 font-mono text-2xs tabular-nums">
                         {tab.count}
                       </Badge>
                     )}
@@ -580,7 +580,7 @@ export function PageShell({
                       </div>
                       <CardDescription className="pt-1 text-xs leading-relaxed">{item.summary}</CardDescription>
                     </CardHeader>
-                    <CardContent className="flex items-center justify-between pt-0 text-[11px] text-muted-foreground">
+                    <CardContent className="flex items-center justify-between pt-0 text-2xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1 font-mono">
                         <GitBranch className="size-3" />
                         {item.branch}
@@ -620,7 +620,7 @@ export function PageShell({
                         </div>
                         <p className="m-0 text-xs text-muted-foreground">{item.summary}</p>
                       </div>
-                      <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] text-muted-foreground">
+                      <div className="flex shrink-0 items-center gap-3 font-mono text-2xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
                           <GitBranch className="size-3" />
                           {item.branch}

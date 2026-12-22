@@ -329,7 +329,7 @@ export default function DuelDemo() {
         </div>
 
         <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-2xs tracking-wider text-muted-foreground uppercase">
             <Sparkles className="size-3 text-primary" />
             Effect
           </span>

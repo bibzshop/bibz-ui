@@ -191,7 +191,7 @@ export default function DitherImageDemo() {
 
       <div className="grid gap-3 rounded-(--card-radius) border border-line bg-surface-raised p-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">mode</span>
+          <span className="font-mono text-2xs uppercase tracking-wider text-muted-foreground">mode</span>
           <div className="flex flex-wrap gap-1">
             {MODES.map((m) => (
               <button
@@ -211,7 +211,7 @@ export default function DitherImageDemo() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">tone</span>
+          <span className="font-mono text-2xs uppercase tracking-wider text-muted-foreground">tone</span>
           <div className="flex flex-wrap gap-1">
             {TONES.map((t) => (
               <button
@@ -231,7 +231,7 @@ export default function DitherImageDemo() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">cellSize</span>
+          <span className="font-mono text-2xs uppercase tracking-wider text-muted-foreground">cellSize</span>
           <div className="flex flex-wrap gap-1">
             {CELLS.map((size) => (
               <button

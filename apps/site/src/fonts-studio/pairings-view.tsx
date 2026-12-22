@@ -85,7 +85,7 @@ function PairingPresetCard({
           {pairing.vibe}
         </Badge>
         {active && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-primary">
+          <span className="inline-flex items-center gap-1 text-2xs font-medium text-primary">
             <Check className="size-3" />
             Active
           </span>
@@ -105,7 +105,7 @@ function PairingPresetCard({
       </div>
 
       <div
-        className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line/70 pt-2 text-[11px] text-muted-foreground"
+        className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line/70 pt-2 text-2xs text-muted-foreground"
         style={{ fontFamily: codeFont.family }}
       >
         <span className="truncate text-foreground/85">{displayFont.name}</span>
@@ -296,14 +296,14 @@ export function PairingsView({
             <div key={slot.role} className="space-y-1.5 rounded-md border border-line bg-background p-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-foreground">{slot.label}</span>
-                <code className="font-mono text-[11px] text-muted-foreground">{slot.token}</code>
+                <code className="font-mono text-2xs text-muted-foreground">{slot.token}</code>
               </div>
               <FontPicker
                 value={slot.font.id as FontId}
                 onChange={slot.onChange}
                 ariaLabel={`Select ${slot.label} font`}
               />
-              <div className="flex items-center justify-between pt-0.5 text-[11px] text-muted-foreground">
+              <div className="flex items-center justify-between pt-0.5 text-2xs text-muted-foreground">
                 <span>{GENRE_SHORT[slot.font.genre]}</span>
                 <span className="truncate font-mono">{slot.font.pkg}</span>
               </div>
@@ -354,7 +354,7 @@ export function PairingsView({
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className="inline-flex items-center gap-1.5 text-[11px] tracking-wider text-muted-foreground uppercase"
+                    className="inline-flex items-center gap-1.5 text-2xs tracking-wider text-muted-foreground uppercase"
                     style={{ fontFamily: codeFont.family }}
                   >
                     <BookOpen className="size-3.5" />
@@ -423,7 +423,7 @@ export function PairingsView({
                     <p className="text-sm font-medium text-foreground" style={{ fontFamily: bodyFont.family }}>
                       Camille Laurent
                     </p>
-                    <p className="text-[11px] text-muted-foreground" style={{ fontFamily: codeFont.family }}>
+                    <p className="text-2xs text-muted-foreground" style={{ fontFamily: codeFont.family }}>
                       DEC 10, 2026 · DESIGN SYSTEMS
                     </p>
                   </div>
@@ -443,7 +443,7 @@ export function PairingsView({
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p
-                      className="text-[11px] tracking-wider text-muted-foreground uppercase"
+                      className="text-2xs tracking-wider text-muted-foreground uppercase"
                       style={{ fontFamily: codeFont.family }}
                     >
                       WORKSPACE TELEMETRY
@@ -478,7 +478,7 @@ export function PairingsView({
                         {kpi.value}
                       </p>
                       <p
-                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-success tabular-nums"
+                        className="mt-2 inline-flex items-center gap-1 text-2xs font-medium text-success tabular-nums"
                         style={{ fontFamily: codeFont.family }}
                       >
                         <TrendingUp className="size-3" />
@@ -491,7 +491,7 @@ export function PairingsView({
                 {/* Mini Breakdown Table */}
                 <div className="rounded-md border border-line/70 bg-background/70">
                   <div
-                    className="grid grid-cols-[1fr_auto_auto] gap-3 border-b border-line/70 px-3 py-2 text-[11px] text-muted-foreground uppercase"
+                    className="grid grid-cols-[1fr_auto_auto] gap-3 border-b border-line/70 px-3 py-2 text-2xs text-muted-foreground uppercase"
                     style={{ fontFamily: codeFont.family }}
                   >
                     <span>Cluster</span>
@@ -551,7 +551,7 @@ export function PairingsView({
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className="inline-flex items-center gap-1.5 text-[11px] tracking-wider text-muted-foreground uppercase"
+                    className="inline-flex items-center gap-1.5 text-2xs tracking-wider text-muted-foreground uppercase"
                     style={{ fontFamily: codeFont.family }}
                   >
                     <Code2 className="size-3.5" />
@@ -581,7 +581,7 @@ export function PairingsView({
                 {/* Code Card */}
                 <div className="overflow-hidden rounded-lg border border-line bg-surface-sunken">
                   <div
-                    className="flex items-center justify-between border-b border-line px-3 py-1.5 text-[11px] text-muted-foreground"
+                    className="flex items-center justify-between border-b border-line px-3 py-1.5 text-2xs text-muted-foreground"
                     style={{ fontFamily: codeFont.family }}
                   >
                     <span>theme.fonts.ts</span>
@@ -610,7 +610,7 @@ export const typography = {
                     <Terminal className="size-3.5 shrink-0 text-primary" />
                     <span className="truncate text-foreground">{installCmd}</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-success">
+                  <div className="flex flex-wrap items-center gap-2 text-2xs text-success">
                     <CheckCircle2 className="size-3.5 shrink-0" />
                     <span>3 font items resolved · bundled locally in 38ms</span>
                   </div>
@@ -637,7 +637,7 @@ export const typography = {
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className="inline-flex items-center gap-1.5 text-[11px] tracking-wider text-muted-foreground uppercase"
+                    className="inline-flex items-center gap-1.5 text-2xs tracking-wider text-muted-foreground uppercase"
                     style={{ fontFamily: codeFont.family }}
                   >
                     <Zap className="size-3.5" />
@@ -766,7 +766,7 @@ export const typography = {
 
                     <div className="rounded-md border border-line/70 bg-surface-sunken/40 p-3">
                       <p
-                        className="text-[11px] text-muted-foreground uppercase"
+                        className="text-2xs text-muted-foreground uppercase"
                         style={{ fontFamily: codeFont.family }}
                       >
                         TYPE SCALE HIERARCHY

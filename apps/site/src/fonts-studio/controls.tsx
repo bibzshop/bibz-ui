@@ -79,7 +79,7 @@ function ControlSlider({
     <div className="flex min-w-36 flex-1 flex-col gap-1.5">
       <div className="flex items-center justify-between text-xs">
         <span className="text-muted-foreground">{label}</span>
-        <span className="font-mono text-[11px] text-foreground tabular-nums">{valueText}</span>
+        <span className="font-mono text-2xs text-foreground tabular-nums">{valueText}</span>
       </div>
       <Slider
         aria-label={label}
@@ -161,7 +161,7 @@ export function TypographyControlBar({
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">Weight</span>
-            <span className="font-mono text-[11px] text-foreground tabular-nums">{controls.weight}</span>
+            <span className="font-mono text-2xs text-foreground tabular-nums">{controls.weight}</span>
           </div>
           <div className="flex items-center gap-0.5 rounded-md border border-line bg-background p-0.5">
             {WEIGHT_OPTIONS.map((w) => (
@@ -171,7 +171,7 @@ export function TypographyControlBar({
                 aria-pressed={controls.weight === w}
                 onClick={() => onChange({ ...controls, weight: w })}
                 className={cn(
-                  "cursor-pointer rounded-sm px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums transition-colors hover:text-foreground",
+                  "cursor-pointer rounded-sm px-1.5 py-0.5 font-mono text-2xs text-muted-foreground tabular-nums transition-colors hover:text-foreground",
                   controls.weight === w && "bg-primary text-primary-foreground hover:text-primary-foreground",
                 )}
               >

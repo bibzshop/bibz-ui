@@ -108,7 +108,7 @@ export default function EffectSurfaceDemo() {
                   <code className="font-mono text-foreground">ComponentEffectContext</code>.
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-2 text-2xs text-muted-foreground">
                 <span className="inline-block size-1.5 rounded-full bg-primary" />
                 <span>
                   {effect === "dither" || effect === "dot"

@@ -122,7 +122,7 @@ export function MotionScene({ theme }: { theme: Theme }) {
       >
         <div className="min-w-0">
           <div className="text-base leading-tight font-semibold type-display">{model.name}</div>
-          <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+          <div className="mt-0.5 font-mono text-2xs text-muted-foreground">
             {model.durations.base} ms · {model.easing.title.toLowerCase()} · stagger {model.stagger} ms
             {reduced ? " · reduced motion on" : ""}
           </div>
@@ -191,7 +191,7 @@ export function MotionScene({ theme }: { theme: Theme }) {
             </MotionStage>
           </Spot>
           {s !== 1 && (
-            <p className="mt-2 font-mono text-[11px] text-muted-foreground">
+            <p className="mt-2 font-mono text-2xs text-muted-foreground">
               Slowed to {speed === "0.5" ? "half" : "a fifth of the"} speed here only.
             </p>
           )}
@@ -253,7 +253,7 @@ export function MotionScene({ theme }: { theme: Theme }) {
               <TooltipContent>A tooltip</TooltipContent>
             </Tooltip>
           </Spot>
-          <p className="font-mono text-[11px] text-muted-foreground">
+          <p className="font-mono text-2xs text-muted-foreground">
             Real overlays at real speed. They also play the material's reveal ({revealSummary(theme).toLowerCase()}).
           </p>
         </Bench>

@@ -276,7 +276,7 @@ function TileGroup<T extends string>({
               {caption(option)}
             </span>
             {sub ? (
-              <span className="-mt-1 line-clamp-2 w-full text-[0.6875rem] leading-tight text-muted-foreground">
+              <span className="-mt-1 line-clamp-2 w-full text-2xs leading-tight text-muted-foreground">
                 {sub(option)}
               </span>
             ) : null}
@@ -510,7 +510,7 @@ function PersonaPalettePicker({ value, onValueChange, labels, className }: Perso
         <div key={title} className="contents">
           <span className="flex flex-col leading-tight">
             <span className="text-xs font-semibold tracking-tight">{title}</span>
-            <span className="text-[0.6875rem] text-muted-foreground">{titleCase(current)}</span>
+            <span className="text-2xs text-muted-foreground">{titleCase(current)}</span>
           </span>
           {picker}
         </div>

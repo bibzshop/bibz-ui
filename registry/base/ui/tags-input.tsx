@@ -268,7 +268,7 @@ function TagsInputField({ className, children, ...props }: React.ComponentProps<
                   data-full={full ? "true" : undefined}
                   aria-live="polite"
                   className={cn(
-                    "ms-auto inline-flex shrink-0 items-center rounded-(--badge-radius) border px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums transition-colors",
+                    "ms-auto inline-flex shrink-0 items-center rounded-(--badge-radius) border px-1.5 py-0.5 font-mono text-2xs leading-none tabular-nums transition-colors",
                     full
                       ? "border-destructive/30 bg-destructive/10 text-destructive"
                       : "border-border/70 bg-muted/60 text-muted-foreground",

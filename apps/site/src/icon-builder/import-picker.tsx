@@ -261,7 +261,7 @@ export function SourceDeck({
                   pixelSize={24}
                   className="text-foreground transition-transform group-hover:scale-110"
                 />
-                <span className="truncate text-[11px] font-medium">{tpl.name}</span>
+                <span className="truncate text-2xs font-medium">{tpl.name}</span>
               </button>
             );
           })}
@@ -297,7 +297,7 @@ export function SourceDeck({
           {/* Controls: Threshold, Padding, Invert */}
           <div className="grid gap-3 rounded-md border border-line bg-surface-sunken p-2.5 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-2xs">
                 <span className="text-muted-foreground">Threshold</span>
                 <span className="font-mono text-foreground">{Math.round(threshold * 100)}%</span>
               </div>
@@ -313,7 +313,7 @@ export function SourceDeck({
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-2xs">
                 <span className="text-muted-foreground">Padding</span>
                 <span className="font-mono text-foreground">{padding}px</span>
               </div>
@@ -356,7 +356,7 @@ export function SourceDeck({
                   )}
                 >
                   {IconComp && <IconComp className="size-4" />}
-                  <span className="w-full truncate text-center text-[9px]">{name}</span>
+                  <span className="w-full truncate text-center text-2xs">{name}</span>
                 </button>
               );
             })}
@@ -390,7 +390,7 @@ export function SourceDeck({
           {/* Seed, Symmetry & Density controls */}
           <div className="grid gap-2.5 rounded-md border border-line bg-surface-sunken p-2.5 sm:grid-cols-3">
             <div className="space-y-1">
-              <span className="text-[11px] text-muted-foreground">Seed</span>
+              <span className="text-2xs text-muted-foreground">Seed</span>
               <div className="flex gap-1">
                 <Input
                   value={genConfig.seed}
@@ -405,7 +405,7 @@ export function SourceDeck({
             </div>
 
             <div className="space-y-1">
-              <span className="text-[11px] text-muted-foreground">Symmetry</span>
+              <span className="text-2xs text-muted-foreground">Symmetry</span>
               <div className="grid grid-cols-4 gap-1">
                 {(
                   [
@@ -433,7 +433,7 @@ export function SourceDeck({
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-2xs">
                 <span className="text-muted-foreground">Density</span>
                 <span className="font-mono text-foreground">{Math.round(genConfig.density * 100)}%</span>
               </div>
@@ -450,7 +450,7 @@ export function SourceDeck({
 
           {/* 8-variation Pattern Set Deck */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between text-2xs text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <WandSparkles className="size-3 text-primary" />
                 Cohesive Set Variations — click any glyph to load

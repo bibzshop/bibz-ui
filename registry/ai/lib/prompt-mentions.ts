@@ -107,8 +107,7 @@ export const KIND_TONES: Readonly<Record<string, PromptTone>> = {
 // ── Trigger ───────────────────────────────────────────────────────────────────
 
 export type PromptTrigger =
-  | { kind: "command"; start: number; query: string }
-  | { kind: "mention"; start: number; query: string };
+  { kind: "command"; start: number; query: string } | { kind: "mention"; start: number; query: string };
 
 /** How a trigger character is recognised in the draft. */
 export interface PromptTriggerRule {

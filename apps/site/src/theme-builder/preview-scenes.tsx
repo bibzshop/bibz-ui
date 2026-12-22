@@ -356,7 +356,7 @@ export function DashboardScene() {
                     {task.title}
                   </label>
                   <Avatar size="xs">
-                    <AvatarFallback className="text-[10px]">{task.owner}</AvatarFallback>
+                    <AvatarFallback className="text-2xs">{task.owner}</AvatarFallback>
                   </Avatar>
                 </li>
               ))}
@@ -868,19 +868,19 @@ export function SurfacesScene({ theme }: { readonly theme: Theme }) {
         <CardContent>
           <div className="grid gap-3 @sm:grid-cols-2 @xl:grid-cols-4">
             <div className="flex flex-col justify-between gap-4 rounded-(--card-radius) border border-line bg-surface-sunken p-3.5">
-              <span className="font-mono text-[11px] text-muted-foreground">surface-sunken</span>
+              <span className="font-mono text-2xs text-muted-foreground">surface-sunken</span>
               <span className="text-sm font-medium text-foreground">Recessed ground</span>
             </div>
             <div className="flex flex-col justify-between gap-4 rounded-(--card-radius) border border-line bg-background p-3.5">
-              <span className="font-mono text-[11px] text-muted-foreground">background</span>
+              <span className="font-mono text-2xs text-muted-foreground">background</span>
               <span className="text-sm font-medium text-foreground">Primary canvas</span>
             </div>
             <Card padding="sm" className="justify-between gap-4 p-3.5">
-              <span className="font-mono text-[11px] text-muted-foreground">surface-card</span>
+              <span className="font-mono text-2xs text-muted-foreground">surface-card</span>
               <span className="text-sm font-medium text-foreground">Default card</span>
             </Card>
             <Card variant="elevated" interactive padding="sm" className="justify-between gap-4 p-3.5">
-              <span className="font-mono text-[11px] text-muted-foreground">surface-raised</span>
+              <span className="font-mono text-2xs text-muted-foreground">surface-raised</span>
               <span className="text-sm font-medium text-foreground">Hover to lift</span>
             </Card>
           </div>
@@ -962,7 +962,7 @@ export function SurfacesScene({ theme }: { readonly theme: Theme }) {
               <div
                 key={swatch.name}
                 className={cn(
-                  "flex h-12 items-end rounded-md border border-line/60 p-2 font-mono text-[10px] font-medium",
+                  "flex h-12 items-end rounded-md border border-line/60 p-2 font-mono text-2xs font-medium",
                   swatch.cls,
                 )}
               >

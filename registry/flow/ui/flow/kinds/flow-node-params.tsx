@@ -46,7 +46,7 @@ function FlowNodeParam({
       {...props}
     >
       <dt className="text-muted-foreground select-none">{label}</dt>
-      <dd className={cn("min-w-0 truncate text-foreground", mono && "font-mono text-[0.6875rem]")}>{children}</dd>
+      <dd className={cn("min-w-0 truncate text-foreground", mono && "font-mono text-2xs")}>{children}</dd>
     </div>
   );
 }
@@ -198,7 +198,7 @@ function FlowParamControl({
           value={value === undefined ? "" : String(value)}
           placeholder={field.placeholder}
           onChange={(event) => onValueChange(event.target.value)}
-          className={cn(sm && "h-7 px-2 font-mono text-[0.6875rem]", className)}
+          className={cn(sm && "h-7 px-2 font-mono text-2xs", className)}
         />
       );
   }

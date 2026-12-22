@@ -653,10 +653,10 @@ function FileUploadTile({
                 className="size-full flex-col gap-1 rounded-none transition-opacity duration-base group-data-[status=error]/tile:opacity-35 group-data-[status=uploading]/tile:opacity-60"
               >
                 <FileIcon className={stack ? "size-7" : "size-5"} aria-hidden />
-                <span className={cn("font-semibold tracking-wide uppercase", stack ? "text-xs" : "text-[10px]")}>
+                <span className={cn("font-semibold tracking-wide uppercase", stack ? "text-xs" : "text-2xs")}>
                   {extensionOf(entry.file)}
                 </span>
-                {stack ? <span className="max-w-full truncate px-2 text-[10px]">{entry.file.name}</span> : null}
+                {stack ? <span className="max-w-full truncate px-2 text-2xs">{entry.file.name}</span> : null}
               </FileUploadItemPreview>
               {status === "uploading" ? (
                 <FileUploadItemProgress

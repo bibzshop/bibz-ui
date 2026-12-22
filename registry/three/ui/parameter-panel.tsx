@@ -528,7 +528,7 @@ function ParameterGroup({
       {label ? (
         <h4
           data-slot="parameter-group-label"
-          className="px-3 pt-2.5 pb-0.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase"
+          className="px-3 pt-2.5 pb-0.5 text-2xs font-medium tracking-wide text-muted-foreground uppercase"
         >
           {label}
         </h4>
