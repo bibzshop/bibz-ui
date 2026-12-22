@@ -6,7 +6,7 @@
       "type": "registry:lib",
       "title": "Anime bridge",
       "description": "Anime.js v4 for React: a scoped useAnime hook, the style's motion roles in Anime.js units, one reduced-motion policy.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/motion"],
       "files": [
         {
@@ -25,7 +25,7 @@
       "type": "registry:ui",
       "title": "Text reveal",
       "description": "Text that arrives by chars, words or lines: rising, unblurring, out of a clip or fading, staggered.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime"],
       "files": [
         {
@@ -45,7 +45,7 @@
       "type": "registry:ui",
       "title": "Text scramble",
       "description": "Text that decodes from random glyphs, a wave sweeping across it.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime"],
       "files": [
         {
@@ -65,7 +65,7 @@
       "type": "registry:ui",
       "title": "Text typewriter",
       "description": "Types a line out, or cycles through several, with a blinking caret.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime"],
       "files": [
         {
@@ -85,7 +85,7 @@
       "type": "registry:ui",
       "title": "Text shimmer",
       "description": "A band of light sweeping across text, or the accent gradient flowing through it.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime"],
       "files": [
         {
@@ -124,7 +124,7 @@
       "type": "registry:ui",
       "title": "Number ticker",
       "description": "Counts to a value, formatted for the locale, with tabular figures.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime"],
       "files": [
         {
@@ -144,7 +144,7 @@
       "type": "registry:ui",
       "title": "Text rotate",
       "description": "Cycles words in place: letters leave and arrive staggered while the width eases.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime"],
       "files": [
         {
@@ -164,7 +164,7 @@
       "type": "registry:ui",
       "title": "Reveal",
       "description": "Content that enters on view or mount: fade, rise, scale, blur, clip wipe or slide.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
@@ -184,7 +184,7 @@
       "type": "registry:ui",
       "title": "Stagger",
       "description": "Its children enter one after another, in a line or a 2D wave.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal", "@bibz/slot"],
       "files": [
         {
@@ -204,7 +204,7 @@
       "type": "registry:ui",
       "title": "Marquee",
       "description": "Content scrolling in a seamless loop, horizontal or vertical, pausing on hover.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime"],
       "files": [
         {
@@ -224,7 +224,7 @@
       "type": "registry:ui",
       "title": "Parallax",
       "description": "Content drifting against the scroll while it crosses the viewport.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
@@ -244,7 +244,7 @@
       "type": "registry:ui",
       "title": "Scroll progress",
       "description": "A bar that fills as the page or a container is scrolled.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime"],
       "files": [
         {
@@ -264,7 +264,7 @@
       "type": "registry:ui",
       "title": "Magnetic",
       "description": "Pulls its content toward a nearby pointer, springing back when it leaves.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
@@ -284,7 +284,7 @@
       "type": "registry:ui",
       "title": "Tilt",
       "description": "A surface leaning toward the pointer in 3D, with a following glare.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
@@ -304,7 +304,7 @@
       "type": "registry:ui",
       "title": "Spotlight",
       "description": "A soft accent light following the pointer over a surface and along its border.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
@@ -324,7 +324,7 @@
       "type": "registry:ui",
       "title": "Ripple",
       "description": "A wave spreading from where a surface is pressed.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
         {
@@ -344,7 +344,7 @@
       "type": "registry:ui",
       "title": "Draw",
       "description": "The strokes of an SVG or icon drawn as if by hand, one after another.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime"],
       "files": [
         {
@@ -364,7 +364,7 @@
       "type": "registry:ui",
       "title": "Morph",
       "description": "One SVG shape flowing into the next, cycling or driven by an index.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime"],
       "files": [
         {
@@ -384,7 +384,7 @@
       "type": "registry:ui",
       "title": "Animated icon",
       "description": "A status icon that draws itself: spinner, then a check or a cross.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime"],
       "files": [
         {
@@ -404,7 +404,7 @@
       "type": "registry:ui",
       "title": "Timeline",
       "description": "A declarative entrance sequence: steps entering in order on one timeline.",
-      "dependencies": ["animejs@4.5.0"],
+      "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/reveal", "@bibz/slot"],
       "files": [
         {

@@ -359,7 +359,7 @@
       "type": "registry:ui",
       "title": "Dashboard",
       "description": "A widget grid (react-grid-layout): static, drag-only, resize-only or free; composable tiles whose content scrolls; seven data kinds (stat, list, progress, chart, heatmap, timeline, spotlight).",
-      "dependencies": ["react-grid-layout@2.4.0", "motion"],
+      "dependencies": ["react-grid-layout@3.1.0", "motion"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
