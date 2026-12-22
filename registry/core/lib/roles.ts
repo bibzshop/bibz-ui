@@ -120,6 +120,7 @@ export const THEME_ROLES = [
   "--fill-hover-text",
   "--fill-selected",
   "--fill-selected-text",
+  "--fill-selected-muted",
   "--fill-thumb",
   "--field-fill",
   "--control-fill-outline",

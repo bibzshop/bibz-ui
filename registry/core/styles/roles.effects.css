@@ -119,6 +119,17 @@
     0 10px 28px -16px color-mix(in oklab, var(--shade) 34%, transparent);
 }
 
+/* A selected row, however its component marks it: the quiet text inside takes the row's quiet ink. */
+:is(
+  .bg-selected,
+  [class~="data-selected:bg-selected"][data-selected]:not([data-selected="false"]),
+  [class~="data-[state=selected]:bg-selected"][data-state="selected"],
+  [class~="has-data-[state=checked]:bg-selected"]:has([data-state="checked"])
+) {
+  --muted-foreground: var(--fill-selected-muted);
+  --text-subtle: var(--fill-selected-muted);
+}
+
 /* Preserve contrast on primary/destructive filled buttons when wearing glass */
 .fx-glass[data-slot="button"][data-variant="default"],
 .fx-glass[data-slot="button"][data-variant="destructive"] {

@@ -441,7 +441,7 @@ function DatePickerCalendar({ className }: { className?: string }) {
     "data-slot": "date-picker-calendar",
     className: cn("mx-auto bg-transparent", calendarProps?.className, className),
     modifiers: { ...calendarProps?.modifiers, ...(preview ? { preview } : {}) },
-    modifiersClassNames: { preview: "bg-selected/60", ...calendarProps?.modifiersClassNames },
+    modifiersClassNames: { preview: "bg-selected/60 text-selected-foreground", ...calendarProps?.modifiersClassNames },
     onDayMouseEnter: (...args: Parameters<NonNullable<React.ComponentProps<typeof Calendar>["onDayMouseEnter"]>>) => {
       calendarProps?.onDayMouseEnter?.(...args);
       if (from) setHovered(args[0]);

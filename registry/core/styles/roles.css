@@ -108,7 +108,7 @@
   --line-control: oklch(0.85 0 0);
 
   /* Fills: a secondary control's ground, a muted well, a hovered row and its
-     ink, a selected row, the moving piece of a segmented control, a field's
+     ink, a selected row, its ink and its quiet ink, the moving piece of a segmented control, a field's
      ground, the outline button at rest and hovered, a destructive fill. */
   --fill-secondary: oklch(0.96 0 0);
   --fill-muted: oklch(0.96 0 0);
@@ -116,6 +116,7 @@
   --fill-hover-text: oklch(0.205 0 0);
   --fill-selected: var(--fill-muted);
   --fill-selected-text: var(--text);
+  --fill-selected-muted: var(--text-muted);
   --fill-thumb: var(--surface-page);
   --field-fill: transparent;
   --control-fill-outline: var(--surface-page);

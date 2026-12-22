@@ -26,7 +26,7 @@ export default function ActionBarDemo() {
           <li key={row.id}>
             <label
               htmlFor={row.id}
-              className="flex h-11 items-center gap-3 px-4 text-sm transition-colors duration-fast hover:bg-accent/60 has-data-[state=checked]:bg-selected"
+              className="flex h-11 items-center gap-3 px-4 text-sm transition-colors duration-fast hover:bg-accent/60 has-data-[state=checked]:bg-selected has-data-[state=checked]:text-selected-foreground"
             >
               <Checkbox
                 id={row.id}

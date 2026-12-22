@@ -52,6 +52,7 @@ const PAIRS = [
   ["--secondary-foreground", "--fill-secondary", 4.5, "label on a secondary button"],
   ["--fill-hover-text", "--fill-hover", 4.5, "text on a hovered row"],
   ["--fill-selected-text", "--fill-selected", 4.5, "text on a selected row"],
+  ["--fill-selected-muted", "--fill-selected", 4.5, "quiet text on a selected row"],
   ["--text-inverse", "--surface-inverse", 4.5, "text on a tooltip"],
   ["--destructive-foreground", "--fill-destructive", 4.5, "label on a destructive button"],
   ["--text", "--field-fill", 4.5, "text in a field"],

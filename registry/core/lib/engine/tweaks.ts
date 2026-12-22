@@ -117,6 +117,7 @@ function colorVars(c: TweakColors, dark: boolean): Record<string, string> {
     vars["--fill-hover"] = mix(text, 7, ground);
     vars["--fill-hover-text"] = text;
     vars["--fill-selected-text"] = text;
+    vars["--fill-selected-muted"] = mix(text, 74, ground);
     vars["--secondary-foreground"] = text;
   }
   const ground = surface ?? "var(--surface-raised)";

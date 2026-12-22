@@ -131,7 +131,7 @@ function ConnectorCard({
         className={cn(
           "group/connector relative gap-0 p-0 transition-[background-color,border-color] duration-fast ease-standard hover:bg-accent/50",
           "has-[[data-slot=connector-card-trigger]:focus-visible]:ring-2 has-[[data-slot=connector-card-trigger]:focus-visible]:ring-ring",
-          "data-selected:border-primary data-selected:bg-selected",
+          "data-selected:border-primary data-selected:bg-selected data-selected:text-selected-foreground data-selected:hover:bg-selected",
           variant === "grid"
             ? cn(
                 "flex-col items-center gap-2.5 text-center",
@@ -231,7 +231,7 @@ function ConnectorCardTitle({ className, ...props }: React.ComponentProps<"div">
   return (
     <div
       data-slot="connector-card-title"
-      className={cn("max-w-full truncate text-sm font-medium text-foreground", className)}
+      className={cn("max-w-full truncate text-sm font-medium", className)}
       {...props}
     />
   );

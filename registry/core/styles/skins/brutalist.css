@@ -73,6 +73,7 @@
   --fill-hover-text: var(--text);
   --fill-selected: var(--primary);
   --fill-selected-text: var(--primary-foreground);
+  --fill-selected-muted: var(--primary-foreground);
   --fill-thumb: oklch(1 0 0);
   --field-fill: oklch(1 0 0);
   --control-fill-outline: oklch(1 0 0);
