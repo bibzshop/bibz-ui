@@ -300,39 +300,42 @@
     border-radius: 0;
     background: none;
   }
-  /* Token inks: a categorical hue pulled toward the text colour, so it keeps
-     its contrast on the sunken surface in light and dark. */
-  .bibz-prose pre {
-    --hl: 62%;
-  }
+  /* The library's code colours (ai/lib/code-theme.ts, same `--code-*` variables and same
+     defaults): code reads the same in the editor and in a code block. */
   .bibz-prose .hljs-comment,
   .bibz-prose .hljs-quote {
-    color: var(--text-subtle);
+    color: var(--code-comment, var(--text-subtle));
     font-style: italic;
   }
   .bibz-prose :is(.hljs-keyword, .hljs-selector-tag, .hljs-doctag, .hljs-meta .hljs-keyword) {
-    color: color-mix(in oklab, var(--cat-7) var(--hl), var(--text));
+    color: var(--code-keyword, oklch(from var(--info) clamp(var(--ink-floor, 0), l, var(--ink-ceiling, 0.47)) c calc(h + 52)));
   }
-  .bibz-prose :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-meta .hljs-string) {
-    color: color-mix(in oklab, var(--cat-6) var(--hl), var(--text));
+  .bibz-prose :is(.hljs-string, .hljs-regexp, .hljs-meta .hljs-string) {
+    color: var(--code-string, oklch(from var(--success) clamp(var(--ink-floor, 0), l, var(--ink-ceiling, 0.47)) c h));
   }
   .bibz-prose :is(.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet) {
-    color: color-mix(in oklab, var(--cat-2) var(--hl), var(--text));
+    color: var(--code-number, var(--warning-ink));
   }
   .bibz-prose :is(.hljs-title, .hljs-section, .hljs-title.function_) {
-    color: color-mix(in oklab, var(--cat-1) var(--hl), var(--text));
+    color: var(--code-function, oklch(from var(--info) clamp(var(--ink-floor, 0), l, var(--ink-ceiling, 0.47)) c h));
   }
   .bibz-prose :is(.hljs-type, .hljs-built_in, .hljs-title.class_, .hljs-class .hljs-title) {
-    color: color-mix(in oklab, var(--cat-3) var(--hl), var(--text));
+    color: var(--code-type, oklch(from var(--info) clamp(var(--ink-floor, 0), l, var(--ink-ceiling, 0.47)) c calc(h - 44)));
   }
   .bibz-prose :is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable, .hljs-template-variable) {
-    color: color-mix(in oklab, var(--cat-5) var(--hl), var(--text));
+    color: var(--code-property, var(--text));
   }
-  .bibz-prose :is(.hljs-tag, .hljs-name, .hljs-selector-id, .hljs-selector-class, .hljs-deletion) {
-    color: color-mix(in oklab, var(--cat-8) var(--hl), var(--text));
+  .bibz-prose :is(.hljs-tag, .hljs-name, .hljs-selector-id, .hljs-selector-class) {
+    color: var(--code-tag, oklch(from var(--info) clamp(var(--ink-floor, 0), l, var(--ink-ceiling, 0.47)) c calc(h + 52)));
+  }
+  .bibz-prose .hljs-addition {
+    color: var(--code-inserted, var(--success-ink));
+  }
+  .bibz-prose .hljs-deletion {
+    color: var(--code-deleted, var(--destructive-ink));
   }
   .bibz-prose :is(.hljs-meta, .hljs-punctuation) {
-    color: var(--text-muted);
+    color: var(--code-punctuation, var(--text-muted));
   }
   .bibz-prose .hljs-emphasis {
     font-style: italic;
