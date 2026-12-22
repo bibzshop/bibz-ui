@@ -60,7 +60,8 @@ export const Conversation = ({ className, style, ...props }: ConversationProps) 
     <ComposerContext.Provider value={value}>
       <StickToBottom
         className={cn("relative min-h-0 flex-1 overflow-y-hidden", className)}
-        initial="smooth"
+        // A thread that opens is already at its end; only what streams in glides.
+        initial="instant"
         resize="smooth"
         role="log"
         style={
@@ -79,12 +80,23 @@ export const Conversation = ({ className, style, ...props }: ConversationProps) 
 
 export type ConversationContentProps = ComponentProps<typeof StickToBottom.Content>;
 
-export const ConversationContent = ({ className, ...props }: ConversationContentProps) => (
-  <StickToBottom.Content
-    className={cn("flex flex-col gap-8 p-4 pb-[calc(var(--conversation-composer-space,0px)+1rem)]", className)}
-    {...props}
-  />
-);
+export const ConversationContent = ({ className, scrollClassName, ...props }: ConversationContentProps) => {
+  const { scrollRef } = useStickToBottomContext();
+  // The scroller belongs to the library: the arrow keys need it to take focus.
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.tabIndex = 0;
+  }, [scrollRef]);
+  return (
+    <StickToBottom.Content
+      className={cn("flex flex-col gap-8 p-4 pb-[calc(var(--conversation-composer-space,0px)+1rem)]", className)}
+      scrollClassName={cn(
+        "overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        scrollClassName,
+      )}
+      {...props}
+    />
+  );
+};
 
 export type ConversationEmptyStateProps = ComponentProps<"div"> & {
   title?: string;
@@ -322,7 +334,7 @@ export type ConversationScrollButtonProps = ComponentProps<typeof Button> & {
 
 export const ConversationScrollButton = ({
   className,
-  label = "Scroll to the latest message",
+  label = "Jump to latest",
   count: countProp,
   streaming = false,
   newLabel = (n) => (n === 1 ? "1 new message" : `${n} new messages`),
@@ -357,9 +369,9 @@ export const ConversationScrollButton = ({
       {...effectProps(effect)}
       className={cn(
         "absolute bottom-[calc(var(--conversation-composer-h,0px)+0.75rem)] left-[50%] z-30 translate-x-[-50%] rounded-full bg-surface-floating text-foreground shadow-floating surface-floating hover:bg-accent pointer-coarse:size-11",
-        "transition-[opacity,translate,scale,bottom] duration-base ease-standard",
+        "transition-[opacity,translate,scale] duration-base ease-standard",
         text && "w-auto gap-1.5 px-3 pointer-coarse:w-auto",
-        isAtBottom && "pointer-events-none translate-y-2 scale-90 opacity-0",
+        isAtBottom && "pointer-events-none translate-y-1 scale-95 opacity-0 duration-fast",
         effectClass(effect),
         className,
       )}

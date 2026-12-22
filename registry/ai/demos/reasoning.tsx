@@ -27,6 +27,7 @@ export default function ReasoningDemo() {
       <Button
         variant="ghost"
         size="sm"
+        className="text-muted-foreground"
         disabled={streaming}
         onClick={() => {
           setShown(0);

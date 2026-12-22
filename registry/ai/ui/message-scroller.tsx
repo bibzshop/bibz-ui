@@ -102,7 +102,7 @@ export interface MessageScrollerContextValue {
   readonly unregisterTurn: (id: string) => void;
   readonly handleViewportScroll: () => void;
   readonly handleViewportWheel: (event: React.WheelEvent<HTMLDivElement>) => void;
-  readonly handleViewportPointerDown: () => void;
+  readonly spacerRef: React.RefObject<HTMLDivElement | null>;
 }
 
 const MessageScrollerContext = createContext<MessageScrollerContextValue | null>(null);
@@ -190,6 +190,7 @@ function MessageScroller({
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
+  const spacerRef = useRef<HTMLDivElement | null>(null);
 
   const fx = useActiveEffect(effect);
   const [turns, setTurns] = useState<MessageScrollerTurnEntry[]>([]);
@@ -198,7 +199,6 @@ function MessageScroller({
   const [activeTurnId, setActiveTurnId] = useState<string | null>(null);
   const [highlightedTurnId, setHighlightedTurnId] = useState<string | null>(null);
   const [anchoredTurnId, setAnchoredTurnId] = useState<string | null>(null);
-  const [spacerHeight, setSpacerHeight] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
 
   const turnsMapRef = useRef(new Map<string, MessageScrollerTurnEntry>());
@@ -206,13 +206,13 @@ function MessageScroller({
   const highlightTimerRef = useRef<number | null>(null);
   const isTrackingRef = useRef(isTracking);
   const anchoredTurnIdRef = useRef(anchoredTurnId);
-  const spacerHeightRef = useRef(spacerHeight);
+  const spacerHeightRef = useRef(0);
+  const lastTopRef = useRef(0);
   const onTrackingChangeRef = useRef(onTrackingChange);
   const onLoadOlderRef = useRef(onLoadOlder);
 
   isTrackingRef.current = isTracking;
   anchoredTurnIdRef.current = anchoredTurnId;
-  spacerHeightRef.current = spacerHeight;
   onTrackingChangeRef.current = onTrackingChange;
   onLoadOlderRef.current = onLoadOlder;
 
@@ -249,23 +249,20 @@ function MessageScroller({
     [m.reduced, markProgrammatic],
   );
 
+  // The room under an anchored turn. Written to the DOM: it changes with every streamed line, and
+  // no turn has to render for it.
   const recomputeSpacer = useCallback(
     (targetId: string | null): number => {
       const viewport = viewportRef.current;
       const inner = innerRef.current;
-      if (!viewport || !inner || !targetId) {
-        setSpacerHeight(0);
-        return 0;
+      const entry = targetId ? turnsMapRef.current.get(targetId) : undefined;
+      let needed = 0;
+      if (viewport && inner && entry) {
+        const tail = Math.max(0, inner.offsetTop + inner.offsetHeight - entry.element.offsetTop);
+        needed = Math.max(0, Math.round(viewport.clientHeight - tail - anchorTopOffset));
       }
-      const entry = turnsMapRef.current.get(targetId);
-      if (!entry) {
-        setSpacerHeight(0);
-        return 0;
-      }
-      const contentHeightWithoutSpacer = Math.max(0, inner.scrollHeight - spacerHeightRef.current);
-      const tailHeight = Math.max(0, contentHeightWithoutSpacer - entry.element.offsetTop);
-      const needed = Math.max(0, Math.round(viewport.clientHeight - tailHeight - anchorTopOffset));
-      setSpacerHeight(needed);
+      spacerHeightRef.current = needed;
+      if (spacerRef.current) spacerRef.current.style.height = `${needed}px`;
       return needed;
     },
     [anchorTopOffset],
@@ -393,9 +390,11 @@ function MessageScroller({
           viewport.scrollTop = prevScrollTopRef.current + delta;
         }
       } else if (last && last.id !== prevLastId) {
-        const added = turns.length - prevCount;
-        if (anchorNewUserTurn && last.role === "user") {
-          anchorTurn(last.id);
+        // The question and the empty answer often arrive together: anchor on the question.
+        const added = turns.slice(turns.findIndex((t) => t.id === prevLastId) + 1);
+        const question = anchorNewUserTurn ? added.findLast((t) => t.role === "user") : undefined;
+        if (question) {
+          anchorTurn(question.id);
         } else if (isTrackingRef.current) {
           if (anchoredTurnIdRef.current) {
             const remaining = recomputeSpacer(anchoredTurnIdRef.current);
@@ -408,7 +407,7 @@ function MessageScroller({
             scrollToBottom("smooth");
           }
         } else {
-          setUnreadCount((n) => n + added);
+          setUnreadCount((n) => n + added.length);
         }
       }
     }
@@ -461,6 +460,9 @@ function MessageScroller({
   const handleViewportScroll = useCallback(() => {
     const el = viewportRef.current;
     if (!el) return;
+    // Following only ever goes down: up is the reader, by wheel, finger, key or scrollbar.
+    const wentUp = el.scrollTop < lastTopRef.current - 1 && el.scrollHeight >= prevScrollHeightRef.current;
+    lastTopRef.current = el.scrollTop;
     prevScrollHeightRef.current = el.scrollHeight;
     prevScrollTopRef.current = el.scrollTop;
     computeActiveTurn();
@@ -469,6 +471,11 @@ function MessageScroller({
     const atBottom = distance <= followThreshold;
     setIsAtBottom(atBottom);
 
+    if (wentUp && distance > 1) {
+      programmaticUntilRef.current = 0;
+      setTracking(false);
+      return;
+    }
     if (Date.now() < programmaticUntilRef.current) return;
 
     if (atBottom) {
@@ -481,24 +488,11 @@ function MessageScroller({
 
   const handleViewportWheel = useCallback(
     (event: React.WheelEvent<HTMLDivElement>) => {
-      if (event.deltaY < 0 && isTrackingRef.current) {
-        setTracking(false);
-        if (anchoredTurnIdRef.current) {
-          setAnchoredTurnId(null);
-          anchoredTurnIdRef.current = null;
-          setSpacerHeight(0);
-        }
-      }
+      // The first notch up lets go, before the stream can pull back.
+      if (event.deltaY < 0 && event.currentTarget.scrollTop > 0) setTracking(false);
     },
     [setTracking],
   );
-
-  const handleViewportPointerDown = useCallback(() => {
-    if (anchoredTurnIdRef.current) {
-      setAnchoredTurnId(null);
-      anchoredTurnIdRef.current = null;
-    }
-  }, []);
 
   const hasExplicitRail = hasChildOfType(children, MessageScrollerRail);
   const hasExplicitJump = hasChildOfType(children, MessageScrollerJumpButton);
@@ -510,7 +504,9 @@ function MessageScroller({
     activeTurnId,
     highlightedTurnId,
     anchoredTurnId,
-    spacerHeight,
+    get spacerHeight() {
+      return spacerHeightRef.current;
+    },
     unreadCount,
     turns,
     hasMore,
@@ -528,7 +524,7 @@ function MessageScroller({
     unregisterTurn,
     handleViewportScroll,
     handleViewportWheel,
-    handleViewportPointerDown,
+    spacerRef,
   };
 
   return (
@@ -560,7 +556,7 @@ function MessageScrollerContent({ className, innerClassName, children, ...props 
   const {
     viewportRef,
     innerRef,
-    spacerHeight,
+    spacerRef,
     hasMore,
     isLoadingOlder,
     autoLoadOlder,
@@ -568,7 +564,6 @@ function MessageScrollerContent({ className, innerClassName, children, ...props 
     labels,
     handleViewportScroll,
     handleViewportWheel,
-    handleViewportPointerDown,
   } = useMessageScroller();
 
   const topSentinelRef = useRef<HTMLDivElement | null>(null);
@@ -599,9 +594,10 @@ function MessageScrollerContent({ className, innerClassName, children, ...props 
       data-slot="message-scroller-content"
       onScroll={handleViewportScroll}
       onWheel={handleViewportWheel}
-      onPointerDown={handleViewportPointerDown}
+      // The keyboard scrolls it: the arrow keys need it to take focus.
+      {...{ tabIndex: 0 }}
       className={cn(
-        "relative min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset",
+        "relative min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         className,
       )}
       {...props}
@@ -631,16 +627,8 @@ function MessageScrollerContent({ className, innerClassName, children, ...props 
         )}
 
         {children}
-
-        {spacerHeight > 0 && (
-          <div
-            aria-hidden
-            data-slot="message-scroller-spacer"
-            className="shrink-0 transition-[height] duration-fast ease-standard motion-reduced:transition-none"
-            style={{ height: `${spacerHeight}px` }}
-          />
-        )}
       </div>
+      <div ref={spacerRef} aria-hidden data-slot="message-scroller-spacer" />
     </div>
   );
 }
@@ -680,7 +668,7 @@ function MessageScrollerTurn({ id, role, label, className, children, ...props }:
       data-highlighted={isHighlighted || undefined}
       className={cn(
         "scroll-mt-5 rounded-(--card-radius) transition-[box-shadow,background-color] duration-base ease-standard",
-        isHighlighted && "bg-accent/35 ring-1 ring-primary/40",
+        isHighlighted && "bg-accent/50 ring-4 ring-accent/50",
         className,
       )}
       {...props}
@@ -703,6 +691,7 @@ function MessageScrollerRail({ maxTicks = 40, className, ...props }: MessageScro
   if (turns.length === 0) return null;
 
   const visibleTurns = turns.length > maxTicks ? turns.slice(turns.length - maxTicks) : turns;
+  const tabStop = visibleTurns.some((t) => t.id === activeTurnId) ? activeTurnId : visibleTurns.at(-1)?.id;
   const hoveredTurn = hoveredId ? (visibleTurns.find((t) => t.id === hoveredId) ?? null) : null;
   const hoveredIndex = hoveredTurn ? turns.findIndex((t) => t.id === hoveredTurn.id) : -1;
 
@@ -734,7 +723,7 @@ function MessageScrollerRail({ maxTicks = 40, className, ...props }: MessageScro
               fx === "glass" && effectClass("glass"),
             )}
           >
-            <div className="mb-1 flex items-center justify-between gap-2 text-2xs font-medium uppercase tracking-wide text-muted-foreground">
+            <div className="mb-1 flex items-center justify-between gap-2 text-2xs font-medium text-muted-foreground">
               <span>{roleLabel(hoveredTurn.role)}</span>
               <span className="font-mono tabular-nums">#{hoveredIndex + 1}</span>
             </div>
@@ -743,7 +732,27 @@ function MessageScrollerRail({ maxTicks = 40, className, ...props }: MessageScro
         )}
       </AnimatePresence>
 
-      <div className="flex max-h-full flex-col items-end gap-1 overflow-y-auto py-1">
+      {/* One tab stop, then the arrows: a long thread must not cost forty. */}
+      <div
+        className="flex max-h-full min-h-0 flex-col items-end"
+        onKeyDown={(event) => {
+          const ticks = [...event.currentTarget.querySelectorAll("button")];
+          const at = ticks.indexOf(event.target as HTMLButtonElement);
+          const to =
+            event.key === "ArrowDown"
+              ? at + 1
+              : event.key === "ArrowUp"
+                ? at - 1
+                : event.key === "Home"
+                  ? 0
+                  : event.key === "End"
+                    ? ticks.length - 1
+                    : -1;
+          if (!ticks[to]) return;
+          event.preventDefault();
+          ticks[to].focus();
+        }}
+      >
         {visibleTurns.map((turn, idx) => {
           const isActive = turn.id === activeTurnId;
           const isHovered = turn.id === hoveredId;
@@ -756,19 +765,20 @@ function MessageScrollerRail({ maxTicks = 40, className, ...props }: MessageScro
               data-role={turn.role}
               data-active={isActive || undefined}
               aria-current={isActive ? "true" : undefined}
+              tabIndex={turn.id === tabStop ? 0 : -1}
               aria-label={`${roleLabel(turn.role)} #${idx + 1}: ${snippetOf(turn)}`}
               onMouseEnter={() => setHoveredId(turn.id)}
               onFocus={() => setHoveredId(turn.id)}
               onBlur={() => setHoveredId((curr) => (curr === turn.id ? null : curr))}
               onClick={() => scrollToTurn(turn.id)}
-              className="group flex h-2.5 cursor-pointer items-center justify-end pl-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="group flex min-h-1.5 w-7 shrink basis-6 cursor-pointer items-center justify-end rounded-sm pr-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span
                 className={cn(
-                  "block rounded-full transition-[width,height,background-color,opacity] duration-fast ease-standard",
-                  isUser ? "h-[2px] w-3.5 bg-foreground/55" : "h-[2px] w-2 bg-muted-foreground/45",
-                  isActive && "h-[2.5px] w-4 bg-primary opacity-100",
-                  isHovered && "h-[2.5px] w-5 bg-foreground opacity-100",
+                  "block h-0.5 w-5 origin-right rounded-full transition-[scale,background-color] duration-fast ease-standard",
+                  isUser ? "scale-x-70 bg-muted-foreground" : "scale-x-40 bg-line-strong",
+                  isActive && "scale-x-80 bg-primary",
+                  isHovered && "scale-x-100 bg-foreground",
                 )}
               />
             </button>
@@ -807,7 +817,7 @@ function MessageScrollerJumpButton({
           initial={{ opacity: 0, y: m.distance, scale: m.scaleEnter }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: m.distance * 0.6, scale: m.scaleEnter }}
-          transition={m.spring.snappy}
+          transition={m.transition.base}
           className="pointer-events-none absolute right-0 bottom-3 left-0 z-20 flex justify-center"
         >
           <Button
@@ -817,7 +827,7 @@ function MessageScrollerJumpButton({
             data-slot="message-scroller-jump-button"
             onClick={() => scrollToBottom("smooth")}
             className={cn(
-              "pointer-events-auto h-7 gap-1.5 rounded-pill border-line-strong bg-surface-floating px-3 text-foreground shadow-floating surface-floating hover:bg-accent pointer-coarse:h-10 pointer-coarse:px-4",
+              "pointer-events-auto h-7 gap-1.5 rounded-pill border-line bg-surface-floating px-3 text-foreground shadow-floating surface-floating hover:bg-accent pointer-coarse:h-10 pointer-coarse:px-4",
               fx === "glass" && effectClass("glass"),
               className,
             )}

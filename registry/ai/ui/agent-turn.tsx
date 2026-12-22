@@ -102,7 +102,7 @@ function AgentAvatar({ avatar, className }: { readonly avatar?: React.ReactNode;
     <span
       aria-hidden
       className={cn(
-        "flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/12 text-primary ring-1 ring-primary/20 [&_svg]:size-3.5",
+        "flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-primary [&_svg]:size-3.5",
         className,
       )}
     >
@@ -160,10 +160,7 @@ export function AgentTurn({
           gutter would cost too much width: the avatar moves into the header. */}
         <div className="relative hidden w-6 shrink-0 justify-center @lg/turn:flex">
           <AgentAvatar avatar={avatar} className="absolute top-0" />
-          <span
-            aria-hidden
-            className="absolute top-8 bottom-0 w-px rounded-full bg-linear-to-b from-primary/35 via-chart-2/20 to-transparent"
-          />
+          <span aria-hidden className="absolute top-8 bottom-1 w-px rounded-full bg-line" />
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 pb-1 text-[0.9375rem] leading-relaxed">
@@ -231,11 +228,8 @@ export function AgentTurn({
 /** A turn that failed: a notice with the reason, not prose the agent wrote. */
 function FailureNotice({ title, text }: { readonly title: string; readonly text: string }) {
   return (
-    <div
-      role="alert"
-      className="flex items-start gap-2.5 rounded-lg bg-destructive/10 px-3.5 py-2.5 ring-1 ring-destructive/30"
-    >
-      <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
+    <div role="alert" className="flex items-start gap-2.5 rounded-(--shape-lg) bg-destructive/10 px-3 py-2.5 text-sm">
+      <TriangleAlert aria-hidden className="mt-1 size-4 shrink-0 text-destructive" />
       <div className="min-w-0 space-y-0.5">
         <p className="font-medium text-destructive">{title}</p>
         <p className="text-muted-foreground">{text}</p>
@@ -260,12 +254,12 @@ function TurnHeader({
   readonly answering: string;
 }) {
   return (
-    <header className="flex items-center gap-2 text-xs leading-none">
+    <header className="flex h-6 items-center gap-2 text-sm leading-none">
       <AgentAvatar avatar={avatar} className="@lg/turn:hidden" />
-      <span className="font-medium text-primary">{name}</span>
+      <span className="font-medium text-foreground">{name}</span>
       {running ? (
-        <span role="status" className="flex items-center gap-1.5 text-muted-foreground">
-          <Loader className="text-primary" />
+        <span role="status" className="flex items-center gap-1.5 text-muted-foreground text-xs">
+          <Loader />
           {answering}
         </span>
       ) : null}
@@ -288,7 +282,7 @@ function FollowUps({
   const fx = useActiveEffect(effect);
   return (
     <section aria-label={title} className="not-prose mt-1">
-      <h3 className="mb-1.5 font-medium text-muted-foreground text-xs">{title}</h3>
+      <h3 className="mb-2 font-medium text-muted-foreground text-xs leading-none">{title}</h3>
       <ul className="flex flex-col gap-1.5 @lg/turn:flex-row @lg/turn:flex-wrap">
         {items.slice(0, 3).map((s, i) => (
           <li
@@ -302,16 +296,14 @@ function FollowUps({
               onClick={() => onPick?.(s)}
               {...effectProps(effect)}
               className={cn(
-                "group/sugg flex min-h-11 w-full items-center gap-2.5 rounded-(--card-radius) border border-transparent bg-surface-raised surface-raised px-3.5 py-2 text-left text-sm shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow,scale] duration-fast hover:bg-accent hover:shadow-[0_0_0_1px_var(--color-line-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] disabled:opacity-60 @lg/turn:w-auto pointer-fine:@lg/turn:min-h-9",
+                "group/sugg flex min-h-8 w-full items-center gap-2 rounded-(--shape-lg) border border-line bg-surface-raised surface-raised px-3 py-1.5 text-left text-sm leading-snug transition-[background-color,border-color] duration-fast enabled:hover:border-line-strong enabled:hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground @lg/turn:w-auto pointer-coarse:min-h-11",
                 effectClass(fx),
               )}
             >
-              <span className="min-w-0 flex-1 break-words text-foreground/90 group-hover/sugg:text-foreground">
-                {s}
-              </span>
+              <span className="min-w-0 flex-1 break-words">{s}</span>
               <ArrowRight
                 aria-hidden
-                className="size-3.5 shrink-0 text-primary transition-transform duration-fast group-hover/sugg:translate-x-0.5"
+                className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-fast group-hover/sugg:translate-x-0.5 group-hover/sugg:text-foreground"
               />
             </button>
           </li>

@@ -143,7 +143,11 @@ export const props = [
     default: "3",
     description: "Unchanged lines kept around a change; longer runs fold.",
   },
-  { name: "wrap", type: "boolean", default: "false", description: "Wrap long lines instead of scrolling." },
+  {
+    name: "wrap",
+    type: "boolean",
+    description: "Wrap long lines (true) or scroll sideways (false). By default they wrap in a narrow box only.",
+  },
   { name: "lineNumbers / highlight", type: "boolean", default: "true" },
   { name: "parseUnifiedDiff(text)", type: "DiffFile[]", description: "From `git diff` output." },
   {

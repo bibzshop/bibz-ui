@@ -12,7 +12,7 @@
  * across the bottom.
  *
  * Layering of the orb (bottom → top), each with its own period so it never visibly
- * loops: glow (breathes, reacts to `busy`) · body (morphing silhouette) · sheen
+ * loops: glow (only while `busy`: it breathes) · body (morphing silhouette) · sheen
  * (rotating inside the body) · specular (a fixed wet spot).
  */
 import { AnimatePresence, motion, useMotionValue } from "motion/react";
@@ -245,13 +245,13 @@ export function ChatBubble({
             animate="visible"
             exit="exit"
             className={cn(
-              "pointer-events-auto absolute flex flex-col overflow-hidden shadow-2xl",
+              "pointer-events-auto absolute flex flex-col overflow-hidden shadow-overlay",
               fullscreen
                 ? "inset-0 rounded-none"
                 : narrow
                   ? "inset-x-0 bottom-0 h-[min(680px,calc(100%-4.5rem))] rounded-t-2xl"
                   : cn(
-                      "h-[min(680px,calc(100%-7rem))] w-[min(440px,calc(100%-2rem))] rounded-2xl",
+                      "h-[min(680px,calc(100%-7rem))] w-[min(440px,calc(100%-2rem))] rounded-(--card-radius)",
                       right ? "right-4" : "left-4",
                       top ? "top-[5.5rem]" : "bottom-4",
                     ),
@@ -263,12 +263,12 @@ export function ChatBubble({
             <div
               {...effectProps(effect)}
               className={cn(
-                "flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit] border bg-background",
+                "flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit] border border-line bg-background",
                 fullscreen ? "border-0" : narrow && "border-x-0 border-b-0",
                 effectClass(fx),
               )}
             >
-              <header className="flex h-11 shrink-0 items-center gap-2 border-b px-3 pointer-coarse:h-14">
+              <header className="flex h-11 shrink-0 items-center gap-2 border-line border-b pr-1.5 pl-4 pointer-coarse:h-14">
                 <h2 id={titleId} className="min-w-0 flex-1 truncate font-medium text-sm">
                   {title}
                 </h2>
@@ -276,7 +276,7 @@ export function ChatBubble({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => setFullscreen((v) => !v)}
-                  className="text-muted-foreground hover:text-foreground pointer-coarse:size-11"
+                  className="text-muted-foreground hover:text-foreground pointer-coarse:size-10"
                   aria-label={fullscreen ? l.exitFullscreen : l.fullscreen}
                 >
                   {fullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
@@ -285,7 +285,7 @@ export function ChatBubble({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => setOpen(false)}
-                  className="text-muted-foreground hover:text-foreground pointer-coarse:size-11"
+                  className="text-muted-foreground hover:text-foreground pointer-coarse:size-10"
                   aria-label={l.close}
                 >
                   <X className="size-4" />
@@ -315,7 +315,7 @@ export function ChatBubble({
         >
           <button
             type="button"
-            aria-label={open ? l.close : l.open}
+            aria-label={open ? l.close : badge > 0 ? `${l.open} (${badge > 9 ? "9+" : badge})` : l.open}
             aria-expanded={open}
             onClick={() => {
               if (dragged.current) return;
@@ -324,7 +324,7 @@ export function ChatBubble({
             className={cn(
               "group relative grid size-full cursor-grab place-items-center",
               "rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-              "transition-transform duration-slow hover:scale-105 active:scale-95",
+              "transition-[scale] duration-base hover:scale-105 active:scale-95",
             )}
           >
             {face ? (
@@ -336,16 +336,15 @@ export function ChatBubble({
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute -inset-2.5 animate-blob-glow rounded-full bg-primary/40 blur-xl",
-                    busy && "bg-primary/60 [animation-duration:1.6s]",
+                    "absolute -inset-1.5 rounded-full bg-primary/40 opacity-0 blur-lg transition-opacity duration-slow",
+                    busy && "animate-blob-glow opacity-100 [animation-duration:1.6s]",
                   )}
                 />
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute inset-0 animate-blob-morph overflow-hidden bg-linear-to-br from-primary to-primary/70",
-                    "shadow-lg shadow-primary/40 ring-1 ring-primary-foreground/25",
-                    "transition-shadow duration-slow group-hover:shadow-primary/50 group-hover:shadow-xl",
+                    "absolute inset-0 animate-blob-morph overflow-hidden bg-linear-to-br from-primary to-primary/80",
+                    "shadow-floating ring-1 ring-primary-foreground/20",
                   )}
                 >
                   <span className="absolute -inset-1/2 animate-blob-sheen bg-[conic-gradient(from_0deg,transparent_0%,color-mix(in_oklab,var(--primary-foreground)_45%,transparent)_18%,transparent_38%,color-mix(in_oklab,var(--primary-foreground)_25%,transparent)_62%,transparent_85%)] opacity-60" />

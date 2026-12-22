@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { Message, MessageContent, MessageResponse } from "@/registry/ai/ui/message";
 import {
   MessageScroller,
   MessageScrollerContent,
@@ -8,10 +9,8 @@ import {
   MessageScrollerTurn,
   type MessageScrollerTurnRole,
 } from "@/registry/ai/ui/message-scroller";
-import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
-import { SendIcon, SparklesIcon } from "@/registry/core/lib/icons";
-import { cn } from "@/registry/core/lib/utils";
+import { SendIcon } from "@/registry/core/lib/icons";
 
 interface DemoTurn {
   id: string;
@@ -58,20 +57,13 @@ const INITIAL_TURNS: DemoTurn[] = [
 const STREAM_REPLY =
   "Ran the dry-run against staging replica: query plan switched back to Index Only Scan, p99 dropped from 612 ms to 41 ms, and buffer reads fell by 94%. Ready to open the PR when you are.";
 
-function TurnBubble({ turn }: { turn: DemoTurn }) {
-  const isUser = turn.role === "user";
+function TurnBody({ turn }: { turn: DemoTurn }) {
   return (
-    <div className={cn("flex flex-col gap-1.5", isUser ? "items-end" : "items-start")}>
-      <span className="text-2xs font-medium text-muted-foreground">{isUser ? "You" : "Agent"}</span>
-      <div
-        className={cn(
-          "max-w-[85%] break-words rounded-(--card-radius) px-3.5 py-2.5 text-sm leading-relaxed @max-sm/scroller:max-w-[92%]",
-          isUser ? "bg-primary text-primary-foreground" : "border border-line bg-surface-raised text-foreground",
-        )}
-      >
-        {turn.text}
-      </div>
-    </div>
+    <Message from={turn.role === "user" ? "user" : "assistant"}>
+      <MessageContent>
+        <MessageResponse>{turn.text}</MessageResponse>
+      </MessageContent>
+    </Message>
   );
 }
 
@@ -132,21 +124,12 @@ export default function MessageScrollerDemo() {
 
   return (
     <div className="flex h-[28rem] w-[42rem] max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-base shadow-base">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-line border-b bg-surface-raised px-3 py-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <SparklesIcon className="size-3.5 text-muted-foreground" />
-          <span className="whitespace-nowrap font-medium text-foreground text-xs">Agent Thread</span>
-          <Badge variant="secondary" className="font-mono text-2xs tabular-nums">
-            {turns.length} turns
-          </Badge>
-          <Badge variant={tracking ? "outline" : "secondary"} className="text-2xs">
-            {tracking ? "Following" : "Scroll paused"}
-          </Badge>
-        </div>
-
-        <Button type="button" size="xs" variant="default" disabled={isStreaming} onClick={handleSendAndStream}>
+      <div className="flex items-center gap-3 border-line border-b py-2 pr-2 pl-4">
+        <span className="min-w-0 truncate font-medium text-sm">Checkout latency</span>
+        <span className="ml-auto text-muted-foreground text-xs">{tracking ? "Following" : "Paused"}</span>
+        <Button type="button" size="xs" variant="outline" disabled={isStreaming} onClick={handleSendAndStream}>
           <SendIcon className="size-3" />
-          <span>{isStreaming ? "Streaming…" : "Send & stream"}</span>
+          <span>{isStreaming ? "Streaming…" : "Send a turn"}</span>
         </Button>
       </div>
 
@@ -160,7 +143,7 @@ export default function MessageScrollerDemo() {
         <MessageScrollerContent>
           {turns.map((turn) => (
             <MessageScrollerTurn key={turn.id} id={turn.id} role={turn.role} label={turn.text}>
-              <TurnBubble turn={turn} />
+              <TurnBody turn={turn} />
             </MessageScrollerTurn>
           ))}
         </MessageScrollerContent>
@@ -172,13 +155,13 @@ export default function MessageScrollerDemo() {
 }
 
 export const variants = {
-  "Streaming Jump Pill": () => (
+  "While streaming": () => (
     <div className="flex h-72 w-[36rem] max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-base">
       <MessageScroller isStreaming>
         <MessageScrollerContent>
           {INITIAL_TURNS.map((turn) => (
             <MessageScrollerTurn key={turn.id} id={`v-${turn.id}`} role={turn.role} label={turn.text}>
-              <TurnBubble turn={turn} />
+              <TurnBody turn={turn} />
             </MessageScrollerTurn>
           ))}
         </MessageScrollerContent>
@@ -186,13 +169,13 @@ export const variants = {
       </MessageScroller>
     </div>
   ),
-  "Without Rail": () => (
+  "Without the rail": () => (
     <div className="flex h-64 w-[36rem] max-w-full flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-base">
       <MessageScroller showRail={false}>
         <MessageScrollerContent innerClassName="pr-4">
           {INITIAL_TURNS.slice(0, 2).map((turn) => (
             <MessageScrollerTurn key={turn.id} id={`nr-${turn.id}`} role={turn.role}>
-              <TurnBubble turn={turn} />
+              <TurnBody turn={turn} />
             </MessageScrollerTurn>
           ))}
         </MessageScrollerContent>

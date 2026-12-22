@@ -633,7 +633,8 @@ function PromptInputEditor({
       }
       const form = root.current?.closest("form");
       const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-      if (!form || submit?.disabled) return;
+      // While an answer streams the draft waits, unless the composer queues.
+      if (!form || submit?.disabled || (composer?.busy && !composer.queue)) return;
       form.requestSubmit(submit ?? undefined);
       return;
     }
@@ -722,7 +723,7 @@ function PromptInputEditor({
           data-empty={draft.text === "" || undefined}
           className={cn(
             "max-h-[min(40dvh,15rem)] min-h-12 w-full cursor-text overflow-y-auto whitespace-pre-wrap break-words px-4 pt-3.5 pb-1.5 text-base leading-relaxed outline-none sm:text-[0.9375rem]",
-            "data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-muted-foreground/80 data-empty:before:content-[attr(data-placeholder)]",
+            "data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-subtle-foreground data-empty:before:content-[attr(data-placeholder)]",
             disabled && "cursor-not-allowed opacity-50",
           )}
           onInput={read}

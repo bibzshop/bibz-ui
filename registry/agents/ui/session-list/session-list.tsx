@@ -232,7 +232,7 @@ function SessionListItem({
         "group/session relative flex min-w-0 items-center rounded-(--field-radius) transition-colors duration-fast ease-standard",
         compact ? "gap-2 px-2 py-1" : "gap-2.5 px-2 py-1.5",
         "hover:bg-accent/50 data-selected:bg-selected data-selected:text-selected-foreground",
-        "has-[[data-slot=session-list-item-trigger]:focus-visible]:ring-[3px] has-[[data-slot=session-list-item-trigger]:focus-visible]:ring-ring/50",
+        "has-[[data-slot=session-list-item-trigger]:focus-visible]:ring-2 has-[[data-slot=session-list-item-trigger]:focus-visible]:ring-ring",
         effectClass(resolvedEffect),
         className,
       )}
@@ -292,46 +292,51 @@ function SessionListItem({
         ) : (
           <span className={cn("pointer-events-none truncate text-sm", session.unread && "font-semibold")}>{title}</span>
         )}
-        <span className="pointer-events-none flex min-w-0 items-center gap-1.5 overflow-hidden text-xs text-muted-foreground">
-          {session.agent ? <span className="max-w-28 shrink-0 truncate">{session.agent.name}</span> : null}
-          {session.agent ? <span aria-hidden="true">·</span> : null}
-          <span data-slot="session-list-item-time" className="shrink-0 tabular-nums">
-            {working ? (
-              <ElapsedText active format={(at) => formatElapsed(at - session.startedAt)} />
-            ) : (
-              <ElapsedText active={now === undefined} intervalMs={30_000} format={(at) => age(now ?? at)} />
-            )}
+        {session.agent || session.preview ? (
+          <span className="pointer-events-none flex min-w-0 items-center gap-1 overflow-hidden text-xs text-muted-foreground">
+            {session.agent ? <span className="max-w-28 shrink-0 truncate">{session.agent.name}</span> : null}
+            {session.agent && session.preview ? <span aria-hidden="true">·</span> : null}
+            {session.preview ? <span className="min-w-0 truncate">{session.preview}</span> : null}
           </span>
-          {session.preview ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="min-w-0 truncate">{session.preview}</span>
-            </>
-          ) : null}
-        </span>
+        ) : null}
       </span>
-      {session.attention ? (
-        <span
-          data-slot="session-list-item-attention"
-          className="pointer-events-none relative shrink-0 rounded-(--badge-radius) bg-warning/15 px-1.5 py-0.5 text-xs font-medium text-warning-ink dark:text-warning"
-        >
-          {labels.attention}
+      {/* When, then what it wants. The menu takes this place on hover: nothing is held empty for it. */}
+      <span
+        className={cn(
+          "pointer-events-none relative flex shrink-0 flex-col items-end gap-0.5 text-xs text-muted-foreground",
+          (session.agent || session.preview) && "self-start pt-0.5",
+          (onRename || onDelete) &&
+            "transition-opacity duration-fast group-hover/session:opacity-0 group-focus-within/session:opacity-0 group-has-data-[state=open]/session:opacity-0 [@media(hover:none)]:opacity-100!",
+          renaming && "invisible",
+        )}
+      >
+        <span data-slot="session-list-item-time" className="tabular-nums">
+          {working ? (
+            <ElapsedText active format={(at) => formatElapsed(at - session.startedAt)} />
+          ) : (
+            <ElapsedText active={now === undefined} intervalMs={30_000} format={(at) => age(now ?? at)} />
+          )}
         </span>
-      ) : session.unread ? (
-        <span
-          data-slot="session-list-item-unread"
-          role="img"
-          aria-label={labels.unread}
-          className="pointer-events-none relative size-2 shrink-0 rounded-full bg-primary"
-        />
-      ) : null}
+        {session.attention ? (
+          <span data-slot="session-list-item-attention" className="font-medium text-warning-ink">
+            {labels.attention}
+          </span>
+        ) : session.unread ? (
+          <span
+            data-slot="session-list-item-unread"
+            role="img"
+            aria-label={labels.unread}
+            className="my-1 size-2 rounded-full bg-primary"
+          />
+        ) : null}
+      </span>
       {onRename || onDelete ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <IconButton
               size="xs"
               label={labels.actions(title)}
-              className="relative z-10 opacity-0 group-hover/session:opacity-100 group-focus-within/session:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
+              className="absolute end-1.5 z-10 opacity-0 transition-opacity duration-fast [@media(hover:none)]:static! group-hover/session:opacity-100 group-focus-within/session:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
             >
               <Ellipsis />
             </IconButton>

@@ -403,7 +403,7 @@ export function ModelSelector({
             key={`${group.title ?? "models"}-${index}`}
             heading={group.title}
             data-slot="model-selector-group"
-            className="p-0 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-2xs [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wide"
+            className="p-0 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-2xs"
           >
             {group.models.map((model) => {
               const isSelected = model.id === currentModel?.id;

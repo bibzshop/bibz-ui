@@ -109,7 +109,7 @@ function VoicePillEqualizer({
             data-slot="voice-pill-bar"
             className={cn(
               "w-0.5 rounded-full transition-[height,opacity] duration-instant ease-standard motion-reduced:transition-none",
-              active ? "bg-foreground/80" : "bg-muted-foreground/45",
+              active ? "bg-foreground" : "bg-line-strong",
               // A trame needs a few pixels of width to read.
               trame && cn(trame, "w-1 rounded-none", active && "bg-foreground"),
             )}
@@ -147,6 +147,7 @@ export interface VoicePillProps extends Omit<React.ComponentProps<"div">, "onErr
   /** Custom icon inside the stop/send button. */
   submitIcon?: React.ReactNode;
   /** Called in live mode when recording finishes with the captured audio blob. */
+  // biome-ignore lint/suspicious/noConfusingVoidType: an async handler that returns nothing must fit.
   onAudioRecorded?: (blob: Blob, durationMs: number) => Promise<string | void> | string | void;
   /** Called when a final transcript is produced by `onAudioRecorded`. */
   onTranscript?: (text: string) => void;

@@ -22,13 +22,23 @@
       "name": "highlighter",
       "type": "registry:lib",
       "title": "Code highlighter",
-      "description": "A fine-grained Shiki bundle with a token cache, plus the Streamdown code plugin built on it.",
+      "description": "A fine-grained Shiki bundle with one theme made of CSS variables, a token cache that continues code as it grows, the line renderer, and the Streamdown code plugin.",
       "dependencies": ["shiki@4.7.0", "streamdown@2.8.3"],
       "files": [
+        {
+          "path": "lib/code-theme.ts",
+          "type": "registry:lib",
+          "target": "@lib/code-theme.ts"
+        },
         {
           "path": "lib/highlighter.ts",
           "type": "registry:lib",
           "target": "@lib/highlighter.ts"
+        },
+        {
+          "path": "lib/code-tokens.tsx",
+          "type": "registry:lib",
+          "target": "@lib/code-tokens.tsx"
         },
         {
           "path": "lib/streamdown-code.ts",
@@ -42,12 +52,28 @@
       }
     },
     {
+      "name": "use-overflow",
+      "type": "registry:hook",
+      "title": "useOverflow",
+      "description": "Whether a box has more content than it shows, to make a scrolling region reachable by keyboard.",
+      "files": [
+        {
+          "path": "hooks/use-overflow.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-overflow.ts"
+        }
+      ],
+      "categories": ["ai"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
       "name": "shimmer",
       "type": "registry:ui",
       "title": "Shimmer",
       "description": "A label with a highlight sweeping across it, for work in progress.",
-      "dependencies": ["motion@15.0.3"],
-      "registryDependencies": ["@bibz/utils", "@bibz/motion"],
+      "registryDependencies": ["@bibz/utils"],
       "files": [
         {
           "path": "ui/shimmer.tsx",
@@ -104,7 +130,7 @@
       "name": "code-block",
       "type": "registry:ui",
       "title": "Code Block",
-      "description": "Highlighted code with light and dark themes, line numbers, a header, copy and a language selector.",
+      "description": "Highlighted code in the colours of the active style, line numbers, soft wrap, a folded length, a header, copy and a language selector.",
       "dependencies": ["shiki@4.7.0"],
       "registryDependencies": [
         "@bibz/utils",
@@ -112,7 +138,8 @@
         "@bibz/highlighter",
         "@bibz/button",
         "@bibz/copy-button",
-        "@bibz/select"
+        "@bibz/select",
+        "@bibz/use-overflow"
       ],
       "files": [
         {
@@ -148,6 +175,25 @@
       }
     },
     {
+      "name": "run",
+      "type": "registry:ui",
+      "title": "Run",
+      "description": "The rows of an agent's work, joined by a rail: icon, label, status mark, details on click.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/collapsible"],
+      "files": [
+        {
+          "path": "ui/run.tsx",
+          "type": "registry:ui",
+          "target": "@ui/run.tsx"
+        }
+      ],
+      "categories": ["ai", "activity"],
+      "meta": {
+        "tags": ["run", "timeline", "steps", "agent-trace", "status", "rail"],
+        "useCases": ["one timeline of thoughts, tool calls and tasks", "a step row of your own in an agent run"]
+      }
+    },
+    {
       "name": "message",
       "type": "registry:ui",
       "title": "Message",
@@ -160,7 +206,8 @@
         "@bibz/highlighter",
         "@bibz/button",
         "@bibz/button-group",
-        "@bibz/tooltip"
+        "@bibz/tooltip",
+        "@bibz/code-block"
       ],
       "files": [
         {
@@ -180,17 +227,16 @@
       "name": "prompt-input",
       "type": "registry:ui",
       "title": "Prompt Input",
-      "description": "The composer: a surface with a coloured halo, a textarea or an editor with @, / and custom trigger menus, attachment tiles, an add menu, a context ring, send and stop.",
+      "description": "The composer: a calm surface, a textarea or an editor with @, / and custom trigger menus, attachment tiles, an add menu, a context ring, send and stop.",
       "dependencies": ["nanoid@6.0.2", "radix-ui"],
       "registryDependencies": [
-        "@bibz/utils",
-        "@bibz/icons",
         "@bibz/ai-types",
         "@bibz/dropdown-menu",
-        "@bibz/spinner",
-        "@bibz/tooltip",
+        "@bibz/icons",
         "@bibz/kbd",
-        "@bibz/slot"
+        "@bibz/slot",
+        "@bibz/tooltip",
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -249,15 +295,8 @@
       "name": "tool",
       "type": "registry:ui",
       "title": "Tool",
-      "description": "A tool call as a collapsible card: name, state badge, input and output.",
-      "registryDependencies": [
-        "@bibz/utils",
-        "@bibz/icons",
-        "@bibz/ai-types",
-        "@bibz/code-block",
-        "@bibz/badge",
-        "@bibz/collapsible"
-      ],
+      "description": "A tool call as one row of the run: name, target, state; input and output on click.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/ai-types", "@bibz/code-block", "@bibz/run"],
       "files": [
         {
           "path": "ui/tool.tsx",
@@ -275,8 +314,8 @@
       "name": "reasoning",
       "type": "registry:ui",
       "title": "Reasoning",
-      "description": "The model's thinking as one quiet line — a dot grid while it streams, \"Thought for 12s\" after — that opens on the trace.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/shimmer", "@bibz/collapsible", "@bibz/loader"],
+      "description": "The model's thinking as one row of the run: how long it took, the trace on click.",
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/shimmer", "@bibz/loader", "@bibz/run"],
       "files": [
         {
           "path": "ui/reasoning.tsx",
@@ -294,8 +333,8 @@
       "name": "plan",
       "type": "registry:ui",
       "title": "Plan",
-      "description": "A proposed plan as a collapsible card with title, description and an action slot.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/collapsible"],
+      "description": "A proposed plan: title, description, an action slot, steps that check themselves off.",
+      "registryDependencies": ["@bibz/utils", "@bibz/run"],
       "files": [
         {
           "path": "ui/plan.tsx",
@@ -313,8 +352,8 @@
       "name": "task",
       "type": "registry:ui",
       "title": "Task",
-      "description": "A delegated task as a collapsible card: icon, title, state and what it did.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/collapsible"],
+      "description": "A delegated task as one row of the run: icon, title, state, what it did on click.",
+      "registryDependencies": ["@bibz/utils", "@bibz/run"],
       "files": [
         {
           "path": "ui/task.tsx",
@@ -441,17 +480,16 @@
       "type": "registry:ui",
       "title": "Activity Thread",
       "description": "What the agent did, as a collapsible thread of steps: live headline, elapsed time, sources, nested runs.",
-      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
-        "@bibz/motion",
         "@bibz/sources",
         "@bibz/message",
         "@bibz/shimmer",
         "@bibz/tool",
         "@bibz/collapsible",
-        "@bibz/loader"
+        "@bibz/loader",
+        "@bibz/run"
       ],
       "files": [
         {
@@ -556,14 +594,13 @@
       "title": "Approval Card",
       "description": "A guarded decision prompt for a tool call, a plan or a question: arm delay, real-gesture check, tones, shortcuts and a stack.",
       "registryDependencies": [
-        "@bibz/utils",
-        "@bibz/icons",
-        "@bibz/badge",
         "@bibz/button",
+        "@bibz/icons",
         "@bibz/kbd",
-        "@bibz/textarea",
         "@bibz/motion",
-        "@bibz/slot"
+        "@bibz/slot",
+        "@bibz/textarea",
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -631,7 +668,14 @@
       "title": "Diff Viewer",
       "description": "A file diff, unified or side by side, highlighted, with line numbers, folded unchanged runs, a file header and a list of changed files.",
       "dependencies": ["shiki@4.7.0"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/highlighter", "@bibz/button", "@bibz/slot"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/highlighter",
+        "@bibz/icons",
+        "@bibz/slot",
+        "@bibz/use-overflow",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/diff-viewer/diff-viewer.tsx",
@@ -776,13 +820,13 @@
       "description": "A structured log stream viewer with a latency tick-tape strip, level filters, search, live pause buffering, and expandable inline JSON metadata drawers.",
       "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
-        "@bibz/utils",
-        "@bibz/icons",
-        "@bibz/motion",
-        "@bibz/badge",
         "@bibz/button",
         "@bibz/copy-button",
-        "@bibz/input"
+        "@bibz/highlighter",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/motion",
+        "@bibz/utils"
       ],
       "files": [
         {

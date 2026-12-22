@@ -125,7 +125,8 @@ function AgentEditor({ value, defaultValue, onChange, options, labels, ...props 
       {...(onChange ? { onChange } : {})}
       {...(options ? { options } : {})}
       {...(labels ? { labels } : {})}
-      validateOnMount={value !== undefined || defaultValue !== undefined}
+      // A blank draft is not wrong yet: its errors wait for Save.
+      validateOnMount={Boolean((value ?? defaultValue)?.name.trim())}
     >
       <AgentEditorTabs {...props} />
     </AgentEditorProvider>
@@ -253,7 +254,7 @@ function AgentEditorTabs({
           <nav
             aria-label={l.navigation}
             data-slot="agent-editor-nav"
-            className="-mx-1 flex min-w-0 gap-0.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] @3xl/editor:sticky @3xl/editor:top-4 @3xl/editor:mx-0 @3xl/editor:flex-col @3xl/editor:overflow-visible @3xl/editor:px-0"
+            className="-mx-1 flex min-w-0 gap-0.5 overflow-x-auto ps-1 pe-8 pb-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] @3xl/editor:sticky @3xl/editor:[mask-image:none] @3xl/editor:top-4 @3xl/editor:mx-0 @3xl/editor:flex-col @3xl/editor:overflow-visible @3xl/editor:px-0"
           >
             {sections.map((s) => {
               const Icon = ICON[s];
@@ -265,7 +266,10 @@ function AgentEditorTabs({
                   type="button"
                   aria-current={on ? "page" : undefined}
                   data-state={state}
-                  onClick={() => go(s)}
+                  onClick={(event) => {
+                    go(s);
+                    event.currentTarget.scrollIntoView({ inline: "nearest", block: "nearest" });
+                  }}
                   className={cn(
                     "relative flex shrink-0 items-center gap-2.5 rounded-(--field-radius) px-2.5 py-2 text-sm whitespace-nowrap text-muted-foreground outline-none",
                     "transition-colors duration-fast hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
@@ -284,7 +288,7 @@ function AgentEditorTabs({
                       />
                     </motion.span>
                   ) : null}
-                  <Icon className="relative size-4 shrink-0" />
+                  <Icon className="relative hidden size-4 shrink-0 @3xl/editor:block" />
                   <span className="relative">{l.sections[s]}</span>
                   <span className="relative ms-auto ps-1">
                     <SectionMark

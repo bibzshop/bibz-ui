@@ -78,7 +78,7 @@ export type TurnFeedback = "up" | "down";
 const fmt = new Intl.NumberFormat("en-US");
 
 const actionClass =
-  "size-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:size-11 pointer-coarse:-my-2";
+  "size-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:size-10 pointer-coarse:-my-1.5";
 
 export interface TurnActionsProps {
   readonly answer: string;
@@ -193,7 +193,7 @@ export function TurnActions({
           onClick={onRegenerate}
           className={cn(actionClass, "group/regen")}
         >
-          <RefreshCw className="size-3.5 transition-transform duration-slow ease-standard group-hover/regen:rotate-180" />
+          <RefreshCw className="size-3.5 transition-transform duration-slow ease-standard group-active/regen:rotate-180" />
         </MessageAction>
       ) : null}
       {onFeedback ? (
@@ -203,10 +203,7 @@ export function TurnActions({
             tooltip={l.good}
             aria-pressed={rating === "up"}
             onClick={() => rate("up")}
-            className={cn(
-              actionClass,
-              rating === "up" && "bg-success/10 text-success hover:bg-success/15 hover:text-success",
-            )}
+            className={cn(actionClass, rating === "up" && "text-success hover:text-success")}
           >
             <Swap id={`up-${rating === "up"}`}>
               <ThumbsUp className={cn("size-3.5", rating === "up" && "fill-current")} />
@@ -217,10 +214,7 @@ export function TurnActions({
             tooltip={l.bad}
             aria-pressed={rating === "down"}
             onClick={() => rate("down")}
-            className={cn(
-              actionClass,
-              rating === "down" && "bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive",
-            )}
+            className={cn(actionClass, rating === "down" && "text-destructive hover:text-destructive")}
           >
             <Swap id={`down-${rating === "down"}`}>
               <ThumbsDown className={cn("size-3.5", rating === "down" && "fill-current")} />
@@ -234,7 +228,7 @@ export function TurnActions({
           tooltip={speaking ? l.stop : l.listen}
           onClick={() => void speak()}
           aria-pressed={speaking}
-          className={cn(actionClass, speaking && "bg-primary/10 text-primary")}
+          className={cn(actionClass, speaking && "text-primary hover:text-primary")}
         >
           {speaking ? <Square className="size-3 fill-current" /> : <Volume2 className="size-3.5" />}
         </MessageAction>

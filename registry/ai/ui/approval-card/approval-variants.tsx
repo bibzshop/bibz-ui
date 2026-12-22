@@ -4,8 +4,8 @@
  * Ready-made approval cards, composed from the ApprovalCard parts. Copied from Maestro
  * (`apps/web/src/features/decisions/{permission,plan,question}-card.tsx`), detached from its
  * contract, i18n and third-party content renderer: texts come in as props, `labels` holds the UI words.
- * One family: an accent per kind (permission amber, plan blue, question in the first data colour),
- * an icon chip in the eyebrow, the same compact rhythm and footer.
+ * One family: what is asked, then what will happen, then the answers with the main one filled. The
+ * kind only colours its icon and label (permission amber, plan blue, question in the first data colour).
  *
  * - PermissionApproval: a tool call to allow — `tool`, `target` (command, path, URL; hidden characters
  *   shown as ⟨U+XXXX⟩), `input` (arguments, shown as JSON), `notes`, `review` (a reason to read it all:
@@ -58,10 +58,19 @@ import { cn } from "@/registry/core/lib/utils";
 type CardBase = Omit<ApprovalCardProps, "options" | "onResolve" | "children" | "title">;
 
 const previewBox =
-  "max-h-40 overflow-auto overscroll-contain rounded-(--field-radius) border border-line-subtle bg-surface-sunken surface-sunken px-3 py-2 [scrollbar-width:thin]";
+  "max-h-40 overflow-auto overscroll-contain rounded-(--field-radius) bg-surface-sunken surface-sunken px-3 py-2 [scrollbar-width:thin]";
 
-/** Footer buttons: 44px on a touch screen. */
-const footerButton = "pointer-coarse:h-11";
+/** Footer buttons: 40px on a touch screen. */
+const footerButton = "pointer-coarse:h-10";
+
+/** Who asks, beside the kind. */
+function Source({ children }: { children: React.ReactNode }) {
+  return (
+    <span data-slot="approval-card-source" className="min-w-0 truncate">
+      {children}
+    </span>
+  );
+}
 
 // ── Permission ────────────────────────────────────────────────────────────────
 
@@ -145,26 +154,21 @@ function PermissionApproval({
     <ApprovalCard data-variant="permission" accent={accent} options={shownOptions} onResolve={onResolve} {...props}>
       <ApprovalCardHeader>
         <ApprovalCardEyebrow icon={<ShieldAlertIcon />}>{l.eyebrow}</ApprovalCardEyebrow>
+        {source ? <Source>{source}</Source> : null}
         <ApprovalCardArmIndicator />
       </ApprovalCardHeader>
       <ApprovalCardTitle>{heading ?? l.title}</ApprovalCardTitle>
       <ApprovalCardContent>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-          <span
-            data-slot="approval-card-tool"
-            className="inline-flex h-5 shrink-0 items-center rounded-full bg-chart-2/12 px-2 font-medium font-mono text-2xs text-[color-mix(in_oklab,var(--color-chart-2)_70%,var(--color-foreground))]"
-          >
-            {l.tool(tool)}
-          </span>
-          {source ? <span className="min-w-0 truncate">{source}</span> : null}
-        </div>
         <div className={previewBox}>
+          <div data-slot="approval-card-tool" className="mb-0.5 text-2xs text-muted-foreground">
+            {l.tool(tool)}
+          </div>
           {full === "" ? (
             <span className="text-subtle-foreground text-xs italic">{l.noTarget}</span>
           ) : (
             <pre
               data-slot="approval-card-target"
-              className="m-0 whitespace-pre-wrap break-all font-mono text-foreground text-xs leading-relaxed"
+              className="m-0 whitespace-pre-wrap wrap-anywhere font-mono text-foreground text-xs leading-relaxed"
             >
               {shown.cut ? `${shown.text}…` : shown.text}
             </pre>
@@ -172,7 +176,7 @@ function PermissionApproval({
         </div>
         {input !== undefined ? (
           <details className="group/args text-xs">
-            <summary className="inline-flex cursor-pointer select-none list-none items-center gap-1 text-muted-foreground outline-none hover:text-foreground focus-visible:underline pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
+            <summary className="inline-flex cursor-pointer select-none list-none items-center gap-1 text-muted-foreground outline-none hover:text-foreground focus-visible:underline pointer-coarse:min-h-10 [&::-webkit-details-marker]:hidden">
               <ChevronRightIcon className="size-3 transition-transform duration-fast group-open/args:rotate-90" />
               {l.arguments}
             </summary>
@@ -182,14 +186,9 @@ function PermissionApproval({
           </details>
         ) : null}
         {notes && notes.length > 0 ? (
-          <ul className="m-0 flex list-none flex-wrap gap-1 p-0">
+          <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-0.5 p-0 text-foreground text-xs tabular-nums">
             {notes.map((note) => (
-              <li
-                key={note}
-                className="max-w-full rounded-full border border-line px-2 py-0.5 text-foreground text-xs tabular-nums"
-              >
-                {note}
-              </li>
+              <li key={note}>{note}</li>
             ))}
           </ul>
         ) : null}
@@ -208,25 +207,27 @@ function PermissionApproval({
             </Button>
           </div>
         ) : null}
-        {canToggleAlways ? (
-          <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
-            <Button
-              size="xs"
-              variant={alwaysOpen ? "secondary" : "ghost"}
-              type="button"
-              aria-pressed={alwaysOpen}
-              className="-ml-2 pointer-coarse:h-9"
-              onClick={() => setAlwaysOpen((v) => !v)}
-            >
-              {alwaysOpen ? l.alwaysCancel : l.always}
-            </Button>
-            {alwaysOpen ? (
-              <code className="min-w-0 break-all font-mono text-foreground">{l.alwaysRule(proposedRule)}</code>
-            ) : null}
-          </div>
+        {canToggleAlways && alwaysOpen ? (
+          <code className="min-w-0 wrap-anywhere font-mono text-foreground text-xs">{l.alwaysRule(proposedRule)}</code>
         ) : null}
       </ApprovalCardContent>
-      <ApprovalCardActions />
+      <ApprovalCardActions>
+        {canToggleAlways ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            type="button"
+            aria-expanded={alwaysOpen}
+            className={cn("mr-auto -ml-2 px-2 text-muted-foreground hover:text-foreground", footerButton)}
+            onClick={() => setAlwaysOpen((v) => !v)}
+          >
+            {alwaysOpen ? l.alwaysCancel : l.always}
+          </Button>
+        ) : null}
+        {shownOptions.map((option) => (
+          <ApprovalCardOption key={option.id} option={option} />
+        ))}
+      </ApprovalCardActions>
       {props.pointerOnly ? <ApprovalCardHint /> : null}
     </ApprovalCard>
   );
@@ -294,17 +295,17 @@ function PlanApproval({
     >
       <ApprovalCardHeader>
         <ApprovalCardEyebrow icon={<ListChecksIcon />}>{l.eyebrow}</ApprovalCardEyebrow>
+        {source ? <Source>{source}</Source> : null}
         <ApprovalCardArmIndicator />
       </ApprovalCardHeader>
       <ApprovalCardTitle>{heading ?? l.title}</ApprovalCardTitle>
       <ApprovalCardContent>
-        {source ? <div className="min-w-0 truncate text-xs">{source}</div> : null}
         {readable && plan !== undefined ? (
           <div
             data-slot="approval-card-plan"
             className={cn(
               previewBox,
-              "max-h-64 border-l-2 border-l-(--approval-accent) text-foreground leading-relaxed",
+              "max-h-64 text-foreground leading-relaxed",
               typeof plan === "string" && "whitespace-pre-wrap break-words",
             )}
           >
@@ -376,10 +377,7 @@ export interface QuestionApprovalLabels {
   eyebrow: string;
   /** Names the list of question tabs. */
   title: string;
-  single: string;
   multiple: string;
-  /** How to pick with the keyboard; `count` is the number of rows. */
-  keys: (count: number) => string;
   other: string;
   otherLabel: string;
   previous: string;
@@ -394,9 +392,7 @@ export interface QuestionApprovalLabels {
 const questionLabels: QuestionApprovalLabels = {
   eyebrow: "Question",
   title: "Questions",
-  single: "One choice",
   multiple: "Several choices",
-  keys: (count) => (count > 1 ? `keys 1–${count}` : "key 1"),
   other: "Other…",
   otherLabel: "Your answer",
   previous: "Back",
@@ -409,7 +405,7 @@ const questionLabels: QuestionApprovalLabels = {
 };
 
 export const questionOptions: ApprovalOption[] = [
-  { id: "dismiss", label: "Dismiss", tone: "danger", shortcut: "n" },
+  { id: "dismiss", label: "Dismiss", tone: "neutral", shortcut: "n" },
   { id: "answer", label: "Send answer", tone: "primary", shortcut: "y" },
 ];
 
@@ -428,10 +424,9 @@ export interface QuestionApprovalProps extends CardBase {
 }
 
 const choiceRow =
-  "group/choice relative flex min-h-10 min-w-0 cursor-pointer items-start gap-2.5 rounded-(--field-radius) border px-2.5 py-2 text-left transition-[background-color,border-color] duration-fast pointer-coarse:min-h-11 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50";
-const choiceOff = "border-line-subtle hover:border-line hover:bg-accent/50";
-const choiceOn =
-  "border-[color-mix(in_oklab,var(--approval-accent)_50%,var(--color-line))] bg-[color-mix(in_oklab,var(--approval-accent)_8%,transparent)]";
+  "group/choice relative flex min-h-10 min-w-0 cursor-pointer items-start gap-2.5 rounded-(--field-radius) px-2 py-2 text-left transition-colors duration-fast has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
+const choiceOff = "hover:bg-accent/60";
+const choiceOn = "bg-accent";
 
 /** The radio dot or the check box drawn for a row. */
 function ChoiceMark({ multiple, on }: { multiple: boolean; on: boolean }) {
@@ -441,16 +436,14 @@ function ChoiceMark({ multiple, on }: { multiple: boolean; on: boolean }) {
       className={cn(
         "mt-0.5 grid size-4 shrink-0 place-items-center border transition-colors duration-fast",
         multiple ? "rounded-[0.3rem]" : "rounded-full",
-        on
-          ? "border-(--approval-accent) bg-[color-mix(in_oklab,var(--approval-accent)_16%,transparent)] text-(--approval-ink)"
-          : "border-line-strong bg-field",
+        on ? "border-primary bg-primary text-primary-foreground" : "border-line-strong bg-field",
       )}
     >
       {on ? (
         multiple ? (
           <CheckIcon className="size-3" strokeWidth={3} />
         ) : (
-          <span className="size-2 rounded-full bg-(--approval-accent)" />
+          <span className="size-1.5 rounded-full bg-current" />
         )
       ) : null}
     </span>
@@ -567,7 +560,6 @@ function QuestionApproval({
   const canSend = current === lastStep && answers !== undefined;
   const shownOptions = canSend ? options : restOptions;
   const name = `${groupId}:${index}`;
-  const rowCount = (question?.options.length ?? 0) + (allowOther ? 1 : 0);
 
   const onCardKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     onKeyDown?.(event);
@@ -597,8 +589,6 @@ function QuestionApproval({
     }
   };
 
-  const pageLabel = onReview ? l.review : l.page(index + 1, count);
-
   return (
     <ApprovalCard
       data-variant="question"
@@ -612,11 +602,7 @@ function QuestionApproval({
     >
       <ApprovalCardHeader>
         <ApprovalCardEyebrow icon={<MessageCircleQuestionIcon />}>{l.eyebrow}</ApprovalCardEyebrow>
-        {count > 1 ? (
-          <span data-slot="approval-card-progress" className="shrink-0 text-subtle-foreground tabular-nums">
-            {pageLabel}
-          </span>
-        ) : null}
+        {source ? <Source>{source}</Source> : null}
         <ApprovalCardArmIndicator />
       </ApprovalCardHeader>
 
@@ -626,12 +612,12 @@ function QuestionApproval({
           role="tablist"
           aria-label={l.title}
           data-slot="approval-card-steps"
-          className="relative -mx-1 flex min-w-0 gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative -mx-2 flex min-w-0 gap-0.5 overflow-x-auto px-0.5 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {[...questions, null].map((q, i) => {
             const selected = i === current;
             const done = q !== null && isAnswered(i);
-            const label = q === null ? l.review : (q.header ?? `${i + 1}`);
+            const label = q === null ? l.review : (q.header ?? l.page(i + 1, count));
             return (
               <button
                 key={q === null ? "review" : `${i}:${q.question}`}
@@ -641,16 +627,13 @@ function QuestionApproval({
                 data-state={selected ? "active" : done ? "done" : "todo"}
                 onClick={() => goTo(i)}
                 className={cn(
-                  "inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2 font-medium text-xs outline-none transition-colors duration-fast focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:h-9 pointer-coarse:px-3",
+                  "inline-flex h-6 shrink-0 items-center gap-1 rounded-pill px-2 font-medium text-xs outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-10 pointer-coarse:px-3",
                   selected
-                    ? "border-[color-mix(in_oklab,var(--approval-accent)_55%,var(--color-line))] bg-[color-mix(in_oklab,var(--approval-accent)_12%,transparent)] text-(--approval-ink)"
-                    : done
-                      ? "border-line text-foreground hover:bg-accent/60"
-                      : "border-dashed border-line text-muted-foreground hover:bg-accent/60",
+                    ? "bg-accent text-accent-foreground"
+                    : cn("hover:text-foreground", done ? "text-foreground" : "text-muted-foreground"),
                 )}
               >
                 {done ? <CheckIcon aria-hidden className="size-3 text-success" strokeWidth={3} /> : null}
-                {q === null ? <ListChecksIcon aria-hidden className="size-3" /> : null}
                 <span className="max-w-[9rem] truncate">{label}</span>
               </button>
             );
@@ -663,28 +646,17 @@ function QuestionApproval({
         ref={stepRef}
         data-slot="approval-card-step"
         className="grid min-w-0 gap-2.5"
-        initial={m.reduced ? false : { opacity: 0, x: direction * 18 }}
+        initial={m.reduced ? false : { opacity: 0, x: direction * 8 }}
         animate={{ opacity: 1, x: 0 }}
         transition={m.transition.enter}
       >
-        {heading || source ? (
-          <div className="flex min-w-0 flex-wrap gap-x-2 text-muted-foreground text-xs">
-            {heading ? <span className="min-w-0">{heading}</span> : null}
-            {source ? <span className="min-w-0 truncate">{source}</span> : null}
-          </div>
-        ) : null}
+        {heading ? <div className="min-w-0 text-muted-foreground text-xs">{heading}</div> : null}
         <ApprovalCardTitle>{onReview ? l.reviewTitle : question?.question}</ApprovalCardTitle>
 
         {question ? (
           <ApprovalCardContent className="gap-2">
-            <div className="-mt-1 flex items-center gap-1.5 text-subtle-foreground text-xs">
-              <span>{multiple ? l.multiple : l.single}</span>
-              <span aria-hidden className="pointer-coarse:hidden">
-                ·
-              </span>
-              <span className="pointer-coarse:hidden">{l.keys(rowCount)}</span>
-            </div>
-            <fieldset className="m-0 grid min-w-0 gap-1.5 border-0 p-0">
+            {multiple ? <div className="-mt-2 text-muted-foreground text-xs">{l.multiple}</div> : null}
+            <fieldset className="-mx-2 my-0 grid min-w-0 gap-0.5 border-0 p-0">
               <legend className="sr-only">{question.question}</legend>
               {question.options.map((option, i) => {
                 const on = choice.labels.includes(option.label);
@@ -763,7 +735,7 @@ function QuestionApproval({
           </ApprovalCardContent>
         ) : (
           <ApprovalCardContent>
-            <ol data-slot="approval-card-review" className="m-0 grid list-none gap-1 p-0">
+            <ol data-slot="approval-card-review" className="-mx-2 my-0 grid list-none gap-0.5 p-0">
               {questions.map((q, i) => {
                 const answer = answerFor(choices[i] ?? EMPTY_CHOICE);
                 return (
@@ -771,7 +743,7 @@ function QuestionApproval({
                     <button
                       type="button"
                       onClick={() => goTo(i)}
-                      className="group/review flex w-full min-w-0 items-start gap-2.5 rounded-(--field-radius) px-2 py-1.5 text-left outline-none transition-colors duration-fast hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:min-h-11"
+                      className="group/review flex w-full min-w-0 items-start gap-2.5 rounded-(--field-radius) px-2 py-1.5 text-left outline-none transition-colors duration-fast hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
                     >
                       <span
                         aria-hidden
@@ -835,6 +807,10 @@ function QuestionApproval({
           </Button>
         ) : canSend && answerOption ? (
           <ApprovalCardOption option={answerOption} />
+        ) : answerOption ? (
+          <Button type="button" size="sm" disabled className={cn("px-4", footerButton)}>
+            {answerOption.label}
+          </Button>
         ) : null}
       </ApprovalCardActions>
       {props.pointerOnly ? <ApprovalCardHint /> : null}

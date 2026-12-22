@@ -40,20 +40,17 @@ export function UserTurn({ text, copyLabel = "Copy", copiedLabel = "Copied", eff
   return (
     <Message from="user" data-user-turn className={cn("group/turn max-w-[88%] sm:max-w-[80%]", className)}>
       {text.length > 0 ? (
-        <MessageContent
-          effect={effect}
-          className="group-[.is-user]:rounded-br-sm group-[.is-user]:border-primary/25 group-[.is-user]:bg-primary/10 group-[.is-user]:px-4 group-[.is-user]:py-2.5 group-[.is-user]:text-[0.9375rem] group-[.is-user]:leading-relaxed"
-        >
+        <MessageContent effect={effect} className="text-[0.9375rem] leading-relaxed">
           <MessageResponse components={RESPONSE_COMPONENTS}>{text}</MessageResponse>
         </MessageContent>
       ) : null}
       {text.length > 0 ? (
-        <MessageActions className="justify-end opacity-0 transition-opacity duration-fast focus-within:opacity-100 group-hover/turn:opacity-100 [@media(hover:none)]:opacity-100">
+        <MessageActions className="-mb-7 h-6 justify-end opacity-0 transition-opacity duration-fast focus-within:opacity-100 group-hover/turn:opacity-100 [@media(hover:none)]:opacity-100">
           <MessageAction
             label={copyLabel}
             tooltip={copied ? copiedLabel : copyLabel}
             onClick={copy}
-            className="size-6 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:-my-2 pointer-coarse:size-11"
+            className="size-6 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:-my-2 pointer-coarse:size-10"
           >
             {copied ? <Check className="size-3 text-success" /> : <Copy className="size-3" />}
           </MessageAction>

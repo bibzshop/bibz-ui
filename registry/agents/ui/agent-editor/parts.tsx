@@ -79,7 +79,7 @@ function AgentEditorBlock({
       data-slot="agent-editor-block"
       aria-labelledby={id}
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-(--card-radius) border border-line bg-card surface-card p-5 text-card-foreground",
+        "flex min-w-0 flex-col gap-4 rounded-(--card-radius) border border-line bg-card surface-card p-4 text-card-foreground @lg/editor:p-5",
         className,
       )}
       {...props}
@@ -89,7 +89,7 @@ function AgentEditorBlock({
           <h3 id={id} className="m-0 text-sm font-semibold tracking-tight">
             {title}
           </h3>
-          {hint ? <p className="m-0 text-[0.8125rem] text-muted-foreground">{hint}</p> : null}
+          {hint ? <p className="m-0 text-xs text-muted-foreground">{hint}</p> : null}
         </div>
         {action ? <div className="flex shrink-0 items-center gap-1">{action}</div> : null}
       </div>
@@ -168,7 +168,7 @@ function AgentColorSwatches({ value, onValueChange, label, size = "default", cla
       role="radiogroup"
       aria-label={label ?? L.palette}
       data-slot="agent-color-swatches"
-      className={cn("flex flex-wrap items-center", size === "sm" ? "gap-1.5" : "gap-2", className)}
+      className={cn("flex flex-wrap items-center", size === "default" && "gap-0.5", className)}
     >
       {colors.map((color) => {
         const selected = value === color;
@@ -182,15 +182,23 @@ function AgentColorSwatches({ value, onValueChange, label, size = "default", cla
             title={titleCase(color)}
             onClick={() => onValueChange(color)}
             className={cn(
-              "relative shrink-0 rounded-full outline-none transition-transform duration-fast ease-enter hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              size === "sm" ? "size-4" : "size-6",
-              selected && "scale-110 outline-2 outline-offset-2 outline-foreground outline-solid",
+              "group/swatch grid shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              size === "sm" ? "size-6" : "size-8",
             )}
-            style={{
-              background: AGENT_COLOR_OF_LOOK[color],
-              boxShadow: "inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent)",
-            }}
-          />
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "rounded-full outline-2 outline-offset-2 outline-transparent transition-transform duration-fast ease-enter group-hover/swatch:scale-110",
+                size === "sm" ? "size-4" : "size-6",
+                selected && "outline-foreground",
+              )}
+              style={{
+                background: AGENT_COLOR_OF_LOOK[color],
+                boxShadow: "inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent)",
+              }}
+            />
+          </button>
         );
       })}
     </div>
@@ -250,7 +258,7 @@ function AgentLookPicker({ value, onValueChange, name, render, labels, className
         <div
           role="tablist"
           aria-label={labels?.parts ?? L.parts}
-          className="-mx-1 flex min-w-0 gap-0.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none]"
+          className="-mx-1 flex min-w-0 gap-0.5 overflow-x-auto ps-1 pe-8 pb-2 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]"
         >
           {tabs.map((t) => (
             <button

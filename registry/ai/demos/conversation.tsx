@@ -74,8 +74,8 @@ export default function ConversationDemo() {
   };
 
   return (
-    <Conversation className="h-full">
-      <ConversationContent className="mx-auto w-full max-w-3xl pt-14 sm:pt-4">
+    <Conversation className="h-svh max-h-full">
+      <ConversationContent className="mx-auto w-full max-w-3xl pt-14">
         {rows.map((m) => (
           <Message from={m.role} key={m.id}>
             <MessageContent>
@@ -121,8 +121,8 @@ export const props = [
   {
     name: "initial / resize",
     type: '"smooth" | "instant"',
-    default: '"smooth"',
-    description: "How it follows the bottom.",
+    default: '"instant" / "smooth"',
+    description: "How it reaches the bottom on opening, then follows it.",
   },
   {
     name: "ConversationComposer autoHide / hideAfter",
@@ -135,7 +135,7 @@ export const props = [
     type: "number / boolean",
     description: "New messages (counted from the thread when absent); a pulsing dot while streaming.",
   },
-  { name: "ConversationScrollButton label", type: "string", default: '"Scroll to the latest message"' },
+  { name: "ConversationScrollButton label", type: "string", default: '"Jump to latest"' },
   { name: "ConversationDownload messages", type: "MessageLike[]", description: "Exported as markdown." },
   {
     name: "useConversationComposer()",

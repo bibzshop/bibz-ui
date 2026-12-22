@@ -263,7 +263,7 @@ export const variants = {
       </PromptInputFooter>
     </PromptInput>
   ),
-  Streaming: () => (
+  "While it answers": () => (
     <PromptInput onSubmit={() => {}} className="max-w-2xl" status="streaming">
       <PromptInputTextarea defaultValue="Rewrite the README intro" />
       <PromptInputFooter>
@@ -279,8 +279,8 @@ export const variants = {
       </PromptInputFooter>
     </PromptInput>
   ),
-  "Glass, no halo": () => (
-    <PromptInput onSubmit={() => {}} className="max-w-2xl" effect="glass" halo={false}>
+  "Glass, with its halo": () => (
+    <PromptInput onSubmit={() => {}} className="max-w-2xl" effect="glass" halo>
       <PromptInputTextarea placeholder="A frosted composer" />
       <PromptInputFooter>
         <PromptInputTools />
@@ -295,10 +295,20 @@ export const props = [
   {
     name: "status",
     type: '"ready" | "submitted" | "streaming" | "error"',
-    description: "The halo turns faster while streaming; PromptInputSubmit follows it.",
+    description: "PromptInputSubmit follows it: send, wait, stop.",
   },
   { name: "effect", type: "ComponentEffect", description: "The surface's material; the page's by default." },
-  { name: "halo", type: "boolean", default: "true", description: "The coloured halo on focus and while streaming." },
+  {
+    name: "halo",
+    type: "boolean",
+    description: "The coloured halo on focus and while streaming; on under an effect, off without one.",
+  },
+  {
+    name: "queue",
+    type: "boolean",
+    default: "false",
+    description: "Enter sends while an answer streams too; without it the draft waits. Escape stops the answer.",
+  },
   { name: "accept", type: "string", description: 'Allowed file types, e.g. "image/*".' },
   { name: "multiple / maxFiles / maxFileSize", type: "boolean / number / number" },
   { name: "globalDrop", type: "boolean", default: "false", description: "Accept drops anywhere on the page." },

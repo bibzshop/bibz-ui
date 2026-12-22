@@ -13,6 +13,7 @@ import {
   PersonaPresetPicker,
   PersonaPreview,
   PersonaWardrobe,
+  personaValueLabel,
 } from "@/registry/agents/ui/persona-creator";
 
 export const layout = "padded";
@@ -47,10 +48,10 @@ function OnePart() {
   const [look, setLook] = useState<PersonaLook>({ ...DEFAULT_PERSONA_LOOK, design: "paper", color: "jade" });
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-      <PersonaCreatorGroup title="Hat" hint={look.hat}>
+      <PersonaCreatorGroup title="Hat" hint={personaValueLabel("hat", look.hat)}>
         <PersonaPartPicker part="hat" value={look} onValueChange={setLook} />
       </PersonaCreatorGroup>
-      <PersonaCreatorGroup title="Legs" hint={look.feet}>
+      <PersonaCreatorGroup title="Legs" hint={personaValueLabel("feet", look.feet)}>
         <PersonaPartPicker part="feet" value={look} onValueChange={setLook} />
       </PersonaCreatorGroup>
     </div>

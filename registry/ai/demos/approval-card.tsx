@@ -55,7 +55,7 @@ const questions = [
   },
 ];
 
-export default function ApprovalCardDemo() {
+function QuestionsDemo() {
   const [answer, setAnswer] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   return (
@@ -81,7 +81,7 @@ export default function ApprovalCardDemo() {
   );
 }
 
-function PermissionDemo() {
+export default function ApprovalCardDemo() {
   const [answer, setAnswer] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   return (
@@ -141,7 +141,7 @@ function StackDemo() {
 }
 
 export const variants = {
-  Permission: PermissionDemo,
+  "Several questions": QuestionsDemo,
   "Plan approval": () => (
     <PlanApproval
       className="w-full max-w-md"
@@ -231,7 +231,7 @@ export const props = [
     name: "accent",
     type: '"warning" | "info" | "primary" | "success" | "destructive" | "chart-1" | "chart-2"',
     default: '"warning"',
-    description: "The tint of the eyebrow, the arm bar and the top wash.",
+    description: "The tint of the eyebrow.",
   },
   {
     name: "presentation",

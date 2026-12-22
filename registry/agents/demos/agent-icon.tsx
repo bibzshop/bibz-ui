@@ -13,7 +13,7 @@ export const layout = "center";
 
 export default function AgentIconDemo() {
   return (
-    <div className="flex flex-wrap items-center gap-6">
+    <div className="grid grid-cols-3 gap-6 sm:flex">
       {KINDS.map((kind) => (
         <div key={kind} className="flex flex-col items-center gap-2">
           <AgentIcon agent={kind} size="lg" label={agentIconDefinition(kind).label} />

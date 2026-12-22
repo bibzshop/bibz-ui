@@ -60,7 +60,7 @@ const DEFAULT_LABELS: ConnectorCardLabels = {
 /** The status colour: theme roles only. */
 const STATUS_TONE: Record<ConnectorStatus, string> = {
   connected: "text-success",
-  "needs-auth": "text-warning-ink dark:text-warning",
+  "needs-auth": "text-warning-ink",
   error: "text-destructive",
   disconnected: "text-muted-foreground",
   available: "text-muted-foreground",
@@ -129,12 +129,12 @@ function ConnectorCard({
         data-selected={selected || undefined}
         {...effectProps(effect)}
         className={cn(
-          "group/connector relative gap-0 p-0 transition-[background-color,border-color,box-shadow,transform] duration-base ease-standard hover:bg-accent/50",
-          "focus-within:ring-[3px] focus-within:ring-ring/50 has-[[data-slot=connector-card-trigger]:focus-visible]:border-ring",
+          "group/connector relative gap-0 p-0 transition-[background-color,border-color] duration-fast ease-standard hover:bg-accent/50",
+          "has-[[data-slot=connector-card-trigger]:focus-visible]:ring-2 has-[[data-slot=connector-card-trigger]:focus-visible]:ring-ring",
           "data-selected:border-primary data-selected:bg-selected",
           variant === "grid"
             ? cn(
-                "flex-col items-center gap-2 text-center lift",
+                "flex-col items-center gap-2.5 text-center",
                 size === "sm" ? "px-2.5 pt-3 pb-2.5" : size === "lg" ? "px-4 pt-5 pb-4" : "px-3 pt-4 pb-3",
               )
             : cn(
@@ -179,13 +179,13 @@ function ConnectorCardLogo({ className, children, ...props }: React.ComponentPro
       data-slot="connector-card-logo"
       aria-hidden="true"
       className={cn(
-        "pointer-events-none relative grid shrink-0 place-items-center overflow-hidden rounded-(--field-radius) border border-line bg-muted text-muted-foreground transition-opacity",
+        "pointer-events-none relative grid shrink-0 place-items-center overflow-hidden rounded-(--field-radius) bg-muted text-foreground group-data-selected/connector:bg-background",
         variant === "grid"
           ? size === "sm"
-            ? "size-11 [&_svg:not([class*='size-'])]:size-5"
+            ? "size-8 [&_svg:not([class*='size-'])]:size-4"
             : size === "lg"
-              ? "size-16 [&_svg:not([class*='size-'])]:size-7"
-              : "size-14 [&_svg:not([class*='size-'])]:size-6"
+              ? "size-14 [&_svg:not([class*='size-'])]:size-6"
+              : "size-10 [&_svg:not([class*='size-'])]:size-5"
           : size === "sm"
             ? "size-8 [&_svg:not([class*='size-'])]:size-3.5"
             : size === "lg"
@@ -252,7 +252,10 @@ function ConnectorCardDescription({ className, ...props }: React.ComponentProps<
   );
 }
 
-/** The status as a dot and words; on a grid tile the words go to screen readers and a tooltip. */
+/**
+ * The status as a dot and words. On a grid tile a healthy or idle one is a dot in the corner (its
+ * words go to screen readers and a tooltip); one that needs you stays in place and says so.
+ */
 function ConnectorCardStatus({
   className,
   status: statusProp,
@@ -262,7 +265,7 @@ function ConnectorCardStatus({
   const status = statusProp ?? ctx.status;
   if (status === undefined) return null;
   const word = ctx.labels.status[status];
-  const grid = ctx.variant === "grid";
+  const grid = ctx.variant === "grid" && status !== "needs-auth" && status !== "error";
   return (
     <span
       data-slot="connector-card-status"
@@ -271,7 +274,7 @@ function ConnectorCardStatus({
       className={cn(
         "pointer-events-none relative inline-flex shrink-0 items-center gap-1.5 text-xs font-medium",
         STATUS_TONE[status],
-        grid && "absolute end-2.5 top-2.5",
+        grid ? "absolute end-3 top-3" : ctx.variant === "grid" && "-mt-2",
         className,
       )}
       {...props}
@@ -279,7 +282,7 @@ function ConnectorCardStatus({
       <span
         aria-hidden="true"
         className={cn(
-          "size-2 rounded-full",
+          "size-1.5 rounded-full",
           status === "available" || status === "disconnected" ? "ring-1 ring-current ring-inset" : "bg-current",
         )}
       />
@@ -391,17 +394,14 @@ function ConnectorCardAdd({
       type={type}
       {...effectProps(effect)}
       className={cn(
-        "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-(--card-radius) border border-dashed border-line bg-transparent px-3 pt-4 pb-3 text-center outline-none",
-        "transition-colors duration-fast ease-standard hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "flex cursor-pointer flex-col items-center justify-center gap-2.5 rounded-(--card-radius) border border-dashed border-line bg-transparent px-3 pt-4 pb-3 text-center outline-none",
+        "transition-colors duration-fast ease-standard hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring",
         effectClass(effect),
         className,
       )}
       {...props}
     >
-      <span
-        aria-hidden="true"
-        className="grid size-14 place-items-center rounded-(--field-radius) border border-line text-muted-foreground [&_svg]:size-6"
-      >
+      <span aria-hidden="true" className="grid size-10 place-items-center text-muted-foreground [&_svg]:size-5">
         {icon ?? <Plus />}
       </span>
       <span className="text-sm font-medium">{title}</span>

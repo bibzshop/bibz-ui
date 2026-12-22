@@ -400,7 +400,7 @@ function SwatchGroup<T extends string>({
       role="radiogroup"
       aria-label={label}
       onKeyDown={onRadioKeys}
-      className={cn("flex flex-wrap items-center gap-2", className)}
+      className={cn("flex flex-wrap items-center gap-1", className)}
       {...props}
     >
       {options.map((option) => (
@@ -415,14 +415,18 @@ function SwatchGroup<T extends string>({
           data-state={option === value ? "checked" : "unchecked"}
           onClick={() => onValueChange(option)}
           className={cn(
-            "size-5 shrink-0 cursor-pointer rounded-full outline-none transition-transform duration-fast ease-enter hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50",
-            "data-[state=checked]:scale-110 data-[state=checked]:outline-2 data-[state=checked]:outline-offset-2 data-[state=checked]:outline-foreground data-[state=checked]:outline-solid",
+            "group/swatch grid size-7 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
           )}
-          style={{
-            boxShadow: "inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent)",
-            ...swatch(option),
-          }}
-        />
+        >
+          <span
+            aria-hidden="true"
+            className="size-5 rounded-full outline-2 outline-offset-2 outline-transparent transition-transform duration-fast ease-enter group-hover/swatch:scale-110 group-data-[state=checked]/swatch:outline-foreground"
+            style={{
+              boxShadow: "inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent)",
+              ...swatch(option),
+            }}
+          />
+        </button>
       ))}
     </div>
   );
@@ -595,7 +599,6 @@ function PersonaWardrobe({
   className,
 }: PersonaWardrobeProps) {
   const l = { ...L, ...labels };
-  const support = PERSONA_SUPPORT[value.design];
   const pickers = { value, onValueChange, labels };
   const first = character ? "character" : (categories[0]?.id ?? "");
   return (
@@ -615,9 +618,6 @@ function PersonaWardrobe({
         {categories.map((category) => (
           <TabsTrigger key={category.id} value={category.id} className="h-8 flex-none px-2">
             {l.categories[category.id] ?? titleCase(category.id)}
-            <span className="text-xs font-normal tabular-nums opacity-60">
-              {category.parts.reduce((n, part) => n + support[part].length, 0)}
-            </span>
           </TabsTrigger>
         ))}
       </TabsList>
@@ -634,12 +634,7 @@ function PersonaWardrobe({
       {categories.map((category) => (
         <TabsContent key={category.id} value={category.id} className="flex flex-col gap-5">
           {category.parts.map((part) => (
-            <PersonaCreatorGroup
-              key={part}
-              title={l.parts[part]}
-              hint={personaValueLabel(part, value[part], labels)}
-              action={<span className="text-xs text-muted-foreground tabular-nums">{support[part].length}</span>}
-            >
+            <PersonaCreatorGroup key={part} title={l.parts[part]} hint={personaValueLabel(part, value[part], labels)}>
               <PersonaPartPicker part={part} {...pickers} />
             </PersonaCreatorGroup>
           ))}
@@ -680,7 +675,7 @@ function PersonaPreview({
     <div
       data-slot="persona-preview"
       className={cn(
-        "relative flex min-w-0 flex-col overflow-hidden rounded-(--card-radius) border border-line",
+        "@container/preview relative flex min-w-0 flex-col overflow-hidden rounded-(--card-radius) border border-line",
         className,
       )}
       style={{
@@ -715,7 +710,7 @@ function PersonaPreview({
           role="radiogroup"
           aria-label={l.stage}
           onKeyDown={onRadioKeys}
-          className="flex gap-1 overflow-x-auto border-t border-line-subtle bg-card/60 p-1.5 backdrop-blur-sm [scrollbar-width:none]"
+          className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-0.5 border-t border-line-subtle bg-card/60 p-1.5"
         >
           {PERSONA_MOODS.map((m) => (
             <button
@@ -727,7 +722,7 @@ function PersonaPreview({
               data-state={m === mood ? "checked" : "unchecked"}
               onClick={() => onMoodChange?.(m)}
               className={cn(
-                "flex-1 cursor-pointer rounded-(--field-radius) px-1.5 py-1.5 text-xs whitespace-nowrap text-muted-foreground outline-none",
+                "min-w-0 cursor-pointer truncate rounded-(--field-radius) px-1 py-1.5 text-xs text-muted-foreground outline-none",
                 "transition-colors duration-fast hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
                 "data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-xs",
               )}
@@ -793,12 +788,7 @@ function PersonaCreator({
   const [ownMood, setOwnMood] = React.useState<PersonaMood>("idle");
   const mood = moodProp ?? ownMood;
   const pickers = { value: look, onValueChange: set, labels };
-  const palette = (
-    <PersonaPalettePicker
-      {...pickers}
-      className="rounded-(--card-radius) border border-line-subtle bg-surface-sunken p-3"
-    />
-  );
+  const palette = <PersonaPalettePicker {...pickers} />;
   return (
     <div
       data-slot="persona-creator"
@@ -824,29 +814,33 @@ function PersonaCreator({
         ) : null}
         <div className="flex min-w-0 flex-col gap-4">
           {presets || random || reset ? (
-            <div data-slot="persona-creator-toolbar" className="flex min-w-0 flex-wrap items-center gap-2">
-              {presets ? <PersonaPresetPicker {...pickers} presets={presets} className="flex-1" /> : null}
-              <div className="ms-auto flex shrink-0 items-center gap-1">
-                {random ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() =>
-                      set(randomPersonaLook(Math.random, { design: look.design }, PERSONA_SUPPORT[look.design]))
-                    }
-                  >
-                    <Dices />
-                    {l.random}
-                  </Button>
-                ) : null}
-                {reset ? (
-                  <Button size="sm" variant="ghost" onClick={() => set(defaultValue)}>
-                    <RotateCcw />
-                    {l.reset}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
+            <PersonaCreatorGroup
+              title={l.presets}
+              action={
+                <span data-slot="persona-creator-toolbar" className="-my-1.5 flex items-center gap-1">
+                  {random ? (
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      onClick={() =>
+                        set(randomPersonaLook(Math.random, { design: look.design }, PERSONA_SUPPORT[look.design]))
+                      }
+                    >
+                      <Dices />
+                      {l.random}
+                    </Button>
+                  ) : null}
+                  {reset ? (
+                    <Button size="xs" variant="ghost" onClick={() => set(defaultValue)}>
+                      <RotateCcw />
+                      {l.reset}
+                    </Button>
+                  ) : null}
+                </span>
+              }
+            >
+              {presets ? <PersonaPresetPicker {...pickers} presets={presets} /> : null}
+            </PersonaCreatorGroup>
           ) : null}
           {preview ? null : palette}
           <PersonaWardrobe

@@ -3,7 +3,7 @@
 /**
  * Message — one chat message: `from="user"` sits right in a bubble, `from="assistant"`
  * runs full width. Parts: `MessageContent`, `MessageResponse` (streaming markdown via
- * Streamdown, code highlighted by Shiki), `MessageActions` / `MessageAction`,
+ * Streamdown; its code fences are `CodeBlock`s, coloured as they stream), `MessageActions` / `MessageAction`,
  * `MessageBranch*` (switch between alternative answers), `MessageToolbar`.
  * `MessageContent` takes `effect`: the user's bubble wears it (inherits the global effect);
  * the assistant's prose, which has no bubble, never does.
@@ -20,9 +20,16 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Streamdown } from "streamdown";
+import { type Components, defaultComponents, Streamdown } from "streamdown";
 import type { MessageRole } from "@/registry/ai/lib/ai-types";
 import { streamdownCode } from "@/registry/ai/lib/streamdown-code";
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockLanguage,
+} from "@/registry/ai/ui/code-block";
 import { Button } from "@/registry/base/ui/button";
 import { ButtonGroup, ButtonGroupText } from "@/registry/base/ui/button-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
@@ -65,7 +72,7 @@ export const MessageContent = ({ children, className, effect, ...props }: Messag
       {...(bubble ? effectProps(effect) : {})}
       className={cn(
         "flex w-fit min-w-0 max-w-full flex-col gap-2 overflow-hidden break-words text-sm",
-        "group-[.is-user]:ml-auto group-[.is-user]:rounded-lg group-[.is-user]:border group-[.is-user]:border-primary/15 group-[.is-user]:bg-primary/8 group-[.is-user]:px-4 group-[.is-user]:py-3 group-[.is-user]:text-foreground",
+        "group-[.is-user]:ml-auto group-[.is-user]:rounded-(--card-radius) group-[.is-user]:bg-secondary group-[.is-user]:px-3.5 group-[.is-user]:py-2 group-[.is-user]:text-secondary-foreground",
         "group-[.is-assistant]:w-full group-[.is-assistant]:text-foreground",
         bubble && effectClass(fx),
         className,
@@ -302,26 +309,77 @@ export type MessageResponseProps = ComponentProps<typeof Streamdown>;
 /** Code fences go through the shared highlighter. Pass `plugins` to add math, mermaid or CJK. */
 const streamdownPlugins = { code: streamdownCode };
 
+type CodeProps = ComponentProps<"code"> & { node?: unknown };
+
+const textOf = (children: unknown): string => {
+  if (typeof children === "string") return children;
+  if (isValidElement<{ children?: unknown }>(children)) return textOf(children.props.children);
+  return Array.isArray(children) ? children.map(textOf).join("") : "";
+};
+
+/** Fences the markdown's own renderer keeps: a diagram is drawn, not listed. */
+const DIAGRAM = "mermaid";
+
+/** A fence is a `CodeBlock`; code in a sentence is a quiet chip that wraps with it. */
+function MarkdownCode({ node, className, children, ...props }: CodeProps) {
+  if (!("data-block" in props)) {
+    return (
+      <code
+        data-slot="inline-code"
+        className={cn("rounded-sm bg-muted box-decoration-clone px-1 py-0.5 font-mono text-[0.875em]", className)}
+        {...props}
+      >
+        {children}
+      </code>
+    );
+  }
+  const language = /language-(\S+)/.exec(className ?? "")?.[1] ?? "";
+  const Default = defaultComponents.code;
+  if (language === DIAGRAM && Default) {
+    return (
+      <Default className={className} {...({ node } as object)} {...props}>
+        {children}
+      </Default>
+    );
+  }
+  return (
+    <CodeBlock code={textOf(children)} language={language || "text"} effect="none" className="my-3">
+      <CodeBlockHeader>
+        <CodeBlockLanguage />
+        <CodeBlockActions>
+          <CodeBlockCopyButton />
+        </CodeBlockActions>
+      </CodeBlockHeader>
+    </CodeBlock>
+  );
+}
+
+const responseComponents = { code: MarkdownCode } as Components;
+
 export const MessageResponse = memo(
-  ({ className, ...props }: MessageResponseProps) => (
-    <Streamdown
-      className={cn(
-        "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
-        // Tailwind Preflight resets `ul`/`ol` to `list-style: none; padding: 0`,
-        // and nothing here put it back — so every markdown list the agent
-        // produced rendered as unmarked, unindented paragraphs. These are the
-        // minimum rules that make a list look like a list again.
-        "[&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5",
-        "[&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5",
-        "[&_li]:my-1 [&_li]:marker:text-muted-foreground",
-        "[&_ul_ul]:my-1 [&_ol_ol]:my-1",
-        "[&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground",
-        className,
-      )}
-      plugins={streamdownPlugins}
-      {...props}
-    />
-  ),
+  ({ className, components, ...props }: MessageResponseProps) => {
+    const merged = useMemo(
+      () => (components ? { ...responseComponents, ...components } : responseComponents),
+      [components],
+    );
+    return (
+      <Streamdown
+        className={cn(
+          "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+          // Tailwind's reset strips the list markers, and Streamdown leaves them to the page.
+          "[&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5",
+          "[&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5",
+          "[&_li]:my-1 [&_li]:marker:text-muted-foreground",
+          "[&_ul_ul]:my-1 [&_ol_ol]:my-1",
+          "[&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground",
+          className,
+        )}
+        plugins={streamdownPlugins}
+        components={merged}
+        {...props}
+      />
+    );
+  },
   (prevProps, nextProps) =>
     prevProps.children === nextProps.children && nextProps.isAnimating === prevProps.isAnimating,
 );
