@@ -17,6 +17,7 @@ import * as React from "react";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { useReducedMotion } from "@/registry/motion/lib/view";
 
 export type SandDirection = "right" | "left" | "up" | "down" | "scatter";
 export type SandTrigger = "manual" | "click" | "hover";
@@ -40,7 +41,7 @@ export interface SandAwayProps extends React.ComponentPropsWithoutRef<"div"> {
   direction?: SandDirection;
   /** Grain size in CSS pixels (2–6). Default `3`. */
   grainSize?: number;
-  /** Animation duration in seconds. Default `1.15`. */
+  /** Animation duration in seconds. Default `0.9`. */
   duration?: number;
   /** Organic curl / drift noise intensity (0–2). Default `1`. */
   turbulence?: number;
@@ -74,10 +75,8 @@ interface Grain {
   swirl: number;
   /** Grain size in CSS pixels. */
   size: number;
-  /** RGB + alpha components. */
-  r: number;
-  g: number;
-  b: number;
+  /** `rgb()` colour and its own alpha. */
+  color: string;
   a: number;
 }
 
@@ -259,9 +258,7 @@ function buildGrains(
         phase: rand() * Math.PI * 2,
         swirl: (10 + rand() * 26) * turbulence,
         size: Math.max(1.25, step * (0.68 + rand() * 0.52)),
-        r,
-        g,
-        b,
+        color: `rgb(${r} ${g} ${b})`,
         a,
       });
     }
@@ -270,13 +267,12 @@ function buildGrains(
   return grains;
 }
 
-function sweepMask(direction: SandDirection, progress: number): React.CSSProperties | undefined {
+function sweepMask(direction: SandDirection, progress: number): { opacity?: number; maskImage?: string } | undefined {
   if (progress <= 0.001) return undefined;
   if (progress >= 0.999) return { opacity: 0 };
 
   if (direction === "scatter") {
-    const o = clamp(1 - progress * 1.45, 0, 1);
-    return { opacity: o, filter: `blur(${(progress * 4).toFixed(2)}px)` };
+    return { opacity: clamp(1 - progress * 1.45, 0, 1) };
   }
 
   const angle =
@@ -287,10 +283,7 @@ function sweepMask(direction: SandDirection, progress: number): React.CSSPropert
   const start = clamp(front - soft, 0, 100);
   const end = clamp(front + soft, 0, 100);
   const grad = `linear-gradient(${angle}, transparent 0%, transparent ${start.toFixed(1)}%, black ${end.toFixed(1)}%, black 100%)`;
-  return {
-    maskImage: grad,
-    WebkitMaskImage: grad,
-  };
+  return { maskImage: grad };
 }
 
 export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function SandAway(
@@ -301,7 +294,7 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
     onComplete,
     direction = "right",
     grainSize = 3,
-    duration = 1.15,
+    duration = 0.9,
     turbulence = 1,
     wind = 1,
     trigger = "manual",
@@ -320,19 +313,22 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
   ref,
 ) {
   const m = useMotionPreset();
+  const hostRef = React.useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion(hostRef);
   const isControlled = controlledDissolved !== undefined;
   const [internalDissolved, setInternalDissolved] = React.useState(defaultDissolved);
   const isDissolved = isControlled ? controlledDissolved : internalDissolved;
 
-  const hostRef = React.useRef<HTMLDivElement>(null);
+  const contentRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const prevDissolvedRef = React.useRef<boolean>(isDissolved);
   const rafRef = React.useRef<number | null>(null);
   const onCompleteRef = React.useRef(onComplete);
   onCompleteRef.current = onComplete;
 
-  // Progress of the visual transition: 0 = completely solid, 1 = completely dissolved.
-  const [progress, setProgress] = React.useState<number>(isDissolved ? 1 : 0);
+  // How far the sand has gone: 0 = solid, 1 = dissolved. Kept out of React state —
+  // a render per frame would redraw the whole subtree.
+  const progress = React.useRef(isDissolved ? 1 : 0);
   const [animating, setAnimating] = React.useState(false);
 
   const setDissolved = React.useCallback(
@@ -367,8 +363,8 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
     const canvas = canvasRef.current;
 
     // Reduced motion or non-browser test environment: instant/soft opacity transition.
-    if (m.reduced || !host || !canvas) {
-      setProgress(isDissolved ? 1 : 0);
+    if (reduced || !host || !canvas) {
+      progress.current = isDissolved ? 1 : 0;
       setAnimating(false);
       onCompleteRef.current?.(isDissolved ? "dissolved" : "reformed");
       return;
@@ -380,15 +376,19 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
     const ctx = canvas.getContext("2d");
 
     if (!ctx || w < 4 || h < 4) {
-      setProgress(isDissolved ? 1 : 0);
+      progress.current = isDissolved ? 1 : 0;
       setAnimating(false);
       onCompleteRef.current?.(isDissolved ? "dissolved" : "reformed");
       return;
     }
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cw = Math.ceil(w + CANVAS_PAD * 2);
-    const ch = Math.ceil(h + CANVAS_PAD * 2);
+    // Grains fly past the frame, never past the page: that would make it scroll sideways.
+    const page = document.documentElement;
+    const cw = Math.ceil(w + CANVAS_PAD + clamp(page.clientWidth - rect.right, 0, CANVAS_PAD));
+    const ch = Math.ceil(h + CANVAS_PAD + clamp(page.scrollHeight - rect.bottom - window.scrollY, 0, CANVAS_PAD));
+    canvas.style.width = `${cw}px`;
+    canvas.style.height = `${ch}px`;
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -396,16 +396,24 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
     const grains = buildGrains(host, w, h, direction, grainSize, turbulence, wind);
     const totalMs = Math.max(240, duration * 1000);
     const dissolving = isDissolved;
+    // Turned back half-way: carry on from where it is.
+    const begun = dissolving ? progress.current : 1 - progress.current;
     let startTime = -1;
 
     setAnimating(true);
 
     const tick = (now: number) => {
-      if (startTime < 0) startTime = now;
+      if (startTime < 0) startTime = now - begun * totalMs;
       const rawT = clamp((now - startTime) / totalMs, 0, 1);
       // p: 0 = solid, 1 = dissolved
       const p = dissolving ? rawT : 1 - rawT;
-      setProgress(p);
+      progress.current = p;
+      const content = contentRef.current;
+      if (content) {
+        const mask = sweepMask(direction, p);
+        content.style.maskImage = mask?.maskImage ?? "";
+        content.style.opacity = `${mask?.opacity ?? 1}`;
+      }
 
       ctx.clearRect(0, 0, cw, ch);
 
@@ -427,16 +435,19 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
         if (alpha <= 0.015) continue;
 
         const sz = gr.size * (1 - local * 0.42);
-        ctx.fillStyle = `rgba(${gr.r},${gr.g},${gr.b},${alpha.toFixed(3)})`;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = gr.color;
         ctx.fillRect(x - sz * 0.5, y - sz * 0.5, sz, sz);
       }
 
       if (rawT < 1) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
-        ctx.clearRect(0, 0, cw, ch);
+        // An empty canvas holds no memory.
+        canvas.width = 0;
+        canvas.height = 0;
         rafRef.current = null;
-        setProgress(dissolving ? 1 : 0);
+        progress.current = dissolving ? 1 : 0;
         setAnimating(false);
         onCompleteRef.current?.(dissolving ? "dissolved" : "reformed");
       }
@@ -450,22 +461,38 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
         rafRef.current = null;
       }
     };
-  }, [isDissolved, direction, grainSize, duration, turbulence, wind, m.reduced]);
+  }, [isDissolved, direction, grainSize, duration, turbulence, wind, reduced]);
 
   const contentStyle = React.useMemo<React.CSSProperties | undefined>(() => {
-    if (m.reduced) {
+    if (reduced) {
       return {
         opacity: isDissolved ? 0 : 1,
         transition: `opacity ${Math.min(0.22, m.duration.base)}s ease`,
       };
     }
-    return sweepMask(direction, progress);
-  }, [direction, progress, isDissolved, m.reduced, m.duration.base]);
+    // While it plays, the frames own the style; at rest this is where they left it.
+    return animating ? sweepMask(direction, progress.current) : { opacity: isDissolved ? 0 : 1 };
+  }, [direction, animating, isDissolved, reduced, m.duration.base]);
 
   const handleClick: React.MouseEventHandler<HTMLDivElement> = (e) => {
     if (trigger === "click") setDissolved(!isDissolved);
     onClick?.(e);
   };
+
+  // A click trigger is a button: reachable and pressed from the keyboard too.
+  const asButton =
+    trigger === "click"
+      ? {
+          role: "button",
+          tabIndex: 0,
+          "aria-pressed": isDissolved,
+          onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
+            if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+            e.preventDefault();
+            setDissolved(!isDissolved);
+          },
+        }
+      : undefined;
 
   const handleEnter: React.PointerEventHandler<HTMLDivElement> = (e) => {
     if (trigger === "hover") setDissolved(true);
@@ -483,17 +510,25 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
       data-slot="sand-away"
       data-state={isDissolved ? "dissolved" : "solid"}
       data-animating={animating ? "true" : "false"}
+      {...asButton}
       {...effectProps(effect)}
       onClick={handleClick}
       onPointerEnter={handleEnter}
       onPointerLeave={handleLeave}
-      className={cn("relative select-none", trigger === "click" && "cursor-pointer", effectClass(effect), className)}
+      className={cn(
+        "relative select-none",
+        trigger === "click" &&
+          "cursor-pointer rounded-(--card-radius) outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        effectClass(effect),
+        className,
+      )}
       style={style}
       {...props}
     >
       <div
+        ref={contentRef}
         data-slot="sand-away-content"
-        aria-hidden={isDissolved && !animating ? true : undefined}
+        inert={isDissolved && trigger === "manual"}
         className={cn("size-full", isDissolved && !animating && "pointer-events-none")}
         style={contentStyle}
       >
@@ -509,17 +544,16 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
         )}
       </div>
 
+      {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a canvas is not focusable. */}
       <canvas
         ref={canvasRef}
-        tabIndex={-1}
+        aria-hidden="true"
         data-slot="sand-away-canvas"
         className="pointer-events-none absolute z-30"
         style={{
           left: -CANVAS_PAD,
           top: -CANVAS_PAD,
-          width: `calc(100% + ${CANVAS_PAD * 2}px)`,
-          height: `calc(100% + ${CANVAS_PAD * 2}px)`,
-          opacity: animating ? 1 : 0,
+          display: animating ? undefined : "none",
         }}
       />
     </div>

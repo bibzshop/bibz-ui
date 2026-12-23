@@ -2,8 +2,6 @@ import * as React from "react";
 import { RotateCcw } from "@/registry/core/lib/icons";
 import { RatioBalancer, type RatioSegment } from "@/registry/data/ui/ratio-balancer";
 
-export const layout = "padded";
-
 const INITIAL_BUDGET: readonly RatioSegment[] = [
   { id: "compute", label: "Compute & GPU", value: 42, tone: "cat-1", min: 5 },
   { id: "storage", label: "Object Storage", value: 24, tone: "cat-3", min: 5 },

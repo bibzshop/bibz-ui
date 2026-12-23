@@ -22,6 +22,7 @@ import {
   defaultHighlightStyle,
   foldGutter,
   foldKeymap,
+  HighlightStyle,
   indentOnInput,
   syntaxHighlighting,
 } from "@codemirror/language";
@@ -56,9 +57,17 @@ export interface MarkdownEditorLabels {
   readonly write: string;
   readonly preview: string;
   readonly split: string;
+  /** Accessible name of the text field. */
+  readonly source: string;
 }
 
-const DEFAULT_LABELS: MarkdownEditorLabels = { mode: "View", write: "Write", preview: "Preview", split: "Split" };
+const DEFAULT_LABELS: MarkdownEditorLabels = {
+  mode: "View",
+  write: "Write",
+  preview: "Preview",
+  split: "Split",
+  source: "Markdown",
+};
 const MODE_ICONS = { write: <PenLine />, preview: <Eye />, split: <Columns2 /> } as const;
 const ALL_MODES: readonly MarkdownEditorMode[] = ["write", "preview", "split"];
 
@@ -167,6 +176,33 @@ export interface MarkdownEditorProps {
 /** Code fences of the preview go through the shared highlighter. */
 const previewPlugins = { code: streamdownCode };
 
+/** A task's box says its state; the text beside it is not a label. */
+const previewComponents = {
+  input: ({ node: _node, ...props }: React.ComponentProps<"input"> & { node?: unknown }) => (
+    <input
+      {...props}
+      aria-label={props.checked ? "Done" : "To do"}
+      className="mr-2 size-3.5 align-[-0.125em] accent-primary"
+    />
+  ),
+};
+
+/** CodeMirror's default style, its fixed inks swapped for the roles so every style and dark mode follow. */
+const ROLE_INK: Record<string, string> = {
+  "#404740": "var(--muted-foreground)",
+  "#940": "var(--muted-foreground)",
+  "#a11": "var(--success-ink)",
+  "#e40": "var(--warning-ink)",
+  "#f00": "var(--destructive-ink)",
+};
+const roleHighlightStyle = HighlightStyle.define(
+  defaultHighlightStyle.specs.map(({ color, textDecoration, ...spec }) => ({
+    ...spec,
+    ...(color ? { color: ROLE_INK[color] ?? "var(--info-ink)" } : {}),
+    ...(textDecoration && !spec.fontWeight ? { textDecoration } : {}),
+  })),
+);
+
 /** The formatted text: GFM through Streamdown, lists and quotes put back after Preflight. */
 function MarkdownPreview({ value, label }: { readonly value: string; readonly label: string }) {
   return (
@@ -182,9 +218,11 @@ function MarkdownPreview({ value, label }: { readonly value: string; readonly la
           "[&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
           "[&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5",
           "[&_li]:my-1 [&_li]:marker:text-muted-foreground [&_ul_ul]:my-1 [&_ol_ol]:my-1",
+          "[&_li:has(>input)]:-ml-5 [&_li:has(>input)]:list-none",
           "[&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground",
         )}
         plugins={previewPlugins}
+        components={previewComponents}
         mode="static"
       >
         {value}
@@ -271,7 +309,8 @@ export function MarkdownEditor({
       // GFM base (tables, ~~strike~~, task lists) plus sub/superscript and
       // emoji — the plain `markdown()` default is bare CommonMark.
       markdown({ base: markdownLanguage }),
-      syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+      syntaxHighlighting(roleHighlightStyle),
+      EditorView.contentAttributes.of({ "aria-label": labels.source, tabindex: "0" }),
       keymap.of([
         indentWithTab,
         ...defaultKeymap,

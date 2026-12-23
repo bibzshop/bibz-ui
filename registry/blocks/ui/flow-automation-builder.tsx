@@ -8,7 +8,7 @@
  *
  *   <FlowAutomationBuilder steps={zap.nodes} links={zap.edges} onToggle={setLive} />
  */
-import { type Node, type NodeProps, type NodeTypes, Position, useReactFlow } from "@xyflow/react";
+import { type Node, type NodeProps, type NodeTypes, Position, useNodesStore, useReactFlow } from "@xyflow/react";
 import * as React from "react";
 
 import {
@@ -157,6 +157,12 @@ function Column() {
   return null;
 }
 
+/** The settings of what is selected; nothing selected, the canvas has the room. */
+function Inspector() {
+  const selected = useNodesStore((s) => s.nodes.some((node) => node.selected));
+  return selected ? <FlowInspector /> : null;
+}
+
 // ── Block ───────────────────────────────────────────────────────────────────
 
 export interface FlowAutomationBuilderProps {
@@ -182,19 +188,22 @@ export function FlowAutomationBuilder({
   return (
     <FlowEditor
       direction="TB"
-      className={cn("h-[clamp(30rem,calc(100dvh-6rem),56rem)] flex-col rounded-(--card-radius) border", className)}
+      className={cn(
+        "h-[clamp(30rem,calc(100dvh-6rem),46rem)] flex-col rounded-(--card-radius) border border-line",
+        className,
+      )}
     >
       <header className="flex items-center gap-3 border-b bg-surface-base surface-base px-4 py-2.5">
         <span
           aria-hidden
-          className="grid size-8 place-items-center rounded-(--button-radius) bg-warning/15 text-warning-ink [&_svg]:size-4"
+          className="grid size-8 place-items-center rounded-(--button-radius) bg-warning/15 text-warning [&_svg]:size-4"
         >
           <Zap />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-medium type-display">{name}</h2>
           <p className="truncate text-xs text-muted-foreground">
-            {live ? "On · runs on every new order" : "Off · nothing runs"}
+            {live ? "Runs on every new order" : "Paused: nothing runs"}
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -219,9 +228,9 @@ export function FlowAutomationBuilder({
         >
           <Column />
           <FlowEditorToolbar />
-          <FlowRunPanel />
+          <FlowRunPanel position="bottom-center" />
         </FlowEditorCanvas>
-        <FlowInspector />
+        <Inspector />
       </div>
     </FlowEditor>
   );

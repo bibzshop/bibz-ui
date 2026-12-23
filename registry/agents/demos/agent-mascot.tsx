@@ -8,14 +8,12 @@ import {
   type BotLook,
   type BotMood,
   type BotRender,
-  type BotWorkMode,
   DEFAULT_BOT_LOOK,
   DEFAULT_MENTOR_LOOK,
   randomBotLook,
   seededRng,
 } from "@/registry/agents/ui/agent-mascot/agent-mascot";
-import { SegmentedControl } from "@/registry/base/ui/segmented-control";
-import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 
 const MOOD_LABELS: Record<BotMood, string> = {
   idle: "Idle",
@@ -59,55 +57,53 @@ const LOOKS: { name: string; look: BotLook }[] = [
   { name: "Random (seed 42)", look: randomBotLook(seededRng(42)) },
 ];
 
-export const layout = "padded";
+export const layout = "center";
+
+/** A quiet select for the stage below. */
+function Pick<T extends string>({
+  label,
+  value,
+  onValueChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onValueChange: (value: T) => void;
+  options: Record<T, string>;
+}) {
+  return (
+    <Select value={value} onValueChange={(next) => onValueChange(next as T)}>
+      <SelectTrigger size="sm" aria-label={label} className="w-32">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {(Object.keys(options) as T[]).map((option) => (
+          <SelectItem key={option} value={option}>
+            {options[option]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 export default function AgentMascotDemo() {
   const [mood, setMood] = useState<BotMood>("working");
-  const [work, setWork] = useState<BotWorkMode>("thinking");
   const [render, setRender] = useState<BotRender>("dots");
   return (
     <div className="flex flex-col items-center gap-6">
       <AgentMascot
         look={DEFAULT_BOT_LOOK}
         mood={mood}
-        work={work}
+        work="thinking"
         render={render}
         size={BOT_SIZES.large}
         label={`Agent, ${mood}, ${RENDER_LABELS[render]} style`}
       />
-      <SegmentedControl
-        label="Render style"
-        size="sm"
-        value={render}
-        onValueChange={setRender}
-        options={BOT_RENDERS.map((r) => ({ value: r, label: RENDER_LABELS[r] }))}
-      />
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
-        value={mood}
-        onValueChange={(v) => v && setMood(v as BotMood)}
-        aria-label="Mood"
-        className="flex-wrap justify-center"
-      >
-        {BOT_MOODS.map((m) => (
-          <ToggleGroupItem key={m} value={m}>
-            {MOOD_LABELS[m]}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-      <SegmentedControl
-        label="Work mode"
-        size="sm"
-        value={work}
-        onValueChange={setWork}
-        disabled={mood !== "working"}
-        options={[
-          { value: "thinking", label: "Thinking" },
-          { value: "typing", label: "Typing" },
-        ]}
-      />
+      <div className="flex gap-2">
+        <Pick label="Render style" value={render} onValueChange={setRender} options={RENDER_LABELS} />
+        <Pick label="Mood" value={mood} onValueChange={setMood} options={MOOD_LABELS} />
+      </div>
     </div>
   );
 }

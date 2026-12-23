@@ -40,7 +40,7 @@ export default function SwipeActionsDemo() {
               <div className="grid gap-0.5 px-4 py-3">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="flex items-center gap-1.5 font-medium">
-                    {pinned.includes(row.id) ? <Pin className="size-3.5 text-warning-ink dark:text-warning" /> : null}
+                    {pinned.includes(row.id) ? <Pin className="size-3.5 text-warning" /> : null}
                     {row.from}
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">{row.time}</span>

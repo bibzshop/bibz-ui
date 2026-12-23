@@ -1,8 +1,12 @@
 /**
- * The render loop: everything that decides WHEN to draw. Hidden tab or element
- * off-screen, the `requestAnimationFrame` loop stops rather than idling.
+ * The render loop: everything that decides WHEN to draw. Its frames come from
+ * the page's one loop (`fx-core/frames.ts`); hidden tab or element off-screen, it
+ * leaves that loop rather than idling in it. It is not a `createFrameLoop`: the
+ * cadence changes while it runs, and it freezes after a calm.
  */
 import { ditherTokens as T } from "@/registry/fx/lib/dither-kit/tokens";
+import { onFrame } from "@/registry/fx/lib/fx-core/frames";
+import { watchPageVisibility, watchVisible } from "@/registry/fx/lib/fx-core/liveness";
 import type { DitherBackend, DitherFrame } from "./backend";
 
 export interface LoopConfig {
@@ -37,20 +41,16 @@ export class DitherLoop {
   };
   private calmElapsed = 0;
   private settled = false;
-  private raf: number | null = null;
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private stopFrames: (() => void) | null = null;
   private clock: number = T.frozenTime;
   private lastTick: number | null = null;
-  private acc = 0;
-  private lastDraw = Number.NEGATIVE_INFINITY;
   private width = 0;
   private height = 0;
   private dirty = false;
   private cleared = true;
-  private docVisible = typeof document === "undefined" ? true : !document.hidden;
   private inView = true;
   private resizeObserver: ResizeObserver | null = null;
-  private intersection: IntersectionObserver | null = null;
+  private readonly unwatch: (() => void)[];
   private disposed = false;
   private readonly backend: DitherBackend;
   private readonly hooks: LoopHooks;
@@ -58,16 +58,13 @@ export class DitherLoop {
   constructor(canvas: HTMLCanvasElement, backend: DitherBackend, hooks: LoopHooks) {
     this.backend = backend;
     this.hooks = hooks;
-    document.addEventListener("visibilitychange", this.onVisibility);
-    if (typeof IntersectionObserver !== "undefined") {
-      this.intersection = new IntersectionObserver((entries) => {
-        const last = entries[entries.length - 1];
-        if (!last) return;
-        this.inView = last.isIntersecting;
+    this.unwatch = [
+      watchPageVisibility(() => this.sync()),
+      watchVisible(canvas, (visible) => {
+        this.inView = visible;
         this.sync();
-      });
-      this.intersection.observe(canvas);
-    }
+      }),
+    ];
     if (typeof ResizeObserver !== "undefined") {
       this.resizeObserver = new ResizeObserver((entries) => {
         const last = entries[entries.length - 1];
@@ -101,6 +98,8 @@ export class DitherLoop {
     ) {
       return;
     }
+    // The running loop keeps its rate: join again at the new one.
+    if (prev.fps !== next.fps) this.halt();
     this.config = next;
     this.calmElapsed = 0;
     this.settled = false;
@@ -123,22 +122,16 @@ export class DitherLoop {
   /** Parameters (colours, gain, activity) changed: redraw once if possible. */
   invalidate(): void {
     this.dirty = true;
-    if (this.raf === null && this.timer === null) this.sync();
+    if (!this.stopFrames) this.sync();
   }
 
   dispose(): void {
     this.disposed = true;
-    this.stopRaf();
-    document.removeEventListener("visibilitychange", this.onVisibility);
+    this.halt();
+    for (const fn of this.unwatch) fn();
     this.resizeObserver?.disconnect();
-    this.intersection?.disconnect();
     this.backend.dispose();
   }
-
-  private readonly onVisibility = (): void => {
-    this.docVisible = !document.hidden;
-    this.sync();
-  };
 
   private setSize(w: number, h: number): void {
     if (w === this.width && h === this.height) return;
@@ -154,14 +147,14 @@ export class DitherLoop {
   }
 
   private get visible(): boolean {
-    return this.docVisible && this.inView;
+    return !document.hidden && this.inView;
   }
 
   private sync(): void {
     if (this.disposed) return;
     const { active, animated } = this.config;
     if (!active) {
-      this.stopRaf();
+      this.halt();
       if (!this.cleared) {
         this.backend.clear();
         this.cleared = true;
@@ -170,12 +163,12 @@ export class DitherLoop {
     }
     // Hidden or off-screen: draw nothing and request no frame.
     if (!this.visible || this.width < 1 || this.height < 1) {
-      this.stopRaf();
+      this.halt();
       return;
     }
     if (animated && this.settled) {
       // Frozen after the calm: no loop, one frame if the size or the theme changed.
-      this.stopRaf();
+      this.halt();
       if (this.dirty) {
         this.dirty = false;
         this.paint(this.clock, 0);
@@ -184,60 +177,31 @@ export class DitherLoop {
     }
     if (animated) {
       this.dirty = false;
-      if (this.raf === null && this.timer === null) {
+      if (!this.stopFrames) {
         this.lastTick = null;
-        this.raf = requestAnimationFrame(this.tick);
+        this.stopFrames = onFrame(this.tick, this.config.fps);
       }
       return;
     }
-    this.stopRaf();
+    this.halt();
     if (this.dirty) {
       this.dirty = false;
       this.paint(T.frozenTime, 0);
     }
   }
 
-  // Between two useful frames, do not wake on every vsync: beyond two screen frames apart, a
-  // timer covers most of the wait, then `requestAnimationFrame` aligns the frame.
-  private scheduleNext(now: number): void {
-    const interval = 1000 / Math.max(this.config.fps, 1);
-    const wait = interval - (now - this.lastDraw) - T.wakeLeadMs;
-    if (wait > T.wakeLeadMs) {
-      this.raf = null;
-      this.timer = setTimeout(() => {
-        this.timer = null;
-        if (!this.disposed && this.raf === null) this.raf = requestAnimationFrame(this.tick);
-      }, wait);
-      // Busy: `raf` stays null but `timer` says a frame is pending.
-      return;
-    }
-    this.raf = requestAnimationFrame(this.tick);
-  }
-
   private readonly tick = (now: number): void => {
-    this.raf = null;
-    const dt = this.lastTick === null ? 0 : Math.min(Math.max((now - this.lastTick) / 1000, 0), T.maxDelta);
+    const most = Math.max(T.maxDelta, 2 / Math.max(1, this.config.fps));
+    const dt = this.lastTick === null ? 0 : Math.min(Math.max((now - this.lastTick) / 1000, 0), most);
     this.lastTick = now;
     this.clock = (this.clock + dt) % T.clockWrap;
-    this.acc += dt;
-    const interval = 1000 / Math.max(this.config.fps, 1);
-    if (now - this.lastDraw < interval - 1) {
-      this.raf = requestAnimationFrame(this.tick);
-      return;
-    }
-    // Keep the target rate whatever the display's (24 fps on 60 Hz: 3 frames, then 2).
-    const elapsed = now - this.lastDraw;
-    this.lastDraw = Number.isFinite(elapsed) && elapsed >= interval ? now - (elapsed % interval) : now;
-    this.paint(this.clock, this.acc);
-    this.calmElapsed += this.acc;
-    this.acc = 0;
+    this.paint(this.clock, dt);
+    this.calmElapsed += dt;
     const calm = this.config.calmAfter;
     if (calm !== null && calm !== undefined && this.calmElapsed >= calm) {
       this.settled = true;
-      this.stopRaf();
-      return;
+      this.halt();
     }
-    this.scheduleNext(now);
   };
 
   private paint(time: number, dt: number): void {
@@ -246,14 +210,8 @@ export class DitherLoop {
     this.drawCount += 1;
   }
 
-  private stopRaf(): void {
-    if (this.timer !== null) {
-      clearTimeout(this.timer);
-      this.timer = null;
-    }
-    if (this.raf !== null) {
-      cancelAnimationFrame(this.raf);
-      this.raf = null;
-    }
+  private halt(): void {
+    this.stopFrames?.();
+    this.stopFrames = null;
   }
 }

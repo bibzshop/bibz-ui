@@ -132,7 +132,7 @@ function WhiteboardCollaborators({
         size={size}
         data-slot="whiteboard-collaborators"
         aria-label={`${collaborators.length} on this board`}
-        className={cn("items-center", className)}
+        className={cn("items-center space-x-1! data-[size=xs]:space-x-1!", className)}
         {...props}
       >
         {shown.map((person) => (

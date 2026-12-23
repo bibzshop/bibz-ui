@@ -12,7 +12,6 @@ import SaveAllIcon from "@hugeicons/core-free-icons/SaveAllIcon";
 import SaveOffIcon from "@hugeicons/core-free-icons/SaveOffIcon";
 import ScaleIcon from "@hugeicons/core-free-icons/ScaleIcon";
 import ScalingIcon from "@hugeicons/core-free-icons/ScalingIcon";
-import BarcodeScanIcon from "@hugeicons/core-free-icons/BarcodeScanIcon";
 import ScanEyeIcon from "@hugeicons/core-free-icons/ScanEyeIcon";
 import ScanFaceIcon from "@hugeicons/core-free-icons/ScanFaceIcon";
 import ScanHeartIcon from "@hugeicons/core-free-icons/ScanHeartIcon";
@@ -34,6 +33,7 @@ import SendHorizontalIcon from "@hugeicons/core-free-icons/SendHorizontalIcon";
 import SendToBackIcon from "@hugeicons/core-free-icons/SendToBackIcon";
 import SeparatorHorizontalIcon from "@hugeicons/core-free-icons/SeparatorHorizontalIcon";
 import SeparatorVerticalIcon from "@hugeicons/core-free-icons/SeparatorVerticalIcon";
+import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon";
 import ServerCogIcon from "@hugeicons/core-free-icons/ServerCogIcon";
 import ServerCrashIcon from "@hugeicons/core-free-icons/ServerCrashIcon";
 import ServerOffIcon from "@hugeicons/core-free-icons/ServerOffIcon";
@@ -74,9 +74,6 @@ import SignatureIcon from "@hugeicons/core-free-icons/SignatureIcon";
 import SignpostIcon from "@hugeicons/core-free-icons/SignpostIcon";
 import SignpostBigIcon from "@hugeicons/core-free-icons/SignpostBigIcon";
 import SirenIcon from "@hugeicons/core-free-icons/SirenIcon";
-import MusicNote04Icon from "@hugeicons/core-free-icons/MusicNote04Icon";
-import SkipBackIcon from "@hugeicons/core-free-icons/SkipBackIcon";
-import SkipForwardIcon from "@hugeicons/core-free-icons/SkipForwardIcon";
 import SkullIcon from "@hugeicons/core-free-icons/SkullIcon";
 import SliceIcon from "@hugeicons/core-free-icons/SliceIcon";
 import SlidersVerticalIcon from "@hugeicons/core-free-icons/SlidersVerticalIcon";
@@ -174,6 +171,7 @@ import SquaresUniteIcon from "@hugeicons/core-free-icons/SquaresUniteIcon";
 import SquircleIcon from "@hugeicons/core-free-icons/SquircleIcon";
 import SquircleDashedIcon from "@hugeicons/core-free-icons/SquircleDashedIcon";
 import SquirrelIcon from "@hugeicons/core-free-icons/SquirrelIcon";
+import StampIcon from "@hugeicons/core-free-icons/StampIcon";
 import StarHalfIcon from "@hugeicons/core-free-icons/StarHalfIcon";
 import StarOffIcon from "@hugeicons/core-free-icons/StarOffIcon";
 import StepBackIcon from "@hugeicons/core-free-icons/StepBackIcon";
@@ -196,6 +194,7 @@ import SwatchBookIcon from "@hugeicons/core-free-icons/SwatchBookIcon";
 import SwissFrancIcon from "@hugeicons/core-free-icons/SwissFrancIcon";
 import SwitchCameraIcon from "@hugeicons/core-free-icons/SwitchCameraIcon";
 import Sword01Icon from "@hugeicons/core-free-icons/Sword01Icon";
+import SwordsIcon from "@hugeicons/core-free-icons/SwordsIcon";
 import SyringeIcon from "@hugeicons/core-free-icons/SyringeIcon";
 
 export const icons: Table = {
@@ -210,7 +209,6 @@ export const icons: Table = {
   SaveOff: hi(SaveOffIcon),
   Scale: hi(ScaleIcon),
   Scaling: hi(ScalingIcon),
-  ScanBarcode: hi(BarcodeScanIcon),
   ScanEye: hi(ScanEyeIcon),
   ScanFace: hi(ScanFaceIcon),
   ScanHeart: hi(ScanHeartIcon),
@@ -232,6 +230,7 @@ export const icons: Table = {
   SendToBack: hi(SendToBackIcon),
   SeparatorHorizontal: hi(SeparatorHorizontalIcon),
   SeparatorVertical: hi(SeparatorVerticalIcon),
+  Server: hi(ServerStack01Icon),
   ServerCog: hi(ServerCogIcon),
   ServerCrash: hi(ServerCrashIcon),
   ServerOff: hi(ServerOffIcon),
@@ -273,9 +272,6 @@ export const icons: Table = {
   Signpost: hi(SignpostIcon),
   SignpostBig: hi(SignpostBigIcon),
   Siren: hi(SirenIcon),
-  SixteenthNotes: hi(MusicNote04Icon),
-  SkipBack: hi(SkipBackIcon),
-  SkipForward: hi(SkipForwardIcon),
   Skull: hi(SkullIcon),
   Slice: hi(SliceIcon),
   SlidersVertical: hi(SlidersVerticalIcon),
@@ -376,6 +372,7 @@ export const icons: Table = {
   Squircle: hi(SquircleIcon),
   SquircleDashed: hi(SquircleDashedIcon),
   Squirrel: hi(SquirrelIcon),
+  Stamp: hi(StampIcon),
   StarHalf: hi(StarHalfIcon),
   StarOff: hi(StarOffIcon),
   StepBack: hi(StepBackIcon),
@@ -398,5 +395,6 @@ export const icons: Table = {
   SwissFranc: hi(SwissFrancIcon),
   SwitchCamera: hi(SwitchCameraIcon),
   Sword: hi(Sword01Icon),
+  Swords: hi(SwordsIcon),
   Syringe: hi(SyringeIcon),
 };

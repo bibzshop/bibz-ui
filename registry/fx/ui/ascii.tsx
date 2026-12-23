@@ -14,8 +14,9 @@
  */
 import * as React from "react";
 
+import { sineField } from "@/registry/fx/lib/fx-core/field";
+import { createFrameLoop } from "@/registry/fx/lib/fx-core/frames";
 import { FxLayer } from "@/registry/fx/lib/fx-core/layer";
-import { prefersReducedMotion, watchReducedMotion } from "@/registry/fx/lib/fx-core/liveness";
 import type { EffectShape } from "@/registry/fx/lib/fx-core/shapes";
 
 const DEFAULT_RAMP = " .:-=+*#%@";
@@ -43,9 +44,9 @@ export interface AsciiCanvasProps {
  * `src` and `wave`.
  *
  * Cost control mirrors the dither:
- *   - one glyph atlas per (ramp, cell, colour), so a frame is `drawImage` per
- *     non-blank cell, never `fillText`;
- *   - throttled to `fps`, stopped on a hidden tab or offscreen;
+ *   - one glyph atlas per (ramp, cell, colour), so a glyph is a `drawImage`,
+ *     never `fillText`, and only the cells whose glyph changed are redrawn;
+ *   - `fps` frames a second, stopped on a hidden tab or offscreen;
  *   - reduced motion paints exactly one frame.
  * The canvas is transparent: only the glyphs paint, in the accent (or the
  * persona's hue), so the surface under the slot stays the ground.
@@ -66,34 +67,28 @@ export function AsciiCanvas({
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let reduced = prefersReducedMotion(canvas);
+    const ctx = canvas?.getContext("2d");
     const atlas = document.createElement("canvas");
     const actx = atlas.getContext("2d");
-    if (!actx) return;
+    if (!canvas || !ctx || !actx) return;
 
-    let dpr = 1;
-    let cols = 0;
-    let rows = 0;
-    let raf = 0;
-    let last = -Infinity;
-    let visible = true;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const px = Math.round(cellSize * dpr);
+    const top = ramp.length - 1;
+    let cols = 1;
+    let rows = 1;
+    let lum = new Float32Array(1);
+    /** The glyph drawn in each cell, -1 when the canvas is blank. */
+    let drawn = new Int16Array(1);
     let image: HTMLImageElement | null = null;
-    let lum = new Float32Array(0);
-    const sampler = document.createElement("canvas");
-    const sctx = sampler.getContext("2d", { willReadFrequently: true });
+    let sampler: CanvasRenderingContext2D | null = null;
 
-    /** Rebuild the atlas: one row of glyphs, darkest → brightest. */
+    /** The atlas: one row of glyphs, darkest → brightest. */
     const paintAtlas = () => {
       const styles = getComputedStyle(canvas);
       const font = styles.getPropertyValue("--type-code").trim() || "monospace";
-      const px = Math.round(cellSize * dpr);
       atlas.width = px * ramp.length;
       atlas.height = px;
-      actx.clearRect(0, 0, atlas.width, atlas.height);
       actx.font = `${Math.round(px * 0.92)}px ${font}`;
       actx.textAlign = "center";
       actx.textBaseline = "middle";
@@ -109,39 +104,26 @@ export function AsciiCanvas({
             : styles.getPropertyValue("--primary").trim();
       if (ink) actx.fillStyle = ink;
       for (let i = 0; i < ramp.length; i += 1) actx.fillText(ramp[i] ?? " ", i * px + px / 2, px / 2 + px * 0.04);
-    };
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
-      cols = Math.max(1, Math.ceil(rect.width / cellSize));
-      rows = Math.max(1, Math.ceil(rect.height / cellSize));
-      sampler.width = cols;
-      sampler.height = rows;
-      lum = new Float32Array(cols * rows);
-      paintAtlas();
+      drawn.fill(-1);
     };
 
     /** The artwork's luminance, one sample per cell, `cover`-fitted and drifting. */
-    const sampleImage = (img: HTMLImageElement, t: number): boolean => {
-      if (!sctx) return false;
+    const sampleImage = (img: HTMLImageElement, sample: CanvasRenderingContext2D, t: number): boolean => {
       const zoom = 1.06 + Math.sin(t * 0.00007) * 0.04;
       const scale = Math.max(cols / img.width, rows / img.height) * zoom;
       const dw = img.width * scale;
       const dh = img.height * scale;
-      sctx.clearRect(0, 0, cols, rows);
-      sctx.drawImage(
+      sample.clearRect(0, 0, cols, rows);
+      sample.drawImage(
         img,
         (cols - dw) / 2 + Math.sin(t * 0.00005) * cols * 0.03,
         (rows - dh) / 2 + Math.cos(t * 0.00004) * rows * 0.03,
         dw,
         dh,
       );
-      let px: Uint8ClampedArray;
+      let data: Uint8ClampedArray;
       try {
-        px = sctx.getImageData(0, 0, cols, rows).data;
+        data = sample.getImageData(0, 0, cols, rows).data;
       } catch {
         // A cross-origin artwork without CORS taints the sampler: fall back to
         // the field rather than freezing on a blank panel.
@@ -149,119 +131,65 @@ export function AsciiCanvas({
         return false;
       }
       for (let i = 0, p = 0; i < lum.length; i += 1, p += 4)
-        lum[i] = ((0.2126 * px[p]! + 0.7152 * px[p + 1]! + 0.0722 * px[p + 2]!) / 255 - 0.5) * 1.25 + 0.5;
+        lum[i] = ((0.2126 * data[p]! + 0.7152 * data[p + 1]! + 0.0722 * data[p + 2]!) / 255 - 0.5) * 1.25 + 0.5;
       return true;
     };
 
-    /** The dither's field: three ridges, plus its swell when `wave` > 0. */
-    const sampleField = (t: number) => {
-      const base = 1 - wave * 0.55;
-      for (let y = 0; y < rows; y += 1) {
-        const v = y / rows;
-        for (let x = 0; x < cols; x += 1) {
-          const u = x / cols;
-          const swell = Math.sin(u * 2.4 - t * 0.00042 + Math.sin(v * 2.1) * 0.9) * Math.sin(u * 1.1 + t * 0.00011);
-          lum[y * cols + x] =
-            0.5 +
-            ((Math.sin(u * 3.1 + t * 0.00013) * 0.28 +
-              Math.sin(v * 4.3 - t * 0.00009) * 0.24 +
-              Math.sin((u + v) * 5.2 + t * 0.00017) * 0.18) *
-              base +
-              swell * wave * 0.62) *
-              0.9;
+    const loop = createFrameLoop(canvas, {
+      fps,
+      resize(width, height) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        cols = Math.ceil(width / cellSize);
+        rows = Math.ceil(height / cellSize);
+        if (sampler) {
+          sampler.canvas.width = cols;
+          sampler.canvas.height = rows;
         }
-      }
-    };
-
-    const render = (t: number) => {
-      if (!(image && sampleImage(image, t))) sampleField(t);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const px = Math.round(cellSize * dpr);
-      const top = ramp.length - 1;
-      for (let y = 0; y < rows; y += 1) {
-        for (let x = 0; x < cols; x += 1) {
-          const level = Math.max(0, Math.min(top, Math.round(lum[y * cols + x]! * top)));
-          if (ramp[level] === " ") continue;
-          ctx.drawImage(atlas, level * px, 0, px, px, x * px, y * px, px, px);
+        lum = new Float32Array(cols * rows);
+        drawn = new Int16Array(cols * rows).fill(-1);
+      },
+      retint: paintAtlas,
+      draw(t) {
+        if (!(image && sampler && sampleImage(image, sampler, t))) sineField(lum, cols, rows, t, wave, 0.9);
+        for (let y = 0, i = 0; y < rows; y += 1) {
+          for (let x = 0; x < cols; x += 1, i += 1) {
+            const level = Math.max(0, Math.min(top, Math.round(lum[i]! * top)));
+            if (level === drawn[i]) continue;
+            drawn[i] = level;
+            ctx.clearRect(x * px, y * px, px, px);
+            if (ramp[level] !== " ") ctx.drawImage(atlas, level * px, 0, px, px, x * px, y * px, px, px);
+          }
         }
-      }
-    };
-
-    const frame = (t: number) => {
-      raf = requestAnimationFrame(frame);
-      if (!visible || t - last < 1000 / fps) return;
-      last = t;
-      render(t);
-    };
-    const start = () => {
-      if (reduced || raf) return;
-      raf = requestAnimationFrame(frame);
-    };
-    const stop = () => {
-      if (!raf) return;
-      cancelAnimationFrame(raf);
-      raf = 0;
-    };
-
-    resize();
-    render(0);
-    start();
-
-    const unwatchMotion = watchReducedMotion(() => {
-      reduced = prefersReducedMotion(canvas);
-      if (reduced) stop();
-      else start();
+      },
     });
 
-    const ro = new ResizeObserver(() => {
-      resize();
-      render(last === -Infinity ? 0 : last);
-    });
-    ro.observe(canvas);
-
-    const retint = () => {
-      paintAtlas();
-      render(last === -Infinity ? 0 : last);
-    };
-    const themeObserver = new MutationObserver(retint);
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "style", "data-palette", "data-skin"],
-    });
-
-    const io = new IntersectionObserver((entries) => {
-      visible = entries.some((e) => e.isIntersecting);
-      // Off screen the loop is cancelled, not left spinning on an early return.
-      if (visible && !document.hidden) start();
-      else stop();
-    });
-    io.observe(canvas);
-
-    const onVisibility = () => {
-      if (document.hidden) stop();
-      else start();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-
+    let gone = false;
+    // The code font may land after the first frame: the atlas is drawn again in it.
+    if (document.fonts?.status === "loading")
+      void document.fonts.ready.then(() => {
+        if (!gone) loop.retint();
+      });
     if (src) {
       const img = new Image();
       img.decoding = "async";
       // Before `src`, as in `DitherCanvas`: a CORS-less image taints the sampler.
       img.crossOrigin = "anonymous";
-      img.src = src;
       img.onload = () => {
+        if (gone) return;
+        const buffer = document.createElement("canvas");
+        buffer.width = cols;
+        buffer.height = rows;
+        sampler = buffer.getContext("2d", { willReadFrequently: true });
         image = img;
-        render(last === -Infinity ? 0 : last);
+        loop.repaint();
       };
+      img.src = src;
     }
 
     return () => {
-      stop();
-      unwatchMotion();
-      ro.disconnect();
-      themeObserver.disconnect();
-      io.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
+      gone = true;
+      loop.dispose();
     };
   }, [cellSize, ramp, fps, hue, src, wave]);
 

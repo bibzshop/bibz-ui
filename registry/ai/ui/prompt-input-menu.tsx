@@ -253,10 +253,7 @@ function PromptInputMenu({
                     ) : null}
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span
-                        className={cn(
-                          "min-w-0 truncate text-foreground/90",
-                          option.mono && "font-mono text-[0.8125rem]",
-                        )}
+                        className={cn("min-w-0 truncate text-foreground", option.mono && "font-mono text-[0.8125rem]")}
                       >
                         <Highlight text={option.title} query={query} />
                       </span>
@@ -286,7 +283,7 @@ function PromptInputMenu({
               <div
                 id={headingId}
                 role="presentation"
-                className="px-2 pt-1 pb-1 font-medium text-[0.6875rem] text-subtle-foreground uppercase tracking-wide"
+                className="px-2 pt-1 pb-1 font-medium text-2xs text-subtle-foreground"
               >
                 {section.title}
               </div>

@@ -5,8 +5,8 @@ const output = { city: "Lisbon", date: "2026-12-09", high: 17, low: 11, summary:
 
 export default function ToolDemo() {
   return (
-    <Tool defaultOpen className="max-w-xl">
-      <ToolHeader type="tool-get_weather" state="output-available" />
+    <Tool defaultOpen variant="card" className="max-w-xl">
+      <ToolHeader type="tool-get_weather" detail="Lisbon, tomorrow" state="output-available" duration={1300} />
       <ToolContent>
         <ToolInput input={input} />
         <ToolOutput output={output} errorText={undefined} />
@@ -18,12 +18,12 @@ export default function ToolDemo() {
 export const variants = {
   Running: () => (
     <Tool className="max-w-xl">
-      <ToolHeader type="tool-search_files" state="input-available" />
+      <ToolHeader type="tool-search_files" detail="currency" state="input-available" />
     </Tool>
   ),
   Error: () => (
     <Tool defaultOpen className="max-w-xl">
-      <ToolHeader type="tool-read_file" state="output-error" />
+      <ToolHeader type="tool-read_file" detail="config.prod.json" state="output-error" />
       <ToolContent>
         <ToolInput input={{ path: "src/config.prod.json" }} />
         <ToolOutput output={undefined} errorText="ENOENT: no such file or directory" />
@@ -43,7 +43,18 @@ export const props = [
     name: "state",
     type: '"input-streaming" | "input-available" | "output-available" | "output-error" | "approval-requested" | …',
   },
-  { name: "labels", type: "Partial<Record<ToolState, string>>", description: "ToolHeader: badge texts." },
+  {
+    name: "detail / duration",
+    type: "ReactNode / number (ms)",
+    description: "ToolHeader: after the name; on the right.",
+  },
+  { name: "labels", type: "Partial<Record<ToolState, string>>", description: "ToolHeader: the state names." },
+  {
+    name: "variant",
+    type: '"row" | "card"',
+    default: '"row"',
+    description: "Tool: `card` boxes one that stands alone.",
+  },
   { name: "input / output / errorText", type: "unknown / unknown / string" },
-  { name: "effect", type: "ComponentEffect", description: "Tool: surface material; inherits the global effect." },
+  { name: "effect", type: "ComponentEffect", description: "Tool: the card's material; inherits the global effect." },
 ];

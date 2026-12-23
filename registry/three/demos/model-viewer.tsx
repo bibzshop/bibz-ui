@@ -1,5 +1,4 @@
 import * as React from "react";
-import { enclosureParts, heavyPart, stressPart, translated, weldedParts } from "./fixtures";
 import { Matrix4 } from "three";
 import { Move, RotateCw } from "@/registry/core/lib/icons";
 import {
@@ -20,6 +19,7 @@ import {
   ModelViewerToolbarSeparator,
   ModelViewerViews,
 } from "@/registry/three/ui/model-viewer/model-viewer";
+import { enclosureParts, heavyPart, stressPart, translated, weldedParts } from "./fixtures";
 
 const BED: ModelBed = { x: 256, y: 256, z: 256 };
 
@@ -114,7 +114,7 @@ function PickAFace() {
     >
       <ModelViewerCanvas />
       <ModelViewerToolbar />
-      <ModelViewerPanel position="bottom-left" className="px-2 py-1 font-mono text-[11px] text-muted-foreground">
+      <ModelViewerPanel position="bottom-left" className="px-2 py-1 font-mono text-2xs text-muted-foreground">
         {picked
           ? `${picked.partId} · face ${picked.faceIndex} · point ${round(picked.point)} · normal ${round(picked.normal)}`
           : "Hover a face, click to pick it"}
@@ -168,11 +168,7 @@ function AnimatedAssembly() {
   return (
     <ModelViewer parts={parts} bed={BED} apiRef={api} className="h-[420px] w-full">
       <ModelViewerCanvas />
-      <ModelViewerPanel
-        position="bottom-left"
-        className="px-2 py-1 font-mono text-[11px] text-muted-foreground"
-        data-cost
-      >
+      <ModelViewerPanel position="bottom-left" className="px-2 py-1 font-mono text-2xs text-muted-foreground" data-cost>
         {cost || "…"}
       </ModelViewerPanel>
     </ModelViewer>

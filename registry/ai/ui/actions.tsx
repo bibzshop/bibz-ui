@@ -38,7 +38,7 @@ export function Action({
       title={label}
       {...effectProps(effect)}
       className={cn(
-        "inline-flex h-6 min-w-6 items-center justify-center gap-1.5 rounded-sm px-1 text-[11px] text-muted-foreground outline-none pointer-coarse:h-11 pointer-coarse:min-w-11",
+        "inline-flex h-6 min-w-6 items-center justify-center gap-1.5 rounded-sm px-1 text-2xs text-muted-foreground outline-none pointer-coarse:h-11 pointer-coarse:min-w-11",
         "transition-colors duration-fast ease-standard hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
         effectClass(effect),
         className,

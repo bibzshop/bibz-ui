@@ -5,8 +5,6 @@ import { EditorToolbar, EditorToolbarActions } from "@/registry/editor/ui/editor
 import { blockActions } from "@/registry/editor/ui/rich-text-editor/actions";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-export const layout = "padded";
-
 const TODO = `<h3>Launch checklist</h3>
 <ul data-type="taskList">
 <li data-type="taskItem" data-checked="true"><p>Freeze the scope</p></li>
@@ -21,7 +19,7 @@ const TODO = `<h3>Launch checklist</h3>
 
 export default function EditorTaskListDemo() {
   return (
-    <RichTextEditor defaultValue={TODO} extensions={taskListExtensions()} className="mx-auto max-w-xl">
+    <RichTextEditor defaultValue={TODO} extensions={taskListExtensions()} className="mx-auto w-full max-w-xl">
       <EditorToolbar>
         <EditorToolbarActions actions={[...blockActions.slice(4, 6), ...taskListActions]} />
       </EditorToolbar>

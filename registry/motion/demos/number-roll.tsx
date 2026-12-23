@@ -10,9 +10,9 @@ export default function NumberRollDemo() {
       <NumberRoll
         value={value}
         from={0}
-        format={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
+        format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
         locale="en-US"
-        className="font-medium text-5xl tracking-tight"
+        className="text-6xl font-semibold tracking-tight type-display"
       />
       <div className="flex gap-2">
         <Button variant="outline" size="sm" onClick={() => setValue((v) => Math.max(0, v - 1_234))}>
@@ -68,7 +68,7 @@ export const props = [
   { name: "prefix / suffix", type: "ReactNode" },
   { name: "from", type: "number", description: "Rolls from it the first time the number is shown." },
   { name: "trigger", type: '"view" | "mount"', default: '"view"' },
-  { name: "duration", type: "number", description: "Roll duration, ms. Default: the style's slower duration × 2." },
+  { name: "duration", type: "number", description: "Roll duration, ms. Default: the style's slower duration × 1.4." },
   { name: "direction", type: '"auto" | "up" | "down"', default: '"auto"' },
 ];
 

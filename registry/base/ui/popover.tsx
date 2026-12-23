@@ -7,6 +7,7 @@ import { Popover as PopoverPrimitive } from "radix-ui";
  */
 import type * as React from "react";
 
+import { floatingMotion, floatingSurface, useNamedByTitle, useTitleId } from "@/registry/base/lib/overlay";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
@@ -21,12 +22,15 @@ function PopoverContent({
   className,
   align = "center",
   sideOffset = 4,
+  collisionPadding = 8,
   effect,
+  children,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content> & {
   /** Material surface effect modifier. */
   effect?: EffectProp;
 }) {
+  const named = useNamedByTitle({ "aria-label": props["aria-label"], children });
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
@@ -34,12 +38,16 @@ function PopoverContent({
         data-fx-surface=""
         align={align}
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         {...effectProps(effect)}
         className={cn(
-          "z-50 w-72 max-w-[calc(100vw-1rem)] origin-(--radix-popover-content-transform-origin) rounded-(--overlay-radius) border bg-popover p-4 text-popover-foreground shadow-(--overlay-shadow) surface-overlay outline-hidden data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          floatingSurface,
+          floatingMotion,
+          "max-h-(--radix-popover-content-available-height) w-72 origin-(--radix-popover-content-transform-origin) overflow-y-auto overscroll-contain p-4",
           effectClass(effect),
           className,
         )}
+        {...named}
         {...props}
       />
     </PopoverPrimitive.Portal>
@@ -54,12 +62,22 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="popover-header" className={cn("flex flex-col gap-1 text-sm", className)} {...props} />;
 }
 
-function PopoverTitle({ className, ...props }: React.ComponentProps<"h2">) {
-  return <div data-slot="popover-title" className={cn("font-medium", className)} {...props} />;
+/** Also the accessible name of the popover. */
+function PopoverTitle({ className, id, ...props }: React.ComponentProps<"h2">) {
+  return (
+    <div
+      data-slot="popover-title"
+      id={useTitleId(id)}
+      className={cn("font-medium text-balance", className)}
+      {...props}
+    />
+  );
 }
 
 function PopoverDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return <p data-slot="popover-description" className={cn("text-muted-foreground", className)} {...props} />;
+  return (
+    <p data-slot="popover-description" className={cn("text-pretty text-muted-foreground", className)} {...props} />
+  );
 }
 
 export { Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger };

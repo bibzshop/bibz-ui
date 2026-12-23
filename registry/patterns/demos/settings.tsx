@@ -3,7 +3,7 @@ import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
 import { Switch } from "@/registry/base/ui/switch";
-import { Bell, Plug, Users } from "@/registry/core/lib/icons";
+import { Bell, Plug, Settings } from "@/registry/core/lib/icons";
 import {
   SettingsDangerZone,
   SettingsHeader,
@@ -16,7 +16,7 @@ import {
 export const layout = "fullscreen";
 
 const SECTIONS = [
-  { id: "general", label: "General", icon: Users, group: "Workspace" },
+  { id: "general", label: "General", icon: Settings, group: "Workspace" },
   { id: "integrations", label: "Integrations", icon: Plug, group: "Workspace", badge: "2" },
   { id: "alerts", label: "Alerts", icon: Bell, group: "Monitoring" },
 ];
@@ -31,26 +31,50 @@ export default function SettingsDemo() {
           title={SECTIONS.find((s) => s.id === section)?.label}
           description="Settings shared by everyone in the workspace."
         />
-        <SettingsSection title="Identity" note="The URL changes the next time someone signs in.">
-          <SettingsRow label="Workspace name" htmlFor="ws-name">
-            <Input id="ws-name" value={name} onChange={(e) => setName(e.target.value)} className="w-64 max-w-full" />
-          </SettingsRow>
-          <SettingsRow
-            label="Public sharing"
-            hint="Allow pages to be shared with a link."
-            htmlFor="ws-share"
-            badge={<Badge variant="secondary">Beta</Badge>}
-          >
-            <Switch id="ws-share" defaultChecked />
-          </SettingsRow>
-        </SettingsSection>
-        <SettingsDangerZone>
-          <SettingsRow label="Delete workspace" hint="Removes every page, file and member. This can’t be undone.">
-            <Button variant="destructive" size="sm">
-              Delete workspace
-            </Button>
-          </SettingsRow>
-        </SettingsDangerZone>
+        {section === "general" ? (
+          <>
+            <SettingsSection title="Identity" note="The URL changes the next time someone signs in.">
+              <SettingsRow label="Workspace name" htmlFor="ws-name">
+                <Input
+                  id="ws-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-64 max-w-full"
+                />
+              </SettingsRow>
+              <SettingsRow
+                label="Public sharing"
+                hint="Allow pages to be shared with a link."
+                htmlFor="ws-share"
+                badge={<Badge variant="secondary">Beta</Badge>}
+              >
+                <Switch id="ws-share" defaultChecked />
+              </SettingsRow>
+            </SettingsSection>
+            <SettingsDangerZone>
+              <SettingsRow label="Delete workspace" hint="Removes every page, file and member. This can’t be undone.">
+                <Button variant="destructive" size="sm">
+                  Delete workspace
+                </Button>
+              </SettingsRow>
+            </SettingsDangerZone>
+          </>
+        ) : section === "integrations" ? (
+          <SettingsSection title="Connected apps">
+            <SettingsRow label="GitHub" hint="Reads pull requests from 4 repositories." htmlFor="ws-github">
+              <Switch id="ws-github" defaultChecked />
+            </SettingsRow>
+            <SettingsRow label="Slack" hint="Posts in #releases." htmlFor="ws-slack">
+              <Switch id="ws-slack" defaultChecked />
+            </SettingsRow>
+          </SettingsSection>
+        ) : (
+          <SettingsSection title="Email">
+            <SettingsRow label="Weekly digest" hint="Every Monday at 9:00 AM." htmlFor="ws-digest">
+              <Switch id="ws-digest" defaultChecked />
+            </SettingsRow>
+          </SettingsSection>
+        )}
         <SettingsSaveBar dirty={name !== "Halden"} onDiscard={() => setName("Halden")} onSave={() => {}} />
       </SettingsShell>
     </div>

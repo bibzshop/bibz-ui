@@ -162,6 +162,28 @@ describe("the MCP server", () => {
       expect((await call("search_components", { query: "kanban" })).content[0]!.text).toMatch(
         /^- kanban \[Data\/boards\]/,
       );
+      // What an agent asks for in its own words comes first or second, in an answer it can afford.
+      const asked = {
+        "a table with filters": "data-table",
+        "date range picker": "date-picker",
+        "settings page": "settings-page",
+        "file upload": "file-upload",
+        "toast notification": "sonner",
+        "confirm delete": "confirm-dialog",
+        "landing page": "landing-hero",
+        "long list of thousands of rows": "virtual-list",
+        "bulk actions bar": "action-bar",
+        "agent is running a command": "run",
+        "email inbox": "inbox",
+        "billing invoices": "billing",
+        dropdown: "dropdown-menu",
+      };
+      for (const [query, wanted] of Object.entries(asked)) {
+        const answer = (await call("search_components", { query })).content[0]!.text;
+        const names = [...answer.matchAll(/^- (\S+) \[/gm)].map((m) => m[1]);
+        expect(names.slice(0, 2), query).toContain(wanted);
+        expect(answer.length, query).toBeLessThan(2200);
+      }
       const filteredSearch = (await call("search_components", { query: "secret", category: "ops" })).content[0]!.text;
       expect(filteredSearch).toContain("- env-editor [Templates/ops]");
       const frenchSearch = (await call("search_components", { query: "tableau" })).content[0]!.text;
@@ -176,6 +198,9 @@ describe("the MCP server", () => {
       expect(kanban).toContain('from "@/components/ui/kanban"');
       expect(kanban).toContain("| Kanban.onCardMove |");
       expect(kanban.length).toBeLessThan(8000);
+      const chart = (await call("get_component", { name: "chart" })).content[0]!.text;
+      expect(chart).toContain("`@bibzshop/ui/chart`, with `pnpm add recharts@3`");
+      expect((await call("get_component", { name: "button" })).content[0]!.text).not.toContain("pnpm add");
       expect((await call("get_component", { name: "nope" })).isError).toBe(true);
       // A former item name resolves to the item that absorbed it; internal libs stay out of search.
       expect((await call("get_component", { name: "gantt-view" })).content[0]!.text).toMatch(/^"gantt-view" is part/);

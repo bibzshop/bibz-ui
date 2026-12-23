@@ -1,18 +1,26 @@
+import { Button } from "@/registry/base/ui/button";
+import { ArrowUp } from "@/registry/core/lib/icons";
 import { TextTypewriter } from "@/registry/motion/ui/text-typewriter";
 
 import { Replay } from "./shared/replay";
 
 export default function TextTypewriterDemo() {
   return (
-    <div className="flex max-w-xl flex-col items-center gap-4 text-center">
-      <h2 className="text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-        Build{" "}
+    <div className="w-full max-w-lg rounded-(--card-radius) border border-line bg-surface-raised p-5 shadow-(--card-shadow)">
+      <p className="min-h-16 text-xl sm:text-2xl">
         <TextTypewriter
-          className="text-primary"
-          words={["dashboards", "landing pages", "design systems", "anything"]}
+          words={[
+            "Summarize this week’s support tickets",
+            "Find me a table for six on Friday",
+            "Why did the build fail?",
+          ]}
         />
-      </h2>
-      <p className="text-pretty text-muted-foreground">Copy a component, keep your style. No lock-in.</p>
+      </p>
+      <div className="mt-4 flex justify-end">
+        <Button size="icon" aria-label="Send" className="rounded-full">
+          <ArrowUp />
+        </Button>
+      </div>
     </div>
   );
 }
@@ -40,8 +48,8 @@ export const variants = {
 
 export const props = [
   { name: "words", type: "string | string[]", description: "One line, or lines to cycle." },
-  { name: "speed", type: "number", default: "55", description: "ms per typed character." },
-  { name: "deleteSpeed", type: "number", default: "28", description: "ms per deleted character." },
+  { name: "speed", type: "number", default: "45", description: "ms per typed character." },
+  { name: "deleteSpeed", type: "number", default: "20", description: "ms per deleted character." },
   { name: "hold", type: "number", default: "1600", description: "ms a line stays." },
   { name: "loop", type: "boolean", default: "true", description: "Cycle forever (with several lines)." },
   { name: "caret", type: "boolean", default: "true" },

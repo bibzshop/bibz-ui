@@ -20,7 +20,9 @@ export default function CardDemo() {
         <CardTitle>Login to your account</CardTitle>
         <CardDescription>Enter your email below to login.</CardDescription>
         <CardAction>
-          <Button variant="link">Sign up</Button>
+          <Button variant="link" className="px-0">
+            Sign up
+          </Button>
         </CardAction>
       </CardHeader>
       <CardContent>

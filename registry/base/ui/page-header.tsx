@@ -73,7 +73,7 @@ function PageHeaderEyebrow({
   return (
     <Comp
       data-slot="page-header-eyebrow"
-      className={cn("text-xs font-medium tracking-wider text-muted-foreground uppercase", className)}
+      className={cn("text-xs font-medium text-muted-foreground", className)}
       {...props}
     />
   );
@@ -85,7 +85,7 @@ function PageHeaderTitle({ asChild = false, className, ...props }: React.Compone
     <Comp
       data-slot="page-header-title"
       className={cn(
-        "type-display m-0 text-xl leading-tight font-heading tracking-tight text-foreground sm:text-2xl",
+        "type-display m-0 text-xl leading-tight font-heading tracking-tight text-balance text-foreground sm:text-2xl",
         className,
       )}
       {...props}
@@ -130,7 +130,7 @@ function PageHeaderTabs({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="page-header-tabs"
-      className={cn("-mb-px flex items-center overflow-x-auto pt-1", className)}
+      className={cn("-mx-3.5 -mb-px flex items-center overflow-x-auto pt-1", className)}
       {...props}
     />
   );

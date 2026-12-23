@@ -1,21 +1,27 @@
 /**
- * Icons page:
- * - Explorer: every icon of the module in the active theme set, searchable,
- *   virtualised; click one to copy its import, compare across the five sets,
- *   or send it straight to the Icon Builder to pixelize & animate.
- * - Icon Builder: interactive pixel, dot-matrix, procedural pattern & animated
- *   icon engine with SVG, Animated SVG, React TSX, and JSON exports.
+ * Icons: every icon of the module in the set the theme wears, searchable and virtualised. Click
+ * one and the side panel shows it large, in the five sets, with its import to copy; from there it
+ * goes to the builder (pixel, dot-matrix and animated icons), which loads when it is opened.
  */
-
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { type ComponentType, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentType,
+  lazy,
+  Suspense,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useSearchParams } from "react-router";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
-import { Switch } from "@/registry/base/ui/switch";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import {
   drawIcon,
-  Grid3x3,
   ICON_SETS,
   type IconProps,
   type IconSet,
@@ -23,7 +29,6 @@ import {
   loadIconSet,
   lucideIcon,
   Search,
-  Sparkles,
   useIconAppearance,
   WandSparkles,
 } from "@/registry/core/lib/icons";
@@ -31,9 +36,12 @@ import { allIconSets } from "@/registry/core/lib/icons/icon-sets";
 import * as Icons from "@/registry/core/lib/icons/icons";
 import { useTheme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
-import { IconBuilder } from "../icon-builder/icon-builder";
+import { CopyLine } from "../copy-line";
 import { IconSetHint } from "../icon-set-hint";
-import { Page, PageHeader, Panel } from "../page";
+import { Meta } from "../meta";
+import { Page, PageHeader } from "../page";
+
+const IconBuilder = lazy(async () => ({ default: (await import("../icon-builder/icon-builder")).IconBuilder }));
 
 const LABELS: Record<IconSet, string> = {
   lucide: "Lucide",
@@ -49,7 +57,7 @@ const COUNTS: Record<IconSet, number> = {
   hugeicons: allIconSets.hugeicons.size ?? 0,
   remix: allIconSets.remix.size ?? 0,
 };
-const CELL = 112;
+const CELL = 104;
 const ROW = 92;
 const component = (name: string) => (Icons as unknown as Record<string, ComponentType<IconProps>>)[name];
 const importLine = (name: string) => `import { ${name} } from "@/lib/icons";`;
@@ -81,62 +89,79 @@ function useCoverage(set: IconSet, names: readonly string[]) {
     set === "lucide" ? true : state.set === set && state.checked.has(name) ? name in state.table : undefined;
 }
 
-function Compare({ name, onEditInBuilder }: { name: string; onEditInBuilder: (name: string) => void }) {
-  const { theme } = useTheme();
+/** The icon you clicked: large, in the five sets, and what to do with it. */
+function Picked({ name, onBuild }: { name: string; onBuild: () => void }) {
+  const { theme, setTheme } = useTheme();
   const [tables, setTables] = useState<Partial<Record<IconSet, IconTable>>>({});
   useEffect(() => {
     let live = true;
-    for (const set of ICON_SETS) {
+    for (const set of ICON_SETS)
       void loadIconSet(set, [name]).then((table) => live && setTables((t) => ({ ...t, [set]: table })));
-    }
     return () => {
       live = false;
     };
   }, [name]);
+  const Icon = component(name);
   const Lucide = lucideIcon(name);
   return (
-    <div className="space-y-2 rounded-(--card-radius) border border-line bg-card p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-xs text-muted-foreground">{name} across all 5 sets</span>
-        <Button type="button" size="xs" variant="soft" onClick={() => onEditInBuilder(name)}>
-          <WandSparkles className="size-3" />
-          Edit in Builder
+    <section
+      aria-label={name}
+      className="z-10 flex flex-col gap-4 border-line bg-background max-lg:sticky max-lg:bottom-0 max-lg:order-last max-lg:-mx-4 max-lg:border-t max-lg:px-4 max-lg:py-3 max-sm:gap-2 sm:max-lg:-mx-6 sm:max-lg:px-6 lg:sticky lg:top-20 lg:h-fit lg:w-64 lg:shrink-0"
+    >
+      <div className="grid h-44 place-items-center border border-line max-lg:hidden">
+        {Icon && <Icon className="size-20" />}
+      </div>
+      <div className="flex items-center gap-3">
+        {Icon && <Icon className="size-5 shrink-0 lg:hidden" />}
+        <h2 className="min-w-0 flex-1 truncate font-medium">{name}</h2>
+        <Button size="sm" variant="outline" onClick={onBuild}>
+          <WandSparkles />
+          Build from it
         </Button>
       </div>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <CopyLine text={importLine(name)} command={false} className="lg:[&>span:first-child]:whitespace-normal" />
+      <ul aria-label="In each set" className="grid grid-cols-5 gap-1 lg:border-t lg:border-line lg:pt-4">
         {ICON_SETS.map((set) => {
           const Drawn = tables[set]?.[name];
+          const missing = set !== "lucide" && tables[set] !== undefined && !Drawn;
           const look = { set, stroke: theme.icons.stroke, duotone: theme.icons.duotone };
+          const on = theme.icons.set === set;
           return (
-            <figure key={set} className="flex flex-col items-center gap-2 py-2">
-              <div className="grid size-12 place-items-center">
+            <li key={set}>
+              <button
+                type="button"
+                aria-pressed={on}
+                aria-label={missing ? `${LABELS[set]}: no drawing of its own, Lucide's is shown` : LABELS[set]}
+                title={missing ? `${LABELS[set]} has no ${name}: Lucide's is shown` : LABELS[set]}
+                onClick={() => setTheme((t) => ({ ...t, icons: { ...t.icons, set } }))}
+                className={cn(
+                  "relative grid h-11 w-full cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors duration-fast hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                  on && "bg-selected text-selected-foreground",
+                )}
+              >
                 {set !== "lucide" && Drawn
-                  ? drawIcon(look, Drawn, { className: "size-8" })
-                  : Lucide && <Lucide className={cn("size-8", set !== "lucide" && "opacity-40")} />}
-              </div>
-              <figcaption className="text-center text-xs text-muted-foreground">
-                {LABELS[set]}
-                {set !== "lucide" && tables[set] && !Drawn && <div>Lucide drawing</div>}
-              </figcaption>
-            </figure>
+                  ? drawIcon(look, Drawn, { className: "size-6" })
+                  : Lucide && <Lucide className="size-6" />}
+                {missing && <span className="absolute top-1 right-1 size-1.5 rounded-full bg-line-strong" />}
+              </button>
+            </li>
           );
         })}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }
 
-function IconExplorerPanel({ onEditInBuilder }: { onEditInBuilder: (name: string) => void }) {
+function Explorer({ onBuild }: { onBuild: (name: string) => void }) {
   const { theme, setTheme } = useTheme();
   const { set } = useIconAppearance();
   const [query, setQuery] = useState("");
+  const asked = useDeferredValue(query);
   const [selected, setSelected] = useState("Search");
-  const [compare, setCompare] = useState(false);
-  const [copied, setCopied] = useState<string | null>(null);
   const names = useMemo(() => {
-    const q = query.trim().toLowerCase().replace(/[\s-]/g, "");
+    const q = asked.trim().toLowerCase().replace(/[\s-]/g, "");
     return q ? Icons.ICON_NAMES.filter((n) => n.toLowerCase().includes(q)) : Icons.ICON_NAMES;
-  }, [query]);
+  }, [asked]);
 
   const gridRef = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(8);
@@ -145,7 +170,7 @@ function IconExplorerPanel({ onEditInBuilder }: { onEditInBuilder: (name: string
     const el = gridRef.current;
     if (!el) return;
     const measure = () => {
-      setColumns(Math.max(2, Math.floor(el.clientWidth / CELL)));
+      setColumns(Math.max(3, Math.floor(el.clientWidth / CELL)));
       setOffset(el.getBoundingClientRect().top + window.scrollY);
     };
     measure();
@@ -159,208 +184,138 @@ function IconExplorerPanel({ onEditInBuilder }: { onEditInBuilder: (name: string
   const visible = items.flatMap((row) => names.slice(row.index * columns, (row.index + 1) * columns));
   const hasOwn = useCoverage(set, visible);
 
-  const pick = (name: string) => {
-    setSelected(name);
-    void navigator.clipboard?.writeText(importLine(name));
-    setCopied(name);
-  };
-
-  const SelectedIcon = component(selected);
-
   return (
-    <Panel className="pt-0 sm:pt-0">
-      <div className="z-20 -mx-4 space-y-3 border-b border-line bg-background px-4 py-3 sm:-mx-8 sm:px-8 md:sticky md:top-12">
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            className="h-8 w-full sm:w-64"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${Icons.ICON_NAMES.length} icons…`}
-            aria-label="Search icons"
-          />
-          <div className="flex flex-wrap gap-1.5">
-            {ICON_SETS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={theme.icons.set === s}
-                onClick={() => setTheme((t) => ({ ...t, icons: { ...t.icons, set: s } }))}
-                className={cn(
-                  "rounded-pill border border-line px-3 py-1 text-sm hover:bg-accent",
-                  theme.icons.set === s && "border-primary bg-primary text-primary-foreground hover:bg-primary",
-                )}
-              >
-                {LABELS[s]} <span className="opacity-70">{COUNTS[s]}</span>
-              </button>
-            ))}
+    <div className="flex min-w-0 flex-col gap-x-10 lg:flex-row-reverse">
+      <Picked name={selected} onBuild={() => onBuild(selected)} />
+      <div className="min-w-0 flex-1">
+        <div className="sticky top-12 z-20 -mx-2 mb-4 flex flex-wrap items-center gap-3 bg-background px-2 py-3">
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              className="pl-9"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search icons"
+              aria-label="Search icons"
+            />
+          </div>
+          <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
+            <SegmentedControl
+              label="Icon set"
+              value={theme.icons.set}
+              onValueChange={(next) => setTheme((t) => ({ ...t, icons: { ...t.icons, set: next } }))}
+              options={ICON_SETS.map((s) => ({ value: s, label: LABELS[s], title: `${COUNTS[s]} drawings` }))}
+            />
           </div>
           <IconSetHint />
-          <div className="ml-auto flex items-center gap-2 text-sm">
-            <Switch id="compare-sets" checked={compare} onCheckedChange={setCompare} />
-            <label htmlFor="compare-sets">Compare sets</label>
-          </div>
+          <p className="ml-auto font-mono text-xs text-muted-foreground tabular-nums max-sm:sr-only" aria-live="polite">
+            {names.length} icons
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-          <span>{names.length} icons</span>
-          {copied && (
-            <span>
-              · copied <code className="font-mono text-foreground">{importLine(copied)}</code>
-            </span>
-          )}
-          <div className="ml-auto flex items-center gap-2">
-            <Button
-              type="button"
-              size="xs"
-              variant="soft"
-              onClick={() => onEditInBuilder(selected)}
-              title={`Pixelize & animate ${selected} in the Icon Builder`}
+        {names.length === 0 && (
+          <p className="py-16 text-center text-sm text-muted-foreground">
+            No icon by the name of “{asked.trim()}”. Lucide's own names are used: “trash”, “arrow”, “user”.
+          </p>
+        )}
+        <div ref={gridRef} className="relative -mx-1" style={{ height: virtualizer.getTotalSize() }}>
+          {items.map((row) => (
+            <div
+              key={row.key}
+              className="absolute inset-x-0 grid"
+              style={{
+                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                height: ROW,
+                transform: `translateY(${row.start - virtualizer.options.scrollMargin}px)`,
+              }}
             >
-              {SelectedIcon && <SelectedIcon className="size-3.5" />}
-              <span>Edit {selected} in Builder</span>
-              <WandSparkles className="size-3" />
-            </Button>
-          </div>
+              {names.slice(row.index * columns, (row.index + 1) * columns).map((name) => {
+                const Icon = component(name);
+                const own = hasOwn(name);
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={selected === name}
+                    title={own === false ? `${name}: no ${LABELS[set]} drawing, Lucide's is shown` : name}
+                    onClick={() => setSelected(name)}
+                    className={cn(
+                      "relative m-0.5 flex cursor-pointer flex-col items-center justify-center gap-2.5 rounded-md px-1 text-muted-foreground transition-colors duration-fast hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                      selected === name && "bg-selected text-selected-foreground",
+                    )}
+                  >
+                    {Icon && <Icon className="size-6" />}
+                    <span className="w-full truncate text-center text-2xs">{name}</span>
+                    {own === false && (
+                      <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-line-strong" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </div>
-        {compare && <Compare name={selected} onEditInBuilder={onEditInBuilder} />}
       </div>
-
-      <div ref={gridRef} className="relative mt-4" style={{ height: virtualizer.getTotalSize() }}>
-        {items.map((row) => (
-          <div
-            key={row.key}
-            className="absolute inset-x-0 grid"
-            style={{
-              gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-              height: ROW,
-              transform: `translateY(${row.start - virtualizer.options.scrollMargin}px)`,
-            }}
-          >
-            {names.slice(row.index * columns, (row.index + 1) * columns).map((name) => {
-              const Icon = component(name);
-              const own = hasOwn(name);
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  title={own === false ? `${name}: no ${LABELS[set]} drawing, Lucide's is shown` : name}
-                  onClick={() => pick(name)}
-                  className={cn(
-                    "relative m-1 flex flex-col items-center justify-center gap-2 rounded-md px-1 text-muted-foreground hover:bg-accent hover:text-foreground",
-                    selected === name && "bg-selected text-selected-foreground",
-                  )}
-                >
-                  {Icon && <Icon className="size-6" />}
-                  <span className="w-full truncate text-center text-[11px]">{name}</span>
-                  {own === false && (
-                    <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-muted-foreground/60" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-    </Panel>
+    </div>
   );
 }
 
-type IconsPageMode = "explorer" | "builder";
+const MODES = [
+  { value: "explorer", label: "Explore" },
+  { value: "builder", label: "Build" },
+] as const;
 
 export function IconsPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const mode: IconsPageMode = searchParams.get("mode") === "builder" ? "builder" : "explorer";
-  const [incomingIconName, setIncomingIconName] = useState<string | null>(null);
-
+  const [params, setParams] = useSearchParams();
+  const mode = params.get("mode") === "builder" ? "builder" : "explorer";
+  const [incoming, setIncoming] = useState<string | null>(null);
   const setMode = useCallback(
-    (next: IconsPageMode) => {
-      setSearchParams(
-        (prev) => {
-          const p = new URLSearchParams(prev);
+    (next: "explorer" | "builder") => {
+      setParams(
+        (p) => {
           if (next === "builder") p.set("mode", "builder");
           else p.delete("mode");
           return p;
         },
         { replace: true },
       );
+      window.scrollTo({ top: 0 });
     },
-    [setSearchParams],
+    [setParams],
   );
-
-  const handleEditInBuilder = useCallback(
-    (name: string) => {
-      setIncomingIconName(name);
-      setMode("builder");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    },
-    [setMode],
-  );
-
-  const handleConsumeIncoming = useCallback(() => {
-    setIncomingIconName(null);
-  }, []);
-
+  const taken = useCallback(() => setIncoming(null), []);
+  const building = mode === "builder";
   return (
     <Page>
+      <Meta
+        title={building ? "Icon builder" : "Icons"}
+        description={
+          building
+            ? "Draw pixel, dot-matrix and animated icons, and export them as SVG, React or JSON."
+            : `${Icons.ICON_NAMES.length} icons in five sets behind one import.`
+        }
+      />
       <PageHeader
-        title={mode === "builder" ? "Icon Builder" : "Icons"}
+        title="Icons"
         lead={
-          mode === "builder"
-            ? "Design pixel art, dot-matrix glyphs, procedural icon sets, and multi-frame animated icons — or pixelize any Bibz icon and export clean SVG, Animated SVG, React TSX, or JSON."
-            : "Every Lucide icon, drawn in the set the theme picks. Click one to copy its import, compare across all five sets, or send it to the Icon Builder."
+          building
+            ? "Draw a pixel icon, or start from any icon of the library, and take it as SVG, React or JSON."
+            : "One import, five sets. The theme picks the drawing."
         }
       >
-        <div
-          role="tablist"
-          aria-label="Icons workspace mode"
-          className="inline-flex rounded-lg border border-line bg-surface-sunken p-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "explorer"}
-            onClick={() => setMode("explorer")}
-            className={cn(
-              "inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
-              mode === "explorer"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <Search className="size-4" />
-            <span>Explorer</span>
-            <span className="rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-              {Icons.ICON_NAMES.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "builder"}
-            onClick={() => setMode("builder")}
-            className={cn(
-              "inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
-              mode === "builder"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <Grid3x3 className="size-4" />
-            <span>Icon Builder</span>
-            <span className="inline-flex items-center gap-0.5 rounded bg-primary/12 px-1.5 py-0.5 font-mono text-[10px] text-primary">
-              <Sparkles className="size-2.5" />
-              Studio
-            </span>
-          </button>
-        </div>
+        <SegmentedControl label="Icons" options={MODES} value={mode} onValueChange={setMode} />
       </PageHeader>
-
-      {mode === "explorer" ? (
-        <IconExplorerPanel onEditInBuilder={handleEditInBuilder} />
+      {building ? (
+        <Suspense fallback={<div className="h-[36rem]" />}>
+          <IconBuilder incomingIconName={incoming} onConsumeIncomingIcon={taken} />
+        </Suspense>
       ) : (
-        <Panel>
-          <IconBuilder incomingIconName={incomingIconName} onConsumeIncomingIcon={handleConsumeIncoming} />
-        </Panel>
+        <Explorer
+          onBuild={(name) => {
+            setIncoming(name);
+            setMode("builder");
+          }}
+        />
       )}
     </Page>
   );

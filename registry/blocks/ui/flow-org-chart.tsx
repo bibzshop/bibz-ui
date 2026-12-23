@@ -1,17 +1,19 @@
 "use client";
 /**
  * Flow org chart — a company chart laid out as a tree: one card per person
- * (initials, name, role, team, number of reports), reports folding under their
- * manager, Dagre or ELK tree from the toolbar. The fixtures at the top are the
- * only data; pass yours through `people` (each with its `manager`).
+ * (initials in the team's tint, name, role), reports folding under their
+ * manager. It opens on the first levels (`defaultDepth`; one on a phone), the
+ * rest is a click away. The fixtures at the top are the only data; pass yours
+ * through `people` (each with its `manager`).
  *
  *   <FlowOrgChart people={staff} direction="LR" />
  */
 import { type EdgeTypes, type Node, type NodeProps, type NodeTypes, Position, useReactFlow } from "@xyflow/react";
 import * as React from "react";
 
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
-import { ChevronDown, ChevronRight, Users } from "@/registry/core/lib/icons";
+import { ChevronDown, ChevronRight } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { Flow, FlowControls } from "@/registry/flow/ui/flow/flow";
 import { FlowEdge, type FlowEdgeType } from "@/registry/flow/ui/flow/flow-edge";
@@ -58,7 +60,7 @@ const TEAM_TONE: Record<string, string> = {
   Platform: "bg-info/15 text-info",
   Applications: "bg-info/15 text-info",
   Product: "bg-success/15 text-success",
-  Finance: "bg-warning/15 text-warning-ink",
+  Finance: "bg-warning/15 text-warning",
   Operations: "bg-muted text-muted-foreground",
 };
 
@@ -96,16 +98,16 @@ function PersonCard({
         n.id === id
           ? { ...n, data: { ...n.data, folded: fold } }
           : below.has(n.id)
-            ? { ...n, hidden: fold, data: { ...n.data, folded: fold ? n.data.folded : false } }
+            ? { ...n, hidden: fold, data: { ...n.data, folded: false } }
             : n,
       ),
     );
   };
   return (
-    <FlowNode index={data.index} className="w-56 min-w-0">
+    <FlowNode index={data.index} className="w-46 min-w-0">
       {data.manager ? <FlowHandle type="target" position={targetPosition} /> : null}
-      <div data-slot="org-person" className="flex items-center gap-3 p-3">
-        <Avatar size="lg">
+      <div data-slot="org-person" title={data.team} className="flex items-center gap-2.5 p-2.5">
+        <Avatar>
           <AvatarFallback className={cn("text-xs font-medium", TEAM_TONE[data.team])}>
             {initials(data.name)}
           </AvatarFallback>
@@ -113,7 +115,6 @@ function PersonCard({
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{data.name}</p>
           <p className="truncate text-xs text-muted-foreground">{data.role}</p>
-          <p className="mt-1 truncate text-[0.6875rem] text-muted-foreground/80">{data.team}</p>
         </div>
       </div>
       {data.reports > 0 ? (
@@ -121,11 +122,10 @@ function PersonCard({
           type="button"
           onClick={toggle}
           aria-expanded={!data.folded}
-          className="nodrag flex w-full items-center gap-1.5 border-t px-3 py-1.5 text-xs text-muted-foreground transition-colors duration-fast hover:bg-accent hover:text-accent-foreground [&_svg]:size-3.5"
+          className="nodrag flex w-full items-center gap-1 border-t border-line-subtle px-2.5 py-1.5 text-xs text-muted-foreground transition-colors duration-fast hover:bg-accent hover:text-accent-foreground [&_svg]:size-3.5"
         >
-          {data.folded ? <ChevronRight /> : <ChevronDown />}
-          <Users />
           {data.reports} {data.reports === 1 ? "report" : "reports"}
+          {data.folded ? <ChevronRight className="ml-auto" /> : <ChevronDown className="ml-auto" />}
         </button>
       ) : null}
       {data.reports > 0 ? <FlowHandle type="source" position={sourcePosition} /> : null}
@@ -138,17 +138,35 @@ const EDGE_TYPES: EdgeTypes = { flow: FlowEdge };
 
 export interface FlowOrgChartProps {
   people?: OrgPerson[];
+  /** Default: top to bottom, left to right on a phone. */
   direction?: FlowLayoutDirection;
+  /** Levels open under the top at mount. Default 2, 1 on a phone. */
+  defaultDepth?: number;
   className?: string;
 }
 
-export function FlowOrgChart({ people = PEOPLE, direction = "TB", className }: FlowOrgChartProps) {
+export function FlowOrgChart({ people = PEOPLE, direction, defaultDepth, className }: FlowOrgChartProps) {
+  const phone = useIsMobile();
+  const flow = direction ?? (phone ? "LR" : "TB");
+  const open = defaultDepth ?? (phone ? 1 : 2);
   const { nodes, edges } = React.useMemo(() => {
+    const managers = new Map(people.map((p) => [p.id, p.manager]));
+    const depthOf = (id: string) => {
+      let depth = 0;
+      for (let at = managers.get(id); at && depth < people.length; at = managers.get(at)) depth++;
+      return depth;
+    };
     const nodes: PersonNode[] = people.map((p, index) => ({
       id: p.id,
       type: "person",
       position: { x: 0, y: 0 },
-      data: { ...p, reports: people.filter((q) => q.manager === p.id).length, folded: false, index },
+      hidden: depthOf(p.id) > open,
+      data: {
+        ...p,
+        reports: people.filter((q) => q.manager === p.id).length,
+        folded: depthOf(p.id) === open,
+        index,
+      },
     }));
     const edges: FlowEdgeType[] = people.flatMap((p) =>
       p.manager
@@ -164,16 +182,17 @@ export function FlowOrgChart({ people = PEOPLE, direction = "TB", className }: F
         : [],
     );
     return { nodes, edges };
-  }, [people]);
+  }, [people, open]);
 
   return (
     <div
       className={cn(
-        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        "h-[clamp(28rem,calc(100dvh-6rem),46rem)] w-full overflow-hidden rounded-(--card-radius) border border-line",
         className,
       )}
     >
       <Flow
+        key={`${flow}-${open}`}
         id="flow-org-chart"
         defaultNodes={nodes}
         defaultEdges={edges}
@@ -183,8 +202,8 @@ export function FlowOrgChart({ people = PEOPLE, direction = "TB", className }: F
         minZoom={0.2}
         fitView
       >
-        <FlowLayout engine="dagre" direction={direction} spacing={28} rankSpacing={56}>
-          <FlowLayoutControls directions={["TB", "LR"]} algorithms={["mrtree", "layered"]} />
+        <FlowLayout engine="dagre" direction={flow} spacing={16} rankSpacing={56}>
+          <FlowLayoutControls engines={[]} directions={["TB", "LR"]} algorithms={[]} className="max-sm:hidden" />
         </FlowLayout>
         <FlowControls showLock={false} />
       </Flow>

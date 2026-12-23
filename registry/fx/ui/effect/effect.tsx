@@ -16,6 +16,7 @@
 import * as React from "react";
 import type { EffectEngine, EffectPattern, EffectSlot } from "@/registry/core/lib/roles";
 import { cn } from "@/registry/core/lib/utils";
+import { watchTheme } from "@/registry/fx/lib/fx-core/liveness";
 import { inked, patternRecipe } from "@/registry/fx/lib/fx-core/pattern";
 import { isRendered, type ResolvedEffect, resolveEffect } from "@/registry/fx/lib/fx-core/resolve";
 import { EFFECT_MASKS, type EffectShape } from "@/registry/fx/lib/fx-core/shapes";
@@ -68,7 +69,7 @@ const ENGINES: Record<PaintingEngine, EngineEntry> = {
 };
 
 /**
- * What a re-resolve listens to on <html> and on the nearest themed ancestor:
+ * What a re-resolve listens to on the nearest themed ancestor (`watchTheme` does <html>):
  * light/dark, style, palette, the Trame override, and inline custom properties
  * (the effect intensity, a preview tile's own `--dither-gain`, the custom hue).
  */
@@ -177,20 +178,27 @@ export function Effect({
     };
     read();
 
-    const observer = new MutationObserver(read);
-    const targets = new Set<Element>([document.documentElement]);
+    const unwatchTheme = watchTheme(read);
+    // Themed ancestors other than <html>: a preview tile with its own style.
+    const targets = new Set<Element>();
     const scoped = el.parentElement?.closest("[data-skin], [data-palette], [data-pattern]");
     if (scoped) targets.add(scoped);
     // A trame override can sit above the nearest themed scope (the lab sets it
     // on the whole matrix, around cells that each carry a `data-skin`).
     const forced = el.parentElement?.closest("[data-pattern]");
     if (forced) targets.add(forced);
+    targets.delete(document.documentElement);
+    if (targets.size === 0) return unwatchTheme;
+    const observer = new MutationObserver(read);
     for (const target of targets)
       observer.observe(target, {
         attributes: true,
         attributeFilter: [...OBSERVED],
       });
-    return () => observer.disconnect();
+    return () => {
+      unwatchTheme();
+      observer.disconnect();
+    };
   }, [slot, engine, gain, pattern]);
 
   const dither = merge(spec.dither, params?.dither);

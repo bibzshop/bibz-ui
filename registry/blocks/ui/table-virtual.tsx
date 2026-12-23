@@ -8,6 +8,8 @@
  *   <TableVirtual logs={entries} height="32rem" />
  */
 import * as React from "react";
+import { Button } from "@/registry/base/ui/button";
+import { Copy } from "@/registry/core/lib/icons";
 import type { EffectProp } from "@/registry/core/lib/utils";
 import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
@@ -60,7 +62,13 @@ function generateLogs(count: number): LogEntry[] {
 const profile = defineGrid<LogEntry>({
   id: "logs",
   columns: {
-    at: { type: "date", label: "Time", sort: true, format: (d) => d.toLocaleTimeString("en-GB"), width: 110 },
+    at: {
+      type: "date",
+      label: "Time",
+      sort: true,
+      format: (d) => d.toLocaleTimeString("en-GB", { timeZone: "UTC" }),
+      width: 110,
+    },
     level: {
       type: "enum",
       label: "Level",
@@ -69,7 +77,7 @@ const profile = defineGrid<LogEntry>({
       width: 100,
       options: [
         { value: "debug", label: "Debug", color: "grey" },
-        { value: "info", label: "Info", color: "blue" },
+        { value: "info", label: "Info", color: "grey" },
         { value: "warn", label: "Warn", color: "amber" },
         { value: "error", label: "Error", color: "red" },
       ],
@@ -88,6 +96,12 @@ export interface TableVirtualProps {
   logs?: LogEntry[];
   /** The scroll box's max height. */
   height?: string | number;
+  /** The entries are on their way: skeleton rows. */
+  loading?: boolean;
+  /** Takes the selected entries; default: copies them as JSON lines. */
+  onCopy?: (entries: LogEntry[]) => void;
+  /** Dates and numbers. Default `"en-US"`. */
+  locale?: string;
   /** Table framing variant. Default `"default"`. */
   variant?: DataTableVariant;
   /** Material effect modifier. Default `"inherit"`. */
@@ -98,6 +112,9 @@ export interface TableVirtualProps {
 export function TableVirtual({
   logs,
   height = "32rem",
+  loading = false,
+  onCopy = (entries) => void navigator.clipboard?.writeText(entries.map((e) => JSON.stringify(e)).join("\n")),
+  locale = "en-US",
   variant = "default",
   effect = "inherit",
   className,
@@ -112,10 +129,26 @@ export function TableVirtual({
       searchable
       selectable
       enableRowColor={false}
+      loading={loading}
+      locale={locale}
+      label="Request logs"
       variant={variant}
       effect={effect}
       className={className}
       labels={{ search: "Search services or routes…" }}
+      bulkActions={(ids, clear) => (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            const picked = new Set(ids);
+            onCopy(rows.filter((r) => picked.has(r.id)));
+            clear();
+          }}
+        >
+          <Copy /> Copy
+        </Button>
+      )}
     />
   );
 }

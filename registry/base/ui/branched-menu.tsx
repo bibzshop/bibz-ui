@@ -224,7 +224,7 @@ function BranchedMenuTrigger({
           ) : null}
           <span className="min-w-0 flex-1 truncate">{children}</span>
           {badge !== undefined ? (
-            <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted px-1.5 py-0.5 text-[11px] leading-none font-medium text-muted-foreground tabular-nums">
+            <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted px-1.5 py-0.5 text-2xs leading-none font-medium text-muted-foreground tabular-nums">
               {badge}
             </span>
           ) : null}
@@ -490,7 +490,7 @@ function BranchedMenuItem({
           ) : null}
           <span className="min-w-0 flex-1 truncate">{children}</span>
           {badge !== undefined ? (
-            <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted px-1.5 py-0.5 text-[11px] leading-none font-medium text-muted-foreground tabular-nums">
+            <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted px-1.5 py-0.5 text-2xs leading-none font-medium text-muted-foreground tabular-nums">
               {badge}
             </span>
           ) : null}

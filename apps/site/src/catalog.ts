@@ -93,72 +93,11 @@ export interface LoadedPart extends Part {
   readonly summary?: string;
 }
 
-/** Display order and blurbs of the families. */
-export const FAMILIES: readonly { id: string; name: string; blurb: string }[] = [
-  { id: "base", name: "Primitives", blurb: "Buttons, cards, menus, fields: the bricks everything else is built from." },
-  {
-    id: "patterns",
-    name: "Patterns",
-    blurb: "Specialised components composed from primitives: poster card…",
-  },
-  { id: "data", name: "Data", blurb: "Tables, grids, kanban, calendar, dashboard, charts, editor." },
-  { id: "gantt", name: "Gantt", blurb: "Timelines and schedules." },
-  { id: "flow", name: "Flow", blurb: "Node graphs, pipelines and interactive diagrams on React Flow." },
-  {
-    id: "graph",
-    name: "Graph",
-    blurb: "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details, minimap.",
-  },
-  {
-    id: "three",
-    name: "3D",
-    blurb: "Printed parts in 3D on react-three-fiber: model viewer, print materials, swatches, parameter panel.",
-  },
-  {
-    id: "editor",
-    name: "Editor",
-    blurb: "Rich text on TipTap: toolbar, menus, slash commands, mentions, tables, code, block editor.",
-  },
-  {
-    id: "whiteboard",
-    name: "Whiteboard",
-    blurb: "Hand-drawn canvas on Excalidraw: toolbar, shape library, export, collaborators, static viewer.",
-  },
-  { id: "ai", name: "AI", blurb: "Conversation, message, prompt, tool, reasoning, plan." },
-  {
-    id: "agents",
-    name: "Agents",
-    blurb: "Agent mascot, avatar, card, roster, editor, connectors and sessions.",
-  },
-  { id: "motion", name: "Motion", blurb: "Animated text, reveals, counters and scenes, on Anime.js." },
-  { id: "fx", name: "Effects", blurb: "Dither, dot matrix, ascii, gradient mesh, liquid glass." },
-  {
-    id: "blocks",
-    name: "Blocks",
-    blurb: "Ready-made app shells, auth, AI chatbot, ops/admin, data & product blocks.",
-  },
-  { id: "core", name: "Core", blurb: "The theme engine, the icon module, the motion preset." },
-  { id: "themes", name: "Themes", blurb: "Fonts and ready-made theme presets." },
-];
-
 const registries = import.meta.glob<{ items: RegistryItem[] }>("../../../registry/*/registry.json", {
   eager: true,
   import: "default",
 });
-const demos = import.meta.glob<DemoModule>("../../../registry/*/demos/*.tsx");
-// The same demos with every registry import resolved to its twin (scripts/primitives/vite-plugin.mjs).
-const demosOn: Record<PrimitivesId, typeof demos> = {
-  radix: demos,
-  "base-ui": import.meta.glob<DemoModule>("../../../registry/*/demos/*.tsx", { query: "?primitives=base-ui" }),
-  "ui-sdk": import.meta.glob<DemoModule>("../../../registry/*/demos/*.tsx", { query: "?primitives=ui-sdk" }),
-};
-const sources = import.meta.glob<string>("../../../registry/**/*.{ts,tsx,css,json}", {
-  query: "?raw",
-  import: "default",
-});
-
 const familyOf = (path: string) => path.split("/").at(-2) ?? "";
-const demoKey = (family: string, name: string) => `../../../registry/${family}/demos/${name}.tsx`;
 
 const stem = (path: string) => (path.split("/").at(-1) ?? path).replace(/\.[^.]+$/, "");
 
@@ -180,6 +119,10 @@ const partsOf = (item: RegistryItem): Part[] =>
     description: item.meta?.parts?.[stem(file.path)],
   }));
 
+/** Families and types that are not components: the core libs, fonts and helper libs live elsewhere. */
+const SHARED = ["core", "themes"];
+const HELPERS = ["registry:lib", "registry:hook"];
+
 export const ENTRIES: readonly Entry[] = Object.entries(registries)
   .flatMap(([path, reg]) =>
     reg.items.map((item) => {
@@ -187,7 +130,8 @@ export const ENTRIES: readonly Entry[] = Object.entries(registries)
       return {
         ...item,
         family,
-        hasDemo: demoKey(family, item.name) in demos,
+        // `pnpm registry:check` holds the rule: every item a visitor can open has a demo.
+        hasDemo: item.meta?.internal !== true && !SHARED.includes(family) && !HELPERS.includes(item.type),
         internal: item.meta?.internal === true,
         replaces: item.meta?.replaces ?? [],
         parts: partsOf(item),
@@ -200,9 +144,6 @@ export const ENTRIES: readonly Entry[] = Object.entries(registries)
 export function entry(name: string): Entry | undefined {
   return ENTRIES.find((e) => e.name === name) ?? ENTRIES.find((e) => e.replaces.includes(name));
 }
-
-/** The shared libs and hooks (`meta.internal`): installable, listed apart from the components. */
-export const INTERNALS: readonly Entry[] = ENTRIES.filter((e) => e.internal);
 
 /** The names a source file exports, sorted components, hooks, values, then types. */
 export function exportsOf(src: string): PartExport[] {
@@ -248,12 +189,11 @@ export async function loadParts(e: Entry): Promise<readonly LoadedPart[]> {
   );
 }
 
-export function entriesOf(family: string): readonly Entry[] {
-  return ENTRIES.filter((e) => e.family === family);
-}
+/** The demos and the sources are a list of a thousand files: it comes with the first one asked for. */
+const files = () => import("./catalog-files");
 
 export function loadDemo(e: Entry, lib: PrimitivesId = DEFAULT_PRIMITIVES): Promise<DemoModule> | undefined {
-  return demosOn[lib][demoKey(e.family, e.name)]?.();
+  return e.hasDemo ? files().then((f) => f.demo(e.family, e.name, lib)) : undefined;
 }
 
 /** A file's source on a library: its twin (`x.base-ui.tsx`) when it has one. */
@@ -261,21 +201,12 @@ export function loadSource(
   e: Entry,
   file: RegistryFile,
   lib: PrimitivesId = DEFAULT_PRIMITIVES,
-): Promise<string> | undefined {
-  return sources[sourceKey(e, file, lib)]?.() ?? sources[sourceKey(e, file, SOURCE_PRIMITIVES)]?.();
+): Promise<string | undefined> {
+  return files().then((f) => f.source(`${e.family}/${file.path}`, lib));
 }
 
-const sourceKey = (e: Entry, file: RegistryFile, lib: PrimitivesId) =>
-  `../../../registry/${e.family}/${lib === SOURCE_PRIMITIVES ? file.path : file.path.replace(/\.(tsx?)$/, `.${lib}$&`)}`;
-
-/** The libraries an item has its own code for (twins), beside Radix. */
-export const twinsOf = (e: Entry): PrimitivesId[] =>
-  PRIMITIVES.filter(
-    (p) => p.id !== SOURCE_PRIMITIVES && (e.files ?? []).some((f) => sourceKey(e, f, p.id) in sources),
-  ).map((p) => p.id);
-
-export function loadDemoSource(e: Entry): Promise<string> | undefined {
-  return sources[demoKey(e.family, e.name)]?.();
+export function loadDemoSource(e: Entry): Promise<string | undefined> | undefined {
+  return e.hasDemo ? files().then((f) => f.source(`${e.family}/demos/${e.name}.tsx`)) : undefined;
 }
 
 /**
@@ -323,264 +254,171 @@ export const installManyCommand = (names: readonly string[], pm: PackageManager 
   `${RUNNERS[pm]} add ${names.map((n) => `@bibz/${n}`).join(" ")}${flags ? ` ${flags}` : ""}`;
 
 /** Items shown as components (the core libs, fonts and helper libs live elsewhere). */
-export const isComponent = (e: Entry) =>
-  !e.internal && !["core", "themes"].includes(e.family) && !["registry:lib", "registry:hook"].includes(e.type);
+export const isComponent = (e: Entry) => !e.internal && !SHARED.includes(e.family) && !HELPERS.includes(e.type);
 
 /**
- * How the site shelves the components: primitives by usage (the second entry
- * of a base item's `categories`), then one shelf per family.
+ * How the site shelves the components: by what you are looking for ("a list", "a chart", "a
+ * chat"), not by the family they are built in. An item is on one shelf: the one that names it in
+ * `PLACED`, else the one of its family or its category (`FALLBACK`), so a new item always lands.
  */
+export type Section = "Primitives" | "AI & agents" | "Editors & canvases" | "Motion & effects" | "Templates";
 export interface Shelf {
   readonly id: string;
   readonly name: string;
   readonly blurb: string;
   /** The heading the shelf sits under. */
-  readonly section: "Primitives" | "Motion & effects" | "Apps & kits" | "Templates";
+  readonly section: Section;
   readonly has: (e: Entry) => boolean;
 }
 
-const usage = (id: string, name: string, blurb: string): Shelf => ({
-  id,
-  name,
-  blurb,
-  section: "Primitives",
-  has: (e) => e.family === "base" && e.categories?.[1] === id,
-});
-/**
- * Motion (Anime.js) and effects (canvas, SVG, CSS) are one section, shelved by
- * what they do for you rather than by how they are drawn: `categories[1]`,
- * with a few items moved to where people look for them.
- */
-const MOVED: Record<string, string> = {
-  "number-roll": "numbers",
-  "number-ticker": "numbers",
-  "image-reveal": "images",
-  "sand-away": "images",
-  "refine-frame": "images",
-  "dither-veil": "surfaces",
+const PLACED: Readonly<Record<string, string>> = {
+  actions: "dial toolbar",
+  forms: "autocomplete tags-input",
+  dates:
+    "calendar mini-calendar date-picker date-time-picker time-field duration-field recurrence-picker weekday-picker relative-time big-calendar",
+  overlays: "branched-menu menubar command",
+  navigation: "settings user-menu workspace-switcher auth-shell show-more collapsible accordion",
+  lists:
+    "table data-table data-cells virtual-list filter-bar data-view tree item activity-feed description-list notification-center comment-thread",
+  boards: "kanban sortable gantt dashboard",
+  charts:
+    "chart micro-chart sankey-chart activity-heatmap status-bars ratio-balancer stat-card meter dot-meter dither-gauge dot-matrix number-roll number-ticker context-gauge",
+  display: "poster-card qr-code",
+  feedback: "dither-empty-state status-indicator",
+  media:
+    "image-compare image-viewer lightbox carousel media-player aspect-ratio media-grid accordion-gallery flex-carousel constellation-grid dither-image dither-logo image-reveal refine-frame sand-away",
+  code: "code-block diff-viewer log-view log-stream file-tree json-inspector",
+  editor: "markdown-editor",
 };
-const KIND: Record<string, string> = {
-  text: "text",
-  meters: "numbers",
-  reveal: "entrances",
-  interaction: "pointer",
-  svg: "svg",
-  backgrounds: "backgrounds",
-  surfaces: "surfaces",
-  privacy: "surfaces",
-  media: "images",
+const PLACE = new Map(Object.entries(PLACED).flatMap(([id, names]) => names.split(" ").map((n) => [n, id] as const)));
+
+/** `family/category/sub-category`, then `family/category`, then `family`. */
+const FALLBACK: Readonly<Record<string, string>> = {
+  "base/actions": "actions",
+  "base/forms": "forms",
+  "base/forms/selection": "choices",
+  "base/forms/media": "choices",
+  "base/forms/date-time": "dates",
+  "base/overlays": "overlays",
+  "base/navigation": "navigation",
+  "base/layout": "navigation",
+  "base/display": "display",
+  "base/feedback": "feedback",
+  data: "lists",
+  "data/charts": "charts",
+  "data/boards": "boards",
+  "data/calendars": "dates",
+  "data/grids": "media",
+  gantt: "boards",
+  patterns: "navigation",
+  "patterns/cards": "display",
+  ai: "chat",
+  "ai/activity": "work",
+  "ai/developer": "code",
+  agents: "agents",
+  editor: "editor",
+  flow: "flow",
+  graph: "graph",
+  whiteboard: "whiteboard",
+  three: "three",
+  motion: "entrances",
+  "motion/text": "text",
+  "motion/interaction": "pointer",
+  "motion/svg": "drawings",
+  fx: "backgrounds",
+  "fx/meters": "charts",
+  "fx/media": "media",
+  blocks: "blocks",
 };
-const kindOf = (e: Entry) => MOVED[e.name] ?? KIND[e.categories?.[1] ?? ""] ?? "surfaces";
-const effect = (id: string, name: string, blurb: string): Shelf => ({
+const shelfId = (e: Entry): string => {
+  const [, kind, sub] = e.categories ?? [];
+  return (
+    PLACE.get(e.name) ??
+    FALLBACK[`${e.family}/${kind}/${sub}`] ??
+    FALLBACK[`${e.family}/${kind}`] ??
+    FALLBACK[e.family] ??
+    "display"
+  );
+};
+
+const shelf = (section: Section, id: string, name: string, blurb: string): Shelf => ({
   id,
-  name,
-  blurb,
-  section: "Motion & effects",
-  has: (e) => (e.family === "motion" || e.family === "fx") && kindOf(e) === id,
-});
-const family = (ids: string[], name: string, blurb: string, section: Shelf["section"]): Shelf => ({
-  id: ids[0] ?? name,
   name,
   blurb,
   section,
-  has: (e) => ids.includes(e.family),
+  has: (e) => shelfId(e) === id,
 });
 
 export const SHELVES: readonly Shelf[] = [
-  usage("actions", "Actions", "Buttons and toggles: what the user presses."),
-  usage("forms", "Forms", "Fields, pickers and their labels."),
-  usage("overlays", "Menus & overlays", "Dialogs, sheets, popovers, menus, tooltips."),
-  usage("navigation", "Navigation", "Tabs, sidebar, breadcrumb, pagination."),
-  usage("display", "Display", "Cards, tables, badges, avatars: what shows content."),
-  usage("feedback", "Feedback", "Alerts, toasts, progress, loading and empty states."),
-  usage("layout", "Layout", "Separators, scroll areas, resizable panels."),
-  effect("text", "Text", "Text that reveals, scrambles, types itself or shimmers."),
-  effect("numbers", "Numbers & meters", "Counters, odometers, dot-matrix figures and gauges."),
-  effect("entrances", "Entrances & scroll", "Reveals, staggers, timelines, marquees and parallax."),
-  effect("pointer", "Pointer", "Magnetic, tilt, spotlight and ripple: surfaces that answer the pointer."),
-  effect("svg", "Icons & SVG", "Strokes drawn by hand, shapes that morph, icons that animate."),
-  effect("backgrounds", "Backgrounds", "Dither fields, ascii, mesh gradients, grain and embers."),
-  effect("surfaces", "Surfaces & materials", "Liquid glass, afterglow, privacy veils, effect wrappers."),
-  effect("images", "Images & media", "Image reveals, dissolves, dithered images and logos."),
-  family(["ai"], "AI", "Conversation, message, prompt, tool, reasoning, plan.", "Apps & kits"),
-  family(["agents"], "Agents", "Agent mascot, avatar, card, roster, editor, connectors and sessions.", "Apps & kits"),
-  family(["data", "gantt"], "Data", "Tables, kanban, calendar, Gantt, dashboard, charts, editor.", "Apps & kits"),
-  family(["flow"], "Flow", "Node graphs, pipelines and interactive diagrams on React Flow.", "Apps & kits"),
-  family(
-    ["graph"],
-    "Graph",
-    "Network graphs on Sigma.js (WebGL): layouts, communities, search, legend, details, minimap.",
-    "Apps & kits",
-  ),
-  family(
-    ["three"],
-    "3D",
-    "Printed parts in 3D on react-three-fiber: model viewer, print materials, swatches, parameter panel.",
-    "Apps & kits",
-  ),
-  family(
-    ["editor"],
-    "Editor",
-    "Rich text on TipTap: toolbar, menus, slash commands, mentions, tables, code, block editor.",
-    "Apps & kits",
-  ),
-  family(
-    ["whiteboard"],
-    "Whiteboard",
-    "Hand-drawn canvas on Excalidraw: toolbar, shape library, export, collaborators, static viewer.",
-    "Apps & kits",
-  ),
-  family(["patterns"], "Patterns", "Specialised components composed from primitives.", "Templates"),
-  family(
-    ["blocks"],
-    "Blocks",
-    "Ready-made app shells, auth, AI chatbot, ops/admin, data & product blocks.",
-    "Templates",
-  ),
+  shelf("Primitives", "actions", "Buttons & actions", "What the user presses."),
+  shelf("Primitives", "forms", "Text & numbers", "Fields to type in, and the form around them."),
+  shelf("Primitives", "choices", "Choices & pickers", "One option or several: from a checkbox to a colour."),
+  shelf("Primitives", "dates", "Dates & calendars", "A day, a time, a repetition, a whole month."),
+  shelf("Primitives", "overlays", "Menus & dialogs", "What opens over the page."),
+  shelf("Primitives", "navigation", "Navigation & layout", "Moving around, and holding the page together."),
+  shelf("Primitives", "lists", "Lists & tables", "Rows, from ten to a hundred thousand."),
+  shelf("Primitives", "boards", "Boards & planning", "Cards to move, tasks to schedule, tiles to arrange."),
+  shelf("Primitives", "charts", "Charts & figures", "Trends, gauges and numbers that count."),
+  shelf("Primitives", "display", "Cards & details", "What shows one thing well."),
+  shelf("Primitives", "feedback", "Status & feedback", "Working, done, empty, failed."),
+  shelf("Primitives", "media", "Images & media", "Galleries, viewers, players and image effects."),
+  shelf("AI & agents", "chat", "Chat", "A conversation: messages, composer, sources."),
+  shelf("AI & agents", "work", "Agent at work", "What the agent is doing: steps, tools, plans, approvals."),
+  shelf("AI & agents", "agents", "Agents & personas", "Who the agent is, and the team around it."),
+  shelf("AI & agents", "code", "Code & logs", "Code, diffs, files and output that streams."),
+  shelf("Editors & canvases", "editor", "Text editor", "Rich text on TipTap, and its menus."),
+  shelf("Editors & canvases", "flow", "Diagrams", "Nodes and edges on React Flow."),
+  shelf("Editors & canvases", "graph", "Networks", "Large graphs on Sigma.js."),
+  shelf("Editors & canvases", "whiteboard", "Whiteboard", "A hand-drawn canvas on Excalidraw."),
+  shelf("Editors & canvases", "three", "3D", "Printed parts on react-three-fiber."),
+  shelf("Motion & effects", "text", "Moving text", "Text that reveals, types itself or shimmers."),
+  shelf("Motion & effects", "entrances", "Entrances & scroll", "Reveals, staggers, timelines, marquees."),
+  shelf("Motion & effects", "pointer", "Pointer", "Surfaces that answer the pointer."),
+  shelf("Motion & effects", "drawings", "Drawn icons", "Strokes that draw themselves, shapes that morph."),
+  shelf("Motion & effects", "backgrounds", "Backgrounds & surfaces", "Dither, gradients, ascii, liquid glass."),
+  shelf("Templates", "blocks", "Blocks", "Whole screens, ready to fill."),
+];
+
+/** The headings of the shelves, as a visitor reads them. */
+export const SECTIONS: readonly { readonly id: Section; readonly label: string }[] = [
+  { id: "Primitives", label: "Interface" },
+  { id: "AI & agents", label: "AI & agents" },
+  { id: "Editors & canvases", label: "Editors & canvases" },
+  { id: "Motion & effects", label: "Motion & effects" },
 ];
 
 export const shelfOf = (e: Entry): Shelf | undefined => SHELVES.find((s) => s.has(e));
 
-export const SECTIONS: readonly Shelf["section"][] = ["Primitives", "Motion & effects", "Apps & kits", "Templates"];
-
-/** Sub-category option for filtering a shelf by `categories[1]`. */
-export interface ShelfCategory {
-  readonly id: string;
-  readonly label: string;
-  readonly slugs?: readonly string[];
-}
-
-/** Block sub-categories for filtering the `blocks` shelf by `categories[1]`. */
-export interface BlockCategory {
-  readonly id: "all" | "shells" | "ai" | "auth" | "data" | "ops" | "product";
-  readonly label: string;
-  readonly slugs: readonly string[];
-}
-
-export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
-  { id: "all", label: "All", slugs: [] },
-  {
-    id: "shells",
-    label: "App & Shells",
-    slugs: ["app-shell", "shells", "shell", "app", "dashboard", "page-shell", "layout"],
-  },
-  { id: "ai", label: "AI", slugs: ["ai", "chat", "chatbot", "agents"] },
-  { id: "auth", label: "Auth", slugs: ["auth", "authentication"] },
-  {
-    id: "data",
-    label: "Data",
-    slugs: ["data", "data-table", "kanban", "gantt", "big-calendar", "analytics", "viz", "charts", "flow", "graph"],
-  },
-  {
-    id: "ops",
-    label: "Ops & Admin",
-    slugs: ["ops", "admin", "ops-admin", "devtools", "security", "integrations", "settings", "infra"],
-  },
-  {
-    id: "product",
-    label: "Product",
-    slugs: [
-      "product",
-      "marketing",
-      "onboarding",
-      "feedback",
-      "billing",
-      "team",
-      "changelog",
-      "pricing",
-      "whiteboard",
-      "editor",
-    ],
-  },
-];
-
-export type BlockCategoryId = BlockCategory["id"];
-
-export function matchesBlockCategory(categoryId: BlockCategoryId, item: Entry): boolean {
-  if (categoryId === "all") return true;
-  const sub = item.categories?.[1]?.toLowerCase();
-  if (!sub) return false;
-  if (sub === categoryId) return true;
-  const group = BLOCK_CATEGORIES.find((c) => c.id === categoryId);
-  return group ? group.slugs.includes(sub) : false;
-}
-
-/** Sub-categories available on `/components` per shelf id. */
-export const SHELF_CATEGORIES: Readonly<Record<string, readonly ShelfCategory[]>> = {
-  blocks: BLOCK_CATEGORIES,
-  data: [
-    { id: "all", label: "All" },
-    { id: "tables", label: "Tables" },
-    { id: "boards", label: "Boards" },
-    { id: "calendars", label: "Calendars" },
-    { id: "charts", label: "Charts" },
-    { id: "grids", label: "Grids" },
-    { id: "views", label: "Views" },
-    { id: "collaboration", label: "Collaboration" },
-    { id: "editors", label: "Editors" },
-  ],
-  ai: [
-    { id: "all", label: "All" },
-    { id: "chat", label: "Chat" },
-    { id: "inputs", label: "Inputs" },
-    { id: "activity", label: "Activity" },
-    { id: "citations", label: "Citations" },
-    { id: "developer", label: "Developer" },
-  ],
-  fx: [
-    { id: "all", label: "All" },
-    { id: "backgrounds", label: "Backgrounds" },
-    { id: "surfaces", label: "Surfaces" },
-    { id: "media", label: "Media" },
-    { id: "meters", label: "Meters" },
-    { id: "privacy", label: "Privacy" },
-  ],
-  agents: [
-    { id: "all", label: "All" },
-    { id: "identity", label: "Identity" },
-    { id: "workspace", label: "Workspace" },
-    { id: "management", label: "Management" },
-  ],
-  motion: [
-    { id: "all", label: "All" },
-    { id: "text", label: "Text" },
-    { id: "reveal", label: "Reveal" },
-    { id: "interaction", label: "Interaction" },
-    { id: "svg", label: "SVG" },
-  ],
-  flow: [
-    { id: "all", label: "All" },
-    { id: "canvas", label: "Canvas" },
-    { id: "nodes", label: "Nodes" },
-    { id: "edges", label: "Edges" },
-  ],
-  patterns: [
-    { id: "all", label: "All" },
-    { id: "cards", label: "Cards" },
-    { id: "auth", label: "Auth" },
-    { id: "navigation", label: "Navigation" },
-    { id: "settings", label: "Settings" },
-  ],
-};
-
-export function shelfCategories(shelfId: string): readonly ShelfCategory[] {
-  return SHELF_CATEGORIES[shelfId] ?? [];
-}
-
-export function matchesShelfCategory(shelfId: string, categoryId: string, item: Entry): boolean {
-  if (categoryId === "all") return true;
-  if (shelfId === "blocks") return matchesBlockCategory(categoryId as BlockCategoryId, item);
-  const sub = item.categories?.[1]?.toLowerCase();
-  if (!sub) return false;
-  if (sub === categoryId) return true;
-  const group = SHELF_CATEGORIES[shelfId]?.find((c) => c.id === categoryId);
-  return group?.slugs ? group.slugs.includes(sub) : false;
-}
-
-/** Every component, in the order the site shelves them (shelf, then name). */
+/** Every component, in the order the site shelves them (shelf, then name); the blocks come last. */
 export const COMPONENTS: readonly Entry[] = SHELVES.flatMap((s) => ENTRIES.filter((e) => isComponent(e) && s.has(e)));
 
-export const shelfItems = (shelf: Shelf): readonly Entry[] => COMPONENTS.filter(shelf.has);
+const byShelf = new Map(SHELVES.map((s) => [s.id, COMPONENTS.filter(s.has)]));
+export const shelfItems = (s: Shelf): readonly Entry[] => byShelf.get(s.id) ?? [];
+
+/** The kinds of blocks, by the second entry of their `categories` or, first, by name. */
+export const BLOCK_KINDS: readonly { readonly id: string; readonly label: string }[] = [
+  { id: "app", label: "Apps & dashboards" },
+  { id: "marketing", label: "Marketing" },
+  { id: "auth", label: "Sign in & onboarding" },
+  { id: "tables", label: "Tables" },
+  { id: "planning", label: "Boards & planning" },
+  { id: "admin", label: "Admin" },
+  { id: "content", label: "Writing & feedback" },
+  { id: "diagrams", label: "Diagrams" },
+  { id: "canvas", label: "Whiteboards" },
+];
+export function blockKind(e: Entry): string {
+  const [, kind = "", sub = ""] = e.categories ?? [];
+  if (kind === "auth" || sub === "onboarding") return "auth";
+  if (sub === "marketing" || sub === "landing" || /^(landing|pricing)/.test(e.name)) return "marketing";
+  if (kind === "shells" || kind === "ai" || sub === "mail" || sub === "files") return "app";
+  if (sub === "data-table" || sub === "import") return "tables";
+  if (["kanban", "gantt", "calendar", "multi-view"].includes(sub)) return "planning";
+  if (sub === "flow" || sub === "graph") return "diagrams";
+  if (sub === "whiteboard") return "canvas";
+  if (kind === "ops" || sub === "billing") return "admin";
+  return "content";
+}
 
 /** Where the files of an item land in a project, as an import path (`@ui/x.tsx` → `@/components/ui/x`). */
 export function importPath(target: string | undefined): string | undefined {

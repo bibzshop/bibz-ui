@@ -9,18 +9,25 @@ const USER = { name: "Camille Durand", email: "camille@halden.io" };
 
 export default function UserMenuDemo() {
   const [theme, setTheme] = React.useState<UserMenuTheme>("system");
+  const stage = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState(false);
+  // Open at first sight, but not in a hidden or inert copy of the demo.
+  React.useEffect(() => {
+    if (stage.current?.offsetParent && !stage.current.closest("[inert]")) setOpen(true);
+  }, []);
   return (
-    <div className="flex w-full max-w-3xl flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised">
-      <header className="flex h-14 items-center gap-3 border-b border-line px-4">
-        <span className="text-sm font-semibold tracking-tight">Halden</span>
-        <nav aria-label="Primary" className="hidden gap-1 text-sm text-muted-foreground sm:flex">
-          <span className="rounded-md px-2.5 py-1 text-foreground">Projects</span>
-          <span className="rounded-md px-2.5 py-1">Billing</span>
-          <span className="rounded-md px-2.5 py-1">Members</span>
-        </nav>
-        <div className="ms-auto">
+    <div
+      ref={stage}
+      className="flex h-[360px] w-full max-w-lg flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card text-left"
+    >
+      <header className="flex h-14 items-center border-b border-line px-4">
+        <span className="text-sm font-medium">Projects</span>
+        <div className="ms-auto flex">
           <UserMenu
             user={USER}
+            open={open}
+            onOpenChange={setOpen}
+            modal={false}
             theme={theme}
             onThemeChange={setTheme}
             onProfile={() => {}}
@@ -33,21 +40,18 @@ export default function UserMenuDemo() {
             </DropdownMenuItem>
             <DropdownMenuItem>
               <LifeBuoy aria-hidden />
-              Help centre
+              Help center
             </DropdownMenuItem>
           </UserMenu>
         </div>
       </header>
-      <div className="grid h-48 place-items-center px-6 text-center text-sm text-muted-foreground text-pretty">
-        Open the avatar to see the account menu: profile, settings, theme and sign out.
-      </div>
     </div>
   );
 }
 
 export const variants = {
   "Row trigger (sidebar footer)": () => (
-    <div className="w-64 rounded-(--card-radius) border border-line bg-sidebar p-2">
+    <div className="w-64 rounded-(--card-radius) border border-line bg-sidebar p-2 text-left">
       <UserMenu user={USER} trigger="row" align="start" onSettings={() => {}} onSignOut={() => {}} />
     </div>
   ),
@@ -73,5 +77,6 @@ export const props = [
   },
   { name: "children", type: "ReactNode", description: "Your own `DropdownMenuItem`s, after Settings." },
   { name: "side / align", type: "Radix side / align", description: "Where the menu opens; a row opens upward." },
+  { name: "modal", type: "boolean", default: "true", description: "`false` leaves the page usable behind the menu." },
   { name: "labels", type: "Partial<UserMenuLabels>" },
 ];

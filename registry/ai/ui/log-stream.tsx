@@ -1,35 +1,25 @@
 "use client";
 
 /**
- * Log stream — a real-time structured log viewer with a top latency tick-tape spark
- * strip, level filter pills with counts, full-text search with match highlights,
- * live pause/follow buffering, and expandable inline JSON metadata drawers with
- * one-click row JSON copy. Distinct from `log-view` (raw ANSI terminal streams).
- * Levels, HTTP methods, status codes and services are tinted with theme roles; error and warning
- * rows carry a coloured edge. Narrow containers fold each row on two lines. `effect` sets the
- * surface material (inherits the global effect).
+ * Log stream — a real-time structured log: a latency tape on top (point at a tick to read it, click
+ * or Enter to jump to its row; with the keyboard it is one slider), level filters with counts,
+ * full-text search with highlighted matches, a live / paused switch that buffers what arrives, and
+ * rows that open on their JSON. Distinct from `log-view` (raw ANSI terminal output).
+ * Only what needs a look has a colour: warnings, errors, slow or failed calls. A narrow container
+ * folds each row on two lines. Rows away from the view are not laid out, and a row renders again
+ * only when it changes. `effect` sets the surface material (inherits the global effect).
  * Parts: `LogStream`, `LogStreamTickTape`, `LogStreamToolbar`, `LogStreamList`,
  * `LogStreamRow`, `useLogStream`.
  */
 import { AnimatePresence, motion } from "motion/react";
 import type * as React from "react";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import { Badge } from "@/registry/base/ui/badge";
+import { codeColor } from "@/registry/ai/lib/code-theme";
 import { Button } from "@/registry/base/ui/button";
 import { useCopy } from "@/registry/base/ui/copy-button";
 import { Input } from "@/registry/base/ui/input";
-import {
-  ActivityIcon,
-  ArrowDownIcon,
-  CheckIcon,
-  ChevronRightIcon,
-  CopyIcon,
-  PauseIcon,
-  PlayIcon,
-  SearchIcon,
-  XIcon,
-} from "@/registry/core/lib/icons";
+import { ArrowDownIcon, CheckIcon, CopyIcon, PauseIcon, PlayIcon, SearchIcon, XIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
@@ -60,6 +50,7 @@ export interface LogStreamLabels {
   readonly copiedJson: string;
   readonly expandRow: string;
   readonly collapseRow: string;
+  /** Names the tape, on screen and for a screen reader. */
   readonly tickTapeLabel: string;
   readonly empty: string;
   readonly noMatches: string;
@@ -67,83 +58,60 @@ export interface LogStreamLabels {
 
 const defaultLabels: LogStreamLabels = {
   region: "Structured log stream",
-  searchPlaceholder: "Filter message, service, metadata…",
+  searchPlaceholder: "Filter…",
   clearSearch: "Clear search",
   allLevels: "All",
   live: "Live",
   paused: "Paused",
   pause: "Pause live stream",
   resume: "Resume live stream",
-  buffered: (count) => `+${count} buffered`,
+  buffered: (count) => `${count} new`,
   copyJson: "Copy row JSON",
   copiedJson: "Copied",
   expandRow: "Expand log details",
   collapseRow: "Collapse log details",
-  tickTapeLabel: "Latency tick tape",
+  tickTapeLabel: "Latency",
   empty: "Waiting for structured log events…",
   noMatches: "No log entries match the active filters.",
 };
 
 const LEVELS: readonly LogStreamLevel[] = ["debug", "info", "warn", "error"];
 
-const LEVEL_SHORT: Record<LogStreamLevel, string> = {
-  debug: "DBG",
-  info: "INF",
-  warn: "WRN",
-  error: "ERR",
+const LEVEL_NAME: Record<LogStreamLevel, string> = {
+  debug: "Debug",
+  info: "Info",
+  warn: "Warn",
+  error: "Error",
 };
 
-const LEVEL_BADGE_CLASSES: Record<LogStreamLevel, string> = {
-  debug: "border-line bg-muted/70 text-muted-foreground",
-  info: "border-info/25 bg-info/12 text-info",
-  warn: "border-warning/35 bg-warning/20 text-warning-ink",
-  error: "border-destructive/30 bg-destructive/15 text-destructive",
-};
-
-const LEVEL_PILL_ACTIVE: Record<LogStreamLevel, string> = {
-  debug: "border-line-strong bg-muted text-foreground",
-  info: "border-info/35 bg-info/15 text-info",
-  warn: "border-warning/40 bg-warning/20 text-warning-ink",
-  error: "border-destructive/35 bg-destructive/15 text-destructive",
+const LEVEL_TEXT: Record<LogStreamLevel, string> = {
+  debug: "text-subtle-foreground",
+  info: "text-muted-foreground",
+  warn: "text-warning",
+  error: "text-destructive",
 };
 
 const LEVEL_DOT_CLASSES: Record<LogStreamLevel, string> = {
-  debug: "bg-muted-foreground/60",
+  debug: "bg-line-strong",
   info: "bg-info",
   warn: "bg-warning",
   error: "bg-destructive",
 };
 
+/** On a tinted row the quietest text goes one step up, or it would not read. */
 const LEVEL_ROW_CLASSES: Record<LogStreamLevel, string> = {
   debug: "",
   info: "",
-  warn: "bg-warning/[0.06] shadow-[inset_2px_0_0_var(--color-warning)]",
-  error: "bg-destructive/[0.06] shadow-[inset_2px_0_0_var(--color-destructive)]",
+  warn: "bg-warning/8 shadow-[inset_2px_0_0_var(--color-warning)] [--text-subtle:var(--text-muted)]",
+  error: "bg-destructive/8 shadow-[inset_2px_0_0_var(--color-destructive)] [--text-subtle:var(--text-muted)]",
 };
 
-/** A stable series colour per service name, for its dot. */
-const SERVICE_DOTS = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5"] as const;
-function serviceDot(service: string): string {
-  let hash = 0;
-  for (let i = 0; i < service.length; i++) hash = (hash * 31 + service.charCodeAt(i)) | 0;
-  return SERVICE_DOTS[Math.abs(hash) % SERVICE_DOTS.length] ?? "bg-chart-1";
-}
-
-const HTTP_METHOD_TONE: Record<string, string> = {
-  GET: "text-info",
-  HEAD: "text-info",
-  POST: "text-success",
-  PUT: "text-warning-ink",
-  PATCH: "text-warning-ink",
-  DELETE: "text-destructive",
-};
 const HTTP_METHOD = /^(GET|HEAD|POST|PUT|PATCH|DELETE)\s/;
 
 /** Pill and touch sizing shared by the toolbar's controls. */
 const PILL =
-  "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-pill border px-2 text-[11px] font-medium transition-colors duration-fast pointer-coarse:h-11 pointer-coarse:px-3";
-const TOUCH_HIT =
-  "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3 pointer-coarse:after:content-['']";
+  "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-pill px-2 text-2xs font-medium text-muted-foreground outline-none transition-colors duration-fast hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:text-foreground pointer-coarse:h-10 pointer-coarse:px-3";
+const TOUCH_HIT = "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2";
 
 /** Formats a log timestamp deterministically as `HH:MM:SS.mmm` (UTC for ISO/Date/epoch). */
 export function formatLogTimestamp(value: string | number | Date): string {
@@ -167,15 +135,14 @@ export function formatLogDuration(durationMs: number): string {
 }
 
 function statusCodeTone(statusCode: number): string {
-  if (statusCode >= 500) return "text-destructive border-destructive/30 bg-destructive/10";
-  if (statusCode >= 400) return "text-warning-ink border-warning/35 bg-warning/15";
-  if (statusCode >= 300) return "text-info border-info/25 bg-info/10";
-  return "text-success border-success/25 bg-success/10";
+  if (statusCode >= 500) return "text-destructive";
+  if (statusCode >= 400) return "text-warning";
+  return "text-muted-foreground";
 }
 
 function durationTone(durationMs: number): string {
   if (durationMs >= 1000) return "text-destructive";
-  if (durationMs >= 300) return "text-warning-ink";
+  if (durationMs >= 300) return "text-warning";
   return "text-muted-foreground";
 }
 
@@ -186,8 +153,7 @@ function tickColorClass(entry: LogStreamEntry): string {
   if (entry.level === "warn" || (entry.statusCode !== undefined && entry.statusCode >= 400)) {
     return "bg-warning";
   }
-  if (entry.level === "debug") return "bg-muted-foreground/40";
-  return "bg-info/75";
+  return "bg-line-strong";
 }
 
 function percentile(values: readonly number[], p: number): number {
@@ -238,7 +204,7 @@ function MessageText({ message, query }: { message: string; query: string }) {
   if (!method) return <HighlightedText text={message} query={query} />;
   return (
     <>
-      <span data-slot="log-stream-method" className={cn("font-semibold", HTTP_METHOD_TONE[method])}>
+      <span data-slot="log-stream-method" className="font-semibold">
         <HighlightedText text={method} query={query} />
       </span>
       <HighlightedText text={message.slice(method.length)} query={query} />
@@ -248,16 +214,16 @@ function MessageText({ message, query }: { message: string; query: string }) {
 
 /** Lightweight token-colored JSON viewer (zero external parser deps). */
 function JsonValue({ value, depth = 0 }: { value: unknown; depth?: number }) {
-  if (value === null) return <span className="text-chart-1">null</span>;
-  if (typeof value === "boolean") return <span className="text-chart-1">{String(value)}</span>;
-  if (typeof value === "number") return <span className="text-warning-ink">{String(value)}</span>;
-  if (typeof value === "string") return <span className="text-success">&quot;{value}&quot;</span>;
+  if (value === null) return <span style={{ color: codeColor("keyword") }}>null</span>;
+  if (typeof value === "boolean") return <span style={{ color: codeColor("keyword") }}>{String(value)}</span>;
+  if (typeof value === "number") return <span style={{ color: codeColor("number") }}>{String(value)}</span>;
+  if (typeof value === "string") return <span style={{ color: codeColor("string") }}>&quot;{value}&quot;</span>;
 
   const indent = "  ".repeat(depth);
   const childIndent = "  ".repeat(depth + 1);
 
   if (Array.isArray(value)) {
-    if (value.length === 0) return <span className="text-subtle-foreground">[]</span>;
+    if (value.length === 0) return "[]";
     return (
       <>
         <span className="text-subtle-foreground">[</span>
@@ -286,7 +252,7 @@ function JsonValue({ value, depth = 0 }: { value: unknown; depth?: number }) {
         {entries.map(([k, v], i) => (
           <span key={k}>
             {childIndent}
-            <span className="text-info">&quot;{k}&quot;</span>
+            <span style={{ color: codeColor("function") }}>{k}</span>
             <span className="text-subtle-foreground">: </span>
             <JsonValue value={v} depth={depth + 1} />
             {i < entries.length - 1 ? <span className="text-subtle-foreground">,</span> : null}
@@ -559,103 +525,130 @@ export interface LogStreamTickTapeProps extends React.ComponentProps<"div"> {
 
 function LogStreamTickTape({ maxTicks = 80, className, ...props }: LogStreamTickTapeProps) {
   const { filteredEntries, highlightedId, jumpToEntry, formatTimestamp, labels } = useLogStream();
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const tapeRef = useRef<HTMLDivElement>(null);
+  const [pointedId, setPointedId] = useState<string | null>(null);
 
-  const ticks = useMemo(
-    () =>
-      filteredEntries.length > maxTicks ? filteredEntries.slice(filteredEntries.length - maxTicks) : filteredEntries,
-    [filteredEntries, maxTicks],
-  );
-
+  const ticks = useMemo(() => filteredEntries.slice(-maxTicks), [filteredEntries, maxTicks]);
   const durations = useMemo(
     () => ticks.map((e) => e.durationMs).filter((d): d is number => typeof d === "number" && Number.isFinite(d)),
     [ticks],
   );
   const maxDuration = useMemo(() => Math.max(1, ...durations), [durations]);
   const p95Duration = useMemo(() => percentile(durations, 95), [durations]);
-  const hovered = hoveredId ? (ticks.find((t) => t.id === hoveredId) ?? null) : null;
+
+  const at = pointedId ? ticks.findIndex((t) => t.id === pointedId) : -1;
+  const pointed = ticks[at];
+  const point = (index: number) => setPointedId(ticks[Math.min(ticks.length - 1, Math.max(0, index))]?.id ?? null);
+  const describe = (entry: LogStreamEntry) =>
+    [
+      entry.level,
+      entry.service,
+      entry.durationMs === undefined ? undefined : formatLogDuration(entry.durationMs),
+      entry.message,
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+  // The nearest tick answers: a bar 4px wide is never the target.
+  const nearest = (clientX: number) => {
+    const bars = tapeRef.current?.children;
+    if (!bars?.length) return undefined;
+    let best = 0;
+    let distance = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < bars.length; i++) {
+      const box = bars[i]?.getBoundingClientRect();
+      const away = box ? Math.abs(clientX - (box.left + box.width / 2)) : Number.POSITIVE_INFINITY;
+      if (away < distance) {
+        distance = away;
+        best = i;
+      }
+    }
+    return ticks[best];
+  };
 
   return (
     <div
       data-slot="log-stream-tick-tape"
-      role="region"
-      aria-label={labels.tickTapeLabel}
-      onMouseLeave={() => setHoveredId(null)}
-      className={cn(
-        "flex flex-col gap-1.5 border-line border-b bg-surface-raised/60 surface-raised px-3 py-2",
-        className,
-      )}
+      className={cn("flex flex-col gap-1 border-line border-b px-3 pt-2 pb-2.5", className)}
       {...props}
     >
-      <div className="flex min-h-4 items-center justify-between gap-2 text-[11px] text-muted-foreground">
-        <div className="flex min-w-0 items-center gap-2 truncate font-mono">
-          <ActivityIcon className="size-3 shrink-0 text-info" />
-          {hovered ? (
-            <span className="truncate text-foreground">
-              <span className="text-subtle-foreground">{formatTimestamp(hovered.timestamp)}</span>
-              {hovered.service ? <span className="ml-1.5 text-muted-foreground">{hovered.service}</span> : null}
-              {hovered.durationMs !== undefined ? (
-                <span className={cn("ml-1.5 tabular-nums", durationTone(hovered.durationMs))}>
-                  {formatLogDuration(hovered.durationMs)}
-                </span>
-              ) : null}
-              <span className="ml-1.5 text-muted-foreground">{hovered.message}</span>
-            </span>
-          ) : (
-            <span className="flex items-center gap-2 tabular-nums">
-              <span className="font-sans font-medium text-foreground">Latency tape</span>
-              {durations.length > 0 && (
-                <>
-                  <span>p95 {formatLogDuration(p95Duration)}</span>
-                  <span className="text-subtle-foreground">·</span>
-                  <span>max {formatLogDuration(maxDuration)}</span>
-                </>
-              )}
-            </span>
-          )}
-        </div>
-        <span className="shrink-0 font-mono text-[10px] text-subtle-foreground tabular-nums">
-          {ticks.length} {ticks.length === 1 ? "event" : "events"}
-        </span>
+      <div className="flex min-h-4 min-w-0 items-center gap-2 text-2xs text-muted-foreground tabular-nums">
+        {pointed ? (
+          <>
+            <span className="shrink-0 font-mono">{formatTimestamp(pointed.timestamp)}</span>
+            {pointed.durationMs !== undefined ? (
+              <span className={cn("shrink-0 font-mono", durationTone(pointed.durationMs))}>
+                {formatLogDuration(pointed.durationMs)}
+              </span>
+            ) : null}
+            <span className="min-w-0 truncate text-foreground">{pointed.message}</span>
+          </>
+        ) : (
+          <>
+            <span className="font-medium text-foreground">{labels.tickTapeLabel}</span>
+            {durations.length > 0 ? (
+              <span className="ml-auto font-mono">
+                p95 {formatLogDuration(p95Duration)} · max {formatLogDuration(maxDuration)}
+              </span>
+            ) : null}
+          </>
+        )}
       </div>
 
-      <div className="flex h-7 items-end gap-[2px] overflow-hidden rounded-sm bg-surface-sunken surface-sunken px-1.5 py-1">
-        {ticks.length === 0 ? (
-          <div className="flex h-full w-full items-center justify-center text-[10px] text-subtle-foreground">—</div>
-        ) : (
-          ticks.map((entry) => {
-            const ratio =
-              entry.durationMs !== undefined && entry.durationMs >= 0
-                ? Math.sqrt(entry.durationMs / maxDuration)
-                : 0.28;
-            const heightPct = Math.round(Math.min(100, Math.max(20, ratio * 100)));
-            const isHighlighted = entry.id === highlightedId || entry.id === hoveredId;
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                data-slot="log-stream-tick"
-                data-level={entry.level}
-                data-active={isHighlighted || undefined}
-                aria-label={`${entry.level} ${entry.service ?? ""} ${entry.durationMs !== undefined ? formatLogDuration(entry.durationMs) : ""}: ${entry.message}`}
-                onMouseEnter={() => setHoveredId(entry.id)}
-                onFocus={() => setHoveredId(entry.id)}
-                onBlur={() => setHoveredId((curr) => (curr === entry.id ? null : curr))}
-                onClick={() => jumpToEntry(entry.id)}
-                className="group relative flex h-full min-w-[3px] flex-1 max-w-2 cursor-pointer items-end justify-center outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              >
-                <span
-                  className={cn(
-                    "w-full rounded-t-[1px] transition-[opacity,transform,height] duration-fast ease-standard",
-                    tickColorClass(entry),
-                    isHighlighted ? "opacity-100 scale-x-125" : "opacity-75 group-hover:opacity-100",
-                  )}
-                  style={{ height: `${heightPct}%` }}
-                />
-              </button>
-            );
-          })
-        )}
+      <div
+        ref={tapeRef}
+        data-slot="log-stream-ticks"
+        {...(ticks.length > 0
+          ? {
+              role: "slider",
+              tabIndex: 0,
+              "aria-label": labels.tickTapeLabel,
+              "aria-valuemin": 1,
+              "aria-valuemax": ticks.length,
+              "aria-valuenow": at < 0 ? ticks.length : at + 1,
+              "aria-valuetext": describe(pointed ?? (ticks[ticks.length - 1] as LogStreamEntry)),
+            }
+          : {})}
+        onPointerMove={(event) => setPointedId(nearest(event.clientX)?.id ?? null)}
+        onPointerLeave={() => setPointedId(null)}
+        onBlur={() => setPointedId(null)}
+        onClick={(event) => {
+          // Read from the click itself: a finger points at nothing before it taps.
+          const entry = nearest(event.clientX);
+          if (!entry) return;
+          setPointedId(entry.id);
+          jumpToEntry(entry.id);
+        }}
+        onKeyDown={(event) => {
+          const from = at < 0 ? ticks.length - 1 : at;
+          if (event.key === "ArrowLeft") point(from - 1);
+          else if (event.key === "ArrowRight") point(from + 1);
+          else if (event.key === "Home") point(0);
+          else if (event.key === "End") point(ticks.length - 1);
+          else if (event.key === "Enter" || event.key === " ") jumpToEntry(ticks[from]?.id ?? "");
+          else return;
+          event.preventDefault();
+        }}
+        className="flex h-7 cursor-pointer items-end gap-0.5 rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        {ticks.map((entry) => {
+          const ratio =
+            entry.durationMs !== undefined && entry.durationMs >= 0 ? Math.sqrt(entry.durationMs / maxDuration) : 0.2;
+          const active = entry.id === highlightedId || entry.id === pointedId;
+          return (
+            <span
+              key={entry.id}
+              data-slot="log-stream-tick"
+              data-level={entry.level}
+              data-active={active || undefined}
+              className={cn(
+                "min-w-px max-w-2.5 flex-1 rounded-t-[1px] transition-colors duration-fast",
+                active ? "bg-foreground" : tickColorClass(entry),
+              )}
+              style={{ height: `${Math.round(Math.min(100, Math.max(12, ratio * 100)))}%` }}
+            />
+          );
+        })}
       </div>
     </div>
   );
@@ -674,7 +667,6 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
     setQuery,
     follow,
     setFollow,
-    bufferedCount,
     labels,
   } = useLogStream();
 
@@ -683,10 +675,7 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
   return (
     <div
       data-slot="log-stream-toolbar"
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-2 border-line border-b bg-surface-base surface-base px-3 py-2",
-        className,
-      )}
+      className={cn("flex flex-wrap items-center justify-between gap-2 border-line border-b px-2 py-1.5", className)}
       {...props}
     >
       <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter by log level">
@@ -695,15 +684,10 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
           aria-pressed={allSelected}
           onClick={resetLevels}
           data-slot="log-stream-level-pill"
-          className={cn(
-            PILL,
-            allSelected
-              ? "border-line-strong bg-accent text-accent-foreground"
-              : "border-line bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-          )}
+          className={PILL}
         >
           <span>{labels.allLevels}</span>
-          <span className="font-mono text-[10px] opacity-75 tabular-nums">{visibleEntries.length}</span>
+          <span className="font-mono text-2xs text-muted-foreground tabular-nums">{visibleEntries.length}</span>
         </button>
 
         {LEVELS.map((level) => {
@@ -716,22 +700,17 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
               onClick={() => toggleLevel(level)}
               data-slot="log-stream-level-pill"
               data-level={level}
-              className={cn(
-                PILL,
-                active
-                  ? LEVEL_PILL_ACTIVE[level]
-                  : "border-line bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-              )}
+              className={PILL}
             >
               <span aria-hidden className={cn("size-1.5 rounded-full", LEVEL_DOT_CLASSES[level])} />
-              <span className="uppercase">{LEVEL_SHORT[level]}</span>
-              <span className="font-mono text-[10px] opacity-75 tabular-nums">{counts[level]}</span>
+              <span>{LEVEL_NAME[level]}</span>
+              <span className="font-mono text-2xs text-muted-foreground tabular-nums">{counts[level]}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="flex min-w-[min(100%,15rem)] flex-1 items-center justify-end gap-1.5">
+      <div className="flex min-w-[min(100%,14rem)] flex-1 items-center justify-end gap-1.5">
         <div className="relative flex min-w-0 max-w-64 flex-1 items-center @max-lg/log-stream:max-w-none">
           <SearchIcon className="pointer-events-none absolute left-2 size-3.5 text-muted-foreground" />
           <Input
@@ -741,7 +720,7 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
             placeholder={labels.searchPlaceholder}
             aria-label={labels.searchPlaceholder}
             data-slot="log-stream-search"
-            className="h-7 pr-6 pl-7 text-xs pointer-coarse:h-11 pointer-coarse:text-base"
+            className="h-7 pr-6 pl-7 text-xs pointer-coarse:h-10 pointer-coarse:text-base"
           />
           {query && (
             <button
@@ -761,34 +740,18 @@ function LogStreamToolbar({ className, children, ...props }: LogStreamToolbarPro
         <Button
           type="button"
           size="xs"
-          variant={follow ? "outline" : "secondary"}
-          aria-pressed={follow}
-          aria-label={follow ? labels.pause : labels.resume}
+          variant="outline"
           title={follow ? labels.pause : labels.resume}
           data-slot="log-stream-follow-toggle"
           onClick={() => setFollow(!follow)}
-          className="h-7 shrink-0 gap-1.5 rounded-pill px-2.5 pointer-coarse:h-11 pointer-coarse:px-3.5"
+          className="h-7 shrink-0 gap-1.5 px-2 pointer-coarse:h-10 pointer-coarse:px-3"
         >
-          {follow ? (
-            <>
-              <span
-                aria-hidden
-                className="size-1.5 rounded-full bg-success animate-pulse motion-reduced:animate-none"
-              />
-              <span>{labels.live}</span>
-              <PauseIcon className="size-3 text-muted-foreground" />
-            </>
-          ) : (
-            <>
-              <PlayIcon className="size-3 text-foreground" />
-              <span>{labels.paused}</span>
-              {bufferedCount > 0 && (
-                <Badge variant="default" className="h-4 px-1.5 font-mono text-[10px] tabular-nums">
-                  +{bufferedCount}
-                </Badge>
-              )}
-            </>
-          )}
+          {follow ? <PauseIcon className="size-3" /> : <PlayIcon className="size-3" />}
+          {/* Both words hold the width: the button does not move under the pointer. */}
+          <span className="grid justify-items-start *:[grid-area:1/1]">
+            <span className={cn(!follow && "invisible")}>{labels.live}</span>
+            <span className={cn(follow && "invisible")}>{labels.paused}</span>
+          </span>
         </Button>
 
         {children}
@@ -801,26 +764,64 @@ export interface LogStreamRowProps extends React.ComponentProps<"div"> {
   entry: LogStreamEntry;
 }
 
-function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
-  const { query, expandedIds, toggleExpanded, highlightedId, registerRowElement, formatTimestamp, labels } =
-    useLogStream();
+function LogStreamRow({ entry, ...props }: LogStreamRowProps) {
+  const {
+    filteredEntries,
+    query,
+    expandedIds,
+    toggleExpanded,
+    highlightedId,
+    registerRowElement,
+    formatTimestamp,
+    labels,
+  } = useLogStream();
+  return (
+    <RowView
+      entry={entry}
+      expanded={expandedIds.has(entry.id)}
+      highlighted={highlightedId === entry.id}
+      lazy={filteredEntries.length > 100}
+      query={query.trim()}
+      time={formatTimestamp(entry.timestamp)}
+      toggle={toggleExpanded}
+      register={registerRowElement}
+      labels={labels}
+      {...props}
+    />
+  );
+}
+
+interface RowViewProps extends LogStreamRowProps {
+  readonly expanded: boolean;
+  readonly highlighted: boolean;
+  /** Not laid out while away from the view: worth it on a long log only. */
+  readonly lazy: boolean;
+  readonly query: string;
+  readonly time: string;
+  readonly toggle: (id: string) => void;
+  readonly register: (id: string, el: HTMLElement | null) => void;
+  readonly labels: LogStreamLabels;
+}
+
+/** Memoised on what it shows: a line that arrives renders itself, not the thousand above it. */
+const RowView = memo(function RowView({
+  entry,
+  expanded,
+  highlighted,
+  lazy,
+  query,
+  time,
+  toggle,
+  register,
+  labels,
+  className,
+  style,
+  ...props
+}: RowViewProps) {
   const m = useMotionPreset();
   const { copied, copy } = useCopy();
-
-  const isExpanded = expandedIds.has(entry.id);
-  const isHighlighted = highlightedId === entry.id;
-  const serialized = useMemo(() => JSON.stringify(entry, null, 2), [entry]);
-  const drawerPayload = useMemo(
-    () => (entry.metadata && Object.keys(entry.metadata).length > 0 ? entry.metadata : entry),
-    [entry],
-  );
-
-  const rowRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      registerRowElement(entry.id, node);
-    },
-    [entry.id, registerRowElement],
-  );
+  const payload = entry.metadata && Object.keys(entry.metadata).length > 0 ? entry.metadata : entry;
+  const rowRef = useCallback((node: HTMLDivElement | null) => register(entry.id, node), [entry.id, register]);
 
   return (
     <div
@@ -828,96 +829,77 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
       data-slot="log-stream-row"
       data-entry-id={entry.id}
       data-level={entry.level}
-      data-expanded={isExpanded || undefined}
-      data-highlighted={isHighlighted || undefined}
+      data-expanded={expanded || undefined}
+      data-highlighted={highlighted || undefined}
+      style={style}
       className={cn(
-        "border-line-subtle border-b transition-colors duration-fast",
-        isHighlighted && "bg-primary/8 ring-1 ring-primary/35 ring-inset",
-        !isHighlighted && LEVEL_ROW_CLASSES[entry.level],
+        "relative transition-colors duration-fast",
+        // The height a line has before it is laid out: the message goes under the rest in a narrow box.
+        lazy &&
+          "[content-visibility:auto] [contain-intrinsic-height:auto_39px] @lg/log-stream:[contain-intrinsic-height:auto_28px]",
+        LEVEL_ROW_CLASSES[entry.level],
+        highlighted && "bg-accent",
         className,
       )}
       {...props}
     >
-      <div className="group flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-1.5 font-mono text-xs hover:bg-muted/40 @lg/log-stream:flex-nowrap">
+      <div className="group relative flex min-h-7 min-w-0 flex-wrap items-center gap-x-3 px-3 py-1 font-mono text-xs hover:bg-foreground/4 @lg/log-stream:flex-nowrap">
+        {/* The whole line opens it: this button covers the row, under the copy button. */}
         <button
           type="button"
-          aria-expanded={isExpanded}
-          aria-label={isExpanded ? labels.collapseRow : labels.expandRow}
-          onClick={() => toggleExpanded(entry.id)}
-          className={cn(
-            "inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground",
-            TOUCH_HIT,
-          )}
-        >
-          <ChevronRightIcon
-            className={cn("size-3 transition-transform duration-fast ease-standard", isExpanded && "rotate-90")}
-          />
-        </button>
-
-        <span className="shrink-0 text-[11px] text-subtle-foreground tabular-nums">
-          {formatTimestamp(entry.timestamp)}
-        </span>
-
+          aria-expanded={expanded}
+          aria-label={`${expanded ? labels.collapseRow : labels.expandRow}: ${entry.message}`}
+          onClick={() => toggle(entry.id)}
+          className="absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        />
+        <span className="shrink-0 text-2xs text-subtle-foreground tabular-nums">{time}</span>
         <span
           data-slot="log-stream-level-badge"
-          className={cn(
-            "inline-flex w-9 shrink-0 items-center justify-center rounded-sm border px-1 py-0.5 text-[10px] font-semibold leading-none tracking-tight",
-            LEVEL_BADGE_CLASSES[entry.level],
-          )}
+          className={cn("w-9 shrink-0 text-2xs font-medium", LEVEL_TEXT[entry.level])}
         >
-          {LEVEL_SHORT[entry.level]}
+          {LEVEL_NAME[entry.level]}
         </span>
-
-        {entry.service && (
-          // Narrow rows: a zero basis keeps the first line from wrapping; the chip truncates instead.
-          <span className="flex min-w-0 grow basis-0 @lg/log-stream:max-w-28 @lg/log-stream:shrink-0 @lg/log-stream:grow-0 @lg/log-stream:basis-auto">
-            <span
-              data-slot="log-stream-service"
-              className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-sm bg-muted/70 px-1.5 py-0.5 text-[11px] text-muted-foreground"
-            >
-              <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", serviceDot(entry.service))} />
-              <span className="truncate">
-                <HighlightedText text={entry.service} query={query.trim()} />
-              </span>
-            </span>
+        {entry.service ? (
+          // Narrow rows: a zero basis keeps the first line from wrapping; the name is cut instead.
+          <span
+            data-slot="log-stream-service"
+            title={entry.service}
+            className="min-w-0 grow basis-0 truncate text-2xs text-muted-foreground @lg/log-stream:w-24 @lg/log-stream:shrink-0 @lg/log-stream:grow-0 @lg/log-stream:basis-auto"
+          >
+            <HighlightedText text={entry.service} query={query} />
           </span>
-        )}
-
-        <button
-          type="button"
-          onClick={() => toggleExpanded(entry.id)}
+        ) : null}
+        <span
+          data-slot="log-stream-message"
           className={cn(
-            "order-last min-w-0 basis-full cursor-pointer pl-6 text-left text-foreground outline-none",
-            "@lg/log-stream:order-none @lg/log-stream:flex-1 @lg/log-stream:basis-0 @lg/log-stream:pl-0",
-            isExpanded ? "whitespace-pre-wrap break-words" : "truncate",
+            "order-last min-w-0 basis-full text-foreground @lg/log-stream:order-none @lg/log-stream:flex-1 @lg/log-stream:basis-0",
+            expanded ? "whitespace-pre-wrap wrap-anywhere" : "truncate",
           )}
         >
-          <MessageText message={entry.message} query={query.trim()} />
-        </button>
-
-        {entry.statusCode !== undefined && (
+          <MessageText message={entry.message} query={query} />
+        </span>
+        {entry.statusCode !== undefined ? (
           <span
+            data-slot="log-stream-status"
             className={cn(
-              "ml-auto shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] font-medium leading-none tabular-nums @lg/log-stream:ml-0",
+              "ml-auto shrink-0 text-2xs tabular-nums @lg/log-stream:ml-0",
               statusCodeTone(entry.statusCode),
             )}
           >
             {entry.statusCode}
           </span>
-        )}
-
-        {entry.durationMs !== undefined && (
+        ) : null}
+        {entry.durationMs !== undefined ? (
           <span
             className={cn(
-              "shrink-0 text-right text-[11px] tabular-nums @lg/log-stream:w-14",
+              "shrink-0 text-right text-2xs tabular-nums @lg/log-stream:w-11",
               entry.statusCode === undefined && "ml-auto @lg/log-stream:ml-0",
               durationTone(entry.durationMs),
             )}
           >
             {formatLogDuration(entry.durationMs)}
           </span>
-        )}
-
+        ) : null}
         <Button
           type="button"
           variant="ghost"
@@ -925,10 +907,10 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
           aria-label={copied ? labels.copiedJson : labels.copyJson}
           title={copied ? labels.copiedJson : labels.copyJson}
           data-slot="log-stream-copy-row"
-          onClick={() => void copy(serialized)}
+          onClick={() => void copy(JSON.stringify(entry, null, 2))}
           className={cn(
-            "size-5 shrink-0 text-muted-foreground opacity-70 hover:text-foreground hover:opacity-100 pointer-coarse:opacity-100",
-            TOUCH_HIT,
+            "absolute top-0.5 right-1.5 border-line bg-surface-raised text-muted-foreground opacity-0 transition-opacity duration-fast hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100",
+            (expanded || copied) && "opacity-100",
           )}
         >
           {copied ? <CheckIcon className="size-3 text-success" /> : <CopyIcon className="size-3" />}
@@ -936,7 +918,7 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
       </div>
 
       <AnimatePresence initial={false}>
-        {isExpanded && (
+        {expanded ? (
           <motion.div
             key="metadata-drawer"
             data-slot="log-stream-drawer"
@@ -944,32 +926,17 @@ function LogStreamRow({ entry, className, ...props }: LogStreamRowProps) {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={m.transition.fast}
-            className="overflow-hidden border-line-subtle border-t bg-surface-sunken surface-sunken"
+            className="overflow-hidden"
           >
-            <div className="flex items-center justify-between gap-2 border-line-subtle border-b px-3 py-1 text-[11px] text-muted-foreground">
-              <span className="font-mono">
-                {entry.metadata && Object.keys(entry.metadata).length > 0 ? "metadata" : "entry"} · id={entry.id}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={() => void copy(serialized)}
-                className="h-5 gap-1 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
-              >
-                {copied ? <CheckIcon className="size-3 text-success" /> : <CopyIcon className="size-3" />}
-                <span>{copied ? labels.copiedJson : labels.copyJson}</span>
-              </Button>
-            </div>
-            <pre className="m-0 overflow-x-auto px-3 py-2 font-mono text-[11px] leading-relaxed text-foreground">
-              <JsonValue value={drawerPayload} />
+            <pre className="m-0 whitespace-pre-wrap wrap-anywhere px-3 pt-0.5 pb-2.5 font-mono text-2xs text-foreground leading-relaxed @lg/log-stream:pl-[8.625rem]">
+              <JsonValue value={payload} />
             </pre>
           </motion.div>
-        )}
+        ) : null}
       </AnimatePresence>
     </div>
   );
-}
+});
 
 export type LogStreamListProps = React.ComponentProps<"div">;
 
@@ -978,17 +945,38 @@ function LogStreamList({ className, ...props }: LogStreamListProps) {
   const m = useMotionPreset();
   const programmaticRef = useRef(false);
 
-  // Auto-follow newest entry at bottom when live
+  // Auto-follow newest entry at bottom when live. The lines that come into view may be taller than the height
+  // they were given before being laid out: the end moves, so go on until it holds still. Again when the box
+  // changes size (a tab that opens, a phone that turns).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new entries are the trigger
   useEffect(() => {
-    if (!follow || filteredEntries.length === 0) return;
     const el = listViewportRef.current;
-    if (!el) return;
-    programmaticRef.current = true;
-    el.scrollTop = el.scrollHeight;
-    requestAnimationFrame(() => {
+    if (!follow || !el) return;
+    let frame = 0;
+    const pin = () => {
+      cancelAnimationFrame(frame);
+      programmaticRef.current = true;
+      let end = -1;
+      let frames = 0;
+      const step = () => {
+        const moved = el.scrollHeight !== end;
+        end = el.scrollHeight;
+        el.scrollTop = end;
+        frames += 1;
+        if ((moved || frames < 3) && frames < 30) frame = requestAnimationFrame(step);
+        else programmaticRef.current = false;
+      };
+      step();
+    };
+    pin();
+    const observer = new ResizeObserver(pin);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
       programmaticRef.current = false;
-    });
-  }, [follow, filteredEntries.length, listViewportRef]);
+    };
+  }, [follow, filteredEntries, listViewportRef]);
 
   const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     if (event.deltaY < 0 && follow) {
@@ -1012,9 +1000,11 @@ function LogStreamList({ className, ...props }: LogStreamListProps) {
         role="log"
         aria-live={follow ? "polite" : "off"}
         data-slot="log-stream-list"
+        // The keyboard scrolls it: the arrow keys need it to take focus.
+        {...{ tabIndex: 0 }}
         onWheel={handleWheel}
         onScroll={handleScroll}
-        className="h-full overflow-y-auto overflow-x-hidden overscroll-contain outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="h-full overflow-y-auto overflow-x-hidden overscroll-contain outline-none py-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         {...props}
       >
         {visibleEntries.length === 0 ? (
@@ -1037,7 +1027,7 @@ function LogStreamList({ className, ...props }: LogStreamListProps) {
             initial={{ opacity: 0, y: m.distance * 0.8, scale: m.scaleEnter }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: m.distance * 0.5, scale: m.scaleEnter }}
-            transition={m.spring.snappy}
+            transition={m.transition.base}
             className="pointer-events-none absolute right-0 bottom-3 left-0 z-10 flex justify-center"
           >
             <Button

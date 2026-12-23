@@ -3,7 +3,7 @@
 /**
  * InputOTP — a one-time code split into boxes (input-otp).
  * Props: `maxLength`, `value`, `onChange`, `pattern`, `animated` (default true),
- * `status` (`default` | `success` | `error`).
+ * `status` (`default` | `success` | `error`; `aria-invalid` shows the error look too).
  * Parts: InputOTP, InputOTPGroup, InputOTPSlot (`index`), InputOTPSeparator.
  */
 import { OTPInput, OTPInputContext } from "input-otp";
@@ -31,8 +31,9 @@ function InputOTP({
   className,
   containerClassName,
   animated = true,
-  status = "default",
+  status: statusProp = "default",
   effect,
+  "aria-invalid": invalid,
   ...props
 }: React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string;
@@ -43,6 +44,7 @@ function InputOTP({
   effect?: EffectProp;
 }) {
   const m = useMotionPreset();
+  const status = statusProp === "default" && (invalid === true || invalid === "true") ? "error" : statusProp;
   const visual = React.useMemo(() => ({ animated, status, effect }), [animated, status, effect]);
   const shouldShake = animated && !m.reduced && status === "error";
 
@@ -58,6 +60,7 @@ function InputOTP({
           data-slot="input-otp"
           containerClassName={cn("flex items-center gap-2 has-disabled:opacity-50", containerClassName)}
           className={cn("disabled:cursor-not-allowed", className)}
+          aria-invalid={status === "error" || invalid}
           {...props}
         />
       </motion.div>
@@ -90,9 +93,9 @@ function InputOTPSlot({
       data-filled={Boolean(char) || undefined}
       {...effectProps(effect)}
       className={cn(
-        "relative flex h-9 w-9 items-center justify-center border-y border-r border-input bg-field text-sm shadow-(--field-shadow) transition-all duration-fast ease-standard outline-none first:rounded-l-(--field-radius) first:border-l last:rounded-r-(--field-radius) aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[3px] data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:data-[active=true]:aria-invalid:ring-destructive/40",
-        "data-[status=error]:border-destructive data-[status=error]:data-[active=true]:border-destructive data-[status=error]:data-[active=true]:ring-destructive/20 dark:data-[status=error]:data-[active=true]:ring-destructive/40",
-        "data-[status=success]:border-success data-[status=success]:bg-success/5 data-[status=success]:data-[active=true]:border-success data-[status=success]:data-[active=true]:ring-success/25",
+        "relative -ml-px flex size-9 items-center justify-center border border-input bg-field text-sm tabular-nums shadow-(--field-shadow) transition-[border-color,box-shadow,background-color] duration-fast ease-standard outline-none first:ml-0 first:rounded-l-(--field-radius) last:rounded-r-(--field-radius) data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[3px] data-[active=true]:ring-ring/50 pointer-coarse:size-10",
+        "data-[status=error]:z-1 data-[status=error]:border-destructive data-[status=error]:data-[active=true]:border-destructive data-[status=error]:data-[active=true]:ring-destructive/20 dark:data-[status=error]:data-[active=true]:ring-destructive/40",
+        "data-[status=success]:z-1 data-[status=success]:border-success data-[status=success]:bg-success/5 data-[status=success]:data-[active=true]:border-success data-[status=success]:data-[active=true]:ring-success/25",
         effectClass(effect),
         className,
       )}
@@ -124,17 +127,18 @@ function InputOTPSlot({
       )}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />
+          <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000 motion-reduced:animate-none" />
         </div>
       )}
     </div>
   );
 }
 
-function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
+/** A dash between two groups: decoration, the code is one field. */
+function InputOTPSeparator({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div data-slot="input-otp-separator" role="separator" {...props}>
-      <MinusIcon />
+    <div data-slot="input-otp-separator" aria-hidden className={cn("text-muted-foreground", className)} {...props}>
+      <MinusIcon className="size-3" />
     </div>
   );
 }

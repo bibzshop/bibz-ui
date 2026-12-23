@@ -1,6 +1,7 @@
 import type { AgentSummary } from "@/registry/agents/ui/agent-card";
 import { type BotLook, DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-mascot/agent-mascot";
 import { AgentRoster, type AgentRosterTeamData } from "@/registry/agents/ui/agent-roster";
+import { Card } from "@/registry/base/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -79,17 +80,11 @@ function Menu({ item }: { item: AgentSummary }) {
   );
 }
 
-export const layout = "padded";
-
 export default function AgentRosterDemo() {
   return (
-    <AgentRoster
-      className="w-full max-w-md"
-      teams={TEAMS}
-      loose={LOOSE}
-      defaultValue="builder"
-      actions={(item) => <Menu item={item} />}
-    />
+    <Card className="w-full max-w-md gap-0 p-2">
+      <AgentRoster teams={TEAMS} loose={LOOSE} defaultValue="builder" actions={(item) => <Menu item={item} />} />
+    </Card>
   );
 }
 

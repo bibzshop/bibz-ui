@@ -512,7 +512,7 @@ function RatioBalancer({
                 {pct >= 11 && (
                   <span
                     className={cn(
-                      "pointer-events-none flex items-center gap-1 truncate rounded-full bg-surface-raised/92 surface-raised px-2 py-0.5 text-[11px] font-medium text-foreground shadow-xs tabular-nums",
+                      "pointer-events-none flex items-center gap-1 truncate rounded-full bg-surface-raised/92 surface-raised px-2 py-0.5 text-2xs font-medium text-foreground shadow-xs tabular-nums",
                       mode === "default" && "backdrop-blur-[2px]",
                     )}
                   >
@@ -564,7 +564,7 @@ function RatioBalancer({
               {isDragging && activeL && activeR && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded-full border border-line bg-surface-floating surface-floating px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-foreground shadow-md tabular-nums"
+                  className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded-full border border-line bg-surface-floating surface-floating px-2 py-0.5 font-mono text-2xs font-medium whitespace-nowrap text-foreground shadow-md tabular-nums"
                 >
                   {activeL.value.toFixed(precision)}
                   {unit} / {activeR.value.toFixed(precision)}
@@ -573,7 +573,7 @@ function RatioBalancer({
               )}
               <span
                 className={cn(
-                  "flex w-3 items-center justify-center rounded-full border border-line-strong bg-surface-raised surface-raised text-muted-foreground shadow-sm transition-all duration-fast motion-reduced:transition-none",
+                  "flex w-3 items-center justify-center rounded-full border border-line-strong bg-surface-raised surface-raised text-muted-foreground shadow-sm transition-[transform,background-color,border-color,color] duration-fast motion-reduced:transition-none",
                   canDrag && "group-hover:scale-x-110 group-hover:border-foreground/50 group-hover:text-foreground",
                   isDragging && "scale-110 border-primary bg-primary text-primary-foreground shadow-md",
                 )}
@@ -612,9 +612,7 @@ function RatioBalancer({
                   style={effectFill(color, mode)}
                 />
                 <span className="font-medium">{seg.label}</span>
-                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                  {figure(seg.value, 250)}
-                </span>
+                <span className="font-mono text-2xs text-muted-foreground tabular-nums">{figure(seg.value, 250)}</span>
                 {allowLock && (
                   <button
                     type="button"
@@ -622,11 +620,11 @@ function RatioBalancer({
                     aria-label={seg.locked ? `Unlock ${seg.label}` : `Lock ${seg.label}`}
                     onClick={() => toggleLock(i)}
                     className={cn(
-                      "ml-0.5 inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:text-foreground",
+                      "relative ml-0.5 inline-flex size-4 items-center justify-center rounded-full text-muted-foreground outline-none after:absolute after:-inset-1 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
                       seg.locked && "text-primary",
                     )}
                   >
-                    {seg.locked ? <Lock className="size-2.5" /> : <LockOpen className="size-2.5 opacity-60" />}
+                    {seg.locked ? <Lock className="size-2.5" /> : <LockOpen className="size-2.5" />}
                   </button>
                 )}
               </div>
@@ -664,7 +662,7 @@ function RatioBalancer({
                   />
                   <span className="truncate font-medium text-foreground">{seg.label}</span>
                   {seg.locked && (
-                    <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.25 text-[10px] font-medium text-primary">
+                    <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.25 text-2xs font-medium text-primary">
                       Pinned
                     </span>
                   )}
@@ -688,7 +686,7 @@ function RatioBalancer({
                         }}
                         className="h-7 w-16 rounded-(--field-radius) border border-input bg-field px-2 text-right font-mono text-xs text-foreground tabular-nums outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50"
                       />
-                      <span className="w-5 text-left font-mono text-[11px] text-muted-foreground">{unit}</span>
+                      <span className="w-5 text-left font-mono text-2xs text-muted-foreground">{unit}</span>
                     </label>
                   ) : (
                     <span className="w-16 text-right font-medium text-foreground tabular-nums">
@@ -697,7 +695,7 @@ function RatioBalancer({
                   )}
 
                   {unit !== "%" && (
-                    <span className="w-11 text-right text-[11px] text-muted-foreground tabular-nums">
+                    <span className="w-11 text-right text-2xs text-muted-foreground tabular-nums">
                       <NumberRoll value={sharePct} format={{ maximumFractionDigits: 0 }} suffix="%" duration={400} />
                     </span>
                   )}
@@ -724,14 +722,14 @@ function RatioBalancer({
       )}
 
       {/* Footer invariant readout */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle pt-3 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle pt-3 text-2xs text-muted-foreground">
         <span>Drag dividers or press ← / → (Shift for fine step)</span>
         <div className="flex items-center gap-3">
           {showEqualize && canEqualize && (
             <button
               type="button"
               onClick={() => commit(equalizeSegments(segments, total, precision))}
-              className="rounded-(--button-radius) border border-line bg-surface-base surface-base px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:bg-accent"
+              className="rounded-(--button-radius) border border-line bg-surface-base surface-base px-2 py-0.5 font-mono text-2xs text-foreground transition-colors hover:bg-accent"
             >
               Equalize
             </button>

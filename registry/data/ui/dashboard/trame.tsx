@@ -92,7 +92,7 @@ export function TrameCell({
         <span
           className={cn(
             box,
-            "flex items-center justify-center font-mono text-[0.7rem] leading-none",
+            "flex items-center justify-center font-mono text-2xs leading-none",
             l === 0 ? "text-subtle-foreground" : "text-[color:var(--dash-accent,var(--primary))]",
           )}
           aria-hidden

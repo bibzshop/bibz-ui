@@ -539,7 +539,7 @@
       "name": "preset-claude",
       "type": "registry:item",
       "title": "Theme: Claude",
-      "description": "claude style, amber palette, lucide icons.",
+      "description": "claude style, sand palette, lucide icons.",
       "registryDependencies": [
         "@bibz/theme",
         "@bibz/font-inter",
@@ -704,7 +704,7 @@
       "name": "preset-paper",
       "type": "registry:item",
       "title": "Theme: Paper",
-      "description": "notion style, ink palette, lucide icons.",
+      "description": "notion style, paper material, ink palette, lucide icons.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -720,7 +720,7 @@
       "name": "preset-perplexity",
       "type": "registry:item",
       "title": "Theme: Perplexity",
-      "description": "perplexity style, ocean palette, lucide icons.",
+      "description": "perplexity style, lagoon palette, lucide icons.",
       "registryDependencies": ["@bibz/theme", "@bibz/font-inter", "@bibz/font-newsreader", "@bibz/font-jetbrains-mono"],
       "files": [
         {

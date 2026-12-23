@@ -41,16 +41,23 @@ export function TextScramble({
     (ctx) => {
       const target = ctx.root.querySelector<HTMLElement>("[data-text]");
       if (!target) return;
+      // On one line, wider glyphs may overflow for a moment but never wrap.
+      const box = ctx.root.getBoundingClientRect();
+      const line = Number.parseFloat(getComputedStyle(ctx.root).lineHeight) || box.height;
+      target.style.whiteSpace = box.height < line * 1.5 ? "pre" : "pre-wrap";
       const play = (autoplay: boolean) =>
         ctx.animate(target, {
-          innerHTML: scrambleText({
+          // Not `innerHTML`: a "<" or "&" in the text is a character, not markup.
+          textContent: scrambleText({
             text,
             chars,
             from,
             cursor,
-            revealRate: revealRate ?? Math.max(20, 9000 / ctx.roles.duration.slower),
-            settleDuration: ctx.roles.duration.slower,
-            delay,
+            // Long lines go faster: about 0.7 s whatever the length.
+            revealRate: revealRate ?? Math.max(40, text.length / 0.7),
+            settleDuration: ctx.roles.duration.slow,
+            // `delay` alone would show the real text first, then scramble it.
+            revealDelay: delay,
           }),
           autoplay,
         });
@@ -70,9 +77,13 @@ export function TextScramble({
   );
 
   return (
-    <Comp ref={ref} data-slot="text-scramble" className={cn("inline-block", className)} {...props}>
+    <Comp ref={ref} data-slot="text-scramble" className={cn("relative inline-block", className)} {...props}>
       <span className="sr-only">{text}</span>
-      <span key={text} data-text aria-hidden className="whitespace-pre-wrap">
+      {/* The real text holds the place, unseen: the glyphs play over it, nothing around moves. */}
+      <span aria-hidden className="invisible whitespace-pre-wrap">
+        {text}
+      </span>
+      <span key={text} data-text aria-hidden className="absolute inset-0">
         {text}
       </span>
     </Comp>

@@ -188,7 +188,7 @@ function NotificationBell({ unread, label, effect = "inherit", className, ...pro
         <span
           aria-hidden
           data-slot="notification-bell-count"
-          className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-destructive-fill px-1 text-[0.625rem] leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-background"
+          className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-destructive-fill px-1 text-2xs leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-background"
         >
           {unread > 99 ? "99+" : unread}
         </span>
@@ -246,7 +246,7 @@ function NotificationRow({
       {n.actor ? (
         <Avatar size="sm" className="mt-0.5">
           {n.actor.src && <AvatarImage src={n.actor.src} alt="" />}
-          <AvatarFallback className="bg-secondary text-[0.6rem] font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-[0.6rem]">
+          <AvatarFallback className="bg-secondary text-2xs font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-2xs">
             {initials(n.actor.name)}
           </AvatarFallback>
         </Avatar>
@@ -446,7 +446,7 @@ function NotificationPanel({
           <TabsTrigger value="unread" className="px-3 text-xs">
             {t.unread}
             {unread.length > 0 && (
-              <span className="rounded-pill bg-muted px-1.5 text-[0.65rem] tabular-nums text-muted-foreground">
+              <span className="rounded-pill bg-muted px-1.5 text-2xs tabular-nums text-muted-foreground">
                 {unread.length}
               </span>
             )}
@@ -536,6 +536,7 @@ function NotificationCenter({
       <PopoverTrigger asChild>{bell}</PopoverTrigger>
       <PopoverContent
         align={align}
+        aria-label={t.title}
         data-slot="notification-popover"
         className="w-[min(24rem,calc(100vw-1rem))] overflow-hidden p-0"
       >

@@ -23,7 +23,7 @@ export interface SpotlightProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function Spotlight({
   size = 280,
-  intensity = 0.22,
+  intensity = 0.14,
   border = true,
   asChild = false,
   className,
@@ -39,8 +39,8 @@ export function Spotlight({
       el.style.setProperty("--spot-y", `${pos.y}px`);
       el.style.setProperty("--spot-o", `${pos.o}`);
     };
-    const d = ctx.roles.duration.slower;
-    const follow = ctx.animatable<"x" | "y" | "o">(pos, { x: d, y: d, o: d * 1.5, ease: "out(3)", onRender: paint });
+    const d = ctx.roles.duration.slow;
+    const follow = ctx.animatable<"x" | "y" | "o">(pos, { x: d, y: d, o: d, ease: "out(3)", onRender: paint });
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       const x = e.clientX - r.left;
@@ -50,9 +50,9 @@ export function Spotlight({
         return paint();
       }
       // Enter from where the pointer is, not from the last exit point.
-      if ((follow.o() as number) < 0.05) Object.assign(pos, { x, y });
-      follow.x(x);
-      follow.y(y);
+      const glide = (follow.o() as number) < 0.05 ? 0 : d;
+      follow.x(x, glide);
+      follow.y(y, glide);
       follow.o(1);
     };
     const onLeave = () => {
@@ -95,7 +95,7 @@ export function Spotlight({
           className="pointer-events-none absolute inset-0 rounded-[inherit] p-px"
           style={
             {
-              background: light(Math.min(1, intensity * 4)),
+              background: light(Math.min(1, intensity * 6)),
               opacity: "var(--spot-o, 0)",
               mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
               WebkitMask: "linear-gradient(#000 0 0) content-box xor, linear-gradient(#000 0 0)",

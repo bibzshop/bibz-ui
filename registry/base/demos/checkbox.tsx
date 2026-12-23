@@ -17,7 +17,7 @@ const PREFS = [
 export default function CheckboxDemo() {
   return (
     <fieldset className="grid w-full max-w-sm gap-4">
-      <legend className="mb-1 text-sm font-medium">Email preferences</legend>
+      <legend className="mb-3 text-sm font-medium">Email preferences</legend>
       {PREFS.map((p) => (
         <div key={p.id} className="flex items-start gap-3">
           <Checkbox

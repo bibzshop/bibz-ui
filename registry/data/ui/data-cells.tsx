@@ -39,7 +39,7 @@ import { NumberRoll } from "@/registry/motion/ui/number-roll";
 /** The quiet dash of an empty cell, never a gap a reader mistakes for a bug. */
 function EmptyCell({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <span data-slot="data-cell-empty" className={cn("text-subtle-foreground/60", className)} {...props}>
+    <span data-slot="data-cell-empty" className={cn("text-subtle-foreground", className)} {...props}>
       <span aria-hidden>—</span>
       <span className="sr-only">empty</span>
     </span>
@@ -110,7 +110,7 @@ const TONE_BADGE: Record<CellTone, { badge: string; dot: string }> = {
   neutral: { badge: "bg-muted text-muted-foreground", dot: "bg-subtle-foreground" },
   primary: { badge: "bg-primary/12 text-primary", dot: "bg-primary" },
   success: { badge: "bg-success/12 text-success", dot: "bg-success" },
-  warning: { badge: "bg-warning/18 text-warning-ink", dot: "bg-warning" },
+  warning: { badge: "bg-warning/18 text-warning", dot: "bg-warning" },
   destructive: { badge: "bg-destructive/12 text-destructive", dot: "bg-destructive" },
   info: { badge: "bg-info/12 text-info", dot: "bg-info" },
   "chart-1": { badge: "bg-muted text-foreground", dot: "bg-chart-1" },
@@ -131,10 +131,12 @@ function CellMeter({
   tone,
   thresholds,
   mode,
+  label = "Progress",
   className,
 }: {
   value: number;
   max: number;
+  label?: string;
   tone: MicroTone;
   thresholds: MeterThresholds | undefined;
   mode: FillMode;
@@ -150,6 +152,7 @@ function CellMeter({
   return (
     <span
       role="meter"
+      aria-label={label}
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={max}
@@ -192,6 +195,8 @@ export interface ProgressCellProps extends Omit<React.ComponentProps<"span">, "c
   mode?: FillMode;
   /** Roll the percentage as an odometer when it changes. Default false (a table can hold many cells). */
   roll?: boolean;
+  /** Accessible name of the bar. Default "Progress". */
+  label?: string;
 }
 
 function ProgressCell({
@@ -203,6 +208,7 @@ function ProgressCell({
   layout = "inline",
   mode: modeProp,
   roll = false,
+  label,
   className,
   ...props
 }: ProgressCellProps) {
@@ -228,7 +234,7 @@ function ProgressCell({
       )}
       {...props}
     >
-      <CellMeter value={v} max={max} tone={tone} thresholds={thresholds} mode={mode} className="flex-1" />
+      <CellMeter label={label} value={v} max={max} tone={tone} thresholds={thresholds} mode={mode} className="flex-1" />
       {text != null && (
         <span
           data-slot="data-cell-progress-value"
@@ -406,7 +412,7 @@ function UserCell({ name, description, src, size = "sm", className, ...props }: 
     <span data-slot="data-cell-user" className={cn("flex min-w-0 items-center gap-2", className)} {...props}>
       <Avatar size={size}>
         {src && <AvatarImage src={src} alt="" />}
-        <AvatarFallback className="bg-secondary text-[0.65rem] font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-[0.65rem]">
+        <AvatarFallback className="bg-secondary text-2xs font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-2xs">
           {initials(name)}
         </AvatarFallback>
       </Avatar>
@@ -438,20 +444,20 @@ function AvatarStackCell({ users, max = 3, className, ...props }: AvatarStackCel
       data-slot="data-cell-avatar-stack"
       role="group"
       aria-label={users.map((u) => u.name).join(", ")}
-      className={cn("-space-x-1 *:data-[slot=avatar]:ring-card", className)}
+      className={cn("-space-x-0.5 *:data-[slot=avatar]:ring-card", className)}
       {...props}
     >
       {users.slice(0, max).map((u) => (
         <Avatar key={u.name} size="sm" title={u.name}>
           {u.src && <AvatarImage src={u.src} alt="" />}
-          <AvatarFallback className="bg-secondary text-[0.55rem] font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-[0.55rem]">
+          <AvatarFallback className="bg-secondary text-2xs font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-2xs">
             {initials(u.name)}
           </AvatarFallback>
         </Avatar>
       ))}
       {rest > 0 && (
         <AvatarGroupCount
-          className="size-6 text-[0.6rem] ring-card"
+          className="size-6 text-2xs ring-card"
           title={users
             .slice(max)
             .map((u) => u.name)
@@ -652,9 +658,9 @@ function BooleanCell({ value, variant = "icon", labels, className, ...props }: B
     >
       {variant === "icon" ? (
         value ? (
-          <Check aria-label={word} className="size-4 text-success" />
+          <Check role="img" aria-label={word} className="size-4 text-success" />
         ) : (
-          <Minus aria-label={word} className="size-4 text-subtle-foreground" />
+          <Minus role="img" aria-label={word} className="size-4 text-subtle-foreground" />
         )
       ) : (
         <>
@@ -766,7 +772,7 @@ function ValueCell({ value, thresholds, format, className, ...props }: ValueCell
       data-tone={tone}
       className={cn(
         "whitespace-nowrap tabular-nums",
-        tone === "warning" && "text-warning-ink",
+        tone === "warning" && "text-warning",
         tone === "destructive" && "font-medium text-destructive",
         className,
       )}

@@ -411,9 +411,7 @@ function GanttReadout({ className, label, ...props }: GanttReadoutProps) {
       className={cn("min-w-0", className)}
       {...props}
     >
-      <div className="text-muted-foreground truncate text-[0.75rem] leading-5 @md/gantt:text-[0.8125rem]">
-        {heading}
-      </div>
+      <div className="text-muted-foreground truncate text-xs leading-5 @md/gantt:text-[0.8125rem]">{heading}</div>
       <div className="flex items-center gap-2">
         <NumberRoll
           value={value}
@@ -426,7 +424,7 @@ function GanttReadout({ className, label, ...props }: GanttReadoutProps) {
             data-slot="gantt-readout-delta"
             data-trend={delta >= 0 ? "up" : "down"}
             className={cn(
-              "inline-flex h-5 items-center gap-0.5 rounded-full px-1.5 text-[0.6875rem] font-medium tabular-nums transition-colors duration-slow",
+              "inline-flex h-5 items-center gap-0.5 rounded-full px-1.5 text-2xs font-medium tabular-nums transition-colors duration-slow",
               delta >= 0 ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive",
             )}
           >
@@ -441,9 +439,7 @@ function GanttReadout({ className, label, ...props }: GanttReadoutProps) {
           </span>
         )}
       </div>
-      <div className="text-muted-foreground truncate text-[0.6875rem] leading-5 tabular-nums @md/gantt:text-[0.75rem]">
-        {line}
-      </div>
+      <div className="text-muted-foreground truncate text-2xs leading-5 tabular-nums @md/gantt:text-xs">{line}</div>
     </div>
   );
 }
@@ -516,7 +512,7 @@ function GanttScaleTabs({ className, scales = GANTT_SCALES, ...props }: GanttSca
             data-active={active || undefined}
             onClick={() => setScale(value)}
             className={cn(
-              "text-muted-foreground hover:text-foreground relative h-6 rounded-full px-2.5 text-[0.71875rem] font-medium transition-colors duration-base outline-none",
+              "text-muted-foreground hover:text-foreground relative h-6 rounded-full px-2.5 text-xs font-medium transition-colors duration-base outline-none",
               "focus-visible:ring-ring/50 focus-visible:ring-2 data-active:text-foreground",
               "pointer-coarse:h-6 pointer-coarse:px-3",
             )}

@@ -102,6 +102,8 @@ export interface UserMenuProps {
   align?: React.ComponentProps<typeof DropdownMenuContent>["align"];
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** `false` leaves the page behind scrollable and clickable. */
+  modal?: boolean;
   labels?: Partial<UserMenuLabels>;
   /** Material surface effect modifier. */
   effect?: EffectProp;
@@ -121,6 +123,7 @@ function UserMenu({
   align = "end",
   open,
   onOpenChange,
+  modal,
   labels: labelsProp,
   effect,
   className,
@@ -134,15 +137,15 @@ function UserMenu({
       <button
         type="button"
         data-slot="user-menu-trigger"
-        aria-label={l.trigger}
         {...effectProps(effect)}
         className={cn(
-          "cursor-pointer rounded-full outline-none transition-opacity duration-fast ease-standard hover:opacity-90 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "rounded-full outline-none transition-shadow duration-fast ease-standard hover:ring-[3px] hover:ring-foreground/8 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:ring-[3px] data-[state=open]:ring-foreground/8",
           effectClass(effect),
           className,
         )}
       >
-        <UserAvatar user={user} effect={effect} />
+        <UserAvatar user={user} effect={effect} aria-hidden />
+        <span className="sr-only">{`${l.trigger}, ${user.name}`}</span>
       </button>
     );
   } else if (trigger === "row") {
@@ -150,20 +153,23 @@ function UserMenu({
       <button
         type="button"
         data-slot="user-menu-trigger"
-        aria-label={l.trigger}
         {...effectProps(effect)}
         className={cn(
-          "flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-(--nav-radius) p-2 text-start text-sm outline-none transition-colors duration-fast ease-standard hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0",
+          "flex w-full min-w-0 items-center gap-2.5 rounded-(--nav-radius) p-2 text-start text-sm outline-none transition-colors duration-fast ease-standard hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0",
           effectClass(effect),
           className,
         )}
       >
-        <UserAvatar user={user} effect={effect} className="group-data-[collapsible=icon]:size-8" />
+        <UserAvatar user={user} effect={effect} aria-hidden className="group-data-[collapsible=icon]:size-8" />
         <span className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
           <span className="truncate font-medium">{user.name}</span>
           {user.email ? <span className="truncate text-xs text-muted-foreground">{user.email}</span> : null}
         </span>
-        <ChevronsUpDown aria-hidden className="size-4 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+        <span className="sr-only">{l.trigger}</span>
+        <ChevronsUpDown
+          aria-hidden
+          className="size-4 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
+        />
       </button>
     );
   } else {
@@ -171,7 +177,7 @@ function UserMenu({
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={onOpenChange}>
+    <DropdownMenu open={open} onOpenChange={onOpenChange} modal={modal}>
       <DropdownMenuTrigger asChild>{triggerNode}</DropdownMenuTrigger>
       <DropdownMenuContent
         data-slot="user-menu-content"
@@ -180,7 +186,7 @@ function UserMenu({
         effect={effect}
         className="w-64"
       >
-        <DropdownMenuLabel className="flex items-center gap-2.5 font-normal">
+        <DropdownMenuLabel className="flex items-center gap-2.5 font-normal text-foreground">
           <UserAvatar user={user} />
           <span className="grid min-w-0 leading-tight">
             <span className="truncate text-sm font-medium">{user.name}</span>

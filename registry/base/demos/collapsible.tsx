@@ -1,23 +1,37 @@
-import { Button } from "@/registry/base/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/base/ui/collapsible";
-import { ChevronsUpDown } from "@/registry/core/lib/icons";
+import { ChevronDownIcon } from "@/registry/core/lib/icons";
+
+const REPOSITORIES = ["radix-ui/primitives", "shadcn-ui/ui", "bibzshop/bibz-ui"];
 
 export default function CollapsibleDemo() {
   return (
-    <Collapsible className="flex w-72 flex-col gap-2">
-      <div className="flex items-center justify-between gap-4 px-2">
-        <span className="text-sm font-semibold">3 starred repositories</span>
-        <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="Show all starred repositories">
-            <ChevronsUpDown />
-          </Button>
-        </CollapsibleTrigger>
-      </div>
-      <div className="rounded-(--field-radius) border px-4 py-2 font-mono text-sm">radix-ui/primitives</div>
-      <CollapsibleContent className="flex flex-col gap-2">
-        <div className="rounded-(--field-radius) border px-4 py-2 font-mono text-sm">shadcn-ui/ui</div>
-        <div className="rounded-(--field-radius) border px-4 py-2 font-mono text-sm">bibzshop/bibz-ui</div>
+    <Collapsible
+      defaultOpen
+      className="w-80 max-w-full rounded-(--card-radius) border bg-card shadow-(--card-shadow) surface-card"
+    >
+      <CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-2 rounded-[inherit] px-4 py-3 text-left text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+        <span className="flex-1">Starred repositories</span>
+        <span className="text-xs font-normal text-muted-foreground tabular-nums">{REPOSITORIES.length}</span>
+        <ChevronDownIcon
+          aria-hidden
+          className="size-4 text-muted-foreground transition-transform duration-base ease-standard group-data-[state=open]:rotate-180 motion-reduced:transition-none"
+        />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <ul className="border-t border-line p-2">
+          {REPOSITORIES.map((name) => (
+            <li key={name} className="px-2 py-1.5 text-sm text-muted-foreground">
+              {name}
+            </li>
+          ))}
+        </ul>
       </CollapsibleContent>
     </Collapsible>
   );
 }
+
+export const props = [
+  { name: "open / defaultOpen / onOpenChange", type: "boolean / boolean / (open) => void", default: "— / false" },
+  { name: "disabled", type: "boolean", default: "false" },
+  { name: "asChild", type: "boolean", default: "false", description: "On CollapsibleTrigger: your own button." },
+];

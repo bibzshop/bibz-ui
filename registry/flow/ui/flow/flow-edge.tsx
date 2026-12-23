@@ -284,7 +284,7 @@ function FlowEdgeLabel({ x, y, className, style, children, ...props }: FlowEdgeL
       <div
         data-slot="flow-edge-label"
         className={cn(
-          "nodrag nopan pointer-events-auto absolute inline-flex items-center gap-1 rounded-(--badge-radius) border bg-popover px-2 py-0.5 text-[0.6875rem] font-medium text-foreground shadow-(--badge-shadow) surface-overlay",
+          "nodrag nopan pointer-events-auto absolute inline-flex items-center gap-1 rounded-(--badge-radius) border bg-popover px-2 py-0.5 text-2xs font-medium text-foreground shadow-(--badge-shadow) surface-overlay",
           "transition-[border-color,box-shadow,color] duration-fast ease-standard",
           className,
         )}
@@ -301,7 +301,7 @@ const LABEL_TONE: Record<FlowEdgeStatus, string> = {
   idle: "",
   active: "border-primary/40 text-primary",
   success: "border-success/40 text-success",
-  warning: "border-warning/50 text-warning-ink",
+  warning: "border-warning/50 text-warning",
   error: "border-destructive/40 text-destructive",
   muted: "opacity-55",
 };

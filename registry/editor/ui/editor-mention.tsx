@@ -56,7 +56,7 @@ function EditorMentionMenu(props: EditorSuggestionMenuProps<MentionUser>) {
         <>
           <Avatar className="size-6">
             {u.avatar && <AvatarImage src={u.avatar} alt="" />}
-            <AvatarFallback className="text-[0.6rem]">{initials(u.name)}</AvatarFallback>
+            <AvatarFallback className="text-2xs">{initials(u.name)}</AvatarFallback>
           </Avatar>
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-sm">{u.name}</span>

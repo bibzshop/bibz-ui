@@ -512,7 +512,7 @@
         }
       ],
       "categories": ["agents", "identity"],
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "meta": {
         "tags": ["agent-avatar", "face", "state-ring", "working", "mascot"],
         "useCases": ["compact agent avatar with live status", "chat header agent identity"]
@@ -544,7 +544,7 @@
         }
       ],
       "categories": ["agents", "identity"],
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "meta": {
         "tags": ["agent-card", "profile", "tools", "model", "activity", "directory"],
         "useCases": ["agent directory tile", "live agent status and capability card"]
@@ -556,27 +556,26 @@
       "title": "Agent editor",
       "description": "Create or edit an AI agent as a character sheet: sections with their state, its persona on a stage that plays every mood, the inventory; or step by step in a wizard.",
       "registryDependencies": [
-        "@bibz/utils",
-        "@bibz/icons",
+        "@bibz/action-loader",
+        "@bibz/agent-avatar",
         "@bibz/agent-card",
+        "@bibz/agent-icon",
         "@bibz/agent-mascot",
-        "@bibz/model-selector",
         "@bibz/button",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
-        "@bibz/textarea",
+        "@bibz/model-selector",
+        "@bibz/motion",
         "@bibz/multi-select",
         "@bibz/native-select",
+        "@bibz/persona",
+        "@bibz/persona-creator",
         "@bibz/segmented-control",
         "@bibz/switch",
-        "@bibz/tabs",
+        "@bibz/textarea",
         "@bibz/toggle-chip",
-        "@bibz/motion",
-        "@bibz/agent-avatar",
-        "@bibz/agent-icon",
-        "@bibz/action-loader",
-        "@bibz/persona",
-        "@bibz/persona-creator"
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -623,7 +622,7 @@
         "tags": ["agent-editor", "wizard", "builder", "prompt", "permissions", "config"],
         "useCases": ["create or customize an ai agent", "step-by-step agent setup wizard"]
       },
-      "dependencies": ["motion@15.0.2"]
+      "dependencies": ["motion@15.0.3"]
     },
     {
       "name": "agent-roster",

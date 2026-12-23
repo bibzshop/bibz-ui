@@ -2,9 +2,9 @@ import * as React from "react";
 import { Matrix4 } from "three";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Slider } from "@/registry/base/ui/slider";
-import { vasePart } from "./fixtures";
 import { ModelViewer, ModelViewerCanvas } from "@/registry/three/ui/model-viewer/model-viewer";
 import { PRINT_FINISHES, type PrintFinish } from "@/registry/three/ui/print-material";
+import { vasePart } from "./fixtures";
 
 const COLORS = ["#e8762c", "#2c6be8", "#1baf7a", "#d9d9de", "#e34948", "#1f1f23"];
 
@@ -61,7 +61,14 @@ export default function PrintMaterialDemo() {
             <span>Layer height</span>
             <span className="font-mono tabular-nums">{layer.toFixed(2)} mm</span>
           </div>
-          <Slider min={0} max={0.4} step={0.02} value={[layer]} onValueChange={([v = 0]) => setLayer(v)} />
+          <Slider
+            aria-label="Layer height"
+            min={0}
+            max={0.4}
+            step={0.02}
+            value={[layer]}
+            onValueChange={([v = 0]) => setLayer(v)}
+          />
         </div>
       </div>
     </div>

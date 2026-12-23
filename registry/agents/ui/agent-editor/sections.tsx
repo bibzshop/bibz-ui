@@ -574,9 +574,8 @@ function InventoryItem({
     <div
       data-slot="agent-editor-inventory-item"
       className={cn(
-        "group/asset relative flex min-w-0 flex-col gap-2 rounded-(--field-radius) border border-line-subtle bg-card surface-card px-3 py-2.5",
-        "transition-[border-color,background-color,translate] duration-base ease-enter",
-        onOpen && "has-[[data-asset-open]:hover]:-translate-y-px has-[[data-asset-open]:hover]:border-line",
+        "group/asset relative flex min-w-0 flex-col gap-1.5 px-3 py-2.5 transition-colors duration-fast",
+        onOpen && "has-[[data-asset-open]:hover]:bg-accent/40",
         className,
       )}
     >
@@ -585,15 +584,13 @@ function InventoryItem({
           type="button"
           data-asset-open=""
           onClick={onOpen}
-          className="absolute inset-0 z-0 cursor-pointer rounded-[inherit] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="absolute inset-0 z-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
           <span className="sr-only">{label}</span>
         </button>
       ) : null}
       <div className="pointer-events-none relative flex items-center gap-2">
-        <span className="font-mono text-[0.625rem] font-medium tracking-[0.08em] text-muted-foreground uppercase">
-          {label}
-        </span>
+        <span className="text-xs text-muted-foreground">{label}</span>
         {action ? <div className="pointer-events-auto relative z-10 ms-auto">{action}</div> : null}
         {onOpen && !action ? (
           <ArrowUpRight
@@ -639,7 +636,10 @@ function AgentEditorInventory({
     <aside
       data-slot="agent-editor-inventory"
       aria-label={l.inventory}
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn(
+        "flex min-w-0 flex-col divide-y divide-line-subtle overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card",
+        className,
+      )}
       style={{ "--agent-color": draftColor(draft) } as React.CSSProperties}
       {...props}
     >
@@ -706,7 +706,7 @@ function AgentEditorInventory({
             <p className="m-0 line-clamp-3 font-mono text-xs leading-relaxed whitespace-pre-line text-muted-foreground">
               {draft.systemPrompt}
             </p>
-            <span className="mt-1.5 block font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+            <span className="mt-1.5 block text-2xs text-muted-foreground tabular-nums">
               {l.tokens(approximateTokens(draft.systemPrompt))}
             </span>
           </>
@@ -717,10 +717,8 @@ function AgentEditorInventory({
       <InventoryItem label={`${l.model} · ${l.harness}`} onOpen={go("brain")}>
         <div className="flex min-w-0 items-center gap-2">
           {draft.harness ? <AgentIcon agent={draft.harness} size="sm" /> : null}
-          <span className="truncate font-mono text-xs">{model}</span>
-          <span className="ms-auto shrink-0 rounded-full border border-line px-1.5 py-px text-[0.625rem] text-muted-foreground">
-            {l.efforts[draft.effort]}
-          </span>
+          <span className="truncate font-medium">{model}</span>
+          <span className="ms-auto shrink-0 text-xs text-muted-foreground">{l.efforts[draft.effort]}</span>
         </div>
         {harness ? <span className="mt-1 block text-xs text-muted-foreground">{harness}</span> : null}
       </InventoryItem>
@@ -729,7 +727,7 @@ function AgentEditorInventory({
           {danger ? <ShieldAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" /> : null}
           <div className="flex min-w-0 flex-col">
             <span className="font-medium">{l.modes[draft.permissionMode].title}</span>
-            <span className={cn("text-xs", danger ? "opacity-80" : "text-muted-foreground")}>
+            <span className={cn("text-xs", !danger && "text-muted-foreground")}>
               {l.modes[draft.permissionMode].detail}
             </span>
           </div>

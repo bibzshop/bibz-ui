@@ -47,7 +47,7 @@ export default function MicroChartDemo() {
   const [active, setActive] = React.useState<number | null>(null);
   const shown = active == null ? null : CHANNELS[active];
   return (
-    <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mx-auto grid w-full max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <Tile title="Revenue · 12 weeks">
         <div className="flex items-end justify-between gap-3">
           <span className="text-2xl font-semibold tabular-nums">€81k</span>
@@ -76,7 +76,7 @@ export default function MicroChartDemo() {
             <span className="text-sm font-semibold tabular-nums">
               {shown ? shown.value.toLocaleString("en") : "8,690"}
             </span>
-            <span className="text-[0.6rem] text-muted-foreground">{shown?.label ?? "visits"}</span>
+            <span className="text-2xs text-muted-foreground">{shown?.label ?? "visits"}</span>
           </Donut>
           <ul className="flex flex-col gap-1 text-xs">
             {CHANNELS.map((c, i) => (
@@ -194,7 +194,7 @@ export const variants = {
       {(["primary", "success", "warning", "destructive", "info", "chart-2", "muted"] as const).map((t) => (
         <span key={t} className="flex flex-col items-center gap-1">
           <Sparkline values={REVENUE} tone={t} variant="area" />
-          <span className="text-[0.65rem] text-muted-foreground">{t}</span>
+          <span className="text-2xs text-muted-foreground">{t}</span>
         </span>
       ))}
     </div>

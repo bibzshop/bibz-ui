@@ -26,9 +26,9 @@
       "description": "A profile-driven data grid on TanStack Table: typed cells, inline edit, sort, faceted filters with chips, saved views, density, tree rows, selection with a bulk bar, virtual rows.",
       "dependencies": [
         "@tanstack/react-table@8.21.3",
-        "@tanstack/react-virtual@3.14.28",
-        "@dnd-kit/react@0.5.3",
-        "@dnd-kit/helpers@0.5.3"
+        "@tanstack/react-virtual@3.15.4",
+        "@dnd-kit/react@0.5.4",
+        "@dnd-kit/helpers@0.5.4"
       ],
       "registryDependencies": [
         "@bibz/utils",
@@ -152,6 +152,21 @@
           "target": "@ui/data-table/internal/pagination.tsx"
         },
         {
+          "path": "ui/data-table/internal/reorder.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/reorder.tsx"
+        },
+        {
+          "path": "ui/data-table/internal/reorder-context.ts",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/reorder-context.ts"
+        },
+        {
+          "path": "ui/data-table/internal/virtual-body.tsx",
+          "type": "registry:ui",
+          "target": "@ui/data-table/internal/virtual-body.tsx"
+        },
+        {
           "path": "ui/data-table/internal/toolbar.tsx",
           "type": "registry:ui",
           "target": "@ui/data-table/internal/toolbar.tsx"
@@ -182,7 +197,7 @@
       "type": "registry:ui",
       "title": "Sortable",
       "description": "Drag-and-drop reordering on @dnd-kit/react: lists and grids, a handle, an overlay, keyboard and touch, screen-reader announcements.",
-      "dependencies": ["@dnd-kit/react@0.5.3", "@dnd-kit/helpers@0.5.3", "@dnd-kit/dom@0.5.3"],
+      "dependencies": ["@dnd-kit/react@0.5.4", "@dnd-kit/helpers@0.5.4", "@dnd-kit/dom@0.5.4"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/slot"],
       "files": [
         {
@@ -202,7 +217,7 @@
       "type": "registry:ui",
       "title": "Kanban",
       "description": "A composable drag-and-drop board on @dnd-kit/react: any card, column reorder, swimlanes, collapse, overlay, keyboard and touch.",
-      "dependencies": ["@dnd-kit/react@0.5.3", "@dnd-kit/helpers@0.5.3", "@dnd-kit/dom@0.5.3"],
+      "dependencies": ["@dnd-kit/react@0.5.4", "@dnd-kit/helpers@0.5.4", "@dnd-kit/dom@0.5.4"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/sortable"],
       "files": [
         {
@@ -331,8 +346,8 @@
         "@codemirror/lang-markdown@6.5.3",
         "@codemirror/language@6.13.1",
         "@codemirror/state@6.7.6",
-        "@codemirror/view@6.44.2",
-        "streamdown@2.8.0"
+        "@codemirror/view@6.44.3",
+        "streamdown@2.8.3"
       ],
       "files": [
         {
@@ -359,7 +374,7 @@
       "type": "registry:ui",
       "title": "Dashboard",
       "description": "A widget grid (react-grid-layout): static, drag-only, resize-only or free; composable tiles whose content scrolls; seven data kinds (stat, list, progress, chart, heatmap, timeline, spotlight).",
-      "dependencies": ["react-grid-layout@2.4.0", "motion"],
+      "dependencies": ["react-grid-layout@3.1.0", "motion"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -624,7 +639,7 @@
       "type": "registry:ui",
       "title": "Accordion gallery",
       "description": "Expanding horizontal or vertical gallery panels with internal image parallax, collapsed 3D tilt, optional grayscale focus, selection and keyboard navigation.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [
         {
@@ -725,7 +740,7 @@
       "type": "registry:ui",
       "title": "Data view",
       "description": "Notion-style multi-view data orchestrator aggregating any views behind shared tabs, search, faceted filters with chips, sorting, selection, pagination and detail sheet.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -748,6 +763,66 @@
       "meta": {
         "tags": ["multi-view", "notion-database", "switcher", "facets", "filters", "detail-sheet"],
         "useCases": ["notion-style multi-view database", "shared filters across table and board"]
+      }
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:ui",
+      "title": "Filter bar",
+      "description": "Filters as chips of field, operator and value, edited in place: text, number, date, select and yes/no fields, saved views, full keyboard, and filterItems to run them.",
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/use-controllable-state",
+        "@bibz/field-styles",
+        "@bibz/button",
+        "@bibz/calendar",
+        "@bibz/command",
+        "@bibz/dropdown-menu",
+        "@bibz/input",
+        "@bibz/popover"
+      ],
+      "files": [
+        {
+          "path": "ui/filter-bar/filter-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/filter-bar/filter-bar.tsx"
+        },
+        {
+          "path": "ui/filter-bar/filter-bar-date.tsx",
+          "type": "registry:ui",
+          "target": "@ui/filter-bar/filter-bar-date.tsx"
+        },
+        {
+          "path": "ui/filter-bar/filter-model.ts",
+          "type": "registry:ui",
+          "target": "@ui/filter-bar/filter-model.ts"
+        }
+      ],
+      "categories": ["data", "views"],
+      "meta": {
+        "tags": ["filter", "query-builder", "chips", "operators", "saved-views", "toolbar"],
+        "useCases": ["filter a list by field, operator and value", "saved views over a table or board"]
+      }
+    },
+    {
+      "name": "virtual-list",
+      "type": "registry:ui",
+      "title": "Virtual list",
+      "description": "A list of thousands of rows that mounts only what is in view: measured heights, sticky group headers, keyboard listbox with type-ahead, infinite loading, skeleton and empty states.",
+      "dependencies": ["@tanstack/react-virtual@3.15.4"],
+      "registryDependencies": ["@bibz/utils", "@bibz/use-controllable-state", "@bibz/skeleton", "@bibz/spinner"],
+      "files": [
+        {
+          "path": "ui/virtual-list/virtual-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/virtual-list/virtual-list.tsx"
+        }
+      ],
+      "categories": ["data", "views"],
+      "meta": {
+        "tags": ["virtual", "windowing", "infinite-scroll", "sticky-header", "listbox", "long-list"],
+        "useCases": ["contact or log list with thousands of rows", "grouped inbox with sticky day headers"]
       }
     }
   ]

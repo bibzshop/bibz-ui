@@ -2,8 +2,8 @@
 /**
  * Pricing — a finished pricing page: a monthly / yearly switch (with the
  * yearly saving), a grid of plans with one highlighted, the price per seat,
- * the call to action and the feature list; then a comparison table grouped by
- * area and an FAQ in an accordion. The plans, the comparison and the FAQ are
+ * the call to action and the feature list, in one frame; then a comparison
+ * table, folded until asked for, and an FAQ in an accordion. The plans, the comparison and the FAQ are
  * fixtures at the top; pass yours as props.
  *
  *   <Pricing plans={PLANS} comparison={ROWS} faq={FAQ} currentPlan="free"
@@ -14,10 +14,10 @@ import * as React from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/base/ui/accordion";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/base/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/base/ui/collapsible";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
-import { Check, Minus } from "@/registry/core/lib/icons";
+import { Check, ChevronDown, Minus } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 // ── Data ────────────────────────────────────────────────────────────────────
@@ -184,6 +184,8 @@ export interface PricingProps {
   plans?: PricingPlan[];
   comparison?: PricingComparisonRow[];
   faq?: PricingFaq[];
+  /** Shows the comparison from the start. */
+  defaultComparisonOpen?: boolean;
   billing?: Billing;
   defaultBilling?: Billing;
   onBillingChange?: (billing: Billing) => void;
@@ -203,6 +205,7 @@ export function Pricing({
   plans = PLANS,
   comparison = COMPARISON,
   faq = FAQ,
+  defaultComparisonOpen = false,
   billing: billingProp,
   defaultBilling = "yearly",
   onBillingChange,
@@ -210,7 +213,7 @@ export function Pricing({
   onSelectPlan,
   currency = "€",
   title = "Simple pricing for teams of every size",
-  description = "Start free. Upgrade when your team needs more history, more control or more security.",
+  description = "Start free, and upgrade when your team does.",
   effect = "inherit",
   className,
 }: PricingProps) {
@@ -232,7 +235,7 @@ export function Pricing({
     <div
       data-slot="pricing"
       {...effectProps(effect)}
-      className={cn("@container/pricing w-full bg-background text-foreground", effectClass(effect), className)}
+      className={cn("@container/pricing w-full text-foreground", effectClass(effect), className)}
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-12 @3xl/pricing:px-8 @3xl/pricing:py-16">
         <header data-slot="pricing-header" className="flex flex-col items-center gap-5 text-center">
@@ -240,7 +243,7 @@ export function Pricing({
             {title}
           </h1>
           <p className="max-w-xl text-base text-pretty text-muted-foreground">{description}</p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <SegmentedControl
               label="Billing period"
               size="md"
@@ -252,7 +255,7 @@ export function Pricing({
               ]}
             />
             {saving ? (
-              <Badge variant={billing === "yearly" ? "default" : "secondary"}>Save up to {saving}%</Badge>
+              <span className="text-sm text-muted-foreground tabular-nums">Save up to {saving}% yearly</span>
             ) : null}
           </div>
         </header>
@@ -260,140 +263,153 @@ export function Pricing({
         <section
           data-slot="pricing-plans"
           aria-label="Plans"
-          className="grid gap-x-4 gap-y-4 @2xl/pricing:grid-cols-2 @5xl/pricing:grid-cols-4"
+          className="grid overflow-hidden rounded-(--card-radius) border border-line bg-card shadow-(--card-shadow) surface-card @2xl/pricing:grid-cols-2 @5xl/pricing:grid-cols-4"
         >
           {plans.map((plan) => {
             const price = billing === "yearly" ? plan.yearly : plan.monthly;
             const current = plan.id === currentPlan;
             return (
-              <Card
+              <article
                 key={plan.id}
+                aria-label={plan.name}
                 data-slot="pricing-plan"
                 data-highlighted={plan.highlighted || undefined}
                 className={cn(
-                  "relative row-span-4 grid grid-rows-subgrid gap-y-5",
-                  plan.highlighted && "border-primary ring-1 ring-primary",
+                  "-ms-px -mt-px row-span-4 grid grid-rows-subgrid gap-y-6 border-s border-t border-line p-6",
+                  plan.highlighted && "bg-primary/5",
                 )}
               >
-                <CardHeader className="gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <CardTitle className="text-lg">{plan.name}</CardTitle>
-                    {plan.badge ? <Badge>{plan.badge}</Badge> : null}
-                  </div>
-                  <CardDescription>{plan.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-1">
-                  {price === null ? (
-                    <p className="type-display text-4xl font-semibold tracking-tight">Custom</p>
-                  ) : (
-                    <p className="flex items-baseline gap-1">
-                      <span className="type-display text-4xl font-semibold tracking-tight tabular-nums">
-                        {currency}
-                        {price}
-                      </span>
-                      <span className="text-sm text-muted-foreground">/ seat / month</span>
-                    </p>
-                  )}
-                  <p className="text-xs text-muted-foreground">
+                <div className="space-y-1.5">
+                  <h2 className="flex items-center gap-2 text-base font-semibold">
+                    {plan.name}
+                    {plan.badge ? (
+                      <Badge variant="soft" size="sm">
+                        {plan.badge}
+                      </Badge>
+                    ) : null}
+                  </h2>
+                  <p className="text-sm text-pretty text-muted-foreground">{plan.description}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="flex items-baseline gap-1.5">
+                    <span className="type-display text-4xl font-semibold tracking-tight tabular-nums">
+                      {price === null ? "Custom" : `${currency}${price}`}
+                    </span>
+                    {price ? <span className="text-sm text-muted-foreground">a seat, a month</span> : null}
+                  </p>
+                  <p className="text-xs text-muted-foreground tabular-nums">
                     {price === null
-                      ? "Volume pricing, invoiced yearly"
+                      ? "Invoiced yearly"
                       : price === 0
                         ? "Free forever"
                         : billing === "yearly"
-                          ? `Billed yearly: ${currency}${price * 12} per seat`
+                          ? `${currency}${price * 12} a seat, billed yearly`
                           : "Billed monthly"}
                   </p>
-                </CardContent>
-                <CardContent>
-                  <Button
-                    className="w-full"
-                    variant={plan.highlighted ? "default" : "outline"}
-                    disabled={current}
-                    onClick={() => onSelectPlan?.(plan.id, billing)}
-                  >
-                    {current ? "Current plan" : plan.cta}
-                  </Button>
-                </CardContent>
-                <CardFooter className="flex-col items-start gap-3 border-t border-line pt-5">
-                  {plan.includes ? <p className="text-sm font-medium">{plan.includes}</p> : null}
-                  <ul className="flex flex-col gap-2 text-sm">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
+                </div>
+                <Button
+                  className="w-full"
+                  variant={plan.highlighted ? "default" : "outline"}
+                  disabled={current}
+                  onClick={() => onSelectPlan?.(plan.id, billing)}
+                >
+                  {current ? "Your plan" : plan.cta}
+                </Button>
+                <div className="space-y-3 text-sm">
+                  {plan.includes ? <p className="text-muted-foreground">{plan.includes}</p> : null}
+                  <ul className="space-y-2">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2">
                         <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
-                        {f}
+                        {feature}
                       </li>
                     ))}
                   </ul>
-                </CardFooter>
-              </Card>
+                </div>
+              </article>
             );
           })}
         </section>
 
         {comparison.length ? (
-          <section data-slot="pricing-comparison" aria-labelledby="pricing-compare" className="flex flex-col gap-6">
-            <h2 id="pricing-compare" className="type-display text-center text-2xl font-semibold tracking-tight">
-              Compare plans
-            </h2>
-            <div className="overflow-x-auto rounded-(--card-radius) border border-line">
-              <Table className="min-w-[40rem]">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="sticky start-0 z-10 w-1/3 bg-background">
-                      <span className="sr-only">Feature</span>
-                    </TableHead>
-                    {plans.map((p) => (
-                      <TableHead key={p.id} className={cn("text-center", p.highlighted && "text-primary")}>
-                        {p.name}
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {groups.map((group) => (
-                    <React.Fragment key={group}>
-                      <TableRow className="bg-muted/50 hover:bg-muted/50">
-                        <TableCell colSpan={plans.length + 1} className="text-xs font-semibold text-muted-foreground">
-                          {group}
-                        </TableCell>
-                      </TableRow>
-                      {comparison
-                        .filter((r) => r.group === group)
-                        .map((row) => (
-                          <TableRow key={row.label}>
-                            <TableCell className="sticky start-0 z-10 bg-background font-medium">{row.label}</TableCell>
-                            {plans.map((p) => {
-                              const v = row.values[p.id];
-                              return (
-                                <TableCell key={p.id} className="text-center">
-                                  {v === true ? (
-                                    <Check aria-label="Included" className="mx-auto size-4 text-primary" />
-                                  ) : v === false || v === undefined ? (
-                                    <Minus
-                                      aria-label="Not included"
-                                      className="mx-auto size-4 text-muted-foreground/60"
-                                    />
-                                  ) : (
-                                    <span className="text-sm">{v}</span>
-                                  )}
-                                </TableCell>
-                              );
-                            })}
-                          </TableRow>
-                        ))}
-                    </React.Fragment>
-                  ))}
-                </TableBody>
-              </Table>
+          <Collapsible data-slot="pricing-comparison" defaultOpen={defaultComparisonOpen} className="-mt-8">
+            <div className="flex justify-center">
+              <CollapsibleTrigger asChild>
+                <Button type="button" variant="ghost" className="group/compare">
+                  Compare every feature
+                  <ChevronDown
+                    aria-hidden
+                    className="transition-transform duration-fast ease-standard group-data-[state=open]/compare:rotate-180 motion-reduced:transition-none"
+                  />
+                </Button>
+              </CollapsibleTrigger>
             </div>
-          </section>
+            <CollapsibleContent>
+              <div className="pt-6">
+                <Table aria-label="Every feature by plan" className="min-w-[40rem]">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="sticky start-0 z-10 w-1/3 bg-background">
+                        <span className="sr-only">Feature</span>
+                      </TableHead>
+                      {plans.map((p) => (
+                        <TableHead key={p.id} className={cn("text-center", p.highlighted && "text-primary")}>
+                          {p.name}
+                        </TableHead>
+                      ))}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {groups.map((group) => (
+                      <React.Fragment key={group}>
+                        <TableRow className="hover:bg-transparent">
+                          <TableCell
+                            colSpan={plans.length + 1}
+                            className="pt-6 text-xs font-medium text-muted-foreground"
+                          >
+                            {group}
+                          </TableCell>
+                        </TableRow>
+                        {comparison
+                          .filter((r) => r.group === group)
+                          .map((row) => (
+                            <TableRow key={row.label}>
+                              <TableCell className="sticky start-0 z-10 bg-background font-medium">
+                                {row.label}
+                              </TableCell>
+                              {plans.map((p) => {
+                                const v = row.values[p.id];
+                                return (
+                                  <TableCell key={p.id} className="text-center">
+                                    {v === true ? (
+                                      <Check aria-label="Included" className="mx-auto size-4 text-primary" />
+                                    ) : v === false || v === undefined ? (
+                                      <Minus
+                                        aria-label="Not included"
+                                        className="mx-auto size-4 text-subtle-foreground"
+                                      />
+                                    ) : (
+                                      <span className="text-sm">{v}</span>
+                                    )}
+                                  </TableCell>
+                                );
+                              })}
+                            </TableRow>
+                          ))}
+                      </React.Fragment>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
         ) : null}
 
         {faq.length ? (
           <section
             data-slot="pricing-faq"
             aria-labelledby="pricing-faq"
-            className="mx-auto grid w-full max-w-5xl gap-8 @3xl/pricing:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+            className="grid w-full gap-8 @3xl/pricing:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
           >
             <div className="flex flex-col gap-2">
               <h2 id="pricing-faq" className="type-display text-2xl font-semibold tracking-tight">
@@ -404,10 +420,10 @@ export function Pricing({
                 <a href="#contact" className="font-medium text-foreground underline underline-offset-4">
                   Write to us
                 </a>
-                , a person answers within a day.
+                .
               </p>
             </div>
-            <Accordion type="single" collapsible defaultValue="faq-0">
+            <Accordion type="single" collapsible>
               {faq.map((item, i) => (
                 <AccordionItem key={item.question} value={`faq-${i}`}>
                   <AccordionTrigger>{item.question}</AccordionTrigger>

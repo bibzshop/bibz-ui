@@ -34,6 +34,21 @@
           "target": "@lib/fx-core/slots.ts"
         },
         {
+          "path": "lib/fx-core/frames.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/frames.ts"
+        },
+        {
+          "path": "lib/fx-core/field.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/field.ts"
+        },
+        {
+          "path": "lib/fx-core/gl.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/gl.ts"
+        },
+        {
           "path": "lib/fx-core/liveness.ts",
           "type": "registry:lib",
           "target": "@lib/fx-core/liveness.ts"
@@ -187,7 +202,7 @@
       "type": "registry:ui",
       "title": "Dot matrix",
       "description": "Figures and charts on a dot grid: digits, a bar gauge, columns, a calendar heatmap and its legend.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/scroll-focus"],
       "files": [
         {
           "path": "ui/dot-matrix.tsx",
@@ -403,7 +418,7 @@
       "type": "registry:ui",
       "title": "Dither veil",
       "description": "Hides sensitive content behind a dithered veil: click or hold to reveal, auto-locks again.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -430,7 +445,7 @@
       "type": "registry:ui",
       "title": "Afterglow",
       "description": "A glowing aura that trails the pointer, a light ribbon that sweeps, and a halo that fades when a task completes.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/slot"],
       "files": [
         {
@@ -450,7 +465,6 @@
       "type": "registry:ui",
       "title": "Dot meter",
       "description": "A quota meter made of dots that pour in to the value, one or several goals, with a hover readout.",
-      "dependencies": ["motion@15.0.2"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion"],
       "files": [
         {

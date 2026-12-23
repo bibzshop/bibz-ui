@@ -18,8 +18,8 @@ import { Field, FieldLabel } from "@/registry/base/ui/field";
 import { Input } from "@/registry/base/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/registry/base/ui/input-otp";
 import { Label } from "@/registry/base/ui/label";
-import { ArrowLeft, NotebookPen, ShieldCheck } from "@/registry/core/lib/icons";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { ArrowLeft, NotebookPen } from "@/registry/core/lib/icons";
+import { type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
   AuthBrand,
@@ -39,11 +39,12 @@ const FOOTER = (
   <AuthFooter>
     <span>© 2026 Fieldnote</span>
     <a href="#privacy">Privacy</a>
-    <a href="#help">Can’t get a code?</a>
+    <a href="#help">Help</a>
   </AuthFooter>
 );
 
 export interface AuthOtpLabels {
+  /** A short line above the title; empty by default. */
   step: string;
   title: string;
   description: (destination: string) => string;
@@ -63,11 +64,11 @@ export interface AuthOtpLabels {
 }
 
 export const AUTH_OTP_LABELS: AuthOtpLabels = {
-  step: "One more step",
-  title: "Enter the code",
-  description: (destination) => `We sent a 6-digit code to ${destination}. It’s valid for 10 minutes.`,
+  step: "",
+  title: "Enter your code",
+  description: (destination) => `We sent it to ${destination}. It works for 10 minutes.`,
   backupTitle: "Use a backup code",
-  backupDescription: "Enter one of the ten backup codes you saved when you turned on two-step verification.",
+  backupDescription: "One of the ten you saved when you turned on two-step verification.",
   code: "Verification code",
   backupCode: "Backup code",
   trust: "Trust this device for 30 days",
@@ -76,8 +77,8 @@ export const AUTH_OTP_LABELS: AuthOtpLabels = {
   resend: "Send a new code",
   resendIn: (s) => `Send a new code in 0:${String(s).padStart(2, "0")}`,
   resent: "A new code is on its way.",
-  useBackup: "Lost your device? Use a backup code",
-  useCode: "Use a code from your device instead",
+  useBackup: "Use a backup code",
+  useCode: "Use the code we sent",
   back: "Back to sign in",
 };
 
@@ -179,18 +180,8 @@ export function AuthOtp({
       data-effect={scopedEffect}
       className={className}
     >
-      <div
-        data-slot="auth-otp-icon"
-        {...effectProps(effect)}
-        className={cn(
-          "flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-base ease-standard",
-          effectClass(effect),
-        )}
-      >
-        <ShieldCheck aria-hidden className="size-5" />
-      </div>
       <AuthHeader>
-        <AuthStep>{l.step}</AuthStep>
+        {l.step ? <AuthStep>{l.step}</AuthStep> : null}
         <AuthTitle>{backup ? l.backupTitle : l.title}</AuthTitle>
         <AuthDescription>{backup ? l.backupDescription : l.description(destination)}</AuthDescription>
       </AuthHeader>
@@ -278,9 +269,11 @@ export function AuthOtp({
         </AuthSubmit>
         <div className="flex flex-col items-center gap-2">
           {onResend && !backup ? (
-            <AuthLink disabled={wait > 0} onClick={() => void resend()} className="tabular-nums">
-              {wait > 0 ? l.resendIn(wait) : l.resend}
-            </AuthLink>
+            wait > 0 ? (
+              <span className="text-sm text-muted-foreground tabular-nums">{l.resendIn(wait)}</span>
+            ) : (
+              <AuthLink onClick={() => void resend()}>{l.resend}</AuthLink>
+            )
           ) : null}
           {allowBackup ? (
             <AuthLink

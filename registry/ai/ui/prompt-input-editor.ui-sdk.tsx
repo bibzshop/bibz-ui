@@ -279,6 +279,8 @@ function PromptInputEditor({
   const chipCount = useRef(0);
   const lastEmitted = useRef<PromptDraft | undefined>(undefined);
   const composing = useRef(false);
+  /** What the last send took away, in case it fails. */
+  const sent = useRef<PromptDraft | undefined>(undefined);
 
   const [inner, setInner] = useState<PromptDraft>(defaultValue ?? EMPTY_DRAFT);
   const draft = value ?? inner;
@@ -508,11 +510,17 @@ function PromptInputEditor({
         return { text: draftToText(current), mentions: current.mentions };
       },
       clear: () => {
+        sent.current = latest.current.draft;
         root.current?.replaceChildren();
         emit(EMPTY_DRAFT);
       },
+      restore: () => {
+        if (!root.current || !sent.current || latest.current.draft.text !== "") return;
+        renderDraft(root.current, sent.current, (mention) => chipElement(mention));
+        emit(sent.current);
+      },
     });
-  }, [bind, emit]);
+  }, [bind, emit, chipElement]);
 
   // ── The menu ────────────────────────────────────────────────────────────────
   const match = caret === undefined ? undefined : findTriggerMatch(draft.text.slice(0, caret), triggers);
@@ -637,7 +645,8 @@ function PromptInputEditor({
       }
       const form = root.current?.closest("form");
       const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-      if (!form || submit?.disabled) return;
+      // While an answer streams the draft waits, unless the composer queues.
+      if (!form || submit?.disabled || (composer?.busy && !composer.queue)) return;
       form.requestSubmit(submit ?? undefined);
       return;
     }
@@ -696,7 +705,7 @@ function PromptInputEditor({
         aria-hidden
         className="flex size-5 items-center justify-center rounded-(--badge-radius) bg-[color-mix(in_oklab,var(--tone)_14%,transparent)] text-(--tone) [&_svg]:size-3"
       >
-        {trigger.icon ?? <span className="font-mono font-semibold text-[0.6875rem] leading-none">{trigger.char}</span>}
+        {trigger.icon ?? <span className="font-mono font-semibold text-2xs leading-none">{trigger.char}</span>}
       </span>
       <span className="font-medium text-foreground">{trigger.title ?? trigger.char}</span>
       {query ? <span className="min-w-0 truncate text-subtle-foreground">“{query}”</span> : null}
@@ -725,7 +734,7 @@ function PromptInputEditor({
           data-empty={draft.text === "" || undefined}
           className={cn(
             "max-h-[min(40dvh,15rem)] min-h-12 w-full cursor-text overflow-y-auto whitespace-pre-wrap break-words px-4 pt-3.5 pb-1.5 text-base leading-relaxed outline-none sm:text-[0.9375rem]",
-            "data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-muted-foreground/80 data-empty:before:content-[attr(data-placeholder)]",
+            "data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-subtle-foreground data-empty:before:content-[attr(data-placeholder)]",
             disabled && "cursor-not-allowed opacity-50",
           )}
           onInput={read}

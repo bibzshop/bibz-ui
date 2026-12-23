@@ -1,5 +1,5 @@
 import { type ClassValue, clsx } from "clsx";
-import { useSyncExternalStore } from "react";
+import * as React from "react";
 import { twMerge } from "tailwind-merge";
 
 /** clsx + tailwind-merge — the shadcn class combiner (FRONTEND_SPEC §3). */
@@ -90,7 +90,7 @@ const getServerEffectSnapshot = (): ComponentEffect => "none";
  * theme's global `data-effect` axis when omitted / `"inherit"`.
  */
 export function useActiveEffect(explicit?: EffectProp): ComponentEffect {
-  const globalEffect = useSyncExternalStore(subscribeEffect, getEffectSnapshot, getServerEffectSnapshot);
+  const globalEffect = React.useSyncExternalStore(subscribeEffect, getEffectSnapshot, getServerEffectSnapshot);
   if (explicit && explicit !== "inherit") return explicit;
   return globalEffect;
 }

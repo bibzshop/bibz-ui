@@ -44,6 +44,12 @@ export const variants = {
 
 export const props = [
   {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
+  {
     name: "align",
     type: '"inline-start" | "inline-end" | "block-start" | "block-end"',
     default: '"inline-start"',

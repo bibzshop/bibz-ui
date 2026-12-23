@@ -5,6 +5,7 @@ import { FloppyDisk as PFloppyDisk } from "@phosphor-icons/react/dist/csr/Floppy
 import { Scooter as PScooter } from "@phosphor-icons/react/dist/csr/Scooter";
 import { Screwdriver as PScrewdriver } from "@phosphor-icons/react/dist/csr/Screwdriver";
 import { Scroll as PScroll } from "@phosphor-icons/react/dist/csr/Scroll";
+import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDrives";
 import { Shapes as PShapes } from "@phosphor-icons/react/dist/csr/Shapes";
 import { ShieldWarning as PShieldWarning } from "@phosphor-icons/react/dist/csr/ShieldWarning";
 import { ShieldSlash as PShieldSlash } from "@phosphor-icons/react/dist/csr/ShieldSlash";
@@ -16,8 +17,6 @@ import { Sigma as PSigma } from "@phosphor-icons/react/dist/csr/Sigma";
 import { Signature as PSignature } from "@phosphor-icons/react/dist/csr/Signature";
 import { Signpost as PSignpost } from "@phosphor-icons/react/dist/csr/Signpost";
 import { Siren as PSiren } from "@phosphor-icons/react/dist/csr/Siren";
-import { SkipBack as PSkipBack } from "@phosphor-icons/react/dist/csr/SkipBack";
-import { SkipForward as PSkipForward } from "@phosphor-icons/react/dist/csr/SkipForward";
 import { Skull as PSkull } from "@phosphor-icons/react/dist/csr/Skull";
 import { Sliders as PSliders } from "@phosphor-icons/react/dist/csr/Sliders";
 import { Snowflake as PSnowflake } from "@phosphor-icons/react/dist/csr/Snowflake";
@@ -36,6 +35,7 @@ import { PlusSquare as PPlusSquare } from "@phosphor-icons/react/dist/csr/PlusSq
 import { Stack as PStack } from "@phosphor-icons/react/dist/csr/Stack";
 import { UserSquare as PUserSquare } from "@phosphor-icons/react/dist/csr/UserSquare";
 import { XSquare as PXSquare } from "@phosphor-icons/react/dist/csr/XSquare";
+import { Stamp as PStamp } from "@phosphor-icons/react/dist/csr/Stamp";
 import { StarHalf as PStarHalf } from "@phosphor-icons/react/dist/csr/StarHalf";
 import { Star as PStar } from "@phosphor-icons/react/dist/csr/Star";
 import { SteeringWheel as PSteeringWheel } from "@phosphor-icons/react/dist/csr/SteeringWheel";
@@ -53,6 +53,7 @@ export const icons: Table = {
   Screwdriver: PScrewdriver,
   Scroll: PScroll,
   ScrollText: PScroll,
+  Server: PHardDrives,
   Shapes: PShapes,
   ShieldExclamationPoint: PShieldWarning,
   ShieldOff: PShieldSlash,
@@ -66,8 +67,6 @@ export const icons: Table = {
   Signature: PSignature,
   Signpost: PSignpost,
   Siren: PSiren,
-  SkipBack: PSkipBack,
-  SkipForward: PSkipForward,
   Skull: PSkull,
   SlidersVertical: PSliders,
   Snowflake: PSnowflake,
@@ -89,6 +88,7 @@ export const icons: Table = {
   SquareUser: PUserSquare,
   SquareUserRound: PUserSquare,
   SquareX: PXSquare,
+  Stamp: PStamp,
   StarHalf: PStarHalf,
   StarOff: PStar,
   SteeringWheel: PSteeringWheel,

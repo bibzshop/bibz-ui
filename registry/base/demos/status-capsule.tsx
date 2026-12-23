@@ -3,17 +3,17 @@ import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import { StatusCapsule, type StatusCapsuleStatus } from "@/registry/base/ui/status-capsule";
 
-const STATES: { status: StatusCapsuleStatus; label: string; detail?: string }[] = [
-  { status: "idle", label: "Ready to deploy" },
-  { status: "running", label: "Deploying production", detail: "step 2/4" },
-  { status: "success", label: "Deployed", detail: "1.4s" },
-  { status: "warning", label: "Deployed with warnings", detail: "2 hints" },
-  { status: "error", label: "Build failed", detail: "exit 1" },
+const STATES: { name: string; status: StatusCapsuleStatus; label: string; detail?: string }[] = [
+  { name: "Idle", status: "idle", label: "Ready to deploy" },
+  { name: "Running", status: "running", label: "Deploying production", detail: "step 2/4" },
+  { name: "Success", status: "success", label: "Deployed", detail: "1.4s" },
+  { name: "Warning", status: "warning", label: "Deployed with warnings", detail: "2 hints" },
+  { name: "Error", status: "error", label: "Build failed", detail: "exit 1" },
 ];
 
 export default function StatusCapsuleDemo() {
   const [index, setIndex] = React.useState(1);
-  const current = STATES[index] ?? { status: "idle" as const, label: "Ready to deploy" };
+  const current = STATES[index]!;
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -23,10 +23,11 @@ export default function StatusCapsuleDemo() {
           <Button
             key={state.status}
             size="sm"
-            variant={i === index ? "default" : "outline"}
+            variant={i === index ? "secondary" : "ghost"}
+            aria-pressed={i === index}
             onClick={() => setIndex(i)}
           >
-            {state.status}
+            {state.name}
           </Button>
         ))}
       </div>

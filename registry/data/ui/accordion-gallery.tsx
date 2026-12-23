@@ -289,7 +289,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
                 <div className="flex items-center gap-1.5">
                   <span
                     className={cn(
-                      "inline-flex h-5 items-center rounded-full border px-2 font-mono text-[10px] font-medium backdrop-blur-md",
+                      "inline-flex h-5 items-center rounded-full border px-2 font-mono text-2xs font-medium backdrop-blur-md",
                       scrimPill,
                     )}
                   >
@@ -300,7 +300,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
                       initial={m.reduced ? false : { opacity: 0, x: -6 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: m.duration.fast }}
-                      className="inline-flex h-5 items-center rounded-full bg-primary/90 px-2 text-[10px] font-medium text-primary-foreground backdrop-blur-md"
+                      className="inline-flex h-5 items-center rounded-full bg-primary/90 px-2 text-2xs font-medium text-primary-foreground backdrop-blur-md"
                     >
                       {item.badge}
                     </motion.span>
@@ -372,7 +372,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
                         </p>
                       ) : null}
                       {item.meta ? (
-                        <span className="mt-1 font-mono text-[11px] text-inverse-foreground/65 dark:text-foreground/65">
+                        <span className="mt-1 font-mono text-2xs text-inverse-foreground/65 dark:text-foreground/65">
                           {item.meta}
                         </span>
                       ) : null}
@@ -380,7 +380,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
                   ) : isHorizontal ? (
                     <span
                       className="mx-auto mb-1 truncate text-xs font-medium tracking-wide text-inverse-foreground/85 dark:text-foreground/85"
-                      style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", maxHeight: "65%" }}
+                      style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", maxHeight: "12rem" }}
                     >
                       {item.title}
                     </span>
@@ -390,7 +390,7 @@ export function AccordionGallery<T extends AccordionGalleryItem = AccordionGalle
                         {item.title}
                       </span>
                       {item.meta ? (
-                        <span className="shrink-0 font-mono text-[10px] text-inverse-foreground/65 dark:text-foreground/65">
+                        <span className="shrink-0 font-mono text-2xs text-inverse-foreground/65 dark:text-foreground/65">
                           {item.meta}
                         </span>
                       ) : null}

@@ -23,7 +23,7 @@
 import * as React from "react";
 import type { DayButton } from "react-day-picker";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
-import { Calendar, CalendarDayButton } from "@/registry/base/ui/calendar";
+import { Calendar, CalendarDayButton, dayLabel } from "@/registry/base/ui/calendar";
 import { cn } from "@/registry/core/lib/utils";
 
 /** The local day of a date, as `YYYY-MM-DD`: the key of `counts`. */
@@ -55,7 +55,7 @@ function MiniCalendarDayButton({ children, className, ...props }: React.Componen
         <span
           aria-hidden
           data-slot="mini-calendar-dots"
-          className="absolute bottom-0.5 left-1/2 flex -translate-x-1/2 gap-px opacity-100!"
+          className="absolute bottom-0.5 left-1/2 flex -translate-x-1/2 gap-px"
         >
           {Array.from({ length: Math.min(count, maxDots) }, (_, i) => (
             <span key={i} className="size-1 rounded-full bg-current" />
@@ -66,7 +66,7 @@ function MiniCalendarDayButton({ children, className, ...props }: React.Componen
         <span
           aria-hidden
           data-slot="mini-calendar-count"
-          className="-mt-0.5 text-[0.6rem]! leading-none font-medium tabular-nums"
+          className="-mt-0.5 text-2xs! leading-none font-medium tabular-nums"
         >
           {count > 99 ? "99+" : count}
         </span>
@@ -134,24 +134,21 @@ function MiniCalendar({
         fixedWeeks
         labels={{
           labelDayButton: (date, modifiers) => {
-            let label = new Intl.DateTimeFormat(props.locale?.code, { dateStyle: "full" }).format(date);
-            if (modifiers.today) label = `Today, ${label}`;
-            const count = counts[toDayKey(date)] ?? 0;
-            if (count > 0 && !modifiers.outside) label = `${label}, ${items(count)}`;
-            if (modifiers.selected) label = `${label}, selected`;
-            return label;
+            const count = modifiers.outside ? 0 : (counts[toDayKey(date)] ?? 0);
+            const label = dayLabel(date, modifiers, props.locale?.code);
+            return count > 0 ? `${label}, ${items(count)}` : label;
           },
         }}
         classNames={{
-          today: "font-semibold text-primary *:data-[selected-single=true]:text-primary-foreground",
-          weekday: "flex-1 text-[0.7rem] font-normal text-muted-foreground select-none",
-          week_number: "text-[0.7rem] text-muted-foreground select-none",
+          weekday:
+            "flex h-(--cell-size) flex-1 items-center justify-center text-2xs font-normal text-muted-foreground select-none",
+          week_number: "text-2xs text-subtle-foreground tabular-nums select-none",
           ...classNames,
         }}
         components={{ ...COMPONENTS, ...components }}
         className={cn(
           "bg-transparent p-0",
-          marker === "count" ? "[--cell-size:--spacing(8)]" : "[--cell-size:--spacing(7)]",
+          marker === "count" ? "[--cell-size:--spacing(9)]" : "[--cell-size:--spacing(8)]",
           className,
         )}
         {...props}

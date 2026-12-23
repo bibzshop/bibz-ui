@@ -359,13 +359,13 @@ function MobileDock({
               <div className="flex justify-center pt-1 pb-0">
                 <button
                   type="button"
-                  aria-label={expanded ? "Hide more destinations" : "Swipe up or tap for more"}
+                  aria-label={expanded ? "Hide more destinations" : "Show more destinations"}
                   aria-expanded={expanded}
                   onClick={() => {
                     setDialOpen(false);
                     setExpanded(!expanded);
                   }}
-                  className="group flex h-2.5 w-12 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
+                  className="group relative flex h-2.5 w-12 items-center justify-center rounded-full after:absolute after:-inset-x-3 after:-top-3.5 after:bottom-0 focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <span
                     aria-hidden
@@ -477,13 +477,13 @@ function MobileDockBar({ carved, className, children, ref, ...props }: MobileDoc
   const floatingGrip = hasDrawer ? (
     <button
       type="button"
-      aria-label={expanded ? "Hide more destinations" : "Swipe up or tap for more"}
+      aria-label={expanded ? "Hide more destinations" : "Show more destinations"}
       aria-expanded={expanded}
       onClick={() => {
         setDialOpen(false);
         setExpanded(!expanded);
       }}
-      className="pointer-events-auto group -mb-1 flex h-3 w-12 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
+      className="group pointer-events-auto relative -mb-1 flex h-3 w-12 items-center justify-center rounded-full after:absolute after:-inset-x-3 after:-top-3 after:bottom-0 focus-visible:outline-2 focus-visible:outline-ring"
     >
       <span
         aria-hidden
@@ -783,7 +783,7 @@ function MobileDockItem({
           <span
             aria-hidden
             className={cn(
-              "absolute z-20 flex items-center justify-center rounded-full bg-primary text-[9px] font-semibold text-primary-foreground ring-2",
+              "absolute z-20 flex items-center justify-center rounded-full bg-primary text-2xs font-semibold text-primary-foreground ring-2",
               isPill ? "ring-foreground" : "ring-background",
               typeof badge === "boolean"
                 ? "top-1 right-1.5 size-1.5"
@@ -796,7 +796,7 @@ function MobileDockItem({
       </span>
       <span
         className={cn(
-          "relative z-10 max-w-full truncate px-0.5 text-[10px] leading-tight font-medium",
+          "relative z-10 max-w-full truncate px-0.5 text-2xs leading-tight font-medium",
           !captioned && "sr-only",
         )}
       >
@@ -1063,7 +1063,7 @@ function MobileDockAction({ icon, label = "Quick actions", actions, onClick, cla
                       ease: m.ease.enter,
                     }}
                     className={cn(
-                      "pointer-events-none absolute top-full mt-1 whitespace-nowrap rounded-pill border border-line bg-surface-overlay px-2 py-0.5 text-[10px] leading-tight font-medium text-foreground shadow-overlay surface-overlay transition-colors group-hover:border-primary/40 group-hover:text-primary",
+                      "pointer-events-none absolute top-full mt-1 whitespace-nowrap rounded-pill border border-line bg-surface-overlay px-2 py-0.5 text-2xs leading-tight font-medium text-foreground shadow-overlay surface-overlay transition-colors group-hover:border-primary/40 group-hover:text-primary",
                       actionLabelAlign(x),
                     )}
                   >
@@ -1141,7 +1141,7 @@ function MobileDockDrawer({ heading, className, children, ...props }: MobileDock
               {heading ? (
                 <p
                   className={cn(
-                    "mb-2 px-1 text-[10px] font-medium tracking-wider uppercase",
+                    "mb-2 px-1 text-xs font-medium",
                     variant === "pill" ? "text-background/60" : "text-muted-foreground",
                   )}
                 >
@@ -1168,9 +1168,7 @@ function MobileDockDrawer({ heading, className, children, ...props }: MobileDock
       {...props}
     >
       <span aria-hidden className="mx-4 mb-2 block h-px bg-line" />
-      {heading ? (
-        <p className="mb-1.5 px-4 text-[10px] font-medium tracking-wider text-muted-foreground uppercase">{heading}</p>
-      ) : null}
+      {heading ? <p className="mb-1.5 px-4 text-xs font-medium text-muted-foreground">{heading}</p> : null}
       <div className="grid grid-cols-4 gap-y-1 px-2">{children}</div>
     </div>
   );
@@ -1214,7 +1212,7 @@ function MobileDockDrawerTrigger({
       {...props}
     >
       <span className="grid size-9 place-items-center [&_svg]:size-4.5">{icon ?? <MoreHorizontalIcon />}</span>
-      <span className={cn("max-w-full truncate text-[10px] leading-tight font-medium", !captioned && "sr-only")}>
+      <span className={cn("max-w-full truncate text-2xs leading-tight font-medium", !captioned && "sr-only")}>
         {label}
       </span>
     </button>

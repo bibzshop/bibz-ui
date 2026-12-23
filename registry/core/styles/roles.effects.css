@@ -86,6 +86,15 @@
   }
 }
 
+/* The lit top edge of the glass effect: light in both modes. */
+:root,
+[data-skin] {
+  --fx-rim: oklch(1 0 0 / 0.75);
+}
+:is(.dark, .dark :not([data-light], [data-light] *)):is([data-skin], :root) {
+  --fx-rim: oklch(1 0 0 / 0.13);
+}
+
 /* Opt-in frosted glass material — subtle, specular 1px top highlight, crisp edges. */
 .fx-glass {
   background-color: color-mix(in oklab, var(--surface-raised) 68%, transparent);
@@ -93,8 +102,8 @@
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   border-color: color-mix(in oklab, var(--foreground) 14%, transparent);
   box-shadow:
-    inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 15%, transparent),
-    0 8px 24px -16px color-mix(in oklab, var(--foreground) 20%, transparent);
+    inset 0 1px 0 0 var(--fx-rim),
+    0 8px 24px -16px color-mix(in oklab, var(--shade) 28%, transparent);
   transition:
     background-color var(--motion-duration-fast, 150ms) var(--motion-ease-standard, ease),
     border-color var(--motion-duration-fast, 150ms) var(--motion-ease-standard, ease),
@@ -106,8 +115,19 @@
   background-color: color-mix(in oklab, var(--surface-raised) 78%, transparent);
   border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
   box-shadow:
-    inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 22%, transparent),
-    0 10px 28px -16px color-mix(in oklab, var(--foreground) 26%, transparent);
+    inset 0 1px 0 0 var(--fx-rim),
+    0 10px 28px -16px color-mix(in oklab, var(--shade) 34%, transparent);
+}
+
+/* A selected row, however its component marks it: the quiet text inside takes the row's quiet ink. */
+:is(
+  .bg-selected,
+  [class~="data-selected:bg-selected"][data-selected]:not([data-selected="false"]),
+  [class~="data-[state=selected]:bg-selected"][data-state="selected"],
+  [class~="has-data-[state=checked]:bg-selected"]:has([data-state="checked"])
+) {
+  --muted-foreground: var(--fill-selected-muted);
+  --text-subtle: var(--fill-selected-muted);
 }
 
 /* Preserve contrast on primary/destructive filled buttons when wearing glass */
@@ -212,13 +232,67 @@
    composed ring and shadow, so the focus ring and the style's or the theme's
    shadow (`tweaks.shadow`) stay under the effect instead of being replaced. */
 
-/* 1. Glass: crisp 1px top specular rim on all aware controls + gentle frosted translucent
-   surface on cards, overlays, panels, and explicit `[data-fx-surface]` elements. */
-[data-effect="glass"] [data-fx-aware]:not([data-fx-effect]) {
-  backdrop-filter: blur(10px) saturate(140%);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
+/* 1. Glass: a crisp 1px specular rim on every control that has a body, and a gentle
+   frosted surface on cards, overlays, panels and explicit `[data-fx-surface]` elements.
+   What has no body at rest (a ghost button, a link, a tab, a row, the wrapper of a table, a
+   breadcrumb or a player) gets no rim: a lit edge with nothing under it reads as a stray
+   line. The blur is on the surfaces only: behind a filled control it shows nothing and
+   still costs one layer each. */
+[data-effect="glass"]
+  [data-fx-aware]:not(
+    [data-fx-effect],
+    [data-variant="ghost"],
+    [data-variant="link"],
+    [data-variant="line"],
+    [data-slot="accordion-item"],
+    [data-slot="accordion-trigger"],
+    [data-slot="action"],
+    [data-slot="action-loader"],
+    [data-slot="activity-feed"],
+    [data-slot="app-shell-home"],
+    [data-slot="auth-shell-main"],
+    [data-slot="avatar"],
+    [data-slot="big-calendar"],
+    [data-slot="branched-menu"],
+    [data-slot="breadcrumb"],
+    [data-slot="changelog-timeline"],
+    [data-slot="description-list"],
+    [data-slot="editable-preview"],
+    [data-slot="empty"],
+    [data-slot="gantt"],
+    [data-slot="integrations"],
+    [data-slot="markdown-editor-toolbar"],
+    [data-slot="media-player-seek"],
+    [data-slot="message-scroller"],
+    [data-slot="meter"],
+    [data-slot="mobile-dock"],
+    [data-slot="navigation-menu"],
+    [data-slot="notification-panel"],
+    [data-slot="onboarding"],
+    [data-slot="pace-bar"],
+    [data-slot="pagination"],
+    [data-slot="pagination-link"],
+    [data-slot="pricing"],
+    [data-slot="reasoning-trigger"],
+    [data-slot="run-row"],
+    [data-slot="sand-away"],
+    [data-slot="session-list-item"],
+    [data-slot="slider"],
+    [data-slot="spinner"],
+    [data-slot="status-indicator"],
+    [data-slot="status-mark"],
+    [data-slot="swipe-actions"],
+    [data-slot="table-container"],
+    [data-slot="tabs-list"],
+    [data-slot="tabs-trigger"],
+    [data-slot="toggle"],
+    [data-slot="toggle-group"],
+    [data-slot="user-avatar"],
+    [data-slot="user-menu-trigger"],
+    [data-slot="workspace-switcher-trigger"]
+  ) {
   box-shadow:
-    inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 12%, transparent),
+    inset 0 1px 0 0 var(--fx-rim),
     var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
 }
 
@@ -240,15 +314,40 @@
     [data-slot="hover-card-content"],
     [data-slot="select-content"],
     [data-slot="command"],
-    [data-slot="tabs-list"],
     [data-slot="flow-node"],
     [data-slot="flow-panel"]
-  )[data-fx-aware]:not([data-fx-effect]) {
-  background-color: color-mix(in oklab, var(--surface-raised) 74%, transparent);
+  )[data-fx-aware]:not([data-fx-effect], [data-slot="tabs-list"]) {
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  background-color: color-mix(in oklab, var(--fx-pane, var(--surface-raised)) var(--fx-pane-fill, 74%), transparent);
   border-color: color-mix(in oklab, var(--foreground) 13%, transparent);
   box-shadow:
-    inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 15%, transparent),
+    inset 0 1px 0 0 var(--fx-rim),
     var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+}
+
+/* What floats keeps its own surface and stays nearly opaque: a menu crosses
+   whatever is behind it, and its text must not pay for that. */
+[data-effect="glass"]
+  :is(
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="hover-card-content"],
+    [data-slot="select-content"]
+  ) {
+  --fx-pane: var(--surface-overlay);
+  --fx-pane-fill: 92%;
+}
+[data-effect="glass"]
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="drawer-content"]
+  ) {
+  --fx-pane: var(--surface-floating);
+  --fx-pane-fill: 94%;
 }
 
 [data-effect="glass"] [data-fx-aware]:not([data-fx-effect]):hover,

@@ -24,11 +24,11 @@ const badgeVariants = cva(
         link: "text-primary underline-offset-4 [a&]:hover:underline",
         soft: "border-primary/15 bg-primary/10 text-primary [a&]:hover:bg-primary/15",
         success: "border-success/25 bg-success/12 text-success [a&]:hover:bg-success/18",
-        warning: "border-warning/30 bg-warning/15 text-warning-ink dark:text-warning [a&]:hover:bg-warning/22",
+        warning: "border-warning/30 bg-warning/15 text-warning [a&]:hover:bg-warning/22",
         info: "border-info/25 bg-info/12 text-info [a&]:hover:bg-info/18",
       },
       size: {
-        sm: "px-1.5 py-0 text-[11px] leading-4 [&>svg]:size-2.5",
+        sm: "px-1.5 py-0 text-2xs leading-4 [&>svg]:size-2.5",
         md: "px-2 py-0.5 text-xs [&>svg]:size-3",
         lg: "px-2.5 py-1 text-xs [&>svg]:size-3.5",
       },

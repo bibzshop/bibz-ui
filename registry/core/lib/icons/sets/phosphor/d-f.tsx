@@ -14,6 +14,7 @@ import { EarSlash as PEarSlash } from "@phosphor-icons/react/dist/csr/EarSlash";
 import { Globe as PGlobe } from "@phosphor-icons/react/dist/csr/Globe";
 import { Pen as PPen } from "@phosphor-icons/react/dist/csr/Pen";
 import { Egg as PEgg } from "@phosphor-icons/react/dist/csr/Egg";
+import { EggCrack as PEggCrack } from "@phosphor-icons/react/dist/csr/EggCrack";
 import { Eject as PEject } from "@phosphor-icons/react/dist/csr/Eject";
 import { Elevator as PElevator } from "@phosphor-icons/react/dist/csr/Elevator";
 import { DotsThreeVertical as PDotsThreeVertical } from "@phosphor-icons/react/dist/csr/DotsThreeVertical";
@@ -71,6 +72,7 @@ export const icons: Table = {
   Earth: PGlobe,
   Edit2: PPen,
   Egg: PEgg,
+  EggCrack: PEggCrack,
   Eject: PEject,
   Elevator: PElevator,
   EllipsisVertical: PDotsThreeVertical,
@@ -97,7 +99,6 @@ export const icons: Table = {
   FilePlusCorner: PFilePlus,
   FileSearchCorner: PFileMagnifyingGlass,
   FileUp: PFileArrowUp,
-  FileVideoCamera: PFileVideo,
   FileWarning: PFileX,
   FileX: PFileX,
   FileXCorner: PFileX,

@@ -12,7 +12,7 @@
 "use client";
 
 import * as React from "react";
-
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { cn } from "@/registry/core/lib/utils";
 import {
   Graph,
@@ -146,6 +146,7 @@ export function GraphSocialNetwork({
     applyLayout(g, "force", { iterations: 120 });
     return g;
   }, [nodes, edges]);
+  const phone = useIsMobile();
   const [found, setFound] = React.useState<{ count: number; modularity: number } | null>(null);
 
   return (
@@ -160,8 +161,10 @@ export function GraphSocialNetwork({
       <Graph
         graph={graph}
         colorBy="community"
+        // Only the best connected grow past the size that earns a label.
+        nodeSize={{ by: "degree", range: phone ? [1.5, 7] : [2.5, 8] }}
         edgeSize={{ by: "weight", range: [0.4, 2] }}
-        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)]"
+        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)] max-sm:h-[30rem]"
       >
         <GraphCommunities resolution={resolution} onDetect={setFound} />
         <GraphLayout defaultType="circlepack" types={["circlepack", "force", "circular"]} duration={6000} />

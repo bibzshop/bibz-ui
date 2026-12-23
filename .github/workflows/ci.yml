@@ -3,23 +3,83 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# A new push to a pull request replaces the run of the previous one.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - &checkout
+        uses: actions/checkout@v7
+      - &pnpm
+        uses: pnpm/action-setup@v6
+      - &node
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - &install
+        run: pnpm install --frozen-lockfile
       - name: Generated files are up to date
         run: pnpm gen && git diff --exit-code
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The demos are most of the time: one job per primitive library.
+        include:
+          - name: demos on radix
+            args: tests/demos.test.tsx -t "on radix|registry item"
+          - name: demos on base-ui
+            args: tests/demos.test.tsx -t "on base-ui"
+          - name: demos on ui-sdk
+            args: tests/demos.test.tsx -t "on ui-sdk"
+          - name: the rest
+            args: --exclude tests/demos.test.tsx
+    name: test (${{ matrix.name }})
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - run: pnpm test ${{ matrix.args }}
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
       - run: pnpm registry:build
       - run: pnpm --filter @bibz/site build
+
+  # The package as an application meets it: its weight, then new Vite and Next projects
+  # and `shadcn add` from the built registry, in the runner's Chrome.
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
       - run: pnpm --filter @bibzshop/ui build
+      - run: pnpm size
+      - run: pnpm registry:build
+      - run: pnpm consume:check

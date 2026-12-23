@@ -1,8 +1,6 @@
 import * as React from "react";
 import { ActivityHeatmap, type ActivityHeatmapDay } from "@/registry/data/ui/activity-heatmap";
 
-export const layout = "padded";
-
 function buildActivityFixture(totalDays: number, endIso = "2026-06-30"): ActivityHeatmapDay[] {
   const [y = 2026, m = 6, d = 30] = endIso.split("-").map(Number);
   const end = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));

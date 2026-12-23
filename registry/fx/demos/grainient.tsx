@@ -1,30 +1,32 @@
 import { useState } from "react";
 
+import { Button } from "@/registry/base/ui/button";
+import { Pause, Play } from "@/registry/core/lib/icons";
 import { Grainient } from "@/registry/fx/ui/grainient";
+
+function Caption({ children }: { children: string }) {
+  return (
+    <div className="flex h-full items-end p-2">
+      <span className="rounded-(--card-radius) border border-line bg-surface-raised px-2 py-1 font-mono text-xs">
+        {children}
+      </span>
+    </div>
+  );
+}
 
 export default function GrainientDemo() {
   const [frozen, setFrozen] = useState(false);
   return (
-    <Grainient frozen={frozen} className="h-full min-h-80 w-full">
-      <div className="flex h-full flex-col justify-between p-8">
-        <div className="flex items-center justify-between">
-          <span className="rounded-full border border-line bg-surface-raised/80 px-3 py-1 font-mono text-xs text-foreground backdrop-blur-sm">
-            WebGL2 · Live palette
-          </span>
-          <button
-            type="button"
-            onClick={() => setFrozen((v) => !v)}
-            className="rounded-(--button-radius) border border-line bg-surface-raised/85 px-3 py-1.5 text-xs font-medium text-foreground shadow-(--card-shadow) backdrop-blur-sm transition-colors hover:bg-surface-raised"
-          >
-            {frozen ? "Resume motion" : "Freeze frame"}
-          </button>
-        </div>
-        <div className="max-w-md rounded-(--card-radius) border border-line bg-surface-raised/80 p-5 shadow-(--card-shadow) backdrop-blur-md">
-          <h3 className="font-semibold type-display text-foreground">Grainient</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Flowing domain-warped mesh with procedural film grain. Move the pointer to drift the field or click to send
-            a swirl ripple through it.
-          </p>
+    <Grainient frozen={frozen} className="h-full min-h-[inherit] w-full">
+      <div className="flex h-full min-h-[inherit] items-end p-4 sm:p-8">
+        <div className="w-full max-w-sm rounded-(--card-radius) border border-line bg-surface-raised p-5 shadow-(--card-shadow)">
+          <div className="text-xs text-muted-foreground">Now playing</div>
+          <h3 className="mt-1 text-xl font-semibold type-display">Slow Weather</h3>
+          <p className="text-sm text-muted-foreground">Ines Carrow · 4:12</p>
+          <Button size="sm" variant="outline" className="mt-4" onClick={() => setFrozen((v) => !v)}>
+            {frozen ? <Play /> : <Pause />}
+            {frozen ? "Play" : "Pause"}
+          </Button>
         </div>
       </div>
     </Grainient>
@@ -36,20 +38,12 @@ export const layout = "fullscreen";
 export const variants = {
   "Heavy grain": () => (
     <Grainient grainAmount={0.34} speed={0.8} className="h-48 rounded-(--card-radius)">
-      <div className="flex h-full items-end p-4">
-        <span className="rounded-(--card-radius) border border-line bg-surface-raised/80 px-2.5 py-1 font-mono text-xs backdrop-blur-sm">
-          grainAmount=0.34
-        </span>
-      </div>
+      <Caption>grainAmount=0.34</Caption>
     </Grainient>
   ),
   "Static film": () => (
     <Grainient grainAmount={0.22} grainAnimated={false} speed={0.6} className="h-48 rounded-(--card-radius)">
-      <div className="flex h-full items-end p-4">
-        <span className="rounded-(--card-radius) border border-line bg-surface-raised/80 px-2.5 py-1 font-mono text-xs backdrop-blur-sm">
-          grainAnimated=false
-        </span>
-      </div>
+      <Caption>grainAnimated=false</Caption>
     </Grainient>
   ),
   "Token override": () => (
@@ -58,20 +52,12 @@ export const variants = {
       speed={1.2}
       className="h-48 rounded-(--card-radius)"
     >
-      <div className="flex h-full items-end p-4">
-        <span className="rounded-(--card-radius) border border-line bg-surface-raised/80 px-2.5 py-1 font-mono text-xs backdrop-blur-sm">
-          colors=[chart-1, chart-4, primary]
-        </span>
-      </div>
+      <Caption>colors=[chart-1, chart-4, primary]</Caption>
     </Grainient>
   ),
   Frozen: () => (
     <Grainient frozen grainAmount={0.18} interactive={false} className="h-48 rounded-(--card-radius)">
-      <div className="flex h-full items-end p-4">
-        <span className="rounded-(--card-radius) border border-line bg-surface-raised/80 px-2.5 py-1 font-mono text-xs backdrop-blur-sm">
-          frozen=true
-        </span>
-      </div>
+      <Caption>frozen=true</Caption>
     </Grainient>
   ),
 };

@@ -5,7 +5,7 @@
  * time (`prepareRaycast`), and dropped with the geometry. No dependency:
  * flat typed arrays, a median split on the longest axis, a slab test per node.
  */
-import { type BufferGeometry, type Material, Matrix4, type Mesh, type Raycaster, Ray, Vector3 } from "three";
+import { type BufferGeometry, type Material, Matrix4, type Mesh, Ray, type Raycaster, Vector3 } from "three";
 
 const LEAF = 8;
 

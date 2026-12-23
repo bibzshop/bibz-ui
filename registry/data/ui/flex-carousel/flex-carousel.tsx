@@ -646,8 +646,9 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
       data-focused={focusedSlot !== null ? "true" : "false"}
       data-variant={variant}
       {...effectProps(effect)}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the stage itself takes the arrow keys
       tabIndex={0}
-      role="listbox"
+      role="group"
       aria-roledescription="carousel"
       aria-label="Flex carousel"
       onKeyDown={handleKeyDown}
@@ -675,7 +676,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
       {/* Top right controls */}
       {showControls ? (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
-          <span className="pointer-events-auto rounded-full border border-line surface-raised bg-surface-raised/85 px-2.5 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur-md">
+          <span className="pointer-events-auto rounded-full border border-line surface-raised bg-surface-raised/85 px-2.5 py-1 font-mono text-2xs text-muted-foreground backdrop-blur-md">
             {items.length > 0
               ? `${String(activeIndex + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`
               : "0 / 0"}
@@ -727,7 +728,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
         <div aria-live="polite" className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
           <div
             className={cn(
-              "pointer-events-auto flex w-full max-w-lg items-center justify-between gap-3 rounded-xl border border-line surface-raised bg-surface-raised/90 px-3.5 py-2 shadow-lg backdrop-blur-md transition-all duration-base ease-standard",
+              "pointer-events-auto flex w-full max-w-lg items-center justify-between gap-3 rounded-xl border border-line surface-raised bg-surface-raised/90 px-3.5 py-2 shadow-lg backdrop-blur-md",
               resolvedEffect === "glass" && "fx-glass",
             )}
           >
@@ -735,7 +736,7 @@ export function FlexCarousel<T extends FlexCarouselItem = FlexCarouselItem>({
               <div className="flex items-center gap-2">
                 <p className="truncate text-sm font-semibold text-foreground">{activeItem.title}</p>
                 {activeItem.badge ? (
-                  <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-medium text-primary">
+                  <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 font-mono text-2xs font-medium text-primary">
                     {activeItem.badge}
                   </span>
                 ) : null}

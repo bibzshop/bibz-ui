@@ -64,7 +64,7 @@ const DATA: Record<string, WidgetData> = {
   signups: {
     items: [
       { label: "This week", value: 1_284, delta: -3.2, trend: [180, 210, 190, 205, 170, 160, 169] },
-      { label: "Activation", value: 0.62, format: "percent", tone: "success" },
+      { label: "Error rate", value: 0.0042, format: "percent", decimals: 2, delta: -18, lowerIsBetter: true },
     ],
   },
   goals: {
@@ -194,7 +194,9 @@ export default function DashboardDemo() {
         <div className="min-w-0">
           <h2 className="type-display m-0 text-lg">Good morning, Mei</h2>
           <p className="m-0 text-sm text-muted-foreground">
-            {editing ? "Drag a tile by its header, resize it from its edges." : "Here is what moved since yesterday."}
+            {editing
+              ? "Drag a tile by its header, resize it from its edges, or use the arrow keys on its grip."
+              : "Here is what moved since yesterday."}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -445,6 +447,11 @@ export const props = [
     name: "tiles",
     type: "Record<key, TileState>",
     description: "`loading`, `ready` with the kind's payload, `empty` with a message, or `error`.",
+  },
+  {
+    name: "StatItem.decimals / lowerIsBetter",
+    type: "number / boolean",
+    description: "Digits after the point; a drop in green (errors, latency, churn).",
   },
   {
     name: "interaction",

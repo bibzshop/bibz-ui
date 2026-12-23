@@ -84,11 +84,10 @@ import IconLetterX from "@tabler/icons-react/icons/IconLetterX";
 import IconLetterY from "@tabler/icons-react/icons/IconLetterY";
 import IconLetterZ from "@tabler/icons-react/icons/IconLetterZ";
 import IconLineHeight from "@tabler/icons-react/icons/IconLineHeight";
-import IconLink from "@tabler/icons-react/icons/IconLink";
 import IconUnlink from "@tabler/icons-react/icons/IconUnlink";
+import IconLink from "@tabler/icons-react/icons/IconLink";
 import IconLinkOff from "@tabler/icons-react/icons/IconLinkOff";
 import IconListCheck from "@tabler/icons-react/icons/IconListCheck";
-import IconFilter from "@tabler/icons-react/icons/IconFilter";
 import IconIndentDecrease from "@tabler/icons-react/icons/IconIndentDecrease";
 import IconIndentIncrease from "@tabler/icons-react/icons/IconIndentIncrease";
 import IconListTree from "@tabler/icons-react/icons/IconListTree";
@@ -185,13 +184,11 @@ export const icons: Table = {
   LetterZ: IconLetterZ,
   Letters: IconLetterS,
   LineHeight: IconLineHeight,
-  Link2: IconLink,
   LinkBroken: IconUnlink,
   LinkHorizontal: IconLink,
   LinkHorizontalBroken: IconUnlink,
   LinkOff: IconLinkOff,
   ListCheck: IconListCheck,
-  ListFilter: IconFilter,
   ListIndentDecrease: IconIndentDecrease,
   ListIndentIncrease: IconIndentIncrease,
   ListTree: IconListTree,

@@ -1,7 +1,7 @@
 /**
- * AgentLauncher — the launch dialog: pick an agent from a strip of faces, see
- * it big (it types while you type), adjust model, permission mode and project
- * from chips, write the task, launch. Presentational: it reports the choice
+ * AgentLauncher — the launch dialog: pick an agent from a strip of faces (it
+ * types while you type), write the task, adjust model, permission mode and
+ * project under it, launch. Presentational: it reports the choice
  * through `onLaunch`, it runs nothing. Adapted from Maestro
  * (`features/agents/launcher.tsx`), Leo's own code: the stores, RPC, launch
  * card and i18n became props.
@@ -59,6 +59,7 @@ export interface AgentLauncherLabels {
   project: string;
   noProject: string;
   prompt: (agent: string) => string;
+  /** The launch button's tooltip. */
   keys: string;
   launch: string;
   launching: string;
@@ -75,7 +76,7 @@ const DEFAULT_LABELS: AgentLauncherLabels = {
   project: "Project",
   noProject: "No project",
   prompt: (agent) => `What should ${agent} do?`,
-  keys: "↵ launch · ⇧↵ new line",
+  keys: "Enter launches, Shift+Enter is a new line",
   launch: "Launch",
   launching: "Launching…",
 };
@@ -84,32 +85,32 @@ const MODES: readonly LaunchPermissionMode[] = ["normal", "plan", "acceptEdits",
 
 function Chip({
   label,
+  value,
   icon,
   danger,
-  children,
   items,
 }: {
   label: string;
+  value: string;
   icon: React.ReactNode;
   danger?: boolean;
-  children: React.ReactNode;
   items: { key: string; label: React.ReactNode; onSelect: () => void }[];
 }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={label}
+        aria-label={`${label}: ${value}`}
         data-slot="agent-launcher-chip"
         data-danger={danger || undefined}
         className={cn(
-          "inline-flex h-6 max-w-full cursor-pointer items-center gap-1 rounded-(--badge-radius) border border-line px-2 text-xs font-medium text-muted-foreground outline-none",
-          "hover:bg-accent/50 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-3 [&_svg]:shrink-0",
-          "data-danger:border-destructive/40 data-danger:bg-destructive/10 data-danger:text-destructive",
+          "inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-(--field-radius) px-2 text-xs pointer-coarse:h-10 font-medium text-muted-foreground outline-none",
+          "transition-colors duration-fast hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0",
+          "data-danger:text-destructive",
         )}
       >
         {icon}
-        <span className="truncate">{children}</span>
-        <ChevronDown aria-hidden="true" className="opacity-60" />
+        <span className="truncate">{value}</span>
+        <ChevronDown aria-hidden="true" className="size-3!" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-48">
         {items.map((item) => (
@@ -213,15 +214,15 @@ function AgentLauncherPanel({
               role="tab"
               data-agent={a.id}
               aria-selected={active}
-              aria-label={a.name}
               title={a.name}
               tabIndex={active ? 0 : -1}
               onClick={() => choose(a.id)}
               className={cn(
                 "shrink-0 cursor-pointer rounded-full border-2 border-transparent p-0.5 outline-none transition-colors",
-                "focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-selected:border-primary",
+                "focus-visible:ring-2 focus-visible:ring-ring aria-selected:border-primary",
               )}
             >
+              <span className="sr-only">{a.name}</span>
               <AgentAvatar
                 name={a.name}
                 {...(a.look ? { look: a.look } : {})}
@@ -233,12 +234,12 @@ function AgentLauncherPanel({
           );
         })}
       </div>
-      <div className="flex flex-col items-center gap-4 p-4 sm:flex-row sm:items-start">
+      <div className="flex items-center gap-3 p-4">
         <div
           data-slot="agent-launcher-stage"
           {...effectProps(effect)}
           className={cn(
-            "grid h-28 w-44 shrink-0 place-items-center rounded-(--card-radius) border border-line/60 bg-muted",
+            "grid h-16 w-20 shrink-0 place-items-center overflow-hidden rounded-(--field-radius) bg-muted",
             effectClass(effect),
           )}
         >
@@ -246,42 +247,15 @@ function AgentLauncherPanel({
             look={agent.look ?? DEFAULT_BOT_LOOK}
             mood={pending ? "celebrating" : typing ? "working" : "idle"}
             work="typing"
-            size={64}
+            size={40}
             seed={11}
           />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-2 self-stretch">
+        <div className="min-w-0 flex-1">
           <div className="m-0 truncate text-base font-medium">{agent.name}</div>
           {agent.description ? (
             <p className="m-0 line-clamp-2 text-sm text-muted-foreground">{agent.description}</p>
           ) : null}
-          <div className="flex flex-wrap gap-1.5">
-            <Chip
-              label={l.model}
-              icon={<Cpu aria-hidden="true" />}
-              items={[
-                { key: "", label: l.defaultModel, onSelect: () => setModel(undefined) },
-                ...models.map((m) => ({ key: m.id, label: m.name, onSelect: () => setModel(m.id) })),
-              ]}
-            >
-              <span className="font-mono">{modelName}</span>
-            </Chip>
-            <Chip
-              label={l.mode}
-              icon={<ShieldCheck aria-hidden="true" />}
-              danger={permission === "bypassPermissions"}
-              items={MODES.map((m) => ({ key: m, label: l.modes[m], onSelect: () => setMode(m) }))}
-            >
-              {l.modes[permission]}
-            </Chip>
-            <Chip
-              label={l.project}
-              icon={<Folder aria-hidden="true" />}
-              items={projects.map((p) => ({ key: p.value, label: p.label, onSelect: () => setProject(p.value) }))}
-            >
-              {projects.find((p) => p.value === project)?.label ?? l.noProject}
-            </Chip>
-          </div>
         </div>
       </div>
       <div className="flex flex-col gap-2 px-4 pb-4">
@@ -302,13 +276,36 @@ function AgentLauncherPanel({
             }
           }}
           className={cn(
-            "w-full resize-none rounded-(--field-radius) border border-input bg-field p-3 text-sm shadow-(--field-shadow) outline-none",
-            "placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            "w-full resize-none rounded-(--field-radius) border border-input bg-field p-3 text-sm outline-none transition-[border-color,box-shadow] duration-fast pointer-coarse:text-base",
+            "placeholder:text-muted-foreground focus-visible:border-line-strong focus-visible:ring-[3px] focus-visible:ring-ring/25",
           )}
         />
-        <div className="flex items-center gap-3">
-          <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">{l.keys}</span>
-          <Button onClick={launch} disabled={pending || prompt.trim() === ""}>
+        <div className="flex flex-wrap items-center gap-1">
+          <div className="-ml-2 flex min-w-0 flex-1 flex-wrap items-center">
+            <Chip
+              label={l.model}
+              value={modelName}
+              icon={<Cpu aria-hidden="true" />}
+              items={[
+                { key: "", label: l.defaultModel, onSelect: () => setModel(undefined) },
+                ...models.map((m) => ({ key: m.id, label: m.name, onSelect: () => setModel(m.id) })),
+              ]}
+            />
+            <Chip
+              label={l.mode}
+              value={l.modes[permission]}
+              icon={<ShieldCheck aria-hidden="true" />}
+              danger={permission === "bypassPermissions"}
+              items={MODES.map((m) => ({ key: m, label: l.modes[m], onSelect: () => setMode(m) }))}
+            />
+            <Chip
+              label={l.project}
+              value={projects.find((p) => p.value === project)?.label ?? l.noProject}
+              icon={<Folder aria-hidden="true" />}
+              items={projects.map((p) => ({ key: p.value, label: p.label, onSelect: () => setProject(p.value) }))}
+            />
+          </div>
+          <Button size="sm" onClick={launch} disabled={pending || prompt.trim() === ""} title={l.keys}>
             <Play aria-hidden="true" />
             {pending ? l.launching : l.launch}
           </Button>

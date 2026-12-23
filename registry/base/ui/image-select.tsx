@@ -192,6 +192,12 @@ export function ImageSelect({
     [options],
   );
 
+  /** The columns really shown: fewer on a narrow screen. */
+  const rowLength = () => {
+    const top = itemRefs.current[0]?.offsetTop;
+    return Math.max(1, itemRefs.current.filter((item) => item && item.offsetTop === top).length);
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, idx: number, opt: ImageSelectOption) => {
     switch (event.key) {
       case "ArrowRight":
@@ -204,11 +210,11 @@ export function ImageSelect({
         break;
       case "ArrowDown":
         event.preventDefault();
-        moveFocus(idx, columns);
+        moveFocus(idx, rowLength());
         break;
       case "ArrowUp":
         event.preventDefault();
-        moveFocus(idx, -columns);
+        moveFocus(idx, -rowLength());
         break;
       case "Home":
         event.preventDefault();
@@ -240,7 +246,9 @@ export function ImageSelect({
       className={cn("grid w-full gap-3", COLUMN_CLASSES[columns], className)}
       {...props}
     >
-      {name ? selected.map((val) => <input key={val} type="hidden" name={name} value={val} />) : null}
+      {name
+        ? selected.map((val) => <input key={val} type="hidden" name={name} disabled={disabled} value={val} />)
+        : null}
 
       {options.map((opt, idx) => {
         const isSelected = selectedSet.has(opt.value);
@@ -277,6 +285,8 @@ export function ImageSelect({
                     src={opt.src}
                     alt={opt.alt ?? opt.label}
                     draggable={false}
+                    loading="lazy"
+                    decoding="async"
                     className="block size-full object-cover"
                   />
                 )}
@@ -293,7 +303,7 @@ export function ImageSelect({
                 >
                   <span
                     data-slot="image-select-badge"
-                    className="fx-glass inline-flex items-center rounded-pill border border-line px-2 py-0.5 font-mono text-[10px] font-medium text-foreground shadow-xs"
+                    className="fx-glass inline-flex items-center rounded-pill border border-line px-2 py-0.5 text-2xs font-medium text-foreground shadow-xs"
                   >
                     {opt.badge}
                   </span>
@@ -336,7 +346,7 @@ export function ImageSelect({
                   >
                     <span className="truncate text-xs font-medium text-foreground">{opt.label}</span>
                     {opt.description ? (
-                      <span className="line-clamp-1 text-[11px] text-muted-foreground">{opt.description}</span>
+                      <span className="line-clamp-1 text-2xs text-muted-foreground">{opt.description}</span>
                     ) : null}
                   </div>
                 </div>
@@ -351,7 +361,7 @@ export function ImageSelect({
               >
                 <span className="truncate text-xs font-medium text-foreground">{opt.label}</span>
                 {opt.description ? (
-                  <span className="line-clamp-1 text-[11px] text-muted-foreground">{opt.description}</span>
+                  <span className="line-clamp-1 text-2xs text-muted-foreground">{opt.description}</span>
                 ) : null}
               </div>
             ) : null}
@@ -359,7 +369,7 @@ export function ImageSelect({
         );
 
         const surfaceClass = cn(
-          "relative flex w-full flex-col overflow-hidden rounded-(--card-radius) border-line bg-surface-raised surface-raised text-left transition-colors",
+          "relative flex w-full flex-col overflow-hidden rounded-(--card-radius) border-line bg-surface-raised surface-raised text-left transition-[border-color,box-shadow] duration-fast ease-standard hover:border-line-strong",
           effectClass(resolvedEffect),
           isSelected && "border-primary",
           isAfterglow &&
@@ -388,7 +398,7 @@ export function ImageSelect({
             onClick={() => toggleOption(opt)}
             onKeyDown={(event) => handleKeyDown(event, idx, opt)}
             className={cn(
-              "group outline-none disabled:pointer-events-none disabled:opacity-45",
+              "group outline-none transition-[border-color,box-shadow,scale] duration-fast ease-standard active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50 motion-reduced:active:scale-100",
               notch
                 ? "relative flex w-full flex-col text-left"
                 : cn(surfaceClass, "border focus-visible:ring-2 focus-visible:ring-ring"),
@@ -440,7 +450,7 @@ export function ImageSelect({
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: m.reduced ? 1 : 0.99 }}
                       transition={m.spring.snappy}
-                      className="pointer-events-none absolute inset-0 z-20 rounded-(--card-radius) ring-2 ring-inset ring-primary"
+                      className="pointer-events-none absolute inset-0 z-20 rounded-(--card-radius) ring-1 ring-inset ring-primary"
                     />
                   ) : null}
                 </AnimatePresence>

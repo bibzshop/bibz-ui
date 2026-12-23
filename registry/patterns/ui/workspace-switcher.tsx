@@ -20,7 +20,7 @@
  */
 import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
-import { Button } from "@/registry/base/ui/button";
+import { Button, buttonVariants } from "@/registry/base/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -39,6 +39,7 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
 import { Input } from "@/registry/base/ui/input";
+import { chordKeys } from "@/registry/base/ui/kbd";
 import { Label } from "@/registry/base/ui/label";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { Check, ChevronsUpDown, MailPlus, Plus } from "@/registry/core/lib/icons";
@@ -65,6 +66,7 @@ export interface WorkspaceInvitation {
 export interface WorkspaceSwitcherLabels {
   trigger: string;
   workspaces: string;
+  current: string;
   personal: string;
   team: string;
   invitations: string;
@@ -85,6 +87,7 @@ export interface WorkspaceSwitcherLabels {
 export const WORKSPACE_SWITCHER_LABELS: WorkspaceSwitcherLabels = {
   trigger: "Switch workspace",
   workspaces: "Workspaces",
+  current: "Current",
   personal: "Personal space",
   team: "Team workspace",
   invitations: "Invitations",
@@ -101,6 +104,9 @@ export const WORKSPACE_SWITCHER_LABELS: WorkspaceSwitcherLabels = {
   confirm: "Create",
   creating: "Creating…",
 };
+
+/** "⌘1" on a Mac, "Ctrl+1" elsewhere. The menu only renders in the browser, so there is nothing to mismatch. */
+const shortcut = (n: number) => (chordKeys("Mod+Digit1")[0]?.[0] === "mod" ? `⌘${n}` : `Ctrl+${n}`);
 
 const slugify = (name: string) =>
   name
@@ -153,6 +159,8 @@ export interface WorkspaceSwitcherProps {
   labels?: Partial<WorkspaceSwitcherLabels>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** `false` leaves the page behind scrollable and clickable. */
+  modal?: boolean;
   /** Material surface effect modifier. */
   effect?: EffectProp;
   className?: string;
@@ -170,6 +178,7 @@ function WorkspaceSwitcher({
   labels: labelsProp,
   open,
   onOpenChange,
+  modal,
   effect,
   className,
 }: WorkspaceSwitcherProps) {
@@ -197,6 +206,15 @@ function WorkspaceSwitcher({
     return () => window.removeEventListener("keydown", onKey);
   }, [workspaces, setActive]);
 
+  const answer = async (id: string, accept: boolean) => {
+    setAnswering(id);
+    try {
+      await onAnswerInvitation?.(id, accept);
+    } finally {
+      setAnswering(null);
+    }
+  };
+
   if (!current) return null;
   const kindLabel = (w: Workspace) => w.plan ?? (w.kind === "personal" ? l.personal : l.team);
 
@@ -206,10 +224,9 @@ function WorkspaceSwitcher({
       <button
         type="button"
         data-slot="workspace-switcher-trigger"
-        aria-label={`${l.trigger}: ${current.name}`}
         {...effectProps(effect)}
         className={cn(
-          "flex min-w-0 cursor-pointer items-center gap-2.5 rounded-(--nav-radius) text-start text-sm outline-none transition-colors duration-fast ease-standard hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent",
+          "flex min-w-0 items-center gap-2.5 rounded-(--nav-radius) text-start text-sm outline-none transition-colors duration-fast ease-standard hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent",
           trigger === "row"
             ? "w-full p-2 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0"
             : "h-9 px-1.5",
@@ -222,7 +239,7 @@ function WorkspaceSwitcher({
           className={trigger === "compact" ? "size-6" : "group-data-[collapsible=icon]:size-8"}
         />
         <span className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
-          <span className="truncate font-semibold">{current.name}</span>
+          <span className="truncate font-medium">{current.name}</span>
           {trigger === "row" ? (
             <span className="truncate text-xs text-muted-foreground">{kindLabel(current)}</span>
           ) : null}
@@ -231,11 +248,12 @@ function WorkspaceSwitcher({
           <span
             role="img"
             aria-label={`${invitations.length} ${l.invitations.toLowerCase()}`}
-            className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] font-medium text-primary-foreground tabular-nums group-data-[collapsible=icon]:hidden"
+            className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-medium text-primary-foreground tabular-nums group-data-[collapsible=icon]:hidden"
           >
             {invitations.length}
           </span>
         ) : null}
+        <span className="sr-only">{l.trigger}</span>
         <ChevronsUpDown
           aria-hidden
           className="size-4 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
@@ -248,10 +266,10 @@ function WorkspaceSwitcher({
 
   return (
     <>
-      <DropdownMenu open={open} onOpenChange={onOpenChange}>
+      <DropdownMenu open={open} onOpenChange={onOpenChange} modal={modal}>
         <DropdownMenuTrigger asChild>{triggerNode}</DropdownMenuTrigger>
         <DropdownMenuContent data-slot="workspace-switcher-content" align="start" effect={effect} className="w-72">
-          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{l.workspaces}</DropdownMenuLabel>
+          <DropdownMenuLabel>{l.workspaces}</DropdownMenuLabel>
           {workspaces.map((w, i) => (
             <DropdownMenuItem key={w.id} onSelect={() => setActive(w.id)} className="gap-2.5">
               <WorkspaceLogo workspace={w} className="size-7" />
@@ -259,24 +277,25 @@ function WorkspaceSwitcher({
                 <span className="truncate">{w.name}</span>
                 <span className="truncate text-xs text-muted-foreground">{kindLabel(w)}</span>
               </span>
-              {w.id === current.id ? <Check aria-label="Current" className="text-primary" /> : null}
-              {i < 9 ? <DropdownMenuShortcut>⌘{i + 1}</DropdownMenuShortcut> : null}
+              {w.id === current.id ? (
+                <Check aria-label={l.current} className="ml-auto" />
+              ) : i < 9 ? (
+                <DropdownMenuShortcut>{shortcut(i + 1)}</DropdownMenuShortcut>
+              ) : null}
             </DropdownMenuItem>
           ))}
 
           {invitations.length > 0 ? (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                {l.invitations}
-              </DropdownMenuLabel>
+              <DropdownMenuLabel>{l.invitations}</DropdownMenuLabel>
               {invitations.map((inv) => (
-                // Not a menu item: its two buttons must not close the menu.
                 <div
                   key={inv.id}
+                  role="group"
+                  aria-label={inv.name}
                   data-slot="workspace-invitation"
                   className="flex gap-2.5 px-2 py-1.5"
-                  onKeyDown={(e) => e.stopPropagation()}
                 >
                   <MailPlus aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <div className="min-w-0 flex-1">
@@ -285,35 +304,19 @@ function WorkspaceSwitcher({
                       <p className="truncate text-xs text-muted-foreground">{l.invitedBy(inv.from, inv.role)}</p>
                     ) : null}
                     <div className="mt-1.5 flex gap-1.5">
-                      <Button
-                        size="xs"
+                      <InvitationAnswer
+                        accept
+                        label={l.join}
+                        name={inv.name}
                         disabled={answering === inv.id}
-                        onClick={async () => {
-                          setAnswering(inv.id);
-                          try {
-                            await onAnswerInvitation?.(inv.id, true);
-                          } finally {
-                            setAnswering(null);
-                          }
-                        }}
-                      >
-                        {l.join}
-                      </Button>
-                      <Button
-                        size="xs"
-                        variant="ghost"
+                        onAnswer={() => void answer(inv.id, true)}
+                      />
+                      <InvitationAnswer
+                        label={l.decline}
+                        name={inv.name}
                         disabled={answering === inv.id}
-                        onClick={async () => {
-                          setAnswering(inv.id);
-                          try {
-                            await onAnswerInvitation?.(inv.id, false);
-                          } finally {
-                            setAnswering(null);
-                          }
-                        }}
-                      >
-                        {l.decline}
-                      </Button>
+                        onAnswer={() => void answer(inv.id, false)}
+                      />
                     </div>
                   </div>
                 </div>
@@ -343,6 +346,39 @@ function WorkspaceSwitcher({
         />
       ) : null}
     </>
+  );
+}
+
+/** Join or Decline: a menu item that looks like a button, so the arrow keys reach it; the menu stays open. */
+function InvitationAnswer({
+  accept = false,
+  label,
+  name,
+  disabled,
+  onAnswer,
+}: {
+  accept?: boolean;
+  label: string;
+  name: string;
+  disabled: boolean;
+  onAnswer: () => void;
+}) {
+  return (
+    <DropdownMenuItem
+      aria-label={`${label} ${name}`}
+      disabled={disabled}
+      onSelect={(event) => {
+        event.preventDefault();
+        onAnswer();
+      }}
+      className={cn(
+        buttonVariants({ size: "xs", variant: accept ? "default" : "ghost" }),
+        "min-h-0 pointer-coarse:min-h-9",
+        accept && "focus:bg-primary focus:text-primary-foreground focus:ring-[3px] focus:ring-ring/50",
+      )}
+    >
+      {label}
+    </DropdownMenuItem>
   );
 }
 

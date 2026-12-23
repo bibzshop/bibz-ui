@@ -1,323 +1,298 @@
 /**
- * The studio's state. `useStudio` edits the site's theme live, with an undo
- * history, a change log and a "before" you can hold to compare. Small stores
- * link the control bubble to the stage without re-rendering either: `touch`
- * (which values the last change moved), `focus` (the control under the
- * pointer) and `dock` (where the bubble sits). Successive moves of one control
- * (a slider drag) merge into one undo step.
+ * The studio's state: the site's theme edited live, an undo history, the
+ * "before" you hold to compare, the parts locked while shuffling, and the
+ * themes kept on this device. A value that moves (a slider, a colour) is a
+ * `draft`: painted on the stage at once, written to React when it settles.
  */
-import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { type Theme, useTheme } from "@/registry/core/lib/theme";
-import { type Change, diffThemes } from "./describe";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { parseTheme, type Theme, useTheme } from "@/registry/core/lib/theme";
+import { diffThemes } from "./describe";
+import { cancelPaint, paint, replayFrames } from "./live";
+import { decodeTheme, keepLocked, PARTS, type Part, same } from "./theme-ops";
 
 export type ThemeUpdate = Theme | ((current: Theme) => Theme);
 
-export const MODES = ["look", "style", "color", "material", "motion", "atmosphere", "type", "export"] as const;
-export type StudioMode = (typeof MODES)[number];
+/* ── what is kept on the device ──────────────────────────────────────────── */
 
-export interface LogEntry {
-  readonly id: number;
-  readonly at: number;
-  readonly changes: readonly Change[];
-}
-
-/* ── stores ──────────────────────────────────────────────────────────────── */
-
-function signal<T>(initial: T, persist?: string) {
+function stored<T>(key: string, initial: T, read: (raw: unknown) => T) {
   let value = initial;
-  if (persist) {
-    try {
-      const raw = localStorage.getItem(persist);
-      if (raw !== null) value = { ...initial, ...(JSON.parse(raw) as T) };
-    } catch {
-      // Unreadable storage: the default stands.
-    }
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw !== null) value = read(JSON.parse(raw));
+  } catch {
+    // Unreadable storage: the default stands.
   }
   const listeners = new Set<() => void>();
+  const subscribe = (l: () => void) => {
+    listeners.add(l);
+    return () => {
+      listeners.delete(l);
+    };
+  };
   return {
     get: () => value,
-    set(next: T | ((current: T) => T)) {
-      value = typeof next === "function" ? (next as (current: T) => T)(value) : next;
-      if (persist) {
-        try {
-          localStorage.setItem(persist, JSON.stringify(value));
-        } catch {
-          // Full or blocked storage: the choice lasts for the visit.
-        }
+    set(next: T) {
+      value = next;
+      try {
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        // Full or blocked storage: the choice lasts for the visit.
       }
       for (const l of listeners) l();
     },
-    subscribe(l: () => void) {
-      listeners.add(l);
-      return () => {
-        listeners.delete(l);
-      };
-    },
+    use: () => useSyncExternalStore(subscribe, () => value),
   };
 }
 
-interface Signal<T> {
-  get: () => T;
-  subscribe: (l: () => void) => () => void;
-}
-
-function useSignal<T, S>(s: Signal<T>, select: (value: T) => S): S {
-  const read = () => select(s.get());
-  return useSyncExternalStore(s.subscribe, read, read);
-}
-
-/** The values the last change moved (`material.frost`, `radius`…) and a counter that ticks on every change. */
-export const touch = signal<{ readonly keys: readonly string[]; readonly n: number }>({ keys: [], n: 0 });
-/**
- * The control under the pointer or the keyboard focus: its key, so the stage can point at what it
- * reaches, and its name and explanation, for the bubble's footer.
- */
-export const focus = signal<{ readonly key: string | null; readonly label?: string; readonly hint?: string }>({
-  key: null,
-});
-export const useFocus = () => useSignal(focus, (f) => f);
-
-export type DockSide = "l" | "r";
-export type DockRow = "t" | "m" | "b";
-export interface Dock {
-  readonly side: DockSide;
-  readonly row: DockRow;
-  readonly open: boolean;
-}
-export const dock = signal<Dock>({ side: "r", row: "b", open: true }, "bibz-studio-dock");
-export const useDock = () => useSignal(dock, (d) => d);
-
-/**
- * What picking a style does: take its whole look (`keep` false) or keep the
- * user's colours, faces, icons and effects. `mine` holds what "its whole look"
- * replaced, so "keep mine" can bring it back.
- */
-export const styleKeep = signal<{ readonly keep: boolean; readonly mine?: Partial<Theme> }>(
-  { keep: false },
-  "bibz-studio-style-keep",
+export const locks = stored<readonly Part[]>("bibz-studio-locks", [], (raw) =>
+  PARTS.map((p) => p.id).filter((p) => Array.isArray(raw) && raw.includes(p)),
 );
-export const useStyleKeep = () => useSignal(styleKeep, (s) => s);
+export const toggleLock = (part: Part) => {
+  const now = locks.get();
+  locks.set(now.includes(part) ? now.filter((p) => p !== part) : [...now, part]);
+};
 
-export type ExportFormat = "json" | "css" | "registry";
-export const exportFormat = signal<{ readonly format: ExportFormat }>({ format: "json" });
-export const useExportFormat = () => useSignal(exportFormat, (f) => f.format);
-
-/** `material.frost` is reached by the patterns `material.frost` and `material`. */
-export const reaches = (patterns: readonly string[], key: string) =>
-  patterns.some((p) => key === p || key.startsWith(`${p}.`));
-
-/** A tick that changes each time a change moves one of `patterns` (0 until then). */
-export function useTouched(patterns: readonly string[]): number {
-  const last = useRef(0);
-  return useSignal(touch, (t) => {
-    if (t.n !== last.current && t.keys.some((k) => reaches(patterns, k))) last.current = t.n;
-    return last.current;
-  });
+export interface SavedTheme {
+  readonly id: string;
+  readonly theme: Theme;
 }
-
-/** Whether the control under the pointer reaches one of `patterns`. */
-export const useFocused = (patterns: readonly string[]): boolean =>
-  useSignal(focus, (f) => f.key !== null && reaches(patterns, f.key));
-
-/** Runs `play` shortly after a change moves one of `patterns`: the stage replays what the control drives. */
-export function useAutoplay(patterns: readonly string[], play: () => void, delay = 260) {
-  const tick = useTouched(patterns);
-  const fn = useRef(play);
-  fn.current = play;
-  useEffect(() => {
-    if (tick === 0) return;
-    const id = window.setTimeout(() => fn.current(), delay);
-    return () => window.clearTimeout(id);
-  }, [tick, delay]);
-}
-
-/** Announces a change that is not a theme change (a "play" button in the bubble). */
-export const announce = (...keys: string[]) => touch.set((t) => ({ keys, n: t.n + 1 }));
-
-/* ── which values a change moved ─────────────────────────────────────────── */
-
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
-function keysOf(prefix: string, a: object | undefined, b: object | undefined): string[] {
-  const x = (a ?? {}) as Record<string, unknown>;
-  const y = (b ?? {}) as Record<string, unknown>;
-  return [...new Set([...Object.keys(x), ...Object.keys(y)])]
-    .filter((k) => !same(x[k], y[k]))
-    .map((k) => `${prefix}.${k}`);
-}
-
-export function touchedKeys(a: Theme, b: Theme): string[] {
-  const out: string[] = [];
-  const add = (changed: boolean, key: string) => {
-    if (changed) out.push(key);
-  };
-  add(a.name !== b.name, "name");
-  add(a.skin !== b.skin, "skin");
-  add(a.mode !== b.mode, "mode");
-  add(a.palette !== b.palette, "palette");
-  add(a.hue !== b.hue, "hue");
-  add(a.chroma !== b.chroma, "chroma");
-  add(a.effect !== b.effect, "effect");
-  add(a.texture !== b.texture, "texture");
-  add(a.motion !== b.motion, "reduced");
-  if (typeof a.animation === "object" && typeof b.animation === "object")
-    out.push(...keysOf("motion", a.animation, b.animation).filter((k) => k !== "motion.name"));
-  else add(!same(a.animation, b.animation), "animation");
-  add(a.material.id !== b.material.id, "material.id");
-  if (a.material.id === b.material.id) out.push(...keysOf("material", a.material.params, b.material.params));
-  add(a.material.reveal !== b.material.reveal, "reveal");
-  add(a.atmosphere.backdrop !== b.atmosphere.backdrop, "backdrop");
-  add(!same(a.atmosphere.colors, b.atmosphere.colors), "backdrop.colors");
-  out.push(...keysOf("finish", a.atmosphere.targets, b.atmosphere.targets));
-  add(a.atmosphere.vignette !== b.atmosphere.vignette, "vignette");
-  add(a.atmosphere.glow !== b.atmosphere.glow, "glow");
-  add(a.tweaks.radius !== b.tweaks.radius, "radius");
-  add(a.tweaks.shadow !== b.tweaks.shadow, "shadow");
-  out.push(...keysOf("color", a.tweaks.colors, b.tweaks.colors), ...keysOf("color", a.tweaks.dark, b.tweaks.dark));
-  out.push(...keysOf("icons", a.icons, b.icons), ...keysOf("font", a.fonts, b.fonts));
-  // A whole theme replaced (a look, a drawn theme, a revert): nothing to point at. Counted by
-  // layer, so a colour scheme (five colours in two modes) or a style's whole look still points.
-  const keys = [...new Set(out)];
-  return new Set(keys.map((k) => k.split(".")[0])).size > 9 ? ["look"] : keys;
-}
+export const saved = stored<readonly SavedTheme[]>("bibz-studio-saved", [], (raw) =>
+  Array.isArray(raw)
+    ? raw.flatMap((x: { id?: unknown; theme?: unknown }) =>
+        typeof x?.id === "string" ? [{ id: x.id, theme: parseTheme(x.theme) }] : [],
+      )
+    : [],
+);
 
 /* ── the theme, with history ─────────────────────────────────────────────── */
 
+/** Successive steps of one control (arrow keys on a slider, typing a name) are one undo. */
 const MERGE_MS = 900;
-const LIMIT = 80;
+/** How long a colour rests before it is written. */
+const SETTLE_MS = 320;
+const LIMIT = 100;
+
+interface Step {
+  readonly theme: Theme;
+  /** The whole look the theme was tuned from. */
+  readonly look: Theme;
+}
+
+export interface Notice {
+  readonly id: number;
+  readonly text: string;
+  readonly action?: { readonly label: string; readonly run: () => void };
+}
+
+/** The theme a link carries (`/theme#t=…`), read once. */
+const sharedTheme = () => decodeTheme(/^#t=(.+)$/.exec(window.location.hash)?.[1]);
 
 export function useStudio() {
-  const { theme: live, setTheme } = useTheme();
-  // While "before" is held the site shows an older theme; the studio keeps editing the real one.
-  const held = useRef<Theme | null>(null);
-  const [peeking, setPeeking] = useState(false);
-  const theme = held.current ?? live;
-  const [origin] = useState(theme);
-  const [past, setPast] = useState<Theme[]>([]);
-  const [future, setFuture] = useState<Theme[]>([]);
-  const [log, setLog] = useState<LogEntry[]>([]);
+  const { theme, setTheme } = useTheme();
+  const now = useRef(theme);
+  now.current = theme;
+  const draftRef = useRef<Theme | null>(null);
+  const settle = useRef(0);
+  const look = useRef(theme);
   const last = useRef<{ keys: string; at: number } | null>(null);
-  const nextId = useRef(1);
+  const [past, setPast] = useState<readonly Step[]>([]);
+  const [future, setFuture] = useState<readonly Step[]>([]);
+  const [peeking, setPeeking] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [said, setSaid] = useState("");
 
-  const record = useCallback((from: Theme, to: Theme, mergeable: boolean) => {
-    const changes = diffThemes(from, to);
-    if (changes.length === 0) return false;
-    const keys = changes.map((c) => c.key).join("|");
-    const now = Date.now();
-    const merge = mergeable && last.current?.keys === keys && now - last.current.at < MERGE_MS;
-    last.current = { keys, at: now };
-    setLog((entries) => {
-      const entry = { id: nextId.current++, at: now, changes };
-      return merge && entries[0]
-        ? [{ ...entry, id: entries[0].id }, ...entries.slice(1)]
-        : [entry, ...entries].slice(0, LIMIT);
-    });
-    if (!merge) setPast((p) => [...p, from].slice(-LIMIT));
-    return true;
+  const say = useCallback((text: string, action?: Notice["action"]) => {
+    setNotice({ id: performance.now(), text, action });
   }, []);
 
-  const show = useCallback(
-    (from: Theme, to: Theme) => {
-      held.current = null;
-      setPeeking(false);
-      touch.set((t) => ({ keys: touchedKeys(from, to), n: t.n + 1 }));
+  const write = useCallback(
+    (to: Theme) => {
+      window.clearTimeout(settle.current);
+      draftRef.current = null;
+      cancelPaint();
+      now.current = to;
       setTheme(to);
     },
     [setTheme],
   );
 
-  const update = useCallback(
-    (next: ThemeUpdate) => {
-      const to = typeof next === "function" ? next(theme) : next;
-      if (record(theme, to, true)) setFuture([]);
-      show(theme, to);
+  /** One change, written and undoable. `whole` = a new look: what "before" compares with from now on. */
+  const edit = useCallback(
+    (update: ThemeUpdate, { whole = false }: { whole?: boolean } = {}) => {
+      const from = now.current;
+      const to = typeof update === "function" ? update(draftRef.current ?? from) : update;
+      const changes = diffThemes(from, to);
+      if (changes.length === 0) {
+        // Nothing moved in the end: the stage goes back to what is written.
+        if (draftRef.current) paint(from);
+        draftRef.current = null;
+        return;
+      }
+      const keys = changes.map((c) => c.key).join("|");
+      const at = Date.now();
+      const merge = !whole && last.current?.keys === keys && at - last.current.at < MERGE_MS;
+      last.current = { keys, at };
+      const step = { theme: from, look: look.current };
+      if (!merge) setPast((p) => [...p, step].slice(-LIMIT));
+      setFuture([]);
+      setSaid(changes.length > 3 ? `Now ${to.name}` : changes.map((c) => c.text).join(", "));
+      if (whole) look.current = to;
+      write(to);
+      if (whole) replayFrames();
     },
-    [theme, record, show],
+    [write],
   );
 
-  const step = useCallback(
-    (to: Theme, word: "Undo" | "Redo") => {
+  /** A value on the move: painted, not written. Call `commit` when it is let go, or let it settle. */
+  const draft = useCallback(
+    (update: (current: Theme) => Theme, settles = false) => {
+      draftRef.current = update(draftRef.current ?? now.current);
+      paint(draftRef.current);
+      window.clearTimeout(settle.current);
+      if (settles) settle.current = window.setTimeout(() => draftRef.current && edit(draftRef.current), SETTLE_MS);
+    },
+    [edit],
+  );
+  const commit = useCallback(() => {
+    if (draftRef.current) edit(draftRef.current);
+  }, [edit]);
+
+  /** A whole look, minus what is locked. */
+  const wear = useCallback((next: Theme) => edit((t) => keepLocked(t, next, locks.get()), { whole: true }), [edit]);
+
+  const travel = useCallback(
+    (list: readonly Step[], word: string) => {
+      const step = list.at(-1);
+      if (!step) return;
       last.current = null;
-      setLog((entries) => [
-        {
-          id: nextId.current++,
-          at: Date.now(),
-          changes: diffThemes(theme, to).map((c) => ({ ...c, text: `${word}: ${c.text}` })),
-        },
-        ...entries,
-      ]);
-      show(theme, to);
+      const here = { theme: now.current, look: look.current };
+      if (word === "Undone") {
+        setPast((p) => p.slice(0, -1));
+        setFuture((f) => [...f, here]);
+      } else {
+        setFuture((f) => f.slice(0, -1));
+        setPast((p) => [...p, here]);
+      }
+      const changes = diffThemes(now.current, step.theme);
+      setSaid(`${word}: ${changes.length > 3 ? step.theme.name : changes.map((c) => c.text).join(", ")}`);
+      look.current = step.look;
+      write(step.theme);
+      if (changes.length > 3) replayFrames();
     },
-    [theme, show],
+    [write],
   );
+  const undo = useCallback(() => travel(past, "Undone"), [travel, past]);
+  const redo = useCallback(() => travel(future, "Redone"), [travel, future]);
 
-  const undo = useCallback(() => {
-    const prev = past.at(-1);
-    if (!prev) return;
-    setPast((p) => p.slice(0, -1));
-    setFuture((f) => [theme, ...f]);
-    step(prev, "Undo");
-  }, [past, theme, step]);
-
-  const redo = useCallback(() => {
-    const next = future[0];
-    if (!next) return;
-    setFuture((f) => f.slice(1));
-    setPast((p) => [...p, theme]);
-    step(next, "Redo");
-  }, [future, theme, step]);
-
-  /** Back to the theme the site had when the studio opened. */
-  const revert = useCallback(() => {
-    last.current = null;
-    if (record(theme, origin, false)) setFuture([]);
-    show(theme, origin);
-  }, [theme, origin, record, show]);
-
-  /** The theme as it was one step ago (or at opening), shown while `on`. */
-  const before = past.at(-1) ?? origin;
+  // Before = the look you started tuning from; right after picking one, the theme you had.
+  const before = same(look.current, theme) ? past.at(-1)?.theme : look.current;
+  const canPeek = before !== undefined && !same(before, theme);
   const peek = useCallback(
     (on: boolean) => {
-      if (on && !held.current && !same(before, theme)) {
-        held.current = theme;
-        setPeeking(true);
-        setTheme(before);
-      } else if (!on && held.current) {
-        const back = held.current;
-        held.current = null;
-        setPeeking(false);
-        setTheme(back);
-      }
+      if (on && !before) return;
+      setPeeking(on);
+      paint(on && before ? before : now.current);
     },
-    [before, theme, setTheme],
+    [before],
   );
 
-  return {
-    theme,
-    update,
-    undo,
-    redo,
-    revert,
-    peek,
-    peeking,
-    canPeek: peeking || !same(before, theme),
-    origin,
-    log,
-    canUndo: past.length > 0,
-    canRedo: future.length > 0,
-  };
+  // A shared link is worn once, then leaves the address bar: a reload keeps later changes.
+  useEffect(() => {
+    const read = () => {
+      const shared = sharedTheme();
+      if (!shared) return;
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      if (same(shared, now.current)) return;
+      const mine = now.current;
+      edit(shared, { whole: true });
+      say(`Opened "${shared.name}" from a link.`, { label: "Back to mine", run: () => edit(mine, { whole: true }) });
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [edit, say]);
+
+  useEffect(() => () => window.clearTimeout(settle.current), []);
+
+  /** Keeps the theme on this device, under its name. */
+  const save = useCallback(() => {
+    const t = now.current;
+    const list = saved.get();
+    const known = list.find((s) => s.theme.name === t.name);
+    saved.set(
+      known
+        ? list.map((s) => (s === known ? { ...s, theme: t } : s))
+        : [{ id: crypto.randomUUID(), theme: t }, ...list],
+    );
+    say(known ? `Updated "${t.name}".` : `Saved "${t.name}" on this device.`);
+  }, [say]);
+  const forget = useCallback(
+    (id: string) => {
+      const list = saved.get();
+      const gone = list.find((s) => s.id === id);
+      if (!gone) return;
+      saved.set(list.filter((s) => s !== gone));
+      say(`Deleted "${gone.theme.name}".`, { label: "Undo", run: () => saved.set(list) });
+    },
+    [say],
+  );
+
+  return useMemo(
+    () => ({
+      theme,
+      edit,
+      draft,
+      commit,
+      wear,
+      undo,
+      redo,
+      canUndo: past.length > 0,
+      canRedo: future.length > 0,
+      peek,
+      peeking,
+      canPeek,
+      save,
+      forget,
+      notice,
+      setNotice,
+      say,
+      said,
+    }),
+    [
+      theme,
+      edit,
+      draft,
+      commit,
+      wear,
+      undo,
+      redo,
+      past,
+      future,
+      peek,
+      peeking,
+      canPeek,
+      save,
+      forget,
+      notice,
+      say,
+      said,
+    ],
+  );
 }
 
 export type Studio = ReturnType<typeof useStudio>;
+export const StudioContext = createContext<Studio | null>(null);
 
-export interface StudioValue extends Studio {
-  readonly mode: StudioMode;
-  readonly setMode: (mode: StudioMode) => void;
-}
-
-export const StudioContext = createContext<StudioValue | null>(null);
-
-export function useStudioContext(): StudioValue {
+export function useStudioContext(): Studio {
   const value = useContext(StudioContext);
   if (!value) throw new Error("useStudioContext must be used inside the studio page");
   return value;

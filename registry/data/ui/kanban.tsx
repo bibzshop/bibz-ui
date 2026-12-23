@@ -25,7 +25,8 @@
  * `onColumnsChange` is set (`columns` is the order, default the value's keys).
  * Swimlanes: `lanes` + `getLane`, one `KanbanLane` per lane repeating the
  * columns; a card stays in its lane unless `setLane` is given.
- * The board measures its own width: stacked below 42rem, side by side above.
+ * The board measures its own width: below 42rem the columns scroll sideways and
+ * snap one at a time; above, they share the width.
  * Keyboard: arrows move focus between cards; Space or Enter picks one up, the
  * arrows carry it, Space or Enter drops it, Escape cancels.
  */
@@ -355,6 +356,7 @@ export interface KanbanBoardProps extends React.ComponentProps<"div"> {
 export function KanbanBoard({ label, fill = false, className, onKeyDown, children, ...rest }: KanbanBoardProps) {
   const { lanes } = useKanbanContext("KanbanBoard");
   const manager = useDragDropManager();
+  const dragging = !!useDragOperation().source;
   return (
     <FillContext.Provider value={fill}>
       <div data-slot="kanban" className={cn("@container/kanban flex min-w-0", fill && "min-h-0 flex-1")}>
@@ -362,6 +364,8 @@ export function KanbanBoard({ label, fill = false, className, onKeyDown, childre
           role="group"
           aria-label={label}
           data-slot="kanban-board"
+          // Snap points fight the auto-scroll that follows a card to the next column.
+          data-dragging={dragging || undefined}
           {...rest}
           onKeyDown={(event) => {
             onKeyDown?.(event);
@@ -373,10 +377,11 @@ export function KanbanBoard({ label, fill = false, className, onKeyDown, childre
             to.focus();
           }}
           className={cn(
-            "flex min-w-0 flex-1 gap-3",
+            // `relative` holds the hidden text of its cards: without it, that text widens the page.
+            "relative flex min-w-0 flex-1 gap-3",
             lanes
               ? "flex-col overflow-x-auto"
-              : "snap-x snap-mandatory flex-row overflow-x-auto overscroll-x-contain pb-1 @2xl/kanban:snap-none",
+              : "snap-x snap-mandatory data-dragging:snap-none flex-row overflow-x-auto overscroll-x-contain pb-1 @2xl/kanban:snap-none",
             fill && "min-h-0 overflow-y-auto",
             fill && !lanes && "@2xl/kanban:overflow-y-hidden",
             className,
@@ -489,11 +494,20 @@ export interface KanbanColumnProps extends React.ComponentProps<"section"> {
 /** A column: a drop target holding a header and the cards. Inside a `KanbanLane`, the lane's cell of that column. */
 export function KanbanColumn(props: KanbanColumnProps) {
   const lane = React.useContext(LaneContext);
-  return lane === null ? <BoardColumn {...props} /> : <LaneCell {...props} lane={lane} />;
+  const { sortableColumns } = useKanbanContext("KanbanColumn");
+  if (lane !== null) return <LaneCell {...props} lane={lane} />;
+  return sortableColumns ? <SortableColumn {...props} /> : <FixedColumn {...props} />;
 }
 
-function BoardColumn({ id, ...props }: KanbanColumnProps) {
-  const { columns, sortableColumns, cell } = useKanbanContext("KanbanColumn");
+/** A column that stays put is only a drop target: dnd-kit would announce a draggable one as a button. */
+function FixedColumn({ id, ...props }: KanbanColumnProps) {
+  const { cell } = useKanbanContext("KanbanColumn");
+  const { ref } = useDroppable({ id, type: "column", accept: "card", collisionPriority: 1 });
+  return <ColumnShell {...props} id={id} group={id} count={cell(id).length} ref={ref} />;
+}
+
+function SortableColumn({ id, ...props }: KanbanColumnProps) {
+  const { columns, cell } = useKanbanContext("KanbanColumn");
   const transition = useSortableTransition();
   const sortable = useSortable({
     id,
@@ -501,7 +515,6 @@ function BoardColumn({ id, ...props }: KanbanColumnProps) {
     type: "column",
     accept: ["card", "column"],
     collisionPriority: 1,
-    disabled: { draggable: !sortableColumns },
     transition,
   });
   return (
@@ -511,7 +524,7 @@ function BoardColumn({ id, ...props }: KanbanColumnProps) {
       group={id}
       count={cell(id).length}
       ref={sortable.ref}
-      handleRef={sortableColumns ? sortable.handleRef : undefined}
+      handleRef={sortable.handleRef}
       dragging={sortable.isDragging}
     />
   );
@@ -592,14 +605,15 @@ function ColumnShell({
               ? "w-[78%] shrink-0 snap-start @2xl/kanban:w-60"
               : "w-[78%] shrink-0 snap-start @2xl/kanban:w-auto @2xl/kanban:min-w-36 @2xl/kanban:flex-1 @2xl/kanban:basis-0",
           fill && "@2xl/kanban:min-h-0",
-          over && "bg-primary/5 shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-primary)_50%,transparent)]",
+          over &&
+            "bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-surface-sunken))] shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-primary)_50%,transparent)]",
           dragging && "opacity-60",
           effectClass(resolvedEffect),
           className,
         )}
       >
         {caption && (
-          <span className="px-3 pt-2 text-[11px] font-medium text-muted-foreground @2xl/kanban:hidden">{caption}</span>
+          <span className="px-3 pt-2 text-2xs font-medium text-muted-foreground @2xl/kanban:hidden">{caption}</span>
         )}
         {children}
       </section>
@@ -648,9 +662,7 @@ export function KanbanColumnHeader({
     <>
       {icon}
       {!closed && <span className="max-w-full min-w-0 truncate text-sm font-medium text-foreground">{title}</span>}
-      <span className="shrink-0 font-mono text-sm font-medium whitespace-nowrap text-muted-foreground tabular-nums">
-        {shown}
-      </span>
+      <span className="shrink-0 text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums">{shown}</span>
       {!closed && meta}
     </>
   );
@@ -778,12 +790,14 @@ export function KanbanCard({ id, asChild, effect: effectProp, className, ...rest
       tabIndex={0}
       {...rest}
       className={cn(
-        "cursor-grab touch-manipulation select-none transition-[box-shadow,border-color,opacity,transform] duration-fast ease-standard active:cursor-grabbing data-dragging:opacity-40",
-        !asChild &&
-          cn(
-            "rounded-(--card-radius) border border-line surface-card bg-card text-sm text-card-foreground shadow-(--card-shadow) hover:border-line-strong",
-            density === "compact" ? "p-2.5" : "p-3",
-          ),
+        "cursor-grab touch-manipulation select-none transition-[background-color,border-color,box-shadow,opacity] duration-fast ease-standard active:cursor-grabbing",
+        asChild
+          ? "data-dragging:opacity-40"
+          : cn(
+              // Lifted, the card leaves an empty slot of its own size: where it will land.
+              "rounded-(--card-radius) border border-line surface-card bg-card text-sm text-card-foreground shadow-(--card-shadow) hover:border-line-strong data-dragging:border-dashed data-dragging:border-line-strong data-dragging:bg-muted/50 data-dragging:shadow-none data-dragging:[&>*]:invisible",
+              density === "compact" ? "p-2.5" : "p-3",
+            ),
         className,
       )}
     />
@@ -808,19 +822,19 @@ export interface KanbanOverlayProps<T extends KanbanItem> {
   className?: string;
 }
 
-/** What follows the pointer while a card is dragged; the card stays in place, faded, as the drop marker. */
+/** What follows the pointer while a card is dragged; its empty slot stays in place, where it will land. */
 export function KanbanOverlay<T extends KanbanItem>({ children, className }: KanbanOverlayProps<T>) {
   const { itemById, effect } = useKanbanContext("KanbanOverlay");
   return (
     <SortableOverlay disabled={(source) => source?.type === "column"}>
       {(id, source) => {
         const item = source.type === "column" ? undefined : itemById(id);
-        // The tilt and shadow go on the copy, not on dnd-kit's wrapper (which is there even at rest).
+        // The lift, tilt and shadow go on the copy, not on dnd-kit's wrapper (which is there even at rest).
         return item ? (
           <div
             {...effectProps(effect)}
             className={cn(
-              "rotate-1 cursor-grabbing rounded-(--card-radius) shadow-overlay transition-transform duration-fast",
+              "rotate-1 scale-[1.02] cursor-grabbing rounded-(--card-radius) shadow-overlay transition-[scale,rotate,box-shadow] duration-base ease-enter starting:rotate-0 starting:scale-100 starting:shadow-none in-data-dnd-dropping:rotate-0 in-data-dnd-dropping:scale-100 in-data-dnd-dropping:shadow-none motion-reduced:rotate-0 motion-reduced:scale-100 motion-reduced:transition-none",
               effectClass(effect),
               className,
             )}

@@ -1,55 +1,64 @@
 /**
- * Landing hero: a background effect, animated text, a staggered grid of poster cards
- * Add: mesh-gradient text-reveal stagger poster-card button
- * Effects sit behind content in a `relative` box. Animated components obey reduced motion by themselves.
+ * Landing page: hero, features and footer
+ * Add: landing-hero landing-features landing-footer
+ * Three templates one under the other. Show the product: the hero's `children` and each feature's `stage` take a real piece of your interface, a picture or a clip. An effect behind the hero: `mesh-gradient`, `dither`; words that arrive: `text-reveal`.
  */
-import { Button } from "@/registry/base/ui/button";
-import { ArrowRight } from "@/registry/core/lib/icons";
-import { MeshGradient } from "@/registry/fx/ui/mesh-gradient";
-import { Stagger } from "@/registry/motion/ui/stagger";
-import { TextReveal } from "@/registry/motion/ui/text-reveal";
-import {
-  PosterCard,
-  PosterCardContent,
-  PosterCardMedia,
-  PosterCardMeta,
-  PosterCardTitle,
-} from "@/registry/patterns/ui/poster-card";
+import { LandingFeatures } from "@/registry/blocks/ui/landing-features";
+import { LandingFooter } from "@/registry/blocks/ui/landing-footer";
+import { LandingHero, LandingNotebook, LandingNotebookLine } from "@/registry/blocks/ui/landing-hero";
+import { ListTodo } from "@/registry/core/lib/icons";
 
-const FILMS = [
-  { id: "arrival", title: "Arrival", meta: "2016 · Sci-fi", poster: "/posters/arrival.jpg" },
-  { id: "heat", title: "Heat", meta: "1995 · Crime", poster: "/posters/heat.jpg" },
-];
+const BRAND = "Fieldnote";
 
 export default function Landing() {
   return (
     <main>
-      <section className="relative overflow-hidden px-6 py-24 text-center">
-        <MeshGradient opacity={0.7} />
-        <div className="relative">
-          <TextReveal as="h1" by="words" className="text-5xl font-semibold tracking-tight type-display">
-            Every film you love, in one place
-          </TextReveal>
-          <Button size="lg" className="mt-8">
-            Start watching <ArrowRight />
-          </Button>
-        </div>
-      </section>
-      <Stagger className="grid grid-cols-2 gap-4 p-6 sm:grid-cols-4">
-        {FILMS.map((film) => (
-          <PosterCard key={film.id} asChild>
-            <a href={`/films/${film.id}`}>
-              <PosterCardMedia>
-                <img src={film.poster} alt="" />
-              </PosterCardMedia>
-              <PosterCardContent>
-                <PosterCardTitle>{film.title}</PosterCardTitle>
-                <PosterCardMeta>{film.meta}</PosterCardMeta>
-              </PosterCardContent>
-            </a>
-          </PosterCard>
-        ))}
-      </Stagger>
+      <LandingHero
+        brand={{ name: BRAND, href: "/" }}
+        links={[
+          { label: "Features", href: "#features" },
+          { label: "Pricing", href: "/pricing" },
+        ]}
+        signIn={{ label: "Sign in", href: "/login" }}
+        title="Meetings end. The notes keep working."
+        description="Fieldnote follows every line your team writes down, until it is done or no longer true."
+        primaryAction={{ label: "Start a notebook", href: "/signup" }}
+        footnote="Free for three people, no card."
+      >
+        <LandingNotebook title="Pricing sync" date="Tuesday, December 8">
+          <LandingNotebookLine index={0} noteIcon={<ListTodo />} note="Became a task for Hugo.">
+            Two customers asked for yearly invoices. <mark>Hugo checks what billing can export.</mark>
+          </LandingNotebookLine>
+        </LandingNotebook>
+      </LandingHero>
+      <LandingFeatures
+        id="features"
+        title="Nothing to file"
+        features={[
+          {
+            id: "tasks",
+            title: "Tasks find their owner",
+            description: "Say who and when; it lands on their list.",
+            stage: <img src="/product/tasks.png" alt="A task taken from a sentence of the notes" />,
+          },
+          {
+            id: "answers",
+            title: "Ask what was decided",
+            description: "Every answer quotes the meeting it comes from.",
+            stage: <img src="/product/answers.png" alt="An answer with its two sources" />,
+          },
+        ]}
+      />
+      <LandingFooter
+        brand={BRAND}
+        title="Write the next one here."
+        primaryAction={{ label: "Start a notebook", href: "/signup" }}
+        groups={[
+          { title: "Product", links: [{ label: "Pricing", href: "/pricing" }] },
+          { title: "Company", links: [{ label: "Contact", href: "/contact" }] },
+        ]}
+        legal="© 2026 Fieldnote"
+      />
     </main>
   );
 }

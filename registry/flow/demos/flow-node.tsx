@@ -150,7 +150,7 @@ function PipelineNode({ id, data }: NodeProps<PipelineNodeType>) {
         <FlowNodeContent>
           <p className="text-xs leading-relaxed text-muted-foreground">{data.detail}</p>
         </FlowNodeContent>
-        <FlowNodeFooter className="justify-between font-mono text-[0.6875rem]">
+        <FlowNodeFooter className="justify-between font-mono text-2xs">
           <span>{data.badge}</span>
           <span>{data.meta}</span>
         </FlowNodeFooter>
@@ -723,7 +723,7 @@ function SlotsNodeView() {
             </FlowNodeBadge>
             <FlowNodeBadge>json</FlowNodeBadge>
           </div>
-          <span className="font-mono text-[0.6875rem]">84 ms</span>
+          <span className="font-mono text-2xs">84 ms</span>
         </FlowNodeFooter>
         <FlowHandle type="source" position={Position.Right} />
       </FlowNode>

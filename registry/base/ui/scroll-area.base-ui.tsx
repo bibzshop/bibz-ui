@@ -10,7 +10,7 @@
  */
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import * as React from "react";
-
+import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
 import { renderPart } from "@/registry/core/lib/render-part";
 import { cn } from "@/registry/core/lib/utils";
 
@@ -42,6 +42,7 @@ function ScrollArea({
   dir?: "ltr" | "rtl";
   asChild?: boolean;
 }) {
+  const viewport = useScrollFocus<HTMLDivElement>();
   const [shown, setShown] = React.useState(false);
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   React.useEffect(() => () => clearTimeout(timer.current), []);
@@ -80,8 +81,9 @@ function ScrollArea({
         {...props}
       >
         <ScrollAreaPrimitive.Viewport
+          ref={viewport}
           data-slot="scroll-area-viewport"
-          className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1"
+          className="size-full rounded-[inherit] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
           onScroll={() => {
             if (type !== "scroll") return;
             show();
@@ -131,7 +133,10 @@ function ScrollBar({
       }}
       {...props}
     >
-      <ScrollAreaPrimitive.Thumb data-slot="scroll-area-thumb" className="relative flex-1 rounded-full bg-thumb" />
+      <ScrollAreaPrimitive.Thumb
+        data-slot="scroll-area-thumb"
+        className="relative flex-1 rounded-full bg-thumb transition-colors duration-fast before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-6 before:min-w-4 before:-translate-1/2 hover:bg-subtle-foreground active:bg-muted-foreground"
+      />
     </ScrollAreaPrimitive.Scrollbar>
   );
 }

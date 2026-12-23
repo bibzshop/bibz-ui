@@ -112,6 +112,7 @@ export default function DataTableDemo() {
   const [rows, setRows] = React.useState(SERVICES);
   return (
     <DataTable
+      locale="en-US"
       profile={profile}
       data={rows}
       searchable
@@ -256,6 +257,7 @@ const files = defineGrid<Folder>({
 export const variants = {
   "Faceted filters and saved views": () => (
     <DataTable
+      locale="en-US"
       profile={faceted}
       data={SERVICES}
       searchable
@@ -268,6 +270,7 @@ export const variants = {
   ),
   "Tree rows": () => (
     <DataTable
+      locale="en-US"
       profile={files}
       data={FILES}
       getSubRows={(r) => r.children}
@@ -279,6 +282,7 @@ export const variants = {
   ),
   "Rich cells": () => (
     <DataTable
+      locale="en-US"
       profile={defineGrid<Service>({
         ...profile,
         columns: {
@@ -317,6 +321,7 @@ export const variants = {
   ),
   "10,000 rows (virtual)": () => (
     <DataTable
+      locale="en-US"
       profile={profile}
       data={MANY}
       pagination={false}
@@ -327,10 +332,15 @@ export const variants = {
       overrides={{ rowDetail: (row) => <pre className="text-xs">{JSON.stringify(row, null, 2)}</pre> }}
     />
   ),
-  "Reorderable columns": () => <DataTable profile={profile} data={SERVICES} reorderableColumns />,
-  "Server mode": () => <DataTable profile={profile} fetcher={fetchServices} searchable />,
+  "Sticky header": () => (
+    <DataTable locale="en-US" profile={profile} data={SERVICES} pagination={false} maxHeight="20rem" selectable />
+  ),
+  Loading: () => <DataTable profile={profile} data={[]} loading searchable />,
+  "Reorderable columns": () => <DataTable locale="en-US" profile={profile} data={SERVICES} reorderableColumns />,
+  "Server mode": () => <DataTable locale="en-US" profile={profile} fetcher={fetchServices} searchable />,
   "Detail sheet": () => (
     <DataTable
+      locale="en-US"
       profile={{ ...profile, density: "comfortable" }}
       data={SERVICES.slice(0, 6)}
       overrides={{
@@ -354,6 +364,7 @@ export const variants = {
     return (
       <div className="flex flex-col gap-3">
         <DataTable
+          locale="en-US"
           profile={profile}
           data={SERVICES}
           enableColumnVisibility
@@ -364,7 +375,9 @@ export const variants = {
       </div>
     );
   },
-  Empty: () => <DataTable profile={profile} data={[]} searchable labels={{ empty: "No services yet." }} />,
+  Empty: () => (
+    <DataTable locale="en-US" profile={profile} data={[]} searchable labels={{ empty: "No services yet." }} />
+  ),
 };
 
 export const props = [
@@ -407,6 +420,24 @@ export const props = [
     name: "onStateChange",
     type: "(state: DataTableState) => void",
     description: "Layout changes, for the caller to persist.",
+  },
+  {
+    name: "maxHeight",
+    type: "number | string",
+    description: "Scroll the rows in a box this tall, under a sticky header.",
+  },
+  {
+    name: "loading",
+    type: "boolean",
+    default: "false",
+    description:
+      "Client mode: skeleton rows while the first rows load, a thin progress bar over the ones already there.",
+  },
+  { name: "label", type: "string", description: "The table's name for a screen reader; default the profile's id." },
+  {
+    name: "locale",
+    type: "string",
+    description: 'The locale of dates and numbers ("en-US"); default the reader\'s own.',
   },
   { name: "labels", type: "Partial<DataTableLabels>", description: "Every string, English by default." },
   { name: "pagination", type: "boolean", default: "true", description: "False: every row, no pager (client mode)." },

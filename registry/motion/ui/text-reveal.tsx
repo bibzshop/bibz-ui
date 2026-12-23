@@ -12,7 +12,7 @@ import { splitText } from "animejs";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
-import { type AnimeContext, type Trigger, useAnime } from "@/registry/motion/lib/anime";
+import { type AnimeContext, cascade, graphemes, type Trigger, useAnime } from "@/registry/motion/lib/anime";
 
 export type TextRevealEffect = "rise" | "blur" | "clip" | "fade";
 
@@ -28,18 +28,19 @@ export interface TextRevealProps extends Omit<React.HTMLAttributes<HTMLElement>,
   duration?: number;
 }
 
-const GAP = { chars: 0.5, words: 1.6, lines: 3 } as const;
+/** Gap between units, in steps of the style's stagger. */
+const GAP = { chars: 0.4, words: 0.9, lines: 1.8 } as const;
 
 function keyframes(effect: TextRevealEffect, distance: number): Record<string, (number | string)[]> {
   switch (effect) {
     case "clip":
       return { translateY: ["110%", "0%"] };
     case "blur":
-      return { opacity: [0, 1], filter: ["blur(10px)", "blur(0px)"], translateY: [distance, 0] };
+      return { opacity: [0, 1], filter: ["blur(6px)", "blur(0px)"], translateY: [distance, 0] };
     case "fade":
       return { opacity: [0, 1] };
     default:
-      return { opacity: [0, 1], translateY: [distance * 3, 0], rotate: [4, 0] };
+      return { opacity: [0, 1], translateY: [distance * 1.5, 0] };
   }
 }
 
@@ -59,15 +60,16 @@ export function TextReveal({
   const ref = useAnime<HTMLElement>(
     (ctx: AnimeContext<HTMLElement>) => {
       const { roles } = ctx;
-      const params = {
+      const params = (count: number) => ({
         ...keyframes(effect, roles.distance),
-        duration: duration ?? roles.duration.slower * 1.8,
+        duration: duration ?? roles.duration.slower * 1.3,
         ease: roles.ease.enter,
-        delay: ctx.stagger(stagger ?? roles.stagger * GAP[by], { start: delay }),
+        delay: ctx.stagger(stagger ?? cascade(roles.stagger * GAP[by], count), { start: delay }),
         autoplay: false,
-      };
+      });
       if (by !== "lines") {
-        ctx.start(ctx.animate(ctx.root.querySelectorAll("[data-unit]"), params), trigger, { once });
+        const units = ctx.root.querySelectorAll("[data-unit]");
+        ctx.start(ctx.animate(units, params(units.length)), trigger, { once });
         return;
       }
       const target = ctx.root.querySelector<HTMLElement>("[data-lines]");
@@ -82,7 +84,7 @@ export function TextReveal({
       split.addEffect(({ lines }: { lines: HTMLElement[] }) => {
         if (played) return;
         played = true;
-        ctx.start(ctx.animate(lines, params), trigger, { once });
+        ctx.start(ctx.animate(lines, params(lines.length)), trigger, { once });
       });
       return () => split.revert();
     },
@@ -118,7 +120,7 @@ export function TextReveal({
             if (by === "words") return unit(word, i);
             return (
               <span key={i} className="inline-block whitespace-nowrap">
-                {Array.from(word).map((ch, j) => unit(ch, j))}
+                {graphemes(word).map((ch, j) => unit(ch, j))}
               </span>
             );
           })}

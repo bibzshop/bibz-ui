@@ -51,6 +51,7 @@ import IconMouse from "@tabler/icons-react/icons/IconMouse";
 import IconMouseOff from "@tabler/icons-react/icons/IconMouseOff";
 import IconNavigation from "@tabler/icons-react/icons/IconNavigation";
 import IconNavigationOff from "@tabler/icons-react/icons/IconNavigationOff";
+import IconNetwork from "@tabler/icons-react/icons/IconNetwork";
 import IconNfc from "@tabler/icons-react/icons/IconNfc";
 import IconNumbers from "@tabler/icons-react/icons/IconNumbers";
 import IconNut from "@tabler/icons-react/icons/IconNut";
@@ -114,6 +115,7 @@ export const icons: Table = {
   Navigation: IconNavigation,
   NavigationOff: IconNavigationOff,
   NavigationVertical: IconNavigation,
+  Network: IconNetwork,
   Nfc: IconNfc,
   Numbers: IconNumbers,
   Nut: IconNut,

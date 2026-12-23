@@ -200,13 +200,11 @@ function LiveCard({
   );
 }
 
-export const layout = "padded";
-
 export default function AgentCardDemo() {
   const [selected, setSelected] = React.useState("builder");
   return (
     <AgentCardGroup className="grid w-full grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-4">
-      {AGENTS.map((agent) => (
+      {AGENTS.slice(0, 4).map((agent) => (
         <LiveCard key={agent.id} agent={agent} selected={selected === agent.id} onSelect={(a) => setSelected(a.id)} />
       ))}
     </AgentCardGroup>
@@ -304,8 +302,19 @@ export const props = [
   {
     name: "AgentCard color",
     type: "string",
-    description:
-      "The agent's colour (a theme role): a faint glow and a top hairline. agentColorOf(look) gives the look's.",
+    description: "The agent's colour (a theme role). agentColorOf(look) gives the look's.",
+  },
+  {
+    name: "AgentCard glow",
+    type: "boolean",
+    default: "false",
+    description: "A faint glow and a top hairline in the agent's colour.",
+  },
+  {
+    name: "AgentCard interactive",
+    type: "boolean",
+    default: "false",
+    description: "Lifts the card under the pointer.",
   },
   {
     name: "AgentCard layoutId",

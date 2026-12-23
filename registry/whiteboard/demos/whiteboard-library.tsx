@@ -8,9 +8,18 @@ export const layout = "padded";
 /** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
 const ASSETS = "/excalidraw/";
 
+/** Two shapes placed from the library. */
+const SCENE = {
+  skeleton: [
+    { type: "rectangle" as const, x: 40, y: 120, width: 180, height: 90, label: { text: "Sign up" } },
+    { type: "ellipse" as const, x: 320, y: 110, width: 180, height: 110, label: { text: "Welcome" } },
+    { type: "arrow" as const, x: 224, y: 165, width: 90, height: 0 },
+  ],
+};
+
 export default function WhiteboardLibraryDemo() {
   return (
-    <Whiteboard assetPath={ASSETS} className="h-[520px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={SCENE} className="h-[520px]">
       <WhiteboardCanvas />
       <WhiteboardOverlay position="right">
         <WhiteboardLibrary />

@@ -1,8 +1,11 @@
 import { Input } from "@/registry/base/ui/input";
-import { Blank, INLINE_EDITOR } from "./shared";
+import { useDataTableLocale } from "../labels";
+import { Blank, editorProps } from "./shared";
 
 interface NumberTypeProps {
   value: number | string | null | undefined;
+  /** The column's name: what the field is called. */
+  label: string;
   isEditing: boolean;
   onChange: (val: number | "") => void;
   onSave: () => void;
@@ -13,29 +16,22 @@ interface NumberTypeProps {
   unit?: string | undefined;
 }
 
-export function NumberType({ value, isEditing, onChange, onSave, onCancel, precision, unit }: NumberTypeProps) {
+export function NumberType({ value, label, isEditing, onChange, onSave, onCancel, precision, unit }: NumberTypeProps) {
+  const locale = useDataTableLocale();
   if (isEditing) {
     return (
       <Input
-        autoFocus
-        onFocus={(e) => e.target.select()}
+        {...editorProps(label, onSave, onCancel)}
         type="number"
         value={value == null ? "" : String(value)}
         onChange={(e) => onChange(e.target.value === "" ? "" : Number(e.target.value))}
-        onBlur={onSave}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") onSave();
-          if (e.key === "Escape") onCancel();
-        }}
-        onClick={(e) => e.stopPropagation()}
-        className={INLINE_EDITOR}
       />
     );
   }
   if (value == null || value === "") return <Blank />;
   const n = Number(value);
   const text = Number.isFinite(n)
-    ? n.toLocaleString(undefined, {
+    ? n.toLocaleString(locale, {
         ...(precision != null
           ? { minimumFractionDigits: precision, maximumFractionDigits: precision }
           : { maximumFractionDigits: 20 }),

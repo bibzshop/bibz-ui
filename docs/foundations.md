@@ -28,8 +28,8 @@ GSAP, Lottie and Rive are not in the core. Reduced motion has one rule: OS setti
 
 | Axis    | Values                                                                 | Where                                          |
 | ------- | ---------------------------------------------------------------------- | ---------------------------------------------- |
-| Colours | `default` + 8 palettes + `custom` (hue, chroma)                        | `data-palette`, `--custom-h`, `--custom-c`     |
-| Design  | flat, glass, neumorph, clay, bitmap, nothing; texture 0–2.2            | `data-skin`, `--texture-gain`                  |
+| Colours | `default` + 10 palettes + `custom` (hue, chroma)                       | `data-palette`, `--custom-h`, `--custom-c`     |
+| Design  | the 19 of `styles/skins/`; texture 0–2.2                               | `data-skin`, `--texture-gain`                  |
 | Icons   | lucide, tabler, phosphor, hugeicons, remix; stroke; duotone            | `lib/icons` store                              |
 | Fonts   | body / display / code from a short Fontsource list, or the style's own | `--type-body`, `--type-display`, `--type-code` |
 
@@ -59,7 +59,7 @@ Copy only from MIT / Apache-2.0 / ISC sources and record them in `THIRD_PARTY_NO
 
 ## v2 — decided with Leo on 2026-12-08 (supersedes the above where they differ)
 
-**A flat base, styles as full design languages.** The components' default look is flat and neutral; it carries no identity. A _style_ brings the identity: its values (surfaces, shapes, depth, type, motion), its recipes for the few components whose structure changes (underlined vs pill tabs, filled vs outlined fields), and its defaults for the other axes (palette, icon set, fonts, effects). "Myne" (mono, ASCII, dither) is one style among eleven: flat, modern, notion, tonal, glass, neumorph, clay, brutalist, and Myne's own (myne, bitmap, nothing). A new style is one file plus its metadata, written against `docs/style-contract.md` and checked by `pnpm style:check` — it must be producible by an agent from a one-line brief ("a Notion-like style").
+**A flat base, styles as full design languages.** The components' default look is flat and neutral; it carries no identity. A _style_ brings the identity: its values (surfaces, shapes, depth, type, motion), its recipes for the few components whose structure changes (underlined vs pill tabs, filled vs outlined fields), and its defaults for the other axes (palette, icon set, fonts, effects). "Myne" (mono, ASCII, dither) is one style among the others (19 in 3.0). A new style is one file plus its metadata, written against `docs/style-contract.md` and checked by `pnpm style:check` — it must be producible by an agent from a one-line brief ("a Notion-like style").
 
 **Composition first, like shadcn.** Every component is made of small named parts (`Card`, `CardHeader`, `CardTitle`…) that accept `className`, spread their props, expose `data-slot`, and take `asChild` where a part may be another element. A bigger component never hard-codes its children: a kanban column renders whatever card it is given, a card renders any header, action or media. A _pattern_ is a specialised component composed from primitives (a poster card for a film, an agent card): it lives in `registry/patterns/`, depends on the primitives through `registryDependencies`, and adds only what is specific.
 
@@ -73,10 +73,12 @@ Copy only from MIT / Apache-2.0 / ISC sources and record them in `THIRD_PARTY_NO
 
 **Data libraries.** Tables: TanStack Table, with TanStack Virtual for long lists. Drag and drop: `@dnd-kit/react` (the toolkit's current API; the legacy `@dnd-kit/core` has had no release since 2024), one library for kanban, sortable lists, column and row reordering. Charts: Recharts. Dashboard: react-grid-layout. Editor: CodeMirror.
 
-**Animation.** Motion (`motion/react`) for a component's life: open, close, layout, gestures — things tied to React's render. **Anime.js** (`animejs` 4.5.0; v5 came out a week before this decision with breaking changes, to adopt once it settles) for choreography: animated text, staggered reveals, SVG drawing, counters, scroll scenes — the `motion` family and the showcase. Both read the style's motion roles and obey reduced motion.
+**Animation.** Motion (`motion/react`) for a component's life: open, close, layout, gestures — things tied to React's render. **Anime.js** (`animejs` 5) for choreography: animated text, staggered reveals, SVG drawing, counters, scroll scenes — the `motion` family and the showcase. Both read the style's motion roles and obey reduced motion.
 
-**3D.** three.js / React Three Fiber only in `apps/site`, never in the library. *Superseded on 2026-12-21 (Leo):* the `three` family brings three 0.186.1, `@react-three/fiber` 9.8.2 and `@react-three/drei` 10.7.9 into the library for the 3D views of printed parts (model viewer, print material, swatch, parameter panel). They take triangles and numbers only: no CAD kernel, no app, no API.
+**3D.** three.js / React Three Fiber only in `apps/site`, never in the library. _Superseded on 2026-12-21 (Leo):_ the `three` family brings three 0.186.1, `@react-three/fiber` 9.8.2 and `@react-three/drei` 10.7.9 into the library for the 3D views of printed parts (model viewer, print material, swatch, parameter panel). They take triangles and numbers only: no CAD kernel, no app, no API.
 
 **Icons and fonts.** Every Lucide name, with generated equivalents in the other four sets; an icon explorer on the site. About fifty fonts sorted by genre (sans, serif, mono, display, pixel).
+
+**Weight.** _Decided for 3.0 (December 2026)._ `@bibzshop/ui` depends on what its light families use (core, base, patterns, motion, fx, gantt, agents); what a single heavy family needs (TipTap, CodeMirror, Recharts, React Flow, Sigma, three, Excalidraw, Shiki, the icon sets, the other primitive libraries) is an optional peer. The registry's items install theirs by themselves. `pnpm size` keeps both true.
 
 **Dependencies.** Exact versions, old enough to pass pnpm's minimum release age: never add a `minimumReleaseAgeExclude` entry to make a too-recent version install — pick the previous version.

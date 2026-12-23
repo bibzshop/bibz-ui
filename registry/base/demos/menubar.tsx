@@ -1,3 +1,5 @@
+import * as React from "react";
+
 import {
   Menubar,
   MenubarCheckboxItem,
@@ -15,10 +17,16 @@ import {
 } from "@/registry/base/ui/menubar";
 
 export default function MenubarDemo() {
+  const stage = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState("");
+  // Shown open, except in a copy that is hidden or inert (the catalogue's miniatures).
+  React.useEffect(() => {
+    if (stage.current?.offsetParent && !stage.current.closest("[inert]")) setOpen("file");
+  }, []);
   return (
-    <div className="flex h-72 w-full max-w-xl flex-col gap-3">
-      <Menubar className="self-start">
-        <MenubarMenu>
+    <div ref={stage} className="flex h-72 w-full max-w-xl flex-col gap-3">
+      <Menubar value={open} onValueChange={setOpen} className="self-start">
+        <MenubarMenu value="file">
           <MenubarTrigger>File</MenubarTrigger>
           <MenubarContent>
             <MenubarItem>

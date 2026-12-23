@@ -1322,7 +1322,7 @@ export function ExplodedView({
                 onSelect(selected === s.name ? null : s.name);
               }}
               className={cn(
-                "pointer-events-auto absolute top-0 left-0 flex h-6 min-w-6 items-center justify-center gap-1.5 rounded-full border px-1.5 font-mono text-[11px] font-medium whitespace-nowrap tabular-nums shadow-sm transition-colors",
+                "pointer-events-auto absolute top-0 left-0 flex h-6 min-w-6 items-center justify-center gap-1.5 rounded-full border px-1.5 font-mono text-2xs font-medium whitespace-nowrap tabular-nums shadow-sm transition-colors",
                 onSelect && "cursor-pointer",
                 hot
                   ? "z-10 border-primary bg-primary text-primary-foreground"

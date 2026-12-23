@@ -90,7 +90,7 @@ const STATUS_META: Record<
     color: "var(--color-warning)",
     barClass: "bg-warning",
     dotClass: "bg-warning",
-    textClass: "text-warning-ink dark:text-warning",
+    textClass: "text-warning",
     defaultUptime: 99.1,
     severity: 2,
   },
@@ -116,8 +116,7 @@ const STATUS_META: Record<
 
 function StatusIcon({ status, className }: { status: ServiceStatus; className?: string }) {
   if (status === "operational") return <CheckCircle2 className={cn("size-3.5 text-success", className)} />;
-  if (status === "degraded")
-    return <AlertTriangle className={cn("size-3.5 text-warning-ink dark:text-warning", className)} />;
+  if (status === "degraded") return <AlertTriangle className={cn("size-3.5 text-warning", className)} />;
   if (status === "outage") return <AlertCircle className={cn("size-3.5 text-destructive", className)} />;
   if (status === "maintenance") return <Wrench className={cn("size-3.5 text-info", className)} />;
   return <MinusCircle className={cn("size-3.5 text-muted-foreground", className)} />;
@@ -132,7 +131,8 @@ function formatDayDate(date: string, locale: string): string {
   );
 }
 
-function computeSla(days: readonly StatusDay[]): number {
+/** `null` when no day was measured: an unknown uptime is not 100 %. */
+function computeSla(days: readonly StatusDay[]): number | null {
   let sum = 0;
   let count = 0;
   for (const day of days) {
@@ -142,7 +142,7 @@ function computeSla(days: readonly StatusDay[]): number {
       count += 1;
     }
   }
-  return count > 0 ? sum / count : 100;
+  return count > 0 ? sum / count : null;
 }
 
 /* ── StatusBarsIncidents ───────────────────────────────────────────────── */
@@ -194,11 +194,11 @@ function StatusBarsIncidents({
         <span className="inline-flex items-center gap-1.5 font-medium">
           {isOpen ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
           {title}
-          <span className="rounded-pill bg-muted px-1.5 py-0.5 font-mono text-[10px] text-foreground tabular-nums">
+          <span className="rounded-pill bg-muted px-1.5 py-0.5 font-mono text-2xs text-foreground tabular-nums">
             {incidents.length}
           </span>
         </span>
-        <span className="text-[11px]">{isOpen ? "Hide details" : "Inspect"}</span>
+        <span className="text-2xs">{isOpen ? "Hide details" : "Inspect"}</span>
       </button>
 
       {isOpen && (
@@ -215,9 +215,9 @@ function StatusBarsIncidents({
                   <div className="flex items-center gap-1.5">
                     <span className={cn("size-1.5 shrink-0 rounded-full", meta.dotClass)} />
                     <span className="font-medium text-foreground">{inc.title}</span>
-                    <span className={cn("text-[11px] font-medium", meta.textClass)}>{meta.label}</span>
+                    <span className={cn("text-2xs font-medium", meta.textClass)}>{meta.label}</span>
                   </div>
-                  <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+                  <div className="flex items-center gap-2 font-mono text-2xs text-muted-foreground tabular-nums">
                     {inc.duration && (
                       <span className="inline-flex items-center gap-1">
                         <Clock className="size-3" />
@@ -227,7 +227,7 @@ function StatusBarsIncidents({
                     <span>{inc.startedAt}</span>
                   </div>
                 </div>
-                {inc.summary && <p className="text-[11px] leading-relaxed text-muted-foreground">{inc.summary}</p>}
+                {inc.summary && <p className="text-2xs leading-relaxed text-muted-foreground">{inc.summary}</p>}
               </li>
             );
           })}
@@ -411,14 +411,14 @@ function StatusBars({
                 {activeDay ? formatDayDate(activeDay.date, locale) : name}
               </span>
             </div>
-            <span className="min-h-4 truncate text-[11.5px] text-muted-foreground">
+            <span className="min-h-4 truncate text-xs text-muted-foreground">
               {activeDay ? dayNote || shownMeta.label : description}
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-2.5">
             <span
               className={cn(
-                "hidden rounded-full px-2 py-0.5 text-[11.5px] font-medium @xs:inline-flex",
+                "hidden rounded-full px-2 py-0.5 text-xs font-medium @xs:inline-flex",
                 shownStatus === "operational" && "bg-success/10",
                 shownStatus === "maintenance" && "bg-info/10",
                 shownStatus === "degraded" && "bg-warning/10",
@@ -433,6 +433,7 @@ function StatusBars({
               {shownUptime !== null ? (
                 <NumberRoll
                   value={shownUptime}
+                  locale={locale}
                   format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
                   suffix="%"
                   from={0}
@@ -454,6 +455,11 @@ function StatusBars({
           className="flex w-full items-stretch gap-px @[26rem]:gap-[2px]"
           style={{ height: barHeight }}
         >
+          {days.length === 0 && (
+            <span className="grid flex-1 place-items-center rounded-(--shape-sm) border border-dashed border-line text-2xs text-muted-foreground">
+              No day recorded yet
+            </span>
+          )}
           {days.map((day, idx) => {
             const meta = STATUS_META[day.status];
             const isActive = activeIndex === idx;
@@ -482,7 +488,7 @@ function StatusBars({
                   revealed && isActive && "scale-y-[1.18]",
                   onSelectDay && "cursor-pointer",
                 )}
-                style={{ ...fill, transitionDelay: settled || reduced ? "0ms" : `${idx * 9}ms` }}
+                style={{ ...fill, transitionDelay: settled || reduced ? "0ms" : `${idx * 3}ms` }}
                 onMouseEnter={() => activateBar(idx)}
                 onFocus={() => activateBar(idx)}
                 onBlur={() => setActiveIndex(null)}
@@ -494,14 +500,16 @@ function StatusBars({
         </div>
       </div>
 
-      {showFooter && (
-        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+      {showFooter && days.length > 0 && (
+        <div className="flex items-center gap-3 text-2xs text-muted-foreground">
           <span className="shrink-0">{days.length} days ago</span>
           <span aria-hidden="true" className="h-px flex-1 bg-line-subtle" />
           <span className="shrink-0 tabular-nums">
             {activeDay
               ? `${formatDayDate(activeDay.date, locale)} · ${shownUptime !== null ? `${shownUptime.toFixed(2)}%` : "—"}`
-              : `${resolvedSla.toFixed(2)}% uptime`}
+              : resolvedSla === null
+                ? "No measure yet"
+                : `${resolvedSla.toFixed(2)}% uptime`}
           </span>
           <span aria-hidden="true" className="h-px flex-1 bg-line-subtle" />
           <span className="shrink-0">Today</span>
@@ -524,6 +532,8 @@ export interface StatusBarsGroupProps extends React.ComponentProps<"div"> {
   status?: ServiceStatus;
   /** Aggregate SLA readout override (0–100). */
   sla?: number;
+  /** Locale of the readout. Default `"en-US"`. */
+  locale?: string;
   /** Hide the top aggregate summary banner. Default false. */
   hideBanner?: boolean;
 }
@@ -540,6 +550,7 @@ function StatusBarsGroup({
   title,
   status = "operational",
   sla,
+  locale = "en-US",
   hideBanner = false,
   className,
   children,
@@ -570,8 +581,9 @@ function StatusBarsGroup({
                 <span className="text-[13px] font-medium text-foreground tabular-nums">
                   <NumberRoll
                     value={sla}
+                    locale={locale}
                     format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
-                    suffix={<span className="ml-1 text-[11.5px] font-normal text-muted-foreground">% SLA</span>}
+                    suffix={<span className="ml-1 text-xs font-normal text-muted-foreground">% SLA</span>}
                     from={0}
                     duration={800}
                   />

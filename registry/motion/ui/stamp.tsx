@@ -10,10 +10,11 @@
  * | "lg"), `label`, `date`, `code`, `tilt`, `stamped`, `className`.
  */
 import { AnimatePresence, type HTMLMotionProps, motion } from "motion/react";
-import type * as React from "react";
+import * as React from "react";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
+import { useReducedMotion } from "@/registry/motion/lib/view";
 
 export type StampTone = "approved" | "verified" | "paid" | "used" | "void" | "draft" | "confidential" | "custom";
 export type StampFrameStyle = "double" | "solid" | "dashed";
@@ -38,14 +39,14 @@ export interface StampFrameProps extends React.ComponentProps<"div"> {
 }
 
 const TONE_CLASS: Record<StampTone, string> = {
-  approved: "text-success bg-success/5",
-  verified: "text-primary bg-primary/5",
-  paid: "text-success bg-success/5",
-  used: "text-muted-foreground bg-muted/40",
-  void: "text-destructive bg-destructive/5",
-  draft: "text-warning-ink dark:text-warning bg-warning/10",
-  confidential: "text-destructive bg-destructive/5",
-  custom: "text-info bg-info/5",
+  approved: "text-success",
+  verified: "text-primary",
+  paid: "text-success",
+  used: "text-muted-foreground",
+  void: "text-destructive",
+  draft: "text-warning",
+  confidential: "text-destructive",
+  custom: "text-info",
 };
 
 const DEFAULT_LABEL: Record<StampTone, string> = {
@@ -64,19 +65,19 @@ const SIZE_CLASS: Record<StampSize, { outer: string; inner: string; label: strin
     outer: "p-0.5 rounded-(--radius-sm)",
     inner: "px-2.5 py-1 rounded-[calc(var(--radius-sm)-2px)]",
     label: "text-xs tracking-[0.18em]",
-    meta: "text-[9px] tracking-[0.14em]",
+    meta: "text-2xs tracking-[0.14em]",
   },
   md: {
     outer: "p-1 rounded-(--radius-md)",
     inner: "px-3.5 py-1.5 rounded-[calc(var(--radius-md)-2px)]",
     label: "text-sm tracking-[0.2em]",
-    meta: "text-[10px] tracking-[0.16em]",
+    meta: "text-2xs tracking-[0.16em]",
   },
   lg: {
     outer: "p-1 rounded-(--radius-lg)",
     inner: "px-5 py-2 rounded-[calc(var(--radius-lg)-2px)]",
     label: "text-base tracking-[0.22em]",
-    meta: "text-[11px] tracking-[0.16em]",
+    meta: "text-2xs tracking-[0.16em]",
   },
 };
 
@@ -109,19 +110,21 @@ export function Stamp({
   ...props
 }: StampProps) {
   const m = useMotionPreset();
+  const ref = React.useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion(ref);
   const sz = SIZE_CLASS[size];
   const heading = children ?? label ?? DEFAULT_LABEL[tone];
   const metaParts = [date, code].filter(Boolean);
 
-  const initial = m.reduced ? { opacity: 0, scale: 1, rotate: tilt } : { opacity: 0, scale: 1.55, rotate: tilt - 6 };
+  const initial = reduced ? { opacity: 0, scale: 1, rotate: tilt } : { opacity: 0, scale: 1.55, rotate: tilt - 6 };
 
-  const animate = { opacity: 0.94, scale: 1, rotate: tilt };
+  const animate = { opacity: 1, scale: 1, rotate: tilt };
 
-  const exit = m.reduced
+  const exit = reduced
     ? { opacity: 0, transition: m.transition.exit }
     : { opacity: 0, scale: 1.18, rotate: tilt - 3, transition: m.transition.exit };
 
-  const enterTransition = m.reduced
+  const enterTransition = reduced
     ? m.transition.fast
     : {
         type: "spring" as const,
@@ -136,6 +139,7 @@ export function Stamp({
       {stamped ? (
         <motion.div
           key="stamp"
+          ref={ref}
           data-slot="stamp"
           data-tone={tone}
           data-frame={frame}
@@ -144,9 +148,9 @@ export function Stamp({
           animate={animate}
           exit={exit}
           transition={enterTransition}
-          style={{ willChange: "transform, opacity", ...style }}
+          style={style}
           className={cn(
-            "inline-flex select-none flex-col items-center justify-center font-mono uppercase backdrop-blur-[1px]",
+            "inline-flex select-none flex-col items-center justify-center font-mono uppercase bg-surface-raised",
             TONE_CLASS[tone],
             FRAME_OUTER_CLASS[frame],
             sz.outer,
@@ -169,7 +173,7 @@ export function Stamp({
               <span
                 data-slot="stamp-meta"
                 className={cn(
-                  "mt-1.5 w-full border-t border-current/35 pt-1 leading-none font-medium opacity-80 whitespace-nowrap",
+                  "mt-1.5 w-full border-t border-current/35 pt-1 leading-none font-medium whitespace-nowrap",
                   sz.meta,
                 )}
               >

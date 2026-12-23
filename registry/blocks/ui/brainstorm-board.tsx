@@ -4,11 +4,12 @@
  * Brainstorm board — a topic in the middle, sticky notes around it, a Bibz
  * toolbar with the sketching tools and one button per note colour, the people
  * on the board and an export menu. On the `whiteboard` family (Excalidraw).
+ * On a phone the sample board opens in portrait, two notes across.
  * Props: `topic`, `scene` (defaults to a sample board), `collaborators`, `onSceneChange`.
  */
 import * as React from "react";
 
-import { Lightbulb } from "@/registry/core/lib/icons";
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { cn } from "@/registry/core/lib/utils";
 import {
   type ExcalidrawElementSkeleton,
@@ -51,9 +52,35 @@ function note(x: number, y: number, text: string, color: NoteColor = "yellow"): 
     fillStyle: "solid",
     roundness: { type: 3 },
     customData: { kind: "note" },
-    label: { text, fontSize: 18 },
+    // Dark text on every colour: the note's own outline colour is too faint to read.
+    label: { text, fontSize: 18, strokeColor: "#1e1e1e" },
   };
 }
+
+/** The first scene is drawn once, for the screen it opens on. */
+const opensOnPhone = () => typeof window !== "undefined" && window.innerWidth < 768;
+
+/** Two notes across, the topic in the middle. */
+const phoneScene = (topic: string): WhiteboardScene => ({
+  skeleton: [
+    {
+      type: "ellipse",
+      id: "topic",
+      x: 60,
+      y: 290,
+      width: 260,
+      height: 120,
+      strokeWidth: 2,
+      label: { text: topic, fontSize: 24 },
+    },
+    note(0, 0, "Referral\ncredits"),
+    note(210, 0, "Onboarding\nemails", "blue"),
+    note(0, 140, "Annual plan\ndiscount", "green"),
+    note(210, 140, "Partner\nintegrations"),
+    note(0, 440, "Template\ngallery", "pink"),
+    note(210, 440, "Student\npricing", "green"),
+  ],
+});
 
 const sampleScene = (topic: string): WhiteboardScene => ({
   skeleton: [
@@ -82,6 +109,9 @@ const SKETCH_TOOLS = whiteboardTools.filter((t) =>
   ["hand", "selection", "freedraw", "arrow", "text", "eraser"].includes(t.tool),
 );
 
+/** Two fingers move the board on a phone: the hand leaves its place to the notes. */
+const PHONE_TOOLS = SKETCH_TOOLS.filter((t) => t.tool !== "hand");
+
 function NoteButtons() {
   const insert = useWhiteboardInsert();
   return NOTES.map((c) => (
@@ -92,7 +122,7 @@ function NoteButtons() {
     >
       <span
         aria-hidden
-        className="size-4 rounded-(--shape-sm) border border-line-strong"
+        className="size-4 shrink-0 rounded-(--shape-sm) border border-line-strong"
         style={{ backgroundColor: c.fill }}
       />
     </WhiteboardToolbarButton>
@@ -100,7 +130,7 @@ function NoteButtons() {
 }
 
 const SAMPLE_PEOPLE: WhiteboardPresence[] = [
-  { id: "mia", name: "Mia Chen", pointer: { x: 560, y: 120 } },
+  { id: "mia", name: "Mia Chen", pointer: { x: 580, y: 170 } },
   { id: "omar", name: "Omar Haddad", pointer: { x: 120, y: 420 } },
   { id: "lea", name: "Léa Martin" },
 ];
@@ -123,7 +153,8 @@ function BrainstormBoard({
   className,
   ...props
 }: BrainstormBoardProps) {
-  const [initial] = React.useState(() => scene ?? sampleScene(topic));
+  const [initial] = React.useState(() => scene ?? (opensOnPhone() ? phoneScene(topic) : sampleScene(topic)));
+  const phone = useIsMobile();
   const [ideas, setIdeas] = React.useState(
     () => initial.skeleton?.filter((s) => s.customData?.kind === "note").length ?? 0,
   );
@@ -137,17 +168,6 @@ function BrainstormBoard({
       )}
       {...props}
     >
-      <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-        <span className="flex size-8 items-center justify-center rounded-(--shape-md) bg-fill-selected text-fill-selected-text">
-          <Lightbulb className="size-4" />
-        </span>
-        <div className="min-w-0">
-          <h2 className="truncate font-display text-sm font-semibold">{topic}</h2>
-          <p className="text-xs text-muted-foreground">
-            {ideas} {ideas === 1 ? "idea" : "ideas"} · double-click a note to edit it
-          </p>
-        </div>
-      </header>
       <Whiteboard
         assetPath={assetPath}
         defaultScene={initial}
@@ -157,23 +177,29 @@ function BrainstormBoard({
           setIdeas(next.elements?.filter((el) => !el.isDeleted && el.customData?.kind === "note").length ?? 0);
           onSceneChange?.(next);
         }}
-        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)] rounded-none border-0"
+        className="flex flex-col h-[clamp(28rem,calc(100dvh-9rem),52rem)] rounded-none border-0 max-sm:h-[38rem] [&_.App-bottom-bar]:hidden [&_.default-sidebar-trigger]:hidden"
       >
-        <WhiteboardCanvas
-          topRight={
-            <>
-              <WhiteboardCollaborators collaborators={collaborators} />
-              <WhiteboardExportMenu />
-            </>
-          }
-        />
-        <WhiteboardOverlay position="bottom">
-          <WhiteboardToolbar>
-            <WhiteboardTools tools={SKETCH_TOOLS} />
-            <WhiteboardToolbarSeparator />
-            <NoteButtons />
-          </WhiteboardToolbar>
-        </WhiteboardOverlay>
+        <header className="flex items-center gap-3 border-b border-line px-4 py-2.5">
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate font-display text-sm font-semibold">{topic}</h2>
+            <p className="text-xs text-muted-foreground">
+              {ideas} {ideas === 1 ? "idea" : "ideas"}
+              <span className="max-sm:hidden"> · double-click a note to edit it</span>
+            </p>
+          </div>
+          <WhiteboardCollaborators collaborators={collaborators} cursors={!phone} />
+          <WhiteboardExportMenu />
+        </header>
+        <div className="relative min-h-0 flex-1">
+          <WhiteboardCanvas />{" "}
+          <WhiteboardOverlay position="bottom">
+            <WhiteboardToolbar>
+              <WhiteboardTools tools={phone ? PHONE_TOOLS : SKETCH_TOOLS} />
+              <WhiteboardToolbarSeparator />
+              <NoteButtons />
+            </WhiteboardToolbar>
+          </WhiteboardOverlay>
+        </div>{" "}
       </Whiteboard>
     </section>
   );

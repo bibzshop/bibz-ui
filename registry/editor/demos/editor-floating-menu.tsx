@@ -1,11 +1,26 @@
+import * as React from "react";
 import "@/registry/editor/ui/rich-text-editor/editor.css";
 
 import { EditorFloatingMenu } from "@/registry/editor/ui/editor-floating-menu";
 import { taskListActions, taskListExtensions } from "@/registry/editor/ui/editor-task-list";
 import { blockActions } from "@/registry/editor/ui/rich-text-editor/actions";
-import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
+import {
+  RichTextEditor,
+  RichTextEditorContent,
+  useRichTextEditor,
+} from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-export const layout = "padded";
+/** Puts the caret on the empty line, so the menu is there at first sight; it does not take the focus. */
+function CaretOnEmptyLine() {
+  const editor = useRichTextEditor();
+  React.useEffect(() => {
+    const id = setTimeout(() => {
+      if (editor && !editor.isDestroyed) editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+    }, 50);
+    return () => clearTimeout(id);
+  }, [editor]);
+  return null;
+}
 
 export default function EditorFloatingMenuDemo() {
   return (
@@ -13,14 +28,17 @@ export default function EditorFloatingMenuDemo() {
       placeholder="Click an empty line: quick blocks appear below it"
       defaultValue="<p>Press Enter at the end of this line.</p><p></p>"
       extensions={taskListExtensions()}
-      className="mx-auto max-w-2xl"
+      className="mx-auto w-full max-w-2xl"
     >
       <RichTextEditorContent className="min-h-48" />
-      <EditorFloatingMenu actions={[...blockActions.slice(1), ...taskListActions]} />
+      <EditorFloatingMenu
+        actions={[...blockActions.slice(1), ...taskListActions]}
+        shouldShow={({ state }) => state.selection.empty && state.selection.$from.parent.content.size === 0}
+      />
+      <CaretOnEmptyLine />
     </RichTextEditor>
   );
 }
-
 export const props = [
   {
     name: "actions",

@@ -96,12 +96,20 @@ export function DashSparkline({
 /* ── delta chip ────────────────────────────────────────────────────────── */
 
 /**
- * ▲ / ▼ and the signed change. Up reads `success`, down `destructive` — unless the item
- * carries its own tone (spending going UP is not good news), which then colours both.
+ * ▲ / ▼ and the signed change. Up reads `success`, down `destructive`, the other way round with
+ * `lowerIsBetter` — unless the item carries its own tone, which then colours both.
  */
-export function DashDeltaChip({ delta, tone }: { readonly delta: number; readonly tone?: WidgetTone | undefined }) {
-  const t: WidgetTone =
-    tone && tone !== "default" ? tone : delta > 0 ? "success" : delta < 0 ? "destructive" : "default";
+export function DashDeltaChip({
+  delta,
+  tone,
+  lowerIsBetter = false,
+}: {
+  readonly delta: number;
+  readonly tone?: WidgetTone | undefined;
+  readonly lowerIsBetter?: boolean | undefined;
+}) {
+  const good = lowerIsBetter ? delta < 0 : delta > 0;
+  const t: WidgetTone = tone && tone !== "default" ? tone : delta === 0 ? "default" : good ? "success" : "destructive";
   const tint = {
     default: "bg-muted text-muted-foreground",
     success: "bg-success/10 text-success",
@@ -113,7 +121,7 @@ export function DashDeltaChip({ delta, tone }: { readonly delta: number; readonl
     <span
       role="img"
       className={cn(
-        "inline-flex animate-pop-in items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-[11.5px] leading-none font-medium tabular-nums",
+        "inline-flex animate-pop-in items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-xs leading-none font-medium tabular-nums",
         tint,
       )}
       // Read aloud without the sign — "Up" already says it.

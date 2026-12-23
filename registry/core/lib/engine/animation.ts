@@ -57,35 +57,35 @@ export const ANIMATIONS = [
     id: "calm",
     name: "Calm",
     description: "Short rise and fade. Gets out of the way.",
-    duration: 240,
-    stagger: 40,
+    duration: 220,
+    stagger: 30,
     easing: { type: "bezier", value: [0.16, 1, 0.3, 1] },
-    enter: { opacity: 0, distance: 8 },
-    overlay: { opacity: 0, distance: 6, scale: 0.97 },
-    press: { scale: 0.97 },
+    enter: { opacity: 0, distance: 6 },
+    overlay: { opacity: 0, distance: 4, scale: 0.98 },
+    press: { scale: 0.98 },
     lift: 2,
   },
   {
     id: "spring",
     name: "Spring",
-    description: "Pops from its origin and settles with a bounce.",
-    duration: 620,
-    stagger: 55,
-    easing: { type: "spring", bounce: 0.35 },
-    enter: { opacity: 0, distance: 18, scale: 0.92 },
-    overlay: { opacity: 0, scale: 0.9 },
-    press: { scale: 0.92 },
-    lift: 4,
+    description: "Pops from its origin and settles with one small bounce.",
+    duration: 420,
+    stagger: 35,
+    easing: { type: "spring", bounce: 0.3 },
+    enter: { opacity: 0, distance: 12, scale: 0.96 },
+    overlay: { opacity: 0, scale: 0.92 },
+    press: { scale: 0.95 },
+    lift: 3,
   },
   {
     id: "cinema",
     name: "Cinema",
-    description: "Slow focus pull, letterboxed overlays.",
-    duration: 640,
-    stagger: 100,
+    description: "A focus pull; overlays open like a letterbox.",
+    duration: 520,
+    stagger: 50,
     easing: { type: "bezier", value: [0.22, 0.61, 0.36, 1] },
-    enter: { opacity: 0, scale: 1.05, blur: 12 },
-    overlay: { opacity: 0, scale: 1.03, blur: 6 },
+    enter: { opacity: 0, scale: 1.03, blur: 8 },
+    overlay: { opacity: 0, scale: 1.02, blur: 4 },
     wipe: "letterbox",
     press: { scale: 0.99 },
     lift: 1,
@@ -93,22 +93,22 @@ export const ANIMATIONS = [
   {
     id: "glitch",
     name: "Glitch",
-    description: "Split channels, torn slices, a flicker: a signal locking on.",
-    duration: 380,
-    stagger: 40,
+    description: "One tear, a colour split, then the signal locks on.",
+    duration: 300,
+    stagger: 25,
     easing: { type: "steps", count: 6 },
     enter: { opacity: 0 },
     overlay: { opacity: 0 },
-    glitch: 1,
-    press: { scale: 0.92, rotate: -3 },
+    glitch: 0.5,
+    press: { scale: 0.96 },
     lift: 0,
   },
   {
     id: "typewriter",
     name: "Typewriter",
     description: "Revealed line by line, in steps.",
-    duration: 560,
-    stagger: 110,
+    duration: 400,
+    stagger: 60,
     easing: { type: "steps", count: 12 },
     enter: { opacity: 1 },
     overlay: { opacity: 1 },
@@ -120,24 +120,24 @@ export const ANIMATIONS = [
     id: "origami",
     name: "Origami",
     description: "Folds down from its top edge.",
-    duration: 700,
-    stagger: 80,
-    easing: { type: "spring", bounce: 0.2 },
-    enter: { opacity: 0, rotateX: -70 },
-    overlay: { opacity: 0, rotateX: -55 },
-    press: { scale: 0.96 },
+    duration: 460,
+    stagger: 45,
+    easing: { type: "spring", bounce: 0.15 },
+    enter: { opacity: 0, rotateX: -50 },
+    overlay: { opacity: 0, rotateX: -40 },
+    press: { scale: 0.97 },
     lift: 3,
   },
   {
     id: "punk",
     name: "Punk",
     description: "Thrown in at an angle and slammed down.",
-    duration: 300,
-    stagger: 30,
-    easing: { type: "bezier", value: [0.2, 1.6, 0.4, 1] },
-    enter: { opacity: 0, distance: 30, rotate: -3 },
-    overlay: { opacity: 0, distance: 40, rotate: -4, scale: 1.1 },
-    press: { scale: 0.9, rotate: -2 },
+    duration: 260,
+    stagger: 25,
+    easing: { type: "bezier", value: [0.2, 1.4, 0.4, 1] },
+    enter: { opacity: 0, distance: 20, rotate: -2 },
+    overlay: { opacity: 0, distance: 20, rotate: -3, scale: 1.05 },
+    press: { scale: 0.94, rotate: -1 },
     lift: 3,
   },
 ] as const satisfies readonly AnimationSpec[];
@@ -227,6 +227,8 @@ export function parseAnimation(value: unknown): AnimationSpec {
  */
 export function animationVars(spec: AnimationSpec, speed = 1, amplitude = 1): Record<string, string> {
   const d = Math.round(spec.duration / Math.max(0.1, speed));
+  // Feedback stays quick however slow the preset is: a hover is not a scene.
+  const of = (k: number, max: number) => `${Math.round(Math.min(d * k, max / Math.max(0.1, speed)))}ms`;
   const ease = easingCss(spec.easing);
   const stepped = spec.easing.type === "steps";
   const scaleAmp = (p: Pose): Pose => ({
@@ -244,11 +246,11 @@ export function animationVars(spec: AnimationSpec, speed = 1, amplitude = 1): Re
   const press = spec.press ?? {};
   const spring = spec.easing.type === "spring" ? springEasing(Math.min(0.55, spec.easing.bounce)) : ease;
   return {
-    "--motion-duration-instant": `${Math.round(d * 0.35)}ms`,
-    "--motion-duration-fast": `${Math.round(d * 0.55)}ms`,
+    "--motion-duration-instant": of(0.35, 100),
+    "--motion-duration-fast": of(0.6, 180),
     "--motion-duration-base": `${d}ms`,
-    "--motion-duration-slow": `${Math.round(d * 1.4)}ms`,
-    "--motion-duration-slower": `${Math.round(d * 2)}ms`,
+    "--motion-duration-slow": of(1.3, 600),
+    "--motion-duration-slower": of(1.8, 800),
     "--motion-ease-enter": ease,
     "--motion-ease-exit": stepped ? ease : "cubic-bezier(0.4, 0, 1, 1)",
     "--motion-ease-spring": spring,
@@ -272,11 +274,11 @@ export function animationVars(spec: AnimationSpec, speed = 1, amplitude = 1): Re
 }
 
 /**
- * The longest wait in a cascade: a list is in within about a second, however
+ * The longest wait in a cascade: a list is in within about 650 ms, however
  * long it is (items past the cap arrive together), but at least three items
  * always cascade.
  */
-export const staggerMax = (duration: number, stagger: number) => Math.max(stagger * 3, 1000 - duration);
+export const staggerMax = (duration: number, stagger: number) => Math.max(stagger * 3, 650 - duration);
 
 /** Which keyframes the preset needs (`engine.css` ships both). */
 export const animationKind = (spec: AnimationSpec): "pose" | "glitch" => ((spec.glitch ?? 0) > 0 ? "glitch" : "pose");

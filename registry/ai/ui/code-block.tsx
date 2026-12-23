@@ -1,103 +1,76 @@
 "use client";
 
 /**
- * Code block — highlighted code (Shiki, light and dark themes) with a header slot,
- * a copy button and an optional language selector.
- * Props: `code`, `language`, `showLineNumbers`, `effect` (the surface material; inherits the
- * global effect); children go in the header (`CodeBlockHeader`, `CodeBlockTitle`,
- * `CodeBlockLanguage` — a dot tinted by language family —, `CodeBlockFilename`,
+ * Code block — highlighted code in the active style's own colours (`codeTheme`: CSS variables, so
+ * light, dark and every style follow), with a header slot, a copy button and an optional language
+ * selector.
+ * Props: `code`, `language`, `showLineNumbers`, `wrap` (long lines wrap instead of scrolling),
+ * `maxLines` (a longer code folds behind "Show all 120 lines"), `labels`, `effect` (the surface
+ * material; inherits the global effect); children go in the header (`CodeBlockHeader`,
+ * `CodeBlockTitle`, `CodeBlockLanguage` — a dot tinted by language family —, `CodeBlockFilename`,
  * `CodeBlockActions`, `CodeBlockCopyButton`). The code scrolls inside its box.
+ * Code that grows (a streamed answer) is coloured as it comes: settled lines never repaint.
  */
-import type { ComponentProps, HTMLAttributes } from "react";
-import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { ComponentProps, CSSProperties, HTMLAttributes } from "react";
+import { createContext, memo, useContext, useMemo, useState } from "react";
 import type { ThemedToken } from "shiki";
-
+import { CodeTokens, useHighlighted } from "@/registry/ai/lib/code-tokens";
 import { highlightCached } from "@/registry/ai/lib/highlighter";
+import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
 import { Button } from "@/registry/base/ui/button";
 import { useCopy } from "@/registry/base/ui/copy-button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
-import { CheckIcon, CopyIcon } from "@/registry/core/lib/icons";
+import { CheckIcon, ChevronDownIcon, CopyIcon } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
-// Shiki uses bitflags for font styles: 1=italic, 2=bold, 4=underline
-const isItalic = (fontStyle: number | undefined) => fontStyle && fontStyle & 1;
-const isBold = (fontStyle: number | undefined) => fontStyle && fontStyle & 2;
-const isUnderline = (fontStyle: number | undefined) => fontStyle && fontStyle & 4;
-
-// Transform tokens to include pre-computed keys to avoid noArrayIndexKey lint
-interface KeyedToken {
-  token: ThemedToken;
-  key: string;
-}
-interface KeyedLine {
-  tokens: KeyedToken[];
-  key: string;
-}
-
-const addKeysToTokens = (lines: ThemedToken[][]): KeyedLine[] =>
-  lines.map((line, lineIdx) => ({
-    key: `line-${lineIdx}`,
-    tokens: line.map((token, tokenIdx) => ({
-      key: `line-${lineIdx}-${tokenIdx}`,
-      token,
-    })),
-  }));
-
-// Token rendering component
-const TokenSpan = ({ token }: { token: ThemedToken }) => (
-  <span
-    className="dark:!text-[var(--shiki-dark)]"
-    style={{
-      color: token.color,
-      fontStyle: isItalic(token.fontStyle) ? "italic" : undefined,
-      fontWeight: isBold(token.fontStyle) ? "bold" : undefined,
-      textDecoration: isUnderline(token.fontStyle) ? "underline" : undefined,
-      ...token.htmlStyle,
-    }}
-  >
-    {token.content}
-  </span>
-);
-
-// Line number styles using CSS counters
 const LINE_NUMBER_CLASSES = cn(
-  "block",
-  "before:content-[counter(line)]",
-  "before:inline-block",
-  "before:[counter-increment:line]",
-  "before:w-6",
-  "before:mr-3",
-  "@sm/code-block:before:w-8",
-  "@sm/code-block:before:mr-4",
-  "before:text-right",
-  "before:text-muted-foreground/50",
-  "before:font-mono",
-  "before:select-none",
+  "before:content-[counter(line)] before:[counter-increment:line]",
+  "before:mr-4 before:inline-block before:w-(--code-gutter) before:text-right before:text-subtle-foreground before:tabular-nums before:select-none",
 );
 
-// Line rendering component
-const LineSpan = ({ keyedLine, showLineNumbers }: { keyedLine: KeyedLine; showLineNumbers: boolean }) => (
-  <span className={showLineNumbers ? LINE_NUMBER_CLASSES : "block"}>
-    {keyedLine.tokens.length === 0
-      ? "\n"
-      : keyedLine.tokens.map(({ token, key }) => <TokenSpan key={key} token={token} />)}
+/** One line. Its tokens keep their identity while the code grows, so a settled line renders once. */
+const Line = memo(({ tokens, numbered, wrap }: { tokens: ThemedToken[]; numbered: boolean; wrap: boolean }) => (
+  <span
+    className={cn(
+      "block",
+      numbered && LINE_NUMBER_CLASSES,
+      numbered && wrap && "pl-[calc(var(--code-gutter)+1rem)] before:-ml-[calc(var(--code-gutter)+1rem)]",
+    )}
+  >
+    {tokens.length === 0 ? "\n" : <CodeTokens tokens={tokens} />}
   </span>
-);
+));
+Line.displayName = "CodeBlockLine";
 
-// Types
-type CodeBlockProps = HTMLAttributes<HTMLDivElement> & {
+export interface CodeBlockLabels {
+  /** The name of the code's box, before its language: "Code, typescript". */
+  readonly code: string;
+  readonly showAll: (lines: number) => string;
+  readonly showLess: string;
+}
+
+const defaultLabels: CodeBlockLabels = {
+  code: "Code",
+  showAll: (lines) => `Show all ${lines} lines`,
+  showLess: "Show less",
+};
+
+type CodeBlockContentProps = {
   code: string;
   language: string;
   showLineNumbers?: boolean;
-  /** Surface material; inherits the global `data-effect` when omitted. */
-  effect?: EffectProp;
+  /** Long lines wrap instead of scrolling sideways. */
+  wrap?: boolean;
+  /** Fold a longer code to this many lines, behind a button. */
+  maxLines?: number;
+  labels?: Partial<CodeBlockLabels>;
 };
 
-interface TokenizedCode {
-  tokens: ThemedToken[][];
-  fg: string;
-  bg: string;
-}
+type CodeBlockProps = HTMLAttributes<HTMLDivElement> &
+  CodeBlockContentProps & {
+    /** Surface material; inherits the global `data-effect` when omitted. */
+    effect?: EffectProp;
+  };
 
 interface CodeBlockContextType {
   code: string;
@@ -142,76 +115,13 @@ const LANGUAGE_TINT: Record<string, string> = {
 };
 
 const TOUCH_HIT =
-  "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']";
+  "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2 pointer-coarse:after:content-['']";
 
-// Create raw tokens for immediate display while highlighting loads
-const createRawTokens = (code: string): TokenizedCode => ({
-  bg: "transparent",
-  fg: "inherit",
-  tokens: code.split("\n").map((line) =>
-    line === ""
-      ? []
-      : [
-          {
-            color: "inherit",
-            content: line,
-          } as ThemedToken,
-        ],
-  ),
-});
-
-const toTokenized = (result: { tokens: ThemedToken[][]; fg?: string; bg?: string }): TokenizedCode => ({
-  bg: result.bg ?? "transparent",
-  fg: result.fg ?? "inherit",
-  tokens: result.tokens,
-});
-
-// Synchronous highlight with callback for async results — through the one
-// token cache the markdown renderer's code plugin also reads.
-export const highlightCode = (
-  code: string,
-  language: string,
-  callback?: (result: TokenizedCode) => void,
-): TokenizedCode | null => {
-  const hit = highlightCached(code, language, callback && ((result) => callback(toTokenized(result))));
-  return hit && toTokenized(hit);
-};
-
-const CodeBlockBody = memo(
-  ({
-    tokenized,
-    showLineNumbers,
-    className,
-  }: {
-    tokenized: TokenizedCode;
-    showLineNumbers: boolean;
-    className?: string;
-  }) => {
-    // The surface paints the background, so the box keeps its material (glass, …) under the code.
-    const preStyle = useMemo(() => ({ color: tokenized.fg }), [tokenized.fg]);
-
-    const keyedLines = useMemo(() => addKeysToTokens(tokenized.tokens), [tokenized.tokens]);
-
-    return (
-      <pre
-        className={cn("m-0 w-max min-w-full p-4 text-[13px] leading-relaxed dark:!text-[var(--shiki-dark)]", className)}
-        style={preStyle}
-      >
-        <code className={cn("font-mono", showLineNumbers && "[counter-increment:line_0] [counter-reset:line]")}>
-          {keyedLines.map((keyedLine) => (
-            <LineSpan key={keyedLine.key} keyedLine={keyedLine} showLineNumbers={showLineNumbers} />
-          ))}
-        </code>
-      </pre>
-    );
-  },
-  (prevProps, nextProps) =>
-    prevProps.tokenized === nextProps.tokenized &&
-    prevProps.showLineNumbers === nextProps.showLineNumbers &&
-    prevProps.className === nextProps.className,
-);
-
-CodeBlockBody.displayName = "CodeBlockBody";
+/**
+ * Tokens of a code, synchronously when its grammar is loaded, else `null` then `callback`.
+ * Kept for custom renderers; `<CodeBlock>` reads the same cache.
+ */
+export const highlightCode = highlightCached;
 
 export const CodeBlockContainer = ({
   className,
@@ -225,17 +135,13 @@ export const CodeBlockContainer = ({
     <div
       data-slot="code-block"
       className={cn(
-        "group @container/code-block relative w-full min-w-0 overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken surface-sunken text-foreground",
+        "group @container/code-block relative w-full min-w-0 overflow-hidden rounded-(--shape-lg) border border-line bg-surface-sunken surface-sunken text-foreground",
         effectClass(fx),
         className,
       )}
       data-language={language}
       {...effectProps(effect)}
-      style={{
-        containIntrinsicSize: "auto 200px",
-        contentVisibility: "auto",
-        ...style,
-      }}
+      style={style}
       {...props}
     />
   );
@@ -245,7 +151,7 @@ export const CodeBlockHeader = ({ children, className, ...props }: HTMLAttribute
   <div
     data-slot="code-block-header"
     className={cn(
-      "flex min-w-0 items-center justify-between gap-2 border-line border-b bg-surface-raised/70 surface-raised px-3 py-1.5 text-muted-foreground text-xs",
+      "flex min-w-0 items-center justify-between h-9 gap-2 border-line border-b px-3 text-muted-foreground text-xs",
       className,
     )}
     {...props}
@@ -279,7 +185,7 @@ export const CodeBlockLanguage = ({ children, className, ...props }: HTMLAttribu
       data-slot="code-block-language"
       data-language={key}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface-base/60 surface-base px-2 py-0.5 font-mono text-[11px] text-muted-foreground lowercase",
+        "inline-flex shrink-0 items-center gap-1.5 font-mono text-muted-foreground text-xs lowercase",
         className,
       )}
       {...props}
@@ -291,56 +197,82 @@ export const CodeBlockLanguage = ({ children, className, ...props }: HTMLAttribu
 };
 
 export const CodeBlockActions = ({ children, className, ...props }: HTMLAttributes<HTMLDivElement>) => (
-  <div data-slot="code-block-actions" className={cn("-my-1 -mr-1 flex items-center gap-1", className)} {...props}>
+  <div data-slot="code-block-actions" className={cn("-mr-1.5 flex items-center gap-0.5", className)} {...props}>
     {children}
   </div>
 );
 
+/** Rough height of a line, for the space an off-screen block keeps before it has been painted. */
+const LINE_PX = 21;
+/** Below this many lines, skipping an off-screen block's paint is not worth a scroll that shifts. */
+const LONG = 60;
+
 export const CodeBlockContent = ({
-  code,
+  code: source,
   language,
   showLineNumbers = false,
-}: {
-  code: string;
-  language: string;
-  showLineNumbers?: boolean;
-}) => {
-  // Memoized raw tokens for immediate display
-  const rawTokens = useMemo(() => createRawTokens(code), [code]);
-
-  // Synchronous cache lookup — avoids setState in effect for cached results
-  const syncTokens = useMemo(() => highlightCode(code, language) ?? rawTokens, [code, language, rawTokens]);
-
-  // Async highlighting result (populated after shiki loads)
-  const [asyncTokens, setAsyncTokens] = useState<TokenizedCode | null>(null);
-  const asyncKeyRef = useRef({ code, language });
-
-  // Invalidate stale async tokens synchronously during render
-  if (asyncKeyRef.current.code !== code || asyncKeyRef.current.language !== language) {
-    asyncKeyRef.current = { code, language };
-    setAsyncTokens(null);
-  }
-
-  useEffect(() => {
-    let cancelled = false;
-
-    highlightCode(code, language, (result) => {
-      if (!cancelled) {
-        setAsyncTokens(result);
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [code, language]);
-
-  const tokenized = asyncTokens ?? syncTokens;
+  wrap = false,
+  maxLines,
+  labels,
+}: CodeBlockContentProps) => {
+  const l = { ...defaultLabels, ...labels };
+  // The line break that ends a file is not a line of code.
+  const code = source.endsWith("\n") ? source.slice(0, -1) : source;
+  const lines = useHighlighted(code, language);
+  const ref = useScrollFocus<HTMLDivElement>();
+  const [unfolded, setUnfolded] = useState(false);
+  // A fold that would hide two or three lines costs more than it saves.
+  const folds = maxLines !== undefined && lines.length > maxLines + 3;
+  const shown = folds && !unfolded ? lines.slice(0, maxLines) : lines;
 
   return (
-    <div data-slot="code-block-content" className="relative overflow-auto overscroll-x-contain">
-      <CodeBlockBody showLineNumbers={showLineNumbers} tokenized={tokenized} />
-    </div>
+    <>
+      <div
+        ref={ref}
+        // A named group, not a region: an answer with ten snippets would put ten landmarks on the page.
+        role="group"
+        aria-label={language && language !== "text" ? `${l.code}, ${language}` : l.code}
+        data-slot="code-block-content"
+        className={cn(
+          "relative overflow-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          folds && !unfolded && "[mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]",
+        )}
+        style={
+          shown.length > LONG
+            ? { contentVisibility: "auto", containIntrinsicSize: `auto ${shown.length * LINE_PX + 24}px` }
+            : undefined
+        }
+      >
+        <pre
+          className={cn(
+            "m-0 min-w-full px-4 py-3 text-[13px] leading-[21px]",
+            wrap ? "whitespace-pre-wrap break-words" : "w-max",
+          )}
+          style={{ "--code-gutter": `${Math.max(2, String(lines.length).length)}ch` } as CSSProperties}
+        >
+          <code className={cn("font-mono", showLineNumbers && "[counter-reset:line]")}>
+            {shown.map((tokens, index) => (
+              <Line key={index} tokens={tokens} numbered={showLineNumbers} wrap={wrap} />
+            ))}
+          </code>
+        </pre>
+      </div>
+      {folds ? (
+        <button
+          type="button"
+          data-slot="code-block-fold"
+          aria-expanded={unfolded}
+          onClick={() => setUnfolded((open) => !open)}
+          className="flex h-8 w-full items-center justify-center gap-1.5 border-line border-t text-muted-foreground text-xs outline-none transition-colors duration-fast hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:h-10"
+        >
+          {unfolded ? l.showLess : l.showAll(lines.length)}
+          <ChevronDownIcon
+            aria-hidden
+            className={cn("size-3.5 transition-transform duration-fast ease-standard", unfolded && "rotate-180")}
+          />
+        </button>
+      ) : null}
+    </>
   );
 };
 
@@ -348,6 +280,9 @@ export const CodeBlock = ({
   code,
   language,
   showLineNumbers = false,
+  wrap,
+  maxLines,
+  labels,
   effect,
   className,
   children,
@@ -359,7 +294,14 @@ export const CodeBlock = ({
     <CodeBlockContext.Provider value={contextValue}>
       <CodeBlockContainer className={className} language={language} effect={effect} {...props}>
         {children}
-        <CodeBlockContent code={code} language={language} showLineNumbers={showLineNumbers} />
+        <CodeBlockContent
+          code={code}
+          language={language}
+          showLineNumbers={showLineNumbers}
+          wrap={wrap}
+          maxLines={maxLines}
+          labels={labels}
+        />
       </CodeBlockContainer>
     </CodeBlockContext.Provider>
   );
@@ -369,12 +311,17 @@ export type CodeBlockCopyButtonProps = ComponentProps<typeof Button> & {
   onCopy?: () => void;
   onError?: (error: Error) => void;
   timeout?: number;
+  /** Accessible name, before and after the copy. */
+  label?: string;
+  copiedLabel?: string;
 };
 
 export const CodeBlockCopyButton = ({
   onCopy,
   onError,
   timeout = 2000,
+  label = "Copy code",
+  copiedLabel = "Copied",
   children,
   className,
   ...props
@@ -389,11 +336,24 @@ export const CodeBlockCopyButton = ({
       onClick={() => {
         if (!copied) void copy(code);
       }}
-      size="icon"
+      size="icon-xs"
       variant="ghost"
+      aria-label={copied ? copiedLabel : label}
+      title={copied ? copiedLabel : label}
       {...props}
     >
-      {children ?? <Icon size={14} className={copied ? "text-success" : undefined} />}
+      {children ?? (
+        <Icon
+          key={copied ? "check" : "copy"}
+          className={cn(
+            "size-3.5 animate-in fade-in-0 zoom-in-75 duration-fast ease-enter motion-reduced:animate-none",
+            copied && "text-success",
+          )}
+        />
+      )}
+      <span className="sr-only" aria-live="polite">
+        {copied ? copiedLabel : ""}
+      </span>
     </Button>
   );
 };

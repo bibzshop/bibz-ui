@@ -82,9 +82,7 @@ function FlowInspectorSection({
       className={cn("flex flex-col gap-3 border-b p-4", className)}
       {...props}
     >
-      <h4 className="text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase select-none">
-        {title}
-      </h4>
+      <h4 className="text-2xs font-medium tracking-wide text-muted-foreground uppercase select-none">{title}</h4>
       {children}
     </section>
   );
@@ -136,7 +134,7 @@ function PortList({ title, ports }: { title: string; ports: FlowPortSpec[] }) {
         {ports.map((p) => (
           <li
             key={p.id}
-            className="inline-flex items-center gap-1.5 rounded-(--badge-radius) border px-1.5 py-0.5 font-mono text-[0.6875rem]"
+            className="inline-flex items-center gap-1.5 rounded-(--badge-radius) border px-1.5 py-0.5 font-mono text-2xs"
           >
             <span
               aria-hidden
@@ -216,7 +214,7 @@ function NodePanel({ node }: { node: FlowKindNodeType }) {
             {run.note ? <span className="truncate text-muted-foreground">{run.note}</span> : null}
           </div>
           {run.output !== undefined ? (
-            <pre className="max-h-40 overflow-auto rounded-(--shape-sm) bg-muted p-2 font-mono text-[0.6875rem] leading-relaxed">
+            <pre className="max-h-40 overflow-auto rounded-(--shape-sm) bg-muted p-2 font-mono text-2xs leading-relaxed">
               {JSON.stringify(run.output, null, 2)}
             </pre>
           ) : null}

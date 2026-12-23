@@ -12,14 +12,10 @@ const SHAPES = [
 ];
 
 export default function MorphDemo() {
-  return <Morph shapes={SHAPES} className="size-40 text-primary" />;
-}
-
-function Driven() {
   const [index, setIndex] = React.useState("0");
   return (
-    <div className="flex flex-col items-center gap-6">
-      <Morph shapes={SHAPES} index={Number(index)} className="size-32 text-foreground" />
+    <div className="flex flex-col items-center gap-8">
+      <Morph shapes={SHAPES} index={Number(index)} className="size-60 text-primary" />
       <SegmentedControl
         label="Shape"
         value={index}
@@ -35,13 +31,15 @@ function Driven() {
   );
 }
 
-export const variants = { "Driven by index": Driven };
+export const variants = {
+  Cycling: () => <Morph shapes={SHAPES} className="size-40 text-primary" />,
+};
 
 export const props = [
   { name: "shapes", type: "string[]", description: "Path `d` strings in the same viewBox." },
   { name: "viewBox", type: "string", default: '"0 0 100 100"' },
   { name: "index", type: "number", description: "Show this shape (morphing to it); omit to cycle." },
   { name: "interval", type: "number", default: "1400", description: "ms a shape holds while cycling." },
-  { name: "duration", type: "number", description: "ms of a morph. Default: the style's slower duration × 2." },
+  { name: "duration", type: "number", description: "ms of a morph. Default: the style's slower duration × 1.4." },
   { name: "precision", type: "number", default: "0.33", description: "Resampling density of Anime.js morphTo." },
 ];

@@ -92,7 +92,7 @@ export function ViewportFrame({
         className="mx-auto flex flex-col overflow-hidden rounded-(--card-radius) border border-line-strong bg-background shadow-(--card-shadow)"
         style={{ width: px }}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-line bg-surface-raised px-3 py-1.5 font-mono text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 border-b border-line bg-surface-raised px-3 py-1.5 font-mono text-2xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             {width === "phone" ? <Smartphone className="size-3.5" /> : <Tablet className="size-3.5" />}
             <span>{width === "phone" ? "Phone" : "Tablet"}</span>

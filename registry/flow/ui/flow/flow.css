@@ -124,6 +124,14 @@
     border: 0;
   }
 
+  /* A first automatic layout: nothing shows until the nodes have a place. */
+  .react-flow__viewport {
+    transition: opacity var(--motion-duration-base) var(--motion-ease-enter);
+  }
+  .react-flow[data-placing] .react-flow__viewport {
+    opacity: 0;
+  }
+
   /* ── nodes ────────────────────────────────────────────────────────────── */
 
   .react-flow__node {
@@ -359,7 +367,7 @@
     background: var(--surface-overlay);
     color: var(--text-muted);
     font-family: var(--type-code);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     line-height: 1.4;
     white-space: nowrap;
     pointer-events: none;
@@ -558,6 +566,16 @@
   .react-flow__minimap {
     -webkit-backdrop-filter: var(--surface-overlay-backdrop);
     backdrop-filter: var(--surface-overlay-backdrop);
+  }
+  /* On a phone-sized canvas a full minimap runs under the controls: it shrinks beside them. */
+  .react-flow {
+    container: flow-canvas / inline-size;
+  }
+  @container flow-canvas (width < 30rem) {
+    .react-flow__minimap-svg {
+      width: 7rem;
+      height: 5.25rem;
+    }
   }
   .react-flow__minimap-mask {
     fill: var(--xy-minimap-mask-background-color);

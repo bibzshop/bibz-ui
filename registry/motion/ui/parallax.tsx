@@ -14,7 +14,7 @@ import type * as React from "react";
 import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
-import { useAnime } from "@/registry/motion/lib/anime";
+import { scrollSync, useAnime } from "@/registry/motion/lib/anime";
 
 export interface ParallaxProps extends React.HTMLAttributes<HTMLDivElement> {
   offset?: number;
@@ -54,7 +54,7 @@ export function Parallax({
               target: ctx.root,
               enter: "bottom top",
               leave: "top bottom",
-              sync: smooth > 0 ? Math.min(1, Math.max(0.01, 1 - smooth)) : true,
+              sync: scrollSync(smooth),
             }),
           },
           { reduced: "skip" },

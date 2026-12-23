@@ -11,7 +11,7 @@ import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-(--button-radius) text-sm font-medium tracking-[-0.005em] whitespace-nowrap press transition-[transform,scale,box-shadow,background-color,border-color,color] duration-fast ease-standard active:scale-[0.98] active:duration-instant motion-reduced:active:scale-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 disabled:data-loading:opacity-100 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-(--button-radius) text-sm font-medium tracking-[-0.005em] whitespace-nowrap press transition-[translate,scale,box-shadow,background-color,border-color,color] duration-fast ease-standard active:duration-instant outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-loading:cursor-progress data-loading:[--motion-press-scale:1] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -25,17 +25,17 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive-fill text-destructive-foreground shadow-(--button-shadow) hover:bg-destructive-fill/92 focus-visible:ring-destructive/20 active:shadow-(--button-shadow-active) dark:focus-visible:ring-destructive/40",
         outline:
-          "border border-line bg-control-outline shadow-(--button-shadow) hover:border-line-strong hover:bg-control-outline-hover hover:text-accent-foreground active:shadow-(--button-shadow-active) dark:border-input",
+          "border border-input bg-control-outline shadow-(--button-shadow) hover:border-line-strong hover:bg-control-outline-hover hover:text-accent-foreground active:shadow-(--button-shadow-active)",
         secondary:
           "bg-secondary text-secondary-foreground shadow-(--button-shadow) hover:bg-secondary/82 active:shadow-(--button-shadow-active)",
         ghost: "shadow-control-quiet hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 shadow-control-quiet hover:underline active:scale-100",
+        link: "text-primary underline-offset-4 shadow-control-quiet hover:underline [--motion-press-scale:1]",
       },
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
-        xs: "h-6 gap-1 rounded-(--button-radius) px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1.5 rounded-(--button-radius) px-3 has-[>svg]:px-2.5",
-        lg: "h-10 rounded-(--button-radius) px-6 has-[>svg]:px-4",
+        default: "h-9 px-4 py-2 has-[>svg]:px-3 has-[>[data-slot=button-label]>svg]:px-3",
+        xs: "h-6 gap-1 rounded-(--button-radius) px-2 text-xs has-[>svg]:px-1.5 has-[>[data-slot=button-label]>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-8 gap-1.5 rounded-(--button-radius) px-3 has-[>svg]:px-2.5 has-[>[data-slot=button-label]>svg]:px-2.5",
+        lg: "h-10 rounded-(--button-radius) px-6 has-[>svg]:px-4 has-[>[data-slot=button-label]>svg]:px-4",
         icon: "size-9",
         "icon-xs": "size-6 rounded-(--button-radius) [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8",
@@ -67,10 +67,25 @@ export interface ButtonProps extends React.ComponentProps<"button">, VariantProp
   asChild?: boolean;
   /** Interaction & material effect modifier tailored for buttons (`glass`, `afterglow`, `shimmer`, etc.). */
   effect?: EffectProp;
-  /** Disables interaction and displays a spinning ring inline. */
+  /** Work in flight: a ring replaces the label without changing the width, presses do nothing, the focus stays. */
   loading?: boolean;
   /** Optional label displayed beside the spinner while `loading` is true. */
   loadingText?: React.ReactNode;
+}
+
+/** Also stops the submit an Enter in the form would send while the first one is in flight, and the row around it. */
+const stop = (event: React.SyntheticEvent) => {
+  event.preventDefault();
+  event.stopPropagation();
+};
+
+/** While loading, the keys that press the button or open its menu do nothing; Tab and the others still move the focus. */
+function guardKey(
+  event: React.KeyboardEvent<HTMLButtonElement>,
+  onKeyDown: React.KeyboardEventHandler<HTMLButtonElement> | undefined,
+) {
+  if (event.key === "Enter" || event.key === " ") stop(event);
+  else if (event.key !== "ArrowDown" && event.key !== "ArrowUp") onKeyDown?.(event);
 }
 
 function Button({
@@ -84,10 +99,13 @@ function Button({
   disabled,
   children,
   onPointerMove,
+  onPointerDown,
+  onMouseDown,
+  onKeyDown,
+  onClick,
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot : "button";
-  const isDisabled = Boolean(disabled || loading);
   const activeEffect = isButtonEffect(effect) ? effect : undefined;
 
   const handlePointerMove: React.PointerEventHandler<HTMLButtonElement> | undefined =
@@ -104,7 +122,7 @@ function Button({
     <span
       aria-hidden="true"
       data-slot="button-spinner"
-      className="inline-block size-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduced:animate-none"
+      className="inline-block size-[1.125em] shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduced:animate-none"
     />
   );
 
@@ -118,7 +136,9 @@ function Button({
         </>
       ) : (
         <>
-          <span className="inline-flex items-center justify-center gap-2 opacity-0">{children}</span>
+          <span data-slot="button-label" className="inline-flex items-center justify-center gap-[inherit] opacity-0">
+            {children}
+          </span>
           <span className="pointer-events-none absolute inset-0 inline-flex items-center justify-center">
             {spinner}
           </span>
@@ -133,9 +153,15 @@ function Button({
       data-size={size}
       data-loading={loading ? "" : undefined}
       aria-busy={loading || undefined}
-      {...(asChild ? { "aria-disabled": isDisabled || undefined } : { disabled: isDisabled })}
-      {...effectProps(effect)}
+      aria-disabled={loading || (asChild && disabled) || undefined}
+      disabled={asChild ? undefined : disabled}
+      // A ghost or a link has no surface for a style-wide effect to finish.
+      {...((variant === "ghost" || variant === "link") && !activeEffect ? {} : effectProps(effect))}
       onPointerMove={handlePointerMove}
+      onPointerDown={loading ? undefined : onPointerDown}
+      onMouseDown={loading ? undefined : onMouseDown}
+      onKeyDown={loading ? (event) => guardKey(event, onKeyDown) : onKeyDown}
+      onClick={loading ? stop : onClick}
       className={cn(
         activeEffect === "afterglow" && "border border-transparent",
         buttonVariants({ variant, size }),

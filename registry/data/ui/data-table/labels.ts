@@ -19,15 +19,29 @@ export interface DataTableLabels {
   rows: (count: number) => string;
   rowsPerPage: string;
   page: (page: number, of: number) => string;
+  /** The rows shown, beside the pager. */
+  range: (from: number, to: number, total: number) => string;
   previousPage: string;
   nextPage: string;
   colorRows: string;
   colorBy: (column: string) => string;
   colorRowsBy: string;
+  /** The profile's own `rowColor` rule. */
   colorAuto: string;
+  colorNone: string;
   columns: string;
   toggleColumns: string;
   clickToEdit: string;
+  /** A cell whose `onUpdate` threw; its value went back. */
+  saveFailed: string;
+  clearSearch: string;
+  yes: string;
+  no: string;
+  emptyCell: string;
+  resizeColumn: (column: string) => string;
+  moveColumn: (column: string) => string;
+  loading: string;
+  actions: string;
   clearAll: string;
   searchChip: string;
   noOptions: string;
@@ -74,15 +88,27 @@ export const DATA_TABLE_LABELS: DataTableLabels = {
   rows: (n) => `${n.toLocaleString("en")} row${n === 1 ? "" : "s"}`,
   rowsPerPage: "Rows per page",
   page: (p, of) => `Page ${p} of ${of}`,
+  range: (from, to, total) =>
+    `${from.toLocaleString("en")}–${to.toLocaleString("en")} of ${total.toLocaleString("en")}`,
   previousPage: "Previous page",
   nextPage: "Next page",
   colorRows: "Color rows",
   colorBy: (c) => `Color: ${c}`,
   colorRowsBy: "Color rows by",
-  colorAuto: "Auto / Default",
+  colorAuto: "Default",
+  colorNone: "None",
   columns: "Columns",
   toggleColumns: "Toggle columns",
   clickToEdit: "Click to edit",
+  saveFailed: "Not saved, try again",
+  clearSearch: "Clear search",
+  yes: "Yes",
+  no: "No",
+  emptyCell: "Empty",
+  resizeColumn: (c) => `Resize ${c}`,
+  moveColumn: (c) => `Move ${c}`,
+  loading: "Loading",
+  actions: "Actions",
   clearAll: "Clear all",
   searchChip: "Search",
   noOptions: "No options",
@@ -114,3 +140,8 @@ export const DATA_TABLE_LABELS: DataTableLabels = {
 export const DataTableLabelsContext = React.createContext<DataTableLabels>(DATA_TABLE_LABELS);
 
 export const useDataTableLabels = (): DataTableLabels => React.useContext(DataTableLabelsContext);
+
+/** The locale dates and numbers are written in; `undefined` = the reader's own. */
+export const DataTableLocaleContext = React.createContext<string | undefined>(undefined);
+
+export const useDataTableLocale = (): string | undefined => React.useContext(DataTableLocaleContext);

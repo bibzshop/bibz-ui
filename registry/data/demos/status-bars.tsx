@@ -155,6 +155,7 @@ export const variants = {
   WithOpenIncidents: () => (
     <StatusBars name="Realtime Webhooks" description="Signed event delivery" days={WEBHOOK_DAYS} defaultIncidentsOpen />
   ),
+  NewService: () => <StatusBars name="Edge cache" description="Added today" days={[]} />,
   ThirtyDayCompact: () => (
     <StatusBars name="Search Index" days={API_DAYS.slice(-30)} barHeight={20} showIncidents={false} />
   ),

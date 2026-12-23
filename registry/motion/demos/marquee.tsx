@@ -1,30 +1,34 @@
 import { Marquee, MarqueeItem } from "@/registry/motion/ui/marquee";
 
-const brands = ["Northwind", "Acme", "Globex", "Initech", "Umbrella", "Hooli", "Stark", "Wayne"];
+const brands = ["Northwind", "Halyard", "Fieldnote", "Orbital", "Quarry", "Lumen", "Tideway", "Copperline"];
 const quotes = [
-  { name: "Ada", text: "The motion follows our style without a line of config." },
-  { name: "Linus", text: "Swapped to the brutalist style, the animations went stepped. Neat." },
-  { name: "Grace", text: "Reduced motion just works, everywhere." },
-  { name: "Alan", text: "Composable parts, real text for screen readers." },
+  { name: "Mara Olsen", role: "Halyard", text: "We closed the books two days earlier in the first month." },
+  { name: "Idris Kaya", role: "Orbital", text: "Support finally sees the same numbers as finance does." },
+  { name: "June Park", role: "Fieldnote", text: "Setup took one afternoon, including the import." },
+  { name: "Tomas Reyes", role: "Tideway", text: "The one tool nobody on the team asks to replace." },
 ];
 
 export default function MarqueeDemo() {
   return (
-    <div className="grid w-full gap-4">
-      <Marquee>
+    <div className="flex h-full min-h-[inherit] flex-col justify-center gap-10 overflow-hidden py-8">
+      <Marquee gap="gap-14" speed={36}>
         {brands.map((b) => (
-          <MarqueeItem key={b} className="text-2xl font-semibold tracking-tight text-muted-foreground">
+          <MarqueeItem key={b} className="text-xl font-semibold tracking-tight text-muted-foreground type-display">
             {b}
           </MarqueeItem>
         ))}
       </Marquee>
-      <Marquee direction="right" speed={30} gap="gap-4">
+      <Marquee direction="right" speed={28} gap="gap-4">
         {quotes.map((q) => (
           <MarqueeItem
             key={q.name}
-            className="w-72 rounded-(--card-radius) border border-line bg-surface-raised p-4 text-sm text-foreground"
+            className="flex w-80 flex-col justify-between gap-6 rounded-(--card-radius) border border-line bg-surface-raised p-5 shadow-(--card-shadow)"
           >
-            “{q.text}” <span className="text-muted-foreground">— {q.name}</span>
+            <p className="text-pretty">{q.text}</p>
+            <p className="text-sm">
+              <span className="font-medium">{q.name}</span>
+              <span className="text-muted-foreground"> · {q.role}</span>
+            </p>
           </MarqueeItem>
         ))}
       </Marquee>
@@ -34,7 +38,7 @@ export default function MarqueeDemo() {
 
 export const variants = {
   Vertical: () => (
-    <Marquee direction="up" speed={24} gap="gap-3" className="h-64 w-64">
+    <Marquee direction="up" speed={24} gap="gap-3" className="h-64 w-64 max-w-full">
       {quotes.map((q) => (
         <MarqueeItem
           key={q.name}
@@ -47,9 +51,9 @@ export const variants = {
   ),
   "No fade, no pause": () => (
     <Marquee fade={false} pauseOnHover={false} speed={80} className="w-full bg-primary py-2 text-primary-foreground">
-      {["Breaking", "Bibz UI motion family ships", "Anime.js 4", "Reduced motion respected"].map((t) => (
-        <MarqueeItem key={t} className="text-sm font-medium uppercase tracking-widest">
-          {t} ✦
+      {["Free shipping over $80", "Returns within 60 days", "New: the winter colors"].map((t) => (
+        <MarqueeItem key={t} className="text-sm font-medium">
+          {t}
         </MarqueeItem>
       ))}
     </Marquee>
@@ -66,4 +70,4 @@ export const props = [
   { name: "gap", type: "string", default: '"gap-6"', description: "A Tailwind gap class for items and copies." },
 ];
 
-export const layout = "padded";
+export const layout = "fullscreen";

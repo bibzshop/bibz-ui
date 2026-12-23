@@ -25,6 +25,7 @@ import {
   useActiveEffect,
 } from "@/registry/core/lib/utils";
 import { DitherImage } from "@/registry/fx/ui/dither-image";
+import { useReducedMotion, watchView } from "@/registry/motion/lib/view";
 import { SandAway } from "@/registry/motion/ui/sand-away";
 
 export type ImageRevealStyle = "auto" | "reeded" | "mist" | "dither" | "film" | "curtain" | "dissolve" | "sand";
@@ -51,6 +52,10 @@ export interface ImageRevealProps extends Omit<React.ComponentPropsWithoutRef<"f
   /** Optional caption rendered in a precision footer below the frame. */
   caption?: React.ReactNode;
 }
+
+/** A layer that has played leaves the page: an invisible backdrop blur still costs one. */
+const GONE = { visibility: "hidden" } as const;
+const BACK = { visibility: "visible" } as const;
 
 const REED_COUNT = 12;
 const REED_INDICES = Array.from({ length: REED_COUNT }, (_, i) => i);
@@ -115,11 +120,10 @@ export function ImageReveal({
   const m = useMotionPreset();
   const resolvedEffect = useActiveEffect(effect);
   const styleKind = resolveRevealStyle(reveal, resolvedEffect);
-  const baseDuration = m.reduced
-    ? Math.min(0.18, m.duration.fast)
-    : (duration ?? Math.max(0.85, m.duration.slower * 1.9));
-
   const frameRef = React.useRef<HTMLDivElement | null>(null);
+  const reduced = useReducedMotion(frameRef);
+  const baseDuration = reduced ? Math.min(0.18, m.duration.fast) : (duration ?? Math.max(0.6, m.duration.slower * 1.6));
+
   const [internalRevealed, setInternalRevealed] = React.useState<boolean>(trigger === "mount");
   const [ditherSettled, setDitherSettled] = React.useState<boolean>(false);
   const [sandPrimed, setSandPrimed] = React.useState<boolean>(false);
@@ -136,24 +140,12 @@ export function ImageReveal({
       return;
     }
     // trigger === "view"
-    if (typeof IntersectionObserver === "undefined") {
-      setInternalRevealed(true);
-      return;
-    }
     const el = frameRef.current;
     if (!el) return;
     setInternalRevealed(false);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setInternalRevealed(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    return watchView(el, 0.2, (visible) => {
+      if (visible) setInternalRevealed(true);
+    });
   }, [trigger, revealed]);
 
   const isRevealed = revealed !== undefined ? revealed : internalRevealed;
@@ -168,7 +160,7 @@ export function ImageReveal({
       setDitherSettled(false);
       return;
     }
-    if (m.reduced) {
+    if (reduced) {
       setDitherSettled(true);
       return;
     }
@@ -176,7 +168,7 @@ export function ImageReveal({
     const stepMs = Math.round(baseDuration * 420);
     const timer = setTimeout(() => setDitherSettled(true), stepMs);
     return () => clearTimeout(timer);
-  }, [styleKind, isRevealed, baseDuration, m.reduced]);
+  }, [styleKind, isRevealed, baseDuration, reduced]);
 
   // Prime the sand choreography from dissolved → reformed on mount/reveal.
   React.useEffect(() => {
@@ -188,14 +180,14 @@ export function ImageReveal({
       setSandPrimed(false);
       return;
     }
-    if (m.reduced) {
+    if (reduced) {
       setSandPrimed(true);
       return;
     }
     setSandPrimed(false);
     const id = requestAnimationFrame(() => setSandPrimed(true));
     return () => cancelAnimationFrame(id);
-  }, [styleKind, isRevealed, m.reduced]);
+  }, [styleKind, isRevealed, reduced]);
 
   const handlePointerEnter: React.PointerEventHandler<HTMLElement> = (event) => {
     onPointerEnter?.(event);
@@ -235,7 +227,7 @@ export function ImageReveal({
 
   // Media-level entrance state per choreography.
   const mediaMotion = React.useMemo(() => {
-    if (m.reduced) {
+    if (reduced) {
       return {
         initial: { opacity: 0 },
         animate: { opacity: isRevealed ? 1 : 0.12 },
@@ -254,10 +246,10 @@ export function ImageReveal({
         };
       case "mist":
         return {
-          initial: { opacity: 0.25, scale: 1.06, filter: "blur(20px)" },
+          initial: { opacity: 0.25, scale: 1.06, filter: "blur(12px)" },
           animate: isRevealed
             ? { opacity: 1, scale: 1, filter: "blur(0px)" }
-            : { opacity: 0.25, scale: 1.06, filter: "blur(20px)" },
+            : { opacity: 0.25, scale: 1.06, filter: "blur(12px)" },
           transition: { duration: baseDuration, ease: m.ease.enter },
         };
       case "film":
@@ -274,7 +266,7 @@ export function ImageReveal({
           animate: isRevealed
             ? { clipPath: "inset(0 0% 0 0)", scale: 1 }
             : { clipPath: "inset(0 100% 0 0)", scale: 1.03 },
-          transition: { duration: baseDuration, ease: m.ease.emphasized },
+          transition: { duration: baseDuration, ease: m.ease.standard },
         };
       case "dissolve":
         return {
@@ -295,7 +287,7 @@ export function ImageReveal({
           transition: { duration: 0 },
         };
     }
-  }, [styleKind, isRevealed, ditherSettled, baseDuration, m.reduced, m.ease]);
+  }, [styleKind, isRevealed, ditherSettled, baseDuration, reduced, m.ease]);
 
   return (
     <figure
@@ -351,7 +343,7 @@ export function ImageReveal({
           )}
 
           {/* Choreography 1: Reeded glass vertical ribs sliding & clearing */}
-          {styleKind === "reeded" && !m.reduced ? (
+          {styleKind === "reeded" && !reduced ? (
             <div
               aria-hidden="true"
               data-slot="image-reveal-reeded"
@@ -361,7 +353,9 @@ export function ImageReveal({
                 <motion.div
                   key={idx}
                   initial={{ scaleX: 1, opacity: 1 }}
-                  animate={isRevealed ? { scaleX: 0, opacity: 0 } : { scaleX: 1, opacity: 1 }}
+                  animate={
+                    isRevealed ? { scaleX: 0, opacity: 0, transitionEnd: GONE } : { ...BACK, scaleX: 1, opacity: 1 }
+                  }
                   transition={{
                     duration: baseDuration * 0.68,
                     delay: isRevealed ? (idx / REED_COUNT) * baseDuration * 0.34 : 0,
@@ -379,12 +373,12 @@ export function ImageReveal({
           ) : null}
 
           {/* Choreography 2: Atmospheric mist veil lifting */}
-          {styleKind === "mist" && !m.reduced ? (
+          {styleKind === "mist" && !reduced ? (
             <motion.div
               aria-hidden="true"
               data-slot="image-reveal-mist"
               initial={{ opacity: 1, y: 0 }}
-              animate={isRevealed ? { opacity: 0, y: -14 } : { opacity: 1, y: 0 }}
+              animate={isRevealed ? { opacity: 0, y: -14, transitionEnd: GONE } : { ...BACK, opacity: 1, y: 0 }}
               transition={{ duration: baseDuration * 0.92, ease: m.ease.enter }}
               className="pointer-events-none absolute inset-0 z-10 backdrop-blur-md"
               style={{
@@ -417,12 +411,12 @@ export function ImageReveal({
           ) : null}
 
           {/* Choreography 4: Analog film exposure chemical tint + grain veil */}
-          {styleKind === "film" && !m.reduced ? (
+          {styleKind === "film" && !reduced ? (
             <motion.div
               aria-hidden="true"
               data-slot="image-reveal-film"
               initial={{ opacity: 0.92 }}
-              animate={{ opacity: isRevealed ? 0 : 0.92 }}
+              animate={isRevealed ? { opacity: 0, transitionEnd: GONE } : { ...BACK, opacity: 0.92 }}
               transition={{ duration: baseDuration * 1.05, ease: m.ease.emphasized }}
               className="pointer-events-none absolute inset-0 z-10"
               style={{
@@ -436,17 +430,18 @@ export function ImageReveal({
 
           {/* Choreography 5: Hairline curtain leading scanline */}
           <AnimatePresence>
-            {styleKind === "curtain" && isRevealed && !m.reduced ? (
+            {styleKind === "curtain" && isRevealed && !reduced ? (
               <motion.div
                 key="curtain-scanline"
                 aria-hidden="true"
                 data-slot="image-reveal-curtain-edge"
-                initial={{ left: "0%", opacity: 0.95 }}
-                animate={{ left: "100%", opacity: [0.95, 1, 0] }}
+                initial={{ x: "0%", opacity: 0.95 }}
+                animate={{ x: "100%", opacity: [0.95, 1, 0] }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: baseDuration, ease: m.ease.emphasized }}
-                className="pointer-events-none absolute inset-y-0 z-20 w-px bg-primary shadow-[0_0_16px_2px_color-mix(in_oklab,var(--primary)_72%,transparent)]"
+                transition={{ duration: baseDuration, ease: m.ease.standard }}
+                className="pointer-events-none absolute inset-0 z-20"
               >
+                <div className="absolute inset-y-0 left-0 w-px bg-primary shadow-[0_0_16px_2px_color-mix(in_oklab,var(--primary)_72%,transparent)]" />
                 <div
                   className="absolute inset-y-0 -left-10 w-10"
                   style={{
@@ -459,7 +454,7 @@ export function ImageReveal({
           </AnimatePresence>
 
           {/* Choreography 6: Staggered diagonal mosaic dissolve */}
-          {styleKind === "dissolve" && !m.reduced ? (
+          {styleKind === "dissolve" && !reduced ? (
             <div
               aria-hidden="true"
               data-slot="image-reveal-dissolve"
@@ -469,7 +464,9 @@ export function ImageReveal({
                 <motion.div
                   key={cell.idx}
                   initial={{ opacity: 1, scale: 1 }}
-                  animate={isRevealed ? { opacity: 0, scale: 0.78 } : { opacity: 1, scale: 1 }}
+                  animate={
+                    isRevealed ? { opacity: 0, scale: 0.78, transitionEnd: GONE } : { ...BACK, opacity: 1, scale: 1 }
+                  }
                   transition={{
                     duration: baseDuration * 0.46,
                     delay: isRevealed ? (cell.wave / MAX_WAVE) * baseDuration * 0.54 : 0,

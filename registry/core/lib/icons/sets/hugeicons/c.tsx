@@ -9,16 +9,12 @@ import CalculatorIcon from "@hugeicons/core-free-icons/CalculatorIcon";
 import CalendarArrowDownIcon from "@hugeicons/core-free-icons/CalendarArrowDownIcon";
 import CalendarArrowUpIcon from "@hugeicons/core-free-icons/CalendarArrowUpIcon";
 import CalendarCheckIcon from "@hugeicons/core-free-icons/CalendarCheckIcon";
-import CalendarCheckIn02Icon from "@hugeicons/core-free-icons/CalendarCheckIn02Icon";
 import CalendarCogIcon from "@hugeicons/core-free-icons/CalendarCogIcon";
-import CalendarDaysIcon from "@hugeicons/core-free-icons/CalendarDaysIcon";
 import CalendarFoldIcon from "@hugeicons/core-free-icons/CalendarFoldIcon";
 import CalendarHeartIcon from "@hugeicons/core-free-icons/CalendarHeartIcon";
 import CalendarMinusIcon from "@hugeicons/core-free-icons/CalendarMinusIcon";
-import CalendarMinus02Icon from "@hugeicons/core-free-icons/CalendarMinus02Icon";
 import CalendarOffIcon from "@hugeicons/core-free-icons/CalendarOffIcon";
 import CalendarPlusIcon from "@hugeicons/core-free-icons/CalendarPlusIcon";
-import CalendarAdd02Icon from "@hugeicons/core-free-icons/CalendarAdd02Icon";
 import CalendarRangeIcon from "@hugeicons/core-free-icons/CalendarRangeIcon";
 import CalendarSearchIcon from "@hugeicons/core-free-icons/CalendarSearchIcon";
 import CalendarSyncIcon from "@hugeicons/core-free-icons/CalendarSyncIcon";
@@ -68,6 +64,7 @@ import ChartNoAxesGanttIcon from "@hugeicons/core-free-icons/ChartNoAxesGanttIco
 import ChartRadarIcon from "@hugeicons/core-free-icons/ChartRadarIcon";
 import ChartScatterIcon from "@hugeicons/core-free-icons/ChartScatterIcon";
 import ChartSplineIcon from "@hugeicons/core-free-icons/ChartSplineIcon";
+import CircleCheckBigIcon from "@hugeicons/core-free-icons/CircleCheckBigIcon";
 import CheckLineIcon from "@hugeicons/core-free-icons/CheckLineIcon";
 import CheeseIcon from "@hugeicons/core-free-icons/CheeseIcon";
 import ChefHatIcon from "@hugeicons/core-free-icons/ChefHatIcon";
@@ -98,7 +95,6 @@ import CircleArrowRight01Icon from "@hugeicons/core-free-icons/CircleArrowRight0
 import CircleArrowUp01Icon from "@hugeicons/core-free-icons/CircleArrowUp01Icon";
 import CircleArrowOutUpLeftIcon from "@hugeicons/core-free-icons/CircleArrowOutUpLeftIcon";
 import CircleArrowOutUpRightIcon from "@hugeicons/core-free-icons/CircleArrowOutUpRightIcon";
-import CircleCheckBigIcon from "@hugeicons/core-free-icons/CircleCheckBigIcon";
 import CircleChevronDownIcon from "@hugeicons/core-free-icons/CircleChevronDownIcon";
 import CircleChevronLeftIcon from "@hugeicons/core-free-icons/CircleChevronLeftIcon";
 import CircleChevronRightIcon from "@hugeicons/core-free-icons/CircleChevronRightIcon";
@@ -126,7 +122,6 @@ import CirclePoundSterlingIcon from "@hugeicons/core-free-icons/CirclePoundSterl
 import CirclePowerIcon from "@hugeicons/core-free-icons/CirclePowerIcon";
 import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon";
 import CircleSlashIcon from "@hugeicons/core-free-icons/CircleSlashIcon";
-import CircleSlash2Icon from "@hugeicons/core-free-icons/CircleSlash2Icon";
 import CircleSmallIcon from "@hugeicons/core-free-icons/CircleSmallIcon";
 import StarCircleIcon from "@hugeicons/core-free-icons/StarCircleIcon";
 import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon";
@@ -142,10 +137,7 @@ import ClipboardPenLineIcon from "@hugeicons/core-free-icons/ClipboardPenLineIco
 import ClipboardPlusIcon from "@hugeicons/core-free-icons/ClipboardPlusIcon";
 import ClipboardTypeIcon from "@hugeicons/core-free-icons/ClipboardTypeIcon";
 import ClipboardXIcon from "@hugeicons/core-free-icons/ClipboardXIcon";
-import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import Clock03Icon from "@hugeicons/core-free-icons/Clock03Icon";
-import Clock04Icon from "@hugeicons/core-free-icons/Clock04Icon";
-import Clock05Icon from "@hugeicons/core-free-icons/Clock05Icon";
 import ClockAlertIcon from "@hugeicons/core-free-icons/ClockAlertIcon";
 import ClockArrowDownIcon from "@hugeicons/core-free-icons/ClockArrowDownIcon";
 import ClockArrowUpIcon from "@hugeicons/core-free-icons/ClockArrowUpIcon";
@@ -163,13 +155,11 @@ import CloudAlertIcon from "@hugeicons/core-free-icons/CloudAlertIcon";
 import CloudFogIcon from "@hugeicons/core-free-icons/CloudFogIcon";
 import CloudHailIcon from "@hugeicons/core-free-icons/CloudHailIcon";
 import CloudLightningIcon from "@hugeicons/core-free-icons/CloudLightningIcon";
-import MoonCloudIcon from "@hugeicons/core-free-icons/MoonCloudIcon";
 import CloudMoonRainIcon from "@hugeicons/core-free-icons/CloudMoonRainIcon";
 import CloudOffIcon from "@hugeicons/core-free-icons/CloudOffIcon";
 import CloudRainIcon from "@hugeicons/core-free-icons/CloudRainIcon";
 import CloudRainWindIcon from "@hugeicons/core-free-icons/CloudRainWindIcon";
 import CloudSnowIcon from "@hugeicons/core-free-icons/CloudSnowIcon";
-import SunCloud01Icon from "@hugeicons/core-free-icons/SunCloud01Icon";
 import CloudSunRainIcon from "@hugeicons/core-free-icons/CloudSunRainIcon";
 import CloudSyncIcon from "@hugeicons/core-free-icons/CloudSyncIcon";
 import CloudyIcon from "@hugeicons/core-free-icons/CloudyIcon";
@@ -222,16 +212,12 @@ export const icons: Table = {
   CalendarArrowDown: hi(CalendarArrowDownIcon),
   CalendarArrowUp: hi(CalendarArrowUpIcon),
   CalendarCheck: hi(CalendarCheckIcon),
-  CalendarCheck2: hi(CalendarCheckIn02Icon),
   CalendarCog: hi(CalendarCogIcon),
-  CalendarDays: hi(CalendarDaysIcon),
   CalendarFold: hi(CalendarFoldIcon),
   CalendarHeart: hi(CalendarHeartIcon),
   CalendarMinus: hi(CalendarMinusIcon),
-  CalendarMinus2: hi(CalendarMinus02Icon),
   CalendarOff: hi(CalendarOffIcon),
   CalendarPlus: hi(CalendarPlusIcon),
-  CalendarPlus2: hi(CalendarAdd02Icon),
   CalendarRange: hi(CalendarRangeIcon),
   CalendarSearch: hi(CalendarSearchIcon),
   CalendarSync: hi(CalendarSyncIcon),
@@ -283,6 +269,7 @@ export const icons: Table = {
   ChartRadar: hi(ChartRadarIcon),
   ChartScatter: hi(ChartScatterIcon),
   ChartSpline: hi(ChartSplineIcon),
+  CheckCircle: hi(CircleCheckBigIcon),
   CheckLine: hi(CheckLineIcon),
   Cheese: hi(CheeseIcon),
   ChefHat: hi(ChefHatIcon),
@@ -341,7 +328,6 @@ export const icons: Table = {
   CirclePower: hi(CirclePowerIcon),
   CircleQuestionMark: hi(HelpCircleIcon),
   CircleSlash: hi(CircleSlashIcon),
-  CircleSlash2: hi(CircleSlash2Icon),
   CircleSmall: hi(CircleSmallIcon),
   CircleStar: hi(StarCircleIcon),
   CircleUser: hi(UserCircleIcon),
@@ -357,11 +343,7 @@ export const icons: Table = {
   ClipboardPlus: hi(ClipboardPlusIcon),
   ClipboardType: hi(ClipboardTypeIcon),
   ClipboardX: hi(ClipboardXIcon),
-  Clock1: hi(Clock01Icon),
   Clock2: hi(Clock03Icon),
-  Clock3: hi(Clock03Icon),
-  Clock4: hi(Clock04Icon),
-  Clock5: hi(Clock05Icon),
   ClockAlert: hi(ClockAlertIcon),
   ClockArrowDown: hi(ClockArrowDownIcon),
   ClockArrowUp: hi(ClockArrowUpIcon),
@@ -380,13 +362,11 @@ export const icons: Table = {
   CloudFog: hi(CloudFogIcon),
   CloudHail: hi(CloudHailIcon),
   CloudLightning: hi(CloudLightningIcon),
-  CloudMoon: hi(MoonCloudIcon),
   CloudMoonRain: hi(CloudMoonRainIcon),
   CloudOff: hi(CloudOffIcon),
   CloudRain: hi(CloudRainIcon),
   CloudRainWind: hi(CloudRainWindIcon),
   CloudSnow: hi(CloudSnowIcon),
-  CloudSun: hi(SunCloud01Icon),
   CloudSunRain: hi(CloudSunRainIcon),
   CloudSync: hi(CloudSyncIcon),
   CloudUpload: hi(CloudUploadIcon),

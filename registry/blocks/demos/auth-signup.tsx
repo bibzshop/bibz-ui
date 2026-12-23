@@ -14,7 +14,7 @@ const noop = () => {};
 
 export default function AuthSignupDemo() {
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-svh overflow-y-auto">
       <AuthSignup onSubmit={register} onSignIn={noop} onEnterCode={noop} onProvider={() => wait(1500)} />
     </div>
   );
@@ -22,12 +22,12 @@ export default function AuthSignupDemo() {
 
 export const variants = {
   "Split screen": () => (
-    <div className="h-full overflow-y-auto">
+    <div>
       <AuthSignup layout="split" onSubmit={register} onSignIn={noop} onEnterCode={noop} />
     </div>
   ),
   "Email already taken": () => (
-    <div className="h-full overflow-y-auto">
+    <div>
       <AuthSignup
         providers={[]}
         onPasskey={null}

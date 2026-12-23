@@ -22,9 +22,9 @@ import {
 import {
   drawArm,
   drawBack,
-  drawItem,
   drawBotKindBack,
   drawBotKindFront,
+  drawItem,
   drawKindHead,
   drawKindScreen,
   drawKindTrail,

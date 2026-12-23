@@ -270,7 +270,7 @@ function renderHighlightedText(text: string, query: string): React.ReactNode {
 function valueTokenClass(kind: ValueKind): string {
   if (kind === "string") return "text-success";
   if (kind === "number") return "text-info";
-  if (kind === "boolean") return "text-warning-ink dark:text-warning";
+  if (kind === "boolean") return "text-warning";
   return "text-muted-foreground";
 }
 
@@ -331,7 +331,7 @@ function JsonInspector({
     let matchCount = 0;
 
     const visit = (node: TreeNode): boolean => {
-      const keyHit = node.keyLabel !== null && node.keyLabel.toLowerCase().includes(q);
+      const keyHit = node.keyLabel?.toLowerCase().includes(q) ?? false;
       const isLeaf = node.children.length === 0;
       const valText = isLeaf ? formatPrimitive(node.value, node.kind).toLowerCase() : "";
       const prevText =
@@ -424,7 +424,7 @@ function JsonInspector({
         : node.diff === "removed"
           ? "text-destructive"
           : node.diff === "changed"
-            ? "text-warning-ink dark:text-warning"
+            ? "text-warning"
             : "text-muted-foreground";
 
     const pathCopyKey = `path:${node.path}`;
@@ -462,7 +462,11 @@ function JsonInspector({
               aria-expanded={isOpen}
               aria-label={`${isOpen ? "Collapse" : "Expand"} ${node.keyLabel ?? rootName}`}
               onClick={() => toggleNode(node.path)}
-              className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-xs text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(
+                "inline-flex shrink-0 items-center justify-center rounded-xs text-muted-foreground outline-none",
+                compact ? "size-4" : "-mx-1 -my-0.5 size-6",
+                "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              )}
             >
               {isOpen ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
             </button>
@@ -481,15 +485,18 @@ function JsonInspector({
 
             {isContainer ? (
               hasChildren ? (
+                // A second, larger pointer target for the same toggle: the chevron is the keyboard's.
                 <button
                   type="button"
+                  tabIndex={-1}
+                  aria-hidden="true"
                   onClick={() => toggleNode(node.path)}
-                  className="inline-flex items-center gap-1.5 text-left text-muted-foreground outline-none hover:text-foreground focus-visible:underline"
+                  className="inline-flex min-w-6 items-center gap-1.5 text-left text-muted-foreground outline-none hover:text-foreground focus-visible:underline"
                 >
                   <span>{openBrace}</span>
                   {!isOpen && (
                     <>
-                      <span className="rounded-xs bg-muted px-1 py-px text-[10px] text-muted-foreground tabular-nums">
+                      <span className="rounded-xs bg-muted px-1 py-px text-2xs text-muted-foreground tabular-nums">
                         {countLabel}
                       </span>
                       <span>{closeBrace}</span>
@@ -529,7 +536,7 @@ function JsonInspector({
               title={`Copy path (${node.path})`}
               aria-label={`Copy JSONPath ${node.path}`}
               onClick={() => triggerCopy(pathCopyKey, node.path, "path")}
-              className="inline-flex h-5 items-center gap-1 rounded-xs border border-line/80 bg-surface-raised surface-raised px-1.5 text-[10px] text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-5 items-center gap-1 rounded-xs border border-line/80 bg-surface-raised surface-raised px-1.5 text-2xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {copiedId === pathCopyKey ? <Check className="size-2.5 text-success" /> : <span>path</span>}
             </button>
@@ -621,16 +628,16 @@ function JsonInspector({
             )}
 
             {trimmedQuery && (
-              <span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
+              <span className="shrink-0 font-mono text-2xs text-muted-foreground tabular-nums">
                 {searchState.matchCount} {searchState.matchCount === 1 ? "match" : "matches"}
               </span>
             )}
 
             {diffStats && (
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-2xs tabular-nums">
                 <span className="text-success">+{diffStats.added}</span>
                 <span className="text-destructive">−{diffStats.removed}</span>
-                <span className="text-warning-ink dark:text-warning">~{diffStats.changed}</span>
+                <span className="text-warning">~{diffStats.changed}</span>
               </div>
             )}
           </div>

@@ -1,6 +1,8 @@
 import { useState } from "react";
 
-import { Archive, RotateCcw, Sparkles, Wind } from "@/registry/core/lib/icons";
+import { Button } from "@/registry/base/ui/button";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
+import { Check, RotateCcw } from "@/registry/core/lib/icons";
 import { SandAway, type SandDirection } from "@/registry/motion/ui/sand-away";
 
 const svgDataUri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -34,143 +36,68 @@ const DUNE_ART = svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="800"
   <path d="M0 385 Q260 305 510 375 T800 340 L800 500 L0 500 Z" fill="url(#duneB)"/>
 </svg>`);
 
-const DIRECTIONS: readonly SandDirection[] = ["right", "left", "up", "down", "scatter"];
+const DIRECTIONS = (["right", "left", "up", "scatter"] as const satisfies SandDirection[]).map((value) => ({
+  value,
+  label: value.charAt(0).toUpperCase() + value.slice(1),
+}));
 
 export default function SandAwayDemo() {
   const [dissolved, setDissolved] = useState(false);
-  const [settledGone, setSettledGone] = useState(false);
   const [direction, setDirection] = useState<SandDirection>("right");
-  const [grainSize, setGrainSize] = useState(3);
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1">
-          {DIRECTIONS.map((dir) => (
-            <button
-              key={dir}
-              type="button"
-              onClick={() => setDirection(dir)}
-              className={
-                direction === dir
-                  ? "rounded-(--button-radius) bg-primary px-2.5 py-1 font-mono text-xs font-medium text-primary-foreground press"
-                  : "rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 font-mono text-xs text-muted-foreground press hover:text-foreground"
-              }
-            >
-              {dir}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-(--button-radius) border border-line bg-surface-raised px-2 py-1 font-mono text-xs text-muted-foreground">
-            <span>grain</span>
-            {[2, 3, 5].map((size) => (
-              <button
-                key={size}
-                type="button"
-                onClick={() => setGrainSize(size)}
-                className={
-                  grainSize === size
-                    ? "rounded px-1.5 py-0.5 bg-primary text-primary-foreground"
-                    : "rounded px-1.5 py-0.5 hover:text-foreground"
-                }
-              >
-                {size}px
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setSettledGone(false);
-              setDissolved((d) => !d);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-(--button-radius) bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground press"
-          >
-            {dissolved ? <RotateCcw className="size-3.5" /> : <Wind className="size-3.5" />}
-            {dissolved ? "Reform" : "Sand away"}
-          </button>
-        </div>
-      </div>
-
-      <div className="relative rounded-(--card-radius) border border-dashed border-line/70 bg-surface-sunken/40 p-2">
-        <SandAway
-          dissolved={dissolved}
-          direction={direction}
-          grainSize={grainSize}
-          onComplete={(state) => setSettledGone(state === "dissolved")}
-          src={DUNE_ART}
-          alt="Warm twilight desert dunes dissolving into colored sand grains"
-          aspectRatio="16 / 9"
-        />
-        {settledGone ? (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="rounded-full border border-line bg-surface-raised/80 px-3 py-1 font-mono text-xs text-muted-foreground backdrop-blur-sm">
-              Dissolved · click Reform to re-materialize
-            </span>
-          </div>
-        ) : null}
+    <div className="flex w-full max-w-xl flex-col items-center gap-6">
+      <SandAway
+        className="w-full"
+        dissolved={dissolved}
+        direction={direction}
+        src={DUNE_ART}
+        alt="Desert dunes at dusk"
+        aspectRatio="16 / 9"
+      />
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <SegmentedControl label="Wind" value={direction} onValueChange={setDirection} options={DIRECTIONS} />
+        <Button size="sm" className="min-w-24" onClick={() => setDissolved((d) => !d)}>
+          {dissolved ? "Bring back" : "Blow away"}
+        </Button>
       </div>
     </div>
   );
 }
 
-function DismissibleCardsVariant() {
-  const [archived, setArchived] = useState<Record<string, boolean>>({});
-  const cards = [
-    { id: "c1", tag: "Release", title: "v2.4 Shader Pipeline", meta: "Archived sprint note" },
-    { id: "c2", tag: "Design", title: "Spatial Lens Prototype", meta: "Click archive to blow away" },
-    { id: "c3", tag: "Data", title: "Faceted Collection View", meta: "Works on any DOM card" },
-  ];
-  const anyArchived = Object.values(archived).some(Boolean);
+const NOTES = [
+  { id: "sound", title: "Fix the sound on the trailer", meta: "Due today" },
+  { id: "venue", title: "Call the venue back", meta: "Due Thursday" },
+  { id: "badges", title: "Print the badges", meta: "Due Friday" },
+];
 
+function Notes() {
+  const [done, setDone] = useState<string[]>([]);
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Sparkles className="size-3.5 text-primary" />
-          Archive a card to dissolve it into theme-colored sand
-        </span>
-        {anyArchived ? (
-          <button
-            type="button"
-            onClick={() => setArchived({})}
-            className="inline-flex items-center gap-1 rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 text-xs font-medium press hover:bg-accent"
-          >
-            <RotateCcw className="size-3" />
-            Restore all
-          </button>
-        ) : null}
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {cards.map((c) => {
-          const isGone = !!archived[c.id];
-          return (
-            <SandAway key={c.id} dissolved={isGone} direction="up" duration={0.95} grainSize={3}>
-              <div className="flex h-full flex-col justify-between gap-4 rounded-(--card-radius) border border-line bg-surface-raised p-4 shadow-(--card-shadow)">
-                <div className="flex flex-col gap-1.5">
-                  <span className="w-fit rounded-full bg-primary/12 px-2 py-0.5 font-mono text-[10px] font-medium text-primary">
-                    {c.tag}
-                  </span>
-                  <h4 className="text-sm font-semibold text-foreground">{c.title}</h4>
-                  <p className="text-xs text-muted-foreground">{c.meta}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setArchived((prev) => ({ ...prev, [c.id]: true }))}
-                  className="inline-flex w-fit items-center gap-1.5 rounded-(--button-radius) border border-line bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground press hover:text-foreground"
-                >
-                  <Archive className="size-3" />
-                  Archive
-                </button>
+    <div className="flex w-full max-w-2xl flex-col items-center gap-4">
+      <div className="grid w-full gap-3 sm:grid-cols-3">
+        {NOTES.map((note) => (
+          <SandAway key={note.id} dissolved={done.includes(note.id)} direction="up">
+            <div className="flex h-full flex-col justify-between gap-6 rounded-(--card-radius) border border-line bg-surface-raised p-4 shadow-(--card-shadow)">
+              <div>
+                <h4 className="font-medium text-balance">{note.title}</h4>
+                <p className="mt-1 text-sm text-muted-foreground">{note.meta}</p>
               </div>
-            </SandAway>
-          );
-        })}
+              <Button
+                size="sm"
+                variant="outline"
+                className="self-start"
+                onClick={() => setDone((d) => [...d, note.id])}
+              >
+                <Check /> Done
+              </Button>
+            </div>
+          </SandAway>
+        ))}
       </div>
+      <Button size="sm" variant="ghost" disabled={done.length === 0} onClick={() => setDone([])}>
+        <RotateCcw /> Restore all
+      </Button>
     </div>
   );
 }
@@ -178,18 +105,16 @@ function DismissibleCardsVariant() {
 export const layout = "center";
 
 export const variants = {
-  DomCards: () => <DismissibleCardsVariant />,
-  ClickToggle: () => (
-    <div className="w-full max-w-md">
-      <SandAway
-        trigger="click"
-        direction="scatter"
-        src={DUNE_ART}
-        alt="Click to scatter into grains and click again to reform"
-        aspectRatio="16 / 10"
-      />
-      <p className="mt-2 text-center text-xs text-muted-foreground">Click the image to scatter and reform</p>
-    </div>
+  Notes,
+  "On click": () => (
+    <SandAway
+      className="w-full max-w-md"
+      trigger="click"
+      direction="scatter"
+      src={DUNE_ART}
+      alt="Desert dunes at dusk"
+      aspectRatio="16 / 10"
+    />
   ),
 };
 
@@ -213,7 +138,7 @@ export const props = [
     description: "Wind sweep direction.",
   },
   { name: "grainSize", type: "number", default: "3", description: "Grain size in CSS pixels." },
-  { name: "duration", type: "number", default: "1.15", description: "Animation duration in seconds." },
+  { name: "duration", type: "number", default: "0.9", description: "Animation duration in seconds." },
   { name: "turbulence", type: "number", default: "1", description: "Organic curl drift intensity." },
   { name: "wind", type: "number", default: "1", description: "Wind velocity multiplier." },
   {

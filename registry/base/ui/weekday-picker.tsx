@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * WeekdayPicker — seven day chips in the locale's week order, several chosen.
  * At least one day stays chosen: the last one cannot be cleared. Left/right
@@ -110,12 +112,13 @@ function WeekdayPicker({
           tone="accent"
           effect={effect}
           disabled={disabled}
-          aria-label={dayName(day, locale, "long")}
+          size="lg"
           data-value={day}
-          className="min-w-8"
+          className="min-w-9 px-0"
           onClick={() => toggle(day)}
         >
-          {chipName(day, locale)}
+          <span aria-hidden>{chipName(day, locale)}</span>
+          <span className="sr-only">{dayName(day, locale, "long")}</span>
         </ToggleChip>
       ))}
     </div>

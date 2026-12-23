@@ -6,7 +6,7 @@
       "type": "registry:ui",
       "title": "Graph",
       "description": "Network graph on Sigma.js (WebGL) and graphology, coloured from the style's roles, with neighbour highlight, size mapping and an SVG fallback.",
-      "dependencies": ["sigma@4.0.6", "graphology@0.26.0", "graphology-types@0.24.8", "class-variance-authority@0.7.1"],
+      "dependencies": ["sigma@4.1.2", "graphology@0.26.0", "graphology-types@0.24.8", "class-variance-authority@0.7.1"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/slot"],
       "files": [
         {

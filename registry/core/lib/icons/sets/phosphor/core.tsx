@@ -90,6 +90,7 @@ import { FileImage as PFileImage } from "@phosphor-icons/react/dist/csr/FileImag
 import { FilePlus as PFilePlus } from "@phosphor-icons/react/dist/csr/FilePlus";
 import { FileMagnifyingGlass as PFileMagnifyingGlass } from "@phosphor-icons/react/dist/csr/FileMagnifyingGlass";
 import { FileText as PFileText } from "@phosphor-icons/react/dist/csr/FileText";
+import { FileVideo as PFileVideo } from "@phosphor-icons/react/dist/csr/FileVideo";
 import { Files as PFiles } from "@phosphor-icons/react/dist/csr/Files";
 import { FilmStrip as PFilmStrip } from "@phosphor-icons/react/dist/csr/FilmStrip";
 import { Funnel as PFunnel } from "@phosphor-icons/react/dist/csr/Funnel";
@@ -137,8 +138,10 @@ import { Books as PBooks } from "@phosphor-icons/react/dist/csr/Books";
 import { Lifebuoy as PLifebuoy } from "@phosphor-icons/react/dist/csr/Lifebuoy";
 import { Lightbulb as PLightbulb } from "@phosphor-icons/react/dist/csr/Lightbulb";
 import { Link as PLink } from "@phosphor-icons/react/dist/csr/Link";
+import { LinkSimple as PLinkSimple } from "@phosphor-icons/react/dist/csr/LinkSimple";
 import { List as PList } from "@phosphor-icons/react/dist/csr/List";
 import { ListChecks as PListChecks } from "@phosphor-icons/react/dist/csr/ListChecks";
+import { FunnelSimple as PFunnelSimple } from "@phosphor-icons/react/dist/csr/FunnelSimple";
 import { ListNumbers as PListNumbers } from "@phosphor-icons/react/dist/csr/ListNumbers";
 import { SpinnerGap as PSpinnerGap } from "@phosphor-icons/react/dist/csr/SpinnerGap";
 import { CircleNotch as PCircleNotch } from "@phosphor-icons/react/dist/csr/CircleNotch";
@@ -164,7 +167,6 @@ import { MinusCircle as PMinusCircle } from "@phosphor-icons/react/dist/csr/Minu
 import { Monitor as PMonitor } from "@phosphor-icons/react/dist/csr/Monitor";
 import { Moon as PMoon } from "@phosphor-icons/react/dist/csr/Moon";
 import { ArrowsOutCardinal as PArrowsOutCardinal } from "@phosphor-icons/react/dist/csr/ArrowsOutCardinal";
-import { Network as PNetwork } from "@phosphor-icons/react/dist/csr/Network";
 import { Newspaper as PNewspaper } from "@phosphor-icons/react/dist/csr/Newspaper";
 import { Notebook as PNotebook } from "@phosphor-icons/react/dist/csr/Notebook";
 import { WarningOctagon as PWarningOctagon } from "@phosphor-icons/react/dist/csr/WarningOctagon";
@@ -202,7 +204,6 @@ import { Ruler as PRuler } from "@phosphor-icons/react/dist/csr/Ruler";
 import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
 import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { PaperPlaneRight as PPaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
-import { HardDrives as PHardDrives } from "@phosphor-icons/react/dist/csr/HardDrives";
 import { SlidersHorizontal as PSlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { Share as PShare } from "@phosphor-icons/react/dist/csr/Share";
 import { Shield as PShield } from "@phosphor-icons/react/dist/csr/Shield";
@@ -211,6 +212,8 @@ import { ShieldCheck as PShieldCheck } from "@phosphor-icons/react/dist/csr/Shie
 import { Bag as PBag } from "@phosphor-icons/react/dist/csr/Bag";
 import { ShoppingCart as PShoppingCart } from "@phosphor-icons/react/dist/csr/ShoppingCart";
 import { Shuffle as PShuffle } from "@phosphor-icons/react/dist/csr/Shuffle";
+import { SkipBack as PSkipBack } from "@phosphor-icons/react/dist/csr/SkipBack";
+import { SkipForward as PSkipForward } from "@phosphor-icons/react/dist/csr/SkipForward";
 import { DeviceMobile as PDeviceMobile } from "@phosphor-icons/react/dist/csr/DeviceMobile";
 import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
 import { Sparkle as PSparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
@@ -219,7 +222,6 @@ import { Square as PSquare } from "@phosphor-icons/react/dist/csr/Square";
 import { NotePencil as PNotePencil } from "@phosphor-icons/react/dist/csr/NotePencil";
 import { PlayCircle as PPlayCircle } from "@phosphor-icons/react/dist/csr/PlayCircle";
 import { TerminalWindow as PTerminalWindow } from "@phosphor-icons/react/dist/csr/TerminalWindow";
-import { Stamp as PStamp } from "@phosphor-icons/react/dist/csr/Stamp";
 import { Star as PStar } from "@phosphor-icons/react/dist/csr/Star";
 import { TextStrikethrough as PTextStrikethrough } from "@phosphor-icons/react/dist/csr/TextStrikethrough";
 import { Sun as PSun } from "@phosphor-icons/react/dist/csr/Sun";
@@ -228,12 +230,14 @@ import { Table as PTable } from "@phosphor-icons/react/dist/csr/Table";
 import { Tag as PTag } from "@phosphor-icons/react/dist/csr/Tag";
 import { Target as PTarget } from "@phosphor-icons/react/dist/csr/Target";
 import { Terminal as PTerminal } from "@phosphor-icons/react/dist/csr/Terminal";
+import { TestTube as PTestTube } from "@phosphor-icons/react/dist/csr/TestTube";
 import { TextAlignCenter as PTextAlignCenter } from "@phosphor-icons/react/dist/csr/TextAlignCenter";
 import { TextAlignRight as PTextAlignRight } from "@phosphor-icons/react/dist/csr/TextAlignRight";
 import { TextAlignJustify as PTextAlignJustify } from "@phosphor-icons/react/dist/csr/TextAlignJustify";
 import { TextAlignLeft as PTextAlignLeft } from "@phosphor-icons/react/dist/csr/TextAlignLeft";
 import { ThumbsDown as PThumbsDown } from "@phosphor-icons/react/dist/csr/ThumbsDown";
 import { ThumbsUp as PThumbsUp } from "@phosphor-icons/react/dist/csr/ThumbsUp";
+import { ToggleLeft as PToggleLeft } from "@phosphor-icons/react/dist/csr/ToggleLeft";
 import { Trash as PTrash } from "@phosphor-icons/react/dist/csr/Trash";
 import { TrendDown as PTrendDown } from "@phosphor-icons/react/dist/csr/TrendDown";
 import { TrendUp as PTrendUp } from "@phosphor-icons/react/dist/csr/TrendUp";
@@ -302,13 +306,13 @@ export const icons: Table = {
   Building2: PBank,
   Calendar: PCalendar,
   CalendarClock: PCalendarDots,
+  CalendarDays: PCalendarDots,
   Camera: PCamera,
   Captions: PTextT,
   Car: PCar,
   ChartLine: PChartLine,
   Check: PCheck,
   CheckCheck: PChecks,
-  CheckCircle: PCheckCircle,
   CheckCircle2: PCheckCircle,
   ChevronDown: PCaretDown,
   ChevronLeft: PCaretLeft,
@@ -362,6 +366,7 @@ export const icons: Table = {
   FilePlus: PFilePlus,
   FileSearch: PFileMagnifyingGlass,
   FileText: PFileText,
+  FileVideoCamera: PFileVideo,
   Files: PFiles,
   Film: PFilmStrip,
   Filter: PFunnel,
@@ -415,8 +420,10 @@ export const icons: Table = {
   LifeBuoy: PLifebuoy,
   Lightbulb: PLightbulb,
   Link: PLink,
+  Link2: PLinkSimple,
   List: PList,
   ListChecks: PListChecks,
+  ListFilter: PFunnelSimple,
   ListOrdered: PListNumbers,
   ListTodo: PListChecks,
   Loader2: PSpinnerGap,
@@ -448,7 +455,6 @@ export const icons: Table = {
   Moon: PMoon,
   MoreHorizontal: PDotsThree,
   Move: PArrowsOutCardinal,
-  Network: PNetwork,
   Newspaper: PNewspaper,
   Notebook: PNotebook,
   OctagonAlert: PWarningOctagon,
@@ -457,7 +463,6 @@ export const icons: Table = {
   Paintbrush: PPaintBrush,
   Palette: PPalette,
   PanelLeft: PSidebarSimple,
-  PanelLeftClose: PSidebarSimple,
   Paperclip: PPaperclip,
   PartyPopper: PConfetti,
   Pause: PPause,
@@ -493,7 +498,6 @@ export const icons: Table = {
   Search: PMagnifyingGlass,
   SearchX: PMagnifyingGlass,
   Send: PPaperPlaneRight,
-  Server: PHardDrives,
   Settings: PGear,
   Settings2: PSlidersHorizontal,
   Share: PShare,
@@ -504,6 +508,8 @@ export const icons: Table = {
   ShoppingBag: PBag,
   ShoppingCart: PShoppingCart,
   Shuffle: PShuffle,
+  SkipBack: PSkipBack,
+  SkipForward: PSkipForward,
   SlidersHorizontal: PSlidersHorizontal,
   Smartphone: PDeviceMobile,
   Smile: PSmiley,
@@ -513,7 +519,6 @@ export const icons: Table = {
   SquarePen: PNotePencil,
   SquarePlay: PPlayCircle,
   SquareTerminal: PTerminalWindow,
-  Stamp: PStamp,
   Star: PStar,
   Strikethrough: PTextStrikethrough,
   Sun: PSun,
@@ -523,12 +528,14 @@ export const icons: Table = {
   Tag: PTag,
   Target: PTarget,
   Terminal: PTerminal,
+  TestTube: PTestTube,
   TextAlignCenter: PTextAlignCenter,
   TextAlignEnd: PTextAlignRight,
   TextAlignJustify: PTextAlignJustify,
   TextAlignStart: PTextAlignLeft,
   ThumbsDown: PThumbsDown,
   ThumbsUp: PThumbsUp,
+  ToggleLeft: PToggleLeft,
   Trash2: PTrash,
   TrendingDown: PTrendDown,
   TrendingUp: PTrendUp,
@@ -555,7 +562,6 @@ export const icons: Table = {
   WrapText: PArrowUDownLeft,
   Wrench: PWrench,
   X: PX,
-  XCircle: PXCircle,
   Zap: PLightning,
   ZoomIn: PMagnifyingGlassMinus,
   ZoomOut: PMagnifyingGlassPlus,

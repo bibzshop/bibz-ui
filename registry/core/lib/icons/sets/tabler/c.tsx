@@ -5,7 +5,6 @@ import IconCake from "@tabler/icons-react/icons/IconCake";
 import IconCalculator from "@tabler/icons-react/icons/IconCalculator";
 import IconCalendarCheck from "@tabler/icons-react/icons/IconCalendarCheck";
 import IconCalendarCog from "@tabler/icons-react/icons/IconCalendarCog";
-import IconCalendarEvent from "@tabler/icons-react/icons/IconCalendarEvent";
 import IconCalendarHeart from "@tabler/icons-react/icons/IconCalendarHeart";
 import IconCalendarMinus from "@tabler/icons-react/icons/IconCalendarMinus";
 import IconCalendarOff from "@tabler/icons-react/icons/IconCalendarOff";
@@ -96,6 +95,7 @@ import IconClockHour2 from "@tabler/icons-react/icons/IconClockHour2";
 import IconClockExclamation from "@tabler/icons-react/icons/IconClockExclamation";
 import IconClockCheck from "@tabler/icons-react/icons/IconClockCheck";
 import IconClockPlus from "@tabler/icons-react/icons/IconClockPlus";
+import IconClockX from "@tabler/icons-react/icons/IconClockX";
 import IconCloud from "@tabler/icons-react/icons/IconCloud";
 import IconCloudCheck from "@tabler/icons-react/icons/IconCloudCheck";
 import IconCloudCog from "@tabler/icons-react/icons/IconCloudCog";
@@ -135,7 +135,6 @@ export const icons: Table = {
   Calculator: IconCalculator,
   CalendarCheck: IconCalendarCheck,
   CalendarCog: IconCalendarCog,
-  CalendarDays: IconCalendarEvent,
   CalendarHeart: IconCalendarHeart,
   CalendarMinus: IconCalendarMinus,
   CalendarOff: IconCalendarOff,
@@ -231,6 +230,7 @@ export const icons: Table = {
   ClockCheck: IconClockCheck,
   ClockExclamationPoint: IconClockExclamation,
   ClockPlus: IconClockPlus,
+  ClockX: IconClockX,
   Cloud: IconCloud,
   CloudCheck: IconCloudCheck,
   CloudCog: IconCloudCog,

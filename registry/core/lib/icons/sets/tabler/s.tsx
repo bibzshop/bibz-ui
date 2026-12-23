@@ -14,6 +14,7 @@ import IconNotes from "@tabler/icons-react/icons/IconNotes";
 import IconSection from "@tabler/icons-react/icons/IconSection";
 import IconSeparatorHorizontal from "@tabler/icons-react/icons/IconSeparatorHorizontal";
 import IconSeparatorVertical from "@tabler/icons-react/icons/IconSeparatorVertical";
+import IconServer from "@tabler/icons-react/icons/IconServer";
 import IconServerCog from "@tabler/icons-react/icons/IconServerCog";
 import IconServerOff from "@tabler/icons-react/icons/IconServerOff";
 import IconShieldCog from "@tabler/icons-react/icons/IconShieldCog";
@@ -32,7 +33,6 @@ import IconShoppingCartPlus from "@tabler/icons-react/icons/IconShoppingCartPlus
 import IconShovel from "@tabler/icons-react/icons/IconShovel";
 import IconShredder from "@tabler/icons-react/icons/IconShredder";
 import IconSignature from "@tabler/icons-react/icons/IconSignature";
-import IconPlayerSkipForward from "@tabler/icons-react/icons/IconPlayerSkipForward";
 import IconSkull from "@tabler/icons-react/icons/IconSkull";
 import IconSlice from "@tabler/icons-react/icons/IconSlice";
 import IconDeviceMobileCharging from "@tabler/icons-react/icons/IconDeviceMobileCharging";
@@ -111,6 +111,7 @@ import IconSunrise from "@tabler/icons-react/icons/IconSunrise";
 import IconSunset from "@tabler/icons-react/icons/IconSunset";
 import IconSuperscript from "@tabler/icons-react/icons/IconSuperscript";
 import IconSword from "@tabler/icons-react/icons/IconSword";
+import IconSwords from "@tabler/icons-react/icons/IconSwords";
 
 export const icons: Table = {
   Sailboat: IconSailboat,
@@ -127,6 +128,7 @@ export const icons: Table = {
   Section: IconSection,
   SeparatorHorizontal: IconSeparatorHorizontal,
   SeparatorVertical: IconSeparatorVertical,
+  Server: IconServer,
   ServerCog: IconServerCog,
   ServerOff: IconServerOff,
   ShieldCog: IconShieldCog,
@@ -146,7 +148,6 @@ export const icons: Table = {
   Shovel: IconShovel,
   Shredder: IconShredder,
   Signature: IconSignature,
-  SkipForward: IconPlayerSkipForward,
   Skull: IconSkull,
   Slice: IconSlice,
   SmartphoneCharging: IconDeviceMobileCharging,
@@ -227,4 +228,5 @@ export const icons: Table = {
   Sunset: IconSunset,
   Superscript: IconSuperscript,
   Sword: IconSword,
+  Swords: IconSwords,
 };

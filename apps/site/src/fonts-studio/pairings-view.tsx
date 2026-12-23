@@ -76,23 +76,11 @@ function PairingPresetCard({
       aria-pressed={active}
       onClick={onSelect}
       className={cn(
-        "group flex cursor-pointer flex-col gap-2.5 rounded-(--card-radius) border border-line bg-card p-4 text-left shadow-(--card-shadow) transition-[border-color,background-color,box-shadow] duration-fast hover:border-line-strong hover:bg-surface-raised focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
-        active && "border-primary bg-surface-raised ring-1 ring-primary/30",
+        "flex cursor-pointer flex-col gap-3 bg-background p-5 text-left outline-none transition-colors duration-fast hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        active && "bg-selected hover:bg-selected",
       )}
     >
-      <div className="flex w-full items-center justify-between gap-2">
-        <Badge variant={active ? "default" : "secondary"} size="sm">
-          {pairing.vibe}
-        </Badge>
-        {active && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-primary">
-            <Check className="size-3" />
-            Active
-          </span>
-        )}
-      </div>
-
-      <div className={cn("space-y-1 transition-opacity duration-base", !ready && "opacity-45")}>
+      <div className={cn("space-y-1 transition-opacity duration-base", !ready && "opacity-0")}>
         <p className="text-xl leading-tight font-semibold text-foreground" style={{ fontFamily: displayFont.family }}>
           {pairing.name}
         </p>
@@ -105,10 +93,10 @@ function PairingPresetCard({
       </div>
 
       <div
-        className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line/70 pt-2 text-[11px] text-muted-foreground"
+        className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
         style={{ fontFamily: codeFont.family }}
       >
-        <span className="truncate text-foreground/85">{displayFont.name}</span>
+        <span className="truncate text-foreground">{displayFont.name}</span>
         <span aria-hidden="true">/</span>
         <span className="truncate">{bodyFont.name}</span>
         <span aria-hidden="true">/</span>
@@ -200,21 +188,14 @@ export function PairingsView({
       {/* 1. Curated Pairings Deck */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Curated pairings · {CURATED_PAIRINGS.length}
-            </h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Click any curated trio to test how Display, Body, and Mono work together across real interface blocks.
-            </p>
-          </div>
+          <h2 className="text-lg font-semibold tracking-tight type-display">Pairings</h2>
           <Button type="button" size="xs" variant="outline" onClick={shufflePairing}>
             <Shuffle className="size-3" />
-            Shuffle trio
+            Shuffle
           </Button>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {CURATED_PAIRINGS.map((preset) => (
             <PairingPresetCard
               key={preset.id}
@@ -232,21 +213,18 @@ export function PairingsView({
         </div>
       </section>
 
-      {/* 2. Custom Pairing Sandbox Bar */}
-      <section className="rounded-(--card-radius) border border-line bg-surface-sunken/50 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+      {/* 2. Your own Bar */}
+      <section className="border-t border-line pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-foreground">
-                {activePreset ? activePreset.name : "Custom Pairing Sandbox"}
+              <h2 className="text-lg font-semibold tracking-tight type-display">
+                {activePreset ? activePreset.name : "Your own"}
               </h2>
               <Badge variant={activePreset ? "soft" : "outline"} size="sm">
                 {activePreset ? activePreset.vibe : "Custom"}
               </Badge>
             </div>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Mix any Display, Body, and Mono face from the catalog — every block below updates instantly.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -293,17 +271,17 @@ export function PairingsView({
               onChange: (id: FontId) => onPairingChange({ ...pairing, code: id }),
             },
           ].map((slot) => (
-            <div key={slot.role} className="space-y-1.5 rounded-md border border-line bg-background p-3">
+            <div key={slot.role} className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-foreground">{slot.label}</span>
-                <code className="font-mono text-[11px] text-muted-foreground">{slot.token}</code>
+                <code className="font-mono text-2xs text-muted-foreground">{slot.token}</code>
               </div>
               <FontPicker
                 value={slot.font.id as FontId}
                 onChange={slot.onChange}
                 ariaLabel={`Select ${slot.label} font`}
               />
-              <div className="flex items-center justify-between pt-0.5 text-[11px] text-muted-foreground">
+              <div className="flex items-center justify-between pt-0.5 text-2xs text-muted-foreground">
                 <span>{GENRE_SHORT[slot.font.genre]}</span>
                 <span className="truncate font-mono">{slot.font.pkg}</span>
               </div>
@@ -316,7 +294,7 @@ export function PairingsView({
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Live specimen blocks</h2>
+            <h2 className="text-lg font-semibold tracking-tight type-display">On real screens</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
               Four real-world compositions combining{" "}
               <strong className="font-medium text-foreground">{displayFont.name}</strong>,{" "}
@@ -345,16 +323,16 @@ export function PairingsView({
           className={cn(
             "grid gap-4 transition-opacity duration-base",
             blockFilter === "all" ? "lg:grid-cols-2" : "grid-cols-1",
-            !allLoaded && "opacity-60",
+            !allLoaded && "opacity-0",
           )}
         >
           {/* Block 1: Editorial Hero & Article Card */}
           {showBlock("editorial") && (
-            <article className="flex flex-col justify-between gap-5 rounded-(--card-radius) border border-line bg-card p-6 shadow-(--card-shadow)">
+            <article className="flex flex-col justify-between gap-5 rounded-(--card-radius) border border-line bg-card p-6">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className="inline-flex items-center gap-1.5 text-[11px] tracking-wider text-muted-foreground uppercase"
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
                     style={{ fontFamily: codeFont.family }}
                   >
                     <BookOpen className="size-3.5" />
@@ -378,14 +356,14 @@ export function PairingsView({
                 </p>
 
                 <blockquote
-                  className="border-l-2 border-primary pl-4 text-lg leading-snug text-foreground/95"
+                  className="border-l-2 border-primary pl-4 text-lg leading-snug text-foreground"
                   style={{ fontFamily: displayFont.family }}
                 >
                   “When three typefaces share optical rhythm, every card, table, and dialog feels like it belongs to the
                   same room.”
                 </blockquote>
 
-                <p className="text-sm leading-relaxed text-foreground/85" style={{ fontFamily: bodyFont.family }}>
+                <p className="text-sm leading-relaxed text-foreground" style={{ fontFamily: bodyFont.family }}>
                   Bibz UI maps each role to a semantic token —{" "}
                   <code
                     className="rounded bg-surface-sunken px-1.5 py-0.5 text-xs text-foreground"
@@ -423,7 +401,7 @@ export function PairingsView({
                     <p className="text-sm font-medium text-foreground" style={{ fontFamily: bodyFont.family }}>
                       Camille Laurent
                     </p>
-                    <p className="text-[11px] text-muted-foreground" style={{ fontFamily: codeFont.family }}>
+                    <p className="text-2xs text-muted-foreground" style={{ fontFamily: codeFont.family }}>
                       DEC 10, 2026 · DESIGN SYSTEMS
                     </p>
                   </div>
@@ -438,14 +416,11 @@ export function PairingsView({
 
           {/* Block 2: Product Dashboard / KPI & Data Card */}
           {showBlock("dashboard") && (
-            <article className="flex flex-col justify-between gap-5 rounded-(--card-radius) border border-line bg-card p-6 shadow-(--card-shadow)">
+            <article className="flex flex-col justify-between gap-5 rounded-(--card-radius) border border-line bg-card p-6">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p
-                      className="text-[11px] tracking-wider text-muted-foreground uppercase"
-                      style={{ fontFamily: codeFont.family }}
-                    >
+                    <p className="text-xs text-muted-foreground" style={{ fontFamily: codeFont.family }}>
                       WORKSPACE TELEMETRY
                     </p>
                     <h3
@@ -467,7 +442,7 @@ export function PairingsView({
                     { label: "Availability SLA", value: "99.98%", delta: "+0.04%", positive: true },
                     { label: "Edge p95 latency", value: "142ms", delta: "-12ms", positive: true },
                   ].map((kpi) => (
-                    <div key={kpi.label} className="rounded-md border border-line/70 bg-surface-sunken/40 p-3">
+                    <div key={kpi.label} className="border-l border-line pl-3">
                       <p className="text-xs text-muted-foreground" style={{ fontFamily: bodyFont.family }}>
                         {kpi.label}
                       </p>
@@ -478,7 +453,7 @@ export function PairingsView({
                         {kpi.value}
                       </p>
                       <p
-                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-success tabular-nums"
+                        className="mt-2 inline-flex items-center gap-1 text-2xs font-medium text-success tabular-nums"
                         style={{ fontFamily: codeFont.family }}
                       >
                         <TrendingUp className="size-3" />
@@ -489,9 +464,9 @@ export function PairingsView({
                 </div>
 
                 {/* Mini Breakdown Table */}
-                <div className="rounded-md border border-line/70 bg-background/70">
+                <div className="border-t border-line">
                   <div
-                    className="grid grid-cols-[1fr_auto_auto] gap-3 border-b border-line/70 px-3 py-2 text-[11px] text-muted-foreground uppercase"
+                    className="grid grid-cols-[1fr_auto_auto] gap-3 border-b border-line px-3 py-2 text-xs text-muted-foreground"
                     style={{ fontFamily: codeFont.family }}
                   >
                     <span>Cluster</span>
@@ -505,7 +480,7 @@ export function PairingsView({
                   ].map((row) => (
                     <div
                       key={row.name}
-                      className="grid grid-cols-[1fr_auto_auto] items-center gap-3 border-b border-line/50 px-3 py-2.5 last:border-b-0"
+                      className="grid grid-cols-[1fr_auto_auto] items-center gap-3 border-b border-line px-3 py-2.5 last:border-b-0"
                     >
                       <div className="min-w-0">
                         <p
@@ -515,7 +490,7 @@ export function PairingsView({
                           {row.name}
                         </p>
                         <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                          <div className="h-full rounded-full bg-primary/80" style={{ width: `${row.load}%` }} />
+                          <div className="h-full rounded-full bg-primary" style={{ width: `${row.load}%` }} />
                         </div>
                       </div>
                       <span
@@ -547,11 +522,11 @@ export function PairingsView({
 
           {/* Block 3: Developer / Code & Terminal Card */}
           {showBlock("developer") && (
-            <article className="flex flex-col justify-between gap-5 rounded-(--card-radius) border border-line bg-card p-6 shadow-(--card-shadow)">
+            <article className="flex flex-col justify-between gap-5 rounded-(--card-radius) border border-line bg-card p-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className="inline-flex items-center gap-1.5 text-[11px] tracking-wider text-muted-foreground uppercase"
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
                     style={{ fontFamily: codeFont.family }}
                   >
                     <Code2 className="size-3.5" />
@@ -581,7 +556,7 @@ export function PairingsView({
                 {/* Code Card */}
                 <div className="overflow-hidden rounded-lg border border-line bg-surface-sunken">
                   <div
-                    className="flex items-center justify-between border-b border-line px-3 py-1.5 text-[11px] text-muted-foreground"
+                    className="flex items-center justify-between border-b border-line px-3 py-1.5 text-2xs text-muted-foreground"
                     style={{ fontFamily: codeFont.family }}
                   >
                     <span>theme.fonts.ts</span>
@@ -603,14 +578,14 @@ export const typography = {
 
                 {/* Terminal Strip */}
                 <div
-                  className="space-y-1.5 rounded-lg border border-line bg-surface-sunken/70 p-3 text-xs"
+                  className="space-y-1.5 rounded-lg border border-line bg-surface-sunken p-3 text-xs"
                   style={{ fontFamily: codeFont.family }}
                 >
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Terminal className="size-3.5 shrink-0 text-primary" />
                     <span className="truncate text-foreground">{installCmd}</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-success">
+                  <div className="flex flex-wrap items-center gap-2 text-2xs text-success">
                     <CheckCircle2 className="size-3.5 shrink-0" />
                     <span>3 font items resolved · bundled locally in 38ms</span>
                   </div>
@@ -633,11 +608,11 @@ export const typography = {
 
           {/* Block 4: UI Component Mini-Kit */}
           {showBlock("uikit") && (
-            <article className="flex flex-col justify-between gap-5 rounded-(--card-radius) border border-line bg-card p-6 shadow-(--card-shadow)">
+            <article className="flex flex-col justify-between gap-5 rounded-(--card-radius) border border-line bg-card p-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className="inline-flex items-center gap-1.5 text-[11px] tracking-wider text-muted-foreground uppercase"
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
                     style={{ fontFamily: codeFont.family }}
                   >
                     <Zap className="size-3.5" />
@@ -650,7 +625,7 @@ export const typography = {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   {/* Mini Pricing Card */}
-                  <div className="flex flex-col justify-between gap-4 rounded-(--card-radius) border border-line bg-surface-sunken/35 p-4">
+                  <div className="flex flex-col justify-between gap-4 rounded-(--card-radius) border border-line p-4">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <h4
@@ -680,10 +655,7 @@ export const typography = {
                       >
                         Everything your team needs to publish multi-theme component systems.
                       </p>
-                      <ul
-                        className="space-y-1.5 pt-1 text-xs text-foreground/90"
-                        style={{ fontFamily: bodyFont.family }}
-                      >
+                      <ul className="space-y-1.5 pt-1 text-xs text-foreground" style={{ fontFamily: bodyFont.family }}>
                         {[
                           "Unlimited style presets",
                           `${FONTS.length} self-hosted Fontsource faces`,
@@ -764,11 +736,8 @@ export const typography = {
                       </TabsContent>
                     </Tabs>
 
-                    <div className="rounded-md border border-line/70 bg-surface-sunken/40 p-3">
-                      <p
-                        className="text-[11px] text-muted-foreground uppercase"
-                        style={{ fontFamily: codeFont.family }}
-                      >
+                    <div className="border-l border-line pl-3">
+                      <p className="text-xs text-muted-foreground" style={{ fontFamily: codeFont.family }}>
                         TYPE SCALE HIERARCHY
                       </p>
                       <p
@@ -790,12 +759,10 @@ export const typography = {
       </section>
 
       {/* 4. Export & Install Panel */}
-      <section className="space-y-4 rounded-(--card-radius) border border-line bg-surface-sunken/40 p-5">
+      <section className="space-y-4 border-t border-line pt-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Install &amp; CSS variables
-            </h2>
+            <h2 className="text-xs text-muted-foreground">Install &amp; CSS variables</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
               Add all fonts in this pairing with one command, import their Fontsource packages, and set the three CSS
               variables.

@@ -73,6 +73,7 @@
   --fill-hover-text: var(--text);
   --fill-selected: var(--primary);
   --fill-selected-text: var(--primary-foreground);
+  --fill-selected-muted: var(--primary-foreground);
   --fill-thumb: oklch(1 0 0);
   --field-fill: oklch(1 0 0);
   --control-fill-outline: oklch(1 0 0);
@@ -124,7 +125,7 @@
 
   --text: oklch(0.955 0.008 90);
   --text-muted: oklch(0.78 0.008 90);
-  --text-subtle: oklch(0.64 0.008 90);
+  --text-subtle: oklch(0.65 0.008 90);
 
   --line-subtle: color-mix(in oklab, var(--brutalist-ink) 18%, transparent);
   --line: color-mix(in oklab, var(--brutalist-ink) 88%, transparent);
@@ -193,7 +194,13 @@
   }
 
   /* Selected rows are a solid accent: muted cells take the row's ink. */
-  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] {
+  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"],
+  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] :is([class~="text-muted-foreground"], [class~="text-subtle-foreground"]):not([data-slot^="badge"], [data-slot^="avatar"], [data-slot^="avatar"] *, [data-slot^="data-cell-badge"], [data-slot^="data-cell-tag"], [data-slot="data-cell-delta"]) {
     color: inherit;
+  }
+
+  /* A see-through badge there would put its colour on the accent: it brings its own paper. */
+  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] :is([data-slot="badge"]:is([data-variant="success"], [data-variant="warning"], [data-variant="info"], [data-variant="outline"], [data-variant="soft"]), [data-slot="data-cell-badge"], [data-slot="data-cell-tag"], [data-slot="data-cell-tags-more"], [data-slot="data-cell-delta"]) {
+    background: color-mix(in oklab, currentColor 10%, var(--surface-raised));
   }
 }

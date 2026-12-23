@@ -1,24 +1,22 @@
 import { DEFAULT_IP_RULES, IpAllowlist } from "@/registry/blocks/ui/ip-allowlist";
 
-export const layout = "padded";
-
 export default function IpAllowlistDemo() {
   return (
-    <div className="mx-auto w-full max-w-4xl">
+    <div className="mx-auto w-full max-w-3xl">
       <IpAllowlist />
     </div>
   );
 }
 
 export const variants = {
-  "Wildcard exposure alert": () => (
-    <div className="mx-auto w-full max-w-4xl">
+  "Open to everyone": () => (
+    <div className="mx-auto w-full max-w-3xl">
       <IpAllowlist
         defaultRules={[
           {
             id: "wild-1",
             cidr: "0.0.0.0/0",
-            label: "Temporary debug override",
+            label: "Temporary debugging",
             enabled: true,
             createdAt: "10m ago",
             lastMatchedAt: "Just now",
@@ -28,17 +26,17 @@ export const variants = {
       />
     </div>
   ),
-  "IPv6-only fleet": () => (
-    <div className="mx-auto w-full max-w-4xl">
+  "IPv6 only": () => (
+    <div className="mx-auto w-full max-w-3xl">
       <IpAllowlist
         currentIp="2001:db8:42::1"
         defaultRules={[
           {
             id: "v6-1",
             cidr: "2001:db8::/32",
-            label: "Core backbone allocation",
+            label: "Backbone",
             enabled: true,
-            createdAt: "Mar 02, 2026",
+            createdAt: "Mar 2, 2026",
             lastMatchedAt: "1m ago",
           },
           {
@@ -54,8 +52,13 @@ export const variants = {
     </div>
   ),
   Empty: () => (
-    <div className="mx-auto w-full max-w-4xl">
+    <div className="mx-auto w-full max-w-3xl">
       <IpAllowlist defaultRules={[]} />
+    </div>
+  ),
+  Loading: () => (
+    <div className="mx-auto w-full max-w-3xl">
+      <IpAllowlist loading />
     </div>
   ),
 };
@@ -76,11 +79,17 @@ export const props = [
     name: "currentIp",
     type: "string",
     default: '"198.51.100.24"',
-    description: "IP address added by the one-click 'Add current IP' shortcut.",
+    description: "The visitor's own address: offered in the dialog, marked “You” in the list.",
   },
   {
     name: "title / description",
     type: "string",
     description: "Optional heading and description shown in the header.",
+  },
+  { name: "loading", type: "boolean", description: "Skeleton rows instead of the list." },
+  {
+    name: "error / onRetry",
+    type: "ReactNode / () => void",
+    description: "Said instead of the list, with “Try again”.",
   },
 ];

@@ -415,7 +415,7 @@ function Tour({
                   key={i}
                   aria-hidden
                   data-active={i === index || undefined}
-                  className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30 transition-[width,background-color] duration-base ease-standard data-active:w-4 data-active:bg-primary motion-reduced:transition-none"
+                  className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30 transition-colors duration-base ease-standard data-active:w-4 data-active:bg-primary motion-reduced:transition-none"
                   title={typeof s.title === "string" ? s.title : undefined}
                 />
               ))}

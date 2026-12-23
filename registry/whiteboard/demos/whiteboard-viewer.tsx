@@ -1,7 +1,5 @@
 import { WhiteboardViewer } from "@/registry/whiteboard/ui/whiteboard-viewer";
 
-export const layout = "padded";
-
 /** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
 const ASSETS = "/excalidraw/";
 
@@ -42,7 +40,7 @@ const MAP = {
 
 export default function WhiteboardViewerDemo() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid w-full gap-4 sm:grid-cols-2">
       {[
         { title: "Login flow", scene: LOGIN },
         { title: "Launch map", scene: MAP },

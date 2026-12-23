@@ -42,8 +42,6 @@ export const ditherTokens = {
   frozenTime: 12,
   clockWrap: 3600,
   maxDelta: 0.1,
-  // How early the timer wakes the loop before the target frame (ms).
-  wakeLeadMs: 20,
   maxPixels: 4_000_000,
   maxDpr: 2,
   dotScale: 0.46,

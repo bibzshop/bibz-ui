@@ -18,6 +18,7 @@
  *     <WhiteboardOverlay position="top"><WhiteboardToolbar /></WhiteboardOverlay>
  *   </Whiteboard>
  */
+import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { ExcalidrawImperativeAPI, ExcalidrawProps, ToolType } from "@excalidraw/excalidraw/types";
 import * as React from "react";
 import { Slot } from "@/registry/core/lib/slot";
@@ -36,7 +37,7 @@ import {
 
 export type WhiteboardTool = ToolType;
 
-interface WhiteboardContextValue {
+export interface WhiteboardContextValue {
   module: ExcalidrawModule | null;
   status: WhiteboardStatus;
   api: ExcalidrawImperativeAPI | null;
@@ -60,7 +61,7 @@ interface WhiteboardContextValue {
 const WhiteboardContext = React.createContext<WhiteboardContextValue | null>(null);
 
 /** The whiteboard's state and Excalidraw API, for parts and custom controls inside `<Whiteboard>`. */
-function useWhiteboard() {
+function useWhiteboard(): WhiteboardContextValue {
   const ctx = React.useContext(WhiteboardContext);
   if (!ctx) throw new Error("useWhiteboard must be used inside <Whiteboard>");
   return ctx;
@@ -341,9 +342,25 @@ function WhiteboardCanvas({
     [module, onSceneChange, setActiveToolState, excalidrawProps?.onChange],
   );
 
+  // Excalidraw leaves its menu button without a name, and names the zoom readout without its figure.
+  const root = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const el = root.current;
+    if (!el || !api) return;
+    const name = () => {
+      const menu = el.querySelector(".main-menu-trigger:not([aria-label])");
+      menu?.setAttribute("aria-label", "Menu");
+      el.querySelector(".reset-zoom-button[aria-label]")?.removeAttribute("aria-label");
+    };
+    name();
+    const observer = new MutationObserver(name);
+    observer.observe(el, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [api]);
+
   const ready = status === "ready" && module && initialData;
   return (
-    <div data-slot="whiteboard-canvas" className={cn("absolute inset-0 isolate", className)} {...props}>
+    <div ref={root} data-slot="whiteboard-canvas" className={cn("absolute inset-0 isolate", className)} {...props}>
       {ready ? (
         <module.Excalidraw
           {...excalidrawProps}
@@ -393,7 +410,10 @@ export interface WhiteboardInsertOptions {
 }
 
 /** `insert(skeleton)`: adds shorthand elements to the canvas, centred, as one undoable step. */
-function useWhiteboardInsert() {
+function useWhiteboardInsert(): (
+  skeleton: readonly ExcalidrawElementSkeleton[],
+  options?: WhiteboardInsertOptions,
+) => ExcalidrawElement[] {
   const { api, module } = useWhiteboard();
   return React.useCallback(
     (skeleton: readonly ExcalidrawElementSkeleton[], { at, select = true }: WhiteboardInsertOptions = {}) => {

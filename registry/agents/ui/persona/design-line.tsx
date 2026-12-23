@@ -8,7 +8,7 @@
 
 import type * as React from "react";
 import type { Anatomy, Shape, ShapeRole, Tone } from "./anatomy";
-
+import { eyeMarks } from "./face";
 import {
   centroid,
   densify,
@@ -25,7 +25,6 @@ import {
   smoothClosedPath,
   smoothOpenPath,
 } from "./geometry";
-import { eyeMarks } from "./face";
 import { type PersonaDesignProps, PersonaScene } from "./scene";
 
 const INK = "color-mix(in oklab, var(--foreground) 92%, var(--pb))";

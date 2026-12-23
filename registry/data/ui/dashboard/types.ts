@@ -25,6 +25,8 @@ export interface StatItem {
   readonly format?: WidgetNumberFormat;
   /** ISO 4217, with `format: "currency"`. */
   readonly currency?: string;
+  /** Digits after the point. Default: what the format needs (none for a percent). */
+  readonly decimals?: number;
   readonly tone?: WidgetTone;
   readonly hint?: string;
   readonly href?: string;
@@ -32,6 +34,8 @@ export interface StatItem {
   readonly trend?: readonly number[];
   /** Change vs the previous period, in percent (signed) — an arrow chip. */
   readonly delta?: number;
+  /** A drop is good news (errors, latency, churn): the chip's colours swap. */
+  readonly lowerIsBetter?: boolean;
 }
 export interface StatData extends WidgetPayloadBase {
   readonly items: readonly StatItem[];
@@ -66,6 +70,8 @@ export interface ProgressItem {
   readonly max: number;
   readonly format?: WidgetNumberFormat;
   readonly currency?: string;
+  /** Digits after the point. Default: what the format needs (none for a percent). */
+  readonly decimals?: number;
   readonly tone?: WidgetTone;
   readonly hint?: string;
   /** The bar split into parts (≤ 4) summing to `value`. Bars only. */

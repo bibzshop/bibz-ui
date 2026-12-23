@@ -301,7 +301,7 @@ function AgentAvatar({
             <AvatarFallback
               className={cn(
                 "bg-transparent font-medium text-[color-mix(in_oklab,var(--agent-color)_65%,var(--foreground))]",
-                size === "sm" && "text-[0.625rem]",
+                size === "sm" && "text-2xs",
                 size === "xl" && "text-base",
                 size === "2xl" && "text-2xl",
               )}

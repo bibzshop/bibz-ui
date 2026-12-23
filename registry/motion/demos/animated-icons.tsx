@@ -30,10 +30,11 @@ export default function AnimatedIconsDemo() {
     <div className="flex w-full max-w-3xl flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-44">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Filter icons"
             placeholder={`Filter ${ANIMATED_ICON_NAMES.length} icons…`}
             className="pl-9"
           />
@@ -61,7 +62,7 @@ export default function AnimatedIconsDemo() {
               active={playAll || hovered === name}
               size={22}
             />
-            <span className="truncate font-mono text-[11px] text-muted-foreground">{name}</span>
+            <span className="max-w-full truncate text-2xs text-muted-foreground">{name}</span>
           </button>
         ))}
       </div>
@@ -80,11 +81,11 @@ function TriggersVariant() {
     <div className="grid w-full max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
       <div className="flex flex-col items-center gap-2 rounded-(--card-radius) border border-line bg-surface-raised p-4">
         <AnimatedGlyph name="bell" trigger="hover" size={26} className="cursor-pointer text-foreground" />
-        <span className="font-mono text-xs text-muted-foreground">hover</span>
+        <span className="text-xs text-muted-foreground">hover</span>
       </div>
       <div className="flex flex-col items-center gap-2 rounded-(--card-radius) border border-line bg-surface-raised p-4">
         <AnimatedGlyph name="heart" trigger="click" size={26} className="cursor-pointer text-destructive" />
-        <span className="font-mono text-xs text-muted-foreground">click</span>
+        <span className="text-xs text-muted-foreground">click</span>
       </div>
       <button
         type="button"
@@ -92,11 +93,11 @@ function TriggersVariant() {
         className="flex flex-col items-center gap-2 rounded-(--card-radius) border border-line bg-surface-raised p-4 transition-colors hover:border-line-strong"
       >
         <AnimatedGlyph name="lock" trigger="active" active={active} size={26} className="text-primary" />
-        <span className="font-mono text-xs text-muted-foreground">active: {active ? "on" : "off"}</span>
+        <span className="text-xs text-muted-foreground">active: {active ? "on" : "off"}</span>
       </button>
       <div className="flex flex-col items-center gap-2 rounded-(--card-radius) border border-line bg-surface-raised p-4">
-        <AnimatedGlyph name="sparkles" trigger="loop" size={26} className="text-warning-ink dark:text-warning" />
-        <span className="font-mono text-xs text-muted-foreground">loop</span>
+        <AnimatedGlyph name="sparkles" trigger="loop" size={26} className="text-warning" />
+        <span className="text-xs text-muted-foreground">loop</span>
       </div>
     </div>
   );

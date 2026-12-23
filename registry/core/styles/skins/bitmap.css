@@ -71,6 +71,7 @@
   --fill-hover-text: var(--text);
   --fill-selected: var(--text);
   --fill-selected-text: var(--surface-page);
+  --fill-selected-muted: var(--surface-page);
   --fill-thumb: oklch(1 0 0);
   --field-fill: oklch(1 0 0);
   --control-fill-outline: oklch(1 0 0);
@@ -117,7 +118,7 @@
 
   --text: oklch(0.98 0 0);
   --text-muted: oklch(0.76 0 0);
-  --text-subtle: oklch(0.6 0 0);
+  --text-subtle: oklch(0.65 0 0);
 
   --line-subtle: oklch(0.28 0 0);
   --line: oklch(0.84 0 0);
@@ -130,6 +131,7 @@
   --fill-hover-text: var(--text);
   --fill-selected: var(--text);
   --fill-selected-text: var(--surface-page);
+  --fill-selected-muted: var(--surface-page);
   --fill-thumb: oklch(0.2 0 0);
   --field-fill: oklch(0.11 0 0);
   --control-fill-outline: oklch(0.09 0 0);

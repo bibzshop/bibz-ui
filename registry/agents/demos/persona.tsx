@@ -6,16 +6,15 @@ import {
   PERSONA_KINDS,
   PERSONA_MOODS,
   PERSONA_PRESETS,
+  PERSONA_SUPPORT,
   Persona,
   type PersonaDesign,
-  PERSONA_SUPPORT,
   type PersonaKind,
   type PersonaLook,
   type PersonaMood,
   randomPersonaLook,
 } from "@/registry/agents/ui/persona/persona";
-import { SegmentedControl } from "@/registry/base/ui/segmented-control";
-import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 
 const DESIGN_LABELS: Record<PersonaDesign, string> = {
   pixel: "Pixel",
@@ -23,6 +22,17 @@ const DESIGN_LABELS: Record<PersonaDesign, string> = {
   morph: "Morph",
   paper: "Paper",
   line: "Line",
+};
+
+const MOOD_LABELS: Record<PersonaMood, string> = {
+  idle: "Idle",
+  sleeping: "Sleeping",
+  working: "Working",
+  attention: "Attention",
+  celebrating: "Celebrating",
+  listening: "Listening",
+  eating: "Eating",
+  error: "Error",
 };
 
 const KIND_LABELS: Record<PersonaKind, string> = {
@@ -64,11 +74,38 @@ const OUTFITS: { name: string; parts: Partial<PersonaLook> }[] = [
 const WALL = crowd(30, 7);
 const FACES = crowd(20, 21);
 
-export const layout = "padded";
+export const layout = "center";
+
+/** A quiet select for the stage below. */
+function Pick<T extends string>({
+  label,
+  value,
+  onValueChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onValueChange: (value: T) => void;
+  options: Record<T, string>;
+}) {
+  return (
+    <Select value={value} onValueChange={(next) => onValueChange(next as T)}>
+      <SelectTrigger size="sm" aria-label={label} className="w-32">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {(Object.keys(options) as T[]).map((option) => (
+          <SelectItem key={option} value={option}>
+            {options[option]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 export default function PersonaDemo() {
   const [design, setDesign] = useState<PersonaDesign>("pixel");
-  const [kind, setKind] = useState<PersonaKind>("robot");
   const [mood, setMood] = useState<PersonaMood>("idle");
   return (
     <div className="flex flex-col items-center gap-5">
@@ -76,7 +113,7 @@ export default function PersonaDemo() {
         look={{
           ...DEFAULT_PERSONA_LOOK,
           design,
-          kind,
+          kind: "robot",
           hat: "headphones",
           item: "mug",
           neck: "scarf",
@@ -85,37 +122,12 @@ export default function PersonaDemo() {
         }}
         mood={mood}
         size={200}
-        label={`${KIND_LABELS[kind]}, ${DESIGN_LABELS[design]}, ${mood}`}
+        label={`${DESIGN_LABELS[design]}, ${MOOD_LABELS[mood]}`}
       />
-      <SegmentedControl
-        label="Design"
-        size="sm"
-        value={design}
-        onValueChange={setDesign}
-        options={PERSONA_DESIGNS.map((d) => ({ value: d, label: DESIGN_LABELS[d] }))}
-      />
-      <SegmentedControl
-        label="Kind"
-        size="sm"
-        value={kind}
-        onValueChange={setKind}
-        options={PERSONA_KINDS.map((k) => ({ value: k, label: KIND_LABELS[k] }))}
-      />
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
-        value={mood}
-        onValueChange={(v) => v && setMood(v as PersonaMood)}
-        aria-label="Mood"
-        className="flex-wrap justify-center"
-      >
-        {PERSONA_MOODS.map((m) => (
-          <ToggleGroupItem key={m} value={m} className="capitalize">
-            {m}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      <div className="flex gap-2">
+        <Pick label="Design" value={design} onValueChange={setDesign} options={DESIGN_LABELS} />
+        <Pick label="Mood" value={mood} onValueChange={setMood} options={MOOD_LABELS} />
+      </div>
     </div>
   );
 }
@@ -167,7 +179,7 @@ export const variants = {
             size={96}
             seed={i}
           />
-          <figcaption className="text-muted-foreground text-xs capitalize">{m}</figcaption>
+          <figcaption className="text-muted-foreground text-xs">{MOOD_LABELS[m]}</figcaption>
         </figure>
       ))}
     </div>

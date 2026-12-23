@@ -2,13 +2,18 @@
 /**
  * Table invoices — invoices in server mode: the table asks `fetchInvoices`
  * for one page per search, sort, filter or page change (a fake API with
- * latency here; swap in yours), amounts in their currency, status tabs over
- * a status filter, totals by status on top.
+ * latency here; swap in yours). Each status tab carries its total, and pins
+ * that status on every query.
  *
  *   <TableInvoices fetcher={(q, { signal }) => api.invoices(gridQueryToParams(q), signal)} />
+ *
+ * `fetcher` may be an inline function: a new one is used by the next request and starts none. To load
+ * again (another workspace, an invoice created), change `refreshKey`.
  */
 import * as React from "react";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { Button } from "@/registry/base/ui/button";
+import { Plus } from "@/registry/core/lib/icons";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid, type GridQuery, type Paginated } from "@/registry/data/ui/data-table/types";
 
@@ -95,17 +100,15 @@ const profile = defineGrid<Invoice>({
   columns: {
     number: { type: "text", label: "Invoice", sort: true, search: true, hideable: false, width: 130 },
     customer: { type: "text", label: "Customer", sort: true, search: true },
-    status: { type: "enum", label: "Status", sort: true, filter: true, options: STATUS_OPTIONS },
-    amount: { type: "number", label: "Amount", sort: true, precision: 2, unit: "EUR", align: "right" },
+    status: { type: "enum", label: "Status", sort: true, options: STATUS_OPTIONS },
+    amount: { type: "number", label: "Amount", sort: true, precision: 2, align: "right" },
     issuedAt: { type: "date", label: "Issued", sort: true },
     dueAt: { type: "date", label: "Due", sort: true },
   },
   defaultSort: { id: "issuedAt", desc: true },
-  rowColor: (r) => (r.status === "overdue" ? "red" : null),
   pageSize: 10,
 });
 
-const money = new Intl.NumberFormat("en", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const TABS: { status: InvoiceStatus | ""; label: string }[] = [
   { status: "", label: "All" },
   { status: "open", label: "Open" },
@@ -116,12 +119,21 @@ const TABS: { status: InvoiceStatus | ""; label: string }[] = [
 
 export interface TableInvoicesProps {
   fetcher?: (q: GridQuery, opts: { readonly signal: AbortSignal }) => Promise<Paginated<Invoice>>;
+  /** Change it to load again: a new `fetcher` alone does not. */
+  refreshKey?: number;
   /** Totals by status for the summary; default computed from the fixtures. */
   totals?: Partial<Record<InvoiceStatus, number>>;
   /** Initial active status tab. Default `""` (All). */
   defaultTab?: InvoiceStatus | "";
   /** Table framing variant. Default `"default"`. */
   variant?: DataTableVariant;
+  /** The New invoice button; without it there is none. */
+  onCreate?: () => void;
+  onRowClick?: (invoice: Invoice) => void;
+  /** Amounts are in this currency. Default `"EUR"`. */
+  currency?: string;
+  /** Dates and amounts. Default `"en-US"`. */
+  locale?: string;
   /** Material effect modifier. Default `"inherit"`. */
   effect?: EffectProp;
   className?: string;
@@ -129,8 +141,13 @@ export interface TableInvoicesProps {
 
 export function TableInvoices({
   fetcher = (q, { signal }) => fakeInvoiceApi(q, signal),
+  refreshKey,
   totals: given,
   defaultTab = "",
+  onCreate,
+  onRowClick,
+  currency = "EUR",
+  locale = "en-US",
   variant = "default",
   effect = "inherit",
   className,
@@ -142,57 +159,89 @@ export function TableInvoices({
     for (const r of INVOICES) t[r.status] = (t[r.status] ?? 0) + r.amount;
     return t;
   }, [given]);
-  // The tab pins the status filter: wrap the fetcher so the server sees it on every query.
+  const [round, exact] = React.useMemo(
+    () => [
+      new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }),
+      new Intl.NumberFormat(locale, { style: "currency", currency }),
+    ],
+    [locale, currency],
+  );
+  // The tab pins the status filter: wrap the fetcher so the server sees it on every query. The
+  // latest fetcher goes through a ref: an inline one must not start a request on every render.
+  const latest = React.useRef(fetcher);
+  latest.current = fetcher;
   const scoped = React.useCallback(
     (q: GridQuery, opts: { readonly signal: AbortSignal }) =>
-      fetcher(tab ? { ...q, filters: { ...q.filters, status: tab } } : q, opts),
-    [fetcher, tab],
+      latest.current(tab ? { ...q, filters: { ...q.filters, status: tab } } : q, opts),
+    [tab],
   );
+  const total = (status: InvoiceStatus | "") =>
+    status ? (totals[status] ?? 0) : Object.values(totals).reduce((sum, n) => sum + n, 0);
   return (
     <div data-slot="table-invoices" className={cn("flex min-w-0 flex-col gap-4", className)}>
-      <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {(["open", "overdue", "paid", "draft"] as const).map((s) => (
-          <div
-            key={s}
-            {...effectProps(effect)}
-            className={cn(
-              "rounded-(--card-radius) border border-line bg-surface-sunken/60 surface-sunken px-3 py-2 transition-colors duration-base ease-standard",
-              effectClass(effect),
-            )}
-          >
-            <dt className="text-xs text-muted-foreground capitalize">{s}</dt>
-            <dd className={cn("m-0 font-semibold tabular-nums", s === "overdue" && "text-destructive")}>
-              {money.format(totals[s] ?? 0)}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <div role="tablist" aria-label="Invoice status" className="flex flex-wrap gap-1 border-b border-line">
-        {TABS.map((t) => (
-          <button
-            key={t.label}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.status}
-            onClick={() => setTab(t.status)}
-            className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm outline-none transition-colors duration-fast ease-standard focus-visible:ring-2 focus-visible:ring-ring/50",
-              tab === t.status
-                ? "border-primary font-medium text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <fieldset
+        data-slot="table-invoices-tabs"
+        aria-label="Invoice status"
+        className="m-0 flex min-w-0 overflow-x-auto border-0 border-b border-line p-0 [scrollbar-width:none]"
+      >
+        {TABS.map((t) => {
+          const active = tab === t.status;
+          return (
+            <button
+              key={t.label}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setTab(t.status)}
+              className={cn(
+                "group/tab relative flex shrink-0 flex-col items-start gap-0.5 rounded-(--control-radius) px-4 pt-1 pb-3 text-left outline-none transition-colors duration-fast ease-standard first:pl-2 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset max-sm:px-3",
+                "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform after:duration-base after:ease-standard first:after:left-2 aria-pressed:after:scale-x-100 motion-reduced:after:transition-none",
+              )}
+            >
+              <span
+                className={cn(
+                  "text-xs transition-colors",
+                  active ? "text-foreground" : "text-muted-foreground group-hover/tab:text-foreground",
+                )}
+              >
+                {t.label}
+              </span>
+              <span
+                className={cn(
+                  "text-base font-semibold tracking-tight tabular-nums sm:text-lg",
+                  t.status === "overdue" && total(t.status) > 0 && "text-destructive",
+                )}
+              >
+                {round.format(total(t.status))}
+              </span>
+            </button>
+          );
+        })}
+      </fieldset>
       <DataTable
         profile={profile}
         fetcher={scoped}
+        refreshKey={refreshKey}
         searchable
+        enableRowColor={false}
+        locale={locale}
+        label="Invoices"
         variant={variant}
         effect={effect}
-        labels={{ search: "Search invoices or customers…" }}
+        onRowClick={onRowClick}
+        labels={{ search: "Search invoices or customers…", empty: "No invoices here yet." }}
+        overrides={{
+          cell: {
+            number: (r) => <span className="font-medium tabular-nums">{r.number}</span>,
+            amount: (r) => <span className="tabular-nums">{exact.format(r.amount)}</span>,
+          },
+        }}
+        actions={
+          onCreate ? (
+            <Button size="sm" onClick={onCreate}>
+              <Plus /> New invoice
+            </Button>
+          ) : undefined
+        }
       />
     </div>
   );

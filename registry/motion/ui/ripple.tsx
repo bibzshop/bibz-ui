@@ -38,7 +38,7 @@ export function Ripple({ opacity = 0.22, duration, asChild = false, className, .
           height: `${reach * 2}px`,
         });
         el.append(dot);
-        const d = duration ?? ctx.roles.duration.slower * 2;
+        const d = duration ?? ctx.roles.duration.slower * 1.4;
         ctx.run(() =>
           ctx
             .timeline({ onComplete: () => dot.remove() }, { reduced: "keep" })

@@ -2,7 +2,7 @@
 
 import { Highlight } from "@tiptap/extension-highlight";
 import { TextAlign } from "@tiptap/extension-text-align";
-import { CharacterCount, Placeholder, type PlaceholderOptions } from "@tiptap/extensions";
+import { CharacterCount, Placeholder, type PlaceholderOptions, Selection } from "@tiptap/extensions";
 /**
  * Rich text editor — the root of the TipTap editor family: it owns the editor,
  * shares it with every part below it, and keeps the value in sync.
@@ -117,6 +117,8 @@ function richTextKit({ extensions = [], starterKit, placeholder, limit }: RichTe
     StarterKit.configure(kit as Partial<StarterKitOptions>),
     Placeholder.configure({ placeholder: placeholder ?? "", showOnlyCurrent: true, includeChildren: false }),
     CharacterCount.configure({ limit }),
+    // Keeps the selected words marked while the focus is in a menu or the link field.
+    Selection.configure({ className: "bibz-selection" }),
     Highlight.configure({ multicolor: false }),
     TextAlign.configure({ types: ["heading", "paragraph"] }),
     Markdown,
@@ -167,8 +169,16 @@ function RichTextEditor({
   asChild,
   className,
   children,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  "aria-describedby": ariaDescribedby,
   ...props
 }: RichTextEditorProps) {
+  // The name goes on the text field itself, not on the frame around it.
+  const name: Record<string, string> = ariaLabelledby
+    ? { "aria-labelledby": ariaLabelledby }
+    : { "aria-label": ariaLabel ?? (typeof placeholder === "string" && placeholder ? placeholder : "Text editor") };
+  if (ariaDescribedby) name["aria-describedby"] = ariaDescribedby;
   const emitted = React.useRef<RichTextValue | undefined>(value);
   const onChange = React.useRef(onValueChange);
   onChange.current = onValueChange;
@@ -189,6 +199,8 @@ function RichTextEditor({
       attributes: {
         class: "bibz-prose",
         "data-slot": "rich-text-editor-prose",
+        ...name,
+        "aria-multiline": "true",
         ...(editorOptions?.editorProps?.attributes as Record<string, string> | undefined),
       },
     },
@@ -212,6 +224,12 @@ function RichTextEditor({
 
   React.useEffect(() => {
     if (editor && editor.isEditable !== editable) editor.setEditable(editable);
+    // Read-only text is a document, not a field.
+    const el = editor?.isInitialized ? editor.view.dom : null;
+    if (!el) return;
+    el.setAttribute("role", editable ? "textbox" : "document");
+    if (editable) el.setAttribute("aria-multiline", "true");
+    else el.removeAttribute("aria-multiline");
   }, [editor, editable]);
 
   const ctx = React.useMemo(() => ({ editor, format, variant, limit }), [editor, format, variant, limit]);
@@ -289,7 +307,10 @@ function RichTextEditorCharacterCount({ mode = "characters", className, ...props
       data-slot="rich-text-editor-character-count"
       data-over={over || undefined}
       aria-live="polite"
-      className={cn("text-xs text-muted-foreground tabular-nums data-over:text-destructive", className)}
+      className={cn(
+        "shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums data-over:text-destructive",
+        className,
+      )}
       {...props}
     >
       {text}

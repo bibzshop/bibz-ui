@@ -4,7 +4,7 @@
  * ImageViewer — interactive precision media inspector supporting single images
  * and thumbnail-strip galleries, smooth 1x–4x zoom & pointer drag-to-pan, a
  * cursor-following magnifying loupe lens with crosshair, a frosted glass HUD
- * toolbar with live media effect modes (Auto / Original / Dither / Glass Frame),
+ * toolbar, optional media effect modes (`showMediaModes`: Auto / Original / Dither / Glass),
  * and a fullscreen dialog modal.
  *
  * Props: `src`, `alt`, `title`, `caption`, `metadata`, `images`, `index`,
@@ -16,16 +16,7 @@ import { motion } from "motion/react";
 import * as React from "react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/registry/base/ui/dialog";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Crosshair,
-  Maximize2,
-  RotateCcw,
-  Sparkles,
-  ZoomIn,
-  ZoomOut,
-} from "@/registry/core/lib/icons";
+import { ChevronLeft, ChevronRight, Crosshair, Maximize2, RotateCcw, ZoomIn, ZoomOut } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 import { DitherImage } from "@/registry/fx/ui/dither-image";
@@ -78,8 +69,10 @@ export interface ImageViewerProps extends Omit<React.ComponentPropsWithoutRef<"d
   loupeSize?: number;
   /** Material effect modifier resolved via `useActiveEffect(effect)`. Default `"inherit"`. */
   effect?: EffectProp;
-  /** Default live media rendering mode in the HUD. Default `"auto"`. */
+  /** Media rendering mode at first. Default `"auto"`. */
   defaultMediaMode?: ImageViewerMediaMode;
+  /** Let people switch the media rendering mode from the image itself. Default `false`. */
+  showMediaModes?: boolean;
   /** CSS aspect-ratio for the inline viewport stage. Default `"16 / 10"`. */
   aspectRatio?: string;
   /** Show thumbnail filmstrip when multiple images are passed. Default `true`. */
@@ -92,7 +85,7 @@ const MEDIA_MODES: readonly { value: ImageViewerMediaMode; label: string }[] = [
   { value: "auto", label: "Auto" },
   { value: "original", label: "Original" },
   { value: "dither", label: "Dither" },
-  { value: "glass", label: "Glass Frame" },
+  { value: "glass", label: "Glass" },
 ];
 
 function clamp(n: number, min: number, max: number): number {
@@ -134,6 +127,7 @@ interface ViewerStageProps {
   loupeZoom: number;
   loupeSize: number;
   mediaMode: ImageViewerMediaMode;
+  showMediaModes: boolean;
   onMediaModeChange: (next: ImageViewerMediaMode) => void;
   useDither: boolean;
   useGlassFrame: boolean;
@@ -162,6 +156,7 @@ function ViewerStage({
   loupeZoom,
   loupeSize,
   mediaMode,
+  showMediaModes,
   onMediaModeChange,
   useDither,
   useGlassFrame,
@@ -198,15 +193,23 @@ function ViewerStage({
     return { x: clamp(x, -maxX, maxX), y: clamp(y, -maxY, maxY) };
   }, []);
 
-  const handleWheel: React.WheelEventHandler<HTMLDivElement> = (event) => {
-    if (!event.ctrlKey && !event.metaKey && zoom <= 1 && event.deltaY > 0) return;
+  // Pinch, or Ctrl/⌘ + wheel, always zooms. A plain wheel zooms once the image is enlarged (or in
+  // fullscreen) and scrolls the page otherwise. Not a React handler: those cannot stop the scroll.
+  const onWheel = React.useEffectEvent((event: WheelEvent) => {
+    if (!event.ctrlKey && !event.metaKey && zoom <= minZoom && !isFullscreen) return;
     event.preventDefault();
     const delta = event.deltaY < 0 ? zoomStep * 0.5 : -zoomStep * 0.5;
     const next = clamp(Math.round((zoom + delta) * 100) / 100, minZoom, maxZoom);
     onZoomChange(next);
     if (next <= 1) onPanChange({ x: 0, y: 0 });
     else onPanChange(clampPan(pan.x, pan.y, next));
-  };
+  });
+  React.useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    return () => stage.removeEventListener("wheel", onWheel);
+  }, []);
 
   const handleDoubleClick = () => {
     if (zoom > minZoom + 0.05) {
@@ -304,7 +307,6 @@ function ViewerStage({
       tabIndex={0}
       role="region"
       aria-label={`Image inspector: ${item.title ?? item.alt}`}
-      onWheel={handleWheel}
       onDoubleClick={handleDoubleClick}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -318,7 +320,7 @@ function ViewerStage({
         (zoom > 1 || loupeEnabled) && "touch-none",
         isFullscreen
           ? "h-[68dvh] min-h-80 rounded-(--radius-lg) border border-line"
-          : "rounded-[calc(var(--card-radius)-1px)]",
+          : "rounded-[max(4px,calc(var(--card-radius)-0.5rem))]",
         useGlassFrame && "p-2",
         loupeEnabled && "cursor-crosshair",
         !loupeEnabled && zoom > 1 && (dragging ? "cursor-grabbing" : "cursor-grab"),
@@ -411,7 +413,7 @@ function ViewerStage({
           <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-primary/55" />
           <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-primary/55" />
           <div className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary bg-background/40" />
-          <span className="fx-glass absolute bottom-2 left-1/2 -translate-x-1/2 rounded-pill border border-line px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-foreground">
+          <span className="fx-glass absolute bottom-2 left-1/2 -translate-x-1/2 rounded-pill border border-line px-1.5 py-0.5 text-2xs font-medium tabular-nums text-foreground">
             {loupeZoom.toFixed(1)}×
           </span>
         </div>
@@ -424,8 +426,8 @@ function ViewerStage({
       >
         <div className="pointer-events-auto flex items-center gap-1.5">
           {itemCount > 1 ? (
-            <span className="fx-glass inline-flex items-center rounded-pill border border-line px-2.5 py-1 font-mono text-[11px] font-medium tabular-nums text-foreground">
-              {String(activeIndex + 1).padStart(2, "0")} / {String(itemCount).padStart(2, "0")}
+            <span className="fx-glass inline-flex items-center rounded-pill border border-line px-2.5 py-1 text-xs font-medium tabular-nums text-foreground">
+              {activeIndex + 1} / {itemCount}
             </span>
           ) : null}
           {item.title ? (
@@ -435,34 +437,33 @@ function ViewerStage({
           ) : null}
         </div>
 
-        <div
-          role="group"
-          aria-label="Media render mode"
-          className="fx-glass pointer-events-auto inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-pill border border-line p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          <span className="inline-flex items-center px-1.5 text-primary" aria-hidden="true">
-            <Sparkles className="size-3" />
-          </span>
-          {MEDIA_MODES.map((opt) => {
-            const active = mediaMode === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onMediaModeChange(opt.value)}
-                className={cn(
-                  "rounded-pill px-2 py-0.5 text-[11px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  active
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
+        {showMediaModes ? (
+          <div
+            role="group"
+            aria-label="Media render mode"
+            className="fx-glass pointer-events-auto inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-pill border border-line p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {MEDIA_MODES.map((opt) => {
+              const active = mediaMode === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onMediaModeChange(opt.value)}
+                  className={cn(
+                    "rounded-pill px-2 py-1 text-2xs font-medium transition-colors duration-fast outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    active
+                      ? "bg-primary text-primary-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
       </div>
 
       {/* Gallery prev/next floating buttons */}
@@ -473,7 +474,7 @@ function ViewerStage({
             data-viewer-hud="true"
             aria-label="Previous image"
             onClick={onPrev}
-            className="fx-glass absolute top-1/2 left-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-line text-foreground press outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="fx-glass absolute top-1/2 left-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-line text-foreground press outline-none pointer-coarse:size-10 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -482,7 +483,7 @@ function ViewerStage({
             data-viewer-hud="true"
             aria-label="Next image"
             onClick={onNext}
-            className="fx-glass absolute top-1/2 right-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-line text-foreground press outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="fx-glass absolute top-1/2 right-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-line text-foreground press outline-none pointer-coarse:size-10 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -505,15 +506,12 @@ function ViewerStage({
               onZoomChange(next);
               if (next <= 1) onPanChange({ x: 0, y: 0 });
             }}
-            className="flex size-7 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative flex size-7 items-center justify-center rounded-full text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ZoomOut className="size-3.5" />
           </button>
 
-          <span
-            aria-live="polite"
-            className="min-w-12 text-center font-mono text-[11px] font-medium tabular-nums text-foreground"
-          >
+          <span aria-live="polite" className="min-w-10 text-center text-xs font-medium tabular-nums text-foreground">
             {Math.round(zoom * 100)}%
           </span>
 
@@ -522,7 +520,7 @@ function ViewerStage({
             aria-label="Zoom in"
             disabled={zoom >= maxZoom}
             onClick={() => onZoomChange(clamp(Math.round((zoom + zoomStep) * 100) / 100, minZoom, maxZoom))}
-            className="flex size-7 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative flex size-7 items-center justify-center rounded-full text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ZoomIn className="size-3.5" />
           </button>
@@ -534,7 +532,7 @@ function ViewerStage({
             aria-label="Reset view"
             disabled={!isResettable}
             onClick={onReset}
-            className="flex size-7 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative flex size-7 items-center justify-center rounded-full text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <RotateCcw className="size-3.5" />
           </button>
@@ -545,7 +543,7 @@ function ViewerStage({
             aria-pressed={loupeEnabled}
             onClick={onToggleLoupe}
             className={cn(
-              "inline-flex h-7 items-center gap-1 rounded-pill px-2 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex h-7 items-center gap-1 rounded-pill px-2 text-xs font-medium outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-ring",
               loupeEnabled ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-accent",
             )}
           >
@@ -560,7 +558,7 @@ function ViewerStage({
                 type="button"
                 aria-label="Open fullscreen inspector"
                 onClick={onOpenFullscreen}
-                className="flex size-7 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative flex size-7 items-center justify-center rounded-full text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Maximize2 className="size-3.5" />
               </button>
@@ -590,6 +588,7 @@ export function ImageViewer({
   loupeSize = 148,
   effect = "inherit",
   defaultMediaMode = "auto",
+  showMediaModes = false,
   aspectRatio = "16 / 10",
   showThumbnails = true,
   allowFullscreen = true,
@@ -670,6 +669,7 @@ export function ImageViewer({
         loupeZoom={loupeZoom}
         loupeSize={loupeSize}
         mediaMode={mediaMode}
+        showMediaModes={showMediaModes}
         onMediaModeChange={setMediaMode}
         useDither={useDither}
         useGlassFrame={useGlassFrame}
@@ -684,15 +684,16 @@ export function ImageViewer({
           data-slot="image-viewer-meta"
           className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground"
         >
-          {activeItem.caption ? <div className="min-w-0 truncate text-foreground">{activeItem.caption}</div> : <span />}
+          {activeItem.caption ? (
+            <div className="min-w-0 text-pretty text-foreground">{activeItem.caption}</div>
+          ) : (
+            <span />
+          )}
           {metaItems.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
               {metaItems.map((entry, idx) => (
-                <span
-                  key={entry.key ?? `${entry.value}-${idx}`}
-                  className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface-sunken surface-sunken px-2 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground"
-                >
-                  {entry.key ? <span className="text-foreground/70">{entry.key}:</span> : null}
+                <span key={entry.key ?? `${entry.value}-${idx}`} className="inline-flex items-baseline gap-1">
+                  {entry.key ? <span>{entry.key}</span> : null}
                   <span className="text-foreground">{entry.value}</span>
                 </span>
               ))}
@@ -705,9 +706,9 @@ export function ImageViewer({
       {showThumbnails && items.length > 1 ? (
         <div
           data-slot="image-viewer-filmstrip"
-          role="tablist"
-          aria-label="Image gallery thumbnails"
-          className="flex items-center gap-2 overflow-x-auto border-t border-line/70 pt-2 pb-0.5"
+          role="group"
+          aria-label="Thumbnails"
+          className="-m-1 flex items-center gap-2 overflow-x-auto p-1"
         >
           {items.map((entry, idx) => {
             const selected = idx === activeIndex;
@@ -715,15 +716,12 @@ export function ImageViewer({
               <button
                 key={`${entry.alt}-${idx}`}
                 type="button"
-                role="tab"
-                aria-selected={selected}
+                aria-current={selected || undefined}
                 aria-label={entry.title ?? entry.alt}
                 onClick={() => selectIndex(idx)}
                 className={cn(
-                  "group relative h-12 w-20 shrink-0 overflow-hidden rounded-(--radius-sm) border transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  selected
-                    ? "border-primary ring-2 ring-primary/35"
-                    : "border-line opacity-70 hover:border-line-strong hover:opacity-100",
+                  "relative h-12 w-20 shrink-0 overflow-hidden rounded-[max(4px,calc(var(--card-radius)-0.5rem))] ring-offset-2 ring-offset-surface-raised outline-none transition-[box-shadow,filter] duration-fast focus-visible:ring-2 focus-visible:ring-ring",
+                  selected ? "ring-2 ring-primary" : "saturate-50 hover:saturate-100",
                 )}
               >
                 <img
@@ -732,9 +730,6 @@ export function ImageViewer({
                   data-dither-raw={mediaMode === "original" ? "true" : undefined}
                   className="block size-full object-cover"
                 />
-                <span className="absolute right-1 bottom-1 rounded-xs bg-surface-overlay/85 surface-overlay px-1 font-mono text-[9px] tabular-nums text-foreground">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
               </button>
             );
           })}
@@ -750,7 +745,7 @@ export function ImageViewer({
               <DialogDescription className="text-xs">
                 {typeof activeItem.caption === "string"
                   ? activeItem.caption
-                  : "Use +/- to zoom, drag to pan, or press L to toggle the magnifying loupe."}
+                  : "Press + or - to zoom, drag to move, L for the loupe."}
               </DialogDescription>
             </div>
 
@@ -773,6 +768,7 @@ export function ImageViewer({
               loupeZoom={loupeZoom}
               loupeSize={loupeSize}
               mediaMode={mediaMode}
+              showMediaModes={showMediaModes}
               onMediaModeChange={setMediaMode}
               useDither={useDither}
               useGlassFrame={useGlassFrame}

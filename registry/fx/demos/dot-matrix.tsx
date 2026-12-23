@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import {
   DotBar,
@@ -22,38 +22,47 @@ const activity = (date: string) => {
   const day = new Date(`${date}T12:00:00Z`).getUTCDay();
   return day === 0 || day === 6 ? (n % 3 === 0 ? 1 : 0) : (n * 7919) % 9;
 };
-const WEEKS = dotWeeks("2026-06-01", "2026-11-30");
+const WEEKS = dotWeeks("2026-01-01", "2026-12-31");
+const COMMITS = WEEKS.flat().reduce((sum, d) => sum + (d ? activity(d) : 0), 0);
+const SESSIONS = HOURS.reduce((sum, h) => sum + h.value, 0);
+
+const STORAGE = [
+  { label: "Images", value: 62, detail: "62 GB" },
+  { label: "Databases", value: 34, detail: "34 GB" },
+  { label: "Backups", value: 18, detail: "18 GB" },
+];
 
 export default function DotMatrixDemo() {
   const [hour, setHour] = useState<DotColumn | null>(null);
   const [day, setDay] = useState<string | null>(null);
-  const onHover = useCallback((d: string | null) => setDay(d), []);
   return (
-    <div className="grid w-full gap-4 lg:grid-cols-2">
-      <StatCard
-        kicker="Today"
-        title="Sessions by hour"
-        aside={<DotDigits text="148" dot={4} className="text-primary" />}
-      >
+    <div className="mx-auto grid w-full max-w-4xl gap-4 lg:grid-cols-2">
+      <StatCard title="Sessions today" aside={<DotDigits text={String(SESSIONS)} dot={4} className="text-primary" />}>
         <DotColumns columns={HOURS} rows={8} labelEvery={3} onHover={setHour} />
-        <Readout>{hour ? hour.detail : "Hover a column"}</Readout>
+        <Readout className="mt-2">{hour ? hour.detail : "Peak at 08:00 · 14 sessions"}</Readout>
       </StatCard>
-      <StatCard kicker="Quota" title="Storage" aside={<DotDigits text="62%" dot={4} className="text-primary" />}>
-        <div className="flex flex-col gap-3 text-primary">
-          <DotBar value={62} max={100} cells={32} />
-          <DotBar value={18} max={100} cells={32} />
-          <DotBar value={91} max={100} cells={32} />
+      <StatCard title="Storage" aside={<DotDigits text="114/200" dot={4} className="text-primary" />}>
+        <div className="flex flex-col gap-5 pt-1">
+          {STORAGE.map((row) => (
+            <div key={row.label} className="flex flex-col gap-2">
+              <div className="flex justify-between text-sm">
+                <span>{row.label}</span>
+                <span className="text-muted-foreground tabular-nums">{row.detail}</span>
+              </div>
+              <DotBar value={row.value} max={100} cells={40} className="h-auto w-full" />
+            </div>
+          ))}
         </div>
       </StatCard>
-      <StatCard kicker="Six months" title="Activity" className="lg:col-span-2" aside={<DotLegend />}>
-        <DotHeatmap weeks={WEEKS} valueOf={activity} onHover={onHover} />
-        <Readout>{day ? `${day} · ${activity(day)} commits` : "Hover a day"}</Readout>
+      <StatCard title="Commits" className="lg:col-span-2" aside={<DotLegend />}>
+        <DotHeatmap weeks={WEEKS} valueOf={activity} onHover={setDay} pitch={15} label="Commits per day, 2026" />
+        <Readout className="mt-2">
+          {day ? `${day} · ${activity(day)} commits` : `${COMMITS.toLocaleString("en-US")} commits in 2026`}
+        </Readout>
       </StatCard>
     </div>
   );
 }
-
-export const layout = "padded";
 
 export const variants = {
   Digits: () => (

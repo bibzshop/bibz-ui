@@ -109,7 +109,7 @@ function SegmentedControl<V extends string>({
         "relative m-0 max-w-full min-w-0 shrink-0 items-center gap-px overflow-x-auto p-0.5 transition-[border-color,box-shadow,background-color] duration-fast ease-standard [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         variant === "default" && "rounded-(--button-radius) border-0 bg-muted",
         variant === "outline" && "rounded-(--button-radius) border border-line bg-transparent",
-        variant === "pills" && "rounded-pill border-0 bg-muted/80",
+        variant === "pills" && "rounded-pill border-0 bg-muted",
         stretch ? "flex w-full" : "inline-flex",
         size === "sm" ? "h-7" : "h-8",
         effectClass(effect),
@@ -155,11 +155,11 @@ function SegmentedControl<V extends string>({
               if (!blocked && !active) onValueChange(option.value);
             }}
             className={cn(
-              "relative z-10 inline-flex h-full shrink-0 cursor-pointer items-center justify-center gap-1 border-0 bg-transparent leading-none outline-none",
+              "relative z-10 inline-flex h-full shrink-0 cursor-pointer items-center justify-center gap-1 border-0 bg-transparent leading-none font-medium outline-none",
               isPills ? "rounded-pill" : "rounded-[calc(var(--button-radius)-2px)]",
               "text-muted-foreground transition-colors duration-fast ease-standard",
-              "hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              "aria-pressed:font-medium aria-pressed:text-foreground",
+              "hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+              "aria-pressed:text-foreground",
               !indicator && "aria-pressed:bg-thumb aria-pressed:shadow-(--button-shadow)",
               "[&_svg]:size-3.5 [&_svg]:shrink-0",
               iconOnly ? (size === "sm" ? "w-6" : "w-7") : "px-2.5 text-xs",

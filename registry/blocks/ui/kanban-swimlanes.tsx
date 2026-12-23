@@ -87,9 +87,12 @@ function StoryTile({ story }: { story: Story }) {
     <div className="flex items-start gap-2">
       <p className="m-0 min-w-0 flex-1 font-medium leading-snug">{story.title}</p>
       <span className="flex shrink-0 items-center gap-1.5">
-        <span className="rounded-sm bg-muted px-1 font-mono text-[11px] text-muted-foreground">{story.points}</span>
-        <Avatar className="size-6" title={story.assignee}>
-          <AvatarFallback className="text-[10px]">{initials(story.assignee)}</AvatarFallback>
+        <span className="text-xs text-muted-foreground tabular-nums" title={`${story.points} points`}>
+          {story.points}
+          <span className="sr-only"> points</span>
+        </span>
+        <Avatar size="sm" title={story.assignee}>
+          <AvatarFallback>{initials(story.assignee)}</AvatarFallback>
         </Avatar>
       </span>
     </div>
@@ -154,6 +157,8 @@ export function KanbanSwimlanes({
           <KanbanLane
             key={epic.id}
             id={epic.id}
+            // Stacked on a phone, the cells take the whole width.
+            className="min-w-0"
             title={epic.title}
             meta={progress(epic.id)}
             collapsed={folded.has(epic.id)}
@@ -167,7 +172,7 @@ export function KanbanSwimlanes({
             }
           >
             {columns.map((c) => (
-              <KanbanColumn key={c} id={c} label={title(c)}>
+              <KanbanColumn key={c} id={c} label={title(c)} className="w-full">
                 <KanbanColumnContent empty="—">
                   {(value[c] ?? [])
                     .filter((s) => s.epic === epic.id)

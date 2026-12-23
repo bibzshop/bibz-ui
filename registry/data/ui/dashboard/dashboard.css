@@ -1,5 +1,5 @@
 /*
- * The dashboard grid (react-grid-layout v2), restyled on the roles — the library's own
+ * The dashboard grid (react-grid-layout 3), restyled on the roles — the library's own
  * stylesheet is not imported: it paints a red placeholder and black handles, and moves on
  * fixed 200ms timings no style can retune.
  *

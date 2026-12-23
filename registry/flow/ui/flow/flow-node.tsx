@@ -179,7 +179,7 @@ const toneVariants = {
   primary: "bg-primary/12 text-primary",
   muted: "bg-muted text-muted-foreground",
   success: "bg-success/15 text-success",
-  warning: "bg-warning/15 text-warning-ink",
+  warning: "bg-warning/15 text-warning",
   info: "bg-info/15 text-info",
   destructive: "bg-destructive/12 text-destructive",
 };
@@ -238,7 +238,7 @@ function FlowNodeDescription({
 }
 
 const badgeVariants = cva(
-  "inline-flex shrink-0 items-center gap-1 rounded-(--badge-radius) px-1.5 py-0.5 font-mono text-[0.625rem] leading-none font-medium shadow-(--badge-shadow) select-none [&_svg]:size-3",
+  "inline-flex shrink-0 items-center gap-1 rounded-(--badge-radius) px-1.5 py-0.5 font-mono text-2xs leading-none font-medium shadow-(--badge-shadow) select-none [&_svg]:size-3",
   { variants: { tone: toneVariants }, defaultVariants: { tone: "muted" } },
 );
 
@@ -266,9 +266,9 @@ function FlowNodeContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function FlowNodeFooter({ className, ...props }: React.ComponentProps<"footer">) {
+function FlowNodeFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <footer
+    <div
       data-slot="flow-node-footer"
       className={cn(
         "flex items-center gap-2 border-t py-[calc(var(--flow-node-py)*0.8*var(--flow-node-density,1))] text-xs text-muted-foreground",

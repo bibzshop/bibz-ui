@@ -60,7 +60,7 @@ const defaultLabels: LogViewLabels = {
   wrap: "Wrap long lines",
   copy: "Copy the output",
   copied: "Copied",
-  jump: "Jump to bottom",
+  jump: "Jump to latest",
   newLines: (n) => `${n} new line${n === 1 ? "" : "s"}`,
   empty: "No output yet.",
 };
@@ -69,10 +69,11 @@ const FG: Record<AnsiColor, string> = {
   black: "text-muted-foreground",
   red: "text-destructive",
   green: "text-success",
-  yellow: "text-warning-ink",
+  yellow: "text-warning",
   blue: "text-info",
-  magenta: "text-chart-1",
-  cyan: "text-chart-2",
+  // Chart colours are drawn to be seen, not read: pulled to the text colour they clear 4.5:1.
+  magenta: "text-[color-mix(in_oklab,var(--chart-1)_50%,var(--foreground))]",
+  cyan: "text-[color-mix(in_oklab,var(--chart-2)_50%,var(--foreground))]",
   white: "text-foreground",
 };
 const BG: Record<AnsiColor, string> = {
@@ -106,9 +107,8 @@ const LINE_TONE: Record<NonNullable<LineTone>, string> = {
   warn: "bg-warning/10 shadow-[inset_2px_0_0_var(--color-warning)]",
 };
 
-/** Gives a 24px icon button a 44px target on touch screens without changing its look. */
-const TOUCH_HIT =
-  "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']";
+/** Gives a 24px icon button a 40px target on touch screens without changing its look. */
+const TOUCH_HIT = "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2";
 
 interface LogViewContextValue {
   lines: readonly ParsedLine[];
@@ -295,10 +295,7 @@ function LogViewToolbar({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="log-view-toolbar"
-      className={cn(
-        "flex min-w-0 items-center justify-end gap-1 border-line border-b bg-surface-raised/50 surface-raised px-1.5 py-1",
-        className,
-      )}
+      className={cn("flex min-w-0 items-center justify-end gap-1 border-line border-b px-1.5 py-1", className)}
       {...props}
     />
   );
@@ -315,7 +312,7 @@ function LogViewWrapToggle({ className, ...props }: React.ComponentProps<typeof 
       title={labels.wrap}
       aria-pressed={wrap}
       data-slot="log-view-wrap-toggle"
-      className={cn("text-muted-foreground aria-pressed:bg-primary/12 aria-pressed:text-primary", TOUCH_HIT, className)}
+      className={cn("text-muted-foreground aria-pressed:bg-accent aria-pressed:text-foreground", TOUCH_HIT, className)}
       onClick={() => setWrap(!wrap)}
       {...props}
     >
@@ -375,8 +372,8 @@ function Line({ line, query, active }: { line: ParsedLine; query: string; active
       className={cn(
         segment.fg && FG[segment.fg],
         segment.bg && BG[segment.bg],
-        segment.bold && "font-bold",
-        segment.dim && "opacity-60",
+        segment.bold && "font-semibold",
+        segment.dim && !segment.fg && "text-muted-foreground",
         segment.italic && "italic",
         segment.underline && "underline",
       )}
@@ -454,11 +451,13 @@ function LogViewContent({ className, children, ...props }: React.ComponentProps<
         data-slot="log-view-content"
         role="log"
         aria-live={follow ? "polite" : "off"}
+        // The keyboard scrolls it: the arrow keys need it to take focus.
+        {...{ tabIndex: 0 }}
         onScroll={onScroll}
         onWheel={(event) => {
           if (event.deltaY < 0 && follow) setFollow(false);
         }}
-        className="absolute inset-0 overflow-auto overscroll-contain py-1 font-mono text-xs leading-5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="absolute inset-0 overflow-auto overscroll-contain py-1 font-mono text-xs leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         {...props}
       >
         {lines.length === 0 ? (
@@ -479,7 +478,7 @@ function LogViewContent({ className, children, ...props }: React.ComponentProps<
                   data-tone={line.tone}
                   className={cn(
                     "absolute top-0 left-0 flex px-3",
-                    wrap ? "w-full whitespace-pre-wrap break-all" : "w-max min-w-full whitespace-pre",
+                    wrap ? "w-full whitespace-pre-wrap wrap-anywhere" : "w-max min-w-full whitespace-pre",
                     line.tone && LINE_TONE[line.tone],
                     isActive && "bg-warning/20",
                   )}

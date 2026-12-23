@@ -1,106 +1,117 @@
 /**
- * The Studio: a stage and a bubble. The stage fills the page and shows the
- * theme on something built to make each choice visible; the bubble is a cog
- * parked in a corner that opens on the controls, one tab per mode (look,
- * style, colour, material, motion, atmosphere, type, export). Every change
- * applies to the whole site at once, replays what it drives on the stage, and
- * can be undone.
+ * The Studio: a real screen on one side, a few controls on the other. Pick a
+ * look, type a word or shuffle, lock what you like, then tune. Every change
+ * applies to the whole site and can be undone; a link carries the theme
+ * (`/theme#t=…`), the address keeps the tab and the screen.
  */
-import { type ComponentType, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { cn } from "@/registry/core/lib/utils";
-import { Page } from "../page";
-import { StudioBubble } from "../studio/bubble";
-import { ColorPanel, ExportPanel, LookPanel, StylePanel, TypePanel } from "../studio/panels-base";
-import { AtmospherePanel, MaterialPanel, MotionPanel } from "../studio/panels-engine";
-import { Stage, type StageView, VIEWS } from "../studio/stage";
-import { focus, MODES, StudioContext, type StudioMode, type StudioValue, useDock, useStudio } from "../studio/state";
-import type { PanelProps } from "../studio/ui";
-import type { PreviewViewport } from "../theme-builder/theme-utils";
+import { useMedia } from "../hooks";
+import { type Issue, issuesOf, type Readings, readContrast } from "../studio/contrast";
+import { StudioPanel, TABS, type TabId } from "../studio/panel";
+import { SCENES, type SceneId, Stage } from "../studio/stage";
+import { StudioContext, useStudio } from "../studio/state";
+import "../studio/studio.css";
+import { randomWord, themeFromWord } from "../studio/theme-ops";
 
-const PANELS: Record<StudioMode, ComponentType<PanelProps>> = {
-  look: LookPanel,
-  style: StylePanel,
-  color: ColorPanel,
-  material: MaterialPanel,
-  motion: MotionPanel,
-  atmosphere: AtmospherePanel,
-  type: TypePanel,
-  export: ExportPanel,
+/** Where the tabs of the former studio went. */
+const OLD_TABS: Record<string, TabId> = {
+  start: "look",
+  style: "shape",
+  color: "colour",
+  material: "surface",
+  atmosphere: "surface",
 };
 
-/** Links to the former studio named its layers; `start` is now `look`. */
-const modeOf = (value: string | null): StudioMode =>
-  MODES.find((m) => m === (value === "start" ? "look" : value)) ?? "look";
+const NO_ISSUES: readonly Issue[] = [];
 
 export function ThemeBuilderPage() {
   const studio = useStudio();
-  const { undo, redo } = studio;
+  const { theme, edit, wear, undo, redo, peek } = studio;
   const [params, setParams] = useSearchParams();
-  const mode = modeOf(params.get("mode") ?? params.get("layer"));
-  const view = VIEWS.find((v) => v === params.get("view")) ?? "focus";
-  const [viewport, setViewport] = useState<PreviewViewport>("desktop");
-  const d = useDock();
+  const asked = params.get("mode") ?? "look";
+  const tab = TABS.find((t) => t.id === (OLD_TABS[asked] ?? asked))?.id ?? "look";
+  const scene = SCENES.find((s) => s.value === params.get("view"))?.value ?? "dashboard";
+  const [both, setBoth] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const systemDark = useMedia("(prefers-color-scheme: dark)");
+  const dark = theme.mode === "dark" || (theme.mode === "system" && systemDark);
+  const setDark = useCallback((on: boolean) => edit((t) => ({ ...t, mode: on ? "dark" : "light" })), [edit]);
 
   const patch = useCallback(
-    (next: Record<string, string>) =>
+    (key: string, value: string) =>
       setParams(
         (p) => {
-          p.delete("layer");
-          p.delete("side");
-          for (const [k, v] of Object.entries(next)) p.set(k, v);
+          p.set(key, value);
           return p;
         },
         { replace: true, preventScrollReset: true },
       ),
     [setParams],
   );
-  const value = useMemo<StudioValue>(
-    () => ({
-      ...studio,
-      mode,
-      // A new mode brings its own stage back: the two go together.
-      setMode: (m) => {
-        focus.set({ key: null });
-        patch({ mode: m, view: "focus" });
-      },
-    }),
-    [studio, mode, patch],
-  );
-  const setView = (v: StageView) => patch({ view: v });
+
+  // Read once the theme rests: the numbers are the ones on screen.
+  const [readings, setReadings] = useState<Readings | null>(null);
+  useEffect(() => {
+    const id = window.setTimeout(() => setReadings(readContrast(theme)), 80);
+    return () => window.clearTimeout(id);
+  }, [theme]);
+  const issues = useMemo(() => (readings ? issuesOf(readings) : NO_ISSUES), [readings]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable]")) return;
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z") return;
-      e.preventDefault();
-      if (e.shiftKey) redo();
-      else undo();
+    const typing = (e: KeyboardEvent) =>
+      (e.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable], [role=menu]");
+    const down = (e: KeyboardEvent) => {
+      if (typing(e)) return;
+      const key = e.key.toLowerCase();
+      if (e.metaKey || e.ctrlKey) {
+        if (key !== "z" && key !== "y") return;
+        e.preventDefault();
+        if (key === "y" || e.shiftKey) redo();
+        else undo();
+        return;
+      }
+      if (e.altKey || e.repeat) return;
+      if (key === "r") wear(themeFromWord(randomWord()));
+      else if (key === "b") peek(true);
+      else if (key === "d") setDark(!dark);
+      else if (key === "x") setBoth((on) => !on);
+      else if (key === "e") {
+        e.preventDefault();
+        setExporting(true);
+      }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo]);
+    const up = (e: KeyboardEvent) => e.key.toLowerCase() === "b" && !typing(e) && peek(false);
+    const leave = () => peek(false);
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", leave);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", leave);
+    };
+  }, [undo, redo, wear, peek, dark, setDark]);
 
-  useEffect(() => () => focus.set({ key: null }), []);
-
-  const Panel = PANELS[mode];
   return (
-    <StudioContext.Provider value={value}>
-      <Page
-        width="full"
-        className={cn(
-          "gap-3 transition-[padding] duration-base ease-standard",
-          // The open bubble never covers the stage: the page makes room on its side.
-          d.open && (d.side === "r" ? "lg:pr-[24.5rem]" : "lg:pl-[24.5rem]"),
-        )}
-      >
+    <StudioContext.Provider value={studio}>
+      <main data-studio className="fixed inset-x-0 top-12 bottom-0 flex overflow-hidden bg-background max-lg:flex-col">
         <h1 className="sr-only">Studio</h1>
-        <Stage view={view} onView={setView} viewport={viewport} onViewport={setViewport} />
-      </Page>
-      <StudioBubble mode={mode} onMode={value.setMode}>
-        <Panel theme={studio.theme} onChange={studio.update} />
-      </StudioBubble>
+        <p aria-live="polite" className="sr-only">
+          {studio.said}
+        </p>
+        <Stage
+          scene={scene as SceneId}
+          onScene={(v) => patch("view", v)}
+          both={both}
+          onBoth={setBoth}
+          dark={dark}
+          onDark={setDark}
+          exporting={exporting}
+          onExporting={setExporting}
+        />
+        <StudioPanel tab={tab} onTab={(v) => patch("mode", v)} readings={readings} issues={issues} />
+      </main>
     </StudioContext.Provider>
   );
 }

@@ -399,7 +399,7 @@ function IconPickerTrigger({
         variant="outline"
         size="icon"
         effect={root.effect}
-        aria-label={value.icon ? `${labels.trigger}: ${value.icon}` : labels.trigger}
+        aria-label={value.icon ? `${labels.trigger}: ${value.icon.replaceAll("-", " ")}` : labels.trigger}
         disabled={root.disabled}
         className={className}
         {...props}
@@ -423,6 +423,7 @@ function IconPickerContent({ className, children, ...props }: React.ComponentPro
   const search = React.useRef<HTMLInputElement>(null);
   return (
     <PopoverContent
+      aria-label={labels.trigger}
       align="start"
       sideOffset={6}
       collisionPadding={8}
@@ -501,7 +502,7 @@ function IconPickerColors({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-function IconPickerSearch({ className, ...props }: React.ComponentProps<"input">) {
+function IconPickerSearch({ className, ...props }: Omit<React.ComponentProps<"input">, "size">) {
   const { query, setQuery, labels } = useIconPicker();
   return (
     <div data-slot="icon-picker-search" className={cn("relative", className)}>
@@ -515,7 +516,16 @@ function IconPickerSearch({ className, ...props }: React.ComponentProps<"input">
         onChange={(event) => setQuery(event.target.value)}
         placeholder={labels.search}
         aria-label={labels.search}
-        className="h-8 pl-7 text-sm md:text-sm"
+        size="sm"
+        className="pl-7"
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowDown") return;
+          event.preventDefault();
+          event.currentTarget
+            .closest("[data-slot=icon-picker-content]")
+            ?.querySelector<HTMLElement>('[data-icon-id][tabindex="0"]')
+            ?.focus();
+        }}
         {...props}
       />
     </div>
@@ -564,14 +574,12 @@ function IconPickerGrid({ className, ...props }: React.ComponentProps<"div">) {
       aria-label={labels.icons}
       data-slot="icon-picker-grid"
       onKeyDown={onKeyDown}
-      className={cn("max-h-60 overflow-y-auto pr-1", className)}
+      className={cn("-m-1 max-h-60 overflow-y-auto overscroll-contain p-1", className)}
       {...props}
     >
       {categories.map((category) => (
         <div key={category.name} className="mb-2.5 last:mb-0 [content-visibility:auto]">
-          <p className="mb-1 text-[0.65rem] font-medium tracking-wider text-muted-foreground uppercase">
-            {category.name}
-          </p>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">{category.name}</p>
           <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
             {category.items.map(({ id, icon: Icon }) => (
               <button
@@ -580,14 +588,14 @@ function IconPickerGrid({ className, ...props }: React.ComponentProps<"div">) {
                 role="radio"
                 data-icon-id={id}
                 aria-checked={value.icon === id}
-                aria-label={id}
-                title={id}
+                aria-label={id.replaceAll("-", " ")}
+                title={id.replaceAll("-", " ")}
                 tabIndex={id === focusable ? 0 : -1}
                 onClick={() => {
                   setValue({ ...value, icon: id });
                   if (root.closeOnPick ?? true) setOpen(false);
                 }}
-                className="flex aspect-square items-center justify-center rounded-(--button-radius) outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-checked:bg-accent aria-checked:ring-1 aria-checked:ring-ring"
+                className="flex aspect-square items-center justify-center rounded-(--button-radius) outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-checked:bg-selected aria-checked:text-selected-foreground"
               >
                 <Icon aria-hidden className="size-4" style={value.color ? { color: value.color } : undefined} />
               </button>

@@ -219,7 +219,8 @@ function ChartContainer({
           }
         }}
         className={cn(
-          "flex aspect-video touch-pan-y justify-center text-[11px] [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground/80 [&_.recharts-text]:tabular-nums [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-line-subtle [&_.recharts-curve.recharts-tooltip-cursor]:stroke-line [&_.recharts-surface:focus-visible]:rounded-sm [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-offset-4 [&_.recharts-surface:focus-visible]:outline-ring/50 [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden", // style-debt-ok: selectors match recharts' own default stroke attributes, not a colour we paint
+          // Recharts lays out left to right: in a right-to-left page, `text-anchor` would flip the labels onto the marks.
+          "flex aspect-video touch-pan-y justify-center text-2xs [&_.recharts-surface]:[direction:ltr] [&_.recharts-text[fill='#666']]:fill-muted-foreground! [&_.recharts-text]:tabular-nums [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-line-subtle [&_.recharts-curve.recharts-tooltip-cursor]:stroke-line [&_.recharts-surface:focus-visible]:rounded-sm [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-offset-4 [&_.recharts-surface:focus-visible]:outline-ring/50 [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden", // style-debt-ok: selectors match recharts' own default stroke attributes, not a colour we paint
           mode === "dot" &&
             "[&_.recharts-cartesian-grid_line]:[stroke-dasharray:1_4] [&_.recharts-polar-grid_line]:[stroke-dasharray:1_3] [&_.recharts-polar-grid_path]:[stroke-dasharray:1_3] [&_.recharts-line-curve]:[stroke-linecap:round]",
           mode === "dither" &&
@@ -537,8 +538,11 @@ function ChartTooltipContent({
   color,
   nameKey,
   labelKey,
+  locale,
 }: React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
   React.ComponentProps<"div"> & {
+    /** Locale of the values. Default: the browser's. */
+    locale?: string;
     hideLabel?: boolean;
     hideIndicator?: boolean;
     indicator?: "line" | "dot" | "dashed";
@@ -643,7 +647,7 @@ function ChartTooltipContent({
                       </div>
                       {item.value != null && (
                         <span className="font-mono font-medium text-foreground tabular-nums">
-                          {typeof item.value === "number" ? item.value.toLocaleString() : String(item.value)}
+                          {typeof item.value === "number" ? item.value.toLocaleString(locale) : String(item.value)}
                         </span>
                       )}
                     </div>

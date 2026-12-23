@@ -50,7 +50,7 @@
 
   --text: oklch(0.1850 0.0080 264);
   --text-muted: oklch(0.4750 0.0120 264);
-  --text-subtle: oklch(0.5900 0.0110 264);
+  --text-subtle: oklch(0.535 0.0110 264);
 
   /* Hairlines carry the structure, so they are a real step, not a whisper. */
   --line-subtle: oklch(0.9400 0.0030 264);
@@ -144,13 +144,13 @@
   --surface-page: oklch(0.1450 0.0060 264);
   --surface-sunken: oklch(0.1250 0.0050 264);
   --surface-base: oklch(0.1600 0.0060 264);
-  --surface-raised: oklch(0.1800 0.0070 264);
-  --surface-overlay: oklch(0.2050 0.0070 264);
-  --surface-floating: oklch(0.1950 0.0070 264);
+  --surface-raised: oklch(0.1950 0.0075 264);
+  --surface-overlay: oklch(0.2250 0.0080 264);
+  --surface-floating: oklch(0.2400 0.0080 264);
 
   --text: oklch(0.9650 0.0030 264);
   --text-muted: oklch(0.7200 0.0100 264);
-  --text-subtle: oklch(0.6000 0.0110 264);
+  --text-subtle: oklch(0.65 0.0110 264);
 
   --line-subtle: color-mix(in oklab, var(--text) 6%, transparent);
   --line: color-mix(in oklab, var(--text) 9.5%, transparent);

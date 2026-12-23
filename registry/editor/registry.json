@@ -7,14 +7,14 @@
       "title": "Rich text editor",
       "description": "TipTap editor root and prose: controlled or uncontrolled HTML, JSON or markdown, placeholder, character limit and count, styled by the active style.",
       "dependencies": [
-        "@tiptap/core@3.35.1",
-        "@tiptap/pm@3.35.1",
-        "@tiptap/react@3.35.1",
-        "@tiptap/starter-kit@3.35.1",
-        "@tiptap/extensions@3.35.1",
-        "@tiptap/extension-highlight@3.35.1",
-        "@tiptap/extension-text-align@3.35.1",
-        "@tiptap/markdown@3.35.1"
+        "@tiptap/core@3.35.3",
+        "@tiptap/pm@3.35.3",
+        "@tiptap/react@3.35.3",
+        "@tiptap/starter-kit@3.35.3",
+        "@tiptap/extensions@3.35.3",
+        "@tiptap/extension-highlight@3.35.3",
+        "@tiptap/extension-text-align@3.35.3",
+        "@tiptap/markdown@3.35.3"
       ],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/slot"],
       "files": [
@@ -49,7 +49,7 @@
       "type": "registry:ui",
       "title": "Editor toolbar",
       "description": "Fixed formatting bar for the rich text editor: groups, separators, toggle buttons with tooltips and shortcuts, action buttons, block type menu.",
-      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
+      "dependencies": ["@tiptap/core@3.35.3", "@tiptap/pm@3.35.3", "@tiptap/react@3.35.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -73,7 +73,7 @@
       "type": "registry:lib",
       "title": "Editor suggestion",
       "description": "Shared render and keyboard list for TipTap suggestion menus (slash, mention, emoji).",
-      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1", "@tiptap/suggestion@3.35.1"],
+      "dependencies": ["@tiptap/core@3.35.3", "@tiptap/pm@3.35.3", "@tiptap/react@3.35.3", "@tiptap/suggestion@3.35.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/command"],
       "files": [
         {
@@ -93,10 +93,10 @@
       "title": "Editor bubble menu",
       "description": "Formatting bar floating over a text selection: marks and an inline link form by default, any toolbar part inside.",
       "dependencies": [
-        "@tiptap/core@3.35.1",
-        "@tiptap/pm@3.35.1",
-        "@tiptap/react@3.35.1",
-        "@tiptap/extension-bubble-menu@3.35.1"
+        "@tiptap/core@3.35.3",
+        "@tiptap/pm@3.35.3",
+        "@tiptap/react@3.35.3",
+        "@tiptap/extension-bubble-menu@3.35.3"
       ],
       "registryDependencies": [
         "@bibz/utils",
@@ -120,10 +120,10 @@
       "title": "Editor floating menu",
       "description": "Quick-insert buttons beside an empty line: headings, lists, quote, code block, or any actions.",
       "dependencies": [
-        "@tiptap/core@3.35.1",
-        "@tiptap/pm@3.35.1",
-        "@tiptap/react@3.35.1",
-        "@tiptap/extension-floating-menu@3.35.1"
+        "@tiptap/core@3.35.3",
+        "@tiptap/pm@3.35.3",
+        "@tiptap/react@3.35.3",
+        "@tiptap/extension-floating-menu@3.35.3"
       ],
       "registryDependencies": ["@bibz/utils", "@bibz/rich-text-editor", "@bibz/editor-toolbar"],
       "files": [
@@ -140,7 +140,7 @@
       "type": "registry:ui",
       "title": "Editor slash command",
       "description": "Type / to insert a block: a filtered, grouped, keyboard-driven menu of editor actions, installed as a TipTap extension.",
-      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1", "@tiptap/suggestion@3.35.1"],
+      "dependencies": ["@tiptap/core@3.35.3", "@tiptap/pm@3.35.3", "@tiptap/react@3.35.3", "@tiptap/suggestion@3.35.3"],
       "registryDependencies": ["@bibz/rich-text-editor", "@bibz/editor-suggestion"],
       "files": [
         {
@@ -157,11 +157,11 @@
       "title": "Editor mention",
       "description": "Type @ to mention someone: users from props or an async search, shown with avatars, inserted as chips.",
       "dependencies": [
-        "@tiptap/core@3.35.1",
-        "@tiptap/pm@3.35.1",
-        "@tiptap/react@3.35.1",
-        "@tiptap/extension-mention@3.35.1",
-        "@tiptap/suggestion@3.35.1"
+        "@tiptap/core@3.35.3",
+        "@tiptap/pm@3.35.3",
+        "@tiptap/react@3.35.3",
+        "@tiptap/extension-mention@3.35.3",
+        "@tiptap/suggestion@3.35.3"
       ],
       "registryDependencies": ["@bibz/avatar", "@bibz/editor-suggestion"],
       "files": [
@@ -179,11 +179,11 @@
       "title": "Editor emoji",
       "description": "Emoji for the editor: :shortcode suggestions, emoticon conversion and a searchable picker button.",
       "dependencies": [
-        "@tiptap/core@3.35.1",
-        "@tiptap/pm@3.35.1",
-        "@tiptap/react@3.35.1",
-        "@tiptap/extension-emoji@3.35.1",
-        "@tiptap/suggestion@3.35.1"
+        "@tiptap/core@3.35.3",
+        "@tiptap/pm@3.35.3",
+        "@tiptap/react@3.35.3",
+        "@tiptap/extension-emoji@3.35.3",
+        "@tiptap/suggestion@3.35.3"
       ],
       "registryDependencies": [
         "@bibz/utils",
@@ -208,7 +208,7 @@
       "type": "registry:ui",
       "title": "Editor link",
       "description": "Add, edit, open or remove a link: an inline form, and a toolbar popover around it.",
-      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
+      "dependencies": ["@tiptap/core@3.35.3", "@tiptap/pm@3.35.3", "@tiptap/react@3.35.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -233,11 +233,11 @@
       "title": "Editor table",
       "description": "Tables in the editor: header rows, resizable columns, merge and split, with row and column controls floating under the table.",
       "dependencies": [
-        "@tiptap/core@3.35.1",
-        "@tiptap/pm@3.35.1",
-        "@tiptap/react@3.35.1",
-        "@tiptap/extension-table@3.35.1",
-        "@tiptap/extension-bubble-menu@3.35.1"
+        "@tiptap/core@3.35.3",
+        "@tiptap/pm@3.35.3",
+        "@tiptap/react@3.35.3",
+        "@tiptap/extension-table@3.35.3",
+        "@tiptap/extension-bubble-menu@3.35.3"
       ],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/rich-text-editor", "@bibz/editor-toolbar"],
       "files": [
@@ -255,10 +255,10 @@
       "title": "Editor media",
       "description": "Resizable images and sandboxed embeds (YouTube, Vimeo, Loom) with a URL or upload popover.",
       "dependencies": [
-        "@tiptap/core@3.35.1",
-        "@tiptap/pm@3.35.1",
-        "@tiptap/react@3.35.1",
-        "@tiptap/extension-image@3.35.1"
+        "@tiptap/core@3.35.3",
+        "@tiptap/pm@3.35.3",
+        "@tiptap/react@3.35.3",
+        "@tiptap/extension-image@3.35.3"
       ],
       "registryDependencies": [
         "@bibz/utils",
@@ -284,13 +284,13 @@
       "title": "Editor code block",
       "description": "Code blocks highlighted by lowlight, with a language picker and copy button; token colours follow the style.",
       "dependencies": [
-        "@tiptap/core@3.35.1",
-        "@tiptap/pm@3.35.1",
-        "@tiptap/react@3.35.1",
-        "@tiptap/extension-code-block@3.35.1",
-        "@tiptap/extension-code-block-lowlight@3.35.1",
+        "@tiptap/core@3.35.3",
+        "@tiptap/pm@3.35.3",
+        "@tiptap/react@3.35.3",
+        "@tiptap/extension-code-block@3.35.3",
+        "@tiptap/extension-code-block-lowlight@3.35.3",
         "lowlight@3.3.0",
-        "highlight.js@11.11.1"
+        "highlight.js@11.13.0"
       ],
       "registryDependencies": ["@bibz/copy-button", "@bibz/native-select", "@bibz/rich-text-editor"],
       "files": [
@@ -308,10 +308,10 @@
       "title": "Editor task list",
       "description": "Checklists with nested items, typed with [ ] and toggled from the toolbar or slash menu.",
       "dependencies": [
-        "@tiptap/core@3.35.1",
-        "@tiptap/pm@3.35.1",
-        "@tiptap/react@3.35.1",
-        "@tiptap/extension-list@3.35.1"
+        "@tiptap/core@3.35.3",
+        "@tiptap/pm@3.35.3",
+        "@tiptap/react@3.35.3",
+        "@tiptap/extension-list@3.35.3"
       ],
       "registryDependencies": ["@bibz/icons", "@bibz/rich-text-editor"],
       "files": [
@@ -328,7 +328,7 @@
       "type": "registry:ui",
       "title": "Editor callout",
       "description": "Callout blocks (note, info, tip, success, warning, danger) holding any blocks; markdown as GitHub alerts.",
-      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
+      "dependencies": ["@tiptap/core@3.35.3", "@tiptap/pm@3.35.3", "@tiptap/react@3.35.3"],
       "registryDependencies": ["@bibz/icons", "@bibz/dropdown-menu", "@bibz/rich-text-editor"],
       "files": [
         {
@@ -345,14 +345,14 @@
       "title": "Editor drag handle",
       "description": "Grip beside the hovered block: drag to move, click for a block menu (turn into, duplicate, delete), + to add a block.",
       "dependencies": [
-        "@tiptap/core@3.35.1",
-        "@tiptap/pm@3.35.1",
-        "@tiptap/react@3.35.1",
-        "@tiptap/extension-drag-handle@3.35.1",
-        "@tiptap/extension-drag-handle-react@3.35.1",
-        "@tiptap/extension-node-range@3.35.1",
-        "@tiptap/extension-collaboration@3.35.1",
-        "@tiptap/y-tiptap@3.3.1",
+        "@tiptap/core@3.35.3",
+        "@tiptap/pm@3.35.3",
+        "@tiptap/react@3.35.3",
+        "@tiptap/extension-drag-handle@3.35.3",
+        "@tiptap/extension-drag-handle-react@3.35.3",
+        "@tiptap/extension-node-range@3.35.3",
+        "@tiptap/extension-collaboration@3.35.3",
+        "@tiptap/y-tiptap@3.3.3",
         "yjs@13.6.33",
         "y-protocols@1.0.7"
       ],
@@ -371,7 +371,7 @@
       "type": "registry:ui",
       "title": "Block editor",
       "description": "Notion-like document editor: slash menu, drag handle, bubble menu, mentions, emoji, callouts, to-dos, tables, code and media.",
-      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
+      "dependencies": ["@tiptap/core@3.35.3", "@tiptap/pm@3.35.3", "@tiptap/react@3.35.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/rich-text-editor",
@@ -400,7 +400,7 @@
       "type": "registry:ui",
       "title": "Editor composer",
       "description": "Compact rich text field for comments and chat: Enter sends, @ mentions, emoji, a few marks, a send button.",
-      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
+      "dependencies": ["@tiptap/core@3.35.3", "@tiptap/pm@3.35.3", "@tiptap/react@3.35.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -425,7 +425,7 @@
       "type": "registry:ui",
       "title": "Rich text viewer",
       "description": "Read-only renderer for HTML, JSON or markdown written by the editor, with the same prose styles and node views.",
-      "dependencies": ["@tiptap/core@3.35.1", "@tiptap/pm@3.35.1", "@tiptap/react@3.35.1"],
+      "dependencies": ["@tiptap/core@3.35.3", "@tiptap/pm@3.35.3", "@tiptap/react@3.35.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/rich-text-editor"],
       "files": [
         {

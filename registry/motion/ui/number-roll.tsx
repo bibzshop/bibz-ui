@@ -17,9 +17,11 @@ import * as React from "react";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
+import { useReducedMotion, watchView } from "@/registry/motion/lib/view";
 
-const COPIES = 5;
-const MIDDLE = 2;
+/** Turns of 0–9 on a wheel: one either side of the one at rest. */
+const COPIES = 3;
+const MIDDLE = 1;
 const ROLL_EASE = "var(--motion-ease-enter, cubic-bezier(0.16, 1, 0.3, 1))";
 
 type Direction = "auto" | "up" | "down";
@@ -33,7 +35,7 @@ export interface NumberRollProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
   /** Rolls from this value the first time the number is shown. */
   from?: number;
   trigger?: "view" | "mount";
-  /** Roll duration, ms. Default: the style's slower duration × 2. */
+  /** Roll duration, ms. Default: the style's slower duration × 1.4. */
   duration?: number;
   direction?: Direction;
 }
@@ -80,17 +82,9 @@ function useInView<T extends Element>(enabled: boolean) {
       setSeen(true);
       return;
     }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setSeen(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.4 },
-    );
-    io.observe(ref.current);
-    return () => io.disconnect();
+    return watchView(ref.current, 0.4, (visible) => {
+      if (visible) setSeen(true);
+    });
   }, [seen]);
   return [ref, seen] as const;
 }
@@ -121,7 +115,11 @@ function DigitColumn({
     }
     const step = direction === "up" ? (digit - from + 10) % 10 : -((from - digit + 10) % 10);
     setMoving(true);
-    setPos((p) => Math.min(COPIES * 10 - 1, Math.max(0, p + step)));
+    // Values that change faster than the roll pile up: past the end of the wheel, the same digit a turn back.
+    setPos((p) => {
+      const next = p + step;
+      return next < 0 ? next + 10 : next >= COPIES * 10 ? next - 10 : next;
+    });
   }, [digit, direction, animate]);
 
   return (
@@ -220,13 +218,14 @@ export function NumberRoll({
   className,
   ...props
 }: NumberRollProps) {
-  const { reduced, duration: roles } = useMotionPreset();
-  const duration = durationProp ?? Math.round(roles.slower * 2000);
+  const { duration: roles } = useMotionPreset();
+  const duration = durationProp ?? Math.round(roles.slower * 1400);
   const formatKey = JSON.stringify(format ?? {});
   // biome-ignore lint/correctness/useExhaustiveDependencies: `format` is compared by value.
   const formatter = React.useMemo(() => new Intl.NumberFormat(locale, format), [locale, formatKey]);
   const [ref, seen] = useInView<HTMLSpanElement>(from !== undefined && trigger === "view");
 
+  const reduced = useReducedMotion(ref);
   const shownValue = from !== undefined && !seen ? from : value;
   const text = formatter.format(shownValue);
   const previous = React.useRef(shownValue);
@@ -256,7 +255,8 @@ export function NumberRoll({
     >
       <span className="sr-only">{formatter.format(value)}</span>
       {prefix != null && <span aria-hidden>{prefix}</span>}
-      <span aria-hidden className="inline-flex">
+      {/* A number reads left to right on a right-to-left page too. */}
+      <span aria-hidden dir="ltr" className="inline-flex">
         {glyphs.map((glyph) => (
           <GlyphSlot
             key={glyph.key}

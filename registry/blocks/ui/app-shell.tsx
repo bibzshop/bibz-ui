@@ -3,9 +3,9 @@
  * App shell — a finished application frame: the library's `sidebar` (a
  * `workspace-switcher` on top, navigation with counts and projects, a
  * `user-menu` at the bottom, folding to icons), a top bar (sidebar toggle,
- * breadcrumb, a `search-input` that opens the `command` palette with ⌘K, the
- * `notification-center`, a theme toggle) and a content area with a small home
- * page (stat cards, tasks due, recent activity). The fixtures at the top are
+ * breadcrumb, a button that opens the `command` palette, also on ⌘K, the
+ * `notification-center`) and a content area with a small home page (three
+ * figures, tasks due, recent activity). The fixtures at the top are
  * the only data; pass your own page as `children` and your navigation as
  * `nav`.
  *
@@ -23,7 +23,6 @@ import * as React from "react";
 
 import { type ActivityEvent, ActivityFeed } from "@/registry/base/ui/activity-feed";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
-import { Badge } from "@/registry/base/ui/badge";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -33,7 +32,6 @@ import {
   BreadcrumbSeparator,
 } from "@/registry/base/ui/breadcrumb";
 import { Button } from "@/registry/base/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/registry/base/ui/card";
 import { Checkbox } from "@/registry/base/ui/checkbox";
 import {
   CommandDialog,
@@ -45,7 +43,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/registry/base/ui/command";
-import { SearchInput } from "@/registry/base/ui/search-input";
+import { KbdShortcut } from "@/registry/base/ui/kbd";
 import { Separator } from "@/registry/base/ui/separator";
 import {
   Sidebar,
@@ -67,15 +65,6 @@ import {
   SidebarTrigger,
   SidebarTriggerGroup,
 } from "@/registry/base/ui/sidebar";
-import {
-  StatCard,
-  StatCardDelta,
-  StatCardHeader,
-  StatCardHelper,
-  StatCardLabel,
-  StatCardValue,
-} from "@/registry/base/ui/stat-card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/registry/base/ui/tooltip";
 import {
   BarChart3,
   CircleHelp,
@@ -114,8 +103,8 @@ export interface AppShellProject {
 const USER: UserMenuUser = { name: "Camille Durand", email: "camille@halden.io" };
 
 const WORKSPACES: Workspace[] = [
-  { id: "halden", name: "Halden", kind: "team", plan: "Team plan · 8 members" },
-  { id: "halden-labs", name: "Halden Labs", kind: "team", plan: "Business · 23 members" },
+  { id: "halden", name: "Halden", kind: "team", plan: "Team, 8 members" },
+  { id: "halden-labs", name: "Halden Labs", kind: "team", plan: "Business, 23 members" },
   { id: "personal", name: "Camille Durand", kind: "personal" },
 ];
 
@@ -167,10 +156,10 @@ const NOTIFICATIONS: Notification[] = [
 ];
 
 const TASKS = [
-  { id: "t1", title: "Confirm the Q1 launch date with Sales", project: "Q1 planning", due: "Today", urgent: true },
-  { id: "t2", title: "Review the pricing page copy", project: "Pricing study", due: "Fri 12 Dec" },
-  { id: "t3", title: "Write release notes for 4.2", project: "Mobile relaunch", due: "Mon 15 Dec" },
-  { id: "t4", title: "Prepare the board update deck", project: "Q1 planning", due: "Wed 17 Dec", done: true },
+  { id: "t1", title: "Confirm the Q1 launch date with Sales", due: "Today", urgent: true },
+  { id: "t2", title: "Review the pricing page copy", due: "Fri" },
+  { id: "t3", title: "Write release notes for 4.2", due: "Mon" },
+  { id: "t4", title: "Prepare the board update deck", due: "Wed", done: true },
 ];
 
 const ACTIVITY: ActivityEvent[] = [
@@ -279,6 +268,15 @@ export function AppShell({
   };
   const [notifications, setNotifications] = React.useState(notificationsProp);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey) || event.defaultPrevented) return;
+      event.preventDefault();
+      setPaletteOpen((open) => !open);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const current = [...nav, ...projects.map((p) => ({ id: p.id, label: p.name }))].find((i) => i.id === active);
   const trail = breadcrumb ?? (current ? [current.label] : []);
@@ -308,12 +306,6 @@ export function AppShell({
         <SidebarContent>
           <SidebarGroup>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Search" onClick={() => setPaletteOpen(true)}>
-                  <Search />
-                  <span>Search</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
               {nav.map((item) => (
                 <SidebarMenuItem key={item.id}>
                   <SidebarMenuButton
@@ -421,17 +413,16 @@ export function AppShell({
             </BreadcrumbList>
           </Breadcrumb>
           <div className="flex items-center gap-1">
-            <SearchInput
-              aria-label="Search"
-              placeholder="Search…"
-              shortcut={["mod", "K"]}
-              readOnly
-              onFocus={(e) => {
-                e.currentTarget.blur();
-                setPaletteOpen(true);
-              }}
-              className="hidden w-56 cursor-pointer md:flex"
-            />
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-48 justify-start font-normal text-muted-foreground max-md:hidden"
+              onClick={() => setPaletteOpen(true)}
+            >
+              <Search aria-hidden />
+              Search
+              <KbdShortcut keys={["mod", "K"]} className="ms-auto" />
+            </Button>
             <Button
               variant="ghost"
               size="icon"
@@ -452,19 +443,6 @@ export function AppShell({
               onMarkAllRead={() => markRead(notifications.map((n) => n.id))}
               onDismiss={(id) => setNotifications((all) => all.filter((n) => n.id !== id))}
             />
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                >
-                  {theme === "dark" ? <Sun /> : <Moon />}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{theme === "dark" ? "Light theme" : "Dark theme"}</TooltipContent>
-            </Tooltip>
           </div>
         </header>
         <div data-slot="app-shell-content" className="min-h-0 flex-1 overflow-y-auto">
@@ -494,7 +472,7 @@ export function AppShell({
           <CommandGroup heading="Recent pages">
             <CommandItem>
               <FileText />
-              Q1 plan — launch milestones
+              Q1 plan, launch milestones
             </CommandItem>
             <CommandItem>
               <FileText />
@@ -542,110 +520,91 @@ export function AppShell({
   );
 }
 
+const FIGURES = [
+  { label: "Open tasks", value: "14", hint: "1 due today" },
+  { label: "Reviews waiting", value: "5", hint: "Oldest 3 days" },
+  { label: "Pages edited", value: "38", hint: "This week" },
+];
+
 /** The default content: a small home page. */
 function HomePage({ user, effect }: { user: UserMenuUser; effect?: EffectProp }) {
   const [done, setDone] = React.useState<Record<string, boolean>>(
     Object.fromEntries(TASKS.map((t) => [t.id, Boolean(t.done)])),
   );
   return (
-    <div data-slot="app-shell-home" className="@container/home mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="type-display text-2xl font-semibold tracking-tight">
+    <div
+      data-slot="app-shell-home"
+      {...effectProps(effect)}
+      className={cn("@container/home mx-auto w-full max-w-5xl space-y-10 p-4 sm:p-8", effectClass(effect))}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          <h1 className="type-display text-2xl font-semibold tracking-tight text-balance">
             Good morning, {user.name.split(" ")[0]}
           </h1>
-          <p className="text-sm text-muted-foreground">Tuesday 9 December · 3 things need you today.</p>
+          <p className="text-sm text-muted-foreground">One thing is due today.</p>
         </div>
-        <Button size="sm">
-          <Plus />
+        <Button size="sm" className="shrink-0">
+          <Plus aria-hidden />
           New page
         </Button>
       </div>
 
-      <div className="grid gap-4 @xl/home:grid-cols-3">
-        <StatCard {...effectProps(effect)} className={effectClass(effect)}>
-          <StatCardHeader>
-            <StatCardLabel>Open tasks</StatCardLabel>
-            <StatCardDelta value={-12} invert />
-          </StatCardHeader>
-          <StatCardValue>14</StatCardValue>
-          <StatCardHelper>2 due today</StatCardHelper>
-        </StatCard>
-        <StatCard {...effectProps(effect)} className={effectClass(effect)}>
-          <StatCardHeader>
-            <StatCardLabel>Reviews waiting</StatCardLabel>
-            <StatCardDelta value={25} invert />
-          </StatCardHeader>
-          <StatCardValue>5</StatCardValue>
-          <StatCardHelper>Oldest: 3 days</StatCardHelper>
-        </StatCard>
-        <StatCard {...effectProps(effect)} className={effectClass(effect)}>
-          <StatCardHeader>
-            <StatCardLabel>Pages edited</StatCardLabel>
-            <StatCardDelta value={18} />
-          </StatCardHeader>
-          <StatCardValue>38</StatCardValue>
-          <StatCardHelper>This week, across 3 projects</StatCardHelper>
-        </StatCard>
-      </div>
+      <dl className="grid grid-cols-3 divide-x divide-line border-y border-line">
+        {FIGURES.map((figure) => (
+          <div key={figure.label} className="min-w-0 px-3 py-4 first:ps-0 last:pe-0 @xl/home:px-6">
+            <dt className="text-xs text-pretty text-muted-foreground @xl/home:text-sm">{figure.label}</dt>
+            <dd className="type-display mt-1.5 text-2xl font-semibold tracking-tight tabular-nums @xl/home:text-3xl">
+              {figure.value}
+            </dd>
+            <dd className="mt-0.5 text-xs text-muted-foreground tabular-nums">{figure.hint}</dd>
+          </div>
+        ))}
+      </dl>
 
-      <div className="grid gap-4 @3xl/home:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card {...effectProps(effect)} className={cn("min-w-0 gap-0 pb-2", effectClass(effect))}>
-          <CardHeader className="pb-3">
-            <CardTitle>Due this week</CardTitle>
-            <CardDescription>Assigned to you</CardDescription>
-            <CardAction>
-              <Button variant="ghost" size="sm">
-                View all
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent className="px-2">
-            <ul className="flex flex-col">
-              {TASKS.map((t) => (
-                <li
-                  key={t.id}
-                  className="flex items-center gap-3 rounded-(--nav-radius) px-3 py-2.5 transition-colors duration-base ease-standard hover:bg-accent/50"
+      <div className="grid gap-x-12 gap-y-10 @3xl/home:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section aria-labelledby="app-shell-due" className="min-w-0 space-y-2">
+          <h2 id="app-shell-due" className="text-sm font-semibold">
+            Due this week
+          </h2>
+          <ul className="-mx-2">
+            {TASKS.map((task) => (
+              <li
+                key={task.id}
+                className="flex items-center gap-3 rounded-(--nav-radius) px-2 transition-colors duration-fast hover:bg-accent/50"
+              >
+                <Checkbox
+                  id={`task-${task.id}`}
+                  checked={done[task.id] ?? false}
+                  onCheckedChange={(v) => setDone((d) => ({ ...d, [task.id]: v === true }))}
+                />
+                <label
+                  htmlFor={`task-${task.id}`}
+                  className={cn(
+                    "min-w-0 flex-1 cursor-pointer truncate py-2.5 text-sm",
+                    done[task.id] && "text-muted-foreground line-through",
+                  )}
                 >
-                  <Checkbox
-                    id={`task-${t.id}`}
-                    checked={done[t.id] ?? false}
-                    onCheckedChange={(v) => setDone((d) => ({ ...d, [t.id]: v === true }))}
-                  />
-                  <label
-                    htmlFor={`task-${t.id}`}
-                    className={cn(
-                      "min-w-0 flex-1 truncate text-sm",
-                      done[t.id] && "text-muted-foreground line-through",
-                    )}
-                  >
-                    {t.title}
-                  </label>
-                  <Badge variant="outline" className="hidden @lg/home:inline-flex">
-                    {t.project}
-                  </Badge>
-                  <span
-                    className={cn(
-                      "w-20 shrink-0 text-end text-xs",
-                      t.urgent && !done[t.id] ? "font-medium text-destructive" : "text-muted-foreground",
-                    )}
-                  >
-                    {t.due}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-        <Card {...effectProps(effect)} className={cn("min-w-0", effectClass(effect))}>
-          <CardHeader>
-            <CardTitle>Recent activity</CardTitle>
-            <CardDescription>In your projects</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ActivityFeed events={ACTIVITY} variant="compact" />
-          </CardContent>
-        </Card>
+                  {task.title}
+                </label>
+                <span
+                  className={cn(
+                    "shrink-0 text-xs tabular-nums",
+                    task.urgent && !done[task.id] ? "font-medium text-destructive" : "text-muted-foreground",
+                  )}
+                >
+                  {task.due}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="app-shell-activity" className="min-w-0 space-y-4">
+          <h2 id="app-shell-activity" className="text-sm font-semibold">
+            Lately
+          </h2>
+          <ActivityFeed events={ACTIVITY} variant="compact" locale="en-US" />
+        </section>
       </div>
     </div>
   );

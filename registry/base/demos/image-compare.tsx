@@ -1,7 +1,4 @@
-import { useState } from "react";
-
-import { ImageCompare, type ImageCompareOrientation } from "@/registry/base/ui/image-compare";
-import type { DitherImageMode } from "@/registry/fx/ui/dither-image";
+import { ImageCompare } from "@/registry/base/ui/image-compare";
 
 const svgDataUri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 
@@ -90,121 +87,53 @@ const CANYON_ART = svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="80
 </svg>`);
 
 export default function ImageCompareDemo() {
-  const [orientation, setOrientation] = useState<ImageCompareOrientation>("horizontal");
-  const [hoverFollow, setHoverFollow] = useState(false);
-
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1">
-          {(["horizontal", "vertical"] as const).map((dir) => (
-            <button
-              key={dir}
-              type="button"
-              onClick={() => setOrientation(dir)}
-              className={
-                orientation === dir
-                  ? "rounded-(--button-radius) bg-primary px-2.5 py-1 font-mono text-xs font-medium text-primary-foreground press"
-                  : "rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 font-mono text-xs text-muted-foreground press hover:text-foreground"
-              }
-            >
-              {dir}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setHoverFollow((v) => !v)}
-          className={
-            hoverFollow
-              ? "rounded-(--button-radius) bg-primary px-2.5 py-1 font-mono text-xs font-medium text-primary-foreground press"
-              : "rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 font-mono text-xs text-muted-foreground press hover:text-foreground"
-          }
-        >
-          hoverFollow={String(hoverFollow)}
-        </button>
-      </div>
-
-      <ImageCompare
-        before={ARCHITECT_DRAFT}
-        after={ARCHITECT_RENDER}
-        beforeAlt="Wireframe architectural blueprint"
-        afterAlt="Final twilight architectural rendering"
-        beforeLabel="Wireframe"
-        afterLabel="Twilight Render"
-        orientation={orientation}
-        hoverFollow={hoverFollow}
-        aspectRatio="16 / 10"
-      />
-    </div>
+    <ImageCompare
+      className="max-w-xl"
+      before={ARCHITECT_DRAFT}
+      after={ARCHITECT_RENDER}
+      beforeAlt="Line drawing of a house by the water"
+      afterAlt="The same house rendered at dusk"
+      beforeLabel="Drawing"
+      afterLabel="Render"
+      aspectRatio="16 / 10"
+    />
   );
 }
-
-function DitherCompareVariant() {
-  const [mode, setMode] = useState<DitherImageMode>("dot");
-  return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
-      <div className="flex items-center gap-1">
-        {(["dot", "block", "led"] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            onClick={() => setMode(m)}
-            className={
-              mode === m
-                ? "rounded-(--button-radius) bg-primary px-2.5 py-1 font-mono text-xs font-medium text-primary-foreground press"
-                : "rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 font-mono text-xs text-muted-foreground press hover:text-foreground"
-            }
-          >
-            {m}
-          </button>
-        ))}
-      </div>
-      <ImageCompare
-        before={CANYON_ART}
-        beforeAlt="Crisp desert mesa illustration"
-        afterAlt="Live 8x8 Bayer dithered desert mesa"
-        ditherCompare
-        ditherMode={mode}
-        ditherTone="duotone"
-        ditherCellSize={4}
-        aspectRatio="16 / 10"
-      />
-    </div>
-  );
-}
-
-export const layout = "center";
 
 export const variants = {
-  DitherCompare: DitherCompareVariant,
-  VerticalSplit: () => (
-    <div className="w-full max-w-md">
-      <ImageCompare
-        before={ARCHITECT_DRAFT}
-        after={ARCHITECT_RENDER}
-        beforeLabel="CAD Wireframe"
-        afterLabel="Lit Render"
-        orientation="vertical"
-        defaultValue={46}
-        aspectRatio="4 / 3"
-      />
-    </div>
+  Vertical: () => (
+    <ImageCompare
+      className="max-w-md"
+      before={ARCHITECT_DRAFT}
+      after={ARCHITECT_RENDER}
+      beforeLabel="Drawing"
+      afterLabel="Render"
+      orientation="vertical"
+      defaultValue={46}
+      aspectRatio="4 / 3"
+    />
   ),
-  GlassAndAfterglow: () => (
-    <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
-      <ImageCompare before={CANYON_ART} ditherCompare effect="glass" defaultValue={55} aspectRatio="16 / 10" />
-      <ImageCompare
-        before={ARCHITECT_DRAFT}
-        after={ARCHITECT_RENDER}
-        beforeLabel="Draft"
-        afterLabel="Final"
-        effect="afterglow"
-        defaultValue={45}
-        aspectRatio="16 / 10"
-      />
-    </div>
+  "Follows the pointer": () => (
+    <ImageCompare
+      className="max-w-xl"
+      before={ARCHITECT_DRAFT}
+      after={ARCHITECT_RENDER}
+      beforeLabel={null}
+      afterLabel={null}
+      hoverFollow
+      aspectRatio="16 / 10"
+    />
+  ),
+  "One image, dithered": () => (
+    <ImageCompare
+      className="max-w-xl"
+      before={CANYON_ART}
+      beforeAlt="A desert mesa at sunset"
+      afterAlt="The same mesa, dithered"
+      ditherCompare
+      aspectRatio="16 / 10"
+    />
   ),
 };
 
@@ -225,7 +154,7 @@ export const props = [
     name: "afterLabel",
     type: "ReactNode",
     default: '"After"',
-    description: "Frosted glass badge for the after side (defaults to 'Bayer Dither' in ditherCompare mode).",
+    description: "Frosted glass badge for the after side (defaults to 'Dithered' in ditherCompare mode).",
   },
   {
     name: "orientation",

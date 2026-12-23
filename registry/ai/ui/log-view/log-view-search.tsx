@@ -76,7 +76,7 @@ function LogViewSearch({ className, ...props }: React.ComponentProps<"div">) {
               setQuery("");
             }
           }}
-          className="h-7 w-full min-w-0 rounded-(--field-radius) border border-input bg-field pr-2 pl-7 text-xs pointer-coarse:h-11 pointer-coarse:text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive [&::-webkit-search-cancel-button]:hidden"
+          className="h-7 w-full min-w-0 rounded-(--field-radius) border border-transparent bg-transparent pr-2 pl-7 hover:bg-field focus-visible:bg-field text-xs pointer-coarse:h-10 pointer-coarse:text-base outline-none placeholder:text-muted-foreground focus-visible:border-line-strong focus-visible:ring-[3px] focus-visible:ring-ring/25 aria-invalid:border-destructive [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
       {query !== "" ? (
@@ -93,7 +93,7 @@ function LogViewSearch({ className, ...props }: React.ComponentProps<"div">) {
             type="button"
             variant="ghost"
             size="icon-xs"
-            className="pointer-coarse:size-11"
+            className="pointer-coarse:size-10"
             aria-label={labels.previous}
             title={labels.previous}
             disabled={matches.length === 0}
@@ -105,7 +105,7 @@ function LogViewSearch({ className, ...props }: React.ComponentProps<"div">) {
             type="button"
             variant="ghost"
             size="icon-xs"
-            className="pointer-coarse:size-11"
+            className="pointer-coarse:size-10"
             aria-label={labels.next}
             title={labels.next}
             disabled={matches.length === 0}
@@ -117,7 +117,7 @@ function LogViewSearch({ className, ...props }: React.ComponentProps<"div">) {
             type="button"
             variant="ghost"
             size="icon-xs"
-            className="pointer-coarse:size-11"
+            className="pointer-coarse:size-10"
             aria-label={labels.close}
             title={labels.close}
             onClick={() => setQuery("")}

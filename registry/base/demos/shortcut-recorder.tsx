@@ -58,6 +58,12 @@ export const variants = {
 };
 
 export const props = [
+  {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
   { name: "value / defaultValue / onValueChange", type: "string", description: '"Mod+Shift+KeyK"; "" is none.' },
   { name: "defaultChord", type: "string", description: "Shows a reset button when the value differs." },
   { name: "steps", type: "1 | 2", default: "1", description: "A second key within stepTimeout joins the chord." },

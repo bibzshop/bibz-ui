@@ -25,14 +25,13 @@
  * `components`: `MessageResponse` is memoised on its text alone, so a new
  * `components` object would never re-render it — a context change does.
  *
- * A numbered pill wears its domain's accent (`sourceTintClass`, the same as in the
- * sources cards and sheet); the hover card takes the context's `effect` (inherits the
+ * A numbered pill looks as it does in the sources cards and sheet (`sourceNumberClass`); the hover card takes the context's `effect` (inherits the
  * global effect).
  */
 import * as React from "react";
 
 import { type Citation, domainOf, sourceKey } from "@/registry/ai/lib/source-utils";
-import { type FaviconUrl, SourceIcon, sourceTintClass } from "@/registry/ai/ui/sources";
+import { type FaviconUrl, SourceIcon, sourceNumberClass } from "@/registry/ai/ui/sources";
 import { Button } from "@/registry/base/ui/button";
 import {
   Dialog,
@@ -99,10 +98,14 @@ const isBareRef = (text: string, href: string): boolean => {
 };
 
 const pill =
-  "not-prose mx-0.5 inline-flex h-4 min-w-4 translate-y-[-1px] items-center justify-center gap-1 rounded-full bg-muted px-1.5 align-middle font-medium text-[10px] text-muted-foreground tabular-nums no-underline transition-[background-color,color,scale] duration-fast hover:bg-muted-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "not-prose ms-0.5 inline-flex h-4 min-w-4 translate-y-[-1px] items-center justify-center gap-1 rounded-full bg-muted px-1.5 align-middle font-medium text-2xs text-muted-foreground tabular-nums no-underline transition-[background-color,color] duration-fast hover:bg-muted-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** A numbered source pill in its domain's accent: it lights up while its card is open. */
-const sourcePill = cn(pill, "px-1 data-[state=open]:scale-110 data-[state=open]:ring-1 data-[state=open]:ring-current");
+/** A numbered source pill: it inverts while its card is open. */
+const sourcePill = cn(
+  pill,
+  sourceNumberClass,
+  "relative hover:bg-foreground hover:text-background data-[state=open]:bg-foreground data-[state=open]:text-background after:absolute after:-inset-1 pointer-coarse:after:-inset-3",
+);
 
 /** Streamdown also passes the hast `node`; nothing here needs it. */
 type AnchorProps = React.ComponentProps<"a"> & { readonly node?: unknown };
@@ -131,7 +134,7 @@ export function CitationLink({ href, children }: AnchorProps) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={l.source(n, label)}
-            className={cn(sourcePill, sourceTintClass(source.url))}
+            className={sourcePill}
           >
             {n}
           </a>
@@ -152,14 +155,7 @@ export function CitationLink({ href, children }: AnchorProps) {
             <span className="flex items-center gap-1.5 text-muted-foreground text-xs">
               <SourceIcon url={source.url} faviconUrl={faviconUrl} className="ring-0" />
               <span className="truncate">{domainOf(source.url)}</span>
-              <span
-                className={cn(
-                  "ml-auto flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-medium text-[10px] tabular-nums",
-                  sourceTintClass(source.url),
-                )}
-              >
-                {n}
-              </span>
+              <span className={cn(sourceNumberClass, "ml-auto")}>{n}</span>
             </span>
             <span className="line-clamp-2 block font-medium text-foreground text-sm group-hover/cite:underline">
               {label}

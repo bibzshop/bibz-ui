@@ -22,6 +22,8 @@ const LIFE = "var(--chart-5)";
 /** Monday 7 December 2026, so the demo always opens on a populated week. */
 const at = (day: number, h: number, m = 0) => new Date(2026, 11, 7 + day, h, m);
 const WEEK = at(0, 0);
+/** The demo's own clock: Wednesday, late morning, so today and the current time show. */
+const now = () => at(2, 11, 20);
 
 const MEETINGS: Meeting[] = [
   { id: 1, title: "Team offsite", start: at(4, 0), end: at(5, 0), allDay: true, color: TEAM },
@@ -54,6 +56,7 @@ export default function BigCalendarDemo() {
   return (
     <div className={SHELL}>
       <BigCalendar<Meeting>
+        getNow={now}
         events={MEETINGS}
         defaultDate={WEEK}
         defaultView="week"
@@ -67,12 +70,19 @@ export default function BigCalendarDemo() {
 export const variants = {
   Month: () => (
     <div className={SHELL}>
-      <BigCalendar<Meeting> events={MEETINGS} defaultDate={WEEK} compactView={false} style={{ height: 600 }} />
+      <BigCalendar<Meeting>
+        getNow={now}
+        events={MEETINGS}
+        defaultDate={WEEK}
+        compactView={false}
+        style={{ height: 600 }}
+      />
     </div>
   ),
   "Day, dot matrix": () => (
     <div className={SHELL}>
       <BigCalendar<Meeting>
+        getNow={now}
         events={MEETINGS}
         defaultDate={at(3, 0)}
         defaultView="day"
@@ -85,7 +95,13 @@ export const variants = {
   ),
   Agenda: () => (
     <div className={SHELL}>
-      <BigCalendar<Meeting> events={MEETINGS} defaultDate={WEEK} defaultView="agenda" style={{ height: 460 }} />
+      <BigCalendar<Meeting>
+        getNow={now}
+        events={MEETINGS}
+        defaultDate={WEEK}
+        defaultView="agenda"
+        style={{ height: 460 }}
+      />
     </div>
   ),
   "Drag and drop": () => {
@@ -97,6 +113,7 @@ export const variants = {
     return (
       <div className={SHELL}>
         <DragAndDropCalendar<Meeting>
+          getNow={now}
           events={events}
           defaultDate={at(1, 0)}
           defaultView="day"

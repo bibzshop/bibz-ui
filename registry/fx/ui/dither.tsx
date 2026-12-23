@@ -17,8 +17,9 @@
 import * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
+import { sineField } from "@/registry/fx/lib/fx-core/field";
+import { createFrameLoop } from "@/registry/fx/lib/fx-core/frames";
 import { FxLayer } from "@/registry/fx/lib/fx-core/layer";
-import { prefersReducedMotion, watchReducedMotion } from "@/registry/fx/lib/fx-core/liveness";
 import type { EffectShape } from "@/registry/fx/lib/fx-core/shapes";
 
 /**
@@ -116,7 +117,12 @@ function ledAlpha(t: number): number {
  * to an app, dithers in that app's colour without the caller passing anything.
  * An explicit `hueOverride` (the `hue` prop) wins over both.
  */
-function buildRamp(host: HTMLElement, levels: number, hueOverride?: number, led = false): Uint8ClampedArray {
+function buildRamp(
+  host: HTMLElement,
+  levels: number,
+  hueOverride?: number,
+  led = false,
+): Uint8ClampedArray<ArrayBuffer> {
   const probe = document.createElement("canvas");
   probe.width = 1;
   probe.height = 1;
@@ -235,9 +241,10 @@ export interface DitherCanvasProps {
  * ordered dithering, tinted to the live theme ramp, drifting slowly.
  *
  * Cost control, in order of how much they save:
- *   - the dither runs at `1/cellSize` resolution and is nearest-neighbour
- *     upscaled, so a 900×1000 panel is ~100 k cells, not ~900 k;
- *   - the loop is throttled to `fps`;
+ *   - the canvas holds one pixel per cell and the browser scales it up
+ *     (`image-rendering: pixelated`), so a 900×1000 panel is ~100 k pixels, not
+ *     ~900 k, or 3.6 M on a Retina screen;
+ *   - `fps` frames a second, on the page's one shared loop;
  *   - it stops entirely when the tab is hidden or the canvas scrolls out of view;
  *   - `prefers-reduced-motion` renders exactly one frame and never schedules
  *     another (resize and theme flips still repaint).
@@ -256,6 +263,7 @@ export function DitherCanvas({
   onPaint,
   className,
 }: DitherCanvasProps) {
+  const hostRef = React.useRef<HTMLDivElement | null>(null);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const onPaintRef = React.useRef(onPaint);
   onPaintRef.current = onPaint;
@@ -264,71 +272,46 @@ export function DitherCanvas({
   const hueRef = React.useRef(hue);
   const retintRef = React.useRef<(() => void) | null>(null);
   React.useEffect(() => {
+    if (hueRef.current === hue) return;
     hueRef.current = hue;
     retintRef.current?.();
   }, [hue]);
 
+  const cell = Math.max(1, cellSize);
+
   React.useEffect(() => {
+    const host = hostRef.current;
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const ctx = canvas?.getContext("2d");
+    if (!host || !canvas || !ctx) return;
     const led = mode === "led";
-    // Opaque for the halftones (their darkest stop IS the page), transparent
-    // for the LED panel, whose unlit dots sit on the slot's own surface.
-    const ctx = canvas.getContext("2d", { alpha: led });
-    if (!ctx) return;
     // A panel needs enough steps to tell unlit from dim from lit.
     const steps = led ? Math.max(4, levels) : levels;
+    // Cell space: the threshold of each Bayer cell, in quantisation steps.
+    const thresholds = Float32Array.from(BAYER_8, (v) => (v / 64 - 0.5) * strength);
 
-    let reduced = prefersReducedMotion(canvas);
-
-    // Low-res buffer the dither actually works on.
-    const buf = document.createElement("canvas");
-    const bctx = buf.getContext("2d", { willReadFrequently: true });
-    if (!bctx) return;
-
-    let ramp = buildRamp(canvas, steps, hueRef.current, led);
-    let image: HTMLImageElement | null = null;
-    let raf = 0;
-    let last = -Infinity;
-    let visible = true;
-    let cw = 0;
-    let ch = 0;
-    let lum = new Float32Array(0);
+    let cols = 1;
+    let rows = 1;
+    let lum = new Float32Array(1);
     let out: ImageData | null = null;
-    let pointerCellX = -9999;
-    let pointerCellY = -9999;
-    let pointerEnergy = 0;
-    let pointerInside = false;
-    const radiusPx = Math.max(24, waveRadius);
-    const radiusCells = radiusPx / Math.max(1, cellSize);
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(1, Math.round(rect.width));
-      const h = Math.max(1, Math.round(rect.height));
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      cw = Math.max(1, Math.round(w / cellSize));
-      ch = Math.max(1, Math.round(h / cellSize));
-      buf.width = cw;
-      buf.height = ch;
-      lum = new Float32Array(cw * ch);
-      out = bctx.createImageData(cw, ch);
-      ctx.imageSmoothingEnabled = false;
-    };
+    let pixels = new Uint32Array(1);
+    let ramp = new Uint32Array(1);
+    let image: HTMLImageElement | null = null;
+    let sampler: CanvasRenderingContext2D | null = null;
+    const radius = Math.max(24, waveRadius);
+    const pointer = { x: 0, y: 0, energy: 0, inside: false };
 
     /** Luminance of the artwork, sampled `cover`-style with drift + breathing zoom. */
-    const sampleImage = (img: HTMLImageElement, t: number) => {
+    const sampleImage = (img: HTMLImageElement, sample: CanvasRenderingContext2D, t: number) => {
       const zoom = 1.08 + Math.sin(t * 0.00007) * 0.05;
-      const scale = Math.max(cw / img.width, ch / img.height) * zoom;
+      const scale = Math.max(cols / img.width, rows / img.height) * zoom;
       const dw = img.width * scale;
       const dh = img.height * scale;
-      const dx = (cw - dw) / 2 + Math.sin(t * 0.00005) * cw * 0.035;
-      const dy = (ch - dh) / 2 + Math.cos(t * 0.00004) * ch * 0.035;
-      bctx.clearRect(0, 0, cw, ch);
-      bctx.drawImage(img, dx, dy, dw, dh);
-      const px = bctx.getImageData(0, 0, cw, ch).data;
+      const dx = (cols - dw) / 2 + Math.sin(t * 0.00005) * cols * 0.035;
+      const dy = (rows - dh) / 2 + Math.cos(t * 0.00004) * rows * 0.035;
+      sample.clearRect(0, 0, cols, rows);
+      sample.drawImage(img, dx, dy, dw, dh);
+      const px = sample.getImageData(0, 0, cols, rows).data;
       for (let i = 0, p = 0; i < lum.length; i += 1, p += 4) {
         // Rec. 709 luma — the perceptual weighting, so a saturated orange in the
         // artwork doesn't quantise to the same step as an equally bright blue.
@@ -336,177 +319,103 @@ export function DitherCanvas({
       }
     };
 
-    /**
-     * No artwork: three interfering sine ridges. Chosen over random noise because
-     * ordered dithering needs *gradients* to have anything to resolve — noise
-     * would just produce static.
-     */
-    const sampleField = (t: number) => {
-      // One dominant swell travelling left→right, plus two slower cross-ripples
-      // so the crest never repeats as a clean straight line.
-      const w = Math.max(0, Math.min(1, wave));
-      const base = 1 - w * 0.55;
-      for (let y = 0; y < ch; y += 1) {
-        const v = y / ch;
-        for (let x = 0; x < cw; x += 1) {
-          const u = x / cw;
-          const a = Math.sin(u * 3.1 + t * 0.00013);
-          const b = Math.sin(v * 4.3 - t * 0.00009);
-          const c = Math.sin((u + v) * 5.2 + t * 0.00017);
-          const swell = Math.sin(u * 2.4 - t * 0.00042 + Math.sin(v * 2.1) * 0.9) * Math.sin(u * 1.1 + t * 0.00011);
-          lum[y * cw + x] = 0.5 + ((a * 0.28 + b * 0.24 + c * 0.18) * base + swell * w * 0.62) * 0.72;
+    /** Adds the pointer's ripple to the luminance, and lets it die away. */
+    const addRipple = (t: number) => {
+      const rect = host.getBoundingClientRect();
+      const px = pointer.x - rect.left;
+      const py = pointer.y - rect.top;
+      const x0 = Math.max(0, Math.floor((px - radius) / cell));
+      const x1 = Math.min(cols, Math.ceil((px + radius) / cell));
+      const y0 = Math.max(0, Math.floor((py - radius) / cell));
+      const y1 = Math.min(rows, Math.ceil((py + radius) / cell));
+      for (let y = y0; y < y1; y += 1)
+        for (let x = x0; x < x1; x += 1) {
+          const d = Math.hypot((x + 0.5) * cell - px, (y + 0.5) * cell - py);
+          if (d >= radius) continue;
+          const i = y * cols + x;
+          lum[i]! += Math.sin(d * 0.14 - t * 0.011) * Math.exp(-d / (radius * 0.58)) * pointer.energy * 0.3;
         }
-      }
+      pointer.energy *= pointer.inside ? 0.9 : 0.82;
+      if (pointer.energy < 0.005) pointer.energy = 0;
     };
 
-    const render = (t: number) => {
+    const draw = (t: number) => {
       if (!out) return;
-      if (image) sampleImage(image, t);
-      else sampleField(t);
+      if (image && sampler) sampleImage(image, sampler, t);
+      else sineField(lum, cols, rows, t, wave, 0.72);
+      if (pointer.energy > 0) addRipple(t);
 
-      const data = out.data;
       const top = steps - 1;
-      // Global wash: pushes the whole frame up and down through the ramp so the
-      // banding boundaries travel. This is what makes a still image feel alive.
+      // Global wash and a slanted sweep: they push the frame up and down through
+      // the ramp so the banding travels. It is what makes a still image alive.
       const bias = Math.sin(t * 0.00011) * 0.045;
-      const useRipple = interactive && pointerEnergy > 0.005;
-      const rSqLimit = radiusCells * radiusCells;
-      const decayLen = radiusPx * 0.58;
-
-      for (let y = 0; y < ch; y += 1) {
+      for (let y = 0, i = 0; y < rows; y += 1) {
         const row = (y & 7) << 3;
-        const vy = y / ch;
-        const dyCell = y - pointerCellY;
-        const dyCellSq = dyCell * dyCell;
-        for (let x = 0; x < cw; x += 1) {
-          const i = y * cw + x;
-          const sweep = Math.sin((x / cw) * 2.2 + vy * 1.1 - t * 0.00018) * 0.045;
-          let ripple = 0;
-          if (useRipple && dyCellSq < rSqLimit) {
-            const dxCell = x - pointerCellX;
-            const dCellSq = dxCell * dxCell + dyCellSq;
-            if (dCellSq < rSqLimit) {
-              const distPx = Math.sqrt(dCellSq) * cellSize;
-              ripple = Math.sin(distPx * 0.14 - t * 0.011) * Math.exp(-distPx / decayLen) * pointerEnergy * 0.36;
-            }
-          }
+        const slant = (y / rows) * 1.1 - t * 0.00018;
+        const sweepSin = Math.sin(slant) * 0.045;
+        const sweepCos = Math.cos(slant) * 0.045;
+        // sin(slant + x · step), advanced by rotation rather than recomputed.
+        const step = 2.2 / cols;
+        const stepSin = Math.sin(step);
+        const stepCos = Math.cos(step);
+        let a = sweepSin;
+        let b = sweepCos;
+        for (let x = 0; x < cols; x += 1, i += 1) {
           // Contrast curve first: the artwork's midtones are where the dither
           // texture lives, so widening them before thresholding is what decides
           // how much crosshatch you actually see.
-          const base = (lum[i]! - 0.5) * 1.22 + 0.5 + bias + sweep + ripple;
-          const threshold = (BAYER_8[row + (x & 7)]! / 64 - 0.5) * strength;
-          const level = Math.max(0, Math.min(top, Math.round((base + threshold / top) * top)));
-          const c = level << 2;
-          const p = i << 2;
-          data[p] = ramp[c]!;
-          data[p + 1] = ramp[c + 1]!;
-          data[p + 2] = ramp[c + 2]!;
-          data[p + 3] = ramp[c + 3]!;
+          const v = ((lum[i]! - 0.5) * 1.22 + 0.5 + bias + a) * top + thresholds[row + (x & 7)]!;
+          pixels[i] = ramp[v <= 0 ? 0 : v >= top ? top : Math.round(v)]!;
+          const next = a * stepCos + b * stepSin;
+          b = b * stepCos - a * stepSin;
+          a = next;
         }
       }
-
-      if (useRipple) {
-        pointerEnergy *= pointerInside ? 0.9 : 0.82;
-        if (pointerEnergy < 0.005) pointerEnergy = 0;
-      }
-
-      bctx.putImageData(out, 0, 0);
-      ctx.imageSmoothingEnabled = false;
-      // A transparent canvas composites over its last frame unless cleared.
-      if (led) ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(buf, 0, 0, cw, ch, 0, 0, canvas.width, canvas.height);
+      ctx.putImageData(out, 0, 0);
     };
 
-    const frame = (t: number) => {
-      raf = requestAnimationFrame(frame);
-      if (!visible || t - last < 1000 / fps) return;
-      last = t;
-      render(t);
-    };
-
-    const start = () => {
-      if (reduced || raf) return;
-      raf = requestAnimationFrame(frame);
-    };
-    const stop = () => {
-      if (!raf) return;
-      cancelAnimationFrame(raf);
-      raf = 0;
-    };
-
-    resize();
-    render(0);
+    const loop = createFrameLoop(host, {
+      fps,
+      resize(width, height) {
+        // Whole cells, the last ones cut by the box: the disc mask tiles on the same grid.
+        cols = Math.ceil(width / cell);
+        rows = Math.ceil(height / cell);
+        canvas.width = cols;
+        canvas.height = rows;
+        canvas.style.width = `${cols * cell}px`;
+        canvas.style.height = `${rows * cell}px`;
+        if (sampler) {
+          sampler.canvas.width = cols;
+          sampler.canvas.height = rows;
+        }
+        lum = new Float32Array(cols * rows);
+        out = ctx.createImageData(cols, rows);
+        pixels = new Uint32Array(out.data.buffer);
+      },
+      retint() {
+        ramp = new Uint32Array(buildRamp(host, steps, hueRef.current, led).buffer);
+      },
+      draw,
+    });
+    retintRef.current = loop.retint;
     onPaintRef.current?.();
-    start();
-
-    const unwatchMotion = watchReducedMotion(() => {
-      reduced = prefersReducedMotion(canvas);
-      if (reduced) stop();
-      else start();
-    });
-
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(() => {
-        resize();
-        render(last === -Infinity ? 0 : last);
-      });
-      ro.observe(canvas);
-    }
-
-    // `ThemeProvider` flips a class on <html>, Appearance flips `data-palette`
-    // (and the custom hue rides in `style`); re-read the ramp when any does.
-    const retint = () => {
-      ramp = buildRamp(canvas, steps, hueRef.current, led);
-      render(last === -Infinity ? 0 : last);
-    };
-    retintRef.current = retint;
-    const themeObserver = new MutationObserver(retint);
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "style", "data-theme", "data-palette", "data-skin"],
-    });
-
-    let io: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== "undefined") {
-      io = new IntersectionObserver((entries) => {
-        visible = entries.some((e) => e.isIntersecting);
-        // Off screen the loop is cancelled, not left spinning on an early return.
-        if (visible && !document.hidden) start();
-        else stop();
-      });
-      io.observe(canvas);
-    }
-
-    const onVisibility = () => {
-      if (document.hidden) stop();
-      else start();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!visible || reduced) return;
-      const rect = canvas.getBoundingClientRect();
-      const inside =
-        e.clientX >= rect.left - radiusPx &&
-        e.clientX <= rect.right + radiusPx &&
-        e.clientY >= rect.top - radiusPx &&
-        e.clientY <= rect.bottom + radiusPx;
-      pointerInside = inside;
-      if (!inside) return;
-      pointerCellX = (e.clientX - rect.left) / Math.max(1, cellSize);
-      pointerCellY = (e.clientY - rect.top) / Math.max(1, cellSize);
-      pointerEnergy = 1;
+      if (loop.reduced) return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.inside = true;
+      pointer.energy = 1;
     };
     const onPointerReset = () => {
-      pointerInside = false;
+      pointer.inside = false;
     };
     if (interactive) {
       window.addEventListener("pointermove", onPointerMove, { passive: true });
-      document.addEventListener("pointerleave", onPointerReset);
-      window.addEventListener("blur", onPointerReset);
+      document.documentElement.addEventListener("pointerleave", onPointerReset);
     }
 
+    let gone = false;
     if (src) {
       const img = new Image();
       img.decoding = "async";
@@ -514,28 +423,26 @@ export function DitherCanvas({
       // CORS taints the canvas and the dither's getImageData throws. The CDN
       // must answer with Access-Control-Allow-Origin; same-origin is unaffected.
       img.crossOrigin = "anonymous";
-      img.src = src;
       img.onload = () => {
+        if (gone) return;
+        const buffer = document.createElement("canvas");
+        buffer.width = cols;
+        buffer.height = rows;
+        sampler = buffer.getContext("2d", { willReadFrequently: true });
         image = img;
-        render(last === -Infinity ? 0 : last);
+        loop.repaint();
       };
+      img.src = src;
     }
 
     return () => {
+      gone = true;
       retintRef.current = null;
-      stop();
-      unwatchMotion();
-      ro?.disconnect();
-      themeObserver.disconnect();
-      io?.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
-      if (interactive) {
-        window.removeEventListener("pointermove", onPointerMove);
-        document.removeEventListener("pointerleave", onPointerReset);
-        window.removeEventListener("blur", onPointerReset);
-      }
+      loop.dispose();
+      window.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener("pointerleave", onPointerReset);
     };
-  }, [src, cellSize, strength, levels, fps, mode, wave, interactive, waveRadius]);
+  }, [src, cell, strength, levels, fps, mode, wave, interactive, waveRadius]);
 
   /**
    * Dots are a mask, not a draw call.
@@ -562,27 +469,25 @@ export function DitherCanvas({
     : undefined;
 
   return (
-    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: a canvas is not focusable.
-    <canvas
-      // A canvas keeps the `alpha` of its first `getContext` for life, so the
-      // transparent LED panel and the opaque halftones never share an element.
-      key={mode === "led" ? "led" : "halftone"}
-      ref={canvasRef}
+    <div
+      ref={hostRef}
       aria-hidden="true"
-      className={cn("block h-full w-full", className)}
+      className={cn("relative block h-full w-full overflow-hidden", className)}
       style={
         dotMask
           ? {
               maskImage: dotMask,
               WebkitMaskImage: dotMask,
-              maskSize: `${cellSize}px ${cellSize}px`,
-              WebkitMaskSize: `${cellSize}px ${cellSize}px`,
+              maskSize: `${cell}px ${cell}px`,
+              WebkitMaskSize: `${cell}px ${cell}px`,
               maskRepeat: "repeat",
               WebkitMaskRepeat: "repeat",
             }
           : undefined
       }
-    />
+    >
+      <canvas ref={canvasRef} className="absolute top-0 left-0 block max-w-none [image-rendering:pixelated]" />
+    </div>
   );
 }
 

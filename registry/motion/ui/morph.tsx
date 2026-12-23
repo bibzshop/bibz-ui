@@ -43,7 +43,7 @@ export function Morph({
       const path = ctx.root.querySelector<SVGPathElement>("[data-morph-path]");
       const refs = [...ctx.root.querySelectorAll<SVGPathElement>("[data-morph-shape]")];
       if (!path || refs.length < 2) return;
-      const d = duration ?? ctx.roles.duration.slower * 2;
+      const d = duration ?? ctx.roles.duration.slower * 1.4;
       const ease = ctx.roles.ease.emphasized;
       if (index !== undefined) {
         const target = index % refs.length;

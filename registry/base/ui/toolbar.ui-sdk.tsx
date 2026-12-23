@@ -54,7 +54,7 @@ function Toolbar({
       loop={loop}
       {...effectProps(effect)}
       className={cn(
-        "group/toolbar flex w-fit items-center gap-1 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-1 text-foreground shadow-(--card-shadow) data-[orientation=vertical]:flex-col",
+        "group/toolbar flex w-fit max-w-full items-center gap-1 overflow-x-auto [scrollbar-width:none] *:shrink-0 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-1 text-foreground shadow-(--card-shadow) data-[orientation=vertical]:flex-col",
         effectClass(effect),
         className,
       )}
@@ -92,7 +92,7 @@ function ToolbarLink({ className, asChild, children, ...props }: React.Component
   return (
     <ToolbarLinkPrimitive
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-(--button-radius) px-2 text-sm font-medium text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex h-8 items-center gap-1.5 rounded-(--button-radius) px-2 text-sm font-medium text-muted-foreground underline-offset-4 transition-colors duration-fast outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       render={renderPart("a", { asChild, children }, slot("toolbar-link"))}

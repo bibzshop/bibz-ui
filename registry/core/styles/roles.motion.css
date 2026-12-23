@@ -5,25 +5,25 @@
  * `:root` AND every `[data-skin]` element, so a Settings preview tile moves
  * like its own style rather than like <html>; a style overrides only the
  * roles it changes, at (0,2,0). The list is mirrored in `MOTION_ROLES`
- * (theme/roles.ts) and checked by `appearance.spec.ts`.
+ * (lib/roles.ts).
  *
  * Three consumers read these and nothing else, which is the point of the file:
  *
- *   1. Tailwind (`@theme inline` in globals.css) — `duration-base`,
+ *   1. Tailwind (`@theme inline` in bibz.css) — `duration-base`,
  *      `ease-enter`, `animate-enter|exit|rise`, `press`, `lift`, and the
  *      default duration/easing behind every bare `transition-*`.
  *   2. Keyframes, which read the roles at animation time on the animated
  *      element — so a tile in Settings animates in its own style.
- *   3. `theme/motion.ts`, which parses the live values off <html> for the
+ *   3. `lib/motion.ts`, which parses the live values off <html> for the
  *      `motion` library. Easings must therefore stay in a form it can parse:
  *      a keyword, `cubic-bezier()`, `steps()` or `linear()`.
  *
  * No dark block: motion does not change with the light. Reduced motion is
- * not a role either — it is a policy in globals.css that clamps the spatial
+ * not a role either — it is a policy in bibz.css that clamps the spatial
  * roles (distance, scale, lift, stagger) to nothing, for every style at once.
  */
 
-/* ── role defaults: the Myne feel ─────────────────────────────────────────── */
+/* ── role defaults: quick and quiet ─────────────────────────────────────────── */
 :root,
 [data-skin] {
   /* Durations, shortest to longest. `fast` is a hover or a colour change,
@@ -36,8 +36,7 @@
   --motion-duration-slower: 450ms;
 
   /* Easings. `standard` moves something already on screen; `enter` lands a
-     thing (fast out of the gate, long settle — the expo-out curve Myne has
-     always used); `exit` leaves (gathers speed, never lingers); `emphasized`
+     thing (fast out of the gate, long settle — an expo-out curve); `exit` leaves (gathers speed, never lingers); `emphasized`
      is for large travel such as a sheet; `spring` is a sampled spring step
      response for CSS — the JS side builds a real spring from `--motion-bounce`,
      which describes the same curve. */
@@ -53,9 +52,20 @@
      starts this far below); `scale-enter` is where a popping thing starts;
      `press-scale` is a pressed control; `lift` is how far a hovered card
      rises. `stagger` is the gap between siblings arriving one after another. */
-  --motion-distance: 0.5rem;
+  --motion-distance: 0.375rem;
   --motion-scale-enter: 0.96;
   --motion-press-scale: 0.98;
   --motion-lift: 2px;
-  --motion-stagger: 50ms;
+  --motion-stagger: 40ms;
+}
+
+/* A browser without `linear()` (Safari before 17.2) drops any animation whose easing is
+   one: the springs become the plain landing curve. `!important`, because a style or an
+   inline preset sets them too. */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root,
+  [data-skin] {
+    --motion-ease-spring: cubic-bezier(0.22, 1, 0.36, 1) !important;
+    --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
 }

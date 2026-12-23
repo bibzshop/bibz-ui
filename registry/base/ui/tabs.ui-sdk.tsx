@@ -62,12 +62,13 @@ function Tabs({
 }
 
 const tabsListVariants = cva(
-  "group/tabs-list relative inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground transition-[background-color,border-color,box-shadow] duration-base ease-standard group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none data-[variant=underline]:rounded-none",
+  "group/tabs-list relative inline-flex w-fit max-w-full items-center rounded-lg p-[3px] text-muted-foreground transition-[background-color,border-color,box-shadow] duration-base ease-standard group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none data-[variant=underline]:rounded-none",
   {
     variants: {
       variant: {
-        default: "bg-muted",
-        line: "gap-1 bg-transparent",
+        // Too many tabs for the width: the list scrolls sideways, the open tab kept in view.
+        default: "overflow-x-auto bg-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        line: "gap-1 overflow-x-auto bg-transparent [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         underline: "gap-1 border-b border-line bg-transparent p-0",
         pills: "gap-1 bg-transparent p-0",
         ghost: "gap-1 bg-transparent p-0",
@@ -132,6 +133,11 @@ function TabsIndicator() {
       }
       el.style.opacity = "1";
       list.dataset.indicator = "";
+      if (!vertical && start !== previous && list.scrollWidth > list.clientWidth)
+        list.scrollTo({
+          left: start - (list.clientWidth - size) / 2,
+          behavior: still || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
       previous = start;
     };
     measure();
@@ -158,12 +164,12 @@ function TabsIndicator() {
       aria-hidden="true"
       data-slot="tabs-indicator"
       className={cn(
-        "pointer-events-none absolute z-0 opacity-0 duration-base ease-spring motion-reduce:transition-none",
+        "pointer-events-none absolute z-0 opacity-0 duration-base ease-spring motion-reduced:transition-none!",
         "group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:bg-thumb group-data-[variant=default]/tabs-list:shadow-selected dark:group-data-[variant=default]/tabs-list:border dark:group-data-[variant=default]/tabs-list:border-input",
         "group-data-[variant=pills]/tabs-list:rounded-pill group-data-[variant=pills]/tabs-list:bg-primary group-data-[variant=pills]/tabs-list:shadow-(--button-shadow)",
         "group-data-[variant=ghost]/tabs-list:rounded-md group-data-[variant=ghost]/tabs-list:bg-accent",
         "group-data-[variant=line]/tabs-list:after:absolute group-data-[variant=line]/tabs-list:after:bg-foreground group-data-[variant=underline]/tabs-list:after:absolute group-data-[variant=underline]/tabs-list:after:bg-primary",
-        "group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:inset-x-0 group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:h-0.5",
+        "group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:inset-x-0 group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:bottom-[-3px] group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:h-0.5",
         "group-data-[orientation=horizontal]/tabs:group-data-[variant=underline]/tabs-list:after:inset-x-0 group-data-[orientation=horizontal]/tabs:group-data-[variant=underline]/tabs-list:after:bottom-[-1px] group-data-[orientation=horizontal]/tabs:group-data-[variant=underline]/tabs-list:after:h-0.5",
         "group-data-[orientation=vertical]/tabs:group-data-[variant=line]/tabs-list:after:inset-y-0 group-data-[orientation=vertical]/tabs:group-data-[variant=line]/tabs-list:after:-right-1 group-data-[orientation=vertical]/tabs:group-data-[variant=line]/tabs-list:after:w-0.5",
         "group-data-[orientation=vertical]/tabs:group-data-[variant=underline]/tabs-list:after:inset-y-0 group-data-[orientation=vertical]/tabs:group-data-[variant=underline]/tabs-list:after:-right-1 group-data-[orientation=vertical]/tabs:group-data-[variant=underline]/tabs-list:after:w-0.5",
@@ -221,7 +227,7 @@ function TabsTrigger({
     <TabsTab
       {...effectProps(effect)}
       className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-[calc(100%-1px)] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 py-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         // Size propagation from TabsList
         "group-data-[size=sm]/tabs-list:px-2 group-data-[size=sm]/tabs-list:py-0.5 group-data-[size=sm]/tabs-list:text-xs group-data-[size=sm]/tabs-list:[&_svg:not([class*='size-'])]:size-3.5",
         "group-data-[size=lg]/tabs-list:px-3.5 group-data-[size=lg]/tabs-list:py-1.5 group-data-[size=lg]/tabs-list:text-sm",

@@ -1,6 +1,7 @@
 import { useState } from "react";
 
-import { Layers, Sparkles } from "@/registry/core/lib/icons";
+import { ToggleChip } from "@/registry/base/ui/toggle-chip";
+import { Sparkles } from "@/registry/core/lib/icons";
 import { DitherImage } from "@/registry/fx/ui/dither-image";
 import { EffectSurface, type EffectSurfaceKind } from "@/registry/fx/ui/effect-surface";
 
@@ -28,6 +29,9 @@ const STUDIO_ARTWORK = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="htt
   <path d="M0 318 Q210 256 410 306 T640 288 L640 400 L0 400 Z" fill="hsl(226 52% 10%)"/>
 </svg>`)}`;
 
+const GLOW =
+  "radial-gradient(circle at 10% 15%, color-mix(in oklab, var(--primary) 26%, transparent), transparent 45%), radial-gradient(circle at 92% 88%, color-mix(in oklab, var(--chart-2) 40%, transparent), transparent 50%)";
+
 const EFFECTS: readonly { readonly id: EffectSurfaceKind; readonly label: string }[] = [
   { id: "glass", label: "Glass" },
   { id: "dither", label: "Dither" },
@@ -42,97 +46,32 @@ const EFFECTS: readonly { readonly id: EffectSurfaceKind; readonly label: string
 ];
 
 export default function EffectSurfaceDemo() {
-  const [effect, setEffect] = useState<EffectSurfaceKind>("glass");
-  const [active, setActive] = useState(true);
-
+  const [effect, setEffect] = useState<EffectSurfaceKind>("dither");
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {EFFECTS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setEffect(item.id)}
-              className={
-                effect === item.id
-                  ? "rounded-(--button-radius) bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground press"
-                  : "rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 text-xs text-muted-foreground press hover:text-foreground"
-              }
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => setActive((v) => !v)}
-          className="rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 font-mono text-xs font-medium text-foreground press hover:bg-accent"
-        >
-          active={String(active)}
-        </button>
-      </div>
-
-      {/* Tonal geometric stage so frosted glass & liquid-glass visibly blur/refract behind the card */}
-      <div className="relative overflow-hidden rounded-(--card-radius) border border-line bg-muted/40 p-5">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-12 -left-10 size-52 rounded-full bg-primary/25 blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -bottom-12 size-56 rounded-full bg-chart-2/25 blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 size-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-chart-3/20 blur-xl"
-        />
-
+    <div className="flex w-full max-w-md flex-col gap-4">
+      <div className="relative overflow-hidden rounded-(--card-radius) p-4 sm:p-6">
+        <div aria-hidden className="absolute inset-0 bg-muted" style={{ backgroundImage: GLOW }} />
         <EffectSurface
           effect={effect}
-          active={active}
-          interactive
+          active
+          shape="corner"
           className="rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)"
         >
-          <div className="grid gap-4 p-5 sm:grid-cols-2 sm:items-center">
-            <div className="flex flex-col justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <Layers className="size-3.5 text-primary" />
-                <span className="font-mono">effect="{effect}"</span>
-              </div>
-              <div className="space-y-1.5">
-                <h3 className="font-semibold type-display text-foreground">Adaptive material & media</h3>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Switching the surface effect transforms both this card&apos;s material and the nested{" "}
-                  <code className="font-mono text-foreground">DitherImage</code> via{" "}
-                  <code className="font-mono text-foreground">ComponentEffectContext</code>.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                <span className="inline-block size-1.5 rounded-full bg-primary" />
-                <span>
-                  {effect === "dither" || effect === "dot"
-                    ? "Nested image auto-dithered (hover to peek)"
-                    : effect === "glass" || effect === "liquid-glass"
-                      ? "Frosted surface + specular rim on nested image"
-                      : effect === "afterglow"
-                        ? "Luminous aura synced across card and image"
-                        : "Card surface & nested media synced"}
-                </span>
-              </div>
+          <div className="flex flex-col gap-4 p-4">
+            <DitherImage src={STUDIO_ARTWORK} alt="Dunes under a low sun" aspectRatio="16/9" className="w-full" />
+            <div>
+              <h3 className="font-semibold type-display">Dunes, 6 am</h3>
+              <p className="text-sm text-muted-foreground tabular-nums">Print, 30 × 20 cm · $240</p>
             </div>
-
-            <DitherImage
-              src={STUDIO_ARTWORK}
-              alt="Dunes and sun horizon preview inside EffectSurface"
-              tone="duotone"
-              cellSize={4}
-              revealOnHover
-              aspectRatio="16/10"
-              className="w-full"
-            />
           </div>
         </EffectSurface>
+      </div>
+      <div className="flex flex-wrap justify-center gap-1.5">
+        {EFFECTS.map((item) => (
+          <ToggleChip key={item.id} size="sm" pressed={effect === item.id} onClick={() => setEffect(item.id)}>
+            {item.label}
+          </ToggleChip>
+        ))}
       </div>
     </div>
   );

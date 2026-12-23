@@ -11,7 +11,7 @@
 import { Radio, RadioGroup as RadioGroupPrimitive, RadioIndicator } from "@ui-sdk/react/radio";
 import * as React from "react";
 
-import { CircleIcon } from "@/registry/core/lib/icons";
+import { radioBox, radioDot } from "@/registry/base/lib/control-styles";
 import { renderPart } from "@/registry/core/lib/render-part";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -78,22 +78,17 @@ function RadioGroupItem({
         "data-slot": slot,
       }))}
       {...effectProps(effect)}
-      className={cn(
-        "aspect-square size-4 shrink-0 cursor-pointer rounded-full border border-input bg-field text-primary shadow-(--field-shadow) transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard outline-none hover:border-line-strong focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
-        effectClass(effect),
-        className,
-      )}
+      className={cn(radioBox, effectClass(effect), className)}
       {...props}
     >
       <RadioIndicator
-        className="relative flex items-center justify-center animate-in fade-in-0 zoom-in-60 duration-base ease-spring motion-reduced:animate-none"
+        keepMounted
+        className={radioDot}
         render={renderPart("span", {}, (state: { checked: boolean }) => ({
           ...checkedState(state),
           "data-slot": "radio-group-indicator",
         }))}
-      >
-        <CircleIcon className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 fill-primary" />
-      </RadioIndicator>
+      />
     </Radio>
   );
 }

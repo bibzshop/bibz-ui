@@ -2,36 +2,25 @@ import { NumberTicker } from "@/registry/motion/ui/number-ticker";
 
 import { Replay } from "./shared/replay";
 
-const stats = [
-  { value: 128400, label: "Requests a day", format: { notation: "compact" } as Intl.NumberFormatOptions },
-  {
-    value: 99.98,
-    label: "Uptime",
-    format: { style: "percent", maximumFractionDigits: 2 } as Intl.NumberFormatOptions,
-    scale: 0.01,
-  },
-  {
-    value: 4210.5,
-    label: "Monthly revenue",
-    format: { style: "currency", currency: "EUR" } as Intl.NumberFormatOptions,
-  },
+const stats: { value: number; label: string; format?: Intl.NumberFormatOptions }[] = [
+  { value: 128_430, label: "Orders this year" },
+  { value: 0.9998, label: "Uptime", format: { style: "percent", minimumFractionDigits: 2 } },
+  { value: 42.5, label: "Average basket", format: { style: "currency", currency: "USD" } },
 ];
 
 export default function NumberTickerDemo() {
   return (
     <Replay>
-      <div className="grid w-full max-w-3xl gap-3 sm:grid-cols-3">
+      <dl className="grid w-full max-w-3xl gap-px overflow-hidden rounded-(--card-radius) border border-line bg-line shadow-(--card-shadow) sm:grid-cols-3">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-(--card-radius) border border-line bg-surface-raised p-5">
-            <div className="text-sm text-muted-foreground">{s.label}</div>
-            <NumberTicker
-              value={s.value * (s.scale ?? 1)}
-              format={s.format}
-              className="mt-2 block text-3xl font-semibold tracking-tight text-foreground tabular-nums"
-            />
+          <div key={s.label} className="flex flex-col-reverse gap-1 bg-surface-raised p-6">
+            <dt className="text-sm text-muted-foreground">{s.label}</dt>
+            <dd className="text-4xl font-semibold type-display">
+              <NumberTicker value={s.value} locale="en-US" format={s.format} />
+            </dd>
           </div>
         ))}
-      </div>
+      </dl>
     </Replay>
   );
 }
@@ -46,7 +35,7 @@ export const variants = {
   ),
   Countdown: () => (
     <Replay>
-      <NumberTicker from={10} value={0} duration={3000} className="text-6xl font-bold text-foreground" />
+      <NumberTicker locale="en-US" from={10} value={0} duration={3000} className="text-6xl font-bold text-foreground" />
     </Replay>
   ),
 };

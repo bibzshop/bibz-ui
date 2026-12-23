@@ -237,7 +237,13 @@ function ChoiceCards(props: ChoiceCardsProps) {
         role={isMultiple ? "group" : "radiogroup"}
         data-slot="choice-cards"
         data-type={type}
-        className={cn("grid w-full gap-3", COLUMNS_CLASS[columns], className)}
+        className={cn(
+          "grid w-full gap-3",
+          // The notch draws its shadow on a layer wider than the card: kept off the page's sideways scroll.
+          indicator === "notch" && "max-sm:-mx-3 max-sm:w-[calc(100%+1.5rem)] max-sm:overflow-x-clip max-sm:px-3",
+          COLUMNS_CLASS[columns],
+          className,
+        )}
         {...rest}
       >
         {children ??
@@ -255,9 +261,9 @@ function ChoiceCards(props: ChoiceCardsProps) {
           ))}
         {name ? (
           isMultiple ? (
-            multiValue.map((entry) => <input key={entry} type="hidden" name={name} value={entry} />)
+            multiValue.map((entry) => <input key={entry} type="hidden" name={name} disabled={disabled} value={entry} />)
           ) : (
-            <input type="hidden" name={name} value={singleValue} />
+            <input type="hidden" name={name} disabled={disabled} value={singleValue} />
           )
         ) : null}
       </div>
@@ -310,13 +316,13 @@ function ChoiceCard({
 
   const cardClassName = notch
     ? cn(
-        "group/choice relative flex w-full text-start text-card-foreground outline-none transition-transform active:scale-[0.99]",
+        "group/choice relative flex w-full text-start text-card-foreground outline-none transition-[scale] duration-fast ease-standard active:scale-[0.99] motion-reduced:active:scale-100",
         disabled && "pointer-events-none cursor-not-allowed opacity-50",
         className,
       )
     : cn(
-        "group/choice relative flex w-full flex-col justify-between gap-3 rounded-(--card-radius) border border-border bg-card surface-card p-4 text-start text-card-foreground shadow-(--card-shadow) outline-none transition-[border-color,background-color,box-shadow,transform]",
-        "hover:border-primary/40 hover:bg-accent/35 active:scale-[0.99]",
+        "group/choice relative flex w-full flex-col justify-between gap-3 rounded-(--card-radius) border border-border bg-card surface-card p-4 text-start text-card-foreground shadow-(--card-shadow) outline-none transition-[border-color,background-color,box-shadow,scale] duration-fast ease-standard",
+        "hover:border-primary/40 hover:bg-accent/35 active:scale-[0.99] motion-reduced:active:scale-100",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         selected && "border-primary/40 bg-linear-to-b from-primary/[0.04] to-primary/[0.04]",
         disabled && "pointer-events-none cursor-not-allowed opacity-50",
@@ -371,7 +377,7 @@ function ChoiceCard({
           <div
             data-slot="choice-card-icon"
             className={cn(
-              "inline-flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors [&_svg]:size-4",
+              "inline-flex size-9 shrink-0 items-center justify-center rounded-(--field-radius) border transition-colors [&_svg]:size-4",
               selected
                 ? "border-primary/35 bg-primary/12 text-primary"
                 : "border-border/70 bg-muted/50 text-muted-foreground group-hover/choice:text-foreground",
@@ -383,7 +389,7 @@ function ChoiceCard({
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             {title ? <span className="text-sm font-semibold leading-snug text-foreground">{title}</span> : null}
             {badge ? (
-              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary">
+              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-2xs font-medium leading-none whitespace-nowrap text-primary">
                 {badge}
               </span>
             ) : null}
@@ -392,7 +398,7 @@ function ChoiceCard({
 
         <div className="ms-auto flex shrink-0 items-center gap-2">
           {meta ? (
-            <span data-slot="choice-card-meta" className="font-mono text-xs font-semibold text-foreground tabular-nums">
+            <span data-slot="choice-card-meta" className="text-xs font-semibold text-foreground tabular-nums">
               {meta}
             </span>
           ) : null}
@@ -406,7 +412,7 @@ function ChoiceCard({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-sm font-semibold leading-snug text-foreground">{title}</span>
             {badge ? (
-              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary">
+              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-2xs font-medium leading-none whitespace-nowrap text-primary">
                 {badge}
               </span>
             ) : null}

@@ -17,6 +17,7 @@
  */
 import * as React from "react";
 
+import { useScrollFocus } from "@/registry/base/lib/scroll-focus";
 import { cn } from "@/registry/core/lib/utils";
 
 /** Unlit dot, then the four lit levels. */
@@ -122,7 +123,7 @@ export function StatCard({
     <section className={cn("relative min-w-0 rounded-xl border bg-card/40 surface-card p-4 md:p-5", className)}>
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          {kicker ? <p className="text-primary font-mono text-[10px] tracking-[0.18em] uppercase">{kicker}</p> : null}
+          {kicker ? <p className="text-primary font-mono text-2xs tracking-[0.18em] uppercase">{kicker}</p> : null}
           <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         </div>
         {aside}
@@ -208,13 +209,12 @@ export function DotColumns({
   const height = rows * pitch;
   const [hover, setHover] = React.useState<number | null>(null);
   return (
-    <div className={cn("w-full", className)}>
+    <div className={cn("w-full", className)} style={{ maxWidth: columns.length * maxPitch }}>
       <svg
         role="img"
         aria-label={columns.map((c) => c.detail).join(" · ")}
-        viewBox={`0 0 ${width} ${height + 12}`}
+        viewBox={`0 0 ${width} ${height}`}
         className="text-primary block h-auto w-full"
-        style={{ maxWidth: columns.length * maxPitch }}
         onPointerLeave={() => {
           setHover(null);
           onHover(null);
@@ -230,7 +230,7 @@ export function DotColumns({
                 onHover(c);
               }}
             >
-              <rect x={x * pitch} y={0} width={pitch} height={height + 12} fill="transparent" />
+              <rect x={x * pitch} y={0} width={pitch} height={height} fill="transparent" />
               {Array.from({ length: rows }, (_, y) => {
                 const on = rows - y <= lit;
                 return (
@@ -244,20 +244,21 @@ export function DotColumns({
                   />
                 );
               })}
-              {x % labelEvery === 0 ? (
-                <text
-                  x={x * pitch + pitch / 2}
-                  y={height + 10}
-                  textAnchor="middle"
-                  className={cn("font-mono text-[7px]", hover === x ? "fill-foreground" : "fill-muted-foreground")}
-                >
-                  {c.label}
-                </text>
-              ) : null}
             </g>
           );
         })}
       </svg>
+      {/* HTML, not SVG text: the drawing scales with the card, the labels do not. */}
+      <div aria-hidden className="mt-1 flex font-mono text-2xs text-muted-foreground tabular-nums">
+        {columns.map((c, x) => (
+          <span
+            key={`${c.label}-${x}`}
+            className={cn("flex w-0 flex-1 justify-center whitespace-nowrap", hover === x && "text-foreground")}
+          >
+            {x % labelEvery === 0 ? c.label : null}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -296,6 +297,7 @@ export function DotHeatmap({
   readonly locale?: string;
 }) {
   const { months, weekdays } = React.useMemo(() => calendarNames(locale), [locale]);
+  const scroller = useScrollFocus<HTMLDivElement>();
   const maxCount = React.useMemo(() => {
     let m = 0;
     for (const w of weeks) for (const d of w) if (d) m = Math.max(m, valueOf(d));
@@ -317,7 +319,10 @@ export function DotHeatmap({
   });
 
   return (
-    <div className="-mx-1 overflow-x-auto px-1 pb-1">
+    <div
+      ref={scroller}
+      className="-mx-1 overflow-x-auto rounded-sm px-1 pb-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
       <svg
         role="img"
         aria-label={label}
@@ -328,7 +333,7 @@ export function DotHeatmap({
         onPointerLeave={() => onHover(null)}
       >
         {labels.map((l) => (
-          <text key={`${l.x}-${l.text}`} x={l.x} y={10} className="fill-muted-foreground font-mono text-[9px]">
+          <text key={`${l.x}-${l.text}`} x={l.x} y={10} className="fill-muted-foreground font-mono text-2xs">
             {l.text}
           </text>
         ))}
@@ -338,7 +343,7 @@ export function DotHeatmap({
               key={`wd-${i}`}
               x={0}
               y={top + i * pitch + pitch * 0.7}
-              className="fill-muted-foreground font-mono text-[9px]"
+              className="fill-muted-foreground font-mono text-2xs"
             >
               {d}
             </text>
@@ -380,7 +385,7 @@ export function DotLegend({
   readonly more?: string;
 }) {
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
+    <span className="inline-flex items-center gap-1.5 font-mono text-2xs text-muted-foreground">
       {less}
       <svg aria-hidden width={5 * pitch} height={pitch} className="text-primary">
         {DOT_LEVEL_OPACITY.map((o, i) => (

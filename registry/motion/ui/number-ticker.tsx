@@ -1,7 +1,7 @@
 "use client";
 /**
  * NumberTicker — counts up (or down) to a value, formatted for the locale
- * (`Intl.NumberFormat`), with tabular figures so the width holds still.
+ * (`Intl.NumberFormat`), the width reserved from the start so nothing around it moves.
  *
  * Props: `value`, `from` (default 0), `locale`, `format` (Intl options:
  * currency, percent, compact, decimals…), `duration` and `delay` (ms),
@@ -37,6 +37,12 @@ export function NumberTicker({
   const formatKey = JSON.stringify(format ?? {});
   // biome-ignore lint/correctness/useExhaustiveDependencies: `format` is compared by value.
   const formatter = React.useMemo(() => new Intl.NumberFormat(locale, format), [locale, formatKey]);
+  // On the way, exactly as many decimals as the final value: 128,430 never passes through 63,598.954.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `format` is compared by value.
+  const counting = React.useMemo(() => {
+    const digits = formatter.formatToParts(value).find((part) => part.type === "fraction")?.value.length ?? 0;
+    return new Intl.NumberFormat(locale, { ...format, minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }, [formatter, value]);
   const shown = React.useRef(from);
 
   const ref = useAnime<HTMLSpanElement>(
@@ -44,13 +50,17 @@ export function NumberTicker({
       const out = ctx.root.querySelector<HTMLElement>("[data-value]");
       if (!out) return;
       const state = { v: shown.current };
+      let last = "";
       const render = () => {
-        out.textContent = formatter.format(state.v);
+        const text = (state.v === value ? formatter : counting).format(state.v);
         shown.current = state.v;
+        if (text === last) return;
+        last = text;
+        out.textContent = text;
       };
       const tween = ctx.animate(state, {
         v: [shown.current, value],
-        duration: duration ?? ctx.roles.duration.slower * 4.5,
+        duration: duration ?? ctx.roles.duration.slower * 2.6,
         delay,
         ease: "out(4)",
         autoplay: false,
@@ -62,14 +72,18 @@ export function NumberTicker({
         out.textContent = formatter.format(value);
       };
     },
-    [value, formatter, duration, delay, trigger],
+    [value, formatter, counting, duration, delay, trigger],
   );
 
   return (
     <span ref={ref} data-slot="number-ticker" className={cn("inline-block tabular-nums", className)} {...props}>
       <span className="sr-only">{formatter.format(value)}</span>
-      <span key={formatter.format(value)} data-value aria-hidden>
-        {formatter.format(value)}
+      {/* The final value holds the width while the figure on top of it counts. */}
+      <span aria-hidden className="inline-grid *:col-start-1 *:row-start-1">
+        <span className="invisible">{formatter.format(value)}</span>
+        <span key={formatter.format(value)} data-value>
+          {formatter.format(value)}
+        </span>
       </span>
     </span>
   );

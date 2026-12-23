@@ -64,3 +64,30 @@ export function usageOf(item: Entry, demo: string, lib: PrimitivesId = DEFAULT_P
   const snippet = dedent(jsx);
   return snippet.split("\n").length > 60 ? null : { imports, packageImports, snippet };
 }
+
+/**
+ * The source of one example of a demo (`export const variants = { Label: … }`): the JSX of an
+ * inline arrow, or the whole function it names. `null` when it is written another way.
+ */
+export function exampleOf(demo: string, label: string): string | null {
+  const from = demo.search(/export const variants\b/);
+  if (from < 0) return null;
+  const key = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const at = new RegExp(`\\n  (?:"${key}"|${key}):\\s*`).exec(demo.slice(from));
+  // `{ Sizes }`: the example is a function of the same name.
+  const value = at ? demo.slice(from + at.index + at[0].length) : label;
+  const name = /^(\w+)\s*(?:[,}\n]|$)/.exec(value)?.[1];
+  if (name) {
+    const start = demo.search(new RegExp(`\\n(?:const|function) ${name}\\b`));
+    if (start < 0) return null;
+    const rest = demo.slice(start + 1);
+    const end = /\n(?:\}|\);|\};)\n/.exec(rest);
+    return end ? rest.slice(0, end.index + end[0].length).trim() : null;
+  }
+  if (/^\(\) => \(/.test(value)) {
+    const jsx = balanced(value, value.indexOf("=> (") + 3);
+    return jsx && dedent(jsx);
+  }
+  if (/^\(\) => </.test(value)) return value.slice(6, value.search(/,?\n(?: {2}\S|\})/)).trim();
+  return null;
+}

@@ -3,18 +3,22 @@
 /**
  * Prompt input — the composer: a rounded surface around a growing textarea (or
  * `PromptInputEditor` for `@` mentions, `/` commands and other trigger menus), with a header for
- * attachments and a toolbar for tools and actions. A coloured halo turns slowly around it on focus
- * and faster while the answer streams; it follows the component `effect` or the page's
- * (`glass` frosts the surface, `dither` and `dot` draw the halo as a trame, `grainient` grains it,
- * `afterglow` widens it, `shimmer` sweeps a glint along the top edge). Files come in by the add
- * menu, paste or drop (the surface says so while a file hovers it).
- * Props: `onSubmit({ text, files, mentions? })`, `status` (drives the halo and the submit button),
- * `effect`, `halo`, `accept`, `multiple`, `maxFiles`, `maxFileSize`, `globalDrop`, `onError`.
+ * attachments and a toolbar for tools and actions. Focus is quiet: the border firms up and a soft
+ * ring appears. Under a component `effect` (or the page's), a coloured halo turns around it instead,
+ * faster while the answer streams (`glass` frosts the surface, `dither` and `dot` draw the halo as a
+ * trame, `grainient` grains it, `afterglow` widens it, `shimmer` sweeps a glint along the top edge);
+ * `halo` forces it on or off. Files come in by the add menu, paste or drop (the surface says so
+ * while a file hovers it).
+ * Keyboard: Enter sends, Shift+Enter breaks the line, Escape stops the answer, Backspace in an empty
+ * field drops the last file. While an answer streams nothing is sent and the draft stays in the field;
+ * with `queue` it is sent. A send that fails gives the draft back.
+ * Props: `onSubmit({ text, files, mentions? })`, `status` (drives the submit button and the halo),
+ * `queue`, `effect`, `halo`, `accept`, `multiple`, `maxFiles`, `maxFileSize`, `globalDrop`, `onError`.
  * Parts: `PromptInputHeader`, `PromptInputAttachments` (image tiles and file chips),
- * `PromptInputTextarea`, `PromptInputFooter`, `PromptInputTools`, `PromptInputButton` (`tooltip`,
+ * `PromptInputTextarea` (or your own `<textarea name="message">`), `PromptInputFooter`, `PromptInputTools`, `PromptInputButton` (`tooltip`,
  * `pressed`), `PromptInputActionMenu` + `Trigger` (a "+" that turns into "×") + `Content` +
  * `PromptInputActionMenuItem` / `PromptInputActionAddAttachments`, `PromptInputUsage` (a context
- * ring), `PromptInputSubmit` (`status`, `onStop`: send turns into stop with a pop; empty → disabled).
+ * ring), `PromptInputSubmit` (`status`, `onStop` or `onClick`: send and stop cross-fade in place; empty → disabled).
  */
 import { nanoid } from "nanoid";
 import type {
@@ -39,7 +43,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
-import { Spinner } from "@/registry/base/ui/spinner";
+import { Kbd } from "@/registry/base/ui/kbd";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
 import {
   ArrowUpIcon,
@@ -54,7 +58,6 @@ import {
   PaperclipIcon,
   PlusIcon,
   RotateCcwIcon,
-  SquareIcon,
   VideoIcon,
   XIcon,
 } from "@/registry/core/lib/icons";
@@ -132,10 +135,10 @@ const GRAIN_MASK =
 
 // The glow ring around the surface, per effect: how far, how soft, which trame.
 const GLOW_BY_EFFECT: Record<ComponentEffect, string> = {
-  none: "-inset-1.5 blur-lg opacity-25 group-data-busy/prompt:opacity-45",
-  glass: "-inset-1.5 blur-xl opacity-20 group-data-busy/prompt:opacity-35",
-  shimmer: "-inset-1.5 blur-lg opacity-25 group-data-busy/prompt:opacity-45",
-  afterglow: "-inset-2.5 blur-xl opacity-35 group-data-busy/prompt:opacity-55",
+  none: "-inset-1.5 blur-lg opacity-15 group-data-busy/prompt:opacity-35",
+  glass: "-inset-1.5 blur-xl opacity-10 group-data-busy/prompt:opacity-25",
+  shimmer: "-inset-1.5 blur-lg opacity-15 group-data-busy/prompt:opacity-35",
+  afterglow: "-inset-2.5 blur-xl opacity-25 group-data-busy/prompt:opacity-45",
   grainient: "-inset-2.5 blur-sm opacity-60 group-data-busy/prompt:opacity-90",
   dither: "-inset-1.5 dither-mask-50 opacity-55 group-data-busy/prompt:opacity-90",
   dot: "-inset-2 trame-dot opacity-60 group-data-busy/prompt:opacity-95",
@@ -168,6 +171,8 @@ export const usePromptInputAttachments = () => {
 export interface PromptInputState {
   status: ChatStatus | undefined;
   busy: boolean;
+  /** Enter sends even while an answer streams. */
+  queue: boolean;
   /** The effect in force: the `effect` prop, else the page's. */
   effect: ComponentEffect;
   hasText: boolean;
@@ -192,6 +197,8 @@ export interface PromptInputMessage {
 export interface PromptInputEditorBinding {
   read: () => { text: string; mentions: PromptMentionItem[] };
   clear: () => void;
+  /** Puts back what `clear` took, when the send failed. Not over new words. */
+  restore?: () => void;
 }
 
 const EditorBindingContext = createContext<((binding: PromptInputEditorBinding) => () => void) | null>(null);
@@ -219,7 +226,9 @@ export type PromptInputProps = Omit<HTMLAttributes<HTMLFormElement>, "onSubmit" 
   status?: ChatStatus;
   /** The surface's material; defaults to the page's effect. */
   effect?: EffectProp;
-  /** The coloured halo on focus and while streaming. Default true. */
+  /** Send while an answer streams (the app queues or steers); else Enter keeps the draft. */
+  queue?: boolean;
+  /** The coloured halo on focus and while streaming. Default: on under an effect, off without. */
   halo?: boolean;
   /** Shown over the surface while a file hovers it. */
   dropLabel?: string;
@@ -228,6 +237,8 @@ export type PromptInputProps = Omit<HTMLAttributes<HTMLFormElement>, "onSubmit" 
 };
 
 const CONTROL = "[data-slot=prompt-input-control]";
+/** A field the app draws itself, in place of ours. */
+const OWN_FIELD = "[name=message]:not([data-slot=prompt-input-control])";
 const INTERACTIVE = "button, a, input, textarea, select, [contenteditable=true], [role=menuitem], [data-no-focus]";
 
 export const PromptInput = ({
@@ -243,12 +254,15 @@ export const PromptInput = ({
   onSubmit,
   status,
   effect,
-  halo = true,
+  queue = false,
+  halo: haloProp,
   dropLabel = "Drop to attach",
   surfaceClassName,
   children,
   onFocus,
   onBlur,
+  onKeyDown,
+  onInput,
   ...props
 }: PromptInputProps) => {
   // Refs
@@ -256,6 +270,7 @@ export const PromptInput = ({
   const formRef = useRef<HTMLFormElement | null>(null);
 
   const fx = useActiveEffect(effect);
+  const halo = haloProp ?? fx !== "none";
   const busy = status === "submitted" || status === "streaming";
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -269,6 +284,28 @@ export const PromptInput = ({
       if (editorRef.current === binding) editorRef.current = null;
     };
   }, []);
+
+  // The app's own field says nothing here: its text is read when it is typed in, and at each render.
+  const readOwnField = useCallback((field: Element | null | undefined) => {
+    if (field?.matches(OWN_FIELD)) setHasText((field as HTMLTextAreaElement).value.trim() !== "");
+  }, []);
+  useEffect(() => readOwnField(formRef.current?.querySelector(OWN_FIELD)));
+
+  // The words of a send that failed. They go back after a render, not at once: an app that clears its own
+  // `value` while sending has not emptied the field yet when the send fails straight away.
+  const [failed, setFailed] = useState<{ text: string } | null>(null);
+  useEffect(() => {
+    if (!failed) return;
+    if (editorRef.current) {
+      editorRef.current.restore?.();
+      return;
+    }
+    const textarea = formRef.current?.querySelector<HTMLTextAreaElement>("textarea[name='message']");
+    // New words were typed meanwhile: they win.
+    if (textarea?.value !== "") return;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(textarea, failed.text);
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  }, [failed]);
 
   // Keep a ref to files for cleanup on unmount (avoids stale closure)
   const filesRef = useRef(files);
@@ -472,13 +509,14 @@ export const PromptInput = ({
   );
 
   const stateCtx = useMemo<PromptInputState>(
-    () => ({ status, busy, effect: fx, hasText, setHasText, focus: focusControl }),
-    [status, busy, fx, hasText, focusControl],
+    () => ({ status, busy, queue, effect: fx, hasText, setHasText, focus: focusControl }),
+    [status, busy, queue, fx, hasText, focusControl],
   );
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback(
     (event) => {
       event.preventDefault();
+      if (busy && !queue) return;
 
       const form = event.currentTarget;
       const fromEditor = editorRef.current?.read();
@@ -495,6 +533,7 @@ export const PromptInput = ({
       form.reset();
       editorRef.current?.clear();
       if (!fromEditor) setHasText(false);
+      const restore = () => setFailed({ text });
 
       void (async () => {
         try {
@@ -528,18 +567,18 @@ export const PromptInput = ({
               await result;
               clearAttachments();
             } catch {
-              // Don't clear on error - user may want to retry
+              restore();
             }
           } else {
             // Sync function completed without throwing, clear inputs
             clearAttachments();
           }
         } catch {
-          // Don't clear on error - user may want to retry
+          restore();
         }
       })();
     },
-    [files, onSubmit, clearAttachments],
+    [files, onSubmit, clearAttachments, busy, queue],
   );
 
   const lit = halo && (focused || busy);
@@ -577,6 +616,20 @@ export const PromptInput = ({
               onBlur?.(event);
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
             }}
+            onInput={(event) => {
+              onInput?.(event);
+              readOwnField(event.target as Element);
+            }}
+            onKeyDown={(event) => {
+              onKeyDown?.(event);
+              if (event.key !== "Escape" || event.defaultPrevented || !busy) return;
+              // Not from a menu: its events bubble here through the React tree.
+              if (!event.currentTarget.contains(event.target as Node)) return;
+              const stop = event.currentTarget.querySelector<HTMLElement>("[data-slot=prompt-input-submit][data-stop]");
+              if (!stop) return;
+              event.preventDefault();
+              stop.click();
+            }}
             ref={formRef}
             {...props}
           >
@@ -598,7 +651,7 @@ export const PromptInput = ({
                 >
                   <HaloSpinner />
                 </span>
-                <span className="-inset-px absolute overflow-hidden rounded-[calc(var(--prompt-radius)+1px)] p-px [mask:linear-gradient(var(--background)_0_0)_content-box_exclude,linear-gradient(var(--background)_0_0)]">
+                <span className="-inset-px absolute overflow-hidden rounded-[calc(var(--prompt-radius)+1px)] p-px opacity-60 group-data-busy/prompt:opacity-100 [mask:linear-gradient(var(--background)_0_0)_content-box_exclude,linear-gradient(var(--background)_0_0)]">
                   <HaloSpinner />
                 </span>
               </span>
@@ -609,7 +662,7 @@ export const PromptInput = ({
               className={cn(
                 "@container/prompt relative flex w-full min-w-0 flex-col rounded-(--prompt-radius) border border-line bg-surface-raised surface-raised text-foreground shadow-(--card-shadow)",
                 "transition-[border-color,box-shadow,background-color] duration-base ease-standard",
-                lit && "border-transparent shadow-raised",
+                lit ? "border-transparent shadow-raised" : focused && "border-line-strong ring-[3px] ring-ring/20",
                 effectClass(fx),
                 surfaceClassName,
               )}
@@ -795,6 +848,15 @@ export const PromptInputTextarea = ({
     setHasText?.((ref.current?.value ?? "").trim() !== "");
   }, [value, defaultValue, setHasText]);
 
+  // Where CSS cannot size a field to its content, grow it by hand.
+  const grow = useCallback((el: HTMLTextAreaElement | null) => {
+    if (!el || typeof CSS === "undefined" || CSS.supports?.("field-sizing", "content")) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-read when the value changes from outside.
+  useEffect(() => grow(ref.current), [value, grow]);
+
   const handleKeyDown: KeyboardEventHandler<HTMLTextAreaElement> = useCallback(
     (e) => {
       // Call the external onKeyDown handler first
@@ -817,7 +879,7 @@ export const PromptInputTextarea = ({
         // Check if the submit button is disabled before submitting
         const { form } = e.currentTarget;
         const submitButton = form?.querySelector('button[type="submit"]') as HTMLButtonElement | null;
-        if (submitButton?.disabled) {
+        if (submitButton?.disabled || (state?.busy && !state.queue)) {
           return;
         }
 
@@ -839,7 +901,7 @@ export const PromptInputTextarea = ({
         }
       }
     },
-    [onKeyDown, isComposing, attachments],
+    [onKeyDown, isComposing, attachments, state?.busy, state?.queue],
   );
 
   const handlePaste: ClipboardEventHandler<HTMLTextAreaElement> = useCallback(
@@ -877,7 +939,7 @@ export const PromptInputTextarea = ({
       ref={ref}
       data-slot="prompt-input-control"
       className={cn(
-        "field-sizing-content max-h-[min(40dvh,15rem)] min-h-12 w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-base leading-relaxed outline-none placeholder:text-muted-foreground/80 disabled:cursor-not-allowed disabled:opacity-50 sm:text-[0.9375rem]",
+        "field-sizing-content max-h-[min(40dvh,15rem)] min-h-12 w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-base leading-relaxed outline-none placeholder:text-subtle-foreground disabled:cursor-not-allowed disabled:opacity-50 sm:text-[0.9375rem]",
         className,
       )}
       name="message"
@@ -892,6 +954,7 @@ export const PromptInputTextarea = ({
       {...props}
       onChange={(event) => {
         setHasText?.(event.currentTarget.value.trim() !== "");
+        grow(event.currentTarget);
         onChange?.(event);
       }}
     />
@@ -961,7 +1024,7 @@ export function promptInputButtonClass({
       "text-muted-foreground hover:bg-muted hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground",
     variant === "outline" && "shadow-[inset_0_0_0_1px_var(--color-line)]",
     // A tool that is on wears the info tone (or `--tool-tone`), whatever the palette's primary.
-    "aria-pressed:bg-[color-mix(in_oklab,var(--tool-tone,var(--info))_13%,transparent)] aria-pressed:text-(--tool-tone,var(--info)) aria-pressed:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tool-tone,var(--info))_30%,transparent)] aria-pressed:hover:bg-[color-mix(in_oklab,var(--tool-tone,var(--info))_19%,transparent)]",
+    "aria-pressed:bg-[color-mix(in_oklab,var(--tool-tone,var(--info))_13%,transparent)] aria-pressed:text-(--tool-tone,var(--info-ink)) aria-pressed:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tool-tone,var(--info))_30%,transparent)] aria-pressed:hover:bg-[color-mix(in_oklab,var(--tool-tone,var(--info))_19%,transparent)]",
     // A narrow composer keeps a labelled tool's icon only.
     size === "label" &&
       "@max-[30rem]/prompt:size-8 @max-[30rem]/prompt:px-0 @max-[30rem]/prompt:pointer-coarse:size-10 @max-[30rem]/prompt:[&>[data-slot=prompt-input-button-label]]:sr-only",
@@ -1030,7 +1093,7 @@ export const PromptInputButton = ({
         <TooltipTrigger asChild>{button}</TooltipTrigger>
         <TooltipContent side={side}>
           {tooltipContent}
-          {shortcut && <span className="ml-2 text-muted-foreground">{shortcut}</span>}
+          {shortcut && <Kbd className="ml-1">{shortcut}</Kbd>}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
@@ -1274,7 +1337,7 @@ export const PromptInputUsage = ({
         </TooltipTrigger>
         <TooltipContent side="top">
           <span className="font-medium">{label}</span>
-          <span className="ml-2 tabular-nums opacity-80">
+          <span className="ml-2 tabular-nums">
             {formatCount(used)} / {formatCount(total)} · {percent}%
           </span>
         </TooltipContent>
@@ -1285,6 +1348,7 @@ export const PromptInputUsage = ({
 
 export type PromptInputSubmitProps = Omit<ComponentProps<"button">, "size"> & {
   status?: ChatStatus;
+  /** Stops the answer. Without it, `onClick` gets the click while an answer comes. */
   onStop?: () => void;
   submitLabel?: string;
   stopLabel?: string;
@@ -1294,7 +1358,13 @@ export type PromptInputSubmitProps = Omit<ComponentProps<"button">, "size"> & {
   size?: string;
 };
 
-/** Send, as a round button: disabled while the composer is empty, a stop square while streaming. */
+const FACE = "absolute inset-0 flex items-center justify-center transition-[opacity,scale] duration-fast ease-standard";
+const FACE_AWAY = "scale-50 opacity-0 motion-reduced:scale-100";
+
+/**
+ * Send, as a round button: disabled while the composer is empty. While an answer comes it turns into
+ * stop in place, under a thin turning ring; with `queue`, a draft turns it back into send.
+ */
 export const PromptInputSubmit = ({
   className,
   variant: _variant,
@@ -1302,7 +1372,7 @@ export const PromptInputSubmit = ({
   status: statusProp,
   onStop,
   onClick,
-  submitLabel = "Submit",
+  submitLabel = "Send",
   stopLabel = "Stop",
   children,
   disabled,
@@ -1313,63 +1383,63 @@ export const PromptInputSubmit = ({
   const state = usePromptInputState();
   const attachments = useContext(LocalAttachmentsContext);
   const status = statusProp ?? state?.status;
-  const isGenerating = status === "submitted" || status === "streaming";
+  const generating = status === "submitted" || status === "streaming";
   const empty = state !== null && !state.hasText && (attachments?.files.length ?? 0) === 0;
-  const isDisabled = disabled ?? (!isGenerating && empty);
-
-  let Icon = <ArrowUpIcon className="size-4 stroke-[2.5]" />;
-
-  if (status === "submitted") {
-    Icon = <Spinner className="size-4" />;
-  } else if (status === "streaming") {
-    Icon = <SquareIcon className="size-3 fill-current" />;
-  } else if (status === "error") {
-    Icon = <RotateCcwIcon className="size-4" />;
-  }
+  const stops = generating && !(state?.queue && !empty);
+  const canStop = Boolean(onStop ?? onClick);
+  const isDisabled = disabled ?? (stops ? !canStop : empty);
+  const label = stops ? stopLabel : submitLabel;
 
   const handleClick = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
-      if (isGenerating && onStop) {
+      if (stops && onStop) {
         e.preventDefault();
         onStop();
         return;
       }
       onClick?.(e);
     },
-    [isGenerating, onStop, onClick],
+    [stops, onStop, onClick],
   );
 
   return (
     <button
-      aria-label={isGenerating ? stopLabel : submitLabel}
-      title={isGenerating ? stopLabel : submitLabel}
+      aria-label={label}
+      title={label}
       data-slot="prompt-input-submit"
       data-status={status}
+      data-stop={(stops && canStop) || undefined}
       className={cn(
-        "press relative inline-flex size-8 shrink-0 items-center justify-center rounded-full outline-none pointer-coarse:size-10",
-        "transition-[background-color,color,scale,box-shadow,opacity] duration-fast ease-standard",
+        "relative inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none pointer-coarse:size-10",
+        "transition-[background-color,color,scale] duration-fast ease-standard hover:bg-primary/90 active:scale-95 motion-reduced:active:scale-100",
         "focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised",
-        "bg-primary text-primary-foreground shadow-[0_1px_2px_color-mix(in_oklab,var(--foreground)_22%,transparent)] hover:bg-primary/88",
-        "disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground/70 disabled:shadow-none",
-        isGenerating && "bg-foreground text-background hover:bg-foreground/85",
+        "disabled:pointer-events-none disabled:bg-muted disabled:text-subtle-foreground",
         className,
       )}
       disabled={isDisabled}
       onClick={handleClick}
-      type={isGenerating && onStop ? "button" : "submit"}
+      type={stops ? "button" : "submit"}
       {...props}
     >
-      {isGenerating ? (
+      {generating ? (
         <span
           aria-hidden
-          className="-inset-[3px] absolute animate-[spin_1.6s_linear_infinite] rounded-full bg-[conic-gradient(var(--primary),var(--chart-2),var(--info),transparent_75%)] [mask:radial-gradient(farthest-side,transparent_calc(100%-2px),var(--background)_calc(100%-1.5px))] motion-reduced:animate-none"
+          className="-inset-[3px] absolute animate-[spin_1.2s_linear_infinite] rounded-full bg-[conic-gradient(transparent_35%,var(--primary))] [mask:radial-gradient(farthest-side,transparent_calc(100%-2px),var(--background)_calc(100%-1.5px))] motion-reduced:animate-none"
         />
       ) : null}
       {children ?? (
-        // Send turns into stop with a pop, so the change is seen where the thumb is.
-        <span key={status ?? "ready"} className="inline-flex animate-pop-in">
-          {Icon}
-        </span>
+        <>
+          <span aria-hidden className={cn(FACE, stops && FACE_AWAY)}>
+            {status === "error" ? (
+              <RotateCcwIcon className="size-4" />
+            ) : (
+              <ArrowUpIcon className="size-4 stroke-[2.5]" />
+            )}
+          </span>
+          <span aria-hidden className={cn(FACE, !stops && FACE_AWAY)}>
+            <span className="size-2.5 rounded-[2px] bg-current" />
+          </span>
+        </>
       )}
     </button>
   );

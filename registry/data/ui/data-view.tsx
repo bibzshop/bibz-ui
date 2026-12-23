@@ -21,7 +21,7 @@ import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/registry/base/ui/sheet";
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/registry/base/ui/sheet";
 import { ArrowUpDown, Check, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -402,7 +402,7 @@ export function DataViews<T>({
       {searchable || facetMeta.length > 0 || sorts.length > 0 ? (
         <div data-slot="data-view-toolbar" className="flex flex-wrap items-center gap-2">
           {searchable ? (
-            <div className="relative w-full max-w-xs">
+            <div className="relative w-full sm:max-w-xs">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
@@ -411,6 +411,7 @@ export function DataViews<T>({
                   setPageIndex(0);
                 }}
                 placeholder={searchPlaceholder}
+                aria-label={searchPlaceholder}
                 className="h-8 pl-8 pr-7 text-xs"
               />
               {search ? (
@@ -421,7 +422,7 @@ export function DataViews<T>({
                     setSearch("");
                     setPageIndex(0);
                   }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -438,7 +439,7 @@ export function DataViews<T>({
                     <SlidersHorizontal className="size-3.5 text-muted-foreground" />
                     <span>{facet.label}</span>
                     {picked.length > 0 ? (
-                      <Badge variant="secondary" className="ml-0.5 h-4 rounded-sm px-1 font-mono text-[10px]">
+                      <Badge variant="secondary" className="ml-0.5 h-4 rounded-sm px-1 font-mono text-2xs">
                         {picked.length}
                       </Badge>
                     ) : null}
@@ -452,6 +453,7 @@ export function DataViews<T>({
                         <button
                           key={opt.value}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => toggleFacetValue(facet.id, opt.value)}
                           className={cn(
                             "flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-accent",
@@ -469,9 +471,7 @@ export function DataViews<T>({
                             </span>
                             <span className="truncate">{opt.label}</span>
                           </span>
-                          <span className="font-mono text-[10px] text-muted-foreground">
-                            {counts.get(opt.value) ?? 0}
-                          </span>
+                          <span className="font-mono text-2xs text-muted-foreground">{counts.get(opt.value) ?? 0}</span>
                         </button>
                       );
                     })}
@@ -489,7 +489,7 @@ export function DataViews<T>({
                 setPageIndex(0);
               }}
             >
-              <SelectTrigger size="sm" className="h-8 w-auto min-w-36 gap-1.5 text-xs">
+              <SelectTrigger size="sm" aria-label="Sort by" className="h-8 w-auto min-w-36 gap-1.5 text-xs">
                 <ArrowUpDown className="size-3.5 text-muted-foreground" />
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
@@ -514,17 +514,18 @@ export function DataViews<T>({
               key={`${chip.facetId}-${chip.value}`}
               type="button"
               onClick={() => toggleFacetValue(chip.facetId, chip.value)}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised surface-raised px-2.5 py-0.5 text-xs text-foreground transition-colors hover:bg-accent"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised surface-raised px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-accent"
             >
               <span className="text-muted-foreground">{chip.facetLabel}:</span>
               <span className="font-medium">{chip.label}</span>
-              <X className="size-3 text-muted-foreground" />
+              <X aria-hidden className="size-3 text-muted-foreground" />
+              <span className="sr-only">, remove filter</span>
             </button>
           ))}
           <button
             type="button"
             onClick={clearFilters}
-            className="px-1.5 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+            className="rounded-md px-1.5 py-1 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
           >
             Clear all
           </button>
@@ -583,7 +584,7 @@ export function DataViews<T>({
                   setPageIndex(0);
                 }}
               >
-                <SelectTrigger size="sm" className="h-7 w-16 text-xs">
+                <SelectTrigger size="sm" aria-label="Items per page" className="h-7 w-16 text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -629,12 +630,12 @@ export function DataViews<T>({
       {/* Shared detail sheet */}
       {renderDetail ? (
         <Sheet open={detailItem !== null} onOpenChange={(open) => !open && setDetailItem(null)}>
-          <SheetContent className="overflow-y-auto sm:max-w-md">
+          <SheetContent className="w-full sm:max-w-md">
             <SheetHeader>
               <SheetTitle>{detailItem && getDetailTitle ? getDetailTitle(detailItem) : "Details"}</SheetTitle>
               <SheetDescription className="sr-only">Item inspector</SheetDescription>
             </SheetHeader>
-            {detailItem ? <div className="mt-4">{renderDetail(detailItem, () => setDetailItem(null))}</div> : null}
+            <SheetBody>{detailItem ? renderDetail(detailItem, () => setDetailItem(null)) : null}</SheetBody>
           </SheetContent>
         </Sheet>
       ) : null}

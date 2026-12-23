@@ -95,9 +95,9 @@ export const props = [
   {
     name: "tone",
     type: '"reasoning" | "search" | "tool" | "code" | "error" | "done" | "approval"',
-    description: "ActivityStep: its accent; inferred from status, kind and verb when absent.",
+    description: "ActivityStep: tints its icon; neutral when absent.",
   },
-  { name: "effect", type: "ComponentEffect", description: "The header pill's material; inherits the global effect." },
+  { name: "effect", type: "ComponentEffect", description: "The header line's material; inherits the global effect." },
   { name: "live", type: "boolean", description: "Shimmering headline and elapsed time; folds a second after." },
   { name: "durationMs", type: "number", description: "Shown in the folded summary." },
   { name: "onOpenSources", type: "() => void", description: "A step's favicons were clicked." },

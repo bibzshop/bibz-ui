@@ -91,6 +91,8 @@ export interface SankeyChartProps extends Omit<React.ComponentProps<"div">, "chi
   nodePadding?: number;
   /** Accessible description for screen readers. */
   label?: string;
+  /** What stands in for the diagram when there is no node. Default "No flow to show yet". */
+  empty?: React.ReactNode;
   onNodeClick?: (node: SankeyNode) => void;
   onLinkClick?: (link: SankeyLink) => void;
 }
@@ -482,6 +484,7 @@ function SankeyChart({
   nodeWidth = 12,
   nodePadding = 16,
   label = "Sankey flow diagram",
+  empty = "No flow to show yet",
   onNodeClick,
   onLinkClick,
   className,
@@ -615,6 +618,22 @@ function SankeyChart({
 
   const patternFill = (id: string) => `url(#${id})`;
 
+  if (!nodes.length)
+    return (
+      <div
+        data-slot="sankey-chart"
+        data-empty=""
+        style={{ height }}
+        className={cn(
+          "grid w-full place-items-center rounded-(--card-radius) bg-surface-raised surface-raised p-4 text-center text-sm text-muted-foreground shadow-[0_0_0_1px_var(--color-line)]",
+          className,
+        )}
+        {...props}
+      >
+        {empty}
+      </div>
+    );
+
   return (
     <div
       data-slot="sankey-chart"
@@ -641,7 +660,7 @@ function SankeyChart({
           )}
           <span className="truncate">{readout?.title}</span>
           {readout?.subtitle && (
-            <span className="hidden truncate text-muted-foreground/70 @sm:inline">· {readout.subtitle}</span>
+            <span className="hidden truncate text-muted-foreground @sm:inline">· {readout.subtitle}</span>
           )}
         </p>
         <div className="mt-1 flex items-center gap-2.5">
@@ -653,9 +672,7 @@ function SankeyChart({
               prefix={valuePrefix}
               suffix={
                 valueSuffix ? (
-                  <span className="ml-1 text-[12px] font-normal tracking-normal text-muted-foreground">
-                    {valueSuffix}
-                  </span>
+                  <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">{valueSuffix}</span>
                 ) : undefined
               }
               from={0}
@@ -663,7 +680,7 @@ function SankeyChart({
             />
           </span>
           {readout?.share && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11.5px] font-medium text-muted-foreground tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
               <NumberRoll
                 value={readout.share.pct}
                 locale={locale}
@@ -678,7 +695,7 @@ function SankeyChart({
       </div>
       <div ref={containerRef} className="overflow-x-auto overflow-y-hidden overscroll-x-contain">
         <svg
-          role="img"
+          role="group"
           aria-label={label}
           width={drawWidth}
           height={height}
@@ -793,7 +810,7 @@ function SankeyChart({
                   }}
                   tabIndex={0}
                   role="button"
-                  aria-label={`${ln.node.label}: ${formatValue(ln.value)}`}
+                  aria-label={`${ln.node.label} ${formatValue(ln.value)}`}
                   data-slot="sankey-chart-node"
                   data-active={isFocused ? "true" : undefined}
                   className={cn(
@@ -830,7 +847,8 @@ function SankeyChart({
                       strokeLinejoin: "round",
                     }}
                   >
-                    {ln.node.label}
+                    {/* The space keeps the two lines apart in the spoken text. */}
+                    {`${ln.node.label} `}
                   </text>
                   {ln.height > 26 && (
                     <text
@@ -838,7 +856,7 @@ function SankeyChart({
                       y={ln.y + ln.height / 2 + 9}
                       dy="0.35em"
                       textAnchor={textAnchor}
-                      className="pointer-events-none fill-muted-foreground font-mono text-[10px] tabular-nums"
+                      className="pointer-events-none fill-muted-foreground font-mono text-2xs tabular-nums"
                       style={{
                         paintOrder: "stroke",
                         stroke: "var(--color-surface-raised)",

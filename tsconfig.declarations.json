@@ -1,0 +1,8 @@
+{
+  // The shipped sources as the package build compiles them: an exported type a
+  // declaration cannot name (TS4058, TS2742…) fails here and not at release.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "declaration": true, "types": [] },
+  "include": ["registry"],
+  "exclude": ["registry/*/demos", "registry/**/*.test.*", "registry/**/*.base-ui.*", "registry/**/*.ui-sdk.*"]
+}

@@ -29,9 +29,9 @@ export default function DescriptionListDemo() {
         </DescriptionDetails>
       </DescriptionItem>
       <DescriptionItem>
-        <DescriptionTerm>API key</DescriptionTerm>
+        <DescriptionTerm>Order ID</DescriptionTerm>
         <DescriptionDetails copyable className="font-mono text-xs">
-          sk_live_51HxQ2eK9vT7
+          ord_51HxQ2eK9vT7
         </DescriptionDetails>
       </DescriptionItem>
     </DescriptionList>

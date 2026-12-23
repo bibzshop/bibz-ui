@@ -114,7 +114,7 @@ function ToolTooltip({ label, shortcut, children }: { label: string; shortcut?: 
       <TooltipTrigger asChild>{children}</TooltipTrigger>
       <TooltipContent className="flex items-center gap-2">
         {label}
-        {shortcut ? <kbd className="font-mono text-[0.7rem] opacity-70">{shortcut}</kbd> : null}
+        {shortcut ? <kbd className="font-mono text-2xs">{shortcut}</kbd> : null}
       </TooltipContent>
     </Tooltip>
   );

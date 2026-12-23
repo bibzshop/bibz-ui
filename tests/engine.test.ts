@@ -22,6 +22,7 @@ import {
   staggerMax,
   TEXTURES,
 } from "@/registry/core/lib/engine";
+import { MOTION_DEFAULTS } from "@/registry/core/lib/motion";
 import { applyTheme, DEFAULT_THEME, parseTheme, themeEngine, themeToCss } from "@/registry/core/lib/theme";
 
 const presets = join(import.meta.dirname, "../registry/themes/presets");
@@ -208,6 +209,28 @@ describe("engine", () => {
     const css = themeToCss(parseTheme({ material: { id: "glass" }, animation: "calm" }));
     expect(css).toContain('data-material="glass"');
     expect(css).toContain("--surface-overlay-backdrop: blur(");
-    expect(css).toContain("--motion-duration-base: 240ms");
+    expect(css).toContain("--motion-duration-base: 220ms");
+  });
+
+  it("keeps the motion defaults equal in the stylesheet and in the script", () => {
+    const css = readFileSync(join(import.meta.dirname, "../registry/core/styles/roles.motion.css"), "utf8");
+    for (const [role, value] of Object.entries(MOTION_DEFAULTS)) {
+      const declared = new RegExp(`${role}:\\s*([^;]+);`).exec(css)?.[1];
+      expect(declared?.replace(/\s+/g, ""), role).toBe(value.replace(/\s+/g, ""));
+    }
+  });
+
+  it("never lets a palette's accent and a style's text read each other", () => {
+    // Clay and Tonal derive their text from `--accent-seed`; an accent that is the text
+    // would make the pair circular, and every text colour would be dropped.
+    const dir = join(import.meta.dirname, "../registry/core/styles/palettes");
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".css"))) {
+      const css = readFileSync(join(dir, file), "utf8");
+      if (/--primary:\s*var\(--text\)/.test(css)) expect(css, file).toMatch(/--accent-seed:\s*oklch\(/);
+    }
+    for (const skin of ["clay", "tonal"]) {
+      const css = readFileSync(join(import.meta.dirname, `../registry/core/styles/skins/${skin}.css`), "utf8");
+      expect(css, skin).not.toContain("from var(--primary)");
+    }
   });
 });

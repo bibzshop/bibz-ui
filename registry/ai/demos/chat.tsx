@@ -241,6 +241,7 @@ export default function ChatDemo() {
   }, [send]);
   return (
     <Chat
+      className="h-svh max-h-full"
       turns={chat.turns}
       status={chat.status}
       onSubmit={(m) => chat.send(m.text)}
@@ -351,6 +352,7 @@ export const props = [
   { name: "status", type: '"ready" | "submitted" | "streaming" | "error"' },
   { name: "onSubmit", type: "({ text, files }) => void | Promise<void>" },
   { name: "onStop", type: "() => void", description: "The send button turns into stop while it streams." },
+  { name: "queue", type: "boolean", default: "false", description: "Enter sends while an answer streams too." },
   { name: "onRegenerate", type: "() => void", description: "Regenerate the last answer." },
   { name: "onFeedback", type: '(turnKey, "up" | "down" | null) => void', description: "Thumbs under each answer." },
   { name: "suggestions / starters", type: "string[] / ChatStarter[]" },

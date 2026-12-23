@@ -183,6 +183,7 @@ function useBibzCalendar<TEvent extends object, TResource extends object>(props:
     components,
     eventPropGetter,
     formats,
+    messages,
     views = ["month", "week", "day", "agenda"],
     ...rest
   } = props;
@@ -243,8 +244,19 @@ function useBibzCalendar<TEvent extends object, TResource extends object>(props:
       move.kind === "date" && move.dir !== 0
         ? { transform: `translateX(${move.dir * 24}px)`, opacity: 0 }
         : { transform: "translateY(6px) scale(0.995)", opacity: 0 };
-    body.animate([from, { transform: "none", opacity: 1 }], { duration: 460, easing: EASE_OUT });
+    body.animate([from, { transform: "none", opacity: 1 }], { duration: 260, easing: EASE_OUT });
   }, [dateKey, view]);
+
+  // The library puts table roles on a time grid that is no table: its "row" holds no cell.
+  React.useLayoutEffect(() => {
+    const parts = rootRef.current?.querySelectorAll(
+      ".rbc-time-view :is([role=row], [role=rowgroup], [role=columnheader])",
+    );
+    for (const el of parts ?? []) {
+      el.removeAttribute("role");
+      el.removeAttribute("aria-sort");
+    }
+  });
 
   const agendaLength = (rest as { length?: number }).length ?? 30;
   const { events, startAccessor, endAccessor, culture } = rest;
@@ -262,6 +274,7 @@ function useBibzCalendar<TEvent extends object, TResource extends object>(props:
   const toolbarValue = React.useMemo<ToolbarContextValue>(() => ({ count, countLabel }), [count, countLabel]);
 
   const mergedComponents = React.useMemo(() => ({ toolbar: BigCalendarToolbar, ...components }), [components]);
+  const mergedMessages = React.useMemo(() => ({ allDay: "All day", ...messages }), [messages]);
   const mergedFormats = React.useMemo(() => ({ ...BIBZ_FORMATS, ...formats }), [formats]);
 
   const propGetter = React.useCallback(
@@ -298,6 +311,7 @@ function useBibzCalendar<TEvent extends object, TResource extends object>(props:
       onView: handleView,
       components: mergedComponents,
       formats: mergedFormats,
+      messages: mergedMessages,
       eventPropGetter: propGetter,
     },
   };
@@ -365,7 +379,7 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
       className="border-line flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b px-4 pt-4 pb-3 @md/big-calendar:px-5 @md/big-calendar:pt-5"
     >
       <div className="min-w-0">
-        <div className="text-muted-foreground text-[0.75rem] leading-5 @md/big-calendar:text-[0.8125rem]">
+        <div className="text-muted-foreground text-xs leading-5 @md/big-calendar:text-[0.8125rem]">
           {messages[view] ?? view}
         </div>
         <div
@@ -374,8 +388,8 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
         >
           {label}
         </div>
-        <div className="text-muted-foreground flex items-center gap-1 text-[0.6875rem] leading-5 tabular-nums @md/big-calendar:text-[0.75rem]">
-          <NumberRoll value={count} from={0} className="text-foreground/80 items-center font-medium" />
+        <div className="text-muted-foreground flex items-center gap-1 text-2xs leading-5 tabular-nums @md/big-calendar:text-xs">
+          <NumberRoll value={count} from={0} className="text-foreground items-center font-medium" />
           <span>{countLabel(count)}</span>
         </div>
       </div>
@@ -423,7 +437,7 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
                   tabIndex={active ? 0 : -1}
                   data-active={active || undefined}
                   onClick={() => onView(name)}
-                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-active:text-foreground relative h-6 rounded-full px-2.5 text-[0.71875rem] font-medium transition-colors duration-base outline-none focus-visible:ring-2"
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-active:text-foreground relative h-6 rounded-full px-2.5 text-xs font-medium transition-colors duration-base outline-none focus-visible:ring-2"
                 >
                   {active && (
                     <motion.span

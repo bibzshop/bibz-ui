@@ -21,8 +21,6 @@ import {
   ValueCell,
 } from "@/registry/data/ui/data-cells";
 
-export const layout = "padded";
-
 const NOW = new Date("2026-12-08T12:00:00Z");
 
 const STATUS = {

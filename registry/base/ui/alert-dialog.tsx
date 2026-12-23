@@ -1,16 +1,30 @@
 "use client";
 
-import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
+import { Dialog as AlertDialogPrimitive } from "radix-ui";
 /**
  * AlertDialog — a modal that asks to confirm or cancel an action.
  * Parts: AlertDialog, Trigger, Content (`size` default | sm), Header, Media, Title, Description, Footer, Action, Cancel.
+ *
+ * On Radix's Dialog: its AlertDialog is always modal, so it cannot live in a `container`. The rest of
+ * its contract is here: the role, focus on Cancel at open, no closing by a press outside.
  */
-import type * as React from "react";
+import * as React from "react";
+import { ContainerContext, containedPanel, modalPanel, modalScrim, useReturnFocus } from "@/registry/base/lib/overlay";
 import { Button } from "@/registry/base/ui/button";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
-function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
-  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
+function AlertDialog({
+  container,
+  ...props
+}: Omit<React.ComponentProps<typeof AlertDialogPrimitive.Root>, "modal"> & {
+  /** Keeps it inside this `relative` element instead of the window; the page around stays usable. */
+  container?: HTMLElement | null;
+}) {
+  return (
+    <ContainerContext.Provider value={container}>
+      <AlertDialogPrimitive.Root data-slot="alert-dialog" modal={container === undefined} {...props} />
+    </ContainerContext.Provider>
+  );
 }
 
 function AlertDialogTrigger({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Trigger>) {
@@ -18,19 +32,23 @@ function AlertDialogTrigger({ ...props }: React.ComponentProps<typeof AlertDialo
 }
 
 function AlertDialogPortal({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Portal>) {
-  return <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />;
+  const container = React.useContext(ContainerContext);
+  return <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" container={container} {...props} />;
 }
 
 function AlertDialogOverlay({ className, ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Overlay>) {
+  // Radix draws no scrim around a panel that is not modal; one kept in a container still wants it.
+  if (React.useContext(ContainerContext))
+    return (
+      <div
+        data-slot="alert-dialog-overlay"
+        data-state="open"
+        className={cn(modalScrim, "absolute", className)}
+        {...props}
+      />
+    );
   return (
-    <AlertDialogPrimitive.Overlay
-      data-slot="alert-dialog-overlay"
-      className={cn(
-        "fixed inset-0 z-50 bg-scrim surface-scrim data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0",
-        className,
-      )}
-      {...props}
-    />
+    <AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" className={cn(modalScrim, className)} {...props} />
   );
 }
 
@@ -38,27 +56,47 @@ function AlertDialogContent({
   className,
   size = "default",
   effect,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
+  children,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
+}: Omit<React.ComponentProps<typeof AlertDialogPrimitive.Content>, "onPointerDownOutside" | "onInteractOutside"> & {
   size?: "default" | "sm";
   /** Material surface effect modifier. */
   effect?: EffectProp;
 }) {
+  const contained = React.useContext(ContainerContext);
+  const focus = useReturnFocus(onCloseAutoFocus);
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
+        role="alertdialog"
         data-slot="alert-dialog-content"
         data-size={size}
         data-fx-surface=""
         {...effectProps(effect)}
         className={cn(
-          "group/alert-dialog-content fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-(--overlay-radius) border bg-surface-floating p-6 shadow-floating surface-floating duration-base data-[size=sm]:max-w-xs data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[size=default]:sm:max-w-lg",
+          modalPanel,
+          contained && containedPanel,
+          "group/alert-dialog-content grid gap-4 p-6 data-[size=default]:sm:max-w-lg data-[size=sm]:max-w-xs",
           effectClass(effect),
           className,
         )}
+        onOpenAutoFocus={(event) => {
+          onOpenAutoFocus?.(event);
+          const cancel = (event.currentTarget as HTMLElement).querySelector<HTMLElement>("[data-alert-cancel]");
+          if (event.defaultPrevented || !cancel) return;
+          event.preventDefault();
+          cancel.focus({ preventScroll: true });
+        }}
+        onCloseAutoFocus={focus.onCloseAutoFocus}
+        onInteractOutside={(event) => event.preventDefault()}
         {...props}
-      />
+      >
+        {focus.focusOrigin}
+        {children}
+      </AlertDialogPrimitive.Content>
     </AlertDialogPortal>
   );
 }
@@ -68,7 +106,7 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">)
     <div
       data-slot="alert-dialog-header"
       className={cn(
-        "grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-6 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]",
+        "grid gap-1.5 group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-cols-[auto_1fr] group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:gap-x-4 group-data-[size=sm]/alert-dialog-content:justify-items-center group-data-[size=sm]/alert-dialog-content:text-center",
         className,
       )}
       {...props}
@@ -94,7 +132,7 @@ function AlertDialogTitle({ className, ...props }: React.ComponentProps<typeof A
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
       className={cn(
-        "text-lg font-semibold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
+        "type-display text-lg leading-snug font-heading text-balance group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
         className,
       )}
       {...props}
@@ -109,7 +147,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-sm text-pretty text-muted-foreground", className)}
       {...props}
     />
   );
@@ -120,7 +158,7 @@ function AlertDialogMedia({ className, ...props }: React.ComponentProps<"div">) 
     <div
       data-slot="alert-dialog-media"
       className={cn(
-        "mb-2 inline-flex size-16 items-center justify-center rounded-md bg-muted sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-8",
+        "inline-flex size-10 items-center justify-center rounded-md bg-muted group-data-[size=default]/alert-dialog-content:row-span-2 group-data-[size=sm]/alert-dialog-content:mb-1.5 *:[svg:not([class*='size-'])]:size-5",
         className,
       )}
       {...props}
@@ -133,11 +171,11 @@ function AlertDialogAction({
   variant = "default",
   size = "default",
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Action> &
+}: React.ComponentProps<typeof AlertDialogPrimitive.Close> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
   return (
     <Button variant={variant} size={size} asChild>
-      <AlertDialogPrimitive.Action data-slot="alert-dialog-action" className={cn(className)} {...props} />
+      <AlertDialogPrimitive.Close data-slot="alert-dialog-action" className={cn(className)} {...props} />
     </Button>
   );
 }
@@ -147,11 +185,16 @@ function AlertDialogCancel({
   variant = "outline",
   size = "default",
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Cancel> &
+}: React.ComponentProps<typeof AlertDialogPrimitive.Close> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
   return (
     <Button variant={variant} size={size} asChild>
-      <AlertDialogPrimitive.Cancel data-slot="alert-dialog-cancel" className={cn(className)} {...props} />
+      <AlertDialogPrimitive.Close
+        data-slot="alert-dialog-cancel"
+        data-alert-cancel=""
+        className={cn(className)}
+        {...props}
+      />
     </Button>
   );
 }

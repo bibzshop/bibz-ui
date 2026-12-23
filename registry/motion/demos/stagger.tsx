@@ -1,26 +1,33 @@
+import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
 import { Stagger } from "@/registry/motion/ui/stagger";
 
 import { Replay } from "./shared/replay";
 
-const features = [
-  { name: "Themes", note: "11 styles" },
-  { name: "Icons", note: "5 sets" },
-  { name: "Motion", note: "7 presets" },
-  { name: "Effects", note: "Canvas, WebGL" },
-  { name: "Data", note: "Tables, charts" },
-  { name: "AI", note: "Chat, agents" },
-  { name: "Blocks", note: "Full pages" },
-  { name: "Patterns", note: "Ready cards" },
+const people = [
+  { name: "Mara Olsen", role: "Design lead", seen: "2 min" },
+  { name: "Idris Kaya", role: "Platform engineer", seen: "14 min" },
+  { name: "June Park", role: "Product manager", seen: "1 h" },
+  { name: "Tomas Reyes", role: "Support", seen: "3 h" },
+  { name: "Ines Carrow", role: "Writer", seen: "Mon" },
 ];
 
 export default function StaggerDemo() {
   return (
     <Replay>
-      <Stagger trigger="mount" className="grid w-full max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
-        {features.map((f) => (
-          <div key={f.name} className="rounded-(--card-radius) border border-line bg-surface-raised p-4">
-            <div className="text-sm font-semibold text-foreground">{f.name}</div>
-            <div className="mt-1 text-xs text-muted-foreground">{f.note}</div>
+      <Stagger
+        trigger="mount"
+        className="w-full max-w-md divide-y divide-line overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)"
+      >
+        {people.map((p) => (
+          <div key={p.name} className="flex items-center gap-3 px-4 py-3">
+            <Avatar>
+              <AvatarFallback>{p.name.slice(0, 1)}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <div className="truncate font-medium">{p.name}</div>
+              <div className="truncate text-sm text-muted-foreground">{p.role}</div>
+            </div>
+            <span className="text-sm text-muted-foreground tabular-nums">{p.seen}</span>
           </div>
         ))}
       </Stagger>
@@ -55,7 +62,11 @@ export const variants = {
 
 export const props = [
   { name: "effect", type: "RevealEffect", default: '"rise"', description: "Any Reveal effect." },
-  { name: "gap", type: "number", description: "ms between children. Default: the style's stagger × 1.6." },
+  {
+    name: "gap",
+    type: "number",
+    description: "ms between children. Default: the style's stagger × 0.9, shorter for long lists.",
+  },
   { name: "from", type: '"first" | "center" | "last" | "random"', default: '"first"' },
   { name: "grid", type: "[columns, rows]", description: "Spread the wave in 2D." },
   { name: "trigger", type: '"view" | "mount"', default: '"view"' },

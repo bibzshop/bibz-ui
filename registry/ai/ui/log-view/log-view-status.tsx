@@ -19,7 +19,7 @@ function LogViewStatusBar({ className, ...props }: React.ComponentProps<"div">) 
     <div
       data-slot="log-view-status-bar"
       className={cn(
-        "flex min-w-0 items-center gap-3 border-line border-t bg-muted/40 px-3 py-1 font-mono text-muted-foreground text-xs [&>[data-end]]:ml-auto",
+        "flex min-w-0 items-center gap-3 border-line border-t px-3 py-1 font-mono text-muted-foreground text-xs [&>[data-end]]:ml-auto",
         className,
       )}
       {...props}
@@ -68,7 +68,7 @@ function LogViewStatusState({
       className={cn("flex min-w-0 items-center gap-1.5", state === "error" && "text-destructive", className)}
       {...props}
     >
-      <span aria-hidden className={cn("size-2 shrink-0 rounded-full", DOT[state])} />
+      <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", DOT[state])} />
       <span className="truncate">{children}</span>
     </span>
   );

@@ -53,6 +53,7 @@ function PaginationLink({ className, isActive, size = "icon", effect, ...props }
           variant: isActive ? "outline" : "ghost",
           size,
         }),
+        "tabular-nums aria-disabled:pointer-events-none aria-disabled:opacity-50",
         effectClass(effect),
         className,
       )}

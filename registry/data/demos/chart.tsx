@@ -42,6 +42,7 @@ import {
   ChartCard,
   ChartCardHeader,
   ChartDelta,
+  ChartEmpty,
   ChartKey,
   ChartKeyItem,
   ChartReadout,
@@ -157,7 +158,7 @@ function YearOverYearChart({ mode: modeProp, compactCard = false }: { mode?: Cha
           <ChartReadoutLabel>{label}</ChartReadoutLabel>
           <ChartReadoutFigure>
             <ChartReadoutValue value={value} format={metric.format} locale="en" from={0} />
-            {index == null || now != null ? <ChartDelta value={pct(value, before)} /> : null}
+            {index == null || now != null ? <ChartDelta locale="en" value={pct(value, before)} /> : null}
           </ChartReadoutFigure>
           <ChartReadoutCompare>
             {index != null && now == null
@@ -280,7 +281,11 @@ function EarningsChart({ mode: modeProp, compactCard = false }: { mode?: ChartMo
           </ChartReadoutLabel>
           <ChartReadoutFigure>
             <ChartReadoutValue value={value} format={EUR} locale="en" from={0} />
-            {prev != null ? <ChartDelta value={pct(value, prev)} /> : <ChartDelta value={14.2} />}
+            {prev != null ? (
+              <ChartDelta locale="en" value={pct(value, prev)} />
+            ) : (
+              <ChartDelta locale="en" value={14.2} />
+            )}
           </ChartReadoutFigure>
           <ChartReadoutCompare>
             {index == null
@@ -506,7 +511,7 @@ function DonutChart({ mode: modeProp }: { mode?: ChartMode }) {
             </PieChart>
           </ChartContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
-            <span className="text-[11.5px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {focus ? spendConfig[focus.key as SpendKey].label : "Total"}
             </span>
             <NumberRoll
@@ -517,7 +522,7 @@ function DonutChart({ mode: modeProp }: { mode?: ChartMode }) {
               duration={700}
               className="text-[22px] leading-none font-medium tracking-[-0.03em]"
             />
-            <span className="text-[11px] text-muted-foreground tabular-nums">
+            <span className="text-2xs text-muted-foreground tabular-nums">
               {focus ? `${Math.round((focus.value / total) * 100)}% of spend` : "5 categories"}
             </span>
           </div>
@@ -588,7 +593,7 @@ function RadialChart({ mode: modeProp }: { mode?: ChartMode }) {
               from={0}
               className="text-[22px] leading-none font-medium tracking-[-0.03em]"
             />
-            <span className="mt-1 text-[11px] text-muted-foreground">on average</span>
+            <span className="mt-1 text-2xs text-muted-foreground">on average</span>
           </div>
         </div>
         <ChartKey className="flex-col items-start gap-2 text-[13px]">
@@ -604,7 +609,7 @@ function RadialChart({ mode: modeProp }: { mode?: ChartMode }) {
   );
 }
 
-/* ── combo ────────────────────────────────────────────────────────────── */
+/* ── two measures: one chart each, on the same months ─────────────────── */
 
 const COMBO = MONTHS.map((month, i) => ({
   month,
@@ -616,7 +621,7 @@ const comboConfig = {
   rate: { label: "Conversion", color: "var(--chart-1)" },
 } satisfies ChartConfig;
 
-function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
+function TwoMeasuresChart({ mode: modeProp }: { mode?: ChartMode }) {
   const mode = useChartMode(modeProp);
   const [index, setIndex] = React.useState<number | null>(null);
   const motion = useChartMotion();
@@ -629,7 +634,7 @@ function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
           <ChartReadoutLabel>{`Orders in ${MONTH_NAMES[index ?? COMBO.length - 1]}`}</ChartReadoutLabel>
           <ChartReadoutFigure>
             <ChartReadoutValue value={row.orders} locale="en" from={0} />
-            {before ? <ChartDelta value={pct(row.orders, before.orders)} /> : null}
+            {before ? <ChartDelta locale="en" value={pct(row.orders, before.orders)} /> : null}
           </ChartReadoutFigure>
           <ChartReadoutCompare>{`${row.rate.toFixed(2)}% of visits converted`}</ChartReadoutCompare>
         </ChartReadout>
@@ -644,17 +649,15 @@ function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
         config={comboConfig}
         mode={mode}
         reveal="rise"
-        className="aspect-auto h-52 w-full @md/chart-card:h-64"
+        className="aspect-auto h-40 w-full @md/chart-card:h-48"
       >
-        <ComposedChart data={COMBO} margin={{ top: 8, right: 0, left: 0, bottom: 0 }} barCategoryGap="28%">
+        <BarChart data={COMBO} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap="28%">
           <ChartPatternDefs />
           <CartesianGrid vertical={false} />
-          <XAxis dataKey="month" {...axisX} />
-          <YAxis yAxisId="orders" {...axisY} />
-          <YAxis yAxisId="rate" orientation="right" {...axisY} width={36} tickFormatter={(v: number) => `${v}%`} />
+          <XAxis dataKey="month" hide />
+          <YAxis {...axisY} />
           <ChartScrub onIndexChange={setIndex} />
           <Bar
-            yAxisId="orders"
             dataKey="orders"
             fill={mode === "dither" ? chartFill("orders", "dither") : "var(--color-orders)"}
             radius={[4, 4, 1, 1]}
@@ -666,8 +669,16 @@ function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
               <Cell key={r.month} fillOpacity={index == null || index === i ? 0.9 : 0.35} />
             ))}
           </Bar>
+        </BarChart>
+      </ChartContainer>
+      <ChartContainer config={comboConfig} mode={mode} reveal="rise" className="aspect-auto h-28 w-full">
+        <LineChart data={COMBO} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <CartesianGrid vertical={false} />
+          {/* `scale="band"` puts each point under the middle of its bar. */}
+          <XAxis dataKey="month" scale="band" {...axisX} />
+          <YAxis {...axisY} tickCount={3} tickFormatter={(v: number) => `${v}%`} />
+          <ChartScrub onIndexChange={setIndex} />
           <Line
-            yAxisId="rate"
             dataKey="rate"
             type="monotone"
             stroke="var(--color-rate)"
@@ -676,7 +687,7 @@ function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
             activeDot={chartActiveDot}
             {...motion}
           />
-        </ComposedChart>
+        </LineChart>
       </ChartContainer>
     </ChartCard>
   );
@@ -725,7 +736,17 @@ export const variants = {
   "Stacked areas": () => <StackedChart />,
   Donut: () => <DonutChart />,
   Radial: () => <RadialChart />,
-  Combo: () => <ComboChart />,
+  "Two measures": () => <TwoMeasuresChart />,
+  Empty: () => (
+    <ChartCard>
+      <ChartCardHeader>
+        <ChartReadout>
+          <ChartReadoutLabel>Revenue</ChartReadoutLabel>
+        </ChartReadout>
+      </ChartCardHeader>
+      <ChartEmpty className="aspect-auto h-56">No sale yet. The first one draws the chart.</ChartEmpty>
+    </ChartCard>
+  ),
   "Every mode": () => (
     <div className="@container flex w-full flex-col gap-5">
       {MODES.map((m) => (
@@ -754,7 +775,7 @@ export const variants = {
   ),
   Radar: () => (
     <ChartContainer config={telemetryConfig} mode="dot" className="mx-auto aspect-square h-72">
-      <RadarChart data={TELEMETRY}>
+      <RadarChart data={TELEMETRY} outerRadius="68%">
         <ChartPatternDefs />
         <PolarGrid />
         <PolarAngleAxis dataKey="metric" />
@@ -806,6 +827,11 @@ export const props = [
     name: "ChartCard / ChartCardHeader",
     type: "component",
     description: "Hairline card that is its own container query; header row for readout and actions.",
+  },
+  {
+    name: "ChartEmpty",
+    type: "component",
+    description: "Stands in for `ChartContainer` when there is no data; give it the same size.",
   },
   {
     name: "ChartReadout…",

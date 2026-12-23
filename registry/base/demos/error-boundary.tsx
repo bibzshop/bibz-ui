@@ -8,7 +8,7 @@ function Chart({ broken }: { broken: boolean }) {
   return (
     <div className="flex h-32 items-end gap-1.5 rounded-(--card-radius) border border-line p-4">
       {[40, 65, 30, 80, 55, 90, 70].map((h, i) => (
-        <span key={i} className="flex-1 rounded-t-sm bg-primary/70" style={{ height: `${h}%` }} />
+        <span key={i} className="flex-1 rounded-t-sm bg-primary/25" style={{ height: `${h}%` }} />
       ))}
     </div>
   );
@@ -41,7 +41,7 @@ export default function ErrorBoundaryDemo() {
         <ErrorBoundary
           fallback={({ reset }) => (
             <Button size="sm" variant="ghost" onClick={reset}>
-              Request failed — retry
+              Request failed. Retry
             </Button>
           )}
         >

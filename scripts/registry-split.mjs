@@ -19,28 +19,24 @@
  * r/ (the default library) and each library's folder (r/radix/, r/base-ui/,
  * r/ui-sdk/, written by registry-primitives.mjs) are split the same way; the
  * re-exports point at the package's tree for that library
- * (`@bibzshop/ui/base-ui/base/ui/dialog`; the default's has no prefix), except the
- * core files all libraries share (`@bibzshop/ui/core/lib/theme`).
+ * (`@bibzshop/ui/base-ui/base/ui/dialog`; the default's has no prefix), except for the
+ * files all libraries share (`@bibzshop/ui/core/lib/theme`).
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { coreOn, PRIMITIVES } from "./primitives/index.mjs";
+import { FAMILIES } from "../packages/ui/scripts/sources.mjs";
+import { PRIMITIVES, treeOn } from "./primitives/index.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PKG = "@bibzshop/ui";
 const pkg = JSON.parse(readFileSync(join(root, "packages/ui/package.json"), "utf8"));
 const { version } = pkg;
-/** Optional peers of the package (the 3D stack): a following item installs the ones it uses itself. */
+/** Optional peers of the package (editor, charts, 3D…): a following item installs the ones it uses itself. */
 const OPTIONAL_PEERS = new Set(
   Object.entries(pkg.peerDependenciesMeta ?? {})
     .filter(([, meta]) => meta?.optional)
     .map(([name]) => name),
-);
-// The families @bibzshop/ui builds (packages/ui/scripts/build.mjs).
-const buildScript = readFileSync(join(root, "packages/ui/scripts/build.mjs"), "utf8");
-const FAMILIES = new Set(
-  [...buildScript.match(/const FAMILIES = \[([^\]]+)\]/)[1].matchAll(/"([a-z-]+)"/g)].map((m) => m[1]),
 );
 export const SRC = "-src";
 
@@ -48,8 +44,8 @@ const depName = (d) => (d.startsWith("@") ? `@${d.slice(1).split("@")[0]}` : d.s
 
 /**
  * What a following item installs: the package, plus those of its own npm
- * dependencies the package only declares as optional peers (three.js and
- * react-three for the 3D family), at the registry's exact version.
+ * dependencies the package only declares as optional peers (recharts for the chart,
+ * TipTap for the editor, `@types/…` included), at the registry's exact version.
  */
 export function thinDependencies(dependencies = [], pkgVersion, optionalPeers) {
   return [`${PKG}@^${pkgVersion}`, ...dependencies.filter((d) => optionalPeers.has(depName(d)))];
@@ -57,7 +53,7 @@ export function thinDependencies(dependencies = [], pkgVersion, optionalPeers) {
 
 const familyOf = (path) => /^registry\/([^/]+)\//.exec(path)?.[1];
 const inPackage = (item) =>
-  (item.files ?? []).length > 0 && item.files.every((f) => FAMILIES.has(familyOf(f.path) ?? ""));
+  (item.files ?? []).length > 0 && item.files.every((f) => FAMILIES.includes(familyOf(f.path) ?? ""));
 
 /** The re-export that stands in for one file of the package. */
 function thinFile(file, name, lib) {
@@ -65,10 +61,11 @@ function thinFile(file, name, lib) {
   const rel = file.path.slice(`registry/${family}/`.length);
   const head = `Bibz UI: follows ${PKG}. To own this code instead: npx shadcn@latest add @bibz/${name}${SRC} -o`;
   if (/\.tsx?$/.test(rel)) {
-    const client = /^\s*["']use client["']/.test(file.content ?? "") ? `"use client";\n\n` : "";
     const stem = rel.replace(/\.tsx?$/, "");
-    const tree = family === "core" && !lib.core.has(stem) ? "" : lib.path;
-    return `${client}// ${head}\nexport * from "${PKG}/${tree}${family}/${stem}";\n`;
+    // A file no primitive library changes is shipped once, in the default tree.
+    const tree = lib.own.has(`${family}/${stem}`) ? lib.path : "";
+    // No "use client" here: the package's file says it, and Next refuses `export *` next to it.
+    return `// ${head}\nexport * from "${PKG}/${tree}${family}/${stem}";\n`;
   }
   if (rel.endsWith(".css")) {
     // The theme's entry stylesheet brings the package's whole sheet: tokens, palettes,
@@ -113,10 +110,14 @@ function split(out, lib) {
     };
     writeFileSync(join(out, `${src.name}.json`), `${JSON.stringify(src, null, 2)}\n`);
 
-    const { devDependencies: _dev, ...rest } = item;
+    const { devDependencies, ...rest } = item;
     const thin = {
       ...rest,
-      dependencies: thinDependencies(item.dependencies, version, OPTIONAL_PEERS),
+      dependencies: thinDependencies(
+        [...(item.dependencies ?? []), ...(devDependencies ?? [])],
+        version,
+        OPTIONAL_PEERS,
+      ),
       files: item.files.map((f) => ({ ...f, content: thinFile(f, item.name, lib) })),
     };
     writeFileSync(file, `${JSON.stringify(thin, null, 2)}\n`);
@@ -141,7 +142,7 @@ function split(out, lib) {
   );
 }
 
-const libraryOf = (p) => ({ id: p.id, path: p.path, core: coreOn(p.id) });
+const libraryOf = (p) => ({ id: p.id, path: p.path, own: treeOn(p.id) });
 // Run as a script (registry:build); imported, it only lends `thinDependencies`.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   split(join(root, "apps/site/public/r"), libraryOf(PRIMITIVES.find((p) => p.default)));

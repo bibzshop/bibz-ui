@@ -11,7 +11,7 @@
 "use client";
 
 import * as React from "react";
-
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { cn } from "@/registry/core/lib/utils";
 import {
   Graph,
@@ -212,6 +212,8 @@ export function GraphKnowledge({ nodes, edges, title = "Knowledge map", classNam
     return g;
   }, [nodes, edges]);
 
+  const phone = useIsMobile();
+
   return (
     <section data-slot="graph-knowledge" className={cn("flex flex-col gap-3", className)} {...props}>
       <header className="flex flex-wrap items-baseline justify-between gap-2">
@@ -222,9 +224,9 @@ export function GraphKnowledge({ nodes, edges, title = "Knowledge map", classNam
       </header>
       <Graph
         graph={graph}
-        nodeSize={{ by: "degree", range: [3, 16] }}
+        nodeSize={{ by: "degree", range: phone ? [1.5, 9] : [3, 14] }}
         edgeSize={{ by: "weight", range: [0.5, 2] }}
-        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)]"
+        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)] max-sm:h-[30rem]"
       >
         <GraphLayout autoStart={false} types={["force", "circlepack", "circular"]} iterations={180} />
         <GraphPanel position="top-left" variant="plain">

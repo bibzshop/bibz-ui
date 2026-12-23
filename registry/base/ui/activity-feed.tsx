@@ -36,6 +36,8 @@ export interface ActivityFeedProps extends React.ComponentProps<"ol"> {
   groupByDay?: boolean;
   formatDay?: (day: Date) => string;
   formatTime?: (time: Date) => string;
+  /** Locale of the default day and time formats. */
+  locale?: string;
   /** Material surface effect modifier. */
   effect?: EffectProp;
 }
@@ -43,13 +45,13 @@ export interface ActivityFeedProps extends React.ComponentProps<"ol"> {
 const sameDay = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-function defaultFormatDay(day: Date) {
+function defaultFormatDay(day: Date, locale?: string) {
   const now = new Date();
   if (sameDay(day, now)) return "Today";
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
   if (sameDay(day, yesterday)) return "Yesterday";
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale, {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -57,16 +59,17 @@ function defaultFormatDay(day: Date) {
   }).format(day);
 }
 
-const defaultFormatTime = (time: Date) =>
-  new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(time);
+const defaultFormatTime = (time: Date, locale?: string) =>
+  new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(time);
 
 function ActivityFeed({
   className,
   variant = "default",
   events,
   groupByDay = false,
-  formatDay = defaultFormatDay,
-  formatTime = defaultFormatTime,
+  formatDay,
+  formatTime,
+  locale,
   effect,
   children,
   ...props
@@ -85,7 +88,9 @@ function ActivityFeed({
           <ActivityFeedContent>
             <ActivityFeedHeader>
               <ActivityFeedTitle>{event.title}</ActivityFeedTitle>
-              <ActivityFeedTime dateTime={time.toISOString()}>{formatTime(time)}</ActivityFeedTime>
+              <ActivityFeedTime dateTime={time.toISOString()}>
+                {formatTime ? formatTime(time) : defaultFormatTime(time, locale)}
+              </ActivityFeedTime>
             </ActivityFeedHeader>
             {event.body ? <ActivityFeedBody>{event.body}</ActivityFeedBody> : null}
           </ActivityFeedContent>
@@ -102,7 +107,10 @@ function ActivityFeed({
       }
       let index = 0;
       content = groups.map((group) => (
-        <ActivityFeedGroup key={group.key} label={formatDay(group.day)}>
+        <ActivityFeedGroup
+          key={group.key}
+          label={formatDay ? formatDay(group.day) : defaultFormatDay(group.day, locale)}
+        >
           {group.events.map((event) => item(event, index++))}
         </ActivityFeedGroup>
       ));
@@ -174,7 +182,7 @@ const TONE: Record<Tone, { dot: string; badge: string }> = {
   primary: { dot: "bg-primary", badge: "bg-primary text-primary-foreground" },
   info: { dot: "bg-info", badge: "bg-info/10 text-info" },
   success: { dot: "bg-success", badge: "bg-success/10 text-success" },
-  warning: { dot: "bg-warning", badge: "bg-warning/15 text-warning-ink dark:text-warning" },
+  warning: { dot: "bg-warning", badge: "bg-warning/15 text-warning" },
   danger: { dot: "bg-destructive", badge: "bg-destructive/10 text-destructive" },
 };
 
@@ -228,7 +236,7 @@ function ActivityFeedHeader({ className, ...props }: React.ComponentProps<"div">
   return (
     <div
       data-slot="activity-feed-header"
-      className={cn("flex min-w-0 flex-wrap items-baseline justify-between gap-x-3", className)}
+      className={cn("flex min-w-0 items-baseline justify-between gap-x-3", className)}
       {...props}
     />
   );
@@ -238,7 +246,7 @@ function ActivityFeedTitle({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="activity-feed-title"
-      className={cn("min-w-0 text-foreground [&_strong]:font-medium", className)}
+      className={cn("min-w-0 flex-1 text-pretty text-foreground [&_strong]:font-medium", className)}
       {...props}
     />
   );

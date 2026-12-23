@@ -22,7 +22,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/registry/base/ui/fi
 import { Input } from "@/registry/base/ui/input";
 import { Label } from "@/registry/base/ui/label";
 import { PasswordInput } from "@/registry/base/ui/password-input";
-import { Fingerprint, KeyRound, Mail, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
+import { Fingerprint, GitBranch, Mail, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
@@ -50,7 +50,7 @@ function Monogram({ letter }: { letter: string }) {
   return (
     <span
       aria-hidden
-      className="flex size-4 items-center justify-center rounded-sm bg-foreground text-[0.6rem] font-bold text-background"
+      className="flex size-4 items-center justify-center rounded-sm bg-foreground text-2xs font-bold text-background"
     >
       {letter}
     </span>
@@ -59,7 +59,7 @@ function Monogram({ letter }: { letter: string }) {
 
 const PROVIDERS: AuthProviderOption[] = [
   { id: "google", label: "Google", icon: <Monogram letter="G" /> },
-  { id: "github", label: "GitHub", icon: <Monogram letter="H" /> },
+  { id: "github", label: "GitHub", icon: <GitBranch aria-hidden /> },
 ];
 
 const BRAND = <AuthBrand logo={<NotebookPen />} name="Fieldnote" />;
@@ -99,6 +99,7 @@ export interface AuthLoginValues {
 }
 
 export interface AuthLoginLabels {
+  /** A short line above the title; empty by default. */
   step: string;
   title: string;
   description: string;
@@ -129,9 +130,9 @@ export interface AuthLoginLabels {
 }
 
 export const AUTH_LOGIN_LABELS: AuthLoginLabels = {
-  step: "Welcome back",
+  step: "",
   title: "Sign in to Fieldnote",
-  description: "Use your work email, or continue with your provider.",
+  description: "",
   email: "Email",
   password: "Password",
   remember: "Keep me signed in for 30 days",
@@ -143,7 +144,7 @@ export const AUTH_LOGIN_LABELS: AuthLoginLabels = {
   magicSubmit: "Email me a link",
   magicSubmitting: "Sending…",
   usePassword: "Use a password instead",
-  useMagicLink: "Email me a sign-in link instead",
+  useMagicLink: "Email me a link instead",
   passkey: "Sign in with a passkey",
   continueWith: (provider) => `Continue with ${provider}`,
   divider: "or",
@@ -317,9 +318,11 @@ export function AuthLogin({
       className={className}
     >
       <AuthHeader>
-        <AuthStep>{l.step}</AuthStep>
+        {l.step ? <AuthStep>{l.step}</AuthStep> : null}
         <AuthTitle>{magic ? l.magicTitle : l.title}</AuthTitle>
-        <AuthDescription>{magic ? l.magicDescription : l.description}</AuthDescription>
+        {magic || l.description ? (
+          <AuthDescription>{magic ? l.magicDescription : l.description}</AuthDescription>
+        ) : null}
       </AuthHeader>
 
       {providers.length > 0 || onPasskey ? (
@@ -412,17 +415,7 @@ export function AuthLogin({
         </AuthSubmit>
         {onMagicLink ? (
           <AuthLink className="self-center" onClick={() => setMode(magic ? "password" : "magic-link")}>
-            {magic ? (
-              <span className="inline-flex items-center gap-1.5">
-                <KeyRound aria-hidden className="size-3.5" />
-                {l.usePassword}
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5">
-                <Mail aria-hidden className="size-3.5" />
-                {l.useMagicLink}
-              </span>
-            )}
+            {magic ? l.usePassword : l.useMagicLink}
           </AuthLink>
         ) : null}
       </form>

@@ -1,12 +1,19 @@
 import { Ascii } from "@/registry/fx/ui/ascii";
 
+const FRAME = "relative h-48 overflow-hidden rounded-(--card-radius) border border-line";
+
 export default function AsciiDemo() {
   return (
-    <div className="relative flex h-full items-center justify-center p-8">
-      <Ascii cellSize={12} wave={0.6} opacity={0.8} />
-      <div className="relative rounded-(--card-radius) border border-line bg-surface-raised px-6 py-4 text-center shadow-(--card-shadow)">
-        <div className="font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">text mode</div>
-        <div className="mt-1 text-2xl font-semibold type-display">Glyphs as a texture</div>
+    <div className="relative flex h-full min-h-[inherit] flex-col items-center justify-center p-6 text-center">
+      <Ascii cellSize={11} wave={0.6} opacity={0.85} shape="edges" />
+      <div className="relative max-w-60 sm:max-w-md">
+        <h3 className="text-3xl font-semibold text-balance type-display sm:text-4xl">The terminal, for teams</h3>
+        <p className="mt-3 text-pretty text-muted-foreground">
+          Share a session, replay it, and pick up where they left off.
+        </p>
+        <code className="mt-6 inline-block rounded-(--button-radius) border border-line bg-surface-raised px-3 py-2 font-mono text-sm">
+          npx relay join atlas-7
+        </code>
       </div>
     </div>
   );
@@ -16,22 +23,22 @@ export const layout = "fullscreen";
 
 export const variants = {
   "Dense ramp": () => (
-    <div className="h-48">
+    <div className={FRAME}>
       <Ascii cellSize={9} ramp=" .'`^,:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$" opacity={0.7} />
     </div>
   ),
   "Big blocks": () => (
-    <div className="h-48">
+    <div className={FRAME}>
       <Ascii cellSize={22} ramp=" ░▒▓█" wave={0.9} opacity={0.6} />
     </div>
   ),
-  "Persona hue": () => (
-    <div className="h-48">
+  Hue: () => (
+    <div className={FRAME}>
       <Ascii hue={250} cellSize={14} opacity={0.8} />
     </div>
   ),
   "Soft mask": () => (
-    <div className="h-48">
+    <div className={FRAME}>
       <Ascii shape="soft" cellSize={12} opacity={0.9} />
     </div>
   ),

@@ -457,7 +457,7 @@ function Sparkline({
         <span
           aria-hidden
           data-slot="sparkline-readout"
-          className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-sm bg-surface-raised surface-raised px-1 py-px text-[10px] leading-tight font-medium whitespace-nowrap text-foreground tabular-nums shadow-[0_0_0_1px_var(--color-line)]"
+          className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-sm bg-surface-raised surface-raised px-1 py-px text-2xs leading-tight font-medium whitespace-nowrap text-foreground tabular-nums shadow-[0_0_0_1px_var(--color-line)]"
           style={{ left: Math.max(14, Math.min(w - 14, point[0])) }}
         >
           {labels?.[active] ? <span className="text-muted-foreground">{labels[active]} </span> : null}
@@ -722,7 +722,7 @@ function ProgressRing({
       {children != null && (
         <span
           data-slot="progress-ring-label"
-          className="absolute inset-0 flex items-center justify-center text-center text-[0.65rem] leading-none font-medium text-foreground tabular-nums"
+          className="absolute inset-0 flex items-center justify-center text-center text-2xs leading-none font-medium text-foreground tabular-nums"
         >
           {children}
         </span>
@@ -935,7 +935,7 @@ const DELTA_TINT = {
   neutral: { chip: "bg-muted text-muted-foreground", text: "text-muted-foreground" },
   success: { chip: "bg-success/10 text-success", text: "text-success" },
   destructive: { chip: "bg-destructive/10 text-destructive", text: "text-destructive" },
-  warning: { chip: "bg-warning/15 text-warning-ink", text: "text-warning-ink" },
+  warning: { chip: "bg-warning/15 text-warning", text: "text-warning" },
   info: { chip: "bg-info/12 text-info", text: "text-info" },
 } as const;
 
@@ -1065,7 +1065,7 @@ function Heatmap({
           <React.Fragment key={rowLabels[r] ?? r}>
             <span
               data-slot="heatmap-row-label"
-              className="pr-1.5 text-[0.65rem] leading-none text-muted-foreground self-center"
+              className="pr-1.5 text-2xs leading-none text-muted-foreground self-center"
             >
               {rowLabels[r]}
             </span>
@@ -1102,7 +1102,7 @@ function Heatmap({
           <span
             key={c}
             data-slot="heatmap-column-label"
-            className="overflow-visible text-[0.65rem] leading-none whitespace-nowrap text-muted-foreground"
+            className="overflow-visible text-2xs leading-none whitespace-nowrap text-muted-foreground"
           >
             {l}
           </span>

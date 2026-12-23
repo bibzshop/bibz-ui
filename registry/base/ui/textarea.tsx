@@ -6,12 +6,13 @@
  */
 import * as React from "react";
 
+import { fieldStates, fieldSurface } from "@/registry/base/lib/field-styles";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type TextareaSize = "sm" | "md" | "lg";
 
 const TEXTAREA_SIZE_CLASS: Record<TextareaSize, string> = {
-  sm: "min-h-14 px-2.5 py-1.5 text-xs",
+  sm: "min-h-14 px-2.5 py-1.5 text-base md:text-xs",
   md: "min-h-16 px-3 py-2 text-base md:text-sm",
   lg: "min-h-24 px-3.5 py-2.5 text-base",
 };
@@ -79,13 +80,16 @@ function Textarea({
       ref={setRefs}
       data-slot="textarea"
       data-size={size}
+      data-field=""
       value={value}
       defaultValue={defaultValue}
       maxLength={maxLength}
       onChange={handleChange}
       {...effectProps(effect)}
       className={cn(
-        "flex w-full rounded-(--field-radius) border border-input bg-field shadow-(--field-shadow) transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard outline-none placeholder:text-muted-foreground hover:border-line-strong focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
+        "flex w-full placeholder:text-muted-foreground",
+        fieldSurface,
+        fieldStates,
         autoResize && "field-sizing-content resize-none",
         TEXTAREA_SIZE_CLASS[size],
         effectClass(effect),
@@ -102,11 +106,8 @@ function Textarea({
       {field}
       <div
         data-slot="textarea-count"
-        aria-live="polite"
-        className={cn(
-          "self-end font-mono text-xs tabular-nums",
-          nearLimit ? "text-destructive" : "text-muted-foreground",
-        )}
+        aria-live={nearLimit ? "polite" : "off"}
+        className={cn("self-end text-xs tabular-nums", nearLimit ? "text-destructive" : "text-muted-foreground")}
       >
         {maxLength !== undefined ? `${length} / ${maxLength}` : length}
       </div>

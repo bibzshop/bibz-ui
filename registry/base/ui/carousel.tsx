@@ -3,7 +3,8 @@
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
 /**
  * Carousel — a horizontal or vertical slider (Embla).
- * Props: `orientation`, `opts`, `plugins`, `setApi`. Parts: Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext.
+ * Props: `orientation`, `opts`, `plugins`, `setApi`. Parts: Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, CarouselDots.
+ * Arrow keys move it (up and down when vertical); under reduced motion it jumps.
  */
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
@@ -32,6 +33,8 @@ type CarouselContextProps = {
   canScrollPrev: boolean;
   canScrollNext: boolean;
 } & CarouselProps;
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null);
 
@@ -72,24 +75,29 @@ function Carousel({
   }, []);
 
   const scrollPrev = React.useCallback(() => {
-    api?.scrollPrev();
+    api?.scrollPrev(reducedMotion());
   }, [api]);
 
   const scrollNext = React.useCallback(() => {
-    api?.scrollNext();
+    api?.scrollNext(reducedMotion());
   }, [api]);
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === "ArrowLeft") {
+      // The arrows belong to the field, the slider or the menu that has the focus.
+      if (
+        (event.target as HTMLElement).closest("input, textarea, select, [contenteditable], [role=slider], [role=tab]")
+      )
+        return;
+      if (event.key === (orientation === "vertical" ? "ArrowUp" : "ArrowLeft")) {
         event.preventDefault();
         scrollPrev();
-      } else if (event.key === "ArrowRight") {
+      } else if (event.key === (orientation === "vertical" ? "ArrowDown" : "ArrowRight")) {
         event.preventDefault();
         scrollNext();
       }
     },
-    [scrollPrev, scrollNext],
+    [scrollPrev, scrollNext, orientation],
   );
 
   React.useEffect(() => {
@@ -104,7 +112,8 @@ function Carousel({
     api.on("select", onSelect);
 
     return () => {
-      api?.off("select", onSelect);
+      api.off("reInit", onSelect);
+      api.off("select", onSelect);
     };
   }, [api, onSelect]);
 
@@ -220,4 +229,40 @@ function CarouselNext({
   );
 }
 
-export { Carousel, type CarouselApi, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious };
+/** One dot per stop; the current one stretches. Click to go there. */
+function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
+  const { api } = useCarousel();
+  const [state, setState] = React.useState({ count: 0, selected: 0 });
+
+  React.useEffect(() => {
+    if (!api) return;
+    const update = () => setState({ count: api.scrollSnapList().length, selected: api.selectedScrollSnap() });
+    update();
+    api.on("reInit", update);
+    api.on("select", update);
+    return () => {
+      api.off("reInit", update);
+      api.off("select", update);
+    };
+  }, [api]);
+
+  if (state.count < 2) return null;
+  return (
+    <div data-slot="carousel-dots" className={cn("flex items-center justify-center pt-2", className)} {...props}>
+      {Array.from({ length: state.count }, (_, index) => (
+        <button
+          key={index}
+          type="button"
+          aria-label={`Go to slide ${index + 1} of ${state.count}`}
+          aria-current={index === state.selected || undefined}
+          onClick={() => api?.scrollTo(index, reducedMotion())}
+          className="group/dot flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <span className="h-1.5 w-4 origin-center scale-x-[0.375] rounded-full bg-foreground/20 transition-[scale,background-color] duration-base ease-standard group-hover/dot:bg-foreground/40 group-aria-current/dot:scale-x-100 group-aria-current/dot:bg-foreground motion-reduced:transition-none" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export { Carousel, type CarouselApi, CarouselContent, CarouselDots, CarouselItem, CarouselNext, CarouselPrevious };

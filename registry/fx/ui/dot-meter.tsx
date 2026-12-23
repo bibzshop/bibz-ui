@@ -1,9 +1,8 @@
 "use client";
 
-import { motion } from "motion/react";
 /**
- * DotMeter — an animated dot-matrix quota and multi-goal meter where dots pour
- * in like grains with staggered spring/opacity timing.
+ * DotMeter — a dot-matrix meter for one quota or a stack of goals. Dots fill
+ * column by column and pop in on mount and when the value grows.
  *
  *   // Single value
  *   <DotMeter value={72} max={100} label="Compute quota" tone="auto" />
@@ -18,11 +17,10 @@ import { motion } from "motion/react";
  *     <DotMeterReadout />
  *   </DotMeter>
  *
- * Uses `motion/react` with `useMotionPreset()` and pure theme tokens.
+ * Plain CSS (`animate-cell-in`): a grid of 300 dots costs no JavaScript frame.
  */
 import * as React from "react";
 
-import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
 
 export type DotMeterTone =
@@ -179,19 +177,12 @@ function DotBand({
   hoveredCol,
   onHover,
 }: DotBandProps) {
-  const preset = useMotionPreset();
   const ratio = clamp01(item.max > 0 ? item.value / item.max : 0);
   const resolvedTone = resolveTone(item.tone, ratio);
   const toneColor = TONE_COLOR[resolvedTone];
-  const totalCells = columns * rows;
-  const litCount = Math.round(ratio * totalCells);
+  const litCount = Math.round(ratio * columns * rows);
   const percent = Math.round(ratio * 100);
   const { dot, gap } = SIZE_SPECS[size];
-  const shouldAnimate = animated && !preset.reduced;
-
-  // Spread grain-pour stagger evenly across lit cells, capped at ~0.55s per band.
-  const maxDelay = Math.min(0.55, Math.max(0.18, litCount * 0.008));
-  const bandOffset = bandIndex * 0.08;
 
   return (
     <div
@@ -230,48 +221,42 @@ function DotBand({
           gap: `${gap}px`,
         }}
       >
-        {Array.from({ length: rows }, (_, row) =>
-          Array.from({ length: columns }, (__, col) => {
-            // Fill left-to-right, settling bottom-to-top within each column like poured grains.
-            const fillIndex = col * rows + (rows - 1 - row);
-            const lit = fillIndex < litCount;
-            const isFrontier = lit && fillIndex >= Math.max(0, litCount - rows);
-            const isColHovered = hoveredCol === col;
-            const delay = lit && litCount > 0 ? bandOffset + (fillIndex / Math.max(1, litCount)) * maxDelay : 0;
-
-            return (
-              <motion.span
-                key={`${row}-${col}`}
-                data-lit={lit ? "true" : "false"}
-                initial={shouldAnimate && lit ? { opacity: 0.12, scale: 0.35, y: -3 } : false}
-                animate={{
-                  opacity: lit ? (isFrontier ? 1 : 0.88) : isColHovered ? 0.35 : 0.16,
-                  scale: isColHovered ? 1.24 : 1,
-                  y: 0,
-                }}
-                transition={
-                  shouldAnimate && lit
-                    ? {
-                        ...preset.spring.snappy,
-                        delay,
-                      }
-                    : preset.transition.fast
-                }
-                onPointerEnter={() => onHover({ item, col, columns, percent })}
-                className="block aspect-square w-full rounded-full"
-                style={{
-                  maxWidth: dot,
-                  maxHeight: dot,
-                  backgroundColor: lit ? toneColor : "var(--foreground)",
-                  boxShadow:
-                    lit && (isFrontier || isColHovered)
-                      ? `0 0 ${dot * 1.4}px color-mix(in oklab, ${toneColor} 55%, transparent)`
-                      : undefined,
-                }}
-              />
-            );
-          }),
-        )}
+        {Array.from({ length: columns }, (_, col) => (
+          <span
+            key={col}
+            onPointerEnter={() => onHover({ item, col, columns, percent })}
+            className={cn(
+              "flex flex-col-reverse transition-transform duration-instant ease-enter",
+              hoveredCol === col && "scale-x-125",
+            )}
+            style={{ gap }}
+          >
+            {Array.from({ length: rows }, (__, row) => {
+              // Fills left to right, each column from its foot: the frontier is the last column.
+              const fillIndex = col * rows + row;
+              const lit = fillIndex < litCount;
+              return (
+                <span
+                  // Remounted when it lights up or goes out: a new dot pops in, a lit one stays put.
+                  key={`${row}-${lit}`}
+                  data-lit={lit}
+                  className={cn(
+                    "block aspect-square w-full rounded-full",
+                    !lit && "bg-foreground/12",
+                    lit && animated && "animate-cell-in motion-reduced:animate-none",
+                  )}
+                  style={{
+                    ...(lit ? { backgroundColor: toneColor } : {}),
+                    // `--wave` counts in steps of `--motion-stagger`: the whole pour lasts 6 of them.
+                    ...(lit && animated
+                      ? { ["--wave" as string]: (6 * fillIndex) / Math.max(1, litCount) + bandIndex }
+                      : {}),
+                  }}
+                />
+              );
+            })}
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -320,7 +305,6 @@ export function DotMeterReadout({ children, idleText, className, ...props }: Dot
     if (typeof children === "function") return children(hovered);
     if (children !== undefined) return children;
     if (hovered) {
-      const colPct = Math.round(((hovered.col + 1) / hovered.columns) * 100);
       return (
         <>
           <span className="font-medium text-foreground">{hovered.item.label}</span>
@@ -328,14 +312,23 @@ export function DotMeterReadout({ children, idleText, className, ...props }: Dot
             {" "}
             · {hovered.item.value}/{hovered.item.max} ({hovered.percent}%)
           </span>
-          {hovered.item.detail ? <span> · {hovered.item.detail}</span> : <span> · col {colPct}%</span>}
+          {hovered.item.detail ? <span> · {hovered.item.detail}</span> : null}
         </>
       );
     }
     if (idleText !== undefined) return idleText;
-    if (!isMulti && items[0]?.detail) return items[0].detail;
-    return "Hover the matrix to inspect";
+    // At rest, the item closest to its limit is the one worth reading about.
+    const top = items.reduce<DotMeterItem | undefined>(
+      (best, it) => (!best || it.value / it.max > best.value / best.max ? it : best),
+      undefined,
+    );
+    if (!top?.detail) return null;
+    return isMulti ? `${top.label} · ${top.detail}` : top.detail;
   };
+
+  const content = renderContent();
+  // Nothing to say, now or on hover: no empty line under the grid.
+  if (content === null && !hovered && !items.some((it) => it.detail)) return null;
 
   return (
     <p
@@ -344,7 +337,7 @@ export function DotMeterReadout({ children, idleText, className, ...props }: Dot
       className={cn("min-h-4 truncate font-mono text-xs text-muted-foreground tabular-nums", className)}
       {...props}
     >
-      {renderContent()}
+      {content}
     </p>
   );
 }
@@ -387,7 +380,7 @@ export interface DotMeterProps extends React.ComponentProps<"div"> {
   readonly rows?: number | undefined;
   /** Dot scale preset. Default `"default"`. */
   readonly size?: DotMeterSize | undefined;
-  /** Pour-in grain stagger animation. Default `true`. */
+  /** Dots pop in one after the other on mount and on growth. Default `true`. */
   readonly animated?: boolean | undefined;
 }
 

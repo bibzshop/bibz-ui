@@ -8,14 +8,11 @@ const quickPresets = ["09:00", "12:30", "14:00", "18:00"];
 export default function TimeFieldDemo() {
   const [value, setValue] = React.useState("09:30");
   return (
-    <div className="grid w-full max-w-xs gap-1.5">
+    <div className="grid w-full max-w-xs gap-2">
       <span className="text-sm font-medium">Standup starts</span>
-      <div className="flex items-center gap-3">
-        <TimeField value={value} onChange={setValue} label="Standup starts" presets={quickPresets} />
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">{value || "No time"}</span>
-      </div>
+      <TimeField value={value} onChange={setValue} label="Standup starts" presets={quickPresets} />
       <span className="text-xs text-muted-foreground text-pretty">
-        Scroll or press Arrow Up/Down on a segment, type digits, or pick from the dial.
+        Type the digits, step with the arrows, or click to pick from the list.
       </span>
     </div>
   );
@@ -55,7 +52,7 @@ export const variants = {
     return (
       <div className="flex items-center gap-3 text-sm">
         <TimeField value={value} onChange={setValue} format="12h" presets={quickPresets} label="Meeting time" />
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">Canonical: {value || "—"}</span>
+        <span className="text-xs text-muted-foreground tabular-nums">Stored as {value || "nothing"}</span>
       </div>
     );
   },
@@ -69,7 +66,7 @@ export const props = [
     name: "format",
     type: '"24h" | "12h"',
     default: '"24h"',
-    description: "Display format; 12h adds a spring AM/PM toggle.",
+    description: "Display format; 12h adds an AM/PM segment (A and P set it).",
   },
   {
     name: "presets",
@@ -83,6 +80,13 @@ export const props = [
     default: '"none"',
     description: "Optional frosted glass surface or interaction-only hairline afterglow on the field and popover.",
   },
+  {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
+  { name: "picker", type: "boolean", default: "true", description: "Off: the segments only, no list to open." },
   { name: "label", type: "string", default: '"Time"' },
   { name: "disabledHint", type: "string", description: "Tooltip while disabled." },
   { name: "hoursLabel / minutesLabel", type: "string", default: '"Hours" / "Minutes"' },

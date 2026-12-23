@@ -66,7 +66,7 @@
 
   --text: oklch(0.16 0.005 255);
   --text-muted: oklch(0.45 0.008 255);
-  --text-subtle: oklch(0.57 0.008 255);
+  --text-subtle: oklch(0.535 0.008 255);
 
   --line-subtle: color-mix(in oklab, var(--text) 6%, transparent);
   --line: color-mix(in oklab, var(--text) 10%, transparent);
@@ -74,7 +74,7 @@
   --line-control: color-mix(in oklab, var(--text) 15%, transparent);
 
   --fill-secondary: color-mix(in oklab, var(--text) 6%, transparent);
-  --fill-muted: color-mix(in oklab, var(--text) 5%, transparent);
+  --fill-muted: color-mix(in oklab, var(--text) 8%, transparent);
   --fill-hover: color-mix(in oklab, var(--text) 6%, transparent);
   --fill-hover-text: var(--text);
   --fill-selected: color-mix(in oklab, var(--primary) 13%, var(--surface-raised));
@@ -129,13 +129,13 @@
   --surface-page: oklch(0.14 0.004 260);
   --surface-sunken: oklch(0.115 0.004 260);
   --surface-base: color-mix(in oklab, oklch(0.165 0.005 260) 84%, transparent);
-  --surface-raised: oklch(0.19 0.005 260);
+  --surface-raised: oklch(0.2 0.006 260);
   --surface-overlay: color-mix(in oklab, oklch(0.225 0.006 260) 84%, transparent);
   --surface-floating: color-mix(in oklab, oklch(0.22 0.006 260) 88%, transparent);
 
   --text: oklch(0.965 0.003 260);
   --text-muted: oklch(0.73 0.008 260);
-  --text-subtle: oklch(0.59 0.008 260);
+  --text-subtle: oklch(0.65 0.008 260);
 
   --line-subtle: oklch(1 0 0 / 0.07);
   --line: oklch(1 0 0 / 0.11);

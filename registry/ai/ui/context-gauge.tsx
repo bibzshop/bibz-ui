@@ -82,7 +82,7 @@ const defaultLabels: ContextGaugeLabels = {
 
 const TONE_TEXT: Record<ContextTone, string> = {
   ok: "text-foreground",
-  warning: "text-warning-ink",
+  warning: "text-warning",
   danger: "text-destructive",
 };
 const TONE_FILL: Record<ContextTone, string> = {
@@ -204,7 +204,7 @@ function ContextGaugeHeader({ className, children, ...props }: React.ComponentPr
 function ContextGaugeValue({ className, ...props }: React.ComponentProps<"span">) {
   const { used, total, labels } = useContextGauge();
   return (
-    <span data-slot="context-gauge-value" className={cn("font-mono tabular-nums", className)} {...props}>
+    <span data-slot="context-gauge-value" className={cn("tabular-nums", className)} {...props}>
       {used === undefined
         ? labels.unknown
         : total
@@ -418,13 +418,6 @@ export interface TokenMeterLabels {
 
 const meterLabels: TokenMeterLabels = { input: "In", output: "Out", cached: "Cached", cost: "Cost" };
 
-const METER_DOT: Record<string, string> = {
-  input: "bg-info",
-  output: "bg-chart-2",
-  cached: "bg-success",
-  cost: "bg-warning",
-};
-
 export interface TokenMeterProps extends React.ComponentProps<"dl"> {
   input?: number;
   output?: number;
@@ -467,11 +460,8 @@ function TokenMeter({
           className="flex items-baseline gap-1"
           title={row.exact === undefined ? undefined : row.exact.toLocaleString("en-US")}
         >
-          <dt className="flex items-center gap-1 text-muted-foreground">
-            <span aria-hidden className={cn("size-1.5 rounded-full", METER_DOT[row.id])} />
-            {row.label}
-          </dt>
-          <dd className="m-0 font-medium font-mono tabular-nums">{row.value}</dd>
+          <dt className="text-muted-foreground">{row.label}</dt>
+          <dd className="m-0 font-medium tabular-nums">{row.value}</dd>
         </div>
       ))}
     </dl>

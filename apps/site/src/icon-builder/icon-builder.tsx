@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Slider } from "@/registry/base/ui/slider";
 import {
   ArrowDown,
@@ -368,9 +369,9 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
   const previousGrid = activeFrame > 0 ? (doc.frames[activeFrame - 1] ?? null) : null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Top Studio Control Bar */}
-      <div className="flex flex-wrap items-center gap-2.5 rounded-(--card-radius) border border-line bg-card px-3 py-2.5 sm:px-4">
+      <div className="flex flex-wrap items-center gap-2.5 border-y border-line py-3">
         <div className="flex items-center gap-2">
           <label htmlFor="icon-builder-name" className="text-xs font-medium text-muted-foreground">
             Name
@@ -385,23 +386,16 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
         </div>
 
         {/* Grid Resolution Selector */}
-        <div className="flex items-center gap-1 rounded-md border border-line bg-surface-sunken p-0.5">
-          {GRID_SIZES.map((sz) => (
-            <button
-              key={sz}
-              type="button"
-              onClick={() => handleGridSizeChange(sz)}
-              className={cn(
-                "rounded-[calc(var(--radius)-2px)] px-2 py-1 font-mono text-xs transition-colors",
-                doc.size === sz
-                  ? "bg-background font-medium text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {sz}×{sz}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Grid"
+          size="sm"
+          value={String(doc.size)}
+          onValueChange={(v) => {
+            const size = GRID_SIZES.find((sz) => String(sz) === v);
+            if (size) handleGridSizeChange(size);
+          }}
+          options={GRID_SIZES.map((sz) => ({ value: String(sz), label: `${sz}×${sz}` }))}
+        />
 
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <Button
@@ -450,12 +444,12 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
       </div>
 
       {/* Main 3-Column Workbench */}
-      <div className="grid gap-4 lg:grid-cols-[248px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)_356px]">
+      <div className="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_20rem]">
         {/* LEFT RAIL: Tools, Symmetry, Transforms & Cell Style Engine */}
-        <aside className="space-y-3 rounded-(--card-radius) border border-line bg-card p-3 sm:p-4">
+        <aside className="min-w-0 space-y-4">
           {/* Drawing Tools */}
           <div className="space-y-2">
-            <h3 className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Tools</h3>
+            <h2 className="text-xs font-medium text-foreground">Tools</h2>
             <div className="grid grid-cols-5 gap-1 lg:grid-cols-3">
               {TOOLS.map((t) => {
                 const Icon = t.icon;
@@ -466,10 +460,10 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
                     type="button"
                     onClick={() => setTool(t.id)}
                     className={cn(
-                      "flex flex-col items-center justify-center gap-1 rounded-md border py-2 text-[11px] font-medium transition-colors",
+                      "flex flex-col items-center justify-center gap-1 rounded-md border py-2 text-2xs font-medium transition-colors",
                       active
                         ? "border-primary bg-primary text-primary-foreground"
-                        : "border-line bg-surface-sunken text-muted-foreground hover:border-line-strong hover:text-foreground",
+                        : "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
                     )}
                   >
                     <Icon className="size-3.5" />
@@ -481,8 +475,8 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
           </div>
 
           {/* Symmetry Toggles */}
-          <div className="space-y-2 border-t border-line pt-3">
-            <h3 className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Symmetry</h3>
+          <div className="space-y-2 border-t border-line pt-4">
+            <h2 className="text-xs font-medium text-foreground">Symmetry</h2>
             <div className="grid grid-cols-4 gap-1 lg:grid-cols-2">
               {SYMMETRIES.map((sym) => (
                 <button
@@ -493,8 +487,8 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
                   className={cn(
                     "rounded-md border px-2 py-1.5 text-xs font-medium transition-colors",
                     symmetry === sym.id
-                      ? "border-primary bg-selected text-selected-foreground"
-                      : "border-line bg-surface-sunken text-muted-foreground hover:text-foreground",
+                      ? "border-transparent bg-selected text-selected-foreground"
+                      : "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
                   {sym.label}
@@ -504,8 +498,8 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
           </div>
 
           {/* Shift, Rotate, Flip & Invert */}
-          <div className="space-y-2 border-t border-line pt-3">
-            <h3 className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Transform</h3>
+          <div className="space-y-2 border-t border-line pt-4">
+            <h2 className="text-xs font-medium text-foreground">Transform</h2>
             <div className="grid grid-cols-4 gap-1">
               <Button
                 type="button"
@@ -584,26 +578,19 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
           </div>
 
           {/* Cell Render Style Engine */}
-          <div className="space-y-3 border-t border-line pt-3">
+          <div className="space-y-3 border-t border-line pt-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Cell Style</h3>
-              <div className="flex rounded border border-line bg-surface-sunken p-0.5 text-[11px]">
-                {(["fill", "stroke"] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => updateStyle({ mode: m })}
-                    className={cn(
-                      "rounded px-1.5 py-0.5 capitalize transition-colors",
-                      doc.style.mode === m
-                        ? "bg-background font-medium text-foreground shadow-xs"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
+              <h2 className="text-xs font-medium text-foreground">Cells</h2>
+              <SegmentedControl
+                label="Cell drawing"
+                size="sm"
+                value={doc.style.mode}
+                onValueChange={(mode) => updateStyle({ mode })}
+                options={[
+                  { value: "fill", label: "Fill" },
+                  { value: "stroke", label: "Stroke" },
+                ]}
+              />
             </div>
 
             <div className="grid grid-cols-3 gap-1">
@@ -616,10 +603,10 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
                     type="button"
                     onClick={() => updateStyle({ shape: sh.id })}
                     className={cn(
-                      "flex flex-col items-center justify-center gap-1 rounded-md border py-1.5 text-[11px] transition-colors",
+                      "flex flex-col items-center justify-center gap-1 rounded-md border py-1.5 text-2xs transition-colors",
                       active
-                        ? "border-primary bg-selected font-medium text-selected-foreground"
-                        : "border-line bg-surface-sunken text-muted-foreground hover:text-foreground",
+                        ? "border-transparent bg-selected font-medium text-selected-foreground"
+                        : "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
                     )}
                   >
                     <ShapeIcon className={cn("size-3.5", sh.id === "rounded" && "rounded-sm")} />
@@ -631,7 +618,7 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
 
             {/* Gap slider */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-2xs">
                 <span className="text-muted-foreground">Cell gap</span>
                 <span className="font-mono text-foreground">{Math.round(doc.style.gap * 100)}%</span>
               </div>
@@ -648,7 +635,7 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
             {/* Radius slider when shape is rounded */}
             {doc.style.shape === "rounded" && (
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center justify-between text-2xs">
                   <span className="text-muted-foreground">Corner radius</span>
                   <span className="font-mono text-foreground">{Math.round(doc.style.radius * 200)}%</span>
                 </div>
@@ -666,7 +653,7 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
             {/* Stroke width slider when mode is stroke */}
             {doc.style.mode === "stroke" && (
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center justify-between text-2xs">
                   <span className="text-muted-foreground">Stroke weight</span>
                   <span className="font-mono text-foreground">{doc.style.strokeWidth.toFixed(2)}</span>
                 </div>
@@ -685,7 +672,7 @@ export function IconBuilder({ incomingIconName, onConsumeIncomingIcon }: IconBui
 
         {/* CENTER STAGE: Interactive Canvas + Source Deck (Templates / Bibz Import / Pattern Engine) */}
         <div className="space-y-4 min-w-0">
-          <div className="rounded-(--card-radius) border border-line bg-card p-3 sm:p-5">
+          <div>
             <CanvasEditor
               grid={currentGrid}
               previousGrid={previousGrid}

@@ -39,6 +39,7 @@ import IconEqualNot from "@tabler/icons-react/icons/IconEqualNot";
 import IconExclamationMark from "@tabler/icons-react/icons/IconExclamationMark";
 import IconEyeClosed from "@tabler/icons-react/icons/IconEyeClosed";
 import IconMoodSmile from "@tabler/icons-react/icons/IconMoodSmile";
+import IconFaucet from "@tabler/icons-react/icons/IconFaucet";
 import IconFence from "@tabler/icons-react/icons/IconFence";
 import IconReportAnalytics from "@tabler/icons-react/icons/IconReportAnalytics";
 import IconFileCode from "@tabler/icons-react/icons/IconFileCode";
@@ -133,6 +134,7 @@ export const icons: Table = {
   ExclamationMark: IconExclamationMark,
   EyeClosed: IconEyeClosed,
   FaceSlightlySmiling: IconMoodSmile,
+  Faucet: IconFaucet,
   Fence: IconFence,
   FileBarChart: IconReportAnalytics,
   FileBraces: IconFileCode,

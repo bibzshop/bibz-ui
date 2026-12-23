@@ -71,7 +71,8 @@ function StatusMark({
       className={cn("inline-flex items-center gap-2 align-middle text-sm", effectClass(effect), className)}
       {...props}
     >
-      {label === undefined && (
+      {/* The glyph is a picture: say the status, unless the label is that very word. */}
+      {label !== DEFAULT_ARIA[status] && (
         <span className="sr-only">
           {status === "running" && clamped !== undefined
             ? `${DEFAULT_ARIA[status]} ${Math.round(clamped * 100)}%`
@@ -145,13 +146,7 @@ function StatusMark({
                   transition={m.reduced ? { duration: 0 } : m.transition.base}
                 />
               ) : (
-                <motion.g
-                  style={{ transformOrigin: "10px 10px" }}
-                  animate={m.reduced ? undefined : { rotate: 360 }}
-                  transition={
-                    m.reduced ? undefined : { duration: 0.95, repeat: Number.POSITIVE_INFINITY, ease: "linear" }
-                  }
-                >
+                <g className="origin-center animate-spin motion-reduced:animate-none">
                   <circle
                     cx="10"
                     cy="10"
@@ -163,7 +158,7 @@ function StatusMark({
                     pathLength={1}
                     strokeDasharray="0.28 0.72"
                   />
-                </motion.g>
+                </g>
               )}
             </motion.svg>
           ) : null}
@@ -267,24 +262,20 @@ function StatusMark({
       </span>
 
       {label !== undefined ? (
-        <span
-          data-slot="status-mark-label"
-          className={cn(
-            "relative inline-block transition-colors duration-base ease-standard",
-            struck ? "text-muted-foreground" : "text-foreground",
-          )}
-        >
-          {label}
-          {strikethrough ? (
-            <motion.span
-              aria-hidden
-              initial={false}
-              animate={{ scaleX: struck ? 1 : 0, opacity: struck ? 0.7 : 0 }}
-              transition={m.reduced ? { duration: 0 } : m.transition.base}
-              style={{ transformOrigin: "left center" }}
-              className="pointer-events-none absolute top-1/2 right-0 left-0 h-px bg-current"
-            />
-          ) : null}
+        <span className="min-w-0">
+          <span
+            data-slot="status-mark-label"
+            className={cn(
+              "transition-[color,background-size] duration-base ease-standard motion-reduced:transition-none",
+              struck ? "text-muted-foreground" : "text-foreground",
+              // A background, not a line on top: it strikes every line of a label that wraps.
+              strikethrough &&
+                "bg-[linear-gradient(currentColor,currentColor)] bg-position-[0_55%] bg-no-repeat [background-size:0%_1px]",
+              struck && "[background-size:100%_1px]",
+            )}
+          >
+            {label}
+          </span>
         </span>
       ) : null}
     </span>

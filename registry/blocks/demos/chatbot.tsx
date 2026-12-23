@@ -4,36 +4,38 @@ export const layout = "fullscreen";
 
 export default function ChatbotDemo() {
   return (
-    <div className="h-svh max-h-[60rem] min-h-[42rem] w-full p-2 sm:p-4">
-      <Chatbot className="h-full" />
+    <div className="h-svh">
+      <Chatbot className="rounded-none border-0" />
     </div>
   );
 }
 
+const frame = "h-[40rem] w-full";
+const empty = [
+  {
+    id: "sess-empty",
+    title: "New chat",
+    updatedAt: "Just now",
+    group: "Today",
+    modelId: "claude-sonnet-5-6",
+    tokensUsed: 0,
+    turns: [],
+  },
+] as const;
+
 export const variants = {
-  "Empty welcome with Grainient": () => (
-    <div className="h-[42rem] w-full p-2 sm:p-4">
-      <Chatbot
-        className="h-full"
-        defaultEffect="grainient"
-        defaultSidebarOpen={false}
-        initialSessions={[
-          {
-            id: "sess-empty",
-            title: "New conversation",
-            updatedAt: "Just now",
-            group: "Today",
-            modelId: "claude-sonnet-4-6",
-            tokensUsed: 2_400,
-            turns: [],
-          },
-        ]}
-      />
+  "New chat": () => (
+    <div className={frame}>
+      <Chatbot defaultEffect="dither" defaultSidebarOpen={false} initialSessions={empty} />
     </div>
   ),
-  "Compact without sidebar": () => (
-    <div className="h-[42rem] w-full p-2 sm:p-4">
-      <Chatbot className="h-full" defaultSidebarOpen={false} defaultEffect="dither" />
+  "The answer fails": () => (
+    <div className={frame}>
+      <Chatbot
+        defaultSidebarOpen={false}
+        initialSessions={empty}
+        respond={() => Promise.reject(new Error("The model is overloaded."))}
+      />
     </div>
   ),
 };
@@ -42,35 +44,41 @@ export const props = [
   {
     name: "initialSessions",
     type: "ChatbotSession[]",
-    description: "Preloaded conversation threads with turns, reasoning, tools, plans, approvals, sources and code.",
+    description: "The chats at the start: turns with reasoning, tools, a plan, an approval, sources and code.",
   },
   {
     name: "models",
     type: "ModelOption[]",
-    description: "Selectable models rendered in the top bar ModelSelector.",
+    description: "The models offered in the composer.",
   },
   {
     name: "efforts",
     type: "EffortOption[]",
-    description: "Optional reasoning-effort levels shown inside the ModelSelector.",
+    description: "How long the model may think.",
   },
   {
     name: "defaultModelId",
     type: "string",
-    default: '"claude-sonnet-4-6"',
+    default: '"claude-sonnet-5-6"',
     description: "Model assigned to newly created conversations.",
   },
   {
     name: "defaultEffect",
     type: '"none" | "dither" | "grainient"',
     default: '"none"',
-    description: "Subtle EffectSurface layer applied to the header and empty welcome frame.",
+    description: "An effect behind the welcome screen.",
   },
   {
     name: "defaultSidebarOpen",
     type: "boolean",
     default: "true",
     description: "Controls whether the conversation history sidebar starts expanded.",
+  },
+  {
+    name: "respond",
+    type: "(prompt, { session, signal }) => AsyncIterable<string> | Promise<string>",
+    description:
+      "Answers a prompt, in pieces or whole. A rejection shows with “Try again”. Without it, a canned reply.",
   },
   {
     name: "onSendMessage",

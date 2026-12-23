@@ -1,4 +1,3 @@
-"use client";
 /**
  * The Bibz UI theme: independent axes that compose, plus the light/dark mode.
  *
@@ -16,33 +15,33 @@
  *
  * A theme is plain data (`Theme`), kept in a JSON file or in localStorage.
  * `applyTheme` writes it onto an element (<html>, or a preview tile);
- * `ThemeProvider` keeps it in React state; `themeToCss` and
- * `themeToRegistryItem` export it. Adapted from Myne's `theme/appearance.ts`.
+ * `ThemeProvider` (theme-provider.tsx) keeps it in React state, `themeScript`
+ * (theme-script.ts) paints it before React runs; `themeToCss` and
+ * `themeToRegistryItem` export it. Everything here but `applyTheme` runs on a
+ * server. Adapted from Myne's `theme/appearance.ts`.
  */
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   ANIMATIONS,
   type AnimationChoice,
   type Atmosphere,
   DEFAULT_ATMOSPHERE,
   ENGINE_ATTRS,
-  type EngineRuntime,
   engineOutput,
   MATERIALS,
   type MaterialChoice,
-  mountEngine,
   parseAnimation,
   parseAtmosphere,
   parseTweaks,
   REVEALS,
-  resolveMaterial,
-  resolveReveal,
   type Tweaks,
 } from "./engine";
 import { type FontChoice, fontFamily } from "./fonts";
-import { type IconSet, type IconSetLoader, type IconStroke, registerIconSets, setIconAppearance } from "./icons";
+import { type IconSet, type IconStroke, setIconAppearance } from "./icons/store";
 import { PALETTES, type PaletteId, SKINS, type SkinId, type StyleDefaults } from "./theme-options";
 import { COMPONENT_EFFECTS, type ComponentEffect } from "./utils";
+
+export { ThemeProvider, type ThemeProviderProps, useTheme } from "./theme-provider";
+export { type ThemeScriptOptions, themeScript } from "./theme-script";
 
 export type ThemeMode = "light" | "dark" | "system";
 export type ThemeEffect = "auto" | ComponentEffect;
@@ -229,39 +228,53 @@ const isDark = (theme: Theme) => theme.mode === "dark" || (theme.mode === "syste
 /** The engine's half of a theme (material, animation, atmosphere, tweaks). */
 export const themeEngine = (theme: Theme, dark = isDark(theme)) => engineOutput(theme, dark);
 
+/** What a theme writes on an element, in light or in dark: attributes (`null` = absent) and inline custom properties. */
+export interface ThemePaint {
+  readonly attrs: Readonly<Record<string, string | null>>;
+  readonly vars: Readonly<Record<string, string>>;
+}
+
+export function themePaint(theme: Theme, dark = isDark(theme)): ThemePaint {
+  const effect = resolveThemeEffect(theme);
+  const engine = themeEngine(theme, dark);
+  return {
+    attrs: {
+      "data-skin": theme.skin,
+      "data-effect": effect === "none" ? null : effect,
+      "data-palette": theme.palette === "default" ? null : theme.palette,
+      "data-motion": theme.motion === "reduced" ? "reduced" : null,
+      ...Object.fromEntries(ENGINE_ATTRS.map((name) => [name, engine.attrs[name] ?? null])),
+    },
+    vars: { ...themeVars(theme), ...engine.vars },
+  };
+}
+
 /**
  * Write a theme onto an element. On <html> it also switches the icon set and
  * the mode; on a nested element (a preview tile) it scopes skin, palette,
  * fonts and mode to that subtree (`dark` class included).
  */
 export function applyTheme(element: HTMLElement, theme: Theme): void {
-  element.setAttribute("data-skin", theme.skin);
-  const resolvedEffect = resolveThemeEffect(theme);
-  if (resolvedEffect === "none") element.removeAttribute("data-effect");
-  else element.setAttribute("data-effect", resolvedEffect);
-  if (theme.palette === "default") element.removeAttribute("data-palette");
-  else element.setAttribute("data-palette", theme.palette);
-  if (theme.motion === "reduced") element.setAttribute("data-motion", "reduced");
-  else element.removeAttribute("data-motion");
-  for (const prop of FONT_VARS) element.style.removeProperty(prop);
-  for (const [prop, value] of Object.entries(themeVars(theme))) element.style.setProperty(prop, value);
+  const isRoot = element === element.ownerDocument.documentElement;
   const dark = isDark(theme);
-  const engine = themeEngine(theme, dark);
-  for (const prop of engineVarsOf.get(element) ?? []) element.style.removeProperty(prop);
-  for (const [prop, value] of Object.entries(engine.vars)) element.style.setProperty(prop, value);
-  engineVarsOf.set(element, Object.keys(engine.vars));
-  for (const name of ENGINE_ATTRS) {
-    const value = engine.attrs[name];
-    if (value == null) element.removeAttribute(name);
+  const { attrs, vars } = themePaint(theme, dark);
+  // Only what changed is written: every write to <html> restyles the page.
+  for (const [name, value] of Object.entries(attrs)) {
+    if (element.getAttribute(name) === value) continue;
+    if (value === null) element.removeAttribute(name);
     else element.setAttribute(name, value);
   }
+  const painted = isRoot ? (globalThis as { __bibzPaint?: readonly string[] }).__bibzPaint : undefined;
+  for (const prop of [...FONT_VARS, ...(engineVarsOf.get(element) ?? painted ?? [])])
+    if (!(prop in vars)) element.style.removeProperty(prop);
+  for (const [prop, value] of Object.entries(vars))
+    if (element.style.getPropertyValue(prop) !== value) element.style.setProperty(prop, value);
+  engineVarsOf.set(element, Object.keys(vars));
   element.classList.toggle("dark", dark);
   // A light tile inside a dark page: no dark rule may reach into it (see bibz.css).
-  element.toggleAttribute("data-light", !dark && element !== element.ownerDocument.documentElement);
+  element.toggleAttribute("data-light", !dark && !isRoot);
   element.style.colorScheme = dark ? "dark" : "light";
-  if (element === element.ownerDocument.documentElement) {
-    void setIconAppearance(theme.icons.set, theme.icons.stroke, theme.icons.duotone);
-  }
+  if (isRoot) void setIconAppearance(theme.icons.set, theme.icons.stroke, theme.icons.duotone);
 }
 
 /**
@@ -357,75 +370,4 @@ export function themeToRegistryItem(theme: Theme) {
       dark: themeEngine(theme, true).vars,
     },
   };
-}
-
-// ── React ────────────────────────────────────────────────────────────────
-
-interface ThemeContextValue {
-  readonly theme: Theme;
-  readonly setTheme: (next: Theme | ((current: Theme) => Theme)) => void;
-}
-
-const ThemeContext = createContext<ThemeContextValue | null>(null);
-const STORAGE_KEY = "bibz-theme";
-
-export interface ThemeProviderProps {
-  readonly children: ReactNode;
-  /** Starting theme when nothing is stored. */
-  readonly defaultTheme?: Partial<Theme>;
-  /** Non-Lucide icon sets, e.g. `allIconSets` from lib/icons/icon-sets. */
-  readonly iconSets?: Partial<Record<Exclude<IconSet, "lucide">, IconSetLoader>>;
-  /** localStorage key; `null` to keep the theme in memory only. */
-  readonly storageKey?: string | null;
-}
-
-export function ThemeProvider({ children, defaultTheme, iconSets, storageKey = STORAGE_KEY }: ThemeProviderProps) {
-  if (iconSets) registerIconSets(iconSets);
-  const [theme, setThemeState] = useState<Theme>(() => {
-    const base = parseTheme({ ...DEFAULT_THEME, ...defaultTheme });
-    if (!storageKey || typeof localStorage === "undefined") return base;
-    try {
-      const stored = localStorage.getItem(storageKey);
-      return stored ? parseTheme({ ...base, ...JSON.parse(stored) }) : base;
-    } catch {
-      return base;
-    }
-  });
-
-  const [runtime, setRuntime] = useState<EngineRuntime | null>(null);
-  useEffect(() => {
-    const engine = mountEngine(document);
-    setRuntime(engine);
-    return () => engine.destroy();
-  }, []);
-  useEffect(() => {
-    runtime?.update(
-      { id: resolveMaterial(theme.material), params: theme.material.params },
-      resolveReveal(theme.material),
-    );
-  }, [runtime, theme.material]);
-
-  useEffect(() => {
-    applyTheme(document.documentElement, theme);
-    if (storageKey) localStorage.setItem(storageKey, JSON.stringify(theme));
-    if (theme.mode !== "system") return;
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => applyTheme(document.documentElement, theme);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, [theme, storageKey]);
-
-  // Stable across renders, so an effect may depend on it without looping.
-  const setTheme = useCallback<ThemeContextValue["setTheme"]>(
-    (next) => setThemeState((current) => parseTheme(typeof next === "function" ? next(current) : next)),
-    [],
-  );
-  const value = useMemo<ThemeContextValue>(() => ({ theme, setTheme }), [theme, setTheme]);
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
-}
-
-export function useTheme(): ThemeContextValue {
-  const value = useContext(ThemeContext);
-  if (!value) throw new Error("useTheme must be used inside <ThemeProvider>");
-  return value;
 }

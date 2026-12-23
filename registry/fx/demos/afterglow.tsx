@@ -1,75 +1,55 @@
 import { useState } from "react";
 
+import { Button } from "@/registry/base/ui/button";
 import { Check, Sparkles, Zap } from "@/registry/core/lib/icons";
 import { Afterglow, type AfterglowTone } from "@/registry/fx/ui/afterglow";
 
 const TONES: readonly { tone: AfterglowTone; label: string; caption: string }[] = [
-  { tone: "primary", label: "Primary", caption: "Hover for trailing aura" },
-  { tone: "success", label: "Success", caption: "Completion halo" },
-  { tone: "info", label: "Info", caption: "Active sync signal" },
-  { tone: "warning", label: "Warning", caption: "Threshold notice" },
-  { tone: "destructive", label: "Destructive", caption: "Critical confirmation" },
+  { tone: "primary", label: "Primary", caption: "Selected" },
+  { tone: "success", label: "Success", caption: "Deployed" },
+  { tone: "info", label: "Info", caption: "Syncing" },
+  { tone: "warning", label: "Warning", caption: "Near its limit" },
+  { tone: "destructive", label: "Destructive", caption: "Failed" },
 ];
+
+const ENVIRONMENTS = [
+  { name: "Production", detail: "v2.41 · 3 min ago" },
+  { name: "Staging", detail: "v2.42-rc.1 · 18 min ago" },
+] as const;
 
 export default function AfterglowDemo() {
   const [pulse, setPulse] = useState(0);
-  const [active, setActive] = useState(false);
-
   return (
-    <div className="@container w-full max-w-2xl">
-      <div className="grid w-full grid-cols-1 gap-4 @md:grid-cols-2">
-        <Afterglow
-          trigger="hover"
-          tone="primary"
-          className="border border-line bg-surface-raised shadow-(--card-shadow)"
-        >
-          <div className="flex flex-col gap-2 p-4 sm:p-5">
-            <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <Sparkles className="size-4 shrink-0 text-primary" />
-              <span>Hover trail</span>
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <Afterglow
+        trigger="manual"
+        active
+        pulseKey={pulse}
+        tone="success"
+        className="border border-line bg-surface-raised shadow-(--card-shadow)"
+      >
+        <div className="flex items-center justify-between gap-4 p-5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 font-medium">
+              <Check className="size-4 shrink-0 text-success" />
+              {ENVIRONMENTS[0].name}
             </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Glide the cursor across the surface. The bloom tracks your pointer and lingers softly as it leaves.
-            </p>
+            <p className="mt-1 text-sm text-muted-foreground tabular-nums">{ENVIRONMENTS[0].detail}</p>
           </div>
-        </Afterglow>
-
-        <Afterglow
-          trigger="manual"
-          pulseKey={pulse}
-          active={active}
-          tone="success"
-          className="border border-line bg-surface-raised shadow-(--card-shadow)"
-        >
-          <div className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
-            <div>
-              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <Check className="size-4 shrink-0 text-success" />
-                <span>Completion pulse</span>
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Increment <code className="font-mono text-foreground">pulseKey</code> to fire a sweeping light-ribbon.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setPulse((n) => n + 1)}
-                className="rounded-(--button-radius) bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground press transition-opacity hover:opacity-90"
-              >
-                Fire pulse ({pulse})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActive((v) => !v)}
-                className="rounded-(--button-radius) border border-line bg-background px-3 py-1.5 text-xs font-medium text-foreground press transition-colors hover:bg-accent"
-              >
-                {active ? "Active: on" : "Active: off"}
-              </button>
-            </div>
+          <Button size="sm" onClick={() => setPulse((n) => n + 1)}>
+            Redeploy
+          </Button>
+        </div>
+      </Afterglow>
+      <Afterglow trigger="hover" className="border border-line bg-surface-raised shadow-(--card-shadow)">
+        <div className="p-5">
+          <div className="flex items-center gap-2 font-medium">
+            <Zap className="size-4 shrink-0 text-muted-foreground" />
+            {ENVIRONMENTS[1].name}
           </div>
-        </Afterglow>
-      </div>
+          <p className="mt-1 text-sm text-muted-foreground tabular-nums">{ENVIRONMENTS[1].detail}</p>
+        </div>
+      </Afterglow>
     </div>
   );
 }
@@ -85,8 +65,8 @@ export const variants = {
     >
       <div className="flex items-center justify-between gap-3 p-4">
         <div className="min-w-0">
-          <div className="text-sm font-medium text-foreground">Click anywhere</div>
-          <div className="text-xs text-muted-foreground">Triggers a sweeping ribbon</div>
+          <div className="text-sm font-medium text-foreground">Send a test event</div>
+          <div className="text-xs text-muted-foreground">webhook.site/7f3a</div>
         </div>
         <Zap className="size-4 shrink-0 text-info" />
       </div>

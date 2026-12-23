@@ -53,6 +53,9 @@ export const variants = {
       </CodeBlockHeader>
     </CodeBlock>
   ),
+  "Folded to four lines, wrapped": () => (
+    <CodeBlock code={code} language="tsx" maxLines={4} wrap className="max-w-md" />
+  ),
   Glass: () => (
     <CodeBlock code={code} language="tsx" effect="glass" className="max-w-2xl">
       <CodeBlockHeader>
@@ -69,6 +72,13 @@ export const props = [
   { name: "code", type: "string" },
   { name: "language", type: "string", description: "A fence tag (ts, py, sh…); unknown ones render as plain text." },
   { name: "showLineNumbers", type: "boolean", default: "false" },
+  { name: "wrap", type: "boolean", default: "false", description: "Long lines wrap instead of scrolling sideways." },
+  { name: "maxLines", type: "number", description: "Folds a longer code to this many lines, behind a button." },
+  {
+    name: "labels",
+    type: "Partial<CodeBlockLabels>",
+    description: "The words of the fold button and the name of the code region.",
+  },
   {
     name: "effect",
     type: '"none" | "glass" | "dither" | "afterglow" | "grainient" | "shimmer" | "dot"',
