@@ -86,7 +86,7 @@ function HeadCell<T>({
         "group/head relative h-9 select-none text-xs font-medium text-muted-foreground",
         align === "right" && "text-right",
         align === "center" && "text-center",
-        locked && [PINNED, "z-10 surface-sunken bg-surface-sunken"],
+        locked && [PINNED, "z-10 [--pin:var(--color-surface-sunken)]"],
         reorderable && "data-dragging:bg-accent",
       )}
     >

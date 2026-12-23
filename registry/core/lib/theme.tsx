@@ -64,7 +64,7 @@ export interface EffectStyleOption {
 
 /** The 5th theme axis: the effect & animation signature applied only where it belongs (media, reveals, charts, interaction edges). */
 export const EFFECT_STYLES: readonly EffectStyleOption[] = [
-  { id: "auto", name: "Auto (style)", description: "Follows the active design style's default effect language." },
+  { id: "auto", name: "Auto (style)", description: "The style as it is drawn, with the render it proposes." },
   { id: "none", name: "Clean", description: "Pure design style with no effect overrides." },
   {
     id: "dither",
@@ -80,20 +80,9 @@ export const EFFECT_STYLES: readonly EffectStyleOption[] = [
   },
 ];
 
-const SKIN_DEFAULT_EFFECT: Partial<Record<SkinId, ComponentEffect>> = {
-  glass: "glass",
-  apple: "glass",
-  raycast: "glass",
-  linear: "afterglow",
-  myne: "dither",
-  bitmap: "dither",
-  nothing: "dot",
-};
-
-/** Resolves `theme.effect` (`"auto"` maps to the active skin's natural effect). */
+/** Resolves `theme.effect`. A style proposes none of its own: its surfaces, nerves and render are its look. */
 export function resolveThemeEffect(theme: Pick<Theme, "skin" | "effect">): ComponentEffect {
-  if (theme.effect && theme.effect !== "auto") return theme.effect;
-  return SKIN_DEFAULT_EFFECT[theme.skin] ?? "none";
+  return theme.effect === "auto" ? "none" : theme.effect;
 }
 
 const styleDefaults = (skin: SkinId): StyleDefaults => SKINS.find((s) => s.id === skin)?.defaults ?? {};

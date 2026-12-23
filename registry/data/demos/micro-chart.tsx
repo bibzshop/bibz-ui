@@ -94,7 +94,7 @@ export default function MicroChartDemo() {
         </div>
       </Tile>
       <Tile title="Goals this week">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <Rings
             size={84}
             items={[

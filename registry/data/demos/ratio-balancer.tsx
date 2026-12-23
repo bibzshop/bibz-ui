@@ -1,5 +1,7 @@
 import * as React from "react";
+import { Button } from "@/registry/base/ui/button";
 import { RotateCcw } from "@/registry/core/lib/icons";
+import { ChartSwitch } from "@/registry/data/ui/chart-parts";
 import { RatioBalancer, type RatioSegment } from "@/registry/data/ui/ratio-balancer";
 
 const INITIAL_BUDGET: readonly RatioSegment[] = [
@@ -23,48 +25,35 @@ const LOCKED_PORTFOLIO: readonly RatioSegment[] = [
   { id: "cash", label: "Liquid cash", value: 10, tone: "cat-4", min: 0 },
 ];
 
+const RENDERS = (["page", "default", "dot", "pixel", "dither", "halftone", "lines"] as const).map((value) => ({
+  value,
+  label: value === "page" ? "Page" : value === "default" ? "Flat" : value[0]!.toUpperCase() + value.slice(1),
+}));
+
 export default function RatioBalancerDemo() {
-  const [mode, setMode] = React.useState<"default" | "dot" | "dither">("default");
+  const [mode, setMode] = React.useState<(typeof RENDERS)[number]["value"]>("page");
   const [segments, setSegments] = React.useState<RatioSegment[]>(() => INITIAL_BUDGET.map((s) => ({ ...s })));
 
   return (
     <div className="flex w-full flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">Cloud spend allocation · locked items stay pinned</span>
-        <div className="flex items-center gap-2">
-          <div
-            role="group"
-            aria-label="Track fill mode"
-            className="inline-flex h-7 items-center gap-0.5 rounded-(--button-radius) border border-line bg-muted p-0.5"
-          >
-            {(["default", "dot", "dither"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={mode === m}
-                onClick={() => setMode(m)}
-                className={
-                  mode === m
-                    ? "h-full rounded-xs bg-surface-raised px-2.5 text-xs font-medium text-foreground capitalize shadow-xs"
-                    : "h-full rounded-xs px-2.5 text-xs text-muted-foreground capitalize hover:text-foreground"
-                }
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => setSegments(INITIAL_BUDGET.map((s) => ({ ...s })))}
-            className="inline-flex h-7 items-center gap-1.5 rounded-(--button-radius) border border-line bg-control-outline px-2.5 text-xs text-foreground transition-colors hover:bg-control-outline-hover"
-          >
-            <RotateCcw className="size-3" />
+        <div className="flex max-w-full flex-wrap items-center gap-2">
+          <ChartSwitch
+            aria-label="Render of the track"
+            value={mode}
+            onValueChange={setMode}
+            options={RENDERS}
+            size="sm"
+          />
+          <Button size="sm" variant="outline" onClick={() => setSegments(INITIAL_BUDGET.map((s) => ({ ...s })))}>
+            <RotateCcw />
             Reset
-          </button>
+          </Button>
         </div>
       </div>
 
-      <RatioBalancer segments={segments} onChange={setSegments} mode={mode} />
+      <RatioBalancer segments={segments} onChange={setSegments} mode={mode === "page" ? undefined : mode} />
     </div>
   );
 }
@@ -124,8 +113,8 @@ export const props = [
   },
   {
     name: "mode",
-    type: '"default" | "dot" | "dither"',
-    default: "active effect",
+    type: '"default" | "dot" | "pixel" | "dither" | "halftone" | "lines"',
+    default: "the page's render",
     description: "Solid, dot-matrix or dither fills on the allocation track.",
   },
   {

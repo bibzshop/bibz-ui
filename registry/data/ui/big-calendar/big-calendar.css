@@ -1101,8 +1101,11 @@ button.rbc-input::-moz-focus-inner {
 .bibz-big-calendar .rbc-event:active {
   transform: scale(0.98);
 }
+/* a line that does not fit wraps into a second column, out of sight: never a line cut in half */
 .bibz-big-calendar .rbc-day-slot .rbc-event {
-  flex-flow: column nowrap;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  column-gap: 0.75rem;
   border: 0;
   padding: 0.25rem 0.375rem 0.25rem 0.5rem;
   min-height: 1.25rem;
@@ -1115,16 +1118,26 @@ button.rbc-input::-moz-focus-inner {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--muted-foreground);
+  max-width: 100%;
+  padding-right: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .bibz-big-calendar .rbc-day-slot .rbc-addons-dnd-resizable {
   display: flex;
-  flex-direction: column;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  column-gap: 0.75rem;
   width: 100%;
+  overflow: hidden;
 }
 .bibz-big-calendar .rbc-day-slot .rbc-event-content {
   line-height: 1.25;
   flex: none;
   height: auto;
+  max-height: 2.5em;
+  overflow: hidden;
 }
 .bibz-big-calendar .rbc-event-overlaps {
   box-shadow:

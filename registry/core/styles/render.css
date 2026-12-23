@@ -82,8 +82,8 @@
   &[data-size="lg"] {
     --tx-size: 1.2;
     &::before {
-      -webkit-mask: var(--render-fade) right -26px top 0 / auto repeat-y;
-      mask: var(--render-fade) right -26px top 0 / auto repeat-y;
+      -webkit-mask: var(--render-fade) right -44px top 0 / auto repeat-y;
+      mask: var(--render-fade) right -44px top 0 / auto repeat-y;
     }
   }
   /* Beside others of its kind it steps back. */
@@ -94,23 +94,47 @@
 }
 
 /* ── data ────────────────────────────────────────────────────────────────────
+   `--render-ink` is the share of ink a chart keeps (read by lib/effect-fill): light
+   marks on a dark ground look larger than they are, so dark takes a third less. */
+:root {
+  --render-ink: 1;
+}
+:root.dark {
+  --render-ink: 0.68;
+}
+/* A chart's bars. The kit marks the bar under the cursor (`data-active`) and the plot
+   (`data-scrub`), so pointing at one never renders the chart. Colours cross-fade; one
+   pattern gives way to another at once. */
+[data-slot="chart-bar"] {
+  --bar-paint: var(--bar-dense);
+  & > [data-slot="chart-bar-fill"] {
+    fill: var(--bar-paint);
+    stroke: var(--chart-bar-line);
+    transition: fill var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+}
+[data-slot="chart-bar"][data-quiet],
+[data-scrub] [data-slot="chart-bar"]:not([data-active]) {
+  --bar-paint: var(--bar-quiet);
+}
+[data-scrub] [data-slot="chart-bar"][data-active] {
+  --bar-paint: var(--bar-dense);
+}
+
+/* The HTML fills of the base family (a progress bar, a meter). The data family draws
+   its own (lib/effect-fill, render-pattern), where a component knows its size: no
+   part is ever masked twice.
    The fill becomes marks over a faint tint of itself (so its length stays exact),
    and keeps a solid end: the value. */
 :where([data-render]:not([data-render="plain"]))
   :is(
     [data-slot="progress-indicator"],
     [data-slot="meter-indicator"],
-    [data-slot="meter-fill"],
-    [data-slot="context-gauge-segment"],
-    [data-slot="status-bars-bar"]:not(:focus-visible),
-    [data-slot="spark-bars-bar"]
+    [data-slot="context-gauge-segment"]
   ) {
   --render-cap: linear-gradient(#000, #000) right / 2px 100% no-repeat;
   -webkit-mask: var(--render-cap), linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3)), var(--render-fill);
   mask: var(--render-cap), linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3)), var(--render-fill);
-}
-:where([data-render]:not([data-render="plain"])) :is([data-slot="status-bars-bar"], [data-slot="spark-bars-bar"]) {
-  --render-cap: linear-gradient(#000, #000) top / 100% 2px no-repeat;
 }
 
 /* A part, or a region, that stays plain. */

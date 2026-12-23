@@ -1,75 +1,62 @@
 /*
  * @id brutalist
  * @name Brutalist
- * @description Editorial neo-brutalism — crisp bone-white paper, refined architectural ink frames, disciplined hard offset shadows and bold grotesque type.
- * @swatch oklch(0.98 0.008 90) oklch(1 0 0) oklch(0.15 0.006 90)
+ * @description Neo-brutalism: 2px ink frames, hard offset blocks that the press crushes flat, poster titles and one loud flat colour.
+ * @swatch oklch(0.97 0.018 90) oklch(0.666 0.179 58.318) oklch(0.15 0.006 90)
  * @kind aesthetic
+ * @palette amber
  * @icons tabler bold
  * @font-body dm-sans
- * @font-display space-grotesk
+ * @font-display bricolage-grotesque
  * @font-code jetbrains-mono
- * @texture 0
+ * @nerves snap
+ * @render lines
+ * @texture 0.6
  *
- * Editorial Swiss / Gumroad neo-brutalism:
+ * A screen-printed poster, two inks and no light:
  *
- *  - Crisp warm bone-white paper in light mode and deep charcoal-ink in dark
- *    mode, with high-contrast rules that never feel muddy or heavy.
- *  - Disciplined structural framing: clean 1.5px–2px outlines and crisp
- *    measured hard offset shadows (3px buttons, 4px cards, 6px modals) — bold
- *    and architectural without clumsy thick-black blobs.
- *  - Razor-sharp 2px architectural corners, Space Grotesk display headings
- *    paired with clean DM Sans body text and JetBrains Mono code.
- *  - Flat accent hover/secondary fills calibrated to guarantee WCAG AA 4.5:1+
- *    contrast across every palette in both light and dark modes.
- *  - Tactile mechanical press: filled buttons translate directly into their
- *    3px offset shadow on active press.
+ *  - Every object is a block: a 2px ink frame, a flat fill, and its own silhouette in
+ *    solid ink behind it, 4px down and right. No blur anywhere, no gradient, no sheen.
+ *  - Pressing crushes the block onto its shadow: it lands flat, the shadow is gone.
+ *  - Nearly square corners (4px), so a frame and the block behind it stay parallel.
+ *  - One flat, saturated accent, always held by ink: it fills what is chosen and what
+ *    is primary. Data is hatched at 45 degrees like a printed tint.
+ *  - Heavy grotesque titles set tight. The mark of a tab bar jumps, it does not slide.
  */
 [data-skin="brutalist"][data-skin] {
   --brutalist-ink: oklch(0.15 0.006 90);
-  --brutalist-drop: 3px;
+  /* The second pixel of a frame (components draw the first), and the block behind. */
+  --brutalist-frame: 0 0 0 1px var(--brutalist-ink);
+  --brutalist-block: var(--brutalist-ink);
 
-  --surface-page: oklch(0.98 0.008 90);
-  --surface-sunken: oklch(0.945 0.01 90);
-  --surface-base: oklch(0.972 0.008 90);
+  --shade: var(--brutalist-ink);
+  --surface-page: oklch(0.97 0.018 90);
+  --surface-sunken: oklch(0.94 0.02 90);
+  --surface-base: oklch(0.955 0.02 90);
   --surface-raised: oklch(1 0 0);
   --surface-overlay: oklch(1 0 0);
   --surface-floating: oklch(1 0 0);
 
-  --surface-sunken-shadow: 0 0 0 0 transparent;
-  --surface-sunken-sheen: none;
-  --surface-sunken-backdrop: none;
-  --surface-base-shadow: 0 0 0 0 transparent;
-  --surface-base-sheen: none;
-  --surface-base-backdrop: none;
-  --surface-raised-shadow: 0 0 0 0.5px var(--brutalist-ink), 4px 4px 0 0 var(--brutalist-ink);
-  --surface-raised-sheen: none;
-  --surface-raised-backdrop: none;
-  --surface-overlay-shadow: 0 0 0 0.5px var(--brutalist-ink), 5px 5px 0 0 var(--brutalist-ink);
-  --surface-overlay-sheen: none;
-  --surface-overlay-backdrop: none;
-  --surface-floating-shadow: 0 0 0 0.5px var(--brutalist-ink), 6px 6px 0 0 var(--brutalist-ink);
-  --surface-floating-sheen: none;
-  --surface-floating-backdrop: none;
+  --surface-raised-shadow: var(--brutalist-frame), 5px 5px 0 1px var(--brutalist-block);
+  --surface-overlay-shadow: var(--brutalist-frame), 5px 5px 0 1px var(--brutalist-block);
+  --surface-floating-shadow: var(--brutalist-frame), 9px 9px 0 1px var(--brutalist-block);
 
-  --page-backdrop: none;
-  --page-backdrop-size: auto;
-  --scrim: oklch(0.14 0.005 90 / 0.5);
-  --scrim-backdrop: none;
-  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1.5px), var(--brutalist-ink) calc(100% - 1.5px));
+  --scrim: oklch(0.14 0.005 90 / 0.55);
+  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 2px), var(--brutalist-ink) calc(100% - 2px));
 
   --text: oklch(0.15 0.006 90);
-  --text-muted: oklch(0.4 0.01 90);
-  --text-subtle: oklch(0.53 0.01 90);
+  --text-muted: oklch(0.4 0.012 90);
+  --text-subtle: oklch(0.5 0.012 90);
 
-  --line-subtle: color-mix(in oklab, var(--brutalist-ink) 16%, transparent);
+  --line-subtle: color-mix(in oklab, var(--brutalist-ink) 18%, transparent);
   --line: var(--brutalist-ink);
   --line-strong: var(--brutalist-ink);
   --line-control: var(--brutalist-ink);
 
-  /* Flat accent tints calibrated so dark ink always clears WCAG AA on every palette. */
-  --fill-secondary: color-mix(in oklab, var(--primary) 16%, oklch(1 0 0));
-  --fill-muted: oklch(0.945 0.01 90);
-  --fill-hover: color-mix(in oklab, var(--primary) 20%, oklch(1 0 0));
+  /* Flat accent tints calibrated so dark ink always clears AA on every palette. */
+  --fill-secondary: color-mix(in oklab, var(--primary) 24%, oklch(1 0 0));
+  --fill-muted: oklch(0.935 0.02 90);
+  --fill-hover: color-mix(in oklab, var(--primary) 24%, oklch(1 0 0));
   --fill-hover-text: var(--text);
   --fill-selected: var(--primary);
   --fill-selected-text: var(--primary-foreground);
@@ -78,89 +65,170 @@
   --field-fill: oklch(1 0 0);
   --control-fill-outline: oklch(1 0 0);
   --control-fill-outline-hover: var(--fill-hover);
-  --fill-destructive: var(--destructive);
 
   --surface-inverse: oklch(0.15 0.006 90);
-  --text-inverse: oklch(0.98 0.008 90);
+  --text-inverse: oklch(0.97 0.018 90);
 
-  /* Crisp architectural corners. */
-  --shape-sm: 2px;
-  --shape-md: 2px;
-  --shape-lg: 2px;
-  --shape-xl: 2px;
-  --shape-2xl: 4px;
-  --shape-pill: 9999px;
-  --badge-radius: 2px;
+  --shape-sm: 3px;
+  --shape-md: 4px;
+  --shape-lg: 4px;
+  --shape-xl: 5px;
+  --shape-2xl: 5px;
+  --shape-pill: 4px;
 
-  --control-shadow: 0 0 0 0.5px var(--brutalist-ink), var(--brutalist-drop) var(--brutalist-drop) 0 0 var(--brutalist-ink);
-  --control-shadow-pressed: 0 0 0 0.5px var(--brutalist-ink);
-  --control-shadow-quiet: 0 0 0 0 transparent;
-  --selected-shadow: 0 0 0 1px var(--brutalist-ink);
-  --badge-shadow: 0 0 0 0.5px var(--brutalist-ink);
-  --field-shadow: 0 0 0 0.5px var(--brutalist-ink);
+  --control-shadow: var(--brutalist-frame), 4px 4px 0 0 var(--brutalist-block);
+  --control-shadow-pressed: var(--brutalist-frame), 0 0 0 1px var(--brutalist-ink);
+  --selected-shadow: var(--brutalist-frame);
+  --badge-shadow: 0 0 0 0 transparent;
+  --field-shadow: var(--brutalist-frame);
   --rail-shadow: 0 0 0 0 transparent;
-  --nav-shadow-active: 0 0 0 0.5px var(--brutalist-ink), 2px 2px 0 0 var(--brutalist-ink);
+  --nav-shadow-active: var(--brutalist-frame), 3px 3px 0 0 var(--brutalist-block);
 
   --type-body: "DM Sans Variable", "DM Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --type-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --type-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --type-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --type-tracking: -0.004em;
-  --type-tracking-display: -0.025em;
-  --type-case-display: none;
-  --type-weight-display: 700;
+  --type-tracking-display: -0.035em;
+  --type-weight-display: 800;
+
+  --button-px: 1.1;
+  --button-weight: 700;
+  --button-tracking: -0.01em;
+  --button-sheen: none;
+  --button-line: var(--brutalist-ink);
+  --button-press-x: 3px;
+  --button-press-y: 3px;
+
+  /* The tray is a framed strip; the chosen cell is filled with the accent, edge to edge. */
+  --tray-fill: oklch(1 0 0);
+  --tray-line: var(--brutalist-ink);
+  --tray-shadow: var(--brutalist-frame);
+  --tray-radius: 4px;
+  --tray-pad: 3px;
+  --tray-gap: 3px;
+  --mark-fill: var(--primary);
+  --mark-line: var(--brutalist-ink);
+  --mark-shadow: 0 0 0 0 transparent;
+  --mark-radius: 1px;
+  --mark-text: var(--primary-foreground);
+  --underline-size: 5px;
+  --underline-radius: 0px;
+  --underline-fill: var(--primary);
+
+  --slider-track: 12px;
+  --slider-track-radius: 2px;
+  --slider-track-fill: oklch(1 0 0);
+  --slider-track-line: var(--brutalist-ink);
+  --slider-track-line-width: 2px;
+  --slider-thumb-w: 16px;
+  --slider-thumb-h: 24px;
+  --slider-thumb-radius: 3px;
+  --slider-thumb-fill: oklch(1 0 0);
+  --slider-thumb-line: var(--brutalist-ink);
+  --slider-thumb-line-width: 2px;
+  --slider-thumb-shadow: 2px 2px 0 0 var(--brutalist-block);
+
+  --switch-w: 48px;
+  --switch-h: 24px;
+  --switch-pad: 4px;
+  --switch-radius: 4px;
+  --switch-line: var(--brutalist-ink);
+  --switch-line-width: 2px;
+  --switch-fill: oklch(1 0 0);
+  --switch-shadow: 2px 2px 0 0 var(--brutalist-block);
+  --switch-thumb-w: 16px;
+  --switch-thumb-h: 16px;
+  --switch-thumb-radius: 2px;
+  --switch-thumb-fill: var(--brutalist-ink);
+  --switch-thumb-fill-on: var(--brutalist-ink);
+  --switch-thumb-shadow: 0 0 0 0 transparent;
+  --switch-thumb-stretch: 0px;
+
+  --check-size: 18px;
+  --check-radius: 3px;
+  --check-line-width: 2px;
+  --check-line: var(--brutalist-ink);
+  --check-fill: oklch(1 0 0);
+  --check-shadow: 0 0 0 0 transparent;
+  --check-stroke: 3;
+
+  --progress-size: 14px;
+  --progress-radius: 2px;
+  --progress-line: var(--brutalist-ink);
+  --progress-line-width: 2px;
+
+  --badge-weight: 700;
+  --badge-line: var(--brutalist-ink);
+  --badge-radius: 3px;
+
+  --chart-line-width: 3px;
+  --chart-line-cap: butt;
+  --chart-curve: linear;
+  --chart-wash: 0.3;
+  --chart-bar-radius: 0px;
+  --chart-bar-line: var(--brutalist-ink);
 }
 
-/* Dark: deep charcoal-ink canvas with clean off-white rules and crisp hard offsets. */
+/* Dark: charcoal paper, the frames in bone. A bone block behind every card would glare, so
+   the block is the same bone in the shade: the object reads as cut from one thick board. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="brutalist"][data-skin] {
-  --brutalist-ink: oklch(0.92 0.008 90);
+  --brutalist-ink: oklch(0.93 0.012 90);
+  --brutalist-block: oklch(0.56 0.014 90);
 
-  --surface-page: oklch(0.14 0.005 90);
-  --surface-sunken: oklch(0.11 0.005 90);
-  --surface-base: oklch(0.14 0.005 90);
-  --surface-raised: oklch(0.185 0.006 90);
-  --surface-overlay: oklch(0.21 0.006 90);
-  --surface-floating: oklch(0.21 0.006 90);
+  --shade: oklch(0.05 0.005 90);
+  --surface-page: oklch(0.16 0.006 90);
+  --surface-sunken: oklch(0.125 0.005 90);
+  --surface-base: oklch(0.16 0.006 90);
+  --surface-raised: oklch(0.21 0.007 90);
+  --surface-overlay: oklch(0.235 0.007 90);
+  --surface-floating: oklch(0.235 0.007 90);
 
-  --scrim: oklch(0 0 0 / 0.68);
+  --scrim: oklch(0 0 0 / 0.7);
 
-  --text: oklch(0.955 0.008 90);
-  --text-muted: oklch(0.78 0.008 90);
-  --text-subtle: oklch(0.65 0.008 90);
+  --text: oklch(0.955 0.012 90);
+  --text-muted: oklch(0.79 0.01 90);
+  --text-subtle: oklch(0.69 0.01 90);
 
-  --line-subtle: color-mix(in oklab, var(--brutalist-ink) 18%, transparent);
-  --line: color-mix(in oklab, var(--brutalist-ink) 88%, transparent);
-  --line-strong: var(--brutalist-ink);
-  --line-control: color-mix(in oklab, var(--brutalist-ink) 88%, transparent);
+  --line-subtle: color-mix(in oklab, var(--brutalist-ink) 20%, transparent);
 
-  --fill-secondary: color-mix(in oklab, var(--primary) 22%, var(--surface-raised));
-  --fill-muted: oklch(0.16 0.005 90);
+  --fill-secondary: color-mix(in oklab, var(--primary) 24%, var(--surface-raised));
+  --fill-muted: oklch(0.14 0.005 90);
   --fill-hover: color-mix(in oklab, var(--primary) 26%, var(--surface-raised));
-  --fill-hover-text: var(--text);
   --fill-thumb: var(--surface-raised);
   --field-fill: oklch(0.13 0.005 90);
   --control-fill-outline: var(--surface-raised);
   --control-fill-outline-hover: var(--fill-hover);
-  --fill-destructive: color-mix(in oklab, var(--destructive) 68%, oklch(0 0 0));
+  --fill-destructive: color-mix(in oklab, var(--destructive) 72%, oklch(0 0 0));
 
-  --surface-inverse: oklch(0.955 0.008 90);
+  --surface-inverse: oklch(0.955 0.012 90);
   --text-inverse: oklch(0.14 0.005 90);
+
+  --button-sheen: none;
+  --tray-fill: oklch(0.13 0.005 90);
+  --mark-line: var(--brutalist-ink);
+  --mark-shadow: 0 0 0 0 transparent;
+  --slider-track-fill: oklch(0.13 0.005 90);
+  --slider-thumb-fill: oklch(0.21 0.007 90);
+  --switch-fill: oklch(0.13 0.005 90);
+  --switch-thumb-fill-on: oklch(0.16 0.006 90);
+  --check-fill: oklch(0.13 0.005 90);
 }
 
-/* Motion — crisp mechanical snap; active buttons translate into their offset shadow. */
+/* Motion — it is there, in two or three hard steps; what enters drops in from close by. */
 [data-skin="brutalist"][data-skin] {
   --motion-duration-instant: 40ms;
-  --motion-duration-fast: 75ms;
-  --motion-duration-base: 130ms;
-  --motion-duration-slow: 190ms;
-  --motion-duration-slower: 260ms;
+  --motion-duration-fast: 70ms;
+  --motion-duration-base: 120ms;
+  --motion-duration-slow: 180ms;
+  --motion-duration-slower: 240ms;
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --motion-ease-enter: cubic-bezier(0.25, 1.35, 0.5, 1);
+  --motion-ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --motion-ease-exit: cubic-bezier(0.5, 0, 1, 1);
-  --motion-ease-emphasized: cubic-bezier(0.25, 1.25, 0.5, 1);
-  --motion-ease-spring: cubic-bezier(0.25, 1.35, 0.5, 1);
-  --motion-bounce: 0.25;
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-spring: steps(3, end);
+  --motion-bounce: 0;
   --motion-distance: 0.5rem;
-  --motion-scale-enter: 0.94;
+  --motion-scale-enter: 1;
   --motion-press-scale: 1;
   --motion-lift: 0px;
   --motion-stagger: 25ms;
@@ -182,15 +250,39 @@
 }
 
 @layer bibz-recipes {
-  [data-skin="brutalist"] [data-slot="button"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"], [data-variant="destructive"]):active:not(:disabled) {
-    translate: var(--brutalist-drop) var(--brutalist-drop);
+  /* Every filled part is framed, whatever its variant says: a block without its ink is a hole. */
+  [data-skin="brutalist"] [data-slot="button"]:is([data-variant="secondary"], [data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]),
+  [data-skin="brutalist"] :is([data-slot="checkbox"], [data-slot="radio-group-item"]) {
+    border-color: var(--line-strong);
+  }
+  /* The variants that bring a soft shadow of their own take the block's, and its press. */
+  [data-skin="brutalist"] [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]) {
+    --tw-shadow: var(--button-shadow);
+    --button-press-x: 3px;
+    --button-press-y: 3px;
+    background-image: none;
+    backdrop-filter: none;
+  }
+  [data-skin="brutalist"] [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]):active {
+    --tw-shadow: var(--button-shadow-active);
+  }
+  /* An ink block on an ink shadow is one blot: it stands on the accent. */
+  [data-skin="brutalist"] [data-slot="button"][data-variant="inverse"] {
+    --button-shadow: var(--tweak-control-shadow, var(--brutalist-frame), 4px 4px 0 0 var(--primary));
+  }
+  /* The hatching is for data: a button's fill stays flat. */
+  [data-skin="brutalist"] [data-slot="button"] {
+    --tx-role: 0;
   }
 
   /* Soft variants stay on the poster ground: a raised tint with the ink, not accent-on-accent. */
   [data-skin="brutalist"] :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
-    background: color-mix(in oklab, var(--surface-raised) 85%, var(--primary) 15%);
+    background: color-mix(in oklab, var(--surface-raised) 80%, var(--primary) 20%);
     color: var(--text);
     border-color: var(--line-strong);
+  }
+  [data-skin="brutalist"] [data-slot="badge"] {
+    border-color: var(--badge-line);
   }
 
   /* Selected rows are a solid accent: muted cells take the row's ink. */

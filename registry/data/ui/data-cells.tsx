@@ -19,8 +19,8 @@ import { Check, ExternalLink, Minus, Star } from "@/registry/core/lib/icons";
  * Texts are English; pass `locale` for numbers and dates, `labels` where a cell writes words.
  */
 import { Slot } from "@/registry/core/lib/slot";
-import { cn, useActiveEffect } from "@/registry/core/lib/utils";
-import { effectFill, type FillMode, resolveFillMode } from "@/registry/data/lib/effect-fill";
+import { cn } from "@/registry/core/lib/utils";
+import { type FillMark, type FillMode, fillMask, useFillMode } from "@/registry/data/lib/effect-fill";
 import {
   DeltaChip,
   type DeltaChipProps,
@@ -124,7 +124,7 @@ export const cellToneClasses = (tone: CellTone) => TONE_BADGE[tone];
 
 /* ── progress ──────────────────────────────────────────────────────────── */
 
-/** The progress bar: grows in on mount, flat, dot or dither fill (`mode`). */
+/** The progress bar: grows in on mount, flat or in marks (`mode`). */
 function CellMeter({
   value,
   max,
@@ -139,7 +139,7 @@ function CellMeter({
   label?: string;
   tone: MicroTone;
   thresholds: MeterThresholds | undefined;
-  mode: FillMode;
+  mode: FillMark;
   className?: string;
 }) {
   const [grown, setGrown] = React.useState(false);
@@ -169,13 +169,10 @@ function CellMeter({
       <span
         aria-hidden
         className={cn(
-          "absolute inset-y-0 left-0 rounded-full transition-[width] duration-slow ease-enter motion-reduced:transition-none",
-          mode === "default" && "bg-current",
+          "absolute inset-y-0 left-0 bg-current transition-[width] duration-slow ease-enter motion-reduced:transition-none",
+          mode === "default" && "rounded-full",
         )}
-        style={{
-          width: grown ? `${ratio * 100}%` : "0%",
-          ...(mode === "default" ? null : effectFill("currentColor", mode)),
-        }}
+        style={{ width: grown ? `${ratio * 100}%` : "0%", mask: fillMask(mode, { across: 8, cap: "right" }) }}
       />
     </span>
   );
@@ -191,7 +188,7 @@ export interface ProgressCellProps extends Omit<React.ComponentProps<"span">, "c
   showValue?: boolean | ((value: number, max: number) => React.ReactNode);
   /** "below" puts the figure under the bar, for wider columns. */
   layout?: "inline" | "below";
-  /** Bar fill: flat, dot matrix or dither. Follows the active effect when omitted. */
+  /** Bar fill: flat, or a render's marks. Default: the page's render. */
   mode?: FillMode;
   /** Roll the percentage as an odometer when it changes. Default false (a table can hold many cells). */
   roll?: boolean;
@@ -212,7 +209,7 @@ function ProgressCell({
   className,
   ...props
 }: ProgressCellProps) {
-  const mode = resolveFillMode(modeProp, useActiveEffect());
+  const mode = useFillMode(modeProp);
   if (isBlank(value)) return <EmptyCell />;
   const v = value as number;
   const percent = Math.round((v / (max || 1)) * 100);

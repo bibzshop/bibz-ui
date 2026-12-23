@@ -1054,10 +1054,10 @@ html[data-shade="over"]::after,
   background-repeat: var(--atmosphere-secondary-repeat, repeat);
 }
 /* Data takes its finish as a mask: the bar itself becomes dots, grain, fibre,
-   lines or pixels, in its own colour. Lines and labels stay whole; a chart already
-   drawn in the style's dot or dither mode keeps it; a focused bar shows its
-   ring unmasked. */
-:where([data-atmosphere~="data"])
+   lines or pixels, in its own colour. Lines and labels stay whole. A page that has a
+   render already draws its data in marks: the finish stands aside, two textures would
+   cancel out. A focused bar shows its ring unmasked. */
+:where([data-atmosphere~="data"]:not([data-render]), [data-atmosphere~="data"][data-render="plain"])
   :where(
     [data-slot="progress-indicator"],
     [data-slot="meter-indicator"],

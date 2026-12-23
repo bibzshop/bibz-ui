@@ -51,7 +51,10 @@ let stopEffectObserver: (() => void) | undefined;
 function readDocumentEffect(): ComponentEffect {
   if (typeof document === "undefined") return "none";
   const raw = document.documentElement.getAttribute("data-effect");
-  return raw && EFFECT_SET.has(raw) ? (raw as ComponentEffect) : "none";
+  if (raw && EFFECT_SET.has(raw)) return raw as ComponentEffect;
+  // A page rendered in dots or in dither renders its pictures the same way.
+  const render = document.documentElement.getAttribute("data-render");
+  return render === "dot" || render === "dither" ? render : "none";
 }
 
 function subscribeEffect(listener: () => void): () => void {
@@ -65,7 +68,7 @@ function subscribeEffect(listener: () => void): () => void {
         for (const fn of effectListeners) fn();
       }
     });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-effect"] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-effect", "data-render"] });
     stopEffectObserver = () => observer.disconnect();
   }
   return () => {

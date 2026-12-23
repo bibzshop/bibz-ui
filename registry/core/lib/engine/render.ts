@@ -71,7 +71,8 @@ const rect = (x: number, y: number, w: number, h: number) => `M${n2(x)} ${n2(y)}
 
 /** A repeatable 0-1 value per cell: grain that is the same on the server, on the client and at every render. */
 function hash(x: number, y: number): number {
-  let h = (x * 374761393 + y * 668265263) | 0;
+  let h = (Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263)) | 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822519);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
@@ -117,7 +118,7 @@ export function texture(render: Exclude<RenderId, "plain">, options: TextureOpti
   } else if (render === "lines") {
     if (flat) {
       // A hatch at 45°, its tile closed on itself.
-      const w = cell * Math.min(0.92, toneAt(0.5)) * Math.SQRT2;
+      const w = cell * Math.min(0.92, toneAt(0.5));
       d = `M0 0L${n2(w)} 0L0 ${n2(w)}zM${n2(cell)} 0L${n2(cell)} ${n2(w)}L${n2(w)} ${n2(cell)}L0 ${n2(cell)}z`;
     } else
       for (let i = 0; i < (along === "x" ? cols : rows); i++) {
@@ -176,7 +177,7 @@ export function renderOutput(render: RenderId, dark: boolean) {
   return {
     vars: {
       "--render-cell": `${renderCell(render)}px`,
-      "--render-fill": url({ density: render === "lines" ? 0.55 : 0.62 }),
+      "--render-fill": url({ density: (render === "lines" ? 0.5 : 0.62) * (dark ? 0.82 : 1) }),
       "--render-foot": url({ along: "y", length: 18, density: (t) => 0.8 * k * smooth(t) }),
       "--render-fade": url({ along: "x", length: 96, density: (t) => 0.72 * k * smooth(t) }),
       "--render-rise": url({ along: "y", length: 120, density: (t) => 0.6 * k * smooth(t) }),

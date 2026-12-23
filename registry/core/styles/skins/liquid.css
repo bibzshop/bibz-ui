@@ -1,0 +1,561 @@
+/*
+ * @id liquid
+ * @name Liquid
+ * @description Liquid Glass: clear drops with a bright rim over vivid colour. Controls swell under the finger, marks flow from one choice to the next.
+ * @swatch oklch(0.88 0.06 292) oklch(0.98 0.01 292) oklch(0.53 0.22 288)
+ * @kind aesthetic
+ * @palette violet
+ * @icons phosphor regular
+ * @font-body figtree
+ * @font-display figtree
+ * @nerves liquid
+ *
+ * Glass is a frosted pane; this is a clear drop. Nothing is blurred that does not have
+ * to be: what tells the material is its RIM, where light enters at the top left, leaves
+ * at the bottom right, and leaves a dark hairline in between.
+ *
+ *  - The ground is vivid, with shapes that have an edge, so clear glass has something to show.
+ *  - Everything a finger touches is a capsule: buttons, trays, marks, thumbs, tubes, badges.
+ *  - A tray is a groove in the glass, its mark a drop lying in it. The drop fills the groove
+ *    on its way and settles back.
+ *  - A handle is a white bead at rest and a clear lens while it is held: the track runs under it.
+ *  - Only what floats over content (menus, dialogs, the rail) is blurred, and only lightly.
+ */
+[data-skin="liquid"][data-skin] {
+  /* Light, as an alpha: how bright the rim is where it enters, and where it leaves. */
+  --liquid-in: oklch(1 0 0 / 0.98);
+  --liquid-out: oklch(1 0 0 / 0.75);
+  --liquid-edge: color-mix(in oklab, var(--shade) 16%, transparent);
+  --liquid-body: oklch(1 0 0 / 0.5);
+  /* The rim: in at the top left, out at the bottom right, the body lit from inside. */
+  --liquid-rim:
+    inset 1px 1.25px 0.75px 0 var(--liquid-in),
+    inset -1px -1.25px 0.75px 0 var(--liquid-out),
+    inset 0 0 7px 1px var(--liquid-body);
+  --liquid-joined:
+    inset 0 1.25px 0.75px 0 var(--liquid-in),
+    inset 0 -1.25px 0.75px 0 var(--liquid-out),
+    0 0 0 0.5px var(--liquid-edge),
+    0 6px 14px -8px color-mix(in oklab, var(--shade) 34%, transparent);
+  --liquid-groove: color-mix(in oklab, var(--shade) 9%, transparent);
+  /* The clear glass a held handle turns into. */
+  --liquid-lens: oklch(1 0 0 / 0.16);
+  --liquid-lens-shadow:
+    inset 1.5px 1.5px 1px 0 oklch(1 0 0 / 0.95),
+    inset -1.5px -1.5px 1px 0 oklch(1 0 0 / 0.7),
+    inset 0 0 6px 0 oklch(1 0 0 / 0.45),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 26%, transparent),
+    0 6px 16px -4px color-mix(in oklab, var(--shade) 34%, transparent);
+
+  --surface-page: oklch(0.945 0.018 275);
+  --surface-sunken: color-mix(in oklab, var(--shade) 6%, transparent);
+  --surface-base: oklch(1 0 0 / 0.3);
+  --surface-raised: oklch(1 0 0 / 0.34);
+  --surface-overlay: oklch(1 0 0 / 0.66);
+  --surface-floating: oklch(1 0 0 / 0.72);
+
+  /* Drops of the palette's own hues, all held to one lightness: whatever the palette,
+     text clears 4.5:1 on the bare ground. A soft edge, not a haze. */
+  --liquid-1: oklch(from var(--chart-1) 0.83 min(c, 0.1) h);
+  --liquid-2: oklch(from var(--chart-3) 0.88 min(c, 0.075) h);
+  --liquid-3: oklch(from var(--chart-5) 0.86 min(c, 0.085) h);
+  --liquid-4: oklch(from var(--chart-2) 0.92 min(c, 0.05) h);
+  --page-backdrop:
+    radial-gradient(circle at 88% 4%, var(--liquid-2) 0 7vmax, transparent 34vmax),
+    radial-gradient(circle at 10% 18%, var(--liquid-1) 0 9vmax, transparent 36vmax),
+    radial-gradient(circle at 60% 74%, var(--liquid-3) 0 9vmax, transparent 38vmax),
+    radial-gradient(circle at -4% 104%, var(--liquid-4) 0 8vmax, transparent 36vmax),
+    linear-gradient(120deg, color-mix(in oklab, var(--liquid-1) 55%, white), color-mix(in oklab, var(--liquid-2) 45%, white));
+  --page-backdrop-size: auto;
+
+  --surface-sunken-shadow: inset 0 1px 3px 0 color-mix(in oklab, var(--shade) 14%, transparent), inset 0 -1px 0 0 oklch(1 0 0 / 0.5);
+  --surface-sunken-sheen: none;
+  --surface-sunken-backdrop: none;
+  --surface-base-shadow: 0 0 0 0 transparent;
+  --surface-base-sheen: none;
+  --surface-base-backdrop: none;
+  --surface-raised-shadow:
+    inset 1px 1.5px 1px 0 var(--liquid-in),
+    inset -1px -1.5px 1px 0 var(--liquid-out),
+    inset 0 0 22px 2px oklch(1 0 0 / 0.34),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 10%, transparent),
+    0 2px 4px 0 color-mix(in oklab, var(--shade) 5%, transparent),
+    0 18px 40px -18px color-mix(in oklab, var(--shade) 30%, transparent);
+  --surface-raised-sheen: linear-gradient(135deg, oklch(1 0 0 / 0.42), oklch(1 0 0 / 0) 32%, oklch(1 0 0 / 0) 72%, oklch(1 0 0 / 0.24));
+  --surface-raised-backdrop: none;
+  --surface-overlay-shadow:
+    inset 1px 1.5px 1px 0 var(--liquid-in),
+    inset -1px -1.5px 1px 0 var(--liquid-out),
+    inset 0 0 14px 2px oklch(1 0 0 / 0.45),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 16%, transparent),
+    0 4px 10px -2px color-mix(in oklab, var(--shade) 12%, transparent),
+    0 24px 48px -16px color-mix(in oklab, var(--shade) 40%, transparent);
+  --surface-overlay-sheen: linear-gradient(135deg, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0) 40%);
+  --surface-overlay-backdrop: blur(12px) saturate(190%);
+  --surface-floating-shadow:
+    inset 1.5px 2px 1.5px 0 var(--liquid-in),
+    inset -1.5px -2px 1.5px 0 var(--liquid-out),
+    inset 0 0 24px 3px oklch(1 0 0 / 0.5),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 16%, transparent),
+    0 8px 18px -4px color-mix(in oklab, var(--shade) 14%, transparent),
+    0 44px 90px -28px color-mix(in oklab, var(--shade) 50%, transparent);
+  --surface-floating-sheen: linear-gradient(135deg, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0) 36%);
+  --surface-floating-backdrop: blur(18px) saturate(190%);
+  --scrim: color-mix(in oklab, var(--shade) 20%, transparent);
+  --scrim-backdrop: none;
+  --rail-sheen: none;
+
+  --text: oklch(0.2 0.03 280);
+  --text-muted: oklch(0.36 0.035 280);
+  --text-subtle: oklch(0.39 0.035 280);
+  /* Coloured text may sit on a drop of colour: held darker. */
+  --ink-ceiling: 0.365;
+
+  --line-subtle: color-mix(in oklab, var(--text) 7%, transparent);
+  --line: color-mix(in oklab, var(--text) 11%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 26%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 13%, transparent);
+
+  --fill-secondary: oklch(1 0 0 / 0.46);
+  --fill-muted: color-mix(in oklab, var(--shade) 7%, transparent);
+  --fill-hover: color-mix(in oklab, var(--text) 8%, transparent);
+  --fill-hover-text: var(--text);
+  --fill-selected: color-mix(in oklab, var(--primary) 16%, oklch(1 0 0 / 0.8));
+  --fill-selected-text: var(--text);
+  --fill-thumb: oklch(1 0 0 / 0.8);
+  --field-fill: oklch(1 0 0 / 0.42);
+  --control-fill-outline: oklch(1 0 0 / 0.22);
+  --control-fill-outline-hover: oklch(1 0 0 / 0.5);
+  --fill-destructive: var(--destructive);
+  --surface-inverse: color-mix(in oklab, var(--text) 84%, transparent);
+  --text-inverse: oklch(0.985 0.006 280);
+
+  --shape-sm: 8px;
+  --shape-md: 14px;
+  --shape-lg: 18px;
+  --shape-xl: 22px;
+  --shape-2xl: 28px;
+  --shape-pill: 9999px;
+  --card-radius: 28px;
+  --overlay-radius: 20px;
+  --button-radius: 9999px;
+  --field-radius: 9999px;
+  --badge-radius: 9999px;
+  --nav-radius: 9999px;
+
+  --control-shadow:
+    var(--liquid-rim),
+    0 0 0 0.5px var(--liquid-edge),
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 10%, transparent),
+    0 8px 18px -8px color-mix(in oklab, var(--shade) 34%, transparent);
+  /* Pressed, a drop is lit from inside and stands further off the page. */
+  --control-shadow-pressed:
+    inset 1px 1.25px 0.75px 0 var(--liquid-in),
+    inset -1px -1.25px 0.75px 0 var(--liquid-in),
+    inset 0 0 14px 3px oklch(1 0 0 / 0.55),
+    0 0 0 0.5px var(--liquid-edge),
+    0 12px 26px -10px color-mix(in oklab, var(--shade) 44%, transparent);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --selected-shadow: var(--liquid-rim), 0 0 0 0.5px var(--liquid-edge), 0 4px 10px -5px color-mix(in oklab, var(--shade) 26%, transparent);
+  --field-shadow:
+    inset 0 1.5px 3px 0 color-mix(in oklab, var(--shade) 14%, transparent),
+    inset 0 -1px 0.5px 0 oklch(1 0 0 / 0.85);
+  --badge-shadow:
+    inset 0.75px 1px 0.5px 0 oklch(1 0 0 / 0.7),
+    inset -0.75px -1px 0.5px 0 oklch(1 0 0 / 0.4),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 12%, transparent),
+    0 2px 5px -2px color-mix(in oklab, var(--shade) 26%, transparent);
+  --rail-radius: 26px;
+  --rail-shadow: var(--surface-raised-shadow);
+  --rail-backdrop: blur(12px) saturate(180%);
+
+  --type-body: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-display: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-code: var(--font-geist-mono, "Geist Mono"), ui-monospace, "SF Mono", Menlo, monospace;
+  --type-tracking: -0.003em;
+  --type-tracking-display: -0.022em;
+  --type-case-display: none;
+  --type-weight-display: 700;
+
+  /* ── form ── */
+  --button-px: 1.125;
+  --button-weight: 600;
+  --button-tracking: -0.004em;
+  /* Light pools at the top and, bent through the drop, at the foot; the label stays clear. */
+  --button-sheen: radial-gradient(90% 40% at 50% 112%, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0)),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.36), oklch(1 0 0 / 0.04) 30%, oklch(1 0 0 / 0) 60%);
+  --button-line: transparent;
+
+  --tray-fill: var(--liquid-groove);
+  --tray-line: transparent;
+  --tray-shadow:
+    inset 0 1.5px 4px 0 color-mix(in oklab, var(--shade) 20%, transparent),
+    inset 0 -1px 0.5px 0 oklch(1 0 0 / 0.7),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 8%, transparent);
+  --tray-radius: 9999px;
+  --tray-pad: 3px;
+  --tray-gap: 2px;
+  --mark-fill: oklch(1 0 0 / 0.74);
+  --mark-sheen: linear-gradient(135deg, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0) 40%, oklch(1 0 0 / 0) 64%, oklch(1 0 0 / 0.36));
+  --mark-line: transparent;
+  --mark-shadow:
+    var(--liquid-rim),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 20%, transparent),
+    0 2px 4px -1px color-mix(in oklab, var(--shade) 20%, transparent),
+    0 6px 14px -4px color-mix(in oklab, var(--shade) 34%, transparent);
+  --mark-radius: 9999px;
+  --mark-text: var(--text);
+  --underline-size: 3px;
+  --underline-radius: 9999px;
+  --underline-fill: var(--primary);
+
+  --slider-track: 6px;
+  --slider-track-fill: color-mix(in oklab, var(--shade) 16%, transparent);
+  --slider-track-shadow:
+    inset 0 1px 2px 0 color-mix(in oklab, var(--shade) 26%, transparent),
+    0 0.75px 0 0 oklch(1 0 0 / 0.7);
+  --slider-range-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.4), oklch(1 0 0 / 0) 60%);
+  --slider-thumb-w: 34px;
+  --slider-thumb-h: 22px;
+  --slider-thumb-fill: oklch(1 0 0);
+  --slider-thumb-sheen: linear-gradient(to bottom, oklch(1 0 0), oklch(0.955 0.008 280));
+  --slider-thumb-shadow:
+    inset 0 -1px 1px 0 color-mix(in oklab, var(--shade) 7%, transparent),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 14%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 18%, transparent),
+    0 5px 12px -3px color-mix(in oklab, var(--shade) 34%, transparent);
+  --slider-thumb-press: 1.25;
+
+  --switch-w: 54px;
+  --switch-h: 28px;
+  --switch-pad: 2px;
+  --switch-fill: color-mix(in oklab, var(--shade) 20%, transparent);
+  --switch-shadow:
+    inset 0 1.5px 4px 0 color-mix(in oklab, var(--shade) 26%, transparent),
+    inset 0 -1px 0.5px 0 oklch(1 0 0 / 0.45);
+  --switch-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0), oklch(1 0 0 / 0.16));
+  --switch-thumb-w: 32px;
+  --switch-thumb-h: 24px;
+  --switch-thumb-fill: oklch(1 0 0);
+  --switch-thumb-fill-on: oklch(1 0 0);
+  --switch-thumb-shadow:
+    inset 0 -1px 1px 0 color-mix(in oklab, var(--shade) 7%, transparent),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 12%, transparent),
+    0 3px 8px -1px color-mix(in oklab, var(--shade) 34%, transparent);
+  --switch-thumb-stretch: 0px;
+
+  --check-size: 20px;
+  --check-radius: 7px;
+  --check-line: color-mix(in oklab, var(--text) 26%, transparent);
+  --check-fill: oklch(1 0 0 / 0.5);
+  --check-shadow:
+    inset 1px 1px 0.75px 0 oklch(1 0 0 / 0.8),
+    inset -1px -1px 0.75px 0 oklch(1 0 0 / 0.4);
+  --check-stroke: 2.25;
+
+  --progress-size: 12px;
+  --progress-shadow:
+    inset 0 1.5px 3px 0 color-mix(in oklab, var(--shade) 22%, transparent),
+    inset 0 -1px 0.5px 0 oklch(1 0 0 / 0.75);
+  --progress-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.6) 22%, oklch(1 0 0 / 0.1) 52%, oklch(1 0 0 / 0) 72%, oklch(1 0 0 / 0.36));
+
+  --badge-weight: 600;
+
+  --chart-line-width: 3px;
+  --chart-curve: natural;
+  --chart-wash: 0.32;
+  --chart-glow: 6px;
+  --chart-bar-radius: 9px;
+}
+
+/* Dark: black glass. The light is the same, the rim thinner, and height is a paler body. */
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="liquid"][data-skin] {
+  --shade: oklch(0.07 0.02 280);
+  --liquid-in: oklch(1 0 0 / 0.5);
+  --liquid-out: oklch(1 0 0 / 0.24);
+  --liquid-edge: color-mix(in oklab, var(--shade) 70%, transparent);
+  --liquid-body: oklch(1 0 0 / 0.09);
+  --liquid-groove: color-mix(in oklab, var(--shade) 46%, transparent);
+  --liquid-lens: oklch(1 0 0 / 0.1);
+  --liquid-lens-shadow:
+    inset 1.5px 1.5px 1px 0 oklch(1 0 0 / 0.85),
+    inset -1.5px -1.5px 1px 0 oklch(1 0 0 / 0.5),
+    inset 0 0 6px 0 oklch(1 0 0 / 0.3),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 60%, transparent),
+    0 6px 16px -4px color-mix(in oklab, var(--shade) 80%, transparent);
+
+  --surface-page: oklch(0.145 0.03 282);
+  --surface-sunken: color-mix(in oklab, var(--shade) 40%, transparent);
+  --surface-base: oklch(1 0 0 / 0.05);
+  --surface-raised: oklch(1 0 0 / 0.075);
+  --surface-overlay: oklch(0.27 0.03 282 / 0.72);
+  --surface-floating: oklch(0.28 0.03 282 / 0.78);
+
+  --liquid-1: oklch(from var(--chart-1) 0.35 min(c, 0.14) h);
+  --liquid-2: oklch(from var(--chart-3) 0.33 min(c, 0.12) h);
+  --liquid-3: oklch(from var(--chart-5) 0.34 min(c, 0.1) h);
+  --liquid-4: oklch(from var(--chart-2) 0.26 min(c, 0.06) h);
+  --page-backdrop:
+    radial-gradient(circle at 88% 4%, var(--liquid-2) 0 5vmax, transparent 32vmax),
+    radial-gradient(circle at 10% 18%, var(--liquid-1) 0 7vmax, transparent 34vmax),
+    radial-gradient(circle at 60% 74%, var(--liquid-3) 0 6vmax, transparent 34vmax),
+    radial-gradient(circle at -4% 104%, var(--liquid-4) 0 6vmax, transparent 32vmax),
+    linear-gradient(120deg, color-mix(in oklab, var(--liquid-1) 40%, var(--surface-page)), color-mix(in oklab, var(--liquid-2) 24%, var(--surface-page)));
+
+  --surface-sunken-shadow: inset 0 1px 3px 0 color-mix(in oklab, var(--shade) 60%, transparent), inset 0 -1px 0 0 oklch(1 0 0 / 0.1);
+  --surface-raised-shadow:
+    inset 1px 1.25px 0.75px 0 oklch(1 0 0 / 0.38),
+    inset -1px -1.25px 0.75px 0 oklch(1 0 0 / 0.17),
+    inset 0 0 20px 2px oklch(1 0 0 / 0.045),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 60%, transparent),
+    0 20px 44px -18px color-mix(in oklab, var(--shade) 80%, transparent);
+  --surface-raised-sheen: linear-gradient(135deg, oklch(1 0 0 / 0.09), oklch(1 0 0 / 0) 30%, oklch(1 0 0 / 0) 74%, oklch(1 0 0 / 0.05));
+  --surface-overlay-shadow:
+    inset 1px 1.25px 0.75px 0 oklch(1 0 0 / 0.5),
+    inset -1px -1.25px 0.75px 0 oklch(1 0 0 / 0.24),
+    inset 0 0 16px 2px oklch(1 0 0 / 0.06),
+    0 0 0 0.5px var(--shade),
+    0 6px 12px -2px color-mix(in oklab, var(--shade) 50%, transparent),
+    0 26px 54px -14px var(--shade);
+  --surface-overlay-sheen: linear-gradient(135deg, oklch(1 0 0 / 0.12), oklch(1 0 0 / 0) 40%);
+  --surface-floating-shadow:
+    inset 1.25px 1.5px 1px 0 oklch(1 0 0 / 0.5),
+    inset -1.25px -1.5px 1px 0 oklch(1 0 0 / 0.24),
+    inset 0 0 26px 3px oklch(1 0 0 / 0.06),
+    0 0 0 0.5px var(--shade),
+    0 10px 20px -4px color-mix(in oklab, var(--shade) 50%, transparent),
+    0 48px 96px -24px var(--shade);
+  --surface-floating-sheen: linear-gradient(135deg, oklch(1 0 0 / 0.11), oklch(1 0 0 / 0) 36%);
+  --scrim: color-mix(in oklab, var(--shade) 50%, transparent);
+
+  --text: oklch(0.975 0.008 285);
+  --text-muted: oklch(0.88 0.018 285);
+  --text-subtle: oklch(0.85 0.02 285);
+
+  --line-subtle: oklch(1 0 0 / 0.08);
+  --line: oklch(1 0 0 / 0.12);
+  --line-strong: oklch(1 0 0 / 0.3);
+  --line-control: oklch(1 0 0 / 0.16);
+
+  --fill-secondary: oklch(1 0 0 / 0.15);
+  --fill-muted: oklch(1 0 0 / 0.08);
+  --fill-hover: oklch(1 0 0 / 0.13);
+  --fill-selected: oklch(from var(--primary) 0.44 min(c, 0.12) h / 0.6);
+  --fill-thumb: oklch(1 0 0 / 0.24);
+  --field-fill: color-mix(in oklab, var(--shade) 34%, transparent);
+  --control-fill-outline: oklch(1 0 0 / 0.06);
+  --control-fill-outline-hover: oklch(1 0 0 / 0.16);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 74%, black);
+  --surface-inverse: oklch(0.97 0.008 285 / 0.92);
+  --text-inverse: oklch(0.18 0.025 282);
+
+  --control-shadow:
+    var(--liquid-rim),
+    0 0 0 0.5px var(--liquid-edge),
+    0 8px 20px -8px color-mix(in oklab, var(--shade) 85%, transparent);
+  --control-shadow-pressed:
+    inset 1px 1.25px 0.75px 0 oklch(1 0 0 / 0.7),
+    inset -1px -1.25px 0.75px 0 oklch(1 0 0 / 0.45),
+    inset 0 0 16px 3px oklch(1 0 0 / 0.2),
+    0 0 0 0.5px var(--liquid-edge),
+    0 12px 28px -8px var(--shade);
+  --field-shadow:
+    inset 0 1.5px 3px 0 color-mix(in oklab, var(--shade) 70%, transparent),
+    inset 0 -1px 0.5px 0 oklch(1 0 0 / 0.16);
+  --badge-shadow:
+    inset 0.75px 1px 0.5px 0 oklch(1 0 0 / 0.36),
+    inset -0.75px -1px 0.5px 0 oklch(1 0 0 / 0.16),
+    0 2px 5px -2px color-mix(in oklab, var(--shade) 70%, transparent);
+
+  --button-sheen:
+    radial-gradient(90% 46% at 50% 112%, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0)),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.42), oklch(1 0 0 / 0.04) 46%, oklch(1 0 0 / 0));
+
+  --tray-shadow:
+    inset 0 1.5px 4px 0 color-mix(in oklab, var(--shade) 80%, transparent),
+    inset 0 -1px 0.5px 0 oklch(1 0 0 / 0.2);
+  --mark-fill: oklch(1 0 0 / 0.17);
+  --mark-sheen: linear-gradient(135deg, oklch(1 0 0 / 0.26), oklch(1 0 0 / 0.02) 46%, oklch(1 0 0 / 0.12));
+  --mark-shadow:
+    var(--liquid-rim),
+    0 0 0 0.5px var(--liquid-edge),
+    0 6px 14px -4px color-mix(in oklab, var(--shade) 80%, transparent);
+
+  --slider-track-fill: oklch(1 0 0 / 0.16);
+  --slider-track-shadow:
+    inset 0 1px 2px 0 color-mix(in oklab, var(--shade) 70%, transparent),
+    0 0.75px 0 0 oklch(1 0 0 / 0.12);
+  --slider-thumb-fill: oklch(0.96 0.008 285);
+  --slider-thumb-sheen: linear-gradient(to bottom, oklch(1 0 0), oklch(0.88 0.015 285));
+  --slider-thumb-shadow:
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 50%, transparent),
+    0 5px 12px -2px color-mix(in oklab, var(--shade) 80%, transparent);
+  --switch-fill: oklch(1 0 0 / 0.17);
+  --switch-shadow:
+    inset 0 1.5px 4px 0 color-mix(in oklab, var(--shade) 70%, transparent),
+    inset 0 -1px 0.5px 0 oklch(1 0 0 / 0.24);
+  --switch-thumb-fill: oklch(0.95 0.01 285);
+  --switch-thumb-shadow:
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 40%, transparent),
+    0 3px 8px -1px color-mix(in oklab, var(--shade) 80%, transparent);
+
+  --check-line: oklch(1 0 0 / 0.34);
+  --check-fill: oklch(1 0 0 / 0.08);
+  --check-shadow: inset 1px 1px 0.75px 0 oklch(1 0 0 / 0.26);
+
+  --progress-shadow:
+    inset 0 1.5px 3px 0 color-mix(in oklab, var(--shade) 70%, transparent),
+    inset 0 -1px 0.5px 0 oklch(1 0 0 / 0.2);
+  --chart-wash: 0.3;
+  --chart-glow: 9px;
+  --ink-floor: 0.84;
+  --ink-ceiling: 1;
+  --fill-selected-text: var(--text);
+  --fill-selected-muted: oklch(0.88 0.015 285);
+}
+
+@keyframes liquid-clear-a {
+  18%,
+  45% {
+    background-color: transparent;
+  }
+}
+@keyframes liquid-clear-b {
+  18%,
+  45% {
+    background-color: transparent;
+  }
+}
+
+/* Reduced transparency: the same drops, cast solid, on a plain ground. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-skin="liquid"][data-skin] {
+    --surface-base: oklch(0.93 0.018 275);
+    --surface-raised: oklch(0.985 0.005 275);
+    --surface-overlay: white;
+    --surface-floating: white;
+    --fill-selected: white;
+    --liquid-lens: white;
+  }
+  :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="liquid"][data-skin] {
+    --surface-base: oklch(0.19 0.025 282);
+    --surface-raised: oklch(0.225 0.025 282);
+    --surface-overlay: oklch(0.265 0.026 282);
+    --surface-floating: oklch(0.28 0.026 282);
+    --fill-selected: oklch(0.34 0.03 282);
+    --liquid-lens: oklch(0.8 0.02 282);
+  }
+  [data-skin="liquid"][data-skin],
+  :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="liquid"][data-skin] {
+    --line: color-mix(in oklab, var(--text) 16%, transparent);
+    --surface-overlay-backdrop: none;
+    --surface-floating-backdrop: none;
+    --rail-backdrop: none;
+    --page-backdrop: none;
+    --surface-inverse: var(--text);
+  }
+}
+
+@layer bibz-recipes {
+  /* A tinted drop keeps its colour: a finer rim, and its own light thrown on the page. */
+  [data-skin="liquid"] :is([data-slot="button"], [data-slot$="-trigger"]):is([data-variant="default"], [data-variant="gradient"], [data-variant="destructive"], [data-variant="inverse"]) {
+    --liquid-tint: var(--primary);
+    --button-line: color-mix(in oklab, oklch(1 0 0) 16%, var(--liquid-tint));
+    --button-shadow: var(
+      --tweak-control-shadow,
+      inset 0.75px 1px 0.75px 0 oklch(1 0 0 / 0.55),
+      inset -0.75px -1px 0.75px 0 oklch(1 0 0 / 0.38),
+      inset 0 -4px 8px -4px color-mix(in oklab, var(--liquid-tint), white 42%),
+      0 0 0 0.5px color-mix(in oklab, var(--liquid-tint) 45%, transparent),
+      0 1px 2px 0 color-mix(in oklab, var(--shade) 16%, transparent),
+      0 9px 20px -8px color-mix(in oklab, var(--liquid-tint) 72%, transparent)
+    );
+    --button-shadow-active: var(
+      --tweak-control-shadow,
+      inset 0.75px 1px 0.75px 0 oklch(1 0 0 / 0.75),
+      inset -0.75px -1px 0.75px 0 oklch(1 0 0 / 0.6),
+      inset 0 0 14px 1px color-mix(in oklab, var(--liquid-tint), white 55%),
+      0 0 0 0.5px color-mix(in oklab, var(--liquid-tint), var(--shade) 45%),
+      0 14px 28px -10px color-mix(in oklab, var(--liquid-tint) 85%, transparent)
+    );
+  }
+  [data-skin="liquid"] :is([data-slot="button"], [data-slot$="-trigger"])[data-variant="destructive"] {
+    --liquid-tint: var(--fill-destructive);
+  }
+  [data-skin="liquid"] :is([data-slot="button"], [data-slot$="-trigger"])[data-variant="inverse"] {
+    --liquid-tint: var(--surface-inverse);
+  }
+  /* The two raised quiet variants are drops as well, not cards. */
+  [data-skin="liquid"] [data-slot="button"]:is([data-variant="elevated"], [data-variant="glass"]) {
+    --tw-shadow: var(--button-shadow);
+    border-color: transparent;
+  }
+  /* Joined buttons are one drop: the rim runs along the top and the foot, not around each. */
+  [data-skin="liquid"] [data-slot="button-group"] > [data-slot="button"][data-variant="outline"] {
+    --button-shadow: var(--tweak-control-shadow, var(--liquid-joined));
+    border-inline-color: var(--line);
+  }
+  /* A drop in motion clears: the words show through it while it runs, and it whitens as it
+     settles. The mark names its own travel inline (`SelectionMark`, two names so that it
+     restarts); this one runs beside it. The line variants have no body to clear. */
+  [data-skin="liquid"] :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"], [data-slot="segmented-control-indicator"])[style*="nerve-travel-a"] {
+    animation-name: nerve-travel-a, liquid-clear-a !important;
+  }
+  [data-skin="liquid"] :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"], [data-slot="segmented-control-indicator"])[style*="nerve-travel-b"] {
+    animation-name: nerve-travel-b, liquid-clear-b !important;
+  }
+  /* A sheet floats: a rim needs its four sides. */
+  [data-skin="liquid"] [data-slot="sheet-content"] {
+    margin: 8px;
+    border-width: 0;
+    border-radius: var(--card-radius);
+  }
+  /* A held handle turns into a clear lens: the track runs under it. */
+  [data-skin="liquid"] [data-slot="slider"][data-dragging] [data-slot="slider-thumb"]:is(:active, :focus-within),
+  [data-skin="liquid"] [data-slot="slider-thumb"]:active {
+    --slider-thumb-fill: var(--liquid-lens);
+    --slider-thumb-sheen: linear-gradient(135deg, oklch(1 0 0 / 0.5), transparent 36%, transparent 66%, oklch(1 0 0 / 0.3));
+    --slider-thumb-shadow: var(--liquid-lens-shadow);
+    --tw-ring-color: transparent;
+    scale: var(--slider-thumb-press);
+  }
+  [data-skin="liquid"] [data-slot="switch"]:active:not(:disabled) [data-slot="switch-thumb"] {
+    --switch-thumb-fill: var(--liquid-lens);
+    --switch-thumb-fill-on: var(--liquid-lens);
+    --switch-thumb-shadow: var(--liquid-lens-shadow);
+    scale: 1.2;
+  }
+}
+
+/* Motion — a liquid: quick to answer, slow to come to rest. */
+[data-skin="liquid"][data-skin] {
+  --motion-duration-instant: 90ms;
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 240ms;
+  --motion-duration-slow: 340ms;
+  --motion-duration-slower: 450ms;
+  --motion-ease-standard: cubic-bezier(0.3, 0.1, 0.2, 1);
+  --motion-ease-enter: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-distance: 0.375rem;
+  --motion-scale-enter: 0.94;
+  --motion-lift: 2px;
+  --motion-stagger: 35ms;
+}
+
+/* Effects: the colour behind the glass is the ornament; nothing is printed on it. */
+[data-skin="liquid"][data-skin] {
+  --fx-pattern: dot;
+  --fx-ink: auto;
+  --fx-page: none;
+  --fx-header: none;
+  --fx-hero: gradient;
+  --fx-hero-gain: 0.7;
+  --fx-chat-backdrop: none;
+  --fx-card-corner: none;
+  --fx-empty-state: none;
+  --fx-dialog: none;
+  --fx-activity: solid;
+  --fx-activity-gain: 0.45;
+}

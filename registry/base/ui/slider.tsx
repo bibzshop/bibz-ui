@@ -94,7 +94,7 @@ function Slider({
       {...effectProps(effect)}
       className={cn(sliderRoot, sliderHitArea, className)}
       {...props}
-      style={{ ...sliderCut(currentValues, min, max), ...style }}
+      style={{ ...sliderCut(currentValues, min, max, true), ...style }}
     >
       <SliderPrimitive.Track
         data-slot="slider-track"

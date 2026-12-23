@@ -6,8 +6,8 @@
  * the most recent weeks that fit. Cells reveal as a wave on first view, and
  * the header is the readout: hover or focus a day and it names the date, rolls
  * the count and compares it with the average active day. Intensity levels mix
- * `--chart-1` (or `color`) into the background; `mode` follows the active
- * effect like `ChartContainer` (`default`, `dot`, `dither`).
+ * `--chart-1` (or `color`) into the background, or draw it with more and more
+ * marks when the page has a render (`mode` to choose it here).
  *
  *   <ActivityHeatmap data={days} mode="dither" onSelectDate={(d) => ...} />
  */
@@ -15,8 +15,8 @@
 import * as React from "react";
 import { ArrowUp, Flame } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
-import { effectFill, type FillMode, resolveFillMode } from "@/registry/data/lib/effect-fill";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
+import { type FillMark, type FillMode, fillMask, useFillInk, useFillMode } from "@/registry/data/lib/effect-fill";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 export interface ActivityHeatmapDay {
@@ -33,7 +33,7 @@ export interface ActivityHeatmapProps extends Omit<React.ComponentProps<"div">, 
   data: readonly ActivityHeatmapDay[];
   /** Cell shape: crisp rounded square or circular dot matrix. Default `"square"`. */
   shape?: "square" | "dot";
-  /** Cell fill: flat, dot matrix or dither screen. Follows the active effect when omitted. */
+  /** Cell fill: flat, or a render's marks. Default: the page's render. */
   mode?: FillMode;
   /** Material effect modifier (drives `mode` when `mode` is omitted). Default `"inherit"`. */
   effect?: EffectProp;
@@ -76,9 +76,20 @@ const LEVEL_MIX = [0, 24, 46, 72, 100] as const;
 const LEVEL_DENSITY = [0, 0.2, 0.45, 0.72, 1] as const;
 const LABEL_COL = 30;
 const MONTH_ROW = 16;
-const REVEAL_MS = 1500;
+const REVEAL_MS = 900;
 
-function levelStyle(color: string, level: number, mode: FillMode): React.CSSProperties {
+/** The mask of each level, once on the root: a year of cells shares four images. */
+function levelMasks(mode: FillMark, ink: number): React.CSSProperties | undefined {
+  if (mode === "default") return undefined;
+  return Object.fromEntries(
+    LEVEL_DENSITY.slice(1).map((density, i) => [
+      `--hm-${i + 1}`,
+      fillMask(mode, { density, ink, cell: true, tint: 0.08 + i * 0.04 }),
+    ]),
+  ) as React.CSSProperties;
+}
+
+function levelStyle(color: string, level: number, mode: FillMark): React.CSSProperties {
   if (level === 0) {
     return { backgroundColor: "color-mix(in oklab, var(--color-muted) 70%, transparent)" };
   }
@@ -87,7 +98,7 @@ function levelStyle(color: string, level: number, mode: FillMode): React.CSSProp
       backgroundColor: `color-mix(in oklab, ${color} ${LEVEL_MIX[level]}%, var(--color-background))`,
     };
   }
-  return effectFill(color, mode, LEVEL_DENSITY[level]);
+  return { backgroundColor: color, mask: `var(--hm-${level})` };
 }
 
 function parseIsoUtc(iso: string): Date {
@@ -159,7 +170,7 @@ const HeatCell = React.memo(function HeatCell({
   column: number;
   name: string;
   color: string;
-  mode: FillMode;
+  mode: FillMark;
   shape: NonNullable<ActivityHeatmapProps["shape"]>;
   tabbable: boolean;
   selected: boolean;
@@ -197,15 +208,20 @@ const HeatCell = React.memo(function HeatCell({
       <span
         aria-hidden="true"
         className={cn(
-          "block transition-[opacity,transform,box-shadow] duration-slower ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-visible/cell:ring-2 group-focus-visible/cell:ring-ring motion-reduced:transition-none",
-          shape === "dot" ? "aspect-square h-full max-h-full rounded-full" : "size-full rounded-[3px]",
+          "block transition-[opacity,transform] duration-slow ease-enter motion-reduced:transition-none",
+          shape === "dot"
+            ? "aspect-square h-full max-h-full rounded-full"
+            : "size-full rounded-[min(var(--shape-sm),3px)]",
           revealed ? "scale-100 opacity-100" : "scale-50 opacity-0",
           revealed && delay === 0 && "duration-fast",
-          lifted && "scale-[1.18]",
-          (lifted || selected) && "shadow-[0_0_0_1.5px_var(--color-surface-raised),0_0_0_3px_var(--color-foreground)]",
+          // The ring sits on the cell, the marks inside it: a mask would cut the ring.
+          "group-focus-visible/cell:ring-2 group-focus-visible/cell:ring-ring group-focus-visible/cell:ring-offset-1 group-focus-visible/cell:ring-offset-card",
+          (lifted || selected) && "ring-[1.5px] ring-foreground ring-offset-1 ring-offset-card",
         )}
-        style={{ ...levelStyle(color, cell.level, mode), transitionDelay: `${delay}ms` }}
-      />
+        style={{ transitionDelay: `${delay}ms` }}
+      >
+        <span className="block size-full rounded-[inherit]" style={levelStyle(color, cell.level, mode)} />
+      </span>
     </button>
   );
 });
@@ -233,9 +249,11 @@ function ActivityHeatmap({
   onSelectDate,
   effect = "inherit",
   className,
+  style,
   ...props
 }: ActivityHeatmapProps) {
-  const mode = resolveFillMode(modeProp, useActiveEffect(effect));
+  const mode = useFillMode(modeProp, effect);
+  const masks = levelMasks(mode, useFillInk());
   const { reduced } = useMotionPreset();
   const rootRef = React.useRef<HTMLDivElement>(null);
   const bodyRef = React.useRef<HTMLDivElement>(null);
@@ -527,20 +545,21 @@ function ActivityHeatmap({
       data-shape={shape}
       data-mode={mode}
       className={cn(
-        "@container flex w-full flex-col gap-4 rounded-(--card-radius) bg-surface-raised surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
+        "@container flex w-full flex-col gap-4 rounded-(--card-radius) border bg-card p-4 text-card-foreground shadow-(--card-shadow) @md:p-5 surface-card",
         className,
       )}
+      style={{ ...masks, ...style }}
       {...props}
     >
       {showSummary && (
         <div data-slot="activity-heatmap-header" className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <p className="truncate text-[12.5px] text-muted-foreground">
+            <p className="truncate text-[13px] text-muted-foreground">
               {inspected ? model.fullDateFmt.format(inspected.date) : title}
             </p>
             <div className="mt-1 flex items-center gap-2.5">
               <span className="text-[22px] leading-none font-medium tracking-[-0.03em] text-foreground @md:text-[26px]">
-                <NumberRoll value={readoutValue} locale={locale} from={0} duration={800} />
+                <NumberRoll value={readoutValue} locale={locale} from={0} duration={420} />
               </span>
               <span
                 className={cn(
@@ -641,7 +660,7 @@ function ActivityHeatmap({
                     selected={selectedDate === cell.iso}
                     lifted={activeIso === cell.iso && settled}
                     revealed={revealed}
-                    delay={settled || reduced ? 0 : wIdx * 16 + cell.dayIndex * 6}
+                    delay={settled || reduced ? 0 : wIdx * 10 + cell.dayIndex * 6}
                     clickable={!!onSelectDate}
                     handlers={handlers}
                   />
@@ -671,7 +690,7 @@ function ActivityHeatmap({
                 <span
                   key={lvl}
                   aria-hidden="true"
-                  className={cn("inline-block size-2.5", shape === "dot" ? "rounded-full" : "rounded-[2px]")}
+                  className={cn("inline-block size-3", shape === "dot" ? "rounded-full" : "rounded-[2px]")}
                   style={levelStyle(color, lvl, mode)}
                 />
               ))}

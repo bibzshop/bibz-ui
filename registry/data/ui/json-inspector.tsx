@@ -591,7 +591,7 @@ function JsonInspector({
           ? "surface-sunken bg-surface-sunken/50 shadow-none"
           : variant === "bordered"
             ? "border border-line-strong surface-raised bg-surface-raised shadow-none"
-            : "surface-raised bg-surface-raised shadow-[0_0_0_1px_var(--color-line)]",
+            : "border bg-card shadow-(--card-shadow) surface-card",
         effectClass(effect),
         className,
       )}

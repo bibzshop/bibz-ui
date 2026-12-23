@@ -598,15 +598,14 @@ function ColumnShell({
         {...rest}
         ref={ref}
         className={cn(
-          "flex min-w-0 flex-col rounded-(--card-radius) surface-sunken bg-surface-sunken/60 shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,border-color,box-shadow,opacity] duration-fast ease-standard",
+          "flex min-w-0 flex-col rounded-(--card-radius) border surface-sunken bg-surface-sunken/60 transition-[background-color,border-color,box-shadow,opacity] duration-fast ease-standard",
           closed
             ? "w-14 shrink-0 snap-start @2xl/kanban:w-12 @2xl/kanban:items-center"
             : narrow
               ? "w-[78%] shrink-0 snap-start @2xl/kanban:w-60"
               : "w-[78%] shrink-0 snap-start @2xl/kanban:w-auto @2xl/kanban:min-w-36 @2xl/kanban:flex-1 @2xl/kanban:basis-0",
           fill && "@2xl/kanban:min-h-0",
-          over &&
-            "bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-surface-sunken))] shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-primary)_50%,transparent)]",
+          over && "bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-surface-sunken))] border-primary/50",
           dragging && "opacity-60",
           effectClass(resolvedEffect),
           className,

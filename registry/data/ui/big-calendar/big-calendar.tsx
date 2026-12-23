@@ -22,7 +22,6 @@
 import type { Locale } from "date-fns";
 import { format, getDay, parse, startOfWeek } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
-import { motion } from "motion/react";
 import * as React from "react";
 import {
   Calendar,
@@ -38,9 +37,9 @@ import {
 } from "react-big-calendar";
 import dragAndDropExport, { type withDragAndDropProps } from "react-big-calendar/lib/addons/dragAndDrop";
 
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/registry/core/lib/icons";
-import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
@@ -348,8 +347,6 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
   localizer,
 }: ToolbarProps<TEvent, TResource>) {
   const { count, countLabel } = React.useContext(ToolbarContext);
-  const preset = useMotionPreset();
-  const pill = `${React.useId()}-view`;
   const messages = localizer.messages;
   const names = (Array.isArray(views) ? views : (Object.keys(views) as View[])) as View[];
   const refs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -421,8 +418,12 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
             aria-label="View"
             data-slot="big-calendar-views"
             onKeyDown={onKeyDown}
-            className="bg-muted/60 relative ms-auto inline-flex h-7 shrink-0 items-center rounded-full p-0.5 shadow-[inset_0_0_0_1px_var(--color-line-subtle)]"
+            className="relative ms-auto inline-flex h-7 shrink-0 items-center gap-(--tray-gap) rounded-(--tray-radius) border border-(--tray-line) bg-(--tray-fill) p-(--tray-pad) shadow-(--tray-shadow) [--tray-pad:2px]"
           >
+            <SelectionMark
+              active='[role="radio"][data-active]'
+              className="rounded-(--mark-radius) border border-(--mark-line) bg-(--mark-fill) bg-[image:var(--mark-sheen)] shadow-(--mark-shadow)"
+            />
             {names.map((name, index) => {
               const active = name === view;
               return (
@@ -437,17 +438,9 @@ export function BigCalendarToolbar<TEvent extends object = Event, TResource exte
                   tabIndex={active ? 0 : -1}
                   data-active={active || undefined}
                   onClick={() => onView(name)}
-                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-active:text-foreground relative h-6 rounded-full px-2.5 text-xs font-medium transition-colors duration-base outline-none focus-visible:ring-2"
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-active:text-(--mark-text) relative z-10 h-full rounded-(--mark-radius) px-2.5 text-xs font-medium transition-colors duration-fast outline-none focus-visible:ring-2"
                 >
-                  {active && (
-                    <motion.span
-                      aria-hidden
-                      layoutId={pill}
-                      className="bg-surface-raised surface-raised absolute inset-0 rounded-full shadow-[0_0_0_1px_var(--color-line)]"
-                      transition={preset.reduced ? { duration: 0 } : preset.spring.snappy}
-                    />
-                  )}
-                  <span className="relative">{messages[name] ?? name}</span>
+                  {messages[name] ?? name}
                 </button>
               );
             })}

@@ -24,7 +24,7 @@
   --button-weight: 500;
   --button-tracking: -0.006em;
   --button-case: none;
-  --button-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.09), oklch(1 0 0 / 0) 60%);
+  --button-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.14), oklch(1 0 0 / 0) 30%);
   --button-line: transparent;
   --button-press-x: 0px;
   --button-press-y: 0px;
@@ -49,11 +49,11 @@
   /* The line under a tab, in the variants that have one. */
   --underline-size: 2px;
   --underline-radius: 2px;
-  --underline-fill: var(--text);
+  --underline-fill: var(--primary);
 
   /* Slider. `w` runs along the track, `h` across it. `gap` opens the track on
      each side of the handle. `press` is its scale while dragged. */
-  --slider-track: 6px;
+  --slider-track: 5px;
   --slider-track-radius: var(--shape-pill);
   --slider-track-fill: color-mix(in oklab, var(--text) 13%, var(--surface-page));
   --slider-track-line: transparent;
@@ -62,8 +62,8 @@
   --slider-range-fill: var(--primary);
   --slider-range-sheen: none;
   --slider-gap: 0px;
-  --slider-thumb-w: 18px;
-  --slider-thumb-h: 18px;
+  --slider-thumb-w: 16px;
+  --slider-thumb-h: 16px;
   --slider-thumb-radius: var(--shape-pill);
   --slider-thumb-fill: oklch(1 0 0);
   --slider-thumb-sheen: none;
@@ -108,7 +108,7 @@
   --check-stroke: 2;
 
   /* Progress and meter. `mask` cuts the fill (blocks, ticks). */
-  --progress-size: 8px;
+  --progress-size: 6px;
   --progress-radius: var(--shape-pill);
   --progress-line: transparent;
   --progress-line-width: 0px;

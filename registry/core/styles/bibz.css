@@ -78,7 +78,6 @@
      data colours, and status. */
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.5770 0.2450 27.3250);
   --destructive-foreground: oklch(0.9850 0.0010 106.4230);
   /* Status. Hues kept clear of the amber accent (58): a warning has to read as
@@ -179,7 +178,6 @@
 .dark {
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
   /* Lifted from L 0.505 (MYN-99): as ink ("Delete" in a menu, a destructive
      alert) it has to clear 4.5:1 on the dark surfaces; the button keeps its
      dimmer fill through `--fill-destructive`. */
@@ -652,6 +650,13 @@
   font-family: var(--type-display);
   letter-spacing: var(--type-tracking-display);
   text-transform: var(--type-case-display);
+}
+
+/* The style's title weight, under every `font-*` utility. */
+@layer components {
+  .type-display {
+    font-weight: var(--type-weight-display);
+  }
 }
 
 /* Code type. Faces differ a lot at label sizes: VT323 has an x-height of 0.40em

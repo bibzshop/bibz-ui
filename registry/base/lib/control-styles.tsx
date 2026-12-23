@@ -54,7 +54,7 @@ export function CheckboxMark() {
 
 /** The dot of a radio, always there, scaled up when chosen. */
 export const radioDot =
-  "pointer-events-none block size-[calc(var(--check-size)*0.4)] scale-0 rounded-full bg-current transition-[scale] duration-fast ease-standard group-data-[state=checked]/radio:scale-100 group-data-[state=checked]/radio:duration-base group-data-[state=checked]/radio:ease-spring motion-reduced:transition-none";
+  "pointer-events-none block size-[round(calc(var(--check-size)*0.4),2px)] scale-0 rounded-full bg-current transition-[scale] duration-fast ease-standard group-data-[state=checked]/radio:scale-100 group-data-[state=checked]/radio:duration-base group-data-[state=checked]/radio:ease-spring motion-reduced:transition-none";
 
 export const switchTrack =
   "peer relative inline-flex h-(--switch-h) w-(--switch-w) shrink-0 cursor-pointer items-center rounded-(--switch-radius) border-(length:--switch-line-width) border-(--switch-line) bg-[image:var(--switch-sheen)] shadow-(--switch-shadow) transition-[background-color,border-color,box-shadow] duration-base ease-standard outline-none before:absolute before:-inset-x-1 before:-inset-y-1 pointer-coarse:before:-inset-y-[11px] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:bg-(--switch-fill-on) data-[state=unchecked]:bg-(--switch-fill) data-[state=unchecked]:hover:bg-[color-mix(in_oklab,var(--switch-fill),var(--text)_9%)] [--switch-inset:calc(var(--switch-pad)-var(--switch-line-width))]";
@@ -78,21 +78,45 @@ export const sliderHitArea =
   "before:absolute before:-inset-1 pointer-coarse:before:-inset-3 data-[orientation=horizontal]:before:inset-x-0 data-[orientation=vertical]:before:inset-y-0";
 
 /**
- * The track is painted from the handle on (`--slider-cut`, set by the slider when it has one handle),
- * the range up to it: with a `--slider-gap`, the handle stands in an opening.
+ * The track is painted outside the handles, the range between them: with a `--slider-gap` each
+ * handle stands in an opening. `--slider-a` and `--slider-b` (set by `sliderCut`) are where the
+ * track stops and starts again.
  */
 export const sliderTrack =
-  "relative grow overflow-hidden rounded-(--slider-track-radius) border-(length:--slider-track-line-width) border-(--slider-track-line) bg-[linear-gradient(to_right,transparent_var(--slider-cut,0%),var(--slider-track-fill)_var(--slider-cut,0%))] shadow-(--slider-track-shadow) data-[orientation=horizontal]:h-(--slider-track) data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-(--slider-track) data-[orientation=vertical]:bg-[linear-gradient(to_top,transparent_var(--slider-cut,0%),var(--slider-track-fill)_var(--slider-cut,0%))] rtl:data-[orientation=horizontal]:bg-[linear-gradient(to_left,transparent_var(--slider-cut,0%),var(--slider-track-fill)_var(--slider-cut,0%))]";
+  "relative grow overflow-hidden rounded-(--slider-track-radius) border-(length:--slider-track-line-width) border-(--slider-track-line) bg-[linear-gradient(var(--slider-way),var(--slider-track-fill)_var(--slider-a,0%),transparent_var(--slider-a,0%)_var(--slider-b,0%),var(--slider-track-fill)_var(--slider-b,0%))] shadow-(--slider-track-shadow) [--slider-way:to_right] data-[orientation=horizontal]:h-(--slider-track) data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-(--slider-track) data-[orientation=vertical]:[--slider-way:to_top] rtl:data-[orientation=horizontal]:[--slider-way:to_left]";
 
 export const sliderRange =
-  "absolute bg-(--slider-range-fill) bg-[image:var(--slider-range-sheen)] data-[orientation=horizontal]:h-full data-[orientation=horizontal]:[clip-path:inset(0_var(--slider-gap)_0_0)] data-[orientation=vertical]:w-full data-[orientation=vertical]:[clip-path:inset(var(--slider-gap)_0_0_0)] rtl:data-[orientation=horizontal]:[clip-path:inset(0_0_0_var(--slider-gap))]";
+  "absolute bg-(--slider-range-fill) bg-[image:var(--slider-range-sheen)] data-[orientation=horizontal]:h-full data-[orientation=horizontal]:[clip-path:inset(0_var(--slider-cut-end,0px)_0_var(--slider-cut-start,0px))] data-[orientation=vertical]:w-full data-[orientation=vertical]:[clip-path:inset(var(--slider-cut-end,0px)_0_var(--slider-cut-start,0px)_0)] rtl:data-[orientation=horizontal]:[clip-path:inset(0_var(--slider-cut-start,0px)_0_var(--slider-cut-end,0px))]";
 
-/** Where the track starts again after a single handle; a range slider keeps its whole track. */
-export function sliderCut(values: readonly number[], min: number, max: number): React.CSSProperties | undefined {
-  const value = values[0];
-  if (values.length !== 1 || value === undefined || max <= min) return undefined;
-  const at = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
-  return { "--slider-cut": `calc(${at.toFixed(3)}% + var(--slider-gap))` } as React.CSSProperties;
+/**
+ * Where the track opens around the handles. A handle stays inside the track, so its middle is off
+ * its value by up to half its width; `rangeAtValue` says the range stops at the value itself (Radix)
+ * and not under the handle.
+ */
+export function sliderCut(
+  values: readonly number[],
+  min: number,
+  max: number,
+  rangeAtValue = false,
+): React.CSSProperties | undefined {
+  if (values.length < 1 || values.length > 2 || max <= min) return undefined;
+  const at = values
+    .map((v) => Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100)))
+    .sort((a, b) => a - b);
+  const off = (pct: number) => `var(--slider-thumb-w) * ${(0.5 - pct / 100).toFixed(4)}`;
+  const first = at[0] ?? 0;
+  const last = at[at.length - 1] ?? 0;
+  const range = at.length === 2;
+  return {
+    "--slider-a": range ? `calc(${first.toFixed(3)}% + ${off(first)} - var(--slider-gap))` : "0%",
+    "--slider-b": `calc(${last.toFixed(3)}% + ${off(last)} + var(--slider-gap))`,
+    "--slider-cut-end": rangeAtValue ? `calc(var(--slider-gap) - ${off(last)})` : "var(--slider-gap)",
+    "--slider-cut-start": range
+      ? rangeAtValue
+        ? `calc(var(--slider-gap) + ${off(first)})`
+        : "var(--slider-gap)"
+      : "0px",
+  } as React.CSSProperties;
 }
 
 /** The thumb answers with a halo; a style may also grow it (`--slider-thumb-press`), its value above stays still. */

@@ -20,9 +20,12 @@ const ALIGN = {
   right: "text-right",
 } as const;
 
-/** The pinned column: it hides what slides under it, and shows an edge once the grid is scrolled sideways. */
+/**
+ * The pinned column. At rest it is one with its row; once the grid is scrolled sideways it shows an edge
+ * and hides what slides under it, on the page's ground: a see-through card alone would let it show.
+ */
 export const PINNED =
-  "sticky left-0 after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line after:opacity-0 after:transition-opacity after:duration-fast after:content-[''] group-data-scrolled/grid:after:opacity-100";
+  "sticky left-0 group-data-scrolled/grid:bg-background group-data-scrolled/grid:bg-[image:linear-gradient(var(--pin,transparent),var(--pin,transparent)),linear-gradient(var(--card),var(--card))] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line after:opacity-0 after:transition-opacity after:duration-fast after:content-[''] group-data-scrolled/grid:after:opacity-100";
 
 export interface GridBodyProps<T> {
   table: Table<T>;
@@ -154,7 +157,7 @@ function GridRowInner<T>({
               col.align && ALIGN[col.align],
               col.locked && [
                 PINNED,
-                "z-[1] bg-card before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-(--row-wash,transparent) before:content-['']",
+                "z-[1] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-(--row-wash,transparent) before:content-['']",
               ],
             )}
           >

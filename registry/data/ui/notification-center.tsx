@@ -403,7 +403,7 @@ function NotificationPanel({
         {g.label && (
           <h3
             data-slot="notification-group-label"
-            className="sticky top-0 z-10 bg-popover/95 surface-overlay px-4 pt-3 pb-1 text-xs font-medium text-muted-foreground backdrop-blur-sm"
+            className="sticky top-0 z-10 bg-popover/90 px-4 pt-3 pb-1 text-xs font-medium text-muted-foreground backdrop-blur-sm"
           >
             {g.label}
           </h3>

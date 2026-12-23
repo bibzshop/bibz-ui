@@ -1,38 +1,47 @@
 /*
  * @id glass
  * @name Glass
- * @description Translucent panes over a softly lit ground: the accent and its chart colours glow through every card, menu and rail.
- * @swatch oklch(0.955 0.02 252) oklch(0.53 0.18 252) oklch(0.17 0.02 262)
+ * @description Frosted panes over a softly lit ground: a bright top edge, the ground's colour bleeding in at the foot.
+ * @swatch oklch(0.9 0.05 245) oklch(0.985 0.01 245) oklch(0.53 0.18 252)
  * @kind aesthetic
  * @palette ocean
+ * @nerves slide
  *
- * Glass needs something behind it. The page is lit by four soft pools of the palette's
- * own colours (`--page-backdrop`); everything else is a pane that lets them through.
+ * Glass needs something behind it. The page is lit by one lamp, the palette's accent
+ * (`--page-backdrop`); everything else is a milky pane, cut square with eased corners,
+ * that slides over them.
  *
+ *  - A pane is drawn by its edge: a white line around, a brighter one inside the top, and
+ *    along the foot the colour it stands on, gathered in the thickness of the glass.
  *  - Only what slides over content is blurred (menus, dialogs, the rail). A card sits on
  *    the pools, which are already soft, so it needs no filter: it costs nothing to scroll.
- *  - A pane is drawn by its edge: a bright line inside the top, a hairline around.
- *  - Text never pays for the effect: the pools stay pale enough (or dim enough in dark)
- *    for hint text to clear 4.5:1 on the bare ground, and menus are nearly opaque.
+ *  - Controls are smaller panes on the same rails: they slide, they do not bounce.
+ *  - Text never pays for the effect: every pool is held to one lightness, whatever the
+ *    palette, so hint text clears 4.5:1 on the bare ground; menus are nearly opaque.
  */
 [data-skin="glass"][data-skin] {
-  --glass-ground: oklch(0.965 0.008 262);
-  --glass-edge: inset 0 1px 0 0 oklch(1 0 0 / 0.9);
+  --glass-ground: oklch(from var(--chart-1) 0.95 min(c, 0.02) h);
+  /* One light, seen three ways: the accent, and its two neighbours on the wheel. */
+  --glass-1: oklch(from var(--chart-1) 0.82 min(c, 0.1) h);
+  --glass-2: oklch(from var(--chart-1) 0.9 min(c, 0.05) calc(h - 24));
+  --glass-3: oklch(from var(--chart-1) 0.92 min(c, 0.035) calc(h + 24));
+  --glass-bleed: color-mix(in oklab, var(--chart-1) 24%, transparent);
+  --glass-edge: inset 0 1px 0 0 oklch(1 0 0 / 0.95), inset 0 0 0 1px oklch(1 0 0 / 0.38);
 
   --surface-page: var(--glass-ground);
   --surface-sunken: color-mix(in oklab, var(--shade) 5%, transparent);
-  --surface-base: oklch(1 0 0 / 0.42);
-  --surface-raised: oklch(1 0 0 / 0.62);
-  --surface-overlay: oklch(1 0 0 / 0.82);
-  --surface-floating: oklch(1 0 0 / 0.86);
+  --surface-base: oklch(1 0 0 / 0.4);
+  --surface-raised: oklch(1 0 0 / 0.58);
+  --card-radius: 16px;
+  --surface-overlay: oklch(1 0 0 / 0.78);
+  --surface-floating: oklch(1 0 0 / 0.82);
 
   /* The light: the accent top left (its chart tone, so a black accent still gives colour),
-     its partners on the other corners. */
-  --page-backdrop:
-    radial-gradient(60vmax 46vmax at 8% -6%, color-mix(in oklab, var(--chart-1) 24%, transparent), transparent 70%),
-    radial-gradient(52vmax 44vmax at 102% 4%, color-mix(in oklab, var(--chart-3) 24%, transparent), transparent 70%),
-    radial-gradient(56vmax 46vmax at 88% 108%, color-mix(in oklab, var(--chart-5) 20%, transparent), transparent 70%),
-    radial-gradient(48vmax 42vmax at -6% 104%, color-mix(in oklab, var(--chart-2) 18%, transparent), transparent 70%);
+     fading into its neighbours on the other corners. */
+  --page-backdrop: radial-gradient(70vmax 52vmax at 4% -8%, var(--glass-1), transparent 72%),
+    radial-gradient(60vmax 54vmax at 104% 22%, var(--glass-2), transparent 70%),
+    radial-gradient(76vmax 50vmax at 58% 112%, color-mix(in oklab, var(--glass-1), var(--glass-2) 40%), transparent 70%),
+    radial-gradient(44vmax 40vmax at -6% 96%, var(--glass-3), transparent 70%);
   --page-backdrop-size: auto;
 
   --surface-sunken-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--shade) 8%, transparent);
@@ -41,65 +50,68 @@
   --surface-base-shadow: 0 0 0 0 transparent;
   --surface-base-sheen: none;
   --surface-base-backdrop: none;
-  --surface-raised-shadow:
-    var(--glass-edge),
+  --surface-raised-shadow: var(--glass-edge),
+    inset 0 -22px 30px -26px var(--glass-bleed),
     0 1px 2px 0 color-mix(in oklab, var(--shade) 5%, transparent),
-    0 14px 32px -16px color-mix(in oklab, var(--shade) 22%, transparent);
-  --surface-raised-sheen: linear-gradient(160deg, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0) 46%);
+    0 6px 14px -6px color-mix(in oklab, var(--shade) 10%, transparent),
+    0 24px 44px -22px color-mix(in oklab, var(--shade) 26%, transparent);
+  --surface-raised-sheen: linear-gradient(168deg, oklch(1 0 0 / 0.55), oklch(1 0 0 / 0) 38%);
   --surface-raised-backdrop: none;
-  --surface-overlay-shadow:
-    var(--glass-edge),
-    0 2px 6px 0 color-mix(in oklab, var(--shade) 7%, transparent),
-    0 20px 44px -14px color-mix(in oklab, var(--shade) 34%, transparent);
-  --surface-overlay-sheen: linear-gradient(160deg, oklch(1 0 0 / 0.45), oklch(1 0 0 / 0) 50%);
-  --surface-overlay-backdrop: blur(24px) saturate(180%);
-  --surface-floating-shadow:
-    var(--glass-edge),
-    0 6px 14px 0 color-mix(in oklab, var(--shade) 8%, transparent),
-    0 40px 80px -24px color-mix(in oklab, var(--shade) 44%, transparent);
-  --surface-floating-sheen: linear-gradient(160deg, oklch(1 0 0 / 0.45), oklch(1 0 0 / 0) 50%);
-  --surface-floating-backdrop: blur(32px) saturate(180%);
+  --surface-overlay-shadow: var(--glass-edge),
+    inset 0 -18px 24px -22px var(--glass-bleed),
+    0 0 0 1px color-mix(in oklab, var(--shade) 7%, transparent),
+    0 4px 10px -2px color-mix(in oklab, var(--shade) 9%, transparent),
+    0 24px 48px -16px color-mix(in oklab, var(--shade) 34%, transparent);
+  --surface-overlay-sheen: linear-gradient(168deg, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0) 44%);
+  --surface-overlay-backdrop: blur(16px) saturate(160%);
+  --surface-floating-shadow: var(--glass-edge),
+    inset 0 -30px 40px -34px var(--glass-bleed),
+    0 0 0 1px color-mix(in oklab, var(--shade) 7%, transparent),
+    0 8px 18px -4px color-mix(in oklab, var(--shade) 10%, transparent),
+    0 44px 88px -26px color-mix(in oklab, var(--shade) 44%, transparent);
+  --surface-floating-sheen: linear-gradient(168deg, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0) 40%);
+  --surface-floating-backdrop: blur(20px) saturate(160%);
   --scrim: color-mix(in oklab, var(--shade) 26%, transparent);
   --scrim-backdrop: blur(4px);
 
   --text: oklch(0.21 0.02 265);
-  --text-muted: oklch(0.4 0.022 265);
-  --text-subtle: oklch(0.445 0.022 265);
+  --text-muted: oklch(0.385 0.024 262);
+  --text-subtle: oklch(0.415 0.024 262);
   /* Accent and status colours as text, held darker: they may sit on a coloured pool. */
-  --ink-ceiling: 0.43;
+  --ink-ceiling: 0.37;
 
   --line-subtle: color-mix(in oklab, var(--text) 7%, transparent);
-  --line: color-mix(in oklab, var(--text) 11%, transparent);
+  --line: color-mix(in oklab, var(--text) 10%, transparent);
   --line-strong: color-mix(in oklab, var(--text) 24%, transparent);
   --line-control: color-mix(in oklab, var(--text) 17%, transparent);
 
-  --fill-secondary: color-mix(in oklab, var(--text) 7%, transparent);
-  --fill-muted: color-mix(in oklab, var(--text) 7%, transparent);
-  --fill-hover: color-mix(in oklab, var(--text) 7%, transparent);
+  --fill-secondary: oklch(1 0 0 / 0.55);
+  --fill-muted: color-mix(in oklab, var(--shade) 6%, transparent);
+  --fill-hover: color-mix(in oklab, var(--text) 8%, transparent);
   --fill-hover-text: var(--text);
-  --fill-selected: oklch(1 0 0 / 0.72);
+  --fill-selected: color-mix(in oklab, var(--primary) 15%, oklch(1 0 0 / 0.78));
   --fill-selected-text: var(--text);
   --fill-thumb: oklch(1 0 0 / 0.92);
-  --field-fill: oklch(1 0 0 / 0.6);
-  --control-fill-outline: oklch(1 0 0 / 0.58);
-  --control-fill-outline-hover: oklch(1 0 0 / 0.86);
+  --field-fill: oklch(1 0 0 / 0.5);
+  --control-fill-outline: oklch(1 0 0 / 0.32);
+  --control-fill-outline-hover: oklch(1 0 0 / 0.66);
   --fill-destructive: var(--destructive);
   --surface-inverse: color-mix(in oklab, var(--text) 86%, transparent);
   --text-inverse: oklch(0.98 0.004 265);
 
   --shape-sm: 6px;
-  --shape-md: 10px;
+  --shape-md: 12px;
   --shape-lg: 14px;
-  --shape-xl: 18px;
-  --shape-2xl: 24px;
+  --shape-xl: 20px;
+  --shape-2xl: 26px;
   --shape-pill: 9999px;
 
   /* Filled controls are lit from above; `--control-shadow-quiet` keeps a ghost bare. */
-  --control-shadow:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.3),
+  --control-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.5),
+    inset 0 0 0 1px oklch(1 0 0 / 0.1),
     0 1px 2px 0 color-mix(in oklab, var(--shade) 10%, transparent),
-    0 6px 14px -8px color-mix(in oklab, var(--shade) 30%, transparent);
-  --control-shadow-pressed: inset 0 1px 3px 0 color-mix(in oklab, var(--shade) 24%, transparent);
+    0 8px 16px -10px color-mix(in oklab, var(--shade) 34%, transparent);
+  --control-shadow-pressed: inset 0 1px 3px 0 color-mix(in oklab, var(--shade) 22%, transparent), inset 0 0 0 1px oklch(1 0 0 / 0.16);
   --control-shadow-quiet: 0 0 0 0 transparent;
   --selected-shadow:
     var(--glass-edge),
@@ -107,7 +119,7 @@
     0 2px 6px -2px color-mix(in oklab, var(--shade) 16%, transparent);
   --badge-shadow: 0 0 0 0 transparent;
   --rail-shadow: 0 0 0 0 transparent;
-  --rail-backdrop: blur(20px) saturate(160%);
+  --rail-backdrop: blur(16px) saturate(160%);
   --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line) calc(100% - 1px));
 
   --type-body: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -121,12 +133,66 @@
   --fx-page-gain: 1;
   --fx-card-corner-gain: 1;
   --fx-dialog-gain: 1;
+
+  /* ── form ── */
+  --button-weight: 550;
+  --button-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.04) 30%, oklch(1 0 0 / 0) 72%, oklch(1 0 0 / 0.14));
+  --button-line: color-mix(in oklab, var(--shade) 10%, transparent);
+  --tray-fill: color-mix(in oklab, var(--shade) 7%, transparent);
+  --tray-line: transparent;
+  --tray-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--shade) 12%, transparent), inset 0 0 0 1px oklch(1 0 0 / 0.28), 0 1px 0 0 oklch(1 0 0 / 0.6);
+  --tray-radius: 14px;
+  --tray-pad: 3px;
+  --mark-fill: oklch(1 0 0 / 0.86);
+  --mark-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.6), oklch(1 0 0 / 0));
+  --mark-line: oklch(1 0 0 / 0.9);
+  --mark-shadow: 0 0 0 0.5px color-mix(in oklab, var(--shade) 10%, transparent), 0 2px 4px -1px color-mix(in oklab, var(--shade) 12%, transparent), 0 8px 14px -8px color-mix(in oklab, var(--shade) 34%, transparent);
+  --slider-track: 8px;
+  --slider-track-fill: color-mix(in oklab, var(--shade) 13%, transparent);
+  --slider-track-line: transparent;
+  --slider-track-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--shade) 20%, transparent), 0 1px 0 0 oklch(1 0 0 / 0.6);
+  --slider-range-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.32), oklch(1 0 0 / 0) 70%);
+  --slider-thumb-w: 20px;
+  --slider-thumb-h: 20px;
+  --slider-thumb-fill: oklch(1 0 0 / 0.82);
+  --slider-thumb-sheen: radial-gradient(circle at 50% 50%, var(--primary) 0 3px, transparent 3.75px);
+  --slider-thumb-shadow: inset 0 1px 0 0 oklch(1 0 0 / 1),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 22%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 16%, transparent),
+    0 6px 14px -3px color-mix(in oklab, var(--shade) 34%, transparent);
+  --switch-w: 44px;
+  --switch-h: 26px;
+  --switch-pad: 3px;
+  --switch-fill: color-mix(in oklab, var(--shade) 17%, transparent);
+  --switch-shadow: inset 0 1px 3px 0 color-mix(in oklab, var(--shade) 20%, transparent), inset 0 0 0 1px oklch(1 0 0 / 0.3);
+  --switch-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0), oklch(1 0 0 / 0.16));
+  --switch-thumb-w: 20px;
+  --switch-thumb-h: 20px;
+  --switch-thumb-fill: oklch(1 0 0 / 0.96);
+  --switch-thumb-fill-on: oklch(1 0 0 / 0.96);
+  --switch-thumb-shadow: 0 0 0 0.5px color-mix(in oklab, var(--shade) 10%, transparent), 0 3px 7px -1px color-mix(in oklab, var(--shade) 34%, transparent);
+  --check-size: 18px;
+  --check-radius: 6px;
+  --check-line: color-mix(in oklab, var(--text) 30%, transparent);
+  --check-fill: oklch(1 0 0 / 0.6);
+  --check-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.5);
+  --progress-size: 8px;
+  --progress-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--shade) 14%, transparent), 0 0 0 1px oklch(1 0 0 / 0.4);
+  --progress-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.36), oklch(1 0 0 / 0) 70%);
+  --chart-line-width: 2.5px;
+  --chart-wash: 0.28;
+  --chart-glow: 8px;
+  --chart-bar-radius: 6px;
 }
 
 /* Dark: the pools become lamps in a night room, and a pane is a little light over them. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="glass"][data-skin] {
-  --glass-ground: oklch(0.165 0.018 265);
-  --glass-edge: inset 0 1px 0 0 oklch(1 0 0 / 0.14);
+  --glass-ground: oklch(from var(--chart-1) 0.165 min(c, 0.022) h);
+  --glass-1: oklch(from var(--chart-1) 0.34 min(c, 0.105) h);
+  --glass-2: oklch(from var(--chart-1) 0.28 min(c, 0.055) calc(h - 24));
+  --glass-3: oklch(from var(--chart-1) 0.23 min(c, 0.035) calc(h + 24));
+  --glass-bleed: color-mix(in oklab, var(--chart-1) 28%, transparent);
+  --glass-edge: inset 0 1px 0 0 oklch(1 0 0 / 0.24), inset 0 0 0 1px oklch(1 0 0 / 0.07);
 
   --surface-sunken: oklch(0 0 0 / 0.24);
   --surface-base: oklch(1 0 0 / 0.035);
@@ -134,29 +200,32 @@
   --surface-overlay: color-mix(in oklab, color-mix(in oklab, white 11%, var(--glass-ground)) 82%, transparent);
   --surface-floating: color-mix(in oklab, color-mix(in oklab, white 13%, var(--glass-ground)) 86%, transparent);
 
-  --page-backdrop:
-    radial-gradient(60vmax 46vmax at 8% -6%, color-mix(in oklab, var(--chart-1) 24%, transparent), transparent 70%),
-    radial-gradient(52vmax 44vmax at 102% 4%, color-mix(in oklab, var(--chart-4) 24%, transparent), transparent 70%),
-    radial-gradient(56vmax 46vmax at 88% 108%, color-mix(in oklab, var(--chart-5) 16%, transparent), transparent 70%),
-    radial-gradient(48vmax 42vmax at -6% 104%, color-mix(in oklab, var(--chart-3) 12%, transparent), transparent 70%);
+  --page-backdrop: radial-gradient(70vmax 52vmax at 4% -8%, var(--glass-1), transparent 70%),
+    radial-gradient(60vmax 54vmax at 104% 22%, var(--glass-2), transparent 68%),
+    radial-gradient(76vmax 50vmax at 58% 112%, color-mix(in oklab, var(--glass-1), var(--glass-2) 40%), transparent 66%),
+    radial-gradient(44vmax 40vmax at -6% 96%, var(--glass-3), transparent 68%);
 
-  --surface-raised-shadow: var(--glass-edge), 0 14px 32px -16px color-mix(in oklab, var(--shade) 70%, transparent);
+  --surface-raised-shadow: var(--glass-edge),
+    inset 0 -24px 32px -28px var(--glass-bleed),
+    0 24px 44px -22px color-mix(in oklab, var(--shade) 78%, transparent);
   --surface-raised-sheen: linear-gradient(160deg, oklch(1 0 0 / 0.06), oklch(1 0 0 / 0) 46%);
-  --surface-overlay-shadow:
-    var(--glass-edge),
-    0 2px 6px 0 color-mix(in oklab, var(--shade) 50%, transparent),
-    0 20px 44px -14px color-mix(in oklab, var(--shade) 85%, transparent);
+  --surface-overlay-shadow: var(--glass-edge),
+    inset 0 -18px 24px -22px var(--glass-bleed),
+    0 0 0 1px color-mix(in oklab, var(--shade) 60%, transparent),
+    0 4px 10px -2px color-mix(in oklab, var(--shade) 50%, transparent),
+    0 24px 48px -14px color-mix(in oklab, var(--shade) 90%, transparent);
   --surface-overlay-sheen: linear-gradient(160deg, oklch(1 0 0 / 0.07), oklch(1 0 0 / 0) 50%);
-  --surface-floating-shadow:
-    var(--glass-edge),
-    0 6px 14px 0 color-mix(in oklab, var(--shade) 50%, transparent),
-    0 40px 80px -24px var(--shade);
+  --surface-floating-shadow: var(--glass-edge),
+    inset 0 -30px 40px -34px var(--glass-bleed),
+    0 0 0 1px color-mix(in oklab, var(--shade) 60%, transparent),
+    0 8px 18px -4px color-mix(in oklab, var(--shade) 50%, transparent),
+    0 44px 88px -22px var(--shade);
   --surface-floating-sheen: linear-gradient(160deg, oklch(1 0 0 / 0.07), oklch(1 0 0 / 0) 50%);
   --scrim: color-mix(in oklab, var(--shade) 55%, transparent);
 
   --text: oklch(0.965 0.006 265);
-  --text-muted: oklch(0.8 0.016 265);
-  --text-subtle: oklch(0.74 0.018 265);
+  --text-muted: oklch(0.85 0.014 262);
+  --text-subtle: oklch(0.81 0.016 262);
 
   --line-subtle: oklch(1 0 0 / 0.07);
   --line: oklch(1 0 0 / 0.12);
@@ -166,7 +235,7 @@
   --fill-secondary: oklch(1 0 0 / 0.1);
   --fill-muted: oklch(1 0 0 / 0.07);
   --fill-hover: oklch(1 0 0 / 0.08);
-  --fill-selected: oklch(1 0 0 / 0.13);
+  --fill-selected: oklch(from var(--primary) 0.44 min(c, 0.12) h / 0.6);
   --fill-thumb: oklch(1 0 0 / 0.17);
   --field-fill: oklch(1 0 0 / 0.06);
   --control-fill-outline: oklch(1 0 0 / 0.07);
@@ -175,11 +244,38 @@
   --surface-inverse: oklch(0.95 0.006 265 / 0.92);
   --text-inverse: oklch(0.18 0.018 265);
 
-  --control-shadow:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.22),
-    0 1px 2px 0 color-mix(in oklab, var(--shade) 50%, transparent);
-  --control-shadow-pressed: inset 0 1px 3px 0 color-mix(in oklab, var(--shade) 65%, transparent);
+  --control-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.26), inset 0 0 0 1px oklch(1 0 0 / 0.06), 0 1px 2px 0 color-mix(in oklab, var(--shade) 50%, transparent), 0 8px 16px -10px color-mix(in oklab, var(--shade) 90%, transparent);
+  --control-shadow-pressed: inset 0 1px 3px 0 color-mix(in oklab, var(--shade) 65%, transparent), inset 0 0 0 1px oklch(1 0 0 / 0.06);
   --selected-shadow: var(--glass-edge), 0 0 0 1px oklch(1 0 0 / 0.05);
+  --button-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.04) 34%, oklch(1 0 0 / 0) 72%, oklch(1 0 0 / 0.14));
+  --button-line: transparent;
+  --tray-fill: oklch(1 0 0 / 0.06);
+  --tray-line: oklch(1 0 0 / 0.09);
+  --tray-shadow: inset 0 1px 3px 0 color-mix(in oklab, var(--shade) 50%, transparent);
+  --mark-fill: oklch(1 0 0 / 0.16);
+  --mark-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.12), oklch(1 0 0 / 0));
+  --mark-line: oklch(1 0 0 / 0.13);
+  --mark-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.16), 0 2px 4px -1px color-mix(in oklab, var(--shade) 50%, transparent), 0 8px 14px -8px color-mix(in oklab, var(--shade) 90%, transparent);
+  --slider-track-fill: oklch(1 0 0 / 0.13);
+  --slider-track-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--shade) 60%, transparent), 0 0 0 1px oklch(1 0 0 / 0.08);
+  --slider-thumb-fill: oklch(0.95 0.01 250);
+  --slider-thumb-sheen: radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--primary), black 34%) 0 3px, transparent 3.75px);
+  --slider-thumb-shadow: inset 0 1px 0 0 oklch(1 0 0 / 1), 0 0 0 0.5px color-mix(in oklab, var(--shade) 50%, transparent), 0 6px 14px -3px color-mix(in oklab, var(--shade) 85%, transparent);
+  --switch-fill: oklch(1 0 0 / 0.16);
+  --switch-shadow: inset 0 1px 3px 0 color-mix(in oklab, var(--shade) 60%, transparent), inset 0 0 0 1px oklch(1 0 0 / 0.07);
+  --switch-thumb-fill: oklch(0.93 0.012 250);
+  --switch-thumb-fill-on: oklch(1 0 0);
+  --switch-thumb-shadow: 0 3px 7px -1px color-mix(in oklab, var(--shade) 80%, transparent);
+  --check-line: oklch(1 0 0 / 0.32);
+  --check-fill: oklch(1 0 0 / 0.08);
+  --check-shadow: 0 0 0 0 transparent;
+  --progress-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--shade) 50%, transparent), 0 0 0 1px oklch(1 0 0 / 0.06);
+  --chart-wash: 0.26;
+  --chart-glow: 12px;
+  --ink-floor: 0.82;
+  --ink-ceiling: 1;
+  --fill-selected-text: var(--text);
+  --fill-selected-muted: oklch(0.88 0.012 262);
 }
 
 /* Reduced transparency: the same shapes, solid. Nothing behind a pane may move under the
