@@ -1,0 +1,116 @@
+/*
+ * Render — where the page's marks (`data-render`, lib/engine/render.ts) land,
+ * and how strong they are.
+ *
+ * Texture is a spice: the same button carries it alone on a landing page, hints
+ * at it in a form, and goes without in a toolbar. That is computed, not chosen:
+ * every factor is one custom property, set where it is known, multiplied where
+ * the marks are drawn.
+ *
+ *   --tx        the user's level (Settings, the theme's `texture`)
+ *   --tx-role   what the part sits in: a hero 1, a card 0.8, a form 0.5, a bar 0.15, a table or a menu 0
+ *   --tx-size   how much room it has: a small button has none to spare
+ *   --tx-alone  how many of its kind stand beside it
+ *
+ * Data (charts, gauges, progress) is the exception: there the marks ARE the
+ * fill, so they are all there or not at all. Two things are never textured:
+ * text, and the outline that says where a shape ends.
+ *
+ * To opt a part out, `data-render="plain"` on it or on anything around it.
+ */
+:root,
+[data-skin] {
+  --tx: var(--texture-gain, 1);
+  --tx-role: 0.8;
+  --tx-size: 1;
+  --tx-alone: 1;
+  --render-cell: 1px;
+  --render-fill: none;
+  --render-fade: none;
+  --render-rise: none;
+}
+
+/* ── the setting ─────────────────────────────────────────────────────────── */
+:where([data-render]) {
+  & :where([data-slot="hero"], [data-slot^="hero-"], [data-render-role="hero"]) {
+    --tx-role: 1.15;
+  }
+  & :where(form, [data-slot="field-group"], [data-slot="dialog-content"], [data-slot="sheet-content"]) {
+    --tx-role: 0.5;
+  }
+  & :where(aside, [data-slot="sidebar"], [data-slot="popover-content"]) {
+    --tx-role: 0.3;
+  }
+  & :where(header, nav, [role="toolbar"], [data-slot$="-toolbar"], [data-slot$="-header"]:not([data-slot="hero-header"])) {
+    --tx-role: 0.15;
+  }
+  & :where(table, [role="menu"], [role="listbox"], [role="grid"], [data-slot="tooltip-content"], [data-slot="button-group"]) {
+    --tx-role: 0;
+  }
+}
+
+/* ── a filled button ─────────────────────────────────────────────────────── */
+:where([data-render]:not([data-render="plain"]))
+  [data-slot="button"]:is([data-variant="default"], [data-variant="destructive"], [data-variant="gradient"], [data-variant="inverse"]):not(
+    [data-fx-effect],
+    [data-size^="icon"]
+  ) {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: currentColor;
+    -webkit-mask: var(--render-fade) right top / auto repeat-y;
+    mask: var(--render-fade) right top / auto repeat-y;
+    opacity: min(0.5, calc(var(--tx) * var(--tx-role) * var(--tx-size) * var(--tx-alone) * 0.34));
+    transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+  }
+  &:hover::before {
+    opacity: min(0.7, calc(var(--tx) * var(--tx-role) * var(--tx-size) * var(--tx-alone) * 0.52));
+  }
+  &:is([data-size="xs"], [data-size="sm"]) {
+    --tx-size: 0.45;
+  }
+  &[data-size="lg"] {
+    --tx-size: 1.2;
+  }
+  /* Beside others of its kind it steps back. */
+  &:has(~ [data-slot="button"]),
+  [data-slot="button"] ~ & {
+    --tx-alone: 0.6;
+  }
+}
+
+/* ── data ────────────────────────────────────────────────────────────────────
+   The fill becomes marks over a faint tint of itself (so its length stays exact),
+   and keeps a solid end: the value. */
+:where([data-render]:not([data-render="plain"]))
+  :is(
+    [data-slot="progress-indicator"],
+    [data-slot="meter-indicator"],
+    [data-slot="meter-fill"],
+    [data-slot="context-gauge-segment"],
+    [data-slot="status-bars-bar"]:not(:focus-visible),
+    [data-slot="spark-bars-bar"]
+  ) {
+  --render-cap: linear-gradient(#000, #000) right / 2px 100% no-repeat;
+  -webkit-mask: var(--render-cap), linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3)), var(--render-fill);
+  mask: var(--render-cap), linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3)), var(--render-fill);
+}
+:where([data-render]:not([data-render="plain"])) :is([data-slot="status-bars-bar"], [data-slot="spark-bars-bar"]) {
+  --render-cap: linear-gradient(#000, #000) top / 100% 2px no-repeat;
+}
+
+/* A part, or a region, that stays plain. */
+[data-render="plain"],
+[data-render="plain"] :is([data-slot^="progress"], [data-slot^="meter"], [data-slot$="-bar"], [data-slot="button"]) {
+  --render-fill: linear-gradient(#000, #000);
+  --render-fade: none;
+  --render-rise: none;
+  --tx-role: 0;
+}

@@ -1,0 +1,262 @@
+/*
+ * Nerves — how the parts answer a hand and how they work together.
+ *
+ * A style has a shape and a material; its nerves decide what happens BETWEEN two
+ * states: how the mark of a tab bar travels, what a button does under the
+ * finger, how a menu leaves its trigger, whether the neighbours notice. One
+ * attribute, `data-nerves`, sets tokens and nothing else:
+ *
+ *   slide    quick and exact, no overshoot (the default)
+ *   liquid   the leading edge runs ahead, the drop catches up and settles
+ *   elastic  everything has a spring; neighbours are pushed
+ *   snap     no in-between: it is there, in two or three hard steps
+ *   ink      a line drawn at a constant hand, no bounce
+ *   soft     dough: it squashes and takes its time to come back
+ *   still    colour and opacity only
+ *
+ * A component reads the tokens and never the name, so a new personality needs
+ * no change anywhere else. Three rules keep it fluid: only `translate`, `scale`,
+ * `opacity`, `clip-path` and the edges of an empty absolute mark are animated;
+ * colour and opacity never overshoot; nothing transitions while it is dragged.
+ *
+ * `--motion-*` roles (roles.motion.css) stay the tempo of the page; nerves
+ * restate the three that ARE a personality: press scale, spring, bounce.
+ */
+:root,
+[data-skin] {
+  /* A mark moving from one choice to the next: the edge in front, the one behind. */
+  --nerve-lead: 170ms;
+  --nerve-trail: 230ms;
+  --nerve-ease-lead: cubic-bezier(0.22, 1, 0.36, 1);
+  --nerve-ease-trail: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Mid-travel: how thin the mark gets across its path, how faint it goes. 0s = neither. */
+  --nerve-squash: 1;
+  --nerve-dip: 1;
+  --nerve-squash-time: 0s;
+  /* Under the finger, and let go. */
+  --nerve-press: 80ms;
+  --nerve-release: 180ms;
+  --nerve-ease-release: cubic-bezier(0.22, 1, 0.36, 1);
+  --nerve-press-light: 1;
+  /* How far the neighbours of a pressed part give way. */
+  --nerve-push: 0px;
+  /* Something opening from its trigger. */
+  --nerve-pop-scale: 0.97;
+  --nerve-pop-y: 4px;
+  --nerve-pop: 170ms;
+  --nerve-pop-out: 110ms;
+  --nerve-ease-pop: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Three attributes: a personality chosen by hand wins over the style's own motion block. */
+[data-nerves="slide"][data-nerves][data-nerves] {
+  --motion-press-scale: 0.98;
+}
+
+[data-nerves="liquid"][data-nerves][data-nerves] {
+  --motion-press-scale: 1.035;
+  --motion-bounce: 0.25;
+  --motion-ease-spring: linear(0, 0.006 1.5%, 0.027 3.2%, 0.107 6.8%, 0.212 10.3%, 0.554 20.7%, 0.736 27.3%, 0.86 33.5%, 0.948 40.2%, 1.003 48%, 1.027 57.3%, 1);
+  --nerve-lead: 200ms;
+  --nerve-trail: 440ms;
+  --nerve-ease-lead: cubic-bezier(0.3, 0.8, 0.3, 1);
+  --nerve-ease-trail: var(--motion-ease-spring);
+  --nerve-squash: 0.86;
+  --nerve-squash-time: 440ms;
+  --nerve-press: 140ms;
+  --nerve-release: 460ms;
+  --nerve-ease-release: var(--motion-ease-spring);
+  --nerve-press-light: 1.12;
+  --nerve-push: 1.5px;
+  --nerve-pop-scale: 0.86;
+  --nerve-pop-y: 6px;
+  --nerve-pop: 380ms;
+  --nerve-pop-out: 160ms;
+  --nerve-ease-pop: linear(0, 0.026 3%, 0.103 6.5%, 0.198 9.7%, 0.529 19.7%, 0.626 23%, 0.711 26.3%, 0.837 32.7%, 0.926 39.5%, 0.984 47.7%, 1.011 57.5%, 1.015 68.5%, 1);
+}
+
+[data-nerves="elastic"][data-nerves][data-nerves] {
+  --motion-press-scale: 0.95;
+  --motion-bounce: 0.35;
+  --motion-ease-spring: linear(0, 0.008 1.3%, 0.031 2.7%, 0.071 4.2%, 0.123 5.7%, 0.244 8.5%, 0.648 17%, 0.758 19.7%, 0.847 22.2%, 0.922 24.7%, 0.981 27.2%, 1.029 29.8%, 1.062 32.5%, 1.089 36.5%, 1.094 41%, 1.081 46.2%, 1.02 60.5%, 0.999 68.8%, 0.991 80.3%, 1);
+  --nerve-lead: 260ms;
+  --nerve-trail: 420ms;
+  --nerve-ease-lead: cubic-bezier(0.22, 1, 0.36, 1);
+  --nerve-ease-trail: linear(0, 0.026 3%, 0.103 6.5%, 0.198 9.7%, 0.529 19.7%, 0.626 23%, 0.711 26.3%, 0.837 32.7%, 0.926 39.5%, 0.984 47.7%, 1.011 57.5%, 1.015 68.5%, 1);
+  --nerve-press: 100ms;
+  --nerve-release: 420ms;
+  --nerve-ease-release: var(--motion-ease-spring);
+  --nerve-push: 3px;
+  --nerve-pop-scale: 0.88;
+  --nerve-pop-y: 8px;
+  --nerve-pop: 360ms;
+  --nerve-pop-out: 140ms;
+  --nerve-ease-pop: linear(0, 0.006 1.5%, 0.027 3.2%, 0.107 6.8%, 0.212 10.3%, 0.554 20.7%, 0.736 27.3%, 0.86 33.5%, 0.948 40.2%, 1.003 48%, 1.027 57.3%, 1);
+}
+
+[data-nerves="snap"][data-nerves][data-nerves] {
+  --motion-press-scale: 1;
+  --motion-bounce: 0;
+  --motion-ease-spring: steps(3, end);
+  --nerve-lead: 100ms;
+  --nerve-trail: 130ms;
+  --nerve-ease-lead: steps(3, end);
+  --nerve-ease-trail: steps(3, end);
+  --nerve-press: 0ms;
+  --nerve-release: 60ms;
+  --nerve-ease-release: steps(2, end);
+  --nerve-pop-scale: 1;
+  --nerve-pop-y: 6px;
+  --nerve-pop: 120ms;
+  --nerve-pop-out: 60ms;
+  --nerve-ease-pop: steps(4, end);
+}
+
+[data-nerves="ink"][data-nerves][data-nerves] {
+  --motion-press-scale: 0.99;
+  --motion-bounce: 0;
+  --motion-ease-spring: cubic-bezier(0.65, 0, 0.35, 1);
+  --nerve-lead: 200ms;
+  --nerve-trail: 320ms;
+  --nerve-ease-lead: cubic-bezier(0.4, 0, 0.2, 1);
+  --nerve-ease-trail: cubic-bezier(0.65, 0, 0.35, 1);
+  --nerve-press: 90ms;
+  --nerve-release: 220ms;
+  --nerve-ease-release: cubic-bezier(0.4, 0, 0.2, 1);
+  --nerve-pop-scale: 1;
+  --nerve-pop-y: 3px;
+  --nerve-pop: 220ms;
+  --nerve-pop-out: 130ms;
+  --nerve-ease-pop: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+[data-nerves="soft"][data-nerves][data-nerves] {
+  --motion-press-scale: 1.03 0.94;
+  --motion-bounce: 0.35;
+  --motion-ease-spring: linear(0, 0.008 1.3%, 0.031 2.7%, 0.071 4.2%, 0.123 5.7%, 0.244 8.5%, 0.648 17%, 0.758 19.7%, 0.847 22.2%, 0.922 24.7%, 0.981 27.2%, 1.029 29.8%, 1.062 32.5%, 1.089 36.5%, 1.094 41%, 1.081 46.2%, 1.02 60.5%, 0.999 68.8%, 0.991 80.3%, 1);
+  --nerve-lead: 230ms;
+  --nerve-trail: 480ms;
+  --nerve-ease-lead: cubic-bezier(0.22, 1, 0.36, 1);
+  --nerve-ease-trail: var(--motion-ease-spring);
+  --nerve-squash: 0.9;
+  --nerve-squash-time: 480ms;
+  --nerve-press: 90ms;
+  --nerve-release: 480ms;
+  --nerve-ease-release: var(--motion-ease-spring);
+  --nerve-push: 2px;
+  --nerve-pop-scale: 0.9;
+  --nerve-pop-y: 8px;
+  --nerve-pop: 440ms;
+  --nerve-pop-out: 160ms;
+  --nerve-ease-pop: var(--motion-ease-spring);
+}
+
+[data-nerves="still"][data-nerves][data-nerves] {
+  --motion-press-scale: 1;
+  --motion-bounce: 0;
+  --motion-ease-spring: cubic-bezier(0.4, 0, 0.2, 1);
+  --nerve-lead: 0ms;
+  --nerve-trail: 0ms;
+  --nerve-dip: 0.35;
+  --nerve-squash-time: 150ms;
+  --nerve-press: 0ms;
+  --nerve-release: 120ms;
+  --nerve-pop-scale: 1;
+  --nerve-pop-y: 0px;
+  --nerve-pop: 120ms;
+  --nerve-pop-out: 80ms;
+  --nerve-ease-pop: linear;
+}
+
+/* A browser without `linear()` drops the whole declaration that uses it. */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root,
+  [data-skin] {
+    --nerve-ease-trail: cubic-bezier(0.22, 1, 0.36, 1) !important;
+    --nerve-ease-release: cubic-bezier(0.22, 1, 0.36, 1) !important;
+    --nerve-ease-pop: cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+}
+
+/* The dip of a mark between two choices (`SelectionMark`). Two names, so that a
+   second move restarts it. */
+@keyframes nerve-travel-a {
+  35% {
+    scale: var(--nerve-sx, 1) var(--nerve-sy, 1);
+    opacity: var(--nerve-dip);
+  }
+}
+@keyframes nerve-travel-b {
+  35% {
+    scale: var(--nerve-sx, 1) var(--nerve-sy, 1);
+    opacity: var(--nerve-dip);
+  }
+}
+
+/* Neighbours give way: a pressed part pushes the ones that touch it. Transforms
+   only, so the row never reflows. */
+:where([data-slot="button-group"], [data-slot="toggle-group"][data-spacing="0"]) > :where(*) {
+  transition-duration: var(--nerve-release);
+}
+[data-slot="button-group"] > :active + *,
+[data-slot="toggle-group"] > :active + * {
+  transform: translateX(var(--nerve-push));
+}
+[data-slot="button-group"] > :has(+ :active),
+[data-slot="toggle-group"] > :has(+ :active) {
+  transform: translateX(calc(var(--nerve-push) * -1));
+}
+
+/* Menus, popovers and dialogs that open from a trigger. An animation preset
+   (`data-animation`, engine.css) has its own poses and takes over. */
+[data-skin]:not([data-animation])
+  [data-slot$="-content"]:not([data-slot="sheet-content"], [data-slot="drawer-content"]):is(
+    [class*="animate-in"],
+    [class*="animate-out"]
+  ) {
+  --tw-enter-scale: var(--nerve-pop-scale);
+  --tw-exit-scale: calc(1 - (1 - var(--nerve-pop-scale)) * 0.4);
+  &:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) {
+    animation-duration: var(--nerve-pop);
+    animation-timing-function: var(--nerve-ease-pop);
+  }
+  &[data-state="closed"] {
+    animation-duration: var(--nerve-pop-out);
+    animation-timing-function: var(--motion-ease-exit);
+  }
+  &[data-side="bottom"] {
+    --tw-enter-translate-y: calc(var(--nerve-pop-y) * -1);
+  }
+  &[data-side="top"] {
+    --tw-enter-translate-y: var(--nerve-pop-y);
+  }
+  &[data-side="left"] {
+    --tw-enter-translate-x: var(--nerve-pop-y);
+  }
+  &[data-side="right"] {
+    --tw-enter-translate-x: calc(var(--nerve-pop-y) * -1);
+  }
+  /* A dialog is large: a third of the zoom of a menu. */
+  &:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+    --tw-enter-scale: calc(1 - (1 - var(--nerve-pop-scale)) * 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-skin] {
+    --nerve-squash: 1 !important;
+    --nerve-push: 0px !important;
+    --nerve-pop-scale: 1 !important;
+    --nerve-pop-y: 0px !important;
+    --nerve-press-light: 1 !important;
+  }
+}
+[data-motion="reduced"],
+[data-motion="reduced"] [data-skin] {
+  --nerve-squash: 1 !important;
+  --nerve-push: 0px !important;
+  --nerve-pop-scale: 1 !important;
+  --nerve-pop-y: 0px !important;
+  --nerve-press-light: 1 !important;
+}

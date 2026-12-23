@@ -9,6 +9,11 @@ export const router = createBrowserRouter([
     lazy: async () => ({ Component: (await pages.preview()).PreviewPage }),
   },
   {
+    path: "/specimen",
+    HydrateFallback: () => null,
+    lazy: async () => ({ Component: (await pages.specimen()).SpecimenPage }),
+  },
+  {
     path: "/",
     Component: Frame,
     HydrateFallback: Starting,

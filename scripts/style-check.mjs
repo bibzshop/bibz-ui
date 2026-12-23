@@ -33,6 +33,14 @@ const { ICON_SETS, ICON_STROKES } = await import(join(root, "registry/core/lib/i
 
 const ALLOWED = new Set([...THEME_ROLES, ...STYLE_COMPONENT_TOKENS]);
 const ALIASES = new Set(ALIAS_TOKENS.filter((t) => !STYLE_COMPONENT_TOKENS.includes(t)));
+const { NERVES } = await import(join(root, "registry/core/lib/engine/nerves.ts"));
+const { RENDERS } = await import(join(root, "registry/core/lib/engine/render.ts"));
+// material.ts imports its neighbours without an extension, which Node cannot follow: read its ids.
+const MATERIALS = [
+  ...readFileSync(join(root, "registry/core/lib/engine/material.ts"), "utf8").matchAll(
+    /^\s{4}id: "([a-z]+)",\n\s{4}name:/gm,
+  ),
+].map((m) => ({ id: m[1] }));
 const PALETTE_IDS = new Set(["default", ...palettes.map((p) => p.id)]);
 const FONT_IDS = new Set(FONTS.map((f) => f.id));
 
@@ -110,6 +118,15 @@ function check(id) {
   for (const role of ["body", "display", "code"]) {
     const font = field(`font-${role}`);
     if (font && !FONT_IDS.has(font)) err(`@font-${role} "${font}" is not in lib/fonts.ts`);
+  }
+  for (const [name, known] of [
+    ["nerves", NERVES],
+    ["render", RENDERS],
+    ["material", MATERIALS],
+  ]) {
+    const value = field(name);
+    if (value && !known.some((o) => o.id === value))
+      err(`@${name} "${value}" is not one of ${known.map((o) => o.id).join(", ")}`);
   }
   if (field("texture") && !(Number(field("texture")) >= 0 && Number(field("texture")) <= 2.2)) {
     err("@texture must be between 0 and 2.2");

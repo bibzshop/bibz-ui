@@ -14,6 +14,7 @@ export const pages = {
   docs: () => import("./pages/docs"),
   notFound: () => import("./pages/not-found"),
   preview: () => import("./pages/preview"),
+  specimen: () => import("./pages/specimen"),
 };
 
 const asked = new Set<string>();

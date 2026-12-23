@@ -34,6 +34,128 @@ export const MOTION_ROLES = [
 export type MotionRole = (typeof MOTION_ROLES)[number];
 
 /**
+ * How the small parts are built — defaults in `roles.form.css`, which says what each
+ * one is. Read by the controls (button, tray, slider, switch, checkbox, progress,
+ * badge) and by the charts.
+ */
+export const FORM_ROLES = [
+  "--button-px",
+  "--button-weight",
+  "--button-tracking",
+  "--button-case",
+  "--button-sheen",
+  "--button-line",
+  "--button-press-x",
+  "--button-press-y",
+
+  "--tray-fill",
+  "--tray-line",
+  "--tray-shadow",
+  "--tray-radius",
+  "--tray-pad",
+  "--tray-gap",
+  "--mark-fill",
+  "--mark-sheen",
+  "--mark-line",
+  "--mark-shadow",
+  "--mark-radius",
+  "--mark-text",
+  "--underline-size",
+  "--underline-radius",
+  "--underline-fill",
+
+  "--slider-track",
+  "--slider-track-radius",
+  "--slider-track-fill",
+  "--slider-track-line",
+  "--slider-track-line-width",
+  "--slider-track-shadow",
+  "--slider-range-fill",
+  "--slider-range-sheen",
+  "--slider-gap",
+  "--slider-thumb-w",
+  "--slider-thumb-h",
+  "--slider-thumb-radius",
+  "--slider-thumb-fill",
+  "--slider-thumb-sheen",
+  "--slider-thumb-line",
+  "--slider-thumb-line-width",
+  "--slider-thumb-shadow",
+  "--slider-thumb-press",
+
+  "--switch-w",
+  "--switch-h",
+  "--switch-pad",
+  "--switch-radius",
+  "--switch-line",
+  "--switch-line-width",
+  "--switch-fill",
+  "--switch-fill-on",
+  "--switch-sheen",
+  "--switch-shadow",
+  "--switch-thumb-w",
+  "--switch-thumb-h",
+  "--switch-thumb-radius",
+  "--switch-thumb-fill",
+  "--switch-thumb-fill-on",
+  "--switch-thumb-shadow",
+  "--switch-thumb-off",
+  "--switch-thumb-stretch",
+
+  "--check-size",
+  "--check-radius",
+  "--check-line-width",
+  "--check-line",
+  "--check-fill",
+  "--check-shadow",
+  "--check-stroke",
+
+  "--progress-size",
+  "--progress-radius",
+  "--progress-line",
+  "--progress-line-width",
+  "--progress-shadow",
+  "--progress-sheen",
+  "--progress-mask",
+
+  "--badge-weight",
+  "--badge-tracking",
+  "--badge-case",
+  "--badge-line",
+
+  "--chart-line-width",
+  "--chart-line-cap",
+  "--chart-curve",
+  "--chart-wash",
+  "--chart-glow",
+  "--chart-grid",
+  "--chart-bar-radius",
+  "--chart-bar-line",
+] as const;
+export type FormRole = (typeof FORM_ROLES)[number];
+
+/** How the parts work together — set by a personality (`nerves.css`), not by a style. */
+export const NERVE_ROLES = [
+  "--nerve-lead",
+  "--nerve-trail",
+  "--nerve-ease-lead",
+  "--nerve-ease-trail",
+  "--nerve-squash",
+  "--nerve-dip",
+  "--nerve-squash-time",
+  "--nerve-press",
+  "--nerve-release",
+  "--nerve-ease-release",
+  "--nerve-press-light",
+  "--nerve-push",
+  "--nerve-pop-scale",
+  "--nerve-pop-y",
+  "--nerve-pop",
+  "--nerve-pop-out",
+  "--nerve-ease-pop",
+] as const;
+
+/**
  * The places an effect can be painted, named by WHERE they are rather than by
  * what draws them — the style decides that. `components/effects/slots.ts` holds
  * each slot's description, its call sites and the Myne recipe; the CSS defaults
@@ -150,6 +272,7 @@ export const THEME_ROLES = [
   "--type-case-display",
   "--type-weight-display",
 
+  ...FORM_ROLES,
   ...MOTION_ROLES,
   ...EFFECT_ROLES,
 ] as const;

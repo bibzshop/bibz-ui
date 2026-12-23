@@ -246,7 +246,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "A button with eight variants, eight sizes, loading state, micro-animations and component material effects.",
+      "description": "An action: twelve variants, eight sizes, three shapes, loading state and material effects.",
       "dependencies": ["class-variance-authority@0.7.1"],
       "registryDependencies": ["@bibz/utils", "@bibz/slot"],
       "files": [
@@ -1235,6 +1235,24 @@
       }
     },
     {
+      "name": "selection-mark",
+      "type": "registry:lib",
+      "title": "Selection mark",
+      "description": "The piece that shows which one of a set is chosen and travels when the choice changes: tabs, segmented control, toggle group, dock.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "lib/selection-mark.tsx",
+          "type": "registry:lib",
+          "target": "@lib/selection-mark.tsx"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
       "name": "control-styles",
       "type": "registry:lib",
       "title": "Control styles",
@@ -1621,7 +1639,7 @@
       "type": "registry:ui",
       "title": "Segmented Control",
       "description": "One choice among a few values, all visible.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/selection-mark", "@bibz/utils"],
       "files": [
         {
           "path": "ui/segmented-control.tsx",
@@ -2089,7 +2107,7 @@
       "title": "Tabs",
       "description": "Switch between panels.",
       "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.9.1"],
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/selection-mark", "@bibz/utils"],
       "files": [
         {
           "path": "ui/tabs.tsx",

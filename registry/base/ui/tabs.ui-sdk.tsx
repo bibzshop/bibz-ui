@@ -13,6 +13,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { renderPart } from "@/registry/core/lib/render-part";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /** UI SDK reads `loop` on the root; Radix takes it on the list, which hands it up. */
@@ -62,12 +63,13 @@ function Tabs({
 }
 
 const tabsListVariants = cva(
-  "group/tabs-list relative inline-flex w-fit max-w-full items-center rounded-lg p-[3px] text-muted-foreground transition-[background-color,border-color,box-shadow] duration-base ease-standard group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none data-[variant=underline]:rounded-none",
+  "group/tabs-list relative inline-flex w-fit max-w-full items-center rounded-(--tray-radius) p-(--tray-pad) text-muted-foreground transition-[background-color,border-color,box-shadow] duration-base ease-standard group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none data-[variant=underline]:rounded-none",
   {
     variants: {
       variant: {
         // Too many tabs for the width: the list scrolls sideways, the open tab kept in view.
-        default: "overflow-x-auto bg-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        default:
+          "gap-(--tray-gap) overflow-x-auto border border-(--tray-line) bg-(--tray-fill) shadow-(--tray-shadow) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         line: "gap-1 overflow-x-auto bg-transparent [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         underline: "gap-1 border-b border-line bg-transparent p-0",
         pills: "gap-1 bg-transparent p-0",
@@ -95,88 +97,15 @@ export interface TabsListProps extends React.ComponentProps<"div">, VariantProps
   effect?: EffectProp;
 }
 
-/** The sliding mark under the active tab: measured on the list, the leading edge moves first and the trailing edge follows. */
-function TabsIndicator() {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  React.useLayoutEffect(() => {
-    const el = ref.current;
-    const list = el?.parentElement;
-    if (!el || !list) return;
-    const vertical = list.closest("[data-orientation]")?.getAttribute("data-orientation") === "vertical";
-    let previous: number | null = null;
-    const measure = (instant = false) => {
-      const active = list.querySelector<HTMLElement>(
-        '[role="tab"][data-state="active"], [role="tab"][aria-selected="true"]',
-      );
-      if (!active) {
-        el.style.opacity = "0";
-        return;
-      }
-      const start = vertical ? active.offsetTop : active.offsetLeft;
-      const size = vertical ? active.offsetHeight : active.offsetWidth;
-      const end = (vertical ? list.clientHeight : list.clientWidth) - start - size;
-      const forward = previous !== null && start > previous;
-      const still = instant || previous === null || start === previous;
-      const lag = "calc(var(--motion-duration-base) * 0.3)";
-      el.style.transitionProperty = still ? "none" : vertical ? "top, bottom" : "left, right";
-      el.style.transitionDelay = forward ? `${lag}, 0s` : `0s, ${lag}`;
-      if (vertical) {
-        el.style.top = `${start}px`;
-        el.style.bottom = `${end}px`;
-        el.style.left = `${active.offsetLeft}px`;
-        el.style.width = `${active.offsetWidth}px`;
-      } else {
-        el.style.left = `${start}px`;
-        el.style.right = `${end}px`;
-        el.style.top = `${active.offsetTop}px`;
-        el.style.height = `${active.offsetHeight}px`;
-      }
-      el.style.opacity = "1";
-      list.dataset.indicator = "";
-      if (!vertical && start !== previous && list.scrollWidth > list.clientWidth)
-        list.scrollTo({
-          left: start - (list.clientWidth - size) / 2,
-          behavior: still || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-        });
-      previous = start;
-    };
-    measure();
-    void el.offsetWidth;
-    el.style.transitionProperty = vertical ? "top, bottom" : "left, right";
-    const resize = new ResizeObserver(() => measure(true));
-    resize.observe(list);
-    for (const tab of list.querySelectorAll('[role="tab"]')) resize.observe(tab);
-    const mutation = new MutationObserver(() => measure());
-    mutation.observe(list, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: ["data-state", "aria-selected"],
-    });
-    return () => {
-      resize.disconnect();
-      mutation.disconnect();
-    };
-  }, []);
-  return (
-    <span
-      ref={ref}
-      aria-hidden="true"
-      data-slot="tabs-indicator"
-      className={cn(
-        "pointer-events-none absolute z-0 opacity-0 duration-base ease-spring motion-reduced:transition-none!",
-        "group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:bg-thumb group-data-[variant=default]/tabs-list:shadow-selected dark:group-data-[variant=default]/tabs-list:border dark:group-data-[variant=default]/tabs-list:border-input",
-        "group-data-[variant=pills]/tabs-list:rounded-pill group-data-[variant=pills]/tabs-list:bg-primary group-data-[variant=pills]/tabs-list:shadow-(--button-shadow)",
-        "group-data-[variant=ghost]/tabs-list:rounded-md group-data-[variant=ghost]/tabs-list:bg-accent",
-        "group-data-[variant=line]/tabs-list:after:absolute group-data-[variant=line]/tabs-list:after:bg-foreground group-data-[variant=underline]/tabs-list:after:absolute group-data-[variant=underline]/tabs-list:after:bg-primary",
-        "group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:inset-x-0 group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:bottom-[-3px] group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:h-0.5",
-        "group-data-[orientation=horizontal]/tabs:group-data-[variant=underline]/tabs-list:after:inset-x-0 group-data-[orientation=horizontal]/tabs:group-data-[variant=underline]/tabs-list:after:bottom-[-1px] group-data-[orientation=horizontal]/tabs:group-data-[variant=underline]/tabs-list:after:h-0.5",
-        "group-data-[orientation=vertical]/tabs:group-data-[variant=line]/tabs-list:after:inset-y-0 group-data-[orientation=vertical]/tabs:group-data-[variant=line]/tabs-list:after:-right-1 group-data-[orientation=vertical]/tabs:group-data-[variant=line]/tabs-list:after:w-0.5",
-        "group-data-[orientation=vertical]/tabs:group-data-[variant=underline]/tabs-list:after:inset-y-0 group-data-[orientation=vertical]/tabs:group-data-[variant=underline]/tabs-list:after:-right-1 group-data-[orientation=vertical]/tabs:group-data-[variant=underline]/tabs-list:after:w-0.5",
-      )}
-    />
-  );
-}
+/** The look of the mark; where it is and how it travels is `SelectionMark`'s. */
+const tabsMark = cn(
+  "group-data-[variant=default]/tabs-list:rounded-(--mark-radius) group-data-[variant=default]/tabs-list:border group-data-[variant=default]/tabs-list:border-(--mark-line) group-data-[variant=default]/tabs-list:bg-(--mark-fill) group-data-[variant=default]/tabs-list:bg-[image:var(--mark-sheen)] group-data-[variant=default]/tabs-list:shadow-(--mark-shadow)",
+  "group-data-[variant=pills]/tabs-list:rounded-pill group-data-[variant=pills]/tabs-list:bg-primary group-data-[variant=pills]/tabs-list:bg-[image:var(--button-sheen)] group-data-[variant=pills]/tabs-list:shadow-(--button-shadow)",
+  "group-data-[variant=ghost]/tabs-list:rounded-(--nav-radius) group-data-[variant=ghost]/tabs-list:bg-accent",
+  "group-data-[variant=line]/tabs-list:after:absolute group-data-[variant=line]/tabs-list:after:rounded-(--underline-radius) group-data-[variant=line]/tabs-list:after:bg-(--underline-fill) group-data-[variant=underline]/tabs-list:after:absolute group-data-[variant=underline]/tabs-list:after:rounded-(--underline-radius) group-data-[variant=underline]/tabs-list:after:bg-primary",
+  "group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:h-(--underline-size) group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:after:bottom-[-3px] group-data-[orientation=horizontal]/tabs:group-data-[variant=underline]/tabs-list:after:bottom-[-1px]",
+  "group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-(--underline-size)",
+);
 
 function TabsList({
   className,
@@ -201,7 +130,13 @@ function TabsList({
       render={renderPart("div", { asChild, children }, () => ({ "data-slot": slot }))}
       {...props}
     >
-      {asChild ? undefined : <TabsIndicator />}
+      {asChild ? undefined : (
+        <SelectionMark
+          data-slot="tabs-indicator"
+          active='[role="tab"][data-state="active"], [role="tab"][aria-selected="true"]'
+          className={tabsMark}
+        />
+      )}
       {asChild ? undefined : children}
     </TabsListPrimitive>
   );
@@ -227,12 +162,12 @@ function TabsTrigger({
     <TabsTab
       {...effectProps(effect)}
       className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 py-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-[calc(100%-1px)] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-(--mark-radius) border border-transparent px-2.5 py-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         // Size propagation from TabsList
         "group-data-[size=sm]/tabs-list:px-2 group-data-[size=sm]/tabs-list:py-0.5 group-data-[size=sm]/tabs-list:text-xs group-data-[size=sm]/tabs-list:[&_svg:not([class*='size-'])]:size-3.5",
         "group-data-[size=lg]/tabs-list:px-3.5 group-data-[size=lg]/tabs-list:py-1.5 group-data-[size=lg]/tabs-list:text-sm",
         // Default variant active thumb
-        "group-data-[variant=default]/tabs-list:data-[state=active]:bg-thumb group-data-[variant=default]/tabs-list:data-[state=active]:text-foreground group-data-[variant=default]/tabs-list:data-[state=active]:shadow-selected",
+        "group-data-[variant=default]/tabs-list:data-[state=active]:bg-(--mark-fill) group-data-[variant=default]/tabs-list:data-[state=active]:text-(--mark-text) group-data-[variant=default]/tabs-list:data-[state=active]:shadow-(--mark-shadow)",
         // Line & underline variants
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:text-foreground group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none",
         "group-data-[variant=underline]/tabs-list:rounded-none group-data-[variant=underline]/tabs-list:border-0 group-data-[variant=underline]/tabs-list:bg-transparent group-data-[variant=underline]/tabs-list:px-3 group-data-[variant=underline]/tabs-list:data-[state=active]:bg-transparent group-data-[variant=underline]/tabs-list:data-[state=active]:text-foreground group-data-[variant=underline]/tabs-list:data-[state=active]:shadow-none",

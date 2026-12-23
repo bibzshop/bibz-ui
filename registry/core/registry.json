@@ -404,6 +404,11 @@
           "target": "@lib/fonts.ts"
         },
         {
+          "path": "lib/live-theme.ts",
+          "type": "registry:lib",
+          "target": "@lib/live-theme.ts"
+        },
+        {
           "path": "lib/engine/animation.ts",
           "type": "registry:lib",
           "target": "@lib/engine/animation.ts"
@@ -422,6 +427,16 @@
           "path": "lib/engine/material.ts",
           "type": "registry:lib",
           "target": "@lib/engine/material.ts"
+        },
+        {
+          "path": "lib/engine/nerves.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/nerves.ts"
+        },
+        {
+          "path": "lib/engine/render.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/render.ts"
         },
         {
           "path": "lib/engine/runtime.ts",
@@ -454,6 +469,11 @@
           "target": "~/src/styles/bibz/roles.css"
         },
         {
+          "path": "styles/roles.form.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/roles.form.css"
+        },
+        {
           "path": "styles/roles.motion.css",
           "type": "registry:file",
           "target": "~/src/styles/bibz/roles.motion.css"
@@ -464,9 +484,19 @@
           "target": "~/src/styles/bibz/roles.effects.css"
         },
         {
+          "path": "styles/nerves.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/nerves.css"
+        },
+        {
           "path": "styles/engine.css",
           "type": "registry:file",
           "target": "~/src/styles/bibz/engine.css"
+        },
+        {
+          "path": "styles/render.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/render.css"
         },
         {
           "path": "styles/palettes/amber.css",

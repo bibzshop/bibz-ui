@@ -23,9 +23,12 @@
  * component works untouched.
  */
 @import "./roles.css";
+@import "./roles.form.css";
 @import "./roles.motion.css";
 @import "./roles.effects.css";
+@import "./nerves.css";
 @import "./engine.css";
+@import "./render.css";
 /* theme-sync:start */
 @import "./palettes/amber.css";
 @import "./palettes/custom.css";
@@ -565,11 +568,21 @@
    so a focus ring survives the hover. Both are `@utility` so a className can
    still override them. */
 @utility press {
-  transition-property: scale, box-shadow, background-color, border-color, color;
-  transition-duration: var(--motion-duration-fast);
-  transition-timing-function: var(--motion-ease-standard);
-  &:active:not(:disabled, [aria-disabled="true"]) {
+  /* Colour answers at the style's tempo; the body answers with its nerves: down fast, back at its own pace. */
+  transition:
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    background-color var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+    filter var(--nerve-release) var(--motion-ease-standard),
+    transform var(--nerve-release) var(--nerve-ease-release),
+    translate var(--nerve-release) var(--nerve-ease-release),
+    scale var(--nerve-release) var(--nerve-ease-release);
+  &:active:not(:disabled, [aria-disabled="true"], [data-loading]) {
     scale: var(--motion-press-scale);
+    filter: brightness(var(--nerve-press-light));
+    transition-duration: var(--nerve-press);
+    transition-timing-function: var(--motion-ease-standard);
   }
 }
 

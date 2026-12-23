@@ -14,6 +14,9 @@ export interface StyleDefaults {
   readonly icons?: { readonly set: string; readonly stroke: string };
   readonly fonts?: { readonly body: string; readonly display: string; readonly code: string };
   readonly texture?: number;
+  readonly nerves?: string;
+  readonly render?: string;
+  readonly material?: string;
 }
 
 export type StyleKind = "aesthetic" | "brand";
