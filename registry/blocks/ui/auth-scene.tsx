@@ -17,8 +17,7 @@ import { SCENES, type SceneId } from "@/registry/blocks/lib/scenes";
 import { cn } from "@/registry/core/lib/utils";
 
 /** For the `AuthShell` around it: the frame is the separation (a rule beside it would be a second one), the small print starts where the form does. */
-export const AUTH_SCENE_SHELL =
-  "bg-transparent [&_[data-slot=auth-footer]]:justify-start";
+export const AUTH_SCENE_SHELL = "bg-transparent [&_[data-slot=auth-footer]]:justify-start";
 
 export interface AuthSceneProps extends Omit<React.ComponentProps<"aside">, "title"> {
   scene?: SceneId;

@@ -17,9 +17,9 @@ import { Button } from "@/registry/base/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/base/ui/collapsible";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
-import { NumberRoll } from "@/registry/motion/ui/number-roll";
 import { Check, ChevronDown, Minus } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 // ── Data ────────────────────────────────────────────────────────────────────
 

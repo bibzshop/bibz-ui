@@ -49,7 +49,7 @@ function collaboratorColor(id: string) {
  * person and on a blue one, on a light board and on a dark one.
  */
 const personInk =
-  "bg-[oklch(from_var(--collaborator-color)_0.54_0.17_h)] text-[oklch(from_var(--collaborator-color)_0.99_0.01_h)]";
+  "bg-[oklch(from_var(--collaborator-color)_0.5_0.16_h)] text-[oklch(from_var(--collaborator-color)_0.99_0.01_h)]";
 const personQuiet = "bg-[color-mix(in_oklab,var(--collaborator-color)_22%,var(--muted))] text-muted-foreground";
 
 const personColor = (id: string, style?: React.CSSProperties) =>
@@ -154,7 +154,7 @@ function WhiteboardCursors({ collaborators, className, style, ...props }: Whiteb
                       <div className="flex origin-top-left scale-(--unzoom) items-start">
                         <svg
                           viewBox="0 0 16 18"
-                          className="h-5 w-[1.125rem] shrink-0 fill-[oklch(from_var(--collaborator-color)_0.54_0.17_h)] stroke-background [stroke-width:1.5] group-data-idle/cursor:fill-[color-mix(in_oklab,var(--collaborator-color)_30%,var(--muted-foreground))]"
+                          className="h-5 w-[1.125rem] shrink-0 fill-[oklch(from_var(--collaborator-color)_0.5_0.16_h)] stroke-background [stroke-width:1.5] group-data-idle/cursor:fill-[color-mix(in_oklab,var(--collaborator-color)_30%,var(--muted-foreground))]"
                         >
                           <path
                             d="M1.2 1.9c-.2-.7.5-1.3 1.1-1L14 6.7c.7.3.6 1.4-.1 1.6L9 9.6c-.2.1-.4.2-.5.4l-2.4 4.7c-.4.7-1.4.6-1.6-.2z"

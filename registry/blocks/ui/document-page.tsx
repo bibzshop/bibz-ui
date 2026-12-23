@@ -12,10 +12,9 @@
  *   <DocumentPage doc={doc} users={team} onSave={(d) => api.save(d)} />
  */
 import * as React from "react";
-
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/registry/base/ui/avatar";
 import { Badge } from "@/registry/base/ui/badge";
-import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import { Picture } from "@/registry/base/ui/picture";
 import { SCENES } from "@/registry/blocks/lib/scenes";

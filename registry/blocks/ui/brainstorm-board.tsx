@@ -8,9 +8,8 @@
  * Props: `topic`, `scene` (defaults to a sample board), `collaborators`, `onSceneChange`.
  */
 import * as React from "react";
-import { Button } from "@/registry/base/ui/button";
-
 import { useIsMobile } from "@/registry/base/hooks/use-mobile";
+import { Button } from "@/registry/base/ui/button";
 import { Download } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import {

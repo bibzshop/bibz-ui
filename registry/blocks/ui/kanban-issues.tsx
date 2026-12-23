@@ -239,7 +239,7 @@ function IssueTile({ issue, className }: { issue: Issue; className?: string }) {
     <div className={cn("flex flex-col gap-2.5", className)}>
       <div className="flex min-h-6 items-center gap-1.5 text-xs text-muted-foreground">
         <PriorityMark priority={issue.priority} />
-        <span className="font-mono">{issue.key}</span>
+        <span className="font-mono whitespace-nowrap">{issue.key}</span>
         {issue.assignees.length > 0 && (
           <AvatarGroup size="sm" className="ml-auto [--avatar-ground:var(--card)]">
             {issue.assignees.map((a) => (
@@ -322,7 +322,6 @@ export function KanbanIssues({
               key={name}
               type="button"
               title={name}
-              aria-label={name}
               aria-pressed={person === name}
               onClick={() => setPerson((p) => (p === name ? null : name))}
               className={cn(
@@ -330,7 +329,8 @@ export function KanbanIssues({
                 person !== null && person !== name && "opacity-50 hover:opacity-100",
               )}
             >
-              <Avatar size="sm">
+              <span className="sr-only">{name}</span>
+              <Avatar size="sm" aria-hidden>
                 <AvatarFallback className={personTone(name)}>{personInitials(name)}</AvatarFallback>
               </Avatar>
             </button>

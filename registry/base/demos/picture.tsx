@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { DUNES, LAKE, PEOPLE, STAIRS } from "@/registry/base/demos/shared/photos";
 import { Picture } from "@/registry/base/ui/picture";
-import { Tabs, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { RENDERS, type RenderId } from "@/registry/core/lib/engine/render";
 import { useRender } from "@/registry/core/lib/live-theme";
 
@@ -22,15 +22,13 @@ export default function PictureDemo() {
       />
       <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <span className="text-sm text-muted-foreground">Lake Orrin, 6:12 in the morning</span>
-        <Tabs value={render} onValueChange={(value) => setPicked(value as RenderId)} className="max-w-full">
-          <TabsList aria-label="Render">
-            {RENDERS.map(({ id, name }) => (
-              <TabsTrigger key={id} value={id} className="px-2 text-xs">
-                {name}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <SegmentedControl
+          label="Render"
+          size="sm"
+          value={render}
+          onValueChange={setPicked}
+          options={RENDERS.map(({ id, name }) => ({ value: id, label: name }))}
+        />
       </figcaption>
     </figure>
   );

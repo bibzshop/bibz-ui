@@ -9,7 +9,7 @@
  *   <ViewsCatalog items={catalog} />
  */
 import * as React from "react";
-
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import {
@@ -23,7 +23,6 @@ import {
   Table2,
   Wind,
 } from "@/registry/core/lib/icons";
-import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { AccordionGallery } from "@/registry/data/ui/accordion-gallery";
 import { ConstellationGrid } from "@/registry/data/ui/constellation-grid/constellation-grid";

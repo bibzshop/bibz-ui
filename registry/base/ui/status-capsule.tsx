@@ -174,7 +174,7 @@ function StatusCapsule({
               {label}
             </span>
             {detail !== undefined && detail !== null ? (
-              <span data-slot="status-capsule-detail" className="shrink-0 font-normal opacity-80 tabular-nums">
+              <span data-slot="status-capsule-detail" className="shrink-0 font-normal tabular-nums">
                 {detail}
               </span>
             ) : null}
